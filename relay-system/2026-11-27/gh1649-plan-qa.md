@@ -80,3 +80,12 @@ Review method: inspected the seeded plan, classifier, driver, existing suite and
 
 VERDICT: PASS
 Basis: Static contract and call-path review supports R1–R4 and the scoped existing-suite/red-control/clone verification plan; implementation results remain pending.
+
+### Attestation · relay-drive — 2026-11-27T16:20:42Z
+task: RELAY-gh1649-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 115952ba7d609775f9836222e7d9c70fdb2b65ab
+added-range: 3696+4352
+added-sha256: adf79c5f6a559dec9ac848b0db44ed2979ae0c23c5cf68703fc4c112af8a6d66
+gate-run: undeclared
