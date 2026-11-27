@@ -35,7 +35,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon and plan at base 3cc3bffe1; two-model consult (Codex, Kimi) found no critical-severity argument against revising. | Codex plan QA, then implement in express.py, express SKILL.md and gh267. |
+| Plan QA PASS round 1 (attested a5aee3dee); task admitted; express.py and express SKILL.md changed. | Edit gh267 (b)/(b2)/(b3), red control, smoke, full gate, final QA. |
 
 ## Problem (recon, 2026-11-27, base `3cc3bffe1`)
 
@@ -80,7 +80,8 @@ goal: >
    failure. `is_documentation_update` uses it for skill paths.
 2. Under `--docs-only`, the existing `docs-only` refusal loop gives full-route skill paths the R2 message.
 3. Move the `skill_paths` / `find_valid_skill_attestation` block out of `if docs_only:` and make its
-   message lane-neutral. The `attest_rec` print at `:833` already handles both lanes.
+   message lane-neutral, and drop the `docs_only` term from the `attest  :` print (`:832`) so the code
+   lane shows its receipt too (plan QA nit).
 4. Keep the existing suite truthful (`test/gh267-express-skill.sh`, GH-1348 section):
    - case (b) currently expects `express/SKILL.md` to refuse `docs-only`; under R1 it is eligible, so
      unattested it now refuses `skill-unattested`;
