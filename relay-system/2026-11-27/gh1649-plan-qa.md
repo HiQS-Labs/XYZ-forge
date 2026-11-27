@@ -2,7 +2,7 @@
 Goal: Plan QA for GH-1649 (express skill verifier mapping; SKILL.md attestation in every lane)
 Date: 2026-11-27
 NEXT: codex
-STATUS: Open
+STATUS: Approved
 ---
 
 # Context
@@ -62,3 +62,21 @@ Or use `VERDICT: FAIL` with findings. Set `STATUS: Approved` only when passing.
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+
+
+### Codex plan QA — round 1
+
+Ship the plan. No blocking findings against R1–R4; this approval authorizes implementation review progression, not a claim that the proposed checks have run.
+
+- **R1:** Reusing the classifier is sound for this input domain. `utils/ci-route.sh:125` accepts PR paths on stdin; its base-ref/validate-content inspection is inside `check_validate_append_only` (`:140–257`), called only for the `validate.sh` path (`:324–328`, `:387–390`, `:420–427`). A single SKILL.md path never reaches it. Docs recognition (`:55–67`), explicit full-route overrides (`:333–342`) and final output (`:504–513`) supply the intended verdict without depending on a changed validate.sh or a usable base ref. Execute with the task root as CWD and parse an exact boolean verdict; classifier absence versus present failure is a reasonable explicit host-compatibility distinction. The synthetic fixture has no classifier today (`test/gh267-express-skill.sh:113–140`), so copying the real script for (b2) exercises the remaining full-route case without a second mapping.
+- **R2:** Refusing full-route skill docs before the fixed docs suite is appropriate. The registered covering suite example plus normal-PR escape routes the operator correctly; `main()` deliberately fixes the docs suite (`utils/py/express.py:1670–1675`). Adding runtime-suite selection there would duplicate the code lane. Full-route does not itself prove that a particular focused suite covers an arbitrary file; retain the plan's covering-suite qualification.
+- **R3:** Moving the existing block checks only `skill_paths` derived from `core` (`utils/py/express.py:728–748`); an empty list does not call attestation. `is_doc_path` (`:641–650`) exempts the issue capture, permitted CHANGELOG and dated relay paperwork, none of which is a `skills/**/SKILL.md`. Consequently ordinary code-only landings and exempt paperwork acquire no attestation requirement. Existing attestation validation already checks Approved status, candidate HEAD and clean skill bytes (`:149–229`).
+- **R4:** The planned wording matches this bounded admission change and preserves the explicit content-based operator approval requirement (`skills/2-daily/express/SKILL.md:74–85`). Removing “critical” is consistent with the driver enforcing bounds, coverage and hard refusals rather than a severity threshold. Update both the description and GH-1348 paragraph as planned.
+- **Verification and scope:** The changed (b) assertion and adjacent (b2)/(b3) cases update the existing GH-1348 contract in the existing suite (`test/gh267-express-skill.sh:420–527`); they fit the permitted truthful-suite adjustment, with no new suite, registry or gate. The pre-fix red control for (b)/(b3), real-classifier smoke and final clone gate are a proportionate verification plan. Keep failure/missing-verdict behavior observable with a recorded manual controlled classifier failure when implementing R1; no new suite is needed. Preserve nonempty outputs and command/status/decisive-output evidence plus provenance as required. These are proposed checks, not observed passing results. No suite or executable fixture was run in this reviewer worktree.
+
+[Nit] The plan's statement that the attestation print “already handles both lanes” (`PROJECT/2-WORKING/GH-1649-EXPRESS-SKILL-VERIFIER-MAP.md:83`) is factually inaccurate: `utils/py/express.py:832` uses `if docs_only and attest_rec is not None`. Removing the `docs_only` term alongside the block move would preserve visible receipt reporting in the newly attested code lane. This is an output clarity correction, not an admission blocker.
+
+Review method: inspected the seeded plan, classifier, driver, existing suite and skill documentation. Graph discovery was attempted but returned “MCP tool call requires approval, but approval policy is never”; direct source inspection supplied the fallback. No git commands, runtime probes, external-service calls or phase gates were executed. The change is Easy to reverse through the bounded commit described in the plan; its material scope is skill admission and review in express, with no new subsystem.
+
+VERDICT: PASS
+Basis: Static contract and call-path review supports R1–R4 and the scoped existing-suite/red-control/clone verification plan; implementation results remain pending.
