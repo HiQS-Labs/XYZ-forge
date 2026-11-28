@@ -2,7 +2,7 @@
 gh_issue: 792
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/792
 title: "gen4_campaign.make_sandbox checks disjointness before deleting or cloning"
-status: "Prepared 2026-11-27 (1-INBOX, held: not enqueued, not started)"
+status: Complete
 created: 2026-11-27
 updated: 2026-11-27
 owner: Conveyor preparation (Day 3 Flywheel proving-arc candidate, post-checkpoint successor; ledger #1611)
@@ -116,3 +116,7 @@ The operator's brief for this run asked for capture, contract, preflight and one
 ```
 
 The probe is a retained manual check, not a suite: it exits 0 only when the fixed behavior is observed, and `expect_nonzero: true` makes any crash read as unfixed. Probe evidence and both consumers' exit codes are in `TESTS-RESULTS/2026-11-27+GH-792/`.
+
+## Merge evidence
+
+- PR #1647 merged 2026-11-27 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
