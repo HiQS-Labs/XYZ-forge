@@ -1,13 +1,14 @@
 ---
 name: express
 description: >-
-  Fast lane for explicit /express requests: critical, risk-bounded code hotfixes
-  with an existing covering suite, or small documentation text/image updates
+  Fast lane for explicit /express requests: risk-bounded code changes with an
+  existing covering registered suite, or small documentation text/image updates
   with --docs-only and the existing PDDA docs suite. Uses a fresh gated task
   clone off origin/<base>, bounded changes, an open issue, the releases
   ledger, born-complete docs, commit-bound verification, fast-forward direct
-  landing and reconciliation. Uses risk-based review for skill
-  documentation and changes to execution authority; current driver admission stays narrower. No new suites or gate runners.
+  landing and reconciliation. Every SKILL.md edit needs an attested independent
+  review in every lane; wording that widens execution authority also needs explicit
+  operator approval. No new suites or gate runners.
   Refuses unsafe surfaces, diverged branches and unqualified evidence; do not
   use for Costly or one-way-door changes.
 ---
@@ -49,7 +50,7 @@ foundational difference, and it is the only one.
 ## Documentation text and images (GH-1080)
 
 Small, reversible documentation edits may use express when the operator explicitly requests it;
-they need not be critical hotfixes. Add `--docs-only` to each step (including `resume`), or use:
+they need no runtime suite. Add `--docs-only` to each step (including `resume`), or use:
 
 ```bash
 python3 utils/py/express.py run --issue <N> --docs-only --summary "Content/link/rendering checks and outcome"
@@ -84,15 +85,25 @@ Keep the existing operator-tunable file/insertion bounds, issue traceability, cu
 repository identity checks, concurrency protection and safe fast-forward publication. Generated
 artifacts still use their canonical writers. No filename-based exemption bypasses those controls.
 
-**Driver support for skill documentation (GH-1348):** `express.py --docs-only` admits non-execution-authority
-`skills/**/SKILL.md` edits from a fresh task clone off `origin/<base>` when backed by a validated
-`relay-drive/attest@1` approval receipt (`.git/relay-attest/*.json`) proving independent cross-model
-review of `HEAD`. The skill edits must already be committed to the task branch and clean versus `HEAD`
-(uncommitted or post-review working-tree modifications refuse with `rule=skill-unattested`). Changes to
-execution-authority skills (`express`, `merge-cleanup`, `merge-cleanup-deep`, `start-marathon`,
-`marathon-cleanup`, `start-task`, `relay`, `relay-xyz`, `relay-automation`, `jog`), scripts, executables,
-or policy documents (`AGENTS.md`, `CLAUDE.md`) remain strictly refused under `--docs-only` and must
-follow the code-hotfix lane (if a covering suite exists) or the normal PR lane.
+**Driver support for skill documentation (GH-1348, GH-1649):** any `skills/**/SKILL.md` edit, in **every**
+express lane, needs a validated `relay-drive/attest@1` approval receipt (`.git/relay-attest/*.json`)
+proving independent cross-model review of `HEAD`. The skill edits must already be committed to the task
+branch and clean versus `HEAD` (uncommitted or post-review working-tree modifications refuse with
+`rule=skill-unattested`).
+
+Which suite verifies the edit comes from the repo's own route classifier, `utils/ci-route.sh`, not from a
+list of skill names. `--docs-only` admits a SKILL.md that the classifier routes as documentation and
+verifies it with the docs suite. A SKILL.md the classifier routes to the full gate (because a runtime
+suite reads it: `merge-cleanup`, and everything under `relay-xyz/` and `relay-automation/`) refuses
+`--docs-only`. Land it through the code-hotfix lane with the registered suite that covers it (for
+merge-cleanup, `--suite test/gh436-merge-cleanup.sh`) or through the normal PR lane. A classifier that is
+present but gives no verdict refuses. A host with no classifier (a vendored `.xyz/` install) admits by
+the docs rule alone. Scripts, executables and policy documents (`AGENTS.md`, `CLAUDE.md`) stay refused
+under `--docs-only`, and `WORKTREE-SAFETY.md` stays in the normal PR lane.
+
+The review receipt shows that the wording was reviewed; it is not operator approval of what the wording
+permits. A SKILL.md change that widens what an agent may merge, delete or bypass still needs the
+explicit operator approval described above, whichever lane carries it.
 
 ## Procedure
 
