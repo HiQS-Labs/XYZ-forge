@@ -1,0 +1,44 @@
+### smoke-1-start-task-docs-only.log
+$ python3 /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-express-skill-verifier-map-2026-11-27-verify/utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --docs-only --dry-run --base development
+express-refused: rule=skill-unattested — skill file(s) [skills/1-hourly/start-task/SKILL.md] require an Approved relay attestation receipt in .git/relay-attest/ in every express lane (run /relay-xyz QA first): no relay-attest directory at /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27/.git/relay-attest (run /relay-xyz review first)
+rc=3
+
+### smoke-1c-start-task-docs-only-ORIGIN.log
+$ python3 utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --docs-only --dry-run --base development
+express-refused: rule=docs-only — skills/1-hourly/start-task/SKILL.md is not an ordinary documentation text/image update; use the normal PR or code hotfix lane
+rc=3
+
+### smoke-2-merge-cleanup-docs-only.log
+$ python3 /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-express-skill-verifier-map-2026-11-27-verify/utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --docs-only --dry-run --base development
+express-refused: rule=docs-only — skills/2-daily/merge-cleanup/SKILL.md routes to the full gate (utils/ci-route.sh), so the docs suite cannot verify it; use the code hotfix lane with the registered suite that covers it (merge-cleanup: --suite test/gh436-merge-cleanup.sh) or the normal PR lane
+rc=3
+
+### smoke-3-merge-cleanup-code-lane.log
+$ python3 /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-express-skill-verifier-map-2026-11-27-verify/utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --suite test/gh436-merge-cleanup.sh --dry-run --base development
+express-refused: rule=skill-unattested — skill file(s) [skills/2-daily/merge-cleanup/SKILL.md] require an Approved relay attestation receipt in .git/relay-attest/ in every express lane (run /relay-xyz QA first): no relay-attest directory at /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27/.git/relay-attest (run /relay-xyz review first)
+rc=3
+
+### smoke-3c-merge-cleanup-code-lane-ORIGIN.log
+$ python3 utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --suite test/gh436-merge-cleanup.sh --dry-run --base development
+express-check [dry-run]: PASS
+  issue   : #1649 express: replace the execution-authority skill list with verifier mapping; attest SKILL.md in every lane
+  files   : 1 core, 2 insertions (bounds 4/150)
+  suite   : test/gh436-merge-cleanup.sh (registered)
+  changes : skills/2-daily/merge-cleanup/SKILL.md
+rc=0
+
+### smoke-4a-classifier-exit1.log
+$ python3 /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-express-skill-verifier-map-2026-11-27-verify/utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --docs-only --dry-run --base development
+express-refused: rule=docs-only — utils/ci-route.sh gave no single full_required verdict for skills/1-hourly/start-task/SKILL.md (rc=1) — refusing rather than guessing (fail closed)
+rc=3
+
+### smoke-4b-classifier-two-verdicts.log
+$ python3 /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-express-skill-verifier-map-2026-11-27-verify/utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --docs-only --dry-run --base development
+express-refused: rule=docs-only — utils/ci-route.sh gave no single full_required verdict for skills/1-hourly/start-task/SKILL.md (rc=0) — refusing rather than guessing (fail closed)
+rc=3
+
+### smoke-4c-classifier-no-verdict.log
+$ python3 /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-express-skill-verifier-map-2026-11-27-verify/utils/py/express.py --root /Users/noelsaw/Documents/GitHub Repos/XYZ-forge-gh1649-smoke-2026-11-27 check --issue 1649 --docs-only --dry-run --base development
+express-refused: rule=docs-only — utils/ci-route.sh gave no single full_required verdict for skills/1-hourly/start-task/SKILL.md (rc=0) — refusing rather than guessing (fail closed)
+rc=3
+
