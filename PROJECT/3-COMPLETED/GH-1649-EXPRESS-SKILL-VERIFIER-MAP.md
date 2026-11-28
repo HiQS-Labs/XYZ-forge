@@ -1,8 +1,8 @@
 ---
 title: "express: replace the execution-authority skill list with verifier mapping; attest SKILL.md in every lane"
-status: Active
+status: Complete
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 owner: noel
 gh_issue: 1649
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1649
