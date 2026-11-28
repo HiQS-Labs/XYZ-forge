@@ -197,7 +197,7 @@ Walk the table top to bottom; the **first match wins**, and each item gets exact
 | 2 | `C1` | bucket 4 | (Intent only.) The decision state is `unresolved`, or a non-decider dissents from a recorded decision. The decider is asked; nothing changes. |
 | 3 | `A1` | bucket 1 | A **verified** launch or acceptance blocker. Under strict freeze it is labelled `freeze exception: blocker`; it is never treated as a swap. |
 | 4 | `C4` | bucket 4 | A possible blocker that is not yet verified. Verify it, then re-place. |
-| 5 | `A4` | bucket 1 | Descoping, or selecting among already-scoped or already-built options. |
+| 5 | `A4` | bucket 1 | Descoping, or selecting among options (including already-built ones) **of a goal already on the frozen done-list**. A selected option that is itself a new deliverable is not `A4`: it falls through to `D1` or `C3`, by freeze mode. |
 | 6 | `A2` | bucket 1 | Resolves an ambiguity inside an existing done-list goal (or the scope source). |
 | 7 | `A3` | bucket 1 | A zero-blast-radius clarification that changes no deliverable. |
 | 8 | `C2` | bucket 4 | Decided, but conflicts with a constraint, spec or deadline. |
@@ -252,7 +252,7 @@ Authorization comes from invoking the skill, and covers only this issue.
 
 **Identity:**
 - title `Laser Focus - version <T> triage <yyyy-mm-dd>`, using the frame-record date;
-- first body line `<!-- laser-focus:<T-slug>:<yyyy-mm-dd> -->`, where `<T-slug>` is lowercase with non-alphanumerics turned into hyphens.
+- first body line `<!-- laser-focus:<T-slug>:<yyyy-mm-dd> -->`, where `<T-slug>` is the exact canonical `<T>` with every character outside `[A-Za-z0-9]` percent-encoded as `%XX` (so `1.0.0-rc.1` and `1.0.0-rc-1` never share a marker, and the encoding is reversible).
 - Discover through the REST issues list with `state=all`, paginated, on `-R <repo>`. A marker match beats a title match; among duplicates, the lowest number is canonical.
 - If listing or auth fails, stop and print the body in chat. Never create blind.
 - After an uncertain create, rediscover before retrying.
