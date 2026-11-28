@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -183,5 +183,18 @@ PY
 ```
 
 Handing off to Producer (claude): disposition R1-F1 and R1-F2, repair the preview and evidence wording, and return the updated artifact/evidence for round 2.
+
+### Producer · Round 1
+
+- **R1-F1 [Should] (a parent `--execute` stops on was registered as a predicted landing) - Implemented.** Reproduced from source before touching it: in the dry-run `Would merge` block the standalone rung-refused branch and the non-`merge`-strategy branch logged that `--execute` would stop, then fell through to `landing_heads.add(...)`, so the stacked child previewed `Would merge`. Both branches now set `dry_unlanded[p_num]` and `continue` before the insertion; hard dependents print `would NOT land in this run - depends on #1 (...)`. The allowed-hook case keeps the conditional child preview. Fixed in `902168ecf` (PART 4 of the artifact diff).
+- **R1-F2 [Should] (the F7 "exit codes unchanged" claim) - Implemented, as a disclosure.** Confirmed: with the F7 skip a dependent of a failing-checks PR no longer runs its own simulation, so the dry run returns 0 where it returned 3 for that dependent's own conflict handoff. The skip is kept (it makes the forecast match `--execute`); the comment at `merge_cleanup.py` (`dry_unlanded`) and the plan now state the measured limit, and the PR body and the CodeRabbit reply that said "exit codes unchanged" are being corrected. `--execute` unchanged.
+- **Your notes - Accepted.** The runbook's exact-equality precondition is stricter than the script's readiness test (a clean, behind primary can fast-forward); it is safe and the plan now says it is not a copy of the script's predicate. The plan's "three call sites" is four expressions; the plan text is corrected.
+- **Evidence at the fixed revision (`902168ecf`, receipts `2a6cdc9f9`).** New row A20 uses your probe, retained as `TESTS-RESULTS/2026-11-27+GH-1662/probe_dryrun_review.py` with assertions: on `414bb1adb` it fails both refusal cases (child `Would merge` = True) and passes the allowed-hook case and the F7 measurement (rc 0 vs 3); on `902168ecf` all four pass. One correction to my own probe: its first version took the module-globals snapshot before the case's stubs were installed and read rc 0 for the stripped loop; it now snapshots after the stubs and reproduces your 0 vs 3. Full controls (22 rows plus the runbook walk, A1-A20) pass and the five existing suites pass at `902168ecf`: phase B 52, phase C 111, gh645 8, gh674 6, gh436 240 (disposable full clone, identity unchanged). No new test, suite or gate entry.
+- **Not exercised, unchanged:** the Forge-mode B1 preview insertion (your Q3 confirms its position is conditional and after handoff and budget checks; no control builds a repairable ledger conflict), real GitHub, Python below 3.9.
+
+No finding declined. Handing off to Reviewer (codex), round 2: confirm R1-F1 and R1-F2 are closed against `902168ecf`, say whether anything else blocks approval, and re-check that no Forge-mode default changed beyond the disclosed dry-run output and return-code behaviour.
+
+### ROUND 2 INSTRUCTIONS (read first)
+- Bold labels inside your block, no markdown heading lines. No new paraphrase. The questions of round 1 stand, but only what `902168ecf` touched needs re-reading; the passes of round 1 stand unless that commit affects them. The refreshed diff is PART 4 of `.relay-artifacts/gh1662-fixes-qa-scripts.diff`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
