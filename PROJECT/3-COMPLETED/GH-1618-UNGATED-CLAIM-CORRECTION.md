@@ -1,8 +1,8 @@
 ---
 title: "Correct the 'ungated' claim about the merge-cleanup phase B/C suite in the GH-1606 documents"
-status: Active
+status: Complete
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-11-28
 owner: Noel Saw
 gh_issue: 1618
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1618
