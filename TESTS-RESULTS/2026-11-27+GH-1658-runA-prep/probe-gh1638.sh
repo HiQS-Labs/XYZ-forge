@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 set -u
 SRC="$PWD"
 L="$SRC/relay-automation/relay-turn-lib.sh"
