@@ -25,7 +25,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake, fresh clone at `012a5e6e3`, hook check, recon of every consumer, tag-by-tag disposition, a scratch dry run of the edit, and plan QA rounds 1 and 2 (Codex: FAIL, FAIL) revised here as round 3 input on 2026-11-28. No SKILL.md edit is committed yet. | Codex plan review round 3 (the last of 3), then apply the recipe, commit, run the four named suites and the full-route gate, record the manual check, push the task branch as the operator's brief directs. The parent runs final QA and opens the PR. |
+| Intake, fresh clone at `012a5e6e3`, hook check, recon of every consumer, tag-by-tag disposition, a scratch dry run of the edit, and three Codex plan QA rounds on 2026-11-28 (FAIL, FAIL, FAIL; cap spent, relay `STATUS: Escalated`). No SKILL.md edit is committed and no implementation attempt was booked. | Operator/parent decision on one open item (line 322 wording, below), then either re-review that one change or implement under the parent's own QA. Implementation stays stopped until then. |
 
 ## Acceptance
 
@@ -94,7 +94,7 @@ Edits other than pure tag deletions are only the three anchors below; the rest a
 ## Ordered implementation list
 
 1. Apply the 81 edits to `SKILL.md` and append a blank line and the generated `## Provenance` section. Verify: each edit must match its line exactly once (the recipe refuses otherwise).
-2. `check.py 012a5e6e3cbd4002316b0869ba614c8b3631bd0c <candidate>` (fail-closed, kept with the evidence; the pinned reviewed commit, not a moving branch): (a) extract the base with `git show <that commit>:<path>`; refuse a failed call, empty output, or output that lacks the forecast reminder on line 318; (b) audit every edit: `difflib` must show only deletions of a tag, a tag-attached word or connecting punctuation, except the three anchor rewrites; (c) replay the edits on the base and require the candidate body to be byte-identical to the result; (d) line 318 byte-identical; (e) report tag counts. Verify: exit 0.
+2. `check.py 012a5e6e3cbd4002316b0869ba614c8b3631bd0c <candidate>` (fail-closed, kept with the evidence; the pinned reviewed commit, not a moving branch): (a) extract the base with `git show <that commit>:<path>`; refuse a failed call, empty output, or output that lacks the forecast reminder on line 318; (b) audit every edit: `difflib` must show only deletions of a tag, a tag-attached word or connecting punctuation, except the three anchor rewrites and the single history sentence at line 531 (named exactly in the checker; the same sentence must appear in the `Batch issue protocol` row); (c) replay the edits on the base and require the candidate body to be byte-identical to the result; (d) line 318 byte-identical; (e) report tag counts. Verify: exit 0.
 3. `provcheck.py 012a5e6e3cbd4002316b0869ba614c8b3631bd0c <candidate>` (same pinned commit; an unextractable base exits nonzero before any comparison, as in `check.py`): every tag in the base body (outside `TESTS-RESULTS/` paths, with those paths' issue numbers mapped too), grouped by the convention above, is in its section's Provenance row. Verify: `missing=[]`.
 4. Count check, printed by `check.py`: tags outside `TESTS-RESULTS/` paths in the body go from 88 to 2 (regex matches 92 → 6, including the 4 unchanged evidence paths).
 5. Anchor check: every `](#...)` link in SKILL.md resolves to a heading slug in the file; the three cross-skill anchors still resolve.
@@ -132,4 +132,15 @@ Rated 40/15/50/85 (pri/sev/appeal/effort). Severity 15: no behaviour or data ris
 
 - Round 1 (Codex, `relay-system/2026-11-28/gh1690-plan-qa.md`): FAIL. Findings: [Blocker] five inline exceptions vs Acceptance; [Blocker] word check not fail-closed; [Should] grouping and quote boundary; [Should] qualification route; [Pass] consumers, anchors, line 531; [Nit] line count. All dispositioned in the relay thread; this revision implements them.
 - Round 2 (Codex, same thread): FAIL. Findings: [Blocker] line 322 `It` is a word substitution; [Should] pin the base commit in both checkers; [Should] put qualification and push after smoke and receipts. Passes: recon, anchors, line 531, grouping, check design. Dispositions: 322 is now a pure deletion; both checkers take the pinned commit `012a5e6e3...` and refuse an unextractable base; the ordered list runs suites, smoke and the record before qualification, with the push placed last and tied to the operator's brief.
-- Round 3: pending (the last allowed round). Receipt path and verdict are recorded here after the review.
+- Round 3 (Codex, same thread): FAIL, cap spent, escalated. Findings: [Blocker] line 322 `When conflicts exist, also names ...` has no subject, so it is not a readable standalone sentence under "no wording change beyond the tag"; [Should] the checker contract must name the line 531 history-sentence deletion as a scoped exception. Passes: consumer recon, anchors, line 531 as history, pinned base, grouping, route and ordering (the push before final QA is accepted as a scoped handoff on the operator's brief; the parent reviews the pushed SHA before opening the PR).
+
+## Decision needed (blocks implementation)
+
+Line 322 is the only open blocker. Codex accepts either of two dispositions:
+
+- **A (recommended):** allow one scoped wording edit, `GH-1470 also names the **conflict hubs**` → `the forecast also names the **conflict hubs**`, remainder byte-identical. It adds two words, keeps the rule, and reads cleanly. Implementation: change one edit in the recipe and add that exact replacement to the checker's allowlist; the counts stay tags 88 → 2, 81 edits, 21 rows.
+- **B:** keep `GH-1470` inline at line 322 as a third tag, justified as the sentence's subject. Counts become tags 88 → 3, regex matches 92 → 7; the recipe drops that edit.
+
+The [Should] is a text fix already built: `check.py` exempts exactly the line 531 sentence (`HISTORY`), and the plan's step 2 now says so. Once the operator picks A or B, a single further Codex round on that change is a new review budget, not a continuation of this one.
+
+Parked for separate disposition (unchanged, plus one more from round 3): `SKILL.md:756` and `:759` state "every executing run" and "Every PR is gated on the ledger" without the retirement and standalone qualifications stated at lines 139–145 and 50–52.
