@@ -11,7 +11,7 @@ branch: docs/XYZ-forge-gh1690-provenance-table-2026-11-28
 non_goals:
   - Any script edit (code-comment tags and the `GH-1066 section` message in `merge_cleanup.py` stay)
   - `skills/2-daily/merge-cleanup/STANDALONE.md` (154 lines, 9 refs, out of scope)
-  - Rewording any rule beyond removing the tag, plus the in-file anchors that name a retagged heading and one grammar repair (below)
+  - Rewording any rule beyond removing the tag, plus the three in-file anchors that name a retagged heading (below)
   - A new test, suite or registry entry (AGENTS.md, GH-831)
 goal: >
   `skills/2-daily/merge-cleanup/SKILL.md` carries its issue provenance in one `## Provenance` table at the
@@ -25,7 +25,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake, fresh clone at `012a5e6e3`, hook check, recon of every consumer, tag-by-tag disposition, a scratch dry run of the edit, and plan QA round 1 (Codex: FAIL, two blockers, two should-fixes) revised here as round 2 input on 2026-11-28. No SKILL.md edit is committed yet. | Codex plan review round 2 (cap 3), then apply the recipe, commit, run the four named suites and the full-route gate, record the manual check, push the task branch. The parent runs final QA and opens the PR. |
+| Intake, fresh clone at `012a5e6e3`, hook check, recon of every consumer, tag-by-tag disposition, a scratch dry run of the edit, and plan QA rounds 1 and 2 (Codex: FAIL, FAIL) revised here as round 3 input on 2026-11-28. No SKILL.md edit is committed yet. | Codex plan review round 3 (the last of 3), then apply the recipe, commit, run the four named suites and the full-route gate, record the manual check, push the task branch as the operator's brief directs. The parent runs final QA and opens the PR. |
 
 ## Acceptance
 
@@ -75,17 +75,17 @@ Each tag goes to the nearest preceding heading (leaf `##`/`###`/`####` as it rea
 
 ## Tags that stay inline (2 lines, 1 issue) and why
 
-Rule: keep a tag only where an unchanged script or template quotes it, so removing it would make the file disagree with what the script prints or writes. The earlier plan also kept `GH-1576 stands` (52), `GH-1470 also names` (322) and `start-task's GH-970 location` (687); Codex round 1 showed the rules are fully stated locally, so they go.
+Rule: keep a tag only where an unchanged script or template quotes it, so removing it would make the file disagree with what the script prints or writes. The earlier plan also kept `GH-1576 stands` (52), `GH-1470 also names` (322) and `start-task's GH-970 location` (687); Codex round 1 showed the rules are fully stated locally, and round 2 held that no word may be added, so all three are plain deletions.
 
 | Line | Tag | Why it stays |
 |---|---|---|
 | 294 | heading `(GH-1066)` | `merge_cleanup.py:3131` prints `(GH-1066 section)` and scripts are out of scope. |
 | 612 | `(GH-1066)` in the batch template comment | Byte mirror of the text `batch_record.py:35` emits. |
 
-Edits that are not pure tag deletions, all named so the diff review can check them:
+Edits other than pure tag deletions are only the three anchors below; the rest are named so the diff review can check them:
 
-- Lines 52, 413, 444: three in-file anchor rewrites (slug follows the heading).
-- Line 322: `GH-1470 also names the **conflict hubs**` → `It also names the **conflict hubs**`. The tag was the sentence's subject; one pronoun repairs the grammar and the rule is unchanged. If the operator prefers no pronoun added, the alternative is to keep `GH-1470` there as a third inline tag.
+- Lines 52, 413, 444: three in-file anchor rewrites (slug follows the heading). These are the only inserted text.
+- Line 322: `GH-1470 also names the **conflict hubs**` → `also names the **conflict hubs**`: a pure deletion of the tag. The sentence keeps its rule and reads as the forecast bullet list's continuation (`When conflicts exist, also names ...`); the subject is implied by the surrounding forecast bullets. Adding `it` would be a wording edit, so it is not made (the operator can order it).
 - Line 52: `(GH-1576 stands: without the flag ...` → `(without the flag ...`. The removed words are the tag and `stands`; the rule clause is intact.
 - Line 531: `GH-1064 moved the record from caller prose into the script. ` is a history sentence, not a rule, and is kept in the `Batch issue protocol` row. The next sentence, `The script owns the batch record...`, carries the rule and is untouched.
 - Words removed together with a tag, each part of the reference: `A.1`/`A.3`/`A.4` (after GH-534), `D5` (after #854), `delivery 1` (after GH-1108), `class` (after #510), `pattern` (after GH-985), the connector `per` (before GH-1127, line 587), and the dash before `GH-1064` on line 454.
@@ -94,14 +94,14 @@ Edits that are not pure tag deletions, all named so the diff review can check th
 ## Ordered implementation list
 
 1. Apply the 81 edits to `SKILL.md` and append a blank line and the generated `## Provenance` section. Verify: each edit must match its line exactly once (the recipe refuses otherwise).
-2. `check.py <base> <candidate>` (fail-closed, kept with the evidence): (a) extract the base with `git show origin/development:<path>`; refuse a failed call, empty output, or output that lacks the forecast reminder on line 318; (b) audit every edit: `difflib` must show only deletions of a tag, a tag-attached word or connecting punctuation, except the named substitutions above; (c) replay the edits on the base and require the candidate body to be byte-identical to the result; (d) line 318 byte-identical; (e) report tag counts. Verify: exit 0.
-3. `provcheck.py <base> <candidate>`: every tag in the base body (outside `TESTS-RESULTS/` paths, with those paths' issue numbers mapped too), grouped by the convention above, is in its section's Provenance row. Verify: `missing=[]`.
+2. `check.py 012a5e6e3cbd4002316b0869ba614c8b3631bd0c <candidate>` (fail-closed, kept with the evidence; the pinned reviewed commit, not a moving branch): (a) extract the base with `git show <that commit>:<path>`; refuse a failed call, empty output, or output that lacks the forecast reminder on line 318; (b) audit every edit: `difflib` must show only deletions of a tag, a tag-attached word or connecting punctuation, except the three anchor rewrites; (c) replay the edits on the base and require the candidate body to be byte-identical to the result; (d) line 318 byte-identical; (e) report tag counts. Verify: exit 0.
+3. `provcheck.py 012a5e6e3cbd4002316b0869ba614c8b3631bd0c <candidate>` (same pinned commit; an unextractable base exits nonzero before any comparison, as in `check.py`): every tag in the base body (outside `TESTS-RESULTS/` paths, with those paths' issue numbers mapped too), grouped by the convention above, is in its section's Provenance row. Verify: `missing=[]`.
 4. Count check, printed by `check.py`: tags outside `TESTS-RESULTS/` paths in the body go from 88 to 2 (regex matches 92 → 6, including the 4 unchanged evidence paths).
 5. Anchor check: every `](#...)` link in SKILL.md resolves to a heading slug in the file; the three cross-skill anchors still resolve.
 6. Suites: `bash test/gh436-merge-cleanup.sh`, `bash test/path-integrity.sh`, every `test/gh620*.sh` and `test/gh589*.sh`, in a disposable full clone (GH-177 guard needs unsandboxed runs), on the committed candidate.
-7. Qualification (route=full, tier 3): after the candidate is committed, in a separate disposable full clone of the exact commit with the same attempt context, run `ci-local.sh --fast` and push the task branch from that clone so its installed hook runs `./validate.sh` once. The hook's receipt, exact SHA and result are retained in the manual-check record. Final relay QA and the PR belong to the parent.
-8. Smoke (GH-1088, doc-only): read the changed SKILL.md from its consumer entry point (the skill load path, a flat read of the same file), find the heading the driver message names (`(GH-1066 section)`), and run `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --help` as adjacent sanity evidence that no script moved.
-9. Record the manual check under `TESTS-RESULTS/2026-11-28+GH-1690/` with `provenance.jsonl` (commands, base and candidate SHAs, results), the recipe and the checkers. No new test or registry entry.
+7. Smoke (GH-1088, doc-only): read the changed SKILL.md from its consumer entry point (the skill load path, a flat read of the same file), find the heading the driver message names (`(GH-1066 section)`), and run `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --help` as adjacent sanity evidence that no script moved.
+8. Record the manual check under `TESTS-RESULTS/2026-11-28+GH-1690/` with `provenance.jsonl` (commands, pinned base and candidate SHAs, results), the recipe, the checkers and the printed edit list, and commit it. No new test or registry entry. These receipts, the focused suite results and the smoke are what final relay QA reads.
+9. Qualify and push, as the operator's brief directs (the brief of 2026-11-28 tells this sub-session to push the task branch, not open the PR, and stop, because the parent runs final relay QA and opens the PR). Qualification is route=full, tier 3: in a separate disposable full clone of the exact committed SHA with the same attempt context, run `ci-local.sh --fast`, then push the task branch from that clone so its installed hook runs `./validate.sh` once on that exact commit. Record the SHA and the hook result in the manual-check record. If the parent's final QA changes the revision, the parent re-qualifies the new commit; this plan makes no claim that the pushed SHA is the final approved one.
 
 ## Falsifiable checks (what rejects an unchanged or wrongly changed candidate)
 
@@ -113,7 +113,7 @@ Edits that are not pure tag deletions, all named so the diff review can check th
 
 - A reader of an old link to a tagged heading anchor lands at the top of the file. Only in-repo links were found (all fixed); external links are untraced and low value.
 - The Provenance table lists some issues the section only touches. Accepted: the table maps each section to every issue tagged in it.
-- Line 322 gains the word `It`. Disclosed above, with the alternative.
+- Line 322 reads `When conflicts exist, also names ...` (subject elided). Disclosed above; adding a word is a wording edit and is left to the operator.
 
 ## Parked (separate disposition; not part of this issue)
 
@@ -131,4 +131,5 @@ Rated 40/15/50/85 (pri/sev/appeal/effort). Severity 15: no behaviour or data ris
 ## Plan QA
 
 - Round 1 (Codex, `relay-system/2026-11-28/gh1690-plan-qa.md`): FAIL. Findings: [Blocker] five inline exceptions vs Acceptance; [Blocker] word check not fail-closed; [Should] grouping and quote boundary; [Should] qualification route; [Pass] consumers, anchors, line 531; [Nit] line count. All dispositioned in the relay thread; this revision implements them.
-- Round 2: pending. Receipt path and verdict are recorded here after the review.
+- Round 2 (Codex, same thread): FAIL. Findings: [Blocker] line 322 `It` is a word substitution; [Should] pin the base commit in both checkers; [Should] put qualification and push after smoke and receipts. Passes: recon, anchors, line 531, grouping, check design. Dispositions: 322 is now a pure deletion; both checkers take the pinned commit `012a5e6e3...` and refuse an unextractable base; the ordered list runs suites, smoke and the record before qualification, with the push placed last and tied to the operator's brief.
+- Round 3: pending (the last allowed round). Receipt path and verdict are recorded here after the review.

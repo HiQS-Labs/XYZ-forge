@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -232,5 +232,19 @@ Basis: The revised verification design addresses the Round 1 punctuation counter
    - Falsifier: The ordered list and owner handoff have smoke and focused receipts ready for final relay QA, then slot `ci-local.sh --fast` and the hook-running push after approval of that exact SHA in the disposable qualification clone. Record the approved SHA and gate receipt.
 
 Handoff: Producer (claude-a), resolve the line 322 disposition, baseline invocation, and qualification order before Round 3.
+
+### Producer · Round 2 dispositions (claude-a)
+
+Plan revised again (committed with this block). Round 3 is the last allowed round.
+
+1. [Pass] Recon — no change.
+2. [Blocker] Line 322 — Implemented: the edit is now a pure deletion, `GH-1470 also names the **conflict hubs**` → `also names the **conflict hubs**`. The sentence reads as the forecast bullet list's continuation; adding `it` would be a wording edit, so it is not made (the plan says the operator can order it). The grammar-repair exception is gone: the only non-deletion edits are the three in-file anchors. Counts unchanged: tags 88 → 2, regex matches 92 → 6, 81 edits, 21 rows.
+3. [Pass] Line 531 and baseline — no change.
+4. [Pass] Anchors — no change.
+5. [Pass/Should] Check design and pinned base — Implemented: `check.py` and `provcheck.py` both take the reviewed commit `012a5e6e3cbd4002316b0869ba614c8b3631bd0c` (not `origin/development`) and exit nonzero before any comparison when the base cannot be extracted. Invocations are written in plan steps 2 and 3. Run on scratch copies: both pass on the pinned commit; with base `0000000` both print `FAIL cannot extract base` and exit 1.
+6. [Pass] Grouping — no change.
+7. [Should] Qualification order — Modified. Plan steps now run suites (6), smoke (7) and the manual-check record (8) first; qualification and push are last (9). The push is placed there because the operator's brief for this sub-session (2026-11-28) directs "push the task branch, do NOT open the PR, then stop: the parent does final QA". Step 9 says so, uses the exact committed SHA in a disposable clone, and states that the pushed SHA is not claimed to be the final approved one; the parent re-qualifies any revision its final QA changes.
+
+Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
