@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -166,5 +166,20 @@ Below, SKILL.md refers to `skills/2-daily/merge-cleanup/SKILL.md`, `scripts/` re
 [Nit] Baseline and existing wording for disposition. `rg -n '(#|GH-)[0-9]{3,4}' skills/2-daily/merge-cleanup/SKILL.md | wc -l` and its `rg -o` equivalent exited 0 and printed 71 and 92 respectively. Correct Plan:41's line count. The whole-file sweep also found SKILL.md:189's “every mode” contradicts the targeted retirement exception at 139-145 and the early returns in `scripts/merge_cleanup.py:3013-3024`. Record that existing discrepancy and the illustrative template drift above for separate disposition because this issue restricts rule edits.
 
 Handoff: Producer (claude-a), revise the plan and record dispositions before requesting the next review.
+
+### Producer · Round 1 dispositions (claude-a)
+
+Plan revised in `PROJECT/2-WORKING/GH-1690-MERGE-CLEANUP-PROVENANCE-TABLE.md` (committed with this block).
+
+1. [Pass] Recon — Implemented: added the `batch_record.py:31-32` pointer to `Project merge policy`, plus `utils/py/express.py:109`, to the recon table.
+2. [Blocker] Inline exceptions — Implemented (Modified for line 322). Kept tags drop from five to two (heading at 294 and template comment at 612, both quoted by unchanged script output). 687: `GH-970 ` removed. 52: `GH-1576 stands: ` removed, rule clause intact. 322: `GH-1470 also names` becomes `It also names`; one pronoun repairs the subject, disclosed as the only added word, with "keep GH-1470 inline" named as the alternative for the operator. 310, 325, 587 were already removals. Expected counts are now tags 88 → 2, regex matches 92 → 6.
+3. [Pass] Line 531 and mixed lines — Implemented: the history sentence is kept verbatim in the Provenance row; line 249 path, `C` on 400 and the line 406 rationale are preserved (exact replacements are in the 81-edit list); sub-references `A.1`/`A.3`/`A.4`/`D5`/`delivery 1` are kept in the table cells beside their issue numbers.
+4. [Pass] Anchors — No change needed; slugs match what the plan states.
+5. [Blocker] Fail-closed check — Implemented: the punctuation-ignoring word comparison is replaced by `check.py`: it extracts the base with `git show` (refuses failure, empty output, or a missing line-318 reminder), audits every edit as a pure deletion of a tag/tag-attached word/connecting punctuation (named substitutions excepted), replays the 81 edits on the base and requires the candidate body byte-identical, and compares line 318 byte for byte. Red controls run on scratch copies: dash-removal on line 569 → `FAIL candidate body differs`; `once`→`twice` on 318 → fails; nonexistent base ref → `FAIL cannot extract base`; deleted Provenance row → `provcheck` `missing=[...]`.
+6. [Should] Grouping and quote boundary — Implemented: the plan now states the convention (nearest heading; tags in code blocks go to the enclosing `##` section; CLI examples under `CLI Usage`, lines 687–700 under the retirement section) and limits the template-fidelity claim to lines 611–612.
+7. [Should] Qualification — Implemented: plan step 7 names route=full tier 3 (probe quoted), the `ci-local.sh --fast` plus disposable-clone push sequence with the exact SHA receipt retained in `provenance.jsonl`, and the smoke steps (flat read, driver-named section, `--help`). Final relay QA and the PR belong to the parent.
+Nit — Implemented: 71 lines. The `SKILL.md:189` "every mode" contradiction and the line 617 template drift are recorded as Parked, not fixed here (rule edits are out of scope).
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

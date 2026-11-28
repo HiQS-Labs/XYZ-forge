@@ -11,7 +11,7 @@ branch: docs/XYZ-forge-gh1690-provenance-table-2026-11-28
 non_goals:
   - Any script edit (code-comment tags and the `GH-1066 section` message in `merge_cleanup.py` stay)
   - `skills/2-daily/merge-cleanup/STANDALONE.md` (154 lines, 9 refs, out of scope)
-  - Rewording any rule beyond removing the tag, plus the two in-file anchors that name a retagged heading
+  - Rewording any rule beyond removing the tag, plus the in-file anchors that name a retagged heading and one grammar repair (below)
   - A new test, suite or registry entry (AGENTS.md, GH-831)
 goal: >
   `skills/2-daily/merge-cleanup/SKILL.md` carries its issue provenance in one `## Provenance` table at the
@@ -25,7 +25,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake, fresh clone at `012a5e6e3`, hook check, recon of every consumer, tag-by-tag disposition and a scratch dry run of the edit (78 edits, 20-row table, word-level check green) on 2026-11-28. No SKILL.md edit is committed yet. | Codex plan review (relay, cap 3 rounds), then apply the recipe, commit, run the four named suites and the docs gate route, record the manual check, push the task branch. The parent runs final QA and opens the PR. |
+| Intake, fresh clone at `012a5e6e3`, hook check, recon of every consumer, tag-by-tag disposition, a scratch dry run of the edit, and plan QA round 1 (Codex: FAIL, two blockers, two should-fixes) revised here as round 2 input on 2026-11-28. No SKILL.md edit is committed yet. | Codex plan review round 2 (cap 3), then apply the recipe, commit, run the four named suites and the full-route gate, record the manual check, push the task branch. The parent runs final QA and opens the PR. |
 
 ## Acceptance
 
@@ -38,7 +38,7 @@ goal: >
 
 ## Observed problem
 
-`skills/2-daily/merge-cleanup/SKILL.md` is 776 lines. `rg -o "(#|GH-)[0-9]{3,4}"` finds **92** references on 69 lines (base `012a5e6e3`). 88 are provenance tags in headings and rule prose; 4 are `TESTS-RESULTS/<date>+GH-N/` evidence paths in the capability table (rows `standalone-mode`, `landing-forecast`, `batch-sweep-record`). The paths are pointers a reader opens, not provenance, so they stay and are excluded from the tag count. Every agent that runs merge-cleanup reads this file, so the tags cost tokens each run.
+`skills/2-daily/merge-cleanup/SKILL.md` is 776 lines. `rg -o "(#|GH-)[0-9]{3,4}"` finds **92** references on 71 lines (base `012a5e6e3`). 88 are provenance tags in headings and rule prose; 4 are `TESTS-RESULTS/<date>+GH-N/` evidence paths in the capability table (rows `standalone-mode`, `landing-forecast`, `batch-sweep-record`). The paths are pointers a reader opens, not provenance, so they stay and are excluded from the tag count. Every agent that runs merge-cleanup reads this file, so the tags cost tokens each run.
 
 ## Recon (base `012a5e6e3`, 2026-11-28)
 
@@ -46,16 +46,16 @@ Entry point is the file itself: `/merge-cleanup` loads it, and other skills link
 
 | Consumer | What it reads | Effect of this change |
 |---|---|---|
-| `test/gh436-merge-cleanup.sh` → `test/gh534_phase_c_tests.py` (`SKILL_MD`, lines 528, 902, 949) | `## Capability table` section (rows by capability, owner, test name), the `## Drive loop` section by regex `## Drive loop[^\n]*\n`, phrases inside it, `**Done rule:**`, `**Permission-classifier blocks:**`, and the `## Caller decision ladder` heading | Headings keep their text minus the tag, so the regexes still match. No assertion mentions a GH tag. |
-| `utils/ci-route.sh:336` | the path `skills/*/merge-cleanup/SKILL.md` | Protected Markdown: routes to the classified (not docs) gate. Path unchanged. |
+| `test/gh436-merge-cleanup.sh` → `test/gh534_phase_c_tests.py` (`SKILL_MD`, lines 528, 902, 949) | `## Capability table` section (rows by capability, owner, test name), the `## Drive loop` section by regex `## Drive loop[^\n]*\n`, phrases inside it, `**Done rule:**`, `**Permission-classifier blocks:**`, and the `## Caller decision ladder` heading | Headings keep their text minus the tag, so the regexes still match. No assertion mentions a GH tag. The new `## Provenance` section is last, so no extraction boundary moves. |
+| `utils/ci-route.sh:336` | the path `skills/*/merge-cleanup/SKILL.md` | Protected Markdown. Probe: `printf '%s\n' skills/2-daily/merge-cleanup/SKILL.md \| bash utils/ci-route.sh pull_request` gives `docs_only=true full_required=true route=full tier=3`. The full gate applies (see Qualification). |
 | `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3131` | prints `Guidance: See skills/2-daily/merge-cleanup/SKILL.md (GH-1066 section).` | Script cannot change. The heading `CI-heavy repositories: plan merge groups before qualification (GH-1066)` keeps its tag so the message still names a findable section. |
-| `skills/2-daily/merge-cleanup/scripts/batch_record.py:35` | emits `## Strategy and sequence review\n<!-- ... finding dispositions (GH-1066) -->` into every batch issue body | SKILL.md line 612 quotes that template byte for byte. Keep its `(GH-1066)` so the doc matches what the script writes. |
+| `skills/2-daily/merge-cleanup/scripts/batch_record.py:31-32` | names the heading `Project merge policy` (`.merge-cleanup.json` ... `Project merge policy`) | Heading is untagged and unchanged. |
+| `skills/2-daily/merge-cleanup/scripts/batch_record.py:35` | emits `## Strategy and sequence review\n<!-- ... finding dispositions (GH-1066) -->` into every batch issue body | SKILL.md lines 611–612 quote that template byte for byte, so line 612 keeps its `(GH-1066)`. The fidelity claim is limited to those two lines: the sweep line at 617 already differs from `batch_record.py:40` today (see Parked). |
 | `skills/4-occasional/vendor-stack/SKILL.md:87`, `skills/3-weekly/merge-cleanup-deep/SKILL.md:84,197` | anchors `#project-merge-policy` and `#committed-documentation-parking--caller-owned-before-executing-phase-0` | Both headings are untagged. Unchanged. |
-| In-file anchors (SKILL.md lines 52, 413, 444) | `#landing-without-unrelated-checkout-teardown-gh-1470` (twice) and `#batch-issue-protocol-gh-944-gh-1064--script-owned-record-for-queues-of-two-or-more` | GitHub slugs follow the heading text, so removing the heading tag breaks these links. They must become `#landing-without-unrelated-checkout-teardown` and `#batch-issue-protocol--script-owned-record-for-queues-of-two-or-more`. This is the only added text. |
-| `test/gh267-express-skill.sh:444`, `test/ci-route.sh`, `test/gh645*`, `test/gh549*`, `test/gh674*`, `utils/py/releases_app.py` | path mentions or fixtures only (`rg -n "merge-cleanup/SKILL.md" test utils skills`, then read each hit) | No text assertion on this file. |
-| `test/gh620*`, `test/gh589*` | the published-skill payload suites. They read `SKILL.md` files of published skills (fixtures and `skills/*/*/SKILL.md` frontmatter); merge-cleanup is not in a published payload | Run as the brief requires; expected unaffected. |
-| `test/path-integrity.sh` | path literals in skill docs | Run as required; no new path is introduced. |
-| Other docs linking a retagged heading | `rg` over the repo (excluding `relay-system/`, `TESTS-RESULTS/`, `PROJECT/3-COMPLETED/`, `releases.sql`) | None. Historical `TESTS-RESULTS` logs quote the script message, not the heading. |
+| In-file anchors (SKILL.md lines 52, 413, 444) | `#landing-without-unrelated-checkout-teardown-gh-1470` (twice) and `#batch-issue-protocol-gh-944-gh-1064--script-owned-record-for-queues-of-two-or-more` | GitHub slugs follow the heading text, so removing the heading tag breaks these links. They become `#landing-without-unrelated-checkout-teardown` and `#batch-issue-protocol--script-owned-record-for-queues-of-two-or-more`. A repo-wide search (excluding `releases.sql`, `relay-system/`, `TESTS-RESULTS/`) finds no other link to either old slug (Codex round 1 reproduced this). |
+| `test/gh267-express-skill.sh:444`, `utils/py/express.py:109`, `test/ci-route.sh`, `test/gh645*`, `test/gh674*`, `test/gh549*`, `utils/py/releases_app.py:5546` | path mentions, synthetic fixtures or script references only | No text assertion on this file. |
+| `test/gh620*`, `test/gh589*`, `test/path-integrity.sh` | published-skill payload and inventory/name checks; path-literal destinations with fragments discarded | Run as the brief requires; expected unaffected. |
+| Other docs linking a retagged heading | `rg` over the repo (excluding `relay-system/`, `TESTS-RESULTS/`, `PROJECT/3-COMPLETED/`, `releases.sql`) | None. |
 
 Untraced: external repos that vendor this skill via the downstream publisher. The change is text-only inside one file, and the publisher copies it as is.
 
@@ -63,50 +63,62 @@ Untraced: external repos that vendor this skill via the downstream publisher. Th
 
 Outcome sought: the runbook reads cleanly and cheaply, and an auditor can still see which issues shaped each section.
 
-Build: apply 78 exact-substring edits to SKILL.md (each edit names its line, the old text and the new text, and must match once), then append one `## Provenance` table of 20 rows (section → issues). Not built: any rewording, any script change, any `STANDALONE.md` change, any new check in the repo.
+Build: apply 81 exact-substring edits to SKILL.md (each names its line, old text and new text, and must match once), then append one `## Provenance` table of 21 rows (section → issues). Not built: any other rewording, any script change, any `STANDALONE.md` change, any new check in the repo.
 
 Alternative rejected: delete the tags and keep no table. That loses the issue trail the issue says must survive. A separate PROVENANCE.md file was also rejected because the issue asks for the table at the end of SKILL.md.
 
 Rollback: revert one commit. Nothing else depends on the change.
 
-## Tags that stay inline (5 lines, 4 issues) and why
+### Table grouping convention
 
-Rule: keep a tag only where removing it needs a rewording, or where an unchanged script or template quotes it.
+Each tag goes to the nearest preceding heading (leaf `##`/`###`/`####` as it reads after the edit). A tag inside a fenced code block goes to the enclosing `##` section: the three CLI examples at lines 741, 744, 747 belong to `CLI Usage`, and lines 687–700 (the retirement text) to `Automatic retirement after ready PR publication`. The preamble states this. Sub-references that were attached to a tag (`A.1`, `A.3`, `A.4`, `D5`, `delivery 1`) are kept in the cell next to its number, and the one deleted history sentence is kept in the `Batch issue protocol` row.
+
+## Tags that stay inline (2 lines, 1 issue) and why
+
+Rule: keep a tag only where an unchanged script or template quotes it, so removing it would make the file disagree with what the script prints or writes. The earlier plan also kept `GH-1576 stands` (52), `GH-1470 also names` (322) and `start-task's GH-970 location` (687); Codex round 1 showed the rules are fully stated locally, so they go.
 
 | Line | Tag | Why it stays |
 |---|---|---|
-| 52 | `GH-1576 stands: without the flag a landing clone with no installer still refuses` | The tag is the sentence's subject and names a policy defined in start-task's *Target repository qualification*. Dropping it leaves a subjectless clause; the fix would be a rewording. |
 | 294 | heading `(GH-1066)` | `merge_cleanup.py:3131` prints `(GH-1066 section)` and scripts are out of scope. |
-| 322 | `GH-1470 also names the **conflict hubs**` | Same: the tag is the grammatical subject, and the forecast heading no longer carries it. |
 | 612 | `(GH-1066)` in the batch template comment | Byte mirror of the text `batch_record.py:35` emits. |
-| 687 | `start-task's GH-970 location` | Points the reader to the clone-location rule, defined in start-task Step 3 under that number. |
 
-One deliberate deletion that is not a tag: line 531, `GH-1064 moved the record from caller prose into the script. ` is a history sentence with the tag as its subject, not a rule. It is kept verbatim in the Provenance row for the *Batch issue protocol* section (`GH-1064 (moved the record from caller prose into the script)`). The next sentence, `The script owns the batch record...`, carries the rule and is untouched.
+Edits that are not pure tag deletions, all named so the diff review can check them:
 
-Other words removed together with a tag, each part of the reference and not rule text: `A.1`/`A.3`/`A.4` (after GH-534), `D5` (after #854), `delivery 1` (after GH-1108), `class` (after #510), `pattern` (after GH-985), and the connector `per` (before GH-1127 on line 587).
+- Lines 52, 413, 444: three in-file anchor rewrites (slug follows the heading).
+- Line 322: `GH-1470 also names the **conflict hubs**` → `It also names the **conflict hubs**`. The tag was the sentence's subject; one pronoun repairs the grammar and the rule is unchanged. If the operator prefers no pronoun added, the alternative is to keep `GH-1470` there as a third inline tag.
+- Line 52: `(GH-1576 stands: without the flag ...` → `(without the flag ...`. The removed words are the tag and `stands`; the rule clause is intact.
+- Line 531: `GH-1064 moved the record from caller prose into the script. ` is a history sentence, not a rule, and is kept in the `Batch issue protocol` row. The next sentence, `The script owns the batch record...`, carries the rule and is untouched.
+- Words removed together with a tag, each part of the reference: `A.1`/`A.3`/`A.4` (after GH-534), `D5` (after #854), `delivery 1` (after GH-1108), `class` (after #510), `pattern` (after GH-985), the connector `per` (before GH-1127, line 587), and the dash before `GH-1064` on line 454.
+- Mixed lines keep their non-citation content: the decisions path on line 249, `C` on line 400, and the timing rationale after `#854 D5:` on line 406.
 
 ## Ordered implementation list
 
-1. Apply the recipe to `SKILL.md` (78 edits; recipe `strip_tags.py` is kept with the evidence). Append a blank line and the generated `## Provenance` section. Verify: the edit tool refuses any edit that does not match exactly once.
-2. `wordcheck.py` before/after: word-level diff per changed line after removing tags and the closed list above. Verify: `fail=0`, and the only inserted text is the two anchor fixes.
-3. `provcheck.py` before/after: every tag in the original, per original section, is in that section's Provenance row. Verify: `missing=[]`.
-4. Count check: tags outside `TESTS-RESULTS/` paths in the body go from 88 to 5 (regex matches 92 → 9 including the 4 evidence paths, which are unchanged).
-5. Line 318 (`When presenting the forecast for a batch of three or more PRs, remind the operator once ...`) is byte-identical. Verify: `diff <(git show origin/development:skills/2-daily/merge-cleanup/SKILL.md | sed -n 318p) <(sed -n 318p skills/2-daily/merge-cleanup/SKILL.md)` is empty. The body keeps its line count, so line numbers up to the new section do not move.
-6. Anchor check: every `](#...)` link in SKILL.md resolves to a heading slug in the file; the three cross-skill anchors still resolve.
-7. Suites: `bash test/gh436-merge-cleanup.sh`, `bash test/path-integrity.sh`, every `test/gh620*.sh` and `test/gh589*.sh`. Run on the approved commit in a disposable full clone if they mutate (GH-177 guard needs unsandboxed runs).
-8. Docs gate route: ask the classifier for the changed path; expect the classified (protected Markdown) route, and run what it names.
-9. Smoke (GH-1088, doc-only): read the changed SKILL.md from the consumer entry point `/merge-cleanup` (the skill load path, via a flat read of the same file), confirm the script's `(GH-1066 section)` message finds a heading, and run `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --help` to confirm nothing else moved. Adjacent path: the in-file anchors and the three cross-skill anchors resolve.
-10. Record the manual check under `TESTS-RESULTS/2026-11-28+GH-1690/` with the recipe and checkers, command outputs and base SHA. No new test or registry entry.
+1. Apply the 81 edits to `SKILL.md` and append a blank line and the generated `## Provenance` section. Verify: each edit must match its line exactly once (the recipe refuses otherwise).
+2. `check.py <base> <candidate>` (fail-closed, kept with the evidence): (a) extract the base with `git show origin/development:<path>`; refuse a failed call, empty output, or output that lacks the forecast reminder on line 318; (b) audit every edit: `difflib` must show only deletions of a tag, a tag-attached word or connecting punctuation, except the named substitutions above; (c) replay the edits on the base and require the candidate body to be byte-identical to the result; (d) line 318 byte-identical; (e) report tag counts. Verify: exit 0.
+3. `provcheck.py <base> <candidate>`: every tag in the base body (outside `TESTS-RESULTS/` paths, with those paths' issue numbers mapped too), grouped by the convention above, is in its section's Provenance row. Verify: `missing=[]`.
+4. Count check, printed by `check.py`: tags outside `TESTS-RESULTS/` paths in the body go from 88 to 2 (regex matches 92 → 6, including the 4 unchanged evidence paths).
+5. Anchor check: every `](#...)` link in SKILL.md resolves to a heading slug in the file; the three cross-skill anchors still resolve.
+6. Suites: `bash test/gh436-merge-cleanup.sh`, `bash test/path-integrity.sh`, every `test/gh620*.sh` and `test/gh589*.sh`, in a disposable full clone (GH-177 guard needs unsandboxed runs), on the committed candidate.
+7. Qualification (route=full, tier 3): after the candidate is committed, in a separate disposable full clone of the exact commit with the same attempt context, run `ci-local.sh --fast` and push the task branch from that clone so its installed hook runs `./validate.sh` once. The hook's receipt, exact SHA and result are retained in the manual-check record. Final relay QA and the PR belong to the parent.
+8. Smoke (GH-1088, doc-only): read the changed SKILL.md from its consumer entry point (the skill load path, a flat read of the same file), find the heading the driver message names (`(GH-1066 section)`), and run `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --help` as adjacent sanity evidence that no script moved.
+9. Record the manual check under `TESTS-RESULTS/2026-11-28+GH-1690/` with `provenance.jsonl` (commands, base and candidate SHAs, results), the recipe and the checkers. No new test or registry entry.
 
-## Falsifiable checks (what rejects an unfixed or wrongly fixed candidate)
+## Falsifiable checks (what rejects an unchanged or wrongly changed candidate)
 
-- Unchanged file: count check reads 88, not 5 → fail. A file that dropped tags without the table: `provcheck` reports `missing=[...]` → fail. A file that also reworded a rule: `wordcheck` reports `FAIL L<n>` with both lines → fail. A file that broke the anchors: anchor check lists the dead link → fail.
-- Red control: run `wordcheck.py` once with one changed word planted on a copy (for example `never` → `always` on a line) and show it fails; run `provcheck.py` once on a copy with one Provenance row deleted and show it fails. Both are recorded in the manual check.
+- Unchanged file: count check reads 88, and replay differs. File that dropped tags without the table: `provcheck` reports `missing=[...]`. File with any extra mutation, including one that only strips the dashes from `--no-auto-sweep` or changes the line-318 reminder: replay is not byte-identical and `check.py` exits 1. File whose base cannot be extracted: `check.py` exits 1 before comparing.
+- Red controls, run once and recorded in the manual check: (1) candidate whose only extra change removes the dashes from `--no-auto-sweep` on line 569 → `FAIL candidate body differs`; (2) candidate with `once` → `twice` on line 318 → fails; (3) `check.py` with a nonexistent base ref → `FAIL cannot extract base`; (4) candidate with one Provenance row deleted → `provcheck` `missing=[...]`. All four were run on scratch copies on 2026-11-28 and failed as expected.
+- Human diff review: the 81 reviewed edits (line, old, new) are printed in the manual-check record so a reader can check each old/new pair directly.
 
 ## Risks
 
 - A reader of an old link to a tagged heading anchor lands at the top of the file. Only in-repo links were found (all fixed); external links are untraced and low value.
 - The Provenance table lists some issues the section only touches. Accepted: the table maps each section to every issue tagged in it.
+- Line 322 gains the word `It`. Disclosed above, with the alternative.
+
+## Parked (separate disposition; not part of this issue)
+
+- `SKILL.md:189` says `every mode` while the targeted retirement exception at lines 139–145 and early returns in `merge_cleanup.py:3013-3024` say otherwise (Codex round 1 whole-file sweep).
+- `SKILL.md:617` omits `; a clean sweep records what ran` that `batch_record.py:40` emits (template drift).
 
 ## Preflight Bet Check (Solution-Fit)
 
@@ -118,4 +130,5 @@ Rated 40/15/50/85 (pri/sev/appeal/effort). Severity 15: no behaviour or data ris
 
 ## Plan QA
 
-Pending: Codex relay review, cap 3 rounds. Receipt path and verdict are recorded here after the review.
+- Round 1 (Codex, `relay-system/2026-11-28/gh1690-plan-qa.md`): FAIL. Findings: [Blocker] five inline exceptions vs Acceptance; [Blocker] word check not fail-closed; [Should] grouping and quote boundary; [Should] qualification route; [Pass] consumers, anchors, line 531; [Nit] line count. All dispositioned in the relay thread; this revision implements them.
+- Round 2: pending. Receipt path and verdict are recorded here after the review.
