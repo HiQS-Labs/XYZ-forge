@@ -1,8 +1,8 @@
 ---
 title: "GH-1585 — laser-focus skill (lock target, mandatory ledger gate, 100% goal breakdown, client/PO triage; retires /finish-line)"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-11-23
-updated: 2026-11-23
+updated: 2026-11-28
 owner: noelsaw1
 goal: "Land skills/2-daily/laser-focus/SKILL.md plus its index row and the /finish-line retirement as a ready PR into development."
 gh_issue: 1585
