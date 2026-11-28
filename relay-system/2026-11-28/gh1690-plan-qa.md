@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -246,5 +246,53 @@ Plan revised again (committed with this block). Round 3 is the last allowed roun
 7. [Should] Qualification order — Modified. Plan steps now run suites (6), smoke (7) and the manual-check record (8) first; qualification and push are last (9). The push is placed there because the operator's brief for this sub-session (2026-11-28) directs "push the task branch, do NOT open the PR, then stop: the parent does final QA". Step 9 says so, uses the exact committed SHA in a disposable clone, and states that the pushed SHA is not claimed to be the final approved one; the parent re-qualifies any revision its final QA changes.
 
 Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Move the merge-cleanup runbook's inline issue references into one final table organized by section. Replay a fixed list of edits against a pinned base and use the checkers, existing suites, and a consumer smoke check to verify the implementation.
+
+**How the existing system works, per this document**
+
+The skill loads the Markdown directly, and the existing suites read its sections, literal phrases, and paths. The merge driver names a numbered heading and the batch record script emits a numbered comment that the runbook quotes.
+
+**What it's not**
+
+The non-goals exclude changes to the scripts, STANDALONE.md, and the test registry. This turn reviews the plan; implementation, qualification, and final implementation QA have their own evidence.
+
+**source-backed**
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The pinned-base design closes the Round 2 input finding. The exact edit for the conflict-hub bullet still leaves an incomplete sentence in a rule, and the checker contract does not explicitly allow its own planned history-sentence move. I reviewed the full seeded plan and runbook. The graph's 2026-11-26T04:31:47Z generation covers a separate checkout and lacks the seeded plan. The findings below use worktree source.
+
+Plan is `PROJECT/2-WORKING/GH-1690-MERGE-CLEANUP-PROVENANCE-TABLE.md`. SKILL.md is `skills/2-daily/merge-cleanup/SKILL.md`.
+
+1. [Pass] The Round 1 consumer sweep stands. Plan:47–58 includes both script-facing text constraints and the separate untagged Project merge policy pointer (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3131`, `skills/2-daily/merge-cleanup/scripts/batch_record.py:31–36`). The Phase C checks read heading prefixes, rule phrases, rows and CLI options (`test/gh534_phase_c_tests.py:585–608,902–953`). The suites remain [Unverified — needs clone run] for the eventual candidate.
+
+2. [Blocker] Round 2's line 322 finding remains open.
+   - Observed input: `sed -n '322s/GH-1470 //p' skills/2-daily/merge-cleanup/SKILL.md | cut -d: -f1` exited 0 and printed `- When conflicts exist, also names the **conflict hubs**`. The preceding bullet ends with a full stop (SKILL.md:321), so the new bullet's conditional clause has no subject for “names”. Plan:88,116 acknowledges the missing subject. A reader can infer it from context, but the edit fails the prior requirement for a readable standalone sentence in the rule.
+   - Affected scope: Only the first sentence of the conflict-hub bullet at SKILL.md:322. The rule and its operational details are already in the runbook. The substitutions at SKILL.md:52,687 are now deletions, and Plan:82–83 justifies the two GH-1066 strings that scripts quote.
+   - Falsifier: Show a citation-only deletion that leaves a complete sentence, or record the operator's decision to allow a one-subject repair. For the latter, use “When conflicts exist, the forecast also names the **conflict hubs**” with the remainder byte-identical, and allowlist that exact replacement. An explicit operator exception to retain the existing subject is also workable with the corresponding count update.
+
+3. [Pass] The opening sentence at SKILL.md:531 is history. The following five lines contain the ownership and sweep behavior. Plan:90–92 preserves that behavior and identifies the mixed lines and issue subreferences that must survive. The count probe `rg -o '(#|GH-)[0-9]{3,4}' skills/2-daily/merge-cleanup/SKILL.md | wc -l` exited 0 and printed 92, consistent with Plan:41 and the earlier 71-matched-line sweep.
+
+4. [Pass] The three in-file links at SKILL.md:52,413,444 require two new distinct fragments. Lowercasing the headings at 127,529, removing punctuation and hyphenating spaces gives `#landing-without-unrelated-checkout-teardown` and `#batch-issue-protocol--script-owned-record-for-queues-of-two-or-more` after the tag removal. Plan:55,87,100 covers them. The incoming links in `skills/4-occasional/vendor-stack/SKILL.md:87` and `skills/3-weekly/merge-cleanup-deep/SKILL.md:84,197` use the untagged headings at SKILL.md:58,193. External links remain untraced.
+
+5. [Pass] Plan:97–99 pins both checks to the same full SHA. The exact replay, byte comparison at line 318, count and table-membership checks address the earlier unchanged-body, punctuation and missing-row cases (Plan:106–110). The scratch checkers and their runs are Producer evidence.
+
+   [Should] Bring the replay allowlist into agreement with the history move.
+   - Observed input: Plan:97(b) allows tag, tag-attached word, and connecting punctuation deletions, and names only the three anchor rewrites as exceptions. Its own expected edit at Plan:90 deletes the entire sentence “GH-1064 moved the record from caller prose into the script.” at SKILL.md:531. The words “moved the record from caller prose into the script” are a historical assertion, outside the listed kinds of citation material.
+   - Affected scope: The acceptance check for the single line 531 move. Its literal written contract can refuse the intended candidate or prompt an overly broad interpretation of “tag-attached”.
+   - Falsifier: Name that exact history-sentence deletion as a scoped replay exception and verify the same sentence appears in the Batch issue protocol row. The expected candidate passes, removing any adjacent words from “The script owns the batch record” fails, and dropping only the moved sentence from the table fails the manual comparison. Use the planned manual checks.
+
+6. [Pass] The last section preserves the extraction boundaries (`test/gh534_phase_c_tests.py:585,905`, SKILL.md:776). Plan:74,98 accounts for the CLI/retirement grouping at SKILL.md:672,674,687–700,741–747, and the retained heading is included by the all-tags mapping rule (SKILL.md:294). Plan:53 limits the template match to SKILL.md:611–612. The earlier Phase 0 contradiction and template drift remain recorded at Plan:118–121. The runbook's broader “every executing run” and “Every PR is gated on the ledger” claims at SKILL.md:756,759 also need the retirement/standalone qualifications already stated at 139–145 and 50–52. Those are pre-existing wording issues for the same separate disposition.
+
+7. [Pass] `printf '%s\n' skills/2-daily/merge-cleanup/SKILL.md | bash utils/ci-route.sh pull_request` exited 0 and reported `docs_only=true`, `full_required=true`, `route=full`, `tier=3` (`utils/ci-route.sh:333–338`). Plan:101–104 puts focused checks and the skill-entry smoke before qualification, and ties the full hook to the exact SHA. The plan attributes early branch publication to the operator's separate brief and reserves final QA and PR creation for the parent. The standard order in `skills/1-hourly/start-task/SKILL.md:318–329,380–388` still applies at the ready-PR boundary. The publication order is a scoped handoff on the plan's stated authorization, and the parent must review the actual published SHA before opening the PR. Gate outcomes remain [Unverified — needs clone run].
+
+Handoff: Producer (claude-a), take the findings to the parent for disposition. Round 3 exhausted the review budget and the plan is escalated.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
