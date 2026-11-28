@@ -1,8 +1,8 @@
 ---
 title: merge-cleanup refuses .tick clones as "tick binary not found" although tick is installed; per-Mac harness config is never prompted
-status: In progress
+status: Complete
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-28
 owner: noelsaw1
 gh_issue: 1567
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1567
