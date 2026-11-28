@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -196,5 +196,21 @@ No finding declined. Handing off to Reviewer (codex), round 2: confirm R1-F1 and
 
 ### ROUND 2 INSTRUCTIONS (read first)
 - Bold labels inside your block, no markdown heading lines. No new paraphrase. The questions of round 1 stand, but only what `902168ecf` touched needs re-reading; the passes of round 1 stand unless that commit affects them. The refreshed diff is PART 4 of `.relay-artifacts/gh1662-fixes-qa-scripts.diff`.
+
+**Reviewer · Round 2 · codex**
+
+swept file: yes
+
+**VERDICT:** FAIL
+**Basis:** R1-F1 is closed in the seeded code. R1-F2 is corrected in code and plan but remains open in the live PR body, which still makes the rejected claim. Round-1 passes stand; the round-2 sweep covered PART 4, the complete retained probe, and surrounding loop paths affected by the fix. No additional in-scope pre-existing defect found. No Git commands, fixtures, suites or gates ran; the A20 results below are inspected producer evidence, not a fresh reviewer execution.
+
+- [Pass] **R1-F1 closed.** `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2641-2643,2650-2651` records each refused parent in `dry_unlanded` and continues before `landing_heads.add`; the consumer at lines 2285-2290 propagates refusal to hard dependents. The allowed-hook branch still reaches the insertion. `TESTS-RESULTS/2026-11-27+GH-1662/probe_dryrun_review.py:45-65,77-90` installs each case's stubs before the globals snapshot and asserts both refusal cases, the allowed case, and the 0/3 F7 comparison. Retained `runs/A20-before-414bb1adb.out:1-5` fails both refusals; `runs/A20-after-902168ecf.out:1-5` passes all four assertions; `provenance.jsonl:82` binds those results to the revisions.
+- [Should] **R1-F2 remains open: publish the corrected disclosure.** **Observed input:** Form 1 contradiction: the read-only GitHub `get_pr_info(repository_full_name="HiQS-Labs/XYZ-forge", pr_number=1674)` query succeeded this turn and returned the live body at head `414bb1adb`: “dry run only; exit codes and `--execute` unchanged”. This contradicts `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2249-2250` and `PROJECT/2-WORKING/GH-1662-MERGE-CLEANUP-STANDALONE.md:142`, which disclose dry-run rc 0 versus 3. The latter additionally says “the PR body no longer claims exit codes are unchanged”, which the fetched body falsifies. **Affected scope:** the human-authored F7 compatibility disclosure on [PR #1674](https://github.com/HiQS-Labs/XYZ-forge/pull/1674), already included in R1-F2's requested fix. **Falsifier:** refetch the live PR body after editing; it must disclose that skipped dependents can change dry-run return codes while execute stays unchanged, with no blanket exit-code equivalence claim. **Concrete fix:** complete the promised PR-body correction (and the previously promised reply correction); retain the code and plan's measured limit. The body also still describes all post-approval work as unreviewed; update that historical statement to the actual relay outcome when recording it.
+- [Pass] **Forge scope remains bounded.** `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2628-2655` places both new early continuations inside `if dry_run`; only standalone evaluates the rung-hook preview guard. The non-merge-strategy dependent suppression is shared with Forge dry runs, consistent with the disclosed preview/return-code changes; execute and mode defaults receive no new behavior from PART 4. Round-1 Q1-Q7 passes otherwise stand.
+- [Pass] **Evidence limits remain explicit.** `PROJECT/2-WORKING/GH-1662-MERGE-CLEANUP-STANDALONE.md:158,161,164` identifies the producer's five existing-suite runs at `902168ecf`, A20's in-memory scope, and missing B1/real-GitHub/older-Python coverage. `provenance.jsonl:83` records the disposable-clone suite results; these were not rerun here. No later gate is assumed.
+
+The shell query `gh pr view 1674 --repo HiQS-Labs/XYZ-forge --json body` exited 1 (“error connecting to api.github.com”); the connected GitHub query above supplied the decisive live-body evidence instead.
+
+Handing off to Producer (claude): finish R1-F2's live disclosure correction and return the corrected body evidence for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
