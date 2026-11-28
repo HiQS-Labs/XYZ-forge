@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -104,5 +104,84 @@ Output: graded findings (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`) with `file:lin
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+Basis: Two supported Should findings: the reconciled dry-run block can preview a stacked child after saying its parent cannot land, and F7's “exit codes unchanged” claim is false for a skipped dependent. Reviewed the changed files in their surrounding implementation, including pre-existing paths touched by these changes; no additional in-scope pre-existing defects found beyond the preview interaction below. No Git commands, executable fixtures, suites, or gates ran. The probes below replace external effects in memory; they establish control flow, not GitHub integration.
+
+Paths below abbreviated as `S = skills/2-daily/merge-cleanup/scripts`, `E = TESTS-RESULTS/2026-11-27+GH-1662`, `P = PROJECT/2-WORKING/GH-1662-MERGE-CLEANUP-STANDALONE.md`.
+
+- [Should] **R1-F1 — do not register a refused rung parent as a predicted landing.** `S/merge_cleanup.py:2634-2647` says a standalone parent cannot land without a proven hook, then unconditionally inserts its head into `landing_heads`. The child consumes that entry at `S/merge_cleanup.py:2318-2323` and reaches “Would merge” at line 2628. Execute instead stops on the parent at lines 2685-2710.
+  **Observed input:** Form 1: parent #1, same-repository head `parent`, base `main`, GitHub `CONFLICTING`, local merge clean, checks green, strategy `merge`, standalone with missing installer; child #2, base `parent`, hard dependency #1, locally clean and green. The exact non-mutating command below exited **0** and printed both “that push would be refused (missing installer); --execute would stop before landing it” and “[DRY RUN] Would merge PR #2 via `gh pr merge 2 --merge`”; `rung candidate_rc 0`.
+  **Affected scope:** dry-run queues with a stacked/hard dependent of a parent whose local-merge preview explicitly predicts refusal; the sibling non-merge-strategy stop at lines 2642-2644 has the same unconditional insertion.
+  **Falsifier:** on this input, the child must be reported blocked/not landing, with no child “Would merge”; with an allowed hook and otherwise identical merge-policy parent, retain the conditional child preview.
+  **Concrete fix:** record these explicitly unlandable parents in the existing dry-run outcome map and continue before inserting their heads, so hard dependents inherit the refusal. Keep execute unchanged. Extend the existing manual evidence with this queue, without a new suite.
+
+- [Should] **R1-F2 — correct the F7 compatibility claim.** `P:134` and `S/merge_cleanup.py:2247-2248` say exit codes are unchanged, but the new early skip at lines 2283-2288 bypasses the child's simulation and its previous return-2/return-3 paths. This is a reasonable consequence of no longer attempting blocked PRs; it must be disclosed rather than described as output-only.
+  **Observed input:** Form 1: #1 has failing checks; #2 explicitly depends on #1, targets `main`, and has a conflicting landing on `file.txt`. The command below exited **0**; current code printed `f7 candidate_rc 0`, while the same function with only the F7 skip/continue additions removed in memory printed `f7 without_F7_rc 3` and “PR #2: HANDOFF” / “1 PR(s) did not land”. No source file was altered.
+  **Affected scope:** dry runs whose failing-checks dependent previously reached a handoff or hard-stop path; both Forge and standalone share the early skip.
+  **Falsifier:** run the same stubbed input before and after F7: identical return codes would falsify this finding. The observed codes are 3 and 0.
+  **Concrete fix:** retain the sensible dependency skip, replace the blanket exit-code claim in code/plan and any PR-body equivalent with the measured limit, and record the before/after control in existing manual evidence. No execute behavior change requested.
+
+- [Pass] **Q1 — stacked rule and callers.** `S/toposort_prs.py:113-130` excludes fork heads as parents, skips only stacked inference when the child's base equals integration, and retains explicit edges from lines 97-111. Thus a same-repo feature stack retains its edge; a promotion does not become the parent of ordinary integration-targeted PRs; a fork head named like integration does not become a parent; an open same-repo head matching integration still does not turn an integration-targeted PR into a stacked child. All four main-path expressions pass `args.integration_branch`: `S/merge_cleanup.py:3093,3137,3291,3310`; `effective_sequence` forwards it at line 809. The `None` default deliberately retains conservative old inference, not the promotion fix: acceptable for compatibility callers/bare CLI as disclosed in `E/run_controls.py:616-632`; production orchestrator paths do not omit it.
+
+- [Pass] **Q2 — landing-tree guard.** `S/merge_cleanup.py:2353-2374,2517-2539` checks every clean simulated landing reaching the ledger-skip point, including a refreshed clone after repair; standalone conflicts hand off before any ledger skip. A previously landed marker is included in the next current-base clone, and a PR adding one is caught on its own simulated landing. Refusal sets `keep_workdir=True` and returns 2 (2535-2536); the finally block retains it (2857-2872). Historical A18 in `E/provenance.jsonl:51` records dry/execute rc 2 and unchanged origin; not re-run here. No guard bypass found in this sequential path.
+
+- [Pass] **Q3 — B1 insertion itself is conditional and after handoff/budget checks.** `S/merge_cleanup.py:2425-2457` continues for exhausted budget and handoff before the added insertion. A non-handoff B1 dry preview records a same-repository head only; its text explicitly conditions landing on repair/checks/re-pin. It does not register a known handed-off parent. Runtime B1 coverage remains **unverified**, honestly disclosed at `P:131,155`.
+
+- [Pass] **Q4/Q5 — execute isolation and Forge rung reconciliation, subject to R1-F1/F2.** F7 writes only `dry_unlanded`, and its consumer is guarded by `dry_run` (`S/merge_cleanup.py:2283,2578-2589`); execute's checks handling remains separate. This map does not feed the separately built/stored merge-tree forecast (`S/merge_cleanup.py:3285-3296`). The combined artifact's PART 3 shows the Forge rung message retained verbatim; only standalone invokes the extra preview gate check (`S/merge_cleanup.py:2631-2641`). Its execute reconcile forwards the GH-1656 exact rung commit at lines 2733-2738. Existing-suite compatibility is supported by the producer's recorded A13 results, not a fresh reviewer run. Blanket output/return-code equivalence is rejected by R1-F2.
+
+- [Pass] **Q6 — A16 now discriminates the individual guards.** `E/run_controls.py:468,518-523` contrasts the shared-branch case under the fork-only mutant; lines 501-505 separately discriminate retarget protection; lines 511-516 explicitly remove both sorter guards for the fork-main end-to-end case. This does not pretend the double mutant isolates either guard. `E/provenance.jsonl:49,54` preserves the failed row at 0a4ee7dca and passing rework at d2ddfdf15; the latter notes the overlap. `P:135,155` names the control correction and missing B1/real-GitHub coverage. The plan's “three call sites” at line 129 is imprecise (four expressions including the two effective-sequence callers), but no production caller is missing. The PR body's current text was not fetched in this turn; its completeness is **unverified**, and R1-F2 requires checking it.
+
+- [Pass] **Q7 — policy examples; exact equality is a stricter manual precondition.** `skills/2-daily/merge-cleanup/STANDALONE.md:41` gives object-valued qualification examples matching `S/merge_cleanup.py:487-499`, including the sweep-command prohibition with `none`. The equality command at runbook line 65 does establish neither ahead nor behind after successful fetch. It is intentionally stricter than the script's readiness test: `S/scan_clones.py:1471-1488` permits a clean, behind primary that can fast-forward. Do not describe the runbook precondition as an exact copy of the script's acceptance predicate; it is safe and conservative.
+
+Probe command retained inline because scratch is discarded. It stubs Git/GitHub/clone/cleanup effects and runs only the production Python loop in memory. Shell exit **0**; decisive outputs are quoted in R1-F1/F2.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY'
+import ast, sys
+from pathlib import Path
+from types import SimpleNamespace as NS
+sys.path.insert(0, 'skills/2-daily/merge-cleanup/scripts')
+import merge_cleanup as m
+m.resolve_merge_policy = lambda *a: dict(strategy='merge', preserve_commit_history=True, source='probe', qualification=None)
+m.check_merge_capability = lambda *a: None
+m.origin_url = lambda *a: 'probe'
+m.tempfile = NS(mkdtemp=lambda **kw: str(Path('.relay-scratch/tmp').resolve()))
+m._remove_own_scratch = lambda *a, **kw: False
+m.standalone_overlay_found = lambda *a: []
+m.gate_unwired_reason = lambda *a: 'missing installer'
+m._await_mergeable = lambda n, info, *a: info
+m.ledger_merge.extract_conflict_set = lambda *a: (True, {'file.txt'}, '')
+args = NS(integration_branch='main', strategy=None, standalone=True, resume=False)
+src = Path(m.__file__).read_text()
+f = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == '_land_prs_loop')
+old = ast.get_source_segment(src, f)
+a = old.index('            dry_blocked =')
+b = old.index('            # E + GH-623:', a)
+old = old[:a] + old[b:]
+a = old.index('                if checks == "failing":  # pending is not final:')
+b = old.index('            elif checks != "ok":', a)
+old = old[:a] + old[b:]
+for case in ('rung', 'f7'):
+    prs = [dict(number=1, headRefName='parent', baseRefName='main', isCrossRepository=False, _hard_deps=[]),
+           dict(number=2, headRefName='child', baseRefName='parent' if case == 'rung' else 'main', isCrossRepository=False, _hard_deps=[1])]
+    m.refresh_pr_with_retry = lambda n, *a: dict(prs[n-1], state='OPEN', headRefOid='a'*40, mergeable='CONFLICTING' if case == 'rung' and n == 1 else 'MERGEABLE')
+    m.prepare_landing_clone = lambda info, *a, **kw: dict(clone=Path('.relay-scratch/tmp'), merge_rc=int(case == 'f7' and info['number'] == 2), error='')
+    m.checks_state = lambda n, *a: ('failing', 'ci') if case == 'f7' and n == 1 else ('ok', 'green')
+    print(case, 'candidate_rc', m._land_prs_loop(prs, Path('.'), args, True))
+    if case == 'f7':
+        ns = dict(vars(m))
+        exec(old, ns)
+        print(case, 'without_F7_rc', ns['_land_prs_loop'](prs, Path('.'), args, True))
+PY
+```
+
+Handing off to Producer (claude): disposition R1-F1 and R1-F2, repair the preview and evidence wording, and return the updated artifact/evidence for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
