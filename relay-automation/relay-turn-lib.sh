@@ -719,6 +719,51 @@ _rtl_sig() {  # <path> — content signature of a file/dir, or "ABSENT". Used to
   fi
 }
 
+_rtl_seed_directory() (  # <worktree> <repo-relative directory>
+  local entry="$2" src="$RTL_ROOT/$2" worktree parent dest
+  case "/$entry/" in
+    */../*|*/./*|*//*)
+      printf 'rtl_worktree_begin: refusing invalid directory seed path %s\n' "$entry" >&2
+      return 1 ;;
+  esac
+  [[ "$src" == /* ]] || src="$PWD/$src"
+  cd -P -- "$1" >/dev/null || return 1
+  worktree="$PWD"
+  [[ "$worktree" == /* && "$worktree" != / ]] || return 1
+
+  # Check each parent physically before creating anything beneath it.
+  while [[ "$entry" == */* ]]; do
+    parent="./${entry%%/*}"
+    if [[ ! -e "$parent" && ! -L "$parent" ]]; then
+      mkdir "$parent" || return 1
+    fi
+    cd -P -- "$parent" >/dev/null || return 1
+    case "$PWD" in
+      "$worktree"|"$worktree"/*) ;;
+      *)
+        printf 'rtl_worktree_begin: directory seed parent resolves outside the worktree for %s\n' "$2" >&2
+        return 1 ;;
+    esac
+    entry="${entry#*/}"
+  done
+  # Keep the linked worktree's Git pointer intact, including on case-insensitive filesystems.
+  if [[ "$PWD" == "$worktree" && "$entry" == .[gG][iI][tT] ]]; then
+    printf 'rtl_worktree_begin: refusing directory seed over worktree Git metadata\n' >&2
+    return 1
+  fi
+
+  # Clear the checkout copy so cp neither nests the source nor keeps retired children.
+  # With no trailing slash, rm unlinks a leaf symlink without following it.
+  dest="$PWD/$entry"
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    if ! rm -rf -- "$dest" || [[ -e "$dest" || -L "$dest" ]]; then
+      printf 'rtl_worktree_begin: cannot clear checkout directory seed %s\n' "$2" >&2
+      return 1
+    fi
+  fi
+  cp -R "$src" "$dest"
+)
+
 rtl_worktree_begin() {
   # Create the worktree, seed the CURRENT working-tree allowlist into it (the HEAD checkout may be
   # stale, e.g. an uncommitted relay file), and echo the worktree path. Returns non-zero on failure
@@ -779,7 +824,18 @@ rtl_worktree_begin() {
       rtl_trace "rtl_worktree_begin: SKIP (archive-absolute) $a"
       continue
     fi
-    if [[ -e "$RTL_ROOT/$a" ]]; then
+    if [[ -d "$RTL_ROOT/$a" && ! -L "$RTL_ROOT/$a" ]]; then
+      if ! _rtl_seed_directory "$wt" "$a"; then
+        printf 'rtl_worktree_begin: directory seed failed for %s\n' "$a" >&2
+        if ! git -C "$RTL_ROOT" worktree remove --force "$wt" >/dev/null; then
+          printf 'rtl_worktree_begin: git worktree remove failed for %s; left in place\n' "$wt" >&2
+        elif [[ -f "$RTL_ROOT/utils/py/workspace_manager.py" ]]; then
+          python3 "$RTL_ROOT/utils/py/workspace_manager.py" deregister --repo "$RTL_ROOT" --path "$wt" >/dev/null 2>&1 || true
+        fi
+        return 1
+      fi
+      rtl_trace "rtl_worktree_begin: SEED $a"
+    elif [[ -e "$RTL_ROOT/$a" ]]; then
       mkdir -p "$wt/$(dirname "$a")"
       cp -R "$RTL_ROOT/$a" "$wt/$a"
       rtl_trace "rtl_worktree_begin: SEED $a"
@@ -1064,7 +1120,7 @@ rtl_turn_prompt() {  # <agent> <relay_file> <task> <allow_csv> [peer]
     # --to target; tick refuses it too (src/scope.js). Reviewer-only: a builder never closes the relay,
     # and test/gh505 case G pins that the builder prompt never mentions Approved.
     handoff="if you set STATUS: Approved or Closed, close the token with: done ${task} --agent ${agent} (never release --to done — done is a verb, not an agent); otherwise ${handoff}"
-    role_note=' You are the REVIEWER this turn: do NOT edit or create any artifact or source file; the relay file is the only tracked file you may change. You MAY run narrow, non-mutating probes and queries against the seeded artifact to measure a claim. Put probe output and temp files under .relay-scratch/ or $TMPDIR, never elsewhere in the tree: export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"; mkdir -p "$TMPDIR". Scratch is discarded after your turn, so quote the command, exit status and decisive output in the finding itself. Do NOT run validate.sh, test/*.sh, pytest, or executable fixtures here, except a phase gate command that the REVIEWER steps in your relay file explicitly tell you to run (GH-1428) — those belong in a disposable full clone; a claim that can only be measured that way is graded [Unverified — needs clone run]. A gate command runs after your turn only when one is configured for this relay; do not approve on the assumption that a later gate will run. Any other change to the tree is reverted and fails your turn. When approving, hand the token off with done and set STATUS: Approved.'
+    role_note=' You are the REVIEWER this turn: do NOT edit or create any artifact or source file; the relay file is the only tracked file you may change. You MAY run narrow, non-mutating probes and queries against the seeded artifact to measure a claim. Put probe output and temp files under .relay-scratch/ or $TMPDIR, never elsewhere in the tree: export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"; mkdir -p "$TMPDIR". Scratch is discarded after your turn, so quote the command, exit status and decisive output in the finding itself. Do NOT run validate.sh, test/*.sh, pytest, or executable fixtures here, except a phase gate command that the REVIEWER steps in your relay file explicitly tell you to run (GH-1428) — those belong in a disposable full clone; a claim that can only be measured that way is graded [Unverified — needs clone run]. When a suspected runtime hazard requires an external service, multi-process concurrency, or a browser/container runtime forbidden here, do not silently drop it or guess: emit a Form 2 finding with a hop-by-hop file:line trace under Observed input:, Affected scope:, Falsifier:, and an exact Clone probe: command/script for the Producer to execute in a disposable full clone (pending probe verification until the Producer reproduces, falsifies, or keeps open/escalates an errored/unavailable probe). A gate command runs after your turn only when one is configured for this relay; do not approve on the assumption that a later gate will run. Any other change to the tree is reverted and fails your turn. When approving, hand the token off with done and set STATUS: Approved.'
   fi
   # GH-31 / #15: point the reviewer at the seeded read-only artifact (worktree-relative; it is NOT a
   # writable edit target — an edit fails the turn).
@@ -1739,8 +1795,10 @@ rtl_enforce() {  # <task> <agent> <log> <tool>
     if [[ "$_newhead" != none && "$_newhead" != "$RTL_BEFORE_HEAD" ]]; then
       local _surf _psha _csha _dl
       for _surf in relay-automation/relay-turn-lib.sh src/project.js src/events.js; do
-        _psha="$(git -C "$RTL_ROOT" rev-parse "$RTL_BEFORE_HEAD:$_surf" 2>/dev/null || true)"
-        _csha="$(git -C "$RTL_ROOT" rev-parse "$_newhead:$_surf" 2>/dev/null || true)"
+        # GH-1049: plain rev-parse can echo an unresolved rev:path on failure. Only
+        # verified object IDs are comparable; failed lookups represent absent surfaces.
+        _psha="$(git -C "$RTL_ROOT" rev-parse --verify "$RTL_BEFORE_HEAD:$_surf" 2>/dev/null)" || _psha=""
+        _csha="$(git -C "$RTL_ROOT" rev-parse --verify "$_newhead:$_surf" 2>/dev/null)" || _csha=""
         [[ "$_psha" == "$_csha" ]] && continue   # unchanged (or absent at both revs) — no drift
         _dl="$(git -C "$RTL_ROOT" diff --numstat "$RTL_BEFORE_HEAD" "$_newhead" -- "$_surf" 2>/dev/null \
                 | awk '{a+=$1+0; d+=$2+0} END{print a+d+0}')"

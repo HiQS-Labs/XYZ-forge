@@ -35,6 +35,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 DRIVER="$HERE/../utils/py/express.py"
 export EXPRESS_CANONICAL_PY="$(cd "$HERE/../utils/py" && pwd)"
 export EXPRESS_REPO="H/H" XYZ_WORK_CONNECTORS=0
+export CHANGELOG_WRITES=branch  # GH-1530: CHANGELOG exemption/append is branch-mode behaviour; off is asserted below
 WORK="$(mktemp -d /tmp/gh267-express.XXXXXX)" || { echo "FAIL: mktemp"; exit 1; }
 BIN="$WORK/bin"; GH_STATE="$WORK/gh-state"; export HOME="$WORK/home"
 mkdir -p "$BIN" "$GH_STATE" "$HOME"
@@ -121,14 +122,28 @@ printf 'twin body\n' > "$FX/relay-automation/consult.sh"
 printf 'shared runtime\n' > "$FX/relay-automation/relay-turn-lib.sh"
 printf 'kernel\n' > "$FX/src/project.js"
 printf 'readme\n' > "$FX/README.md"
-printf '.tick/\nTESTS-RESULTS/.relay-scratch/\n' > "$FX/.gitignore"
+printf '.tick/\nTESTS-RESULTS/.relay-scratch/\n__pycache__/\n' > "$FX/.gitignore"
 printf '# demo suite\n' > "$FX/test/gh999-demo.sh"
 printf '# suite that writes a stray file at run time (TOCTOU probe)\nprintf stray > stray-suite-artifact.txt\n' > "$FX/test/gh999-drift.sh"
 printf '# suite that rewrites a qualified path (content TOCTOU probe)\nprintf suite-mutated > utils/py/foo.py\n' > "$FX/test/gh999-content-drift.sh"
 printf '# suite that replaces the untracked git-metadata hook\nprintf "#!/bin/sh\\nexit 0\\n" > .git/hooks/pre-push\nchmod +x .git/hooks/pre-push\n' > "$FX/test/gh999-hook-drift.sh"
 printf '# unregistered suite\n' > "$FX/test/gh999b-unreg.sh"
+# GH-1649: the real route classifier, so skill admission is decided by the repo's own ci-route.sh.
+cp "$HERE/../utils/ci-route.sh" "$FX/utils/ci-route.sh"
 # Use the real installer contract with a tiny fixture gate. A foreign executable
 # hook must not satisfy `install.sh --check`.
+# This is a dependency stub for Express's contract, not evidence for attempt admission.
+# Actual unbooked/booked push controls are retained under GH-1399 TESTS-RESULTS.
+cp "$EXPRESS_CANONICAL_PY/gate_receipt.py" "$FX/utils/py/gate_receipt_impl.py"
+cp "$EXPRESS_CANONICAL_PY/rtl.py" "$FX/utils/py/rtl.py"
+cat > "$FX/utils/py/gate_receipt.py" <<'ADMISSION_STUB'
+import gate_receipt_impl as impl
+def attempt_admission(*args, **kwargs):
+    return {"kind": "fixture-admitted"}
+impl.attempt_admission = attempt_admission
+if __name__ == "__main__":
+    impl.main()
+ADMISSION_STUB
 cp "$HERE/../githooks/install.sh" "$FX/githooks/install.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$FX/githooks/pre-push"
 chmod +x "$FX/githooks/install.sh" "$FX/githooks/pre-push"
@@ -414,14 +429,33 @@ python3 "$DRIVER" --root "$FX" check --issue 999 --docs-only >/dev/null 2>"$ERR"
   && bad "unattested skill must refuse under --docs-only" \
   || { check_rule skill-unattested "$ERR" && ok "unattested skill refuses with rule=skill-unattested (GH-1348)" || bad "unattested skill rule wrong: $(cat "$ERR")"; }
 
-# (b) Execution-authority skill file under --docs-only refuses with rule=docs-only
+# (b) GH-1649: a docs-routed skill is admitted by ci-route, not refused by name; unattested it refuses for review
 new_task_branch
 mkdir -p "$FX/skills/2-daily/express"
 printf '# Express\nDescription here\n' > "$FX/skills/2-daily/express/SKILL.md"
 git -C "$FX" add -A && git -C "$FX" commit -qm "feat: express skill update"
 python3 "$DRIVER" --root "$FX" check --issue 999 --docs-only >/dev/null 2>"$ERR" \
-  && bad "execution authority skill must refuse under --docs-only" \
-  || { check_rule docs-only "$ERR" && ok "execution authority skill refuses with rule=docs-only (GH-1348)" || bad "execution authority skill rule wrong: $(cat "$ERR")"; }
+  && bad "unattested express skill must refuse under --docs-only" \
+  || { check_rule skill-unattested "$ERR" && ok "docs-routed express skill is admitted, unattested refuses skill-unattested (GH-1649)" || bad "express skill rule wrong: $(cat "$ERR")"; }
+
+# (b2) GH-1649: a skill that ci-route sends to the full gate refuses --docs-only and names the covering lane
+new_task_branch
+mkdir -p "$FX/skills/2-daily/merge-cleanup"
+printf '# Merge cleanup\nDescription here\n' > "$FX/skills/2-daily/merge-cleanup/SKILL.md"
+git -C "$FX" add -A && git -C "$FX" commit -qm "feat: merge-cleanup skill update"
+python3 "$DRIVER" --root "$FX" check --issue 999 --docs-only >/dev/null 2>"$ERR" \
+  && bad "full-route skill must refuse under --docs-only" \
+  || { check_rule docs-only "$ERR" && grep -q "routes to the full gate" "$ERR" && grep -q "gh436-merge-cleanup" "$ERR" \
+       && ok "full-route merge-cleanup skill refuses --docs-only, pointing at gh436 (GH-1649)" || bad "full-route skill refusal wrong: $(cat "$ERR")"; }
+
+# (b3) GH-1649: the code hotfix lane also requires the skill attestation
+new_task_branch
+mkdir -p "$FX/skills/2-daily/close-the-loop"
+printf '# Close the loop\nDescription here\n' > "$FX/skills/2-daily/close-the-loop/SKILL.md"
+git -C "$FX" add -A && git -C "$FX" commit -qm "feat: skill docs via code hotfix lane"
+python3 "$DRIVER" --root "$FX" check --issue 999 --suite test/gh999-demo.sh >/dev/null 2>"$ERR" \
+  && bad "unattested skill must refuse in the code hotfix lane" \
+  || { check_rule skill-unattested "$ERR" && ok "unattested skill refuses skill-unattested in the code hotfix lane (GH-1649)" || bad "code-lane skill rule wrong: $(cat "$ERR")"; }
 
 # (c) Non-SKILL.md file under skills/ under --docs-only refuses with rule=docs-only
 new_task_branch
@@ -526,6 +560,12 @@ TODAY="$(date +%F)"
 grep -q "## \[Unreleased\] - $TODAY" "$FX/CHANGELOG.md" && ok "CHANGELOG dated section inserted" || bad "CHANGELOG section missing"
 CH_TODAY="$(awk "/## \[Unreleased\] - $TODAY/,0" "$FX/CHANGELOG.md")"
 grep -q "GH-999" <<<"$CH_TODAY" && ok "CHANGELOG entry present" || bad "CHANGELOG entry missing"
+
+# GH-1530: under the default (off) docs leaves CHANGELOG.md untouched
+new_task_branch; rm -f "$FX/PROJECT/2-WORKING/GH-999-DEMO-HOTFIX.md"
+CL_OFF="$(shasum -a 256 "$FX/CHANGELOG.md")"
+CHANGELOG_WRITES=off python3 "$DRIVER" --root "$FX" docs --issue 999 --suite test/gh999-demo.sh --summary "demo" >/dev/null 2>"$ERR" || bad "docs (CHANGELOG_WRITES=off) failed: $(cat "$ERR")"
+[ -f "$DOC" ] && [ "$(shasum -a 256 "$FX/CHANGELOG.md")" = "$CL_OFF" ] && ok "CHANGELOG_WRITES=off: docs leaves CHANGELOG.md untouched (GH-1530)" || bad "CHANGELOG_WRITES=off still wrote CHANGELOG.md"
 
 # QA F3: a today-section WITHOUT a ### Fixed heading must not silently drop the entry
 new_task_branch

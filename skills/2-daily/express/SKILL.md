@@ -1,13 +1,14 @@
 ---
 name: express
 description: >-
-  Fast lane for explicit /express requests: critical, risk-bounded code hotfixes
-  with an existing covering suite, or small documentation text/image updates
+  Fast lane for explicit /express requests: risk-bounded code changes with an
+  existing covering registered suite, or small documentation text/image updates
   with --docs-only and the existing PDDA docs suite. Uses a fresh gated task
   clone off origin/<base>, bounded changes, an open issue, the releases
   ledger, born-complete docs, commit-bound verification, fast-forward direct
-  landing and reconciliation. Uses risk-based review for skill
-  documentation and changes to execution authority; current driver admission stays narrower. No new suites or gate runners.
+  landing and reconciliation. Every SKILL.md edit needs an attested independent
+  review in every lane; wording that widens execution authority also needs explicit
+  operator approval. No new suites or gate runners.
   Refuses unsafe surfaces, diverged branches and unqualified evidence; do not
   use for Costly or one-way-door changes.
 ---
@@ -15,7 +16,7 @@ description: >-
 # /express — bounded hotfix and documentation fast lane
 
 One motion: the update, its existing verifier, the ledger writes, the
-born-complete capture doc, the CHANGELOG entry, the landing, and the
+born-complete capture doc, the CHANGELOG entry (only under `CHANGELOG_WRITES=branch`), the landing, and the
 reconciliation — all before the operator's coffee cools. The guardrails are the
 skill; the speed is a side effect.
 
@@ -26,7 +27,7 @@ skill; the speed is a side effect.
 > **Express Discipline:**
 > 1. **Verify clone & pre-flight bounds (Phases 0–2).** Require a task clone off `origin/<base>` (the resolved integration branch; `development` in XYZ Forge) ($\le 2$ local commits, canonical pre-push gate installed via `githooks/install.sh --check`); enforce strict subsystem bounds ($\le 4$ files / $\le 150$ insertions) and hard refusals on kernel, coordination, or shared Bash surfaces.
 > 2. **Validate issue & verification lane (Phases 3–4).** Confirm the tracking issue is OPEN. Code hotfixes require an existing registered covering suite. Ordinary documentation text/images use `--docs-only`, which selects the existing registered PDDA docs suite; no critical-hotfix rationale or runtime behavior suite is required. Do not add a suite in this lane; an uncovered fix goes through `/start-task` under the host repo's own test policy (XYZ-forge: GH-831).
-> 3. **Generate born-complete docs & append changelog (Phase 5).** Scaffold capture doc in `PROJECT/2-WORKING/` with Status, Acceptance, Merge evidence, and Lessons Learned present from birth; append the entry to `CHANGELOG.md` in the same motion.
+> 3. **Generate born-complete docs & append changelog (Phase 5).** Scaffold capture doc in `PROJECT/2-WORKING/` with Status, Acceptance, Merge evidence, and Lessons Learned present from birth; append the entry to `CHANGELOG.md` in the same motion only when `CHANGELOG_WRITES=branch` (default `off` leaves `CHANGELOG.md` untouched).
 > 4. **Execute qualified gate & dial-in releases ledger (Phases 6–7).** Register roadmap issue in `releases.db` and dial into active release (`releases next`); execute the selected existing suite green, prove tree identity, and re-snapshot tree to prevent drift.
 > 5. **Direct fast-forward landing & 3-push reconciliation (Phases 8–11).** Commit qualified paths (`Closes #N`), direct push fast-forward to `origin/<base>` (`XYZ_SKIP_PREPUSH=1`), verify remote issue closure, ship release evidence, and execute clean-tree `wave_reconcile --commit`.
 >
@@ -49,7 +50,7 @@ foundational difference, and it is the only one.
 ## Documentation text and images (GH-1080)
 
 Small, reversible documentation edits may use express when the operator explicitly requests it;
-they need not be critical hotfixes. Add `--docs-only` to each step (including `resume`), or use:
+they need no runtime suite. Add `--docs-only` to each step (including `resume`), or use:
 
 ```bash
 python3 utils/py/express.py run --issue <N> --docs-only --summary "Content/link/rendering checks and outcome"
@@ -84,15 +85,25 @@ Keep the existing operator-tunable file/insertion bounds, issue traceability, cu
 repository identity checks, concurrency protection and safe fast-forward publication. Generated
 artifacts still use their canonical writers. No filename-based exemption bypasses those controls.
 
-**Driver support for skill documentation (GH-1348):** `express.py --docs-only` admits non-execution-authority
-`skills/**/SKILL.md` edits from a fresh task clone off `origin/<base>` when backed by a validated
-`relay-drive/attest@1` approval receipt (`.git/relay-attest/*.json`) proving independent cross-model
-review of `HEAD`. The skill edits must already be committed to the task branch and clean versus `HEAD`
-(uncommitted or post-review working-tree modifications refuse with `rule=skill-unattested`). Changes to
-execution-authority skills (`express`, `merge-cleanup`, `merge-cleanup-deep`, `start-marathon`,
-`marathon-cleanup`, `start-task`, `relay`, `relay-xyz`, `relay-automation`, `jog`), scripts, executables,
-or policy documents (`AGENTS.md`, `CLAUDE.md`) remain strictly refused under `--docs-only` and must
-follow the code-hotfix lane (if a covering suite exists) or the normal PR lane.
+**Driver support for skill documentation (GH-1348, GH-1649):** any `skills/**/SKILL.md` edit, in **every**
+express lane, needs a validated `relay-drive/attest@1` approval receipt (`.git/relay-attest/*.json`)
+proving independent cross-model review of `HEAD`. The skill edits must already be committed to the task
+branch and clean versus `HEAD` (uncommitted or post-review working-tree modifications refuse with
+`rule=skill-unattested`).
+
+Which suite verifies the edit comes from the repo's own route classifier, `utils/ci-route.sh`, not from a
+list of skill names. `--docs-only` admits a SKILL.md that the classifier routes as documentation and
+verifies it with the docs suite. A SKILL.md the classifier routes to the full gate (because a runtime
+suite reads it: `merge-cleanup`, and everything under `relay-xyz/` and `relay-automation/`) refuses
+`--docs-only`. Land it through the code-hotfix lane with the registered suite that covers it (for
+merge-cleanup, `--suite test/gh436-merge-cleanup.sh`) or through the normal PR lane. A classifier that is
+present but gives no verdict refuses. A host with no classifier (a vendored `.xyz/` install) admits by
+the docs rule alone. Scripts, executables and policy documents (`AGENTS.md`, `CLAUDE.md`) stay refused
+under `--docs-only`, and `WORKTREE-SAFETY.md` stays in the normal PR lane.
+
+The review receipt shows that the wording was reviewed; it is not operator approval of what the wording
+permits. A SKILL.md change that widens what an agent may merge, delete or bypass still needs the
+explicit operator approval described above, whichever lane carries it.
 
 ## Procedure
 
@@ -126,6 +137,13 @@ python3 utils/py/express.py run --issue <N> --suite test/<existing-suite>.sh --s
 # (read from HEAD, never the working tree) against it and never runs a suite or writes evidence
 # (GH-592). With no committed valid receipt it refuses BEFORE closing the issue or shipping and
 # prints the recovery recipe below.
+# GH-1576: if the closeout stopped with `gate-unwired` (the clone's pre-push stub was missing when it
+# came to commit and push), nothing was committed: the ledger ship, projections and this landing's
+# receipt are still dirty on the base branch. Run `bash githooks/install.sh`, then this same `resume`
+# command. After the repository/issue identity check (never under `--dry-run`, which only reports it
+# would publish), it publishes exactly that retained transaction (allowlisted closeout paths plus this
+# issue's valid receipt for this commit and suite) through the wiring check, never reruns the suite,
+# and then continues. Any other dirty path, another branch, or no matching receipt still refuses.
 python3 utils/py/express.py resume --issue <N> --suite test/<existing-suite>.sh [--sha <SHA>] [--base <branch>]
 
 # Recovery recipe when resume refuses. Run in a FRESH disposable full clone. Every inspection fails
@@ -134,6 +152,7 @@ python3 utils/py/express.py resume --issue <N> --suite test/<existing-suite>.sh 
 set -euo pipefail
 SHA=<SHA>; N=<N>; SUITE=test/<existing-suite>.sh; BASE=<base-branch>   # development in XYZ Forge
 git checkout "$SHA"
+bash githooks/install.sh && bash githooks/install.sh --check                                      # 0. a fresh clone has no hook: wire and prove it (GH-1576)
 git diff-index --quiet HEAD -- && [ "$(git ls-files --others --exclude-standard | wc -c)" -eq 0 ]   # 1. clean baseline
 LOG=$(mktemp -t express-recovery)                                                                 # 2. log OUTSIDE the tree
 snap(){ git rev-parse HEAD && git status --porcelain && git remote -v && git config --list --local | shasum -a 256; }
@@ -144,11 +163,14 @@ AFTER=$(snap) || { echo "identity inspection failed"; exit 1; }; printf '%s\n' "
 git checkout "$BASE" && git diff-index --quiet HEAD --                                           # 5. same helper, actual rc
 REC=$(python3 -c "import sys; sys.path.insert(0,'utils/py'); import express; print(express.write_receipt('.', '$SHA', $N, '$SUITE', $RC, base='$BASE'))")
 cp "$LOG" "$(dirname "$REC")/recovery-run.log"                                                   # 6. retain the run beside the receipt
-git add TESTS-RESULTS && git commit -m "chore(express): recovery receipt GH-$N (commit $SHA)" && git push origin "$BASE"
+git add TESTS-RESULTS && git commit -m "chore(express): recovery receipt GH-$N (commit $SHA)"
+bash githooks/install.sh --check                                                                 # 6b. no push from an unwired clone; never --no-verify (GH-1576)
+git push origin "$BASE"
 python3 utils/py/express.py resume --issue "$N" --suite "$SUITE" --sha "$SHA" --base "$BASE"                 # 7.
 ```
 
-In a vendored host (GH-1169) the recipe differs in four places: set `REPO=<owner>/<name>` (the host's slug; express's
+In a vendored host (GH-1169) the recipe differs in five places: omit the two `githooks/install.sh` lines (steps 0 and 6b;
+the host owns its hook policy, as `gate_check` does), set `REPO=<owner>/<name>` (the host's slug; express's
 default is XYZ Forge's), run the suite as `PDDA_MODE=full PDDA_ACTIVITY_LOG=/dev/null bash utils/pdda/pdda.sh run`
 instead of `bash "$SUITE"` (with `SUITE='utils/pdda/pdda.sh run'`, the receipt spelling), import express from
 `.xyz/utils/py` in step 5, and resume with
@@ -167,13 +189,14 @@ What each phase asserts (all refusals and fired runs write `.tick/express/*` —
 0. **Tree of execution** — task branch based on `origin/<base>` (the resolved base) with $\le 2$
    local commits (GH-516; $> 2$ refuses with `too-many-commits`; diverged branches
    refuse with `task-clone`), no scratch paths, and `bash githooks/install.sh --check`
-   proves the canonical pre-push stub (`gate-unwired`; hooks do not travel, GH-549).
+   proves the canonical pre-push stub (`gate-unwired`; hooks do not travel, GH-549). The closeout
+   push re-proves it immediately before pushing (GH-1576).
    Express never commits over peer work (GH-527). Hand-edits to ledger files or
    generated views are refused; only the driver's verbs may write them.
 1. **Bounds** — ≤ 4 core files / ≤ 150 insertions, single subsystem for code hotfixes (unless
    `--allow-multi-subsystem` is passed, or micro-diff tolerance applies: $\le 30$
    insertions across $\le 2$ files auto-passes, GH-516). Only the lane's OWN
-   paperwork (`CHANGELOG.md`, the current issue's capture doc resolved by
+   paperwork (`CHANGELOG.md` only under `CHANGELOG_WRITES=branch`, the current issue's capture doc resolved by
    `capture_doc_path(root, issue)`, and review transcripts under `relay-system/*.md`)
    is exempt. Every other `PROJECT/**` path and operator .md edit (README, governance, skills)
    COUNTS (a gateless merge never rewrites policy unbounded).
@@ -192,7 +215,13 @@ What each phase asserts (all refusals and fired runs write `.tick/express/*` —
    Acceptance, Merge evidence, and `## Lessons Learned (For Future Agents)`
    present from birth (highly recommended — since GH-693 the reconciler warns
    rather than refuses promotion when it is missing; fill it in anyway),
-   plus the CHANGELOG entry appended in the same motion.
+   plus the CHANGELOG entry appended in the same motion only when `CHANGELOG_WRITES=branch`
+   (resolved by `wave_reconcile.read_changelog_writes_mode`: env, then `.pdda-mode`, default
+   `off`; GH-1487/GH-1530). Under `off`/`landing` express leaves `CHANGELOG.md` untouched. The
+   post-landing changelog synthesis (`wave_reconcile`) runs only under `landing` and skips direct
+   commit landings, which is how express lands, so an express landing is not guaranteed a
+   synthesized entry; add one by hand if the change needs it only under `CHANGELOG_WRITES=branch`;
+   under `off`/`landing`, a branch must not write `CHANGELOG.md`.
 6. **Ledger** — `roadmap add` if the issue is unparked, then `manifest dial-in`
    against the active release (`releases next`) with an express reason. The
    adopted release/leaderboard projections refresh

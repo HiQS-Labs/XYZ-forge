@@ -18,7 +18,7 @@ import datetime as _dt
 # python-lane.sh caught it). Same pattern as marathon_plan.py's `_marathon_plan` import.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: E402
-from rtl import driver_lock_path, archive_lane_attempts  # noqa: E402
+from rtl import driver_lock_path, archive_lane_attempts, lane_attempt_reserve, ATTEMPT_CONTEXT_ENV  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: validated reader of relay-drive/attest@1
 
 # GH-284 Phase 2 / GH-322: hooks run on EVERY terminal path with the driver's real exit code — the
@@ -134,13 +134,23 @@ def _derive_issue_number(lane, task, brief_name):
     return None
 
 
-def lane_pr_notes(phase_id, issue, closes_issue):
+def lane_pr_notes(phase_id, issue, closes_issue, adjudication=None):
     """The lane PR body (GH-561). GH-1234: only a caller that knows this lane finishes the issue
     (Jog: one issue, one phase) may close it; a wave phase of a multi-phase umbrella only
     references it. No derivable issue leaves the body as it was."""
     notes = f"Automated marathon closeout for phase `{phase_id}` (GH-561)."
     if issue:
         notes += f"\n\nCloses #{issue}" if closes_issue else f"\n\nRefs #{issue}"
+    if adjudication:
+        # GH-1637: the reader must see that no reviewer approved this lane.
+        verdicts = ", ".join(f"{a}={v}" for a, v in sorted(adjudication.get("advisors", {}).items()))
+        excerpts = "\n\n".join(f"**{a}** (last lines of its answer):\n" + "\n".join("> " + ln for ln in x.splitlines())
+                                for a, x in sorted(adjudication.get("excerpts", {}).items()))
+        notes += ("\n\n**consult-adjudicated** (not a reviewer approval): the reviewer still had open findings at the "
+                  f"round cap; a Codex+agy consult judged them non-blocking ({verdicts}) over candidate "
+                  f"`{adjudication.get('candidate', '')[:12]}`. Both answers, in the words of the advisors, "
+                  f"also sit in the committed phase relay transcript.\n\n{excerpts}\n\n"
+                  "The lane gate passed; merge is the operator's call.")
     return notes
 
 
@@ -409,7 +419,7 @@ def runlog_find_comment_id(payload_text, marker):
             elif isinstance(entry, dict):
                 comments.append(entry)
     for comment in comments:
-        if isinstance(comment, dict) and marker in str(comment.get("body", "")):
+        if isinstance(comment, dict) and str(comment.get("body", "")).splitlines()[:1] == [marker]:
             return str(comment.get("id", ""))
     return ""
 
@@ -1001,11 +1011,11 @@ GATE_TIERS = {
     "full": {"wall_s": 1800, "cpu_s": 1200},  # ~1.9x the worst observed 957s wall / 532.5s CPU
 }
 GATE_DEFAULT_TIER = "full"
+GATE_RSS_MB_DEFAULT = 8192
 # RSS is deliberately NOT tiered and NOT changed. Measured on the crash host (Darwin 24.6, arm64):
 # setrlimit(RLIMIT_AS) and setrlimit(RLIMIT_DATA) are both REFUSED, even soft-only, so the
 # process-group RSS poll is the only layer standing between a runaway test and this host. Retuning
 # it alongside the CPU/wall tiers would confound two changes at once.
-GATE_RSS_MB_DEFAULT = 8192
 
 
 def _gate_tier():
@@ -1048,33 +1058,11 @@ GATE_RSS_UNAVAILABLE_WARNING = ("gate-guard: WARNING: RSS watchdog unavailable �
 def _gate_group_rss_mb(pgid):
     """Summed RSS of a gate process group as (mb, None), or (None, reason) when it was not read.
 
-    GH-773: this used to return -1 on an exception and 0 on an empty or refused listing, and the
-    caller folded both into "peak 0MB" with the cap unable to fire. `ps-failed` means the probe
-    itself did not work (a sandbox raises PermissionError at exec); `group-missing` means `ps`
-    worked but listed no row for the group, which the caller must tell apart from a gate that has
-    just exited."""
-    try:
-        res = subprocess.run(["ps", "-axo", "pgid=,rss="], capture_output=True, text=True,
-                             timeout=10)
-    except (OSError, subprocess.SubprocessError):
-        return None, "ps-failed"
-    if res.returncode != 0 or not res.stdout.strip():
-        return None, "ps-failed"
-    total_kb = 0
-    matched = False
-    for line in res.stdout.splitlines():
-        parts = line.split()
-        if len(parts) != 2:
-            continue
-        try:
-            if int(parts[0]) == pgid:
-                total_kb += int(parts[1])
-                matched = True
-        except ValueError:
-            continue
-    if not matched:
-        return None, "group-missing"
-    return total_kb // 1024, None
+    GH-773: delegates to proc_group.group_rss_mb (lazy-imported so minimal fixtures without
+    proc_group.py can still load marathon_drive.py) while passing this module's subprocess.run
+    so seam mocks against driver.subprocess.run continue to intercept the probe."""
+    from proc_group import group_rss_mb
+    return group_rss_mb(pgid, run=subprocess.run)
 
 
 def _gate_rss_summary(peak_mb, readable, unreadable):
@@ -1300,59 +1288,37 @@ def main():
         return re.sub(r'[^A-Za-z0-9._-]', '_', raw)
 
     def lane_attempt_gate(root_dir, raw, force, check_only=False):
-        # GH-1002: check_only=True parks an at-cap lane exactly as below but never writes — it runs
-        # before the relay-file commit so a parked fire leaves no commit; the single append stays in
-        # the later full call.
-        if get_env("LANE_ATTEMPT_COUNTED"): return 0
-        if not raw: return 0
-        max_attempts = get_env("LANE_MAX_ATTEMPTS", "2")
-        try: max_attempts = int(max_attempts)
-        except ValueError: max_attempts = 2
-
-        key = _lane_key(raw)
-        attempts_dir = os.path.join(root_dir, ".tick", "attempts")
-        if not check_only:
-            os.makedirs(attempts_dir, exist_ok=True)
-        attempts_file = os.path.join(attempts_dir, key)
-
-        # One read-only reader for the attempts file (shared with the GH-162 debug-mantra note).
-        count = debug_mantra_prior_attempts(root_dir, raw)
-
-        if force:
-            if not check_only: eprint(f"lane-attempt-cap: --force override — lane {key} at {count} attempt(s) (cap {max_attempts}), proceeding.")
-        elif count >= max_attempts:
-            eprint(f"lane-attempt-cap: lane {key} PARKED after {count} attempt(s) (cap {max_attempts}) — no relay token seeded.")
-            eprint(f"  Re-anchor to the committed QUEUE lanes (AGENTS.md) or re-fire with --force. Attempts log: {attempts_file}")
-            # GH-280: the receipt reports the count that PARKED the lane; the attempts file
-            # still holds it here, but record it explicitly so the receipt survives any later
-            # state change.
-            _RESULT["attempt_count"] = count
-            # Sentinel Tier 1 (GH-281/GH-342). The Bash lane emits this from the CALLER, on rc==8
-            # (marathon-drive.sh:1103-1106); this gate exits directly, so it emits here instead —
-            # same record, same position relative to the two messages above. `raw`, not `key`: the
-            # Bash message carries $LANE_STATE_KEY as given, not the sanitized form.
-            xyz_debug_log_append(
-                root, "warn", "marathon.lane-park",
-                f"lane {raw} parked at attempt cap",
-                action="re-anchor to QUEUE lanes or re-fire with --force",
-                target_root=args.target_root, phase_id=args.phase_id,
-                relay_task=relay_task)
-            sys.exit(8)
-        if check_only:
+        if get_env("LANE_ATTEMPT_COUNTED"):
+            from gate_receipt import attempt_admission
+            try:
+                proof = attempt_admission(args.target_root or root_dir)
+            except Exception as exc:
+                die(f"nested counted build has invalid accounting: {exc}")
+            if proof.get("state") not in ("active", "in_progress") or proof.get("archived") or proof.get("attestation"):
+                die("nested counted build requires an active canonical reservation")
             return 0
-
-        # append fire
-        ts = "fire"
+        if not raw:
+            return 0
         try:
-            ts = subprocess.check_output(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], stderr=subprocess.DEVNULL).decode('utf-8').strip()
-        except:
-            pass
-        with open(attempts_file, "a") as f:
-            f.write(f"{ts} fire\n")
-        # GH-280: record the attempt this fire represents — complete_phase_success RESETS the
-        # attempts file, so a receipt that re-reads it after a green phase would report null
-        # for a run that genuinely fired.
-        _RESULT["attempt_count"] = count + 1
+            cap = int(get_env("LANE_MAX_ATTEMPTS", "2"))
+        except ValueError:
+            cap = 2
+        count, context = lane_attempt_reserve(
+            root_dir, raw, args.target_root or root_dir, cap=cap, force=force,
+            check_only=check_only)
+        if count >= cap and context is None and not force:
+            eprint(f"lane-attempt-cap: lane {_lane_key(raw)} PARKED after {count} attempt(s) (cap {cap}) — no relay token seeded.")
+            _RESULT["attempt_count"] = count
+            xyz_debug_log_append(root, "warn", "marathon.lane-park",
+                                 f"lane {raw} parked at attempt cap",
+                                 action="re-anchor to QUEUE lanes or re-fire with --force",
+                                 target_root=args.target_root, phase_id=args.phase_id,
+                                 relay_task=relay_task)
+            sys.exit(8)
+        if force and context is not None:
+            eprint(f"lane-attempt-cap: --force override — lane {_lane_key(raw)} at {count - 1} attempt(s) (cap {cap}), proceeding.")
+        if context is not None:
+            _RESULT["attempt_count"] = count
         return 0
 
     def lane_attempt_reset(root_dir, raw):
@@ -1365,10 +1331,11 @@ def main():
                 with open(attempts_file) as f:
                     _RESULT["attempt_count"] = sum(1 for _ in f)
             archive = archive_lane_attempts(attempts_file)
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             die(f"cannot preserve lane attempts {attempts_file}: {exc}")
         if archive:
             eprint(f"lane-attempt history preserved: {archive}")
+        return archive
 
     def debug_mantra_prior_attempts(root_dir, raw):
         # GH-162: READ-ONLY peek at the .tick/attempts/<lane> file GH-45 maintains — how many prior
@@ -1791,9 +1758,15 @@ def main():
                 file_list += f" (+{len(lines) - 5} more)"
 
             dur_str = f" in {duration_s:.1f}s" if duration_s else ""
-            body = (f"### Phase QA Attestation: Phase `{args.phase_id}` Approved ✅\n"
+            adj = _RESULT.get("adjudication")
+            verdict_head = ("Consult-Adjudicated ⚠️ (reviewer findings judged non-blocking by consult; not a reviewer approval)"
+                            if adj else "Approved ✅")
+            body = (f"### Phase QA Attestation: Phase `{args.phase_id}` {verdict_head}\n"
                     f"{marker}\n"
                     f"- **Reviewer:** `{args.reviewer}` ({args.builder})\n"
+                    + (f"- **Consult:** {', '.join(f'{a}={v}' for a, v in sorted(adj['advisors'].items()))}\n"
+                       + "".join(f"  - {a}: " + " / ".join(x.splitlines()[-3:]) + "\n" for a, x in sorted(adj.get("excerpts", {}).items()))
+                       if adj else "") +
                     f"- **Evidence Receipt:** `gate: {gate_name} @ {head_sha[:8]} -> PASS (exit 0{dur_str})`\n"
                     f"- **Artifacts:** {file_list or 'none'}\n"
                     f"- **Recorded:** {_utc_now()}")
@@ -2398,7 +2371,7 @@ relay-file: {rel_relay}
         "AGY_AGENT", "AIDER_AGENT", "ALLOW_PATHS",
         "CLAUDE_AGENT", "CODEX_AGENT", "MARATHON_ALLOW_PLAN_OUTSIDE_WORKING",
         "MARATHON_BUILDER",
-        "MARATHON_LANE_NS", "MARATHON_REVIEWER", "RELAY_AGENT",
+        "MARATHON_LANE_NS", "MARATHON_REVIEWER", "MARATHON_REVIEWER_GATE_CMD", "RELAY_AGENT",
         "PI_AGENT", "RELAY_ARTIFACT_FILE", "RELAY_FILE", "RELAY_PEER",
         # GH-505/GH-509: the driver's per-turn role / pinned-revision / artifact-digest exports.
         "RELAY_ROLE", "RELAY_REVIEWED_HEAD", "RELAY_ARTIFACT_SHA256",
@@ -2593,7 +2566,7 @@ relay-file: {rel_relay}
         return ""
 
     def terminal_status(s):
-        return s in ("Approved", "Closed")
+        return s in relay_attest.TERMINAL
 
     def token_state(task_name=None):
         try:
@@ -2639,6 +2612,8 @@ relay-file: {rel_relay}
         if not ok:
             log(f"{where}: attested approval found but candidate {cand[:12] if cand else '?'} is not the reviewed revision — {why} — not accepting it (GH-505)")
             return None
+        if record.get("attempt_context"):
+            os.environ[ATTEMPT_CONTEXT_ENV] = json.dumps(record["attempt_context"])
         return record
 
     def path_has_nonempty_phase_delta(path):
@@ -2773,7 +2748,7 @@ relay-file: {rel_relay}
         # --no-commit is the load-bearing flag: closeout's default is `git add -A` + commit, which in
         # an automated call would sweep every unrelated dirty file in the target into the PR. The
         # driver has already committed everything this phase produced.
-        notes = lane_pr_notes(args.phase_id, lane_issue_number(), args.lane_closes_issue)
+        notes = lane_pr_notes(args.phase_id, lane_issue_number(), args.lane_closes_issue, _RESULT.get("adjudication"))
         cmd = [closeout, "--repo", repo, "--head", head, "--base", base,
                "--open-only", "--no-commit",
                "--title", f"Marathon lane {args.phase_id}",
@@ -2863,7 +2838,9 @@ relay-file: {rel_relay}
         candidate, record = bind_candidate(f"phase {args.phase_id} success")
         # Approval precedes the post-approve hook (GH-273); completion is stamped only later.
         subprocess.run([tick_bin, "log", "marathon.phase.approved", attested_task, "--agent", "marathon"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        lane_attempt_reset(get_env("TICK_REPO_ROOT", root), lane_state_key)
+        archive = lane_attempt_reset(get_env("TICK_REPO_ROOT", root), lane_state_key)
+        if archive and os.environ.get(ATTEMPT_CONTEXT_ENV):
+            record = dict(record, attempt_context=json.loads(os.environ[ATTEMPT_CONTEXT_ENV]))
         refresh_remote_tracking_ref()
         if args.post_approve_cmd and not historical:
             log(f"phase approved — running post-approve command: {args.post_approve_cmd}")
@@ -2891,6 +2868,19 @@ relay-file: {rel_relay}
         _RESULT["attest_path"] = relay_attest.path_for(record["task"], record["target_repo"])
         _phase_memory_sample(f"{args.phase_id}-complete", root=root, tick_bin=tick_bin, relay_task=relay_task)
         phase_outcome_recorded[0] = True   # GH-388: a decided outcome with a durable record
+        if record.get("adjudication"):
+            # GH-1637: recorded terminal, distinct from Approved; the gate above still ran.
+            success_text = f"phase {args.phase_id} complete — STATUS: {record['status']} (consult-adjudicated, not a reviewer approval), gate passed"
+            _RESULT["adjudication"] = record["adjudication"]
+            adj_file = get_env("MARATHON_ADJUDICATED_FILE", "")
+            if adj_file:
+                with open(adj_file, "a") as _af:
+                    def _why(a):   # the advisor's last reasoning line, bounded and single-line
+                        body = [ln.strip() for ln in record["adjudication"].get("excerpts", {}).get(a, "").splitlines() if ln.strip()]
+                        return re.sub(r"[;\n]+", ",", body[-2])[:160] if len(body) > 1 else ""
+                    _af.write(f"{args.phase_id} ("
+                              + "; ".join(f"{a}={v}: {_why(a)}" for a, v in sorted(record["adjudication"]["advisors"].items()))
+                              + ")\n")
         log(success_text)
         xyz_marathon_emit("green", success_text)
         head_sha = candidate
@@ -3108,7 +3098,7 @@ relay-file: {rel_relay}
 
     cli_round_cap = args.round_cap
     if cli_round_cap is None:
-        args.round_cap = 5
+        args.round_cap = 9   # GH-1637: 4 review rounds (2*4+1 turns); was 5
         m = re.search(r'^[ \t]*[-*]?[ \t]*round-cap:[ \t]*(\d+)', brief_text, re.MULTILINE | re.IGNORECASE)
         if m:
             args.round_cap = int(m.group(1))
@@ -3216,8 +3206,23 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
 4c. A finding that asks for a behaviour change is a generalization unless you can paste the concrete
    input — a row, a value, a `file:line` — that fails under the current code (GH-681). Every
    `[Blocker]` or `[Should]` requesting a behaviour change MUST carry `Observed input:`,
-   `Affected scope:` and `Falsifier:` lines; a `[Blocker]` must cite an observed failure. The Builder
-   may disposition a request lacking these as `Declined — unproven generalization`.
+   `Affected scope:` and `Falsifier:` lines. `Observed input:` accepts two strict, non-speculative forms:
+   (1) Form 1 (observed failure or concrete `fileA:line` vs `fileB:line` artifact contradiction), or
+   (2) Form 2 (unrunnable runtime hazard trace, permitted ONLY when verification requires an external service,
+   multi-process concurrency, or browser/container runtime forbidden here: hop-by-hop `file:line` trace plus
+   an exact `Clone probe:` command/script for the Builder's disposable full clone).
+   Default severity for an unexecuted Form 2 hazard is `[Should]`; a `[Blocker]` must cite an observed failure
+   (Form 1), and an unexecuted Form 2 hazard stays `[Should]` until a probe reproduces it. Read the probe before
+   running it — refuse any probe that reaches the network, credentials, or paths outside the disposable clone
+   and record the refusal as `[Unverified — clone probe failed/unavailable]` — then any Form 2 finding remains
+   pending probe verification until the Builder executes safe `Clone probe:` commands (reproduced → fix +
+   before/after output; falsified → `Declined — falsified by clone probe: <cmd → exit + output>`;
+   errored/refused/unavailable → stays OPEN as `[Unverified — clone probe failed/unavailable]`, blocking
+   `STATUS: Approved` until re-run cleanly or escalated/parked).
+   A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
+   This includes earlier [Nit] findings; only a newly raised [Nit] on an Approved verdict remains optional.
+   The falsifier names the fixture or data and its expected result.
+   The Builder may disposition a request lacking these as `Declined — unproven generalization`.
 5. HAND OFF EXPLICITLY (GH-268): end your turn by naming who acts next — "handing off to {args.builder} —
    {args.builder}, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
@@ -3526,13 +3531,17 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
     driver_heartbeat_start()
     refresh_remote_tracking_ref()
 
+    # GH-1633: an old escalation reason that could not be removed must never be read back as this
+    # run's reason (it would turn an unclassified exit 4 into a stale `cap-stalled` receipt).
+    stale_reason_file = [False]
+
     def _run_relay_drive(review_once=False):
         reason_file = os.path.join(xyz_harness, ".relay-scratch", "escalation-reason")
         if os.path.isfile(reason_file):
             try:
                 os.remove(reason_file)
             except OSError:
-                pass
+                stale_reason_file[0] = True
         incident_file = os.path.join(xyz_harness, ".relay-scratch", "last-turn-incident.json")
         if os.path.isfile(incident_file):
             try:
@@ -3550,10 +3559,13 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
             cmd2.append("--review-once")   # GH-207: one approval pass, no round-cap
         else:
             cmd2.extend(["--round-cap", str(args.round_cap)])
+            cmd2.append("--consult-at-cap")   # GH-1637: tie-break at the cap instead of stalling
         if args.target_root:
             cmd2.extend(["--target-root", args.target_root])
         env2 = os.environ.copy()
         env2["RELAY_FILE"] = relay_file
+        if _RESULT.get("base_branch") and not env2.get("RELAY_DIFF_BASE"):
+            env2["RELAY_DIFF_BASE"] = _RESULT["base_branch"]   # GH-1637: the consult diffs against the lane's real base
         env2["LANE_ATTEMPT_COUNTED"] = "1"
         env2["XYZ_HARNESS_CONTEXT"] = "marathon-phase"
         env2["RELAY_COST_SUMMARY"] = "0"
@@ -3741,7 +3753,7 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
     elif relay_exit == 4:
         reason = "cap-or-close-mismatch"
         reason_file = os.path.join(xyz_harness, ".relay-scratch", "escalation-reason")
-        if os.path.isfile(reason_file):
+        if os.path.isfile(reason_file) and not stale_reason_file[0]:
             with open(reason_file, 'r') as f:
                 reason = f.read().strip()
         log(f"relay escalated: {reason} (relay-drive exit 4)")

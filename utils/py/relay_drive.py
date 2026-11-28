@@ -18,7 +18,7 @@ from contextlib import contextmanager
 # module via importlib.util.spec_from_file_location rather than `python3 <path>`, which does NOT put
 # the script's own directory on sys.path. Same pattern, and the same reason, as marathon_drive.py:19.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rtl import driver_lock_path, archive_lane_attempts  # noqa: E402  GH-376: the shared lock resolver, called not copied
+from rtl import driver_lock_path, archive_lane_attempts, lane_attempt_reserve, lane_attempt_finish, ATTEMPT_CONTEXT_ENV  # noqa: E402  GH-376: the shared lock resolver, called not copied
 from rtl import (resolve_turn_root, rtl_default_log, checkout_snapshot,
                  restore_checkout_after_timeout)  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: the ONE writer of relay-drive/attest@1
@@ -133,6 +133,9 @@ class _StderrTee:
 def eprint(*args, **kwargs):
     print(*args, file=sys.stderr, **kwargs)
 
+# GH-1465: wall-clock cap on the driver-run reviewer gate; matches the turn shims' 900s default.
+DRIVER_GATE_TIMEOUT_S = 900
+
 def get_env(key, default=None):
     return os.environ.get(key, default)
 
@@ -169,6 +172,9 @@ def main():
     parser.add_argument("--strict-role-handoff", action="store_true")
     parser.add_argument("--target-root", dest="target_root")
     parser.add_argument("--consult-verify", dest="consult_verify", action="store_true")
+    # GH-1637: at the round cap, one Codex+agy consult adjudicates the reviewer's open findings
+    # instead of the lane stalling with no PR. Opt-in here; marathon-drive passes it.
+    parser.add_argument("--consult-at-cap", dest="consult_at_cap", action="store_true")
     parser.add_argument("--artifact-file", dest="artifact_file")
     parser.add_argument("--review-once", dest="review_once", action="store_true")
     parser.add_argument("--force", dest="force", action="store_true")
@@ -403,43 +409,41 @@ def main():
     def _lane_key(raw):
         return re.sub(r'[^A-Za-z0-9._-]', '_', raw)
 
-    def lane_attempt_gate(root, raw, force):
-        if get_env("LANE_ATTEMPT_COUNTED"): return 0
-        if not raw: return 0
-        
-        max_attempts = get_env("LANE_MAX_ATTEMPTS", "2")
-        try: max_attempts = int(max_attempts)
-        except ValueError: max_attempts = 2
-
-        key = _lane_key(raw)
-        attempts_dir = os.path.join(root, ".tick", "attempts")
-        os.makedirs(attempts_dir, exist_ok=True)
-        attempts_file = os.path.join(attempts_dir, key)
-
-        count = 0
-        if os.path.isfile(attempts_file):
+    def target_repo():
+        repo = get_env("RELAY_TARGET_ROOT")
+        if not repo:
             try:
-                with open(attempts_file, "r") as f:
-                    count = len(f.readlines())
+                repo = subprocess.check_output(["git", "-C", os.path.dirname(os.path.abspath(relay_file)), "rev-parse", "--show-toplevel"], stderr=subprocess.DEVNULL).decode("utf-8").strip()
             except Exception:
-                pass
-        
-        if force:
-            eprint(f"lane-attempt-cap: --force override — lane {key} at {count} attempt(s) (cap {max_attempts}), proceeding.")
-        elif count >= max_attempts:
-            eprint(f"lane-attempt-cap: lane {key} PARKED after {count} attempt(s) (cap {max_attempts}) — no relay token seeded.")
-            eprint(f"  Re-anchor to the committed QUEUE lanes (AGENTS.md) or re-fire with --force. Attempts log: {attempts_file}")
+                repo = root_dir
+        return repo or root_dir
+
+
+    def lane_attempt_gate(root, raw, force):
+        if get_env("LANE_ATTEMPT_COUNTED"):
+            from gate_receipt import attempt_admission
+            try:
+                proof = attempt_admission(target_repo())
+            except Exception as exc:
+                die(f"nested counted build has invalid accounting: {exc}")
+            if proof.get("state") not in ("active", "in_progress") or proof.get("archived") or proof.get("attestation"):
+                die("nested counted build requires an active canonical reservation")
+            return 0
+        if not raw:
+            return 0
+        try:
+            cap = int(get_env("LANE_MAX_ATTEMPTS", "2"))
+        except ValueError:
+            cap = 2
+        count, context = lane_attempt_reserve(
+            root, raw, target_repo(), cap=cap, force=force,
+            check_only=False)
+        if count >= cap and context is None and not force:
+            eprint(f"lane-attempt-cap: lane {_lane_key(raw)} PARKED after {count} attempt(s) (cap {cap}) — no relay token seeded.")
             write_stop_receipt("lane-attempt-cap", 8, update_legacy_file=False)
             sys.exit(8)
-
-        # append fire
-        ts = "fire"
-        try:
-            ts = subprocess.check_output(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], stderr=subprocess.DEVNULL).decode('utf-8').strip()
-        except:
-            pass
-        with open(attempts_file, "a") as f:
-            f.write(f"{ts} fire\n")
+        if force and context is not None:
+            eprint(f"lane-attempt-cap: --force override — lane {_lane_key(raw)} at {count - 1} attempt(s) (cap {cap}), proceeding.")
         return 0
 
     def lane_attempt_reset(root, raw):
@@ -448,10 +452,11 @@ def main():
         attempts_file = os.path.join(root, ".tick", "attempts", _lane_key(raw))
         try:
             archive = archive_lane_attempts(attempts_file)
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             die(f"cannot preserve lane attempts {attempts_file}: {exc}")
         if archive:
             eprint(f"lane-attempt history preserved: {archive}")
+        return archive
 
     # #129/#136: resolve TICK_REPO_ROOT ONCE, here, silently. The lane-attempt gate just below
     # is the first consumer — with the env unset on a vendored-.xyz drive it used to count
@@ -470,10 +475,6 @@ def main():
         except RuntimeError:
             tick_repo_root = root_dir
         os.environ["TICK_REPO_ROOT"] = tick_repo_root
-
-    # check lane attempt
-    if not args.dry_run and not args.review_once:
-        lane_attempt_gate(tick_repo_root, args.relay_task, args.force)
 
     if "RELAY_WORKTREE_ISOLATION" not in os.environ:
         os.environ["RELAY_WORKTREE_ISOLATION"] = "1"
@@ -556,7 +557,7 @@ def main():
             return "?"
 
     def terminal_status(s):
-        return s in ["Approved", "Closed"]
+        return s in relay_attest.TERMINAL
 
     def escalated_status(s):
         return s == "Escalated"
@@ -740,6 +741,11 @@ def main():
     if self_resolved:
         eprint(f"relay-drive: NOTE — TICK_REPO_ROOT unset; self-resolved to {tick_repo_root} (#129)")
 
+    # check lane attempt — only once the driver lock is held: a refused contender must not
+    # reserve (and thereby supersede) the running invocation's attempt. Still before dispatch.
+    if not args.dry_run and not args.review_once:
+        lane_attempt_gate(tick_repo_root, args.relay_task, args.force)
+
     def get_head_commit():
         repo = get_env("RELAY_TARGET_ROOT")
         if not repo:
@@ -811,14 +817,6 @@ def main():
     # exit never depends on the on-disk record, which consumers validate separately.
     attested = {}
 
-    def target_repo():
-        repo = get_env("RELAY_TARGET_ROOT")
-        if not repo:
-            try:
-                repo = subprocess.check_output(["git", "-C", os.path.dirname(os.path.abspath(relay_file)), "rev-parse", "--show-toplevel"], stderr=subprocess.DEVNULL).decode("utf-8").strip()
-            except Exception:
-                repo = root_dir
-        return repo or root_dir
 
     def transcript_repo():
         try:
@@ -837,10 +835,11 @@ def main():
         if ls.returncode != 0:
             eprint("relay-drive: relay file is untracked/gitignored — attestation trailer kept on disk only, commit skipped")
             return True
-        add = subprocess.run(["git", "-C", trepo, "add", "--", os.path.abspath(relay_file)], capture_output=True, text=True)
+        # GH-1423: a path-scoped commit uses the tracked file's working-tree content.
+        # Explicit git add can reject the same file when its parent directory is ignored.
         cm = subprocess.run(["git", "-C", trepo, "commit", "-q", "-m", msg, "--", os.path.abspath(relay_file)], capture_output=True, text=True)
-        if add.returncode != 0 or cm.returncode != 0:
-            eprint(f"relay-drive: commit of relay file FAILED: {(add.stderr or cm.stderr).strip()}")
+        if cm.returncode != 0:
+            eprint(f"relay-drive: commit of relay file FAILED: {cm.stderr.strip()}")
             return False
         return True
 
@@ -851,7 +850,7 @@ def main():
         with open(relay_file, "w", encoding="utf-8", errors="surrogateescape") as f:
             f.write(text)
 
-    def judge_terminal(ns, role, pre, shim_ok=True):
+    def judge_terminal(ns, role, pre, shim_ok=True, adjudicated=False, close_token=None, extra_record=None):
         """Judge the turn the driver just watched. Returns a verdict tuple; the CALLER picks the exit
         so a shim failure (5/6/7) keeps its own code (round-3 F3).
 
@@ -862,11 +861,23 @@ def main():
 
         Only a reviewer-role turn whose shim returned 0 can ever be attested: a failed or timed-out
         turn (shim_ok=False) is reverted whatever its role — nothing that turn wrote is trusted.
+
+        GH-1637: `adjudicated=True` is passed only by the driver's own consult-at-cap path, the one
+        writer allowed to produce relay_attest.ADJUDICATED; a turn that writes that word itself is
+        reverted as forged. `close_token` runs after the driver-run gate and before publication, so a
+        red gate or a refused close never spends the token; `extra_record` carries the provenance.
         """
         if not terminal_status(ns):
             return ("none",)
-        if role != "reviewer" or not shim_ok:
-            why = f"builder-role turn ({actor})" if role != "reviewer" else f"FAILED reviewer turn ({actor}; shim returned non-zero)"
+        if ns in ("Approved", "Closed") and role == "reviewer" and shim_ok and repair_base[0] and not commits_touch_non_receipt(repair_base[0], get_head_commit()):
+            # GH-1637: the consult judged an open finding REAL; an approval needs a repair beyond the
+            # transcript, otherwise the unchanged candidate would be approved over a finding judged real.
+            eprint(f"relay-drive: STATUS {ns} after a consult-REAL verdict, but nothing changed since {repair_base[0][:12]} beyond transcripts — refusing (repair-missing)")
+            return ("refused", "repair-missing")
+        if role != "reviewer" or not shim_ok or (ns == relay_attest.ADJUDICATED and not adjudicated):
+            why = (f"builder-role turn ({actor})" if role != "reviewer"
+                   else f"FAILED reviewer turn ({actor}; shim returned non-zero)" if not shim_ok
+                   else f"{actor}'s turn (only relay-drive's consult-at-cap may record {ns})")
             eprint(f"relay-drive: terminal STATUS {ns} written by {why} — reverting to {pre['status'] or 'Open'}")
             restore_status_line(pre["status"] or "Open")
             with open(relay_file, "a") as f:
@@ -904,16 +915,60 @@ def main():
             return ("refused", "approved-over-fail")
         if not added.strip():
             return ("refused", "empty-approval")
-        # GH-1428: marathon arms this only when the phase gate is one the reviewer may run. An
-        # Approved after the builder declared unverified work needs that gate run to exit 0.
+        # GH-1428: marathon arms this only when the phase gate is one the reviewer may run.
+        # GH-1465: the driver runs that gate ITSELF on an Approved and judges by its exit code; the
+        # reviewer's `gate run:` line is still recorded but no longer decides anything. It runs in the
+        # target checkout (the reviewed revision, where the later pre-advance gate also runs), in its
+        # own process group, with the harness env scrubbed. No turn follows a terminal verdict, so
+        # nothing the gate leaves behind can trip a turn's containment.
         gate_run = relay_attest.declared_gate_run(added)
         reviewer_gate = get_env("MARATHON_REVIEWER_GATE_CMD", "")
-        if reviewer_gate and gate_run != "yes" and relay_attest.builder_declared_unverified(post_canon[:added_start]):
-            eprint(f"relay-drive: the builder's latest block declares unverified work and the review's gate run is "
-                   f"'{gate_run}', not 'yes — exit 0'. Reviewer: run `{reviewer_gate}` before approving. Or let a Codex "
-                   f"builder verify for itself: CODEX_FLAGS='-s workspace-write -c approval_policy=never "
-                   f"-c sandbox_workspace_write.network_access=true' (relay-automation/README.md, GH-1428)")
-            return ("refused", "unverified-approval")
+        gate_exit = None
+        if reviewer_gate:
+            from gate_env import gate_env
+            from proc_group import GATE_RSS_MB_DEFAULT, RSS_KILL_RC, TIMEOUT_RC, run_bounded
+            gate_cwd, gate_out, rss_killed, peak_rss_mb = target_repo(), "", False, None
+            source_record = dict(reviewed_head=pre["reviewed_head"],
+                                 relay_file_rel=relay_attest.repo_relative(relay_file, gate_cwd))
+            source_ok, source_why = relay_attest.source_matches(source_record, get_head_commit(), gate_cwd)
+            if not source_ok:
+                eprint(f"relay-drive: driver-run gate refused source drift: {source_why}")
+                return ("refused", "gate-failed")
+            rss_cap = None
+            if (get_env("MARATHON_GATE_GUARD", "1") or "1").strip() != "0":
+                raw_rss = (get_env("MARATHON_GATE_RSS_MB") or "").strip()
+                try:
+                    rss_cap = int(raw_rss) if raw_rss else GATE_RSS_MB_DEFAULT
+                except ValueError:
+                    eprint(f"relay-drive: MARATHON_GATE_RSS_MB={raw_rss!r} is not an integer — falling back to {GATE_RSS_MB_DEFAULT}")
+                    rss_cap = GATE_RSS_MB_DEFAULT
+            try:
+                res = run_bounded(["/bin/bash", "-c", reviewer_gate], cwd=gate_cwd, timeout=DRIVER_GATE_TIMEOUT_S,
+                                  env=dict(gate_env(), PYTHONDONTWRITEBYTECODE="1"), max_rss_mb=rss_cap,
+                                  capture_tail_bytes=65536)  # GH-1465: the log shows only the last lines
+                rss_killed, peak_rss_mb = res.rss_killed, res.peak_rss_mb
+                gate_exit = TIMEOUT_RC if res.timed_out else (RSS_KILL_RC if rss_killed else res.rc)
+                gate_out = res.stdout + res.stderr
+            except (OSError, ValueError) as e:
+                gate_exit, gate_out = 127, f"could not launch: {e}"
+            source_ok, source_why = relay_attest.source_matches(source_record, get_head_commit(), gate_cwd)
+            if not source_ok:
+                eprint(f"relay-drive: driver-run gate refused source drift: {source_why}")
+                return ("refused", "gate-failed")
+            eprint(f"relay-drive: driver-run gate `{reviewer_gate}` (cwd {gate_cwd}, reviewed "
+                   f"{pre['reviewed_head'][:12]}) exit {gate_exit}"
+                   + (f" — timed out after {DRIVER_GATE_TIMEOUT_S}s" if gate_exit == TIMEOUT_RC else "")
+                   + (f" — killed: group RSS {peak_rss_mb}MB >= cap {rss_cap}MB" if rss_killed else ""))
+            if gate_exit != 0:
+                eprint("\n".join("  | " + ln for ln in gate_out.splitlines()[-20:]))
+                if relay_attest.builder_declared_unverified(post_canon[:added_start]):
+                    eprint("relay-drive: the builder's latest block declares unverified work and the gate is not green. "
+                           "A Codex builder can verify for itself with CODEX_FLAGS='-s workspace-write -c approval_policy=never "
+                           "-c sandbox_workspace_write.network_access=true' (relay-automation/README.md, GH-1428)")
+                    return ("refused", "unverified-approval")
+                return ("refused", "gate-failed")
+        if close_token is not None and not close_token():
+            return ("refused", "token-close-failed")
         tstat, tactor = token_state()
         if tstat != "done":
             return ("refused", "close-mismatch" if tactor else "token-state")
@@ -940,14 +995,32 @@ def main():
         cfg_sha = get_env("MARATHON_CONFIG_SHA256", "")
         if cfg_sha:
             record["config_sha256"] = cfg_sha
+        if extra_record:
+            record.update(extra_record)   # GH-1637: consult-adjudication provenance
         record["gate_run"] = gate_run  # GH-1428: whether the reviewer declared a green gate run
+        if gate_exit is not None:  # GH-1465: the gate the driver itself ran, and its exit code
+            record["gate_cmd"], record["gate_exit"] = reviewer_gate, gate_exit
+            record["gate_cmd_format"] = "json"
         trailer = relay_attest.trailer_text(record)
         record["trailer_sha256"] = relay_attest.sha256(trailer.encode("utf-8"))
         relay_attest.append_before_marker(relay_file, trailer)
         if not commit_relay_file(f"relay-drive: attest {args.relay_task} approved by {actor} (reviewed {pre['reviewed_head'][:12]})"):
             return ("refused", "attest-publish-failed")
         try:
+            raw_context = os.environ.get(ATTEMPT_CONTEXT_ENV)
+            # A reviewer-only (--review-once) approval binds the inherited reservation too:
+            # without the attestation link the archived row never becomes admissible.
+            if raw_context and json.loads(raw_context).get("kind") == "lane":
+                from gate_receipt import attempt_admission
+                attempt_admission(trepo)
+                context = json.loads(raw_context)
+                context["attestation"] = str(relay_attest.path_for(args.relay_task, trepo))
+                record["attempt_context"] = context
+                os.environ[ATTEMPT_CONTEXT_ENV] = json.dumps(context)
             path = relay_attest.write(record)
+            if record.get("attempt_context"):
+                lane_attempt_finish(record["attempt_context"], "active",
+                                    pre["reviewed_head"], attestation=str(path))
         except Exception as e:
             eprint(f"relay-drive: attestation record write FAILED: {e}")
             return ("refused", "attest-publish-failed")
@@ -960,8 +1033,207 @@ def main():
         xyz_relay_emit("red")
         exit_escalate("unattested-terminal")
 
+
+    # ---- GH-1637: consult tie-break at the round cap -----------------------------------------
+    # A lane whose reviewer still has open findings at the cap used to stall with no PR, so the real
+    # safety net (the gate, red-then-green, the operator's merge) never ran. With --consult-at-cap the
+    # driver asks Codex and agy ONCE, over the candidate pinned to one SHA, whether the open findings
+    # block. Both NON-BLOCKING -> the driver records relay_attest.ADJUDICATED (never "Approved") through
+    # the same judge_terminal an approval uses; any REAL -> one builder repair then the reviewer decides;
+    # anything else holds. Reuses consult.sh, judge_terminal and commits_touch_non_receipt.
+    ADJ_LINE_RE = re.compile(r"^ADJUDICATION[ \t]*:", re.I)
+    ADJ_TOKEN_RE = re.compile(r"^ADJUDICATION:[ \t]*(NON-BLOCKING|REAL|SAFETY)[ \t]*$")
+    CONSULT_ADVISORS = ("codex", "agy")
+
+    def parse_adjudication(text):
+        """The advisor's one verdict, or None. It must be the ONLY `ADJUDICATION` line of the answer, an
+        exact token, and the LAST non-blank line, outside any code fence; a withdrawn, fenced, repeated or
+        malformed verdict is no verdict (GH-1637: a lone token that follows prose or a second declaration
+        must never adjudicate)."""
+        lines = [ln.rstrip() for ln in text.splitlines() if ln.strip()]
+        if not lines:
+            return None
+        # CommonMark fences: an opener is 3+ backticks or tildes; only the same character, at least as
+        # long and with no info string, closes it. A declaration inside any fence, or left in a fence
+        # that is never closed, is quoted text and not a verdict.
+        inside, fence, outside_decl = False, None, []
+        for ln in lines:
+            m = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", ln)
+            if m and not inside:
+                inside, fence = True, m.group(1)
+                continue
+            if m and inside and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                inside, fence = False, None
+                continue
+            if not inside and ADJ_LINE_RE.match(ln.lstrip()):
+                outside_decl.append(ln)
+        declared = [ln for ln in lines if ADJ_LINE_RE.match(ln.lstrip())]
+        if inside or len(declared) != 1 or outside_decl != declared or lines[-1] != declared[0] \
+                or lines[-1] != lines[-1].lstrip():
+            return None
+        m = ADJ_TOKEN_RE.match(lines[-1])
+        return m.group(1) if m else None
+
+    def tick_ok(*argv):
+        env = os.environ.copy()
+        env["TICK_REPO_ROOT"] = get_env("TICK_REPO_ROOT", root_dir)
+        return subprocess.run([tick_bin, *argv], env=env, capture_output=True, text=True).returncode == 0
+
+    def token_handoff(to_agent):
+        """Route the open token to `to_agent` through its current holder (ordinary claim + release)."""
+        tstat, holder = token_state()
+        if tstat != "open" or not holder:
+            return False
+        if holder == to_agent:
+            return True
+        if not tick_ok("claim", args.relay_task, "--agent", holder, "--paths", relay_file):
+            return False
+        if tick_ok("release", args.relay_task, "--agent", holder, "--to", to_agent):
+            return True
+        # The claim succeeded but the release was refused: give the token back to where it was.
+        if not tick_ok("release", args.relay_task, "--agent", holder, "--to", holder):
+            eprint(f"relay-drive: WARNING — could not return token {args.relay_task} to {holder} after a refused handoff; inspect `tick info`")
+        return False
+
+    def adjudication_close_token():
+        """Close the token as the reviewer, handing it over first when the builder holds the handoff.
+        On any failure the token is put back where it was found, so the lane stays recoverable."""
+        tstat, holder = token_state()
+        if tstat == "done":
+            return True
+        if tstat != "open" or not holder:
+            return False
+        if not token_handoff(args.reviewer):
+            return False
+        if not tick_ok("claim", args.relay_task, "--agent", args.reviewer, "--paths", relay_file):
+            # Claim refused with the token open to the reviewer: hand it back to its original holder.
+            if holder != args.reviewer and not token_handoff(holder):
+                _s, _h = token_state()
+                eprint(f"relay-drive: WARNING — reviewer claim refused and the handoff could not be restored; token {args.relay_task} is {_s}/{_h or 'none'}")
+            return False
+        if tick_ok("done", args.relay_task, "--agent", args.reviewer):
+            return True
+        tick_ok("release", args.relay_task, "--agent", args.reviewer, "--to", holder)
+        return False
+
+    def consult_adjudicate():
+        """-> ("hold", reason) | ("real", None) | ("adjudicated", info). `info` carries the pre-block
+        snapshot judge_terminal needs; the consult block is already in the relay file for every
+        outcome (committed for hold/real; committed with the attestation for adjudicated)."""
+        repo = target_repo()
+        try:
+            cand = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
+        except Exception:
+            cand = ""
+        base = ""
+        explicit = get_env("RELAY_DIFF_BASE", "")
+        refs = [explicit, f"origin/{explicit}" if explicit else ""]
+        # An explicit/lane base wins; the integration-branch guesses only apply when none was supplied.
+        refs += [] if explicit else ["origin/development", "development", "origin/main", "main"]
+        for ref in refs:
+            if not ref or not cand:
+                continue
+            mb = subprocess.run(["git", "-C", repo, "merge-base", ref, cand], capture_output=True, text=True)
+            if mb.returncode == 0 and mb.stdout.strip():
+                base = mb.stdout.strip()
+                break
+        if not (cand and base):
+            eprint("relay-drive: consult-at-cap: no candidate or integration merge-base to pin — holding")
+            return ("hold", "consult-inconclusive")
+        if not commits_touch_non_receipt(base, cand):
+            eprint(f"relay-drive: consult-at-cap: no deliverable change between {base[:12]} and {cand[:12]} (transcripts and receipts do not count) — holding")
+            return ("hold", "consult-inconclusive")
+        dproc = subprocess.run(["git", "-C", repo, "diff", f"{base}..{cand}"], capture_output=True, text=True, errors="replace")
+        diff = dproc.stdout
+        if dproc.returncode != 0 or not diff.strip():
+            eprint(f"relay-drive: consult-at-cap: could not capture the candidate patch {base[:12]}..{cand[:12]} (git diff exit {dproc.returncode}, {len(diff)} bytes) — holding")
+            return ("hold", "consult-inconclusive")
+        with open(relay_file, "rb") as f:
+            pre_raw = f.read()
+        pre = {"status": file_status(), "raw": pre_raw, "canon": None, "reviewed_head": cand,
+               "isolated": get_env("RELAY_WORKTREE_ISOLATION", "1") == "1", "artifact_sha256": None}
+        if args.artifact_file:
+            with open(args.artifact_file, "rb") as f:
+                pre["artifact_sha256"] = relay_attest.sha256(f.read())
+        question = (
+            "You are one of two independent advisors breaking a tie in a code-review loop that hit its round "
+            "cap. The reviewer still lists open findings; the builder has answered. Read the relay file "
+            "(findings, dispositions, rebuttal) and the candidate diff below, and judge ONLY whether any "
+            "open finding blocks delivery. A diff that does not deliver what the brief asks is REAL.\n\n"
+            "Answer with your reasoning, then end with EXACTLY ONE line, nothing after it:\n"
+            "ADJUDICATION: NON-BLOCKING   (every open finding is wrong, already fixed, or not worth blocking)\n"
+            "ADJUDICATION: REAL           (at least one open finding is a real defect the builder can repair)\n"
+            "ADJUDICATION: SAFETY         (a safety, data-loss, security or authority concern; a human must decide)\n\n"
+            f"=== CANDIDATE {cand} (diff vs merge-base {base[:12]}) ===\n{diff[-120000:]}\n\n"
+            f"=== RELAY FILE ===\n{pre_raw.decode('utf-8', 'replace')[-120000:]}\n")
+        out_base = get_env("XYZ_ARCHIVE_ROOT") or os.path.join(root_dir, "relay-system")
+        if not os.path.isabs(out_base):
+            out_base = os.path.join(root_dir, out_base)
+        out_dir = os.path.join(out_base, time.strftime("%Y-%m-%d", time.gmtime()))
+        label = f"adjudicate-{os.path.splitext(os.path.basename(relay_file))[0]}-{secrets.token_hex(4)}"   # unique per invocation
+        os.makedirs(out_dir, exist_ok=True)
+        prompt_file = os.path.join(out_dir, f"{label}.question.md")   # kept beside the answers as evidence
+        with open(prompt_file, "w") as f:
+            f.write(question)
+        env = os.environ.copy()
+        env["CONSULT_ROOT"] = repo
+        env["CONSULT_PIN_SHA"] = cand   # advisors read exactly the candidate: no stash, no untracked copy
+        try:
+            res = subprocess.run([consult_sh, "--prompt-file", prompt_file, "--label", label, "--out", out_dir,
+                                  "--models", ",".join(CONSULT_ADVISORS)], env=env, capture_output=True, text=True)
+            consult_out = res.stdout or ""
+        except OSError as e:
+            consult_out = ""
+            eprint(f"relay-drive: consult-at-cap: could not run consult: {e}")
+        answers = {}   # advisor -> (answer path, token or None)
+        for line in consult_out.splitlines():
+            m = re.match(r"\s*\[ok\]\s+(\S+)\s+->\s+(.+?)\s*$", line)
+            if not m or m.group(1) not in CONSULT_ADVISORS or not os.path.isfile(m.group(2)):
+                continue
+            with open(m.group(2), "r", errors="replace") as f:
+                text = f.read()
+            answers[m.group(1)] = (m.group(2), text, parse_adjudication(text))
+        verdicts = {a: (answers[a][2] if a in answers else None) for a in CONSULT_ADVISORS}
+        if "SAFETY" in verdicts.values():
+            outcome = "hold-safety"   # a valid SAFETY veto stands even when the other advisor failed
+        elif all(verdicts.values()):
+            outcome = "adjudicated" if set(verdicts.values()) == {"NON-BLOCKING"} else "real"
+        else:
+            outcome = "hold-inconclusive"
+        lines = [f"\n### Consult · System — {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}",
+                 f"Round-cap tie-break (cap {args.round_cap}); candidate {cand}, diff base {base[:12]}; outcome: {outcome}.",
+                 "Advisor verdicts: " + ", ".join(f"{a}={verdicts[a] or 'NO-VALID-ANSWER'}" for a in CONSULT_ADVISORS)]
+        for a in CONSULT_ADVISORS:
+            if a in answers:
+                lines.append(f"Answer ({a}): {answers[a][0]}")
+                lines.extend("> " + ln for ln in answers[a][1].splitlines()[-40:])
+        block = "\n".join(lines) + "\n"
+        text = pre_raw.decode("utf-8", "surrogateescape")
+        if outcome == "adjudicated":
+            text, _n = relay_attest.set_header_field(text, "STATUS", relay_attest.ADJUDICATED)
+        with open(relay_file, "w", encoding="utf-8", errors="surrogateescape") as f:
+            f.write(text)
+        relay_attest.append_before_marker(relay_file, block)
+        if outcome != "adjudicated":
+            commit_relay_file(f"relay-drive: consult-at-cap {outcome} ({args.relay_task})")
+        if outcome == "adjudicated":
+            tail = lambda txt: "\n".join([ln for ln in txt.splitlines() if ln.strip()][-12:])
+            info = {"pre": pre, "adjudication": {"by": "consult", "advisors": verdicts, "candidate": cand,
+                                                 "answers": {a: answers[a][0] for a in CONSULT_ADVISORS},
+                                                 # inline evidence for readers without this checkout (PR body, QA comment)
+                                                 "excerpts": {a: tail(answers[a][1]) for a in CONSULT_ADVISORS}}}
+            return ("adjudicated", info)
+        if outcome == "real":
+            return ("real", cand)
+        return ("hold", "consult-hold" if outcome == "hold-safety" else "consult-inconclusive")
+
     original_round_cap = args.round_cap
-    hard_cap = args.round_cap * 2
+    # GH-1637: with the consult tie-break the cap is cap+2 (the consult supersedes long extensions);
+    # without it the historical cap*2 ceiling is unchanged.
+    hard_cap = args.round_cap + 2 if args.consult_at_cap else args.round_cap * 2
+    consult_used = False
+    repair_base = [None]   # the candidate a consult judged REAL; an approval must follow a change beyond transcripts
+    reviewer_review_seen = False   # a reviewer turn this run appended a non-empty review block
     round_idx = 0
     while round_idx < args.round_cap:
         s = file_status()
@@ -1352,19 +1624,69 @@ def main():
             
         head_after = get_head_commit()
         resolved_after = count_resolved_items()
-        
+
+        if args.consult_at_cap and role == "reviewer":
+            # GH-1637: only an appended non-empty review block counts as review coverage, so a
+            # token-only handoff can never arm the consult.
+            try:
+                with open(relay_file, "r", encoding="utf-8", errors="replace") as _rf:
+                    if review_blocks_added(rf_text_before, _rf.read()) > 0:
+                        reviewer_review_seen = True
+            except OSError:
+                pass
+
         made_progress = False
         if commits_touch_non_receipt(head_before, head_after):   # GH-976: not a receipt-only move
             made_progress = True
         elif resolved_after > resolved_before:
             made_progress = True
 
-        if round_idx == args.round_cap and round_idx < hard_cap and made_progress:
+        if round_idx == args.round_cap and round_idx < hard_cap and made_progress and not consult_used:
             args.round_cap += 1
             msg = f"relay-drive: round cap ({args.round_cap - 1}) reached but lane is converging (new commits or resolved items) — bounded extension granted to cap {args.round_cap}"
             eprint(msg)
             with open(relay_file, 'a') as f:
                 f.write(f"\n### Extension · System\n{msg}\n")
+        elif (args.consult_at_cap and round_idx == args.round_cap and not consult_used and reviewer_review_seen
+              and not terminal_status(ns) and not escalated_status(ns)):
+            # GH-1637: at the cap with no extension left and reviewer findings still open — one consult.
+            consult_used = True
+            eprint(f"relay-drive: round cap ({args.round_cap}) reached with open reviewer findings — consult tie-break (codex+agy, pinned candidate)")
+            kind, info = consult_adjudicate()
+            if kind == "real":
+                repair_base[0] = info
+            if kind == "hold":
+                eprint(f"relay-drive: consult tie-break did not clear the lane ({info}) — holding for a human")
+                xyz_relay_emit("red")
+                exit_escalate(info)
+            if kind == "real":
+                # One repair that ends on a reviewer turn: the builder acts first, then the reviewer.
+                _t, holder = token_state()
+                if holder == args.reviewer and not (args.builder and token_handoff(args.builder)):
+                    eprint("relay-drive: consult found a REAL finding but the token cannot be routed to the builder — holding")
+                    xyz_relay_emit("red")
+                    exit_escalate("consult-inconclusive")
+                # The repair budget is exactly these two turns: with the consult spent, the ordinary
+                # progress extension is off, so the lane ends at this cap whatever the reviewer records.
+                args.round_cap += 2
+                eprint(f"relay-drive: consult judged an open finding REAL — one repair granted (builder then reviewer), cap now {args.round_cap}")
+            if kind == "adjudicated":
+                actor = args.reviewer   # the record names the reviewer whose findings the consult overrode
+                verdict = judge_terminal(relay_attest.ADJUDICATED, "reviewer", info["pre"], adjudicated=True,
+                                         close_token=adjudication_close_token,
+                                         extra_record={"adjudication": info["adjudication"]})
+                if verdict[0] == "attested":
+                    print(f"relay-drive: relay terminated (STATUS: {relay_attest.ADJUDICATED}, consult-adjudicated at round cap "
+                          f"{args.round_cap}; reviewer {args.reviewer} findings judged non-blocking by {', '.join(info['adjudication']['advisors'])})")
+                    lane_attempt_reset(tick_repo_root, args.relay_task)
+                    xyz_relay_emit("green")
+                    sys.exit(0)
+                if verdict[0] == "refused":
+                    restore_status_line(info["pre"]["status"] or "Open")
+                    commit_relay_file(f"relay-drive: consult-adjudication refused ({args.relay_task}: {verdict[1]})")
+                eprint(f"relay-drive: consult-adjudicated terminal REFUSED — {verdict[1] if len(verdict) > 1 else verdict[0]}")
+                xyz_relay_emit("red")
+                exit_escalate(verdict[1] if verdict[0] == "refused" else "forged-terminal")
 
 
     s = file_status()
@@ -1372,6 +1694,7 @@ def main():
     if terminal_status(s) and not actor:
         if not attested:
             exit_unattested(s, "post-loop")
+        lane_attempt_reset(tick_repo_root, args.relay_task)
         print(f"relay-drive: relay terminated (STATUS: {s}, attested by {attested['reviewer']})")
         xyz_relay_emit("green")
         sys.exit(0)

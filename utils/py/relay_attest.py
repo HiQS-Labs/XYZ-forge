@@ -25,7 +25,11 @@ import tempfile
 
 SCHEMA = "relay-drive/attest@1"
 TRAILER_HEAD = "### Attestation · relay-drive"
-TERMINAL = ("Approved", "Closed")
+# GH-1637: ADJUDICATED is written only by relay-drive itself, after a Codex+agy consult judged the
+# reviewer's open findings non-blocking at the round cap. It is a terminal (the lane goes on to its
+# real gate) but it is never an approval: jog's merge boundary and express refuse it.
+ADJUDICATED = "Consult-Adjudicated"
+TERMINAL = ("Approved", "Closed", ADJUDICATED)
 # Paths a commit may touch between the reviewed revision and a merge candidate without
 # invalidating the review: the transcript tree, plus the relay file itself when it is tracked
 # inside the target repo.
@@ -337,6 +341,17 @@ def trailer_text(record):
     # GH-1428: same pattern for the reviewer's gate-run declaration.
     if record.get("gate_run"):
         cfg_line += f"gate-run: {record['gate_run']}\n"
+    # GH-1465: the gate relay-drive ran itself before attesting, when one was configured.
+    if record.get("gate_cmd"):
+        # Quote new commands as data: newlines stay on one line, and words in filenames
+        # (e.g. test_verified.py) cannot be rewritten as uncited reviewer claims.
+        cmd = json.dumps(record['gate_cmd']) if record.get("gate_cmd_format") == "json" else record['gate_cmd']
+        cfg_line += f"driver-gate: exit {record.get('gate_exit')} — {cmd}\n"
+    # GH-1637: provenance of a consult-adjudicated terminal, bound into the trailer like gate_cmd.
+    adj = record.get("adjudication")
+    if adj:
+        bound = {k: adj.get(k) for k in ("by", "advisors", "candidate")}   # answers/excerpts live in the record
+        cfg_line += f"adjudication: {json.dumps(bound, sort_keys=True)}\n"
     return (f"\n{TRAILER_HEAD} — {record['attested_at']}\n"
             f"task: {record['task']}\n"
             f"reviewer: {record['reviewer']}\n"
@@ -414,6 +429,10 @@ def _load(task, *, expected_reviewer, relay_file, target_repo, path=None, any_re
             return None, "attestation record field config_sha256 is not a non-empty string"
     if "gate_run" in rec and rec["gate_run"] not in GATE_RUN_VALUES:
         return None, "attestation record field gate_run is not one of " + "/".join(GATE_RUN_VALUES)
+    if "gate_cmd_format" in rec and rec["gate_cmd_format"] != "json":
+        return None, "attestation gate command format is not json"
+    if rec["status"] == ADJUDICATED and not isinstance(rec.get("adjudication"), dict):
+        return None, "attestation status is consult-adjudicated but carries no adjudication provenance"
     if rec["task"] != task:
         return None, f"attestation record is for task {rec['task']}, not {task}"
     if relay_file is None:
@@ -475,6 +494,14 @@ def _candidate_ok(record, candidate_sha, target_repo):
         return False, "review ran without worktree isolation; its input was not a pinned revision"
     if record.get("artifact_sha256"):
         return False, "review was of a seeded artifact, not the target tree; transcript-only attestation"
+    return source_matches(record, candidate_sha, target_repo)
+
+
+def source_matches(record, candidate_sha, target_repo):
+    """Compare source revisions, allowing the same transcript-only changes as candidate_ok.
+
+    This checks source identity only; candidate_ok also enforces review eligibility.
+    """
     reviewed = record["reviewed_head"]
     if not candidate_sha:
         return False, "no candidate revision"

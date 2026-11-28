@@ -37,6 +37,24 @@ When the operator speaks naturally:
 
 ---
 
+## Prerequisites & Environment Requirements
+
+- **Python**: 3.9 or newer.
+- **Git**: 2.38.0 or newer. Required for `git merge-tree --write-tree` during landing forecasts (`build_landing_forecast`). If older git (e.g. 2.34.1 on default Ubuntu 22.04 LTS) is installed, merge-cleanup will warn in preflight and error gracefully in merge simulation with an upgrade recommendation (e.g. `add-apt-repository ppa:git-core/ppa && apt update && apt install git`).
+- **GitHub CLI (`gh`)**: 2.18.0 or newer. Required for the `headRefOid` JSON field during Phase 4 PR discovery. If an older `gh` (e.g. 2.4.0 from Ubuntu universe) is installed, merge-cleanup will warn during preflight and advise installing the official release from `https://cli.github.com`.
+- **Process & Handle Monitoring (`lsof`)**: Used by `inspect_open_handles` to identify active processes holding checkout directories before any deletion. On Linux hosts (including environments running Docker with overlay filesystems), `lsof` can emit warnings about unstatable mounts outside the target checkout (e.g. `lsof: WARNING: can't stat() overlay file system /var/lib/docker/overlay2/.../merged`). `merge-cleanup` safely classifies and filters out warnings for paths outside the repository checkout, while strictly failing closed for any warnings at, inside, or containing the checkout path. Pruning continues to enforce that checkouts with active root-CWD processes or open handles are never removed.
+
+
+### Two modes: the Forge overlay (default) and `--standalone` (GH-1662)
+
+The default mode assumes the XYZ-forge overlay in the repository being landed: `githooks/install.sh` (each landing clone's pre-push gate, GH-1576), the RELEASES ledger (`releases.sql` at HEAD plus `utils/py/releases_app.py`, for the pre-merge ledger gate), `utils/py/wave_reconcile.py` and `utils/pdda/pdda.sh` (post-merge), and the integration branch **`development`**: post-merge `wave_reconcile.py` defaults to `development`, filters its PR flows on it, and merge-cleanup forwards no branch to it, so `--integration-branch main` merges and then stops at reconcile. A repository without that overlay cannot land through the default mode.
+
+For such a repository the merge **sequence** needs only `git` and `gh`, and **landing** works when the operator declares `--standalone` on the command line. The declaration is explicit and is never inferred from a missing file (GH-1576 stands: without the flag a landing clone with no installer still refuses). It skips only what needs the absent overlay: the gate-wiring refusal when the clone has no installer, the pre-merge ledger gate, post-merge `wave_reconcile`/`releases_app`/`pdda.sh`/Jog, and B1 (a conflicting PR is **handed off** with its conflicting paths, exit 3). Pushes stay gated: a push from a clone without a proven gate hook is still refused (this includes the GH-1656 local-merge rung, which a standalone run reaches only for a GitHub-`CONFLICTING` PR under policy `merge`), and nothing here uses `--no-verify`. It is refused when the primary contains an overlay file, so it cannot bypass a ledger that exists. It also prints a **STANDALONE PREREQUISITES** block before anything is cloned, keeps the primary clean by excluding `/.tick/` in its own `.git/info/exclude`, and scans only the primary's parent folder (own origin) instead of the fixed default roots; see [`--prefix`](#landing-without-unrelated-checkout-teardown-gh-1470) and `--root` for teardown scope. The default mode reports a missing installer, ledger or non-`development` integration branch as `PRE-FLIGHT` warnings before it clones.
+
+[`STANDALONE.md`](STANDALONE.md) has the exact differences, how to read each report, and a **prose runbook** an agent can follow by hand to sequence and land a large queue when Python or the scripts are unavailable.
+
+---
+
 ## Project merge policy
 
 Before any caller-owned doc parking or executing cleanup, read the target project's policy:
@@ -150,7 +168,9 @@ about everyone else's work and nothing about their own.
 - Not ready is a **refusal**, reported before the PR matrix and enforced before the first mutation.
   It covers zero-PR cleanup, teardown-only cleanup, and `--reconcile-pr`; none may silently defer
   the primary checkout to the operator after reporting success.
-  A dry run still prints the sequence, labelled explicitly as not executable while blockers stand.
+  Read the entire Phase 0 verdict. Save the full dry-run output and never pipe it through head/tail.
+  Report all blockers and one combined remediation in one message. The footer repeats the verdict.
+  Stashes and behind-only counts are advisory for landing; the audit counts refs separately.
   `--allow-unready-primary` overrides the refusal deliberately and records the blockers.
 - The verdict is **re-established against the live remote** immediately before the first merge, so
   a stale cached `origin/*` cannot certify a tree that has since diverged. A refresh that *fails*
@@ -184,10 +204,20 @@ Parking preserves work for later review; it never qualifies it for integration o
    qualify. Inspect both old and new blobs where present; a text suffix alone is insufficient.
    Code/config/ledger files, binary data, symlinks/submodules, mixed or unknown history retain
    the existing preserve/handoff rules; a code edit followed by a revert never qualifies.
-2. Preserve the exact tip under a unique local `temp-merge-cleanup-<date>-<short-sha>` branch
+2. Before publication, verify the origin push destination matches the fetched repository and use
+   its freshly fetched integration ref. In the candidate checkout's context run
+   `python3 <harness>/skills/2-daily/merge-cleanup/scripts/scan_clones.py --check-transcript-parking "$CHECKOUT" --integration-branch "$INTEGRATION" --parking-tip "$TIP"`
+   with the exact candidate commit OID. On refusal or unknown visibility, do not publish. Offer a
+   verified local bundle/ZIP, a renamed local preservation branch, integration recreated from
+   origin when safe, and an entry in the existing temp-docs ledger with the local ref, backup and
+   verification. Get the operator's decision before changing refs. A passing precheck cannot
+   detect all sensitive content, including indirect identities or files outside transcript roots.
+   Keep the checkout quiescent, and repeat the check if the candidate or baseline changes.
+   For eligible material, preserve the exact tip under a unique local `temp-merge-cleanup-<date>-<short-sha>` branch
    and publish it to the same `origin` under that name. An existing name is reusable only at
    the identical SHA; otherwise choose a new unused name. Use a creation-only remote-ref
-   lease for a new branch (expected remote ref absent), never force-replace an existing ref.
+   lease for a new branch (expected remote ref absent) with the inspected OID as the push source.
+   Never force-replace an existing ref.
    Verify the origin branch SHA equals the saved tip. Publication failure blocks continuation
    without changing the source branch or working tree. Retain existing preserve refs/stashes.
 3. Before continuing, save an unchecked item in session memory/checklist, durably backed by
@@ -209,7 +239,7 @@ Parking preserves work for later review; it never qualifies it for integration o
    Include the overview in the final chat and qualifying batch issue even on a stopped run.
 
 ### Phase 1: Discover & Inventory
-- Always includes the primary checkout from Phase 0, then locates further candidate repositories under `SAFE_ROOTS` — `~/Documents/GH Repos`, `~/agent-workspaces`, `~/Documents/agent-workspaces`, `~/marathon-clones` (where `/jog`, marathon flows and older `/start-task` runs create task clones). Without `--root`, the scan also walks the primary's parent folder, where GH-970 task clones sit beside the primary, unless that folder is a `NEVER_DELETE` root (GH-722). From that folder it inspects only checkouts whose `origin` matches the primary's, and only those become removable there; an unreadable origin never matches. When that folder is itself one of the listed roots, it is scanned exactly as before. The Phase 1 header prints the roots scanned. The fixed list in `scan_clones.py` is the list in `WORKTREE-SAFETY.md` §16.1; a test pins the parity (GH-534 A.1).
+- Always includes the primary checkout from Phase 0, then locates further candidate repositories under `SAFE_ROOTS` — `~/Documents/GH Repos`, `~/agent-workspaces`, `~/Documents/agent-workspaces`, `~/marathon-clones` (where `/jog`, marathon flows and older `/start-task` runs create task clones). Under `--standalone` (and no `--root`) only the primary's parent folder is scanned, origin-filtered, and the fixed roots are not (GH-1662). Without `--root`, the scan also walks the primary's parent folder, where GH-970 task clones sit beside the primary, unless that folder is a `NEVER_DELETE` root (GH-722). From that folder it inspects only checkouts whose `origin` matches the primary's, and only those become removable there; an unreadable origin never matches. When that folder is itself one of the listed roots, it is scanned exactly as before. The Phase 1 header prints the roots scanned. The fixed list in `scan_clones.py` is the list in `WORKTREE-SAFETY.md` §16.1; a test pins the parity (GH-534 A.1).
 - Evaluates component-aware containment (`_within(child, parent)`) and refuses `NEVER_DELETE` protected roots (`$HOME`, `~/Documents`, `~/Desktop`, `/`).
 - Distinguishes **Linked Worktrees** (`.git` is a file with pointer `gitdir: ...`) from **Standalone Clones** (`.git` is a directory).
 - Uses `git worktree list --porcelain` to determine parent-child relationships.
@@ -217,7 +247,7 @@ Parking preserves work for later review; it never qualifies it for integration o
 ### Phase 2: Active Process & Session Inspection
 - Checks driver locks: `.git/relay-driver.lock` (or vendored `.relay-driver.lock`) and validates holder PID liveness via `kill -0 <pid>`.
 - Checks `.tick/` active claims through the **event log fold**, never `STATE.md` (a derived snapshot): `tick claims --json` with `TICK_REPO_ROOT` pinned to the coordination root (a linked worktree's is its parent clone's). Any claimed task → `ACTIVE_TICK_CLAIM` naming task and agent; a `.tick/locks/` entry of any shape counts; `tick` missing, failing, or an events directory that is missing/unreadable → `PRESERVE_UNVERIFIED_SESSION` naming why (GH-534 A.4, `decisions/2026-09-09-tick-claims-verb.md`).
-- Checks live file handles via `lsof -F pcn +D <checkout>` from a CWD outside it. Three outcomes, because `lsof +D` exits 1 whether idle or held: a normal exit with code 0/1 **and** empty stderr is a complete enumeration (matches → `ACTIVE_PROCESS` naming PIDs and commands, none → verified idle); a signal-killed/timed-out/absent `lsof`, or **any** stderr line (`WARNING: can't opendir`), is incomplete → `PRESERVE_UNVERIFIED_SESSION` naming the warning.
+- Checks live file handles via `lsof -F pcn +D <checkout>` from a CWD outside it. Three outcomes, because `lsof +D` exits 1 whether idle or held: a normal exit with code 0/1 with empty stderr (or only tolerated benign warnings about unstatable unrelated filesystems such as Docker overlay2 mounts, plus companion disclaimer) is a complete enumeration (matches → `ACTIVE_PROCESS` naming PIDs and commands, none → verified idle); a signal-killed/timed-out/absent `lsof`, or any related or unclassified stderr line (`WARNING: can't opendir`, `WARNING: can't stat`), fails closed as incomplete → `PRESERVE_UNVERIFIED_SESSION` naming the warning (GH-1597).
 - **Activity Window Ladder (10m + 60m Recency Detection):** Inspects non-ephemeral file modification timestamps (`mtime` ignoring `.git`, `node_modules`, `.venv`, `.DS_Store`, and `*.sqlite-wal`/`*.sqlite-shm`) to classify:
   - **`ACTIVE_WRITING`** ($\le 10$m): In-progress active editing.
   - **`RECENT_IDLE`** ($10\text{m} - 60\text{m}$): Paused session, recent edits.
@@ -241,7 +271,7 @@ Parking preserves work for later review; it never qualifies it for integration o
 ### Phase 4: PR Matrix & Topological Sorting
 - Runs only after Phase 0 has reported. The PR sequence is advice until the primary can receive it.
 - Fetches open PRs via GitHub API (`gh pr list`). The discovery call is bounded in time and retried on transient network failures (GH-623): a FAILED discovery is an error, never an empty queue — after three transient retries it exits 2 before Phase 6, because rolling into teardown on a false "no PRs" would report success while the queue was silently skipped.
-- Extracts explicit dependency references (`depends on #N`, `blocked by #N`, `after #N`) as **hard** edges.
+- Extracts explicit dependency references (`depends on #N`, `blocked by #N`, `after #N`) as **hard** edges. A **stacked base** (a PR whose base branch is the head branch of another open PR in the same repository, never a fork's and never a PR whose base is the integration branch itself) is a hard edge too (GH-1662): it cannot land on the integration branch before its base PR does. A dry run previews such a child as `would be retargeted ... once that PR lands`; `--execute` retargets it when its base lands.
 - Analyzes touched file sets to detect unannotated file collisions and orders shared-file PRs chronologically as **soft** edges: they decide sequence only, never eligibility (GH-623).
 - Builds a Directed Acyclic Graph (DAG) and computes topological merge order.
 - **`--prs` allowlist (GH-1226).** The PRs a run may land are fixed when it starts, never discovered at merge time:
@@ -257,6 +287,7 @@ Parking preserves work for later review; it never qualifies it for integration o
 ### Phase 5: required checks and pinned heads (GH-1226)
 - Before each merge the script reads `gh pr checks <n> --required --json name,bucket`. `pass`/`skipping` proceed, and so does gh's "no required checks reported". Failing or cancelled checks mean the PR is not merged (exit 3).
 - While required checks are pending, the script re-reads them every `MERGE_CLEANUP_CHECKS_POLL_S` (default 30 s) for up to `MERGE_CLEANUP_CHECKS_WAIT_S` (default 1800 s). Still pending after that defers the PR (exit 3), and so does an unreadable answer. It never merges on a guess. A dry run only reports the check state; it does not change its exit code.
+- **Gate toolchain probe before a repair slot (GH-1606).** Before reserving a B1 repair slot, an executing run runs the landing clone's `validate.sh --print-mode` (the pre-push gate's own toolchain check, under the PATH the push will inherit, no suites). A blocking toolchain fault (wrong interpreter, missing modules) defers that PR: exit 3, the fault named, **no slot spent**, the queue continues and its hard dependents wait. The gate itself selects the prepared test venv when it passes the same probe (GH-1627), so a fault means that venv is missing or failing too: put the right interpreter first on PATH and re-run. A clone without `validate.sh`, or a probe that cannot answer, skips it, and the pre-push hook stays the enforcing authority. The probe is conservative: a push whose hook route would have skipped `validate.sh` can still be deferred. The dry run warns about the primary's toolchain only (advisory).
 - At final eligibility the live head must equal the dry-run pin. A B1 repair pushes a new head. When that head is the one this run pushed and nothing else moved it, the run waits for its checks (required checks, plus any `wait_for_checks`) on that exact commit. If the pre-repair head reported required checks, "no required checks" on the new head counts as not registered yet and is waited for. When they pass, the run re-checks the head, re-pins it (the selection file and the batch allowlist), and lands it in the same run (GH-1475). Checks that fail, stay pending past the wait or never register, or a head another push moved, defer it as before: re-run the dry run to re-pin, then `--execute` again.
 - A dry run that reaches a B1-repairable ledger conflict logs B1's preview and continues with the next PR, so the whole batch is previewed.
 
@@ -284,6 +315,7 @@ For queues of 3 or more PRs, `--execute` strictly requires an explicit landing d
 
 Decide direct vs group when the PR set is chosen, not when `--execute` is first refused. A dry run (`--prs`) over **3 or more** PRs prints a **Landing forecast** and stores it with the head pins as one snapshot in the selection file, written atomically under the record lock. `--scan-only`, a dry run without `--prs` and queues of fewer than 3 PRs write none, and a pin file from an older driver still verifies.
 
+- When presenting the forecast for a batch of three or more PRs, remind the operator once alongside the recommendation: “If the repository supports a grouped landing, you can merge the PRs in order in a disposable local clone, resolve conflicts and run focused checks there, then push the finished candidate branch to origin for one landing PR. This can save time otherwise spent waiting for CI after intermediate pushes. Required per-PR checks still apply.”
 - The forecast covers the queue Phase 4 will land (every open PR is sorted so collision edges through unlisted PRs stay visible, then the allowlist and hard-dependency deferrals apply), and the comparison is refreshed against that queue after discovery.
 - One disposable clone with no working tree (never the primary) fetches each PR as `pull/<N>/head`, verifies it against the pinned head, and simulates with `git merge-tree`: each PR alone against one frozen base, each pair of members, and a cumulative fold in sequence order. The fold stops at the first conflict and later PRs read "conditional", because a conflicted merge-tree result is not a resolved landing.
 - Per PR it shows conflicts alone and in sequence, paths split into **potentially B1-eligible** (B1's own path set) and **needs review** (code, excluded or unclassified), repairs already used, and a churn-risk band (low, medium, high). It counts the PRs that need a B1 repair (each waits for fresh checks on its new head and lands in the same run, or defers if they do not pass), and gives **no CI-wait count**.
@@ -360,6 +392,7 @@ recovery window when warranted. Never skip qualification or claim unmeasured sav
 - **Every PR is re-fetched before every decision (E).** `gh pr view` is read fresh per PR; a `mergeable` of `UNKNOWN` is polled first — GitHub recomputes mergeability for every open PR after each landing on the base, so the next PR reads `UNKNOWN` for a few seconds — up to 6 × 15s (`MERGEABLE_POLL_ATTEMPTS` / `MERGEABLE_POLL_S`, GH-736), re-reading with the transient-retry wrapper; a read that fails mid-poll ends the poll and follows the same rules as the first read (transient → deferred, anything else → stop naming the error); still undecided after that stops the run, and so does any non-transient `gh` failure (a PR whose state is unknown is never merged). A TRANSIENT network failure (DNS, refused/timed-out connection, TLS, rate limit) is retried three times first (2s, 4s between calls, GH-623); one that survives the retries DEFERS that PR — named in the end-of-run summary — and the queue continues. A hold label (`hold`, `do not merge`, `blocked`, `wip`) skips the PR (#444). A PR whose base is not the checked integration branch stops the run.
 - **Pre-merge ledger gate (E.6):** the landing is simulated in a disposable full clone — PR head, then `git merge --no-ff --no-commit origin/<integration-branch>` against the integration head fetched *now* (the three-way merge keeps `MERGE_HEAD`, which the ledger resolver's generation floor reads). On a clean merge: a three-way ledger classification (a clean textual merge can still be a semantic conflict), then `releases_app.py check` and `roadmap reconcile-state --dry-run`. Any non-zero exit or `FAIL:` line is **red** and the PR is not merged; `warn:` lines, per-row identity skips and `would move` lines are diagnostics, not red.
 - **Ledger and additive changelog conflicts, disjoint changes only (B1):** a conflicted landing whose unmerged set (from `git diff --diff-filter=U` + `git ls-files -u`, required non-empty with a zero-exit extraction) is within `{releases.db, releases.sql, LEADERBOARD.md, RELEASES-PREVIEW.html, LEADERBOARD.html, CHANGELOG.md}` is classified three-way against the merge base, per table, per key. Only when the two sides' changes are mechanically disjoint — no same-key change on both sides, no reference to a row the other side deleted, no duplicate `gh_number`, nothing outside `roadmap_items` on the replayed side — is it resolved: the side with the higher generation is kept, the other side's roadmap changes are replayed **through the writer** (`roadmap add` / `update` / `rate` / `repoint`; receipts are regenerated, gids are re-minted), then `utils/releases-merge-resolve.sh` rebuilds the DB and views, `releases check` must be clean, `git ls-files -u` must be empty, the merge commit is validated in a **second** disposable clone, and it is pushed to the PR branch only if the remote head is still the SHA that was resolved. Then the PR is re-fetched and re-gated. `harnesses.*` conflicts, code conflicts, same-key edits, deletes, inexpressible tables, a resolver refusal (generation rewind), an extraction error → **handoff** (exit 3) naming the keys; the landing clone is kept for inspection. Never an SQL union.
+- **GitHub CONFLICTING, conflict not in the ledger (GH-1656):** GitHub refuses `gh pr merge` for a PR it reads `CONFLICTING`, even when the gated local merge is clean, so such a PR never reaches `gh pr merge`. A dirty local merge with paths outside B1's set hands off as before and also logs `non-ledger conflict; local merge dirty: <files>`. A clean one, re-read `CONFLICTING` at final eligibility (after the pin, draft/hold, open-PR and base checks), lands through the **local-merge rung** under policy `merge`: in the landing clone the ledger gate passed, the pinned head is merged onto that exact gated base as a merge commit, which must have parents (gated base, pin) and the gated tree. It is pushed to `origin/<integration-branch>` through the clone's pre-push gate (`XYZ_SKIP_PREPUSH` stripped, never `--no-verify`) with `--force-with-lease=<branch>:<gated base>`, an exact-base compare-and-swap that only ever fast-forwards. A failed push is read back: a tip containing the commit counts as published, anything unreadable stops as `publication unknown`, and it never pushes twice. Then GitHub must read the PR `MERGED` at the pin, on that base, with that merge commit before the normal tail runs (fast-forward, reconcile with that commit as `merged_head`, emit, writes). The batch issue row then reads `merged (local-merge rung)`. An unconfirmed or mismatched read stops (exit 2). It records the rung and published commit, names `--reconcile-pr N`, and does no reconcile and no next PR. Under `squash`/`rebase` the run stops before `gh pr merge` with `non-ledger conflict; local merge clean: …`. A dry run previews the rung, or that stop, instead of `Would merge`. A `mergeable` still `UNKNOWN` after the GH-736 poll stops the dry run as well as `--execute`.
 - **Additive changelog boundary (GH-789):** B1 accepts complete dated sections prepended to unchanged preamble/history, proven against one merge base. Distinct same-date headings survive; exact identical new blocks deduplicate. Edited/deleted history, divergent same-heading additions, malformed sections, fenced/HTML additions and conflict markers hand off before writes. The repository still needs its existing RELEASES ledger and gates.
 - **Drafts (GH-789):** live `isDraft` is checked before repair, after polling/repair refreshes, before a repaired-head push and immediately before merge. Drafts are skipped; hard dependents wait, independent PRs continue. Soft collision preferences cannot create dependency cycles; unresolved hard prerequisites block even under numerical fallback.
 - **Orphan rebase marker (GH-789):** inspection stays read-only. Execute landing/reconcile may compare-and-delete a valid stale REBASE_HEAD only when all other readiness checks pass and no active rebase/sequencer/other operation exists, then re-inspects. Dry-run, scan-only, prs-only and teardown-only never prune.
@@ -387,6 +420,9 @@ recovery window when warranted. Never skip qualification or claim unmeasured sav
 ---
 
 ## Drive loop — how an agent runs this skill end to end (GH-623)
+
+For a clone-retirement sweep dry run, use `scan_clones.py --json` with the owning repo's integration branch. Matching local SHAs to advertised remote tips is an inventory check. Use the scanner's ancestry and merged-PR checks for the provisional count. Phase 6 refreshes the evidence before removal.
+In an executing sweep, finish verified retirements first. When substantial `PRESERVE_*` holds remain, offer `/merge-cleanup-deep` for eligible standalone clones as defined by its intake and backup steps. Give the operator the hold counts, identify exclusions such as live sessions, and use `du` to estimate the eligible clones' size before compression. Explicit deep-triage requests already opt in.
 
 `/merge-cleanup` is a driven workflow, not a one-shot report. Follow the loop; do not stop at the
 first refusal, do not degrade the scope silently, and do not report completion over PRs that were
@@ -445,7 +481,8 @@ skipping one. The same contract as `/workhorse` applies, specialised here:
   same turn. A status question from the operator is answered briefly and the loop resumes.
 - **Ask only at a real decision.** Stop and ask for exactly one of: a PR outside the requested
   queue; `--allow-unready-primary` or any other override flag; a `PRESERVE_*` checkout the operator
-  might want removed; a semantic code conflict after the repair budget is exhausted (rung 5);
+  might want removed; opting in to `/merge-cleanup-deep` for eligible holds unless already requested;
+  a semantic code conflict after the repair budget is exhausted (rung 5);
   a Costly or One-way-door action under `AGENTS.md` (force push, deleting a branch or clone that
   holds unlanded work, rewriting integration history); or a permission-classifier block that
   survives its one verbatim retry. Before asking, finish every independent authorized step — land
@@ -481,8 +518,8 @@ record; name the issue failure in the run summary.
 A landing loop that completes cleanly with no kept clone (no handoff, stop or kept B1 result) and no
 deferred sync removes its own `merge-cleanup-*` landing workdir; otherwise it is kept for inspection. When the only reason to keep it is a deferred PR (exit 3), the clones of PRs that landed in the run are released and the deferred PRs' clones stay. At the end of every landing loop, older retained `merge-cleanup-*` and `merge-check-*` folders under the temp root are pruned (GH-1475): per prefix the newest `MERGE_CLEANUP_KEEP_WORKDIRS` (default 3) and anything touched in the last hour are kept, and an older folder is removed only when its name and contents are the tool's own shape. Every removal (clean run, exit-3 release, pruning) keeps a folder that `lsof` cannot verify as idle, or whose clones hold untracked files, a stash, a linked worktree, or tracked changes outside an in-progress merge. A re-pinned B1 repair also defers when the integration branch moved during its check wait. Pruning is skipped while another `merge_cleanup.py` may be running.
 Before you `--execute` a batch, read the dry run's `PRE-FLIGHT:` warnings (low disk under the temp
-root, battery power, a harness `TMPDIR`, another `--execute` running, no required checks); they
-never refuse.
+root, battery power, a harness `TMPDIR`, another `--execute` running, no required checks, a pre-push
+gate toolchain fault in the primary, GH-1606); they never refuse.
 
 **Permission-classifier blocks:** if a harness permission layer blocks the `--execute` launch,
 retry the identical command once before escalating to the operator — a block that succeeds on a
@@ -529,7 +566,7 @@ hosted promotion run; then the caller runs the sweep and records it with `--reco
     for the full gate, the pre-promotion `gh workflow run wave-reconcile.yml` dispatch (GH-1127, #1131).
     A full sweep is never rerun locally: record `verdict: deferred` naming the promotion dispatch, or
     `clean` naming the hosted run that covered the batch tip.
-- **Automated QA regression sweep (GH-1383):** In `--execute` mode, when a non-deferred local sweep command is declared (e.g. small canary suite in a throwaway clone), `merge_cleanup.py` automatically executes it upon batch landing completion. If the sweep passes, it records `verdict: clean`, updates the batch issue, and exits 0. If the sweep fails, it records `verdict: findings` with the error output and exits 4. To disable automatic execution and retain the manual exit 4 flow, pass `--no-auto-sweep`.
+- **Automated QA regression sweep (GH-1383):** In `--execute` mode, when a non-deferred local sweep command is declared (e.g. small canary suite in a throwaway clone), `merge_cleanup.py` automatically executes it upon batch landing completion. If the sweep passes, it records `verdict: clean`, updates the batch issue, and exits 0. If the sweep fails, times out (900 s) or cannot be launched, it records `verdict: findings` with the error output and exits 4. To disable automatic execution and retain the manual exit 4 flow, pass `--no-auto-sweep`.
 - **Exit 4 = landed, QA pending.** After a normal Phase 6, a batch with landings that no recorded
   verdict covers (or whose automated sweep was deferred, reported findings, or was opted out via `--no-auto-sweep`)
   ends with exit 4. Held or handed-off PRs elsewhere in the batch do not change
@@ -622,6 +659,7 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | teardown-fresh-inspection | 6 | script | TestA5FreshInspection.test_teardown_refuses_a_stale_scan_record |
 | mergeable-unknown-poll | 5 | script | TestPhase5EndToEnd.test_unknown_mergeable_settles_and_the_pr_lands |
 | prs-allowlist | 4 | script | TestPhase5EndToEnd.test_unlisted_pr_is_never_sequenced |
+| standalone-mode | 4-5 | script | manual check, `TESTS-RESULTS/2026-11-27+GH-1662/` |
 | landing-forecast | 4 | script | manual checks, `TESTS-RESULTS/2026-11-13+GH-1452/` and `TESTS-RESULTS/2026-11-14+GH-1470/` |
 | batch-issue-threshold | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-issue-resume-append | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
@@ -629,7 +667,7 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | batch-regression-sweep | 5 | caller | — |
 | post-deploy-carryover-dual-sink | 5 | caller | — |
 
-CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--landing-plan`, `--landing-reason`.
+CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--landing-plan`, `--landing-reason`.
 
 ## CLI Usage
 

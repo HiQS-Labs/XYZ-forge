@@ -214,3 +214,7 @@ paths where a wrong edit is expensive: the workflow file (silently re-arms billi
 ## Merge evidence
 
 - PR #834 merged 2026-09-26 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1667 merged 2026-11-28 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

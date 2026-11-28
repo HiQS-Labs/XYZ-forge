@@ -241,6 +241,29 @@ Evidence: `TESTS-RESULTS/2026-11-12+GH-1443/`.
 
 Merge-cleanup names base and greedy conflict hubs, closes hard dependencies, and folds the remaining queue again. A complete clean-first forecast prints exact pass lists and hub/clean counts; unresolved or unknown folds retain group advice or withhold it. Execution comparison recognizes an exact pass while a whole-queue choice is an override. Landing flags and gates stay unchanged. The skill distinguishes batch sync from per-branch B1 repairs and documents checkout scoping with the existing `--prefix`. The dry run also warns, read-only, when a listed PR maps to an open Jog row while the Jog primary is unpinned, and the forecast names stacked members (branches sharing commits not on the base) as a blind spot. Evidence: `TESTS-RESULTS/2026-11-14+GH-1470/`.
 
+## 2026-11-14 — GH-1465: relay-drive runs the reviewer gate itself; an earlier finding stays open
+
+In a host relay run (BinoidCBD/LTVera-Pandas#981) AI reviews turned a FAIL with open findings into a PASS with no new evidence, and approved without running anything. Two operator rulings close the two gaps. The reviewer protocol (`relay-automation/new-relay.sh`, the marathon brief's step 4c and the relay and relay-xyz skills) now carries, next to the `[Blocker]` rule: "A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it." And when `MARATHON_REVIEWER_GATE_CMD` is set, `relay_drive.py` no longer trusts the reviewer's `gate run: yes` line (GH-1428): on an Approved it runs that command itself in the target checkout, through the existing `gate_env` scrub and `proc_group.run_bounded` (900-second wall cap plus the 8192 MB default group-RSS guard via `MARATHON_GATE_RSS_MB`, disabled with `MARATHON_GATE_GUARD=0`, shared with `marathon_drive.py`; exit 108), logs `driver-run gate … exit <rc>`, and binds `driver-gate: exit 0 — <cmd>` into the attestation. A non-zero exit refuses the approval: `unverified-approval` after a builder block that says anything is unverified, otherwise the new reason `gate-failed`. With no gate command configured nothing changes.
+
+Manual red control on the real GH-955 builder and reviewer blocks: the base attests a declared `yes — exit 0` over a gate that exits 1; the fix refuses it, also refuses when the builder declared nothing unverified, attests a green gate with no declaration, and leaves an unarmed relay as it was. Not exercised: the timeout path. In a marathon the focused gate now runs up to three times (reviewer, driver, pre-advance).
+The gate's output is captured by `run_bounded` through one reader per stream under the same wall deadline as the launcher: a group member that holds a pipe open past the cap is killed with the group, output read before a timeout is kept, a reader failure is raised rather than returned, and every caller keeps the complete stdout/stderr unless it asks for `capture_tail_bytes` (only the reviewer gate does, 64 KiB; the result still carries a SHA-256 of the whole stream).
+Evidence: `TESTS-RESULTS/2026-11-14+GH-1465/`, `TESTS-RESULTS/2026-11-21+GH-1465/`.
+
+## 2026-11-14 — GH-1466: `xyz-vendor.sh --ledger-only` vendors just the ledger
+
+A host repo can now vendor only the governance half of the harness: `xyz-vendor.sh <host> --ledger-only`
+copies an allow-list (`LEDGER_MANIFEST`) of the RELEASES CLI and its connectors, post-merge reconcile and
+the planner step it runs, merge-resolve and the views it regenerates, and PDDA. That is 52 files instead of
+about 1,760, with no skills, relay, marathon runtime, tick or tests. A missing manifest source and a missing
+Python module both stop the vendor before the swap. `VERSION` records `tier=ledger`, and the tier now
+survives a flagless re-vendor, which `xyz-sync update` is; before this, `releases.db` turned every host back
+into Tier 2. Four readers were fixed so they don't treat a ledger install as a broken full one:
+`xyz-sync check` skips the relay guard probe for it, `hq_xyz_lookup` retains registry location and ambiguity checks while declining driven-lane capability (the host never reads as Tier A: Tier B when HQ detects PDDA on the host, otherwise Tier C), and `releases jog` refuses with a message instead of a
+`ModuleNotFoundError`. Two path fixes help any vendored PDDA copy: `pdda-lib.sh` now resolves a vendored
+copy's root to the host (it used to scan `.xyz/`), and both `pdda.sh releases-current` and the reconcile PDDA
+gate fall back to the vendored writer and script. Evidence: `TESTS-RESULTS/2026-11-14+GH-1466/`.
+
+
 ## 2026-11-13 — GH-1455: the one shebang-less tracked script gets its shebang
 
 `ci-local.sh` failed its `shellcheck tracked scripts` step on `TESTS-RESULTS/2026-11-04+GH-1344/pdda_fn.sh` (SC2148, no shebang), the same class as `fuzz-loop.sh` in #121. Added `#!/usr/bin/env bash`; the repo's own scan over all 656 tracked `.sh` files now passes. The GH-1452 gate summary said hosted CI was green so the two disagreed; that was wrong (the hosted shellcheck steps are skipped on a docs-only route), and the note is corrected. Running shellcheck on changed scripts at pre-push is paused and documented in `PARKED/2026-11-13-pre-push-shellcheck.md`. Evidence: `TESTS-RESULTS/2026-11-13+GH-1455/`.
@@ -373,6 +396,28 @@ after the measured pair passes; iterate on a grounded routing defect; abandon an
 revert this change if it cannot preserve the review contract. SmallCode isolated
 reviewers are refused because their current shim disables isolation.
 Evidence: `TESTS-RESULTS/2026-11-11+GH-1419/`.
+
+## 2026-11-10 — GH-1399 qualification accounting
+
+Extend the existing qualification boundaries to require canonical accounting for task
+candidates before docs routing, receipt reuse or legacy green recording. Lane reservations
+retain legacy consumed lines; protected phase attestations carry archived references through
+post-approve. Manual skill workflows use the same writer and a maintained accounting root.
+Administrative routing and documented bypasses retain their existing scope. This is a Costly
+control change: rollback must revert admission and producer integrations together while
+preserving attempt/history bytes. It prevents missing accounting, not inference of logical
+repair rounds or hostile local state changes. Focused/manual controls passed; final Codex
+review Approved in round6 after existing qualification fixtures adopted the dependencies
+and their own accounting. Normal full publication gate passed408/408 without bypass at
+2daec744ca27; committed receipts bind that runtime to the evidence-only checkpoint. Hosted
+PR CI passed on c811a2be9; final documentation checkpoint is checked separately.
+No merge, promotion or managed skill deployment.
+The review also corrected existing parent-approval ownership, directory-lock inspection and
+run-log comment identity defects in the touched integrations.
+Review follow-up: administrative exemption now requires the candidate on that ref (no detached
+task destination), finish uses the admitted revision, reservations allocate after the driver
+lock, reviewer-only approvals link their reservation, and a finished row cannot be re-finished
+or leave the approval update unretryable. Manual controls under `coderabbit-followup/`.
 
 ## 2026-11-10 — GH-1414 paraphrase-first skill review
 

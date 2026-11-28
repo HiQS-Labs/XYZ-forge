@@ -23,7 +23,7 @@ the loop still degrades to the existing manual nudge. For the current headless p
 | `runner.sh` | **Phase 3** single agent/turn: claim → run (`--agent-cmd`) → verdict gate (`VERDICT: PASS\|FAIL\|PARKED`) → done/retry; artifact-scoped clean-tree gate. |
 | `watchdog.sh` | **Phase 2** liveness: `tick analyze --format json` → parked `parked_suspects[]` → structured escalation record; reap gated behind `--allow-reap` (stub, pending an authority decision). |
 | `relay-drive.sh` | **Phase 4b** relay supervisor: loops a `/relay` Producer↔Reviewer thread to termination via a turn-taker; round cap + no-progress escalation. |
-| `relay-turn-lib.sh` | **Shared safety core** (sourced, not run): the model-agnostic containment contract — path-allowlist + commit-bypass guard + no-push. Both headless turn-takers source this so the boundary lives in ONE place. See [decisions/2026-06-15-unattended-agent-containment.md](../decisions/2026-06-15-unattended-agent-containment.md). **Reviewer probes (GH-681):** `rtl_turn_prompt` tells a Reviewer it may run narrow, non-mutating probes against the seeded artifact, with output under `.relay-scratch/` (the harness's gitignored exception to AGENTS.md's `temp/` rule) or `$TMPDIR`; test suites stay out of the worktree. The containment sweep is unchanged; "read-only execution" is behavioural (relay Codex runs `-s workspace-write`), backstopped by the post-turn diff, and ignored-file residue outside `.relay-artifacts/` remains a known gap ([#682](https://github.com/HiQS-Labs/XYZ-forge/issues/682)). |
+| `relay-turn-lib.sh` | **Shared safety core** (sourced, not run): the model-agnostic containment contract — path-allowlist + commit-bypass guard + no-push. Both headless turn-takers source this so the boundary lives in ONE place. See [decisions/2026-06-15-unattended-agent-containment.md](../decisions/2026-06-15-unattended-agent-containment.md). **Reviewer probes (GH-681):** `rtl_turn_prompt` tells a Reviewer it may run narrow, non-mutating probes against the seeded artifact, with output under `.relay-scratch/` (the harness's gitignored exception to AGENTS.md's `temp/` rule) or `$TMPDIR`; test suites stay out of the worktree. For unrunnable runtime hazards (external service, concurrency, browser/container), a reviewer emits a Form 2 hop-by-hop `file:line` trace with an exact `Clone probe:` for the Producer to reproduce, falsify, or escalate in a disposable full clone (GH-1587). The containment sweep is unchanged; "read-only execution" is behavioural (relay Codex runs `-s workspace-write`), backstopped by the post-turn diff, and ignored-file residue outside `.relay-artifacts/` remains a known gap ([#682](https://github.com/HiQS-Labs/XYZ-forge/issues/682)). |
 | `claude-turn.sh` | Native Claude relay reviewer and explicitly selected builder; shared token and allowlist enforcement. |
 | `codex-turn.sh` | **Option-A** headless turn-taker for the **Codex** agent (`codex exec`); thin dispatch wrapper over `relay-turn-lib.sh`. |
 | `agy-turn.sh` | **Option-A** headless turn-taker for the **agy** (Antigravity CLI) agent (`agy -p`); thin dispatch wrapper over `relay-turn-lib.sh`. Permanent replacement for `gemini-turn.sh`; live-validated 2026-06-18. |
@@ -374,6 +374,17 @@ Exits: `0` closed Approved/Closed, `3` no-progress, `4` round cap / closed-not-a
 (with `--review-once`) reviewer completed a single non-approval review. Inspect whose-turn mid-drive
 with `tick info <task>` (the verb is `info`, not `status`).
 
+**Consult tie-break at the round cap (GH-1637, `--consult-at-cap`, passed by `marathon-drive`).** A
+reviewer that still has open findings at the cap no longer ends the lane in a stall: the driver runs one
+`consult.sh` (Codex + agy, pinned to the candidate SHA via `CONSULT_PIN_SHA`) and requires one final
+`ADJUDICATION: NON-BLOCKING|REAL|SAFETY` line from each. Both `NON-BLOCKING` → the driver records
+`STATUS: Consult-Adjudicated` (its own attested terminal, *not* `Approved`; jog auto-merge and express
+refuse it) and the lane continues to its real gate and a ready PR, landing stays the operator's call. Any
+`REAL` → one builder repair then the reviewer decides; any `SAFETY`, an empty deliverable diff, or an
+incomplete/conflicting answer → escalate (`consult-hold` / `consult-inconclusive`). Without the flag the
+historical `cap-stalled` behavior and the `round_cap * 2` ceiling are unchanged; with it the ceiling is
+`round_cap + 2`. `marathon.sh` now defaults `max_review_rounds` to 4 (cap 9).
+
 ### Cross-model windows (Codex / agy)
 In the poll-based multi-window flow, non-Claude windows still need a wake-up path.
 Without `relay-loop.sh --background --cross-model-cmd <shim>`, the operator's
@@ -458,8 +469,13 @@ outbound network for that Codex turn, not only localhost, so set it only for lan
 it. Without it, a marathon whose explicit gate is a focused file/node command has the
 **reviewer** run that gate. Each review block declares `gate run: yes — exit <rc>` or
 `gate run: no — <why>`, and the declaration is bound into the attestation as `gate-run:`.
-relay-drive refuses an Approved after a builder block that says anything is unverified
-unless the declaration is `yes — exit 0` (escalation reason `unverified-approval`).
+On an Approved, relay-drive then runs that gate itself (GH-1465) in the target checkout and
+judges by its exit code, not by the declaration. It logs `driver-run gate … exit <rc>` and binds
+`driver-gate: exit 0 — <cmd>` into the attestation. A non-zero exit refuses the approval:
+escalation reason `unverified-approval` after a builder block that says anything is unverified,
+otherwise `gate-failed`. The switch is the `MARATHON_REVIEWER_GATE_CMD` environment variable,
+which marathon-drive sets from an explicit focused `--pre-advance-cmd`; a direct relay-drive run
+may export it. Unset, nothing runs. The run is capped at 900 seconds (exit 124) and the process group's RSS at 8192 MB by default (`MARATHON_GATE_RSS_MB`, disabled with `MARATHON_GATE_GUARD=0`; exit 108).
 Full-suite gates (`validate.sh`, `test/*.sh`, defaults) stay harness-only.
 
 The agy check must also run unsandboxed. `agy-turn.sh` uses `agy -p`; when agy's backend is blocked by a sandbox it can exit `0` with empty output, which the shim correctly treats as a failed turn. The agy shim uses the same 900-second default `RELAY_TURN_TIMEOUT_S`, and passes that value through to `--print-timeout`. Note: Claude Code may misdiagnose the `-p` requirement as "requires interactive TTY" if it fails — this is a misdiagnosis; the flag just requires a clean non-sandboxed environment. Additionally, running `agy` headlessly for the first time on macOS may trigger a Documents-folder permission prompt mid-run, so keep an eye out for system dialogue boxes. If `agy` is not on `PATH` or is not authenticated through the Antigravity desktop app, fix that before driving the lane; override the binary with `AGY_BIN=/path/to/agy` if needed. Antigravity installs `agy` at `~/.local/bin/agy` on macOS by default (not on the system PATH); from the disposable full clone prepared in step 3, `AGY_BIN=~/.local/bin/agy bash ./test/agy-turn.sh` confirms the shim before a drive. Never run this suite in the maintained harness.

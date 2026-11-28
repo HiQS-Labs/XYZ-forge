@@ -58,6 +58,16 @@ PASS = "pass"
 # Keep the reason strings — they are the argument for the classification, and the next person to add
 # an export will read them to decide which side their variable belongs on.
 HARNESS_ENV = {
+    "XYZ_ATTEMPT_CONTEXT": (
+        PASS,
+        "Qualification must verify its canonical reservation before running. Standard gate "
+        "entry points consume this context and remove it from fixture-suite children.",
+    ),
+    "MERGE_CLEANUP_RECORD": (
+        PASS,
+        "The explicit coordinator-owned repair record is needed at qualification admission; "
+        "standard gates remove it from unrelated fixture children after checking it.",
+    ),
     # ── SCRUB: proven to flip a suite's verdict, or in the same family as one that does ────────────
     "ALLOW_PATHS": (
         SCRUB,
@@ -107,6 +117,7 @@ HARNESS_ENV = {
         "own default.",
     ),
     "MARATHON_REVIEWER": (SCRUB, "Same reasoning as MARATHON_BUILDER, for the reviewer lane."),
+    "MARATHON_REVIEWER_GATE_CMD": (SCRUB, "Arms the outer relay's gate; inherited by a gate that spawns relays, it recursively runs that same gate."),
     "CLAUDE_AGENT": (SCRUB, "Turn shims dispatch only when the token's actor matches; suites set this per-invocation."),
     "CODEX_AGENT": (SCRUB, "See CLAUDE_AGENT."),
     "AGY_AGENT": (SCRUB, "See CLAUDE_AGENT."),

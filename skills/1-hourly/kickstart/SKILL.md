@@ -121,6 +121,19 @@ session and the single delegated outer-loop child session. There are never compe
    - `status == "unknown"` (`handback_allowed == false`, `rerun_required == false` ->
      `verify-development-head`): fetch/verify live `origin/development` head and reassess; if remote
      head verification fails, hold handback and never claim Normal Completion.
+6. **Long Operations (Background-Only Execution, KS-07):** `merge-cleanup --execute` and every full
+   classified gate (`./validate.sh`, full-route pre-push or disposable-clone gates) MUST launch
+   through the host's native background execution mechanism and wait via native completion
+   notification (no polling loops, no `sleep`, no custom guard or runner wrapper). Foreground
+   execution of these operations is forbidden; if the host lacks native background execution and
+   completion notification that survives >10 minutes (for example, hosts whose background command
+   tool enforces a hard 600s wall-clock kill), halt under Transition 3 (Shared Unsafe Stop) rather
+   than falling back to foreground execution or mislabeling a fixed-time timer as a completion
+   notification. Qualification boundaries: controlled/disposable-clone checks verify
+   foreground-timeout kill versus host-native background completion without manufacturing
+   production incidents (U8), while full run-2 acceptance additionally requires at least one real
+   run-2 operation exceeding 10 minutes completing in the background with its result consumed
+   exactly once (U7 — uncredited until run 2).
 
 ### Unambiguous Landing Path & Exit-Code Handling (KS-09, U10)
 - **Single Pinned `LANDING_CLONE:`:** The run record (`## 1a. Run Record Contract (v1)`) declares
@@ -242,6 +255,8 @@ contract rather than ad-hoc regexes or unlocked appends.
   - `checkpoint --record <path> --clone <dir> --primary <dir> --branch <branch> --dest <relpath> [--push]` —
     commits (and optionally pushes without force) a redacted snapshot to a clean, dedicated
     non-integration branch clone confined against `--primary`, `LANDING_CLONE`, and symlink escapes.
+    `--push` first runs the clone's `bash githooks/install.sh --check` and refuses to push when the
+    pre-push gate is not installed (GH-1576); run `bash githooks/install.sh` in the clone, then retry.
 
 ### Authoritative Amendment Enforcement (KS-06, U2/U11/U12)
 - **Single Authoritative Channel:** The run record is the sole authoritative channel for
@@ -287,7 +302,7 @@ When an item hits a decision point during an authorized run, the child applies t
 ### Daily-Goals Queue Scoping (`build_queue.py --daily-goals <issue>`, KS-14)
 
 When launching a run scoped to a daily-goals issue, pass `--daily-goals <issue>` (and optionally `--daily-goals-json <file>` for deterministic offline replay) to `skills/1-hourly/kickstart/scripts/build_queue.py`:
-- Scopes the execution queue to unchecked local `#N` / same-repo `owner/repo#N` items referenced in that issue (foreign-repo references like `other/repo#123` are ignored atomically; checked-off `- [x]` lines are excluded).
+- Scopes the execution queue to the items the issue names. When the body has a task list (any `- [ ]` / `- [x]` line, GH-1569), only an unchecked `- [ ]` line admits, and only its FIRST `#N` (or same-repo `owner/repo#N`): later `#N` on that line, checked `- [x]` lines and prose such as an "Out of scope: #N" sentence are not admitted. A body with no task list keeps the prose rule: every unchecked local `#N` / same-repo `owner/repo#N` is admitted. Foreign-repo references like `other/repo#123` are ignored atomically in both modes.
 - Lifts the `Daily goals*` out-of-scope filter for that single input issue (omitting it from `Not queued`) and ignores `--since-days` for referenced issues (including folded `(closes #...)` annotations).
 - Preserves all U15/KS-02 holds and safety evidence across every closing target of admitted PRs (including unselected/older targets), failing closed on missing/closed daily-goals issues, zero open selections, incomplete PR inputs, or uninspectable closing targets.
 - Default invocations without `--daily-goals` remain unchanged.
