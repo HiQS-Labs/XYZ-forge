@@ -1,6 +1,6 @@
 -- releases-app canonical dump (GH-32 grammar: GID-keyed rows, natural keys elsewhere,
 -- no integer PKs/FKs as values; rebuild renumbers deterministically)
--- generation: 3061
+-- generation: 3062
 -- table: schema_migrations
 INSERT INTO schema_migrations(version, applied_at) VALUES('1', '2026-08-19T01:32:22Z');
 INSERT INTO schema_migrations(version, applied_at) VALUES('2', '2026-08-19T18:55:40Z');
@@ -13,7 +13,7 @@ INSERT INTO schema_migrations(version, applied_at) VALUES('8', '2026-09-12T16:07
 INSERT INTO schema_migrations(version, applied_at) VALUES('9', '2026-09-23T01:01:18Z');
 -- table: settings
 INSERT INTO settings(key, value, updated_at) VALUES('enforcement', 'lenient', '2026-09-08T05:45:05Z');
-INSERT INTO settings(key, value, updated_at) VALUES('generation', '3061', '2026-11-28T18:47:11Z');
+INSERT INTO settings(key, value, updated_at) VALUES('generation', '3062', '2026-11-28T18:57:56Z');
 INSERT INTO settings(key, value, updated_at) VALUES('repo_slug', 'XYZ-forge', '2026-09-08T05:45:05Z');
 -- table: repos
 INSERT INTO repos(global_id, slug, updated_at) VALUES('repo-01M0BTBRJ0PZF51EK6PCRJ20FS', 'XYZ-forge', '2026-09-08T05:45:05Z');
@@ -1118,7 +1118,7 @@ INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_
 INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_at, updated_at, attempt_count, lease_pid, failure_reason) VALUES('jog-01M8EW487B14E9THPD5MQC6FKH', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '792', '1', 'completed', '2026-11-27T16:06:31Z', '2026-11-27T18:08:44Z', '1', NULL, 'landed via PR #1652 (merged 0b5dc523)');
 INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_at, updated_at, attempt_count, lease_pid, failure_reason) VALUES('jog-01M8FKHHE4D0364YMQ7V2M4NPW', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1666', '1', 'completed', '2026-11-27T22:55:44Z', '2026-11-28T18:36:50Z', '1', NULL, 'landed via PR #1676 (merged 8ac27678)');
 INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_at, updated_at, attempt_count, lease_pid, failure_reason) VALUES('jog-01M8FKHHQ4P2S0YA64T0KD6TPX', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1423', '1', 'completed', '2026-11-27T22:55:44Z', '2026-11-28T18:47:11Z', '1', NULL, 'landed via PR #1677 (merged 3422a277)');
-INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_at, updated_at, attempt_count, lease_pid, failure_reason) VALUES('jog-01M8FKHHZWY6TNQPCZA799ZAXQ', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1638', '1', 'parked', '2026-11-27T22:55:44Z', '2026-11-28T00:22:07Z', '1', NULL, 'awaiting-landing (PR #1678: https://github.com/HiQS-Labs/XYZ-forge/pull/1678)');
+INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_at, updated_at, attempt_count, lease_pid, failure_reason) VALUES('jog-01M8FKHHZWY6TNQPCZA799ZAXQ', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1638', '1', 'completed', '2026-11-27T22:55:44Z', '2026-11-28T18:57:56Z', '1', NULL, 'landed via PR #1678 (merged c14c20ec)');
 INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_at, updated_at, attempt_count, lease_pid, failure_reason) VALUES('jog-01M8FKHJ8R8H6DJ2R0GQRGDM6A', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1480', '1', 'parked', '2026-11-27T22:55:44Z', '2026-11-28T00:22:08Z', '0', NULL, 'hold: capture body HELD: marker');
 INSERT INTO jog_queue(global_id, repo_gid, gh_number, position, status, created_at, updated_at, attempt_count, lease_pid, failure_reason) VALUES('jog-01M6HZQWZVKJBB5STSYQC3Q6SC', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1264', '2', 'parked', '2026-11-04T00:36:00Z', '2026-11-04T05:15:33Z', '2', NULL, 'approved receipt not published: git push origin HEAD:refs/heads/marathon/gh-1264-hq-park-goal-passthrough-2026-11-03 failed: pre-push: full validation RED (exit 1) after 756s — push REFUSED.
 
@@ -4527,6 +4527,7 @@ INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_bef
 INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('merge-rebuild', 'reanchor:334', '2026-11-28T18:15:00Z', 'a1a93b79c6db465b8797b1a5d8d32efb', 'default', '73d735fcac99aec5a1f88475b194071ce94b93864313c76fc6b4752d65e6b263', '6c946cc814732a07f1db41c2c99f8b2a387105577d5ea3234a8d7cdfd24c4318');
 INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('jog-completed', 'GH-1666', '2026-11-28T18:36:50Z', 'b089b457e4b14d0f8184d334b106c772', 'default', '6c946cc814732a07f1db41c2c99f8b2a387105577d5ea3234a8d7cdfd24c4318', 'fac03bb09af259a87cc148c90be1ea3abde08248002171f49d12b2c20cbcc537');
 INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('jog-completed', 'GH-1423', '2026-11-28T18:47:11Z', 'ef66d84ab0bc4bf4b0f5326e0e9452f1', 'default', 'fac03bb09af259a87cc148c90be1ea3abde08248002171f49d12b2c20cbcc537', 'e7994541c02c86bd8347c8e0ed05b57e43a804f53c69bb7d23c46186856c5f4d');
+INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('jog-completed', 'GH-1638', '2026-11-28T18:57:56Z', '66ec2004b10540289225cac629e9a891', 'default', 'e7994541c02c86bd8347c8e0ed05b57e43a804f53c69bb7d23c46186856c5f4d', '8a1382af269a6e1565fe3957a92740a7557bea7aeacaf051d2b630eb359f4249');
 -- table: work_events
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M2CBC3C2HSWRSBY81TAZHYY0', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '568', 'df2ee890077d486dbe23311c5dd74d82', 'updated', '{"marker": "\u2705", "section": "Completed"}', '2026-09-13T03:01:02Z');
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M2CGH1A7Z979TG5DQJHN8DX6', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '591', '6d3d7a7619c247b5a85a039ea98756bd', 'parked', '{"section": "Queue / parked intake"}', '2026-09-13T04:31:07Z');
@@ -6317,3 +6318,4 @@ INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, 
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8FRFRQ0EGRYX2XD3WZXP1WR', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1480', 'f4ac8422e1ee4e68870a8de72f55228c', 'jog_parked', '{"jog_global_id": "jog-01M8FKHJ8R8H6DJ2R0GQRGDM6A", "source": "jog", "status": "parked", "transition": true}', '2026-11-28T00:22:08Z');
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8HQ46XMJJD3AY5FSFD00R2G', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1666', 'b089b457e4b14d0f8184d334b106c772', 'jog_completed', '{"jog_global_id": "jog-01M8FKHHE4D0364YMQ7V2M4NPW", "source": "jog", "status": "completed", "transition": true}', '2026-11-28T18:36:50Z');
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8HQQ5NB3XT1BTYSDZCABNSX', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1423', 'ef66d84ab0bc4bf4b0f5326e0e9452f1', 'jog_completed', '{"jog_global_id": "jog-01M8FKHHQ4P2S0YA64T0KD6TPX", "source": "jog", "status": "completed", "transition": true}', '2026-11-28T18:47:11Z');
+INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8HRAVP4ABX4TWQD13CS5847', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1638', '66ec2004b10540289225cac629e9a891', 'jog_completed', '{"jog_global_id": "jog-01M8FKHHZWY6TNQPCZA799ZAXQ", "source": "jog", "status": "completed", "transition": true}', '2026-11-28T18:57:56Z');

@@ -112,3 +112,7 @@ The operator's brief asked for capture, contract, preflight and one independent 
 ```
 
 The probe is an inline manual check, not a suite: it writes only inside its own temp directory, exits 0 only when the fixed behavior and the package check hold, and `expect_nonzero: true` makes any crash read as unfixed. It is inline so it evaluates at `prepared_commit` itself. A readable copy (`probe-gh1638.sh`) and its red/green outputs are in `TESTS-RESULTS/2026-11-27+GH-1658-runA-prep/`.
+
+## Merge evidence
+
+- PR #1678 merged 2026-11-28 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
