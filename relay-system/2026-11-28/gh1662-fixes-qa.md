@@ -238,4 +238,13 @@ Basis: R1-F2 is now closed by fresh read-only connected GitHub queries. Round-1 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-28T17:30:56Z
+task: RELAY-gh1662-fixes-qa-r1
+reviewer: codex
+status: Approved
+reviewed-head: ec9f46078d3437254dac108e15dd8a1305673d64
+added-range: 32172+2295
+added-sha256: 2c54630c55857f779f8dfd94201ec17067dda751e99b6c9755b34ecda02d097a
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
