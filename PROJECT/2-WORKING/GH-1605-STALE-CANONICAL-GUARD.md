@@ -133,7 +133,7 @@ Subsystem and canonical writer extended: `skills/3-weekly/skills-army-hq/scripts
    - Insert `"origin/development"` immediately after `"origin/HEAD"` and before `"origin/main"` in the fallback ref tuple so detached/untracked Forge checkouts without `origin/HEAD` still compare against `origin/development` while preserving `@{upstream}` and `origin/<branch>` priority for Pulse and other repos.
 2. **Add canonical staleness check in `drift_gate()` (`skills/3-weekly/skills-army-hq/scripts/sync.py`):**
    - Retain the existing `canonical is None` early return (`sync.py:221-224`) before repository discovery.
-   - After resolving `canonical, origin = canonical_root(...)`, inspect the canonical checkout offline via `canonical_top = shared.collection_repo(canonical)`:
+   - After resolving `canonical, origin = canonical_root(...)`, inspect the canonical checkout offline via `top = shared.collection_repo(canonical)` and `canonical_top = top if top == canonical else None` (an enclosing outer worktree is treated as unknown, so the normal comparison runs):
      - If `canonical_top is None`: set `ahead, behind, branch = None, None, None`.
      - Else: set `ahead, behind = ahead_behind(canonical_top)`, run `head = shared.git_at(canonical_top, "symbolic-ref", "-q", "--short", "HEAD")`, and set `branch = head.stdout.strip() if head.returncode == 0 else "HEAD"`.
    - If `behind` (i.e. `behind is not None and behind > 0`):

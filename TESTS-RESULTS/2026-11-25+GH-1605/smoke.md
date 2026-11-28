@@ -159,7 +159,7 @@ with tempfile.TemporaryDirectory(prefix="gh1605-smoke-") as td:
          "Verified target symlink was NOT created before refusal.")
 
     # Case 3 & 4: --apply --allow-drift override proceeds, logs once, second --apply is no-op (changelog unchanged)
-    changelog = coll / "CHANGELOG.md"
+    changelog = coll / "changelog.md"
     r3 = run_cli(sync_script, "--apply", "--allow-drift", "--canonical", str(stale_forge), want_rc=0)
     assert (target / "sample").is_symlink()
     assert any("STALE_CANONICAL_FORGE" in w for w in json.loads(r3.stdout)["warnings"])
