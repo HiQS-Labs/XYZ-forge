@@ -75,6 +75,9 @@ PHASE 5: EXECUTING PR MERGES & RECONCILIATION
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=squash; source=legacy default (no .merge-cleanup.json)
 merge-cleanup: PR #101: standalone — landing clone has no githooks/install.sh; nothing is pushed from it, and any push stays refused without a proven gate hook
 merge-cleanup: Landing clones retained for inspection under <TMP>/merge-cleanup-XXXX
+merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-6f5a49af-XXXX/repo
+merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-dc30cee2-XXXX/repo
+merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-f92b0dfd-XXXX/repo
 merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-0fd547c3-XXXX/repo
 merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-aa091233-XXXX/repo
 merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-fdf83da1-XXXX/repo
@@ -105,4 +108,4 @@ merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in p
 merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-2869a122-XXXX/repo
 merge-cleanup: Keeping <TMP>/merge-cleanup-XXXX: untracked files or a stash in pr-2-1aa9440d-XXXX/repo
 merge-cleanup: Keeping <TMP>/merge-check-fkubrbrt: untracked files or a stash in repo
-merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under <TMP>/; kept 30: merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-check-fkubrbrt
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under <TMP>/; kept 33: merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-cleanup-XXXX, merge-check-fkubrbrt

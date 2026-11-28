@@ -31,8 +31,8 @@ Scanned roots: none (standalone: <FX> is a NEVER_DELETE root; pass --root to sca
 |---|---|---|:---:|:---:|:---:|:---:|---|---|
 | `primary` | standalone_clone | `main` | ✅ | 🔥 Active (9 in 10m) | 0 | 0 | **PRIMARY_CHECKOUT** | This is the active primary repository checkout |
 
-merge-cleanup: --prs pinned for --execute (<FX>/primary/.tick/merge-cleanup/fx-origin/selection-main.json): #101 @ 50d99f481c
-merge-cleanup: Pinned for --execute: --prs 101@50d99f481c288ce52517bbbe60949d74908ef5f0
+merge-cleanup: --prs pinned for --execute (<FX>/primary/.tick/merge-cleanup/fx-origin/selection-main.json): #101 @ b7f1994f50
+merge-cleanup: Pinned for --execute: --prs 101@b7f1994f5047626d5f20851f3a628e088b7a7617
 merge-cleanup: PR #102: not in --prs; not sequenced
 merge-cleanup: PR #103: not in --prs; not sequenced
 merge-cleanup: PR #104: not in --prs; not sequenced
