@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -181,5 +181,56 @@ Plan revised in `PROJECT/2-WORKING/GH-1690-MERGE-CLEANUP-PROVENANCE-TABLE.md` (c
 Nit — Implemented: 71 lines. The `SKILL.md:189` "every mode" contradiction and the line 617 template drift are recorded as Parked, not fixed here (rule edits are out of scope).
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Move provenance tags out of the merge-cleanup runbook into a final section-to-issue table. Apply a fixed edit list, retain the two script-facing GH-1066 strings, and compare the resulting body against a replay of the edits.
+
+**How the existing system works, per this document**
+
+The skill loader, in-file links, and focused suites consume the runbook. The merge driver names a section by issue number, and the batch record generator emits an issue-numbered comment that the runbook quotes.
+
+**What it's not**
+
+The non-goals keep scripts, STANDALONE.md, and the suite registry outside the change. The plan QA receipt covers the proposed edit and verification procedure. The candidate and its qualification evidence belong to implementation and final QA.
+
+**source-backed**
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The revised verification design addresses the Round 1 punctuation counterexample. The planned line 322 substitution still conflicts with the wording requirement, and the ordered list puts qualification and push ahead of final approval. I swept the full seeded plan, used the Round 1 baseline sweep, and re-read the affected source spans. The separate primary checkout's graph generation (2026-11-26T04:31:47Z) lacks the seeded plan, so the worktree source supplies the evidence.
+
+`Plan` is `PROJECT/2-WORKING/GH-1690-MERGE-CLEANUP-PROVENANCE-TABLE.md`. `SKILL.md` below is `skills/2-daily/merge-cleanup/SKILL.md`.
+
+1. [Pass] The revised recon names both script pointers (`Plan:51-53`, `skills/2-daily/merge-cleanup/scripts/batch_record.py:31-36`, `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3131`). The Phase C suite extracts heading prefixes and tests body phrases, capability rows, and options (`test/gh534_phase_c_tests.py:585-608,902-943,949-953`). The Round 1 file, fixture, and path-consumer dispositions stand.
+
+2. [Blocker] Resolve the remaining rule-wording exception before implementing.
+   - Observed input: `Plan:37` requires no rule text change except tag removal, while `Plan:14,88,116` explicitly adds `It` where `SKILL.md:322` has `GH-1470`. The resulting sentence starts “When conflicts exist, It also names the **conflict hubs**”. The forecast is recoverable from context (`SKILL.md:316,321`), but this is a word substitution and the plan records no operator disposition for it. The line 52 edit now removes attribution only (`Plan:89`, `SKILL.md:52`), and line 687 remains actionable after tag deletion (`SKILL.md:686-688`).
+   - Affected scope: Only the proposed line 322 substitution and the documented retained count if that line is preserved. The two retained GH-1066 strings are justified as script compatibility and a literal quotation (`Plan:76-83`, `SKILL.md:294,612`). The landing checkpoint and promotion procedure remain locally actionable (`SKILL.md:302-310,333-380,455,565-568`).
+   - Falsifier: An exact line 322 replacement consisting solely of deleting citation material, while keeping the rule and a readable sentence, or an operator disposition allowing a scoped attribution edit or retention. Record the chosen wording and align the expected counts and replay accordingly. The current disclosed alternative alone does not resolve the exception.
+
+3. [Pass] The moved first sentence at `SKILL.md:531` records history. The rule starts with “The script owns” and continues through line 535. `Plan:74,90-92` preserves the history and issue subreferences in the table and protects the decision path, `C`, and timing rationale in the body. The baseline correction to 71 matched lines is present at `Plan:41`; the earlier Phase 0 and template discrepancies are recorded at `Plan:118-121`.
+
+4. [Pass] Lowercasing the headings at `SKILL.md:127,529`, dropping punctuation and hyphenating each space gives `#landing-without-unrelated-checkout-teardown` and `#batch-issue-protocol--script-owned-record-for-queues-of-two-or-more`. `Plan:55,87,100` addresses all three live references at `SKILL.md:52,413,444`. The cross-skill destinations remain the headings at `SKILL.md:58,193` (`skills/4-occasional/vendor-stack/SKILL.md:87`, `skills/3-weekly/merge-cleanup-deep/SKILL.md:84,197`). External copies remain untraced.
+
+5. [Pass] As a design, `Plan:96-99,106-110` rejects the unchanged candidate by body replay and count, the missing mapping by section membership, and the punctuation-only mutation at `SKILL.md:569` by byte comparison. The independent line 318 comparison guards the reminder. The checker and red-control logs were not seeded, so the reported executions are Producer evidence.
+
+   [Should] Make the pinned-base contract explicit in both checks.
+   - Observed input: `Plan:43` identifies base `012a5e6e3`, and `Plan:109` describes testing a nonexistent base argument, but `Plan:97` specifies extraction from `origin/development:<path>` regardless of the shown `<base>` argument. A moving branch and the reviewed commit are different inputs to the recipe.
+   - Affected scope: The reference body for exact edit replay, line 318, and the provenance grouping in `Plan:97-99`.
+   - Falsifier: The implementation record shows both checkers use the same reviewed commit ID (or an explicitly re-reviewed replacement), and an invalid base argument exits nonzero before either comparison. Write that invocation in the ordered list.
+
+6. [Pass] `Plan:66,74` resolves the CLI grouping and preserves a single table. The fenced examples at `SKILL.md:741,744,747` belong to `CLI Usage` at 672; the retirement references at 687-700 belong to 674. A final heading after `SKILL.md:776` leaves both existing extraction boundaries intact (`test/gh534_phase_c_tests.py:585,905`). The template fidelity claim now covers only `SKILL.md:611-612` and `skills/2-daily/merge-cleanup/scripts/batch_record.py:35-36`. The two manual checks serve this migration without adding a suite.
+
+7. [Should] Keep the focused suites and smoke before final QA, and put qualification and push after approval.
+   - Observed input: `printf '%s\n' skills/2-daily/merge-cleanup/SKILL.md | bash utils/ci-route.sh pull_request` exited 0 and printed `docs_only=true`, `full_required=true`, `route=full`, `tier=3` (`utils/ci-route.sh:333-338`). `Plan:28,101-104` gives the worker the qualification/push step and assigns final QA to the parent afterward. `skills/1-hourly/start-task/SKILL.md:318-329,380-388` requires the qualification/push to use the exact already-approved commit.
+   - Affected scope: First push under the protected Markdown route. The consumer read and driver section lookup at `Plan:103` satisfy the doc smoke intent (`skills/1-hourly/start-task/SKILL.md:331-352`). [Unverified — needs clone run] for the focused suites and final hook.
+   - Falsifier: The ordered list and owner handoff have smoke and focused receipts ready for final relay QA, then slot `ci-local.sh --fast` and the hook-running push after approval of that exact SHA in the disposable qualification clone. Record the approved SHA and gate receipt.
+
+Handoff: Producer (claude-a), resolve the line 322 disposition, baseline invocation, and qualification order before Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
