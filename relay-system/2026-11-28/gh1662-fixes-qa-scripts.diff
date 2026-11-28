@@ -1,0 +1,542 @@
+### PART 1 — review fixes 0a4ee7dca (code, runbook, controls; run outputs excluded)
+commit 0a4ee7dca951d0004313346cd7de8d0fc22cd656
+fix(merge-cleanup): review findings on #1674 (GH-1662)
+
+
+diff --git a/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py b/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py
+index 529f4660b..af38dbd92 100644
+--- a/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py
++++ b/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py
+@@ -86,9 +86,12 @@ def run(fx, label, scripts, args, py=None, root=True, env=None, merge=False, int
+     rc = proc.wait()
+     out = "".join(out_lines)
+     for suffix, text in ((".out", out), (".err", err)):
+-        if text or suffix == ".out":
+-            with open(os.path.join(RUNS, label + suffix), "w") as fh:
+-                fh.write(norm(text, fx))
++        if suffix == ".err" and merge:  # stderr was merged into stdout: no .err belongs to this invocation
++            if os.path.exists(os.path.join(RUNS, label + suffix)):
++                os.remove(os.path.join(RUNS, label + suffix))
++            continue
++        with open(os.path.join(RUNS, label + suffix), "w") as fh:  # always rewritten, even when empty
++            fh.write(norm(text, fx))
+     with open(os.path.join(RUNS, label + ".rc"), "w") as fh:
+         fh.write("%d\n" % rc)
+     return rc, out, err, stamps
+@@ -173,10 +176,10 @@ if want("A2b"):
+     f = build("a2c")
+     r, o, e, _ = run(f, "A2b-cand-standalone-mixed-dry", CAND, ["--standalone", "--prs", MIXED])
+     need = ["carries hold label 'do not merge'", "PR #115: HANDOFF", "conflict set: config/settings.json", "PR #111: NOT attempted", "PR #112: NOT attempted",
+-            "PR #113: NOT attempted", "required checks failing (ci)", "Would merge PR #116", "4 PR(s) did not land", "Cycle or unresolved dependency detected among PRs: [111, 112, 113]"]
++            "PR #113: NOT attempted", "required checks failing (ci)", "PR #116: would NOT land in this run \u2014 depends on #110", "4 PR(s) did not land", "Cycle or unresolved dependency detected among PRs: [111, 112, 113]"]
+     allout = o + e
+-    miss = [n for n in need if n not in allout]
+-    rec("A2b", "Standalone dry run of the 16-PR MIXED queue: every draft/hold/failing/cyclic/conflicting PR is reported, none dropped; #116 previewed (dry run reports checks only)",
++    miss = [n for n in need if n not in allout] + [n for n in ("Would merge PR #110", "Would merge PR #116") if n in allout]
++    rec("A2b", "Standalone dry run of the 16-PR MIXED queue: every draft/hold/failing/cyclic/conflicting PR is reported, none dropped; failing-checks #110 and its hard dependent #116 are forecast as not landing, matching --execute (review F7)",
+         cmd_s + " --standalone --prs " + MIXED, r, r == 3 and not miss and seq(o) and len(seq(o)) == 16,
+         "rc %d (3 = not everything landed); table rows %d; missing expectations: %s" % (r, len(seq(o)), miss), REV_CAND,
+         "draft #108 is not in --prs: a draft cannot be pinned (rc 2 if listed); see the --prs-only run")
+@@ -543,6 +546,82 @@ if want("A17"):
+             r1, "that push would be refused" in o1, r2, "push refused before pushing" in (o2 + e2), before == tip(), state101), REV_CAND,
+         "the rung and its push belong to GH-1656; the gate check before the push is the existing gate_unwired_reason")
+ 
++# A18 ---------------------------------------------------------------------------------------------------------
++if want("A18"):  # code review F2: a ledger that arrives in the LANDING tree must never be skipped silently
++    def with_ledger_pr(name):
++        f = build(name)
++        ge = dict(os.environ, GIT_AUTHOR_NAME="o", GIT_AUTHOR_EMAIL="o@o", GIT_COMMITTER_NAME="o", GIT_COMMITTER_EMAIL="o@o")
++        origin = os.path.join(f, "origin.git")
++        lt = os.path.join(f, "lt")
++        for a in (["clone", "-q", origin, lt], ["-C", lt, "checkout", "-q", "-B", "feat/guide", "origin/feat/guide"]):
++            subprocess.run([REAL_GIT] + a, check=True, capture_output=True)
++        open(os.path.join(lt, "releases.sql"), "w").write("-- a ledger the PR brings in\n")
++        for a in (["add", "releases.sql"], ["commit", "-q", "-m", "docs: a PR that adds a ledger"], ["push", "-q", "origin", "feat/guide"]):
++            subprocess.run([REAL_GIT, "-C", lt] + a, check=True, env=ge, capture_output=True)
++        head = subprocess.run([REAL_GIT, "-C", lt, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
++        subprocess.run([REAL_GIT, "--git-dir=" + origin, "update-ref", "refs/pull/101/head", head], check=True)
++        return f, origin
++    f, origin = with_ledger_pr("a18")
++    tip = lambda: subprocess.run([REAL_GIT, "--git-dir=" + origin, "rev-parse", "main"], capture_output=True, text=True).stdout.strip()
++    before = tip()
++    r1, o1, e1, _ = run(f, "A18-cand-dry", CAND, ["--standalone", "--prs", "101"], root=False)
++    r2, o2, e2, _ = run(f, "A18-cand-exec", CAND, ["--standalone", "--prs", "101", "--execute"], root=False)
++    state101 = [q["state"] for q in json.load(open(os.path.join(f, "ghstate.json")))["prs"] if q["number"] == 101][0]
++    md = patched("mut-a18", "merge_cleanup.py", "                if landed_overlay:\n", "                if False:\n")
++    fm, _o = with_ledger_pr("a18m")
++    rm, om, em, _ = run(fm, "A18-mutant-dry", md, ["--standalone", "--prs", "101"], root=False)
++    refuse = "REFUSING under --standalone" in (o1 + e1) and "releases.sql" in (o1 + e1)
++    rec("A18", "A PR that brings a ledger file into the landing tree is refused under --standalone (dry run and --execute), naming the file and merging nothing; the mutant without the check skips the gate and previews the merge",
++        cmd_s + " --standalone --prs 101 [--execute]   (PR #101 adds releases.sql)", r2,
++        r1 == 2 and refuse and "Would merge PR #101" not in (o1 + e1) and r2 == 2 and "REFUSING under --standalone" in (o2 + e2)
++        and before == tip() and state101 == "OPEN" and "pre-merge ledger gate skipped" in (om + em) and "Would merge PR #101" in (om + em),
++        "dry rc %d (refused=%s); execute rc %d; origin tip unchanged=%s; PR 101 %s; mutant rc %d skipped gate=%s previewed merge=%s" % (
++            r1, refuse, r2, before == tip(), state101, rm, "pre-merge ledger gate skipped" in (om + em), "Would merge PR #101" in (om + em)), REV_CAND,
++        "review finding on #1674: the primary-only startup guard did not see a ledger arriving in the landing tree")
++
++# A19 ---------------------------------------------------------------------------------------------------------
++if want("A19"):  # code review F1: a PR whose base is the integration branch is never a stacked child
++    f = build("a19")
++    st = json.load(open(os.path.join(f, "ghstate.json")))
++    st["prs"].append({"number": 121, "headRefName": "main", "cross": False, "baseRefName": "stable", "title": "promote main to stable", "body": "",
++                      "draft": False, "labels": [], "checks": "pass", "state": "OPEN", "createdAt": "2026-11-30T10:00:00Z"})
++    json.dump(st, open(os.path.join(f, "ghstate.json"), "w"))
++    r, o, e, _ = run(f, "A19-cand-dry", CAND, ["--standalone", "--prs", "109"], root=False)
++    md = patched("mut-a19", "toposort_prs.py", '        if integration and (pr.get("baseRefName") or "") == integration:\n            continue\n', "")
++    fm = build("a19m")
++    json.dump(st, open(os.path.join(fm, "ghstate.json"), "w"))
++    rm, om, em, _ = run(fm, "A19-mutant-dry", md, ["--standalone", "--prs", "109"], root=False)
++    probe = r"""
++import json, sys
++sys.path.insert(0, sys.argv[1])
++import toposort_prs as ts
++import merge_cleanup as mc
++def pr(n, head, base):
++    return dict(number=n, title="t%d" % n, body="", headRefName=head, baseRefName=base, files=[], createdAt="2026-11-27", isCrossRepository=False)
++promo = [pr(1, "development", "main"), pr(2, "feat/x", "development")]
++stack = [pr(1, "feat/parent", "development"), pr(2, "feat/child", "feat/parent")]
++out = {}
++for name, prs in (("promotion", promo), ("stack", stack)):
++    o, _, _ = ts.toposort_prs([dict(p) for p in prs], "development")
++    out[name] = {"deps": [(p["number"], p["_hard_deps"]) for p in o], "listed_2": [p["number"] for p in mc.effective_sequence([dict(p) for p in prs], {2}, "development")]}
++o, _, _ = ts.toposort_prs([dict(p) for p in promo])
++out["no_integration_given"] = [(p["number"], p["_hard_deps"]) for p in o]
++print(json.dumps(out))
++"""
++    pr_ = json.loads(subprocess.run([PY39, "-c", probe, CAND], capture_output=True, text=True).stdout.strip().splitlines()[-1])
++    with open(os.path.join(RUNS, "A19-promotion-probe.json"), "w") as fh:
++        json.dump(pr_, fh, indent=1)
++    ok = (r == 0 and "Would merge PR #109" in o and "Would merge PR #109" not in om and "depends on deferred prerequisite (#121)" in (om + em)
++          and pr_["promotion"]["deps"] == [[1, []], [2, []]] and pr_["promotion"]["listed_2"] == [2]
++          and pr_["stack"]["deps"] == [[1, []], [2, [1]]] and pr_["stack"]["listed_2"] == []
++          and pr_["no_integration_given"] == [[1, []], [2, [1]]])
++    rec("A19", "A promotion PR (head named like the integration branch, base elsewhere) is not the stacked parent of an ordinary PR into the integration branch (Forge and standalone share this sorter); a real stack still orders and defers; the mutant defers the ordinary PR",
++        "toposort_prs / effective_sequence probe; " + cmd_s + " --standalone --prs 109   (a same-repository PR #121, head main, base stable)", r, ok,
++        "dry rc %d would-merge #109=%s; mutant would-merge=%s deferred-by-#121=%s; probe promotion deps %s listed{2}->%s; stack deps %s listed{2}->%s" % (
++            r, "Would merge PR #109" in o, "Would merge PR #109" in om, "depends on deferred prerequisite (#121)" in (om + em),
++            pr_["promotion"]["deps"], pr_["promotion"]["listed_2"], pr_["stack"]["deps"], pr_["stack"]["listed_2"]), REV_CAND,
++        "review finding on #1674: the stacked-parent edge ignored whether the base is the integration branch; the CLI without --integration-branch keeps the old behaviour")
++
+ bad = [a for a, ok in results if not ok]
+ print("\nrows: %d, failed: %s" % (len(results), bad or "none"))
+ sys.exit(1 if bad else 0)
+diff --git a/skills/2-daily/merge-cleanup/SKILL.md b/skills/2-daily/merge-cleanup/SKILL.md
+index 0ee9fa3e1..e134d6d02 100644
+--- a/skills/2-daily/merge-cleanup/SKILL.md
++++ b/skills/2-daily/merge-cleanup/SKILL.md
+@@ -259,7 +259,7 @@ Parking preserves work for later review; it never qualifies it for integration o
+ ### Phase 4: PR Matrix & Topological Sorting
+ - Runs only after Phase 0 has reported. The PR sequence is advice until the primary can receive it.
+ - Fetches open PRs via GitHub API (`gh pr list`). The discovery call is bounded in time and retried on transient network failures (GH-623): a FAILED discovery is an error, never an empty queue — after three transient retries it exits 2 before Phase 6, because rolling into teardown on a false "no PRs" would report success while the queue was silently skipped.
+-- Extracts explicit dependency references (`depends on #N`, `blocked by #N`, `after #N`) as **hard** edges. A **stacked base** (a PR whose base branch is the head branch of another open PR in the same repository, never a fork's) is a hard edge too (GH-1662): it cannot land on the integration branch before its base PR does. A dry run previews such a child as `would be retargeted ... once that PR lands`; `--execute` retargets it when its base lands.
++- Extracts explicit dependency references (`depends on #N`, `blocked by #N`, `after #N`) as **hard** edges. A **stacked base** (a PR whose base branch is the head branch of another open PR in the same repository, never a fork's and never a PR whose base is the integration branch itself) is a hard edge too (GH-1662): it cannot land on the integration branch before its base PR does. A dry run previews such a child as `would be retargeted ... once that PR lands`; `--execute` retargets it when its base lands.
+ - Analyzes touched file sets to detect unannotated file collisions and orders shared-file PRs chronologically as **soft** edges: they decide sequence only, never eligibility (GH-623).
+ - Builds a Directed Acyclic Graph (DAG) and computes topological merge order.
+ - **`--prs` allowlist (GH-1226).** The PRs a run may land are fixed when it starts, never discovered at merge time:
+diff --git a/skills/2-daily/merge-cleanup/STANDALONE.md b/skills/2-daily/merge-cleanup/STANDALONE.md
+index eea705357..466560fd2 100644
+--- a/skills/2-daily/merge-cleanup/STANDALONE.md
++++ b/skills/2-daily/merge-cleanup/STANDALONE.md
+@@ -38,7 +38,7 @@ python3 $S --primary "$PRIMARY" --integration-branch main --standalone --prs 12@
+ ```
+ 
+ - `--prs-only` lists **every** open PR in order and makes no clone. A dry run with `--prs` also simulates each listed landing in disposable clones (each **alone** against the current base: it merges nothing, so two PRs that conflict only with each other both read "Would merge"; the forecast's pair and fold lines show those), prints the **Landing forecast** for 3 or more, and pins the heads. `--execute` lands only the pinned PRs, at those heads, and exits 5 for 3 or more PRs until `--landing-plan direct|group` and a reason are given. The exit codes are the default mode's: 2 a stop, 3 something did not land (read the list), 4 landed with the sweep verdict pending (record it with `--record-sweep`), 5 a landing decision is required.
+-- Declare the repo's sweep cadence in a committed `.merge-cleanup.json` (`qualification`: `none`, `per_batch` with a `sweep_command`, or `promotion`) as in SKILL.md; without it a batch of 2 or more PRs exits 4 until a verdict is recorded.
++- Declare the repo's sweep cadence in a committed `.merge-cleanup.json` as in SKILL.md. `qualification` must be an **object** with `full_suite` (a bare string such as `"qualification": "none"` is rejected): `{"qualification": {"full_suite": "none"}}`, or `{"qualification": {"full_suite": "per_batch", "sweep_command": "<your test command>"}}`, or `{"qualification": {"full_suite": "promotion"}}` (`sweep_command` is not allowed with `none`); without it a batch of 2 or more PRs exits 4 until a verdict is recorded.
+ - The batch issue (2 or more PRs) is opened in **your** repository through `gh`; say so if that is not wanted.
+ - `--teardown-only` and Phase 6 work as in SKILL.md. Review the Phase 1-3 table before an `--execute`; pass `--prefix <name>` (a substring unique to the clones you mean) to keep removal to those.
+ 
+@@ -62,7 +62,7 @@ Use this when Python or the scripts are unavailable. It does by hand what the sc
+ 
+ ### 0. Preconditions
+ 
+-1. The primary checkout is on the integration branch (`<B>`), clean (`git status --porcelain` empty), and not behind or ahead of `origin/<B>` (`git fetch origin <B>` then `git merge-base --is-ancestor HEAD origin/<B>` and no local-only commits). If not, stop and report.
++1. The primary checkout is on the integration branch (`<B>`), clean (`git status --porcelain` empty), and exactly equal to `origin/<B>`: neither behind nor ahead (`git fetch origin <B>`, then `test "$(git rev-parse HEAD)" = "$(git rev-parse origin/<B>)"`; an ancestry check alone passes when the primary is behind). If not, stop and report.
+ 2. Get the PR list the operator authorized. Anything else open is listed, never landed.
+ 
+ ### 1. Inventory
+@@ -89,7 +89,7 @@ A listing that fails is an error, not an empty queue. `files` can be cut off for
+ A **hard edge** `A -> B` means B waits for A and is never attempted if A did not land:
+ 
+ - the PR title or body says `depends on`, `blocked by`, `after`, `requires` or `prerequisite` followed by `#N` or a pull-request URL (case-insensitive), or `part of wave after #N`, and #N is an **open** PR in this inventory (a merged, closed or external number is ignored);
+-- **stacked base:** B's `baseRefName` equals A's `headRefName` for another open PR A **whose head branch is in this repository** (`isCrossRepository` is false: two forks' `main` are not one branch, and not this repository's `main`). B cannot land on `<B>` until A has, because it targets A's branch.
++- **stacked base:** B's `baseRefName` equals A's `headRefName` for another open PR A **whose head branch is in this repository** (`isCrossRepository` is false: two forks' `main` are not one branch, and not this repository's `main`), and B's base is **not** `<B>` itself (a promotion PR whose head is named `<B>` is not the parent of an ordinary PR into `<B>`). B cannot land on `<B>` until A has, because it targets A's branch.
+ 
+ ### 4. File-overlap matrix (edges that decide sequence only)
+ 
+diff --git a/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py b/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py
+index 4ab24f9b6..bec5642d2 100644
+--- a/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py
++++ b/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py
+@@ -802,10 +802,11 @@ def deferred_closure(all_ordered: List[Dict[str, Any]], eligible: Set[int]) -> S
+     return deferred
+ 
+ 
+-def effective_sequence(open_prs: List[Dict[str, Any]], listed: Set[int]) -> List[Dict[str, Any]]:
++def effective_sequence(open_prs: List[Dict[str, Any]], listed: Set[int],
++                       integration: Optional[str] = None) -> List[Dict[str, Any]]:
+     """The order Phase 4 will land the listed PRs in: every open PR is sorted so dependency and
+     collision edges through unlisted PRs stay visible, then deferrals are applied (GH-1226, GH-1452)."""
+-    all_ordered, _, _ = toposort_prs(open_prs)
++    all_ordered, _, _ = toposort_prs(open_prs, integration)
+     deferred = deferred_closure(all_ordered, listed)
+     return [p for p in all_ordered if int(p["number"]) not in deferred]
+ 
+@@ -2243,6 +2244,9 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args,
+     standalone = getattr(args, "standalone", False) is True
+     sa = {"standalone": True} if standalone else {}
+     landing_heads: Set[str] = set()  # branches of PRs already previewed to land in this dry run (stacked bases)
++    # GH-1662 (review): dry-run only. PRs the preview says `--execute` would not land (checks not ok), and their hard
++    # dependents, so the forecast matches `--execute`'s `NOT attempted`. Never touches `failed`: exit codes are unchanged.
++    dry_unlanded: Dict[int, str] = {}
+     try:
+         for pr in ordered_prs:
+             if track is not None:  # GH-1064: a stop from here on is this PR's, with these errors
+@@ -2276,6 +2280,12 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args,
+                 log_err(f"PR #{p_num}: NOT attempted — depends on {why}")
+                 failed[p_num] = f"blocked by {', '.join('#%d' % d for d in blocked_by)}"
+                 continue
++            dry_blocked = [d for d in pr.get("_hard_deps", []) if d in dry_unlanded] if dry_run else []
++            if dry_blocked:
++                log(f"[DRY RUN] PR #{p_num}: would NOT land in this run — depends on "
++                    + ", ".join(f"#{d} ({dry_unlanded[d]})" for d in dry_blocked))
++                dry_unlanded[p_num] = "blocked by " + ", ".join("#%d" % d for d in dry_blocked)
++                continue
+             # E + GH-623: live refresh, retried on transient failures. A TRANSIENT failure that
+             # survives the retries defers this PR and the queue continues (the incident's S4:
+             # one DNS failure aborted #604/#607/#614 which were never attempted). A failure we
+@@ -2442,6 +2452,8 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args,
+                     log(f"[DRY RUN] PR #{p_num}: B1 would repair this ledger conflict "
+                         f"({b1['reason'].removeprefix('[DRY RUN] ')}); "
+                         "--execute repairs it, waits for the new head's checks and re-pins")
++                    if pr.get("headRefName") and not pr.get("isCrossRepository"):
++                        landing_heads.add(pr["headRefName"])  # GH-1662: a stacked child previews behind it, conditionally
+                     continue
+                 if not b1["resolved"]:
+                     if idx is not None:
+@@ -2512,6 +2524,16 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args,
+ 
+             # E.6: the ledger gate on the simulated landing.
+             if standalone:
++                # GH-1662 (review): the declaration was checked against the primary once, at startup. A queued PR
++                # (or an earlier landing) can bring an overlay file into the landing tree itself, and a ledger
++                # that exists there must never be skipped silently: refuse, naming the files.
++                landed_overlay = standalone_overlay_found(clone)
++                if landed_overlay:
++                    log_err(f"PR #{p_num}: REFUSING under --standalone — the landing tree contains "
++                            f"{', '.join(landed_overlay)}, so a ledger/overlay exists and the pre-merge ledger gate "
++                            "cannot be skipped; run without --standalone (default mode) — not merged")
++                    keep_workdir = True
++                    return 2
+                 log(f"PR #{p_num}: standalone — pre-merge ledger gate skipped (no ledger in this repository)")
+             else:
+                 gate = pre_merge_ledger_gate(clone, gh_bin=_gh_bin(), integration_branch=branch)
+@@ -2555,6 +2577,9 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args,
+                     checks, detail = checks_state(p_num, primary_repo, declared, had_required and repinning)
+             if checks != "ok" and dry_run:  # a preview reports it; only --execute defers
+                 log(f"[DRY RUN] PR #{p_num}: required checks {checks} ({detail}) — --execute would not merge it yet")
++                if checks == "failing":  # pending is not final: --execute waits for it and may land the PR
++                    dry_unlanded[p_num] = "required checks failing"
++                    continue
+             elif checks != "ok":
+                 if checks == "failing":
+                     log_err(f"PR #{p_num}: required checks failing ({detail}) — not merged")
+@@ -3065,7 +3090,7 @@ def main():
+         active_early = [p for p in early_prs if int(p.get("number", 0)) in args._pins]
+         early_ordered: List[Dict[str, Any]] = []
+         if active_early:
+-            early_ordered, _, _ = toposort_prs(active_early)
++            early_ordered, _, _ = toposort_prs(active_early, args.integration_branch)
+ 
+         checkpoint_eligible_prs = {int(p["number"]) for p in early_ordered}
+ 
+@@ -3109,7 +3134,7 @@ def main():
+ 
+             args._forecast_cmp = forecast_comparison(
+                 primary_repo, args.integration_branch, args.landing_plan, args._pins,
+-                [int(p["number"]) for p in effective_sequence(early_prs, set(args._pins))])
++                [int(p["number"]) for p in effective_sequence(early_prs, set(args._pins), args.integration_branch)])
+             if args._forecast_cmp:
+                 log(f"Landing forecast (GH-1452): your decision '{args.landing_plan}' is "
+                     f"{args._forecast_cmp['state']} against the dry run's recommendation "
+@@ -3263,7 +3288,7 @@ def main():
+         forecast = None
+         listed_found, listed_problems = _listed_open(list(args.prs), prs)
+         if not listed_problems:
+-            listed_order = effective_sequence(prs, set(listed_found))
++            listed_order = effective_sequence(prs, set(listed_found), args.integration_branch)
+             if len(listed_order) >= 3:
+                 warn_git_version_if_needed()
+                 forecast = build_landing_forecast(primary_repo, args.integration_branch, listed_order,
+@@ -3282,7 +3307,7 @@ def main():
+     # Under --execute that is the pinned set (checkpoint_eligible_prs); a dry run uses --prs as given.
+     eligible = checkpoint_eligible_prs if checkpoint_eligible_prs is not None else (set(args.prs) or None)
+     if prs:
+-        all_ordered, _, warnings = toposort_prs(prs)
++        all_ordered, _, warnings = toposort_prs(prs, args.integration_branch)
+         if eligible is not None:
+             # Transitive propagation: any retained PR depending on a deferred PR must also be deferred
+             deferred_set = deferred_closure(all_ordered, eligible)
+diff --git a/skills/2-daily/merge-cleanup/scripts/toposort_prs.py b/skills/2-daily/merge-cleanup/scripts/toposort_prs.py
+index 78cd20c8f..95deccccb 100644
+--- a/skills/2-daily/merge-cleanup/scripts/toposort_prs.py
++++ b/skills/2-daily/merge-cleanup/scripts/toposort_prs.py
+@@ -82,7 +82,8 @@ def extract_touched_files(pr: Dict[str, Any]) -> Set[str]:
+     return paths
+ 
+ 
+-def toposort_prs(prs: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
++def toposort_prs(prs: List[Dict[str, Any]], integration: Optional[str] = None
++                 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
+     """Topologically sorts open PRs based on explicit dependencies and file collisions."""
+     pr_by_num = {pr["number"]: pr for pr in prs}
+     dep_graph: Dict[int, Set[int]] = {pr["number"]: set() for pr in prs}
+@@ -112,9 +113,14 @@ def toposort_prs(prs: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[
+     #     integration branch, and retargets a stacked child only when its base PR lands first).
+     # A fork's head branch is not a branch of this repository (two forks' `main` are not one branch, and neither
+     # is the upstream `main`), so a cross-repository PR is never a stacked parent.
++    # A PR whose base IS the integration branch is not stacked on anything: a promotion PR (head `development`,
++    # base `main`) is not the parent of an ordinary PR into `development`. The caller names the integration branch;
++    # without it (the bare CLI) every matching base is treated as a stack.
+     heads = {pr.get("headRefName"): pr["number"] for pr in prs
+              if pr.get("headRefName") and not pr.get("isCrossRepository")}
+     for pr in prs:
++        if integration and (pr.get("baseRefName") or "") == integration:
++            continue
+         parent = heads.get(pr.get("baseRefName") or "")
+         if parent is not None and parent != pr["number"]:
+             dep_graph[pr["number"]].add(parent)
+@@ -240,6 +246,8 @@ def main():
+     parser = argparse.ArgumentParser(description="Topologically sort open GitHub PRs.")
+     parser.add_argument("--repo", default=".", help="Target git repository path")
+     parser.add_argument("--json", action="store_true", help="Output ordered PRs as JSON")
++    parser.add_argument("--integration-branch", default=None,
++                        help="The branch PRs land on; a PR whose base is this branch is never a stacked child (GH-1662)")
+ 
+     args = parser.parse_args()
+ 
+@@ -254,7 +262,7 @@ def main():
+         print("No open PRs found.")
+         return
+ 
+-    ordered, raw, warnings = toposort_prs(prs)
++    ordered, raw, warnings = toposort_prs(prs, args.integration_branch)
+ 
+     if args.json:
+         print(json.dumps(ordered, indent=2))
+
+### PART 2 — A16 control rework d2ddfdf15
+commit d2ddfdf156ac7be85ad4a50d90f2c5516363dc33
+test(GH-1662): A16 control: the fork guard and the integration-branch rule each get a discriminating case
+
+
+diff --git a/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py b/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py
+index af38dbd92..f47e4b026 100644
+--- a/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py
++++ b/TESTS-RESULTS/2026-11-27+GH-1662/run_controls.py
+@@ -465,11 +465,12 @@ def pr(n, head, base, cross=False):
+     return dict(number=n, title="t%d" % n, body="", headRefName=head, baseRefName=base, files=[], createdAt="2026-11-27", isCrossRepository=cross)
+ forks = [pr(1, "main", "main", True), pr(2, "main", "main", True)]
+ stack = [pr(1, "feat/parent", "main"), pr(2, "feat/child", "feat/parent")]
++shared = [pr(1, "feat/shared", "main", True), pr(2, "feat/child", "feat/shared")]  # a fork branch named like another PR's base
+ out = {}
+-for name, prs in (("fork_main_pair", forks), ("genuine_stack", stack)):
+-    o, _, _ = ts.toposort_prs([dict(p) for p in prs])
+-    out[name] = {"order_deps": [(p["number"], p["_hard_deps"]) for p in o], "listed_1": [p["number"] for p in mc.effective_sequence([dict(p) for p in prs], {1})],
+-                 "listed_2": [p["number"] for p in mc.effective_sequence([dict(p) for p in prs], {2})]}
++for name, prs in (("fork_main_pair", forks), ("genuine_stack", stack), ("fork_shared_branch", shared)):
++    o, _, _ = ts.toposort_prs([dict(p) for p in prs], "main")
++    out[name] = {"order_deps": [(p["number"], p["_hard_deps"]) for p in o], "listed_1": [p["number"] for p in mc.effective_sequence([dict(p) for p in prs], {1}, "main")],
++                 "listed_2": [p["number"] for p in mc.effective_sequence([dict(p) for p in prs], {2}, "main")]}
+ print(json.dumps(out))
+ '''
+     md = patched("mut-fork", "toposort_prs.py", 'if pr.get("headRefName") and not pr.get("isCrossRepository")}', 'if pr.get("headRefName")}')
+@@ -507,17 +508,25 @@ print(json.dumps({"fork_info_has_field": run(True, True), "fork_production_shape
+     f = build("a16", forks=True)
+     r, o, e, _ = run(f, "A16-cand-fork-dry", CAND, ["--standalone", "--prs", "118"], root=False)
+     fm = build("a16m", forks=True)
+-    rm, om, em, _ = run(fm, "A16-mutant-fork-dry", md, ["--standalone", "--prs", "118"], root=False)
++    md2 = patched("mut-fork2", "toposort_prs.py", 'if pr.get("headRefName") and not pr.get("isCrossRepository")}', 'if pr.get("headRefName")}')
++    _p = os.path.join(md2, "toposort_prs.py")
++    _s = open(_p).read()
++    _old = '        if integration and (pr.get("baseRefName") or "") == integration:\n            continue\n'
++    assert _s.count(_old) == 1
++    open(_p, "w").write(_s.replace(_old, ""))  # neither guard: a fork main->main PR is a stacked parent of its twin
++    rm, om, em, _ = run(fm, "A16-mutant-fork-dry", md2, ["--standalone", "--prs", "118"], root=False)
+     ok = (pc["fork_main_pair"]["order_deps"] == [[1, []], [2, []]] and pc["fork_main_pair"]["listed_1"] == [1]
+           and pc["genuine_stack"]["order_deps"] == [[1, []], [2, [1]]] and pc["genuine_stack"]["listed_2"] == []
+-          and pm["fork_main_pair"]["listed_1"] == [] and r == 0 and "Would merge PR #118" in o and "Would merge PR #118" not in om and "PR #118: depends on deferred prerequisite (#119)" in (om + em) and prot_ok)
++          and pc["fork_shared_branch"]["order_deps"] == [[1, []], [2, []]] and pc["fork_shared_branch"]["listed_2"] == [2]
++          and pm["fork_shared_branch"]["order_deps"] == [[1, []], [2, [1]]] and pm["fork_shared_branch"]["listed_2"] == []
++          and pm["fork_main_pair"]["listed_1"] == [1] and r == 0 and "Would merge PR #118" in o and "Would merge PR #118" not in om and "PR #118: depends on deferred prerequisite (#119)" in (om + em) and prot_ok)
+     rec("A16", "Fork heads are not stacked parents (plan QA final R1 F1): two fork PRs from `main` have no edge and a selected one is kept; a genuine same-repository stack still orders and defers; the mutant without the guard reproduces the defect",
+         "toposort_prs / effective_sequence probe (candidate vs mutant); " + cmd_s + " --standalone --prs 118   (fixture --with-forks)", r, ok,
+         "retarget probe candidate fork(live field)=%s fork(production shape)=%s same-repository=%s no-identity=%s; mutant fork(production shape)=%s; candidate fork pair %s listed {1}->%s; genuine stack %s listed {2}->%s; mutant listed {1}->%s; end-to-end candidate rc %d (Would merge #118: %s), mutant rc %d (#118 previewed: %s; deferred behind fork #119: %s)" % (
+             pcp["fork_info_has_field"], pcp["fork_production_shape"], pcp["same_repository_parent"], pcp["no_identity_anywhere"], pmp["fork_production_shape"],
+             pc["fork_main_pair"]["order_deps"], pc["fork_main_pair"]["listed_1"], pc["genuine_stack"]["order_deps"], pc["genuine_stack"]["listed_2"],
+             pm["fork_main_pair"]["listed_1"], r, "Would merge PR #118" in o, rm, "Would merge PR #118" in om, "depends on deferred prerequisite (#119)" in (om + em)), REV_CAND,
+-        "probes: runs/A16-fork-probe.json, runs/A16-protect-probe.json")
++        "probes: runs/A16-fork-probe.json, runs/A16-protect-probe.json. Since the integration-branch rule (A19) a fork main->main pair is covered by either guard, so the fork guard alone is shown on the shared-branch case and the end-to-end mutant removes both")
+ 
+ # A17 ---------------------------------------------------------------------------------------------------------
+ if want("A17"):
+
+### PART 3 — GH-1656 reconciliation: combined diff of merge ef83f4930, only hunks that differ from BOTH parents (the conflict resolution)
+commit ef83f49300bfc72104b2571db276b21f1793cc08
+Merge origin/development into feat/XYZ-forge-gh1662-merge-cleanup-standalone-2026-11-27 (GH-1656 local-merge rung; ledger re-applied through the writer)
+
+
+diff --cc skills/2-daily/merge-cleanup/scripts/merge_cleanup.py
+index d2c55df90,9bb734721..4ab24f9b6
+--- a/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py
++++ b/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py
+@@@ -1497,104 -1548,6 +1570,104 @@@ def preflight_warnings(primary_repo: Op
+      return out
+  
+  
+ +# GH-1662: files whose presence contradicts a `--standalone` declaration, i.e. what the skipped steps need.
+ +STANDALONE_OVERLAY_MARKERS = ("releases.sql", "releases.db", "utils/py/releases_app.py",
+ +                              ".xyz/utils/py/releases_app.py", "utils/py/wave_reconcile.py", "utils/pdda/pdda.sh")
+ +
+ +
+ +def standalone_overlay_found(primary: Path) -> List[str]:
+ +    """Overlay files present in the primary. `--standalone` declares there are none; skipping a ledger gate
+ +    where a ledger exists would land PRs the ledger never saw, so a contradicting declaration is refused."""
+ +    return [m for m in STANDALONE_OVERLAY_MARKERS if (Path(primary) / m).exists()]
+ +
+ +
+ +def standalone_prerequisites(primary: Path) -> Tuple[List[str], List[str]]:
+ +    """GH-1662: (report lines, hard-unmet names) for `--standalone`, printed before anything is cloned.
+ +    Hard: Python, a launchable git and gh, an origin remote. An old git or gh only withholds the forecast
+ +    or warns (as in default mode); `lsof` and the gate hook are informational."""
+ +    lines: List[str] = []
+ +    hard: List[str] = []
+ +
+ +    def row(ok: bool, name: str, detail: str, is_hard: bool = False) -> None:
+ +        lines.append(f"  [{'ok' if ok else 'UNMET'}] {name}: {detail}")
+ +        if not ok and is_hard:
+ +            hard.append(name)
+ +
+ +    v = sys.version_info
+ +    row(v >= (3, 9), "Python >= 3.9", f"{v[0]}.{v[1]}.{v[2]}", True)
+ +    g = run_git(Path("."), ["--version"], timeout=5)
+ +    gout = ((g.stdout or "") + (g.stderr or "")).strip()
+ +    if g.returncode != 0:
+ +        row(False, "git launchable", gout or "git could not be run", True)
+ +    else:
+ +        msg = check_git_version()
+ +        row(msg is None, "git >= 2.38", msg or gout)
+ +    h = _gh(["--version"], Path("."), timeout=30)
+ +    hout = ((h.stdout or "") + (h.stderr or "")).strip()
+ +    if h.returncode != 0:
+ +        row(False, "gh launchable", hout or "gh could not be run", True)
+ +    else:
+ +        msg = check_gh_version()
+ +        row(msg is None, "gh >= 2.18", msg or (hout.splitlines() or [""])[0])
+ +    url = origin_url(primary)
+ +    row(bool(url), "origin remote", url or "the primary has none; landing and forecast clones need it", True)
+ +    lsof = shutil.which("lsof")
+ +    lines.append(f"  [{'ok' if lsof else 'info'}] lsof (teardown scan): "
+ +                 f"{lsof or 'not found; checkouts are then preserved, never removed'}")
+ +    hook = (Path(primary) / "githooks" / "install.sh").is_file()
+ +    lines.append(f"  [info] gate hook (only a push needs it): "
+-                  f"{'githooks/install.sh present; it runs in each landing clone' if hook else 'no githooks/install.sh; standalone makes no push and any push from a clone stays refused'}")
+++                 f"{'githooks/install.sh present; it runs in each landing clone' if hook else 'no githooks/install.sh; the only pushes a standalone run can attempt (the GH-1656 local-merge rung, post-merge writes) are refused'}")
+ +    return lines, hard
+ +
+ +
+ +def default_mode_preflight(primary: Path, integration: str) -> List[str]:
+ +    """GH-1662: requirements of the default (Forge overlay) mode that the primary lacks, named before the first
+ +    clone. Report-only: the later guards are unchanged, and a repository with the overlay gets no line."""
+ +    out: List[str] = []
+ +    if not (Path(primary) / "githooks" / "install.sh").is_file():
+ +        out.append("githooks/install.sh is missing in the primary, so every landing clone refuses (GH-1576); "
+ +                   "declare --standalone only for a repository without the XYZ overlay")
+ +    if not (Path(primary) / LEDGER_DUMP).is_file() or not tool_path(Path(primary), "releases_app.py").is_file():
+ +        out.append("no RELEASES ledger (releases.sql with releases_app.py), so the pre-merge ledger gate refuses; "
+ +                   "--standalone skips it for a repository without the overlay")
+ +    if integration != "development" and tool_path(Path(primary), "wave_reconcile.py").is_file():
+ +        out.append(f"the integration branch is '{integration}', but post-merge wave_reconcile.py is "
+ +                   "development-only; --standalone does not run it")
+ +    return out
+ +
+ +
+ +def ensure_tick_ignored(primary: Path) -> Optional[str]:
+ +    """GH-1662 (T4): None when merge-cleanup's records under `<primary>/.tick/merge-cleanup/` cannot dirty the
+ +    primary, else why not. Already ignored: nothing is written. Otherwise `/.tick/` is appended to the primary's
+ +    own git exclude file (local, untracked). Tracked records cannot be hidden by an ignore rule, so they refuse."""
+ +    probe = ".tick/merge-cleanup/"
+ +    tracked = run_git(primary, ["ls-files", ".tick/merge-cleanup"])
+ +    if tracked.returncode != 0:
+ +        return f"cannot list tracked .tick records: {tracked.stderr.strip() or 'git failed'}"
+ +    if tracked.stdout.strip():
+ +        return "records under .tick/merge-cleanup are tracked, which an ignore rule cannot hide from the post-merge commit"
+ +    chk = run_git(primary, ["check-ignore", "-q", probe])
+ +    if chk.returncode == 0:
+ +        return None
+ +    if chk.returncode != 1:
+ +        return f"git check-ignore failed: {chk.stderr.strip() or 'git failed'}"
+ +    where = run_git(primary, ["rev-parse", "--git-path", "info/exclude"])
+ +    if where.returncode != 0 or not where.stdout.strip():
+ +        return f"cannot resolve the git exclude file: {where.stderr.strip() or 'git failed'}"
+ +    path = Path(primary) / where.stdout.strip()
+ +    try:
+ +        path.parent.mkdir(parents=True, exist_ok=True)
+ +        existing = path.read_text(encoding="utf-8") if path.exists() else ""
+ +        with open(path, "a", encoding="utf-8") as fh:
+ +            fh.write(("" if not existing or existing.endswith("\n") else "\n") + "/.tick/\n")
+ +    except OSError as exc:
+ +        return f"cannot write {path}: {exc}"
+ +    if run_git(primary, ["check-ignore", "-q", probe]).returncode != 0:
+ +        return f"appended /.tick/ to {path}, but {probe} is still not ignored"
+ +    log(f"standalone: added /.tick/ to {path} so the primary stays clean (local, untracked)")
+ +    return None
+ +
+ +
+  def jog_primary_precondition(primary_repo: Path, listed: List[Dict[str, Any]]) -> Optional[str]:
+      """GH-1470: read-only dry-run check of the Jog primary pin that the post-merge Jog step needs.
+      Returns a warning when a listed PR maps to an open Jog row and the primary is not pinned (or
+@@@ -2520,9 -2456,16 +2599,25 @@@ def _land_prs_loop(ordered_prs: List[Di
+                      "(checks passed on that commit)")
+  
+              if dry_run:
+-                 log(f"[DRY RUN] Would merge PR #{p_num} via `gh pr merge {p_num} --{strategy}`")
++                 if info.get("mergeable") != "CONFLICTING":
++                     log(f"[DRY RUN] Would merge PR #{p_num} via `gh pr merge {p_num} --{strategy}`")
++                 elif checks != "ok":
++                     pass  # the checks preview above already said --execute would not merge it yet
++                 elif strategy == "merge":
+ -                    log(f"[DRY RUN] PR #{p_num}: GitHub reports CONFLICTING but the local merge is clean — "
+ -                        f"--execute would land it through the {LOCAL_MERGE_RUNG} rung (GH-1656)")
+++                    # GH-1662: that rung pushes from the clone, so standalone without a proven gate hook is refused there
+++                    rung_gate = gate_unwired_reason(clone) if standalone else ""
+++                    if rung_gate:
+++                        log(f"[DRY RUN] PR #{p_num}: GitHub reports CONFLICTING but the local merge is clean — the "
+++                            f"{LOCAL_MERGE_RUNG} rung pushes from the clone and that push would be refused ({rung_gate}); "
+++                            "--execute would stop before landing it")
+++                    else:
+++                        log(f"[DRY RUN] PR #{p_num}: GitHub reports CONFLICTING but the local merge is clean — "
+++                            f"--execute would land it through the {LOCAL_MERGE_RUNG} rung (GH-1656)")
++                 else:
++                     log(f"[DRY RUN] PR #{p_num}: non-ledger conflict; local merge clean, but strategy {strategy} "
++                         "cannot be landed locally — --execute would stop before `gh pr merge` (GH-1656)")
+ +                if pr.get("headRefName") and not pr.get("isCrossRepository"):
+ +                    landing_heads.add(pr["headRefName"])
+                  continue
+              live = refresh_pr_with_retry(p_num, primary_repo)
+              if live.get("error"):
+@@@ -2580,11 -2562,10 +2714,12 @@@
+                  log_err("PR is merged remotely but the primary did not advance — reconcile by hand.")
+                  return 2
+              is_intermediate = bool(pending)
+ -            if not run_post_merge_reconcile(
+ +            if standalone:
+ +                log(f"PR #{p_num}: standalone — post-merge reconcile (wave_reconcile, releases check, pdda, Jog) skipped")
+ +            elif not run_post_merge_reconcile(
+                      p_num, primary_repo, integration_branch=branch, dry_run=False,
+-                     pr_head=info.get("headRefOid"), is_intermediate=is_intermediate):
++                     pr_head=info.get("headRefOid"), is_intermediate=is_intermediate,
++                     merged_head=merged_oid if rung else None):  # GH-1656: the rung's exact landing
+                  log_err(f"PR #{p_num}: post-merge reconciliation FAILED — stopping before the next PR")
+                  return 2
+              # GH-549/GH-624: report only after the merge, primary fast-forward, and reconcile
