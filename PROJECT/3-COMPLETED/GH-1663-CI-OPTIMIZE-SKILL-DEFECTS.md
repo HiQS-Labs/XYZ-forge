@@ -1,8 +1,8 @@
 ---
 title: "GH-1663: ci-optimize SKILL.md principle count, tree-only links, bare issue numbers"
-status: Active
+status: Complete
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 owner: operator (via /start-task)
 gh_issue: 1663
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1663
