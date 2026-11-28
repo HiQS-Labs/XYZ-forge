@@ -15,6 +15,7 @@ risk: 1
 phases: 1
 non_goals: "merge/landing; Skills Army HQ deploy; XYZ-mini publish; re-vendoring downstream .xyz/; post-merge live-issue dogfood; new test files; CHANGELOG edits"
 related: [releases, daily-planner, weekly-planner, sanity-check, unstuck, standup]
+roadmap_exempt: true
 ---
 
 # GH-1585 — laser-focus
