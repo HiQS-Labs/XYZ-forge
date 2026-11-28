@@ -2,9 +2,9 @@
 gh_issue: 1605
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1605
 title: "skills-army-hq: sync.py warns STALE_CANONICAL_FORGE when canonical checkout is behind upstream instead of printing downgrade DRIFTED commands"
-status: Active — implemented & verified; awaiting Final Codex QA
+status: Complete
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-11-28
 owner: Antigravity implementation sub-agent (start-task lane)
 goal: Prevent sync.py from emitting false-positive WARN DRIFTED lines and downgrade-risk intake.py --apply update commands when the resolved canonical XYZ-forge checkout is behind its last-fetched upstream.
 doc_type: bugfix
