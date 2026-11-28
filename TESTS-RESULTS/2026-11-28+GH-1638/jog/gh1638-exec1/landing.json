@@ -1,0 +1,18 @@
+{
+  "issue": 1638,
+  "queue_gid": "jog-01M8FKHHZWY6TNQPCZA799ZAXQ",
+  "execution_id": "gh1638-exec1",
+  "pr_number": 1678,
+  "merged_sha": "c14c20ec3af19e6733f367d6e660af7d4a4f7c2a",
+  "approved_head_sha": "0fd654bdbb7ab8e308e5acc322431dceaa0eaba1",
+  "landed_head_sha": "97b0d40c60bd508343db18d7c4c3b3bfd54480db",
+  "reviewed_head_sha": "02e924a167fc2b30c1d87dd26f5bf1d393f98856",
+  "reviewed_candidate_sha": "0fd654bdbb7ab8e308e5acc322431dceaa0eaba1",
+  "tested_head_sha": "0fd654bdbb7ab8e308e5acc322431dceaa0eaba1",
+  "completion_policy": "merged-pr",
+  "hosted_reconcile": null,
+  "local_reconcile": {
+    "doc_path": "PROJECT/2-WORKING/GH-1638-RELAY-SEED-DIR-NESTING.md",
+    "pr_number": 1678
+  }
+}

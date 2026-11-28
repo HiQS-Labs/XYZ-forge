@@ -1,0 +1,1601 @@
+> **ATTESTATION**
+> Model: gpt-6.1-sol
+> Provider: openai
+> Sandbox: read-only
+
+Reading additional input from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: /private/var/folders/z0/92pfvhnn06z2_7hnpdb4kkbw0000gn/T/consult-wt-17113-ud7zso1p
+model: gpt-6.1-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: low
+reasoning summaries: none
+session id: 01a21ef4-d950-7482-aa68-eba1119985de
+--------
+user
+You are an INDEPENDENT advisor in a one-shot cross-model consult. Another model is answering the SAME question separately and a coordinator will reconcile both answers, so give your own honest, specific read — do not hedge toward a consensus you cannot see. Read any repo files the question references (cite file:line). Respond with: (1) a short direct ANSWER; (2) graded FINDINGS — [Blocker]/[Should]/[Nit]/[Pass] — where applicable; (3) a one-line RECOMMENDATION. You are ADVISORY ONLY: output your analysis as text; do not rely on writing files (you are running in a throwaway copy).
+
+=== CONSULT QUESTION ===
+# Consult: protect `development` for #1409, or use the merge tool's declared-check gate instead?
+
+You are an independent advisor. Read the cited files in this repository yourself and vote. Advisory
+only; do not edit anything.
+
+## Context
+
+Issue #1409 (Phase 0) asked that the CI check `vendored smoke gate (blocking on development + main)`
+be a *required* check on both `main` and `development`, so a PR whose vendored smoke fails cannot merge.
+`main` is done: branch protection requires that check (enforce_admins=true). `development` was left
+unprotected because `.github/workflows/wave-reconcile.yml:41-47` fails closed when `development` is
+protected ("a protected branch needs a reviewed bot-bypass policy, never an implicit bypass"). The open
+question is whether to write that bot-bypass policy and protect `development`.
+
+**Operational envelope.** Single-maintainer public repo. Every agent (Claude, Codex, etc.) acts under the
+one maintainer account, which is a repo admin. `AGENTS.md` "No new tests" (GH-831): no new suites or gate
+machinery. Grade against real consequences, not enterprise threat models. Name any critical-severity
+argument explicitly with a concrete failure path; if none, say so.
+
+## Coordinator's findings (verify; do not take on trust)
+
+1. **Direct pushes to `development` are the normal workflow, not just the bot.** Of 182 first-parent
+   commits on `origin/development` since 2026-11-13, ~87 are PR merges; the rest are direct pushes:
+   local post-merge reconcile commits by the maintainer account (`chore: reconcile after PR #N`, see
+   `skills/2-daily/merge-cleanup/SKILL.md`), `/express` landings (`utils/py/express.py` "land": direct
+   fast-forward push to the base branch), relay/consult records, and 8 `github-actions[bot]` commits from
+   `wave-reconcile.yml`. GitHub required status checks also reject direct pushes whose commit lacks the
+   passing check, so protecting `development` would break express and local reconcile too, unless the
+   admin account bypasses — and since agents use that same admin account, an admin bypass also lets the
+   agents merge PRs with a failing check. So branch protection on `development` cannot bind the agents
+   without breaking the direct-push workflow.
+2. **`wave-reconcile.yml` is dispatch-only now** (header comment, GH-1127/#1131): run once before each
+   `development -> main` promotion; it pushes as `github-actions[bot]` with `contents: write`.
+3. **`main` already catches it at promotion.** Promotions are PRs into `main`, which requires the check.
+   Worst case of an unprotected `development`: a PR with a red vendored smoke lands on `development`,
+   the post-push CI run on `development` shows red (`ci.yml` runs on push to development), and the next
+   promotion PR is blocked until fixed or reverted. Recoverable; nothing ships to `main`.
+4. **A gate already exists in the tool that actually merges PRs.** `merge_cleanup.py` `checks_state`
+   (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` around 984-1030, GH-1475) reads project policy
+   `qualification.wait_for_checks` from `.merge-cleanup.json`: any declared check that fails blocks the
+   merge; one missing or unfinished is pending. The repo's `.merge-cleanup.json` currently declares no
+   `wait_for_checks`. Adding
+   `"wait_for_checks": ["vendored smoke gate (blocking on development + main)"]` is a one-line config
+   change, no new machinery, no branch protection, and leaves express/reconcile/bot pushes untouched.
+   Gap: a merge made outside merge-cleanup (GitHub UI button, raw `gh pr merge`) is not gated — but an
+   admin-bypass branch protection would have the same gap under a single account.
+5. Note that the `vendored-smoke` pin step (`.github/workflows/ci.yml` around 524-560) runs only on
+   `pull_request`; on push it still runs the suites.
+
+## Proposal — vote on each: YES / NO / YES-WITH-CHANGE (one line of reasoning each)
+
+- **Q1.** Do NOT write a bot-bypass policy and do NOT protect `development`; the protection cannot bind a
+  single-admin-account agent fleet without breaking direct-push landing, and `main` already enforces.
+- **Q2.** Instead add `wait_for_checks: ["vendored smoke gate (blocking on development + main)"]` to
+  `.merge-cleanup.json` so the PR-merging tool refuses a red vendored smoke on `development` PRs.
+- **Q3.** Record #1409's Phase 0 `development` item as satisfied by Q2 + `main` protection, and close it
+  out rather than leaving it blocked.
+- **Q4.** Leave `wave-reconcile.yml:41-47` fail-closed check as is (it remains a correct tripwire if
+  someone protects `development` later).
+
+## Answer format
+
+1. Vote table Q1-Q4.
+2. **Critical-severity argument against:** concrete failure path with `file:line`, or "none found".
+3. Anything the coordinator got wrong or missed, with `file:line` (especially: does `wait_for_checks`
+   actually do what finding 4 claims; does the check name match exactly).
+4. One-paragraph overall recommendation.
+
+hook: SessionStart
+hook: SessionStart Completed
+codex
+I’ll verify the merge gate and workflow constraints, then vote on whether this satisfies #1409’s stated requirement.
+exec
+/bin/zsh -lc 'cat ROUTER.md GUIDING-PRINCIPLES.md .merge-cleanup.json; cat /Users/noelsaw/.codex/skills/swe/SKILL.md' in /private/var/folders/z0/92pfvhnn06z2_7hnpdb4kkbw0000gn/T/consult-wt-17113-ud7zso1p
+ succeeded in 0ms:
+# ROUTER.md
+
+XYZ Forge exists for cross-model reviews and agentic work on business information, including private code, within the task’s authorized scope and applicable data-protection requirements.
+
+This file is the first entry point for an AI agent working in this repo: it tells you what to read, what to run, and which files are canonical.
+
+XYZ Forge is three parts: **XYZ Forge**, the harness (this router and `AGENTS.md`); **PDDA**, project-doc governance (`PROJECT/PDDA.md`); and **PRS**, the Product Release System, which is the RELEASES ledger (`RELEASES-DB-FAQS.md`). Definition: [HOW-TO-USE.md → Glossary](HOW-TO-USE.md#glossary--the-five-terms-youll-hit-first).
+
+## Role split
+
+- `ROUTER.md` = startup order and canonical entry points
+- `GUIDING-PRINCIPLES.md` = XYZ Forge’s product purpose, scope and *why*, and the canonical North Star: durable, reversible, DRY — extend what exists rather than forking a parallel system
+- `AGENTS.md` = behavioral rules, decision quality, reversibility, blast radius, proof
+- `README.md` = human-facing repo/product overview
+- `ROADMAP.md` = LEGACY pointer ledger, frozen since the `ROADMAP_SOURCE=releases` flip — the RELEASES DB (`releases.db` via `releases.sql`) is the source of truth; write via `releases roadmap add`, never by editing this file
+- `CHANGELOG.md` = the end-of-iteration running log (first-class PDDA artifact; governed by `PROJECT/PDDA.md`)
+- `RELEASES DB` = the single runtime and release-planning ledger (`releases.db` via `releases.sql`; operated through `releases_app.py`); `RELEASES.md` is retired (GH-568)
+- `HARNESS-MODELS-REGISTRY.md` = evaluated agent harnesses, supported model grades (A/B/C), and CLI flags
+- `MACHINE-CONTRACTS.md` = the Jog ↔ Preflight ↔ Marathon machine-contract reference (`marathon-invocation@1`, `marathon-drive/result@1`) and their version/deprecation policy
+- `PROJECT/**` docs = canonical execution detail for a specific effort
+- `PARKED/` = root holding area for incidental agent findings outside the current task; triage may promote an item into issue-first PDDA intake
+- `PROJECT/PDDA.md` = shared PDDA document contract maintained in Forge (incl. CHANGELOG); repo-specific adoption policy stays in this router
+- `PROJECT/CONSTITUTION.md` = locally maintained PDDA-layer policy of record, with verified-success, reversibility and local-first safeguards adopted by XYZ; advisory-only LLM checking is PDDA-specific and does not replace XYZ relay approval
+- `PROJECT/DO-NOT-BUILD.md` = locally maintained PDDA anti-scope; XYZ product scope remains in GUIDING-PRINCIPLES, not a blanket prohibition on coordination or execution
+- `PROJECT/PDDA-MODE-GUIDE.md` = XYZ-maintained guidance for selecting PDDA’s enforcement mode
+- `PROJECT/PDDA-SYNC-POLICY.md` = binding XYZ-owned review policy for PDDA distribution updates
+
+## Startup sequence
+
+1. Read `ROUTER.md` to understand the repo's operating order and canonical files. -> expect one clear next file, not a repo-wide scavenger hunt.
+2. Read `AGENTS.md` before making recommendations or edits. -> expect explicit assumptions, a reversibility read on consequential changes, and verified claims only.
+3. Run `python3 utils/py/releases_app.py roadmap list` to find the active effort or parked intake. -> expect links outward to the canonical `PROJECT/**` docs; the roadmap is a pointer ledger, not a plan body. (`ROADMAP.md` is the frozen legacy file — do not read it for current state or edit it.)
+4. Read the linked `PROJECT/**` document that owns the work you are touching. -> expect the near-top `## Status` table to tell you what was just completed and what is next.
+5. If the task touches project docs, read `PROJECT/PDDA.md` and follow the PDDA contract. -> expect `PROJECT/2-WORKING` docs to have frontmatter, the exact status table, and QA gates when phased.
+6. Install the gate and scoped static-analysis toolchain with `python3 -m pip install -r requirements-dev.txt`. Before reporting success on code or runtime work, check that the same `python3` used by the gate imports `requests`, `yaml` (PyYAML), `pytest`, and `mypy`, then run `./validate.sh`. The existing Python layer invokes mypy with the repository's scoped `mypy.ini`. -> expect the suite to stay green; do not claim completion if it fails or was skipped.
+7. Before reporting success on doc-hygiene or roadmap work, run `utils/pdda/pdda.sh run` (or the relevant `utils/pdda/pdda.sh <check>` subcommand). -> expect deterministic findings first, then any LLM review.
+
+## Canonical rules
+
+- Do not put phase checklists, build steps, or deep execution notes in the roadmap ledger.
+- Every active doc in `PROJECT/2-WORKING/` must be reflected by a pointer row in the roadmap ledger (the RELEASES DB) that links it. A working doc that should not appear opts out with `roadmap_exempt: true` in its frontmatter. Governance lives in `PROJECT/PDDA.md` → "ROADMAP contract".
+- Promoting a capture from `1-INBOX` to `2-WORKING` is a DB-verb procedure (`roadmap repoint` + `roadmap update` / `roadmap move`), never a markdown edit — the exact steps and their two known gate traps (`updated:` frontmatter key, bullet-format `raw_text`) live in `SOP.md` → "Step 1b: Promoting a capture from 1-INBOX to 2-WORKING (releases-mode)".
+- Captured GitHub issue docs in `PROJECT/1-INBOX/GH-*.md` exist as unstarted capture docs without a roadmap ledger row. Under GH-1340 / GH-1345 decision 6, the ledger row is created when work starts (at pickup/selection: `start-task`, Jog, `start-marathon`, `10days`), while active `2-WORKING` docs must have their pointer row. Governance lives in `PROJECT/PDDA.md` → "GitHub issue intake" + "ROADMAP contract".
+- Incidental findings outside the active task go first to root `PARKED/` under its README contract.
+  They need no issue or roadmap row until triage promotes them. “Queue / parked intake” in RELEASES
+  names the later, formal issue queue; it is not a replacement for the root folder. Required work
+  in the current task remains in its active plan rather than being parked.
+- Do not create a second competing plan when a canonical `PROJECT/**` doc already exists.
+- Issue-first: any change beyond a **2–3 line** fix opens a GitHub issue first, then a pointer doc **named after the issue** (`GH-<number>-VERY-SHORT-DESC.md`, e.g. `GH-1234-SHOWME-COMMAND.md`). Under decision 6, filing creates the issue and capture doc; the ledger row and stored rating are created when work starts (at pickup/selection) before execution begins. The issue is the signal stream; the pointer doc is the execution surface of record. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt. Governed by `PROJECT/PDDA.md` → "GitHub issue intake".
+- Issue-first applies when a parked observation is promoted into work, not when an agent first
+  records an out-of-scope observation in `PARKED/`.
+- Runtime triage labels: since the `XYZ_PYTHON` flip the harness is dual-runtime, so any harness-bug issue gets a `runtime:` label — `runtime:python` (default path), `runtime:bash` (`XYZ_PYTHON=0` opt-out), or `runtime:parity` (the twins diverge). `/file-xyz-bug` harvests and applies it; for in-repo intake (`/triage`, hand-filed `gh issue create`) apply it by hand. Omit rather than guess — a wrong runtime tag misroutes triage.
+- **`GH-<n>` numbering spans two repos.** This repo succeeded [`Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm`](https://github.com/Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm) and the migration did **not** renumber references, so a `GH-<n>` in a source comment, test name, or CHANGELOG entry may belong to either repo. Upstream ledger entries are preserved verbatim in [`docs/ROADMAP-UPSTREAM-ARCHIVE.md`](docs/ROADMAP-UPSTREAM-ARCHIVE.md), which states its own numbering caveat and is not parsed by anything. Where an upstream number is cited from code that ships here, mirror it as a closed `[upstream archive]` issue so the citation resolves locally (#407, #408 are the pattern) rather than editing the comment. Raised externally as GH-406 §3.1.
+- Do not override deterministic PDDA findings with prose.
+- Do not report a win you did not verify with the relevant script or test.
+- Update `CHANGELOG.md` at the end of each iteration; its governance lives in `PROJECT/PDDA.md` — do not re-specify CHANGELOG rules in `AGENTS.md` or elsewhere.
+
+## PDDA distribution
+
+Forge is canonical for PDDA. `utils/pdda/pdda-install.sh` installs governance into targets;
+`utils/pdda/pdda-sync.sh` updates registered targets from the shared manifest.
+Read [PDDA migration](docs/PDDA-MIGRATION.md) before switching an existing distributor.
+Targets own their startup documents; generic templates live under `utils/pdda/templates/`.
+
+## Command rails
+
+For repo correctness:
+
+```bash
+bash githooks/install.sh        # ONCE PER CLONE — wires the pre-push gate (GH-544)
+bash githooks/install.sh --check # is this clone gated? exit 1 if not
+./validate.sh              # the gate — PARALLEL by default (GH-544), auto-sized to the host (GH-35)
+./validate.sh --print-mode # which mode would this host pick, and why — runs nothing
+./validate.sh --sequential # force the sequential run (see the hook’s measured GREEN in Ns line)
+./validate.sh --tier 2 --subsystem hq   # GH-35: one subsystem's focused suites (pre-push speed, NOT evidence)
+./validate.sh --sequential --subsystem small  # GH-831: the Small list — locally a self-check; hosted, the reconcile's qualifying run for docs/ledger/skill landings
+./validate.sh --auto       # GH-35: classify the git diff, run the minimal safe tier (fails closed to 3)
+./validate.sh --throttle   # GH-35: 2 workers under nice — quiet-machine mode (--burst restores full width)
+bash ci-local.sh           # the QUALIFYING run — sequential + writes the gate record (GH-509/GH-536)
+```
+
+**Both gate entry points refuse to run from a linked git worktree (GH-45)** — a worktree shares
+the parent clone's `.git`, and an observed suite escape corrupted the parent (core.bare, origin,
+remote refs, development). Run the gate from a separate disposable full clone; `XYZ_ALLOW_WORKTREE_GATE=1` is the
+announced override for disposable runs.
+
+**Local push checks and hosted CI both apply.** This repository is public; the workflow covers
+pushes and pull requests to `main` and `development`. Hosted macOS promotion evidence requires an
+actual passing run for the exact commit; the Ubuntu canary remains advisory. Install the local
+hook with `githooks/install.sh` for each clone — `.git/hooks/` does not travel with a clone. One
+installation covers that clone’s branches and linked worktrees. Run mutation-heavy gates and
+pushes that invoke them from a separate disposable full clone, as required by AGENTS.md.
+Bypasses (`git push --no-verify`, `XYZ_SKIP_PREPUSH=1`) announce that the local gate was skipped.
+**Draft-review publication is distinct from merge readiness (GH-487):** an operator-requested WIP
+draft may use a bypass only with (a) current focused evidence for the changed area — e.g. the
+mapped subsystem's suites run green — (b) the hook's skipped-gate disclosure echoed into the PR
+description, and (c) merge readiness still outstanding. A bypassed push never authorises merge,
+promotion, or teardown, and a published draft is never approval.
+
+**Parallel became the default on 2026-08-14 (GH-544)** when the local gate was the only gate during
+the private phase, and a slow gate risks being skipped; use the hook’s measured `GREEN in Ns` line for current cost. **GH-35 (2026-08-18) rebalanced the width to `cores/2` (floor 2, cap 4) and put every
+worker under `nice -n 10`** — the original `cores − 2` (up to 8) saturated developer machines badly
+enough to wedge the editor; `--burst` buys the old full-core width back for unattended runs, and
+`--throttle`/`--quiet-cpu` pins 2 workers. Ambient levers: `XYZ_VALIDATE_THROTTLE=1`,
+`XYZ_VALIDATE_MAX_JOBS=N`, `XYZ_VALIDATE_PARALLEL` (flags > MAX_JOBS > THROTTLE > PARALLEL > host
+detection; malformed values exit 2 naming the variable). Below 4 cores, or where `xargs -P` is
+unsupported, the run **falls back to sequential and says so** — every run prints the mode it chose
+and the reason, so a fallback is never silent.
+
+**GH-35 also added TIERED SELECTION on top, as a separate axis from width.** `utils/ci-route.sh`
+owns one fail-closed subsystem registry (hq, releases, telemetry, ate, swe-diagram, pdda,
+agent-chorus, standup, skills-army-hq, plus `small`, a gate-only list that claims no paths); a push the classifier rates `tier=2` runs only those focused
+suites at the boundary, `--tier 1` runs the docs gate, and everything else — unknown paths, unclaimed
+test edits, kernel surfaces — runs the full suite. `--auto` classifies a local diff the same way.
+Tiers 1 and 2 are pre-push speed and are labelled NOT promotion evidence; only `ci-local.sh`'s
+sequential full run qualifies (GH-509).
+
+**GH-1127 (2026-10-18, decision #1131): no hosted run per merge.** Development merges reconcile locally
+(merge-cleanup → `wave_reconcile.py --pr N`). `wave-reconcile.yml` is dispatch-only; before each promotion
+it runs `--promotion`, which always uses the full registry (`validate.sh --parallel 4`, #1134) on the
+development tip and qualifies every landing since the last receipt together (procedure: AGENTS.md
+**Promotion**). The GH-831 tiers below remain the classifier for a non-promotion `--qualify` run.
+
+**GH-831 (2026-09-25) made these three tiers for what qualifies a landing.** The push hook is unchanged.
+A non-promotion `--qualify` run picks **one** gate by classifying the landings' changes at the tested commit:
+
+- **Small** — docs, the ledger dumps (`releases.*`, `harnesses.*`) and non-core skill files (tier 1):
+  `validate.sh --sequential --subsystem small`, the PDDA, PRS and canary suites plus the PDDA gate
+  and the Python layer. The receipt records the list it ran.
+- **Medium** — mapped non-core code (tier 2): the full registry at the reconcile, the area's suites at push.
+- **Large** — core harness, unmapped code, gate surfaces (tier 3): the full registry.
+
+Promotion always runs the full registry. Eight skill-text suites are off, recorded in
+`test/gh306-registry-bidirectional.sh`'s EXEMPT list, and no new suites are added (AGENTS.md). The code of
+core skills (`relay`, `relay-xyz`, `relay-automation`, `merge-cleanup`, `express`, `jog`) never routes as
+docs. Skill markdown keeps its existing docs routing, except that `relay-xyz` and `relay-automation` stay
+full-gate surfaces for every file. merge-cleanup's `SKILL.md` and `WORKTREE-SAFETY.md` are full-gate files too:
+they are what `gh436-merge-cleanup` reads, and GH-836 D1 moved that suite from Small to Large.
+Plan: [GH-831](PROJECT/2-WORKING/GH-831-THREE-TIER-GATE.md).
+
+`--burst` / `XYZ_VALIDATE_MAX_JOBS` are honoured for tier 2: 2 is the default width, not a pin.
+Run one gate at a time on a host: a concurrent relay turn, second gate or pollers lengthen the run
+(`nice` protects the editor, not the wall-clock).
+
+**What still qualifies a claim is unchanged.** `./validate.sh` in either mode is a self-check;
+`ci-local.sh` is the run that writes the evidence record, it does **not** call `validate.sh`, and it
+stays sequential. The post-push macOS boundary on main in `ci.yml` pins `--sequential` explicitly for the
+same reason. The hosted pre-promotion qualification is the parallel exception (#1134 operator override;
+its receipt records `mode`, `width` and any first-attempt failures). GH-528 Phase 2 (multi-width stress evidence) is still **owed** — the flip was an operator
+decision taken with that evidence outstanding, mitigated by the announced fallback rather than
+discharged. See `PROJECT/2-WORKING/GH-528-TEST-SUITE-RECALIBRATION.md`, #509 and #544.
+
+For document hygiene:
+
+```bash
+utils/pdda/pdda.sh run
+```
+
+For targeted PDDA debugging (subcommands of the single dispatcher):
+
+```bash
+utils/pdda/pdda.sh frontmatter
+utils/pdda/pdda.sh status-table
+utils/pdda/pdda.sh hardcoded-paths
+utils/pdda/pdda.sh roadmap
+utils/pdda/pdda.sh roadmap-coverage
+utils/pdda/pdda.sh changelog
+utils/pdda/pdda.sh stale
+utils/pdda/pdda.sh issue-doc-sync   # warn-only: flags 2-WORKING/GH-*.md docs drifted from their GitHub issue state
+utils/pdda/pdda.sh releases         # legacy releases check (skips when RELEASES.md is retired)
+utils/pdda/pdda.sh releases-current # read-only roll-up: queries releases.db (GH-568)
+utils/pdda/pdda.sh quad-concepts    # opt-in: requires a "## Quad Concepts" section of 1-4 bullets (lever: .pdda-quad / PDDA_QUAD)
+utils/pdda/pdda.sh glance           # read-only roll-up: title + Quad Concepts for each PROJECT/2-WORKING doc
+utils/pdda/pdda.sh governance       # repo-root governance-doc cross-reference + doc/code drift
+utils/pdda/pdda.sh marathon-qa      # mechanical marathon Wave QA receipt & checklist gate (GH-784)
+utils/pdda/pdda.sh gh-refresh       # refresh the cached GitHub issue-state file issue-doc-sync reads offline (needs gh)
+utils/pdda/pdda.sh catchup          # LLM repo triage + ROUTER.md recommendations (delegates to pdda-catchup.sh)
+utils/pdda/pdda.sh doc-ready        # LLM readiness review — set PDDA_LLM_BIN (codex/claude/agy) for recommendations, else it self-skips
+```
+
+## The RELEASES DB — two subsystems, one ledger (GH-32 / GH-69)
+
+`releases.db` + `releases.sql` hold TWO mirrored subsystems, both operated through ONE CLI,
+`utils/py/releases_app.py` (alias: the `/releases` skill). Read
+[RELEASES-DB-FAQS.md](RELEASES-DB-FAQS.md) before merging either file — the SQLite binary is
+derived; the SQL dump is what git actually merges, and a conflicted merge has a one-command
+resolver (`utils/releases-merge-resolve.sh`).
+
+```bash
+python3 utils/py/releases_app.py check          # trio consistency, receipt chain, crash recovery
+python3 utils/py/releases_app.py next           # the next unshipped release, by target date
+python3 utils/py/releases_app.py add|ship ...   # RELEASE writes — never hand-edit releases.sql
+python3 utils/py/releases_app.py roadmap pickup ... # GH-1345: create rated row at work pickup (start-task, Jog, marathon)
+python3 utils/py/releases_app.py roadmap add ...    # low-level write path; puts row directly in roadmap
+                                                   #   GH-249: put `rated N/N/N/N [ovr N]` in --raw-text to score it
+python3 utils/py/releases_app.py roadmap rate ...   # GH-253: score a row that is ALREADY parked (--force to re-score)
+python3 utils/py/releases_app.py roadmap list      # read the roadmap rows (--json for machine consumers)
+python3 utils/py/releases_app.py roadmap sync      # LEGACY-mode only (mirrors ROADMAP.md); a guarded no-op in this repo
+```
+
+**Subsystem 1 — releases** (GH-32 / GH-568): the release ledger. App-managed writes
+only; `releases.db` and the `releases` CLI (`releases list`, `releases show`) are the sole source of truth (`RELEASES.md` is retired per GH-568).
+**Subsystem 2 — the roadmap ledger** (GH-69 shadow → GH-238/GH-243 canonical → GH-269 retired ROADMAP.md → GH-567 retired ROADMAP-DASHBOARD.md): since the
+`ROADMAP_SOURCE=releases` flip, `roadmap_items` IS the ledger — write rows at pickup with
+`releases roadmap pickup` (or `roadmap add`), read with `roadmap list`. `hq park` creates captures without premature ledger rows.
+The legacy markdown roadmap files (ROADMAP and ROADMAP-DASHBOARD) have been retired. `roadmap sync` exists for legacy-mode repos only and
+no-ops here by design (it would delete `add`-parked rows). Pinned by `test/gh69-roadmap-shadow.sh`,
+`test/gh238-hq-releases-mode.sh`, `test/gh269-roadmap-retired.sh`, and `test/gh567-roadmap-dashboard-retired.sh`.
+
+## Routing hints
+
+- If the task is about current priorities or active work, start with `releases roadmap list`, then follow the linked `PROJECT/**` doc.
+- If the task changes the roadmap ledger, write through the CLI (`releases roadmap pickup` at pickup/start time; start paths route there automatically).
+- If the task touches `releases.db`, `releases.sql`, or a merge conflict on either, start in [RELEASES-DB-FAQS.md](RELEASES-DB-FAQS.md); writes go through the CLI, never a hand-edit.
+- If the task is about fresh GitHub intake or duplicate-prevention, start in `PROJECT/1-INBOX/` and open issues (duplicate issue search + capture reuse), then inspect the roadmap ledger at pickup.
+- If the task is about document quality, active-doc lifecycle, roadmap sprawl, or automation policy, start in `PROJECT/PDDA.md`.
+- If the task is about the CHANGELOG, provenance, or end-of-iteration logging, the governance is in `PROJECT/PDDA.md` (the "CHANGELOG.md — end-of-iteration record" contract).
+- If the task is about release planning, ledger health, cleanup, authoring, or publishing, invoke `/releases`. It operates against `releases.db` via `releases_app.py`; `RELEASES.md` has been retired (GH-568). It conditionally points strategic drift to `/radar` and a frozen path-to-ship to `/finish-line` without duplicating either workflow.
+- If the task is about the `tick` runtime, event projection, or multi-agent coordination kernel, start in `README.md`, then `bin/`, `src/`, `test/`, and the active project doc.
+- If the task is about the **Aider ↔ OpenRouter** turn-taker lane (`relay-automation/aider-turn.sh` — an OpenAI-standard build lane discrete from Codex; `AIDER_MODEL`/`OPENROUTER_API_KEY`, `--builder aider`), start in `PROJECT/3-COMPLETED/GH-77-AIDER-OPENROUTER-LANE.md`. The shim owns the tick token ops (Aider can't run shell mid-turn), asserts token ownership before launching Aider, and runs Aider `--no-auto-commits` (the harness commits).
+- If the task is about running, driving, or reviewing via the relay (`relay-automation/` — `relay-drive.sh`, `poll.sh`, the turn shims, `marathon*.sh`), **invoke the `relay-xyz` skill first — do not improvise the handoff or hand-roll a harness from `ls relay-automation/`.** The skill owns the locator, sandbox rules, exit codes, and the safety boundary; a `PreToolUse` guard (`relay-automation/hooks/relay-xyz-guard.sh`) blocks driving a harness driver before the skill is loaded. For the two live-Claude-windows, same-machine duel recipe (Reporter↔Maintainer with a human go-gate), the copy-paste form is [relay-automation/DUELING-CLAUDES.md](relay-automation/DUELING-CLAUDES.md).
+- If the task is about the ATE (Automated Testing Environment) skill — unattended variation-test fuzzing whose implementation lives under `utils/ate/` — start at its canonical interface in `skills/4-occasional/ate/SKILL.md`.
+- If the task is about relay session telemetry, the `focus5float` health feed, or extraction scripts under `utils/telemetry/`, start in `PROJECT/1-INBOX/GH-24-RELAY-TELEMETRY-EXTRACTOR.md`.
+- If the task is about live per-session completion telemetry — the `XYZ.json` log every relay/marathon/swarm session appends to at the harness repo root (schema: `harness`/`sessionId`/`health`/`title`/`description`/`updatedAt`), the shared writer `utils/telemetry/append-xyz-completion.sh`, or the shared health mapping `utils/telemetry/health-lib.sh` — start in `PROJECT/1-INBOX/GH-75-XYZ-JSON-COMPLETION-TELEMETRY.md`. `XYZ.json` is local + gitignored (machine-specific).
+- If the task is about cross-repo HQ tooling (`utils/hq/` — `hq.sh` single-repo actions, `rollup.sh` the Obsidian daily ROADMAP rollup, `marathon-scan.sh` the cross-repo marathon-preflight aggregator, `hq-lib.sh` the shared repo registry), start in `PROJECT/3-COMPLETED/GH-27-ROADMAP-DASHBOARD.md` and `PROJECT/3-COMPLETED/GH-158-HQ-MARATHON-SCAN.md`. The two rollups are deliberately separate today (`rollup.sh` → Obsidian, generic; `marathon-scan.sh` → hub repo, preflight-aware) and are not yet bridged — tracked in `PROJECT/1-INBOX/GH-192-HQ-MARATHON-OBSIDIAN-ROLLUP.md`.
+- If the task is about a proposed roadmap-steward agent, start here, then read `PROJECT/PDDA.md` and its `Proposed roadmap steward extension` section.
+- If the task is about finding or picking a skill for a job, see `ARCHITECTURE.md` → "Skills Index" for a one-line inventory of every skill in `skills/`.
+- If the task is blocked by a failing test, unexpected error, or disputed requirement, invoke the `sanity-check` skill (`skills/1-hourly/sanity-check/SKILL.md`) to establish whether the obstacle must block the goal before spending hours debugging or repairing it.
+- If the task is about **managing skills for the system** — adding a skill to the machine-wide collection, deploying/refreshing/removing it across the configured app targets (`targets.json`, machine-local), or asking what is deployed — the mechanism is the `skills-army-hq` skill (`skills/3-weekly/skills-army-hq/SKILL.md`). Forge authors its own skills in `skills/`, Skills Army HQ included; XYZ-skills-army-mini and the other standalone repos are published children (`push-downstream`, GH-955). Intake accepts any local folder. The durable collection lives wherever `XYZ_SKILLS_ROOT` points (machine-local, never committed; falls back to `~/git-pulse-sync/Deployed Skills`), and only `intake.py` / `sync.py` mutate it or the app symlinks. Never hand-copy a skill folder into an app's skills directory.
+- Issue-first SOP: any change beyond a 2–3 line fix (and every project plan) opens a GitHub issue *first*, then gets a pointer doc named after the issue at `PROJECT/1-INBOX/GH-<number>-VERY-SHORT-DESC.md` — e.g. `GH-1234-SHOWME-COMMAND.md`. Row creation and stored rating are deferred to pickup/selection when work starts (decision 6), following the normal `1-INBOX` → `2-WORKING` flow. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt and commit directly.
+# Guiding Principles
+
+North star for **XYZ Forge**, the multi-agent coordination harness behind the `tick` event-log kernel and `relay-automation/` relay stack. When a choice is unclear, the option that keeps agents synchronized, contained, and verifiable — without leaking or destroying work — wins. AGENTS.md is the behavioral playbook; ROUTER.md is the entry-point map; this is the *why*.
+
+## The North Star
+
+There is no perfect architecture and no finished codebase. The bar is not perfection — it is that
+every change leaves the harness **more durable, more reversible, and less duplicated** than it found
+it, and that the three stay in balance:
+
+- **Durable** — it removes the root cause and the next planned change builds on it, rather than being
+  torn out when the obvious next feature lands.
+- **Reversible** — the cost of being wrong is known and bounded before the change lands. A change
+  nobody can undo is a bet, not a fix, and gets treated as one.
+- **DRY** — nothing canonical lives in two places where it can drift. One source of truth, and every
+  other surface is a pointer or a projection of it.
+
+**Do not build a new layer, module, or sub-system when an existing piece of code can be extended
+easily, logically, and safely.** Extending an existing abstraction beats standing up a parallel,
+siloed system, even when the parallel path is faster to write today — the parallel path is what
+later has to be kept in sync, and what silently drifts when it isn't. If the existing abstraction
+genuinely cannot carry the new case, say so in one line, with the reason, before forking.
+
+These three pull against each other, and that tension is the decision, not a problem to average
+away: the most durable fix is often the least reversible, and collapsing two near-duplicates is a
+DRY win that can widen the blast radius. Name the trade and pick; do not split the difference by
+building both.
+
+**Rigor must earn its cost.** Strong technical rigor supports useful, reliable work; it is not
+an end in itself. Choose controls proportionate to the demonstrated risk, the task's scope and
+the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
+and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
+or remove a rule when its burden outweighs its benefit. Explain the tradeoff so the operator can
+choose; honor an explicit choice without quietly recreating the rejected restriction elsewhere.
+Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
+bookkeeping milestone need not repeat every quality gate: distinguish recording an outcome from
+certifying its quality. This principle calls for deliberate changes to specific controls, not a
+blanket bypass of containment, verification or protection against data loss.
+
+This section is canonical. `AGENTS.md` owns how it is applied to a given change — the reversibility
+scale (§3) and blast-radius sizing (§4) — and principles 6, 7, and 10 below are the build-time and
+done-time expressions of it. Where another doc restates this, that doc is the copy and this is the
+original.
+
+## Purpose
+
+XYZ Forge is a local-first operations system for humans directing agents across their repositories:
+capture → rate → plan → preflight → execute → gate → land → record. Its `tick` kernel coordinates
+local claims through an event log and exclusive locks; its relay and Marathon tooling drive bounded
+build and review work. Containment controls reduce accidental writes but do not guarantee safety
+outside their enforced boundaries; linked worktrees share Git state. The product prioritizes
+coordination, recoverability and verifiable outcomes. The operator remains the decision authority.
+
+XYZ is not enterprise application lifecycle management or an agent marketplace. It currently
+assumes specified work rather than providing a structured spec/PRD-generation pipeline of its own;
+that capability gap is not a permanent prohibition on future product work. PDDA’s governance-layer
+anti-scope does not prohibit XYZ’s coordination and execution features.
+
+## The quality bar
+
+Every agent turn is a signal. A turn is high-quality only when it is all four:
+
+- **Attested** — carries its receipts: source, evidence, confidence. Never a bare verdict. A relay review names which claim is wrong and why; a build turn names the seam it touched.
+- **Relevant** — ranked, not dumped. Volume is not value. One real bug beats five nits and a phantom.
+- **Fresh** — current, not stale. A turn that reads a stale `STATE.md` or misses an epoch fence is wrong by construction.
+- **Structured** — one shape, clean for the operator to read and for downstream agents to feed on.
+
+Fail a pillar, and the turn, feature, or relay review isn't done.
+
+## Adaptive work and continuous handoff
+
+For semi-autonomous work, choose the operating mode before execution: formal unattended work or setup/repair work. Judge proposed work by meaningful capability gain, a discriminating real-world test, and decision value for its cost. These are work-selection and continuation rules, not a reason to halt for every routine problem.
+
+Bounded autonomous repair is normal operation. Recover through an existing supported path, make the smallest authorized repair and verify it, keep independent eligible work moving, and escalate only genuine authority, safety, spending, access, destructive-action or control-bypass boundaries. Record repairs, changed running versions and human assistance without reopening routine authorization in each session.
+
+A handoff preserves the current objective, selected mode, observed baseline, budgets, repair history, evidence and next owner. The operational rubrics and standing authorization ladder live in [flywheel](skills/2-daily/flywheel/SKILL.md); this section owns the product principle and does not duplicate that workflow.
+
+## How it's built
+
+1. **Coordination is local-transport only.** `.tick/events/` is the shared bus; claims resolve from there, not from a remote. No per-event push/fetch; no remote dependency at runtime. A coordination primitive that reaches out is a coordination primitive that can fail or leak.
+
+2. **One canonical event log for tick coordination.** `.tick/events/` records coordination events; `.tick/STATE.md` is a derived view. Coordination verbs read and fold the events and append changes through the event API. Other subsystems retain their own documented sources of truth, including the RELEASES roadmap ledger. Do not create competing copies of canonical state.
+
+3. **Containment is non-negotiable.** A headless turn must not: self-commit mid-turn, orphan a peer's concurrent commit, or write outside its allowlist. The allowlist, worktree isolation, and commit-bypass guard exist because a driven agent will do all three if unconstrained — not hypothetically, but as documented live incidents (GH-13, GH-14, GH-17). New relay paths must clear the containment bar before they ship.
+
+4. **Skill-first; never improvise the harness.** The `relay-xyz` skill owns the locator, sandbox rules, exit codes, and the safety boundary. A session that improvises those from `ls relay-automation/` silently skips the skill's safety layer. In sessions that install and invoke the `PreToolUse` hook, `relay-automation/hooks/relay-xyz-guard.sh` checks supported driver invocations for the skill’s setup evidence; this is not a guarantee that every runtime invokes that hook. Add capabilities to the skill; do not work around it.
+
+5. **Adversarially proven before commercially viable.** The harness exists to run against real codebases. Features in the adversarial-hardening track (epoch fencing, chaos suite, cross-repo E2E) must be verified to survive deliberate abuse — stale writers, zombie claims, macOS case-sensitivity, concurrent peer commits — not just the happy path. A feature that clears the happy path and skips chaos is half-done.
+
+6. **Build durable, not band-aid.** Durable means it removes the root cause and the next planned change builds on it — not a patch torn out when the obvious next feature lands. A band-aid is wasted work unless a demo strictly needs one, and a demo band-aid is tagged for removal so it isn't silently inherited.
+
+7. **Least code that clears the bar.** The `tick` coordination kernel uses Node's standard library. The repository also ships `package.json` and `package-lock.json` for Acorn-based source analysis. Prefer reusing or extending what exists; the smallest change that stays correct, contained, and durable wins. Net-new code is a cost to justify. Deleting code counts as progress.
+
+8. **Honest; the operator decides.** Surface what failed and why — never mask a stall as success or an escalation as a stall. A headless turn self-repairs within a bounded exit-code menu (`exit 3` stall, `exit 4` escalated-by-design, `exit 6` containment revert), then stops; it never loops forever or silently swallows an error. Destructive actions require explicit authorization.
+
+9. **Docs support resumable work (PDDA).** ROUTER points to the governing contracts; the RELEASES DB owns this repository's roadmap ledger (queried via `python3 utils/py/releases_app.py roadmap list`). Linked PROJECT documents hold plans, decisions and handoff detail; CHANGELOG records dated outcomes. Resume execution using those documents together with the relevant runtime state and evidence. If current documentation contradicts the implementation, correct it or explicitly record the unresolved discrepancy.
+
+10. **Done means verified.** "Done" is `validate.sh` green, the relevant PDDA checks passing, and any relay review returning `Approved` — not work that looks finished. An unverified success claim is itself a low-quality signal.
+
+11. **Issue-first; every non-trivial change has a signal stream.** Any change beyond a 2–3 line fix opens a GitHub issue first, then gets a `GH-<number>` in-repo pointer doc, then lands. The issue is the machine-queryable signal stream; the `PROJECT/**` doc is the execution surface of record. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt.
+
+12. **Independent Verification (Separated Grading)** — The agent that produces a turn must not be the sole grader of its own quality. Verification must be performed by an independent deterministic check or a separate reviewing agent before the lock releases. Applies to: the relay's structural block validator (`bin/validate-relay-block` — Phase 1 of GH-21), consult-verify diversity (Phase 3), and any other post-generation quality gate.
+
+13. **A green gate without a witnessed red control is not evidence.** Every new or materially changed decision gate needs a recorded demonstration that it fails for the right reason: a pre-fix replay, deliberate mutation, or controlled bad input. Witness it on an existing suite, or record it as a manual check under `TESTS-RESULTS/`. Never add a new test suite to do it (GH-831: no new tests). Do not mistake a check that validates the artifact it just generated (#351) or a parity check that compares a lane to itself (#348) for evidence; both shapes are structurally unable to falsify their claim.
+
+## Applying this
+
+Adding a feature or weighing a tradeoff, ask: *does this keep agents coordinated without collision, contained within their scope, and verifiable to an outside observer? And is "done" provable by running `validate.sh`?* If any answer is no, reconsider.
+
+---
+
+## Conventions
+
+### Strict-mode policy (bash `set -e`)
+
+Python is the default implementation for the twelve frozen Tier-A entry points. Existing Bash
+bodies are compatibility fallbacks selected with `XYZ_PYTHON=0`; their strict-mode choices remain
+subsystem-specific. Consult each existing script’s header and error handling before changing it.
+New executables under `utils/` or `relay-automation/` follow AGENTS.md’s Python and exception rules.
+This section does not authorize edits to frozen Bash twins.
+
+### Tool install paths — never inside another app's folder (GH-347)
+
+**This harness's tool binaries never live inside another application's private directory.** Not the
+worker CLIs (`codex`, `agy`, `pi`, `aider`), not `tick`, not anything the harness shells out to.
+
+The failure mode is specific and quiet: a foreign app owns its own directory, so its next update or
+reinstall deletes our dependency with it — on that app's schedule, with no signal we control. Worse, the
+readiness check cannot tell the two apart. `find-harness.sh --check` tests only whether a worker is *on
+PATH*, so "the neighbouring app just wiped our tool" and "never installed" produce the byte-identical
+line. That is the same disease as GH-315/GH-319: a broken observation layer where failure is invisible
+and every available signal agrees.
+
+**The `npm install -g` trap — this is how GH-347 actually happened.** npm derives its global prefix from
+whichever `npm` is on PATH, so a bare `npm install -g <pkg>` inherits a foreign app's runtime silently
+and exits 0. On the machine that filed GH-347, another agent app had symlinked its bundled Node onto PATH
+(`~/.local/bin/npm -> ~/.hermes/node/bin/npm`) with no `~/.npmrc` involved at all, so `pi` installed into
+that app's folder and — because only `node`/`npm` were symlinked out, not `pi` — was invisible to every
+shell while being perfectly functional. **Run `npm config get prefix` before any global install and
+confirm it is a path this repo's tooling owns.** Never assume.
+
+The positive pattern is already on disk in the two lanes that have never had this problem: a tool's own
+app directory with a symlink onto PATH (`~/.local/bin/codex -> ~/.codex/packages/…/bin/codex`), or a real
+binary in a shared user-local `bin`. Either is fine. Someone else's runtime is not.
+
+**Scope note:** where a *working* binary lives stays the operator's call. This is a convention and a
+warning, deliberately **not** a gate — a false positive that blocks a relay is worse than the papercut it
+prevents.
+
+### Marathon builder default & plan location (GH-212)
+
+Two vendored-harness defaults, made explicit so an agent given only the vendored bundle picks the
+right behavior without pattern-matching a downstream repo's prior drift:
+
+- **Builder default is `codex`.** Marathon’s current implementation defaults to Codex; agy is
+  another supported builder. Choosing Claude remains an explicit, cost-acknowledged operator
+  decision under AGENTS.md. Actual billing depends on the selected tool’s authentication and
+  account configuration; a default executable name does not establish a billing guarantee. The
+  Python implementation is the default, with the existing Bash fallback available through
+  `XYZ_PYTHON=0`.
+- **A marathon's plan lives under `PROJECT/2-WORKING/`.** The `MARATHON.yaml` + its phase briefs
+  belong under `PROJECT/2-WORKING/<capture-doc>/` — never a standalone top-level folder (e.g.
+  `marathon-plans/<slug>/`). `marathon.sh --plan` enforces this: it refuses (exit 2) a plan that
+  resolves outside `PROJECT/2-WORKING/`, exempting only paths under the harness's own home
+  (`MARATHON_HOME` — shipped reference examples like `MARATHON.example.yaml`) or an explicit
+  `MARATHON_ALLOW_PLAN_OUTSIDE_WORKING=1` override for a genuinely non-default location.
+
+---
+
+## Appendix: AI Doc Review Heuristics
+
+When reviewing any repo doc (roadmap entries, plans, architecture notes, audits, task writeups), apply these. Priority: containment > coordination correctness > signal quality > implementation speed and operator friction.
+This ordering guides doc-review tie-breakers; it does not exempt a control from
+[the North Star](#the-north-star)’s proportionality assessment. Preserve containment while
+considering simpler controls that adequately address the concrete failure.
+
+**Heuristics**
+
+1. **Containment preserved?** Any headless path that could self-commit, touch off-allowlist files, or orphan a peer commit without an explicit containment argument → reject or escalate.
+2. **Skill-first respected?** Any plan that bypasses `relay-xyz` or improvises the harness from scratch without the skill layer → reject. Add to the skill instead.
+3. **Coordination through the event log?** Tick coordination state uses `tick` verbs; other subsystems use their documented canonical writers. Competing state copies need explicit justification.
+4. **Done verifiable?** Names runnable gates (`validate.sh`, specific tests, `utils/pdda/pdda.sh run`). None = low-quality signal.
+5. **Drift reduced, not created?** No duplicated docs, no execution detail in the roadmap ledger or its generated dashboard, no reinventing a path the event-log contract already documents.
+6. **Next action singular?** One explicit next step, not buried in prose; status cells non-empty.
+7. **Operator control explicit?** No silent retry, no auto-repair outside the bounded exit-code menu, no masked failure; destructive ops surface before executing.
+8. **Four pillars pass?** Each turn/output is Attested, Relevant, Fresh, Structured. Fail one → not done.
+
+**Tie-breakers**
+
+- **Containment vs speed:** choose containment; flag friction as a design question, not a shortcut.
+- **New relay path vs reuse:** extend the existing skill and harness over forking a parallel path; if the harness can't accommodate it, surface the gap.
+- **Ambitious vs resumable:** a shorter plan an agent can resume cold beats a comprehensive one that buries state in prose.
+
+**Reject or escalate when**
+
+- A headless path has no allowlist, no worktree isolation, and no commit-bypass guard — and the doc doesn't justify why.
+- "Done" has no runnable verification step.
+- Adding a new relay lane requires editing the event-log kernel or the `tick` verb schema without a decision record under `decisions/`.
+- Hardcoded absolute paths, silent destructive operations, or opaque epoch-fence assumptions.
+- The roadmap ledger would need execution detail to make the plan legible.
+{
+  "preserve_commit_history": true,
+  "qualification": {
+    "full_suite": "promotion",
+    "sweep_command": "gh workflow run wave-reconcile.yml --ref development"
+  }
+}
+---
+name: swe
+description: Govern software planning, implementation, and code review with surgical changes that balance safety, security, maintainability, and performance. Apply when designing features, editing code, reviewing diffs or build plans, or assessing whether a new subsystem, dependency, test, or CI gate earns its maintenance cost. Scale evidence and ceremony to the change; this is an engineering rubric, not a replacement execution pipeline.
+---
+
+# SWE
+
+Deliver the required behavior with the smallest sound change. Minimize total complexity to understand, operate, verify, and maintain, not raw line count. Meet safety and security requirements; balance maintainability and performance against the actual workload. Reuse existing mechanisms when their contracts fit. Every addition must earn its continuing cost.
+
+## Scope and working mode
+
+Use the same standards in three modes:
+
+- **Planning:** establish the current behavior, choose the smallest adequate design, and define observable acceptance before implementation.
+- **Implementation:** extend the existing owner and conventions, keep the diff focused, and verify the final behavior. Revisit assumptions when evidence changes.
+- **Review:** assess the actual plan or diff and its evidence. Report concrete failures, unjustified complexity, and missing verification; do not manufacture findings or rewrite unrelated code.
+
+This skill does not authorize deployments, issue creation, external messages, new infrastructure, or unrelated cleanup. Follow the project's instruction, permission, documentation, and verification contracts. A stricter repository prohibition on tests or gate machinery takes precedence over the general test policy below.
+
+For a small, reversible change, a short rationale and focused verification are enough. Do not require a new plan, issue, dashboard, phase structure, metric, or checklist unless the task or repository requires it. Scale up for shared contracts, security boundaries, persistent state, concurrency, migrations, and difficult rollback.
+
+## Four axes
+
+| Axis | Decision to establish | Relevant evidence |
+| --- | --- | --- |
+| Safety | Can ordinary failures, retries, concurrency, or operator mistakes lose data, corrupt state, or cause unintended effects? Can we recover? | Failure paths, invariants, bounded retries, idempotency where needed, rollback |
+| Security | Can untrusted input or actors cross a trust boundary, gain authority, expose secrets, or misuse access? | Entry points, authorization and validation at the boundary, least privilege, dependency exposure |
+| Maintainability | Does this reduce or contain the number of concepts, owners, write paths, dependencies, and special cases? | Existing mechanisms examined, clear ownership, readable contracts, focused diff |
+| Performance | Does this meet the relevant latency, throughput, memory, I/O, or cost constraint at representative scale? | Workload and budget, baseline where relevant, comparable measurements, uncertainty |
+
+These axes are not an arithmetic score. A maintainability win cannot average away an unacceptable security or safety risk. Among acceptable options, prefer the simplest design that meets the performance need. Accept extra mechanism for a material, evidenced benefit; do not optimize on speculation or assume a shorter diff is safer.
+
+For consequential tradeoffs, record the requirement, options considered, selected approach, cost accepted, and evidence that would change the decision. Routine edits need no four-part essay.
+
+## Pillar 0: Recon — ground the change
+
+Current-state evidence establishes what exists today. The Blast section extends that map with the proposed change’s new systems, data, consumers, and failure paths; copying the current radius unchanged is insufficient. For greenfield work, assess the available requirements and boundaries instead of inventing existing-system recon.
+
+### Surgical change and reuse
+
+Before proposing a new mechanism, identify the current owner, entry point, relevant callers and consumers, state reads and writes, and failure paths. Cite the source supporting material claims; name unresolved unknowns. Trace only as far as the risk requires. Quoting a changed file does not establish its callers or downstream contracts.
+
+Choose the smallest adequate option: no change or configuration, reuse an existing path, extend that path, or introduce a new mechanism with a concrete reason. Prefer existing platform, standard-library, and installed capabilities when they meet the requirements safely.
+
+- Do not create a parallel implementation, registry, writer, wrapper, queue, policy engine, or source of truth merely because a local implementation is easier to write.
+- Do not force reuse across incompatible responsibilities or security boundaries. Explain the mismatch and keep any necessary separation explicit.
+- Do not extract a framework for a hypothetical future use. Abstraction must simplify present responsibilities; a use-count or line-count threshold alone is not justification.
+- Keep unrelated refactors out of the diff. Removing obsolete code is useful when its consumers and replacement are verified; fewer lines alone are not evidence of correctness.
+- Temporary duplication for migration needs a canonical owner, synchronization strategy, retirement condition, and bounded lifetime.
+
+## Verification without suite proliferation
+
+Verification is required; adding tests is not the default. Test count and coverage percentage are not success criteria by themselves. CI maintenance is part of the product's engineering cost.
+
+Start with existing evidence and the smallest relevant existing check. Reuse or adjust existing coverage when its contract changes and project policy permits. A focused, reproducible manual check can be sufficient for a bounded change when policy permits; record its command or procedure, revision, outcome, and limitations in the existing evidence location.
+
+Before adding a test, establish all of the following, briefly:
+
+- The specific consequential failure it would catch and why recurrence is plausible.
+- The existing coverage examined and the actual gap; do not infer a gap merely because there is no test named after this change.
+- Why extending an existing check or recording a focused manual check is inadequate.
+- How the assertion checks observable behavior rather than mirroring implementation details, mocks, names, or incidental formatting.
+- The expected runtime, fixtures, dependencies, flakiness exposure, and ongoing maintenance responsibility.
+
+Then separately justify CI placement: why must it run at that frequency, on that change set, and as a blocking gate? A useful test does not automatically need every-commit execution or a new suite, runner, lane, or telemetry service. A benchmark must meet this same bar; renaming a test does not bypass it.
+
+Do not add a customary batch of tests per feature, regression, or review comment. Do not add tests that enforce this policy. Do not multiply scenarios unless each protects a distinct material contract. Preserve necessary security and data-integrity coverage; restraint is not permission to leave consequential behavior unverified.
+
+Demonstrate that the chosen check can detect its target failure where practical, using the pre-fix behavior or a safe controlled mutation in isolation. Never damage shared state to obtain a red control. If sensitivity or coverage remains unverified, report that limit. Verify nonempty inputs before trusting an extraction-based assertion.
+
+Do not silently disable or delete existing tests to make a change pass. Follow the repository's retirement policy and identify the obsolete contract, duplicate coverage, or other evidence supporting removal.
+
+## Performance evidence without a new subsystem
+
+Capture a baseline before changing behavior likely to affect a material performance constraint: hot paths, data volume, algorithms, queries, I/O, concurrency, startup, or resource use. Reuse existing representative workloads and measurement tools. A prose correction or equivalent rename does not earn a benchmark.
+
+If the baseline was missed, measure a verified base revision in an isolated environment when practical; never invent a before measurement. For a new feature, define the expected workload and acceptable budget, and label the first measurement as its initial baseline rather than claiming an improvement.
+
+Distinguish what is measured:
+
+- **Pipeline performance:** existing CI job or step durations measure developer feedback time and execution cost. Setup, downloads, caches, retries, parallelism, and changes in test selection can alter these independently of product performance.
+- **Product performance:** representative operations measured inside CI can reveal regressions. Whole-suite duration alone does not establish application latency, throughput, or resource efficiency.
+
+For a comparison, keep workload, runtime, runner class and architecture, dependencies, cache policy, and concurrency comparable. Prefer paired base/candidate measurements on the same runner allocation when feasible; control ordering and warmup effects and isolate state between runs. Use repetitions proportionate to cost and noise, report a central value and spread, and retain raw evidence. A small noisy sample is inconclusive, not a pass or a claimed improvement.
+
+Start new measurements as advisory observations unless the project already has an established performance gate or explicit requirement. Introduce a blocking threshold only for a meaningful budget or repeatable regression, with demonstrated measurement stability, material absolute and relative deltas, and an owner. Do not choose a universal percentage threshold or automatically refresh a baseline to hide regression. Follow repository limits on new gates.
+
+Record a brief result in the existing task's PDDA document or equivalent and link its durable evidence: base and candidate revisions, command and workload, environment, samples, summary and variability, and interpretation. Respect repository provenance and artifact-retention requirements. If an existing issue tracks the work, link the same evidence there when issue updates are authorized; do not duplicate raw results across documents.
+
+A new performance issue is warranted for actionable work or when repository intake requires it, not for every measurement. Do not add a benchmark suite, dashboard, scheduled workflow, or tracking subsystem without a concrete need that existing tools cannot satisfy. An explicitly requested measurement skill should minimize its mechanism and reuse this governance rather than duplicate it.
+
+Measurement references, when needed: [GitHub runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and [pyperf guidance on reproducible measurements](https://pyperf.readthedocs.io/en/latest/run_benchmark.html). These explain environment and sampling limits; they do not require installing pyperf or changing the host.
+
+## Blast — failure, state, and rollback
+
+Make failures discoverable through the existing error and observability path. Add a log, metric, or alert only when it enables a concrete diagnosis or action. Do not mandate a new logging system or correlation ID for every edit.
+
+Bound retry and repair loops; establish their stop or escalation condition. Investigate intermittent failures as evidence rather than retrying them away. Reproduce, trace, falsify the hypothesis, and cross-check the evidence; use the project's debugging workflow where required.
+
+For consequential changes, name the blast radius and reversibility: **Easy / Costly / One-way door**. Costly changes need a rollback path. For Costly and One-way changes, name the stop/rollback signal and the last safe intervention point. Where rollback is impossible, identify the pre-action checkpoint and require explicit authorization before proceeding. A shield, adapter, or dual-write path must itself earn its complexity.
+
+Keep mutation ownership coherent; multiple legitimate callers may share a mutation path. Where multiple writers are necessary, state how consistency and conflicts are handled. Use explicit state models when transitions and invariants require them, not at an arbitrary state count. Use append-only history when audit or recovery requirements justify it. Background jobs should tolerate the retries and interruption their execution model permits. Store instants unambiguously; retain timezone semantics for local calendar rules.
+
+For online schema or persistent-state migrations across mixed versions, establish compatibility, bounded backfill, concurrent-update ordering, convergence evidence, read cutover, and rollback before retirement. Use the simplest synchronization method that preserves those contracts; bidirectional synchronization and fallback reads are not universal requirements. If used, fallback must not silently return stale or unsafe data. Retire legacy storage only after old readers, writers, queued/delayed consumers, and the rollback window are accounted for. A safe offline migration need not inherit a rolling-deployment protocol.
+
+## Planning and reporting
+
+Follow the repository's document format and lifecycle. For substantial work without an established format, use a short status, intended outcome, current-state evidence, one ordered implementation sequence with acceptance checks, material tradeoffs, and verification/rollback provisions. Add phases and navigation only when their size warrants it. Every step must serve an acceptance criterion; every criterion needs a delivery and verification path. Backend work must reach its intended consumer.
+
+Separate predicted effects from observed results. A plan is not verification, a green check without executed evidence is not proof, and the author asserting completion is not independent review. Follow applicable independent-review requirements; do not create a new review pipeline for a trivial edit.
+
+In implementation reports, state the behavior changed, why it is the smallest sound approach, what ran and its result, and material limits. Mention omitted new tests or benchmarks only when that decision matters.
+
+In reviews, lead with **Ship / Ship with conditions / Block**, scoped to the evidence and review authority. Give concrete findings by severity with location, consequence, and cheapest sound correction. Distinguish required fixes from optional preferences. Do not claim all four axes are proven when one was not examined; explain relevant unknowns without inventing work.
+
+exec
+/bin/zsh -lc "nl -ba skills/2-daily/merge-cleanup/scripts/merge_cleanup.py | sed -n '950,1060p'; nl -ba .github/workflows/wave-reconcile.yml | sed -n '1,150p'; nl -ba .github/workflows/ci.yml | sed -n '495,600p'; rg -n 'wait_for_checks|checks_state\\(|gh.*merge|def land|push.*base' skills/2-daily/merge-cleanup/scripts/merge_cleanup.py utils/py/express.py; rg -n '1409|Phase 0|required.*check' PROJECT/2-WORKING/*1409* PROJECT/1-INBOX/*1409*" in /private/var/folders/z0/92pfvhnn06z2_7hnpdb4kkbw0000gn/T/consult-wt-17113-ud7zso1p
+ exited 1 in 0ms:
+   950	    if res.returncode == 0:
+   951	        log(f"✅ Posted status marker to GH-#{issue_num}")
+   952	        return True
+   953	    else:
+   954	        log_warn(f"Failed to post marker to GH-#{issue_num}: {res.stderr.strip()}")
+   955	        return False
+   956	
+   957	
+   958	def origin_url(repo_path: Path) -> Optional[str]:
+   959	    r = run_git(repo_path, ["remote", "get-url", "origin"])
+   960	    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+   961	
+   962	
+   963	def prepare_landing_clone(pr: Dict[str, Any], primary_repo: Path, integration_branch: str,
+   964	                          workdir: Path) -> Dict[str, Any]:
+   965	    """A disposable full clone at the PR head with `git merge origin/<branch>` attempted (E.6/B1).
+   966	
+   967	    Returns {"clone": Path|None, "merge_rc": int|None, "error": str}. merge_rc 0 = clean."""
+   968	    url = origin_url(primary_repo)
+   969	    if not url:
+   970	        return {"clone": None, "merge_rc": None, "error": "primary has no origin remote"}
+   971	    clone = None
+   972	    # Retain partial attempts; a retry gets a fresh target instead of deleting evidence.
+   973	    def _clone_once():
+   974	        nonlocal clone
+   975	        raw = tempfile.mkdtemp(prefix=f"pr-{pr['number']}-{pr['headRefOid'][:8]}-", dir=str(workdir))
+   976	        if not raw or not Path(raw).is_dir():
+   977	            raise OSError("landing clone allocation failed")
+   978	        clone = Path(raw) / "repo"
+   979	        return _net_git(workdir, ["clone", "--quiet", url, str(clone)])
+   980	    r = _retry_call(_clone_once, f"PR #{pr['number']} clone")
+   981	    if r.returncode != 0:
+   982	        return {"clone": None, "merge_rc": None, "error": f"git clone failed: {r.stderr.strip()[:300]}"}
+   983	    for k, v in (("user.name", "merge-cleanup"), ("user.email", "merge-cleanup@local")):
+   984	        run_git(clone, ["config", k, v])
+   985	    r = _retry_call(lambda: _net_git(clone, ["fetch", "--quiet", "origin", f"pull/{pr['number']}/head", integration_branch]),
+   986	                    f"PR #{pr['number']} fetch")
+   987	    if r.returncode != 0:
+   988	        # Some remotes (a bare fixture) have no pull/N/head; the branch name is the fallback.
+   989	        r = _retry_call(lambda: _net_git(clone, ["fetch", "--quiet", "origin", pr.get("headRefName") or "", integration_branch]),
+   990	                        f"PR #{pr['number']} fetch (branch fallback)")
+   991	        if r.returncode != 0:
+   992	            return {"clone": clone, "merge_rc": None, "error": f"fetch of PR #{pr['number']} head failed: {r.stderr.strip()[:300]}"}
+   993	    r = run_git(clone, ["checkout", "--quiet", "--detach", pr["headRefOid"]])
+   994	    if r.returncode != 0:
+   995	        return {"clone": clone, "merge_rc": None, "error": f"checkout {pr['headRefOid'][:10]} failed: {r.stderr.strip()[:300]}"}
+   996	    # --no-commit keeps MERGE_HEAD on a clean merge, which the three-way ledger read and the
+   997	    # resolver's generation floor both need (E.6). A squash would drop it; so would a commit.
+   998	    m = run_git(clone, ["merge", "--no-ff", "--no-commit", f"origin/{integration_branch}"])
+   999	    return {"clone": clone, "merge_rc": m.returncode, "error": "", "merge_stderr": m.stderr.strip()}
+  1000	
+  1001	
+  1002	def validate_head_in_second_clone(primary_repo: Path, source_clone: Path, sha: str, workdir: Path) -> Tuple[bool, str]:
+  1003	    """B1.5: the resolved head must check clean in a SECOND disposable clone whose identity is
+  1004	    verified before and after (origin URL unchanged, HEAD is the sha we fetched)."""
+  1005	    url = origin_url(primary_repo)
+  1006	    second = workdir / f"verify-{sha[:8]}"
+  1007	    r = _net_git(workdir, ["clone", "--quiet", url or "", str(second)])
+  1008	    if r.returncode != 0:
+  1009	        return False, f"second clone failed: {r.stderr.strip()[:200]}"
+  1010	    ident_before = origin_url(second)
+  1011	    r = run_git(second, ["fetch", "--quiet", str(source_clone), sha])
+  1012	    if r.returncode != 0:
+  1013	        return False, f"fetch of {sha[:10]} into the second clone failed: {r.stderr.strip()[:200]}"
+  1014	    r = run_git(second, ["checkout", "--quiet", "--detach", sha])
+  1015	    if r.returncode != 0:
+  1016	        return False, f"checkout in the second clone failed: {r.stderr.strip()[:200]}"
+  1017	    chk = subprocess.run([sys.executable, str(tool_path(second, "releases_app.py")), "--root", str(second), "check"],
+  1018	                         capture_output=True, text=True, check=False)
+  1019	    if chk.returncode != 0:
+  1020	        return False, "releases check red in the second clone: " + (chk.stderr.strip() or chk.stdout.strip())[-300:]
+  1021	    head_after = run_git(second, ["rev-parse", "HEAD"]).stdout.strip()
+  1022	    if origin_url(second) != ident_before or head_after != sha:
+  1023	        return False, "second clone identity drifted during validation"
+  1024	    return True, "clean in a second clone"
+  1025	
+  1026	
+  1027	DRAFT_REFUSAL = "draft"  # push_resolved_head's reason when the live PR is a draft
+  1028	
+  1029	
+  1030	def push_resolved_head(pr: Dict[str, Any], clone: Path, sha: str, primary_repo: Path) -> Tuple[bool, str]:
+  1031	    """Push the B1 result to the PR branch only if the remote head is still the SHA we resolved."""
+  1032	    live = refresh_pr(pr["number"], primary_repo)
+  1033	    if live.get("error"):
+  1034	        return False, live["error"]
+  1035	    if live.get("state") != "OPEN":
+  1036	        return False, "PR is no longer open — not pushing repaired head"
+  1037	    if live.get("isDraft"):
+  1038	        # A positively observed draft is an expected skip, not a failed landing (GH-789 F2):
+  1039	        # the caller names it and moves on; every other refusal here still stops the run.
+  1040	        return False, DRAFT_REFUSAL
+  1041	    if live.get("headRefOid") != pr["headRefOid"]:
+  1042	        return False, f"remote head moved from {pr['headRefOid'][:10]} to {str(live.get('headRefOid'))[:10]} during resolution — not pushing"
+  1043	    r = _net_git(clone, ["push", "origin", f"{sha}:refs/heads/{pr['headRefName']}"])
+  1044	    if r.returncode != 0:
+  1045	        return False, f"push refused: {r.stderr.strip()[-400:]}"
+  1046	    return True, f"pushed {sha[:10]} to {pr['headRefName']}"
+  1047	
+  1048	
+  1049	CLOSES_RE = re.compile(r"\b(?:closes|fixes|resolves)\s+#(\d+)", re.I)
+  1050	
+  1051	
+  1052	def linked_issues(pr):
+  1053	    """Issue numbers a PR closes, from its own body and title.
+  1054	
+  1055	    Local on purpose: merge_cleanup does not import wave_reconcile, and a merge report must not
+  1056	    acquire a new cross-module dependency to name its issue.
+  1057	    """
+  1058	    text = "%s\n%s" % (pr.get("title") or "", pr.get("body") or "")
+  1059	    seen, out = set(), []
+  1060	    for m in CLOSES_RE.finditer(text):
+     1	name: Wave reconciliation
+     2	
+     3	# GH-1127 / decision #1131: ON DEMAND ONLY. Development merges reconcile LOCALLY (merge-cleanup runs
+     4	# wave_reconcile.py --pr N); this hosted lane no longer fires per merge or on a schedule. Dispatch it
+     5	# on `development` once before every development -> main promotion: `--promotion` qualifies every
+     6	# receipt-less landing since the last receipt together, with the FULL registry on HEAD, and HEAD
+     7	# itself when nothing is pending. Procedure: AGENTS.md "Promotion". Rollback: restore the
+     8	# `pull_request: closed` (development) and `schedule` triggers; the PR branches below are kept for it.
+     9	on:
+    10	  workflow_dispatch:
+    11	
+    12	concurrency:
+    13	  group: wave-reconcile
+    14	  cancel-in-progress: false
+    15	  # Supported since 2026-05-07; retain up to 100 pending runs instead of replacing one.
+    16	  # https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues/
+    17	  queue: max
+    18	
+    19	permissions:
+    20	  contents: read
+    21	
+    22	jobs:
+    23	  reconcile:
+    24	    if: >-
+    25	      github.event_name != 'pull_request' ||
+    26	      (github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'development')
+    27	    runs-on: macos-latest
+    28	    timeout-minutes: 120
+    29	    permissions:
+    30	      contents: write
+    31	      issues: write   # GH-684: the final step opens/closes the one hosted-reconcile-attention issue
+    32	      pull-requests: read
+    33	    env:
+    34	      GH_TOKEN: ${{ github.token }}
+    35	      PYTHONDONTWRITEBYTECODE: '1'
+    36	    steps:
+    37	      - uses: actions/checkout@v7
+    38	        with:
+    39	          ref: development
+    40	          fetch-depth: 0
+    41	      - name: Check direct-push prerequisite
+    42	        env:
+    43	          REPO: ${{ github.repository }}
+    44	        run: |
+    45	          set -euo pipefail
+    46	          # development was unprotected when implemented. Fail before writes if that changes;
+    47	          # a protected branch needs a reviewed bot-bypass policy, never an implicit bypass.
+    48	          test "$(gh api "repos/$REPO/branches/development" --jq .protected)" = false
+    49	      - name: Install runtime dependencies
+    50	        run: npm ci
+    51	      - name: Install Python dependencies for complete qualification
+    52	        run: python3 -m pip install --quiet --break-system-packages -r requirements-dev.txt
+    53	      - name: Reconcile merged PR or catch up
+    54	        id: reconcile
+    55	        env:
+    56	          EVENT_NAME: ${{ github.event_name }}
+    57	          PR_NUMBER: ${{ github.event.pull_request.number }}
+    58	        # GH-684: the log is tee'd OUTSIDE the tree ($RUNNER_TEMP) — the commit step below refuses
+    59	        # undeclared in-tree files — and stderr is folded in because the terminal
+    60	        # `wave-reconcile: ERROR — …` line is written there. pipefail keeps the reconciler's exit.
+    61	        # GH-740: the argv is built once and exported as RECONCILE_ARGS so the publish step's one
+    62	        # bounded recompute re-runs exactly this command (plus --only-receipted --skip-pull).
+    63	        run: |
+    64	          set -euo pipefail
+    65	          if [ "$EVENT_NAME" = pull_request ]; then
+    66	            ARGS=(--pr "$PR_NUMBER" --catch-up --gate --qualify)
+    67	          else
+    68	            ARGS=(--catch-up --gate --qualify --promotion)
+    69	          fi
+    70	          echo "RECONCILE_ARGS=${ARGS[*]}" >> "$GITHUB_ENV"
+    71	          python3 utils/py/wave_reconcile.py "${ARGS[@]}" 2>&1 | tee "$RUNNER_TEMP/reconcile.log"
+    72	      - name: Commit declared artifacts and push
+    73	        id: publish
+    74	        # GH-740: utils/py/hosted_lane_publish.py — the former inline step, moved so it can be tested
+    75	        # and retried. Same allowlist, explicit `git add`, bot identity, one fast-forward push; on a
+    76	        # rejected push it discards the stale commit, lifts only the receipt files onto the fresh
+    77	        # head, publishes them, and recomputes the transitions once with --only-receipted (which can
+    78	        # never run the suite). Never rebases a generated SQLite DB, never force-pushes. Its log is
+    79	        # tee'd for the report step (GH-741).
+    80	        run: |
+    81	          set -euo pipefail
+    82	          python3 utils/py/hosted_lane_publish.py --reconcile-args "$RECONCILE_ARGS" 2>&1 | tee "$RUNNER_TEMP/publish.log"
+    83	      - name: Report hosted lane
+    84	        # GH-684: always runs, after the job's status is known. `job.status` reflects every preceding
+    85	        # step — a successful reconcile followed by a rejected fast-forward push is still red here.
+    86	        # One labelled issue is opened/commented on red or on any skipped backlog item, and closed
+    87	        # on the next green run with no skips. See utils/py/hosted_lane_report.py.
+    88	        # GH-741: the step outcomes decide WHICH log's error is the cause — a green reconcile step's
+    89	        # log is full of the test suite's own expected ERROR lines and must never be blamed.
+    90	        if: always()
+    91	        env:
+    92	          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    93	        run: >-
+    94	          python3 utils/py/hosted_lane_report.py --status "${{ job.status }}" --log "$RUNNER_TEMP/reconcile.log"
+    95	          --run-url "$RUN_URL" --reconcile-outcome "${{ steps.reconcile.outcome }}"
+    96	          --publish-outcome "${{ steps.publish.outcome }}" --publish-log "$RUNNER_TEMP/publish.log"
+   495	
+   496	      # GH-509 Phase 2 — the canary's verdict, written where a human and a script can both find it.
+   497	      #
+   498	      # `if: always()` because the whole point is to report when an EARLIER step failed; without it
+   499	      # this step is skipped in exactly the case it exists for. `job.status` is the aggregate of the
+   500	      # steps above, so this reads the outcome rather than re-deriving it.
+   501	      #
+   502	      # The line is deliberately greppable and deliberately does NOT say "failed" or "error": on this
+   503	      # platform those words are wrong. This job reports on an operating system we do not ship to yet.
+   504	      - name: Portability canary verdict
+   505	        if: always()
+   506	        run: |
+   507	          set -euo pipefail
+   508	          if [ "${{ job.status }}" = "success" ]; then
+   509	            verdict="PORTABILITY-CANARY: green"
+   510	            detail="No Linux portability drift detected. This says nothing about macOS, which is what we ship."
+   511	          else
+   512	            verdict="PORTABILITY-CANARY: drift"
+   513	            detail="Linux portability drift on ${GITHUB_SHA}. This is NOT breakage: XYZ ships to macOS and Linux support is not here yet. Do not treat this commit as broken. Carry the drift into the promotion output and resolve it before Linux support ships."
+   514	          fi
+   515	          echo "$verdict"
+   516	          echo "$detail"
+   517	          { echo "### $verdict"; echo; echo "$detail"; } >> "$GITHUB_STEP_SUMMARY"
+   518	
+   519	  # GH-396 Phase 4 — Vendored smoke gate: verifies the vendored .xyz/ layout end-to-end in CI.
+   520	  # Blocking on development and main (continue-on-error: false).
+   521	  # GitHub-hosted on purpose: this is the only merge-blocking job. A third-party runner pool that
+   522	  # silently stopped claiming jobs (2026-09-12: no runner for 20h, 5 runs queued, two PRs landed on
+   523	  # local evidence) stalled the trunk once; every job in this workflow is GitHub-hosted since then.
+   524	  vendored-smoke:
+   525	    name: vendored smoke gate (blocking on development + main)
+   526	    runs-on: ubuntu-latest
+   527	    continue-on-error: false
+   528	    timeout-minutes: 15
+   529	    steps:
+   530	      - name: Check out repo
+   531	        uses: actions/checkout@v7
+   532	        with:
+   533	          fetch-depth: 0
+   534	
+   535	      - name: Prepare git environment
+   536	        run: |
+   537	          set -euo pipefail
+   538	          git config --global init.defaultBranch main
+   539	          git config --global user.email "ci@runner.invalid"
+   540	          git config --global user.name "CI Runner"
+   541	
+   542	      # GH-1409: on a PR, run this job's judge files from the PR base, not the PR's own copies, so a
+   543	      # PR cannot weaken them in the same change. Each judge resolves paths from its own location, so
+   544	      # restoring it in place keeps it scanning the candidate tree; xyz-vendor.sh then copies the base
+   545	      # suites into .xyz/test. A maintainer `judge-change` label (read live, so re-run after labelling)
+   546	      # skips the pin for an intended judge edit. Residual by decision: a PR can still edit this file.
+   547	      - name: Pin judge files to PR base (GH-1409)
+   548	        if: github.event_name == 'pull_request'
+   549	        env:
+   550	          GH_TOKEN: ${{ github.token }}
+   551	          PR_NUMBER: ${{ github.event.pull_request.number }}
+   552	        run: |
+   553	          set -euo pipefail
+   554	          git rev-parse --verify -q 'HEAD^2' >/dev/null || { echo "::error::HEAD is not a PR merge commit"; exit 1; }
+   555	          BASE_SHA="$(git rev-parse 'HEAD^1')"
+   556	          echo "BASE_SHA=$BASE_SHA" >> "$GITHUB_ENV"
+   557	          echo "base=$BASE_SHA pr_head=$(git rev-parse 'HEAD^2') tested_merge=$(git rev-parse HEAD)"
+   558	          if gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name' | grep -qx judge-change; then
+   559	            echo "::warning::judge-change label: running this PR's own judge files"
+   560	            exit 0
+   561	          fi
+   562	          B=utils/pdda/inventory_ratchet_baseline.json
+   563	          git show "$BASE_SHA:$B" | python3 -c '
+   564	          import json, sys
+   565	          base, head = json.load(sys.stdin), json.load(open(sys.argv[1]))
+   566	          files = lambda d: {b.split(":")[0] for b in d.get("sqlite_bypasses", [])}
+   567	          grown = sorted(set(head.get("scripts", [])) - set(base.get("scripts", []))) + sorted(files(head) - files(base))
+   568	          more = lambda k: len(set(head.get(k, []))) > len(set(base.get(k, [])))
+   569	          if grown or more("sqlite_bypasses") or head.get("sqlite_bypasses_count", 0) > base.get("sqlite_bypasses_count", 0):
+   570	              sys.exit("inventory baseline grew vs PR base: " + (", ".join(grown) or "bypass count"))
+   571	          ' "$B"
+   572	          if git diff -U0 "$BASE_SHA" HEAD -- '*.py' '*.sh' ':!test/**' | grep -E '^\+[^+].*SQLITE-(BYPASS|GATEWAY)-OK:'; then
+   573	            echo "::error::new SQLITE-*-OK suppression marker added (label judge-change if intended)"; exit 1
+   574	          fi
+   575	          git checkout "$BASE_SHA" -- utils/pdda/check_inventory_ratchet.py \
+   576	            test/gh421-auto-wave-reconcile.sh test/gh308-frozen-twin-guard.sh \
+   577	            test/gh396-find-harness-roots.sh test/gh393-deepseek-readiness.sh \
+   578	            test/gh358-wave-reconcile-vendored-paths.sh test/gh292-worktree-vendored-discovery.sh
+   579	
+   580	      # GH-777 / #1182: the inventory ratchet (a new loose script under utils/, scripts/ or bin/, or
+   581	      # a new sqlite3.connect outside the canonical gateway) used to run only in the full gate, so
+   582	      # #1176 merged green here and then turned development's wave-reconcile RED. It is a one-second
+   583	      # read-only check; running it on every PR catches that class before merge.
+   584	      - name: Inventory ratchet (GH-777, #1182)
+   585	        run: python3 utils/pdda/check_inventory_ratchet.py --check
+   586	
+   587	      - name: Verify automatic wave reconciliation (GH-421)
+   588	        run: bash test/gh421-auto-wave-reconcile.sh
+   589	      # GH-308 / GH-459: Frozen Bash twin guard runs on PRs against the PR base SHA.
+   590	      # Sited in vendored-smoke because this job triggers on pull_request with fetch-depth: 0.
+   591	      # BASE_SHA is the merge ref's first parent, exported by the GH-1409 pin step above.
+   592	      - name: Frozen Bash twin guard (GH-308)
+   593	        if: github.event_name == 'pull_request'
+   594	        run: |
+   595	          set -euo pipefail
+   596	          bash test/gh308-frozen-twin-guard.sh --check --base "$BASE_SHA" --allow-exceptions
+   597	
+   598	      - name: Vendor harness into scratch repo and run vendored suites
+   599	        run: |
+   600	          set -euo pipefail
+utils/py/express.py:505:        "environment": "express driver, direct %s push" % (base or BASE),
+utils/py/express.py:529:    "TESTS-RESULTS/*+GH-%d-express/, push to %s, re-run resume --base %s."
+utils/py/express.py:1129:    # ── post-push closeout — from the clean, current base branch (finding 2) ──
+utils/py/express.py:1556:    p = sub.add_parser("land", help="steps 7-11: suite, direct push to the base branch, ship, close, reconcile")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:111:# GH-1226: the pinned head each PR may merge at, passed to `gh pr merge --match-head-commit` so GitHub
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:403:                or set(qual) - {"full_suite", "sweep_command", "canary_command", "wait_for_checks"}
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:407:                             "wait_for_checks")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:417:        names = qual.get("wait_for_checks")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:420:            raise ValueError(f"{policy_path}: qualification.wait_for_checks must be a non-empty list of "
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:436:    result = _gh(["repo", "view", "--json", "mergeCommitAllowed"], repo_path)
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:461:        log(f"[DRY RUN] Would merge PR #{pr_num} via `gh pr merge {pr_num} --{strategy}`")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:468:    log(f"Merging PR #{pr_num} via `gh {' '.join(merge_args)}`...")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:469:    res = _gh(merge_args, repo_path, timeout=600)
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:471:        # GH-852: gh can fail or be killed after GitHub has merged (#810). Only GitHub's own
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:482:            log_warn(f"`gh pr merge` exited {res.returncode} but PR #{pr_num} reads MERGED as {oid[:10]} — continuing")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:497:    log_err(f"PR #{pr_num}: `gh pr merge` exited 0 but the PR does not read MERGED on re-query — treating as failed")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:870:def required_checks_state(pr_num: int, repo_path: Path) -> Tuple[str, str]:
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:899:def checks_state(pr_num: int, repo_path: Path, declared: Optional[List[str]] = None,
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:904:    `qualification.wait_for_checks`) adds one read of all checks: a declared name that fails is failing,
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:906:    state, detail = required_checks_state(pr_num, repo_path)
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1073:    source for `merged` is the caller's `if merged:` — a `gh pr merge` whose PR then reads MERGED
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1074:    with a merge commit, whether gh exited 0 or failed after GitHub had merged (GH-852).
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1145:    seen_ours = None    # the in-flight run was identified by this merge's SHA, not adopted unidentified
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1795:def land_prs(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, dry_run: bool,
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2066:                had_required = required_checks_state(p_num, primary_repo)[1] != NO_REQUIRED
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2143:            declared = (policy.get("qualification") or {}).get("wait_for_checks")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2144:            checks, detail = checks_state(p_num, primary_repo, declared, had_required and repinning)
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2157:                    checks, detail = checks_state(p_num, primary_repo, declared, had_required and repinning)
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2204:                log(f"[DRY RUN] Would merge PR #{p_num} via `gh pr merge {p_num} --{strategy}`")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2584:                print("            run preflight gates once on the combined tip, and land as a single merge.")
+skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3110:    # GH-1475 (F8): name the right recovery per remaining PR; a merged PR is reconciled, not re-run.
+zsh:1: no matches found: PROJECT/1-INBOX/*1409*
+
+mcp: codebase-memory-mcp/list_projects started
+mcp: codebase-memory-mcp/list_projects (failed)
+MCP tool call requires approval, but approval policy is never
+exec
+/bin/zsh -lc "nl -ba skills/2-daily/merge-cleanup/scripts/merge_cleanup.py | sed -n '870,950p;2130,2225p'; rg --files PROJECT | rg '1409'; nl -ba utils/py/express.py | sed -n '1090,1135p'; nl -ba .github/workflows/ci.yml | head -55; nl -ba .merge-cleanup.json; rg -n 'reconcile.*--pr|wave_reconcile.py' skills/2-daily/merge-cleanup/SKILL.md" in /private/var/folders/z0/92pfvhnn06z2_7hnpdb4kkbw0000gn/T/consult-wt-17113-ud7zso1p
+ succeeded in 0ms:
+   870	def required_checks_state(pr_num: int, repo_path: Path) -> Tuple[str, str]:
+   871	    """GH-1226: ('ok' | 'pending' | 'failing' | 'unknown', detail) for the PR's REQUIRED checks.
+   872	    Decided from the JSON buckets, not the exit code (gh exits 8 on pending, 1 on failure or error).
+   873	    Only gh's own "no required checks reported" counts as none; any other unreadable answer is
+   874	    'unknown', which the caller defers — it never merges on a guess."""
+   875	    res = _gh(["pr", "checks", str(pr_num), "--required", "--json", "name,bucket"], repo_path)
+   876	    try:
+   877	        checks = json.loads(res.stdout) if res.stdout.strip() else None
+   878	    except ValueError:
+   879	        checks = None
+   880	    if not isinstance(checks, list):
+   881	        err = (res.stderr or "").strip()
+   882	        if res.returncode != 0 and "no required checks reported" in err:
+   883	            return "ok", "no required checks"
+   884	        return "unknown", (err or f"gh pr checks exited {res.returncode} with no JSON")[:200]
+   885	    names = lambda buckets: [c.get("name") or "?" for c in checks if c.get("bucket") in buckets]
+   886	    failing, pending = names(("fail", "cancel")), names(("pending",))
+   887	    odd = [c.get("name") or "?" for c in checks if c.get("bucket") not in ("pass", "skipping", "fail", "cancel", "pending")]
+   888	    if failing:
+   889	        return "failing", ", ".join(failing)
+   890	    if pending or odd:
+   891	        return "pending", ", ".join(pending + odd)
+   892	    return "ok", f"{len(checks)} required check(s) green"
+   893	
+   894	
+   895	NO_REQUIRED = "no required checks"
+   896	_CHECK_RANK = {"ok": 0, "pending": 1, "unknown": 2, "failing": 3}
+   897	
+   898	
+   899	def checks_state(pr_num: int, repo_path: Path, declared: Optional[List[str]] = None,
+   900	                 had_required: bool = False) -> Tuple[str, str]:
+   901	    """GH-1475: the merge's check verdict. The required part is `required_checks_state`, unchanged,
+   902	    except that `had_required` (the head before this run's B1 repair reported required checks) reads
+   903	    gh's "no required checks" as not yet registered (pending). `declared` (policy
+   904	    `qualification.wait_for_checks`) adds one read of all checks: a declared name that fails is failing,
+   905	    one absent or not finished is pending. The worse of the two parts wins."""
+   906	    state, detail = required_checks_state(pr_num, repo_path)
+   907	    if had_required and detail == NO_REQUIRED:
+   908	        state, detail = "pending", "required checks not yet registered on the repaired head"
+   909	    if not declared:
+   910	        return state, detail
+   911	    res = _gh(["pr", "checks", str(pr_num), "--json", "name,bucket"], repo_path)
+   912	    try:
+   913	        checks = json.loads(res.stdout) if res.stdout.strip() else None
+   914	    except ValueError:
+   915	        checks = None
+   916	    if not isinstance(checks, list):
+   917	        err = (res.stderr or "").strip()
+   918	        if res.returncode != 0 and ("no checks reported" in err or "no required checks reported" in err):
+   919	            checks = []
+   920	        else:
+   921	            d_state, d_detail = "unknown", (err or f"gh pr checks exited {res.returncode} with no JSON")[:200]
+   922	            checks = None
+   923	    if checks is not None:
+   924	        buckets: Dict[str, Set[str]] = {}
+   925	        for c in checks:
+   926	            if isinstance(c, dict):
+   927	                buckets.setdefault(c.get("name") or "?", set()).add(c.get("bucket") or "")
+   928	        failing = [n for n in declared if buckets.get(n, set()) & {"fail", "cancel"}]
+   929	        waiting = [n + ("" if n in buckets else " (not reported)") for n in declared
+   930	                   if n not in buckets or not buckets[n] <= {"pass", "skipping"}]
+   931	        if failing:
+   932	            d_state, d_detail = "failing", ", ".join(failing)
+   933	        elif waiting:
+   934	            d_state, d_detail = "pending", ", ".join(waiting)
+   935	        else:
+   936	            d_state, d_detail = "ok", f"{len(declared)} declared check(s) green"
+   937	    if detail == NO_REQUIRED:
+   938	        return d_state, d_detail
+   939	    worst = state if _CHECK_RANK.get(state, 2) >= _CHECK_RANK.get(d_state, 2) else d_state
+   940	    return worst, f"{detail}; {d_detail}"
+   941	
+   942	
+   943	def post_issue_marker(repo_path: Path, issue_num: int, body: str, dry_run: bool = True) -> bool:
+   944	    """Posts a status marker comment to the specified GitHub issue."""
+   945	    if dry_run:
+   946	        log(f"[DRY RUN] Would post status marker comment to GitHub issue #{issue_num}")
+   947	        return True
+   948	    log(f"Posting status marker comment to GitHub issue #{issue_num}...")
+   949	    res = _gh(["issue", "comment", str(issue_num), "--body", body], repo_path, timeout=60)
+   950	    if res.returncode == 0:
+  2130	            pinned = (getattr(args, "_pins", None) or {}).get(p_num)
+  2131	            repinning = (not dry_run and own_repair is not None and pinned is not None
+  2132	                         and info.get("headRefOid") == own_repair)
+  2133	            if not dry_run and info.get("headRefOid") != pinned and not repinning:
+  2134	                # GH-1226: an off-pin head is never merged; GH-1475 (P2.1) only this run's own B1
+  2135	                # repair may be re-pinned, once its checks pass on that exact commit.
+  2136	                log_err(f"PR #{p_num}: DEFERRED — head {str(info.get('headRefOid'))[:10]} is not the dry-run pin "
+  2137	                        f"{str(pinned)[:10]}; re-run the dry run to re-pin once its checks finish")
+  2138	                failed[p_num] = "deferred: head is not the dry-run pin"
+  2139	                continue
+  2140	            # GH-1226: the merge waits for this head's required checks — bounded (from #1231), then
+  2141	            # pending or unreadable defers (exit 3; re-run once CI settles), failing is not merged;
+  2142	            # neither stops the queue.
+  2143	            declared = (policy.get("qualification") or {}).get("wait_for_checks")
+  2144	            checks, detail = checks_state(p_num, primary_repo, declared, had_required and repinning)
+  2145	            if dry_run and detail == NO_REQUIRED and not declared and not no_checks_warned:
+  2146	                no_checks_warned = True  # GH-1475 (F6): once per run
+  2147	                log_warn("PRE-FLIGHT: no required status checks are reported for this repository's PRs; "
+  2148	                         "the script will not wait for CI")
+  2149	            if checks == "pending" and not dry_run:
+  2150	                wait = _seconds_from_env(CHECKS_WAIT_ENV, 1800.0)
+  2151	                poll = max(_seconds_from_env(CHECKS_POLL_ENV, 30.0), 1.0)
+  2152	                waited = 0.0
+  2153	                while checks == "pending" and waited < wait:
+  2154	                    log(f"PR #{p_num}: waiting for required check(s) {detail} ({int(waited)}s of {int(wait)}s)")
+  2155	                    _sleep(poll)
+  2156	                    waited += poll
+  2157	                    checks, detail = checks_state(p_num, primary_repo, declared, had_required and repinning)
+  2158	            if checks != "ok" and dry_run:  # a preview reports it; only --execute defers
+  2159	                log(f"[DRY RUN] PR #{p_num}: required checks {checks} ({detail}) — --execute would not merge it yet")
+  2160	            elif checks != "ok":
+  2161	                if checks == "failing":
+  2162	                    log_err(f"PR #{p_num}: required checks failing ({detail}) — not merged")
+  2163	                    failed[p_num] = f"required checks failing: {detail}"
+  2164	                else:
+  2165	                    log_err(f"PR #{p_num}: DEFERRED — required checks {checks} ({detail})")
+  2166	                    failed[p_num] = f"deferred: required checks {checks} ({detail[:120]})"
+  2167	                continue
+  2168	            else:
+  2169	                log(f"PR #{p_num}: required checks: {detail}")
+  2170	            if repinning:
+  2171	                # GH-1475 (P2.1): checks passed on the repaired head; re-pin only if nothing else moved it.
+  2172	                now = refresh_pr_with_retry(p_num, primary_repo)
+  2173	                if now.get("error") or now.get("headRefOid") != own_repair:
+  2174	                    log_err(f"PR #{p_num}: DEFERRED — head {str(now.get('headRefOid') or now.get('error'))[:10]} "
+  2175	                            f"moved after this run's B1 repair {own_repair[:10]}; re-run the dry run to re-pin")
+  2176	                    failed[p_num] = "deferred: head moved after this run's B1 repair"
+  2177	                    continue
+  2178	                # The ledger gate ran against the clone's origin/<branch>; a base that moved during
+  2179	                # the wait was never gated, so that case goes back to a fresh dry run.
+  2180	                gated = run_git(clone, ["rev-parse", f"origin/{branch}"]).stdout.strip()
+  2181	                remote = _net_git(clone, ["ls-remote", "origin", f"refs/heads/{branch}"])
+  2182	                live_base = remote.stdout.split()[0] if remote.returncode == 0 and remote.stdout.split() else ""
+  2183	                if not gated or live_base != gated:
+  2184	                    log_err(f"PR #{p_num}: DEFERRED — origin/{branch} moved during the check wait "
+  2185	                            f"({gated[:10] or '?'} -> {live_base[:10] or 'unreadable'}); re-run the dry run to re-pin")
+  2186	                    failed[p_num] = f"deferred: {branch} moved after this run's B1 repair"
+  2187	                    continue
+  2188	                staged = dict(args._pins)
+  2189	                staged[p_num] = own_repair
+  2190	                stored = (_read_selection(primary_repo, branch) or {}).get("forecast")
+  2191	                if not pin_selection(primary_repo, branch, staged,
+  2192	                                     [{"number": n, "headRefOid": sha} for n, sha in staged.items()],
+  2193	                                     forecast=stored if isinstance(stored, dict) else None):
+  2194	                    log_err(f"PR #{p_num}: DEFERRED — re-pin not published; re-run the dry run to re-pin")
+  2195	                    failed[p_num] = "deferred: re-pin not published"
+  2196	                    continue
+  2197	                args._pins = staged
+  2198	                if batch is not None:
+  2199	                    batch_record.set_allowlist(batch, {p_num: own_repair})
+  2200	                log(f"PR #{p_num}: re-pinned to {own_repair[:10]} after this run's B1 repair "
+  2201	                    "(checks passed on that commit)")
+  2202	
+  2203	            if dry_run:
+  2204	                log(f"[DRY RUN] Would merge PR #{p_num} via `gh pr merge {p_num} --{strategy}`")
+  2205	                continue
+  2206	            live = refresh_pr_with_retry(p_num, primary_repo)
+  2207	            if live.get("error"):
+  2208	                log_err(f"PR #{p_num}: final eligibility refresh failed — {live['error']}")
+  2209	                return 2
+  2210	            veto = _final_eligibility_veto(live)
+  2211	            if veto:
+  2212	                # GH-1140/#444: the marker may have arrived after the first eligibility check —
+  2213	                # the final gate re-checks draft, labels and title.
+  2214	                log(f"PR #{p_num}: '{veto}' at final eligibility — skipped (#444)")
+  2215	                # A draft keeps the canonical reason the loop's expected-skip filter (GH-789 F2)
+  2216	                # recognizes; a label/title hold is an expected skip exactly like the initial
+  2217	                # check's holds — recorded as a track skip, never a failed run.
+  2218	                if veto == "draft":
+  2219	                    failed[p_num] = "draft"
+  2220	                else:
+  2221	                    if track is not None:
+  2222	                        track["skips"][p_num] = f"skipped: hold '{veto}' at final eligibility"
+  2223	                    failed[p_num] = f"hold: {veto}"  # blocks hard dependents; expected at exit
+  2224	                continue
+  2225	            if live.get("headRefOid") != info.get("headRefOid"):
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md
+  1090	                   issue=args.issue)
+  1091	        state["suite_rc"] = r.returncode  # the real result; closeout's receipt records exactly this
+  1092	
+  1093	        wired, detail = gate_check(root)
+  1094	        if not wired:
+  1095	            refuse(root, "gate-unwired",
+  1096	                   "the suite changed or disabled the canonical pre-push gate: %s" % detail,
+  1097	                   issue=args.issue)
+  1098	
+  1099	    # TOCTOU close (PR #270 review finding 4): the suite just ran arbitrary
+  1100	    # code — re-snapshot and require the tree to still be exactly the qualified
+  1101	    # diff plus the driver's own projections, then stage ONLY those paths.
+  1102	    after = set(change_paths(root))
+  1103	    drift = sorted(before_paths ^ after)
+  1104	    content_drift = sorted(p for p in before_paths & after
+  1105	                           if before_content[p] != path_fingerprint(os.path.join(root, p)))
+  1106	    drift.extend(p for p in content_drift if p not in drift)
+  1107	    if drift:
+  1108	        refuse(root, "tree-drift",
+  1109	               "qualified paths or content changed after the suite ran (%s) — express stages "
+  1110	               "exactly the bytes it qualified, nothing the suite generated" % ", ".join(drift),
+  1111	               issue=args.issue)
+  1112	
+  1113	    if getattr(args, "dry_run", False):
+  1114	        print("express-land [dry-run]: PASS — would commit %s, push to origin/%s, close issue #%d, and reconcile"
+  1115	              % (", ".join(sorted(after)), BASE, args.issue))
+  1116	        return dict(sha="dry-run", release=args.release or "(active)")
+  1117	
+  1118	    # Step 8 — commit the one-motion change set (explicit pathspecs, never -A).
+  1119	    git(root, "add", "--", *sorted(after))
+  1120	    msg = ("%s(GH-%d): %s [express]\n\nExpress lane (GH-267): update + suite + born-complete doc + "
+  1121	           "CHANGELOG in one motion.\n\nCloses #%d\n" %
+  1122	           ("docs" if getattr(args, "docs_only", False) else "fix", args.issue, state["title"], args.issue))
+  1123	    git(root, "commit", "-m", msg)
+  1124	    sha = git(root, "rev-parse", "HEAD").stdout.strip()
+  1125	    # Step 7 ran the registered suite; the FULL pre-push gate is bypassed by lane design
+  1126	    # (GH-267/GH-516) — not a duplicate. The receipt written in closeout says so.
+  1127	    git(root, "push", "origin", "HEAD:" + BASE, env={"XYZ_SKIP_PREPUSH": "1"})
+  1128	
+  1129	    # ── post-push closeout — from the clean, current base branch (finding 2) ──
+  1130	    try:
+  1131	        # The task branch is done; ship/reconcile state must never ride it, and
+  1132	        # wave_reconcile requires a clean base-branch tree.
+  1133	        git(root, "checkout", "-q", BASE)
+  1134	        git(root, "pull", "--ff-only", "origin", BASE)
+  1135	        dirty = git(root, "status", "--porcelain=v1", check=False).stdout.strip()
+     1	name: CI
+     2	
+     3	# ── READ THIS BEFORE CONCLUDING "CI IS GREEN" (GH-123, 2026-08-21) ──────────────────────────────
+     4	#
+     5	# Two things about this file have now been re-litigated more than once. Both are recorded here so
+     6	# the next person does not rediscover them from scratch.
+     7	#
+     8	# 1. THE AUTOMATIC TRIGGERS WERE DEAD FROM 2026-08-17 TO 2026-08-21 (GH-59). This is HISTORY, not a
+     9	#    live warning — they work now — but it is written down because it silently voided four days of
+    10	#    merges and will be misread later if it isn't.
+    11	#
+    12	#    From the 2026-08-17 re-arm until 17:09 UTC on 2026-08-21, the ENTIRE run history of this
+    13	#    repository was `workflow_dispatch` runs. PRs #116, #121 and #122 all merged with ZERO checks.
+    14	#    Then, with no change to this file's triggers, both automatic events began firing normally:
+    15	#    run 32506672733 (`pull_request`, branch `docs/gh123-ci-canary-codify`) and run 32506697196
+    16	#    (`push`, `development`), minutes apart.
+    17	#
+    18	#    WHY IT STARTED WORKING IS NOT ESTABLISHED. The only honest statement available from a normal
+    19	#    token is that it changed between 16:45 and 17:09 UTC on 2026-08-21. If a repository setting was
+    20	#    flipped in that window, say so on #59 — the answer is cheap to record now and expensive to
+    21	#    reconstruct later. The audit log needs `admin:org`.
+    22	#
+    23	#    Ruled out during the outage, with evidence, so nobody re-tests them: billing/spending limit (a
+    24	#    dispatch on the same branch ran fine — this was the leading theory and it was wrong), workflow
+    25	#    disabled (`state=active`), repo is a fork (it is not), Actions disabled (`enabled: true,
+    26	#    allowed_actions: all`), the base-branch filter (#116 targeted `development`, which is listed),
+    27	#    the workflow missing from the PR head (`d09bdb6` is an ancestor of every branch tested), and
+    28	#    fork-PR approval (zero runs ever sat in `action_required`, so nothing was being created).
+    29	#
+    30	#    A CONFLICTING PR STILL GETS NO RUN, AND THAT IS NORMAL GITHUB BEHAVIOUR — NOT A RELAPSE.
+    31	#    `pull_request` workflows are built against the merge ref (`refs/pull/N/merge`), which GitHub
+    32	#    does not create while a PR has conflicts, so a conflicted PR shows ZERO checks — visually
+    33	#    identical to the outage above. Measured directly on #126: no run for the 9 minutes it was
+    34	#    CONFLICTING, then a `pull_request` run within seconds of a rebase clearing it. It is also why
+    35	#    #116 got no checks. Before concluding the triggers have broken again, check
+    36	#    `gh pr view <n> --json mergeable` — if it says CONFLICTING, rebase and the run appears.
+    37	#
+    38	#    THE READING RULE THAT OUTLIVES ALL OF THIS: a clean `mergeStateStatus` means "no *failing
+    39	#    required* checks", which is also what it says when no checks exist at all. Confirm a run
+    40	#    actually exists before treating a green PR page as evidence — `gh pr view <n> --json
+    41	#    statusCheckRollup` names the jobs, and an empty array is the tell. To fire this workflow by
+    42	#    hand at any time:
+    43	#
+    44	#        gh workflow run ci.yml --ref <branch>
+    45	#        gh run watch <run-id>
+    46	#
+    47	# 2. AN ADVISORY JOB THAT DIES EARLY STILL REPORTS THE RUN GREEN. The ubuntu canary below is
+    48	#    advisory by design ("never breakage") and ends in a verdict step that always passes. That
+    49	#    means a FAILING canary is invisible at the run level. It happened: from the 2026-08-17 re-arm
+    50	#    until 2026-08-21, `utils/fuzzing/fuzz-loop.sh` had no shebang, shellcheck raised SC2148 at
+    51	#    severity=error, the FIRST step of the job exited 1, and every later step — the PDDA gate, the
+    52	#    frozen-twin guard, acorn-extract, Fast Gate, validate.sh — silently never ran, for four days,
+    53	#    under a green ✓. Fixed in #121 (e9b9b07).
+    54	#
+    55	#    The lesson is structural, not about that one file: when this job is red, open the JOB and look
+     1	{
+     2	  "preserve_commit_history": true,
+     3	  "qualification": {
+     4	    "full_suite": "promotion",
+     5	    "sweep_command": "gh workflow run wave-reconcile.yml --ref development"
+     6	  }
+     7	}
+130:PR lands in, the tree `git merge --ff-only` runs in, and the tree `wave_reconcile.py`,
+248:  - A merging `--execute` (anything but `--teardown-only`, `--scan-only`, `--prs-only` or `--reconcile-pr`) without `--prs N[,N...]` exits 2 before any mutation.
+372:  - **Default (GH-1127, #1131): reconcile locally** with `python3 utils/py/wave_reconcile.py --pr <PR_NUM>`. The hosted lane is dispatch-only (pre-promotion), so there is nothing to wait for after a merge. The local writer keeps its one safety query and refuses with exit 8 while a hosted run is queued or in progress (a promotion dispatch); land after it finishes.
+375:  - An empty answer inside the first `MERGE_CLEANUP_HOSTED_GRACE_S` seconds (default 60) is "not listed yet", not "no workflow" — the run for a just-pushed head can lag `gh run list` by a few seconds, and reconciling locally in that gap would race the hosted writer. After the grace window, if no hosted run/workflow/`gh` exists, or the hosted run completed unsuccessfully, fall back to `python3 utils/py/wave_reconcile.py --pr <PR_NUM>`. Never invoke that local writer while the observed hosted run is queued or in progress (`--force-local-reconcile` remains a manual recovery tool only).
+
+codex
+The declared-check gate does block failed or missing checks, and the configured name matches the CI job exactly. Two qualifications matter: it accepts skipped checks, and it does not enforce the original branch-wide requirement.
+exec
+/bin/zsh -lc "rg --files PROJECT | rg '1409'; nl -ba skills/2-daily/merge-cleanup/scripts/merge_cleanup.py | sed -n '390,425p;450,470p;2180,2220p'; rg -n 'branches:|pull_request:|push:' .github/workflows/ci.yml; git log origin/development --first-parent --since=2026-11-13 --format='%s' | head -20; rg -n '1409' PROJECT/2-WORKING PROJECT/3-COMPLETED | head -15" in /private/var/folders/z0/92pfvhnn06z2_7hnpdb4kkbw0000gn/T/consult-wt-17113-ud7zso1p
+ succeeded in 0ms:
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md
+   390	        data, source = {}, "legacy default (no .merge-cleanup.json)"
+   391	    except (OSError, ValueError) as exc:
+   392	        raise ValueError(f"cannot read merge policy {policy_path}: {exc}") from exc
+   393	    if not isinstance(data, dict) or set(data) - {"preserve_commit_history", "qualification"}:
+   394	        raise ValueError(f"{policy_path}: expected an object with only preserve_commit_history "
+   395	                         "and qualification")
+   396	    preserve = data.get("preserve_commit_history", False)
+   397	    if type(preserve) is not bool:
+   398	        raise ValueError(f"{policy_path}: preserve_commit_history must be a JSON boolean")
+   399	    # GH-1159: the repo's own batch-sweep cadence; absent means no sweep command is printed.
+   400	    qual = data.get("qualification")
+   401	    if qual is not None:
+   402	        if (not isinstance(qual, dict)
+   403	                or set(qual) - {"full_suite", "sweep_command", "canary_command", "wait_for_checks"}
+   404	                or qual.get("full_suite") not in ("promotion", "per_batch", "none")):
+   405	            raise ValueError(f"{policy_path}: qualification must be an object with full_suite "
+   406	                             "promotion|per_batch|none and optional sweep_command / canary_command / "
+   407	                             "wait_for_checks")
+   408	        cmd = qual.get("sweep_command")
+   409	        if cmd is not None and (not isinstance(cmd, str) or not cmd.strip()
+   410	                                or qual["full_suite"] == "none"):
+   411	            raise ValueError(f"{policy_path}: qualification.sweep_command must be a non-empty "
+   412	                             "string, and is not allowed with full_suite none")
+   413	        canary = qual.get("canary_command")
+   414	        if canary is not None and (not isinstance(canary, str) or not canary.strip()):
+   415	            raise ValueError(f"{policy_path}: qualification.canary_command must be a non-empty string")
+   416	        # GH-1475 (F6): named checks to wait for even when the repo requires none.
+   417	        names = qual.get("wait_for_checks")
+   418	        if names is not None and (not isinstance(names, list) or not names
+   419	                                  or not all(isinstance(n, str) and n.strip() for n in names)):
+   420	            raise ValueError(f"{policy_path}: qualification.wait_for_checks must be a non-empty list of "
+   421	                             "check names")
+   422	    if strategy not in (None, "merge", "squash", "rebase"):
+   423	        raise ValueError(f"unsupported merge strategy: {strategy!r}")
+   424	    if preserve and strategy not in (None, "merge"):
+   425	        raise ValueError(f"{policy_path}: preserve_commit_history=true requires --strategy merge; "
+   450	    GH-1140/#1084: returns the merge OID it verified, so the caller records evidence it holds
+   451	    instead of re-querying fallibly after the fact."""
+   452	    try:
+   453	        policy = resolve_merge_policy(repo_path, strategy)
+   454	        check_merge_capability(repo_path, policy)
+   455	    except ValueError as exc:
+   456	        log_err(f"PR #{pr_num}: {exc}")
+   457	        return False, ""
+   458	    strategy = policy["strategy"]
+   459	    # GH-1381: merging never authorizes branch/worktree cleanup; teardown owns it.
+   460	    if dry_run:
+   461	        log(f"[DRY RUN] Would merge PR #{pr_num} via `gh pr merge {pr_num} --{strategy}`")
+   462	        return True, ""
+   463	
+   464	    merge_args = ["pr", "merge", str(pr_num), f"--{strategy}"]
+   465	    match_head = _MATCH_HEAD.pop(pr_num, None)
+   466	    if match_head:
+   467	        merge_args += ["--match-head-commit", match_head]
+   468	    log(f"Merging PR #{pr_num} via `gh {' '.join(merge_args)}`...")
+   469	    res = _gh(merge_args, repo_path, timeout=600)
+   470	    if res.returncode != 0:
+  2180	                gated = run_git(clone, ["rev-parse", f"origin/{branch}"]).stdout.strip()
+  2181	                remote = _net_git(clone, ["ls-remote", "origin", f"refs/heads/{branch}"])
+  2182	                live_base = remote.stdout.split()[0] if remote.returncode == 0 and remote.stdout.split() else ""
+  2183	                if not gated or live_base != gated:
+  2184	                    log_err(f"PR #{p_num}: DEFERRED — origin/{branch} moved during the check wait "
+  2185	                            f"({gated[:10] or '?'} -> {live_base[:10] or 'unreadable'}); re-run the dry run to re-pin")
+  2186	                    failed[p_num] = f"deferred: {branch} moved after this run's B1 repair"
+  2187	                    continue
+  2188	                staged = dict(args._pins)
+  2189	                staged[p_num] = own_repair
+  2190	                stored = (_read_selection(primary_repo, branch) or {}).get("forecast")
+  2191	                if not pin_selection(primary_repo, branch, staged,
+  2192	                                     [{"number": n, "headRefOid": sha} for n, sha in staged.items()],
+  2193	                                     forecast=stored if isinstance(stored, dict) else None):
+  2194	                    log_err(f"PR #{p_num}: DEFERRED — re-pin not published; re-run the dry run to re-pin")
+  2195	                    failed[p_num] = "deferred: re-pin not published"
+  2196	                    continue
+  2197	                args._pins = staged
+  2198	                if batch is not None:
+  2199	                    batch_record.set_allowlist(batch, {p_num: own_repair})
+  2200	                log(f"PR #{p_num}: re-pinned to {own_repair[:10]} after this run's B1 repair "
+  2201	                    "(checks passed on that commit)")
+  2202	
+  2203	            if dry_run:
+  2204	                log(f"[DRY RUN] Would merge PR #{p_num} via `gh pr merge {p_num} --{strategy}`")
+  2205	                continue
+  2206	            live = refresh_pr_with_retry(p_num, primary_repo)
+  2207	            if live.get("error"):
+  2208	                log_err(f"PR #{p_num}: final eligibility refresh failed — {live['error']}")
+  2209	                return 2
+  2210	            veto = _final_eligibility_veto(live)
+  2211	            if veto:
+  2212	                # GH-1140/#444: the marker may have arrived after the first eligibility check —
+  2213	                # the final gate re-checks draft, labels and title.
+  2214	                log(f"PR #{p_num}: '{veto}' at final eligibility — skipped (#444)")
+  2215	                # A draft keeps the canonical reason the loop's expected-skip filter (GH-789 F2)
+  2216	                # recognizes; a label/title hold is an expected skip exactly like the initial
+  2217	                # check's holds — recorded as a track skip, never a failed run.
+  2218	                if veto == "draft":
+  2219	                    failed[p_num] = "draft"
+  2220	                else:
+76:# GH-544 deliberately removed `push:` and `pull_request:` while the source repository was private.
+86:#   1. `push:` and `pull_request:` cover main and development. The macOS job itself remains guarded
+99:  push:
+100:    branches: [main, development]
+101:  pull_request:
+102:    branches: [main, development]
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: error: couldn't create cache file '/tmp/xcrun_db-C7BqNzi1' (errno=Operation not permitted)
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: error: couldn't create cache file '/tmp/xcrun_db-UMEDzB9r' (errno=Operation not permitted)
+chore: reconcile after PR #1669
+Merge pull request #1669 from HiQS-Labs/fix/XYZ-forge-gh1664-stale-evidence-admission-2026-11-27
+chore: reconcile after PR #1670
+Merge pull request #1670 from HiQS-Labs/fix/XYZ-forge-gh1656-non-ledger-conflict-2026-11-27
+chore: reconcile after PR #1668
+Merge pull request #1668 from HiQS-Labs/fix/XYZ-forge-gh1646-plain-bullet-acceptance-2026-11-27
+chore: reconcile merged development work
+chore: reconcile after PR #1652
+chore: reconcile after PR #1651
+Merge pull request #1652 from HiQS-Labs/marathon/gh-792-gen4-sandbox-disjoint-first-2026-11-27
+Merge pull request #1651 from HiQS-Labs/marathon/gh-1626-dry-run-scratch-prune-2026-11-27
+chore(jog): sync Day 3 queue rows for GH-1626 and GH-792 into development (#1611)
+chore: reconcile after PR #1647
+chore(pdda): express reconcile GH-1648 (commit 9b19e5582946)
+chore(releases): express ship GH-1648 (commit 9b19e5582946)
+fix(GH-1648): docs(merge-cleanup): state that a sweep timeout or launch failure also exits 4 [express]
+docs(merge-cleanup): a sweep timeout or launch failure also exits 4
+chore: retain qualification receipts for 8b10e12277a598ee37cfba95921f8b22fdf1f19a
+Merge pull request #1647 from HiQS-Labs/docs/XYZ-forge-gh1626-gh792-conveyor-prep-2026-11-27
+chore(jog): park GH-1315 after Day 2 exhausted its attempts (#1610)
+PROJECT/2-WORKING/MARATHON-PLAN-2026-11-13.md:208:- #1409 ci(vendored-smoke): base-pin ratchet, frozen-twin guard, and vendored smoke suites against self-modification — `needs-doc`
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md:7:gh_issue: 1409
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md:8:source: https://github.com/HiQS-Labs/XYZ-forge/issues/1409
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md:22:  - https://github.com/HiQS-Labs/XYZ-forge/issues/1409#issuecomment-6780390475
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md:35:# GH-1409 — vendored-smoke: base-pin the judge files
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md:78:One new step, `Pin judge files to PR base (GH-1409)`, placed directly after `Prepare git environment`.
+PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md:115:- Manual controls, recorded under `TESTS-RESULTS/2026-11-10+GH-1409/` with `provenance.jsonl`.
+PROJECT/2-WORKING/MARATHON-PLAN-2026-11-10.md:185:- #1409 ci(vendored-smoke): base-pin ratchet, frozen-twin guard, and vendored smoke suites against self-modification — `needs-doc`
+PROJECT/2-WORKING/MARATHON-PLAN-2026-11-16.md:149:- #1409 GH-1409 · ci(vendored-smoke): base-pin judge files against self-modification — `needs-contract`
+PROJECT/2-WORKING/MARATHON-PLAN-2026-11-12.md:208:- #1409 ci(vendored-smoke): base-pin ratchet, frozen-twin guard, and vendored smoke suites against self-modification — `needs-doc`
+PROJECT/2-WORKING/GH-749-RELAY-GATE-COST/briefs/L4-named-environment-faults.md:30:- `validate.sh:1409-1413`: an **absent** `pytest` is a named `SKIPPED: python:test_python_layer.py (pytest not importable …)` — GH-251; `test/gh251-validate-pytest-skip.sh` pins it (`:16-17` branches on `python3 -c "import pytest"`).
+PROJECT/2-WORKING/MARATHON-PLAN-2026-11-15.md:226:- #1409 ci(vendored-smoke): base-pin ratchet, frozen-twin guard, and vendored smoke suites against self-modification — `needs-doc`
+PROJECT/2-WORKING/GH-732-MID-SEPTEMBER-CICD-OPTIMIZATIONS.md:178:- [ ] **B.1 Toolchain drift: name the failing dependency — without weakening qualification.** Observed 2026-09-17 (`development@1e21b7cc`, pre-#716/#697): four suites red on clean `development` because the shell's Homebrew `python3` (3.14.7) lacked `pytest`/`PyYAML` and a *present but broken* `php@8.3` (dyld: missing `libaspell`) preceded `/opt/homebrew/bin/php` on PATH; each failed in the pool, was re-run alone, and failed again. Current state: `validate.sh:1409` + `test/gh251-validate-pytest-skip.sh:56` treat *absent* pytest as a named skip in the ordinary validator; `test/gh268-relay-cue-and-target-checks.sh:107` skips *absent* php. Neither covers a binary that is **present and broken**. The pytest consumer under `--qualify` is `qualify_landings` (`utils/py/wave_reconcile.py:580` runs `python3 -c "import pytest"`) and it **deliberately refuses with exit 6 and no receipt** (`:596`) — that is correct and must stay: qualification requires the coverage the ordinary validator may skip. Where the 09-17 `ModuleNotFoundError` in gh425's log originated is **unverified** (its traceback was not retained; `gh425` itself has 0 pytest references — it exercises qualification through a unittest fixture at `:360`). Action: (a) extend the existing skip/diagnostic paths so a present-but-broken `php` or an interpreter missing `yaml` (consumer **unverified** — identify it and its red control on promotion, or defer that subcase) is reported as a named environment fault in the ordinary validator; (b) keep `--qualify`'s nonzero refusal, optionally with a clearer environment diagnostic. No unconditional top-level dependency gate.
+PROJECT/2-WORKING/MARATHON-PLAN-2026-11-11.md:193:- #1409 ci(vendored-smoke): base-pin ratchet, frozen-twin guard, and vendored smoke suites against self-modification — `needs-doc`
+
+web search: 
+web search: site.docs.github.com protected branches required status checks administrators bypass
+exec
+/bin/zsh -lc "nl -ba PROJECT/2-WORKING/GH-1409-VENDORED-SMOKE-BASE-PIN.md | sed -n '35,78p;110,155p'; nl -ba .github/workflows/ci.yml | sed -n '61,80p'" in /private/var/folders/z0/92pfvhnn06z2_7hnpdb4kkbw0000gn/T/consult-wt-17113-ud7zso1p
+ succeeded in 0ms:
+    35	# GH-1409 — vendored-smoke: base-pin the judge files
+    36	
+    37	## Status
+    38	
+    39	| What was just completed | What's next |
+    40	|---|---|
+    41	| Final QA PASS (attested fc48de9a5); full gate rc=1 on harness-environment and pre-existing causes, base-identical (TESTS-RESULTS gate.txt). | Push through the pre-push gate from the disposable clone, open the PR, confirm the hosted vendored-smoke run. |
+    42	
+    43	## Problem (recon, 2026-11-10)
+    44	
+    45	- On a PR, `vendored-smoke` (`.github/workflows/ci.yml`) runs the PR's own copies of its judge
+    46	  files. A PR can weaken them in the same change and still report green:
+    47	  `utils/pdda/check_inventory_ratchet.py`, `utils/pdda/inventory_ratchet_baseline.json`,
+    48	  `test/gh421-auto-wave-reconcile.sh`, `test/gh308-frozen-twin-guard.sh`, and the four vendored
+    49	  suites `test/gh396-find-harness-roots.sh`, `test/gh393-deepseek-readiness.sh`,
+    50	  `test/gh358-wave-reconcile-vendored-paths.sh`, `test/gh292-worktree-vendored-discovery.sh`.
+    51	- Until 2026-11-10 the check gated nothing: `development` has no protection and `main` had no
+    52	  required checks, so `merge_cleanup.py:542-564` saw "no required checks reported" and merged.
+    53	  The operator authorized making it required. `main` now requires
+    54	  `vendored smoke gate (blocking on development + main)` (app 15368, `strict=false`).
+    55	  `development` stays unprotected: `wave-reconcile.yml:41-47` fails closed on a protected branch
+    56	  until a reviewed bot-bypass policy exists.
+    57	- No incident of judge weakening is on record (issue search, 2026-11-10). This is latent risk.
+    58	
+    59	## Requirements
+    60	
+    61	- **R1** On `pull_request`, resolve the trusted base as the merge ref's first parent and log base,
+    62	  PR head and merge SHAs. Fail closed when HEAD is not a merge commit.
+    63	- **R2** Refuse a PR whose `inventory_ratchet_baseline.json` grows relative to base: a script added
+    64	  to `scripts`, a file added to the `sqlite_bypasses` file set, more distinct `sqlite_bypasses`
+    65	  entries (the cardinality the ratchet actually compares, `check_inventory_ratchet.py:116,155-159`),
+    66	  or a larger declared `sqlite_bypasses_count`. A shrink or exact match passes. That keeps
+    67	  `--update-baseline` shrinks legitimate. (Plan QA round 1: the declared count alone missed an extra
+    68	  location in an existing bypass file.)
+    69	- **R3** Refuse a PR that adds a `SQLITE-BYPASS-OK:` or `SQLITE-GATEWAY-OK:` line in a `.py`/`.sh`
+    70	  file outside `test/`. Counting markers is not enough, because a removed marker could hide an added one.
+    71	- **R4** Run all seven judge scripts from the base commit. Keep the PR's baseline JSON, which R2 has
+    72	  already checked.
+    73	- **R5** A `judge-change` label on the PR, read live at run time so a re-run sees it, skips R2–R4
+    74	  with a visible warning. It is a speed bump for intended judge edits, not a security control.
+    75	
+    76	## Design (extends the existing vendored-smoke job; no new file)
+    77	
+    78	One new step, `Pin judge files to PR base (GH-1409)`, placed directly after `Prepare git environment`.
+   110	  `gh api -X PUT .../branches/main/protection` without `required_status_checks`.
+   111	
+   112	## Verification (no new tests; GH-831)
+   113	
+   114	- Focused: `bash test/ci-workflow.sh`, `bash test/gh308-frozen-twin-guard.sh`.
+   115	- Manual controls, recorded under `TESTS-RESULTS/2026-11-10+GH-1409/` with `provenance.jsonl`.
+   116	  Each runs in a disposable full clone: the step's `run:` block is extracted from ci.yml and run
+   117	  against a constructed `--no-ff` merge of a throwaway PR commit onto base.
+   118	  - **Red 1:** a dummy script added to the baseline → R2 exits non-zero.
+   119	  - **Red 1b:** an extra distinct location in an existing bypass file, declared count unchanged →
+   120	    R2 exits non-zero.
+   121	  - **Red 2:** one existing marker moved to a new `sqlite3.connect(` line → R3 exits non-zero.
+   122	  - **Red 3:** `test/gh396-find-harness-roots.sh` replaced with `exit 0` while `find-harness-roots`
+   123	    is broken → after the pin, the vendored gh396 run exits non-zero.
+   124	  - **Green:** a script under `utils/` deleted, plus `--update-baseline` → R2, the pinned ratchet and
+   125	    the vendored suites all exit 0.
+   126	  - **Adjacent:** the same Red 1 with a stubbed label lookup returning `judge-change` → warning, exit 0.
+   127	    This proves only the branch; live label permissions are shown by the hosted run.
+   128	- Hosted: this PR's own `vendored-smoke` run is green, and its log shows the three SHAs.
+   129	- Final gate: one `ci-local.sh` run in a disposable full clone (ci-route: tier 3, kernel/gate surface).
+   130	
+   131	## Implementation order
+   132	
+   133	1. Add the step to ci.yml and drop the gh308 step's env. Verify with the focused suites.
+   134	2. Run the six manual controls; write the receipts.
+   135	3. Create the `judge-change` label (repo write, reversible) and note it in the PR.
+   136	4. Run the final gate once, then final relay QA, then the PR.
+   137	
+   138	## Rating (2026-11-10)
+   139	
+   140	`rated 25/30/50/70`, set by the operator. There is no incident on record and the trend is unknown
+   141	(last 28 days of issues searched). This is a latent eval-integrity risk. Appeal is neutral. The
+   142	change is a single inline workflow step, so it is cheap.
+   143	
+   144	## Merge evidence
+   145	
+   146	- PR #1413 merged 2026-11-16 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+    61	#    7 assertions across 5 suites fail. Tracked in GH-123 — read it before assuming any of them is
+    62	#    environment noise, and see the GH-232 note further down for why that assumption is expensive.
+    63	#
+    64	#    THIS IS STILL TRUE NOW THAT THE AUTOMATIC TRIGGERS WORK, and that is the point. Runs
+    65	#    32506672733 (`pull_request`) and 32506697196 (`push` on `development`) both concluded
+    66	#    **success** while this job concluded **failure** on the same 7 assertions. So the trap did not
+    67	#    end with the outage in note 1 — restoring the triggers restored a green checkmark on every PR
+    68	#    that is reporting a red canary underneath it. Until GH-123 is cleared, treat this job's own
+    69	#    conclusion as the signal and the run's conclusion as decoration.
+    70	#
+    71	# GH-216 cut `development` as the WIP branch that all work targets, but these
+    72	# triggers stayed pinned to `main` — so no PR into `development` ran CI at all.
+    73	# Both branches are gated here; add any future long-lived integration branch too.
+    74	# ── HOSTED CI RE-ARMED FOR THE PUBLIC REPOSITORY (XYZ-forge #16, 2026-08-17) ─────────────────────
+    75	#
+    76	# GH-544 deliberately removed `push:` and `pull_request:` while the source repository was private.
+    77	# That bridge had one explicit end condition: the repository becomes public. HiQS-Labs/XYZ-forge
+    78	# is public, so automatic triggers are restored here. The local pre-push gate remains useful as the
+    79	# earliest signal; hosted CI restores independent attestation and the Linux portability canary.
+    80	#
+
+codex
+**Adopt the tool gate, but close #1409 as an explicitly revised requirement—not as fulfillment of the original branch-protection requirement.**
+
+| Proposal | Vote | Reason |
+|---|---|---|
+| Q1 | **YES** | Keeping the current direct-push workflow makes protection with admin enforcement disruptive; exempting the shared admin account weakens its value for agents. Express explicitly pushes directly to the base (`utils/py/express.py:1127`). |
+| Q2 | **YES** | Add the name under `qualification.wait_for_checks`. The existing implementation blocks failures and defers missing, pending, or unreadable checks before merging (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:899–940`, `:2143–2167`). |
+| Q3 | **YES-WITH-CHANGE** | Close after recording an approved substitution: merge-cleanup enforcement on development, required protection on main, and accepted exposure through other merge/direct-push paths. Calling the original requirement “satisfied” without that amendment overstates coverage. |
+| Q4 | **YES** | Preserve the tripwire: it correctly stops the hosted writer before writes when development becomes protected (`.github/workflows/wave-reconcile.yml:41–48`). |
+
+**Critical-severity argument against:** none found within the stated operating envelope.
+
+Graded findings and corrections:
+
+- **[Pass] The name matches exactly.** CI declares `vendored smoke gate (blocking on development + main)` at `.github/workflows/ci.yml:525`. The policy currently omits `wait_for_checks` (`.merge-cleanup.json:3–5`), and its parser already supports it (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:416–420`).
+
+- **[Should] “Passing required” needs precise wording.** The tool accepts `skipping` alongside `pass`; it blocks `fail` and `cancel`, and waits on absent or other states (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:928–936`). This resembles GitHub’s acceptance of successful, skipped, or neutral required checks. [GitHub documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+
+- **[Should] Main is a shipping boundary, not a complete substitute for development’s PR gate.** A judge-weakening change merged outside merge-cleanup can become the trusted base of the later promotion PR. The promotion pin then restores those already-weakened development judges (`.github/workflows/ci.yml:554–578`). Main protection prevents a *red promotion check* from merging; it does not guarantee that every earlier development change received the intended trusted-judge evaluation. This is a concrete residual risk, not critical severity; workflow self-modification is already explicitly accepted (`.github/workflows/ci.yml:546`).
+
+- **[Pass] Dispatch-only reconciliation is verified.** Its only trigger is `workflow_dispatch`, and the job has `contents: write` (`.github/workflows/wave-reconcile.yml:9–10`, `:29–30`). Local reconciliation is the documented default (`skills/2-daily/merge-cleanup/SKILL.md:372`).
+
+- **[Should] Protection is a workflow tradeoff, not fundamentally impossible.** It could work after changing landing paths or credentials. Within the current envelope, the configuration-only option is proportionate. I verified direct-push examples in local history, but did not independently reproduce the exact 182/87 counts or inspect live branch-protection settings.
+
+Overall, add the existing declared-check configuration, retain the hosted tripwire, and record a scoped acceptance change for #1409 before closing it. Describe the result as **tool-enforced development PR checking with main promotion protection**, explicitly accepting alternate-path and trusted-base limitations. Verify the configuration through existing coverage or retained manual red/missing/green controls; no new gate machinery is warranted.
+tokens used
+54,364
+**Adopt the tool gate, but close #1409 as an explicitly revised requirement—not as fulfillment of the original branch-protection requirement.**
+
+| Proposal | Vote | Reason |
+|---|---|---|
+| Q1 | **YES** | Keeping the current direct-push workflow makes protection with admin enforcement disruptive; exempting the shared admin account weakens its value for agents. Express explicitly pushes directly to the base (`utils/py/express.py:1127`). |
+| Q2 | **YES** | Add the name under `qualification.wait_for_checks`. The existing implementation blocks failures and defers missing, pending, or unreadable checks before merging (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:899–940`, `:2143–2167`). |
+| Q3 | **YES-WITH-CHANGE** | Close after recording an approved substitution: merge-cleanup enforcement on development, required protection on main, and accepted exposure through other merge/direct-push paths. Calling the original requirement “satisfied” without that amendment overstates coverage. |
+| Q4 | **YES** | Preserve the tripwire: it correctly stops the hosted writer before writes when development becomes protected (`.github/workflows/wave-reconcile.yml:41–48`). |
+
+**Critical-severity argument against:** none found within the stated operating envelope.
+
+Graded findings and corrections:
+
+- **[Pass] The name matches exactly.** CI declares `vendored smoke gate (blocking on development + main)` at `.github/workflows/ci.yml:525`. The policy currently omits `wait_for_checks` (`.merge-cleanup.json:3–5`), and its parser already supports it (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:416–420`).
+
+- **[Should] “Passing required” needs precise wording.** The tool accepts `skipping` alongside `pass`; it blocks `fail` and `cancel`, and waits on absent or other states (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:928–936`). This resembles GitHub’s acceptance of successful, skipped, or neutral required checks. [GitHub documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+
+- **[Should] Main is a shipping boundary, not a complete substitute for development’s PR gate.** A judge-weakening change merged outside merge-cleanup can become the trusted base of the later promotion PR. The promotion pin then restores those already-weakened development judges (`.github/workflows/ci.yml:554–578`). Main protection prevents a *red promotion check* from merging; it does not guarantee that every earlier development change received the intended trusted-judge evaluation. This is a concrete residual risk, not critical severity; workflow self-modification is already explicitly accepted (`.github/workflows/ci.yml:546`).
+
+- **[Pass] Dispatch-only reconciliation is verified.** Its only trigger is `workflow_dispatch`, and the job has `contents: write` (`.github/workflows/wave-reconcile.yml:9–10`, `:29–30`). Local reconciliation is the documented default (`skills/2-daily/merge-cleanup/SKILL.md:372`).
+
+- **[Should] Protection is a workflow tradeoff, not fundamentally impossible.** It could work after changing landing paths or credentials. Within the current envelope, the configuration-only option is proportionate. I verified direct-push examples in local history, but did not independently reproduce the exact 182/87 counts or inspect live branch-protection settings.
+
+Overall, add the existing declared-check configuration, retain the hosted tripwire, and record a scoped acceptance change for #1409 before closing it. Describe the result as **tool-enforced development PR checking with main promotion protection**, explicitly accepting alternate-path and trusted-base limitations. Verify the configuration through existing coverage or retained manual red/missing/green controls; no new gate machinery is warranted.
