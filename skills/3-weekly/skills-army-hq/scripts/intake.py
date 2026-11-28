@@ -433,8 +433,13 @@ def history(root, event):
     atomic_bytes(path, (old + block).encode())
 
 
+GIT_LOCATION_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY")
+
+
 def git_at(top, *args):
-    return subprocess.run(["git", "--no-optional-locks", "-C", str(top), *args], text=True, capture_output=True)
+    # Locate the repo by -C path only: a caller's GIT_WORK_TREE/GIT_DIR must not redirect it (PR #1608).
+    env = {k: v for k, v in os.environ.items() if k not in GIT_LOCATION_ENV}
+    return subprocess.run(["git", "--no-optional-locks", "-C", str(top), *args], text=True, capture_output=True, env=env)
 
 
 def collection_repo(root):
