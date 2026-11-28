@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -112,5 +112,59 @@ Write your verdict below (VERDICT: PASS, FAIL or PARKED, plus a Basis), include 
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+Move issue references from the merge-cleanup runbook body into one final section-to-issue table. Keep a small set of inline references, repair the internal links whose heading slugs change, and verify the result against the original text.
+
+**How the existing system works, per this document**
+
+The skill is loaded as a runbook and is also consumed through links and text assertions. One script directs readers to a numbered section and another emits text quoted by the runbook.
+
+**What it's not**
+
+The plan's non-goals exclude script changes, STANDALONE.md edits and new suites. The plan is for preservation of existing rules, including the protected forecast reminder.
+
+**source-backed**
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The plan would reject an unchanged body and a missing provenance mapping. Its proposed word check can miss a changed CLI instruction, and its five-tag policy permits prose exceptions without establishing the issue's operative-source criterion. I reviewed all 776 lines of the runbook and used the relay's supplied issue requirements. The initial relay read also opened ROUTER.md before the paraphrase. The paraphrase was written before opening the runbook and consumer sources.
+
+Below, SKILL.md refers to `skills/2-daily/merge-cleanup/SKILL.md`, `scripts/` refers to the same skill's scripts directory, and Plan refers to `PROJECT/2-WORKING/GH-1690-MERGE-CLEANUP-PROVENANCE-TABLE.md`.
+
+1. [Pass] The gh436 wrapper invokes its Python suite (`test/gh436-merge-cleanup.sh:11`), which imports the Phase C checks (`test/gh436-merge-cleanup.py:1403`). The capability and drive-loop assertions read section boundaries, rows, and literal rule phrases, with no issue-tag dependency in those assertions (`test/gh534_phase_c_tests.py:585-608,904-943,949-953`). `test/path-integrity.sh:173-189` checks destination paths and discards fragments. `test/gh589-skill-viewer.sh:18-25` includes this skill in inventory and name checks. The mini sync suites exercise their fixture and allowlisted payloads (`test/gh589-xyz-mini-sync.sh:66,95-129`, `test/gh620-skills-army-mini-sync.sh:66-80`, `utils/py/xyz_mini_sync.py:63-103`). The routing and Express consumers check the path or a synthetic fixture (`utils/ci-route.sh:333-338`, `utils/py/express.py:109`, `test/gh267-express-skill.sh:444`). The gh645/gh674 consumers point at the scripts directory, gh549 checks script sequencing, and releases_app cites the script's pattern (`test/gh645-merge-cleanup-xyz-tools.sh:9`, `test/gh674-merge-cleanup-hosted-lookup.sh:5`, `test/gh549-work-events.sh:600-603,657`, `utils/py/releases_app.py:5546`). Add one omitted text-to-heading pointer to Recon: `skills/2-daily/merge-cleanup/scripts/batch_record.py:31-32` names the untagged Project merge policy heading (SKILL.md:58). No change to that heading is needed. These are seeded-source findings. The graph was for the separate primary checkout (generation 2026-11-26T04:31:47Z), so coverage metadata was advisory and the source search was in the relay worktree.
+
+2. [Blocker] Reconcile the five inline exceptions with Acceptance (Plan:33-37,72-82).
+   - Observed input: SKILL.md:322 spells out the entire conflict-hub rule after “GH-1470 also names,” so the issue is the grammatical subject and the reader can apply the rule from the runbook alone. SKILL.md:52 repeats the gate-wiring rule locally and `skills/1-hourly/start-task/SKILL.md:67-71` covers a start-task pre-push recheck. The exact merge-cleanup missing-installer branch is in `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1139-1151`. At SKILL.md:687 deletion of just `GH-970 ` leaves “start-task's location,” with the explicit sibling definition still in the same sentence and in `skills/1-hourly/start-task/SKILL.md:125-138`.
+   - Affected scope: The three retained prose occurrences at 52, 322 and 687. The GH-1066 heading at 294 is directly named by unchanged driver output (`scripts/merge_cleanup.py:3131`), and 612 is a literal template comment (`scripts/batch_record.py:35-36`). Document those two as compatibility and quoted-template constraints and count them explicitly. The GH-1066 checklist at 310 is defined locally at 333-380. The GH-1158 label at 325 can go with the rule and its flags intact at 302-306,325. The GH-1127 reference at 587 qualifies a promotion dispatch already named at 455,565-568. None of those three removals leaves an instruction that requires opening an issue.
+   - Falsifier: A specific action the reader cannot take correctly from the complete local clauses at 52 or 322, or the explicit clone path at 686-687, and for which the issue supplies required instructions. Absent that, remove the redundant 687 token. For 52 and 322, show literal candidate lines that preserve the rules and satisfy the wording restriction, or record the operator's scoped disposition for those two grammar conflicts. Adjust the expected count to the resulting exact retained lines.
+
+3. [Pass] The first sentence at SKILL.md:531 describes a historical move. Lines 531-535 give the actual ownership and sweep rules, which must stay. Plan:84-86 limits the other cuts to reference text. Preserve non-citation content on mixed lines, especially the decisions path at 249, `C` at 400 and the full-registry timing rationale after `#854 D5:` at 406. Show exact replacements for these lines and keep subreferences such as `A.1` in the corresponding table entries where they identify the specific provenance.
+
+4. [Pass] Computing slugs from SKILL.md:127,529 by lowercasing, removing punctuation and turning spaces into hyphens gives `#landing-without-unrelated-checkout-teardown` and `#batch-issue-protocol--script-owned-record-for-queues-of-two-or-more` after removing the heading tags. A scan of all actual tagged heading slugs (fenced examples excluded) found links at SKILL.md:52,413,444 and slug examples in Plan:54. The focused control `rg -n -F -g '!releases.sql' -g '!relay-system/**' -g '!TESTS-RESULTS/**' -e '#landing-without-unrelated-checkout-teardown-gh-1470)' -e '#batch-issue-protocol-gh-944-gh-1064--script-owned-record-for-queues-of-two-or-more)' . | cut -d: -f1,2` exited 0 and returned only those three runbook links. The three cross-skill links point to the unchanged slugs of SKILL.md:58,193 (`skills/4-occasional/vendor-stack/SKILL.md:87`, `skills/3-weekly/merge-cleanup-deep/SKILL.md:84,197`). External copies remain untraced.
+
+5. [Blocker] The word-level control and line-318 comparison need a fail-closed acceptance check (Plan:90-95,103-104).
+   - Observed input: `python3 -c 'import pathlib,re; s=pathlib.Path("skills/2-daily/merge-cleanup/SKILL.md").read_text().splitlines()[568]; t=s.replace("--no-auto-sweep","no-auto-sweep"); print(s != t, re.findall(r"\w+",s)==re.findall(r"\w+",t))'` exited 0 and printed `True True`. This models the stated punctuation-ignoring comparison on a line whose GH tag is also scheduled for removal. The result removes the option dashes required by `scripts/merge_cleanup.py:2983`. The actual checker was not seeded. Separately, `bash -c 'diff <(false) <(false)'` returned diff status 0 for two failed extractions, which is the shape of Plan:94's check.
+   - Affected scope: Edited body lines, Markdown and CLI punctuation, and the protected forecast line at SKILL.md:318. The unchanged baseline is already caught by the intended count check. Dropping the tags without their section mapping is already caught by the intended missing-row check.
+   - Falsifier: Apply each exact reviewed old/new replacement to a successfully extracted, nonempty pinned base and compare the whole pre-table body byte for byte with the candidate. A candidate whose sole extra mutation removes those dashes must fail even after the correct tags move. Require both forecast-line extractions to succeed and contain the reminder before comparing, and demonstrate failed extraction cannot pass. Use the existing manual evidence, with a human diff review of the allowlisted replacements.
+
+6. [Should] Specify the provenance grouping and quote boundary in the plan.
+   - Observed input: Plan:66,92 promises 20 rows and “per original section” validation without naming how the CLI examples at SKILL.md:741,744,747 are assigned. Their nearest real heading is “Automatic retirement after ready PR publication” at 674, while their enclosing CLI section starts at 672. Plan:52's byte-mirror claim holds for 611-612, while the illustrative sweep line at SKILL.md:617 already omits “; a clean sweep records what ran” from `scripts/batch_record.py:40`.
+   - Affected scope: The rows for CLI Usage and automatic retirement, and the pre-existing template excerpt. State the grouping convention, retain a clickable or recognizable section label for each group, and limit the template fidelity claim to the two exact lines. Appending a final top-level table after SKILL.md:776 leaves the capability and drive-loop extraction boundaries intact (`test/gh534_phase_c_tests.py:585,905`). One local table and disposable manual checks fit the scope.
+   - Falsifier: Show an explicit CLI Usage mapping for the example tags and a separate retirement mapping for 687-700, with the existing fenced template preserved byte for byte.
+
+7. [Should] Pin qualification to the exact final revision and clarify the smoke receipt.
+   - Observed input: `printf '%s\n' skills/2-daily/merge-cleanup/SKILL.md | bash utils/ci-route.sh pull_request` exited 0 with `docs_only=true`, `full_required=true`, `route=full`, `tier=3` (`utils/ci-route.sh:336-338,459-475`). Plan:96-99 lists the focused suites but leaves the tier-3 timing implicit. `skills/1-hourly/start-task/SKILL.md:318-329` puts first-push `ci-local.sh --fast` and the full hook run in the disposable qualification clone after final review, then prescribes the exact-commit receipt route for later pushes.
+   - Affected scope: Final qualification and its evidence. Name that first-push sequence, distinguish it from the focused suite run, and retain `provenance.jsonl` with commands, SHA and results (AGENTS.md:123-133,170). The flat read from the skill entry point and locating the exact section named by the driver are meaningful doc smoke checks under start-task:331-344. The unchanged script's `--help` is adjacent sanity evidence. [Unverified — needs clone run] applies to the named suites and consuming hook on the eventual candidate.
+   - Falsifier: A final reviewed SHA with the four suite families and full-route receipt attributed to that SHA, plus the skill read and section lookup in the smoke receipt.
+
+[Nit] Baseline and existing wording for disposition. `rg -n '(#|GH-)[0-9]{3,4}' skills/2-daily/merge-cleanup/SKILL.md | wc -l` and its `rg -o` equivalent exited 0 and printed 71 and 92 respectively. Correct Plan:41's line count. The whole-file sweep also found SKILL.md:189's “every mode” contradicts the targeted retirement exception at 139-145 and the early returns in `scripts/merge_cleanup.py:3013-3024`. Record that existing discrepancy and the illustrative template drift above for separate disposition because this issue restricts rule edits.
+
+Handoff: Producer (claude-a), revise the plan and record dispositions before requesting the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
