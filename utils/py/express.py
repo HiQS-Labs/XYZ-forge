@@ -97,35 +97,31 @@ BRANCH_NAME = re.compile(r"^[A-Za-z0-9._/-]+$")
 DOCS_IMAGES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg")
 
 
-EXECUTION_AUTHORITY_SKILLS = frozenset({
-    "express",
-    "merge-cleanup",
-    "merge-cleanup-deep",
-    "start-marathon",
-    "marathon-cleanup",
-    "start-task",
-    "relay",
-    "relay-xyz",
-    "relay-automation",
-    "jog",
-})
-
-
 def is_skill_path(path):
     p = Path(path)
     return len(p.parts) >= 2 and p.parts[0] == "skills" and p.name == "SKILL.md"
 
 
-def skill_name(path):
-    p = Path(path)
-    if is_skill_path(path):
-        return p.parent.name
-    return None
+def skill_full_route(root, path):
+    """GH-1649: does the repo's own route classifier send this path to the full gate?
 
-
-def is_execution_authority_skill(path):
-    name = skill_name(path)
-    return name is not None and name in EXECUTION_AUTHORITY_SKILLS
+    One classifier, not two: `utils/ci-route.sh` decides which documents a runtime suite reads
+    (merge-cleanup's SKILL.md, everything under relay-xyz/ and relay-automation/). Returns True/False
+    on its verdict, None when there is no classifier to ask (a vendored host, or a synthetic
+    fixture), and raises RuntimeError when the classifier is present but gives no single verdict."""
+    route = os.path.join(root, "utils", "ci-route.sh")
+    if VENDORED or not os.path.isfile(route):
+        return None
+    try:
+        res = subprocess.run(["bash", route, "pull_request"], input=path + "\n", cwd=root,
+                             capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RuntimeError("utils/ci-route.sh could not classify %s: %s" % (path, exc))
+    verdicts = re.findall(r"^full_required=(true|false)$", res.stdout, re.M)
+    if res.returncode != 0 or len(verdicts) != 1:
+        raise RuntimeError("utils/ci-route.sh gave no single full_required verdict for %s (rc=%s)" %
+                           (path, res.returncode))
+    return verdicts[0] == "true"
 
 
 def _relay_attest():
@@ -238,12 +234,10 @@ def is_documentation_update(root, path):
                 or path.startswith(("docs/", "PROJECT/1-INBOX/", "PROJECT/2-WORKING/",
                                     "PROJECT/3-COMPLETED/", "PROJECT/4-MISC/", "relay-system/"))
                 or (path.startswith("assets/") and p.suffix.lower() in DOCS_IMAGES)
-                or (is_skill_path(path) and not is_execution_authority_skill(path)))
+                or is_skill_path(path))
     if not ordinary or p.suffix.lower() not in (".md", ".txt", ".rst") + DOCS_IMAGES:
         return False
     if p.name in ("AGENTS.md", "CLAUDE.md") or p.name.endswith(".generated.md"):
-        return False
-    if is_execution_authority_skill(path):
         return False
     full = Path(root, path)
     # Check the old mode too: deleting/renaming an executable is still a code change.
@@ -737,15 +731,30 @@ def cmd_check(args, expect_driver=frozenset()):
             if not is_documentation_update(root, p):
                 refuse(root, "docs-only", "%s is not an ordinary documentation text/image update; "
                        "use the normal PR or code hotfix lane" % p, issue=args.issue)
-        skill_paths = [p for p in core if is_skill_path(p)]
-        if skill_paths:
-            attest_rec, attest_err = find_valid_skill_attestation(root, skill_paths)
-            if not attest_rec:
-                refuse(root, "skill-unattested",
-                       "skill file(s) [%s] under --docs-only require an Approved relay attestation receipt "
-                       "in .git/relay-attest/ (run /relay-xyz QA first): %s" %
-                       (", ".join(skill_paths), attest_err),
-                       issue=args.issue)
+            if is_skill_path(p):
+                try:
+                    full = skill_full_route(root, p)
+                except RuntimeError as exc:
+                    refuse(root, "docs-only", "%s — refusing rather than guessing (fail closed)" % exc,
+                           issue=args.issue)
+                if full:
+                    refuse(root, "docs-only",
+                           "%s routes to the full gate (utils/ci-route.sh), so the docs suite cannot "
+                           "verify it; use the code hotfix lane with the registered suite that covers "
+                           "it (merge-cleanup: --suite test/gh436-merge-cleanup.sh) or the normal PR "
+                           "lane" % p, issue=args.issue)
+
+    # GH-1649: a SKILL.md is agent instructions, reviewed the same way in every lane (GH-1348 asked
+    # this of --docs-only alone, which left the code hotfix lane landing skill edits unreviewed).
+    skill_paths = [p for p in core if is_skill_path(p)]
+    if skill_paths:
+        attest_rec, attest_err = find_valid_skill_attestation(root, skill_paths)
+        if not attest_rec:
+            refuse(root, "skill-unattested",
+                   "skill file(s) [%s] require an Approved relay attestation receipt in "
+                   ".git/relay-attest/ in every express lane (run /relay-xyz QA first): %s" %
+                   (", ".join(skill_paths), attest_err),
+                   issue=args.issue)
 
     # Step 2 — hard refusals. Frozen twins, kernel surfaces, containment.
     for p in core:
@@ -829,7 +838,7 @@ def cmd_check(args, expect_driver=frozenset()):
     print("  files   : %d core, %d insertions (bounds %d/%d)" % (len(core), ins, args.max_files, args.max_insertions))
     print("  suite   : %s (%s)" % (suite, "host PDDA gate, PDDA_MODE=full; no runtime coverage claim" if host_docs
                                     else "registered docs gate; no runtime coverage claim" if docs_only else "registered"))
-    if docs_only and attest_rec is not None:
+    if attest_rec is not None:
         print("  attest  : Approved (%s by %s, reviewed %s)" %
               (attest_rec["task"], attest_rec["reviewer"], attest_rec["reviewed_head"][:12]))
     if VENDORED:  # canonical output stays exactly as before GH-1169
