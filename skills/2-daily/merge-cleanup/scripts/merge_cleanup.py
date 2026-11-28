@@ -2244,8 +2244,10 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
     standalone = getattr(args, "standalone", False) is True
     sa = {"standalone": True} if standalone else {}
     landing_heads: Set[str] = set()  # branches of PRs already previewed to land in this dry run (stacked bases)
-    # GH-1662 (review): dry-run only. PRs the preview says `--execute` would not land (checks not ok), and their hard
-    # dependents, so the forecast matches `--execute`'s `NOT attempted`. Never touches `failed`: exit codes are unchanged.
+    # GH-1662 (review): dry-run only. PRs the preview says `--execute` would not land (failing checks; a local-merge
+    # rung the gate would refuse), and their hard dependents, so the forecast matches `--execute`'s `NOT attempted`.
+    # Never touches `failed` and never changes `--execute`. A skipped dependent no longer runs its own simulation, so a
+    # dry run can return 0 where it used to return 3 for that dependent's own conflict handoff (measured, R1-F2).
     dry_unlanded: Dict[int, str] = {}
     try:
         for pr in ordered_prs:
@@ -2635,12 +2637,16 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                         log(f"[DRY RUN] PR #{p_num}: GitHub reports CONFLICTING but the local merge is clean — the "
                             f"{LOCAL_MERGE_RUNG} rung pushes from the clone and that push would be refused ({rung_gate}); "
                             "--execute would stop before landing it")
-                    else:
-                        log(f"[DRY RUN] PR #{p_num}: GitHub reports CONFLICTING but the local merge is clean — "
-                            f"--execute would land it through the {LOCAL_MERGE_RUNG} rung (GH-1656)")
+                        # a parent --execute stops on is not a predicted landing: its hard dependents inherit the refusal
+                        dry_unlanded[p_num] = f"local-merge push would be refused ({rung_gate})"
+                        continue
+                    log(f"[DRY RUN] PR #{p_num}: GitHub reports CONFLICTING but the local merge is clean — "
+                        f"--execute would land it through the {LOCAL_MERGE_RUNG} rung (GH-1656)")
                 else:
                     log(f"[DRY RUN] PR #{p_num}: non-ledger conflict; local merge clean, but strategy {strategy} "
                         "cannot be landed locally — --execute would stop before `gh pr merge` (GH-1656)")
+                    dry_unlanded[p_num] = f"strategy {strategy} cannot be landed locally"
+                    continue
                 if pr.get("headRefName") and not pr.get("isCrossRepository"):
                     landing_heads.add(pr["headRefName"])
                 continue
