@@ -20,7 +20,7 @@ A="$T/audited"; mkdir -p "$A/.tick/events"; git -C "$A" init -q
 mkdir -p "$T/home" "$T/cfg" "$T/emptybin" "$T/nodebin"
 ln -s "$(command -v node)" "$T/nodebin/node"   # tick is a node script; PATH still has no `tick`
 scan() { # <variant> <label>
-  env -i HOME="$T/home" XDG_CONFIG_HOME="$T/cfg" PATH="$T/emptybin:/usr/bin:/bin" "$(command -v python3)" -I - "$T/scan-$1" "$A" <<'PY'
+  env -i HOME="$T/home" XDG_CONFIG_HOME="$T/cfg" PATH="$T/emptybin:/usr/bin:/bin" "$(command -v python3)" -I - "$T/scan-$1" "$A" "$1" <<'PY'
 import sys, pathlib
 sys.path.insert(0, sys.argv[1])
 import scan_clones as sc
@@ -28,11 +28,16 @@ print("  _tick_binary():", sc._tick_binary())
 r = sc.inspect_tick_claims(pathlib.Path(sys.argv[2]))
 print("  inspect_tick_claims:", r)
 d = r["details"]
-print("  names remedy (~/.config/xyz/harness + XYZ_HARNESS):", "~/.config/xyz/harness" in d and "XYZ_HARNESS" in d, "| verified:", r["verified"])
+named = (str(pathlib.Path(sys.argv[2]).parent / "cfg" / "xyz" / "harness") in d) and "XYZ_HARNESS" in d
+print("  names remedy (effective config path + XYZ_HARNESS):", named, "| verified:", r["verified"])
+# assertions: red baseline must NOT name the remedy, fixed MUST; both must stay unverified
+want = (sys.argv[3] == "fixed")
+sys.exit(0 if (named == want and r["verified"] is False) else 1)
 PY
 }
 echo "== A. scanner, no config (RED control on base; fixed must name the remedy and stay verified=False) =="
-echo "-- base"; scan base; echo "-- fixed"; scan fixed
+echo "-- base"; scan base || { echo "ASSERT FAIL: base scanner result unexpected"; exit 1; }
+echo "-- fixed"; scan fixed || { echo "ASSERT FAIL: fixed scanner did not name the effective config path + XYZ_HARNESS and stay verified=False"; exit 1; }
 # vendored consumer repo
 V="$T/vrepo"; mkdir -p "$V/.xyz/relay-automation" "$V/.xyz/bin"; git -C "$V" init -q
 printf '#!/bin/sh\n' > "$V/.xyz/relay-automation/relay-drive.sh"; chmod +x "$V/.xyz/relay-automation/relay-drive.sh"
@@ -63,7 +68,9 @@ import sys, pathlib
 sys.path.insert(0, sys.argv[1]); import scan_clones as sc
 t = sc._tick_binary(); print("  _tick_binary():", t, "| equals saved harness tick:", t == sys.argv[3])
 r = sc.inspect_tick_claims(pathlib.Path(sys.argv[2])); print("  inspect_tick_claims:", r)
+sys.exit(0 if (t == sys.argv[3] and r["verified"] is True) else 1)
 PY
+[ $? -eq 0 ] || { echo "ASSERT FAIL: configured tick path mismatch or claims not verified"; exit 1; }
 echo "== D. adjacent: invalid config content, then no canonical live harness (copied script outside any clone) =="
 printf '/missing/XYZ-forge\n' > "$T/cfg/xyz/harness"; echo "-- invalid config"; check_variant fixed
 rm -f "$T/cfg/xyz/harness"

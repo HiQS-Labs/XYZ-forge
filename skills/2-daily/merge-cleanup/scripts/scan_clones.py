@@ -321,8 +321,9 @@ def inspect_tick_claims(repo_path: Path) -> Dict[str, Any]:
     tick = _tick_binary()
     if not tick:
         # GH-1567: the vendored `.xyz/bin/tick` is never trusted here (GH-1362), so name the per-Mac fix.
+        cfg = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "xyz" / "harness"
         return {"has_claims": False, "verified": False,
-                "details": "tick binary not found; save the XYZ-forge clone path to ~/.config/xyz/harness "
+                "details": f"tick binary not found; save the XYZ-forge clone path to {cfg} "
                            "or set XYZ_HARNESS (relay-xyz/find-harness.sh --check prints the command)"}
     env = dict(os.environ)
     env["TICK_REPO_ROOT"] = str(coord)
