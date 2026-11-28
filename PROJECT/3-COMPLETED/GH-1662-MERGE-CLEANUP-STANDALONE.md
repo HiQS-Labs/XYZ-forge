@@ -1,8 +1,8 @@
 ---
 title: "merge-cleanup: an explicit standalone mode, a git+gh-only merge sequence for large queues, and a prose runbook for an agent when the scripts cannot run"
-status: Active
+status: Complete
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 owner: Noel Saw
 gh_issue: 1662
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1662
