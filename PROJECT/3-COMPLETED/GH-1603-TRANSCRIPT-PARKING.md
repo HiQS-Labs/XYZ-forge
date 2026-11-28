@@ -2,9 +2,9 @@
 gh_issue: 1603
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1603
 title: "Merge-cleanup readiness and transcript parking"
-status: "In Progress"
+status: Complete
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-11-28
 owner: Forge maintenance
 doc_type: bugfix
 goal: "Report the landing blockers together and keep unverifiable transcripts local."
