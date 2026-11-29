@@ -22,7 +22,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon and #1688 rehearsal done: no code gap (see Group 1). Plan written; branch `docs/XYZ-forge-gh1694-kickstart-recipe-2026-11-28`. | Plan QA (Codex relay, 3-round cap), then write the recipe into `skills/1-hourly/kickstart/SKILL.md` |
+| #1688 verified: no code gap (rehearsal R1-R3 and probes recorded). Plan QA ran the 3-round cap and ended `STATUS: Escalated` (`relay-system/2026-11-28/gh1694-plan-qa.md`). Recipe section NOT written. | Operator or parent decides: apply the four open Round 3 findings below to the plan and run one more review, or accept the plan as adjudicated. Then write the recipe into `skills/1-hourly/kickstart/SKILL.md` |
 
 Scope is the approved scope of #1694 (operator, 2026-11-28). It is not widened here. One branch and one PR carry both
 items, because Group 1 produced no code: its record is a manual check and its procedure is written into Group 2. The PR
@@ -127,6 +127,17 @@ Paths are repo-relative; `JR` = `utils/py/jog_run.py`, `JS` = `skills/2-daily/jo
 | [Blocker] leave the batch pending until the hosted result can be recorded | Implemented in step 7: no `deferred` while waiting; `--no-auto-sweep` for a hosted Small batch; dispatch id in a `PARENT_NOTE:`; batch identity check; one `clean`; full Promotion step 3 retained |
 | [Blocker] check the booking result before evaluating its export | Implemented in step 5: plain assignment, exit and nonempty check, then `eval`; exact-commit confirmation before `completed`; `unset XYZ_ATTEMPT_CONTEXT` after |
 | [Should] two Form 2 clone probes | Run in a disposable full clone, both Reproduced (`TESTS-RESULTS/2026-11-28+GH-1688/probes/RESULTS.md`). Recipe preconditions added (one named replacement observer; never rewrite `development`); filed as #1696 (supervisor lock double reclaim) and #1697 (rewritten development drops an earlier row). No code change here: out of #1694's approved scope |
+
+## Round 3 (cap reached, STATUS: Escalated): open findings, not yet applied
+
+Codex Round 3 verdict FAIL. All four are corrections to the recipe text, each grounded in the cited source. Not applied: the 3-round cap is a binding budget.
+
+1. [Blocker] Step 5 completion: decide `completed` from the `run_record.py checkpoint` exit status and its JSON `head_sha` compared with the remote ref's SHA, not from "remote branch SHA equals local HEAD" alone. A resumed clone with an unrelated untracked file makes the command exit 1 (`run_record.py:558-560`, `795-797`) while the old SHAs still match. On a nonzero status, stop or `attempt-finish --outcome failed`.
+2. [Blocker] Step 7 failed hosted attempts: do not offer `verdict: findings` for a failed, deferred, stale or mismatched run. `findings` covers the landed PRs exactly as `deferred` does (`batch_record.py:578-584`, `245-247`), so the batch stops being selectable by `--record-sweep` (`merge_cleanup.py:3652-3658`). Record such attempts in the run record or batch issue while redispatching; reserve `--record-sweep` for a covering `clean` receipt or an explicitly terminal handoff with findings.
+3. [Blocker] Step 7 and 10 resume gate: a `PARENT_NOTE:` for the pending hosted run is an unresolved amendment, so `check-amendments` exits 2 on resume (`kickstart/SKILL.md:262-283`, `run_record.py:304-312,737-764`). Show the matching `APPLIED: <ID> -> applied <action>` when the replacement observer adopts that run and wait, reconcile the run id and live state, then apply the Promotion step 3 checks and record the verdict.
+4. [Should] Startup step: the existing parent step at `kickstart/SKILL.md:33-37` says `build_queue.py --out <run record>`, which overwrites the record and emits no v1 headers (`build_queue.py:340-345,541-544`). Point it at the single initialization sequence in step 2.
+
+Next action: edit steps 5, 7 and 10 as above, add the startup-step edit to the Group 2 plan, run one more Codex review round (beyond the cap, so an operator decision), then write the recipe.
 
 ## Non-goals
 
