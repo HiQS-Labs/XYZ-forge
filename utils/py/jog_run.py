@@ -675,10 +675,13 @@ def run_marathon_phase(root, gh_num, gid, builder, reviewer, auto_merge=False, m
         # A rebuild must not be satisfied by the attempt it retries (GH-491): dispatch on a
         # FRESH suffixed token in the same family. The spent token's history stays untouched —
         # Tick events are append-only and prior execution records are never deleted.
-        prior_record, prior_receipt = _jog_latest_receipt(root, gid)
+        _, prior_receipt = _jog_latest_receipt(root, gid)
         prior_token = (prior_receipt or {}).get("token")
-        if prior_token:
-            argv += ["--relay-task", f"{prior_token}-{len(state['executions'])}"]
+        if not prior_token:
+            # A crash can leave the original token done without writing the receipt.
+            phase = argv[argv.index("--phase-id") + 1] if "--phase-id" in argv else "p1"
+            prior_token = f"MARATHON-{phase.upper()}-TURN"
+        argv += ["--relay-task", f"{prior_token}-{len(state['executions'])}"]
     argv += ["--execution-id", exec_id]
     _jog_set_aside_stale_result(invocation["result_path"])
     record["result_path"] = _ledger_rel_path(root, gid, invocation["result_path"])
@@ -1142,17 +1145,30 @@ def _jog_retry_build_locked(root, gh_num, args):
         conn.close()
 
     exec_root = _execution_root(root, getattr(args, "target_root", None))
+    _, prior_receipt = _jog_latest_receipt(root, gid)
+    branch = _git(exec_root, "branch", "--show-current").decode().strip()
+    # A receipt-backed rebuild stays on its existing lane; publication uses that branch.
+    if not (prior_receipt and branch and branch not in ("development", "main", "master")
+            and prior_receipt.get("head_branch") == branch
+            and os.path.realpath(prior_receipt["target_repo"].get("path") or "") == exec_root):
+        _jog_align_target(exec_root)
+        _validate_execution_target(root, exec_root)
     held = hold_refusal(exec_root, gh_num) or stale_evidence_refusal(exec_root, gh_num)
     if held:  # GH-1476 holds / GH-1664 stale evidence: same refusal as `jog run`, before the lease
         jog_set_status(root, gh_num, "parked", failure_reason=held)
         print(f"jog: retry-build GH-{gh_num} → parked — {held}")
         return 0
     jog_acquire_lease(root, gh_num, os.getpid())
+    _, err = _jog_promote_if_inbox(root, exec_root, gh_num)
+    if err:
+        jog_set_status(root, gh_num, "parked", failure_reason=err)
+        print(f"jog: retry-build GH-{gh_num} → parked — {err}")
+        return 0
     action, reason = run_marathon_phase(
         root, gh_num, gid,
         builder=getattr(args, "builder", "agy"), reviewer=args.reviewer,
         auto_merge=getattr(args, "auto_merge", False), mode="retry-build",
-        target_root=getattr(args, "target_root", None))
+        target_root=exec_root)
     jog_set_status(root, gh_num, action, failure_reason=reason)
     print(f"jog: retry-build GH-{gh_num} → {action} — {reason}")
     return 0 if action in ("completed", "parked") else 1
@@ -1908,8 +1924,9 @@ def stale_evidence_refusal(target, gh_num, deadline=None):
     integration ref its recon and probes were grounded at (Conveyor writes it; a refresh rewrites
     it). Cited evidence is the contract's stripped `artifacts` plus every non-command
     `fix_probes[].path` (literal, as Preflight reads them). If any changed between `prepared_commit`
-    and `target.ref` — resolved in `target` after the same fetch Preflight runs — admission refuses
-    and names the paths. Every capture `_admission_captures` lists is checked. A capture recording no
+    and `target.ref`, admission refuses and names the paths. Live admission and target-aware
+    dry-run both resolve the ref after the same fetch Preflight runs.
+    Every capture `_admission_captures` lists is checked. A capture recording no
     `prepared_commit` makes no freshness claim and is skipped with a note (legacy captures admit as
     before). A recorded one that cannot be checked refuses: "stale-check-unavailable: ...".
     Git runs through `_jog_process`, so a supervised `deadline` bounds it the way it bounds Preflight
@@ -1955,7 +1972,7 @@ def stale_evidence_refusal(target, gh_num, deadline=None):
         ref = tgt.get("ref") if isinstance(tgt, dict) else None
         if not isinstance(ref, str) or not ref.strip():
             return f"stale-check-unavailable: {rel} has no contract target.ref"
-        if not fetched:  # Preflight fetches before resolving target.ref; a failed fetch is its BLOCKED
+        if not fetched:
             if git("fetch", "--prune", "--quiet").returncode != 0:
                 return f"stale-check-unavailable: fetch failed in {target}"
             fetched = True
@@ -2197,6 +2214,16 @@ def promote_contract_to_working(root, gh_num, doc_path, interactive=True, primar
             print(f"jog: warning: roadmap repoint/pickup returned code {pk_res.returncode}: {pk_res.stderr.strip()}", file=sys.stderr)
 
     return new_doc_path, None
+
+
+def _jog_promote_if_inbox(root, target, gh_num):
+    doc_path = find_issue_doc(target, gh_num)
+    if doc_path and "/PROJECT/1-INBOX/" in doc_path:
+        print(f"jog: promoting 1-INBOX contract for GH-{gh_num} to 2-WORKING...")
+        return promote_contract_to_working(
+            target, gh_num, doc_path, interactive=sys.stdin.isatty(), primary=root
+        )
+    return doc_path, None
 
 
 def run_single_phase_drive(root, gh_num, builder="agy", reviewer=None, simulate=False):
@@ -3178,11 +3205,11 @@ def jog_run_main(args=None):
         print(f"jog: releases.db not found at {db_path}", file=sys.stderr)
         sys.exit(1)
 
-    # Hermetic --dry-run: zero Jog ledger/queue/state writes, zero Jog locks or leases.
+    # Dry-run writes no Jog ledger/queue/state and takes no Jog locks or leases.
     if getattr(args, "dry_run", False):
         print(f"jog: [dry-run] simulating queue execution (root: {root})")
-        # GH-1426: with --target-root, also validate the target (no primary pin — read-only
-        # dry-run is documented not to need one) and run preflight's own --dry-run per item.
+        # GH-1426: with --target-root, validate the target without a primary pin, then check
+        # admission and run preflight per item. Both may fetch in the execution clone.
         dry_target = getattr(args, "target_root", None)
         if dry_target:
             try:
@@ -3195,7 +3222,7 @@ def jog_run_main(args=None):
                 sys.exit(2)
         if dry_target:
             print("jog: [dry-run] not verified: live provider capacity, gate environment/services, "
-                  "remote freshness or checkpoint recovery eligibility")
+                  "primary/checkpoint remote freshness or checkpoint recovery eligibility")
         failed = False
         conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
@@ -3215,9 +3242,17 @@ def jog_run_main(args=None):
             for idx, r in enumerate(rows):
                 if max_t is not None and idx >= max_t:
                     break
-                print(f"  {r['position']}. GH-{r['gh_number']} (builder={args.builder}, auto_merge={args.auto_merge})")
+                gh_num = r["gh_number"]
+                print(f"  {r['position']}. GH-{gh_num} (builder={args.builder}, auto_merge={args.auto_merge})")
                 if dry_target:
-                    status, summary = _dry_run_preflight(dry_target, r['gh_number'])
+                    refusal = hold_refusal(dry_target, gh_num) or stale_evidence_refusal(
+                        dry_target, gh_num, deadline=deadline,
+                    )
+                    if refusal:
+                        print(f"     {refusal}")
+                        failed = True
+                        continue
+                    status, summary = _dry_run_preflight(dry_target, gh_num)
                     print(f"     preflight: {summary}")
                     failed = failed or status != 0
         finally:
@@ -3353,19 +3388,13 @@ def jog_run_main(args=None):
             print(f"jog: processing GH-{gh_num} (attempt {att}) at position {row['position']}")
             print(f"{'=' * 60}")
 
-            doc_path = find_issue_doc(target, gh_num)
-            if doc_path and "/PROJECT/1-INBOX/" in doc_path:
-                print(f"jog: promoting 1-INBOX contract for GH-{gh_num} to 2-WORKING...")
-                promoted_path, err = promote_contract_to_working(
-                    target, gh_num, doc_path, interactive=sys.stdin.isatty(), primary=root
-                )
-                if err:
-                    print(f"jog: contract promotion failed: {err}")
-                    jog_set_status(root, gh_num, "parked", failure_reason=err)
-                    if checkpoint:
-                        break
-                    continue
-                doc_path = promoted_path
+            doc_path, err = _jog_promote_if_inbox(root, target, gh_num)
+            if err:
+                print(f"jog: contract promotion failed: {err}")
+                jog_set_status(root, gh_num, "parked", failure_reason=err)
+                if checkpoint:
+                    break
+                continue
 
             # GH-280 Phase 5: the DEFAULT Marathon executor — Jog leases the row, delegates
             # execution to the reviewed one-phase driver through the structured contracts, and
