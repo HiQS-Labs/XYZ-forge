@@ -20,6 +20,7 @@ notice naming the window and the separate-removal fact).
 import argparse
 import atexit
 import datetime as _dt
+import fcntl
 import glob
 import hashlib
 import json
@@ -1737,10 +1738,31 @@ class JogSupervisorLock:
         self.conservative = conservative
 
     def acquire(self):
+        # GH-1671: Fence Jog's initialization and stale takeover on the stable parent
+        # inode. The PID directory can be empty or replaced during this interval.
+        # Keep its format for standalone drivers, which do not take this advisory lock.
+        parent = os.path.dirname(self.lock_dir) or os.curdir
+        try:
+            fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError as exc:
+                    raise ContractError(f"driver lock owner is initializing: {self.lock_label}") from exc
+                self._publish_owner()
+            finally:
+                os.close(fd)
+        except OSError as exc:
+            print(f"jog: could not acquire relay-driver.lock: {exc}", file=sys.stderr)
+            sys.exit(4)
+
+        self.acquired = True
+        os.environ["RELAY_DRIVER_LOCKED"] = "1"
+
+    def _publish_owner(self):
         try:
             os.mkdir(self.lock_dir)
-            self.acquired = True
-        except OSError:
+        except FileExistsError:
             holder = ""
             pid_file = os.path.join(self.lock_dir, "pid")
             if os.path.isfile(pid_file):
@@ -1781,21 +1803,15 @@ class JogSupervisorLock:
                 f"jog: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).",
                 file=sys.stderr,
             )
-            try:
-                shutil.rmtree(self.lock_dir)
-                os.mkdir(self.lock_dir)
-                self.acquired = True
-            except Exception as exc:
-                print(f"jog: could not acquire relay-driver.lock: {exc}", file=sys.stderr)
-                sys.exit(4)
+            shutil.rmtree(self.lock_dir)
+            os.mkdir(self.lock_dir)
 
         try:
             with open(os.path.join(self.lock_dir, "pid"), "w") as f:
                 f.write(f"{os.getpid()}\n")
-        except Exception:
-            pass
-
-        os.environ["RELAY_DRIVER_LOCKED"] = "1"
+        except OSError:
+            shutil.rmtree(self.lock_dir, ignore_errors=True)
+            raise
 
     def release(self):
         if self.acquired:

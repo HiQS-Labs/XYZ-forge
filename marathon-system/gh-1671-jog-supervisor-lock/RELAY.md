@@ -1,6 +1,6 @@
 # Marathon Phase gh-1671-jog-supervisor-lock
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -120,3 +120,15 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
    codex, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
    Producer, so the relay looked stalled when it was simply waiting. Do this EVERY round.
+
+
+### Round 1 · Builder · codex
+
+- `utils/py/jog_run.py` serializes Jog's PID publication and stale takeover with a nonblocking advisory lock on the driver lock's parent directory. The kernel releases it on process exit. Jog enters only after the PID write succeeds. The existing PID directory, age threshold for unknown owners, conservative refusal and nested-driver flag are preserved.
+- The adapter suite already covers live PID refusal and normal cleanup. Kept the existing suite and fixtures intact.
+- The advisory lock covers Jog contenders. Standalone Marathon, Relay and older Jog processes that share this directory use their own protocol, so simultaneous initialization or recovery with those writers remains a limitation.
+- Manual replay used `jog_resume` and the unsupervised `jog_run_main` wake with a barrier immediately before the PID write. After an 11-second pause the baseline resume and wake each entered once and exited 0. On the candidate the resume entered once and exited 0, and the wake entered zero times and exited 2.
+- Recovery probe killed the initializer at the same seam (exit 23, PID absent), aged the empty directory, and started two contenders. One entered and exited 0, the other entered zero times and exited 4. Dead-PID recovery produced one entry and exits 0/2. A visible live owner excluded both contenders (zero entries, exits 4/4). Injected PID write failure yielded zero entries, exit 4 and a removed lock directory.
+- Manual probe scripts and logs are in the turn's `.relay-scratch/`. Counts and exits are recorded above because the harness excludes scratch from copyback.
+
+unverified: `bash test/gh280-jog-marathon-adapter.sh` in a disposable full clone — the relay reserves this gate for the harness.
