@@ -1,6 +1,6 @@
 Traceback (most recent call last):
-  File "/Users/noelsaw/.t3/worktrees/XYZ-forge/t3-8908a040/TESTS-RESULTS/2026-11-29+GH-1272/probe.py", line 13, in <module>
+  File "TESTS-RESULTS/2026-11-29+GH-1272/probe.py", line 13, in <module>
     verify(m, p)
-  File "/Users/noelsaw/.t3/worktrees/XYZ-forge/t3-8908a040/skills/3-weekly/task-sync/scripts/t3_spike.py", line 51, in verify
+  File "skills/3-weekly/task-sync/scripts/t3_spike.py", line 51, in verify
     assert '<div>' + html.escape(proposal['new']) + '</div>' in mock.render(), 'sidebar event missing'
 AssertionError: sidebar event missing

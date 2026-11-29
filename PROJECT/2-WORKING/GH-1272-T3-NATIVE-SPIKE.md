@@ -2,7 +2,7 @@
 gh_issue: 1272
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1272
 title: T3 native rename spike
-status: Phase 0 — approved for implementation
+status: Phase 0 — implemented; final QA pending
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -19,7 +19,7 @@ phases: 3
 
 | What was just completed | What's next |
 |---|---|
-| Existing issue reopened; native rename selected; grounded recon completed; separate horizontal-history idea filed as #1704. | Neon high plan QA r2 Approved at dd0cb55d; admitted owned PRS row. Execute Phase 0 with Terra medium, then independent final QA. |
+| Existing issue reopened; native rename selected; grounded recon completed; separate horizontal-history idea filed as #1704. | Terra medium built synthetic spike; parent integrated and replayed PASS plus witnessed sidebar-event RED. Final Neon high QA, then exact-revision disposable qualification and PR. |
 
 ## Table of contents
 1. [Phase 0 — reusable technical spike](#phase-0--reusable-technical-spike)
@@ -90,3 +90,11 @@ All four findings are accepted at their original blocking scope; no new policy o
 
 ## Plan QA approval
 Neon high round 2 Approved dd0cb55d with zero remaining blockers. Receipt: relay-system/2026-11-29/gh1272-plan-neon-r2.md. ClientRequestId paired-surrogate validation applies at its native 256 UTF-16-unit boundary; title encoding rejects lone surrogates cleanly without claiming an extra native title schema check.
+
+## Phase 0 findings (memory injection before final QA)
+Builder commit 1014f11284e3f3f298fa53159d785a516b553a0c integrated as 223d3e52. Reusable code: adapters/t3.py preview + apply with injected transport; t3_spike.py synthetic mock/escaped sidebar verifier. Existing core, CLI, adapters and SKILL.md are unchanged.
+Parent smoke: python3 TESTS-RESULTS/2026-11-29+GH-1272/probe.py exited 0; identical invocation with --red exited 1 at sidebar-event assertion. The mock returns success and changes its source row even in RED, so the separate rendered-sidebar assertion detects absent consumer delivery. Evidence is synthetic and source-backed only; real transport, paging, authority/access and UI remain unverified.
+Retry uses stable operation identities; rerun gives zero proposals. Pre-recheck manual drift skips; deliberately injected post-recheck manual drift loses and cannot be detected by ordinary readback. Dates use actual activity and explicit ZoneInfo; no metadata updatedAt fallback. Native title budget requires skipping oversize prefixed titles rather than truncating wording.
+Phase 1 refinement: keep reusable preview/application functions but implement a native inventory/read adapter separately. Native list lacks activity, and reads can deliver child results: request includeSubagents:false, filter parented rows before reads, confirm pagination/coverage/deployed contract and preserve no-CAS limitation. Scope an explicitly selected disposable native thread before any real bulk operation. Application readback/receipt and access behavior must be qualified against the real transport, not inferred from this mock.
+Phase 2 refinement: dogfood native event delivery/refetch and real web/desktop/mobile sidebar labels. Distinguish metadata recency from work dates and test manual-title coexistence. Keep scheduler installation separate from synthetic acceptance; retain conditional wording-only undo limits.
+Lesson verdict: NO_ENTRY. One synthetic run supports this spike's acceptance, not a generalized operational lesson; no production behavior has been observed.
