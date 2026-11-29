@@ -1,6 +1,6 @@
 # Marathon Phase gh-1684-jog-dry-run-honesty
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1684-JOG-DRY-RUN-HONESTY-TURN-2 builder=codex reviewer=agy round-cap=9 -->
 
@@ -163,3 +163,11 @@ What looks solid:
      - Restored remote (G12): the FIRST `jog_run_direct --dry-run` exits `2`, prints `stale-evidence: cited paths changed since prepared_commit ${G12_A:0:12} (target.ref origin/main` and `src/feature.js`, does not print `preflight:`, and leaves `releases.db` byte-identical, `queue_status == pending||0`, and `no_exec`.
 
 **Verdict:** Changes requested
+
+### Round 3 · Builder · codex
+
+- Addressed Round 2 finding 1 in `utils/py/jog_run.py`. Explicit-target dry-run checks holds first, then shares live admission's fetch and stale-evidence check before preflight. It reports a failed fetch or the changed paths on the first invocation. The readiness disclaimer now identifies primary/checkpoint remote freshness. The fetch can update execution-clone refs, while the queue connection stays read-only.
+- Updated the existing G9 and G12/G13 cases in `test/gh280-jog-marathon-adapter.sh`. G9 uses a working fixture remote for its stale report. G13 covers fetch failure, and the first G12 preview starts with a cached tracking ref and must report the remote-only change to `src/feature.js`. Both assert exit 2, no preflight, unchanged database and attempt count, and no execution record. G12 restores the fixture's cached ref before its live assertion so live admission must independently fetch the change.
+- Verification: the same scratch probe exercised `jog_run_main` with a valid packet, a real SQLite queue, and stubbed Git, GitHub, and preflight. Before the fix, stale and offline both diffed the cached ref and returned 0. After the fix, both returned 2 before preflight. The stale report named `src/feature.js`, the offline report named the failed fetch, and the held row returned 2 before any fetch. Fresh and bare previews returned 0. The database was byte-identical and no execution state appeared in any case. Python AST parsing and adapter Bash syntax checks passed.
+
+unverified: `bash test/gh280-jog-marathon-adapter.sh` (including G9, G12/G13 and nested C1) — reserved for the harness gate.

@@ -949,8 +949,6 @@ git -C "$FR" branch -f main HEAD
 prepare_execution_target "$FR" "$FT"
 
 # GH-1684: the same pending row previews the hold first, then the stale packet once unheld.
-# An unavailable fetch source proves stale readiness uses local evidence.
-git -C "$FT" config gh280.fixtureRemote "$WORK/no-such-fixture-remote"
 G9_DB_BEFORE="$(cksum < "$FR/releases.db")" || fail "GH-1684 could not checksum the fixture database"
 G9_HELD_DRY="$(GH280_HOLD_ISSUE=1 jog_run_direct --dry-run)"; rc=$?
 [ "$rc" -eq 2 ] && has "$G9_HELD_DRY" "hold: issue label status:held" \
@@ -971,7 +969,6 @@ G9_STALE_DRY="$(jog_run_direct --dry-run)"; rc=$?
   && [ "$(queue_status "$FR")" = "pending||1" ] && no_exec \
   && pass "GH-1684 stale dry-run leaves queue, attempt count and execution state intact" \
   || fail "GH-1684 stale dry-run changed queue or execution state"
-git -C "$FT" config gh280.fixtureRemote "$FR"
 
 G9_OUT="$(jog_run_direct)"; rc=$?
 QS="$(queue_status "$FR")"
@@ -1034,9 +1031,21 @@ set_contract "$G9_CAP" "$G12_A" origin/main
 commit_fr "conveyor: prepared at A (tracking ref)"
 git -C "$FR" branch -f main HEAD
 prepare_execution_target "$FR" "$FT"
+G12_CACHED_REF="$(git -C "$FT" rev-parse --verify refs/remotes/origin/main)" \
+  || fail "G12 could not pin fixture tracking ref before the remote-only change"
 printf 'module.exports = 4\n' > "$FR/src/feature.js"; commit_fr "cited artifact changed at B (remote only)"
 git -C "$FR" branch -f main HEAD
 git -C "$FT" config gh280.fixtureRemote "$WORK/no-such-fixture-remote"
+G13_DB_BEFORE="$(cksum < "$FR/releases.db")" || fail "G13 could not checksum the fixture database"
+G13_DRY="$(jog_run_direct --dry-run)"; rc=$?
+[ "$rc" -eq 2 ] && has "$G13_DRY" "stale-check-unavailable: fetch failed" \
+  && ! has "$G13_DRY" "preflight:" \
+  && pass "G13 dry-run refuses on a failed fetch before preflight" \
+  || fail "G13 dry-run exit=$rc: $G13_DRY"
+[ "$(cksum < "$FR/releases.db")" = "$G13_DB_BEFORE" ] \
+  && [ "$(queue_status "$FR")" = "pending||0" ] && no_exec \
+  && pass "G13 dry-run leaves queue, attempt count and execution state intact" \
+  || fail "G13 dry-run changed queue or execution state"
 G13_OUT="$(jog_run_direct)"
 case "$(queue_status "$FR")" in
   "parked|stale-check-unavailable: fetch failed"*"|0") pass "G13 failed fetch refuses before the lease (no cached-ref pass)" ;;
@@ -1045,6 +1054,22 @@ esac
 no_exec && pass "G13 no execution recorded" || fail "G13 an execution was recorded"
 git -C "$FT" config gh280.fixtureRemote "$FR"
 python3 "$FR/utils/py/releases_app.py" --root "$FR" jog retry 901 >/dev/null 2>&1
+[ "$(git -C "$FT" rev-parse --verify refs/remotes/origin/main)" = "$G12_CACHED_REF" ] \
+  || fail "G12 expected the tracking ref to still be cached before dry-run"
+G12_DB_BEFORE="$(cksum < "$FR/releases.db")" || fail "G12 could not checksum the fixture database"
+G12_DRY="$(jog_run_direct --dry-run)"; rc=$?
+[ "$rc" -eq 2 ] && has "$G12_DRY" "stale-evidence: cited paths changed since prepared_commit ${G12_A:0:12} (target.ref origin/main" \
+  && has "$G12_DRY" "in PROJECT/2-WORKING/$CAPTURE_DOC_NAME: src/feature.js" \
+  && ! has "$G12_DRY" "preflight:" \
+  && pass "G12 first dry-run reports the remote-only change before preflight" \
+  || fail "G12 dry-run exit=$rc: $G12_DRY"
+[ "$(cksum < "$FR/releases.db")" = "$G12_DB_BEFORE" ] \
+  && [ "$(queue_status "$FR")" = "pending||0" ] && no_exec \
+  && pass "G12 dry-run leaves queue, attempt count and execution state intact" \
+  || fail "G12 dry-run changed queue or execution state"
+# Restore the cached ref so the live check must fetch the change independently.
+git -C "$FT" update-ref refs/remotes/origin/main "$G12_CACHED_REF" \
+  || fail "G12 could not restore the fixture tracking ref for live admission"
 G12_OUT="$(jog_run_direct)"
 case "$(queue_status "$FR")" in
   "parked|stale-evidence: cited paths changed since prepared_commit ${G12_A:0:12} (target.ref origin/main"*"src/feature.js"*"|0")
