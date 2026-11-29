@@ -2,7 +2,7 @@
 gh_issue: 1671
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1671
 title: "Keep the Jog supervisor lock exclusive during initialization"
-status: "Proposed (1-INBOX — not yet active)"
+status: Active
 created: 2026-11-29
 updated: 2026-11-29
 owner: Jog-supervisor-owner
