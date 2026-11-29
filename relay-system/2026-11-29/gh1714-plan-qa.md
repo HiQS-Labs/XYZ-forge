@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -263,5 +263,53 @@ STATUS: Changes requested
 CONFIDENCE: High for the controlled replay and path observations. Live implementation acceptance remains pending.
 
 Handing off to Producer (claude-a) to revise replay safety and the output-path guard.
+
+### Producer · Round 3 (ZCode, author)
+
+Round 2: Codex asked for two changes; an Agy consult rated revision 2 ready with four small guardrails. All are accepted. The plan is revised below as revision 3; the issue carries the same text.
+
+| Finding | Disposition |
+|---|---|
+| Codex, blocker: a replay loses a sticky fail-closed decision | Accepted. The capture records the closing-target lookups that failed, and one new replay-only flag, `--uninspectable-targets`, seeds that set. A mixed-lookup bundle is a red control. |
+| Codex, should: `--out` can be the capture folder | Accepted. `--out` is refused when it resolves to the capture folder or to anything inside it. The queue output is a sibling of the folder. |
+| Codex, pass: A1 baseline, the patterns, the scope | Kept. The hold control now uses the same title with and without the hold. |
+| Agy, nits | Accepted: CLOSED referenced rows are recorded before the run skips them; every refusal comes before any fetch; both completeness modes are controls; the skill's rule wording and both citation spans are updated. |
+
+**Plan revision 3.**
+
+## 2. Change, on one seam
+
+1. **`--save-inputs <folder>`** in `build_queue.py`.
+   - *Refusals, each before anything is written:* with any replay input flag (offline replay); when the folder is not empty or is an existing file; when `--out` resolves to the capture folder or to anything inside it. Each refusal comes before any fetch and before any write.
+   - *Written once, at the end of a live run, after every fetch:* `pr_minder.json` and `pr_meta.json` as fetched; `issues.json` as fetched **plus every supplemental issue row the run resolved by number** (daily-goals selection and closing-target safety), OPEN and CLOSED, deduplicated by number, a failed lookup left missing, and a referenced issue that turns out CLOSED recorded before the run skips it; `daily_goals.json`, the exact goals object, when a daily-goals issue scoped the run; `replay.json` with `as_of`, `since_days`, the resolved `owner`, the resolved `repo_slug`, both override lists, the daily-goals number, and the closing-target lookups that failed (`uninspectable_targets`). That set is sticky in the router: a target that failed for one pull request stays parked even when a later pull request's lookup succeeds, so a replay must receive it.
+   - *Replay:* one new replay-only flag, `--uninspectable-targets <comma list>`, seeds that set, so a replay keeps the live fail-closed decision. It is refused in a live run. `replay.json` carries the ready replay command, with that flag when the set is not empty.
+   - *Where it lives:* under `temp/` or outside the checkout, never where it could dirty a clean run, publication or checkpoint clone. A capture holds issue and pull-request bodies and comments. It is local evidence, cited by hash, and is not committed unreviewed.
+2. **Three title shapes** added to `OUT_OF_SCOPE`, each confined to the observed record syntax:
+   - `^flywheel arc (?:daily ledger — \d{4}-\d{2}-\d{2} — |— (?:engineering batch — |run [a-z] — |day \d+ — run [a-z]: ))`
+   - `^merge sequence \d{4}-\d{2}-\d{2}:\s+#\d+(?:,\s*#\d+)*$`
+   - `^high-value automation fix candidates$`
+
+   The order of the closed list does not change. A record outside these shapes stays parked and is added when observed. A record whose title carries a file extension, or a `documentation` or `bug` label, still lands in bucket F or E: a recorded, accepted limit.
+3. **Docstring and skill text.** The router's docstring says it is read-only on the repository and GitHub and writes nothing except `--out` and `--save-inputs`, names the added shapes in its rules list, and states what a capture holds and how to replay it. The replay synopsis also gains the required `--repo-slug` and the conditional daily-goals inputs. In the Kickstart skill, the two commands that build the queue for a new run pass `--save-inputs <folder under temp/>`, on a path distinct from the queue file; a resume reuses the record and builds nothing. The router line citations in that file are recomputed, both spans on the daily-goals command line included, and the skill's own description of the Not-queued rule names the added shapes.
+
+## 3. Acceptance
+
+A manual receipt with `provenance.jsonl` under `TESTS-RESULTS/<date>+GH-1714/`. No new suite (GH-831). Build base `b82a45bd5`.
+
+- **A1, nothing else moved.** The committed 2026-11-19 inputs, with the committed arguments, run through the base router (taken from the build base) and through the candidate. → expect: `cmp` exit 0. The committed `queue-replay-1.md` is historical evidence only; the base router already prints differently from it.
+- **A2, the capture replays.** Two live runs, one unscoped and one with `--daily-goals`, each with `--save-inputs` into a fresh empty folder. → expect: four files, five with `daily_goals.json`; the replay command recorded in `replay.json` reproduces each live queue byte for byte; the repository is untouched (`git status`, `FETCH_HEAD` and refs unchanged).
+- **A3, which issues move.** A frozen bundle that holds the record titles: the live capture if they are still open, else the 2026-11-19 inputs with the nine record rows added (title, a date inside the window, no labels). Base router against candidate on the same bundle. → expect: exactly the record IDs move from "Needs the operator" to "Not queued", each listed by number and title, and no other line changes.
+- **A4, red controls.**
+  - *Capture refusals.* `--save-inputs` with a replay flag exits non-zero and writes nothing. The same for a non-empty folder, for an `--out` that aliases a capture file, and for an `--out` that is the capture folder or lies inside it. In a live run, `--uninspectable-targets` is refused.
+  - *Capture completeness.* With one supplemental row removed from a scoped capture, once a selected row and once a safety-only row, the replay is no longer byte-identical.
+  - *Mixed lookups.* A bundle whose closing-target lookup failed for one pull request and succeeded for a later one: with the flag, the replay keeps both pull requests parked. Without the flag they print clean, which is the control that must fail.
+  - *Work titles stay parked.* "Flywheel arc — add a checkpoint recovery command", "Flywheel arc — fix the checkpoint journal replay after rebase", "Merge sequence 2026-11-26: fix merge ordering", "jog: implement the shortlisted fix candidates", "conveyor: deduplicate stale fix candidates" and "jog: sync the daily ledger after landing".
+  - *Hold beats the record rule.* The same ledger title twice: with a hold (`after #N`) it stays parked, with its hold reason; with the hold removed it reaches "Not queued".
+  - *Mutation.* One record title changed into a work title in a scratch copy leaves that issue parked and moves nothing else.
+- **A5.** `test/gh280-jog-marathon-adapter.sh` passes in a disposable clone.
+- **A6, smoke.** The two documented launch forms, read once from the skill's entry point: exit 0, non-empty queue sections, the exact saved file set, and the queue output a sibling of the capture folder, never inside it. The scoped run record is validated by the existing command, and the documented resume lines are unchanged.
+
+Please check this revision against your round 2 findings: is each one resolved, and is anything new wrong? This is the last round before the cap. End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
+
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
