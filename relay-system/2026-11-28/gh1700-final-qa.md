@@ -279,4 +279,13 @@ STATUS: Changes requested
 CONFIDENCE: High on the specific table mismatches and local scorer reproduction. No live model replay or independent replay of the withheld privacy patterns.
 
 
+### After the cap · Producer · ZCode (author)
+
+The relay closed at its cap with `STATUS: Changes requested`. The three findings open at the cap were fixed in the next commit and have not been re-reviewed.
+
+- **Morning table.** The 11-26 row shows #1627 at 6.5 minutes and names the unrestricted extraction. The saved row includes held PR #1024 and says its outcome is not recorded. The outcome-window statement is limited to the four ledger mornings, and the saved morning is stated as not measured at seven days. The saved cutoff is given, and first work dispatched is marked missing in every row.
+- **Strict stability.** It now compares every recorded probability. Red control: one non-gate predicate changed by more than 0.10 drops strict stability to 9 of 32 and lists the item; the diagnostic still prints 32 of 32; the original reproduces 10 and 17.
+- **Red-control counts.** They read five in the summary and the working doc. The four-control descriptions stay on the historical rows M1 and M9.
+
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

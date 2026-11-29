@@ -29,7 +29,12 @@ def stable(p, strict):
     if strict and (a["problems"] or b["problems"]): return False
     if gate_refusal(a) or gate_refusal(b): return False
     keys = set(a["action_p"]) | set(b["action_p"])
-    return all(abs(a["action_p"].get(k, 0) - b["action_p"].get(k, 0)) <= 0.10 for k in keys) and abs(a["pred"]["needs_operator_decision"] - b["pred"]["needs_operator_decision"]) <= 0.10
+    close = all(abs(a["action_p"].get(k, 0) - b["action_p"].get(k, 0)) <= 0.10 for k in keys) \
+        and abs(a["pred"]["needs_operator_decision"] - b["pred"]["needs_operator_decision"]) <= 0.10
+    if strict:  # the frozen gate: every recorded probability, the extra predicates included
+        pkeys = set(a["pred"]) | set(b["pred"])
+        close = close and all(abs(a["pred"].get(k, 0) - b["pred"].get(k, 0)) <= 0.10 for k in pkeys)
+    return close
 needs = lambda r: (r or {}).get("pred", {}).get("needs_operator_decision")
 
 print(f"requests {R['requests']} + {DRY['requests']} dry-run | tokens {R['input_tokens'] + DRY['input_tokens']} | cost ${R['cost_usd'] + DRY['cost_usd']:.6f} | http errors {R['http_errors']}")

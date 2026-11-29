@@ -249,3 +249,21 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: gate
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1656
 - **date**: 2026-11-27
+
+## A scored request must carry only the questions its gate froze
+- **cue**: adding "one more" predicate to a decision-model request whose stability gate counts any refusal
+- **lesson**: keep a scored request equal to its frozen design; take a reported signal from the gate answers or from a separate request, and make the dry run show every question answered on several items, not only that one call returned
+- **evidence**: `TESTS-RESULTS/2026-11-28+GH-1700/score3b.md` (74 of 128 responses refused the extra predicate and 0 refused a gate question; stability 32 of 32 on gate answers and 10 and 17 of 32 by the letter)
+- **confidence**: medium; one run. Edit verdicts: the extra ranking predicate `hurt`; the one-item dry run `no observed effect` on this failure, because its item happened not to refuse; the scorer red controls `helped`
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1700
+- **date**: 2026-11-28
+
+## A privacy scan needs the scratch prefixes, and must not print its own patterns
+- **cue**: scanning evidence for machine paths before it is committed
+- **lesson**: scan for the scratch and temporary prefixes as well as home folders, keep the pattern list out of the files being scanned, and witness the scan with a planted path and a planted key
+- **evidence**: `TESTS-RESULTS/2026-11-28+GH-1700/privacy-scan.log` (the first pass looked for home folders only and missed one scratch path in the labels provenance; a rescan that spelled out its patterns matched itself)
+- **confidence**: high; two misses on one folder, each closed by the stated change. Edit verdicts: the home-only pattern `no observed effect` on the scratch path; the added prefixes `helped`; the planted control `helped`
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1700
+- **date**: 2026-11-28

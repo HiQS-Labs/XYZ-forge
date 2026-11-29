@@ -25,7 +25,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Steps 1 to 3 run and committed on 2026-11-28. Neither the rules nor the model pass the first gate on the 2026-11-19 set. The lane proposes closing the spike with evidence. | The operator records the decision on the issue. Step 4 waits for Run C's handback. |
+| Steps 1 to 3 run and committed on 2026-11-28. Neither the rules nor the model pass the first gate on the 2026-11-19 set. The lane proposes closing the spike with evidence. | Final QA closed at its cap without approval; its last three findings were fixed after the cap and not re-reviewed. The operator records the decision on the issue. Step 4 waits for Run C's handback. |
 
 ## Acceptance
 
@@ -51,7 +51,7 @@ All of it is under `TESTS-RESULTS/2026-11-28+GH-1700/`, with `SUMMARY.md` as the
 
 | Step | What | Result |
 |---|---|---|
-| 3a, rules | Rule A (merged pull request, no unchecked box) and Rule B (quiet for ten days), scored against the labels, four red controls | Rule A 3 of 4 right, recall 1 of 3. Rule B: all 5 flagged items carry an operator question; 2 of the 5 never-touched. First gate fails. |
+| 3a, rules | Rule A (merged pull request, no unchecked box) and Rule B (quiet for ten days), scored against the labels, five red controls | Rule A 3 of 4 right, recall 1 of 3. Rule B: all 5 flagged items carry an operator question; 2 of the 5 never-touched. First gate fails. |
 | 3b, model | 32 items, with and without the ledger stand-in, each scored twice. 129 requests, $0.023 | First gate fails (1 of 5, then 2 of 5). Third gate fails (9 of 11 controls; the held issues answer `not_queued` or `abstain`). Every action and needs-operator answer is identical across repeats, but the stability gate fails by the letter (10 and 17 of 32 stable): 74 responses refused a predicate the issue never asked for. |
 
 ## Decision the lane proposes
@@ -77,4 +77,4 @@ Recurrence does not apply; this is not a defect.
 
 ## Lessons Learned
 
-Filled in before handoff, or `NO_ENTRY` is stated there.
+Two entries were added to `LESSONS-LEARNED.md` on 2026-11-28: a scored request must carry only the questions its gate froze, and a privacy scan needs the scratch prefixes and must not print its own patterns.
