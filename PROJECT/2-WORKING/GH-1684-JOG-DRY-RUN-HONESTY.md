@@ -80,3 +80,9 @@ goal: >
 - [ ] Update `utils/py/jog_run.py` `--dry-run` loop (when `dry_target` is set) to evaluate `hold_refusal` and `stale_evidence_refusal` read-only and print the live refusal reason before `_dry_run_preflight`.
 - [ ] Add regression tests in `test/gh280-jog-marathon-adapter.sh` (tagged GH-1684) for held row, stale packet, and zero mutation.
 - [ ] Verify `bash test/gh280-jog-marathon-adapter.sh` passes.
+
+## Execution-owner adaptation note (gh1684-exec1 pre-advance failure)
+
+- `gh1684-exec1` was approved by `agy` (`5637021427c7`) and failed the pre-advance gate `bash test/gh280-jog-marathon-adapter.sh` on `FAIL: C1 approved run exit=4`.
+- Root cause: `utils/py/jog_run.py:532` exports `XYZ_HARNESS=<target_root>` when invoking `marathon-drive`, `utils/py/marathon_drive.py` `GATE_SCRUBBED_ENV` does not scrub `XYZ_HARNESS`, and `test/gh280-jog-marathon-adapter.sh:12` omits `XYZ_HARNESS` (and `XYZ_VENDORED`, `XYZ_CALLER_ROOT`) from its `unset` line. As a result, `C1`'s nested `marathon-drive.sh` resolved `harness_home()` to `<target_root>` instead of its temp fixture `$FR`.
+- Adaptation within declared artifact `test/gh280-jog-marathon-adapter.sh`: include `XYZ_HARNESS XYZ_VENDORED XYZ_CALLER_ROOT` on the existing `unset` line (`test/gh280-jog-marathon-adapter.sh:12`) alongside `MARATHON_ROOT`/`TICK_BIN` so the suite remains hermetic when run as `marathon-drive`'s pre-advance gate.
