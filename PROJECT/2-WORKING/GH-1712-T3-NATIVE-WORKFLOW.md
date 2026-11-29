@@ -2,7 +2,7 @@
 gh_issue: 1712
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1712
 title: T3 native snapshot workflow
-status: Planning — plan QA pending
+status: Phase 1 — plan approved; implementation starting
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -18,7 +18,7 @@ phases: 1
 ## Status
 | What was just completed | What's next |
 |---|---|
-| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Neon high plan QA, then Terra medium implementation. |
+| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Neon high plan QA r2 Approved a3789a31; admitted PRS row. Terra medium implementation, then live smoke/final QA. |
 
 ## Scope and stack
 Parent project #1272; prerequisite PR #1709 at 5cac0f2d5f395790157a97b06e47bf7b8f0ca591.
@@ -85,3 +85,6 @@ Obtain environment_id from t3_environment_read(), retaining only identity/versio
 Canonical planner command: python3 <skill>/scripts/task_sync.py --ide t3 --t3-snapshot <snapshot> --t3-timezone <IANA> --exclude-thread <self-id>.
 Before applying one proposal, recapture ONLY that target's complete read pages; no full list pagination is required. Reuse a public adapter read-normalization/recheck helper (same identity/activity/busy rules, captured list baseline retained) to compare fresh title/lifecycle/activity to the proposal and return ready/skipped/error plus the already-derived native request IDs. Include a concrete Python snippet in SKILL.md for this read-only helper so an agent never hand-reimplements normalization/hash logic. If the current title/activity/lifecycle differs, skip; malformed/incomplete fresh data aborts. The helper performs no native calls. The agent then calls t3_thread_update, reads back separately, records verified old/new/command/sequence locally, and conditionally restores wording using the distinct undo key. Never call a failed/error proposal an apply.
 No new suite, registry, RPC/auth client, daemon, scheduler, deployment or automated bulk writer. Phase 0 artifacts remain immutable; Phase 1 manual probes may be retained in its own TESTS-RESULTS folder.
+
+## Plan QA approval
+Neon high r2 Approved a3789a31 with no remaining blockers. Receipt: relay-system/2026-11-29/gh1712-plan-neon-r2.md. Implementation watch-items: validate numeric Unix captured_at then convert to aware UTC ISO at the existing preview seam; wrap ZoneInfo errors for direct callers; reject unknown/unselected snapshot reads. No production code was written before approval.
