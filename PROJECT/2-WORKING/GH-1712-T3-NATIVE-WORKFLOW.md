@@ -2,7 +2,7 @@
 gh_issue: 1712
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1712
 title: T3 native snapshot workflow
-status: Phase 1 — implemented; final QA pending
+status: Phase 1 — QA approved; qualification pending
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -18,7 +18,7 @@ phases: 1
 ## Status
 | What was just completed | What's next |
 |---|---|
-| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Terra medium implementation integrated; manual native/CLI checks and one-thread actual sidebar smoke passed. Neon high final QA and disposable qualification next. |
+| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Terra medium implementation integrated; manual native/CLI checks and one-thread actual sidebar smoke passed. Neon high final QA r2 Approved 106a4bd1; disposable qualification and stacked PR next. |
 
 ## Scope and stack
 Parent project #1272; prerequisite PR #1709 at 5cac0f2d5f395790157a97b06e47bf7b8f0ca591.
@@ -94,3 +94,6 @@ Terra medium delivered adapter fa94e815e and CLI/skill 83bb0ce9e, integrated as 
 
 ## Final QA r1 dispositions
 Neon r1 requested changes at 4d4b4bc8; receipt relay-system/2026-11-29/gh1712-final-neon-r1.md. All concrete findings accepted: validate busy/excluded page data before skipping and reject ignored extra pages; bind explicit native request environments to the snapshot/proposal; validate latest-run timestamps on every page, required item type, list collection and integer cursor types; reject abbreviated unsupported CLI options; remove unused import. Skill now specifies request/response page-envelope lists inline, fresh-page input and skipped/error behavior, explicit native rename action, and no repo-only dependency for operation. Twelve exact raw-data repros were witnessed RED before changes in qa-r1-before.txt, then passed in qa-r2-pass.txt. The same CLI missing-latest-run falsifier still exits 1 in qa-r2-red.txt and unchanged Phase 0 checks pass in qa-r2-phase0.txt. Provenance retained. Round 2 independent QA pending.
+
+## Final QA approval
+Neon high r2 Approved 106a4bd1385df9da081d6afecdea508dc810d923; receipt relay-system/2026-11-29/gh1712-final-neon-r2.md. All r1 findings resolved; independent focused replays and 21 adversarial checks passed. No production changes follow that approval. Disposable full-clone qualification is next. Lessons verdict: NO_ENTRY — native cursor compatibility and bounded smoke findings remain local project guidance; insufficient repeated operational evidence for a new general lesson.
