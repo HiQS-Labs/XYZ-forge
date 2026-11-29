@@ -18,8 +18,8 @@ phases: 1
 
 | What was just completed | What's next |
 | --- | --- |
-| Intake, rating and initial review completed | Verify the revised plan with Kimi K3 |
-| Reproduced the adapter failures on the integration base | Implement after plan approval |
+| Kimi K3 approved the plan on `7b66b4896ed8` | Final QA on the code and verification evidence |
+| Implemented the handbook and runtime changes, including receipt-backed branch preservation | Qualify and publish a ready PR after final approval |
 
 ## Scope and decision
 
@@ -36,7 +36,9 @@ is ambiguous, reusing a spent token, and hiding required attempt accounting from
 
 The prior-art scan and live issue/PR inspection found distinct work. #1673 is checkpoint reservation,
 #1702 changes ordinary retry ordering, #1707 changes merge-cleanup dry-run, and #1708 changes dry-run
-admission and isolates its own adapter setup. #1696 and #1697 cover lock-reclaim and remote-rewrite
+admission and isolates its own adapter setup. #1702 and #1707 landed while this task was in flight. The handbook reflects #1702's landed
+ordering, and neither fix is implemented here. A local merge-tree check against the pinned #1708
+head found no conflict in the initial implementation. #1696 and #1697 cover lock-reclaim and remote-rewrite
 hardening. Closed #1233 documents preservation of crash leftovers and fresh clone selection.
 Merged #1669, #1672 and #1628 address stale evidence, receipt publication and holds respectively.
 Merged #1417 established a required gate-accounting admission boundary. The source at the pinned
@@ -77,8 +79,11 @@ Pinned integration base, disposable full clone with unchanged identity bracket:
   M0 passed and N0 failed to produce its synthetic attestation. The nested Marathon path
   reserves and exports its own lane context, superseding the ambient input; the standalone
   N0 call has no reservation. Scope the fixture change to N0.
-- `XYZ_HARNESS="$PWD" bash test/gh280-jog-marathon-adapter.sh` reproduced the Run C C1
-  failure on the base (`FAIL: C1 approved run exit=4`). The root-installed fixture uses
+- Running the suite with a valid ambient `XYZ_HARNESS` reproduced Run C's
+  `FAIL: C1 approved run exit=4`. The first run moved its disposable checkout's HEAD.
+  An isolated repeat supplied a distinct disposable harness, confirmed that the suite
+  checkout's identity stayed stable, and observed the write in the ambient harness.
+  The root-installed fixture uses
   the canonical `harness_home()` default, which prefers a valid ambient root over its own
   non-vendored location. The post-change control will pass that same parent value through
   the driver's actual scrub boundary and re-run the fixture with that resulting environment.
@@ -105,6 +110,9 @@ Pinned integration base, disposable full clone with unchanged identity bracket:
    sequence, without altering the phase/lane attempt key or rewriting historical records.
    Check the named root and execution identity, live ownership refusal, and the repeated
    invocation result; smoke lost-result retry and a preserved adjacent recovery path.
+   The existing K4 check caught a regression from unconditional alignment. Keep the current
+   non-integration lane branch when a prior receipt identifies both the clone and that branch.
+   Receiptless rebuilds still use alignment before admission.
 3. Extend the existing gate scrub classification for harness selection; keep the locked
    outer accounting context visible through admission. In the already-shipped adapter
    suite scope the N0 synthetic attestation to its own environment. Smoke the inherited
@@ -115,6 +123,12 @@ Pinned integration base, disposable full clone with unchanged identity bracket:
    final QA on the exact code and test commit. Run the classified pre-push route on that
    approved commit from a separate gate clone, verify the ready PR and retire eligible
    checkouts through the targeted procedure.
+
+## Verification receipts
+
+[Disposable-clone controls and smoke evidence](../../TESTS-RESULTS/2026-11-29+GH-1710/SUMMARY.md)
+record the interrupted and receipt-backed rebuilds, the inherited gate environment, and the
+handbook's classification and fast-forward procedures.
 
 ## QA gates
 
