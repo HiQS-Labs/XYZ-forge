@@ -33,6 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 # Ensure utils/py is in sys.path
@@ -1734,24 +1735,32 @@ class JogSupervisorLock:
     def __init__(self, root, conservative=False):
         self.root = root
         self.lock_dir, self.lock_label = driver_lock_path(root)
+        self.pid_file = os.path.join(self.lock_dir, "pid")
         self.acquired = False
         self.conservative = conservative
 
-    def acquire(self):
-        # GH-1671: Fence Jog's initialization and stale takeover on the stable parent
-        # inode. The PID directory can be empty or replaced during this interval.
+    @contextmanager
+    def _owner_fence(self, *, nonblocking=False):
+        # GH-1671: Fence Jog's publication, stale takeover and removal on the stable
+        # parent inode. The PID directory can be empty or replaced during these steps.
         # Keep its format for standalone drivers, which do not take this advisory lock.
         parent = os.path.dirname(self.lock_dir) or os.curdir
+        fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
-            fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
             try:
-                try:
-                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError as exc:
-                    raise ContractError(f"driver lock owner is initializing: {self.lock_label}") from exc
+                fcntl.flock(fd, fcntl.LOCK_EX | (fcntl.LOCK_NB if nonblocking else 0))
+            except BlockingIOError as exc:
+                if not nonblocking:
+                    raise
+                raise ContractError(f"driver lock owner is initializing or releasing: {self.lock_label}") from exc
+            yield
+        finally:
+            os.close(fd)
+
+    def acquire(self):
+        try:
+            with self._owner_fence(nonblocking=True):
                 self._publish_owner()
-            finally:
-                os.close(fd)
         except OSError as exc:
             print(f"jog: could not acquire relay-driver.lock: {exc}", file=sys.stderr)
             sys.exit(4)
@@ -1764,15 +1773,31 @@ class JogSupervisorLock:
             os.mkdir(self.lock_dir)
         except FileExistsError:
             holder = ""
-            pid_file = os.path.join(self.lock_dir, "pid")
-            if os.path.isfile(pid_file):
+            if os.path.isfile(self.pid_file):
                 try:
-                    with open(pid_file, "r") as f:
+                    with open(self.pid_file, "r") as f:
                         holder = f.read().strip()
                 except Exception:
                     pass
 
-            if self.conservative and (not holder.isdigit() or int(holder) <= 0):
+            pid = 0
+            if holder.isascii() and holder.isdecimal():
+                try:
+                    pid = int(holder)
+                except ValueError:
+                    pass  # A digit string can exceed Python's integer conversion limit.
+            is_running = bool(pid)
+            if pid:
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    is_running = False
+                except OverflowError:
+                    pid = 0
+                    is_running = False
+                except PermissionError:
+                    pass  # A live process may belong to a different user.
+            if self.conservative and not pid:
                 raise ContractError(f"driver lock owner is unknown or initializing: {self.lock_label}")
             # GH-1653: an owner-less lock this young is another entry between mkdir and its PID
             # write, not an abandoned one; older empty locks are still reclaimed as stale.
@@ -1783,14 +1808,6 @@ class JogSupervisorLock:
                     initializing = False
                 if initializing:
                     raise ContractError(f"driver lock owner is initializing: {self.lock_label}")
-            is_running = False
-            if holder and holder.isdigit():
-                try:
-                    os.kill(int(holder), 0)
-                    is_running = True
-                except OSError:
-                    pass
-
             if is_running:
                 print(
                     f"jog: another driver is active in this repo (pid {holder}, lock: {self.lock_label}).\n"
@@ -1807,20 +1824,24 @@ class JogSupervisorLock:
             os.mkdir(self.lock_dir)
 
         try:
-            with open(os.path.join(self.lock_dir, "pid"), "w") as f:
+            with open(self.pid_file, "w") as f:
                 f.write(f"{os.getpid()}\n")
-        except OSError:
+        except BaseException:
             shutil.rmtree(self.lock_dir, ignore_errors=True)
             raise
 
     def release(self):
         if self.acquired:
             try:
-                if os.path.exists(self.lock_dir):
-                    shutil.rmtree(self.lock_dir)
-            except Exception:
+                with self._owner_fence():
+                    with open(self.pid_file, "r") as f:
+                        holder = f.read().strip()
+                    if holder == str(os.getpid()):
+                        shutil.rmtree(self.lock_dir)
+            except (OSError, UnicodeError):
                 pass
-            self.acquired = False
+            finally:
+                self.acquired = False
 
 
 def lint_probe(root, probe_cmd):
