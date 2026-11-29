@@ -191,4 +191,13 @@ Not a GraphQL-only match (which would misclassify transferred issues like #506/#
 
 relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-29T20:23:29Z
+task: RELAY-gh1716-plan-agy
+reviewer: agy
+status: Approved
+reviewed-head: 65fbe69ff48ea66778041bc8c940c4045a950288
+added-range: 24846+6938
+added-sha256: 98b8004b7d6f397c446a3ca561909ddb8cc9aa5603eb6e37814a3b17507679e2
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
