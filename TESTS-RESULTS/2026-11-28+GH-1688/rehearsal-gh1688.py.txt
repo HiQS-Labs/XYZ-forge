@@ -28,6 +28,7 @@ REV, SOURCE, WORK = sys.argv[1], sys.argv[2], Path(sys.argv[3]).resolve()
 ENV = {**os.environ, "XYZ_WORK_CONNECTORS": "0", "GIT_TERMINAL_PROMPT": "0"}
 WORK_ROWS, HOLD_ROWS = (9001, 9002), (9003, 9004)   # admission order: work first, holds last
 OTHER_ROW = 9005                                      # another session's disjoint queue write
+SENTINEL = 9006                                       # pending row that retry/bump position is measured against
 RESULTS = []
 
 PRELUDE = """
@@ -178,8 +179,12 @@ def r1():
 
 def r2(fx):
     # Between wakes the run owner edits the queue: retry (attempts kept), then bump to the head.
+    # A pending sentinel makes a lost or no-op bump visible: retry re-queues 9001 behind it, only bump moves it ahead.
+    fx.app(fx.primary, "jog", "add", str(SENTINEL))
     fx.app(fx.primary, "jog", "retry", "9001")
+    after_retry = queue(fx.primary / "releases.db")
     fx.app(fx.primary, "jog", "bump", "9001")
+    after_bump = queue(fx.primary / "releases.db")
     rc_dirty, out_dirty = fx.begin_only()
     refused_dirty = rc_dirty != 0 and "checkpoint refuses pre-existing ledger changes without an active journal" in out_dirty
     fx.owner_publish(fx.primary, "run owner: between-wake retry + bump")
@@ -199,9 +204,13 @@ def r2(fx):
            and got["9001"][1:3] == ["parked", 2] and got["9001"][3] == "second wake park"
            and got["9002"][1:3] == ["completed", 1] and got["9003"][1:3] == ["parked", 0]
            and str(OTHER_ROW) in got and between["9001"][1:3] == ["pending", 1] and between["9001"][0] == 1
+           and after_retry["9001"][0] == 2 and after_retry[str(SENTINEL)][0] == 1
+           and after_bump["9001"][0] == 1 and after_bump[str(SENTINEL)][0] == 2
+           and got["9001"][0] == 1 and got[str(SENTINEL)][0] == 2
            and fx.check_clean(land),
            uncommitted_between_wake_edit_refused=refused_dirty, refusal=out_dirty[-160:],
-           rows_after_owner_publish=between, wake2_out=out[-260:], landing_rows=got,
+           position_9001_after_retry=after_retry["9001"][0], position_9001_after_bump=after_bump["9001"][0],
+           sentinel_position_after_bump=after_bump[str(SENTINEL)][0], rows_after_owner_publish=between, wake2_out=out[-260:], landing_rows=got,
            landing_equals_primary=got == local, landing_check_clean=fx.check_clean(land))
 
 
