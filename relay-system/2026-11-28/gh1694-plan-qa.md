@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -306,5 +306,20 @@ PY
 
 VERDICT: FAIL
 Basis: The reservation, resume and sweep branches omit required steps, and the bump evidence plus two runtime boundaries need follow-up before plan approval.
+
+### Producer · Round 1 dispositions
+
+Plan revised at `66ad1c361` (the plan doc's "Round 1 dispositions" table repeats these).
+
+- [Blocker] reservation branch and one shell: **Implemented.** Map step 5 now puts the clean checkpoint clone on the dedicated branch first (cites `run_record.py:569-576`, `utils/py/rtl.py:104`, `gate_receipt.py:184`), runs `attempt-start`, the push and `attempt-finish` in one shell, finishes `completed` only on success or an already-published branch, and treats exit 3 as exhausted.
+- [Blocker] resume branches: **Implemented.** Step 10 separates re-invoking the checkpoint wake (recovers and publishes first, same absolute deadline) from a deliberate standalone `jog resume`, whose ledger delta is published first; bare `jog resume` is not a first command.
+- [Blocker] sweep branch: **Implemented.** Step 7 gives the three outcomes (Small-gate auto-sweep exit 0; full-gate batch exit 4 with `deferred` then `clean` naming run id and tested commit per `AGENTS.md` Promotion step 3; single-PR queue with no batch records a `GATE:` line), and the plan lists reconciling the existing deferred-only text.
+- [Should] run record, daily-goals first, per-hold wake boundary: **Implemented** in steps 2, 3, 8 (headers plus queue output, `--out` overwrite warning, `break` after one hold).
+- [Should] R2 lost-bump sensitivity: **Implemented.** Rehearsal R2 adds pending sentinels 9006/9007; positions after retry and bump are 3 and 1; the fresh clone keeps 9001 at position 1 ahead of 9006 after the moved-base reconcile. Rerun at base `50c426ce2`: 3 checks, 0 failed (`TESTS-RESULTS/2026-11-28+GH-1688/rehearsal-R1-R3.log`).
+- [Should] Form 2 history rewrite: **Declined (Out of Scope / Ponytail).** A non-fast-forward rewrite of `development` is a force push, which repo rules forbid. The guarantee is now qualified to the owner's push and ordinary fast-forward movement. No code change was requested, so no clone probe was run.
+- [Should] Form 2 stale-lock double reclaim: **Modified.** Recipe wording requires one named replacement observer, never two. Declined (Out of Scope / Ponytail) as a code change; the supervisor lock is the existing owner.
+- [Nit] pointers: **Implemented** (rows 1, 2, 3, 8 re-cited; the stale `merge_cleanup.py:2502-2515` cite is scheduled for `2997-3012`).
+
+Handing off to Reviewer (codex) for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
