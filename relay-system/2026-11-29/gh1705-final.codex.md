@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -99,5 +99,21 @@ Grade commensurate complexity and the stated requirements, no speculative machin
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: PASS
+Basis: Ship this bounded documentation correction. The existing writer supports the documented repair; source verification, snapshot permission semantics and scoped operator authorization remain intact. Approval covers documentation QA, not final qualification or deployment.
+swept file: yes
+
+- [Pass] Read both documentation files completely, including existing recovery/migration guidance. `skills/3-weekly/skills-army-hq/scripts/intake.py:800-827` checks name/source identity and non-overlap, distinguishes RECORD from COPY, returns Unchanged only for matching recorded source/digest, and preserves prerequisites. `intake.py:618-626` uses the existing transaction; `intake.py:864-866` excludes receipt-only updates from the commit path. This supports `references/recovery.md:20-33` (paths relative to `skills/3-weekly/skills-army-hq/`).
+- [Pass] Permission semantics and approval boundaries are preserved: `scripts/intake.py:147-199` hashes modes, entries, bytes and link targets; `references/recovery.md:35-42` rejects byte-only sufficiency and requires separate authorization for COPY. `SKILL.md:40-43` still requires source repository, branch, clean state, intended revision and whole-folder verification; `SKILL.md:170-176` retains normal-operation authorization and explicit exceptions.
+- [Pass] Seeded evidence, rather than a new execution this turn: `TESTS-RESULTS/2026-11-29+GH-1705/smoke.md` records valid stale-digest repair, unchanged payload/backup inventory, Unchanged rerun, and mode-0600 COPY control; `smoke.json` and `provenance.jsonl` retain the result and candidate identity. The invalid initial digest is disclosed. The recorded base false “no supported” claim is contradicted by that successful existing CLI operation; no new decision gate needs a red control.
+- [Pass] `PROJECT/2-WORKING/GH-1705-RECEIPT-REPAIR-DOCS.md` explicitly bounds the change to documentation, records rating rationale and unknown recurrence, and justifies skipping plan QA for an existing local writer while requiring final QA. That is proportionate; no new tests or machinery are warranted.
+- [Nit] Existing broad summaries still describe all updates as copying/committing (`SKILL.md:72-74,87-88`) and creating backups (`references/recovery.md`, “Updates and removals create verified ... archives”). Optionally qualify these as payload-changing updates, with a pointer to receipt-only repair. The new specific recipe clearly states the exception, so this does not block approval. No other pre-existing defect found in the two-file sweep.
+
+Limits: no Git command, runtime fixture, suite or phase gate executed. The user forbids Git here, so origin/development comparison was not independently performed; the base contrast relies on seeded evidence. No configured post-turn gate is assumed. Final qualification remains the Producer's delivery work.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
