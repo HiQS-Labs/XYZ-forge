@@ -1,25 +1,29 @@
 # GH-1714 evidence: the router files records under "Not queued", and each run can save replayable inputs
 
-Base `b82a45bd5`. Manual checks only; no new suite (GH-831). The raw captures stay in scratch, because they hold issue and pull-request bodies and comments. This folder holds the receipts, redacted for the owner login and machine paths, and the hashes of the captures.
+Code revision `66cf70616`, on base `b82a45bd5`. Manual checks only; no new suite (GH-831). The raw captures stay in scratch, because they hold issue and pull-request bodies and comments. This folder holds the receipts, redacted for the owner login and machine paths, the hashes of the captures, and the scripts that produced them. `a1-a6.txt` is the full output of one run of `gh1714_evidence.py`.
 
-| Check | What it observes | Result | Receipt |
+| Check | What it observes | Result | Where |
 |---|---|---|---|
-| A1 | Base router against candidate on the frozen 2026-11-19 inputs, committed arguments | Byte-identical. The same eight historical titles match "Not queued" in both. The base already differs from the committed 2026-11-19 replay, which is historical evidence only. | `a1-a2.txt` |
-| A2 | Two live runs with `--save-inputs`, then a replay from each capture | Unscoped: four files, replay identical. Scoped with `--daily-goals 1695`: six files, a lookup log of two entries, replay identical. The repository is untouched. | `a1-a2.txt`, `capture-hashes.json` |
-| A3 | Which issue IDs move, base against candidate | Exactly the nine record issues move from "Needs the operator" to "Not queued", on the live capture and on a synthetic bundle. Every other line is unchanged. | `a3-a6.txt` |
-| A4 | Red controls | Six work titles stay parked. A hold beats the record rule. One record turned into a work title moves eight, not nine. Five refusals come before any fetch or write. One lookup removed from the log breaks the replay. The mixed-lookup and changed-state fixtures replay identically with the log and differ with one row per number. | `a3-a6.txt` |
-| A5 | `test/gh280-jog-marathon-adapter.sh`, the existing suite that copies the router, in a disposable clone | see `suites-and-gate.log` | `suites-and-gate.log` |
-| A6 | Smoke | The scoped version-1 run record built from the captured queue validates, exit 0. The documented resume line is unchanged. | `a3-a6.txt` |
+| A1 | Base router against candidate on the frozen 2026-11-19 inputs, committed arguments | Byte-identical. The same eight historical titles match "Not queued" in both. The base already differs from the committed 2026-11-19 replay, which is historical evidence only. | `a1-a6.txt` |
+| A2 | Two live runs with `--save-inputs`, then a replay from each capture | Unscoped: four files, replay identical. Scoped with `--daily-goals 1695`: six files, a lookup log of two entries, replay identical. The repository is untouched. | `a1-a6.txt`, `capture-hashes.json` |
+| A3 | Which issue IDs move, base against candidate | Exactly the nine record issues move from "Needs the operator" to "Not queued", on the live capture and on a synthetic bundle. Each was `unclassified` before. The rest of both outputs is identical, and the same comparison detects one altered queue line. | `a1-a6.txt` |
+| A4 | Red controls, thirteen of them | Six work titles stay parked. A hold beats the record rule. One record turned into a work title moves eight, not nine. Six refusals come before any fetch or write. One lookup removed from the log breaks the replay. Two scripted fixtures replay identically with the log and differ with one row per number. A reversed log and a step-swapped log are refused without a queue. A capture folder that appears mid-run is kept byte for byte. | `a1-a6.txt` |
+| A5 | `test/gh280-jog-marathon-adapter.sh`, the existing suite that copies the router, in a disposable clone, on `7e9c65484` | 262 pass, 0 fail. `ci-local.sh --fast`: all steps passed; PDDA no errors. Clone identity unchanged. | `suites-and-gate.log` |
+| A6 | Smoke | The scoped version-1 run record built from the captured queue validates with `--require-landing-clone`, exit 0. The documented resume line is unchanged. | `a1-a6.txt` |
 
 ## The nine that move
 
-#1609, #1610 and #1611 (daily ledgers), #1657 (an engineering batch), #1658 and #1659 (Run A and Run B), #1695 (Run C), #1634 (a merge-sequence record) and #1616 (the fix-candidates list). The exact figure is the router's own replay, not a title match.
+#1609, #1610 and #1611 (daily ledgers), #1657 (an engineering batch), #1658 and #1659 (Run A and Run B), #1695 (Run C), #1634 (a merge-sequence record) and #1616 (the fix-candidates list). The exact figure is the router's own replay. The "moved" set is taken from the leading number of each parked line only, because titles quote other issue numbers.
 
 ## How the capture works
 
-`--save-inputs <folder>` writes, once, after a live run's last fetch: `pr_minder.json`, `pr_meta.json` and `issues.json` as fetched, `replay.json` with the arguments and the ready replay command, and, when a daily-goals issue scoped the run, `daily_goals.json` and `lookups.json`. The lookup log keeps every extra issue lookup in call order, with the row returned or null for a failure. `--lookups-json` hands each row back at the step that asked for it, so the replay follows the live code path with the live results.
+`--save-inputs <folder>` writes, once, after a live run's last fetch: `pr_minder.json`, `pr_meta.json` and `issues.json` as fetched, and `replay.json` with the arguments and the ready replay command. When a daily-goals issue scoped the run it also writes `daily_goals.json` and `lookups.json`. The lookup log keeps every extra issue lookup in call order, with its step, its number and the row returned, or null for a failure.
 
-It is refused before any fetch or write with a replay flag, on a non-empty folder, and when `--out` is the capture folder or lies inside it.
+The files are written to a `.partial` folder beside the target and renamed into place in one step. A folder that appears after the preflight is kept, not overwritten.
+
+`--lookups-json` hands each logged row back at the step that asked for it. A log that is out of step, or has unused entries when the run ends, is refused without a queue.
+
+Refused before any fetch or write: with a replay flag; on a non-empty folder; when a stale `.partial` folder is there; when `--out` is the capture folder or lies inside it. `--lookups-json` is refused in a live run.
 
 ## Recorded limit
 
@@ -27,6 +31,12 @@ A record whose title carries a file extension, or a `documentation` or `bug` lab
 
 ## Review state
 
-Plan review: three rounds on the relay with Codex, each asking for changes; an Agy consult rated revision 2 ready with small guardrails; a GLM-5.3-Flash read agreed with the first round. The third round reached the cap with one blocker open. The agent's override at the cap is recorded on #1714: the open finding was folded into the build as the ordered lookup log, and A4's two scripted fixtures are the proof.
+**Plan review.** Three rounds on the relay with Codex, each asking for changes. An Agy consult rated revision 2 ready with small guardrails, and a GLM-5.3-Flash read agreed with the first round. The third round reached the cap with one blocker open. The agent's override at the cap is recorded on #1714: the open finding was folded into the build as the ordered lookup log, and A4's two scripted fixtures are the proof.
 
-Final review: pending.
+**Final review, round 1.** Codex and Agy, independently, asked for the same changes: the replay matched a logged lookup by number only; two scripted controls had passed on a crash; the suite receipt was missing; and the privacy log was a stale one from another issue. All were corrected. The evidence script was rewritten with stricter assertions, and every check was re-run on the code revision above.
+
+**Corrections made along the way, for the record.** The first evidence run counted issue numbers quoted inside titles as parked issues, and looked for clean pull requests on bullet lines only. Both were faults in the checks; the router behaved correctly. A redaction command of mine also rewrote 46 unrelated older records on this branch before commit; they were restored, and the branch changes only this lane's files.
+
+Privacy: `gh1714_privacy_scan.py` scans every file the branch publishes. 0 hits; two matches in the reviewers' own text are recorded as reviewed in `privacy-scan.log`.
+
+Final review, round 2: pending.

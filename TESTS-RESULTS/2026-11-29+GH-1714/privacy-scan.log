@@ -1,0 +1,6 @@
+GH-1714 privacy scan 2026-11-29T20:46:33+00:00
+files scanned: 24 (every file this branch changes against origin/development, plus uncommitted files). Not scanned: this log.
+patterns: a key, a home or scratch path prefix, two private repository names, the owner's GitHub login, and one personal name read from a public issue title (not printed).
+hits: 0 []
+planted control (a scratch path and a key string in a scratch copy): 2 of 2 caught
+reviewed and accepted (2): relay-system/2026-11-29/gh1714-final-qa-agy/gh1714-final-qa-agy.agy.md -> the words 'home/scratch' in the reviewer's prose; relay-system/2026-11-29/gh1714-final-qa.md -> a relative scratch probe path inside the reviewer's text
