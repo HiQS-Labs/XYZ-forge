@@ -1,5 +1,5 @@
 # Marathon Phase gh-1684-jog-dry-run-honesty
-STATUS: Open
+STATUS: Approved
 NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1684-JOG-DRY-RUN-HONESTY-TURN-2 builder=codex reviewer=agy round-cap=9 -->
@@ -171,3 +171,28 @@ What looks solid:
 - Verification: the same scratch probe exercised `jog_run_main` with a valid packet, a real SQLite queue, and stubbed Git, GitHub, and preflight. Before the fix, stale and offline both diffed the cached ref and returned 0. After the fix, both returned 2 before preflight. The stale report named `src/feature.js`, the offline report named the failed fetch, and the held row returned 2 before any fetch. Fresh and bare previews returned 0. The database was byte-identical and no execution state appeared in any case. Python AST parsing and adapter Bash syntax checks passed.
 
 unverified: `bash test/gh280-jog-marathon-adapter.sh` (including G9, G12/G13 and nested C1) — reserved for the harness gate.
+
+### Round 4 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+Re-reviewed all three artifact files in full (`utils/py/jog_run.py` 1–3521, `test/gh280-jog-marathon-adapter.sh` 1–1751, `test/_setup.sh` 1–177), checked `PROJECT/2-WORKING/GH-1684-JOG-DRY-RUN-HONESTY.md` acceptance criteria and `fix_probes`, and grepped `test/`, `utils/`, and `skills/` for any source-text pins on the updated dry-run disclaimer (none found).
+
+Verification (non-mutating, `$TMPDIR="$PWD/.relay-scratch/tmp"`, `PYTHONDONTWRITEBYTECODE=1`):
+- `bash -n test/gh280-jog-marathon-adapter.sh` (exit 0) and `bash -n test/_setup.sh` (exit 0).
+- `ast.parse` on `utils/py/jog_run.py` and P1–P3 static tripwire assertions (exit 0).
+- Functional probe calling `jog_run.jog_run_main` against a real SQLite `releases.db` with stubbed Git/GitHub/preflight (exit 0):
+  - Case 1 (held row): exits `2`, prints `hold: issue label status:held`, 0 fetches, 0 preflights.
+  - Case 2 (unreachable remote): exits `2`, prints `stale-check-unavailable: fetch failed`, 1 fetch, 0 preflights.
+  - Case 3 (remote-only stale change on `origin/main` with cached ref at `A`, remote at `B`): FIRST invocation exits `2`, prints `stale-evidence: cited paths changed since prepared_commit aaaaaaaaaaaa (target.ref origin/main at bbbbbbbbbbbb) in PROJECT/2-WORKING/GH-901-FIXTURE.md: src/feature.js`, 1 fetch, 0 preflights.
+  - Case 4 (bare `--dry-run` without `--target-root`): exits `0`, hermetic (0 fetches, 0 preflights).
+  - Case 5 (multi-row queue: stale 2-WORKING + held 1-INBOX + fresh 2-WORKING): prints all three in order, exits `2`, `releases.db` SHA-256 unchanged.
+  - Case 6 (fresh row only): exits `0`, prints `preflight: ready (exit 0)`, `releases.db` SHA-256 unchanged.
+
+Round 2 Finding 1 resolution:
+- `refresh_refs` kwarg removed from `stale_evidence_refusal` (`utils/py/jog_run.py:1904`); target-aware `--dry-run` (`utils/py/jog_run.py:3222-3224`) now shares live admission's fetch and stale-evidence check (`utils/py/jog_run.py:3344-3345`).
+- `test/gh280-jog-marathon-adapter.sh` removes the temporary broken-remote override in G9 (`lines 951-971`) and adds G13/G12 dry-run assertions (`lines 1034-1072`) verifying fail-closed fetch refusal, first-call remote-only stale detection with `src/feature.js`, zero DB/queue/attempt/execution mutation, and cached-ref restoration before live G12 admission.
+- Full-file sweep found no new or pre-existing blocking defects in `utils/py/jog_run.py`, `test/gh280-jog-marathon-adapter.sh`, or `test/_setup.sh`.
+
+**Verdict:** Approved
