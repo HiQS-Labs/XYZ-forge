@@ -322,8 +322,38 @@ def pull_upstream(repo_root, branch="development"):
         time.sleep(wait)
 
 
+def _rest_confirms_issue_missing(repo_root, issue_num):
+    """Disambiguate the GraphQL miss from transfers and inaccessible issues."""
+    # gh api and gh issue view share the current repository or GH_REPO.
+    issue_api = "repos/{owner}/{repo}/issues"
+    try:
+        result = subprocess.run(
+            ["gh", "api", f"{issue_api}/{issue_num}"],
+            cwd=repo_root, capture_output=True, text=True, check=False,
+        )
+        if result.returncode != 1:
+            return False
+        error = json.loads(result.stdout)
+        if not isinstance(error, dict):
+            return False
+        status_and_message = (error.get("status"), error.get("message"))
+        if status_and_message == ("410", "This issue was deleted"):
+            return True
+        if status_and_message != ("404", "Not Found"):
+            return False
+
+        # GitHub can mask missing permissions as 404. Check issue access in the same repo.
+        listing = subprocess.run(
+            ["gh", "api", f"{issue_api}?per_page=1", "--jq", "type"],
+            cwd=repo_root, capture_output=True, text=True, check=False,
+        )
+        return listing.returncode == 0 and listing.stdout.strip() == "array"
+    except (OSError, ValueError):
+        return False
+
+
 def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
-    """Linked issue state, or None when unknowable (GH-202).
+    """Linked issue state, NOT_FOUND for confirmed absence, or None for legacy offline input.
 
     None means PROMOTE as before — backward-compatible for offline manifests that
     carry no issue list; only a positively-OPEN issue suppresses promotion.
@@ -346,7 +376,12 @@ def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
         die(f"gh issue view #{issue_num} could not run ({exc}); refusing to guess issue state — "
             f"fix gh access or pass --offline with an issues[] manifest", code=6)
     if r.returncode != 0:
-        die(f"gh issue view #{issue_num} failed (exit {r.returncode}): {r.stderr.strip()}; "
+        diagnostic = r.stderr.strip()
+        unresolved = f"GraphQL: Could not resolve to an issue or pull request with the number of {issue_num}. (repository.issue)"
+        if r.returncode == 1 and diagnostic == unresolved and _rest_confirms_issue_missing(repo_root, issue_num):
+            log(f"  Issue #{issue_num} is missing on GitHub — leaving issue artifacts untouched")
+            return "NOT_FOUND"
+        die(f"gh issue view #{issue_num} failed (exit {r.returncode}): {diagnostic}; "
             f"refusing to guess issue state — fix gh access or pass --offline with an issues[] manifest", code=6)
     try:
         import json as _json
@@ -2938,8 +2973,11 @@ def main():
                     if owner and owner[1] != (landing_kind, landing_id):
                         log(f"  GH-{issue_num} lifecycle belongs to newer PR #{owner[1][1]}; retaining this landing's qualification")
                         continue
-                    doc_path = find_active_doc_for_issue(repo_root, issue_num)
                     issue_state = fetch_issue_state(repo_root, issue_num, offline_manifest)
+                    if issue_state == "NOT_FOUND":
+                        reconciled_issues.discard(issue_num)
+                        continue
+                    doc_path = find_active_doc_for_issue(repo_root, issue_num)
                     fm = parse_doc_frontmatter(doc_path) if doc_path else {}
                     is_multiphase = (
                         fm.get("umbrella") in ("true", "1", "yes")
