@@ -2,7 +2,7 @@
 gh_issue: 1685
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1685
 title: "jog retry re-queues a row behind held rows, so held rows use up --max-tasks slots first"
-status: "captured 2026-11-29"
+status: Active
 created: 2026-11-29
 updated: 2026-11-29
 owner: Conveyor preparation (Flywheel Run C; ledger #1695)
