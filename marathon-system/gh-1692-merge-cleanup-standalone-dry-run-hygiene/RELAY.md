@@ -142,3 +142,13 @@ Reviewed all three artifact files in full (`skills/2-daily/merge-cleanup/scripts
 4. **Read-only probes & whole-file sweep:** Verified `ast.parse(..., feature_version=(3, 9))` passes on both edited Python files and the AST ordering assertions in `test/gh549-work-events.sh:622-655` still hold (`execute_pr_merge:2732 < landing_fast_forward:2749 < run_post_merge_reconcile:2757 < emit_pr_merged:2766 < commit_and_push_phase5_writes:2767`). No blocking or actionable pre-existing defects found in the swept files within scope. Runtime execution of `bash test/gh436-merge-cleanup.sh` is deferred to the harness gate.
 
 **Verdict:** Approved
+
+### Attestation · relay-drive — 2026-11-29T06:27:56Z
+task: MARATHON-GH-1692-MERGE-CLEANUP-STANDALONE-DRY-RUN-HYGIENE-TURN
+reviewer: agy
+status: Approved
+reviewed-head: 45276494fa5396e9568af8563376279023c2b240
+added-range: 12530+2668
+added-sha256: 24a3525c9fd1c9e71fa073edd9f55381ce197839cdf1f10f63048bec77aa92d6
+config-sha256: 6ae52d3d48d8cc375774babcc10a8548a8d8b952b5ea439a12a96f6844b4e54f
+gate-run: no
