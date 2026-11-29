@@ -1,18 +1,18 @@
 {
  "note": "sha256 prefixes of the live captures, which stay in scratch: they hold issue and PR bodies and comments",
- "as_of": "2026-11-29",
+ "tested_revision": "66cf70616",
  "unscoped": {
-  "issues.json": "fa3245ffe13fd400",
-  "pr_meta.json": "1bd8a3be1cc12ec8",
-  "pr_minder.json": "94b2c7ccb4539c7f",
+  "issues.json": "ab1363ab5736674f",
+  "pr_meta.json": "0fb464509948e3c7",
+  "pr_minder.json": "edac960e201b4564",
   "replay.json": "48207d2b4f46c2e9"
  },
  "scoped": {
   "daily_goals.json": "228a5882f19266a5",
-  "issues.json": "fa3245ffe13fd400",
+  "issues.json": "ab1363ab5736674f",
   "lookups.json": "b5e0f5317f9c2377",
-  "pr_meta.json": "1bd8a3be1cc12ec8",
-  "pr_minder.json": "af46578bd75102f8",
+  "pr_meta.json": "0fb464509948e3c7",
+  "pr_minder.json": "e6b863ef7aa433e9",
   "replay.json": "b0646c6b42401609"
  }
 }

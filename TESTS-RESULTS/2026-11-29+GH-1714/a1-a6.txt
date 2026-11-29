@@ -1,0 +1,79 @@
+GH-1714 evidence. Tested revision 66cf70616. The login and machine paths are redacted; captures stay in scratch.
+
+A1  base router against candidate on the frozen 2026-11-19 inputs, committed arguments
+    base rc=0, candidate rc=0; cmp: IDENTICAL; sha256 prefix of each output: 4c383133b71ae6ee 4c383133b71ae6ee
+    Not-queued matches among the 53 historical titles: base 8, candidate 8, same titles: True
+    base against the committed 2026-11-19 replay: cmp rc=1 (1 = differs; that file is historical evidence only)
+    A1 verdict: pass
+
+A2  live runs with --save-inputs, then a replay from each capture
+    unscoped: live rc=0; capture files 4: issues.json, pr_meta.json, pr_minder.json, replay.json; replay rc=0; cmp: IDENTICAL
+    scoped: live rc=0; capture files 6: daily_goals.json, issues.json, lookups.json, pr_meta.json, pr_minder.json, replay.json; replay rc=0; cmp: IDENTICAL
+    scoped: lookup log, in call order: selection #1692 -> row, selection #1684 -> row
+    repository untouched (HEAD, status, refs, FETCH_HEAD): True
+    A2 verdict: pass
+
+A3  which issue IDs move, base router against candidate
+    records still open in the live bundle: 9 of 9
+    live-bundle: moved 9: #1609, #1610, #1611, #1616, #1634, #1657, #1658, #1659, #1695
+      #1609 Flywheel arc daily ledger — 2026-11-26 — Prove admission
+      #1610 Flywheel arc daily ledger — 2026-11-27 — Prove continuation
+      #1611 Flywheel arc daily ledger — 2026-11-28 — Prove checkpoint recovery
+      #1616 High-value automation fix candidates
+      #1634 Merge sequence 2026-11-26: #1629, #1632, #1628
+      #1657 Flywheel arc — engineering batch — #1653, #1646, #1656, #1664 before the live runs
+      #1658 Flywheel arc — Run A — accounting, admission, resume and landing (OL-13/10/15/16/17)
+      #1659 Flywheel arc — Run B — raw-goal-to-delivery qualification with measured supervision (OL-18/19)
+      #1695 Flywheel arc — Day 6 — Run C: OL-13 / OL-16 / OL-17 live qualification on XYZ-forge
+    live-bundle: each moved line was 'unclassified' before: True; entered Not-queued: True; the rest of both outputs identical, and one altered queue line is detected by the same comparison: True; verdict: pass
+    synthetic-bundle: moved 9: #1609, #1610, #1611, #1616, #1634, #1657, #1658, #1659, #1695
+      #1609 Flywheel arc daily ledger — 2026-11-26 — Prove admission
+      #1610 Flywheel arc daily ledger — 2026-11-27 — Prove continuation
+      #1611 Flywheel arc daily ledger — 2026-11-28 — Prove checkpoint recovery
+      #1616 High-value automation fix candidates
+      #1634 Merge sequence 2026-11-26: #1629, #1632, #1628
+      #1657 Flywheel arc — engineering batch — #1653, #1646, #1656, #1664 before the live runs
+      #1658 Flywheel arc — Run A — accounting, admission, resume and landing (OL-13/10/15/16/17)
+      #1659 Flywheel arc — Run B — raw-goal-to-delivery qualification with measured supervision (OL-18/19)
+      #1695 Flywheel arc — Day 6 — Run C: OL-13 / OL-16 / OL-17 live qualification on XYZ-forge
+    synthetic-bundle: each moved line was 'unclassified' before: True; entered Not-queued: True; the rest of both outputs identical, and one altered queue line is detected by the same comparison: True; verdict: pass
+    A3 verdict: live pass; synthetic pass
+
+A4  red controls
+    six work titles: parked unclassified: 6 of 6; filed Not queued: none; verdict: pass
+    the same ledger title twice: with a hold, #9511 is parked, reason 'held (body HELD: marker)'; without, #9512 is in Not queued: True; verdict: pass
+    one record title changed into a work title: 8 move (the other eight); that one stays parked unclassified: True; verdict: pass
+    capture refusals, each before any fetch or write (message; refused and wrote nothing):
+      with a replay flag:  build_queue: --save-inputs is for a live run; an offline replay already has saved inputs [True]
+      non-empty folder:    build_queue: --save-inputs <scratch>/ref-nonempty is not a ne [True]
+      --out is the folder: build_queue: --out must not be the --save-inputs folder or lie inside it [True]
+      --out inside it:     build_queue: --out must not be the --save-inputs folder or lie inside it [True]
+      --lookups-json live: build_queue: --lookups-json applies to an offline replay only [True]
+      stale .partial:      build_queue: <scratch>/ref-stale.partial is in the way; remov [True]
+    one lookup removed from the scoped capture's log (selection #1684): replay rc=1, no queue written, the message names that step and number: True; verdict: pass
+    scripted runs (live reads stubbed in-process; each replay is the real command line):
+      mixed lookups (a failed lookup, then a success for the same target): live keeps 2 pull requests parked; replay with the log: rc=0, identical: True
+      with one row per number: rc=0, both pull requests print CLEAN: True; the two entries reversed: rc=1, no queue written, refused: True; verdicts: pass, pass
+      changed state (selection sees CLOSED, safety sees OPEN and held): live has no issue line for #903: True; replay with the log: rc=0, identical: True
+      with one row per number: rc=0, #903 gains a held issue line: True; the two entries swapped across steps: rc=1, no queue written, refused: True; verdicts: pass, pass
+      a folder that appears after the preflight: run rc=1, no queue written: True, the first file is kept byte for byte and alone: True; verdict: pass
+
+A6  smoke
+    the scoped version-1 run record built from the captured queue: run_record.py validate --require-landing-clone rc=0; the documented resume line is unchanged: True; verdict: pass
+
+VERDICTS
+    pass   A1 nothing else moved
+    pass   A2 the capture replays
+    pass   A3 live bundle
+    pass   A3 synthetic bundle
+    pass   A4 work titles stay parked
+    pass   A4 hold beats the record rule
+    pass   A4 mutation
+    pass   A4 capture refusals
+    pass   A4 capture completeness
+    pass   A4 mixed lookups
+    pass   A4 a reversed log is refused
+    pass   A4 changed state between lookups
+    pass   A4 a step-swapped log is refused
+    pass   A4 a capture folder that appears mid-run is kept
+    pass   A6 smoke
