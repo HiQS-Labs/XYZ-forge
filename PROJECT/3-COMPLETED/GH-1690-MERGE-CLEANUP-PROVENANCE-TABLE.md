@@ -2,9 +2,9 @@
 gh_issue: 1690
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1690
 title: "docs(merge-cleanup): move GH-#### provenance tags out of SKILL.md prose into one provenance table"
-status: Active
+status: Complete
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 owner: start-task sub-session (parent session does final QA and opens the PR)
 doc_type: feedback
 branch: docs/XYZ-forge-gh1690-provenance-table-2026-11-28
