@@ -194,4 +194,13 @@ fallback notes. The classified full pre-push gate remains intentionally pending 
 revision (review packet) — approval covers the gates documented as belonging before full
 qualification; that gate run is the outstanding qualification step, not a defect. STATUS: Approved.
 
+
+### Attestation · relay-drive — 2026-11-29T19:33:12Z
+task: RELAY-GH1710-FINAL-RESUME
+reviewer: kimi
+status: Approved
+reviewed-head: 89eb86bcbc4358ef884ef7821cc4eb0e422ec30c
+added-range: 10112+6766
+added-sha256: 92a4d41aedbaae6bf20aa902b9cefb994a8a8b093278d26ad8d7209d94a267e0
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
