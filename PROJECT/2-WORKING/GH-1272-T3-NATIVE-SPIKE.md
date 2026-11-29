@@ -2,7 +2,7 @@
 gh_issue: 1272
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1272
 title: T3 native rename spike
-status: Phase 0 — implemented; final QA pending
+status: Phase 0 — QA approved; qualification pending
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -19,7 +19,7 @@ phases: 3
 
 | What was just completed | What's next |
 |---|---|
-| Existing issue reopened; native rename selected; grounded recon completed; separate horizontal-history idea filed as #1704. | Terra medium built synthetic spike; parent integrated and replayed PASS plus witnessed sidebar-event RED. Final Neon high QA, then exact-revision disposable qualification and PR. |
+| Phase 0 built by Terra medium; Neon high final QA r2 Approved 175d7053; PASS and RED evidence retained; Phase 1/2 refined. | Qualify publication revision in disposable full clone; open PR to development. Phase 1/2 remain deferred. |
 
 ## Table of contents
 1. [Phase 0 — reusable technical spike](#phase-0--reusable-technical-spike)
@@ -103,3 +103,6 @@ Lesson verdict: NO_ENTRY. One synthetic run supports this spike's acceptance, no
 Accepted all four original findings: lifecycle drift recheck now skips newly archived/deleted/parented/subagent rows in preview read and apply; incomplete activity coverage raises AdapterError consistently. Parent first witnessed old code rename an archived target (calls=1); lifecycle-before.txt retains RED. Same manual probe now asserts zero rename calls after correction.
 False-positive activity controls were replaced with isolated invalid/naive/future cases asserting the specific error, explicit missing keys and never-active metadata exclusion. DST examples now distinguish UTC/fixed PST/fixed PDT from ZoneInfo. Emoji 512/514-unit boundaries, all zero-read exclusions, read failure/drift and lifecycle changes are checked. Keyed rendered rows prevent a same-title sibling masking lost target events, and HTML positive/negative assertions verify escaping. Counters no longer count oversize skipped rows as swept.
 Evidence revision2-pass.txt and revision2-red.txt replace the earlier outputs as current acceptance evidence; earlier artifacts remain historical, with the limits identified by QA. One shared exclusion predicate is used; no new runner/suite/framework was added. Receipt: relay-system/2026-11-29/gh1272-final-neon-r1.md. Pending fresh final QA approval.
+
+## Final QA approval
+Neon high round 2 Approved code/evidence commit 175d7053aab56b25cf457f17d799f547c520dd08, no remaining findings. Receipt: relay-system/2026-11-29/gh1272-final-neon-r2.md. This receipt/status-only tail does not change reviewed implementation. Qualification remains pending at preparation time.
