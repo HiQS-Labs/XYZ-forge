@@ -1,6 +1,6 @@
 # Marathon Phase gh-1671-jog-supervisor-lock
 STATUS: Open
-NEXT: agy (Reviewer)
+NEXT: codex (Builder)
 
 <!-- marathon-drive: task=MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -132,3 +132,47 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
 - Manual probe scripts and logs are in the turn's `.relay-scratch/`. Counts and exits are recorded above because the harness excludes scratch from copyback.
 
 unverified: `bash test/gh280-jog-marathon-adapter.sh` in a disposable full clone — the relay reserves this gate for the harness.
+
+### Round 2 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+Reviewed all three scoped artifacts in full (`utils/py/jog_run.py` lines 1–3557, `test/gh280-jog-marathon-adapter.sh` lines 1–1753, `test/_setup.sh` lines 1–177) and ran non-mutating probes in `$TMPDIR` (`$PWD/.relay-scratch/tmp`).
+
+#### Verified passing
+- Core GH-1671 11-second pause exclusion holds under live two-process replay: `jog_resume` paused 11s immediately before `open(lock/pid, "w")` while an unsupervised `jog_run_main` wake started after 11s (`exit 0`; `B refused: driver lock owner is initializing`; `11s-pause: resume entered=True exit=0; wake entered=False exit=2; lock_exists=False`).
+- Simultaneous-contender probes with 4 processes synchronized on a barrier confirmed exactly 1 protected entry for both an aged empty lock directory (`entries=1`, exits `0/2/2/2`) and a dead-PID lock directory (`entries=1`, exits `0/2/2/2`).
+- Injected `OSError` on PID write cleanly removes `lock_dir` and exits 4 (`rc=4 lock_exists=False`).
+- Preflight contract `fix_probes` regex in `PROJECT/2-WORKING/GH-1671-JOG-SUPERVISOR-LOCK.md` now evaluates absent (`matched=False`), confirming the two-step unlocked pattern is gone.
+- Full-file sweep of `utils/py/jog_run.py` outside `JogSupervisorLock`, `test/gh280-jog-marathon-adapter.sh`, and `test/_setup.sh` found no additional in-scope defects or broken test assumptions.
+
+#### Findings
+
+1. **[Should] `JogSupervisorLock._publish_owner` treats `PermissionError` (`EPERM`) from `os.kill(pid, 0)` as dead, reclaiming a live holder's lock, and mishandles non-ASCII digits / `"0"` (`utils/py/jog_run.py:1775, 1787-1792`)**
+   - **Observed input:** (Form 1) `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" PYTHONPATH="$PWD/utils/py" python3 -` probing `JogSupervisorLock(td, conservative=False).acquire()` against `relay-driver.lock/pid` containing `"1\n"` (live root-owned PID 1 on macOS) exited 0 with:
+     `os.kill(1, 0): PermissionError ([Errno 1] Operation not permitted)`
+     `jog: reclaiming stale relay-driver.lock (holder pid 1 not running).`
+     `PID=1 live-owner test: ACQUIRED (RECLAIMED LIVE PID 1!) new_pid=5744`
+     (Same failure path applies to `conservative=True` because `"1".isdigit()` and `int("1") > 0` pass line 1775.)
+     In the same probe, `pid` containing `"²\n"` raised unhandled `ValueError: invalid literal for int() with base 10: '²'` for both `conservative=True` (`jog_run.py:1775`) and `conservative=False` (`jog_run.py:1789`), and `pid` containing `"0\n"` with `conservative=False` called `os.kill(0, 0)` (signaling the caller's own process group) and exited 4 claiming `pid 0` is active. Note `_jog_supervise_recover` in the same file (`utils/py/jog_run.py:3113-3118`) already catches only `ProcessLookupError` so `PermissionError` is treated as live.
+   - **Affected scope:** `utils/py/jog_run.py:1775-1793` (`JogSupervisorLock._publish_owner`, shared by all 7 lock call sites). Directly impacts Acceptance Criterion 2 ("A visible live holder still excludes another entrant").
+   - **Falsifier:** Parse `holder` as a strict positive ASCII integer (`holder.isascii() and holder.isdigit() and int(holder) > 0`, or explicit `int` conversion with `ValueError` handling) and catch `ProcessLookupError` (not `OSError`) on `os.kill(pid, 0)` so `PermissionError` keeps `is_running = True`. Against `pid="1\n"`, `acquire()` must exit 4 (`another driver is active`) without removing `lock_dir`; against `pid="²\n"`, `conservative=True` must raise `ContractError` and `conservative=False` must reclaim without raising `ValueError`; against `pid="0\n"`, `os.kill(0, 0)` must not be called.
+
+2. **[Should] `JogSupervisorLock.release` neither holds the parent `flock` nor checks PID ownership before `shutil.rmtree(self.lock_dir)` (`utils/py/jog_run.py:1816-1823`)**
+   - **Observed input:** (Form 1) Two-process probe (`PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" PYTHONPATH="$PWD/utils/py" python3 -`) pausing Owner A inside `release()` between `os.unlink(lock/pid)` and `os.rmdir(lock)` while Contender B runs `jog_run_main` (`acquire()`), then completing `rmdir` after B's `os.path.isfile(pid)` check. Exited 0 with:
+     `jog: reclaiming stale relay-driver.lock (holder pid none not running).`
+     `jog: could not acquire relay-driver.lock: [Errno 2] No such file or directory: '.../relay-driver.lock'`
+     `Release/Acquire race: A_exit=0 B_result=('SystemExit', 4) lock_exists=False`
+     Additionally, because `release()` unconditionally runs `shutil.rmtree(self.lock_dir)` without verifying `lock_dir/pid == str(os.getpid())`, a delayed `release()` after an external replacement would delete the new owner's live lock.
+   - **Affected scope:** `utils/py/jog_run.py:1816-1823` (`JogSupervisorLock.release`, used by every lock holder on exit).
+   - **Falsifier:** Have `release()` acquire the same parent directory `flock` (`fcntl.LOCK_EX`), verify `lock_dir/pid` still equals `str(os.getpid())`, and remove `self.lock_dir` under that lock before closing the parent fd. Under the same release/acquire interleaving probe, Contender B must never observe a half-removed `lock_dir` or fail with `[Errno 2]` during stale reclaim (it either sees A's live PID and exits 4 cleanly or acquires cleanly after A releases), and calling `release()` after another PID owns `lock_dir/pid` must leave the new lock intact.
+
+3. **[Should] `JogSupervisorLock._publish_owner` cleans up the newly created empty `lock_dir` only on `OSError`, leaking an empty lock directory on `KeyboardInterrupt` / `BaseException` (`utils/py/jog_run.py:1809-1814`)**
+   - **Observed input:** (Form 1) `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" PYTHONPATH="$PWD/utils/py" python3 -` injecting `KeyboardInterrupt` when `open(lock/pid, "w")` is called (matching `SIGINT` during `acquire()` in `jog_resume`, `jog_retry_gate`, `jog_retry_build`, and in `jog_run_main` before line 3304 installs `_signal_handler`). Exited 0 with:
+     `C. KeyboardInterrupt before PID write: lock_exists=True pid_exists=False`
+     After `finally: os.close(fd)` drops the parent `flock`, the leaked empty `relay-driver.lock/` blocks all conservative entries with `ContractError("driver lock owner is unknown or initializing")`.
+   - **Affected scope:** `utils/py/jog_run.py:1809-1814` (`JogSupervisorLock._publish_owner`).
+   - **Falsifier:** Widen `except OSError:` at line 1812 to `except BaseException:` (safe because this process just created `self.lock_dir` exclusively under the parent `flock`). Re-running the `KeyboardInterrupt` probe must yield `lock_exists=False`.
+
+**Verdict:** Changes requested
