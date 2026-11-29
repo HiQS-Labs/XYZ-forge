@@ -12,7 +12,7 @@ gh_issue: 1705
 
 | What was just completed | What's next |
 |---|---|
-| Verified existing receipt-only implementation and permission-sensitive digest | Correct guidance, smoke existing paths, final independent review and publish PR |
+| Corrected guidance; smoke checks and independent final QA passed | Qualify final revision and publish PR to development |
 
 ## Recon and decision
 
