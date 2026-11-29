@@ -59,6 +59,10 @@ By the issue's own result table: the rules fall short and the model fails a gate
 
 Two things the operator may want instead, each needing new gates frozen before a fresh sample: a test of the rule-and-model union on the next parked set, or the two rule lists shown beside the queue as nominations, not actions.
 
+## Gate
+
+Route: full, because the ledger row is in the diff (`route.log`). In the disposable verification clone, on `9ccc86e57`: `ci-local.sh --fast` passed all seven steps, and the PDDA run had no errors (54 warnings, all in other docs). The focused Codex shim check, run there before the review, passed 43 of 43. The full suite runs once at push, by the pre-push hook (`suites-and-gate.log`).
+
 ## Review state
 
 Plan QA: skipped as a simple change, evidence only and no runtime change; the issue's own text is the plan. Final QA: Codex round 1 asked for changes (two blockers, four shoulds, one nit) and round 2 asked for three more; all were corrected in this folder. A second opinion by GLM-5.3-Flash added the request total with the first look, the diagnostic label, and a red control for the rules' built-issue clause. Round 3, the last within the cap, ended `Changes requested` with two shoulds and one nit. All three were fixed after that round and have not been re-reviewed. **The relay is not approved; it closed at its cap.** The thread is `relay-system/2026-11-28/gh1700-final-qa.md`.

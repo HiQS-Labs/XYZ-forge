@@ -1,5 +1,5 @@
-GH-1700 privacy scan 2026-11-29T06:40:49+00:00 (rescan after final QA round 1)
-files scanned: 22 (the evidence folder without this log, and the working doc); patterns: key, home or scratch path prefix, two private repository names, a login, one personal name (not printed)
+GH-1700 privacy scan 2026-11-29T06:44:04+00:00 (rescan after final QA round 1)
+files scanned: 23 (the evidence folder without this log, and the working doc); patterns: key, home or scratch path prefix, two private repository names, a login, one personal name (not printed)
 first pass, before review: 0 hits, but its path pattern covered home folders only and it missed one scratch path in labels/provenance.jsonl; that path is replaced
 hits now: 0 []
 planted control (a scratch path and a key string in a scratch copy): 2 of 2 planted patterns caught
