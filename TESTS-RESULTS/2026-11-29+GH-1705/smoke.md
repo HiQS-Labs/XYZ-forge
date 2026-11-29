@@ -25,3 +25,14 @@ Result: 1 test passed, no changes to tests. Clone identity unchanged.
 Documentation red control: the base SKILL.md still says no supported stale receipt
 refresh exists, contradicted by the above successful existing CLI path. Candidate
 removes that claim and documents both RECORD and COPY outcomes. No decision gate changed.
+
+Independent final Codex relay QA: Approved, one turn, exit 0. Receipt:
+`relay-system/2026-11-29/gh1705-final.codex.md`. Optional pre-existing wording nit
+left unchanged to keep the hotfix bounded. Plan QA skipped for simple docs change.
+PDDA at review-input revision a39f9d5a2d88: exit 0, 0 errors, 55 existing warnings
+(issue-doc-sync, governance and marathon QA). LLM readiness opt-in skipped.
+Classifier on final changed paths: route=docs, tier=1, full_required=false.
+Final qualification uses the installed pre-push hook in the disposable full clone.
+
+Lessons: NO_ENTRY; existing behavior was verified, but the effect of improved
+agent guidance has not been observed in a subsequent repair session.
