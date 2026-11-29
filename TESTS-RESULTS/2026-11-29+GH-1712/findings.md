@@ -25,3 +25,6 @@ The native caller used emitted domain-separated request keys. Wording was restor
 ## What this establishes and what remains
 
 The bounded agent-assisted native-data → local CLI planner → native rename → actual desktop sidebar → conditional wording undo path works on this installed server. It does not establish a standalone RPC client, startup service, scheduler, broad historical/client qualification, or race-free writes. Native rename has no expected-title CAS; a manual edit after recheck can still be overwritten. Phase 2 should qualify bounded multi-target operation, compatibility with the newer cursor schema, interruption/ambiguous-result recovery, and other clients if required, retaining the existing planner rather than replacing it.
+
+## Final QA correction pass
+Neon r1 identified malformed busy-page early returns, missing environment binding and cold-agent envelope instructions. The parent reproduced twelve raw-data acceptance defects before changing production code (qa-r1-before.txt), then corrected them and adjacent timestamp/item/cursor/CLI abbreviation gaps in place. qa-r2-pass.txt and qa-r2-phase0.txt pass; qa-r2-red.txt still exits 1 for missing latest-run coverage. Original outputs and live smoke remain historical evidence for 4d4b4bc8; the correction does not add any live mutations. Independent round 2 review remains pending.

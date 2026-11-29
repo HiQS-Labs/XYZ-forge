@@ -238,7 +238,9 @@ def main(argv=None) -> int:
             parser.error("T3 --t3-timezone must be a valid IANA timezone")
         supplied = list(sys.argv[1:] if argv is None else argv)
         unsupported = ("--all", "--pin", "--no-pin", "--pin-hours", "--include-cron", "--auto-pin")
-        if any(a.split("=", 1)[0] in unsupported for a in supplied):
+        if (args.all or args.include_cron or args.auto_pin or not args.pin
+                or any(a.startswith("--") and any(flag.startswith(a.split("=", 1)[0])
+                       for flag in unsupported) for a in supplied)):
             parser.error("T3 does not support --all, pin, or cron options")
 
     snapshots = {"t3": ("T3", args.t3_snapshot, "--t3-snapshot"),

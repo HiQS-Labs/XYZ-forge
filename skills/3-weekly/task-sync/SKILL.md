@@ -103,10 +103,21 @@ cron options or CLI apply are supported. Keep snapshots and receipts private in 
 ```
 
    This empty-scope example still requires a fresh timestamp and actual environment,
-   project and caller IDs. For a nonempty selection, retain the actual list rows and
-   complete read responses keyed by selected ID; never hand-normalize activity.
-   The recorded manual example in `TESTS-RESULTS/2026-11-29+GH-1712/probe.py`
-   demonstrates a complete synthetic nonempty envelope.
+   project and caller IDs. For nonempty selection, retain actual list rows and set
+   `reads[thread_id]` to a list of page envelopes, never bare responses:
+
+```python
+snapshot['reads'][thread_id] = [
+    {'request': actual_read_request, 'response': actual_read_response},
+    # Page 2+ records afterPosition equal to the preceding response.nextPosition.
+]
+```
+
+   `actual_read_response` is the complete native result (thread, recentRuns, items,
+   nextPosition, hasMore), without hand-normalized activity. All explicit request
+   environment IDs must match snapshot `environment_id`; use one environment on
+   every page. `<fresh-read-pages>` below is the same list of request/response
+   envelopes for the freshly captured target, not a snapshot or bare response.
 3. Run `python3 <skill>/scripts/task_sync.py --ide t3 --t3-snapshot <snapshot> --t3-timezone <IANA> --exclude-thread <self-id>`;
    add `--doctor` for readiness. Require exit 0, nonempty JSON and no T3 error.
 4. Before each proposed rename, freshly read only that target with the same complete
@@ -124,11 +135,13 @@ fresh_pages = json.load(open('<fresh-read-pages>'))
 print(json.dumps(recheck(baseline, fresh_pages, proposal)))
 ```
 
-5. Only for `ready`, call `t3_thread_update` for the selected thread with the proposed
+   A returned `skipped` skips that target. `AdapterError` or a nonzero helper exit
+   aborts the operation; never treat it as ready or an empty successful sweep.
+5. Only for `ready`, call `t3_thread_update(action="rename", ...)` for the selected thread with the proposed
    new title, snapshot `environmentId` and `clientRequestId`. Read back separately and record old/new and verified
    result privately. On ambiguity stop and reconcile native state; do not blindly retry.
    To undo wording, first verify the current title still equals the applied new title,
-   then update to old using the distinct `undoClientRequestId` and read back. Updates
+   then call `t3_thread_update(action="rename", ...)` to old using the distinct `undoClientRequestId` and read back. Updates
    change metadata; this is not exact metadata rollback. There is no CAS, so a race
    remains after recheck. Request IDs are scoped to the native caller namespace and do
    not promise exactly-once behavior across callers.

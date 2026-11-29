@@ -8,7 +8,6 @@ it performs no calls. T3Adapter loads this schema and only plans changes.
 from datetime import datetime, timezone as utc, timedelta
 import json
 import math
-import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import hashlib
@@ -131,7 +130,7 @@ def _busy(row):
             or row.get('blockedOnThreadWait') is True or bool(row.get('pendingBackgroundTasks')))
 
 
-def _read(baseline, pages, *, rechecking=False):
+def _read(baseline, pages, *, rechecking=False, environment_id=None):
     if not isinstance(pages, list) or not 1 <= len(pages) <= 5:
         raise core.AdapterError('missing read pages')
     fields = ('threadId', 'projectId', 'title', 'latestRunId', 'runCount', 'archived',
@@ -146,6 +145,9 @@ def _read(baseline, pages, *, rechecking=False):
             cursor = req.get('afterPosition')
             if (req.get('view') != 'messages' or any(req.get(k) is not None for k in
                     ('beforePosition', 'itemId', 'textOffset')) or res.get('earlierPosition') is not None
+                    or (cursor is not None and type(cursor) is not int)
+                    or req.get('environmentId') not in (None, environment_id)
+                    or (i and req.get('environmentId') != pages[0]['request'].get('environmentId'))
                     or (i == 0 and cursor not in (None, -1)) or (i and cursor != last)
                     or not isinstance(items, list) or not isinstance(runs, list)):
                 raise ValueError()
@@ -158,11 +160,9 @@ def _read(baseline, pages, *, rechecking=False):
                 raise ValueError()
             if first is None:
                 first = thread
-                if _excluded(thread) or _busy(thread):
-                    return {'ok': True, 'complete': True, **thread, 'userActivity': None, 'runActivity': None}
             elif any(first.get(k) != thread.get(k) for k in fields) or _excluded(thread) or _busy(thread):
                 raise ValueError()
-            if not rechecking and any(k in baseline and baseline[k] != thread.get(k) for k in fields):
+            if not rechecking and not (_excluded(thread) or _busy(thread)) and any(k in baseline and baseline[k] != thread.get(k) for k in fields):
                 raise ValueError()
             count = thread['runCount']
             if type(count) is not int or count < 0:
@@ -176,22 +176,32 @@ def _read(baseline, pages, *, rechecking=False):
                 ordinals = [r['ordinal'] for r in runs]
                 if any(type(n) is not int or n <= 0 for n in ordinals) or ordinals[0] < count or any(a <= b for a, b in zip(ordinals, ordinals[1:])):
                     raise ValueError()
+            run_dates = [_time(runs[0][k]) for k in ('requestedAt', 'startedAt', 'completedAt') if runs and runs[0].get(k) is not None]
+            page_run_activity = max(run_dates).isoformat() if run_dates else None
+            if count and not run_dates:
+                raise ValueError()
             if i == 0:
-                run_dates = [_time(runs[0][k]) for k in ('requestedAt', 'startedAt', 'completedAt') if runs and runs[0].get(k) is not None]
-                run_activity = max(run_dates).isoformat() if run_dates else None
-                if count and not run_dates:
-                    raise ValueError()
+                run_activity = page_run_activity
+            elif page_run_activity != run_activity:
+                raise ValueError()
             for item in items:
                 pos = item['position']
-                if type(pos) is not int or pos < 0 or pos <= last or item.get('visibility') not in ('local', 'inherited', 'synthetic') or not isinstance(item.get('sourceThreadId'), str) or not item['sourceThreadId']:
+                if type(pos) is not int or pos < 0 or pos <= last or item.get('visibility') not in ('local', 'inherited', 'synthetic') or not isinstance(item.get('type'), str) or not item['type'] or not isinstance(item.get('sourceThreadId'), str) or not item['sourceThreadId']:
                     raise ValueError()
                 last = pos
                 if item.get('type') == 'user_message' and item['visibility'] == 'local' and item['sourceThreadId'] == thread['threadId']:
                     user.append(_time(item['updatedAt']))
             more = res['hasMore']
             if (type(more) is not bool or 'nextPosition' not in res
+                    or (res['nextPosition'] is not None and type(res['nextPosition']) is not int)
                     or res['nextPosition'] != (last if last >= 0 else None)
-                    or (more and not items) or (more != (i < len(pages)-1))):
+                    or (more and not items)):
+                raise ValueError()
+            if _excluded(thread) or _busy(thread):
+                if len(pages) != 1:
+                    raise ValueError()
+                return {'ok': True, 'complete': True, **thread, 'userActivity': None, 'runActivity': None}
+            if more != (i < len(pages)-1):
                 raise ValueError()
         except (KeyError, TypeError, ValueError, AttributeError) as exc:
             raise core.AdapterError('invalid or incomplete read pages') from exc
@@ -221,7 +231,10 @@ def normalize_snapshot(snapshot, self_id):
         rows, ids, scope, identity, cursor = [], set(), None, None, 0
         for i, page in enumerate(pages):
             req, res = page['request'], page['response']
-            if req.get('cursor', 0) != cursor or req.get('includeSubagents') is not False:
+            if (type(req.get('cursor', 0)) is not int or req.get('cursor', 0) != cursor
+                    or req.get('includeSubagents') is not False
+                    or req.get('environmentId') not in (None, env)
+                    or not isinstance(res['threads'], list)):
                 raise ValueError()
             query = {k: v for k, v in req.items() if k != 'cursor'}
             ident = (res['total'], res['projectId'], res['currentThreadId'])
@@ -249,14 +262,14 @@ def normalize_snapshot(snapshot, self_id):
         eligible = [r for r in chosen if r['threadId'] != self_id and not _excluded(r) and not _busy(r)]
         if set(reads) != {r['threadId'] for r in eligible}:
             raise ValueError()
-        normalized = {r['threadId']: _read(r, reads[r['threadId']]) for r in eligible}
+        normalized = {r['threadId']: _read(r, reads[r['threadId']], environment_id=env) for r in eligible}
         return _SnapshotTransport(stamp, eligible, normalized)
     except (KeyError, TypeError, ValueError, AttributeError, OverflowError, OSError) as exc:
         raise core.AdapterError('invalid or incomplete snapshot') from exc
 
 
 def recheck(baseline, pages, proposal):
-    current = _read(baseline, pages, rechecking=True)
+    current = _read(baseline, pages, rechecking=True, environment_id=proposal['environmentId'])
     dates = [_time(current[k]) for k in ('userActivity', 'runActivity') if current[k] is not None]
     ready = (not _excluded(current) and not _busy(current) and current.get('title') == proposal['old']
              and dates and max(dates).isoformat() == proposal['activity']

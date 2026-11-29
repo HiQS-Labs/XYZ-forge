@@ -85,6 +85,51 @@ assert plan(s)['skipped']==1
 s=changed(); transport=normalize_snapshot(s,'self')
 assert preview(transport,now=now,timezone='UTC',self_id='self',hours=0.5)['swept']==0
 print('PASS malformed/failed coverage rejection, forbidden reads, never-active skip and hours accounting')
+# Independent final-QA repros: malformed busy reads must still fail, and
+# every page must belong to the proposal's environment and activity snapshot.
+failures=[]
+def must_abort(label, operation):
+    try: operation()
+    except core.AdapterError: return
+    failures.append(label)
+s=changed(); bad=s['reads']['target'][0]
+bad['response']['thread'].update(archived=True,runCount='not-an-int')
+bad['response'].update(recentRuns=[],items=[{'position':-99}],hasMore='garbage',nextPosition='bad')
+must_abort('malformed excluded preview',lambda:plan(s))
+must_abort('malformed excluded recheck',lambda:recheck(row,[bad],p))
+busy=copy.deepcopy(read); busy['response']['thread']['status']='running'
+must_abort('ignored extra busy page',lambda:recheck(row,[busy,{'request':None,'response':None}],p))
+for part in ['list','read']:
+    s=changed()
+    page=s['list_pages'][0] if part=='list' else s['reads']['target'][0]
+    page['request']['environmentId']='other'
+    must_abort('cross-environment '+part,lambda:plan(s))
+fresh=copy.deepcopy(read); fresh['request']['environmentId']='other'
+must_abort('cross-environment recheck',lambda:recheck(row,[fresh],p))
+def paged():
+    s=changed(); a=s['reads']['target'][0]; a['response']['hasMore']=True
+    b=copy.deepcopy(a); b['request']['afterPosition']=0
+    b['response'].update(hasMore=False,nextPosition=2,items=[dict(item,position=2)])
+    s['reads']['target'].append(b)
+    return s
+for value in ['NOT-A-DATE',now.isoformat()]:
+    s=paged(); s['reads']['target'][1]['response']['recentRuns'][0]['completedAt']=value
+    must_abort('later-page run timestamp '+value,lambda:plan(s))
+s=changed(); del s['reads']['target'][0]['response']['items'][0]['type']
+must_abort('missing item type',lambda:plan(s))
+s=changed(); s.update(selected_thread_ids=[],reads={}); s['list_pages'][0]['response'].update(threads={},total=0)
+must_abort('non-list empty inventory',lambda:plan(s))
+s=changed(); s['list_pages'][0]['request']['cursor']=False
+must_abort('boolean list cursor',lambda:plan(s))
+s=paged(); s['reads']['target'][0]['response'].update(nextPosition=1,items=[dict(item,position=1)])
+s['reads']['target'][1]['request']['afterPosition']=True
+must_abort('boolean read cursor',lambda:plan(s))
+# A valid newly busy page need not fetch further history, and never authorizes rename.
+busy['response']['hasMore']=True
+assert recheck(row,[busy],p)['status']=='skipped'
+if failures: print('UNREJECTED final-QA repros:',', '.join(failures),flush=True)
+assert not failures, failures
+print('PASS final-QA malformed busy, environment, later-page timestamps, item type and cursor repros')
 with tempfile.TemporaryDirectory(prefix='t3-native-manual-') as tmp:
     path=Path(tmp)/'snapshot.json'; path.write_text(json.dumps(snapshot))
     adapter=T3Adapter(path,'self','America/Los_Angeles'); assert adapter.doctor()['ok']
@@ -94,7 +139,7 @@ with tempfile.TemporaryDirectory(prefix='t3-native-manual-') as tmp:
     for args in [[],['--doctor']]:
         result=subprocess.run(cli+args,text=True,capture_output=True)
         assert result.returncode==0 and json.loads(result.stdout), result.stderr
-    for args in [['--apply'],['--ide','zcode,t3','--apply'],['--t3-timezone','Invalid/Zone'],['--pin'],['--group','x']]:
+    for args in [['--apply'],['--ide','zcode,t3','--apply'],['--t3-timezone','Invalid/Zone'],['--pin'],['--group','x'],['--al'],['--pin-h','24']]:
         result=subprocess.run(cli+args,text=True,capture_output=True)
         assert result.returncode==2 and 'error:' in result.stderr and not result.stdout
     if '--red' in sys.argv:
