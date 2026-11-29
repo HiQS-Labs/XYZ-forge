@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -189,5 +189,42 @@ Also corrected on this branch, for the record: a redaction command of mine rewro
 
 Please re-check each row against the code and the receipts. End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
 
+
+### Reviewer · Round 2
+
+- [Blocker] **Capture publication makes a private destination readable to other local accounts.** Create the staging directory with owner-only access before writing any files, including when the destination is new. Keep the atomic publication. `skills/1-hourly/kickstart/scripts/build_queue.py:423-431,609-617`, `skills/1-hourly/kickstart/SKILL.md:33-38`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 -` loaded the router's `main()` with `runpy.run_path`, rejected subprocess calls, and stubbed the live inputs with one issue body. With umask `022` and an existing empty scratch destination created with mode `0700`, it ran `--owner o --repo-slug x/y --as-of 2026-11-29 --save-inputs <destination>`. Probe exit 0, router exit 0, destination mode before `0700` and after `0755`, `issues.json` mode `0644`. Rename replaces the caller's private directory with the staging directory's permissions. The same modes allow other accounts to read issue and PR bodies when the parent permits traversal.
+  - Affected scope: captures with a traversable parent under a permissive umask, including callers that supplied an explicitly private empty destination.
+  - Falsifier: With the same umask and stub inputs, both a new destination and an existing empty `0700` destination publish an owner-only capture and still replay byte-identically. The existing late-writer sentinel control still refuses publication and preserves the first capture.
+
+- [Should] **Finish A2 and A3's evidence checks.** For A2, require the recorded identity flag and the exact filename set for each capture. For A3, require the candidate Not-queued set to equal the base set plus the expected additions and make the altered-queue control part of the verdict. `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_evidence.py:59-66,159-168,174-191`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 -` evaluated the A2 predicate with two nonempty capture tuples whose identity flags were both `False`. It printed `A2 captured results with both ident=False accepted: True`. The same probe extracted the A3 functions by AST and fed `moves()` base output with #42 already Not queued and #1609 parked unclassified, then candidate output with #1609 Not queued and #42 removed, with the queue text identical. It printed `A3 existing Not-queued ID removed, moves() accepts: True`, exit 0. The actual retained run reports identical replays and all nine moves.
+  - Affected scope: evidence verdicts for replays that differ or omit files and A3 comparisons where a pre-existing Not-queued ID disappears.
+  - Falsifier: The retained inputs still earn pass. Flip either identity flag or omit a capture file and A2 fails. Remove #42 in the probe or alter a numbered queue line and A3 fails.
+
+- [Should] **Make the publication scan report incomplete inputs and exempt only the reviewed spans.** The round-1 login is redacted and a GH-1714-specific receipt exists. The scanner currently waives any match of a given pattern anywhere in an exempt file and reports zero hits when required inputs fail to load. Check the inventory and identity queries for success, account for skipped publication paths, and exempt the exact benign occurrences. `relay-system/2026-11-29/gh1714-plan-qa.md:143`, `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_privacy_scan.py:10-37`, `TESTS-RESULTS/2026-11-29+GH-1714/privacy-scan.log:2-6`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 -` ran the scanner with subprocess calls stubbed and a scratch publication set containing only a mock final relay. That file contained a benign relative probe path and a separate synthetic absolute machine path matching pattern 4. The inventory returned one path and both identity queries returned exit 1 with no stdout. The probe exited 0 and the scanner printed `files scanned: 1`, `hits: 0 []`, `planted control ... 2 of 2 caught`, and `reviewed and accepted (1)`. The planted control runs outside the exemption path and therefore missed the false green.
+  - Affected scope: scans with a finding in an already-reviewed file, missing identity inputs, or an incomplete publication inventory.
+  - Falsifier: With successful input stubs, retain the benign line and flag the synthetic absolute path. A failed inventory or identity query yields an explicit incomplete result. Re-scan the intended publication set after the correction.
+
+- [Should] **Reconcile the A5 receipt figures.** The suite log says 265 pass and 0 fail, while the summary and provenance say 262 pass and 0 fail for the same revision. The log also includes the generic full-suite footer from `ci-local.sh`, although `--fast` explicitly skips the full suite. Record the count from the retained run and label the fast gate accurately. `TESTS-RESULTS/2026-11-29+GH-1714/suites-and-gate.log:3-10,21-28`, `TESTS-RESULTS/2026-11-29+GH-1714/SUMMARY.md:11`, `TESTS-RESULTS/2026-11-29+GH-1714/provenance.jsonl:16`, `ci-local.sh:366,423-429`. A read-only `python3 -` probe of local commit trees exited 0 and found identical router and skill blob IDs at `66cf70616` and `7e9c65484`. The recorded A5 exit status is zero. I did not rerun the suite in this worktree.
+
+- [Nit] **Resolve the merge-sequence spacing difference.** The last written regex allows zero spaces after a comma, and the round-cap note changes only the lookup design. The seeded final brief illustrates a space. The local `python3 -` regex probe exited 0, with `Merge sequence 2026-11-26: #1629, #1632` matching and `Merge sequence 2026-11-26: #1629,#1632` failing. Match the explicit plan regex or record the narrower rule. The nine recorded examples already match. `relay-system/2026-11-29/gh1714-plan-qa.md:287-292,351`, `skills/1-hourly/kickstart/scripts/build_queue.py:104-108`.
+
+- [Pass] **The ordered replay closes the plan-cap finding and the round-1 routing blocker.** `PYTHONDONTWRITEBYTECODE=1 python3 -` exercised `main()` with stubbed live reads, then used each saved command's arguments for offline replay. The probe exited 0. Both live runs and intact replays exited 0 with identical nonempty output. Reversing the mixed log exited 1 with `1 unused entries`. Swapping the changed-state entries exited 1 with `out of step at selection #903`. Removing the last entry from either exited 1 with `out of step at safety #903`. All four refusals wrote zero queue bytes. The retained singleton controls now require successful nonempty output and check the disposition for the specific PRs or issue. Without the new flag, the two legacy guards still reduce to `offline_replay`. `skills/1-hourly/kickstart/scripts/build_queue.py:443-452,524-535,548-562,618-624`, `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_evidence.py:85-89,229-258`, `TESTS-RESULTS/2026-11-29+GH-1714/a1-a6.txt:53-58`.
+
+- [Pass] **The late-writer clobber reproducer now refuses and preserves the existing file.** `PYTHONDONTWRITEBYTECODE=1 python3 -` invoked `main()` and stubbed the issue-list read to create the capture directory with a sentinel `pr_minder.json`. Probe exit 0, router exit 1, queue bytes 0, sole sentinel intact byte for byte, temporary sibling removed. `skills/1-hourly/kickstart/scripts/build_queue.py:609-624`, `TESTS-RESULTS/2026-11-29+GH-1714/a1-a6.txt:59`.
+
+- [Pass] **The launch wiring, resume instruction, synopsis and cited routing spans agree with the code.** Both new-run commands save the capture. The remaining resume recipe rereads the existing record. The scope synopsis covers the fallback to `issues.json`, the optional lookup flag, and a replay command that explicitly carries the owner and repo slug. The new record rule follows existing hold and work buckets. The retained receipt and hash manifest agree on the four unscoped and six scoped filenames and on the code revision. `skills/1-hourly/kickstart/SKILL.md:33-42,574-593`, `skills/1-hourly/kickstart/scripts/build_queue.py:13-18,37-47,326-352,490-509,591-608`, `TESTS-RESULTS/2026-11-29+GH-1714/a1-a6.txt:9-14,61-62`, `TESTS-RESULTS/2026-11-29+GH-1714/capture-hashes.json:3-17`.
+
+Swept the full router and cross-checked the affected Kickstart text, plan, and revised receipts. No additional pre-existing router defect surfaced. The nearest graph is the main checkout at generation `2026-11-29T05:15:28Z`. I used the seeded worktree for the changed files and read the suite's partial-index range at lines 729–730. The live runs, full publication inventory and A5 execution are producer receipts. No phase gate was specified for this turn.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The lookup and prior-file preservation fixes work. Capture publication widens an explicitly private directory, and the evidence and privacy scan still have false-green cases.
+STATUS: Changes requested
+CONFIDENCE: High for the reproduced local behavior and receipt contradictions.
+
+Handing off to Producer (claude-a) to make captures private, close the evidence and privacy gaps, and reconcile the A5 receipt.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
