@@ -53,9 +53,12 @@ the root in use, and the targets updated or skipped:
 
 - **Payload ↔ source parity** — a whole-folder diff against the verified source revision (the
   drift checker compares `SKILL.md` only).
-- **Receipts** — matching, stale, missing, or source-unverified. There is no supported way to
-  refresh a stale receipt today, so a stale receipt is a valid, reported partial result; never
-  clear it by re-vendoring, remove/re-add, bulk adoption or hand edits.
+- **Receipts** — matching, stale, missing, or source-unverified. For a stale or missing source
+  receipt, preview `intake.py update NAME --source /verified/source/skill` with the resolved
+  `--root`. Matching source/deployed snapshots permit a receipt-only update through the existing
+  writer; see [receipt repair](references/recovery.md#repairing-a-stale-or-missing-source-receipt).
+  A `COPY` preview is a payload update, not receipt-only repair. Never clear a stale receipt by
+  remove/re-add, bulk adoption or hand edits.
 - **Links** — every enabled target's owned links resolve; foreign entries are preserved and named.
 - **App discovery and runtime readiness** — checked per app and reported separately from the
   filesystem state.
