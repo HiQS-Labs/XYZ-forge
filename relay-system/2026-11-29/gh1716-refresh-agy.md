@@ -121,4 +121,13 @@ Reviewed exact candidate `HEAD` `13a2ec5bce8746e2c718efb11f15740982bd751f` (merg
 
 relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-29T21:01:02Z
+task: RELAY-gh1716-refresh-agy
+reviewer: agy
+status: Approved
+reviewed-head: 13a2ec5bce8746e2c718efb11f15740982bd751f
+added-range: 9267+6215
+added-sha256: fca63e93d510c327570baf2896dd1e2ac16be4cf0b6d9369caf5fd8b82ae1302
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
