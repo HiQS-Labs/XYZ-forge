@@ -4952,7 +4952,7 @@ def cmd_jog_retry(args):
 
         def mutate(conn):
             _ensure_jog_schema(conn)
-            rows = conn.execute("""SELECT id,global_id,repo_id,gh_number,status
+            rows = conn.execute("""SELECT id,global_id,repo_id,gh_number,status,position
                                    FROM jog_queue WHERE gh_number = ? LIMIT 2""",
                                 (gh_num,)).fetchall()
             if not rows:
@@ -4961,9 +4961,16 @@ def cmd_jog_retry(args):
                 refuse("jog-event-identity",
                        "GH-%d matches multiple repositories; refusing queue mutation" % gh_num)
             row = rows[0]
-            max_pos = conn.execute("SELECT MAX(position) FROM jog_queue WHERE repo_id = ? AND status IN ('pending', 'running')",
-                                   (row["repo_id"],)).fetchone()[0]
-            new_pos = (max_pos or 0) + 1
+            new_pos = row["position"]
+            if row["status"] not in ("pending", "running"):
+                # Terminal rows retain their last position while the active queue can move.
+                max_pos = conn.execute("""SELECT MAX(position) FROM jog_queue
+                                          WHERE repo_id = ? AND status IN ('pending', 'running')""",
+                                       (row["repo_id"],)).fetchone()[0]
+                new_pos = max(1, min(new_pos, (max_pos or 0) + 1))
+                conn.execute("""UPDATE jog_queue SET position = position + 1
+                                WHERE repo_id = ? AND status IN ('pending', 'running') AND position >= ?""",
+                             (row["repo_id"], new_pos))
             conn.execute("""UPDATE jog_queue SET status = 'pending', position = ?, lease_pid = NULL,
                             failure_reason = NULL, updated_at = ? WHERE id = ?""",
                          (new_pos, now_iso(), row["id"]))
