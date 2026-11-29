@@ -2,7 +2,7 @@
 gh_issue: 1272
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1272
 title: T3 native rename spike
-status: Planning — independent plan QA pending
+status: Phase 0 — approved for implementation
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -19,7 +19,7 @@ phases: 3
 
 | What was just completed | What's next |
 |---|---|
-| Existing issue reopened; native rename selected; grounded recon completed; separate horizontal-history idea filed as #1704. | Verify requested Agy Neon 4 high QA / Terra medium builder, obtain plan QA approval, then execute Phase 0 only. |
+| Existing issue reopened; native rename selected; grounded recon completed; separate horizontal-history idea filed as #1704. | Neon high plan QA r2 Approved at dd0cb55d; admitted owned PRS row. Execute Phase 0 with Terra medium, then independent final QA. |
 
 ## Table of contents
 1. [Phase 0 — reusable technical spike](#phase-0--reusable-technical-spike)
@@ -87,3 +87,6 @@ All four findings are accepted at their original blocking scope; no new policy o
 - Observable falsifier: run the same readback/sidebar-label verifier on a controlled mock that returns rename success but omits advancing/applying its sidebar event. It must fail nonzero because visible text stays old, with nonempty RED output retained. Normal path must pass the exact verifier. HTML-looking title stays escaped in the rendered fixture.
 - Retry/rerun/race distinction: identical clientRequestId retry returns the same operation outcome with one mutation/sequence; new preview after successful application emits zero proposals and zero further rename calls. A manual title change before recheck skips the target. A deliberately interleaved manual change after recheck can be overwritten because no CAS exists. The probe knows this interleaving and records the loss; the application must NOT claim it can detect a hidden race solely from its readback. Keep runtime receipts honest about that limitation.
 - Dates: inject fixed now and explicit America/Los_Angeles ZoneInfo; verify UTC-vs-local midnight plus spring-forward/fall-back timestamps. Work activity comes from actual user/run evidence, never rename-updated metadata.
+
+## Plan QA approval
+Neon high round 2 Approved dd0cb55d with zero remaining blockers. Receipt: relay-system/2026-11-29/gh1272-plan-neon-r2.md. ClientRequestId paired-surrogate validation applies at its native 256 UTF-16-unit boundary; title encoding rejects lone surrogates cleanly without claiming an extra native title schema check.
