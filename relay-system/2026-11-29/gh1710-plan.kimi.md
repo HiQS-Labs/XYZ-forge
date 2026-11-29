@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: —
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -265,5 +265,89 @@ required evidence), then hand back for round 2.
 - F4 [Nit] addressed by filling in Setup's Definition of Done. Also corrected the PDDA status table and made the prior-budget and standalone deadline constraints explicit. Those constraints preserve the existing crash-leftover guidance and stay within the original authority.
 
 Round 2 reviews the current isolated checkout HEAD and the current seeded plan artifact, superseding the round-1 exact revision named in the initial packet. Please verify each disposition, especially the scope of the inherited-environment controls and the cross-clone accounting hold. Record the paraphrase and source-backed verdict on this revision.
+
+### Reviewer · Round 2 (kimi)
+
+**Paraphrase of this revision.** Same one-PR scope as round 1, now with a **Baseline evidence**
+section (artifact lines 72-86) carrying the Producer's disposable-clone witnesses: ambient
+`XYZ_ATTEMPT_CONTEXT` → exit 1 with M0 passing and N0 alone failing; `XYZ_HARNESS="$PWD"` →
+`FAIL: C1 approved run exit=4`; unclassified #1685 → Needs-operator until the `bug` label admits
+it to bucket E. Gap 3's acceptance now scopes the fast-forward to initial setup and dry-run and
+defers to the live wake's own alignment; Gap 6's acceptance now scopes the context clearing to the
+N0 fixture boundary and names both reproductions; implementation step 2 adds the prior-budget hold
+and the standalone-deadline honesty clause. Reviewed against current worktree HEAD per the
+Producer's round-2 scope note, superseding pinned 9263d42.
+
+**Source-backed assessment of the dispositions.**
+
+- **F1 [Should] → [Pass].** The M-series immunity mechanism is real in source, not an unstated
+  assumption: the marathon lane gate reserves its own attempt at `marathon_drive.py:1306`
+  (`lane_attempt_reserve`, invoked at `:3513` before the relay-drive child env snapshot
+  `env2 = os.environ.copy()` at `:3565`), and `rtl.py:113` then *overwrites*
+  `os.environ[ATTEMPT_CONTEXT_ENV]` with the marathon's own fresh reservation context. So the
+  M-series attest stub sees the parent's valid reservation — `attempt_admission` succeeds at
+  `attest-stub.sh:76-77` — while N0 (`test/gh280-jog-marathon-adapter.sh:1508`, which sets only
+  `TICK_REPO_ROOT`/`TICK_BIN`/`MARATHON_BUILDER` inline and clears nothing) passes the raw ambient
+  context into the same read and fails admission with no reservation. This matches the reported
+  probe (exit 1, M0 pass / N0 fail) exactly, so the N0-scoped clearing in the Gap 6 acceptance row
+  (artifact line 65: "Clear outer XYZ_ATTEMPT_CONTEXT at the affected standalone N0 fixture
+  boundary... Preserve the PASS context at standard gate admission and real nested lane
+  attestations") is sufficient as scoped. Caveat stated honestly: the probe output itself is
+  Producer-reported from a disposable clone; I did not re-execute `test/*.sh` here (forbidden in
+  the relay worktree) — what I verified is that the claimed outcome is the outcome this code
+  produces.
+- **F2 [Should] → [Pass].** The named consumer resolves round 1's apparent contradiction.
+  `harness_home()` precedence is: explicit path/anchor; the running script's own `.xyz/` copy
+  (`harness_paths.py:47-56`, guarded by `"/.xyz/" in main_abs`); **then** ambient `XYZ_HARNESS`
+  when set to a real directory (`harness_paths.py:57-58`); then this file's location (`:59`).
+  Round 1's "own copy before XYZ_HARNESS" reading holds only for the vendored `.xyz` case; a
+  root-installed fixture script is not under `/.xyz/`, so the ambient value wins — precisely the
+  artifact's "prefers a valid ambient root over its own non-vendored location" (lines 80-84), and
+  consistent with the witnessed `FAIL: C1 approved run exit=4`. The Gap 6 fix lands in the right
+  place: `XYZ_HARNESS` is currently absent from both `gate_env.py`'s `HARNESS_ENV`
+  (`gate_env.py:60-152`) and the mirrored `GATE_SCRUBBED_ENV` literal
+  (`marathon_drive.py:2370-2385`), the registry contract requires classification with a stated
+  reason (`gate_env.py:25-30`), and gh441's drift guard keeps the pair in lockstep. The admission
+  preserve-clause is unchanged and intact: `validate.sh:1085-1089` still admits with the context
+  present and unsets only after `gate_receipt.py admit`.
+- **F3 [Nit] → [Pass].** Gap 3's acceptance row (artifact line 62) now reads "Both clean
+  development clones fast-forward after the admission push **for initial setup and dry-run**.
+  Document existing execution alignment during the live supervised wake. A divergent clone holds."
+  — the manual step no longer duplicates `_jog_align_target`'s wake-time alignment
+  (`jog_run.py:3312-3314`), which is what the nit asked for.
+- **F4 [Nit] → [Unverified — no citation].** The relay Setup Definition of Done (line 79) now carries the concrete
+  DoD ("All six gaps have bounded implementation steps and controls. Retain operator authority and
+  existing accounting.") instead of the placeholder, and the artifact's Status table (lines
+  19-22) reflects the reproduced base failures.
+
+**Gap 5 spot-check (unchanged area, re-verified on current HEAD).** The receiptless-token defect
+the plan fixes is still present exactly as cited: `--relay-task` is added only when a prior receipt
+names a token (`jog_run.py:678-681`), so a receiptless explicit retry still falls through to the
+driver's default token; the planned derivation from the effective phase/default token plus the
+persisted execution sequence leaves the phase/lane attempt key and append-only history untouched,
+consistent with the artifact's implementation step 2 (lines 103-105).
+
+**No new findings.** The added Baseline evidence, the revised Gap 3/6 acceptance rows, and the
+step-2 budget/deadline clauses introduce no new boundary, authority, or machinery; the "no new
+suites, registries, schemas, watchers, or admission controls" line (artifact line 113) still
+holds against the plan as written.
+
+swept file: yes — re-read the full 123-line seeded artifact and re-traced every load-bearing
+citation on current worktree HEAD (`rtl.py:69-114`, `marathon_drive.py:1290-1322/2370-2391/3513/3565`,
+`gate_env.py:60-152`, `harness_paths.py:31-59`, `jog_run.py:673-689`, `validate.sh:1084-1089`,
+`test/gh280-jog-marathon-adapter.sh:1500-1511`, `test/lib/attest-stub.sh:73-87`).
+
+**VERDICT:** PASS
+**Basis:** Both round-1 [Should] findings are resolved with witnessed disposable-clone probes whose
+reported outcomes match the mechanism I verified in source (rtl.py:113 context replacement for F1;
+harness_paths.py:57-58 ambient precedence for F2), and both [Nit]s are addressed in the text. All
+six gaps retain acceptance checks with rejecting observables, ownership/refusal ordering and token
+monotonicity are preserved, no operator authority is widened, and the plan stays inside existing
+boundaries. The two probe witnesses are Producer-reported rather than reviewer-executed (suites
+are forbidden in this worktree); the mechanism-level verification above is the strongest check
+available to this seat, and the plan's own QA gate (artifact line 122) re-runs them in a
+disposable clone before implementation lands.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
