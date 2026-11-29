@@ -2,7 +2,7 @@
 gh_issue: 1712
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1712
 title: T3 native snapshot workflow
-status: Phase 1 — QA approved; qualification pending
+status: Phase 1 — qualified; stacked PR publication pending
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -97,3 +97,6 @@ Neon r1 requested changes at 4d4b4bc8; receipt relay-system/2026-11-29/gh1712-fi
 
 ## Final QA approval
 Neon high r2 Approved 106a4bd1385df9da081d6afecdea508dc810d923; receipt relay-system/2026-11-29/gh1712-final-neon-r2.md. All r1 findings resolved; independent focused replays and 21 adversarial checks passed. No production changes follow that approval. Disposable full-clone qualification is next. Lessons verdict: NO_ENTRY — native cursor compatibility and bounded smoke findings remain local project guidance; insufficient repeated operational evidence for a new general lesson.
+
+## Disposable qualification
+Final code approved at 106a4bd1; receipt-only tail b8ed53e5 passed `bash validate.sh --sequential --subsystem small` (exit 0) in the task-owned disposable full clone. Classifier returned tier 1/docs against stacked base 5cac0f2d; clone identity unchanged before/after. Evidence: TESTS-RESULTS/2026-11-29+GH-1712/qualification.txt and provenance.jsonl. This is Small task qualification, not development/main promotion evidence. Installed push hook remains required on the publication commit.
