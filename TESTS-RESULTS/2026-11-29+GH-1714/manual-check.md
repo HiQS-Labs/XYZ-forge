@@ -7,7 +7,7 @@ Run in the task clone on 2026-11-29, with the shell sandbox off because `gh` and
 | A1 | Nothing else moved | Base router from `b82a45bd5` and the candidate, same inputs and arguments | `cmp` identical, 88 lines; same eight historical titles match "Not queued" |
 | A2 | Capture replays, unscoped | `build_queue.py --out <queue> --save-inputs <folder>`, then the command recorded in `replay.json` | Four files; replay identical |
 | A2 | Capture replays, scoped | The same with `--daily-goals 1695` | Six files; lookup log of two; replay identical; HEAD, status, refs and `FETCH_HEAD` unchanged |
-| A3 | Which IDs move | Base against candidate on the live capture and on a synthetic bundle of the 2026-11-19 inputs plus nine record rows | The nine records and nothing else; each was `unclassified` before; the rest of each output identical |
+| A3 | Which IDs move | Base against candidate on the live capture and on a synthetic bundle of the 2026-11-19 inputs plus nine record rows | The nine records, and on the live capture #1719 too; nothing else; each `unclassified` before; the rest of each output identical; no existing Not-queued ID lost |
 | A3 | The checker can fail | One numbered queue line altered in a copy | The same comparison reports the outputs different |
 | A4 | Work titles stay parked | Six rows added to the frozen inputs | All six parked `unclassified`; none filed "Not queued" |
 | A4 | Hold beats the record rule | The same ledger title with and without a `HELD:` body | Parked `held (body HELD: marker)`; filed "Not queued" |
@@ -19,6 +19,7 @@ Run in the task clone on 2026-11-29, with the shell sandbox off because `gh` and
 | A4 | Reversed log | The two entries of the mixed fixture reversed | Refused, no queue |
 | A4 | Step-swapped log | The two entries of the changed-state fixture swapped | Refused, no queue |
 | A4 | A folder appears mid-run | Scripted live run; a file is dropped into the capture folder while the issue list is fetched | The run exits non-zero, writes no queue, and the first file is kept byte for byte and alone |
+| A4 | Capture is owner-only | Modes of both live captures; scripted runs with a new destination and with an existing `0700` one, under umask 022 | Folder `0700`, every file `0600` |
 | A6 | Smoke | Version-1 record from the captured scoped queue; `run_record.py validate --require-landing-clone` | Exit 0; the documented resume line is unchanged |
 | A5 | Existing suite | `bash test/gh280-jog-marathon-adapter.sh` in a disposable clone | `suites-and-gate.log` |
 

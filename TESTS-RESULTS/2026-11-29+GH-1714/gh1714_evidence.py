@@ -87,7 +87,7 @@ def pr(n):
             "own_commits": [], "own_commits_truncated": False, "diff_size": "1 file, +1/-0", "unknown": False, "since": "2026-11-29T00:00:00+00:00",
             "age": 0.5, "conflicting": False, "failing": [], "behind": False, "inherited_hold": None, "drift": None, "own_rung": "A", "rung": "A", "plan": ""}
 def meta(n): return {"number": n, "author": {"login": "o"}, "title": f"fix: thing {n}", "body": "Closes #903", "mergeable": "MERGEABLE"}
-def scripted(name, issues, pr_rows, metas, views, during_issue_fetch=None):
+def scripted(name, issues, pr_rows, metas, views, during_issue_fetch=None, cap_mode=None):
     """A live run with its reads stubbed in-process. during_issue_fetch() runs while the issue list is fetched."""
     ns = runpy.run_path(str(R), run_name="not_main")
     g = ns["main"].__globals__
@@ -104,6 +104,8 @@ def scripted(name, issues, pr_rows, metas, views, during_issue_fetch=None):
     g["_gh_view_issue"] = lambda num, root: next(calls)
     cap, out = W / f"fx-{name}-cap", W / f"fx-{name}-live.md"
     wipe(cap); out.unlink(missing_ok=True)
+    if cap_mode:
+        cap.mkdir(parents=True); cap.chmod(cap_mode)
     sys.argv = ["build_queue.py", "--repo-root", str(T), "--owner", "o", "--repo-slug", "x/y", "--as-of", "2026-11-29",
                 "--daily-goals", "900", "--out", str(out), "--save-inputs", str(cap)]
     try:
@@ -164,7 +166,11 @@ for name, extra in (("unscoped", []), ("scoped", ["--daily-goals", "1695"])):
     say(f"    {name}: live rc={rc}; capture files {len(files)}: {', '.join(files)}; replay rc={rc2}; cmp: {'IDENTICAL' if ident else 'DIFFERENT'}")
     if lk: say(f"    {name}: lookup log, in call order: " + ", ".join(f"{e['step']} #{e['number']} -> {'row' if e['row'] else 'FAILED'}" for e in lk))
 after = repo_state()
-V["A2 the capture replays"] = "pass" if all(caps.values()) and before == after else "FAIL"
+EXP = {"unscoped": ["issues.json", "pr_meta.json", "pr_minder.json", "replay.json"],
+       "scoped": ["daily_goals.json", "issues.json", "lookups.json", "pr_meta.json", "pr_minder.json", "replay.json"]}
+exact = all(caps.get(n) and caps[n][2] and caps[n][1] == EXP[n] for n in EXP)
+say(f"    each capture replays byte-identically and holds exactly its expected files: {exact}")
+V["A2 the capture replays"] = "pass" if exact and before == after else "FAIL"
 say(f"    repository untouched (HEAD, status, refs, FETCH_HEAD): {before == after}")
 say(f"    A2 verdict: {V['A2 the capture replays']}")
 
@@ -177,17 +183,21 @@ def moves(cap, tag, expected):
     prior_ok = all(reason_of(tb, n).startswith("unclassified") for n in left)
     same_rest = rest(tb, left) == rest(tc, left)
     altered = re.sub(r"(?m)^\d+\. .*$", "1. altered queue entry", tc, count=1)   # the checker's own red control
-    ok = rb == rc == 0 and left == gained == sorted(expected) and prior_ok and same_rest
+    detect = rest(tb, left) != rest(altered, left)
+    kept_queue = set(not_queued(tc)) == set(not_queued(tb)) | set(expected)
+    ok = rb == rc == 0 and left == gained == sorted(expected) and prior_ok and same_rest and detect and kept_queue
     tt = titles_in(cap)
     say(f"    {tag}: moved {len(left)}: " + ", ".join(f"#{n}" for n in left))
     for n in left: say(f"      #{n} {tt.get(n, '')}")
     say(f"    {tag}: each moved line was 'unclassified' before: {prior_ok}; entered Not-queued: {gained == left}; the rest of both outputs identical, "
-        f"and one altered queue line is detected by the same comparison: {same_rest and rest(tb, left) != rest(altered, left)}; verdict: {'pass' if ok else 'FAIL'}")
+        f"one altered queue line is detected by the same comparison: {detect}; no existing Not-queued ID lost: {kept_queue}; verdict: {'pass' if ok else 'FAIL'}")
     return ok
 cap = caps["unscoped"][0]
-expected = [n for n in RECORDS if n in titles_in(cap)]
-say(f"    records still open in the live bundle: {len(expected)} of 9")
-V["A3 live bundle"] = "pass" if len(expected) == 9 and moves(cap, "live-bundle", expected) else "FAIL"
+NEW = re.compile(r"^flywheel arc (?:daily ledger \u2014 \d{4}-\d{2}-\d{2} \u2014 |\u2014 (?:engineering batch \u2014 |run [a-z] \u2014 |day \d+ \u2014 run [a-z]: ))"
+                   r"|^merge sequence \d{4}-\d{2}-\d{2}:\s+#\d+(?:,\s+#\d+)*$|^high-value automation fix candidates$", re.I)
+expected = sorted(n for n, t in titles_in(cap).items() if NEW.search(t))   # every record-shaped title in the live bundle
+say(f"    record-shaped titles in the live bundle: {len(expected)}; the nine of the plan are all present: {set(RECORDS) <= set(expected)}")
+V["A3 live bundle"] = "pass" if set(RECORDS) <= set(expected) and moves(cap, "live-bundle", expected) else "FAIL"
 V["A3 synthetic bundle"] = "pass" if moves(bundle("records", [iss(n, t) for n, t in REC_TITLES.items()]), "synthetic-bundle", RECORDS) else "FAIL"
 say(f"    A3 verdict: live {V['A3 live bundle']}; synthetic {V['A3 synthetic bundle']}")
 
@@ -261,6 +271,14 @@ rc, out_text, cl = scripted("late", [iss(900, "Daily goals", "- [ ] #901\n")], [
 kept = (cl / "pr_minder.json").exists() and (cl / "pr_minder.json").read_text() == '["earlier capture"]'
 V["A4 a capture folder that appears mid-run is kept"] = "pass" if rc != 0 and kept and sorted(p.name for p in cl.iterdir()) == ["pr_minder.json"] and out_text == "" else "FAIL"
 say(f"      a folder that appears after the preflight: run rc={rc}, no queue written: {out_text == ''}, the first file is kept byte for byte and alone: {kept and sorted(p.name for p in cl.iterdir()) == ['pr_minder.json']}; verdict: {V['A4 a capture folder that appears mid-run is kept']}")
+
+def modes(cap):
+    return oct(cap.stat().st_mode & 0o777), sorted({oct(q.stat().st_mode & 0o777) for q in cap.iterdir()})
+_, _, c_new = scripted("perm-new", [iss(900, "Daily goals", "- [ ] #901\n")], [pr(901)], [meta(901)], [iss(903, "Cap the refactor")])
+_, _, c_700 = scripted("perm-700", [iss(900, "Daily goals", "- [ ] #901\n")], [pr(901)], [meta(901)], [iss(903, "Cap the refactor")], cap_mode=0o700)
+allmodes = {**{f"live {n}": modes(c[0]) for n, c in caps.items() if c}, "scripted, new destination": modes(c_new), "scripted, existing 0700 destination": modes(c_700)}
+V["A4 the capture is owner-only"] = "pass" if all(d == "0o700" and fs == ["0o600"] for d, fs in allmodes.values()) else "FAIL"
+say(f"      capture permissions under umask {oct(os.umask(0o022))}: " + "; ".join(f"{k}: folder {d}, files {fs}" for k, (d, fs) in allmodes.items()) + f"; verdict: {V['A4 the capture is owner-only']}")
 
 # ---------- A6 ----------
 say("\nA6  smoke")

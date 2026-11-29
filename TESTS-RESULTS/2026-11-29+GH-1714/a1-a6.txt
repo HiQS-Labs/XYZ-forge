@@ -1,4 +1,4 @@
-GH-1714 evidence. Tested revision 66cf70616. The login and machine paths are redacted; captures stay in scratch.
+GH-1714 evidence. Tested revision 269386248. The login and machine paths are redacted; captures stay in scratch.
 
 A1  base router against candidate on the frozen 2026-11-19 inputs, committed arguments
     base rc=0, candidate rc=0; cmp: IDENTICAL; sha256 prefix of each output: 4c383133b71ae6ee 4c383133b71ae6ee
@@ -10,12 +10,13 @@ A2  live runs with --save-inputs, then a replay from each capture
     unscoped: live rc=0; capture files 4: issues.json, pr_meta.json, pr_minder.json, replay.json; replay rc=0; cmp: IDENTICAL
     scoped: live rc=0; capture files 6: daily_goals.json, issues.json, lookups.json, pr_meta.json, pr_minder.json, replay.json; replay rc=0; cmp: IDENTICAL
     scoped: lookup log, in call order: selection #1692 -> row, selection #1684 -> row
+    each capture replays byte-identically and holds exactly its expected files: True
     repository untouched (HEAD, status, refs, FETCH_HEAD): True
     A2 verdict: pass
 
 A3  which issue IDs move, base router against candidate
-    records still open in the live bundle: 9 of 9
-    live-bundle: moved 9: #1609, #1610, #1611, #1616, #1634, #1657, #1658, #1659, #1695
+    record-shaped titles in the live bundle: 10; the nine of the plan are all present: True
+    live-bundle: moved 10: #1609, #1610, #1611, #1616, #1634, #1657, #1658, #1659, #1695, #1719
       #1609 Flywheel arc daily ledger — 2026-11-26 — Prove admission
       #1610 Flywheel arc daily ledger — 2026-11-27 — Prove continuation
       #1611 Flywheel arc daily ledger — 2026-11-28 — Prove checkpoint recovery
@@ -25,7 +26,8 @@ A3  which issue IDs move, base router against candidate
       #1658 Flywheel arc — Run A — accounting, admission, resume and landing (OL-13/10/15/16/17)
       #1659 Flywheel arc — Run B — raw-goal-to-delivery qualification with measured supervision (OL-18/19)
       #1695 Flywheel arc — Day 6 — Run C: OL-13 / OL-16 / OL-17 live qualification on XYZ-forge
-    live-bundle: each moved line was 'unclassified' before: True; entered Not-queued: True; the rest of both outputs identical, and one altered queue line is detected by the same comparison: True; verdict: pass
+      #1719 Flywheel arc — Day 6 — Run D: OL-04 / OL-11 autonomous adaptation on XYZ-forge (#1671, #1673)
+    live-bundle: each moved line was 'unclassified' before: True; entered Not-queued: True; the rest of both outputs identical, one altered queue line is detected by the same comparison: True; no existing Not-queued ID lost: True; verdict: pass
     synthetic-bundle: moved 9: #1609, #1610, #1611, #1616, #1634, #1657, #1658, #1659, #1695
       #1609 Flywheel arc daily ledger — 2026-11-26 — Prove admission
       #1610 Flywheel arc daily ledger — 2026-11-27 — Prove continuation
@@ -36,7 +38,7 @@ A3  which issue IDs move, base router against candidate
       #1658 Flywheel arc — Run A — accounting, admission, resume and landing (OL-13/10/15/16/17)
       #1659 Flywheel arc — Run B — raw-goal-to-delivery qualification with measured supervision (OL-18/19)
       #1695 Flywheel arc — Day 6 — Run C: OL-13 / OL-16 / OL-17 live qualification on XYZ-forge
-    synthetic-bundle: each moved line was 'unclassified' before: True; entered Not-queued: True; the rest of both outputs identical, and one altered queue line is detected by the same comparison: True; verdict: pass
+    synthetic-bundle: each moved line was 'unclassified' before: True; entered Not-queued: True; the rest of both outputs identical, one altered queue line is detected by the same comparison: True; no existing Not-queued ID lost: True; verdict: pass
     A3 verdict: live pass; synthetic pass
 
 A4  red controls
@@ -57,6 +59,7 @@ A4  red controls
       changed state (selection sees CLOSED, safety sees OPEN and held): live has no issue line for #903: True; replay with the log: rc=0, identical: True
       with one row per number: rc=0, #903 gains a held issue line: True; the two entries swapped across steps: rc=1, no queue written, refused: True; verdicts: pass, pass
       a folder that appears after the preflight: run rc=1, no queue written: True, the first file is kept byte for byte and alone: True; verdict: pass
+      capture permissions under umask 0o22: live unscoped: folder 0o700, files ['0o600']; live scoped: folder 0o700, files ['0o600']; scripted, new destination: folder 0o700, files ['0o600']; scripted, existing 0700 destination: folder 0o700, files ['0o600']; verdict: pass
 
 A6  smoke
     the scoped version-1 run record built from the captured queue: run_record.py validate --require-landing-clone rc=0; the documented resume line is unchanged: True; verdict: pass
@@ -76,4 +79,5 @@ VERDICTS
     pass   A4 changed state between lookups
     pass   A4 a step-swapped log is refused
     pass   A4 a capture folder that appears mid-run is kept
+    pass   A4 the capture is owner-only
     pass   A6 smoke
