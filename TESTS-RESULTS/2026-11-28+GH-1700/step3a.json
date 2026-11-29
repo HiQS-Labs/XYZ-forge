@@ -554,6 +554,7 @@
   "RC-A1 #1414 (9 of 9 checked, merged PR) is flagged": true,
   "RC-A2 #1376 (merged PR, 0 of 9 checked) is NOT flagged": true,
   "RC-B1 cutoff +10d flips the three never-touched that were quiet for under 10 days at the real cutoff": true,
-  "RC-B2 no issue younger than 10 days is flagged at the real cutoff": true
+  "RC-B2 no issue younger than 10 days is flagged at the real cutoff": true,
+  "RC-B3 forcing a rule onto built issue #1423 turns the built clause red": true
  }
 }

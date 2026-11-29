@@ -51,7 +51,7 @@ All of it is under `TESTS-RESULTS/2026-11-28+GH-1700/`, with `SUMMARY.md` as the
 
 | Step | What | Result |
 |---|---|---|
-| 3a, rules | Rule A (merged pull request, no unchecked box) and Rule B (quiet for ten days), scored against the labels, four red controls | Rule A 3 of 4 right, recall 1 of 3. Rule B 5 of 5 right, 2 of the 5 never-touched. First gate fails. |
+| 3a, rules | Rule A (merged pull request, no unchecked box) and Rule B (quiet for ten days), scored against the labels, four red controls | Rule A 3 of 4 right, recall 1 of 3. Rule B: all 5 flagged items carry an operator question; 2 of the 5 never-touched. First gate fails. |
 | 3b, model | 32 items, with and without the ledger stand-in, each scored twice. 129 requests, $0.023 | First gate fails (1 of 5, then 2 of 5). Third gate fails (9 of 11 controls; the held issues answer `not_queued` or `abstain`). Every action and needs-operator answer is identical across repeats, but the stability gate fails by the letter (10 and 17 of 32 stable): 74 responses refused a predicate the issue never asked for. |
 
 ## Decision the lane proposes

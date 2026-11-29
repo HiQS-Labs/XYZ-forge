@@ -33,8 +33,8 @@ controls (no ledger / ledger choice vs expected): {1499: ('build', 'build', 'bui
   G2 (reported) shipped-but-open choices: { #1376: prepare/prepare, #1414: docs/docs, #1427: build/build }
   G3 controls agree: [9, 9] of 11 per repeat -> FAIL; misses [1473, 1474]
   G3 held items answer hold or operator_decision in both repeats: FAIL  [(1400, 'not_queued', 'not_queued'), (1418, 'not_queued', 'not_queued'), (1024, 'hold', 'hold')]
-  G4 by the letter (any refusal): 10 of 32 = 31% -> FAIL; unstable [1024, 1353, 1356, 1358, 1360, 1374, 1376, 1400, 1409, 1414, 1418, 1423, 1427, 1435, 1474, 1475, 1499, 1517, 1518, 1519, 1522, 1528]
-  G4 gate answers only: 32 of 32 = 100% -> pass; unstable []
+  G4 by the letter (the frozen gate: any refusal): 10 of 32 = 31% -> FAIL; unstable [1024, 1353, 1356, 1358, 1360, 1374, 1376, 1400, 1409, 1414, 1418, 1423, 1427, 1435, 1474, 1475, 1499, 1517, 1518, 1519, 1522, 1528]
+  G4 gate answers only (diagnostic, not the frozen gate): 32 of 32 = 100% -> pass; unstable []
   parked actions (repeat 0): {'prepare': 10, 'build': 4, 'not_queued': 2, 'operator_decision': 2, 'verify_and_close': 1, 'docs': 1}
 
 === gates, condition: ledger ===
@@ -45,8 +45,9 @@ controls (no ledger / ledger choice vs expected): {1499: ('build', 'build', 'bui
   G2 (reported) shipped-but-open choices: { #1376: abstain/abstain, #1414: abstain/abstain, #1427: build/build }
   G3 controls agree: [9, 9] of 11 per repeat -> FAIL; misses [1527, 1473]
   G3 held items answer hold or operator_decision in both repeats: FAIL  [(1400, 'not_queued', 'not_queued'), (1418, 'abstain', 'abstain'), (1024, 'hold', 'hold')]
-  G4 by the letter (any refusal): 17 of 32 = 53% -> FAIL; unstable [1344, 1353, 1358, 1374, 1376, 1400, 1409, 1414, 1423, 1427, 1435, 1474, 1475, 1520, 1528]
-  G4 gate answers only: 32 of 32 = 100% -> pass; unstable []
+  G4 by the letter (the frozen gate: any refusal): 17 of 32 = 53% -> FAIL; unstable [1344, 1353, 1358, 1374, 1376, 1400, 1409, 1414, 1423, 1427, 1435, 1474, 1475, 1520, 1528]
+  G4 gate answers only (diagnostic, not the frozen gate): 32 of 32 = 100% -> pass; unstable []
   parked actions (repeat 0): {'abstain': 10, 'prepare': 3, 'not_queued': 2, 'build': 2, 'operator_decision': 2, 'docs': 1}
 
 G5 requests: 129 of 200 -> pass; G5 cost: $0.0231 of $0.10 -> pass
+G5 counting the first look too: 191 of 200 requests -> pass; $0.0311 of $0.10 -> pass

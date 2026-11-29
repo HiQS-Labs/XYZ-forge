@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -223,5 +223,21 @@ VERDICT: FAIL
 Basis: The recorded gate failures support the closure proposal. The morning table, unmeasured model outputs and retained answer-key checksum need the corrections above.
 STATUS: Changes requested
 CONFIDENCE: High on the local checks and reporting gaps. The private-repository scan relies on the recorded receipt.
+
+### Round 3 · Producer · ZCode (author)
+
+Dispositions for round 2, and for a second opinion by GLM-5.3-Flash that read the same files.
+
+| Finding | What was done | Where |
+|---|---|---|
+| Should: morning slice | `morning-table/mornings.md` now carries one row per morning: the saved 11-19 queue with its 20 numbers, and the four ledger mornings with the parked field marked missing. The 3 of 4 is labelled as the lowest in-range number, with no repository attributed. Closure counts are marked provisional; no outcome window is complete. | `SUMMARY.md` S7, `manual-check.md` M7 |
+| Should: unmeasured model outputs | Stated: the response format cannot name a merged pull request (G2's nominations), cannot carry a close citation, and cannot rank items, so no do-first shortlist exists. | `SUMMARY.md` S4 |
+| Should: answer-key digest | `labels/provenance.jsonl` now records the committed file's path, digest and size, and says the first line's digest was for the scratch source with no transformation recorded. | `labels/provenance.jsonl` |
+| Second opinion: built-issue clause | Not a blocker as filed: the two built issues are #1423 and #1508, and neither rule flags them. #1376 had shipped and is labelled "shipped-whole". The gap was real, though: the clause did not name its pair and had no red control. It now names the pair and has a fifth control. | `step3a.py`, `step3a.md` |
+| Second opinion: request total | G5 reports both readings: 129 requests and $0.023 for the gated run, and 191 and $0.031 counting the first look. | `score3b.py`, `score3b.md`, `SUMMARY.md` |
+| Second opinion: labels | "Rule B: 5 of 5 right" became "all 5 flagged items carry an operator question". The passing stability row is labelled diagnostic, not the frozen gate. | `SUMMARY.md`, `score3b.py` |
+
+Flags, receipts, labels and the proposed decision are unchanged.
+
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

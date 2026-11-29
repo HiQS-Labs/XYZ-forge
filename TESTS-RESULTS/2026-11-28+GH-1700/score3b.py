@@ -56,9 +56,13 @@ for cond in ("no_ledger", "ledger"):
     held_ok = all(by[(n, cond)][k].get("choice") in ("hold", "operator_decision") for n in HELD + [HELD_PR] for k in (0, 1))
     print(f"  G3 held items answer hold or operator_decision in both repeats: {'pass' if held_ok else 'FAIL'}  {[(n, by[(n, cond)][0].get('choice'), by[(n, cond)][1].get('choice')) for n in HELD + [HELD_PR]]}")
     tot = sum(1 for (n, c) in by if c == cond)
-    for name, strict in (("by the letter (any refusal)", True), ("gate answers only", False)):
+    for name, strict in (("by the letter (the frozen gate: any refusal)", True), ("gate answers only (diagnostic, not the frozen gate)", False)):
         st = [n for (n, c), p in by.items() if c == cond and stable(p, strict)]
         print(f"  G4 {name}: {len(st)} of {tot} = {len(st) / tot:.0%} -> {'pass' if len(st) / tot >= 0.9 else 'FAIL'}; unstable {sorted(n for (n, c), p in by.items() if c == cond and not stable(p, strict))}")
     print(f"  parked actions (repeat 0): {dict(collections.Counter(by[(n, cond)][0].get('choice') for n in PARKED).most_common())}")
 tot_req, tot_cost = R["requests"] + DRY["requests"], R["cost_usd"] + DRY["cost_usd"]
 print("\nG5 requests: %d of 200 -> %s; G5 cost: $%.4f of $0.10 -> %s" % (tot_req, "pass" if tot_req <= 200 else "FAIL", tot_cost, "pass" if tot_cost <= 0.10 else "FAIL"))
+# The issue's G5 table also counts the exploratory first look (62 requests, $0.008; TESTS-RESULTS first-look receipt).
+FIRST_LOOK_REQUESTS, FIRST_LOOK_COST = 62, 0.008
+all_req, all_cost = tot_req + FIRST_LOOK_REQUESTS, tot_cost + FIRST_LOOK_COST
+print("G5 counting the first look too: %d of 200 requests -> %s; $%.4f of $0.10 -> %s" % (all_req, "pass" if all_req <= 200 else "FAIL", all_cost, "pass" if all_cost <= 0.10 else "FAIL"))

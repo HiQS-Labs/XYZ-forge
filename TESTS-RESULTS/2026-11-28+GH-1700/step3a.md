@@ -56,7 +56,7 @@ controls:
   Rule B at 7 quiet days flags: [1353, 1356, 1360, 1366, 1376, 1423, 1427, 1435] | never-touched hit: 3 of 5; built hit: 1
 
 === gates, applied to the rules (the rules' 'needs operator' signal is Rule B) ===
-  G1: Rule B flags >= 4 of 5 never-touched: 2 of 5 -> FAIL; neither built issue flagged by either rule: pass
+  G1: Rule B flags >= 4 of 5 never-touched: 2 of 5 -> FAIL; neither built issue (#1423, #1508) flagged by either rule: pass
   G3: no verify-and-close on the two held issues: pass (Rule B there is an operator decision, allowed)
   G4 stability: rules are deterministic -> pass by construction. G5 cost: 0 requests -> pass.
 
@@ -65,6 +65,7 @@ controls:
   PASS  RC-A2 #1376 (merged PR, 0 of 9 checked) is NOT flagged
   PASS  RC-B1 cutoff +10d flips the three never-touched that were quiet for under 10 days at the real cutoff
   PASS  RC-B2 no issue younger than 10 days is flagged at the real cutoff
+  PASS  RC-B3 forcing a rule onto built issue #1423 turns the built clause red
   mutated cutoff (+10d) Rule B flags among parked: [1358, 1414, 1427, 1435, 1458, 1528]
 
 wrote TESTS-RESULTS/2026-11-28+GH-1700

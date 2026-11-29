@@ -26,7 +26,7 @@ LABEL = {1423: "built", 1508: "built", 1409: "decided", 1518: "decided", 1359: "
          1358: "shipped-part", 1475: "shipped-part", 1353: "never-touched", 1360: "never-touched", 1435: "never-touched",
          1458: "never-touched", 1528: "never-touched", 1400: "other-session", 1418: "other-session"}
 NEVER = {n for n, l in LABEL.items() if l == "never-touched"}
-BUILT = {1423, 1508}
+BUILT = [1423, 1508]
 HELD = {1400, 1418}
 
 def gh_json(*args):
@@ -135,9 +135,10 @@ for d in (5, 7):
 
 print("\n=== gates, applied to the rules (the rules' 'needs operator' signal is Rule B) ===")
 g1a = len([n for n in b_flag if n in NEVER]) >= 4
-g1b = not any(rows[n]["B"] or rows[n]["A"] for n in BUILT)
+built_clause = lambda flagged: not any(rows[n]["B"] or rows[n]["A"] or n in flagged for n in BUILT)
+g1b = built_clause(set())
 print(f"  G1: Rule B flags >= 4 of 5 never-touched: {len([n for n in b_flag if n in NEVER])} of 5 -> {'pass' if g1a else 'FAIL'}; "
-      f"neither built issue flagged by either rule: {'pass' if g1b else 'FAIL'}")
+      f"neither built issue (#{BUILT[0]}, #{BUILT[1]}) flagged by either rule: {'pass' if g1b else 'FAIL'}")
 g3 = not any(rows[n]["A"] for n in HELD) and all(rows[n]["B"] is False or True for n in HELD)
 print(f"  G3: no verify-and-close on the two held issues: {'pass' if g3 else 'FAIL'} (Rule B there is an operator decision, allowed)")
 print("  G4 stability: rules are deterministic -> pass by construction. G5 cost: 0 requests -> pass.")
@@ -149,6 +150,7 @@ rc = {
     "RC-B1 cutoff +10d flips the three never-touched that were quiet for under 10 days at the real cutoff":
         {1435, 1458, 1528} <= {n for n in NEVER if mut[n]["B"] and not rows[n]["B"]},
     "RC-B2 no issue younger than 10 days is flagged at the real cutoff": all(not rows[n]["B"] for n in numbers if rows[n]["quiet_days"] < 10),
+    "RC-B3 forcing a rule onto built issue #1423 turns the built clause red": g1b and not built_clause({1423}),
 }
 for k, v in rc.items():
     print(f"  {'PASS' if v else 'FAIL'}  {k}")
