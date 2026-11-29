@@ -71,3 +71,16 @@ wave-reconcile:   PR #1586 closes [1585]; references [831]
 wave-reconcile:   Issue #1585 is missing on GitHub — leaving issue artifacts untouched
 wave-reconcile: Wave reconciliation completed successfully! ✅
 ```
+
+## Post-review catch-up ordering regression
+
+The new GH-421 fixture runs PR #4004 first as the newer owner, followed by recovered PR #4002. Both close GH-3003. Only PR #4004 looks it up and receives `NOT_FOUND`. The planner returns exit 4 with a structured finding for GH-3003.
+
+With the new fixture and the previous reconciler at `0d1385078793`, the planner attributed GH-3003 to this run and reconciliation exited 6. With the fix at `721e4d2cfc9f`, the planner received only GH-421, treated the GH-3003 finding as unrelated, and preserved GH-421's doc promotion. Clone identity matched before and after the focused suites.
+
+| Suite | Result |
+| --- | --- |
+| `test/gh421-auto-wave-reconcile.sh` | 37 passed, including the new regression |
+| `test/gh202-wave-reconcile-issue-state.sh` | 52 passed |
+| `test/wave-reconcile.sh` | 23 passed |
+| `test/gh646-status-label.sh` | 42 passed |
