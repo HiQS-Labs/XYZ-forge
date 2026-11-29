@@ -59,6 +59,7 @@ Implementation target: existing task-sync skill, not t3code-fork. Terra medium b
 Native-only mutation design; real core reused; mock sidebar consumer actually changes; repeated preview/application stable; malformed/stale input cannot create calls; no live I/O/scheduler/SQL; Phase 1/2 updated from findings. Source contract conformance and actual UI effects remain unverified until Phase 1/2. Independent plan and final QA required; deterministic checks do not replace them.
 
 ## Phase 1 — native integration refinement
+Execution now selected in #1712, with canonical Phase 1 detail in [GH-1712-T3-NATIVE-WORKFLOW.md](GH-1712-T3-NATIVE-WORKFLOW.md); stacked on PR #1709 without merge.
 After Phase 0 findings and separate selection: confirm deployed T3 version and native list/read pagination/activity contract; refine reusable snapshot adapter/application boundary for bounded manual use of t3_thread_update. Re-read title/activity before each rename; stable per-operation clientRequestId. Do not claim no-CAS race solved. If strict protection is required, propose native contract precondition separately. No bulk rename or scheduler authorized by Phase 0.
 QA gate: one explicitly selected disposable native thread rename/readback and conditional wording undo, with version-specific semantics and main/adjacent evidence. Undo cannot restore updatedAt/titleRenamed/generation state.
 
