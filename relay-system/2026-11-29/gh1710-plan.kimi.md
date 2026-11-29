@@ -350,4 +350,13 @@ disposable clone before implementation lands.
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-29T18:50:00Z
+task: RELAY-GH1710-PLAN
+reviewer: kimi
+status: Approved
+reviewed-head: 7b66b4896ed8c3f23b88079a78f6c669c00e75ca
+added-range: 23056+6513
+added-sha256: 353d908a78438217866438ccfbb093cdde2f4daaae60883f39888843265bdc6f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
