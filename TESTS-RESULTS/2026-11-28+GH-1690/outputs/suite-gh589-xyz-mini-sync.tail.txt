@@ -1,0 +1,12 @@
+  PASS: adapted: dropping the whole entry deletes it, child-only files included
+  PASS: adapted: a re-added entry is seeded fresh from forge bytes
+  PASS: 3. unlisted skill never ships
+  PASS: dropped entry is deleted from mini
+  PASS: seeded TODO.md and unrelated NOTES.local survive
+  PASS: ownership guard: unpublished existing file → exit 2, bytes intact
+  PASS: print-manifest: `all` (deduplicated) lists every profile once
+  PASS: --dest with two targets → exit 2
+  PASS: multi-target: refused first target does not stop the next; worst exit wins
+  PASS: agent-chorus: the 13 payload paths shipped, no legacy TSV
+  PASS: agent-chorus: published child passes --check
+gh589-xyz-mini-sync: 39 passed, 0 failed
