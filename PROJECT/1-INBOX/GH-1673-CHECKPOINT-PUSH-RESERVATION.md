@@ -90,3 +90,7 @@ Ledger selection `rmi-01M8MHVDFZ4APA45KMRJ7DRWYF` · rated **92/82/50/77** · no
   }
 }
 ```
+
+## Merge evidence
+
+- PR #1721 merged 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
