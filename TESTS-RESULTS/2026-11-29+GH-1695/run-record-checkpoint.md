@@ -54,3 +54,8 @@ BASELINE: origin/development=66c750b21a41a6757a1d12023384010d5dd5f115; admission
 GATE: PR-1702-GH-1685 head 96cd356b0900e96ba2df52207153c0e786fa339e full green (duration not recorded)
 GATE: PR-1707-GH-1692 head ea3e0e095ce3e9a408aed8645c65ce74f5b818bd full green (duration not recorded)
 GATE: PR-1708-GH-1684 head cf6e6d0e1809f7bfd21ca780503755ae2b7eed08 full 830s green
+OPERATOR_AMENDMENT: OA-1 2026-11-29T18:35:21Z Operator decision on 2026-11-29T18:35:21Z approving Option A: land #1707@ea3e0e095ce3e9a408aed8645c65ce74f5b818bd (CodeRabbit advisory not received; predeclared waiver used) and #1702@96cd356b0900e96ba2df52207153c0e786fa339e (0 Major); withhold #1708@cf6e6d0e1809f7bfd21ca780503755ae2b7eed08 OPEN as OL-16 witness; keep #1480 parked untouched; bounded post-deadline landing continuation window 2026-11-29T18:35:21Z..2026-11-29T20:35:21Z (no new builds)
+APPLIED: OA-1 → applied executing pinned 2-PR landing #1707,#1702 via LANDING_CLONE with --no-auto-sweep; #1708 withheld 2026-11-29T18:41:41Z
+PARENT_NOTE: SWEEP-46298900577 2026-11-29T19:05:49Z hosted run 46298900577 pending for #1707 #1702
+GATE: wave-reconcile head b82a45bd54f3df907867ef22415719cd098b1b0c full red (duration not recorded)
+APPLIED: SWEEP-46298900577 → escalated hosted wave-reconcile run 46298900577 passed validate.sh --parallel 4 on b82a45bd54f3 but failed in catch-up reconcile (exit 6) on unrelated pre-existing merged PR #1586 referencing nonexistent issue #1585 (Issue #1713 opened); rolled back before receipt push; recording terminal verdict: findings on batch #1711 2026-11-29T19:47:48Z
