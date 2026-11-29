@@ -40,10 +40,12 @@ A --daily-goals replay needs --daily-goals-json unless the goals issue is in iss
 writes a live run's inputs after the last fetch: pr_minder.json, pr_meta.json and issues.json as fetched,
 replay.json, and, when a daily-goals issue scoped the run, daily_goals.json and lookups.json, an ordered log
 of every extra issue lookup. It is refused with a replay flag, on a non-empty DIR, and when --out is DIR or
-lies inside it. The capture is owner-only and is published in one rename, so a folder that appears after the
-preflight is kept, not overwritten. Replay a scoped run with --lookups-json when lookups.json holds entries:
+lies inside it. The capture is owner-only (0700 and 0600, inherited access entries cleared on macOS) and is
+published in one rename, so a folder that appears after the preflight is kept, not overwritten. Replay a scoped
+run with --lookups-json when lookups.json holds entries:
 each logged row is handed back at the step that asked for it, and a log that is out of step or has unused
-entries is refused. The command is in replay.json.
+entries is refused. The command is in replay.json. Publication is refused when the access entries cannot be
+cleared.
 Read-only on the repository and GitHub: writes nothing except --out and --save-inputs.
 """
 from __future__ import annotations
@@ -299,6 +301,14 @@ def parse_daily_goals_refs(body: str, slug: str, self_num: int) -> list[int]:
             seen.add(n)
             ordered.append(n)
     return ordered
+
+
+def _clear_inherited_acl(folder: Path) -> bool:
+    """macOS only: drop access-control entries a folder inherited, so the mode bits alone decide who can
+    read. Files created afterwards inherit none. True when nothing inherited remains."""
+    if sys.platform != "darwin":
+        return True
+    return subprocess.run(["/bin/chmod", "-N", str(folder)], capture_output=True).returncode == 0
 
 
 def _gh_view_issue(num: int, root: Path):
@@ -611,6 +621,9 @@ def main() -> int:
             os.mkdir(partial, 0o700)   # exclusive, and owner-only: the capture holds issue and PR bodies
         except OSError:
             sys.exit(f"build_queue: {partial} is in the way; remove it and retry")
+        if not _clear_inherited_acl(partial):
+            shutil.rmtree(partial, ignore_errors=True)
+            sys.exit(f"build_queue: inherited access entries on {partial} could not be cleared; the capture is not written")
         for name, obj in save.items():
             fd = os.open(partial / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, "w") as handle:
