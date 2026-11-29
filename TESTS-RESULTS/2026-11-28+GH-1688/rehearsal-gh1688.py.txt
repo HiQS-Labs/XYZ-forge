@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""GH-1688 manual rehearsal of the admission-then-wake publish procedure (no suite, GH-831).
+
+Usage: rehearsal.py <rev> <source-clone> <workdir>
+
+Builds local fixtures only (bare origin at <rev>, a primary with a clone-local pin, a publication
+clone, an `other` session, and a fresh landing clone). The code under test is the primary's checkout
+of <rev>. Ledger writes go through the supported CLI and the canonical Jog writers. The "wake" drives
+JogCheckpoint.begin()/finish() plus the canonical writers directly, as the GH-1453 checks did; no
+builder or reviewer turn is dispatched. XYZ_WORK_CONNECTORS=0 keeps every write local.
+
+R1  main path   : admission rows (work first, hold rows last) committed+pushed by the run owner, a
+                  wake, then a fresh landing clone must read the exact rows, states and attempts.
+R2  adjacent    : between-wake retry+bump committed+pushed by the owner, another session moves
+                  development, a second wake reconciles; landing clone sees everything, no hand copy.
+R3  red control : the Run A/B shape (admission left uncommitted, or committed but unpushed) is refused
+                  by begin() by name, and a fresh clone does not see the rows.
+"""
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+REV, SOURCE, WORK = sys.argv[1], sys.argv[2], Path(sys.argv[3]).resolve()
+ENV = {**os.environ, "XYZ_WORK_CONNECTORS": "0", "GIT_TERMINAL_PROMPT": "0"}
+WORK_ROWS, HOLD_ROWS = (9001, 9002), (9003, 9004)   # admission order: work first, holds last
+OTHER_ROW = 9005                                      # another session's disjoint queue write
+RESULTS = []
+
+PRELUDE = """
+import os, sys
+ROOT = os.environ['FX_ROOT']; PUB = os.environ['FX_PUB']
+sys.path.insert(0, ROOT + '/utils/py')
+import jog_run
+from jog_run import JogCheckpoint, ContractError
+from releases_app import jog_acquire_lease, jog_set_status
+"""
+
+
+def run(cmd, cwd=None, ok=True):
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=ENV)
+    out = (p.stdout + p.stderr).strip()
+    if ok and p.returncode:
+        raise SystemExit("FIXTURE ERROR rc=%s: %s\n%s" % (p.returncode, " ".join(map(str, cmd)), out))
+    return p.returncode, out
+
+
+def git(repo, *args, ok=True):
+    rc, out = run(["git", "-C", str(repo), *args], ok=ok)
+    return out if ok else (rc, out)
+
+
+def queue(db):
+    """Every scoped row, exactly: gh -> [position, status, attempts, failure_reason]."""
+    conn = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        return {str(g): [pos, st, att, why] for g, pos, st, att, why in conn.execute(
+            "SELECT gh_number, position, status, attempt_count, failure_reason FROM jog_queue "
+            "WHERE gh_number >= 9000")}
+    finally:
+        conn.close()
+
+
+class Fx:
+    def __init__(self, name):
+        self.dir = WORK / name
+        if self.dir.exists():
+            shutil.rmtree(self.dir)
+        self.dir.mkdir(parents=True)
+        self.remote = self.dir / "remote.git"
+        run(["git", "clone", "-q", "--bare", SOURCE, str(self.remote)])
+        git(self.remote, "update-ref", "refs/heads/development", REV)
+        git(self.remote, "symbolic-ref", "HEAD", "refs/heads/development")
+        self.primary, self.pub, self.other = (self.dir / n for n in ("primary", "pub", "other"))
+        for clone in (self.primary, self.pub, self.other):
+            run(["git", "clone", "-q", str(self.remote), str(clone)])
+        key = run([sys.executable, "-c",
+                   "import sys;sys.path.insert(0,'utils/py');import harness_paths as h;print(h.primary_config_key('.'))"],
+                  cwd=self.primary)[1].strip()
+        for clone in (self.primary, self.other):
+            git(clone, "config", key, str(clone))   # clone-LOCAL pin only; never global
+        # JogCheckpoint._push refuses a publication clone whose gate stub is absent (GH-1576). The
+        # fixture's origin is a local bare repo, so the installed stub is replaced by one that keeps
+        # the installer's marker and exits 0: `install.sh --check` passes, the real pre-push gate is
+        # NOT exercised here (it is exercised by the hosted/qualifying paths, not by this rehearsal).
+        hook = self.pub / ".git" / "hooks" / "pre-push"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\n# XYZ-GH549-PREPUSH-STUB (rehearsal fixture: local bare origin only)\nexit 0\n")
+        hook.chmod(0o755)
+
+    def app(self, repo, *args, ok=True):
+        return run([sys.executable, str(repo / "utils/py/releases_app.py"), "--root", str(repo), *args],
+                   cwd=repo, ok=ok)
+
+    def py(self, code):
+        env = {**ENV, "FX_ROOT": str(self.primary), "FX_PUB": str(self.pub)}
+        p = subprocess.run([sys.executable, "-c", PRELUDE + code], cwd=self.primary,
+                           capture_output=True, text=True, env=env)
+        return p.returncode, (p.stdout + p.stderr).strip()
+
+    def admit(self, rows):
+        for gh in rows:
+            self.app(self.primary, "jog", "add", str(gh))
+
+    def owner_publish(self, repo, message):
+        """The run owner's step: commit exactly the owned ledger paths and push (stands in for the gated push)."""
+        git(repo, "add", "--", "releases.db", "releases.sql")
+        git(repo, "commit", "-q", "-m", message)
+        git(repo, "push", "-q", "origin", "development")
+
+    def wake(self, body):
+        code = "c = JogCheckpoint(ROOT, PUB)\nassert c.begin()\n" + body + "c.finish()\n"
+        return self.py(code)
+
+    def begin_only(self):
+        return self.py("c = JogCheckpoint(ROOT, PUB)\nc.begin()\n")
+
+    def landing(self, name="landing"):
+        """A fresh landing clone: only what origin/development carries, nothing copied by hand."""
+        dest = self.dir / name
+        if dest.exists():
+            shutil.rmtree(dest)
+        run(["git", "clone", "-q", str(self.remote), str(dest)])
+        return dest
+
+    def check_clean(self, repo):
+        return self.app(repo, "check", ok=False)[0] == 0
+
+
+def record(name, verdict, **obs):
+    RESULTS.append((name, verdict))
+    print("\n=== %s %s" % (name, "PASS" if verdict else "FAIL"))
+    for k, v in obs.items():
+        text = json.dumps(v) if isinstance(v, (dict, list)) else str(v)
+        print("  %s: %s" % (k, text if len(text) < 900 else text[:440] + " ... " + text[-440:]))
+
+
+# The wake's own writes, as jog_run does them: a lease then a terminal status for worked rows
+# (jog_run.py lease + jog_set_status), and a bare 'parked' with a hold reason for held rows
+# (jog_run.py:3341, before any lease).
+WAKE1 = ("jog_acquire_lease(ROOT, 9001, os.getpid())\n"
+         "jog_set_status(ROOT, 9001, 'failed', failure_reason='pre-advance-failed')\n"
+         "jog_acquire_lease(ROOT, 9002, os.getpid())\n"
+         "jog_set_status(ROOT, 9002, 'completed')\n"
+         "jog_set_status(ROOT, 9003, 'parked', failure_reason='hold: issue status:held')\n"
+         "jog_set_status(ROOT, 9004, 'parked', failure_reason='hold: issue Blocked by #1')\n")
+WAKE2 = ("jog_acquire_lease(ROOT, 9001, os.getpid())\n"
+         "jog_set_status(ROOT, 9001, 'parked', failure_reason='second wake park')\n")
+
+
+def r1():
+    fx = Fx("r1")
+    fx.admit(WORK_ROWS + HOLD_ROWS)
+    admitted = queue(fx.primary / "releases.db")
+    fx.owner_publish(fx.primary, "run owner: admit scoped rows, holds last")
+    rc, out = fx.wake(WAKE1)
+    want = queue(fx.primary / "releases.db")
+    land = fx.landing()
+    got = queue(land / "releases.db")
+    order = [g for g, _ in sorted(admitted.items(), key=lambda kv: kv[1][0])]
+    cli_rc, cli_out = fx.app(fx.primary, "jog", "run", "--dry-run", "--checkpoint-root", str(fx.pub),
+                             "--max-tasks", "1", "--target-root", str(fx.landing("exec")), "--builder", "agy",
+                             "--reviewer", "codex", ok=False)
+    record("R1 main path: admission, wake, fresh landing clone",
+           rc == 0 and "published primary checkpoint" in out and got == want and len(got) == 4
+           and order == ["9001", "9002", "9003", "9004"]
+           and got["9001"][1:3] == ["failed", 1] and got["9002"][1:3] == ["completed", 1]
+           and got["9003"][1:3] == ["parked", 0] and got["9004"][1:3] == ["parked", 0]
+           and fx.check_clean(land) and git(fx.primary, "rev-parse", "HEAD") == git(fx.remote, "rev-parse", "development"),
+           rc=rc, wake_out=out[-200:], admission_order=order, primary_rows=want, landing_rows=got,
+           landing_equals_primary=got == want, landing_check_clean=fx.check_clean(land),
+           observed_not_asserted_dry_run_cli_rc=cli_rc, dry_run_tail=cli_out[-240:])
+    return fx
+
+
+def r2(fx):
+    # Between wakes the run owner edits the queue: retry (attempts kept), then bump to the head.
+    fx.app(fx.primary, "jog", "retry", "9001")
+    fx.app(fx.primary, "jog", "bump", "9001")
+    rc_dirty, out_dirty = fx.begin_only()
+    refused_dirty = rc_dirty != 0 and "checkpoint refuses pre-existing ledger changes without an active journal" in out_dirty
+    fx.owner_publish(fx.primary, "run owner: between-wake retry + bump")
+    between = queue(fx.primary / "releases.db")
+    # Another session moves development with a disjoint queue write before the second wake publishes.
+    git(fx.other, "pull", "-q", "--ff-only")
+    fx.app(fx.other, "jog", "add", str(OTHER_ROW))
+    fx.owner_publish(fx.other, "other session: add GH-%d" % OTHER_ROW)
+    rc, out = fx.wake(WAKE2)
+    local = queue(fx.primary / "releases.db")
+    land = fx.landing("landing2")
+    got = queue(land / "releases.db")
+    expect = {g: row for g, row in local.items()}
+    record("R2 adjacent: between-wake retry/bump, moved development, second wake",
+           refused_dirty and rc == 0 and "reconciled wake checkpoint onto moved development" in out
+           and "published primary checkpoint" in out and got == expect
+           and got["9001"][1:3] == ["parked", 2] and got["9001"][3] == "second wake park"
+           and got["9002"][1:3] == ["completed", 1] and got["9003"][1:3] == ["parked", 0]
+           and str(OTHER_ROW) in got and between["9001"][1:3] == ["pending", 1] and between["9001"][0] == 1
+           and fx.check_clean(land),
+           uncommitted_between_wake_edit_refused=refused_dirty, refusal=out_dirty[-160:],
+           rows_after_owner_publish=between, wake2_out=out[-260:], landing_rows=got,
+           landing_equals_primary=got == local, landing_check_clean=fx.check_clean(land))
+
+
+def r3():
+    # Run A/B shape: admission rows only ever existed in the coordinator clone.
+    fx = Fx("r3-uncommitted")
+    fx.admit(WORK_ROWS + HOLD_ROWS)
+    rc, out = fx.begin_only()
+    seen = queue(fx.landing("l1") / "releases.db")
+    fx2 = Fx("r3-unpushed")
+    fx2.admit(WORK_ROWS + HOLD_ROWS)
+    git(fx2.primary, "add", "--", "releases.db", "releases.sql")
+    git(fx2.primary, "commit", "-q", "-m", "admission committed, never pushed")
+    rc2, out2 = fx2.begin_only()
+    seen2 = queue(fx2.landing("l2") / "releases.db")
+    record("R3 red control: unpublished admission is refused and invisible to a fresh clone",
+           rc != 0 and "checkpoint refuses pre-existing ledger changes without an active journal" in out
+           and seen == {}
+           and rc2 != 0 and "checkpoint refuses unpublished local commits" in out2 and seen2 == {},
+           uncommitted_rc=rc, uncommitted_tail=out[-170:], fresh_clone_rows_uncommitted=seen,
+           unpushed_rc=rc2, unpushed_tail=out2[-170:], fresh_clone_rows_unpushed=seen2)
+
+
+if __name__ == "__main__":
+    print("rev=%s source=%s" % (REV, SOURCE))
+    r2(r1())
+    r3()
+    failed = [n for n, v in RESULTS if not v]
+    print("\nSUMMARY: %d check(s), %d failed%s" % (len(RESULTS), len(failed), (": " + "; ".join(failed)) if failed else ""))
+    sys.exit(1 if failed else 0)

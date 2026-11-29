@@ -1,0 +1,38 @@
+rev=50c426ce2069093ddcba061549b9f025238ea738 source=<task-clone>
+
+=== R1 main path: admission, wake, fresh landing clone PASS
+  rc: 0
+  wake_out: jog: published primary checkpoint f9b8c6dc5a72409d44646b0fe5c7aa3579ec8e9d
+  admission_order: ["9001", "9002", "9003", "9004"]
+  primary_rows: {"9001": [1, "failed", 1, "pre-advance-failed"], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"]}
+  landing_rows: {"9001": [1, "failed", 1, "pre-advance-failed"], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"]}
+  landing_equals_primary: True
+  landing_check_clean: True
+  observed_not_asserted_dry_run_cli_rc: 0
+  dry_run_tail: f-61b5-4e48-b64a-8ede78d52d68/scratchpad/g1work/r1/primary)
+jog: [dry-run] not verified: live provider capacity, gate environment/services, remote freshness or checkpoint recovery eligibility
+jog: [dry-run] queue is empty (0 pending items).
+
+=== R2 adjacent: between-wake retry/bump, moved development, second wake PASS
+  uncommitted_between_wake_edit_refused: True
+  refusal:  refuses pre-existing ledger changes without an active journal")
+jog_run.ContractError: checkpoint refuses pre-existing ledger changes without an active journal
+  rows_after_owner_publish: {"9001": [1, "pending", 1, null], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"]}
+  wake2_out: jog: reconciled wake checkpoint onto moved development 85085b6dbf3832f93e6ecf618032bb97cd3c4796
+jog: published primary checkpoint 4295f88f7a5d4955fce35a7193b467e1e08053e2
+  landing_rows: {"9001": [1, "parked", 2, "second wake park"], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"], "9005": [1, "pending", 0, null]}
+  landing_equals_primary: True
+  landing_check_clean: True
+
+=== R3 red control: unpublished admission is refused and invisible to a fresh clone PASS
+  uncommitted_rc: 1
+  uncommitted_tail: checkpoint refuses pre-existing ledger changes without an active journal")
+jog_run.ContractError: checkpoint refuses pre-existing ledger changes without an active journal
+  fresh_clone_rows_uncommitted: {}
+  unpushed_rc: 1
+  unpushed_tail: g_run.py", line 2609, in begin
+    raise ContractError("checkpoint refuses unpublished local commits")
+jog_run.ContractError: checkpoint refuses unpublished local commits
+  fresh_clone_rows_unpushed: {}
+
+SUMMARY: 3 check(s), 0 failed
