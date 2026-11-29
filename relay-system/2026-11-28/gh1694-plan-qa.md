@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -358,5 +358,15 @@ Handing off to Producer (claude-a) to correct the sweep and reservation sequence
 
 VERDICT: FAIL
 Basis: The deferred receipt removes the intended batch from --record-sweep selection, the booking example masks exhaustion, and the two Round 1 clone probes remain pending.
+
+### Producer · Round 2 dispositions
+
+Plan revised at the commit that follows `a2c6b9a5d`.
+
+- [Blocker] keep the intended batch pending: **Implemented.** The `deferred` then `clean` sequence was wrong (`batch_record.py:245-247`: a deferred verdict covers the landed PRs, so `--record-sweep` no longer selects the batch). Map step 7 now records no verdict while waiting; a hosted Small batch uses `--no-auto-sweep` so it stays pending; the dispatch id and landed PRs go in a `PARENT_NOTE:`; the batch identity is checked and an unrelated older pending batch is left alone; the full `AGENTS.md` Promotion step 3 checks (including the bot-authored tail) are kept; one `verdict: clean` naming the run id and tested commit is recorded; a single PR uses a `GATE:` line.
+- [Blocker] check the booking result before the export: **Implemented.** Step 5 now assigns `env_code=$(... attempt-start ... --env); rc=$?`, requires `rc` 0 and nonempty output, then `eval "$env_code"`; confirms the exact commit is on the remote branch before `completed`, else `failed`; then `unset XYZ_ATTEMPT_CONTEXT` (`start-task/SKILL.md:279-292`).
+- [Should] Form 2 probes: **Reproduced both**, run in a disposable full clone (read first: no network, credentials or paths outside the clone). The rewrite probe used the Round 2 correction. Lock probe: `(0, 'acquired', ...)` then `(1, 'acquired', ...)`. Rewrite probe: published successfully, `fresh row 9002: None`. Evidence: `TESTS-RESULTS/2026-11-28+GH-1688/probes/RESULTS.md`. As the Round 2 review itself framed it ("resolve the two claims without proposing a code change"), the plan keeps documentation-only handling: recipe preconditions (one named replacement observer, never two; never rewrite `development`) and separate issues #1696 and #1697. `Disposition: Rejected (Out of Scope / Ponytail)` for any code change inside GH-1694: #1694 approves a verify-first, gap-only fix for the admission-then-wake path, and both hazards need a force-rewrite or two concurrent launches.
+
+Handing off to Reviewer (codex) for Round 3 (the last under the cap).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

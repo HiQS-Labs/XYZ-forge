@@ -1,0 +1,57 @@
+import multiprocessing as mp
+import os, subprocess, sys, tempfile
+from pathlib import Path
+import jog_run as j
+root = Path.cwd()
+assert (root / ".git").is_dir()
+ctx = mp.get_context("fork")
+with tempfile.TemporaryDirectory(prefix="gh1694-lock-", dir=root) as scratch:
+    lock = Path(scratch) / ".git" / "relay-driver.lock"
+    lock.mkdir(parents=True)
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    (lock / "pid").write_text(str(dead.pid))
+    ready = [ctx.Event(), ctx.Event()]
+    proceed = [ctx.Event(), ctx.Event()]
+    keep = ctx.Event()
+    result = ctx.Queue()
+    def contender(i):
+        original = j.shutil.rmtree
+        def pause(path, *args, **kwargs):
+            if Path(path) == lock:
+                ready[i].set()
+                if not proceed[i].wait(10):
+                    raise RuntimeError("interleave timed out")
+            return original(path, *args, **kwargs)
+        j.shutil.rmtree = pause
+        try:
+            j.JogSupervisorLock(scratch, conservative=True).acquire()
+            result.put((i, "acquired", os.getpid()))
+            keep.wait(10)
+        except SystemExit as exc:
+            result.put((i, "refused", exc.code))
+        except j.ContractError as exc:
+            result.put((i, "refused", str(exc)))
+    workers = [ctx.Process(target=contender, args=(i,)) for i in (0, 1)]
+    try:
+        for worker in workers:
+            worker.start()
+        assert all(event.wait(10) for event in ready), "stale reads did not both reach reclaim"
+        proceed[0].set()
+        first = result.get(timeout=10)
+        print(first)
+        assert first[:2] == (0, "acquired"), first
+        assert (lock / "pid").read_text().strip() == str(first[2])
+        proceed[1].set()
+        second = result.get(timeout=10)
+        print(second)
+        assert second[:2] == (1, "refused"), second
+        assert (lock / "pid").read_text().strip() == str(first[2])
+    finally:
+        keep.set()
+        for worker in workers:
+            if worker.pid:
+                worker.join(2)
+                if worker.is_alive():
+                    worker.terminate()
+                    worker.join()

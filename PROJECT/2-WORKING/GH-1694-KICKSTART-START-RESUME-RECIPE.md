@@ -126,7 +126,7 @@ Paths are repo-relative; `JR` = `utils/py/jog_run.py`, `JS` = `skills/2-daily/jo
 |---|---|
 | [Blocker] leave the batch pending until the hosted result can be recorded | Implemented in step 7: no `deferred` while waiting; `--no-auto-sweep` for a hosted Small batch; dispatch id in a `PARENT_NOTE:`; batch identity check; one `clean`; full Promotion step 3 retained |
 | [Blocker] check the booking result before evaluating its export | Implemented in step 5: plain assignment, exit and nonempty check, then `eval`; exact-commit confirmation before `completed`; `unset XYZ_ATTEMPT_CONTEXT` after |
-| [Should] two Form 2 clone probes | Run in a disposable full clone; outcomes recorded in the relay thread |
+| [Should] two Form 2 clone probes | Run in a disposable full clone, both Reproduced (`TESTS-RESULTS/2026-11-28+GH-1688/probes/RESULTS.md`). Recipe preconditions added (one named replacement observer; never rewrite `development`); filed as #1696 (supervisor lock double reclaim) and #1697 (rewritten development drops an earlier row). No code change here: out of #1694's approved scope |
 
 ## Non-goals
 
