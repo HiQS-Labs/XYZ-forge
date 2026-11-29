@@ -1,0 +1,43 @@
+{
+ "purpose": "GH-1700 step 3b; calibration run on the 2026-11-19 snapshot; one of two conditions carries a ledger stand-in",
+ "model": "gpt-6-luna",
+ "endpoint": "https://api.openai.com/v1/decisions",
+ "cutoff": "2026-11-20T00:12:26+00:00",
+ "requests": 1,
+ "input_tokens": 1340,
+ "cost_usd": 0.000134,
+ "http_errors": 0,
+ "plan_sha256": "9c9374a4349d592dda20cf37da50a67aaec38bc06e3d3605c14e2ebc85eef90a",
+ "records": [
+  {
+   "item": 1483,
+   "cond": "no_ledger",
+   "rep": 1,
+   "http": 200,
+   "latency_s": 0.901,
+   "tokens": 1340,
+   "raw_sha256": "f1a9991b72cea49f15ff81723110833e55fa2899c94a11dee7f0786367b3605c",
+   "request_sha256": "22ecd7579eb663e721fe480e1b880c8021583418c72d7b52bb413b934a257f8d",
+   "choice": "refactor_after",
+   "action_p": {
+    "build": 0.0,
+    "docs": 0.0,
+    "prepare": 0.01,
+    "refactor_after": 0.87,
+    "verify_and_close": 0.0,
+    "resume": 0.01,
+    "hold": 0.08,
+    "operator_decision": 0.01,
+    "not_queued": 0.01,
+    "abstain": 0.01
+   },
+   "pred": {
+    "needs_operator_decision": 0.08,
+    "actionable_without_person": 0.48,
+    "blocked_or_held": 0.11,
+    "work_first_today": 0.61
+   },
+   "problems": []
+  }
+ ]
+}
