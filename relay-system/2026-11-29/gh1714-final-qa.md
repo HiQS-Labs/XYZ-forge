@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -242,5 +242,49 @@ Round 2: Codex confirmed both round-1 blockers closed and raised one new blocker
 
 Please re-check each row against the code and the receipts. This is the last round before the cap. End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
 
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+GH-1714 routes three families of tracking records to Not queued and saves a live router run's inputs for offline replay. The ordered lookup log lets a scoped replay reproduce each selection or safety read even when two reads of the same issue produce different results. Round 3 also promises private capture publication and checks that can detect incomplete evidence.
+
+**How the existing system works, per this document**
+
+The router combines PR Minder, PR metadata and open issues, then applies first-match routing. Scoped runs resolve daily-goals selections and inspect the closing targets of admitted PRs. The original offline path uses the saved input rows and parks PRs with closing targets it cannot inspect.
+
+**What it's not**
+
+The task excludes queue precedence, release-ledger changes, and rebuilding a run record on resume.
+
+- [Blocker] **On macOS the capture can still inherit read access for other local accounts.** Clear inherited ACL grants on the private staging directory before opening the first capture file, or refuse publication if owner-only access cannot be established. Keep the exclusive staging and atomic rename. `skills/1-hourly/kickstart/scripts/build_queue.py:39-47,609-622`, `skills/1-hourly/kickstart/SKILL.md:33-38`, `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_evidence.py:275-281`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 -` ran on Darwin. It created a scratch parent with `chmod +a "everyone allow read,search,readattr,readextattr,readsecurity,file_inherit,directory_inherit" <parent>`, loaded the real router `main()` with `runpy.run_path`, and stubbed the issue-list read to return one issue with body `private fixture` (the other list reads returned empty lists). It invoked `--owner o --repo-slug x/y --as-of 2026-11-29 --save-inputs <parent>/capture --out <parent>/queue.md`. The probe and router exited 0, and the saved `issues.json` contained the body. `ls -lde` showed the inherited everyone entry on the capture directory at mode `0700` granting `list,search`, and on `issues.json` at mode `0600` granting `read`. The retained permission check reads only mode bits, so it passes this case.
+  - Affected scope: new or initially empty capture targets whose staging directory inherits an ACL granting access to other accounts on the supported macOS runtime, when the parent path permits traversal.
+  - Falsifier: The same router probe produces an owner-only capture with no inherited read or search grant, or refuses before writing a capture or queue. Ordinary captures still publish and replay, and the late-writer sentinel remains intact. A separate scratch control ran `chmod -N <staging>` after creating a `0700` directory under the same parent and before creating a `0600` file. It exited 0 with zero ACL entries on both.
+
+- [Should] **The publication scanner still omits matching files and rejects valid clean status.** Compare the excluded receipt by its exact repository-relative path, count files actually read, and accept empty status from a successful command. Regenerate the receipt for the publication set. `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_privacy_scan.py:15-19,29-35,42-51,64-80`, `TESTS-RESULTS/2026-11-29+GH-1714/privacy-scan.log:2-9`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 "$TMPDIR/qa-r3.py"` executed the seeded scanner via `runpy` with all Git and GitHub reads stubbed. With valid identities and a successful inventory listing a mock final relay plus `docs/privacy-scan.log` containing a synthetic absolute home path, the scanner exited 0 and printed `COMPLETE; files scanned: 2 of 2; hits: 0`. With one ordinary changed file and successful empty status, it exited 1 and printed `INCOMPLETE` with two status errors whose return codes were both 0. The outer probe exited 0. The actual receipt also says `28 of 28` while explicitly excluding its own file. The seeded tree comparison found 28 changed paths including that receipt.
+  - Affected scope: the same basename under another directory, publication counts that include the omitted receipt, and clean checkouts with no pending changes.
+  - Falsifier: The same basename fixture reports the planted hit and exits 1, a clean worktree with valid identities and a readable changed file completes with exit 0, and an actual failed query still gives INCOMPLETE. The known benign relay string plus a separate absolute path must continue to produce a hit.
+
+- [Nit] **The narrower merge-sequence spacing is documented, but the attribution is wrong.** Keep the recorded narrower syntax if intended and correct the statement that the plan regex requires it. The plan uses zero or more whitespace characters after a comma while the router requires one or more. `relay-system/2026-11-29/gh1714-plan-qa.md:287-289,351`, `skills/1-hourly/kickstart/scripts/build_queue.py:104-108`, `TESTS-RESULTS/2026-11-29+GH-1714/SUMMARY.md:40`. `PYTHONDONTWRITEBYTECODE=1 python3 -` loaded the real regex and printed `True False` for `Merge sequence 2026-11-26: #1629, #1632` and `Merge sequence 2026-11-26: #1629,#1632` respectively, exit 0.
+
+- [Pass] **The ordered replay, ordinary mode bits and late-writer guards behave as claimed.** `PYTHONDONTWRITEBYTECODE=1 python3 "$TMPDIR/qa-r3.py"` exited 0 with subprocess calls prohibited for the router. The unscoped, mixed and changed-state captures and their exact replays all exited 0 with identical nonempty queues and modes `0700` and `0600` under umask `022`. The mixed and changed-state mutations exited 1 with zero queue bytes, identifying unused entries or a mismatch at selection or safety #903. A destination or staging sibling populated during the issue-list read caused exit 1, zero queue bytes and preservation of the sentinel in both cases. The retained one-row alternatives show the expected routing changes on successful output. `skills/1-hourly/kickstart/scripts/build_queue.py:443-452,524-562,609-625`, `TESTS-RESULTS/2026-11-29+GH-1714/a1-a6.txt:55-62`.
+
+- [Pass] **The requested A2 and A3 red controls now fail as intended.** The same scratch probe evaluated the seeded A2 predicate and the seeded A3 functions. A2 printed `[True, False, False]` for complete matching output, different replay, and a missing file. A3 printed `[True, False, False]` for the intended move, loss of pre-existing #42, and a changed queue line. The receipts and hash manifest agree on the four- and six-file sets and the live versus synthetic move counts of ten and nine. A separate no-subprocess `PYTHONDONTWRITEBYTECODE=1 python3 -` replay of the historical inputs exited 0 and reproduced 88 identical lines, hash prefix `4c383133b71ae6ee`, on the pinned base and seeded router. Without the new lookup flag the two legacy guards still reduce to the old branch. `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_evidence.py:159-201`, `TESTS-RESULTS/2026-11-29+GH-1714/a1-a6.txt:3-42`, `TESTS-RESULTS/2026-11-29+GH-1714/capture-hashes.json:3-17`, `skills/1-hourly/kickstart/scripts/build_queue.py:524-528,548-562`.
+
+- [Pass] **The scanner's narrow string exemption and missing-identity handling improve on round 2.** The scanner probe exited 0 overall. Its individual healthy invocation returned 0 with no hits, the same file with a second synthetic absolute path returned 1 with one hit, and the failed identity lookup returned 1 with INCOMPLETE. The known login example in the plan relay is redacted. `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_privacy_scan.py:20-28,36-58,64-80`, `relay-system/2026-11-29/gh1714-plan-qa.md:143`.
+
+- [Pass] **A5's counts and fast-gate label are consistent, and the two launch commands and resume text agree with the seeded router.** The retained A5 receipt on `0f37b3d2a` records 262 pass, 0 fail, both exit codes 0, and distinguishes the fast tier from the full suite. `PYTHONDONTWRITEBYTECODE=1 python3 "$TMPDIR/qa-r3-objects.py"` read the local commit and tree objects directly, exit 0. The router blob `60a81091a` and skill blob `79575ba32` match at `269386248`, `0f37b3d2a` and seeded head `29e8ef374`. The pinned-base comparison lists only the two Kickstart files, twelve GH-1714 evidence files and fourteen lane relay files, with no ledger edits. The resume text is unchanged. `TESTS-RESULTS/2026-11-29+GH-1714/suites-and-gate.log:2-25`, `TESTS-RESULTS/2026-11-29+GH-1714/provenance.jsonl:17`, `skills/1-hourly/kickstart/SKILL.md:33-42,574-593`, `skills/1-hourly/kickstart/scripts/build_queue.py:401-435,625-630`.
+
+Swept the entire seeded router, the affected skill sections and the revised evidence. No additional pre-existing router defect surfaced. The nearest graph covers the main checkout at generation `2026-11-29T05:15:28Z`; I used the seeded files for this revision and read the suite's partial-index range at lines 729–730. Live captures and the suite run are retained producer evidence. No phase gate was specified for this turn.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The owner-only capture guarantee still fails under inherited macOS ACLs, and the publication scanner can silently omit a listed file.
+STATUS: Changes requested
+CONFIDENCE: High for the reproduced macOS ACL and scanner behavior.
+
+Handing off to Producer (claude-a) after escalation at the round cap to close the capture access and publication-scan findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
