@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -116,5 +116,59 @@ Tag each finding `[Blocker]`, `[Should]`, `[Nit]` or `[Pass]` with a `file:line`
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+GH-1714 expands the router's Not queued classification and lets a live run save the inputs for offline replay. The ordered lookup log preserves distinct reads of the same issue when its state or availability changes between decisions.
+
+**How the existing system works, per this document**
+
+The router combines PR Minder results, PR metadata and open issues, then applies ordered routing and fail-closed checks. Daily-goals mode resolves the selected items and reads missing closing targets for admitted PRs. The old offline path requires the selection evidence in the issue inputs and parks PRs whose closing targets it cannot inspect.
+
+**What it's not**
+
+Queue order, classification precedence, and the release ledger are outside the proposed change.
+
+- [Blocker] **Replay can accept an out-of-order log and undo a live safety park.** Match the recorded step as well as the issue number, and reject unused entries before rendering. `skills/1-hourly/kickstart/scripts/build_queue.py:436-444,516-528,540-568`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 "$PWD/.relay-scratch/tmp/qa1714_behavior.py"` called the router's argparse entry point with live reads stubbed and subprocess calls forbidden. Owned clean PRs #902 and #904 both close #903. The live reads of #903 are null, then unheld OPEN. Reversing just those two safety entries yields replay exit 0 with both PRs printed `CLEAN. Wait for review, then merge.`; the live run and intact replay both print `merging it would close parked #903` for each. On the changed-state fixture, swapping the selection CLOSED row and safety OPEN/held row also exits 0 and adds `- #903 Cap the refactor: held (body HELD: marker)`. The probe exited 0.
+  - Affected scope: scoped offline replay with a supplied lookup log whose same-number entries have been reordered or whose entries no longer match the replay path.
+  - Falsifier: Both reversed logs exit nonzero without emitting a queue, while both original logs still replay byte-identically. The reversed mixed fixture exercises leftover detection because the first success prevents the second lookup.
+
+- [Should] **Protect a capture that appears after preflight.** Establish exclusive ownership when publishing the capture so a later writer refuses and preserves the first set of files. `skills/1-hourly/kickstart/scripts/build_queue.py:419-428,465-471,601-603`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 -` used the real `main()` with an initially empty scratch capture directory and stubbed live reads. The `gh issue list` stub wrote `["earlier capture"]` to the scratch capture's `pr_minder.json` just before returning `[]`. Both the outer probe and the router exited 0, and the file read back as `[]`. This reproduces the overwrite with a serially controlled interleaving and zero subprocess calls.
+  - Affected scope: a capture target populated by another writer between validation and publication.
+  - Falsifier: In the same interleaving, the second capture explicitly refuses and preserves the sentinel bytes. A fresh destination still yields the expected saved files.
+
+- [Should] **Make A4's singleton controls prove the actual routing difference.** Use the GitHub PR author object, require successful nonempty output for the singleton alternatives, and assert the clean or extra-held route by number. The missing-entry control should check the specific failure rather than accept any inequality. `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_evidence_a3.py:77-81,178-205`, `skills/1-hourly/kickstart/scripts/build_queue.py:254-259`.
+  - Observed input: The behavior probe above used the committed mixed singleton inputs, including `"author": "o"` and only the successful safety row. The router reached line 258 and raised `AttributeError: 'str' object has no attribute 'get'`; the receipt script counts absent output as different and discards the singleton exit status. The changed-state predicate checks for the literal `#903 Issue` even though its fixture title is `Cap the refactor`.
+  - Affected scope: A4's mixed and changed-state singleton alternatives, and its missing-entry negative check.
+  - Falsifier: With the real author shape `{"login":"o"}`, both singleton replays exit 0 and show the expected changed dispositions; both missing-entry replays exit 1 specifically at safety #903. The reviewer probe observed all four outcomes.
+
+- [Should] **Make A3 check the exact moves and remaining queue bytes.** Enforce the nine expected IDs and their prior unclassified reason, then compare the remaining full output after removing only the nine moved bullets and updating the Not queued list. `TESTS-RESULTS/2026-11-29+GH-1714/gh1714_evidence_a3.py:105-137`, `TESTS-RESULTS/2026-11-29+GH-1714/a3-a6.txt:12-13`, `TESTS-RESULTS/2026-11-29+GH-1714/SUMMARY.md:9`.
+  - Observed input: The behavior probe replaced the first numbered candidate queue line with `1. altered queue entry` and called the committed `moved_report()` predicate. Probe exit 0, `others True` both before and after mutation; the buffers differed. The live assertion accepts any nonempty subset of the nine. A separate `python3 -` probe directly compared the synthetic Queue sections, exit 0, all 13 queue lines equal. The title mutation moved eight, with #1657 parked unclassified.
+  - Affected scope: A3's live and synthetic claims that only the intended rows changed.
+  - Falsifier: The original synthetic comparison passes, changing one numbered queue line fails, and a fixture missing any of the nine claimed moves cannot pass the nine-move assertion.
+
+- [Should] **Attach the missing A5 result and bind the evidence to the tested revision.** [Unverified — needs clone run]. Run `bash test/gh280-jog-marathon-adapter.sh` in a disposable full clone and retain the result and tested SHA with provenance. The plan requires A5, the two receipts link a missing `suites-and-gate.log`, and the provenance contains only A1–A4 and A6. `relay-system/2026-11-29/gh1714-plan-qa.md:310`, `TESTS-RESULTS/2026-11-29+GH-1714/SUMMARY.md:11`, `TESTS-RESULTS/2026-11-29+GH-1714/manual-check.md:19`, `TESTS-RESULTS/2026-11-29+GH-1714/provenance.jsonl:1-12`, `test/gh280-jog-marathon-adapter.sh:169-171`.
+
+- [Should] **Resolve the wider committed review scope before publication.** The pinned-base comparison lists 20 paths: two Kickstart files, ten evidence files and eight relay/consult files. The committed plan relay includes an operator login at line 143. The privacy log identifies GH-1700 and says it scanned an evidence subset and a working doc, so it cannot substantiate a GH-1714 branch-wide clean scan. Preserve the original relay history while excluding the raw material from the publishable diff or providing an approved sanitized export, and retain the GH-1714 scan result for the actual publication set. The narrow reviewer scan found one known-login hit and zero common credential-pattern or absolute machine-path hits. The consult `key.json` files expose advisor and file-reference fields; no credential finding was observed. `relay-system/2026-11-29/gh1714-plan-qa.md:143`, `relay-system/2026-11-29/gh1714-plan-qa-agy/key.json:1`, `relay-system/2026-11-29/gh1714-plan-qa-agy-r2/key.json:1`, `TESTS-RESULTS/2026-11-29+GH-1714/privacy-scan.log:1-5`.
+
+- [Nit] **Correct the replay synopsis and two citation boundaries.** A legacy scoped replay may find its goal in `issues.json` without `--daily-goals-json`, and a saved scoped replay uses `--lookups-json` only when it has logged lookups. At skill line 578, extend BQ:398–411 through 413 and add the collision preflight at 419–428. At line 591, extend BQ:98–100 through 104 for the title shapes. The PR-order synopsis has pre-existing drift at router line 14: cite parked issue rules 1–4, as the implementation does. `skills/1-hourly/kickstart/scripts/build_queue.py:13-14,37-45,98-104,216-235,398-428,486-495,589-600`, `skills/1-hourly/kickstart/SKILL.md:316,578,591`.
+
+- [Pass] **The original plan-cap cases replay with the complete log.** The corrected fixture probe gave six capture files per case and both intact replays exited 0 with identical bytes. A one-row-per-number replay exited 0 and differed in each case. On the frozen historical inputs with the committed scalars, both pinned-base and candidate exited 0 with 88 lines and SHA-256 prefix `4c383133b71ae6ee`. Both old-style scoped cases matched base results without the new flag, including the legacy missing-selection diagnostic. Both guard edits reduce to their base condition in that mode. The A2 filename counts and hash prefixes agree across the two committed receipts. `skills/1-hourly/kickstart/scripts/build_queue.py:516-528,546-554,583-603`, `TESTS-RESULTS/2026-11-29+GH-1714/a1-a2.txt:1-17`, `TESTS-RESULTS/2026-11-29+GH-1714/a3-a6.txt:26-29`, `TESTS-RESULTS/2026-11-29+GH-1714/capture-hashes.json:4-17`.
+
+- [Pass] **The title rules, launch wiring, ordinary preflights and resume remain in scope.** The title probe found exactly the nine expected records and kept all six work controls parked. All five preflight refusals exited 1 with the expected messages and no unexpected subprocess or output. The scoped offline CLI and `run_record.py validate --require-landing-clone --json` both exited 0. Both launch commands pass `--save-inputs`; the existing resume instruction is unchanged. The read-only claim holds on the traced PR Minder path: its conflict-file fetch loop is skipped and it returns before apply. The base comparison found no ledger paths. `skills/1-hourly/kickstart/scripts/build_queue.py:98-104,322-348,418-433,465-471`, `skills/1-hourly/kickstart/SKILL.md:33-43,574-585,692-710`, `skills/2-daily/pr-minder/scripts/pr_minder.py:519-550`, `TESTS-RESULTS/2026-11-29+GH-1714/a3-a6.txt:15-25,31-32`.
+
+The complete router, Kickstart skill, and seeded GH-1714 evidence were swept. Pre-existing documentation drift is listed above; no additional pre-existing router defect surfaced in the sweep. The nearest graph indexes the main checkout at generation `2026-11-29T05:15:28Z`, so I used local source for the changed implementation and read the fixture's partial-index range at lines 729–730. To honor the git prohibition I read the local commit/tree objects with a scratch Python probe, exit 0: `b82a45bd5` is an ancestor of `44c7a635c` and both reviewed checkout files match that committed head. Live GitHub checks were read from retained evidence.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The replay can silently reverse a safety park for a mismatched log, the capture can clobber existing evidence after preflight, and the A3/A4/A5 receipts and publication scope need correction.
+STATUS: Changes requested
+CONFIDENCE: High for the reproduced local behavior and committed scope; A5 remains unverified.
+
+Handing off to Producer (claude-a) to correct replay validation and capture protection, refresh the evidence, and resolve the publication scope.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
