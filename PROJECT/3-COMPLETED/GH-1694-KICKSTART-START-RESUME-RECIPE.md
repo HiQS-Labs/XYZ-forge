@@ -1,8 +1,8 @@
 ---
 title: "GH-1694: Day 5 engineering batch: #1688 publish-path verification + Kickstart start/resume recipe (OL-16/OL-17)"
-status: In progress
+status: Complete
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 owner: operator (via /start-task)
 gh_issue: 1694
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1694
