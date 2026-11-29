@@ -1,0 +1,2 @@
+{"schema_version": "1.0", "issue": 1705, "commit": "7d75765d47d0f740a05114e226245655e05db798", "platform": "macOS", "command": "existing DeploySkillsTest CLI helpers: stale valid digest preview/apply, rerun, chmod mismatch preview", "result": "pass", "artifact": "smoke.json", "identity": "unchanged"}
+{"schema_version": "1.0", "issue": 1705, "command": "python3 -B -m unittest discover -s test -p test_deploy_skills.py -k gh1306", "result": "pass", "tests": 1}
