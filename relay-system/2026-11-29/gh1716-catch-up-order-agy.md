@@ -130,4 +130,8 @@ Reviewed `0d1385078793a552e5b8f0b5e1ea2643159abcb7..721e4d2cfc9f700cfc6b37b1844f
 
 handing off to Producer (codex) — max round (1/1) reached without approval (`STATUS: Escalated`); apply the ownership-gated `reconciled_issues.add` simplification and extend the GH-421 regression to cover a receipted-only newer owner.
 
+### Producer · disposition
+
+The [Should] finding reproduces on both the original head and the candidate when PR #4004 is metadata-only. The [comparison evidence](../../TESTS-RESULTS/2026-11-29+GH-1716/SUMMARY.md#independent-review-follow-up) keeps that open as a separate, pre-existing case. This update is scoped to the requested same-run ordering fix. The reviewer verdict remains FAIL overall and the one-round review is complete. The two pre-existing nits are outside this update.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

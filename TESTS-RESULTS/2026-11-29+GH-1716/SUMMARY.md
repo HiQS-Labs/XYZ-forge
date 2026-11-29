@@ -84,3 +84,7 @@ With the new fixture and the previous reconciler at `0d1385078793`, the planner 
 | `test/gh202-wave-reconcile-issue-state.sh` | 52 passed |
 | `test/wave-reconcile.sh` | 23 passed |
 | `test/gh646-status-label.sh` | 42 passed |
+
+### Independent review follow-up
+
+Agy verified the two-PR regression and withheld overall approval because it reproduced a separate ownership gap by source inspection. In a disposable-clone variant of the GH-421 fixture, omit the explicit `--pr 4004` so discovery still supplies PR #4004 in metadata but only older PR #4002 runs. Give PR #4004 only `Closes #3003` and PR #4002 both `Closes #3003` and `Closes #421`. Keep the planner stub, issue states, and owner metadata. Override `GH421_WAVE` with each production revision in turn. Both the pre-fix and candidate revisions produced the same attribution error for GH-3003 and exited 6. Neither revision reaches this run's issue-state lookup for GH-3003 because its owner is absent from the work list. The broader ownership change is outside the requested three-line fix.
