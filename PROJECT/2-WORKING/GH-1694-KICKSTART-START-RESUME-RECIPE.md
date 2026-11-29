@@ -77,6 +77,36 @@ New `## 6. Start and Resume Recipe (OL-17)` after section 5. Ordered content, ea
 
 Also: replace the stale `merge_cleanup.py:2502-2515` cite in section 1 with the current line.
 
+## Recipe content map (commands and their cites, re-read at base `50c426ce2`)
+
+Paths are repo-relative; `JR` = `utils/py/jog_run.py`, `JS` = `skills/2-daily/jog/SKILL.md`, `MC` =
+`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, `MS` = `skills/2-daily/merge-cleanup/SKILL.md`,
+`BQ` = `skills/1-hourly/kickstart/scripts/build_queue.py`, `RR` = `skills/1-hourly/kickstart/scripts/run_record.py`,
+`GR` = `utils/py/gate_receipt.py`, `HP` = `utils/py/harness_paths.py`, `FS` = `skills/2-daily/flywheel/SKILL.md`.
+
+| Step | Command or rule | Cite |
+|---|---|---|
+| 1 Run clone = Jog primary = `LANDING_CLONE`, on `development` | `key=$(PYTHONPATH=utils/py python3 -c 'from harness_paths import primary_config_key; print(primary_config_key("."))'); git config "$key" "$PWD"` (clone-local; `--global` also resolves) | JS:276-279; HP:156,165-170 (`git -C <root> config --get` reads local or global); HP:177 `require_primary` |
+| 1 Exec clone | `jog run --target-root <clone>`: separate full clone, same origin, no ledger delta | JR:542-553; JS:286-288 |
+| 1 Publication clone | `jog run --checkpoint-root <clone>`: separate full clone, same origin, on `development`, clean, gate installed, with `--max-tasks N` and the real Marathon executor | JR:2525-2529, 2575-2580, 1187-1204, 2825-2832, 3130 |
+| 1 Run-record checkpoint clone | `run_record.py checkpoint --record --clone --primary --branch --dest [--push]`; branch is non-integration | RR:49, 706-714; RR:430-441 (`--push` refuses a clone with no gate) |
+| 1 Hooks | `bash githooks/install.sh` then `bash githooks/install.sh --check` in every clone that pushes | `githooks/install.sh:62-85` |
+| 2 Queue build | `build_queue.py --repo-root . --out <run record> [--daily-goals N] [--other-session ..] [--needs-operator ..]` | BQ:386-399 |
+| 2 CLOSED targets | Issue list is open-only; a CLOSED daily-goals issue exits; a CLOSED referenced issue is skipped silently, not listed under `Not queued` | BQ:429, 458-459, 472-481 |
+| 2 Unclassified and mislabelled | No label match goes to Needs-operator as `unclassified; operator picks scope`; a `.md` or `.py/.sh/.txt/.json/.yml` filename in a title decides docs vs bug; `Arc/Plan/Research/Spike/Umbrella/Radar/Daily goals` titles drop to `Not queued`. Remedies already in the tool: `--needs-operator`, `--other-session`, an `--owner` `Operator decision:` comment | BQ:90-92, 153, 326-336 |
+| 3 Admission, holds last | `releases jog add <GH-NUM>` appends at the end (`--pos N` inserts); a hold (`status:held`, `HELD:`, `Blocked by #N`) is parked by the wake before any lease and still spends a `--max-tasks` slot, so add work rows first and hold rows last. `jog retry` re-queues at the end (#1685, open), so follow it with `jog bump` and publish again | JS:156,162,168; releases_app.py:4726-4770, 4938-4966, 4857; JR:1850, 3332-3342 |
+| 3 Publish admission before any wake | Commit only the owned ledger paths, `git add -- releases.db releases.sql` (and adopted views), then normal push of `development`; `begin()` refuses a dirty ledger or unpublished commits | JS:301-308; JR:2541-2544, 2604, 2609; rehearsal R1, R3 |
+| 4 Wake | `releases jog run --target-root <exec> --builder codex --reviewer agy --max-tasks N --supervise-until <epoch> --checkpoint-root <pub>`; between-wake `retry`/`bump` are committed and pushed first | JS:13-15; JR:3130-3132; rehearsal R2 |
+| 4 Checkpoint stops | Only `jog: checkpoint held: <message>` exit 2 is a checkpoint stop; a moved `development` is reconciled automatically | JS:311-350 |
+| 5 Record-checkpoint reservation | before `run_record.py checkpoint --push`: `python3 utils/py/gate_receipt.py attempt-start --repo <checkpoint clone> --accounting-root <LANDING_CLONE> --task <run>-checkpoint-publish --env`, source the printed export in the same shell command as the push; after: `attempt-finish --repo <checkpoint clone> --outcome completed`. Without it the push gate refuses `task qualification has no attempt reservation` | GR:129, 199, 342-349, 360-375; #1673 (open) |
+| 6 `LANDING_CLONE` pin | every `merge_cleanup.py` call passes `--primary <LANDING_CLONE>`; a `--primary` that differs from the Jog pin exits 2; `jog_land` calls `_require_jog_primary` | MC:2997-3012; JR:1558-1565; MC:1674-1690 |
+| 7 Landing authority | operator approves exact heads; dry run pins `--prs N@<sha>,...`; `--execute` in the background; `sweep_command` is the hosted `gh workflow run wave-reconcile.yml --ref development`, so merge-cleanup exits 4 by design; the owner dispatches the workflow on `development`, waits natively, reads the actual hosted run and its commit SHA, writes a verdict file (`verdict: clean` naming the run that covered the tip), then `--record-sweep <file>` | `.merge-cleanup.json:3-6`; MC:3536-3550; `.github/workflows/wave-reconcile.yml:3-9`; MS:454-462, 565-577; AGENTS.md:206-207; `skills/2-daily/merge-cleanup/scripts/batch_record.py:567-585`; MC:2982, 3653 |
+| 8 Daily goals | `build_queue.py --daily-goals <N>`: open issue only, unchecked `- [ ]` lines, first `#N` per line; Conveyor prepares first | BQ:398-399, 440-480; kickstart section "Daily-Goals Queue Scoping", section 2 |
+| 9 Subscription routes | builder `codex`, reviewer `agy`, Claude Code is orchestrator and final reviewer, never a default headless builder; reviewer-seat quota fallback is `agy` only on a verbatim quota stop; shims run outside the Bash sandbox | JS:13; `HARNESS-MODELS-REGISTRY.md:29-30,126`; kickstart section 1 Parent step 2 (Quota fallback); `skills/1-hourly/relay-xyz/SKILL.md:462-467` |
+| 9 Observer ownership and delegation | one child, parent observes, no competing writers; unsupported host halts with `missing_host_delegation_capability` | kickstart sections 1, 3 |
+| 9 Bounded native waits | native watch or delegate completion event; record awaited identity, hard deadline and subscription/job identity in the handoff; end the subscription when the wait ends; no `sleep`, `Monitor`, `ScheduleWakeup`, `task_status` loops; `merge-cleanup --execute` and full gates only in native background | FS:154-165; kickstart section 1 Parent step 4, KS-07 |
+| 10 Resume under the original deadline | replacement observer re-reads the run record, proves writers stopped (child, builders, lock, sessions) before any redispatch, runs `run_record.py check-amendments` and `kickstart_status.py --record <rec> ...`, re-invokes `jog run` with the same absolute `--supervise-until` (an expired deadline refuses), uses `jog resume` and the KS-08 landing recovery; never retries an unknown outcome | JS:44; kickstart Transition 4, KS-08, section 1a (`check-amendments`), `kickstart_status.py` section; releases_app.py:5245 |
+
 ## Non-goals
 
 No code change unless the rehearsal demonstrates a gap; no new suite, script, skill, queue, daemon or scheduler; no
