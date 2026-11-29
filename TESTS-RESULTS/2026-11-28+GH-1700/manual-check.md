@@ -13,7 +13,7 @@ Run in the task clone on 2026-11-28, with the shell sandbox off because `gh` and
 | M8 | Scorer cost-gate red control | `score3b.py --receipt` on copies with 201 requests, with an 11-cent cost, and with both totals at the cap | 201 requests fails only the request cap; the 11-cent cost fails only the cost cap; at both caps both pass; the original passes both | pass |
 | M9 | Rule re-run with link dates | `step3a.py` after a linked pull request was dated by its cross-reference event | Rule A and Rule B flag the same issues as before; no quiet-day count moved; red controls 4 of 4 | pass |
 | M11 | Scorer stability red control | `score3b.py --receipt` on a copy with one non-gate predicate changed by more than 0.10 (#1344, no ledger, repeat 1) | strict stability drops to 9 of 32 and lists #1344; the diagnostic still prints 32 of 32; the original prints 10 and 17 | pass |
-| M7 | Morning table, first rows | the two scripts under `morning-table/`, from the clone | `morning-table/output.txt` (numbers and clock times only) and `morning-table/mornings.md`. Its closure counts read current state and are provisional: no outcome window is complete | recorded |
+| M7 | Morning table, first rows | the two scripts under `morning-table/`, from the clone | `morning-table/output.txt` (numbers and clock times only) and `morning-table/mornings.md`. Its closure counts read current state and are provisional. At capture, the seven-day outcome windows for the four ledger mornings were still open | recorded |
 
 ## Red controls in the rule script
 

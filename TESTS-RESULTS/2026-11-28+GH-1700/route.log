@@ -1,4 +1,4 @@
-== path inventory: the branch against origin/development
+== path inventory: GitHub PR #1703 at 5334b24c266712aceed56a8501b23890c8a06fac
 LESSONS-LEARNED.md
 TESTS-RESULTS/2026-11-28+GH-1700/SUMMARY.md
 TESTS-RESULTS/2026-11-28+GH-1700/first-look/provenance.jsonl
@@ -25,13 +25,15 @@ TESTS-RESULTS/2026-11-28+GH-1700/step3b.py
 TESTS-RESULTS/2026-11-28+GH-1700/suites-and-gate.log
 relay-system/2026-11-28/gh1700-final-qa.md
 
-== route: the same inventory, as the pre-push hook feeds it
-docs_only=false
+== bash utils/ci-route.sh push: the PR inventory above, with CI_BASE=b697479905a90c9850afa333314edcf06db97c3d
+docs_only=true
 pdda_needed=true
-full_required=true
+full_required=false
 changed_tests=
-route=full
-tier=3
+route=docs
+tier=1
 tier2_subsystems=
 tier2_tests=
-tier_reason=kernel/gate surface (route=full)
+tier_reason=docs-only
+
+The earlier pre-push full-suite run was on 6232ce8899, when the branch still carried the ledger row.

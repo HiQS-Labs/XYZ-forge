@@ -61,7 +61,9 @@ Two things the operator may want instead, each needing new gates frozen before a
 
 ## Gate
 
-Route: full, by the classifier's "kernel/gate surface" rule, because this folder holds Python scripts; the branch changes no ledger (`route.log`). Until 2026-11-29 the branch also carried a roadmap row for #1700 and a working doc under `PROJECT/2-WORKING/`. Both were removed at the operator's request, so that the pull request changes no ledger while Run C (#1695) is live; the document gate requires a ledger row for an active working doc. The rating is recorded at the top of the issue. The first full-gate run below was on the earlier head, which did carry the ledger row. In the disposable verification clone, on `9ccc86e57`: `ci-local.sh --fast` passed all seven steps, and the PDDA run had no errors (54 warnings, all in other docs). The focused Codex shim check, run there before the review, passed 43 of 43. The full suite runs once at push, by the pre-push hook (`suites-and-gate.log`).
+PR #1703 at the ledger-free head `5334b24c26` routes to `docs` (tier 1). The classifier output for the live PR inventory is in [route.log](route.log). The full pre-push suite ran earlier on `6232ce8899`, when the branch still carried the ledger row. The roadmap row and working doc were removed at the operator's request while Run C (#1695) is live. The rating is recorded at the top of the issue.
+
+In the disposable verification clone at `9ccc86e57`, `ci-local.sh --fast` passed all seven steps and PDDA reported no errors (54 warnings in other docs). The focused Codex shim check passed 43 of 43. See [suites-and-gate.log](suites-and-gate.log).
 
 ## Review state
 
