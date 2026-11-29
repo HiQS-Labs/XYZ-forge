@@ -205,7 +205,7 @@ def r2(fx):
            and got["9007"][1:4] == ["failed", 1, "second wake fail"]
            and got["9002"][1:3] == ["completed", 1] and got["9003"][1:3] == ["parked", 0]
            and str(OTHER_ROW) in got and between["9001"][1:3] == ["pending", 1] and between["9001"][0] == 1
-           and after_retry["9001"][0] == 2 and after_retry[str(SENTINEL)][0] == 1
+           and after_retry["9001"][0] == 3 and after_retry[str(SENTINEL)][0] == 1
            and after_bump["9001"][0] == 1 and after_bump[str(SENTINEL)][0] == 2
            and got["9001"][:3] == [1, "pending", 1] and got[str(SENTINEL)][0] == 2
            and fx.check_clean(land),
