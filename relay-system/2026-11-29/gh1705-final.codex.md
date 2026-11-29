@@ -116,4 +116,13 @@ Limits: no Git command, runtime fixture, suite or phase gate executed. The user 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-29T08:15:36Z
+task: RELAY-gh1705-final
+reviewer: codex
+status: Approved
+reviewed-head: a39f9d5a2d88627e871b4056eb82e8576254705a
+added-range: 9322+2945
+added-sha256: fea9f19bd264d027f2184f170809154b80823b772dfec045923e9eddcd724bd8
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
