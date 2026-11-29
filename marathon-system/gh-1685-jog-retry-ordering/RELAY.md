@@ -1,6 +1,6 @@
 # Marathon Phase gh-1685-jog-retry-ordering
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1685-JOG-RETRY-ORDERING-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -120,3 +120,12 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
    codex, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
    Producer, so the relay looked stalled when it was simply waiting. Do this EVERY round.
+
+
+### Round 1 · Builder · codex
+
+- `utils/py/releases_app.py` restores a retried terminal row at its saved position, bounded by the current active queue. The active rows at or after that position shift within the same receipt-backed write. Pending and running rows retain their existing positions, and retry preserves the recorded attempt count.
+- `test/jog-queue.sh` records one attempt on GH-103, parks it, and verifies that retry restores GH-103 ahead of GH-102 with one attempt. GH-102 models the pending queue row that a hold would affect at dispatch. The existing one-slot simulated run now expects GH-103 to execute first.
+- Static review confirmed the old retry would append GH-103 after GH-102 and fail the new ordering assertion. The regression checks the actual queue state and the simulated dispatch order.
+
+unverified: `bash test/jog-queue.sh` and an executed pre-fix red control — the relay reserves execution for the harness.
