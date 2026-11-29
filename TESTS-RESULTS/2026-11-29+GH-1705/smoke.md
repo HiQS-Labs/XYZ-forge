@@ -36,3 +36,16 @@ Final qualification uses the installed pre-push hook in the disposable full clon
 
 Lessons: NO_ENTRY; existing behavior was verified, but the effect of improved
 agent guidance has not been observed in a subsequent repair session.
+
+## Review follow-up
+
+Both CodeRabbit minor findings accepted after source verification. Existing
+`validate_state` requires a 64-hex digest before update; manual fixture removal
+of the digest produced exit 2 `Invalid skill receipt`, preserving payload.
+The recovery text now states that boundary. Source-backed author check verified
+missing whole-record handling against inventory/update and left runtime unchanged.
+GH-1705 raw_text now uses the same in-progress marker as its structured status;
+updated through `roadmap update`, preserving lifecycle and rating. `releases check`
+passed with 0 failures and 11 existing migration/target warnings. Initial final
+independent review remains applicable to the core change; these minor review
+corrections were source-checked and smoke-verified by the author.
