@@ -2,7 +2,7 @@ rev=50c426ce2069093ddcba061549b9f025238ea738 source=<task-clone>
 
 === R1 main path: admission, wake, fresh landing clone PASS
   rc: 0
-  wake_out: jog: published primary checkpoint f9b8c6dc5a72409d44646b0fe5c7aa3579ec8e9d
+  wake_out: jog: published primary checkpoint 5a22af88e55dadbd2d8695d6bb726a8b7f6eacdf
   admission_order: ["9001", "9002", "9003", "9004"]
   primary_rows: {"9001": [1, "failed", 1, "pre-advance-failed"], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"]}
   landing_rows: {"9001": [1, "failed", 1, "pre-advance-failed"], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"]}
@@ -17,10 +17,13 @@ jog: [dry-run] queue is empty (0 pending items).
   uncommitted_between_wake_edit_refused: True
   refusal:  refuses pre-existing ledger changes without an active journal")
 jog_run.ContractError: checkpoint refuses pre-existing ledger changes without an active journal
-  rows_after_owner_publish: {"9001": [1, "pending", 1, null], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"]}
-  wake2_out: jog: reconciled wake checkpoint onto moved development 85085b6dbf3832f93e6ecf618032bb97cd3c4796
-jog: published primary checkpoint 4295f88f7a5d4955fce35a7193b467e1e08053e2
-  landing_rows: {"9001": [1, "parked", 2, "second wake park"], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"], "9005": [1, "pending", 0, null]}
+  position_9001_after_retry: 3
+  position_9001_after_bump: 1
+  sentinel_position_after_bump: 2
+  rows_after_owner_publish: {"9001": [1, "pending", 1, null], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"], "9006": [2, "pending", 0, null], "9007": [3, "pending", 0, null]}
+  wake2_out: jog: reconciled wake checkpoint onto moved development daabc0dfd37158f4042a6647908a847c8191bc73
+jog: published primary checkpoint 7c61e0d239b59ae30e5d20acaf8a6abf956d97ad
+  landing_rows: {"9001": [1, "pending", 1, null], "9002": [1, "completed", 1, null], "9003": [1, "parked", 0, "hold: issue status:held"], "9004": [1, "parked", 0, "hold: issue Blocked by #1"], "9006": [2, "pending", 0, null], "9007": [3, "failed", 1, "second wake fail"], "9005": [3, "pending", 0, null]}
   landing_equals_primary: True
   landing_check_clean: True
 
