@@ -1145,8 +1145,14 @@ def _jog_retry_build_locked(root, gh_num, args):
         conn.close()
 
     exec_root = _execution_root(root, getattr(args, "target_root", None))
-    _jog_align_target(exec_root)
-    _validate_execution_target(root, exec_root)
+    _, prior_receipt = _jog_latest_receipt(root, gid)
+    branch = _git(exec_root, "branch", "--show-current").decode().strip()
+    # A receipt-backed rebuild stays on its existing lane; publication uses that branch.
+    if not (prior_receipt and branch and branch not in ("development", "main", "master")
+            and prior_receipt.get("head_branch") == branch
+            and os.path.realpath(prior_receipt["target_repo"].get("path") or "") == exec_root):
+        _jog_align_target(exec_root)
+        _validate_execution_target(root, exec_root)
     held = hold_refusal(exec_root, gh_num) or stale_evidence_refusal(exec_root, gh_num)
     if held:  # GH-1476 holds / GH-1664 stale evidence: same refusal as `jog run`, before the lease
         jog_set_status(root, gh_num, "parked", failure_reason=held)

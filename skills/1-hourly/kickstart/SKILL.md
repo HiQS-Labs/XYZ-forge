@@ -715,8 +715,10 @@ it will push, in ONE shell command:
    ledger. Inspect the prior target, branch, attestation and attempts. Where an approved build needs only
    gate recovery, follow the Jog recovery verbs (JS). If the build genuinely needs another attempt, use
    `jog retry-build <GH-NUM> --target-root <exec clone> --builder codex --reviewer agy` only as an explicit
-   operator decision under the original budget. It aligns the named disposable clone, checks hold and
-   stale evidence, promotes an eligible inbox contract, and uses a fresh Tick token in the same lane.
+   operator decision under the original budget. It preserves the current lane branch when a saved
+   receipt matches that branch and clone. Otherwise it aligns the named disposable clone. It then
+   checks hold and stale evidence, promotes an eligible inbox contract, and uses a fresh Tick token
+   in the same lane.
    Follow the Jog crash-leftover rules. If changing clones would lose lane-attempt accounting, hold.
    Standalone `retry-build` has no `--supervise-until`; if the host cannot enforce the remaining authorized
    time, hold. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
