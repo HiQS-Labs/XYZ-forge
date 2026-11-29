@@ -1,0 +1,4 @@
+{"file": "SUMMARY.md", "sha256": "6b814b15daef35a0eea5004a8399fe5295d61c8bfb945cfe442a1869398401c3", "base": "50c426ce2069093ddcba061549b9f025238ea738", "platform": "macOS, Python 3", "recorded": "2026-11-28"}
+{"file": "cite-check.log", "sha256": "6f27d19011c959e5425c468c726e9f97d249a72833d7cd91b4b77b8d6a34a521", "base": "50c426ce2069093ddcba061549b9f025238ea738", "platform": "macOS, Python 3", "recorded": "2026-11-28"}
+{"file": "cite-check.py.txt", "sha256": "bea15385ccfb54d81b3b3abebaf96a00d1172cb67050e1fe73e5abc1c2aeeac4", "base": "50c426ce2069093ddcba061549b9f025238ea738", "platform": "macOS, Python 3", "recorded": "2026-11-28"}
+{"file": "smoke.log", "sha256": "47a260ed05af3cae4f4314bb598314de8a990e7a1887a97b9570b41d080b84e4", "base": "50c426ce2069093ddcba061549b9f025238ea738", "platform": "macOS, Python 3", "recorded": "2026-11-28"}

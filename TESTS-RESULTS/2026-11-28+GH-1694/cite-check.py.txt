@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""GH-1694 manual check: every file:line cite in kickstart/SKILL.md section 6 is in range, plus 24 content anchors.
+Run from the repo root: python3 cite-check.py.txt"""
+import re, sys
+ABBR = {"JS": "skills/2-daily/jog/SKILL.md", "JR": "utils/py/jog_run.py",
+        "BQ": "skills/1-hourly/kickstart/scripts/build_queue.py", "RR": "skills/1-hourly/kickstart/scripts/run_record.py",
+        "MC": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py", "MS": "skills/2-daily/merge-cleanup/SKILL.md",
+        "BR": "skills/2-daily/merge-cleanup/scripts/batch_record.py", "GR": "utils/py/gate_receipt.py",
+        "FS": "skills/2-daily/flywheel/SKILL.md"}
+text = open("skills/1-hourly/kickstart/SKILL.md").read()
+sec = text[text.index("## 6. Start and Resume Recipe"):]
+cites, bad = 0, []
+def check(path, spans):
+    global cites
+    try:
+        n = len(open(path).read().split("\n"))
+    except OSError:
+        bad.append((path, "missing")); return
+    for lo, hi in spans:
+        cites += 1
+        if hi > n or lo < 1 or lo > hi:
+            bad.append((path, "%d-%d of %d" % (lo, hi, n)))
+def spans_of(s):
+    return [(int(a), int(b or a)) for a, b in re.findall(r"(\d+)(?:-(\d+))?", s)]
+for m in re.finditer(r"`?(\b(?:%s))\b:((?:\d+(?:-\d+)?,?\s*)+)" % "|".join(ABBR), sec):
+    check(ABBR[m.group(1)], spans_of(m.group(2)))
+for m in re.finditer(r"`([\w./-]+\.(?:py|md|sh|json)):((?:\d+(?:-\d+)?,?\s*)+)`", sec):
+    check(m.group(1), spans_of(m.group(2)))
+print("cites checked: %d, out of range: %d" % (cites, len(bad)))
+for b in bad: print("  BAD", b)
+def line(path, n): return open(path).read().split("\n")[n - 1]
+def span(path, a, b): return "\n".join(open(path).read().split("\n")[a - 1:b])
+ANCHORS = [("JR", 1565, 1565, "_require_jog_primary"), ("JR", 2604, 2604, "pre-existing ledger changes"),
+ ("JR", 2609, 2609, "unpublished local commits"), ("JR", 3130, 3130, "--checkpoint-root"),
+ ("JR", 3337, 3344, "parking item"), ("JR", 2833, 2834, "publication and execution clones"),
+ ("GR", 129, 129, "no attempt reservation"), ("GR", 184, 184, "reserved branch"),
+ ("GR", 342, 349, "attempt-start"), ("MC", 3539, 3539, "gh workflow run"), ("MC", 2983, 2983, "--no-auto-sweep"),
+ ("MC", 3009, 3009, "pinned Jog primary"), ("MC", 3652, 3658, "QA pending"), ("BR", 245, 247, "qa_pending"),
+ ("BR", 567, 585, "verdict"), ("BQ", 336, 336, "unclassified"), ("BQ", 90, 92, "CODE_FILE"),
+ ("BQ", 458, 459, "expected OPEN"), ("RR", 558, 560, "refusing checkpoint"), ("RR", 706, 706, "checkpoint"),
+ ("RR", 49, 49, "FORBIDDEN_BRANCHES"), ("JS", 13, 15, "--checkpoint-root"), ("JS", 311, 311, "Checkpoint publication"),
+ ("FS", 154, 154, "Wait on the result")]
+miss = [(a, lo, hi, w) for a, lo, hi, w in ANCHORS if w.lower() not in span(ABBR[a], lo, hi).lower()]
+print("content anchors: %d checked, %d missing" % (len(ANCHORS), len(miss)))
+for m in miss: print("  MISSING", m)
+sys.exit(1 if bad or miss else 0)
