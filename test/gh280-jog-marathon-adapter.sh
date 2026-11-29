@@ -1562,7 +1562,9 @@ mkdir -p "$FR/relay-system/n"
 printf '# RELAY · N\nSTATUS: Open\nNEXT: agy\n\nbody\n' > "$FR/relay-system/n/RELAY.md"
 TICK_REPO_ROOT="$FR" "$TICK" init >/dev/null 2>&1 || true
 TICK_REPO_ROOT="$FR" "$TICK" log task.created T --agent marathon >/dev/null 2>&1 || true
-TICK_REPO_ROOT="$FR" TICK_BIN="$TICK" MARATHON_BUILDER=codex bash "$ATTEST_STUB" --relay-file "$FR/relay-system/n/RELAY.md" --relay-task T --reviewer agy --target-root "$FR" >/dev/null 2>&1
+# N0 creates a standalone fixture attestation, outside any Marathon attempt.
+TICK_REPO_ROOT="$FR" TICK_BIN="$TICK" MARATHON_BUILDER=codex \
+  env -u XYZ_ATTEMPT_CONTEXT bash "$ATTEST_STUB" --relay-file "$FR/relay-system/n/RELAY.md" --relay-task T --reviewer agy --target-root "$FR" >/dev/null 2>&1
 grep -qE '^status:[[:space:]]+done$' <<<"$(TICK_REPO_ROOT="$FR" "$TICK" info T 2>/dev/null)" && pass "N0 token T reads done in the fixture root" || fail "N0 token T not done: $(TICK_REPO_ROOT="$FR" "$TICK" info T 2>&1 | head -3)"
 N_ATTEST="$(git -C "$FR" rev-parse --absolute-git-dir)/relay-attest/T.json"
 [ -f "$N_ATTEST" ] && pass "N0 attestation fixture published for token T" || fail "N0 attestation fixture missing: $N_ATTEST"

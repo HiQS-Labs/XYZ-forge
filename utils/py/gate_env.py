@@ -100,6 +100,11 @@ HARNESS_ENV = {
         "Repoints writes at another repo. The target-root suites assert resolution behaviour and must "
         "start from an unset baseline.",
     ),
+    "XYZ_HARNESS": (
+        SCRUB,
+        "MEASURED. An inherited root sends the GH-280 adapter's root-installed fixture to the "
+        "parent harness, failing C1 and writing into that harness instead of the fixture.",
+    ),
     "XYZ_HARNESS_CONTEXT": (SCRUB, "Read by test/xyz-harness-hooks.sh. Scrubbed since GH-307."),
     "XYZ_SESSION_ID": (SCRUB, "Read by test/xyz-harness-hooks.sh. Scrubbed since GH-307."),
     "MARATHON_LANE_NS": (SCRUB, "Read by test/debug-mantra.sh. Scrubbed since GH-307."),
