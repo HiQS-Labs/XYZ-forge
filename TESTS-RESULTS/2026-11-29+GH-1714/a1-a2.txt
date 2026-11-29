@@ -1,0 +1,18 @@
+A1  base router against candidate on the frozen 2026-11-19 inputs, committed arguments
+    base rc=0 candidate rc=0; cmp: IDENTICAL; 88 lines
+    base against the committed historical replay: cmp rc=1 (1 = differs, as the reviewers found; historical evidence only)
+    OUT_OF_SCOPE on the 53 historical titles: base 8, candidate 8, same titles: True
+    sha256 base-out 4c383133b71ae6ee  candidate-out 4c383133b71ae6ee
+    A1 verdict: pass
+
+A2  live runs with --save-inputs, then a replay from each capture
+    unscoped: live rc=0; capture files 4: issues.json, pr_meta.json, pr_minder.json, replay.json
+    unscoped: replay rc=0; cmp: IDENTICAL 
+    scoped: live rc=0; capture files 6: daily_goals.json, issues.json, lookups.json, pr_meta.json, pr_minder.json, replay.json
+    scoped: replay rc=0; cmp: IDENTICAL 
+    scoped: lookup log 2 entries: selection#1692->row, selection#1684->row
+    repository untouched: yes
+    unscoped capture sha256 prefixes: {'issues.json': 'fa3245ffe13fd400', 'pr_meta.json': '1bd8a3be1cc12ec8', 'pr_minder.json': '94b2c7ccb4539c7f', 'replay.json': '48207d2b4f46c2e9'}
+    scoped capture sha256 prefixes: {'daily_goals.json': '228a5882f19266a5', 'issues.json': 'fa3245ffe13fd400', 'lookups.json': 'b5e0f5317f9c2377', 'pr_meta.json': '1bd8a3be1cc12ec8', 'pr_minder.json': 'af46578bd75102f8', 'replay.json': 'b0646c6b42401609'}
+    A2 verdict: pass
+
