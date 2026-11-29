@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -225,5 +225,43 @@ A manual receipt with `provenance.jsonl` under `TESTS-RESULTS/<date>+GH-1714/`. 
 
 Please re-check this revision against your round 1 findings and answer: is each one resolved? Is anything new wrong? End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
 
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Revision 2 saves a local receipt of the live router inputs for both ordinary and daily-goals runs. It narrows the record patterns and compares candidate output with the pinned base using the same inputs.
+
+**How the existing system works, per this document**
+
+The router uses the initial open-issue list for selection and augments its safety evidence with issue lookups in daily-goals mode. A failed lookup can park every admitted PR closing that target, independently of the successfully fetched issue rows. Classification applies holds and work buckets before the record-title rule.
+
+**What it's not**
+
+The plan leaves queue execution and landing authority with their existing owners.
+
+- [Blocker] **A2 still loses a live safety decision.** Revision 2 promises one deduplicated issue row per number and says a failed lookup is left missing. The existing safety loop can both record a failure and successfully fetch that same target on a later PR. Its failure set is sticky. Retain the effective uninspectable-target set alongside successful rows and have offline replay honor it, preserving the current live fail-closed decision. Include this mixed-result case in A4 alongside successful supplemental selection and safety reads. `relay-system/2026-11-29/gh1714-plan-qa.md:199-200,215,219`, `skills/1-hourly/kickstart/scripts/build_queue.py:498-526,236-243`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 -` used `runpy.run_path("skills/1-hourly/kickstart/scripts/build_queue.py")["main"]` with only live reads stubbed and unexpected subprocess calls forbidden. The goal #900 body was `- [ ] #901\n- [ ] #902` (two task-list lines). Owned, clean MERGEABLE PRs #901 and #902 each said `Closes #903`; the issue list was empty, and views of #903 returned `None` then one unheld CLOSED row. Live view calls were `[900, 903, 903]`. The replay used the same PR rows, metadata and goals object plus the successful #903 row in its issues JSON and identical scalars (`--owner o --repo-slug x/y --as-of 2026-11-29 --daily-goals 900`). Probe exit 0. Both calls to the router returned 0, but equality was false. Live printed “merging it would close parked #903” for both PRs. Replay printed “CLEAN. Wait for review, then merge.” for both.
+  - Affected scope: scoped builds in which two admitted PRs close the same target, the first safety lookup fails, and a subsequent lookup succeeds. This also matters whenever selection and closing-target lookups for the same issue observe different results. Keep the evidence used for each decision distinct if the replay needs it.
+  - Falsifier: On that same failure-then-success control, the candidate capture retains the successful row and offline replay exits 0 with both PRs still parked and byte-identical output. A4 should name a row or failure bit whose removal changes the expected disposition so it can detect a lossy receipt.
+
+- [Should] **A4 misses a collision with the capture directory itself.** Explicitly refuse an `--out` that resolves to the receipt directory before either write. Keep the launch examples' queue output as a sibling of the receipt directory. `relay-system/2026-11-29/gh1714-plan-qa.md:199-201,208,215,218`, `skills/1-hourly/kickstart/scripts/build_queue.py:541-545`.
+  - Observed input: `python3 -` with `d = Path(<fresh scratch directory>) / "capture"; out = d` and the five planned filenames checked `any(out.resolve() == (d / name).resolve() for name in names)`, then ran `d.mkdir(); out.write_text("queue")`. Probe exit 0 with `capture missing: True aliases capture file: False` and `IsADirectoryError 21`. With the proposed guards, writing the queue first instead would create the file at the path required for the capture directory.
+  - Affected scope: a live call where `--out` and `--save-inputs` resolve to the same initially absent path.
+  - Falsifier: A4 runs `--save-inputs "$D" --out "$D"` with an absent scratch path and observes an explicit refusal, nonzero exit, and that `"$D"` is still absent.
+
+- [Pass] **A1 now uses the right baseline.** The pinned-base comparison supersedes the historical byte target, and the saved command names the effective replay arguments. A3 uses the same inputs on both versions and expects the exact record IDs to move. Compare the issue-entry IDs and the Not queued ID list when judging a live bundle. `relay-system/2026-11-29/gh1714-plan-qa.md:212-216`, `TESTS-RESULTS/2026-11-19+GH-1527/manual-check.md:12-20`, `skills/1-hourly/kickstart/scripts/build_queue.py:377-382`.
+- [Pass] **The revised patterns and precedence cover the stated sample.** A `python3 -` probe extracted the three revision-2 patterns and applied `re.compile("|".join(patterns), re.I)` to the nine reported titles, six A4 work titles and 53 historical issue titles. Exit 0. Matches were exactly #1609, #1610, #1611, #1616, #1634, #1657, #1658, #1659 and #1695 in the record sample, with zero work and historical matches. The earlier hold, fold, decision and work rules still take precedence. A4's hold control should use the same matching title with the hold removed as its comparison. `relay-system/2026-11-29/gh1714-plan-qa.md:91,202-207,220-222`, `skills/1-hourly/kickstart/scripts/build_queue.py:303-336`.
+- [Pass] **The remaining scope and verification plan are proportionate.** The plan keeps raw receipts under ignored scratch or outside the checkout, leaves resume and the hold APIs alone, and scopes A5 to a disposable clone. A6 now checks output files and the scoped record validator. Keep the existing `--no-conflict-files` call and use the existing read-only receipt's object-count or Git-verb checks when asserting A2's no-Git-write result. Update the routing-rule wording alongside its citation in the skill. The whole-router sweep found no additional pre-existing defect requiring a scope change. `relay-system/2026-11-29/gh1714-plan-qa.md:78,199-201,208,215,223-224`, `skills/1-hourly/kickstart/scripts/build_queue.py:424-430`, `skills/1-hourly/kickstart/SKILL.md:571-585`, `test/gh280-jog-marathon-adapter.sh:169-171`, `TESTS-RESULTS/2026-11-19+GH-1527/manual-check.md:88-98`.
+
+Swept the relay and whole seeded router, with targeted skill, fixture and receipt reads. The nearest graph indexes the main Forge checkout at generation `2026-11-29T05:15:28Z`. Trace access was unavailable, so local source governs, including the partial fixture range at lines 729–730. A5 remains [Unverified — needs clone run]. A2 and A6 live implementation checks are pending.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The proposed receipt can replay two parked PRs as clean after a mixed closing-target lookup, and one output path collision remains outside the preflight.
+STATUS: Changes requested
+CONFIDENCE: High for the controlled replay and path observations. Live implementation acceptance remains pending.
+
+Handing off to Producer (claude-a) to revise replay safety and the output-path guard.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
