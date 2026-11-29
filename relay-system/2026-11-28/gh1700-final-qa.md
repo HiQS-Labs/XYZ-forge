@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -179,5 +179,49 @@ Dispositions for round 1. Each finding was checked against the files and accepte
 
 Not changed: the step 3b receipts (as recorded), the labels, and the proposed decision.
 
+
+### Round 2 · Reviewer · codex
+
+**What this proposes**
+GH-1700 archives two calibration steps and proposes closing the spike while the operator keeps triaging as today. It also records a rule-and-model union to test on a fresh sample.
+
+**How the existing system works, per this document**
+The operator retrospectively labeled twenty parked issues. The lane applies deterministic rules to the historical snapshot and scores paired model responses with and without a ledger stand-in against criteria frozen for the calibration.
+
+**What it's not**
+The sample had already been inspected, so the evidence is limited to calibration.
+
+swept file: yes
+
+I read the full seeded summary and its supporting evidence. The seed matches the repository copy (`cmp -s`, exit 0). The summary is new against the branch base. The findings below include gaps that predate round 2. File references are relative to `TESTS-RESULTS/2026-11-28+GH-1700/` unless stated otherwise.
+
+- [Should] Finish the round 1 morning-slice correction. Label 3 of 4 as the first in-range number matching the day's ledger, mark the closure counts as provisional, and include the 11-19 parked set by number or by a link from a dated row. Mark the parked field missing for the four mornings without a saved queue, as Phase 1 of [#1700](https://github.com/HiQS-Labs/XYZ-forge/issues/1700) asks.
+  - Observed input: `SUMMARY.md:15` calls the 3 of 4 issue identities, but `morning-table/morning_slice.py:67–79` selects the minimum in-range number from the first matching prompt, without attributing the mention to a repository. `morning-table/output.txt:2–33` prints four ledger dates and labels counts from current state as `closed by day+7` while the windows are immature. The missing 11-19 set is already committed at `TESTS-RESULTS/2026-11-19+GH-1527/queue-live.md:38–59`.
+  - Affected scope: the Phase 1 morning table and the interpretation of its figures.
+  - Falsifier: a dated row links the saved queue, the other rows identify missing parked data, and retained repository attribution and completed outcome windows support any stronger claims.
+
+- [Should] Complete the disclosure of the unmeasured model outputs. `SUMMARY.md:51` gives the shipped-open action choices and identifies the close citation as unmeasured. Also state that the format cannot measure G2's specific merged-PR nominations or produce the planned do-first shortlist comparison. These are reported checks in [#1700 §3](https://github.com/HiQS-Labs/XYZ-forge/issues/1700).
+  - Observed input: `step3b.py:41–45,148–153` requests one action and four scalar predicates, with no output for a PR identifier or shortlist. `score3b.py:53` reports actions only for the three shipped-open items. `SUMMARY.md:47` records 74 refusals of the one-item ranking question and gives no shortlist comparison.
+  - Affected scope: reported G2 PR nominations and the shortlist comparison for the recorded model run.
+  - Falsifier: retained model responses identify nominated PRs by item, and a retained shortlist is compared with recorded first work.
+
+- [Should] Tie answer-key provenance to the shipped bytes. `labels/provenance.jsonl:1` identifies the scratch source and its digest. Keep the source digest if valid and add the committed relative path and digest. Record any transformation that can be established.
+  - Observed input: `python3 -B -` evaluated `hashlib.sha256(Path("labels/reconciled-labels.md").read_bytes()).hexdigest()` from the evidence folder and compared it to the JSONL field. Exit 0, `matches False`: committed `b17c5080a8fe536c…`, recorded `754990417528eb41…`. A read-only commit-tree comparison showed that the label Markdown and both model receipts are byte-identical to `ed40b4202`, so this gap predates the redaction.
+  - Affected scope: the retained 20-row answer key and the digest intended to identify it.
+  - Falsifier: the digest for the committed relative path equals its SHA-256, with any differing source digest identified separately.
+
+- [Pass] The union and primary arithmetic reconcile (`SUMMARY.md:9–12,35–53`, `step3a.md:38–60`, `score3b.md:28–52`, working doc lines 54–61). `python3 -B score3b.py | diff -u score3b.md -` under pipefail exited 0. A `python3 -B -` join of Rule B flags and parked ledger pairs with needs-operator ≥0.5 twice, against the label table's non-No answers, exited 0 with `union 9 8 15 [1518]`. The union is expressly a fresh-sample hypothesis.
+- [Pass] Either-repeat and both-repeat G1 readings give the same counts here. G3 is 9 of 11 per repeat and fails on the held issues. The corrected controls header and remaining flag counts are visible (`score3b.md:25–35,41–47`). Grouping the 128 records by item and condition in `python3 -B -` exited 0 with exact gate-answer pairs 32/32 in each arm, strict stability including all available probabilities 10/32 and 17/32, and refusal counts 74 and 6. `SUMMARY.md:41–47` discloses the extra predicate and strict failure. A full repeat would exceed 200 requests, and G1 and G3 already fail on the recorded inputs.
+- [Pass] Both G5 caps and the built-item control can go red (`score3b.py:46–49,63–64`, `manual-check.md:10,13`). `python3 -B score3b.py --receipt <scratch JSON>` exited 0 for each input and printed gate outcomes. A main receipt with 201 requests printed `202 of 200 -> FAIL` with cost passing. A main cost of $0.11 printed `$0.1101 of $0.10 -> FAIL` with requests passing. Combined totals of 200 and $0.10 passed. Forcing #1423 no-ledger repeat 0 to 0.9 printed `built issues flagged: [1423] -> FAIL` there, with the ledger arm passing.
+- [Pass] Rule B counts the link date (`step3a.py:72–89`). A `python3 -B -` AST probe of `parse` and `facts` with an issue and open PR dated Nov 7, a Nov 19 link and Nov 20 cutoff exited 0 with `2026-11-19T00:00 1 False`. A read-only Dulwich tree lookup comparing `step3a.json` at `ed40b4202` and in the worktree exited 0 with `flags unchanged [True, True]` and `quiet-day changes []`. Evaluating the `rc` AST assignment at `step3a.py:146–152` exited 0 with four true at baseline, A1 false on the #1414 flag flip, A2 false on the #1376 flag flip, and both B checks false with #1435 flagged at the real cutoff. The live rerun is evidenced by `provenance.jsonl:10,12`.
+- [Pass] The answer key stays out of the inputs (`step3a.py:91–98,109–127`, `step3b.py:23–28,105–153,165–172`, `score3b.py:14–23`). The input differences are explicit in `SUMMARY.md:31` and in the working doc at line 45.
+- [Pass] The scratch path is redacted (`labels/provenance.jsonl:1`). `rg -l --hidden --no-ignore '(/Users/|/home/|/private/var/folders/|/tmp/|sk-(proj-|svcacct-)?[A-Za-z0-9_-]{16,})' <evidence folder> <working doc>` exited 1 with no hits. A `python3 -B -` scan using a word-boundary pattern for the name extracted in memory from the saved #1418 title, plus the operator login, exited 0 with zero hits across 22 files for each. `privacy-scan.log:2–5` records the planted controls and private-repository checks. I could not replay the withheld private-repository patterns.
+- [Pass] Scope agrees with `route.log:12–35` plus the relay thread. Comparing Dulwich commit trees with a zlib reader for loose objects in `python3 -B -`, base `66c750b21` to head `206eda50b`, exited 0 with 23 additions and two modifications. These cover the evidence, working doc, relay thread and RELEASES DB pair. No test file, Bash script, or gate entry was added. The immutable SQLite query for GH-1700 returned the working-doc pointer at `releases.sql:1090`.
+- [Unverified — no citation] The proposed closure follows the result table in [#1700 §3](https://github.com/HiQS-Labs/XYZ-forge/issues/1700) for the recorded calibration. The working doc leaves Step 4 and the operator's decision open (lines 37–38, 57–61).
+
+VERDICT: FAIL
+Basis: The recorded gate failures support the closure proposal. The morning table, unmeasured model outputs and retained answer-key checksum need the corrections above.
+STATUS: Changes requested
+CONFIDENCE: High on the local checks and reporting gaps. The private-repository scan relies on the recorded receipt.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
