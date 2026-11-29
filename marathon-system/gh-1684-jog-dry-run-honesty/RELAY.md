@@ -196,3 +196,13 @@ Round 2 Finding 1 resolution:
 - Full-file sweep found no new or pre-existing blocking defects in `utils/py/jog_run.py`, `test/gh280-jog-marathon-adapter.sh`, or `test/_setup.sh`.
 
 **Verdict:** Approved
+
+### Attestation · relay-drive — 2026-11-29T07:51:36Z
+task: MARATHON-GH-1684-JOG-DRY-RUN-HONESTY-TURN-2
+reviewer: agy
+status: Approved
+reviewed-head: 5dbd50583a0f5024274d1641f64e0fd1d471cb41
+added-range: 19623+2560
+added-sha256: 056cc916e1077ec3e035ddbf2768cac5d0ee2589954a19b90b1e28a842d8947e
+config-sha256: dfd1908a8de74bf06cdd26de00a00f2cbb8e3bb2be64cd4253a3103187f8d29f
+gate-run: no
