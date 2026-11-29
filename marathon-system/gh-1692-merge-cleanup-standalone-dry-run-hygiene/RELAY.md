@@ -1,6 +1,6 @@
 # Marathon Phase gh-1692-merge-cleanup-standalone-dry-run-hygiene
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1692-MERGE-CLEANUP-STANDALONE-DRY-RUN-HYGIENE-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -120,3 +120,11 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
    codex, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
    Producer, so the relay looked stalled when it was simply waiting. Do this EVERY round.
+
+### Round 1 · Builder · codex
+
+- `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` passes the existing dry-run flag to the standalone ignore preflight. The preflight still checks for tracked records, checks existing ignore rules and resolves the exclude path. A dry run logs the proposed addition and returns before creating directories or opening the file for writing. Execute retains the append and post-write ignore check.
+- `test/gh436-merge-cleanup.py` exercises the CLI entry point with a temporary repo and a seeded exclude file without a final newline. The dry-run byte comparison is the regression assertion against the old unconditional append. Two execute invocations check that exactly one ignore entry is added.
+- Verified that both edited Python files parse. Inspected the merge-cleanup assertions in `test/gh549-work-events.sh`; they cover work-event emission and ordering and required no edit.
+
+unverified: `bash test/gh436-merge-cleanup.sh` and the runtime red/green result — this relay reserves test execution for the harness.
