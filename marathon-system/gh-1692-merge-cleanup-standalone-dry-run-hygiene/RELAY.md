@@ -1,5 +1,5 @@
 # Marathon Phase gh-1692-merge-cleanup-standalone-dry-run-hygiene
-STATUS: Open
+STATUS: Approved
 NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1692-MERGE-CLEANUP-STANDALONE-DRY-RUN-HYGIENE-TURN builder=codex reviewer=agy round-cap=9 -->
@@ -128,3 +128,17 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
 - Verified that both edited Python files parse. Inspected the merge-cleanup assertions in `test/gh549-work-events.sh`; they cover work-event emission and ordering and required no edit.
 
 unverified: `bash test/gh436-merge-cleanup.sh` and the runtime red/green result — this relay reserves test execution for the harness.
+
+### Round 1 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+Reviewed all three artifact files in full (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` 3695 lines, `test/gh436-merge-cleanup.py` 1637 lines, `test/gh549-work-events.sh` 1515 lines) against the three GH-1692 acceptance criteria:
+
+1. **Standalone dry-run preserves `.git/info/exclude` byte-identically:** `main()` passes `dry_run=dry_run` (`not args.execute`, `:3058`) into `ensure_tick_ignored(primary_repo, dry_run=dry_run)` (`:3080`). Inside `ensure_tick_ignored` (`:1642-1676`), tracked-record refusal (`ls-files`), existing-ignore detection (`check-ignore`), and exclude-path resolution (`rev-parse --git-path info/exclude`) still execute; when `dry_run` is `True`, it logs `"standalone: would add /.tick/ to {path} ..."` and returns `None` (`:1663-1665`) before creating directories or opening the file. No other path in `merge_cleanup.py` writes `info/exclude`, and no other active caller invokes `ensure_tick_ignored`.
+2. **`--execute` adds `/.tick/` once, idempotently:** Under `dry_run=False`, `ensure_tick_ignored` preserves existing bytes (adding a leading newline only when the file is non-empty and lacks one), appends `/.tick/\n`, and re-verifies `git check-ignore -q .tick/merge-cleanup/` (`:1666-1676`). On repeat `--execute` runs, `check-ignore` returns `0` at `:1655` and returns `None` without reopening or mutating the file.
+3. **Regression coverage in `test/gh436-merge-cleanup.sh` (no new suite):** `test/gh436-merge-cleanup.sh` execs `test/gh436-merge-cleanup.py`, where `TestMergeCleanupOrchestration.test_standalone_preview_preserves_exclude_and_execute_adds_rule_once` (`:415-439`) isolates `core.excludesFile` to `os.devnull`, seeds `.git/info/exclude` with `b"*.local"` (no trailing newline), drives `merge_cleanup.main()` with real `ensure_tick_ignored` and `run_git`, verifies byte-identity and the `"would add /.tick/"` log on `--standalone --prs 42` dry run (which fails on pre-fix unconditional append), and runs `--scan-only --execute` twice to assert `b"*.local\n/.tick/\n"` both times.
+4. **Read-only probes & whole-file sweep:** Verified `ast.parse(..., feature_version=(3, 9))` passes on both edited Python files and the AST ordering assertions in `test/gh549-work-events.sh:622-655` still hold (`execute_pr_merge:2732 < landing_fast_forward:2749 < run_post_merge_reconcile:2757 < emit_pr_merged:2766 < commit_and_push_phase5_writes:2767`). No blocking or actionable pre-existing defects found in the swept files within scope. Runtime execution of `bash test/gh436-merge-cleanup.sh` is deferred to the harness gate.
+
+**Verdict:** Approved
