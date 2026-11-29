@@ -1,4 +1,4 @@
-GH-1714 privacy scan 2026-11-29T20:55:15+00:00
+GH-1714 privacy scan 2026-11-29T21:02:08+00:00
 result: COMPLETE
 files scanned: 28 of 28 listed (every file this branch changes against origin/development, plus uncommitted files; this log is not scanned). Deleted by the branch, so not published: 0.
 patterns: a key, a home or scratch path prefix, two private repository names, the owner's GitHub login, and one personal name read from a public issue title (not printed).
