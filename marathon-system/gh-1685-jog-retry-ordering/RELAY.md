@@ -160,3 +160,13 @@ Reviewed `utils/py/releases_app.py` (full 7,226-line sweep), `test/jog-queue.sh`
 **Verdict:** Approved
 
 relay closed, no further turn needed
+
+### Attestation · relay-drive — 2026-11-29T06:40:31Z
+task: MARATHON-GH-1685-JOG-RETRY-ORDERING-TURN
+reviewer: agy
+status: Approved
+reviewed-head: 304ceb7749c0b781b73ed4a9ed7ec8bd5fbf5cf1
+added-range: 23950+3576
+added-sha256: 5e9a6a3612b50e3aea2001344d975546af29acef3e64d0d2c18184eb024f7766
+config-sha256: 65116dead06ea3fc395e96c7516c1368ad81452ee692bd8ca90a1fd40a098809
+gate-run: no
