@@ -553,14 +553,14 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 |---|---|---|---|
 | Run clone | the Jog primary and `LANDING_CLONE`; on `development`; runs `jog add`, `jog run`, `merge_cleanup.py` | one clone for all three; never switch it mid-run | JR:1558-1565; MC:2997-3012; `utils/py/harness_paths.py:156-185` |
 | Exec clone | `jog run --target-root`; builders and reviewers run here | not the run clone, no ledger changes before dispatch | JR:542-553, 2833-2834; JS:286-288 |
-| Publication clone | `jog run --checkpoint-root`; the only clone that pushes the ledger | not the run or exec clone; on `development`; clean; gate installed | JR:2525-2529, 2575-2580, 1187-1204, 2825-2834; JS:311-322 |
+| Publication clone | `jog run --checkpoint-root`; pushes the wake checkpoint ledger | not the run or exec clone; on `development`; clean; gate installed | JR:2525-2529, 2575-2580, 1187-1204, 2825-2834; JS:311-322 |
 | Checkpoint clone | `run_record.py checkpoint --clone`; pushes the redacted run record to its own branch | clean; branch is not `development`, `main` or `master` | RR:49, 706-714 |
 
 - **Primary pin, clone-local.** Pin the run clone once, from inside it, with a clone-local setting (no `--global`; the
   pin lookup reads local or global config):
   `key="$(PYTHONPATH=utils/py python3 -c 'from harness_paths import primary_config_key; print(primary_config_key("."))')"; git config "$key" "$PWD"`
   (`utils/py/harness_paths.py:156-170`; JS:277-279). Jog and merge-cleanup then refuse any other path.
-- **Hooks.** In every clone that pushes (publication, checkpoint), run `bash githooks/install.sh` then
+- **Hooks.** In every clone that pushes (run, publication, checkpoint), run `bash githooks/install.sh` then
   `bash githooks/install.sh --check`; a clone without the gate refuses the push (`githooks/install.sh:62-85`;
   JR:1187-1204; RR:430-441). Never use `--no-verify` or `XYZ_SKIP_PREPUSH`.
 
@@ -582,8 +582,10 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    title queues as docs, then a bug label or a `.py/.sh/.txt/.json/.yml` filename queues as a bug, then
    `Arc/Plan/Research/Spike/Umbrella/Radar/Daily goals` titles are `Not queued` (so `Plan: revise deploy.py` queues as a
    bug), and anything else is Needs-operator `unclassified; operator picks scope` (BQ:90-92, 322-336). Fix a wrong
-   bucket with the tool's own controls: `--needs-operator`, `--other-session`, or an `--owner` comment that starts
-   `Operator decision` (BQ:153). Do not edit the queue by hand.
+   bucket before admission. If an authorized triager confirms an unlabelled selection is a bug and its title
+   has no code filename, apply the repository's `bug` label, then rerun queue construction and check its bucket.
+   When scope still needs a decision, use `--needs-operator`, `--other-session`, or an `--owner` comment that
+   starts `Operator decision` (BQ:153). Do not edit the queue by hand.
 
 ### Step 3. Admit rows, hold rows last, and publish the admission before any wake
 
@@ -591,14 +593,20 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    (JS:156; `utils/py/releases_app.py:4785-4792`). A hold (`status:held` label, `HELD:` line, `Blocked by #N`) is parked by
    the wake before any lease, still spends a `--max-tasks` slot, and with `--checkpoint-root` ends that wake, so each hold
    row costs one later wake; adding holds last keeps work rows ahead of them (JR:1850, 3337-3344).
-2. `jog retry <GH-NUM>` re-queues a row at the end, behind the hold rows (`utils/py/releases_app.py:4938-4966`; open issue
-   #1685). Follow it with `jog bump <GH-NUM>` (JS:162-168).
+2. `jog retry <GH-NUM>` requeues a row at its retained position in the active queue (#1702).
+   Use `jog bump <GH-NUM>` only for an intended priority change. Neither verb resolves a previous dispatch
+   with no valid result. The supervised wake can park the row again; follow Step 8 to recover it.
 3. **Publish the admission, and every between-wake ledger edit, before the wake.** In the run clone commit only the owned
    ledger paths and push `development` through the normal gated push: `git add -- releases.db releases.sql` (plus the
    adopted views `RELEASES-PREVIEW.html` and `LEADERBOARD.html` when they exist), commit, push (JS:301-308; JR:2541-2544).
    The wake refuses a dirty ledger (`checkpoint refuses pre-existing ledger changes without an active journal`) and
    unpublished commits (`checkpoint refuses unpublished local commits`) (JR:2604, 2609). Rehearsal R3 shows both refusals
    and that a fresh clone then sees no rows; this is exactly why Runs A and B never published their rows.
+4. After the initial admission push, fast-forward both the exec and publication clones before Step 4 or its
+   `--dry-run`. With each clone clean and on `development`, run `git pull --ff-only origin development` in
+   that clone and confirm its HEAD contains the admission commit. Hold if either clone cannot fast-forward.
+   In later live supervised wakes Jog aligns the exec clone during dispatch. For dry-run, verify the exec
+   clone is current before reading its readiness output.
 
 ### Step 4. Wake with `--checkpoint-root`
 
@@ -681,6 +689,9 @@ it will push, in ONE shell command:
   action, hard deadline and the subscription or job identity in the handoff, and end the subscription when the wait ends or the deadline
   passes (FS:154-165). No `sleep`, `Monitor`, `ScheduleWakeup` or `task_status` loops (section 1, Parent step 4).
   `merge-cleanup --execute` and every full gate run in native background only (KS-07, section 1).
+  If the host's background command tool kills jobs after 600 seconds, use a host-native detached operation
+  with a completion notification that survives the limit. A timer alone cannot establish completion.
+  If the host lacks that capability, halt under Transition 3 (Shared Unsafe Stop).
 
 ### Step 8. Resume under the original deadline
 
@@ -697,9 +708,18 @@ it will push, in ONE shell command:
    command recovers and publishes it first, and a committed journal refuses new ledger edits; an already-expired deadline refuses
    before any work starts (JS:44; JR:2582-2609, 2636-2641, 3142-3150, 3254-3275). A supervised re-invocation can start ordinary
    dispatch right after recovery, so keep it inside the remaining authorized budget; never extend or reset the deadline.
-4. **Standalone `jog resume <GH-NUM>` is not a required first command.** It can re-project a saved result or park a dispatched row
-   that has no valid result, which dirties the ledger (JR:850-877; `utils/py/releases_app.py:5245`). Inspect the result and publish the owned
-   ledger delta as in step 3 before the next checkpoint wake.
+4. **Resolve the recorded dispatch before choosing another build.** The supervised wake can recover a valid
+   approved result for the recorded target without a new builder turn. It parks an interrupted dispatch
+   with a missing or invalid result, even if `retry` or `bump` put that row back in the queue.
+   Standalone `jog resume <GH-NUM>` can also re-project a saved result or park the row, which dirties the
+   ledger. Inspect the prior target, branch, attestation and attempts. Where an approved build needs only
+   gate recovery, follow the Jog recovery verbs (JS). If the build genuinely needs another attempt, use
+   `jog retry-build <GH-NUM> --target-root <exec clone> --builder codex --reviewer agy` only as an explicit
+   operator decision under the original budget. It aligns the named disposable clone, checks hold and
+   stale evidence, promotes an eligible inbox contract, and uses a fresh Tick token in the same lane.
+   Follow the Jog crash-leftover rules. If changing clones would lose lane-attempt accounting, hold.
+   Standalone `retry-build` has no `--supervise-until`; if the host cannot enforce the remaining authorized
+   time, hold. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
 5. **A killed landing** follows the Killed-Landing Self-Recovery Protocol (KS-08, section 4); never retry an unknown outcome.
 
 ### Known limitations (do not rely on them; each has an avoidance)
@@ -708,5 +728,4 @@ it will push, in ONE shell command:
   (`utils/py/jog_run.py:1723-1778`). *Avoid:* start exactly one named replacement observer, never two (step 8.1).
 - **#1697, a rewritten `development` loses an earlier-published row.** A non-fast-forward rewrite of `development` between wakes can publish
   without a row published earlier (`utils/py/jog_run.py:2602-2614, 2761-2819`). *Avoid:* never force-push or rewrite `development`.
-- **#1673 and #1685 are open run-owner assists.** The checkpoint reservation (step 5) and the `jog bump` after a `retry`
-  (step 3.2) are done by the run owner until those issues land.
+- **#1673 is an open run-owner assist.** The run owner books the checkpoint reservation (step 5).

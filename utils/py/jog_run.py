@@ -675,10 +675,13 @@ def run_marathon_phase(root, gh_num, gid, builder, reviewer, auto_merge=False, m
         # A rebuild must not be satisfied by the attempt it retries (GH-491): dispatch on a
         # FRESH suffixed token in the same family. The spent token's history stays untouched —
         # Tick events are append-only and prior execution records are never deleted.
-        prior_record, prior_receipt = _jog_latest_receipt(root, gid)
+        _, prior_receipt = _jog_latest_receipt(root, gid)
         prior_token = (prior_receipt or {}).get("token")
-        if prior_token:
-            argv += ["--relay-task", f"{prior_token}-{len(state['executions'])}"]
+        if not prior_token:
+            # A crash can leave the original token done without writing the receipt.
+            phase = argv[argv.index("--phase-id") + 1] if "--phase-id" in argv else "p1"
+            prior_token = f"MARATHON-{phase.upper()}-TURN"
+        argv += ["--relay-task", f"{prior_token}-{len(state['executions'])}"]
     argv += ["--execution-id", exec_id]
     _jog_set_aside_stale_result(invocation["result_path"])
     record["result_path"] = _ledger_rel_path(root, gid, invocation["result_path"])
@@ -1142,17 +1145,24 @@ def _jog_retry_build_locked(root, gh_num, args):
         conn.close()
 
     exec_root = _execution_root(root, getattr(args, "target_root", None))
+    _jog_align_target(exec_root)
+    _validate_execution_target(root, exec_root)
     held = hold_refusal(exec_root, gh_num) or stale_evidence_refusal(exec_root, gh_num)
     if held:  # GH-1476 holds / GH-1664 stale evidence: same refusal as `jog run`, before the lease
         jog_set_status(root, gh_num, "parked", failure_reason=held)
         print(f"jog: retry-build GH-{gh_num} → parked — {held}")
         return 0
     jog_acquire_lease(root, gh_num, os.getpid())
+    _, err = _jog_promote_if_inbox(root, exec_root, gh_num)
+    if err:
+        jog_set_status(root, gh_num, "parked", failure_reason=err)
+        print(f"jog: retry-build GH-{gh_num} → parked — {err}")
+        return 0
     action, reason = run_marathon_phase(
         root, gh_num, gid,
         builder=getattr(args, "builder", "agy"), reviewer=args.reviewer,
         auto_merge=getattr(args, "auto_merge", False), mode="retry-build",
-        target_root=getattr(args, "target_root", None))
+        target_root=exec_root)
     jog_set_status(root, gh_num, action, failure_reason=reason)
     print(f"jog: retry-build GH-{gh_num} → {action} — {reason}")
     return 0 if action in ("completed", "parked") else 1
@@ -2197,6 +2207,16 @@ def promote_contract_to_working(root, gh_num, doc_path, interactive=True, primar
             print(f"jog: warning: roadmap repoint/pickup returned code {pk_res.returncode}: {pk_res.stderr.strip()}", file=sys.stderr)
 
     return new_doc_path, None
+
+
+def _jog_promote_if_inbox(root, target, gh_num):
+    doc_path = find_issue_doc(target, gh_num)
+    if doc_path and "/PROJECT/1-INBOX/" in doc_path:
+        print(f"jog: promoting 1-INBOX contract for GH-{gh_num} to 2-WORKING...")
+        return promote_contract_to_working(
+            target, gh_num, doc_path, interactive=sys.stdin.isatty(), primary=root
+        )
+    return doc_path, None
 
 
 def run_single_phase_drive(root, gh_num, builder="agy", reviewer=None, simulate=False):
@@ -3353,19 +3373,13 @@ def jog_run_main(args=None):
             print(f"jog: processing GH-{gh_num} (attempt {att}) at position {row['position']}")
             print(f"{'=' * 60}")
 
-            doc_path = find_issue_doc(target, gh_num)
-            if doc_path and "/PROJECT/1-INBOX/" in doc_path:
-                print(f"jog: promoting 1-INBOX contract for GH-{gh_num} to 2-WORKING...")
-                promoted_path, err = promote_contract_to_working(
-                    target, gh_num, doc_path, interactive=sys.stdin.isatty(), primary=root
-                )
-                if err:
-                    print(f"jog: contract promotion failed: {err}")
-                    jog_set_status(root, gh_num, "parked", failure_reason=err)
-                    if checkpoint:
-                        break
-                    continue
-                doc_path = promoted_path
+            doc_path, err = _jog_promote_if_inbox(root, target, gh_num)
+            if err:
+                print(f"jog: contract promotion failed: {err}")
+                jog_set_status(root, gh_num, "parked", failure_reason=err)
+                if checkpoint:
+                    break
+                continue
 
             # GH-280 Phase 5: the DEFAULT Marathon executor — Jog leases the row, delegates
             # execution to the reviewed one-phase driver through the structured contracts, and
