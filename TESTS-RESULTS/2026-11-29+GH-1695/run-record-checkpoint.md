@@ -52,3 +52,5 @@ LANDING_CLONE: ~/flywheel-runC-landing
 - (none)
 BASELINE: origin/development=66c750b21a41a6757a1d12023384010d5dd5f115; admission=c66d8553a3054c8db8b9e1d4cb9071d968aeae0f; window=2026-11-29T06:11:20Z..2026-11-29T11:11:20Z (deadline=1795950680); clones=~/flywheel-runC-{landing,exec,pub,checkpoint}; routes=builder:codex,reviewer:agy; OL-13(a)=verified
 GATE: PR-1702-GH-1685 head 96cd356b0900e96ba2df52207153c0e786fa339e full green (duration not recorded)
+GATE: PR-1707-GH-1692 head ea3e0e095ce3e9a408aed8645c65ce74f5b818bd full green (duration not recorded)
+GATE: PR-1708-GH-1684 head cf6e6d0e1809f7bfd21ca780503755ae2b7eed08 full 830s green
