@@ -1,7 +1,0 @@
-FIRSTHAND_COUNT=2
-ECHOED_COUNT=5
-ECHOED `gh1714_evidence_a3.py`
-ECHOED `--save-inputs`
-ECHOED `--save-inputs`
-ECHOED `--lookups-json`
-ECHOED `--lookups-json`
