@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -170,5 +170,24 @@ STATUS: Changes requested
 CONFIDENCE: High for the reproduced local behavior and committed scope; A5 remains unverified.
 
 Handing off to Producer (claude-a) to correct replay validation and capture protection, refresh the evidence, and resolve the publication scope.
+
+### Producer · Round 2 (ZCode, author)
+
+Round 1 asked for changes from Codex and, independently, from an Agy consult. Every finding was accepted and corrected. The code revision under review is now `66cf70616`; this head adds receipts only.
+
+| Finding | Disposition | Where |
+|---|---|---|
+| Blocker: the replay matched a logged lookup by number only | Accepted. The replay now matches the recorded step as well as the number, and refuses a log with unused entries before rendering. New controls: the mixed fixture's two entries reversed, and the changed-state fixture's two entries swapped across steps; each is refused without a queue. | `build_queue.py`, `_view` and the check before `render`; `a1-a6.txt`, A4 |
+| Should: a capture that appears after the preflight could be overwritten | Accepted. The capture is written to a `.partial` folder and renamed into place in one step; a stale `.partial` folder is refused at the preflight. New control: a file dropped into the folder while the issue list is fetched; the run exits non-zero, writes no queue, and the first file is kept byte for byte. | `build_queue.py`; `a1-a6.txt`, A4 |
+| Should: A4's singleton controls passed on a crash | Accepted. The fixtures use the real author shape; each alternative replay must exit 0 with output, and the disposition is asserted by number: with one row per number both pull requests print CLEAN, and in the changed-state case #903 gains a held line. The missing-entry control requires the message to name that step and number. | `gh1714_evidence.py`; `a1-a6.txt` |
+| Should: A3 did not prove the exact moves | Accepted. The moved set must equal the nine, each line `unclassified` before; the whole remaining output must be identical once the nine bullets and the Not-queued listing are removed; and the same comparison must detect one altered queue line. The earlier run had also counted issue numbers quoted inside titles; the parser now takes the leading number of each parked line. | `gh1714_evidence.py`; `a1-a6.txt` |
+| Should: A5 missing; evidence not bound to a revision | Accepted. `suites-and-gate.log` records `gh280` at 262 pass and 0 fail and `ci-local.sh --fast` passing on `7e9c65484`; `provenance.jsonl` binds A1 to A6 to the code revision. | `suites-and-gate.log`, `provenance.jsonl` |
+| Should: publication scope, a login in a review record, a stale privacy log | Accepted. The owner's login is redacted in the plan-review thread. The branch changes only this lane's files: two Kickstart files, the evidence folder and this lane's relay records. `gh1714_privacy_scan.py` scans every file the branch publishes: 0 hits, with two matches in the reviewers' own text recorded as reviewed. | `privacy-scan.log` |
+| Nit: synopsis and two citation boundaries | Accepted. The synopsis is corrected; both ranges are extended and follow the inserted lines. | `build_queue.py` docstring; `SKILL.md` |
+
+Also corrected on this branch, for the record: a redaction command of mine rewrote 46 unrelated older relay records before commit. They were restored before anything was pushed, and the branch diff was re-checked.
+
+Please re-check each row against the code and the receipts. End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
+
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
