@@ -1,5 +1,5 @@
 # Marathon Phase gh-1685-jog-retry-ordering
-STATUS: Open
+STATUS: Approved
 NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1685-JOG-RETRY-ORDERING-TURN builder=codex reviewer=agy round-cap=9 -->
@@ -27,7 +27,7 @@ This packet is the producer's output. The orchestrator launches the run; the pla
 ## Acceptance criteria — the build is DONE when these hold
 *Inlined verbatim from `/Users/noelsaw/flywheel-runC-exec/PROJECT/2-WORKING/GH-1685-JOG-RETRY-ORDERING.md` (its `## Acceptance` section, 3 criterion(a)). Continuation lines included; if a
 criterion here reads as a fragment, that is the source text, not a truncation.*
-*Verified against [issue #1685](https://github.com/HiQS-Labs/XYZ-forge/issues/1685) — 3/3 criteria copied verbatim from issue #1685.*
+*Verified against [issue #1685](https://github.com/HiQS-Labs/XYZ-forge/issues/1685) — 3/3 criteria copied verbatim from issue #1685.*  [Unverified — no citation]
 - [ ] Retrying a row that sits before a hold row keeps it before the hold.
 - [ ] The attempt count is unchanged by the retry, as today.
 - [ ] The proof is in the existing Jog suite.
@@ -129,3 +129,34 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
 - Static review confirmed the old retry would append GH-103 after GH-102 and fail the new ordering assertion. The regression checks the actual queue state and the simulated dispatch order.
 
 unverified: `bash test/jog-queue.sh` and an executed pre-fix red control — the relay reserves execution for the harness.
+
+### Round 1 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+Reviewed `utils/py/releases_app.py` (full 7,226-line sweep), `test/jog-queue.sh` (full 243-line sweep), `PROJECT/2-WORKING/GH-1685-JOG-RETRY-ORDERING.md`, and cross-checked callers/consumers in `utils/py/jog_run.py` and `test/gh280-jog-marathon-adapter.sh` / `test/test_gh605_work_state.py`.
+
+#### Acceptance check
+- **Retrying a row that sits before a hold row keeps it before the hold:** `cmd_jog_retry` (`utils/py/releases_app.py:4955-4978`) selects `position`, clamps `new_pos = max(1, min(new_pos, (max_pos or 0) + 1))` for non-active rows (`status not in ('pending', 'running')`), shifts same-`repo_id` active rows at `position >= new_pos` up by 1, and updates the retried row inside `perform_write`'s single `BEGIN IMMEDIATE` transaction. Already-`pending` and `running` rows keep their current `position` without shifting peers, and `already-pending` emits no duplicate work event.
+- **Attempt count unchanged:** `UPDATE jog_queue SET status = 'pending', position = ?, lease_pid = NULL, failure_reason = NULL, updated_at = ? WHERE id = ?` leaves `attempt_count` untouched.
+- **Proof in the existing Jog suite:** `test/jog-queue.sh:136-164` records an attempt on head `GH-103` via `jog_acquire_lease`, parks it via `jog skip 103`, retries it via `jog retry 103`, asserts exact queue state `103|1|1` then `102|2|0`, and `test/jog-queue.sh:224-240` confirms `--simulate --max-tasks 1` dispatches and completes `GH-103` ahead of `GH-102`. Both Preflight Contract `fix_probes` pass (`SELECT id,global_id,repo_id,gh_number,status$` absent in `utils/py/releases_app.py`; `1685` present in `test/jog-queue.sh`).
+
+#### Verification probes (non-mutating, in-memory / syntax only)
+- `bash -n test/jog-queue.sh` + `ast.parse(utils/py/releases_app.py)` + Preflight Contract probe check: `bash-n: OK`, `ast-parse: OK`, `probe1_old_select_present=False probe2_1685_in_test=True`.
+- In-memory SQLite probe calling `releases_app.cmd_jog_retry` across 7 edge cases (exit `0`):
+  - `parked-head-before-hold`: `[(103, 1, 'pending', 1, None, None), (102, 2, 'pending', 0, None, None)]`, `events=['jog_pending']`
+  - `failed-middle-before-hold`: `[(101, 1, 'pending', 0, None, None), (102, 2, 'pending', 2, None, None), (103, 3, 'pending', 0, None, None)]`, `events=['jog_pending']`
+  - `clamped-above-max`: `[(101, 1, 'pending', 0, None, None), (105, 2, 'pending', 1, None, None)]`, `events=['jog_pending']`
+  - `clamped-empty-queue`: `[(105, 1, 'pending', 2, None, None)]`, `events=['jog_pending']`
+  - `already-pending-stable`: `[(101, 1, 'pending', 1, None, None), (102, 2, 'pending', 0, None, None)]`, `events=[]`
+  - `running-row-stable`: `[(101, 1, 'pending', 1, None, None), (102, 2, 'pending', 0, None, None)]`, `events=['jog_pending']`
+  - `clamped-nonpositive`: `[(102, 1, 'pending', 1, None, None), (101, 2, 'pending', 0, None, None)]`, `events=['jog_pending']`
+
+#### Whole-file sweep findings
+- No blockers or should-fix defects found in the changed code or touched files.
+- `[Nit]` (pre-existing, optional): In `utils/py/releases_app.py:5189-5192`, `jog_reconcile_orphan_leases` transitions a dead-PID `running` row with `attempt_count >= 3` to `parked` without compacting `position = position - 1` on higher active rows (unlike `cmd_jog_skip`, `cmd_jog_drop`, and `jog_set_status`). Relative ordering and retry placement ahead of later rows still hold, though a subsequent retry can leave a cosmetic gap in active position numbering.
+
+**Verdict:** Approved
+
+relay closed, no further turn needed
