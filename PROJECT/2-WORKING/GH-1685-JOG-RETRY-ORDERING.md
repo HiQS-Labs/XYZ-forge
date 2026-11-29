@@ -79,3 +79,7 @@ goal: >
 - [ ] Update `cmd_jog_retry` in `utils/py/releases_app.py` to select and restore the row's original position (shifting active rows as needed) while keeping `attempt_count` unchanged.
 - [ ] Add regression test in `test/jog-queue.sh` (tagged GH-1685) proving retried row stays ahead of a later/hold row and `attempt_count` is preserved.
 - [ ] Verify `bash test/jog-queue.sh` passes.
+
+## Merge evidence
+
+- PR #1702 merged 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
