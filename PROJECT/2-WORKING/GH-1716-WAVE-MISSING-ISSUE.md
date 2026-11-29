@@ -16,7 +16,7 @@ doc_type: bugfix
 
 | What was just completed | What's next |
 | --- | --- |
-| Recorded the hosted failure and addressed the first agy review. | agy reviews the revised plan before implementation. |
+| Agy approved the plan. The regression and live PR smoke passed. | Agy reviews the committed implementation and evidence before gated publication. |
 
 ## Evidence and scope
 
@@ -40,3 +40,7 @@ A GraphQL-only match is shorter but would also accept transferred issues. Mappin
 2026-11-29 read-back for GH-1716 is 94/88/50/84. The incident blocks hosted promotion qualification publication after a full run and repeats while qualifying that landing, but data is recoverable and unrelated local work can proceed. A title search for hosted lane incidents found four other reports and this incident in November 16–29 versus none surfaced in November 2–15. One was a publish race (#1650) and three lack terminal details (#1582, #1577, #1573). One confirmed deletion incident in the recent window and the October transfer in #926 establish the shared diagnostic, with no verified recent deletion trend. Appeal is neutral, with no override. Cheapness reflects a local seam and existing fixtures, with review and qualification still required.
 
 Checkout manifest: GH-1716-start-task.
+
+## Verification
+
+The original reconciler exits 6 on PR #1586. The candidate recognizes GitHub's confirmed deletion, reaches downstream reconciliation, and exits 0. Under catch-up, a later OPEN landing still records evidence without promotion. The red control, three focused suites, and live output are recorded in [verification receipts](../../TESTS-RESULTS/2026-11-29+GH-1716/SUMMARY.md). The task branch incorporated development at `cf22c444a86b` using the canonical RELEASES writer and resolver, preserving the existing ledger rows.
