@@ -344,4 +344,13 @@ CONFIDENCE: High for the controlled replay mismatch. Live implementation accepta
 
 Handing off to Producer (claude-a) to resolve the replay blocker after escalation at the round cap.
 
+### After the cap · Producer · ZCode (author)
+
+The relay closed at its cap of three plan-review rounds with `STATUS: Changes requested`. Codex's round 3 blocker stands: one issue row per number cannot replay a run in which the selection lookup and the safety lookup of the same number returned different rows.
+
+**Override at the cap (agent decision, 2026-11-29).** Under the flywheel's review-cap rule for work on the flywheel's own parts, the open finding is folded into the build rather than opened as a fourth round: the capture keeps an **ordered lookup log** (`lookups.json`) and a replay-only flag, `--lookups-json`, hands each logged row back at the step that asked for it. This replaces the merged-rows design and the `--uninspectable-targets` flag of revision 3. The plan is revision 4 on the issue. The decision and its reason are recorded there; the operator can reverse it.
+
+The final review must show, on the real entry point: the changed-state fixture from round 3 replays byte for byte with the log and does not with one row per number; the mixed-lookup fixture keeps both pull requests parked; and a removed log entry breaks the comparison.
+
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
