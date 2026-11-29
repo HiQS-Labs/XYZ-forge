@@ -1,0 +1,19 @@
+--- as-run/step3b.py
++++ committed/step3b.py
+@@ -7 +7 @@
+-32 items x 2 conditions x 2 repeats = 128 requests (cap: 200). Scratch output only."""
++32 items x 2 conditions x 2 repeats = 128 requests (cap: 200). The as-run copy differed only as step3b-as-run.diff shows."""
+@@ -12,2 +12,3 @@
+-KEY_FILE = "<key-file>"
+-ROOT = "<repo>"
++KEY_FILE = None  # given with --key-file; the key is read in-process and never printed
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(os.path.dirname(HERE))
+@@ -15 +16 @@
+-OUT = f"{ROOT}/temp/arc-planning/step3b"
++OUT = os.path.join(HERE, "step3b-runs")
+@@ -155,2 +156,2 @@
+-    ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--run", default="run-1"); a = ap.parse_args()
+-    key = load_key(KEY_FILE)
++    ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--run", default="run-1"); ap.add_argument("--key-file", required=True); a = ap.parse_args()
++    key = load_key(a.key_file)

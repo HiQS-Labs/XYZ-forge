@@ -1,0 +1,4 @@
+GH-1700 privacy scan 2026-11-29T06:11:24Z
+files scanned: 20; patterns: key, machine path, two private repository names, a login, one personal name (not printed)
+hits: 0 []
+planted control (key string in a scratch copy) caught: True
