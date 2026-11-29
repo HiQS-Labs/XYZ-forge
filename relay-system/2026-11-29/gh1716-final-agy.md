@@ -136,4 +136,13 @@ Reviewed exact `HEAD` `70c0e161b430d16b413cc7c2c4ef7973ae462bc8` against develop
 
 relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-29T20:36:21Z
+task: RELAY-gh1716-final-agy
+reviewer: agy
+status: Approved
+reviewed-head: 70c0e161b430d16b413cc7c2c4ef7973ae462bc8
+added-range: 9845+8219
+added-sha256: 193bca08c3a9d660e1477756f038f5675e6c02d61a730de54bba6b8325948f33
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
