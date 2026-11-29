@@ -1,4 +1,4 @@
-GH-1714 evidence. Tested revision 47e9c3ec5. The login and machine paths are redacted; captures stay in scratch.
+GH-1714 evidence. Tested revision 01e3f881c. The login and machine paths are redacted; captures stay in scratch.
 
 A1  base router against candidate on the frozen 2026-11-19 inputs, committed arguments
     base rc=0, candidate rc=0; cmp: IDENTICAL; sha256 prefix of each output: 4c383133b71ae6ee 4c383133b71ae6ee

@@ -46,3 +46,5 @@ Privacy: `gh1714_privacy_scan.py` scans every file the branch publishes. Result 
 **Final review, round 3, the cap.** Agy approved the code revision, with two small nits in the receipts. Codex confirmed the round-2 fixes and raised one blocker: on macOS a folder can inherit access-control entries from its parent, so mode bits alone do not make the capture owner-only. It also asked for three scanner corrections and one wording fix.
 
 **Override at the cap (agent decision, 2026-11-29).** Those four findings were fixed after the cap and are verified by the evidence script on the code revision above. They were not re-reviewed. The relay is not approved by Codex: it closed at its cap with changes requested. The operator can reverse this or ask for a fresh review before merging.
+
+**After review.** `origin/development` was merged once: one paragraph of the Kickstart skill text had changed in a run-recovery fix (#1715), and both sides are kept. The router is identical to the code revision above. Every check was re-run on the merged revision.
