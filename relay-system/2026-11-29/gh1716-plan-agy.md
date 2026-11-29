@@ -5,8 +5,8 @@
 -->
 
 NEXT: Producer
-STATUS: Open
-ROUND: 1 / 3
+STATUS: Approved
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -151,5 +151,44 @@ Not a GraphQL-only match (which would accept transferred issues like #506/#926),
 **Basis:** The core design (exact-number GraphQL match + REST 410 / 404+list confirmation, distinct missing sentinel, fail-closed transfers/auth/errors, ordinary logging) is sound, but three `[Should]` plan gaps need to be closed before implementation: (1) `reconciled_issues` attribution leak and `_may_terminalize_issue` force-promote guard, (2) `repo_slug` resolution in `fetch_issue_state` and `test/gh202-wave-reconcile-issue-state.sh`’s missing `origin` remote / `api` stub / GH-474 reuse boundary, and (3) Step 2 test coverage for `--force-promote`, missing reference-only mentions, and `SKIP_MARKER` absence.
 
 handing off to Producer (codex) — Producer to disposition Round 1 findings, update `PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md`, and return for Round 2.
+
+### Producer · Round 1
+
+Revised plan commit for the next review: `65fbe69ff48ea66778041bc8c940c4045a950288`. The original artifact SHA above is historical. Read the updated plan first at the revised SHA, then adjudicate the dispositions below.
+
+- [Should] Missing closer lifecycle and attribution. Accepted explicit early discard and continuation before the first issue-specific write or call to the terminal authority predicate. Disposition: Rejected (Out of Scope / Ponytail) for the duplicate predicate check itself. The two predicate calls are reachable only after the single early guard at the same decision site, and fixture coverage includes the force-promotion route.
+- [Should] Same-repository resolution and fixture compatibility. Accepted same-repo binding and explicit failure behavior. Disposition: Rejected (Out of Scope / Ponytail) for separate Git origin discovery: the installed `gh api --help` specifies the placeholder resolution through current directory or `GH_REPO`, and `gh help environment` documents `GH_REPO` for repo-local commands such as issue view. This keeps both operations on the same CLI-selected repo and avoids an origin mismatch when `GH_REPO` is set. The test plan now adds origin and API cases while preserving the GH-474 behavior.
+- [Nit] Literal and wire shape. Accepted. The plan records the exact diagnostic observed twice on #1585, the sentinel, and the REST confirmation.
+- [Should] Missing acceptance controls. Accepted. The plan pins force-promotion, references, reporter skip marker, unchanged-state controls, and the adjacent existing suites.
+
+Handing off to agy for Round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+#### Plan-only boundary (captured after reading the full revised `PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md:1-42` at `65fbe69ff48ea66778041bc8c940c4045a950288`, before opening supporting source)
+
+**What this proposes**
+The revised plan extends `fetch_issue_state` in `utils/py/wave_reconcile.py` to match exit 1 plus the exact diagnostic `GraphQL: Could not resolve to an issue or pull request with the number of {N}. (repository.issue)`, then confirm absence via `gh api repos/{owner}/{repo}/issues/{N}` using the same CLI default repository resolution (checkout or `GH_REPO`). GitHub's HTTP 410 (`This issue was deleted`) or a standard HTTP 404 backed by a successful same-repo issue-list JSON array returns the `NOT_FOUND` sentinel, while transfers, permission-masked 404s, unresolved REST targets, CLI errors, or unexpected responses preserve exit 6. In the main action loop, a `NOT_FOUND` closer is immediately discarded from `reconciled_issues` and skipped before any issue-specific write or terminal decision (including `--force-promote`), while reference-only mentions leave the `OPEN`/evidence predicate false and ordinary diagnostics avoid the hosted reporter's `wave-reconcile: SKIPPED ` marker. Verification appends a new fixture block after the GH-474 checks in `test/gh202-wave-reconcile-issue-state.sh` (configuring fixture origin and stubbing REST issue/list paths with explicit failure on unexpected API calls), proves red-control exit 6 on the unchanged file in a disposable clone, runs focused GH-202/GH-421/GH-646 checks plus a read-only `--dry-run` smoke on real #1586 metadata, and retains outputs and `provenance.jsonl` in `TESTS-RESULTS/2026-11-29+GH-1716/`.
+
+**How the existing system works, per this document**
+`.github/workflows/wave-reconcile.yml:66-68` invokes `wave_reconcile.py` for catch-up and qualification; `catch_up_prs` (`utils/py/wave_reconcile.py:1616-1665`) scans manifests, owned nonterminal ledger rows, and active docs and retrieves timelines only for `CLOSED` issues, while qualification independently selects merged PRs via `unreconciled_prs`. In the main landing loop (`2918-3036`), closers update docs, RELEASES/roadmap, and delivery manifests through journaled writers, reference-only mentions can append merge evidence, and Jog closeout (`2620-2654`) requires `CLOSED`. Currently any live GraphQL lookup error exits 6, which halted hosted run 46298900577 after qualifying 45 landings when PR #1586's closed issue #1585 (already archived locally) failed lookup. *(Inference: relying on `gh`'s `{owner}/{repo}` placeholder expansion assumes `gh issue view` and `gh api` share identical checkout/`GH_REPO` resolution and that `gh api` fails closed when neither is configured.)*
+
+**What it's not**
+Not a GraphQL-only match (which would misclassify transferred issues like #506/#926), and not mapping missing issues to `OPEN`, `CLOSED`, or legacy offline `None`. Out of scope: schema or writer changes, transfer handling, live issue lifecycle changes, archived doc repair, hosted workflow dispatch, or closing lane reporter issue #1713.
+
+#### Source-backed validation (adjudicating Round 1 findings & DoD)
+
+- `[Pass]` **Round 1 `[Should]` #1 (Closer `reconciled_issues` attribution & force-promotion) — Closed.** Step 1 (`PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md:33`) now specifies immediate `reconciled_issues` discard and `continue` before any issue-specific write or terminal decision, including force-promotion. Grep across `utils/` confirms `_may_terminalize_issue` (`utils/py/wave_reconcile.py:358`) has only two production call sites (`:2958` and `:2993`), both strictly downstream of `fetch_issue_state` (`:2942`) inside the `for issue_num in action_issues:` loop (`:2936`), and `reconciled_issues` is otherwise only passed to `run_subprocesses` (`:3068`) -> `handle_marathon_plan_result` (`:2440`, `:1929`). Producer's Ponytail rejection of a duplicate check inside `_may_terminalize_issue` is sound, and `--force-promote` is pinned in Step 2 (`:34`).
+- `[Pass]` **Round 1 `[Should]` #2 (Same-repo REST resolution & `gh202` fixture compatibility) — Closed.** `gh api --help` confirms `{owner}` and `{repo}` placeholders resolve from the current directory or `GH_REPO`, and `gh help environment` confirms `GH_REPO` governs repo-local commands like `gh issue view`; using `gh api repos/{owner}/{repo}/issues/{N}` (`PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md:27`) keeps both calls on the exact same CLI-selected repo and fails closed when unresolved. Step 2 (`:34`) places the new block after the GH-474 checks (`test/gh202-wave-reconcile-issue-state.sh:370-387`), configures fixture origin, and stubs only needed REST issue/list paths with explicit failure on unexpected API calls, preserving existing OPEN/rate-limit/GH-474/CLOSED/offline checks (`:338-387`).
+- `[Pass]` **Round 1 `[Nit]` #3 (Exact GraphQL diagnostic, sentinel, and REST wire contract) — Closed.** Line 27 of `PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md` now pins the exact diagnostic (`GraphQL: Could not resolve to an issue or pull request with the number of {N}. (repository.issue)`), REST path (`gh api repos/{owner}/{repo}/issues/{N}`), sentinel (`NOT_FOUND`), HTTP 410 (`This issue was deleted`), and HTTP 404 + JSON-array issue-list confirmation.
+- `[Pass]` **Round 1 `[Should]` #4 (Acceptance controls & proof artifacts) — Closed.** Steps 2–3 (`PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md:34-35`) now explicitly pin `--force-promote` on a missing closer, missing reference-only handling without merge evidence, absence of `wave-reconcile: SKIPPED ` (`utils/py/wave_reconcile.py:44`, `utils/py/hosted_lane_report.py:35,40,127`), red-control exit 6 on the unchanged file in a disposable clone, focused GH-202/GH-421/GH-646 candidate checks, read-only `#1586 --dry-run` smoke plus nearby path, and retention of nonempty outputs + `provenance.jsonl` under `TESTS-RESULTS/2026-11-29+GH-1716/`.
+- `[Pass]` **Revision, scope, rating, and sweep.** Worktree `HEAD` matches revised plan commit `65fbe69ff48ea66778041bc8c940c4045a950288`. All 5 DoD items are satisfied; full revised plan (`PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md:1-42`) and touched seams (`utils/py/wave_reconcile.py:325-380,2915-3050`, `test/gh202-wave-reconcile-issue-state.sh:295-390`) swept with no remaining open findings.
+
+**VERDICT:** PASS
+**Basis:** All three Round 1 `[Should]` findings and the `[Nit]` are cleanly resolved in `PROJECT/2-WORKING/GH-1716-WAVE-MISSING-ISSUE.md` (`65fbe69ff48ea66778041bc8c940c4045a950288`), and both Ponytail partial-rejection dispositions (`_may_terminalize_issue` duplicate check and `gh api` `{owner}/{repo}` placeholder resolution) are verified against `utils/py/wave_reconcile.py` and `gh` CLI docs. The plan is ready for implementation and disposable-clone verification.
+
+relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
