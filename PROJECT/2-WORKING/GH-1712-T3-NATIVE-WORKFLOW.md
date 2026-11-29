@@ -2,7 +2,7 @@
 gh_issue: 1712
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1712
 title: T3 native snapshot workflow
-status: Phase 1 — qualified; stacked PR publication pending
+status: Phase 1 — PR ready; awaiting stacked landing
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -18,7 +18,7 @@ phases: 1
 ## Status
 | What was just completed | What's next |
 |---|---|
-| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Terra medium implementation integrated; manual native/CLI checks and one-thread actual sidebar smoke passed. Neon high final QA r2 Approved 106a4bd1; disposable qualification and stacked PR next. |
+| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Terra medium implementation integrated; manual native/CLI checks and one-thread actual sidebar smoke passed. Neon high final QA r2 Approved 106a4bd1; Small 75/75 passed; PR #1718 published against unmerged #1709. Await authorized landing; Phase 2 remains open. |
 
 ## Scope and stack
 Parent project #1272; prerequisite PR #1709 at 5cac0f2d5f395790157a97b06e47bf7b8f0ca591.
@@ -60,7 +60,7 @@ Live rename and undo change metadata timestamps/generation state. No exact metad
 | Issue | Scope | Dependency/base | Plan | Acceptance | State |
 |---|---|---|---|---|---|
 | #1272 / PR #1709 | Phase 0 + one-thread manual proof | development (ledger conflicts remain) | parent GH-1272 doc | Existing receipts | Published, unmerged |
-| #1712 | Phase 1 native snapshot/CLI/skill | PR #1709 branch at 5cac0f2d | this doc | New CLI + selected live smoke + QA/gates | Implemented; final QA pending |
+| #1712 | Phase 1 native snapshot/CLI/skill | PR #1709 branch at 5cac0f2d | this doc | New CLI + selected live smoke + QA/gates | PR #1718 ready; awaiting merge |
 
 
 ## Round 1 QA dispositions — exact native contract
@@ -100,3 +100,6 @@ Neon high r2 Approved 106a4bd1385df9da081d6afecdea508dc810d923; receipt relay-sy
 
 ## Disposable qualification
 Final code approved at 106a4bd1; receipt-only tail b8ed53e5 passed `bash validate.sh --sequential --subsystem small` (exit 0) in the task-owned disposable full clone. Classifier returned tier 1/docs against stacked base 5cac0f2d; clone identity unchanged before/after. Evidence: TESTS-RESULTS/2026-11-29+GH-1712/qualification.txt and provenance.jsonl. This is Small task qualification, not development/main promotion evidence. Installed push hook remains required on the publication commit.
+
+## Publication and handoff
+PR https://github.com/HiQS-Labs/XYZ-forge/pull/1718 targets the unmerged parent feature branch at 5cac0f2d; parent #1709 still has its separate development ledger conflict. Publication at 2070a2ec passed the installed docs gate in 70s with unchanged clone identity; receipt publication-gate.txt/provenance.jsonl. Receipt-only handoff changes follow through the same installed hook. The incremental PR is mergeable against its parent. GitHub Actions does not run for this feature-branch base under current branch filters; the two external checks reported Skipped, not passing hosted qualification. Local qualification is the evidence. Neither layer has been merged, and deployment/startup scheduling is not included.
