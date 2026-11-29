@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -140,5 +140,171 @@ End it with exactly:
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**
+
+GH-1694 couples a manual rehearsal of Jog ledger publication with a start and resume recipe in the existing Kickstart skill. The recipe walks an operator from selecting clones and building the queue through admission, wake, checkpoint, landing and recovery under the original deadline. The plan carries both items in one PR and proposes closing #1688 on the rehearsal and documented procedure.
+
+**How the existing system works, per this document**
+
+The run owner publishes admission and between-wake edits before Jog takes its checkpoint anchor. The checkpoint then publishes wake receipts and reconciles a moved development branch by replaying post-anchor receipts, stopping on a same-row overlap. A separate run-record checkpoint uses an attempt reservation, while the landing owner holds authority through the hosted sweep and records the resulting verdict.
+
+**What it's not**
+
+The Group 1 decision and Non-goals section make code conditional on a demonstrated gap and exclude a new writer, suite or skill. Inference from Risks and Non-goals: the rehearsal is evidence for local ledger behavior and the recipe is operating guidance, with a live run and coverage of the real pre-push gate outside this plan.
+
+**Source-backed assessment**
+
+- [Pass] **Scope and grouping.** GH-1694 items 1–2 call for verification first, a recipe in the existing skill, no live run, and a clean recorded landing sweep. The plan's goals, non-goals and acceptance criteria (lines 14–16, 110–113, 128–134) cover the requested categories, and one branch/PR is proportionate. Keep the one-PR grouping and the four cut issues open. GH-1688's acceptance also includes landing reconciliation. The existing source invokes that path (`merge_cleanup.py:1674–1699`, `jog_run.py:1623–1655`), and the rehearsal explicitly leaves it outside its measured result (`SUMMARY.md:36–37`). Keep that evidence boundary and the final PDDA check explicit.
+- [Pass] **Ordinary publication and deadline.** `jog_run.py:2602–2614` checks cleanliness and ancestry against the *local tracking ref* before recording the anchor, with no fetch. After the owner successfully pushes admission or between-wake changes and development advances normally, that history is already included in the remote base. The fresh-fetch/normal-push/retry path at :2649–2675 and :2678–2692 handles movement across the publication check without a force push. Replay installs the live ledger, reads post-anchor receipts and stops on a touched row whose state, attempts or reason changed (:2761–2818). Preserve the publish-first requirement. The same UTC epoch is stable across invocations and an expired value refuses before lock or dispatch (:3142–3150, :3283–3289). Publication and cleanup have their own clocks (`jog/SKILL.md:44–48`).
+- [Pass] **Recorded rehearsal.** `rehearsal-gh1688.py.txt:56–64,154–175,179–205,208–234` reads the actual fresh-clone SQLite rows and compares all four fields against the primary. R3 asserts both specific refusals and empty scoped rows. The retained log records both exit-1 refusals, the empty maps, and `SUMMARY: 3 check(s), 0 failed` (:27–38). The script and SUMMARY identify the synthetic run, stubbed gate and observational dry-run (:85–92, :114–116, SUMMARY :28–37). Keep those limits. `rg -n 'checkpoint-root|JogCheckpoint' test` exited 1 with no matches, including the two named suites. GH-1453's manual fixture is distinct and includes CLI recovery (`TESTS-RESULTS/2026-11-13+GH-1453/SUMMARY.md:54–58`). A Python SHA-256 read of each file named in the GH-1688 `provenance.jsonl` returned three matches. I inspected the seeded artifacts statically and did not execute the rehearsal or a PDDA gate.
+- [Pass] **Citation sweep.** I checked all 19 content-map rows. Core anchors include the pin (`harness_paths.py:156–185`), exec and publication clones (`jog_run.py:542–556,2525–2529,2575–2580,2825–2834`), checkpoint CLI (`run_record.py:706–713`), hook wiring (`githooks/install.sh:62–85`), build and CLOSED handling (`build_queue.py:386–399,429,458–489`), admission/retry (`releases_app.py:4776–4792,4964–4974`), pre-wake and wake (`jog/SKILL.md:13–16,301–308`), checkpoint diagnostics (`jog/SKILL.md:336–351`), primary pin on landing (`merge_cleanup.py:2997–3012`), bounded waits (`flywheel/SKILL.md:154–165`) and observer/delegation (`kickstart/SKILL.md:328–348,445–469`). The exceptions below concern missing conditions or overstated citations. I also swept the plan's frontmatter, status, non-goals, risks, acceptance and PRS sections. The contradictory existing sweep guidance and stale pointer in Kickstart are noted below. The nearest graph indexed a different checkout at generation 2026-11-26T04:31:47Z, so line evidence uses the relay worktree's exact source and direct searches for graph coverage gaps.
+
+- [Blocker] **Book and finish on the actual checkpoint branch.** Put the clean checkpoint clone on its dedicated non-integration branch before booking. In one shell, capture the successful `attempt-start --env` result, export it, then retain it through both the push and finish. Record `completed` only on a successful or proved already-published candidate, and retain consumed accounting on a known failure or unresolved push.
+  - Observed input: A fresh checkpoint clone still on `development`, targeting `run-c-checkpoint`. Plan :92,:101 book before invoking the checkpoint, whose writer can switch/create the branch only afterward (`run_record.py:569–576`). `rtl.py:100–105` stores the current branch/SHA and `gate_receipt.py:179–184` rejects the subsequently different task ref. Also, :370–375 reads the same environment at finish, while the map explicitly scopes the export only through the push.
+  - Affected scope: first publication from a fresh branch clone and any resumed checkpoint when the receipt or export is unresolved.
+  - Falsifier: starting on `development` could book a reservation that admitted a push to `run-c-checkpoint`, or a separate unexported shell could finish that same reservation. The cited predicates bar both.
+
+- [Blocker] **Make the resume branches explicit.** If a checkpoint wake left an active or committed journal, prove the prior writers stopped and re-invoke the original checkpoint wake inside the original deadline so it owns recovery/publication. For a deliberate standalone per-item `jog resume <GH>` between wakes, inspect its projection and publish the owned ledger delta before another checkpoint wake, just as for `retry`/`bump`. Never describe bare `jog resume` as a required first command in every recovery.
+  - Observed input: plan :108 lists standalone `jog resume` with the checkpoint re-invocation but gives no sequencing or publication rule. A saved terminal result can cause `jog resume` to write a ledger transition at `jog_run.py:850–856`, and even a missing result can park the row at :859–877. No active journal means the next `begin()` rejects that dirty ledger (:2602–2604). A retained committed journal instead rejects new edits (:2638–2640), while the normal wake already owns its journal recovery (:2582–2600, :3256–3273).
+  - Affected scope: recovered executions with a durable result or a dispatched row without one, with or without a retained journal.
+  - Falsifier: a standalone resume that leaves a changed tracked ledger could be followed by an ordinary checkpoint wake without a refusal or explicit publication. The cited checks require the appropriate branch above.
+
+- [Blocker] **Walk through the actual sweep branch and receipt.** Keep the operator-required hosted sweep for Run C, and reconcile the new recipe with Kickstart's existing deferred-only instructions. Teach the operator how to identify the intended pending batch, capture the exact dispatched run and positive receipt for the landed tip, and record its verdict. For a Small batch or a fresh single-PR landing, state the actual exit and receipt path. If Run C requires the hosted path for an otherwise auto-swept batch, use the existing `--no-auto-sweep` option so its batch remains pending. Do not record against an unrelated pending batch or label a failed, deferred or stale hosted run clean.
+  - Observed input: plan :103 makes hosted config imply exit 4 and an available `--record-sweep` target. A Small-classified batch gets a local executable command even with this config (`batch_record.py:539–555`) and can exit 0 (`merge_cleanup.py:3536–3543`). A fresh one-PR queue creates no batch (:3555–3578); `--record-sweep` selects the newest pending batch or refuses (:3652–3658), without checking the run/head in the verdict body (`batch_record.py:567–584`). Existing `kickstart/SKILL.md:152–159` tells the reader to record a deferred verdict for the promotion-policy exit 4, whereas GH-1694 item 2 requires a covering hosted receipt for this recipe. `AGENTS.md:329–337` supplies the run ID, gate/result, deferral and SHA/ancestry evidence for the promotion workflow.
+  - Affected scope: fresh one-PR landings (including the planned GH-1694 grouping), Small batches, and any record-sweep invocation with another or no QA-pending batch.
+  - Falsifier: a one-PR execution with no unfinished batch could create the QA record automatically, or a successful local Small sweep would still produce exit 4 and leave a matching pending record. The current branches show neither. A completed hosted run with a receipt that predates the intended tip also fails the issue's covering-receipt requirement.
+
+- [Should] **Initialize the run record and account for per-wake hold boundaries.** Start from the daily-goals input before building the queue. On a new run, show how to initialize/validate the v1 record (including `LANDING_CLONE`) and preserve that file on resume. Compare daily-goals selections with actual OPEN targets before admission and route omitted/unclassified targets through existing controls. Explain that a checkpoint wake parks the first selected hold and breaks, even with tasks remaining. Each additional held row needs a later authorized wake if it must become parked during this run.
+  - Observed input: plan :94 directs `build_queue.py --out <run record>`, but `build_queue.py:340–345,541–544` emits queue sections and overwrites the output path. `kickstart/SKILL.md:224–226,243–249` requires the headers and supplies validation. Plan :97 describes the hold as spending a slot but skips the immediately following `break` at `jog_run.py:3337–3344`. The recorded R1 parks two rows via direct calls, bypassing that real-loop boundary (`rehearsal-gh1688.py.txt:144–149`).
+  - Affected scope: a new run record, a resumed run with an existing record, CLOSED refs omitted by the queue builder, and a wake reaching two or more holds.
+  - Falsifier: builders' generated output alone contains both v1 headers without replacing prior evidence, or one real checkpoint wake parks two selected held rows. The cited code establishes the separate steps.
+
+- [Should] **Make R2 sensitive to a lost bump.** Keep the existing rehearsal and add a pending sentinel before the retry. Record the position after retry and after bump, then assert expected positions in the fresh clone after moved-base replay, independently of primary equality.
+  - Observed input: all four scoped R1 rows are terminal in `rehearsal-R1-R3.log:7–8`. In the script :179–201, retry is immediately followed by bump, and only final pre-wake position 1 is checked. Retry assigns `MAX(active position)+1` (or 1 on an empty active queue, `releases_app.py:4964–4969`); a bump from position 1 is a no-op (:4881–4886). The log gives no witness that the bump changed position, and the post-reconcile equality alone would accept a position lost from both clones.
+  - Affected scope: R2's claim that a between-wake **position change** survives, which is stronger than its evidence for retry and a disjoint moved base.
+  - Falsifier: with a pending sentinel, omit the bump and get the same asserted final ordering as when the retry moves ahead of the sentinel. The revised check should fail on that control.
+
+- [Should] **Form 2 — remote history rewrite before publication.** Qualify the Group 1 guarantee to successful owner push and ordinary fast-forward movement. The local ancestry check is weaker than the absolute claim at plan :42–48. Run the probe to establish the boundary before considering any code change.
+  - Observed input: a producer pushes an admitted row 9002 and leaves its tracking ref current. A separate actor rewinds live development to before 9002 and advances it with a disjoint 9005. `jog_run.py:2605–2612` can anchor without seeing that movement; :2652–2672 later fetches and enters reconcile; :2713–2731 selects replay because the live ledger changed; :2764–2782 installs that ledger and reads only post-anchor receipts; :2795–2819 compare touched rows and remote survivors, so unrelated pre-anchor 9002 has no preservation check.
+  - Affected scope: a non-fast-forward remote rewrite that removes already-published admission while the primary still has the former tracking ref. Ordinary additions to the published history are outside this predicate.
+  - Falsifier: publication stops explicitly on the rewritten history or the fresh landing clone still contains GH-9002 after successful publication.
+  - Clone probe: from the root of a disposable full clone, run this against its local bare fixture. An exit 1 with `fresh row 9002: None` after a successful publication reproduces the hazard. A different error is inconclusive.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import os, runpy, sys, tempfile
+from pathlib import Path
+root = Path.cwd()
+assert (root / ".git").is_dir()
+fixture = root / "TESTS-RESULTS/2026-11-28+GH-1688/rehearsal-gh1688.py.txt"
+with tempfile.TemporaryDirectory(prefix="gh1694-ref-", dir=root) as work:
+    os.environ.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=work + "/empty-config",
+                      GIT_AUTHOR_NAME="Fixture", GIT_AUTHOR_EMAIL="fixture@example.invalid",
+                      GIT_COMMITTER_NAME="Fixture", GIT_COMMITTER_EMAIL="fixture@example.invalid")
+    Path(os.environ["GIT_CONFIG_GLOBAL"]).touch()
+    rev = "50c426ce2069093ddcba061549b9f025238ea738"
+    sys.argv = [str(fixture), rev, str(root), work]
+    src = runpy.run_path(str(fixture))
+    fx = src["Fx"]("rewrite")
+    fx.admit([9001])
+    fx.owner_publish(fx.primary, "publish first admission")
+    prior = fx.git(fx.primary, "rev-parse", "HEAD")
+    fx.admit([9002])
+    fx.owner_publish(fx.primary, "publish between-wake admission")
+    admitted = fx.git(fx.primary, "rev-parse", "HEAD")
+    fx.git(fx.remote, "update-ref", "refs/heads/development", prior, admitted)
+    fx.git(fx.other, "pull", "--ff-only")
+    fx.app(fx.other, "jog", "add", "9005")
+    fx.owner_publish(fx.other, "advance replacement history")
+    rc, out = fx.wake("jog_acquire_lease(ROOT, 9001, os.getpid())\n"
+                      "jog_set_status(ROOT, 9001, 'completed')\n")
+    print("wake rc:", rc, out)
+    if rc:
+        raise SystemExit(2)
+    assert "published primary checkpoint" in out, out
+    got = src["queue"](fx.landing() / "releases.db")
+    assert "9001" in got and "9005" in got, got
+    print("fresh row 9002:", got.get("9002"))
+    assert "9002" in got, got
+PY
+```
+
+- [Should] **Form 2 — stale-lock reclamation needs a single successor.** Require one named replacement in the handoff before redispatch and carry that ownership through the wake/publication. The happy-path mkdir lock and normal push handle ordinary contention, while simultaneous stale-lock reclaimers warrant a clone check.
+  - Observed input: the wake takes the primary lock before `begin()` and retains it through `finish()` (`jog_run.py:3241–3262,3497–3504`). On a stale numeric PID, :1723–1754 reads/checks the old owner, then :1768–1778 removes/recreates the directory and writes its own PID without comparing the old lock again. A second reclaimer paused after the stale check can remove the first's new lock. Both can then reach the same primary journal and publication path (:2524, :2531–2535, :2678–2692). Release also removes the directory without rechecking ownership (:1784–1791).
+  - Affected scope: two concurrent replacement launches on the same primary after a stale numeric PID, even if both individually proved the previous writer stopped. The prescribed one-owner handoff excludes concurrent replacements.
+  - Falsifier: the second process refuses after the first acquires, or the first's live PID remains the only owner.
+  - Clone probe: from the root of a disposable full clone, run the controlled two-process interleaving below. Both entries printing `acquired` reproduces the reclaim race. A timeout or unrelated import/process failure is inconclusive.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=utils/py python3 - <<'PY'
+import multiprocessing as mp
+import os, subprocess, sys, tempfile
+from pathlib import Path
+import jog_run as j
+root = Path.cwd()
+assert (root / ".git").is_dir()
+ctx = mp.get_context("fork")
+with tempfile.TemporaryDirectory(prefix="gh1694-lock-", dir=root) as scratch:
+    lock = Path(scratch) / ".git" / "relay-driver.lock"
+    lock.mkdir(parents=True)
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    (lock / "pid").write_text(str(dead.pid))
+    ready = [ctx.Event(), ctx.Event()]
+    proceed = [ctx.Event(), ctx.Event()]
+    keep = ctx.Event()
+    result = ctx.Queue()
+    def contender(i):
+        original = j.shutil.rmtree
+        def pause(path, *args, **kwargs):
+            if Path(path) == lock:
+                ready[i].set()
+                if not proceed[i].wait(10):
+                    raise RuntimeError("interleave timed out")
+            return original(path, *args, **kwargs)
+        j.shutil.rmtree = pause
+        try:
+            j.JogSupervisorLock(scratch, conservative=True).acquire()
+            result.put((i, "acquired", os.getpid()))
+            keep.wait(10)
+        except SystemExit as exc:
+            result.put((i, "refused", exc.code))
+        except j.ContractError as exc:
+            result.put((i, "refused", str(exc)))
+    workers = [ctx.Process(target=contender, args=(i,)) for i in (0, 1)]
+    try:
+        for worker in workers:
+            worker.start()
+        assert all(event.wait(10) for event in ready), "stale reads did not both reach reclaim"
+        proceed[0].set()
+        first = result.get(timeout=10)
+        print(first)
+        assert first[:2] == (0, "acquired"), first
+        assert (lock / "pid").read_text().strip() == str(first[2])
+        proceed[1].set()
+        second = result.get(timeout=10)
+        print(second)
+        assert second[:2] == (1, "refused"), second
+        assert (lock / "pid").read_text().strip() == str(first[2])
+    finally:
+        keep.set()
+        for worker in workers:
+            if worker.pid:
+                worker.join(2)
+                if worker.is_alive():
+                    worker.terminate()
+                    worker.join()
+PY
+```
+
+- [Nit] **Tighten source pointers and wording.** Map :96 overstates title matching: `build_queue.py:322–336` is first-match, with docs before bug and out-of-scope afterward, so a title such as `Plan: revise deploy.py` classifies as a bug. Map :104 cites the argument and resolver, but checkbox/prose behavior is :259–285 and Kickstart :302–307. A read-only Python `runpy.run_path('skills/1-hourly/kickstart/scripts/build_queue.py')` probe called `classify_issues` for that title and `parse_daily_goals_refs('Execute #9101 and #9102', 'hiqslabs/xyz-forge', 9100)`; Python exited 0 and printed `code bucket: [(9101, 'Plan: revise deploy.py', None)] skipped: []` and `prose refs: [9101, 9102]`. Cite :4785–4792 for new-row admission, `jog_run.py:2833–2834` for exec/pub separation, and :3142–3150 for deadline refusal. Map :102's old pointer fix belongs at Kickstart :144–145 and should distinguish an existing mismatched pin (startup exit 2) from a missing mapped-row pin (post-merge refusal). Spell out the fallback's source seat where the primary Jog reviewer is already `agy` (:105); Kickstart :50–51 means a switch to `agy` from a different reviewer on a verbatim quota stop.
+
+VERDICT: FAIL
+Basis: The reservation, resume and sweep branches omit required steps, and the bump evidence plus two runtime boundaries need follow-up before plan approval.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
