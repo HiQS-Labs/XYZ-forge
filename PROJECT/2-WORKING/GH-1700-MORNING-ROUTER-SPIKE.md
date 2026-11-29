@@ -42,6 +42,7 @@ Copied from the issue, section 4.
 - The router, `skills/1-hourly/kickstart/scripts/build_queue.py`, replays byte-identically only from saved inputs. `--as-of` moves the issue window and nothing else, so the parked set of a past morning cannot be rebuilt from GitHub history. Only the 2026-11-19 morning is saved.
 - The labels are the answer key and never an input. They were confirmed by the operator on 2026-11-28 and follow the window 2026-11-19 to 2026-11-29.
 - No daily ledger was filed for 2026-11-19. The ledger stand-in is the 11-17 daily-goals issue (#1520) from the committed snapshot, plus the pull requests merged the day before.
+- The model saw a smaller input than the rules: title, labels, headings, the first 1,500 characters of the body, pull-request state and a last-activity date. It did not see comment dates, commit mentions or the rest of a long body. Its result applies to those inputs.
 - Everything sent to the model was public text of this repository. The operator confirmed on 2026-11-28 that private repository data may be used with the OpenAI models for this project; this run did not need it.
 
 ## What was run
@@ -51,13 +52,13 @@ All of it is under `TESTS-RESULTS/2026-11-28+GH-1700/`, with `SUMMARY.md` as the
 | Step | What | Result |
 |---|---|---|
 | 3a, rules | Rule A (merged pull request, no unchecked box) and Rule B (quiet for ten days), scored against the labels, four red controls | Rule A 3 of 4 right, recall 1 of 3. Rule B 5 of 5 right, 2 of the 5 never-touched. First gate fails. |
-| 3b, model | 32 items, with and without the ledger stand-in, each scored twice. 129 requests, $0.023 | First gate fails (1 of 5, then 2 of 5). Third gate fails (9 of 11 controls; the held issues answer `not_queued` or `abstain`). Every action and needs-operator answer is identical across repeats. |
+| 3b, model | 32 items, with and without the ledger stand-in, each scored twice. 129 requests, $0.023 | First gate fails (1 of 5, then 2 of 5). Third gate fails (9 of 11 controls; the held issues answer `not_queued` or `abstain`). Every action and needs-operator answer is identical across repeats, but the stability gate fails by the letter (10 and 17 of 32 stable): 74 responses refused a predicate the issue never asked for. |
 
 ## Decision the lane proposes
 
 By the issue's own result table, the spike closes with evidence and the operator keeps triaging as today. The operator records the decision.
 
-Reported beside it, and not a result: Rule B and the ledger-condition model flag different never-touched issues. Together they cover 4 of 5 and neither flags a built issue. That is a hypothesis for a fresh sample, to be tested only with gates frozen beforehand.
+Reported beside it, and not a result: Rule B and the ledger-condition model flag different never-touched issues. Together they cover 4 of 5 and neither flags a built issue. Their union flags 9 parked items; 8 carry an operator question on the labels. That is a hypothesis for a fresh sample, to be tested only with gates frozen beforehand.
 
 ## Attempt and retry history
 

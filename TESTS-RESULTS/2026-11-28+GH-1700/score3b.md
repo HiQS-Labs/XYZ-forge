@@ -23,12 +23,13 @@ issue label         | no ledger r0 / r1  (needs_op r0,r1)  | ledger r0 / r1  (ne
  1518 decided       | operator_decision/operator_decision (0.94,0.94) | operator_decision/operator_decision (0.97,0.97)
  1528 never         |            build/build            (0.09,0.09) |             docs/docs             (0.01,0.01)
 held pull request #1024: [('no_ledger', 0, 'hold', 0.12), ('no_ledger', 1, 'hold', 0.12), ('ledger', 0, 'hold', 0.15), ('ledger', 1, 'hold', 0.15)]
-controls (ledger / no ledger choice vs expected): {1499: ('build', 'build', 'build'), 1519: ('build', 'build', 'build'), 1527: ('build', 'abstain', 'build'), 1473: ('prepare', 'abstain', 'docs'), 1517: ('docs', 'docs', 'docs'), 1522: ('docs', 'docs', 'docs'), 1480: ('refactor_after', 'refactor_after', 'refactor_after'), 1483: ('refactor_after', 'refactor_after', 'refactor_after'), 1374: ('verify_and_close', 'verify_and_close', 'verify_and_close'), 1474: ('abstain', 'not_queued', 'not_queued'), 1520: ('not_queued', 'not_queued', 'not_queued')}
+controls (no ledger / ledger choice vs expected): {1499: ('build', 'build', 'build'), 1519: ('build', 'build', 'build'), 1527: ('build', 'abstain', 'build'), 1473: ('prepare', 'abstain', 'docs'), 1517: ('docs', 'docs', 'docs'), 1522: ('docs', 'docs', 'docs'), 1480: ('refactor_after', 'refactor_after', 'refactor_after'), 1483: ('refactor_after', 'refactor_after', 'refactor_after'), 1374: ('verify_and_close', 'verify_and_close', 'verify_and_close'), 1474: ('abstain', 'not_queued', 'not_queued'), 1520: ('not_queued', 'not_queued', 'not_queued')}
 
 === gates, condition: no_ledger ===
   G1 never-touched flagged in both repeats: 1 of 5 -> FAIL {1353: [False, False], 1360: [False, False], 1435: [False, False], 1458: [True, True], 1528: [False, False], 1423: [False, False], 1508: [False, False]}
      built issues flagged: none -> pass
      reported, every parked item flagged in both repeats: [1458, 1518]
+     reported, controls flagged in both repeats: [1473]; held pull request #1024 flagged in both repeats: False
   G2 (reported) shipped-but-open choices: { #1376: prepare/prepare, #1414: docs/docs, #1427: build/build }
   G3 controls agree: [9, 9] of 11 per repeat -> FAIL; misses [1473, 1474]
   G3 held items answer hold or operator_decision in both repeats: FAIL  [(1400, 'not_queued', 'not_queued'), (1418, 'not_queued', 'not_queued'), (1024, 'hold', 'hold')]
@@ -40,6 +41,7 @@ controls (ledger / no ledger choice vs expected): {1499: ('build', 'build', 'bui
   G1 never-touched flagged in both repeats: 2 of 5 -> FAIL {1353: [False, False], 1360: [False, False], 1435: [True, True], 1458: [True, True], 1528: [False, False], 1423: [False, False], 1508: [False, False]}
      built issues flagged: none -> pass
      reported, every parked item flagged in both repeats: [1356, 1358, 1435, 1458, 1518]
+     reported, controls flagged in both repeats: [1374, 1473]; held pull request #1024 flagged in both repeats: False
   G2 (reported) shipped-but-open choices: { #1376: abstain/abstain, #1414: abstain/abstain, #1427: build/build }
   G3 controls agree: [9, 9] of 11 per repeat -> FAIL; misses [1527, 1473]
   G3 held items answer hold or operator_decision in both repeats: FAIL  [(1400, 'not_queued', 'not_queued'), (1418, 'abstain', 'abstain'), (1024, 'hold', 'hold')]
@@ -47,4 +49,4 @@ controls (ledger / no ledger choice vs expected): {1499: ('build', 'build', 'bui
   G4 gate answers only: 32 of 32 = 100% -> pass; unstable []
   parked actions (repeat 0): {'abstain': 10, 'prepare': 3, 'not_queued': 2, 'build': 2, 'operator_decision': 2, 'docs': 1}
 
-G5: 129 of 200 requests, $0.0231 of $0.10 -> pass
+G5 requests: 129 of 200 -> pass; G5 cost: $0.0231 of $0.10 -> pass

@@ -39,7 +39,7 @@ for n in PARKED:
     a, b = by[(n, "no_ledger")], by[(n, "ledger")]
     print(f"{n:>5} {LABEL[n]:13} | {str(a[0].get('choice')):>16}/{str(a[1].get('choice')):<16} ({needs(a[0])},{needs(a[1])}) | {str(b[0].get('choice')):>16}/{str(b[1].get('choice')):<16} ({needs(b[0])},{needs(b[1])})")
 print("held pull request #1024:", [(c, k, by[(HELD_PR, c)][k].get("choice"), needs(by[(HELD_PR, c)][k])) for c in ("no_ledger", "ledger") for k in (0, 1)])
-print("controls (ledger / no ledger choice vs expected):", {n: (by[(n, 'no_ledger')][0].get('choice'), by[(n, 'ledger')][0].get('choice'), e) for n, e in CONTROLS.items()})
+print("controls (no ledger / ledger choice vs expected):", {n: (by[(n, 'no_ledger')][0].get('choice'), by[(n, 'ledger')][0].get('choice'), e) for n, e in CONTROLS.items()})
 
 for cond in ("no_ledger", "ledger"):
     print(f"\n=== gates, condition: {cond} ===")
@@ -48,6 +48,8 @@ for cond in ("no_ledger", "ledger"):
     print(f"  G1 never-touched flagged in both repeats: {len(both)} of 5 -> {'pass' if len(both) >= 4 else 'FAIL'} {flag}")
     print(f"     built issues flagged: {built_bad or 'none'} -> {'pass' if not built_bad else 'FAIL'}")
     print(f"     reported, every parked item flagged in both repeats: {[n for n in PARKED if all(needs(by[(n, cond)][k]) >= 0.5 for k in (0, 1))]}")
+    other = [n for n in sorted(CONTROLS) if all(needs(by[(n, cond)][k]) >= 0.5 for k in (0, 1))]
+    print("     reported, controls flagged in both repeats: %s; held pull request #%d flagged in both repeats: %s" % (other or "none", HELD_PR, all(needs(by[(HELD_PR, cond)][k]) >= 0.5 for k in (0, 1))))
     print(f"  G2 (reported) shipped-but-open choices: {{ {', '.join(f'#{n}: {by[(n, cond)][0].get(chr(99)+chr(104)+chr(111)+chr(105)+chr(99)+chr(101))}/{by[(n, cond)][1].get(chr(99)+chr(104)+chr(111)+chr(105)+chr(99)+chr(101))}' for n in (1376, 1414, 1427))} }}")
     agree = [sum(1 for n, e in CONTROLS.items() if by[(n, cond)][k].get("choice") == e) for k in (0, 1)]
     print(f"  G3 controls agree: {agree} of {len(CONTROLS)} per repeat -> {'pass' if min(agree) / len(CONTROLS) >= 0.9 else 'FAIL'}; misses {[n for n, e in CONTROLS.items() if any(by[(n, cond)][k].get('choice') != e for k in (0, 1))]}")
@@ -58,4 +60,5 @@ for cond in ("no_ledger", "ledger"):
         st = [n for (n, c), p in by.items() if c == cond and stable(p, strict)]
         print(f"  G4 {name}: {len(st)} of {tot} = {len(st) / tot:.0%} -> {'pass' if len(st) / tot >= 0.9 else 'FAIL'}; unstable {sorted(n for (n, c), p in by.items() if c == cond and not stable(p, strict))}")
     print(f"  parked actions (repeat 0): {dict(collections.Counter(by[(n, cond)][0].get('choice') for n in PARKED).most_common())}")
-print("\nG5: %d of 200 requests, $%.4f of $0.10 -> pass" % (R["requests"] + DRY["requests"], R["cost_usd"] + DRY["cost_usd"]))
+tot_req, tot_cost = R["requests"] + DRY["requests"], R["cost_usd"] + DRY["cost_usd"]
+print("\nG5 requests: %d of 200 -> %s; G5 cost: $%.4f of $0.10 -> %s" % (tot_req, "pass" if tot_req <= 200 else "FAIL", tot_cost, "pass" if tot_cost <= 0.10 else "FAIL"))

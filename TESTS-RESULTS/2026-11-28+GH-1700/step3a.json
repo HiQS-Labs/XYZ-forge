@@ -12,6 +12,7 @@
     1350,
     1457
    ],
+   "last_link": "2026-11-13",
    "commit_hits": 17,
    "last_activity": "2026-11-13T21:34",
    "quiet_days": 6,
@@ -29,6 +30,7 @@
     1351,
     1355
    ],
+   "last_link": "2026-11-07",
    "commit_hits": 0,
    "last_activity": "2026-11-07T22:29",
    "quiet_days": 12,
@@ -47,6 +49,7 @@
     1357,
     1361
    ],
+   "last_link": "2026-11-08",
    "commit_hits": 9,
    "last_activity": "2026-11-08T06:59",
    "quiet_days": 11,
@@ -70,6 +73,7 @@
     1388,
     1416
    ],
+   "last_link": "2026-11-11",
    "commit_hits": 10,
    "last_activity": "2026-11-15T03:04",
    "quiet_days": 4,
@@ -87,6 +91,7 @@
     1364,
     1516
    ],
+   "last_link": "2026-11-17",
    "commit_hits": 1,
    "last_activity": "2026-11-17T19:30",
    "quiet_days": 2,
@@ -101,6 +106,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 1,
    "last_activity": "2026-11-07T23:31",
    "quiet_days": 12,
@@ -117,6 +123,7 @@
    "merged_prs": [
     1368
    ],
+   "last_link": "2026-11-08",
    "commit_hits": 7,
    "last_activity": "2026-11-08T05:13",
    "quiet_days": 11,
@@ -134,6 +141,7 @@
     1377,
     1416
    ],
+   "last_link": "2026-11-11",
    "commit_hits": 0,
    "last_activity": "2026-11-15T03:04",
    "quiet_days": 4,
@@ -151,6 +159,7 @@
     1378,
     1388
    ],
+   "last_link": "2026-11-09",
    "commit_hits": 28,
    "last_activity": "2026-11-09T16:34",
    "quiet_days": 10,
@@ -171,6 +180,7 @@
     1514,
     1521
    ],
+   "last_link": "2026-11-17",
    "commit_hits": 26,
    "last_activity": "2026-11-19T18:33",
    "quiet_days": 0,
@@ -188,6 +198,7 @@
     1413,
     1494
    ],
+   "last_link": "2026-11-16",
    "commit_hits": 19,
    "last_activity": "2026-11-16T19:02",
    "quiet_days": 3,
@@ -207,6 +218,7 @@
     1445,
     1492
    ],
+   "last_link": "2026-11-15",
    "commit_hits": 6,
    "last_activity": "2026-11-15T19:34",
    "quiet_days": 4,
@@ -224,6 +236,7 @@
     1420,
     1442
    ],
+   "last_link": "2026-11-12",
    "commit_hits": 0,
    "last_activity": "2026-11-15T03:18",
    "quiet_days": 4,
@@ -240,6 +253,7 @@
    "merged_prs": [
     1424
    ],
+   "last_link": "2026-11-12",
    "commit_hits": 2,
    "last_activity": "2026-11-12T02:10",
    "quiet_days": 7,
@@ -258,6 +272,7 @@
     1432,
     1433
    ],
+   "last_link": "2026-11-12",
    "commit_hits": 14,
    "last_activity": "2026-11-12T06:43",
    "quiet_days": 7,
@@ -272,6 +287,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 0,
    "last_activity": "2026-11-12T05:41",
    "quiet_days": 7,
@@ -286,6 +302,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 0,
    "last_activity": "2026-11-13T22:45",
    "quiet_days": 6,
@@ -300,6 +317,7 @@
    "last_comment": "2026-11-15",
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 0,
    "last_activity": "2026-11-15T02:29",
    "quiet_days": 4,
@@ -318,6 +336,7 @@
     1491,
     1521
    ],
+   "last_link": "2026-11-17",
    "commit_hits": 0,
    "last_activity": "2026-11-19T18:33",
    "quiet_days": 0,
@@ -335,6 +354,7 @@
     1478,
     1490
    ],
+   "last_link": "2026-11-15",
    "commit_hits": 30,
    "last_activity": "2026-11-15T16:01",
    "quiet_days": 4,
@@ -351,6 +371,7 @@
    "merged_prs": [
     1494
    ],
+   "last_link": "2026-11-15",
    "commit_hits": 0,
    "last_activity": "2026-11-16T18:30",
    "quiet_days": 3,
@@ -367,6 +388,7 @@
    "merged_prs": [
     1494
    ],
+   "last_link": "2026-11-15",
    "commit_hits": 0,
    "last_activity": "2026-11-16T18:30",
    "quiet_days": 3,
@@ -381,6 +403,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 0,
    "last_activity": "2026-11-16T18:54",
    "quiet_days": 3,
@@ -395,6 +418,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 0,
    "last_activity": "2026-11-17T04:35",
    "quiet_days": 2,
@@ -411,6 +435,7 @@
    "merged_prs": [
     1514
    ],
+   "last_link": "2026-11-17",
    "commit_hits": 0,
    "last_activity": "2026-11-19T18:20",
    "quiet_days": 0,
@@ -427,6 +452,7 @@
    "merged_prs": [
     1514
    ],
+   "last_link": "2026-11-19",
    "commit_hits": 3,
    "last_activity": "2026-11-20T00:10",
    "quiet_days": 0,
@@ -441,6 +467,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 4,
    "last_activity": "2026-11-19T23:56",
    "quiet_days": 0,
@@ -457,6 +484,7 @@
    "merged_prs": [
     1514
    ],
+   "last_link": "2026-11-17",
    "commit_hits": 0,
    "last_activity": "2026-11-19T18:20",
    "quiet_days": 0,
@@ -471,6 +499,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 0,
    "last_activity": "2026-11-18T16:31",
    "quiet_days": 1,
@@ -485,6 +514,7 @@
    "last_comment": "2026-11-19",
    "prs": 1,
    "merged_prs": [],
+   "last_link": "2026-11-19",
    "commit_hits": 10,
    "last_activity": "2026-11-20T00:12",
    "quiet_days": 0,
@@ -499,6 +529,7 @@
    "last_comment": null,
    "prs": 0,
    "merged_prs": [],
+   "last_link": null,
    "commit_hits": 0,
    "last_activity": "2026-11-19T23:01",
    "quiet_days": 0,

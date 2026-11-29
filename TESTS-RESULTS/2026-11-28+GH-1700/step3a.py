@@ -5,6 +5,7 @@ Read-only. Inputs: the committed 2026-11-19 snapshot, GitHub (GraphQL), and git 
 No model calls. Writes step3a.json and appends to provenance.jsonl in --out.
 Rule A: a merged pull request references the issue and the issue has no unchecked boxes (verify-and-close).
 Rule B: no comment, linked pull request or commit for ten days or more; creation counts as activity (decide-or-defer).
+A linked pull request dates from its cross-reference event and from its merge date.
 """
 import argparse, hashlib, json, os, re, subprocess, sys
 from datetime import datetime, timezone, timedelta
@@ -75,15 +76,15 @@ def facts(n, cutoff):
     for e in d["timelineItems"]["nodes"]:
         s = e.get("source") or {}
         if s.get("__typename") == "PullRequest" and parse(e["createdAt"]) <= cutoff:
-            prs.append({"n": s["number"], "state": s["state"], "created": s["createdAt"], "merged": s.get("mergedAt")})
+            prs.append({"n": s["number"], "state": s["state"], "created": s["createdAt"], "linked": e["createdAt"], "merged": s.get("mergedAt")})
     merged = [p for p in prs if p["merged"] and parse(p["merged"]) <= cutoff]
-    # A pull request merged after the cutoff counts only by the date it was first linked.
-    pr_dates = [parse(p["merged"]) if p["merged"] and parse(p["merged"]) <= cutoff else parse(p["created"]) for p in prs]
+    # A linked pull request counts by the date it was linked, and again by its merge date if that is before the cutoff.
+    pr_dates = [parse(p["linked"]) for p in prs] + [parse(p["merged"]) for p in prs if p["merged"] and parse(p["merged"]) <= cutoff]
     last = max([parse(d["createdAt"])] + com + pr_dates + commit_hits(n))
     age = (cutoff - last).days
     assert age >= 0, f"#{n}: activity dated after the cutoff"
     return {"created": d["createdAt"][:10], "unchecked": unchecked[n], "checked": checked[n], "comments": len(com),
-            "last_comment": max(com).isoformat()[:10] if com else None, "prs": len(prs), "merged_prs": sorted(p["n"] for p in merged),
+            "last_comment": max(com).isoformat()[:10] if com else None, "prs": len(prs), "merged_prs": sorted(p["n"] for p in merged), "last_link": max(parse(p["linked"]) for p in prs).strftime("%Y-%m-%d") if prs else None,
             "commit_hits": len(commit_hits(n)), "last_activity": last.isoformat()[:16], "quiet_days": age,
             "A": bool(merged) and unchecked[n] == 0, "B": age >= 10}
 

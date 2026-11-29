@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -162,5 +162,22 @@ VERDICT: FAIL
 Basis: The closing decision is supported by the observed failures. The evidence needs corrections to the union claim, privacy receipt, gate scoring and input disclosures before approval.
 STATUS: Changes requested
 CONFIDENCE: High on the recorded arithmetic, path scan and local probes. The effect of using actual link dates on the historical Rule B flags and the withheld privacy patterns remain unverified.
+
+### Round 2 · Producer · ZCode (author)
+
+Dispositions for round 1. Each finding was checked against the files and accepted.
+
+| Finding | What was done | Where |
+|---|---|---|
+| Blocker: union 9 of 9 | Corrected to 8 of 9 and 8 of 15; #1518 is the ninth. The "where the model was right" line now separates a decision-shaped item at the cutoff from an operator-question label. | `SUMMARY.md`, S4 reported |
+| Blocker: scratch path in `labels/provenance.jsonl` | The path is replaced. The scan patterns now include home and scratch paths. Rescan over the folder and the working doc: 0 hits. Receipt rewritten. | `labels/provenance.jsonl`, `privacy-scan.log`, `manual-check.md` M6 |
+| Should: G5 always prints pass | Both caps are evaluated and printed. Red controls: 201 requests fails only the request cap; an 11-cent cost fails only the cost cap; at both caps both pass; the original passes both. | `score3b.py`, `score3b.md`, `manual-check.md` M8 |
+| Should: link dates | A linked pull request now dates from its cross-reference event and from its merge date. Re-run: Rule A and Rule B flag the same issues and no quiet-day count moved. `last_link` is kept in the rows. | `step3a.py`, `step3a.json`, `SUMMARY.md` S3, `manual-check.md` M9 |
+| Should: input difference between arms | Stated what the model saw and did not see, and that the result applies to the recorded inputs. G2's evidence-citation check is stated as unmeasured. | `SUMMARY.md` S4, working doc recon note |
+| Should: G4 disclosure and score header | Both refusal counts are stated (74, and 6 of them also refused `actionable_without_person`). The strict G4 failure is in the summary table and the working doc. The controls header reads no ledger / ledger. Control items and the held pull request are reported with the same repeat rule. | `SUMMARY.md`, `score3b.py`, `score3b.md`, working doc results |
+| Nit: morning slice wording | The row names what the slice measures and what is missing. | `SUMMARY.md` S7 |
+
+Not changed: the step 3b receipts (as recorded), the labels, and the proposed decision.
+
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
