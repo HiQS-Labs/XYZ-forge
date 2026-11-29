@@ -87,7 +87,7 @@ def pr(n):
             "own_commits": [], "own_commits_truncated": False, "diff_size": "1 file, +1/-0", "unknown": False, "since": "2026-11-29T00:00:00+00:00",
             "age": 0.5, "conflicting": False, "failing": [], "behind": False, "inherited_hold": None, "drift": None, "own_rung": "A", "rung": "A", "plan": ""}
 def meta(n): return {"number": n, "author": {"login": "o"}, "title": f"fix: thing {n}", "body": "Closes #903", "mergeable": "MERGEABLE"}
-def scripted(name, issues, pr_rows, metas, views, during_issue_fetch=None, cap_mode=None):
+def scripted(name, issues, pr_rows, metas, views, during_issue_fetch=None, cap_mode=None, cap_path=None):
     """A live run with its reads stubbed in-process. during_issue_fetch() runs while the issue list is fetched."""
     ns = runpy.run_path(str(R), run_name="not_main")
     g = ns["main"].__globals__
@@ -102,7 +102,7 @@ def scripted(name, issues, pr_rows, metas, views, during_issue_fetch=None, cap_m
         raise SystemExit("unexpected live read: " + j)
     g["run_json"] = run_json
     g["_gh_view_issue"] = lambda num, root: next(calls)
-    cap, out = W / f"fx-{name}-cap", W / f"fx-{name}-live.md"
+    cap, out = cap_path or (W / f"fx-{name}-cap"), W / f"fx-{name}-live.md"
     wipe(cap); out.unlink(missing_ok=True)
     if cap_mode:
         cap.mkdir(parents=True); cap.chmod(cap_mode)
@@ -279,6 +279,20 @@ _, _, c_700 = scripted("perm-700", [iss(900, "Daily goals", "- [ ] #901\n")], [p
 allmodes = {**{f"live {n}": modes(c[0]) for n, c in caps.items() if c}, "scripted, new destination": modes(c_new), "scripted, existing 0700 destination": modes(c_700)}
 V["A4 the capture is owner-only"] = "pass" if all(d == "0o700" and fs == ["0o600"] for d, fs in allmodes.values()) else "FAIL"
 say(f"      capture permissions under umask {oct(os.umask(0o022))}: " + "; ".join(f"{k}: folder {d}, files {fs}" for k, (d, fs) in allmodes.items()) + f"; verdict: {V['A4 the capture is owner-only']}")
+
+parent = W / "fx-acl-parent"; wipe(parent); parent.mkdir(parents=True)
+ACE = "everyone allow read,search,readattr,readextattr,readsecurity,file_inherit,directory_inherit"
+subprocess.run(["/bin/chmod", "+a", ACE, str(parent)], check=True)
+(parent / "uncleared").mkdir()
+def acl_entries(paths):
+    out = subprocess.run(["/bin/ls", "-lde", *[str(q) for q in paths]], capture_output=True, text=True).stdout
+    return [l.strip() for l in out.splitlines() if " allow " in l]
+rc, out_text, ca = scripted("acl", [iss(900, "Daily goals", "- [ ] #901\n")], [pr(901)], [meta(901)], [iss(903, "Cap the refactor")], cap_path=parent / "capture")
+left = acl_entries([ca, ca / "issues.json"])
+shown = len(acl_entries([parent / "uncleared"]))
+ok_acl = rc == 0 and not left and shown > 0 and modes(ca) == ("0o700", ["0o600"])
+V["A4 inherited access entries are cleared"] = "pass" if ok_acl else "FAIL"
+say(f"      a parent that passes an everyone-read entry to its children: an uncleared child shows {shown} such entry; the capture folder and its file show {len(left)}; run rc={rc}; modes {modes(ca)}; verdict: {V['A4 inherited access entries are cleared']}")
 
 # ---------- A6 ----------
 say("\nA6  smoke")

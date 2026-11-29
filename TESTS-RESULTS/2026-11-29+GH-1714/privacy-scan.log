@@ -1,9 +1,9 @@
-GH-1714 privacy scan 2026-11-29T21:02:08+00:00
+GH-1714 privacy scan 2026-11-29T21:11:35+00:00
 result: COMPLETE
-files scanned: 28 of 28 listed (every file this branch changes against origin/development, plus uncommitted files; this log is not scanned). Deleted by the branch, so not published: 0.
+files read: 31 of 32 listed (every file this branch changes against origin/development, plus uncommitted files; this log is excluded by its exact path). Deleted by the branch, so not published: 0.
 patterns: a key, a home or scratch path prefix, two private repository names, the owner's GitHub login, and one personal name read from a public issue title (not printed).
 hits: 0 []
-accepted, exact occurrences removed before scanning (2): relay-system/2026-11-29/gh1714-final-qa-agy/gh1714-final-qa-agy.agy.md: 1 exact occurrence(s) of one accepted string; relay-system/2026-11-29/gh1714-final-qa.md: 1 exact occurrence(s) of one accepted string
+accepted, exact occurrences removed before scanning (4): relay-system/2026-11-29/gh1714-final-qa-agy-r3/gh1714-final-qa-agy-r3.agy.md: 1 exact occurrence(s) of one accepted string; relay-system/2026-11-29/gh1714-final-qa-agy-r3/gh1714-final-qa-agy-r3.agy.md: 1 exact occurrence(s) of one accepted string; relay-system/2026-11-29/gh1714-final-qa-agy/gh1714-final-qa-agy.agy.md: 1 exact occurrence(s) of one accepted string; relay-system/2026-11-29/gh1714-final-qa.md: 1 exact occurrence(s) of one accepted string
 planted control (a scratch path and a key string in a scratch copy): 2 of 2 caught
 lookups or reads that failed (0): none
 files that could not be scanned (0): none

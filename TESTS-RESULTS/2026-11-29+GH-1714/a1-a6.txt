@@ -1,4 +1,4 @@
-GH-1714 evidence. Tested revision 269386248. The login and machine paths are redacted; captures stay in scratch.
+GH-1714 evidence. Tested revision 47e9c3ec5. The login and machine paths are redacted; captures stay in scratch.
 
 A1  base router against candidate on the frozen 2026-11-19 inputs, committed arguments
     base rc=0, candidate rc=0; cmp: IDENTICAL; sha256 prefix of each output: 4c383133b71ae6ee 4c383133b71ae6ee
@@ -60,6 +60,7 @@ A4  red controls
       with one row per number: rc=0, #903 gains a held issue line: True; the two entries swapped across steps: rc=1, no queue written, refused: True; verdicts: pass, pass
       a folder that appears after the preflight: run rc=1, no queue written: True, the first file is kept byte for byte and alone: True; verdict: pass
       capture permissions under umask 0o22: live unscoped: folder 0o700, files ['0o600']; live scoped: folder 0o700, files ['0o600']; scripted, new destination: folder 0o700, files ['0o600']; scripted, existing 0700 destination: folder 0o700, files ['0o600']; verdict: pass
+      a parent that passes an everyone-read entry to its children: an uncleared child shows 1 such entry; the capture folder and its file show 0; run rc=0; modes ('0o700', ['0o600']); verdict: pass
 
 A6  smoke
     the scoped version-1 run record built from the captured queue: run_record.py validate --require-landing-clone rc=0; the documented resume line is unchanged: True; verdict: pass
@@ -80,4 +81,5 @@ VERDICTS
     pass   A4 a step-swapped log is refused
     pass   A4 a capture folder that appears mid-run is kept
     pass   A4 the capture is owner-only
+    pass   A4 inherited access entries are cleared
     pass   A6 smoke

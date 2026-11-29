@@ -20,9 +20,10 @@ Run in the task clone on 2026-11-29, with the shell sandbox off because `gh` and
 | A4 | Step-swapped log | The two entries of the changed-state fixture swapped | Refused, no queue |
 | A4 | A folder appears mid-run | Scripted live run; a file is dropped into the capture folder while the issue list is fetched | The run exits non-zero, writes no queue, and the first file is kept byte for byte and alone |
 | A4 | Capture is owner-only | Modes of both live captures; scripted runs with a new destination and with an existing `0700` one, under umask 022 | Folder `0700`, every file `0600` |
+| A4 | Inherited access entries | Scripted live run whose capture folder sits under a parent with an inheritable everyone-read entry | An uncleared child of that parent shows the entry; the capture folder and its file show none; modes `0700` and `0600` |
 | A6 | Smoke | Version-1 record from the captured scoped queue; `run_record.py validate --require-landing-clone` | Exit 0; the documented resume line is unchanged |
 | A5 | Existing suite | `bash test/gh280-jog-marathon-adapter.sh` in a disposable clone | `suites-and-gate.log` |
 
 ## Not exercised live
 
-A live run in which a lookup fails, or an issue changes state between two lookups, or another writer takes the capture folder. These are rare and cannot be produced on demand against GitHub, so they are the scripted fixtures. The scripted runs stub the router's reads in-process and then replay through the real command line.
+A live run in which a lookup fails, or an issue changes state between two lookups, or another writer takes the capture folder, or the inherited entries cannot be cleared. These are rare and cannot be produced on demand against GitHub, so they are the scripted fixtures. The scripted runs stub the router's reads in-process and then replay through the real command line.
