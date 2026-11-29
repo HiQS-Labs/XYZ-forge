@@ -2,7 +2,7 @@
 gh_issue: 1272
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1272
 title: T3 native rename spike
-status: Phase 0 — QA approved; qualification pending
+status: Phase 0 — QA and qualification passed; publication pending
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -19,7 +19,7 @@ phases: 3
 
 | What was just completed | What's next |
 |---|---|
-| Phase 0 built by Terra medium; Neon high final QA r2 Approved 175d7053; PASS and RED evidence retained; Phase 1/2 refined. | Qualify publication revision in disposable full clone; open PR to development. Phase 1/2 remain deferred. |
+| Phase 0 built by Terra medium; Neon high final QA r2 Approved 175d7053; PASS and RED evidence retained; Phase 1/2 refined. | Open reviewed Phase 0 PR to development after checked pre-push documentation gate. Phase 1/2 remain deferred. |
 
 ## Table of contents
 1. [Phase 0 — reusable technical spike](#phase-0--reusable-technical-spike)
@@ -106,3 +106,6 @@ Evidence revision2-pass.txt and revision2-red.txt replace the earlier outputs as
 
 ## Final QA approval
 Neon high round 2 Approved code/evidence commit 175d7053aab56b25cf457f17d799f547c520dd08, no remaining findings. Receipt: relay-system/2026-11-29/gh1272-final-neon-r2.md. This receipt/status-only tail does not change reviewed implementation. Qualification remains pending at preparation time.
+
+## Qualification
+Disposable full-clone Small gate passed 75/75 (Python layer 21/21), exit 0 at d378a99d; PDDA passed with no errors and 55 existing warnings. HEAD/core.bare/remotes/local user.email unchanged before/after. Retained qualification-small.txt, qualification-pdda.txt and qualification-identity.json under TESTS-RESULTS/2026-11-29+GH-1272/. This documentation/evidence-only tail leaves approved code unchanged; final push must pass the repository docs gate on its exact commit. No merge or promotion is authorized or claimed.

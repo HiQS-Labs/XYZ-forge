@@ -1,0 +1,5 @@
+Revision d378a99d015322ad6ce741cf2c1609fa1856cffc
+Command: bash utils/pdda/pdda.sh run
+Exit code: 0
+PDDA run complete: no errors, 55 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+Warnings were existing issue-sync/governance/marathon-QA state; none mention GH-1272/GH-1704.
