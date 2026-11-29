@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -311,5 +311,37 @@ A manual receipt with `provenance.jsonl` under `TESTS-RESULTS/<date>+GH-1714/`. 
 
 Please check this revision against your round 2 findings: is each one resolved, and is anything new wrong? This is the last round before the cap. End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
 
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Revision 3 records failed closing-target lookups so offline replay can restore the live hold. It also rejects queue output paths inside the capture folder and keeps the narrow title rules from revision 2.
+
+**How the existing system works, per this document**
+
+The router first resolves daily-goals selections and then checks the closing targets of admitted PRs. When a selection lookup returns CLOSED, the router skips that issue before adding it to the evidence used for safety. An admitted PR can cause a second lookup of the same issue.
+
+**What it's not**
+
+The plan leaves live admission and hold semantics intact.
+
+- [Blocker] **One issue row per number still loses evidence when both lookups succeed.** Preserve the row seen by selection and the row seen by closing-target safety when they differ, and consume each at its original step. Keep the sticky failure set for failed lookups. Add a CLOSED-to-OPEN A4 replay control alongside the failure-then-success control. `relay-system/2026-11-29/gh1714-plan-qa.md:284-285,300,304-305`, `skills/1-hourly/kickstart/scripts/build_queue.py:433-439,471-485,498-526,236-243`.
+  - Observed input: `PYTHONDONTWRITEBYTECODE=1 python3 -` loaded `runpy.run_path("skills/1-hourly/kickstart/scripts/build_queue.py")["main"]` and stubbed live reads in-process, rejecting any subprocess call. With `--owner o --repo-slug x/y --as-of 2026-11-29 --daily-goals 900`, the initial issue list was empty, goals #900 contained two unchecked task lines for #901 and #903, and owned clean MERGEABLE PR #901 said `Closes #903`. Views were `[900, 903, 903]`: #903 first returned CLOSED with an empty body, then OPEN with `HELD: review`. There were zero lookup failures. The live run and both replays returned 0, as did the probe. Live printed only “PR #901 PR: merging it would close parked #903” for these IDs. Replay with the CLOSED row printed “#901 PR: CLEAN. Wait for review, then merge.” Replay with the OPEN row parked #901 but added “#903 Issue: held (body HELD: marker).” The equality results were `False False`.
+  - Affected scope: daily-goals selections outside the initial issue list that return CLOSED and are subsequently fetched as closing targets of admitted PRs, when the second result changes admission or safety evidence. A sticky failure flag carries no evidence in the reproduced case.
+  - Falsifier: The candidate captures that fixture and its recorded replay command exits 0 with byte-identical output. #901 remains parked for closing #903, and #903 has no issue entry of its own. Removing either lookup's distinct evidence must break that comparison.
+
+- [Pass] **Both Round 2 findings are addressed in the plan.** The saved failure set restores the sticky park when a later lookup succeeds. The preflight now covers the capture directory itself and descendants before any fetch or write, with a sibling queue path in the documented launch. `relay-system/2026-11-29/gh1714-plan-qa.md:273-274,282-285,303-305,310`, `skills/1-hourly/kickstart/scripts/build_queue.py:498-526,541-545`.
+- [Pass] **The baseline, title controls and existing suite remain in scope.** A1 compares both router revisions on the old inputs, A3 tracks moved IDs, and A4 varies the hold on the same record title. Earlier bucket precedence and the Jog hold import remain covered by the plan. `relay-system/2026-11-29/gh1714-plan-qa.md:287-310`, `skills/1-hourly/kickstart/scripts/build_queue.py:309-336`, `test/gh280-jog-marathon-adapter.sh:169-171`.
+
+Swept the relay and the full seeded router, with targeted skill, fixture and historical receipt reads. The graph covers the main checkout at generation `2026-11-29T05:15:28Z`. The local relay and the fixture's partial parse at lines 729–730 were checked directly. No other pre-existing defect requiring a change surfaced. Live implementation acceptance is pending, and A5 is [Unverified — needs clone run]. This is the final round identified in the seeded log.
+
+swept file: yes
+VERDICT: FAIL
+Basis: Deduplication still changes the queue when successful selection and safety lookups return different states for the same issue.
+STATUS: Changes requested
+CONFIDENCE: High for the controlled replay mismatch. Live implementation acceptance remains pending.
+
+Handing off to Producer (claude-a) to resolve the replay blocker after escalation at the round cap.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
