@@ -3,66 +3,100 @@ Tested commit: b8ed53e52bd92c2a5fcd5110d1ad582fc81ede5f
 Exit: 0
 Scope: Small (tier 1), not promotion evidence
 
-validate.sh: tier 2 — subsystem small (GH-35)
-validate.sh: SEQUENTIAL mode — explicit --sequential
-validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
 validate.sh: python3 on PATH failed the toolchain probe; using /Users/noelsaw/.cache/xyz-forge-test-venv/bin/python3 (version 3.13.15) for this run (GH-1627)
-  PASS: C18 heading variants are recognized on both sides, not bypassed
-  PASS: C7b the verdict says which check failed and why
-  nightwatch-release: 9 passed, 0 failed, 0 informational
-  meter-release: 2 passed, 0 failed, 1 informational
-  ballast-release: 4 passed, 0 failed, 1 informational
-  ok  - 21c a second backfill emits zero (backfill: 0 emitted, 5 skipped, 0 failed)
-  ok  - 22g the scan passed --repo from the connector's identity, not the CWD
-  ok  - 22b red: without the isDraft filter, the draft PR DOES emit (for its own number, since linked_issues is bypassed in the same copy)
-  ok  - 22b red: with linked_issues bypassed, the closes-nothing PR DOES emit for its own number
-GH-549 work-state event stream: 125 passed, 0 failed
-test_failed_removal_reopen_replay_and_cursor_retention (__main__.StatusLabelTests.test_failed_removal_reopen_replay_and_cursor_retention) ... ok
-clone-identity: IDENTITY DRIFT — the clone this suite ran in changed under the run:
-clone-identity: IDENTITY DRIFT — the clone this suite ran in changed under the run:
-clone-identity: IDENTITY DRIFT — the clone this suite ran in changed under the run:
-clone-identity: IDENTITY DRIFT — the clone this suite ran in changed under the run:
-clone-identity: REFUSING — snapshot '/var/folders/55/4ncr895946v1jymn1561yy340000gn/T//gh1-guard.NYL5yM/nope' missing; capture ran?
-== gh1-fixture-guard: 17 passed, 0 failed ==
-gh139: 3 passed, 0 failed
-== gh103-timeline-exporter: 45 passed, 0 failed ==
-== gh32-releases-app: 145 passed, 0 failed ==
-== gh57-releases-fuzz: 42 passed, 0 failed ==
-gh351: 13 passed, 0 failed
-gh360: 27 passed, 0 failed
-Results: 54 passed, 0 failed
-gh429-wave-reconcile-vendored-observe: 15 passed, 0 failed
-  gh358: 8 passed, 0 failed
-  PASS: NEGATIVE CONTROL: a release whose target has NOT passed stays silent
-  PASS:   and the draft gets rule=release-target-passed, not release-overdue
-ok - failed deletion backup/removal preserves bytes and deletion tracking
-GH-649 migration checks passed
-18 passed, 0 failed
-ok   - install still completes despite the failed self-check
-=== pdda-install-startup-docs: 40 passed, 0 failed ===
-All gh784-marathon-qa-gate tests passed.
-  mktemp-trap-guard: 1 passed, 0 failed
-  PASS: audit scanned 276 candidate production files (empty-input guard passed)
-  PASS: releases_app.py roadmap list passed from releases.db source
-  PASS: pdda.sh roadmap-coverage passed from releases.db
-  PASS: pdda.sh roadmap passed cleanly when ROADMAP.md is absent
-  PASS: all GH-269 roadmap retirement checks passed
-  PASS: audit scanned 288 candidate production files (empty-input guard passed)
-wave-reconcile: ERROR — Subprocess 'releases roadmap sync' failed with exit 1:
-wave-reconcile: ERROR — Subprocess 'releases roadmap sync' failed with exit 1:
-wave-reconcile: ERROR — Merged-PR recovery failed: API unavailable
-17 passed, 0 failed
-== gh153-releases-sidebar-rollup: 40 passed, 0 failed ==
-== gh107-timeline-json-seam: 5 passed, 0 failed ==
-=== wave-reconcile.sh Results: 23 passed, 0 failed ===
-  PASS: In-flight check bypassed with --force-local-reconcile (exit 0)
-PASS committed outcome {'result': 'passed'}
-PASS committed outcome {'status': 'passed'}
-PASS committed outcome {'result': 'pass', 'status': 'passed', 'rc': 0}
-=== All GH-496 Phase 2 tests passed successfully! ===
 ============================== 21 passed in 9.48s ==============================
-Running clone-identity invariant (GH-1)
+Summary
+===============================
+tier 2 run — 72 suite(s). NOT promotion evidence (GH-35/GH-509).
+telemetry: /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1712-t3-native-workflow-2026-11-29-gate/.tick/telemetry/validate-sequential-1795983098179-91067.jsonl (74 suite events, 405 registered)
+10 slowest suites:
+  name  duration_s  rc
+  pdda-repo-contract.sh  61.842  0
+  gh549-work-events.sh  57.125  0
+  pdda-install-startup-docs.sh  45.953  0
+  gh269-roadmap-retired.sh  22.824  0
+  gh649-pdda-migration.sh  13.724  0
+  gh32-releases-app.sh  10.498  0
+  pdda-local-checks.sh  9.719  0
+  mktemp-trap-guard.sh  7.624  0
+  security-scan.sh  6.891  0
+  relay-target-root.sh  6.721  0
+re-run ladder: 0 suite(s), 0.000s total
 passed: 75 / 75
+  + tier2:pdda
+  + gh308-frozen-twin-guard.sh
+  + gh777-inventory-ratchet.sh
+  + gh400-acceptance-fidelity.sh
+  + gh400-source-url.sh
+  + litmus-release.sh
+  + gh422-backfill-source-url.sh
+  + gh425-source-url-slug.sh
+  + gh448-driver-lock-resolver.sh
+  + nightwatch-release.sh
+  + meter-release.sh
+  + ballast-release.sh
+  + gh549-work-events.sh
+  + gh646-status-label.sh
+  + gh1-fixture-guard.sh
+  + gh1-adoption-guard.sh
+  + gh139-pipe-grep-guard.sh
+  + gh168-wave-reconcile-scope.sh
+  + gh184-no-tracked-scratch.sh
+  + gh202-wave-reconcile-issue-state.sh
+  + gh232-wave-reconcile-multiphase.sh
+  + releases-skill.sh
+  + gh103-timeline-exporter.sh
+  + gh75-dashboard.sh
+  + gh32-releases-app.sh
+  + gh32-releases-artifacts.sh
+  + gh53-releases-merge-resolve.sh
+  + gh54-merged-dump-refusals.sh
+  + gh57-releases-fuzz.sh
+  + gh57-live-merge-resolve.sh
+  + gh69-roadmap-shadow.sh
+  + gh351-manifest-unship.sh
+  + gh360-scoped-receipt-chain-rebuild.sh
+  + gh349-releases-roadmap-vendored.sh
+  + gh429-wave-reconcile-vendored-observe.sh
+  + gh358-wave-reconcile-vendored-paths.sh
+  + gh32-release-target-advisory.sh
+  + gh39-releases-project-sync.sh
+  + relay-target-root.sh
+  + relay-target-root-paths.sh
+  + relay-target-root-relayfile.sh
+  + relay-target-root-newfile.sh
+  + gh649-pdda-migration.sh
+  + pdda-changelog.sh
+  + pdda-install-startup-docs.sh
+  + pdda-roadmap-coverage.sh
+  + pdda-repo-contract.sh
+  + pdda-local-checks.sh
+  + gh784-marathon-qa-gate.sh
+  + gh284-p3-release-milestone.sh
+  + gh284-p4-release-lanes.sh
+  + mktemp-trap-guard.sh
+  + gh567-roadmap-dashboard-retired.sh
+  + gh257-roadmap-ledger-fixes.sh
+  + gh269-roadmap-retired.sh
+  + gh568-releases-md-retired.sh
+  + gh454-reconciler-defects.sh
+  + gh424-roadmap-status-marker.sh
+  + gh421-auto-wave-reconcile.sh
+  + gh491-roadmap-section-validation.sh
+  + gh492-roadmap-state-sweep.sh
+  + gh605-work-state.sh
+  + gh605-board-policy.sh
+  + gh645-merge-cleanup-xyz-tools.sh
+  + gh674-merge-cleanup-hosted-lookup.sh
+  + gh527-issue-url-repair.sh
+  + gh153-releases-sidebar-rollup.sh
+  + security-scan.sh
+  + sentinel-network-guard.sh
+  + gh107-timeline-json-seam.sh
+  + wave-reconcile.sh
+  + gh496-phase2-reconciliation-views.sh
+  + gh306-registry-bidirectional.sh
+  + python:test_python_layer.py
   + clone-identity-invariant
 
 Clone identity invariant: PASS; HEAD, core.bare=false, canonical origin, local email unset, sole worktree and clean status unchanged.
