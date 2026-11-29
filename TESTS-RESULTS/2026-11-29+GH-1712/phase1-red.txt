@@ -1,0 +1,21 @@
+PASS native-shaped forward paging, ordinal gaps, request IDs, fresh recheck and explicit empty selection
+PASS malformed/failed coverage rejection, forbidden reads, never-active skip and hours accounting
+{
+  "mode": "dry-run",
+  "ides": {
+    "t3": {
+      "swept": 0,
+      "renamed": [],
+      "pinned": [],
+      "unpinned": [],
+      "needs_summary": [],
+      "skipped": 0,
+      "error": "invalid or incomplete read pages"
+    }
+  }
+}
+
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GitHub/XYZ-forge-gh1712-t3-native-workflow-2026-11-29/TESTS-RESULTS/2026-11-29+GH-1712/probe.py", line 104, in <module>
+    assert result.returncode==0, 'RED: missing latest-run coverage was rejected by the same CLI'
+AssertionError: RED: missing latest-run coverage was rejected by the same CLI

@@ -97,13 +97,16 @@ cron options or CLI apply are supported. Keep snapshots and receipts private in 
    Save raw requests and responses in this envelope (empty selection is explicit):
 
 ```json
-{"captured_at": 1796000000, "environment_id": "ENV", "selected_thread_ids": ["TARGET"],
+{"captured_at": 1796000000, "environment_id": "ENV", "selected_thread_ids": [],
  "list_pages": [{"request": {"includeSubagents": false, "limit": 100}, "response": {"threads": [], "total": 0, "projectId": "PROJECT", "currentThreadId": "SELF", "nextCursor": null}}],
- "reads": {"TARGET": [{"request": {"view": "messages", "limit": 100, "maxCharsPerItem": 1, "runLimit": 5}, "response": {"thread": {}, "recentRuns": [], "items": [], "hasMore": false, "nextPosition": null}}]}}
+ "reads": {}}
 ```
 
-   This illustrates the envelope only; replace responses with complete actual tool
-   responses, including the selected list row and its identity and run fields.
+   This empty-scope example still requires a fresh timestamp and actual environment,
+   project and caller IDs. For a nonempty selection, retain the actual list rows and
+   complete read responses keyed by selected ID; never hand-normalize activity.
+   The recorded manual example in `TESTS-RESULTS/2026-11-29+GH-1712/probe.py`
+   demonstrates a complete synthetic nonempty envelope.
 3. Run `python3 <skill>/scripts/task_sync.py --ide t3 --t3-snapshot <snapshot> --t3-timezone <IANA> --exclude-thread <self-id>`;
    add `--doctor` for readiness. Require exit 0, nonempty JSON and no T3 error.
 4. Before each proposed rename, freshly read only that target with the same complete
@@ -122,7 +125,7 @@ print(json.dumps(recheck(baseline, fresh_pages, proposal)))
 ```
 
 5. Only for `ready`, call `t3_thread_update` for the selected thread with the proposed
-   new title and `clientRequestId`. Read back separately and record old/new and verified
+   new title, snapshot `environmentId` and `clientRequestId`. Read back separately and record old/new and verified
    result privately. On ambiguity stop and reconcile native state; do not blindly retry.
    To undo wording, first verify the current title still equals the applied new title,
    then update to old using the distinct `undoClientRequestId` and read back. Updates

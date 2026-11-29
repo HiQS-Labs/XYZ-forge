@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """task_sync — unified IDE task-list grooming (GH-896).
 
-One CLI over per-IDE adapters (zcode, agy, codex, claude, claude-cloud, claude-desktop). Default is dry-run; pass
+One CLI over per-IDE adapters (zcode, agy, codex, claude, claude-cloud, claude-desktop, t3). Default is dry-run; pass
 ``--apply`` to commit. Emits one merged JSON report; per-IDE sections
 stay machine-addressable (the heartbeat consumes ``needs_summary``).
 

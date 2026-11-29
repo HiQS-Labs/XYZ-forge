@@ -1,0 +1,105 @@
+"""Recorded manual native-shape experiment; run from repository root."""
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone, timedelta
+sys.path.insert(0, 'skills/3-weekly/task-sync/scripts')
+import core
+from adapters.t3 import normalize_snapshot, preview, recheck, T3Adapter
+now = datetime.now(timezone.utc)
+at = (now - timedelta(hours=1)).isoformat()
+row = dict(threadId='target', projectId='project', title='Review task', latestRunId='run',
+           parentThreadId=None, relationshipToParent=None, status='completed')
+detail = dict(row, runCount=1, archived=False, activeRunId=None, titleRegeneration=None)
+run = dict(runId='run', ordinal=5, requestedAt=at, startedAt=at, completedAt=at)
+item = dict(position=0, type='user_message', visibility='local', sourceThreadId='target', updatedAt=at)
+read = dict(request=dict(threadId='target', view='messages', limit=100, maxCharsPerItem=1, runLimit=5),
+            response=dict(thread=detail, recentRuns=[run], items=[item], nextPosition=0, hasMore=False))
+snapshot = dict(captured_at=now.timestamp(), environment_id='environment', selected_thread_ids=['target'],
+    list_pages=[dict(request=dict(includeSubagents=False, cursor=0, projectId='project'),
+      response=dict(projectId='project', currentThreadId='self', total=1, threads=[row], nextCursor=None))],
+    reads={'target':[read]})
+def plan(s):
+    return preview(normalize_snapshot(s, 'self'), now=now, timezone='America/Los_Angeles', self_id='self')
+def rejected(s):
+    try: plan(s)
+    except core.AdapterError: return
+    raise AssertionError('malformed coverage accepted')
+def changed(): return copy.deepcopy(snapshot)
+p = plan(snapshot)['renamed'][0]
+assert p['new'] == (now-timedelta(hours=1)).astimezone(__import__('zoneinfo').ZoneInfo('America/Los_Angeles')).strftime('%m-%d')+' Review task'
+assert p['clientRequestId'] != p['undoClientRequestId']
+assert recheck(row, [read], p)['status'] == 'ready'
+# Same normalization with a fresh title/activity/lifecycle drift returns skip.
+for patch in [dict(title='manual'), dict(archived=True), dict(parentThreadId='parent'),
+              dict(relationshipToParent='subagent'), dict(activeRunId='busy'), dict(status='running')]:
+    r=copy.deepcopy(read); r['response']['thread'].update(patch)
+    assert recheck(row,[r],p)['status']=='skipped'
+r=copy.deepcopy(read); r['response']['recentRuns'][0]['completedAt']=now.isoformat()
+assert recheck(row,[r],p)['status']=='skipped'
+# Two complete forward pages; omit first cursor so position zero survives.
+s=changed(); a=s['reads']['target'][0]; a['response'].update(hasMore=True)
+b=copy.deepcopy(a); b['request']['afterPosition']=0; b['response'].update(hasMore=False,nextPosition=2,
+    items=[dict(item,position=2,visibility='synthetic',updatedAt='ignored')])
+s['reads']['target'].append(b); assert plan(s)['renamed']==[p]
+# Complete list pagination and explicit empty selection.
+s=changed(); lp=s['list_pages'][0]; lp['response'].update(threads=[],nextCursor=1)
+b=copy.deepcopy(lp); b['request']['cursor']=1; b['response'].update(threads=[row],nextCursor=None)
+s['list_pages'].append(b); assert plan(s)['renamed']==[p]
+s=changed(); s.update(selected_thread_ids=[],reads={}); assert plan(s)['swept']==0
+print('PASS native-shaped forward paging, ordinal gaps, request IDs, fresh recheck and explicit empty selection')
+# Each mutation must independently fail closed, never hide activity as an empty success.
+for mutation in [
+    lambda s:s['reads']['target'][0]['request'].update(afterPosition=0),
+    lambda s:s['reads']['target'][0]['response'].update(earlierPosition=0),
+    lambda s:s['reads']['target'][0]['response'].update(hasMore=True),
+    lambda s:s['reads']['target'][0]['response'].update(nextPosition=99),
+    lambda s:s['reads']['target'][0]['response'].update(recentRuns=[]),
+    lambda s:s['reads']['target'][0]['response']['thread'].update(runCount=True),
+    lambda s:s['reads']['target'][0]['response']['thread'].pop('archived'),
+    lambda s:s['reads']['target'][0]['response']['items'][0].pop('visibility'),
+    lambda s:s['reads']['target'][0]['response']['items'][0].update(updatedAt='bad'),
+    lambda s:s['reads']['target'][0]['response']['recentRuns'][0].update(completedAt='2099-01-01T00:00:00Z'),
+    lambda s:s['reads']['target'][0]['response']['thread'].update(title='drift'),
+    lambda s:s['list_pages'][0]['response'].update(total=2),
+    lambda s:s['list_pages'][0]['response'].update(currentThreadId='other'),
+    lambda s:s['list_pages'][0].update(request=None),
+    lambda s:s.update(selected_thread_ids=['missing']),
+    lambda s:s['reads'].update(unknown=[read]),
+    lambda s:s.update(captured_at=now.timestamp()-301),
+]:
+    s=changed(); mutation(s); rejected(s)
+for patch in [dict(threadId='self'),dict(parentThreadId='parent'),dict(relationshipToParent='subagent'),
+              dict(archived=True),dict(deleted=True),dict(status='running')]:
+    s=changed(); s['list_pages'][0]['response']['threads'][0].update(patch)
+    tid=s['list_pages'][0]['response']['threads'][0]['threadId']; s['selected_thread_ids']=[tid]
+    s['reads']={tid:[read]}; rejected(s)
+    s['reads']={}; assert not plan(s)['renamed']
+# No run and no local user activity: metadata timestamp cannot fabricate activity.
+s=changed(); rr=s['reads']['target'][0]['response']; s['list_pages'][0]['response']['threads'][0]['latestRunId']=None
+rr['thread'].update(latestRunId=None,runCount=0,updatedAt=now.isoformat()); rr.update(recentRuns=[],items=[],nextPosition=None)
+assert plan(s)['skipped']==1
+s=changed(); transport=normalize_snapshot(s,'self')
+assert preview(transport,now=now,timezone='UTC',self_id='self',hours=0.5)['swept']==0
+print('PASS malformed/failed coverage rejection, forbidden reads, never-active skip and hours accounting')
+with tempfile.TemporaryDirectory(prefix='t3-native-manual-') as tmp:
+    path=Path(tmp)/'snapshot.json'; path.write_text(json.dumps(snapshot))
+    adapter=T3Adapter(path,'self','America/Los_Angeles'); assert adapter.doctor()['ok']
+    assert adapter.sweep()['renamed']==[p]
+    cli=[sys.executable,'-B','skills/3-weekly/task-sync/scripts/task_sync.py','--ide','t3',
+         '--t3-snapshot',str(path),'--t3-timezone','America/Los_Angeles','--exclude-thread','self']
+    for args in [[],['--doctor']]:
+        result=subprocess.run(cli+args,text=True,capture_output=True)
+        assert result.returncode==0 and json.loads(result.stdout), result.stderr
+    for args in [['--apply'],['--ide','zcode,t3','--apply'],['--t3-timezone','Invalid/Zone'],['--pin'],['--group','x']]:
+        result=subprocess.run(cli+args,text=True,capture_output=True)
+        assert result.returncode==2 and 'error:' in result.stderr and not result.stdout
+    if '--red' in sys.argv:
+        s=changed(); s['reads']['target'][0]['response']['recentRuns']=[]
+        path.write_text(json.dumps(s)); result=subprocess.run(cli,text=True,capture_output=True)
+        print(result.stdout,flush=True)
+        assert result.returncode==0, 'RED: missing latest-run coverage was rejected by the same CLI'
+print('PASS CLI planner/doctor and mixed-writer/unsupported-option refusals')

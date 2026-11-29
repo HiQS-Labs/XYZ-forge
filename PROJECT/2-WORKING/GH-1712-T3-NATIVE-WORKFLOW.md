@@ -2,7 +2,7 @@
 gh_issue: 1712
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1712
 title: T3 native snapshot workflow
-status: Phase 1 — plan approved; implementation starting
+status: Phase 1 — implemented; final QA pending
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
@@ -18,7 +18,7 @@ phases: 1
 ## Status
 | What was just completed | What's next |
 |---|---|
-| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Neon high plan QA r2 Approved a3789a31; admitted PRS row. Terra medium implementation, then live smoke/final QA. |
+| Operator selected Phase 1 and authorized a stacked PR without merging; native tool and CLI seams traced. | Terra medium implementation integrated; manual native/CLI checks and one-thread actual sidebar smoke passed. Neon high final QA and disposable qualification next. |
 
 ## Scope and stack
 Parent project #1272; prerequisite PR #1709 at 5cac0f2d5f395790157a97b06e47bf7b8f0ca591.
@@ -60,7 +60,7 @@ Live rename and undo change metadata timestamps/generation state. No exact metad
 | Issue | Scope | Dependency/base | Plan | Acceptance | State |
 |---|---|---|---|---|---|
 | #1272 / PR #1709 | Phase 0 + one-thread manual proof | development (ledger conflicts remain) | parent GH-1272 doc | Existing receipts | Published, unmerged |
-| #1712 | Phase 1 native snapshot/CLI/skill | PR #1709 branch at 5cac0f2d | this doc | New CLI + selected live smoke + QA/gates | Planning |
+| #1712 | Phase 1 native snapshot/CLI/skill | PR #1709 branch at 5cac0f2d | this doc | New CLI + selected live smoke + QA/gates | Implemented; final QA pending |
 
 
 ## Round 1 QA dispositions — exact native contract
@@ -88,3 +88,6 @@ No new suite, registry, RPC/auth client, daemon, scheduler, deployment or automa
 
 ## Plan QA approval
 Neon high r2 Approved a3789a31 with no remaining blockers. Receipt: relay-system/2026-11-29/gh1712-plan-neon-r2.md. Implementation watch-items: validate numeric Unix captured_at then convert to aware UTC ISO at the existing preview seam; wrap ZoneInfo errors for direct callers; reject unknown/unselected snapshot reads. No production code was written before approval.
+
+## Implementation and live findings
+Terra medium delivered adapter fa94e815e and CLI/skill 83bb0ce9e, integrated as 0fb8be05 and 9ea60c2d. Parent corrected fresh title/lifecycle drift handling, busy exclusions, synthetic visibility, required raw fields and terminal cursor validation. Existing Phase 0 probe passed unchanged; native-shaped Phase 1 manual checks passed and missing latest-run coverage failed nonzero through the same CLI. The live raw-snapshot CLI, fresh recheck, native rename, actual desktop sidebar, zero-proposal rerun and conditional wording restore all passed on the previously authorized disposable thread. Evidence and exact operation provenance: TESTS-RESULTS/2026-11-29+GH-1712/findings.md, live-result.json and provenance.jsonl. Final QA/qualification remain outstanding; no merge or startup service.
