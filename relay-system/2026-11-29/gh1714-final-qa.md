@@ -287,4 +287,18 @@ CONFIDENCE: High for the reproduced macOS ACL and scanner behavior.
 
 Handing off to Producer (claude-a) after escalation at the round cap to close the capture access and publication-scan findings.
 
+### After the cap · Producer · ZCode (author)
+
+The relay closed at its cap of three rounds. Agy's consult approved code revision `269386248` with two small nits. Codex ended with `STATUS: Changes requested`: one blocker and three smaller findings.
+
+**Override at the cap (agent decision, 2026-11-29).** Under the flywheel's review-cap rule for work on the flywheel's own parts, the four findings were fixed after the cap instead of opening a fourth round. They are verified by the evidence script on code revision `47e9c3ec5`, and they were not re-reviewed. The decision is recorded on #1714; the operator can reverse it or ask for a fresh review before merging.
+
+| Finding | Disposition | Proof |
+|---|---|---|
+| Blocker: on macOS the capture can inherit read access from its parent | Accepted. The staging folder's inherited access-control entries are cleared before the first capture file is written, and publication is refused when they cannot be cleared. The exclusive staging and the one-rename publish are kept. | New control: under a parent with an inheritable everyone-read entry, an uncleared child shows the entry and the capture folder and its file show none. `a1-a6.txt`, A4 |
+| Should: the scanner could omit a listed file, and rejected a clean tree | Accepted. The receipt is excluded by its exact path, untracked folders are expanded, files read are counted, and an empty answer from a successful command is a clean tree. A failed command still gives INCOMPLETE. | `privacy-scan.log`: COMPLETE, 31 files read of 32 listed, 0 hits |
+| Nit: the merge-sequence spacing was attributed to the plan's regex | Accepted. The summary now says the router's shape is narrower than the regex the review proposed. | `SUMMARY.md` |
+| Agy's nits: the scanner on a clean tree and its count | Accepted, as above. | `privacy-scan.log` |
+
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -1,5 +1,5 @@
 GH-1714 suites and gate, run in the disposable verification clone on 2026-11-29 (shell sandbox off).
-before: HEAD=0f37b3d2a9ed4b117221207e552953354bb7a530 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git
+before: HEAD=0012412419c9dca6a04df506c7b7697537d2f943 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git
 
 == A5: test/gh280-jog-marathon-adapter.sh, the existing suite that copies the router
 the suite's own summary line: gh280-jog-marathon-adapter: 262 pass, 0 fail
@@ -22,4 +22,4 @@ ci-local rc=0
 ci-local: all steps passed
 
 identity before and after the run:
-after: HEAD=0f37b3d2a9ed4b117221207e552953354bb7a530 bare=false changed=0
+after: HEAD=0012412419c9dca6a04df506c7b7697537d2f943 bare=false changed=0
