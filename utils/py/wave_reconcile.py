@@ -355,8 +355,8 @@ def _rest_confirms_issue_missing(repo_root, issue_num):
 def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
     """Linked issue state, NOT_FOUND for confirmed absence, or None for legacy offline input.
 
-    None means PROMOTE as before — backward-compatible for offline manifests that
-    carry no issue list; only a positively-OPEN issue suppresses promotion.
+    None preserves merge behavior for legacy offline manifests that carry no issue list.
+    A confirmed missing issue has no lifecycle writes.
     Offline manifests may declare {"issues": [{"number": N, "state": "OPEN"}]}.
     """
     if offline_manifest:
@@ -393,7 +393,8 @@ def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
 def _may_terminalize_issue(issue_state, force_promote, is_merged=False, is_open=False):
     """Terminal writer authority: a confirmed CLOSED issue, an explicit --force-promote, or a
     MERGED closer whose issue is not positively OPEN (the GH-202 contract: an offline manifest
-    without an issues[] entry means "promote as before"; live mode already dies on a gh failure).
+    without an issues[] entry means "promote as before"). This decision follows the caller's
+    missing-issue guard.
     A declined (unmerged) PR is never terminal authority on its own (GH-646)."""
     return force_promote or issue_state == "CLOSED" or (is_merged and not is_open)
 

@@ -306,9 +306,10 @@ cat > "$REPO/bin/gh" <<'GHEOF'
 case "$1" in
   pr)
     case "$3" in
-      4002) body='Closes #3003. Closes #3001.' ;;
+      4002) body='Closes #3003.' ;;
       4003) body='References #3003.' ;;
       4004) body='Closes #3003.' ;;
+      4005) body='Closes #3001.' ;;
     esac
     if [ -n "${body:-}" ]; then
       printf '{"number":%s,"title":"fixture landing","state":"MERGED","mergedAt":"2026-08-24T00:00:00Z","baseRefName":"development","body":"%s"}\n' "$3" "$body"
@@ -444,9 +445,12 @@ cp "$REPO/ROADMAP.md" "$WORK/roadmap.before"
 
 for scenario in deleted:4002 missing:4003 deleted:4004; do
   pr="${scenario#*:}"
-  args=(--catch-up)
-  if [ "$pr" = 4004 ]; then args=(--force-promote); fi
-  out="$(GH_MOCK_MISSING="${scenario%:*}" PATH="$REPO/bin:$PATH" python3 "$RECONCILE_PY" --root "$REPO" --pr "$pr" --skip-pull "${args[@]}" 2>&1)"; rc=$?
+  case "$pr" in
+    4002) args=(--pr 4002 4005 --catch-up) ;;
+    4004) args=(--pr 4004 --force-promote) ;;
+    *) args=(--pr "$pr" --catch-up) ;;
+  esac
+  out="$(GH_MOCK_MISSING="${scenario%:*}" PATH="$REPO/bin:$PATH" python3 "$RECONCILE_PY" --root "$REPO" --skip-pull "${args[@]}" 2>&1)"; rc=$?
   if [ "$rc" -eq 0 ] && grep -Fq "Processing PR #$pr" <<<"$out" \
       && grep -Fq "Issue #3003 is missing on GitHub" <<<"$out" \
       && ! grep -q '^wave-reconcile: SKIPPED ' <<<"$out"; then
@@ -463,9 +467,9 @@ for scenario in deleted:4002 missing:4003 deleted:4004; do
   fi
   if [ "$pr" = 4002 ]; then
     open_doc="$REPO/PROJECT/2-WORKING/GH-3001-OPEN.md"
-    if [ -f "$open_doc" ] && grep -Fq 'PR #4002 merged' "$open_doc" \
+    if [ -f "$open_doc" ] && grep -Fq 'PR #4005 merged' "$open_doc" \
         && [ ! -f "$REPO/PROJECT/3-COMPLETED/GH-3001-OPEN.md" ]; then
-      pass "GH-1716: OPEN closer receives merge evidence and stays active"
+      pass "GH-1716: the next landing's OPEN closer receives merge evidence and stays active"
     else
       fail "GH-1716: OPEN closer was promoted or missed merge evidence"
     fi
