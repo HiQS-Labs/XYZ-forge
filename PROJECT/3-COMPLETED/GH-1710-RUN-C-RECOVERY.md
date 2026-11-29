@@ -2,7 +2,7 @@
 gh_issue: 1710
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1710
 title: Fix Run C Kickstart handbook and crash recovery gaps
-status: Active
+status: Complete
 created: 2026-11-29
 updated: 2026-11-29
 owner: Codex
