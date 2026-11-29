@@ -1,0 +1,12 @@
+  PASS: init excludes repository-only metadata from the installed manager
+  PASS: installed manager is byte-for-byte the canonical package tree
+  PASS: generated repository root remains a valid manager update source
+  PASS: add preview is non-mutating
+  PASS: add apply catalogs fixture
+  PASS: target preview is non-mutating
+  PASS: target apply stays in temporary collection
+  PASS: sync preview is non-mutating
+  PASS: sync apply creates readable fixture link
+  PASS: catalog and link read-through identify fixture
+  PASS: stale destination refuses before writes
+gh620-skills-army-mini-sync: 28 passed, 0 failed

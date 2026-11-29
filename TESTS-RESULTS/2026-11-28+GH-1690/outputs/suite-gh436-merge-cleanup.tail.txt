@@ -1,0 +1,12 @@
+merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decide (3/6)
+merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decide (4/6)
+merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decide (5/6)
+merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decide (6/6)
+merge-cleanup: Landing clones retained for inspection under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-lvaxwvhk/merge-cleanup-t8dyr5qi
+..................merge-cleanup: [DRY RUN] Would remove verified standalone clone: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-lvaxwvhk/gh534.m4se1l10/sibling
+.merge-cleanup: ERROR — Safety violation on /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-lvaxwvhk/gh534.yczm1rio/foreign-clone: not a checkout of the primary's repository
+....
+----------------------------------------------------------------------
+Ran 240 tests in 344.561s
+
+OK
