@@ -34,9 +34,9 @@ session and the single delegated outer-loop child session. There are never compe
    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --out <queue file> --save-inputs <capture folder>`
    (pass `--other-session` and `--needs-operator` for the holds resolved in step 1). The capture folder is new or
    empty, under `temp/` or outside the checkout, and holds the run's inputs for an offline replay (`replay.json`
-   carries the command); it is local evidence, cited by hash, and holds issue and PR bodies and comments, so it
-   is not committed unreviewed. `--out` overwrites
-   its target and the output carries no v1 headers (`build_queue.py:356-361,620-623`), so a new run
+   carries the command); it is local evidence, cited by hash, and holds issue and PR bodies and comments, so it is
+   written owner-only and is not committed unreviewed. `--out` overwrites
+   its target and the output carries no v1 headers (`build_queue.py:356-361,625-628`), so a new run
    record is the two v1 headers followed by that output, built once as in
    [section 6, step 2](#6-start-and-resume-recipe-ol-17); a resume never rebuilds over an existing
    record. The parent records the operator's authority grant in the printed Authority block of that
@@ -575,7 +575,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --daily-goals <N> --out <queue file> --save-inputs <capture folder> [--other-session ..] [--needs-operator ..]`
    Pass `--save-inputs` when the queue is built for a new run; a resume reuses the record and builds nothing. The queue
    file is a sibling of the capture folder, never inside it.
-   (BQ:402-417, 423-435). `--out` overwrites its target and the output has no v1 headers (BQ:356-361, 620-623), so on a **new** run:
+   (BQ:402-417, 423-435). `--out` overwrites its target and the output has no v1 headers (BQ:356-361, 625-628), so on a **new** run:
    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
    `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR:7-8, 54-55).
    On a **resume**, never rebuild: re-read the existing record. Record the operator's authority grant in its Authority block.

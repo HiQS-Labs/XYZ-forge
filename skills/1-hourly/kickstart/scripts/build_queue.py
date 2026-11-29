@@ -40,10 +40,10 @@ A --daily-goals replay needs --daily-goals-json unless the goals issue is in iss
 writes a live run's inputs after the last fetch: pr_minder.json, pr_meta.json and issues.json as fetched,
 replay.json, and, when a daily-goals issue scoped the run, daily_goals.json and lookups.json, an ordered log
 of every extra issue lookup. It is refused with a replay flag, on a non-empty DIR, and when --out is DIR or
-lies inside it. The capture is published in one rename, so a folder that appears after the preflight is kept,
-not overwritten. Replay a scoped run with --lookups-json when lookups.json holds entries: each logged row is
-handed back at the step that asked for it, and a log that is out of step or has unused entries is refused.
-The command is in replay.json.
+lies inside it. The capture is owner-only and is published in one rename, so a folder that appears after the
+preflight is kept, not overwritten. Replay a scoped run with --lookups-json when lookups.json holds entries:
+each logged row is handed back at the step that asked for it, and a log that is out of step or has unused
+entries is refused. The command is in replay.json.
 Read-only on the repository and GitHub: writes nothing except --out and --save-inputs.
 """
 from __future__ import annotations
@@ -606,9 +606,14 @@ def main() -> int:
         if dg_obj is not None:
             save["daily_goals.json"] = dg_obj
             save["lookups.json"] = log
-        partial.mkdir(parents=True)   # exclusive: fails if a stale partial folder is there
+        capture.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.mkdir(partial, 0o700)   # exclusive, and owner-only: the capture holds issue and PR bodies
+        except OSError:
+            sys.exit(f"build_queue: {partial} is in the way; remove it and retry")
         for name, obj in save.items():
-            with open(partial / name, "x") as handle:
+            fd = os.open(partial / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as handle:
                 handle.write(json.dumps(obj, indent=1, sort_keys=True) + "\n")
         try:
             os.rename(partial, capture)   # one publish; a folder that appeared since the preflight is not overwritten
