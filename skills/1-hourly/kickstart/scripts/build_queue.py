@@ -11,7 +11,7 @@ Inputs (reused, never re-classified):
 Ordering is a CLOSED list, first match wins (mirrored in skills/1-hourly/kickstart/SKILL.md):
 
   PRs:    1 --other-session -> Needs-operator   2 --needs-operator -> Needs-operator
-          3 its closing keywords name a parked issue (issue rules 1-2) -> Needs-operator
+          3 its closing keywords name a parked issue (issue rules 1-4) -> Needs-operator
           4 held / inherited hold -> Needs-operator   5 not --owner's -> Needs-operator
           6 draft -> D (a draft stays D even when it also conflicts)   7 conflicting or failing,
           or raw mergeable CONFLICTING -> B   8 behind, or raw mergeable not MERGEABLE -> C
@@ -36,12 +36,14 @@ Ordering is a CLOSED list, first match wins (mirrored in skills/1-hourly/kicksta
 
 Replay: --prs-json/--pr-meta-json/--issues-json read saved inputs; with the same files, --as-of,
 --owner, --repo-slug, --other-session, --needs-operator and --since-days, the output is byte-identical.
-A --daily-goals replay also needs --daily-goals-json. --save-inputs DIR writes a live run's inputs after the
-last fetch: pr_minder.json, pr_meta.json and issues.json as fetched, replay.json, and, when a daily-goals
-issue scoped the run, daily_goals.json and lookups.json, an ordered log of every extra issue lookup. It is
-refused with a replay flag, on a non-empty DIR, and when --out is DIR or lies inside it. Replay a scoped
-run with --lookups-json, which hands each logged row back at the step that asked for it. The command is in
-replay.json.
+A --daily-goals replay needs --daily-goals-json unless the goals issue is in issues.json. --save-inputs DIR
+writes a live run's inputs after the last fetch: pr_minder.json, pr_meta.json and issues.json as fetched,
+replay.json, and, when a daily-goals issue scoped the run, daily_goals.json and lookups.json, an ordered log
+of every extra issue lookup. It is refused with a replay flag, on a non-empty DIR, and when --out is DIR or
+lies inside it. The capture is published in one rename, so a folder that appears after the preflight is kept,
+not overwritten. Replay a scoped run with --lookups-json when lookups.json holds entries: each logged row is
+handed back at the step that asked for it, and a log that is out of step or has unused entries is refused.
+The command is in replay.json.
 Read-only on the repository and GitHub: writes nothing except --out and --save-inputs.
 """
 from __future__ import annotations
@@ -49,8 +51,10 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -422,6 +426,9 @@ def main() -> int:
         capture = Path(args.save_inputs).resolve()
         if capture.exists() and (not capture.is_dir() or any(capture.iterdir())):
             sys.exit(f"build_queue: --save-inputs {capture} is not a new or empty folder")
+        partial = capture.with_name(capture.name + ".partial")
+        if partial.exists():
+            sys.exit(f"build_queue: {partial} is in the way; remove it and retry")
         if args.out:
             out_path = Path(args.out).resolve()
             if out_path == capture or capture in out_path.parents:
@@ -435,7 +442,8 @@ def main() -> int:
 
     def _view(num: int, step: str):
         if args.lookups_json:
-            if not lookups or lookups[0].get("number") != num:
+            head = lookups[0] if lookups else None
+            if not head or head.get("step") != step or head.get("number") != num:
                 sys.exit(f"build_queue: the lookup log is out of step at {step} #{num} (--lookups-json)")
             return lookups.pop(0).get("row")
         row = _gh_view_issue(num, root)
@@ -598,9 +606,17 @@ def main() -> int:
         if dg_obj is not None:
             save["daily_goals.json"] = dg_obj
             save["lookups.json"] = log
-        capture.mkdir(parents=True, exist_ok=True)
+        partial.mkdir(parents=True)   # exclusive: fails if a stale partial folder is there
         for name, obj in save.items():
-            (capture / name).write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n")
+            with open(partial / name, "x") as handle:
+                handle.write(json.dumps(obj, indent=1, sort_keys=True) + "\n")
+        try:
+            os.rename(partial, capture)   # one publish; a folder that appeared since the preflight is not overwritten
+        except OSError:
+            shutil.rmtree(partial, ignore_errors=True)
+            sys.exit(f"build_queue: --save-inputs {capture} was taken after the preflight; the first capture is kept")
+    if lookups:
+        sys.exit(f"build_queue: the lookup log has {len(lookups)} unused entries (--lookups-json)")
     text = render(args, prb, issb, pr_needs + issue_needs, skipped, folded_map)
     if args.out:
         Path(args.out).write_text(text)
