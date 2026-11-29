@@ -24,8 +24,13 @@ use the resolved collection root and a source outside the collection. Preview fi
 python3 -B "$ROOT/intake.py" --root "$ROOT" update NAME --source /verified/source/skill
 ```
 
-When source and deployed snapshot digests match but the recorded source or digest is
-stale/missing, the preview reports `will RECORD source` and `"receipt_only": true`.
+Existing skill records must contain a valid 64-hex digest; `load()` rejects a
+missing or malformed digest with `Invalid skill receipt` before update runs. Report
+that refusal rather than attempting receipt-only repair.
+
+When source and deployed snapshot digests match but the recorded source is missing
+or different, the valid recorded digest is stale, or the whole skill record is
+absent, the preview reports `will RECORD source` and `"receipt_only": true`.
 Apply that reviewed operation by adding `--apply` before `update`. It uses the existing
 transaction writer to record provenance without copying or backing up the payload or
 attempting a Pulse commit. Re-run the preview: it should report `Unchanged`. Finish
