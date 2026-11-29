@@ -1,0 +1,79 @@
+---
+gh_issue: 1272
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1272
+title: T3 native rename spike
+status: Planning — independent plan QA pending
+created: 2026-11-29
+updated: 2026-11-29
+owner: Codex
+goal: Prove a reusable Task Sync planner against synthetic T3 sidebar and native rename semantics.
+doc_type: project
+effort: 2
+complexity: 2
+risk: 2
+phases: 3
+---
+# T3 native rename spike
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Existing issue reopened; native rename selected; grounded recon completed; separate horizontal-history idea filed as #1704. | Verify requested Agy Neon 4 high QA / Terra medium builder, obtain plan QA approval, then execute Phase 0 only. |
+
+## Table of contents
+1. [Phase 0 — reusable technical spike](#phase-0--reusable-technical-spike)
+2. [Phase 1 — native integration refinement](#phase-1--native-integration-refinement)
+3. [Phase 2 — dogfood and conformance](#phase-2--dogfood-and-conformance)
+
+## Requirement and smallest viable bet
+Outcome: safely preview and verify date-prefixed existing T3 thread titles using T3's built-in rename command, without direct SQLite writes.
+The operator explicitly requested a mock sidebar harness. Build a small synthetic native-tool fixture and reuse the existing task-sync core, rather than reproducing T3's orchestrator or starting a real server. Phase 0 proves our consumer's assumptions against the mock; it does not establish real UI or native-server conformance.
+Reversibility: Easy for fixture/planner code; live renames have persistent timestamp/generation effects and are excluded from Phase 0. No new source of truth.
+
+## Recon
+Forge base: dffac3893fdd5d2c13b0c40800cfeb0292e5fbe0.
+Existing core owns clean_base/local_stamp/report shape in skills/3-weekly/task-sync/scripts/core.py. Existing Codex adapter is a read-only snapshot planner; task_sync.py dispatches adapters and refuses unsupported writes. Extend this pattern, preserve existing adapters.
+T3 source pin 5a6be7105c9981787f064b99473f13fbeb2b4e67:
+- ProjectionStore.ts:3992 canonical reads JSON; :2589 upserts title and JSON together.
+- Orchestrator.ts:5338 native rename sets titleRenamed; :5386 cancels generation; :5389 changes updatedAt.
+- EventSink.ts:526–539 persists then publishes; shellReducer.ts:234–270 consumes sequence deltas.
+- threadSort.ts:41–59 display activity includes user and run timestamps. Do not use metadata updatedAt to manufacture fresh work.
+- threadMetadataMcp.ts:46–57 has stable clientRequestId, no atomic expected-title CAS.
+Full prior research is attached in the issue and retained in TESTS-RESULTS provenance before citing it as implementation evidence.
+Prior-art scan returned unrelated merged fixes #1318/#1430/#1421; inspected scopes concern due probes and board_sync, not title rewriting. No delivered T3 rewriter found. No matching task-sync lesson cue found.
+
+## Rating and recurrence
+Proposed 65/35/50/70 (priority/severity/appeal/cheapness), to be read back from PRS before plan QA.
+Priority reflects explicit requested spike; severity is historical recall friction, not crash/corruption; appeal neutral. Cheapness assumes a bounded stdlib prototype and shared core reuse. Search window Nov 15–29 versus Nov 1–14 returned no established recurring rename defect; unrelated board_sync/factory issues do not count as incidents. Trend unknown. No operator score override.
+
+## Phase 0 — reusable technical spike
+Implementation target: existing task-sync skill, not t3code-fork. Terra medium builds after Agy Neon 4 high approves the plan.
+1. Add a small reusable T3 snapshot planner beside the existing adapters, sharing clean_base(max_length=None), local date formatting and report schema. Use explicit timezone and fixed captured_at/current clock for deterministic preview. Include environment + thread identity, original title and actual activity in each proposal. Preserve base wording; skip self, archived/deleted, unsupported/missing activity; reject malformed/duplicate/truncated inventory rather than hiding it as success. Successful empty inventory is explicit no-op, failed inventory is error. → expect proposals are inspectable and no write occurs.
+2. Add a narrow mock native transport/sidebar-state fixture, with synthetic rows and read/list/rename operations shaped after built-in tool inputs; include stable request identities, sequenced sidebar updates and a minimal visible sidebar representation (plain rendered rows/HTML fixture is sufficient; no React replica). Inject transport so Phase 1 can reuse planner/application orchestration without replacing business logic. Do not pretend mock validation implements actual T3 access checks or locking. → expect rename/readback through mock changes the mock sidebar label, not just a call counter.
+3. Exercise dry-run, successful rename/readback, rerun idempotence, same-operation retry, a manual title change before recheck, stale activity/date selection, self exclusion, missing/malformed inventory, empty success, long/unicode/HTML-looking titles, and local midnight/DST date handling. Model the no-CAS race honestly: a change between recheck and mutation can still lose; do not report atomic protection. Retain old/new receipts privately for real data later; fixtures are synthetic. → expect repeat run makes zero proposals, unsafe preconditions make zero calls, a controlled broken update fails observable sidebar/readback acceptance.
+4. Record commands, nonempty outputs, falsifier/red results and limits as manual checks under TESTS-RESULTS/2026-11-29+GH-1272/ with provenance.jsonl. Reuse existing functional battery format; no new test suite, validate registry entry, gate/runner machinery, fuzzing or framework. → expect main path and adjacent rerun pass with witnessed negative control.
+5. Write spike findings back here, refine Phase 1/2 and identify reusable code. Run Agy Neon 4 high final QA, fix bounded findings, qualify final revision under Forge policy, publish one PR to development. → expect reviewed Phase 0 plus explicit later-phase handoff.
+
+### Phase 0 QA gate
+Native-only mutation design; real core reused; mock sidebar consumer actually changes; repeated preview/application stable; malformed/stale input cannot create calls; no live I/O/scheduler/SQL; Phase 1/2 updated from findings. Source contract conformance and actual UI effects remain unverified until Phase 1/2. Independent plan and final QA required; deterministic checks do not replace them.
+
+## Phase 1 — native integration refinement
+After Phase 0 findings and separate selection: confirm deployed T3 version and native list/read pagination/activity contract; refine reusable snapshot adapter/application boundary for bounded manual use of t3_thread_update. Re-read title/activity before each rename; stable per-operation clientRequestId. Do not claim no-CAS race solved. If strict protection is required, propose native contract precondition separately. No bulk rename or scheduler authorized by Phase 0.
+QA gate: one explicitly selected disposable native thread rename/readback and conditional wording undo, with version-specific semantics and main/adjacent evidence. Undo cannot restore updatedAt/titleRenamed/generation state.
+
+## Phase 2 — dogfood and conformance
+After Phase 1 qualification: bounded real-client web/desktop/mobile checks, source contract conformance and scoped review/dogfood findings. Validate last-activity semantics, retention/pagination limits and manual title coexistence. Reuse existing native scheduler only after verified manual operation and explicit operational selection.
+QA gate: distinguish synthetic, source-backed and real-client evidence; no invented coverage. The current spike is not long-horizon marathon proof.
+
+## Non-goals and rollback
+No direct SQLite writer, live title mutation, app server, new daemon/scheduler, pins/groups, T3 fork feature, provider implementation, Flightdeck changes or horizontal app build.
+Disable/remove the opt-in spike/planner to undo Phase 0; synthetic artifacts affect no app state. Phase 1 conditional native undo restores wording only.
+
+## Open technical decisions for QA
+Can native inventory supply actual activity without extra reads? Phase 0 may choose a normalized synthetic input, but must not call that exact native output. Is a second live read enough for the operator's eventual concurrency envelope? No-CAS remains explicit. Does the mock exercise observable labels rather than validating itself? Check input/output separately.
+
+## Related intake
+Standalone horizontal-history companion: https://github.com/HiQS-Labs/XYZ-forge/issues/1704
+Flightdeck prior art: https://github.com/HiQS-Labs/XYZ-forge/issues/494
+
