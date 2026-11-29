@@ -2876,6 +2876,7 @@ def main():
 
         with ReconcilerLock(lock_file):
             reconciled_issues = set()
+            confirmed_missing_issues = set()
             repo_slug = github_slug_from_origin(repo_root)  # GH-429: URL-form closers, this repo only
             metadata = {}
             # GH-684: landings named on the command line (or manifest) fail closed as before; only the
@@ -2959,7 +2960,7 @@ def main():
                 # PRs least likely to be scrutinized: ones with no linked issue at all.
                 if args.require_receipts:
                     check_provenance_receipts(repo_root, pr_meta)
-                reconciled_issues.update(linked_issues)
+                reconciled_issues.update(set(linked_issues) - confirmed_missing_issues)
                 log(f"  {landing} closes {linked_issues}; references {mentioned_issues}")
                 # GH-271: mentions never act on their own. --force-promote is the one
                 # explicit operator override that widens the action set past closers.
@@ -2976,6 +2977,7 @@ def main():
                         continue
                     issue_state = fetch_issue_state(repo_root, issue_num, offline_manifest)
                     if issue_state == "NOT_FOUND":
+                        confirmed_missing_issues.add(issue_num)
                         reconciled_issues.discard(issue_num)
                         continue
                     doc_path = find_active_doc_for_issue(repo_root, issue_num)
