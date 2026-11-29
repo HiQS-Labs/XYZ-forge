@@ -2,7 +2,7 @@
 gh_issue: 1684
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1684
 title: "jog run --dry-run skips hold_refusal and stale_evidence_refusal, so its readiness output is misleading"
-status: "captured 2026-11-29"
+status: Active
 created: 2026-11-29
 updated: 2026-11-29
 owner: Conveyor preparation (Flywheel Run C; ledger #1695)
