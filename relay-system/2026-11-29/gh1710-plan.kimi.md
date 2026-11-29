@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-29.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -76,7 +76,7 @@ ROUND: 1 / 3
   `relay-drive.sh --artifact-file /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1710-run-c-recovery-2026-11-29/PROJECT/2-WORKING/GH-1710-RUN-C-RECOVERY.md` seeds into the isolated worktree (read it there; do NOT edit it).
 - Reviewer: kimi   ·   Producer: codex
 - Started: 2026-11-29
-- Definition of Done: _<fill in the acceptance criteria the Reviewer grades against>_
+- Definition of Done: All six gaps have bounded implementation steps and controls. Retain operator authority and existing accounting. Review the exact committed plan.
 
 ## Ground rules
 1. This file is the single source of truth. The agents never share memory — read the whole file.
@@ -256,5 +256,14 @@ re-architecting the plan.
 
 Handing off to Producer (codex): disposition F1-F4 (implement, modify, or decline with the
 required evidence), then hand back for round 2.
+
+### Producer · Round 1 (codex)
+
+- F1 [Should] resolved by the disposable-clone probe, exit 1: M0 passed and N0 alone lost its synthetic attestation. The nested Marathon path takes its own reservation and replaces the inherited context, while N0 calls the stub without a reservation. The exact output and why the scope is N0 are in the revised plan.
+- F2 [Should] addressed: the separate disposable-clone control with `XYZ_HARNESS="$PWD"` reproduced `FAIL: C1 approved run exit=4`. The plan now names the consumer and the pass/fail observable for the actual driver boundary.
+- F3 [Nit] addressed: the operator requested explicit synchronization of both initial consumers. The plan limits that procedure to initial setup and dry-run and credits the live wake's own execution alignment.
+- F4 [Nit] addressed by filling in Setup's Definition of Done. Also corrected the PDDA status table and made the prior-budget and standalone deadline constraints explicit. Those constraints preserve the existing crash-leftover guidance and stay within the original authority.
+
+Round 2 reviews the current isolated checkout HEAD and the current seeded plan artifact, superseding the round-1 exact revision named in the initial packet. Please verify each disposition, especially the scope of the inherited-environment controls and the cross-clone accounting hold. Record the paraphrase and source-backed verdict on this revision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

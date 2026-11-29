@@ -16,12 +16,10 @@ phases: 1
 
 ## Status
 
-| Step | Status |
+| What was just completed | What's next |
 | --- | --- |
-| Intake and recon | Complete |
-| Plan QA | Pending |
-| Implementation and focused verification | Pending |
-| Final QA and publication | Pending |
+| Intake, rating and initial review completed | Verify the revised plan with Kimi K3 |
+| Reproduced the adapter failures on the integration base | Implement after plan approval |
 
 ## Scope and decision
 
@@ -61,15 +59,31 @@ existing helpers but review and full-gate cost.
 | --- | --- | --- |
 | 1 | Kickstart §6 Step 1 omits the run clone, which pushes in Step 3.3. | Walk Steps 1 and 3.3 together; the run clone installs and verifies the normal hook before its push. |
 | 2 | `build_queue.py` uses docs/bug labels and filename signals; the daily-goals link alone is insufficient. | An otherwise unclassified, operator-confirmed bug is admitted after applying the canonical bug label and rerunning queue construction before admission. An unclassified target with no such decision stays out. Preserve resume semantics. |
-| 3 | Step 4 consumes locally prepared clones after Step 3.3 publishes new development. | Both clean development clones fast-forward along the documented path before Step 4 or its dry-run. Divergence halts instead of overwriting state. |
+| 3 | Step 4 consumes locally prepared clones after Step 3.3 publishes new development. | Both clean development clones fast-forward after the admission push for initial setup and dry-run. Document existing execution alignment during the live supervised wake. A divergent clone holds. |
 | 4 | KS-07 in §1 already states the hard-limit rule. §6 Step 7 is the operational entry point. | A host with a 600s kill uses native detached completion that survives the cap, or Transition 3 if the capability is absent. No sleep loop or timer treated as a completion event. |
 | 5 | `releases_app.py` dispatches to `jog_retry_build` in `jog_run.py`. Supervised recovery inspects pending/running rows, requires target/receipt identity, and parks a lost result. Plain retry only requeues. Standalone retry-build skips alignment/promotion; `run_marathon_phase` derives a fresh Tick token only when a prior receipt names one. | Explicit retry-build pins the selected disposable root, aligns it, checks holds/staleness, uses existing promotion and dispatch helpers, and names a fresh token in the same phase when no prior receipt exists. A pre-existing done token and its lane count survive. Dirty, ambiguous or held state still refuses. Ordinary wake recovery replays an approved result or parks; it does not auto-fire. |
-| 6 | `marathon_drive.py` uses `GATE_SCRUBBED_ENV` mirrored in `gate_env.py`. `validate.sh` admits with the original attempt context before unsetting it for suite children. A directly run Jog adapter suite can inherit lane context into its N0 receipt fixture, where `attest-stub.sh` reads it as the fixture's own attempt. | Scrub `XYZ_HARNESS` in the pre-advance registry/literal. Clear outer `XYZ_ATTEMPT_CONTEXT` at the affected standalone N0 fixture boundary, where a synthetic attestation has no reservation. Preserve the PASS context at standard gate admission and real nested lane attestations. Show inherited-environment failure on the base and success after the fix. |
+| 6 | `marathon_drive.py` uses `GATE_SCRUBBED_ENV` mirrored in `gate_env.py`. `validate.sh` admits with the original attempt context before unsetting it for suite children. A directly run Jog adapter suite can inherit lane context into its N0 receipt fixture, where `attest-stub.sh` reads it as the fixture's own attempt. | Scrub `XYZ_HARNESS` in the pre-advance registry/literal. Clear outer `XYZ_ATTEMPT_CONTEXT` at the affected standalone N0 fixture boundary, where a synthetic attestation has no reservation. Preserve the PASS context at standard gate admission and real nested lane attestations. Reproduce C1 with inherited outer harness selection and N0 with an unreserved outer lane context. Show both pass after isolating their inputs. |
 
 The graph for the maintained checkout was used to find symbols (generation 2026-11-29T05:15:28Z).
 It indexes an older worktree head. Exact pinned source was read for runtime claims, including
 the adapter's flagged partial range. This is task-directed recon. Lock internals and wholesale
 environment export inventory are separate work.
+
+## Baseline evidence for plan review
+
+Pinned integration base, disposable full clone with unchanged identity bracket:
+
+- `XYZ_ATTEMPT_CONTEXT='{"kind":"lane"}' bash test/gh280-jog-marathon-adapter.sh` exited 1.
+  M0 passed and N0 failed to produce its synthetic attestation. The nested Marathon path
+  reserves and exports its own lane context, superseding the ambient input; the standalone
+  N0 call has no reservation. Scope the fixture change to N0.
+- `XYZ_HARNESS="$PWD" bash test/gh280-jog-marathon-adapter.sh` reproduced the Run C C1
+  failure on the base (`FAIL: C1 approved run exit=4`). The root-installed fixture uses
+  the canonical `harness_home()` default, which prefers a valid ambient root over its own
+  non-vendored location. The post-change control will pass that same parent value through
+  the driver's actual scrub boundary and re-run the fixture with that resulting environment.
+- An otherwise unclassified #1685 fixture, with the issue ID in the daily-goals selection,
+  landed in Needs-operator. Adding the `bug` label admitted that same issue to bucket E.
 
 ## Ordered implementation
 
@@ -82,7 +96,11 @@ environment export inventory are separate work.
    retry-build while holding its existing primary supervisor lock. Apply alignment before
    hold/staleness admission; promotion after lease and before preflight, with the same
    refusal projection as ordinary Jog. Preserve the explicit target requirement and the
-   documented fresh-clone recovery for crash leftovers. In `run_marathon_phase` derive the
+   documented preservation of crash leftovers. The attempt store lives in the execution harness
+   root. Verify that recovery stays within the prior budget. If a replacement target cannot prove
+   the earlier consumption, hold for the operator. No new cross-clone accounting or ownership
+   protocol. Standalone retry-build does not enforce the supervised absolute deadline itself,
+   so describe it as an explicit decision only when that boundary can still be enforced. In `run_marathon_phase` derive the
    receiptless retry token from the effective phase/default token and the persisted execution
    sequence, without altering the phase/lane attempt key or rewriting historical records.
    Check the named root and execution identity, live ownership refusal, and the repeated
