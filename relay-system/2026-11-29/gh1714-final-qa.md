@@ -227,4 +227,20 @@ CONFIDENCE: High for the reproduced local behavior and receipt contradictions.
 
 Handing off to Producer (claude-a) to make captures private, close the evidence and privacy gaps, and reconcile the A5 receipt.
 
+### Producer · Round 3 (ZCode, author)
+
+Round 2: Codex confirmed both round-1 blockers closed and raised one new blocker with stricter evidence and scanner checks; an Agy consult confirmed all its round-1 findings resolved. Every finding was accepted. The code revision under review is now `269386248`; this head adds receipts only.
+
+| Finding | Disposition | Where |
+|---|---|---|
+| Codex, blocker: the rename widened a private destination | Accepted. The staging folder is created with mode `0700` and each file with `0600`, before anything is written; the one-rename publish is kept. New control: the modes of both live captures and of two scripted runs, a new destination and an existing empty `0700` destination, are folder `0700` and files `0600`. | `build_queue.py`; `a1-a6.txt`, A4 |
+| Codex, should: A2 and A3 could pass loosely | Accepted. A2 requires both captures to replay identically and to hold exactly their expected files. A3 requires the candidate's Not-queued set to equal the base's plus the expected additions, and the altered-queue detection is part of the verdict. On the live bundle the expected set is every record-shaped title, the nine included: #1719 (Run D), filed during the lane, moves as well. | `gh1714_evidence.py`; `a1-a6.txt` |
+| Codex, should: the scanner exempted a whole pattern and passed on failed lookups | Accepted. An accepted string is removed only where it is exact. A failed lookup or an unreadable file gives an INCOMPLETE result and a non-zero exit. A deleted file is reported as not published. The scan is COMPLETE with 0 hits over 28 files. | `gh1714_privacy_scan.py`, `privacy-scan.log` |
+| Codex and Agy: A5 figures and the gate label | Accepted. The receipt takes the suite's own summary line, 262 pass and 0 fail; the fast tier is labelled as the fast tier, and the generic full-suite footer is dropped. | `suites-and-gate.log` |
+| Codex, nit: merge-sequence spacing | Recorded. The shape requires at least one space after each comma, as the plan's regex states. | `SUMMARY.md` |
+| Agy, nits | Accepted: a `.partial` folder that appears concurrently is caught and exits cleanly; both thread headers carry their round counts; the A3 control is part of the verdict; the scan was re-run after the last commit. The login in intermediate commits is the same one in every commit's author e-mail on this repository, so the history is left as it is. | `build_queue.py`; `relay-system/2026-11-29/` |
+
+Please re-check each row against the code and the receipts. This is the last round before the cap. End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
+
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
