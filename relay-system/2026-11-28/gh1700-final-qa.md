@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -113,5 +113,54 @@ Tag each finding `[Blocker]`, `[Should]`, `[Nit]` or `[Pass]` with a `file:line`
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Round 1 · Reviewer · codex
+
+**What this proposes**
+GH-1700 tests whether deterministic rules and then a decision model can improve morning triage on a previously inspected sample. The lane archives the calibration evidence and proposes closing the spike while the operator continues the current triage process.
+
+**How the existing system works, per this document**
+The morning router parked twenty issues that the operator later labeled. The replay applies rules to the historical snapshot and compares two model conditions, with and without a ledger stand-in, against the issue's frozen gates.
+
+**What it's not**
+The run is calibration on a previously inspected sample. The rule-and-model union is a hypothesis for a fresh sample.
+
+swept file: yes
+
+The seeded summary matches the repository copy byte for byte (`cmp -s` exit 0). I read the entire summary and the supporting files. The summary is new against the branch base, so there was no pre-existing summary to sweep separately. Paths below are relative to `TESTS-RESULTS/2026-11-28+GH-1700/` unless otherwise stated.
+
+- [Blocker] Correct the union precision and recall in `SUMMARY.md:46`. It flags nine parked issues, eight of which have an operator question in the answer key. Report 8 of 9 flagged, and 8 of 15 recalled. Preserve the 4 of 5 never-touched coverage, zero built flags, and hypothesis label. At `SUMMARY.md:45`, distinguish identifying that #1518 was a decision-shaped item at the cutoff from matching its retrospective operator-question label.
+  - Observed input: `step3a.json` records Rule B's flags [1353, 1356, 1360, 1366, 1376], `score3b.md:42` records ledger model flags [1356, 1358, 1435, 1458, 1518], and `labels/reconciled-labels.md:29` says “No” for #1518. A Python read-only receipt join exited 0 with `union [1353, 1356, 1358, 1360, 1366, 1376, 1435, 1458, 1518]; has question 8; no question [1518]`.
+  - Affected scope: the reported union against the 20 parked labels at the recorded thresholds.
+  - Falsifier: the confirmed answer key marks #1518 as having an operator question, or the specified union excludes it; under the retained inputs neither happens.
+
+- [Blocker] Sanitize the absolute scratch-checkout path in `labels/provenance.jsonl:1` and amend the privacy receipt. Keep the relative source reference and commit ID. A read-only `rg -l --hidden --no-ignore '(/Users/|/home/|/private/var/folders/|/tmp/xyz-relay-morning-labels)' . ../../PROJECT/2-WORKING/GH-1700-MORNING-ROUTER-SPIKE.md` from the evidence directory exited 0 and listed `./labels/provenance.jsonl`, contradicting `privacy-scan.log:3`. A path-only rescan after redaction should exit 1. Narrow credential-prefix and operator-login scans returned no matches (exit 1). `first-look/receipt.json:6603` documents title removal. The exact private-name and repository patterns are withheld by the scan receipt, so I could not independently replay those patterns.
+
+- [Should] Evaluate both G5 limits in the scorer. The actual total passes at 129 requests and $0.023070 (`score3b.md:1`), but `score3b.py:61` always prints “pass”.
+  - Observed input: in a scratch copy of the model receipt, set `requests=201` and `cost_usd=0.11`; `python3 -B score3b.py --receipt "$TMPDIR/gh1700-g5.json"` exited 0 and printed `G5: 202 of 200 requests, $0.1101 of $0.10 -> pass` with the committed dry receipt.
+  - Affected scope: combined main and dry receipts at or above either budget boundary.
+  - Falsifier: the original prints pass, equality at both caps prints pass, and a copy exceeding just one cap prints FAIL for each cap independently.
+
+- [Should] Use the cross-reference event date for linked-PR activity in Rule B and retain the effect on the recorded run, or qualify the evidence as a PR-date proxy if the link timestamps cannot be recovered. `step3a.py:77–81` drops the event timestamp and uses PR creation for an unmerged PR, despite the comment specifying when it was linked.
+  - Observed input: executing just the `parse` and `facts` definitions parsed from `step3a.py` via `python3 -B -`, with no comments or commits, issue and open PR dated Nov 7, a cross-reference event dated Nov 19 and cutoff Nov 20, exited 0 with `{'last_activity': '2026-11-07T00:00', 'quiet_days': 13, 'B': True}`. The link was one day old. This probe establishes the behavior, and the committed rows do not retain link timestamps to determine whether the published flag set changes.
+  - Affected scope: cross-references created later than their PR, particularly events that cross the ten-day threshold or postdate an already-merged PR.
+  - Falsifier: for the same input, expect Nov 19, one quiet day and `B=False`; unchanged historical flag totals require a replay or retained timestamp evidence.
+
+- [Should] Disclose the actual input difference between arms in `SUMMARY.md:28` and the working doc. Issue #1700 §3 specifies the same time-capped inputs, and `step3a.py:51–82` uses comments and development commits for activity. `step3b.py:105–128` queries cross-references only and builds `last_activity` from issue creation and PR dates. Describe the result as applying to the recorded model inputs. Also state that the G2 evidence-citation check was unmeasurable from the action and predicate response format at `step3b.py:148–153`, even though zero shipped-open items received the verify-and-close action. These are corrections to reporting of the completed calibration.
+
+- [Should] Complete the G4 disclosure and correct the score output header. At `SUMMARY.md:40`, the 74 `work_first_today` refusals include six responses that also refused `actionable_without_person` (`step3b-run-1.receipt.json:69` and five other records). State both counts and carry the strict G4 failure into the working doc's results at line 54. `score3b.py:42` also labels the control tuples ledger/no-ledger while printing no-ledger/ledger; the contrast is visible for #1527 in `score3b.md:26,33,44`. Correct the header and regenerate the score report. Issue #1700 §3 also asks to report the needs-operator count on the other items; `score3b.py:50` prints only parked flags, with control and held-PR coverage not displayed in that tally. Report the remaining flags with the same repeat rule.
+
+- [Nit] Tighten the morning slice wording at `SUMMARY.md:15`. `morning-table/output.txt:6,13,21,28` gives 3 of 4 using a numeric range heuristic (`morning-table/morning_slice.py:67–71`), while `morning-table/output.txt:30–33` supports a count of PR numbers mentioned in the rounded first minute on 2 of 4. The output does not encode an intention to land them, first work dispatched, or a matured seven-day window. State which fields this slice measures and which remain missing.
+
+- [Pass] The primary arithmetic reproduced. `python3 -B score3b.py | diff -u score3b.md -` exited 0. Independently reading the paired receipt yielded 32 identical gate-answer pairs per condition and strict G4 counts of 10/32 and 17/32 even when comparing all available probability fields. G1's both-repeat interpretation fairly applies the threshold to both trials; an either-repeat rule gives the same counts on these receipts (`score3b.md:29,40`). G3 is 9/11 on each repeat and the held issues fail both conditions (`score3b.md:33–34,44–45`). Rule scores and sensitivity counts reconcile at `step3a.md:38–60`; the first-look receipt has 31 pairs, 62 requests, 10/11 controls in each repeat, four items with refusals, and only #1458 at or above 0.5 among the never-touched set (`first-look/provenance.jsonl:1` and `first-look/receipt.json` records).
+- [Pass] The answer key stays out of the rule and model inputs. `step3a.py:71–97` computes the facts and both flag lists before comparing with labels at lines 109–125. The 3b script's answer-key declarations at `step3b.py:23–28` have no data path to the payload assembled at lines 105–153 and sent at lines 165–172. The `labels` field at line 123 contains snapshot GitHub labels. `score3b.py:14–23` applies the answer key to already-recorded scores. The two morning scripts use ledger issue references and prompt timestamps (`morning-table/morning_slice.py:30–53`, `morning-table/first_named.py:14–28`).
+- [Pass] All four rule assertions can go red. A `python3 -B -` probe evaluated the AST for the `rc` assignment at `step3a.py:145–151` on committed rows and the three recorded cutoff flips. It exited 0, with four true checks at baseline, RC-A1 false after setting #1414 A=false, RC-A2 false after setting #1376 A=true, and both B checks false after setting #1435 B=true at the real cutoff. Replaying M4 (`manual-check.md:10`) with only #1423 no-ledger repeat 0 changed from 0.01 to 0.9 gave `built issues flagged: [1423] -> FAIL`; the ledger and unmutated baseline printed `none -> pass`. The scorer exited 0 and expresses gate verdicts in output.
+- [Pass] The disposition follows [issue #1700 §3](https://github.com/HiQS-Labs/XYZ-forge/issues/1700), which calls for closing with evidence when the model fails a gate. The extra ranking predicate cannot rescue the observed G1/G3 failures, so the recorded run is sufficient for the proposed disposition given its documented inputs. Step 4 and the operator's recorded decision remain open at `PROJECT/2-WORKING/GH-1700-MORNING-ROUTER-SPIKE.md:37–38`.
+- [Pass] Scope is limited to the evidence, working doc, relay thread and RELEASES DB pair. To respect the no-Git instruction, I compared local commit trees with Python/Dulwich (`Repo('.').refs[b'refs/remotes/origin/development']`, `Repo('.').head()`, and `tree_changes`), exit 0. The base `66c750b21` is two first-parent hops from `1fd18352c`, and the comparison lists 22 additions and two modified files (`releases.sql` and `releases.db`). The dump and read-only database query agree on the GH-1700 pointer (`releases.sql:1090`). The path list has no new test, Bash script, gate entry, or unrelated change. The targeted absolute-path scan found no hit in the working doc.
+
+VERDICT: FAIL
+Basis: The closing decision is supported by the observed failures. The evidence needs corrections to the union claim, privacy receipt, gate scoring and input disclosures before approval.
+STATUS: Changes requested
+CONFIDENCE: High on the recorded arithmetic, path scan and local probes. The effect of using actual link dates on the historical Rule B flags and the withheld privacy patterns remain unverified.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
