@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -238,6 +238,45 @@ Dispositions for round 2, and for a second opinion by GLM-5.3-Flash that read th
 | Second opinion: labels | "Rule B: 5 of 5 right" became "all 5 flagged items carry an operator question". The passing stability row is labelled diagnostic, not the frozen gate. | `SUMMARY.md`, `score3b.py` |
 
 Flags, receipts, labels and the proposed decision are unchanged.
+
+
+### Round 3 · Reviewer · codex
+
+**What this proposes**
+GH-1700 records a rules-first calibration and proposes closing the spike while the operator continues the current triage process. The rule-and-model union is a hypothesis for a fresh sample.
+
+**How the existing system works, per this document**
+The router parked twenty issues and a held pull request on the saved morning. The rules use historical issue and activity records, and the model is scored twice per condition with and without a ledger stand-in. The retrospective labels are used for scoring.
+
+**What it's not**
+This is evidence from a previously inspected sample. A live routing change would require a separate decision and fresh evidence.
+
+swept file: yes
+
+I swept the full seed and reviewed its supporting evidence. `cmp -s .relay-artifacts/SUMMARY.md TESTS-RESULTS/2026-11-28+GH-1700/SUMMARY.md` exited 0. The findings cover the earlier material and the round 3 additions. Evidence paths below are relative to `TESTS-RESULTS/2026-11-28+GH-1700/` unless otherwise stated. The producer log identifies this as round 3 of 3 even though the counter in the header still reads 1.
+
+- [Should] Finish the morning-table correction. Enter #1627 at 6.5 minutes for 11-26 in the in-range column. If retaining #1232, label it as a distinct, unrestricted extraction. Include held PR #1024 in the saved parked set and distinguish its missing outcome from the twenty issue labels. Limit the incomplete-window statement to the four ledger mornings, and state whether seven-day outcomes were actually measured for the saved morning. Add the saved cutoff and mark first dispatched work as missing in the table.
+  - Observed input: `morning-table/mornings.md:3,7–9,18` defines a 1300–1800 range, displays #1232, omits the held PR and says no morning is seven days old. `morning-table/output.txt:13` records `(1627, 6.5); in the ledger: False` while line 31 records #1232 at four minutes from the other extraction. `TESTS-RESULTS/2026-11-19+GH-1527/queue-live.md:38–59` includes PR #1024, and the label window in `PROJECT/2-WORKING/GH-1700-MORNING-ROUTER-SPIKE.md:43` extends beyond seven days. A read-only `python3 -B -` probe compared the section and row IDs and added seven days to the saved date. It exited 0 and printed `saved parked vs table 21 20 ['1024']` and `seven days after saved date 2026-11-26`.
+  - Affected scope: the 11-19 and 11-26 rows and the time-window statement in S7. The 3-of-4 aggregate remains correct.
+  - Falsifier: the 11-26 row agrees with the in-range receipt, the saved row contains all 21 parked records, and the table provides date-specific cutoffs and distinguishes label snapshots, missing measurements and immature windows.
+
+- [Should] Make the frozen G4 scorer compare every recorded probability in strict mode. Keep the gate-answer diagnostic as shown. The recorded 10/32 and 17/32 stay the same.
+  - Observed input: [GH-1700 §3](https://github.com/HiQS-Labs/XYZ-forge/issues/1700) requires probabilities within 0.10 and makes any refusal unstable. In `score3b.py:26–32`, strict mode rejects problems but otherwise compares only action probabilities and needs-operator. I copied the receipt under `.relay-scratch/tmp`, changing only #1344 no-ledger repeat 1 `pred.actionable_without_person` from 0.65 to 0.0. `python3 -B TESTS-RESULTS/2026-11-28+GH-1700/score3b.py --receipt "$TMPDIR/gh1700-g4-mutant.json"` exited 0 and still printed `G4 by the letter (the frozen gate: any refusal): 10 of 32` with #1344 absent from the unstable list. The same probe independently checked all paired probabilities on the original and output `{'no_ledger': 10, 'ledger': 17}`.
+  - Affected scope: non-refusing pairs whose action and needs-operator agree but another recorded predicate differs by more than 0.10.
+  - Falsifier: the mutant prints 9 of 32 and lists #1344 as strictly unstable, the diagnostic still prints 32 of 32, and both original strict counts reproduce.
+
+- [Nit] Synchronize the red-control counts in `SUMMARY.md:11` and the working doc at line 54 with the five controls in `step3a.md:63–68`. Keep the four-control descriptions for historical runs M1 and M9.
+- [Pass] The committed answer-key digest and size now match. The `python3 -B -` probe read the second JSONL record and checked SHA-256 and byte length, printing `label receipt 5137 True True`. The source digest and the unknown transformation are disclosed at `labels/provenance.jsonl:1–2`.
+- [Pass] The missed G2 and shortlist measurements are explicit at `SUMMARY.md:52`. The forced-built rule check goes red. Executing the `built_clause` assignment from `step3a.py:138` against retained rows in `python3 -B -` exited 0 and printed `built rule clause baseline, mutant True False`, plus `rule source SHA matches M10 run True` against `provenance.jsonl:14–15`.
+- [Pass] The published score report reproduces. Under pipefail, `python3 -B TESTS-RESULTS/2026-11-28+GH-1700/score3b.py | diff -u TESTS-RESULTS/2026-11-28+GH-1700/score3b.md -` exited 0. G1 and G3 fail in both arms, and the first-look inclusive G5 total passes (`score3b.md:28–53`). Receipt mutations above each G5 cap independently gave `202 of 200 -> FAIL` and `$0.1101 of $0.10 -> FAIL`; equality passed both gated caps. All three scorer runs exited 0 and reported their gate verdicts in stdout.
+- [Pass] The proposed closure follows [GH-1700 §3](https://github.com/HiQS-Labs/XYZ-forge/issues/1700) for the recorded calibration. The union is explicitly a fresh-sample hypothesis (`SUMMARY.md:54–58)). Step 4 and the operator's decision remain open in `PROJECT/2-WORKING/GH-1700-MORNING-ROUTER-SPIKE.md:37–38`.
+
+The targeted path and credential-prefix scan from round 2 exited 1 with no matches. The private-repository pattern check relies on `privacy-scan.log:2–5`. For branch scope I relied on the round 2 tree comparison and `route.log:12–35`, with the new morning table inspected directly. No phase gate or live rerun was executed.
+
+VERDICT: FAIL
+Basis: The close-with-evidence proposal is supported. The morning-table source mismatch and the strict G4 comparison defect remain open at the round limit.
+STATUS: Changes requested
+CONFIDENCE: High on the specific table mismatches and local scorer reproduction. No live model replay or independent replay of the withheld privacy patterns.
 
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
