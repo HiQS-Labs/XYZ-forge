@@ -1,6 +1,5 @@
-== route for the branch's own diff against origin/development, as the pre-push hook feeds it
+== path inventory: the branch against origin/development
 LESSONS-LEARNED.md
-PROJECT/2-WORKING/GH-1700-MORNING-ROUTER-SPIKE.md
 TESTS-RESULTS/2026-11-28+GH-1700/SUMMARY.md
 TESTS-RESULTS/2026-11-28+GH-1700/first-look/provenance.jsonl
 TESTS-RESULTS/2026-11-28+GH-1700/first-look/receipt.json
@@ -25,8 +24,8 @@ TESTS-RESULTS/2026-11-28+GH-1700/step3b-run-1.receipt.json
 TESTS-RESULTS/2026-11-28+GH-1700/step3b.py
 TESTS-RESULTS/2026-11-28+GH-1700/suites-and-gate.log
 relay-system/2026-11-28/gh1700-final-qa.md
-PROJECT/2-WORKING/GH-1700-MORNING-ROUTER-SPIKE.md
-(staged removal: the working doc)
+
+== route: the same inventory, as the pre-push hook feeds it
 docs_only=false
 pdda_needed=true
 full_required=true
