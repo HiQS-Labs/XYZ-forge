@@ -28,7 +28,7 @@ REV, SOURCE, WORK = sys.argv[1], sys.argv[2], Path(sys.argv[3]).resolve()
 ENV = {**os.environ, "XYZ_WORK_CONNECTORS": "0", "GIT_TERMINAL_PROMPT": "0"}
 WORK_ROWS, HOLD_ROWS = (9001, 9002), (9003, 9004)   # admission order: work first, holds last
 OTHER_ROW = 9005                                      # another session's disjoint queue write
-SENTINEL = 9006                                       # pending row that retry/bump position is measured against
+SENTINEL, SECOND = 9006, 9007                         # pending rows: retry/bump position is measured against them
 RESULTS = []
 
 PRELUDE = """
@@ -148,8 +148,8 @@ WAKE1 = ("jog_acquire_lease(ROOT, 9001, os.getpid())\n"
          "jog_set_status(ROOT, 9002, 'completed')\n"
          "jog_set_status(ROOT, 9003, 'parked', failure_reason='hold: issue status:held')\n"
          "jog_set_status(ROOT, 9004, 'parked', failure_reason='hold: issue Blocked by #1')\n")
-WAKE2 = ("jog_acquire_lease(ROOT, 9001, os.getpid())\n"
-         "jog_set_status(ROOT, 9001, 'parked', failure_reason='second wake park')\n")
+WAKE2 = ("jog_acquire_lease(ROOT, 9007, os.getpid())\n"
+         "jog_set_status(ROOT, 9007, 'failed', failure_reason='second wake fail')\n")
 
 
 def r1():
@@ -181,6 +181,7 @@ def r2(fx):
     # Between wakes the run owner edits the queue: retry (attempts kept), then bump to the head.
     # A pending sentinel makes a lost or no-op bump visible: retry re-queues 9001 behind it, only bump moves it ahead.
     fx.app(fx.primary, "jog", "add", str(SENTINEL))
+    fx.app(fx.primary, "jog", "add", str(SECOND))
     fx.app(fx.primary, "jog", "retry", "9001")
     after_retry = queue(fx.primary / "releases.db")
     fx.app(fx.primary, "jog", "bump", "9001")
@@ -201,12 +202,12 @@ def r2(fx):
     record("R2 adjacent: between-wake retry/bump, moved development, second wake",
            refused_dirty and rc == 0 and "reconciled wake checkpoint onto moved development" in out
            and "published primary checkpoint" in out and got == expect
-           and got["9001"][1:3] == ["parked", 2] and got["9001"][3] == "second wake park"
+           and got["9007"][1:4] == ["failed", 1, "second wake fail"]
            and got["9002"][1:3] == ["completed", 1] and got["9003"][1:3] == ["parked", 0]
            and str(OTHER_ROW) in got and between["9001"][1:3] == ["pending", 1] and between["9001"][0] == 1
            and after_retry["9001"][0] == 2 and after_retry[str(SENTINEL)][0] == 1
            and after_bump["9001"][0] == 1 and after_bump[str(SENTINEL)][0] == 2
-           and got["9001"][0] == 1 and got[str(SENTINEL)][0] == 2
+           and got["9001"][:3] == [1, "pending", 1] and got[str(SENTINEL)][0] == 2
            and fx.check_clean(land),
            uncommitted_between_wake_edit_refused=refused_dirty, refusal=out_dirty[-160:],
            position_9001_after_retry=after_retry["9001"][0], position_9001_after_bump=after_bump["9001"][0],
