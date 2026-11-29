@@ -412,6 +412,31 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
             ["--primary", str(self.primary), "--integration-branch", "main", "--scan-only"], landing_ready=True)
         self.assertEqual(insp.call_args.kwargs.get("integration_branch"), "main")
 
+    def test_standalone_preview_preserves_exclude_and_execute_adds_rule_once(self):
+        # GH-1692: --prs triggers the ignore preflight even in a standalone dry run.
+        subprocess.run(["git", "-C", str(self.primary), "config", "core.excludesFile", os.devnull], check=True)
+        exclude = self.primary / ".git" / "info" / "exclude"
+        exclude.parent.mkdir(exist_ok=True)
+        before = b"*.local"  # Preserve a hand-edited file with no trailing newline.
+        exclude.write_bytes(before)
+        argv = ["--primary", str(self.primary), "--root", str(self.primary), "--standalone", "--prs", "42"]
+        with mock.patch.object(merge_cleanup, "standalone_prerequisites", return_value=([], [])), \
+             mock.patch.object(merge_cleanup, "warn_gh_version_if_needed"), \
+             mock.patch.object(merge_cleanup, "pin_selection", return_value=True), \
+             mock.patch.object(merge_cleanup, "jog_primary_precondition", return_value=None), \
+             mock.patch.object(merge_cleanup, "preflight_warnings", return_value=[]), \
+             mock.patch.object(merge_cleanup, "prune_dangling_skill_symlinks"), \
+             mock.patch.object(merge_cleanup, "log") as log:
+            rc, _, _ = self._run_main(argv, landing_ready=True)
+            self.assertEqual(rc, 0)
+            self.assertEqual(exclude.read_bytes(), before)
+            self.assertTrue(any("would add /.tick/" in call.args[0] for call in log.call_args_list))
+
+            for _ in range(2):
+                rc, _, _ = self._run_main(argv + ["--scan-only", "--execute"], landing_ready=True)
+                self.assertEqual(rc, 0)
+                self.assertEqual(exclude.read_bytes(), before + b"\n/.tick/\n")
+
     def _drive_phase5(self, argv, landing_ready=True, prs=None, fetch_rc=0, verdicts=None,
                       ff_rc=0, final_fetch_rc=0, checkouts=None, refresh_values=None, checks=None, fetch=None):
         """Drive main() through a NONEMPTY Phase 5, capturing the git commands it issues.

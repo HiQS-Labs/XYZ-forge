@@ -1639,10 +1639,12 @@ def default_mode_preflight(primary: Path, integration: str) -> List[str]:
     return out
 
 
-def ensure_tick_ignored(primary: Path) -> Optional[str]:
-    """GH-1662 (T4): None when merge-cleanup's records under `<primary>/.tick/merge-cleanup/` cannot dirty the
-    primary, else why not. Already ignored: nothing is written. Otherwise `/.tick/` is appended to the primary's
-    own git exclude file (local, untracked). Tracked records cannot be hidden by an ignore rule, so they refuse."""
+def ensure_tick_ignored(primary: Path, *, dry_run: bool) -> Optional[str]:
+    """Check that standalone records can be ignored, or return the reason they cannot.
+
+    If a rule is needed, a dry run reports the planned addition and execute appends it
+    to the local Git exclude file. Tracked records always cause a refusal.
+    """
     probe = ".tick/merge-cleanup/"
     tracked = run_git(primary, ["ls-files", ".tick/merge-cleanup"])
     if tracked.returncode != 0:
@@ -1658,6 +1660,9 @@ def ensure_tick_ignored(primary: Path) -> Optional[str]:
     if where.returncode != 0 or not where.stdout.strip():
         return f"cannot resolve the git exclude file: {where.stderr.strip() or 'git failed'}"
     path = Path(primary) / where.stdout.strip()
+    if dry_run:
+        log(f"standalone: would add /.tick/ to {path} so the primary stays clean (local, untracked)")
+        return None
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         existing = path.read_text(encoding="utf-8") if path.exists() else ""
@@ -3072,7 +3077,7 @@ def main():
             log_err("REFUSING to execute: unmet standalone prerequisite(s): " + ", ".join(hard))
             return 2
         if lands or args.execute:
-            why = ensure_tick_ignored(primary_repo)
+            why = ensure_tick_ignored(primary_repo, dry_run=dry_run)
             if why:
                 log_err(f"REFUSING --standalone: {why}")
                 return 2
