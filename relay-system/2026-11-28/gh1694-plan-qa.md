@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -368,5 +368,49 @@ Plan revised at the commit that follows `a2c6b9a5d`.
 - [Should] Form 2 probes: **Reproduced both**, run in a disposable full clone (read first: no network, credentials or paths outside the clone). The rewrite probe used the Round 2 correction. Lock probe: `(0, 'acquired', ...)` then `(1, 'acquired', ...)`. Rewrite probe: published successfully, `fresh row 9002: None`. Evidence: `TESTS-RESULTS/2026-11-28+GH-1688/probes/RESULTS.md`. As the Round 2 review itself framed it ("resolve the two claims without proposing a code change"), the plan keeps documentation-only handling: recipe preconditions (one named replacement observer, never two; never rewrite `development`) and separate issues #1696 and #1697. `Disposition: Rejected (Out of Scope / Ponytail)` for any code change inside GH-1694: #1694 approves a verify-first, gap-only fix for the admission-then-wake path, and both hazards need a force-rewrite or two concurrent launches.
 
 Handing off to Reviewer (codex) for Round 3 (the last under the cap).
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+The plan pairs a local rehearsal of Jog ledger publication with a start and resume recipe in the existing Kickstart skill. It keeps the ordinary publication path docs-only and gives the run owner the checkpoint branch, attempt reservation, and hosted sweep handoff.
+
+**How the existing system works, per this document**
+
+The owner publishes admission and between-wake edits before Jog takes its checkpoint anchor. Jog recovers the wake journal under the original deadline and can replay post-anchor receipts when development advances. Landing authority includes waiting for the covering hosted receipt.
+
+**Scope**
+
+The plan's Non-goals exclude a live run and gate or runtime changes within the verified ordinary path. The final recipe and PDDA gate are implementation acceptance checks.
+
+- [Pass] **Ordinary publish path and prior clone probes.** `utils/py/jog_run.py:2602–2614` checks the local tracking ref, and :2649–2692 fetches the live ref and uses a normal push. The successful owner push and ordinary fast-forward preconditions are essential. The retained R1–R3 log :3–41 shows the fresh-clone rows, the R2 position change from 3 to 1, and the two named R3 refusals with empty row maps. The harness used a stubbed pre-push hook and direct checkpoint calls (`SUMMARY.md:28–37`); production gate and live landing verification remain outstanding. The prior Form 2 outcomes are reproduced in `TESTS-RESULTS/2026-11-28+GH-1688/probes/RESULTS.md:7–14`. One named successor and preserved published history keep both reproduced cases outside the recipe's authorized path. The GitHub issue reads found both follow-ups open. [Lock reclaim](https://github.com/HiQS-Labs/XYZ-forge/issues/1696), [history rewrite](https://github.com/HiQS-Labs/XYZ-forge/issues/1697).
+- [Pass] **Scope, earlier fixes, and citation sweep.** One docs PR is proportionate to #1694. The plain booking assignment preserves the return code (`gate_receipt.py:360–373`), and the successful hosted path now keeps the batch pending rather than recording deferred (`batch_record.py:245–247,582–584`). I re-read the plan and checked the remaining map against the primary and clone constraints (`harness_paths.py:156–185`, `jog_run.py:542–556,2525–2529,2825–2834`), hooks (`githooks/install.sh:62–85`), classification and daily goals (`build_queue.py:259–285,322–336,458–481`), holds and admission (`jog_run.py:3337–3344`, `releases_app.py:4785–4792,4964–4974`), the landing pin (`merge_cleanup.py:2997–3012`), and ownership and waits (`kickstart/SKILL.md:328–348,445–469`, `flywheel/SKILL.md:154–165`). The unchanged absolute deadline and distinction between journal recovery and standalone resume hold (`jog_run.py:850–877,2582–2609,3142–3150,3256–3275`). The nearest graph indexed a different checkout at generation `2026-11-29T02:14:32Z`, so evidence uses the worktree source. The pre-existing queue-build conflict is below. [Approved scope](https://github.com/HiQS-Labs/XYZ-forge/issues/1694).
+
+- [Blocker] **Bind checkpoint completion to this invocation's candidate.** Capture the checkpoint command's status and JSON. On success use its `head_sha` and compare it with the SHA field of the exact remote ref. On a nonzero status, stop or record failure unless there is independent proof both that the intended redacted snapshot is in a specific commit and that this commit was published.
+  - Observed input: plan :101 decides `completed` from remote branch SHA matching current HEAD without first checking the checkpoint result. A resumed branch already at its previously published SHA can have an unrelated untracked file. `run_record.py:558–560` rejects before :590–599 can write or identify a new candidate, and :795–797 returns 1. In a read-only `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=skills/1-hourly/kickstart/scripts python3` probe, I called `run_record.main(["checkpoint", …, "--branch", "run-c-checkpoint", "--dest", "ops/record.md", "--push"])` with `_git` stubbed to return `?? scratch.txt` for status and with the same prior SHA on both sides of the proposed comparison. Probe exit 0. The real CLI returned `checkpoint rc=1` with `refusing checkpoint: --clone has staged, unstaged, or untracked changes`, and the old refs still met the recipe's equality predicate.
+  - Affected scope: resumed checkpoint publication when the previous snapshot is already on the branch and the current attempt fails before writing its intended snapshot.
+  - Falsifier: the dirty-clone invocation returns a successful current-candidate witness, or the recipe refuses to mark the attempt completed when the command exits 1 and the previous SHA still matches.
+
+- [Blocker] **Keep batches eligible across failed hosted attempts.** Record failed, deferred, stale, or mismatched attempts in the run record or batch issue during remediation and redispatch. Reserve `--record-sweep` for a covering clean receipt or an explicitly terminal handoff with findings.
+  - Observed input: plan :103 offers `findings` as an alternative for an unsuccessful hosted attempt. `batch_record.py:578–584` gives findings the same coverage semantics as deferred, `:245–247` then clears QA-pending, and `merge_cleanup.py:3652–3658` can no longer select that unchanged batch. A read-only `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=skills/2-daily/merge-cleanup/scripts python3` probe set `b.save = lambda rec: None`, used `rec = {'landed_order': [101, 102]}`, and called `b.record_verdict(rec, 'verdict: findings\n- [ ] hosted run 47 failed')` between two `b.qa_pending(rec)` evaluations. Exit 0, `pending before: True`, `verdict findings recorded for #101, #102`, `pending after: False`.
+  - Affected scope: a hosted sweep attempt that fails before an unchanged two-or-more-PR batch receives its covering clean receipt.
+  - Falsifier: the same two landed PRs remain QA-pending after the findings verdict and can receive the clean verdict after redispatch.
+
+- [Blocker] **Make the hosted wait resumable through the run-record gate.** If the recipe uses a `PARENT_NOTE:` to record the pending hosted run, show the matching `APPLIED:` disposition for adopting that existing run and wait. On resume reconcile its ID and live state before advancing, then apply the receipt checks and record the verdict.
+  - Observed input: plan :103 adds a `PARENT_NOTE:` for the pending sweep, while :108 requires `check-amendments` on resume with no disposition step. `kickstart/SKILL.md:262–283` and `run_record.py:304–312,737–764` require an explicit disposition. A read-only `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=skills/1-hourly/kickstart/scripts python3` probe called `parse_record` on a valid v1 record containing `PARENT_NOTE: SWEEP-47 2026-11-28T00:00:00Z hosted run 47 pending for #101 and #102`, then added `APPLIED: SWEEP-47 -> applied recovered hosted run 47 and its wait`. Exit 0, `True [('SWEEP-47', 'pending')]` before and `True []` after. The first state makes `check-amendments` exit 2.
+  - Affected scope: observer replacement while a hosted sweep is pending or has completed but the receipt remains unrecorded.
+  - Falsifier: the note-only record has zero unresolved amendments under the existing parser and passes the resume gate.
+
+- [Should] **Point the existing parent startup step to the single v1 initialization sequence.** Plan :94 correctly uses a separate queue output, but the plan's existing-section edits at :78 omit the conflicting startup command. Update that command to reference the new recipe, retaining the operator's authority grant.
+  - Observed input: `kickstart/SKILL.md:33–37` writes `build_queue.py --out <run record>`; the writer at `build_queue.py:340–345,541–544` emits a headerless queue and overwrites that path, while `kickstart/SKILL.md:224–226` and the new map require v1 headers and preservation on resume.
+  - Affected scope: first-time readers following the existing parent startup step or using its output path for a resumed run.
+  - Falsifier: the existing command emits both v1 headers and preserves a pre-existing run record.
+
+Handing off to Producer (claude-a) with the three-round cap reached. Correct the checkpoint and hosted-wait paths before a follow-up review.
+
+VERDICT: FAIL
+Basis: A failed checkpoint can satisfy the completion predicate, a failed sweep verdict consumes the batch, and a pending hosted note blocks the prescribed resume.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
