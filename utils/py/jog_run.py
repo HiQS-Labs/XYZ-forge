@@ -1901,15 +1901,16 @@ def hold_refusal(target, gh_num):
     return None
 
 
-def stale_evidence_refusal(target, gh_num, deadline=None):
+def stale_evidence_refusal(target, gh_num, deadline=None, *, refresh_refs=True):
     """GH-1664 (OL-10): why a prepared packet's cited evidence is stale, or None when it is not.
 
     A capture's Swarm Preflight Contract may record `prepared_commit`: the full SHA of the
     integration ref its recon and probes were grounded at (Conveyor writes it; a refresh rewrites
     it). Cited evidence is the contract's stripped `artifacts` plus every non-command
     `fix_probes[].path` (literal, as Preflight reads them). If any changed between `prepared_commit`
-    and `target.ref` — resolved in `target` after the same fetch Preflight runs — admission refuses
-    and names the paths. Every capture `_admission_captures` lists is checked. A capture recording no
+    and `target.ref`, admission refuses and names the paths. Live admission resolves the ref after
+    the same fetch Preflight runs. Dry-run compares locally available refs without fetching.
+    Every capture `_admission_captures` lists is checked. A capture recording no
     `prepared_commit` makes no freshness claim and is skipped with a note (legacy captures admit as
     before). A recorded one that cannot be checked refuses: "stale-check-unavailable: ...".
     Git runs through `_jog_process`, so a supervised `deadline` bounds it the way it bounds Preflight
@@ -1955,7 +1956,7 @@ def stale_evidence_refusal(target, gh_num, deadline=None):
         ref = tgt.get("ref") if isinstance(tgt, dict) else None
         if not isinstance(ref, str) or not ref.strip():
             return f"stale-check-unavailable: {rel} has no contract target.ref"
-        if not fetched:  # Preflight fetches before resolving target.ref; a failed fetch is its BLOCKED
+        if refresh_refs and not fetched:  # A failed fetch blocks live admission, as in Preflight.
             if git("fetch", "--prune", "--quiet").returncode != 0:
                 return f"stale-check-unavailable: fetch failed in {target}"
             fetched = True
@@ -3182,7 +3183,7 @@ def jog_run_main(args=None):
     if getattr(args, "dry_run", False):
         print(f"jog: [dry-run] simulating queue execution (root: {root})")
         # GH-1426: with --target-root, also validate the target (no primary pin — read-only
-        # dry-run is documented not to need one) and run preflight's own --dry-run per item.
+        # dry-run is documented not to need one), then check admission before preflight per item.
         dry_target = getattr(args, "target_root", None)
         if dry_target:
             try:
@@ -3215,9 +3216,17 @@ def jog_run_main(args=None):
             for idx, r in enumerate(rows):
                 if max_t is not None and idx >= max_t:
                     break
-                print(f"  {r['position']}. GH-{r['gh_number']} (builder={args.builder}, auto_merge={args.auto_merge})")
+                gh_num = r["gh_number"]
+                print(f"  {r['position']}. GH-{gh_num} (builder={args.builder}, auto_merge={args.auto_merge})")
                 if dry_target:
-                    status, summary = _dry_run_preflight(dry_target, r['gh_number'])
+                    refusal = hold_refusal(dry_target, gh_num) or stale_evidence_refusal(
+                        dry_target, gh_num, deadline=deadline, refresh_refs=False,
+                    )
+                    if refusal:
+                        print(f"     {refusal}")
+                        failed = True
+                        continue
+                    status, summary = _dry_run_preflight(dry_target, gh_num)
                     print(f"     preflight: {summary}")
                     failed = failed or status != 0
         finally:

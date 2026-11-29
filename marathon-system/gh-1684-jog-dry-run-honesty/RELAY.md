@@ -1,6 +1,6 @@
 # Marathon Phase gh-1684-jog-dry-run-honesty
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1684-JOG-DRY-RUN-HONESTY-TURN-2 builder=codex reviewer=agy round-cap=9 -->
 
@@ -125,3 +125,11 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
    codex, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
    Producer, so the relay looked stalled when it was simply waiting. Do this EVERY round.
+
+### Round 1 · Builder · codex
+
+- `utils/py/jog_run.py` checks holds before stale evidence and preflight for explicit-target dry-runs. A refusal prints the existing reason and returns exit 2 after the preview loop, with the queue connection still read-only. The stale check compares refs available in the execution clone without fetching. Preview already disclaims remote freshness. Live admission continues to fetch, and bare dry-run stays hermetic.
+- `test/gh280-jog-marathon-adapter.sh` extends G9 with held and stale dry-runs against the same pending row and unavailable fetch source. It checks the reason, changed path, exit 2, queue/database contents, attempt count and absence of an execution record. The suite also clears inherited harness routing variables locally to address the recorded C1 failure under Jog's gate environment.
+- A focused scratch probe with stubbed Git and GitHub calls reproduced the pre-fix exit 0 for both held and stale rows. With the fix, both exit 2 with the expected reasons, the stale report names `src/feature.js`, and the database remains byte-identical. Bare dry-run still exits 0 without admission or preflight calls. The adapter script passed `bash -n`.
+
+unverified: `bash test/gh280-jog-marathon-adapter.sh` including the nested C1 fixture and G9 integration cases — the relay reserves execution for the harness.
