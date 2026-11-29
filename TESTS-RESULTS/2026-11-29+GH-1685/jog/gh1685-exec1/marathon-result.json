@@ -1,0 +1,52 @@
+{
+  "schema": "marathon-drive/result@1",
+  "execution_id": "gh1685-exec1",
+  "generated_at": "2026-11-29T06:57:44Z",
+  "outcome": "approved",
+  "reason": "approved, gate passed",
+  "exit_code": 0,
+  "approval_preserved": false,
+  "issue": "1685",
+  "phase": "gh-1685-jog-retry-ordering",
+  "lane": "gh-1685-jog-retry-ordering",
+  "token": "MARATHON-GH-1685-JOG-RETRY-ORDERING-TURN",
+  "attempt": {
+    "count": 1,
+    "max": 2
+  },
+  "builder": "codex",
+  "reviewer": "agy",
+  "target_repo": {
+    "path": "/Users/noelsaw/flywheel-runC-exec",
+    "origin_url": "https://github.com/HiQS-Labs/XYZ-forge.git"
+  },
+  "base_branch": "development",
+  "head_branch": "marathon/gh-1685-jog-retry-ordering-2026-11-28",
+  "head_sha": "0530e4631f2f98bc9ec2b92077876f42d173461d",
+  "reviewed_candidate": "0530e4631f2f98bc9ec2b92077876f42d173461d",
+  "reviewed_head": "304ceb7749c0b781b73ed4a9ed7ec8bd5fbf5cf1",
+  "added_sha256": "5e9a6a3612b50e3aea2001344d975546af29acef3e64d0d2c18184eb024f7766",
+  "attest_path": "/Users/noelsaw/flywheel-runC-exec/.git/relay-attest/MARATHON-GH-1685-JOG-RETRY-ORDERING-TURN.json",
+  "branch_redirect": true,
+  "gate": {
+    "cmd": "bash test/jog-queue.sh",
+    "result": "green",
+    "exit": 0,
+    "receipt_path": "/Users/noelsaw/flywheel-runC-exec/.xyz/receipts/0530e4631f2f98bc9ec2b92077876f42d173461d.json"
+  },
+  "acceptance": {
+    "checked": false,
+    "unmet_count": 0
+  },
+  "pr": {
+    "number": 1702,
+    "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1702",
+    "state": "OPEN"
+  },
+  "pr_note": null,
+  "relay_status": "Approved",
+  "timestamps": {
+    "started_at": "2026-11-29T06:34:07Z",
+    "finished_at": "2026-11-29T06:57:44Z"
+  }
+}
