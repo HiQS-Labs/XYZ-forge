@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-28.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -321,5 +321,42 @@ Plan revised at `66ad1c361` (the plan doc's "Round 1 dispositions" table repeats
 - [Nit] pointers: **Implemented** (rows 1, 2, 3, 8 re-cited; the stale `merge_cleanup.py:2502-2515` cite is scheduled for `2997-3012`).
 
 Handing off to Reviewer (codex) for Round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+
+The revised plan pairs local publication evidence for #1688 with a start/resume section in the existing Kickstart skill. It gives the run owner separate clones for execution, ledger publication and the run-record checkpoint, and carries landing authority through the sweep.
+
+**How the existing system works, per this document**
+
+The owner publishes the queue before a wake. Jog then anchors the published ledger and can replay the wake's receipts when development moves. The run-record checkpoint uses a separate reservation and branch, and recovery uses the original deadline.
+
+**What it's not**
+
+The plan's Group 1 and Non-goals sections limit the change to documentation and a manual rehearsal unless verification demonstrates a gap. The rehearsal's recorded scope is the local ledger and a fresh landing clone.
+
+- [Pass] **Scope, queue and rehearsal.** I fetched #1694 and #1688 through the GitHub connector after `gh issue view 1694 --repo HiQS-Labs/XYZ-forge --json title,body` exited 1 with `error connecting to api.github.com`. One docs PR and a retained manual check are proportionate. Plan :94–97 and :104 now initialize/validate the run record before admission, preserve it on resume, compare OPEN selections and explain the one-hold checkpoint boundary (`build_queue.py:458–481,541–544`; `kickstart/SKILL.md:224–249,302–307`; `jog_run.py:3337–3344`). The old pin cite is scheduled for correction at plan :78. The remaining pre-existing landing guidance problem is below.
+- [Pass] **Bump evidence and its limits.** `rehearsal-gh1688.py.txt:180–215` asserts position 3 after retry, position 1 after bump, and independently checks fresh-clone ordering. The retained log :16–28 shows those positions, replay, publication and row equality. Log :30–41 shows both unpublished controls refuse and both fresh clones have `{}`. I checked every seeded SHA-256 with `hashlib.sha256((root / rec['file']).read_bytes()).hexdigest()` against `provenance.jsonl` in a read-only Python probe (exit 0, `rehearsal-gh1688.py.txt matches`, `rehearsal-R1-R3.log matches`, `SUMMARY.md matches`). `rg -n 'checkpoint-root|JogCheckpoint' test` exited 1 with no matches. The rehearsal limits remain explicit at SUMMARY :28–37. `TESTS-RESULTS/2026-11-27+GH-1656/real-hook-branch.log:16–17` gives adjacent real-hook evidence for a branch push. The Round 2 evidence review used the retained logs and source. A final PDDA gate and the full Run C path remain unverified here.
+- [Pass] **Resume paths and source sweep.** Plan :108 separates journal recovery from standalone per-item resume and requires publishing standalone mutations before another wake. `jog_run.py:850–877,2582–2609,3142–3150,3256–3275` supports those branches and the absolute deadline. In a supervised re-invocation, :3263–3264 can start an ordinary wake immediately after recovery, so keep any ensuing dispatch within the remaining authorized budget. Rechecked more than 12 map rows against the sources, including primary pin, clone roles, hooks, queue and hold selection, admission, wake/recovery, reservation, hosted verdict, daily goals, delegation and bounded waits. The graph coverage check was for a different checkout at generation `2026-11-26T04:31:47Z`. The cited lines come from the relay worktree.
+
+- [Blocker] **Leave the intended batch pending until the hosted result can be recorded.** Keep the dispatch ID and pending status in the run record during the wait, then call `--record-sweep` once the covering result is available. Before recording, match the pending batch's identity and landed PRs to the run. For Run C's required hosted sweep on a Small 2+ PR batch, use `--no-auto-sweep` so there is still a pending record. For a single PR, use the `GATE:` path only after checking that there is no matching batch; preserve any unrelated pending batch.
+  - Observed input: plan :103 instructs `deferred` followed by `clean` for the same unchanged batch. `batch_record.py:245–247,567–584` treats a deferred verdict as covering those PRs. `merge_cleanup.py:3652–3658` can only select the newest batch still pending and does not take a batch ID. A read-only probe using `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=skills/2-daily/merge-cleanup/scripts python3` imported `batch_record as b`, set `b.save = lambda rec: None`, used `record = {'landed_order': [101, 102]}` and called `b.record_verdict(record, 'verdict: deferred\nwaiting for run 47')` between two `b.qa_pending(record)` calls. Exit 0, `pending before: True`, `(True, 'verdict deferred recorded for #101, #102')`, `pending after: False`. For Small, `merge_cleanup.py:3536–3543` can auto-record clean before any hosted run. For single PR, :3521–3529 can surface unrelated pending debt even though :3576–3577 creates no batch. The issue requires the hosted receipt covering the tip. Retain the full gate and bot-only tail checks from `AGENTS.md:333–338` when spelling out that receipt.
+  - Affected scope: hosted multi-PR sweeps, Small batches under the Run C hosted requirement, and single-PR landings sharing a primary with older pending QA.
+  - Falsifier: with no additional landing, recording deferred leaves the same two landed PRs QA-pending and selectable later. The in-memory probe shows the opposite.
+
+- [Blocker] **Check the booking result before evaluating its export.** Keep the corrected branch-first and same-shell sequence. Capture the booking output with a plain assignment, check that command's exit code and that the text is nonempty, then evaluate the export. Confirm the exact candidate is published before `completed`; clear the owned context after finishing and before unrelated administrative work (`start-task/SKILL.md:279–292`).
+  - Observed input: plan :101 gives `eval "$(… attempt-start … --env)"` and says to stop on failure or exit 3. `gate_receipt.py:360–368` emits no export on an exhausted budget. `bash -c 'eval "$(exit 3)"; printf "eval status=%s\n" "$?"; env_code=$(exit 3); printf "assignment status=%s bytes=%s\n" "$?" "${#env_code}"'` exited 0 and printed `eval status=0` and `assignment status=3 bytes=0`. Inline evaluation gives the reader no successful-booking witness and can leave an earlier export in the shell.
+  - Affected scope: failed or exhausted manual reservation on any checkpoint branch, including a resumed shell with an old context.
+  - Falsifier: the printed command returns 3 and no export on exhaustion, and the next checkpoint step remains unreachable. The shell probe shows the command masks 3.
+
+- [Should] **Both prior Form 2 probes remain pending.** The ordinary-fast-forward qualification (plan :45) and one-successor rule (plan :108) are appropriate documentation. The relay's Form 2 rule still requires recorded clone outcomes or escalation. The Producer can resolve the two claims without proposing a code change. Use the Round 1 stale-lock probe as written. For the Round 1 history-rewrite probe, bind `git = src['git']` immediately after `runpy.run_path` and replace its four `fx.git(...)` calls with `git(...)`. The helper is module-level (`rehearsal-gh1688.py.txt:52–54`); `Fx` only wraps the app, wake and fixture operations (:68–131). Keep the rewrite local to that probe's disposable bare fixture. The Round 1 trace, affected scope, falsifier and clone commands apply with that correction.
+
+Handing off to Producer (claude-a) to correct the sweep and reservation sequences and disposition the pending probes with clone evidence.
+
+VERDICT: FAIL
+Basis: The deferred receipt removes the intended batch from --record-sweep selection, the booking example masks exhaustion, and the two Round 1 clone probes remain pending.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
