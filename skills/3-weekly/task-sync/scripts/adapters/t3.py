@@ -22,6 +22,12 @@ def units(text):
         raise core.AdapterError('unpaired surrogate') from exc
 
 
+def _excluded(row):
+    return (row.get('archived') or row.get('deleted')
+            or row.get('relationshipToParent') == 'subagent'
+            or row.get('parentThreadId') is not None)
+
+
 def preview(transport, *, now, timezone, self_id):
     if now.tzinfo is None or not self_id:
         raise core.AdapterError('aware clock and self identity required')
@@ -40,7 +46,7 @@ def preview(transport, *, now, timezone, self_id):
         if key in seen:
             raise core.AdapterError('duplicate inventory identity')
         seen.add(key)
-        if row.get('relationshipToParent') == 'subagent' or row.get('parentThreadId') is not None or row['threadId'] == self_id or row.get('archived') or row.get('deleted'):
+        if _excluded(row) or row['threadId'] == self_id:
             continue
         rows.append(row)
     report = core.new_ide_report()
@@ -48,6 +54,9 @@ def preview(transport, *, now, timezone, self_id):
         data = transport.read_thread(row['environmentId'], row['threadId'])
         if not isinstance(data, dict) or data.get('ok') is not True or data.get('complete') is not True or data.get('title') != row['title'] or 'userActivity' not in data or 'runActivity' not in data:
             raise core.AdapterError('failed, incomplete or drifting read')
+        if _excluded(data):
+            report['skipped'] += 1
+            continue
         activities = [data['userActivity'], data['runActivity']]
         dates = [_time(x) for x in activities if x is not None]
         if any(x > now for x in dates):
@@ -57,11 +66,15 @@ def preview(transport, *, now, timezone, self_id):
             continue
         at = max(dates)
         base = core.clean_base(row['title'], max_length=None)
-        desired = f'{core.local_stamp(at.astimezone(zone))} {base}' if base else row['title']
-        report['swept'] += 1
+        if not base:
+            report['skipped'] += 1
+            continue
+        desired = f'{core.local_stamp(at.astimezone(zone))} {base}'
         if units(desired) > 512:
             report['skipped'] += 1
-        elif desired != row['title']:
+            continue
+        report['swept'] += 1
+        if desired != row['title']:
             report['renamed'].append({'environmentId': row['environmentId'], 'threadId': row['threadId'], 'old': row['title'], 'new': desired, 'activity': at.isoformat()})
     return report
 
@@ -70,9 +83,11 @@ def apply(transport, proposals):
     results = []
     for p in proposals:
         current = transport.read_thread(p['environmentId'], p['threadId'])
-        if not isinstance(current, dict) or current.get('ok') is not True or current.get('complete') is not True:
+        if (not isinstance(current, dict) or current.get('ok') is not True
+                or current.get('complete') is not True
+                or 'userActivity' not in current or 'runActivity' not in current):
             raise core.AdapterError('recheck failed')
-        if current.get('title') != p['old'] or 'userActivity' not in current or 'runActivity' not in current:
+        if _excluded(current) or current.get('title') != p['old']:
             results.append({'proposal': p, 'status': 'skipped'})
             continue
         dates = [_time(x) for x in (current['userActivity'], current['runActivity']) if x is not None]

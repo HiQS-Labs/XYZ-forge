@@ -1,5 +1,6 @@
 """Opt-in synthetic native-shaped transport; no external I/O."""
 import html
+import json
 import re
 from adapters.t3 import units
 import core
@@ -42,10 +43,12 @@ class Mock:
         return result
 
     def render(self):
-        return ''.join('<div>' + html.escape(title) + '</div>' for title in self.sidebar.values())
+        return ''.join('<div data-key="' + html.escape(json.dumps(key), quote=True) + '">'
+                       + html.escape(title) + '</div>' for key, title in self.sidebar.items())
 
 
 def verify(mock, proposal):
     key = (proposal['environmentId'], proposal['threadId'])
     assert mock.read_thread(*key)['title'] == proposal['new'], 'readback differs'
-    assert '<div>' + html.escape(proposal['new']) + '</div>' in mock.render(), 'sidebar event missing'
+    expected = '<div data-key="' + html.escape(json.dumps(key), quote=True) + '">'
+    assert expected + html.escape(proposal['new']) + '</div>' in mock.render(), 'sidebar event missing'
