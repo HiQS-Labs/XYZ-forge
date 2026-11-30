@@ -1,0 +1,3 @@
+PASS native-shaped forward paging, ordinal gaps, request IDs, fresh recheck and explicit empty selection
+PASS malformed/failed coverage rejection, forbidden reads, never-active skip and hours accounting
+PASS CLI planner/doctor and mixed-writer/unsupported-option refusals

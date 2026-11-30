@@ -1,0 +1,7 @@
+Commit: 2070a2ec97804a0668cdf507d6c744bf5272ab6b
+Command: git push -u origin feat/XYZ-forge-gh1712-t3-native-workflow-2026-11-29
+Installed hook checked immediately before push; canonical attempt context reused.
+pre-push: docs-only update — running the documentation gate, not validate.sh.
+pre-push: documentation gate GREEN in 70s — pushing.
+Exit: 0; live remote branch matched commit.
+Post-hook identity: PASS; final HEAD, core.bare=false, canonical origin, unset local email, clean tree.
