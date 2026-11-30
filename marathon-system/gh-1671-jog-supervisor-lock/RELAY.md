@@ -1,6 +1,6 @@
 # Marathon Phase gh-1671-jog-supervisor-lock
 STATUS: Open
-NEXT: agy (Reviewer)
+NEXT: claude (Builder)
 
 <!-- marathon-drive: task=MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2 builder=claude reviewer=agy round-cap=9 -->
 
@@ -135,3 +135,33 @@ Added section Q to `test/gh280-jog-marathon-adapter.sh` (no `_setup.sh` change):
 unverified: `bash test/gh280-jog-marathon-adapter.sh` and section Q — brief forbids running tests in the worktree; the harness gate runs them.
 unverified: pre-fix red / candidate green replay (criterion 3) with exit codes — requires a disposable full clone, not run this turn.
 unverified: standalone marathon/relay drivers (no flock) overlapping a Jog owner — not exercised.
+
+### Round 2 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+**Whole-file sweep:** Read all three artifact files in full (`utils/py/jog_run.py` 3578 lines, `test/gh280-jog-marathon-adapter.sh` 1839 lines, `test/_setup.sh` 177 lines) plus `utils/py/rtl.py:1235-1257`, `utils/py/marathon_drive.py:1403-1456`, `utils/py/relay_drive.py:669-729`, and `PROJECT/2-WORKING/GH-1671-JOG-SUPERVISOR-LOCK.md`. No defects found in `utils/py/jog_run.py` (including pre-existing code and the `JogSupervisorLock` `_owner_fence` implementation), `test/_setup.sh`, or sections A–P of `test/gh280-jog-marathon-adapter.sh`.
+
+**Non-mutating probe verification (run in `.relay-scratch/tmp` with `PYTHONDONTWRITEBYTECODE=1`):**
+- Syntax/AST checks (`bash -n test/gh280-jog-marathon-adapter.sh`, `bash -n test/_setup.sh`, `ast.parse` on `utils/py/jog_run.py`): exit `0`, all ok.
+- Real 11.2s pause interleaving (`jog_resume` paused at `open(lock/pid, "w")` for 11.2s vs unsupervised `jog_run_main` wake): exit `0` — `B refused: driver lock owner is initializing or releasing: .git/relay-driver.lock` and `real-11s: resume entered=True exit=0; wake entered=False exit=2; lock_exists=False`.
+- Recovery/exclusion/contention probe against `JogSupervisorLock` in `$TMPDIR`: exit `0` — abandoned owner-less lock (>10s) recovered (`abandoned-recover: ok ... removed=True`), young owner-less lock (<10s, no flock) still held by grace (`young-ownerless-grace: refused (driver lock owner is initializing: .git/relay-driver.lock)`), live holder excluded (`live-holder: SystemExit(4) pid_intact=True`), 6 simultaneous contenders on abandoned lock (`6-contenders: entered=1 ... lock_exists=False`, 5 refused with `ContractError`).
+
+**Findings (in `test/gh280-jog-marathon-adapter.sh` Section Q):**
+
+1. **[Blocker] `Q_OWNER` collapses every exception/exit into `refused:<mode>` (exit 3), and Q3 tests a freshly created (`< 10s`) lock dir, so Q3 still passes when live-holder PID detection is completely broken**
+   - Observed input: `test/gh280-jog-marathon-adapter.sh:1785-1790` catches bare `except (Exception, SystemExit): print(f"refused:{mode}"); sys.exit(3)`. At `test/gh280-jog-marathon-adapter.sh:1820-1823`, Q3 runs `mkdir "$Q_LOCK"; printf '%s\n' "$$" > "$Q_LOCK/pid"` (leaving `$Q_LOCK`'s `mtime` `< LOCK_INIT_GRACE_S`) and asserts only `[ "$rc" -eq 3 ] && [ ! -e "$Q_ENTRIES" ] && [ "$(cat "$Q_LOCK/pid")" = "$$" ]`. Red-control probe (`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/utils/py" python3 ...`, exit `0`): mutating `lock.pid_file` to `wrong-pid-name` (disabling live-PID lookup) on Q3's fresh directory produced `Q3-fresh-dir-broken-pid: CAUGHT(ContractError: driver lock owner is initializing: .git/relay-driver.lock)`, which `Q_OWNER` catches and exits `3` with `refused:wake`, making Q3 pass via the 10s grace instead of live-PID exclusion. Backdating `lock_dir` by 20s exposed the mutation (`Q3-aged-dir-broken-pid: ENTERED (mutation detected!)`). The same broad `except (Exception, SystemExit):` also lets unexpected exceptions in Q1's `wake` pass as `refused:wake`.
+   - Affected scope: `test/gh280-jog-marathon-adapter.sh:1785-1790`, `1805-1808`, and `1819-1823`.
+   - Falsifier: Narrow `Q_OWNER`'s handler to catch only expected refusals distinctly — `except jog_run.ContractError as exc: print(f"contract:{mode}:{exc}"); sys.exit(2)` and `except SystemExit as exc: code = exc.code if isinstance(exc.code, int) else 1; print(f"exit:{mode}:{code}"); sys.exit(code)` (allowing unexpected `Exception`s to fail with exit `1`). In Q1, assert `[ "$rc" -eq 2 ]` and `has "$Q1_OUT" "contract:wake:driver lock owner is initializing or releasing:"`. In Q3, backdate `$Q_LOCK` past `LOCK_INIT_GRACE_S` *after* writing `$Q_LOCK/pid` (`touch -t 200001010000 "$Q_LOCK"`), and assert `[ "$rc" -eq 4 ]` and `has "$Q3_OUT" "another driver is active"`. Under the same `pid_file` mutation, Q3 then fails (`rc=0`, entry recorded) instead of vacuously passing.
+
+2. **[Should] Q4 discards all contender exit codes/output and uses a blind `sleep 1` instead of a ready barrier**
+   - Observed input: `test/gh280-jog-marathon-adapter.sh:1827-1832` launches six `q_owner race >/dev/null 2>&1 &` contenders, sleeps a fixed `sleep 1` before `touch "$Q_START"` while the winner holds the lock for `time.sleep(3)` (`line 1794`), ignores every contender's exit status (`for p in $Q_PIDS; do wait "$p" || true; done`), and reads `$(wc -l < "$Q_ENTRIES" | tr -d ' ')` without checking `[ -f "$Q_ENTRIES" ]`. A crash (`exit 1`) in five contenders still passes Q4 if one enters; under parallel CI load (`validate.sh --parallel 4`), a slow Python import past `1s + 3s` can legitimately enter after the winner releases and flake Q4; and an all-fail run hits a missing-file redirect error on `$Q_ENTRIES`.
+   - Affected scope: `test/gh280-jog-marathon-adapter.sh:1780-1795` and `1825-1832`.
+   - Falsifier: Have each `race` contender write a per-contender ready file (e.g. `$Q_START.ready.$i`) after `import jog_run` before polling `$Q_START`; wait until all 6 ready files exist before `touch "$Q_START"`; capture each `wait "$p"` exit code and assert `[ -f "$Q_ENTRIES" ] && [ "$(wc -l < "$Q_ENTRIES" | tr -d ' ')" -eq 1 ]`, exactly 1 contender exited `0`, and all 5 losers exited `2` or `4` (never `1` or another unexpected code).
+
+*Note on Criterion 3:* `bash test/gh280-jog-marathon-adapter.sh` runs as the harness pre-advance gate outside this isolated worktree, and retaining the pre-fix red / candidate green manual interleaving artifacts belongs to the disposable-clone / PR closeout step (outside this phase's scope lock). No action requested from the builder inside the worktree for Criterion 3.
+
+**Verdict:** Changes requested
+
+handing off to claude — claude, take your turn.
