@@ -9,7 +9,7 @@ M_LABELS() { printf '%s\n' "$1" > "${GH_STUB_LOG}.labels"; }
 M_COUNT() { grep -c -F -- "$1" "$GH_STUB_LOG" || true; }
 M_CORE="$(python3 -c 'import datetime as d;print(d.datetime.fromtimestamp(1796000000,d.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
 M_GQL="$(python3 -c 'import datetime as d;print(d.datetime.fromtimestamp(1796003600,d.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
-M_REST901="api repos/example/example/issues/901"; M_GQL901="issue view 901"; M_REST42="api repos/example/example/issues/42"; M_GQL42="issue view 42"
+M_REST901="api repos/example/example/issues/901"; M_GQL901="issue view 901 --json body,labels,state"; M_REST42="api repos/example/example/issues/42"; M_GQL42="issue view 42 --json state,url"
 rm -f "${GH_STUB_LOG}.labels"
 
 # -- classifier table (real `gh` strings) and timeout, straight from the module --
