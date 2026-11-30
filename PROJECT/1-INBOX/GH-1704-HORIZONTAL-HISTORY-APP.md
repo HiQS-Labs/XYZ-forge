@@ -22,3 +22,7 @@ Prior effort: [Flightdeck #494](https://github.com/HiQS-Labs/XYZ-forge/issues/49
 Separate native-rename spike: [#1272](https://github.com/HiQS-Labs/XYZ-forge/issues/1272).
 
 No direct app DB writes, agent control, new scheduler or Flightdeck rewrite. No PRS row until pickup.
+
+## Merge evidence
+
+- PR #1709 merged 2026-11-30 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

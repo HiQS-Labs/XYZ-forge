@@ -117,3 +117,7 @@ This establishes a bounded real desktop rename/propagation/wording-restore path 
 
 ## Phase 1 bounded native smoke update
 GH-1712 now normalizes raw native list/read snapshots through the existing CLI. The one-thread installed-server smoke verified native rename and actual desktop sidebar, a zero-proposal rerun and conditional wording restore; evidence is TESTS-RESULTS/2026-11-29+GH-1712/findings.md with provenance.jsonl. Phase 1 final QA/qualification are pending. Phase 2 should reuse this planner for bounded multi-target/client/compatibility and recovery qualification. A standalone authenticated client or startup scheduler remains a separate product choice, not an implicit part of the native-tool workflow.
+
+## Merge evidence
+
+- PR #1709 merged 2026-11-30 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
