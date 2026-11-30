@@ -136,3 +136,12 @@ substituted project in all fresh inputs aborted
 different read environment aborted
 revision receipt 5 matched base/candidate pairs
 ```
+
+### Attestation · relay-drive — 2026-11-30T02:59:24Z
+task: RELAY-GH1724-FINAL2
+reviewer: codex
+status: Approved
+reviewed-head: 39ce0629d4205f626826d01026729222d9e3214d
+added-range: 455+7574
+added-sha256: 9b1f6cd171714c678881cf2bab04b6987b1beb22ca98151e78e483fe70298684
+gate-run: undeclared
