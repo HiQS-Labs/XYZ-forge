@@ -8,7 +8,7 @@ runs it with `TEST_SOFT_FAIL=1`, and deletes the copy. Reproduce from a disposab
 
 | Run | Revision | Result |
 |---|---|---|
-| Existing `gh280-jog-marathon-adapter.sh` | candidate `7dfd07caa` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
+| Existing `gh280-jog-marathon-adapter.sh` | candidate `e0a4bbb79` (code unchanged since; docs and receipts only after) | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
 | GH-1727 overlay | candidate `7dfd07caa` | 36/36 GH-1727 cases pass; whole copy 314 pass, 0 fail (`candidate-overlay.out`) |
 | GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 28 fail (`base-redcontrol.out`, run at the earlier 35-case revision); the 7 passes are unchanged-behaviour controls |
 | Mutant: `timeout` not deferrable | `7dfd07caa` + one-line mutation | 35 pass, 1 fail: the timeout case (`mutant-timeout-overlay.out`) |
