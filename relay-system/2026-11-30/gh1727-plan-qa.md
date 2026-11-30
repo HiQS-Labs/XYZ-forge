@@ -316,4 +316,13 @@ Basis: The revised dependency fixture, spin red control, and resume instructions
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-30T17:50:57Z
+task: RELAY-gh1727-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 3400c4551df4155202fc6ef5c1d05e199581c830
+added-range: 35167+5342
+added-sha256: 204019c05d3c663199b76658746e3e5d0c54e715cda0cb9ff9bf823e13b74935
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
