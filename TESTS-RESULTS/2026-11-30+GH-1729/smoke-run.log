@@ -3,33 +3,33 @@
 
 === scratch rule: four inputs ===
 --- (1) traversal fails (path missing)
-PRESERVED <TMP>//xyz-gh1729.z1BBMe/does-not-exist: scan failed (find rc=1)
+PRESERVED <TMP>//xyz-gh1729.pYYSYk/does-not-exist: scan failed (find rc=1)
 --- (2) nested checkout holding local-only work: inner audit fails, nothing moves
-PRESERVED <TMP>//xyz-gh1729.z1BBMe/nested-dirty: checkout inside (nested-dirty/inner/.git); audit it first
-inner audit: status=[] refs=1 stashes=0 worktrees=1
-PRESERVED <TMP>//xyz-gh1729.z1BBMe/nested-dirty/inner: unique or unverified state
-PRESERVED <TMP>//xyz-gh1729.z1BBMe/nested-dirty: checkout inside (nested-dirty/inner/.git); audit it first
+PRESERVED <TMP>//xyz-gh1729.pYYSYk/nested-dirty: checkout inside (nested-dirty/inner/.git); audit it first
+inner audit: status=[] refs=[1] stashes=[0] worktrees=1 head=born
+PRESERVED <TMP>//xyz-gh1729.pYYSYk/nested-dirty/inner: HEAD has commits (unique or unverified)
+PRESERVED <TMP>//xyz-gh1729.pYYSYk/nested-dirty: checkout inside (nested-dirty/inner/.git); audit it first
 still in place: inner-yes enclosing-yes
 --- (3) nested clean checkout: enclosing preserved, audit inner, retire it, rescan, then move enclosing
-PRESERVED <TMP>//xyz-gh1729.z1BBMe/nested-clean: checkout inside (nested-clean/inner/.git); audit it first
-inner audit: status=[] refs=0 stashes=0 worktrees=1
+PRESERVED <TMP>//xyz-gh1729.pYYSYk/nested-clean: checkout inside (nested-clean/inner/.git); audit it first
+inner audit: status=[] refs=[0] stashes=[0] worktrees=1 head=unborn
 MOVED TO TRASH inner checkout after its own audit
-MOVED TO TRASH <TMP>//xyz-gh1729.z1BBMe/nested-clean (scan rc=0, empty)
+MOVED TO TRASH <TMP>//xyz-gh1729.pYYSYk/nested-clean (scan rc=0, empty)
 --- (4) eligible scratch
-MOVED TO TRASH <TMP>//xyz-gh1729.z1BBMe/eligible (scan rc=0, empty)
+MOVED TO TRASH <TMP>//xyz-gh1729.pYYSYk/eligible (scan rc=0, empty)
 
 === H1 (-verify): synthetic repro ref ===
-manifest entry: refs/heads/synthetic-repro-1729 generated commit ff9de6cc91c2a36bccd8353f08df62b22f90efb5 fixture path synthetic-repro.txt
+manifest entry: refs/heads/synthetic-repro-1729 generated commit 50fd4aaaae212fb455556b628da68d35407b271f fixture path synthetic-repro.txt
 --- proof: rev-list <PR head>..<ref> == recorded generated commits only
-ff9de6cc91c2a36bccd8353f08df62b22f90efb5
+50fd4aaaae212fb455556b628da68d35407b271f
 --- H1 preview BEFORE (expect PRESERVE_UNPUSHED naming the synthetic ref)
 | Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
-| `XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify` | standalone_clone | `pr-head` | ✅ | 🔥 Active (10240 in 10m) | 0 | 1 (incomplete proof) | — | **PRESERVE_UNPUSHED** | Unlanded local refs: refs/heads/synthetic-repro-1729 @ ff9de6cc91: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs |
-merge-cleanup: Skipping XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify: disposition is PRESERVE_UNPUSHED (Unlanded local refs: refs/heads/synthetic-repro-1729 @ ff9de6cc91: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs)
+| `XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify` | standalone_clone | `pr-head` | ✅ | 🔥 Active (10240 in 10m) | 0 | 1 (incomplete proof) | — | **PRESERVE_UNPUSHED** | Unlanded local refs: refs/heads/synthetic-repro-1729 @ 50fd4aaaae: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs |
+merge-cleanup: Skipping XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify: disposition is PRESERVE_UNPUSHED (Unlanded local refs: refs/heads/synthetic-repro-1729 @ 50fd4aaaae: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs)
 rc=1
 --- red control: a linked worktree has the ref checked out (rule: preserve before any state change)
-worktree entries: 2 (>1 => preserve; ref untouched: ff9de6cc91)
+worktree entries: 2 (>1 => preserve; ref untouched: 50fd4aaaae)
 after native worktree remove: entries 1 => the rule may proceed
 --- apply the rule: sole worktree, then --no-overwrite-ignore detach, then compare-and-delete
 update-ref rc=0
@@ -44,7 +44,7 @@ rc=0
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
 | `XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify` | standalone_clone | `` | ✅ | 🔥 Active (10240 in 10m) | 0 | 0 | — | **SAFE_REMOVE_CLONE** | 100% clean standalone clone (0 dirty, 0 stashes, 0 unpushed, 0 dependent worktrees) |
 merge-cleanup: Removing verified clean standalone clone: <GH-Repos>/XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify...
-merge-cleanup: ✅ Moved clone XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify to Trash (~/.Trash/XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify-93712)
+merge-cleanup: ✅ Moved clone XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify to Trash (~/.Trash/XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify-27983)
 rc=0
 H1 gone from workspace (recoverable Trash)
 
@@ -53,20 +53,20 @@ merged PR head fe361337398ab0e4aadf67a683c300590bd5c79c ; ancestor of origin/dev
 --- H2 preview BEFORE (expect PRESERVE_UNPUSHED naming B)
 | Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
-| `XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate` | standalone_clone | `pr-head` | ✅ | 🔥 Active (10240 in 10m) | 0 | 1 (incomplete proof) | — | **PRESERVE_UNPUSHED** | Unlanded local refs: refs/heads/jog-preserved-development-6e053e49f74c7915fda3a40b2c5b6bf790941ddc @ 6e053e49f7: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs |
-merge-cleanup: Skipping XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate: disposition is PRESERVE_UNPUSHED (Unlanded local refs: refs/heads/jog-preserved-development-6e053e49f74c7915fda3a40b2c5b6bf790941ddc @ 6e053e49f7: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs)
+| `XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate` | standalone_clone | `pr-head` | ✅ | 🔥 Active (10240 in 10m) | 0 | 1 (incomplete proof) | — | **PRESERVE_UNPUSHED** | Unlanded local refs: refs/heads/jog-preserved-development-fa822f5271a0c55dfdb638fa13f9eddcc4a84e75 @ fa822f5271: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs |
+merge-cleanup: Skipping XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate: disposition is PRESERVE_UNPUSHED (Unlanded local refs: refs/heads/jog-preserved-development-fa822f5271a0c55dfdb638fa13f9eddcc4a84e75 @ fa822f5271: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs)
 rc=1
 --- rule on A (ancestor of the merged PR head) and on B (whitespace variant, NOT an ancestor; git cherry first column: +)
 DELETED jog-preserved-development-fe361337398ab0e4aadf67a683c300590bd5c79c (exact ancestry proven, compare-and-delete)
-PRESERVED jog-preserved-development-6e053e49f74c7915fda3a40b2c5b6bf790941ddc: not an ancestor of the fetched MERGED PR head
+PRESERVED jog-preserved-development-fa822f5271a0c55dfdb638fa13f9eddcc4a84e75: not an ancestor of the fetched MERGED PR head
 --- H2 preview AFTER (expect still PRESERVE_UNPUSHED, naming only B)
 | Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
-| `XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate` | standalone_clone | `pr-head` | ✅ | 🔥 Active (10240 in 10m) | 0 | 1 (incomplete proof) | — | **PRESERVE_UNPUSHED** | Unlanded local refs: refs/heads/jog-preserved-development-6e053e49f74c7915fda3a40b2c5b6bf790941ddc @ 6e053e49f7: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs |
-merge-cleanup: Skipping XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate: disposition is PRESERVE_UNPUSHED (Unlanded local refs: refs/heads/jog-preserved-development-6e053e49f74c7915fda3a40b2c5b6bf790941ddc @ 6e053e49f7: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs)
+| `XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate` | standalone_clone | `pr-head` | ✅ | 🔥 Active (10240 in 10m) | 0 | 1 (incomplete proof) | — | **PRESERVE_UNPUSHED** | Unlanded local refs: refs/heads/jog-preserved-development-fa822f5271a0c55dfdb638fa13f9eddcc4a84e75 @ fa822f5271: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs |
+merge-cleanup: Skipping XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate: disposition is PRESERVE_UNPUSHED (Unlanded local refs: refs/heads/jog-preserved-development-fa822f5271a0c55dfdb638fa13f9eddcc4a84e75 @ fa822f5271: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs)
 rc=1
 development e8b4670bf
-jog-preserved-development-6e053e49f74c7915fda3a40b2c5b6bf790941ddc 6e053e49f
+jog-preserved-development-fa822f5271a0c55dfdb638fa13f9eddcc4a84e75 fa822f527
 pr-head 0ece46dfb
 --- FIXTURE CLEANUP (not the rule): B is this smoke's own recorded fixture; detach safely, delete it, then retire H2
 fixture update-ref rc=0
@@ -81,12 +81,12 @@ rc=0
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
 | `XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate` | standalone_clone | `` | ✅ | 🔥 Active (10240 in 10m) | 0 | 0 | — | **SAFE_REMOVE_CLONE** | 100% clean standalone clone (0 dirty, 0 stashes, 0 unpushed, 0 dependent worktrees) |
 merge-cleanup: Removing verified clean standalone clone: <GH-Repos>/XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate...
-merge-cleanup: ✅ Moved clone XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate to Trash (~/.Trash/XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate-62570)
+merge-cleanup: ✅ Moved clone XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate to Trash (~/.Trash/XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate-49847)
 rc=0
 H2 gone from workspace (recoverable Trash)
 
 === FIXTURE CLEANUP of the owned scratch root (not the rule) ===
-nested-dirty/inner is this smoke's own recorded fixture (only commit 4fb26a50a87b27dbf905981a15e4077e19b2fb0b): confirm, then move it
-dirty fixture moved to Trash (recorded synthetic commit only)
-MOVED TO TRASH <TMP>//xyz-gh1729.z1BBMe/nested-dirty (scan rc=0, empty)
-MOVED TO TRASH <TMP>//xyz-gh1729.z1BBMe (scan rc=0, empty)
+nested-dirty/inner is this smoke's own recorded fixture (only commit 3b79d07c9bad413102d51a3af50707baaeadcd5a): independently re-audit, then move
+dirty fixture moved to Trash (clean, sole worktree, only the recorded synthetic commit)
+MOVED TO TRASH <TMP>//xyz-gh1729.pYYSYk/nested-dirty (scan rc=0, empty)
+MOVED TO TRASH <TMP>//xyz-gh1729.pYYSYk (scan rc=0, empty)

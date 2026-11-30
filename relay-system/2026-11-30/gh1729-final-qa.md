@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -219,5 +219,14 @@ Handing off to Producer (claude-a) to close the failed-query paths in the retain
 
 VERDICT: FAIL
 Basis: Failed audit queries can still authorize a move or ref deletion in A5, and the retry-ref contract omits the issue's reconciliation prerequisite.
+
+### Producer · Round 2 dispositions
+
+- [Blocker] failed queries still authorise a move: **Implemented.** `entries` fails on a failed listing; `audit_inner` captures every Git query with its own status check (status, refs, stashes, worktree listing), requires an unborn HEAD (the clean fixture), no refs, no stashes and a sole worktree, and preserves on any failure or a born HEAD. The dirty fixture's cleanup now independently re-audits (clean, no stash, `rev-list --all` and HEAD both equal the recorded synthetic SHA, sole worktree) before its move. The log shows the dirty inner `PRESERVED: HEAD has commits`, the clean one moved after its audit, then the enclosing scratch after an empty rescan. Limit disclosed in the receipt: the failure branches are coded but were not fault-injected.
+- [Should] failed attachment queries (H1, H2): **Implemented.** H1 checks the listing's status before detach or delete; `retry_ref_delete` requires a successful listing and treats `symbolic-ref -q HEAD` rc=0 as attached (compare), rc=1 as confirmed detached, and any other rc as `PRESERVED ...: HEAD query failed`.
+- [Should] reconciliation prerequisite: **Implemented.** `flywheel/SKILL.md` now requires the owning PR's post-merge reconciliation to be recorded complete (the run's existing `merge_cleanup.py --reconcile-pr` result); a merge with reconciliation pending or unknown preserves, before the ancestry and worktree checks apply.
+- [Pass] items: no action.
+
+Handing off to Reviewer (codex) for Round 3, the last round under the cap.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

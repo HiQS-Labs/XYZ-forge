@@ -333,8 +333,9 @@ child's own closeout, because the pinned landing clone must stay usable until KS
   `PRESERVE_UNPUSHED` when the scanner cannot prove its commits landed (a squash merge, for one). In a
   run-owned execution clone, delete such a ref only when all hold: no Jog lock or run owns the clone; the ref
   is not checked out in any worktree of the clone (`git worktree list --porcelain`); every PR its work belongs
-  to reads MERGED live with its merge on freshly fetched `origin/development`; and the ref's tip is an
-  ancestor (`git merge-base --is-ancestor`) of that fetched `origin/development` or of that MERGED PR's fetched
+  to reads MERGED live with its merge on freshly fetched `origin/development` and its post-merge reconciliation
+  recorded complete (the run's existing `merge_cleanup.py --reconcile-pr` result; pending or unknown
+  preserves); and the ref's tip is an ancestor (`git merge-base --is-ancestor`) of that fetched `origin/development` or of that MERGED PR's fetched
   head (`git fetch origin refs/pull/<N>/head`). Patch-equivalence (`git cherry`) or similar content is not
   proof; the scanner rejects it, and a whitespace-only difference must preserve. Delete exactly that ref by
   compare-and-delete (`git update-ref -d refs/heads/<ref> <verified-sha>`, never `git branch -D`), then repeat
