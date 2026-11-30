@@ -295,6 +295,38 @@ Report the capability delivered, actual PR/queue state, verification, repairs an
 assistance, remaining gaps and one next recommended action. A prepared plan, open PR,
 healthy process or elapsed window is not completion of the work itself.
 
+### Run closeout checkout retirement (GH-1729)
+
+On a verified completion, before reporting, audit every checkout this run created. This is a
+closeout audit of recorded paths, not a clone sweep: the Jog execution clone, any publication or
+checkpoint clone, and a run-scoped landing clone only when this run created it and it is not pinned
+as the operator's active primary. Never the operator's primary, a peer session's clone or an
+unrecorded path. A held, blocked or unsafe-stopped run retires nothing; its resumable state needs the clones.
+
+- **Route.** Preview, then `--execute`, through `merge_cleanup.py` under
+  [`WORKTREE-SAFETY.md` §7](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md):
+  current directory outside every retiring clone, no live process or Jog lock/run on it, a clean tree and
+  every ref proven published or landed. Full clones go only to recoverable Trash; never `rm -rf` or a force
+  flag. A clone whose owning PR is published (OPEN, or MERGED with its head branch still on origin) uses
+  `--primary <pinned landing clone> --retire-published-pr <N> --checkout <exact path>`. A clone the driver
+  cannot take that way (no owning PR such as a checkpoint clone; a merged PR whose head branch is gone; the
+  landing clone itself, which `--primary` cannot retire) follows the independent verified-Trash path in
+  [start-task Step 9](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md).
+  Retire the landing clone last, and only when no pending batch/QA record or hold still needs its `.tick/` state.
+- **Superseded `jog-preserved-*` retry refs.** Jog's execution-clone alignment (`_jog_align_target`)
+  renames a diverged local `development` to `jog-preserved-development-<sha>`, and cleanup then reports
+  `PRESERVE_UNPUSHED` even after the work landed. In a run-owned execution clone, remove such a ref only when
+  all hold: no Jog lock or run owns the clone; every PR its work belongs to reads MERGED live, with its merge
+  on the fetched `origin/development` and reconciled; and its tip is proven superseded, being an ancestor of
+  `origin/development` or of that PR's fetched head, or `git cherry origin/development <ref>` lists only `-`
+  lines. Delete exactly that ref by compare-and-delete (`git update-ref -d refs/heads/<ref> <verified-sha>`,
+  never `git branch -D`), then repeat the preview. Preserve it, naming ref, SHA, reason and next action, when an
+  owning PR is open or unlanded, a commit is not proven superseded, or ownership is unverified. Touch no other
+  ref, stash or file.
+- **Report.** Put `Checkouts retired: <paths and deleted refs>` and `Checkouts preserved: <path> (<exact reason +
+  next action>)` for every audited checkout in the completion report and each tracked issue's closeout comment;
+  write `NONE_CREATED` when the run made none. A preserved checkout does not fail completion; a missing audit does.
+
 ## Source and maintenance
 
 The canonical source is `skills/2-daily/flywheel/SKILL.md` in XYZ Forge, indexed from
