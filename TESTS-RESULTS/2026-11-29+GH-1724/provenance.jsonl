@@ -1,0 +1,14 @@
+{"check":"baseline live snapshot CLI, Phase 1 head b7d5e1cb","result":"rejected as invalid or incomplete when supplied both caller and running-peer reads"}
+{"check":"task-sync --ide t3 with complete native messages in America/Los_Angeles, exact caller, one selected ID per invocation","targets":[{"role":"caller","message_pages":1,"swept":1,"proposals":0},{"role":"running top-level peer","message_pages":12,"swept":1,"proposals":0}],"result":"pass","notes":"Both actual titles already correct. Private raw snapshots excluded."}
+{"check":"offline replay of the same two complete native shapes with only the title replaced by a stale date in list and read envelopes","evaluated_per_target":1,"proposals_per_target":1,"result":"pass","native_writes":0}
+{"check":"python3 -B TESTS-RESULTS/2026-11-29+GH-1272/probe.py and python3 -B TESTS-RESULTS/2026-11-29+GH-1712/probe.py","result":"pass","notes":"Existing manual probes cover caller, active peer, terminal sixth page, missing scope and pagination, same-day recheck across DST, rollover, regression, and lifecycle vetoes."}
+{"check": "live caller", "revision": "b7d5e1cbcf4b", "exit": 3, "swept": 0, "proposals": 0, "message_pages": 1}
+{"check": "live caller", "revision": "26c2c78577fa3850dce18b723ca366c1e2d69091", "exit": 0, "swept": 1, "proposals": 0, "message_pages": 1}
+{"check": "private stale-title replay caller", "revision": "b7d5e1cbcf4b", "exit": 3, "swept": 0, "proposals": 0, "message_pages": 1}
+{"check": "private stale-title replay caller", "revision": "26c2c78577fa3850dce18b723ca366c1e2d69091", "exit": 0, "swept": 1, "proposals": 1, "message_pages": 1}
+{"check": "live peer", "revision": "b7d5e1cbcf4b", "exit": 3, "swept": 0, "proposals": 0, "message_pages": 12}
+{"check": "live peer", "revision": "26c2c78577fa3850dce18b723ca366c1e2d69091", "exit": 0, "swept": 1, "proposals": 0, "message_pages": 12}
+{"check": "private stale-title replay peer", "revision": "b7d5e1cbcf4b", "exit": 3, "swept": 0, "proposals": 0, "message_pages": 12}
+{"check": "private stale-title replay peer", "revision": "26c2c78577fa3850dce18b723ca366c1e2d69091", "exit": 0, "swept": 1, "proposals": 1, "message_pages": 12}
+{"check": "long history isolated from running exclusion", "revision": "b7d5e1cbcf4b", "exit": 3, "swept": 0, "proposals": 0, "message_pages": 12}
+{"check": "long history isolated from running exclusion", "revision": "26c2c78577fa3850dce18b723ca366c1e2d69091", "exit": 0, "swept": 1, "proposals": 1, "message_pages": 12}
