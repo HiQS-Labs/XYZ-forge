@@ -1,0 +1,4 @@
+{"check":"initialization and stale-reclaim baseline red replays","revision":"e71aacd0df68df4d8cdadc785caf2e954b59d122","exit_codes":[1,1],"entrants":[2,2],"isolation":"disposable macOS full clone"}
+{"check":"same timed initialization and stale-reclaim candidate replays","revision":"b66c17b5edbe50dc0e891ae26b08c302e43cd4bf","exit_codes":[0,0],"entrants":[1,1],"winner_pid_preserved":[true,true],"marker_released":[true,true],"isolation":"disposable macOS full clone"}
+{"check":"abandoned takeover, release contention, foreign inode, EPERM, tracked vendor status","revision":"b66c17b5edbe50dc0e891ae26b08c302e43cd4bf","result":"pass","isolation":"disposable macOS full clone"}
+{"check":"mixed startup primitive red, legacy mkdir interleaved with new rename","result":"two entrants observed","exit":1,"receipt":"relay-system/2026-11-30/gh1671-plan.codex.md","isolation":"disposable macOS full clone"}

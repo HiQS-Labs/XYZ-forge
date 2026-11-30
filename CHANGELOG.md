@@ -3,6 +3,14 @@
 
 # Changelog
 
+## 2026-11-30 — GH-1671: preserve exclusive Python driver lock ownership
+
+- Serialize Jog, Marathon and Relay initialization, stale takeover and release
+  on the Git common directory or vendor root. Keep the existing PID marker.
+  Quiesce top-level drivers in a checkout family before switching between old
+  and updated runtimes or refreshing a vendor. See the
+  [two-process evidence](TESTS-RESULTS/2026-11-30+GH-1671/manual-check.md).
+
 ## 2026-11-20 — GH-1535 (KS-02): operator decision comments release decide holds & U15 body/label holds
 
 - `skills/1-hourly/kickstart/scripts/build_queue.py` now fetches issue `comments` in the existing
