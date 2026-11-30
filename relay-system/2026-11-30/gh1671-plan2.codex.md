@@ -41,3 +41,12 @@ PY
 Exit 0. Decisive output was `second descriptor blocked` and `second descriptor acquired after close`. The retained baseline read, `cat TESTS-RESULTS/2026-11-29+GH-1671/conveyor/1671-red.log`, exited 0 and showed `resume entered=True exit=0; wake entered=True exit=0` followed by `AssertionError`. The mixed-startup and two-reclaimer results were supplied by the relay and plan. I checked exact worktree source because the nearest graph was for a different checkout (generation 2026-11-29T05:15:28Z), with inbound trace unavailable under the approval policy.
 
 VERDICT: PASS — plan approval. Candidate interleavings and suites remain [Unverified — needs clone run]. No phase gate ran in this review.
+
+### Attestation · relay-drive — 2026-11-30T17:03:52Z
+task: RELAY-GH1671-PLAN2
+reviewer: codex
+status: Approved
+reviewed-head: 7597ee5e2dd8d32e32dfb23073702ff31c83ffed
+added-range: 400+4040
+added-sha256: 287b50c49dd78bb57d2b983aac0c84e0bbdd358d56bf321f58f6eb35a36a39b8
+gate-run: undeclared
