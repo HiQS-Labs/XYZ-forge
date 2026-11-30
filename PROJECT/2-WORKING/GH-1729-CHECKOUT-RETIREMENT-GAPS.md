@@ -26,7 +26,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon of the four skills, `merge_cleanup.py --retire-published-pr` and `WORKTREE-SAFETY.md` §7; edits drafted in the task clone. | Plan QA (Codex), focused tests, smoke, final QA, gate, ready PR (not merged), Step 9 retirement. |
+| Four skill edits written; Codex plan QA ran 3 rounds and hit the cap (`Escalated`): every SKILL.md finding fixed and graded `[Pass]` in round 3, two evidence-script blockers fixed without a fourth round; focused tests, citations, smoke and PDDA recorded in `TESTS-RESULTS/2026-11-30+GH-1729/`. | Final QA (Codex), classified pre-push gate, ready PR (not merged), Step 9 retirement. `--accepted-start` was not set because plan QA did not reach Approved. |
 
 Operator authorized these contract additions in-session (2026-11-30). Every `WORKTREE-SAFETY.md` §7 fail-closed rule is preserved.
 
