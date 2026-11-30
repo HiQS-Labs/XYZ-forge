@@ -1,8 +1,8 @@
 ---
 gh_issue: 1726
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1726
-title: "Prune merged-PR merge-cleanup scratch safely (#1578) and stop gh388 /tmp/rtl-wt.* test worktree leaks"
-status: "In progress (2-WORKING — plan QA pending)"
+title: "Prune merged-PR merge-cleanup scratch safely (#1578) and stop gh388 rtl-wt test worktree leaks"
+status: "In progress (2-WORKING — plan QA round 2 pending)"
 created: 2026-11-30
 updated: 2026-11-30
 owner: start-task (Part 1 of 2)
@@ -29,11 +29,10 @@ Also closes #1578 (same function, same safety gap).
 
 ## Acceptance
 
-- [ ] A retained `merge-cleanup-*` holder whose `pr-<N>-<sha8>-*` child is a PR proven MERGED and reconciled on `origin/<integration>` is pruned even inside `keep=3` and under the 1 h floor; an unmerged/failed one is untouched.
-- [ ] A retained clone whose HEAD or any local branch has a commit no remote ref contains (and that is not the landed PR head) is kept, inside and outside `keep=3` (#1578); an otherwise identical fully published holder is still pruned (not immortal).
-- [ ] `--reconcile-pr` and the landing `finally` pass the primary + integration branch so the merged children are pruned; dry run still prunes nothing (GH-1626).
-- [ ] `lsof`, dirty/untracked/stash/linked-worktree, and tool-shape guards unchanged.
-- [ ] `test/gh388-run-log-durability.sh` leaves zero `rtl-wt.*`, `.seedsig`, `claude-turn-shadow.*`, `marathon-adjudicated.*` entries in the inherited temp dir; red before, green after.
+- [ ] **Merged fast path.** A retained `merge-cleanup-*` holder's `pr-<N>-<sha8>-*` child is pruned even inside `keep=3` and under the 1 h floor only when ALL hold: N was merged AND reconciled successfully in this process (landing loop's reconciled set, or a successful `--reconcile-pr N`); the child's `origin` is the same repository as the primary (`scan_clones.same_origin`); live `refresh_pr(N)` is `MERGED`, base == integration branch, its `mergeCommit` is an ancestor of the primary's `origin/<branch>`, and its `headRefOid` equals the child's `HEAD` or starts with `<sha8>`; the holder passes today's open-handle check; and the child passes the shared `_scratch_keep_reason`. Anything else (unmerged, unreconciled, other repo, lookup failure, stale branch, `verify-*`, `merge-check-*`) gets today's `keep`/age treatment, unchanged.
+- [ ] **#1578 keep.** `_scratch_keep_reason` keeps a clone whose HEAD or any local branch holds a commit reachable from no remote-tracking ref, inside and outside `keep=3`, and a git error keeps. A fully published idle clone is still pruned, a `verify-*` clone is judged by its sibling landing clone, and a new landing clone records its fetched PR head as a remote-tracking ref so a fork PR's detached head is not "unpublished" (no folder-name exemption).
+- [ ] Dry run still prunes nothing (GH-1626); `lsof`, dirty/untracked/stash/linked-worktree and tool-shape guards unchanged.
+- [ ] **gh388.** With a dedicated empty outer `TMPDIR`, the suite exits 0 and the outer dir is empty afterwards (no `rtl-wt.*`, `.seedsig`, `claude-turn-shadow.*`, `marathon-adjudicated.*`); red on base, green after; a planted entry of each family makes the leak check fail.
 - [ ] Zero `SKILL.md` edits.
 
 ## Recon note
@@ -48,19 +47,18 @@ Also closes #1578 (same function, same safety gap).
 - **Sibling audit:** the other tests that `kill` mid-flight (gh371, gh478, gh518, gh528, agent-chorus-bridge) each left their isolated `TMPDIR` empty. Only gh388 leaks. `gh534_phase_a_tests.py` is Python and not shell-driven here; not run.
 - **Untraced:** full `validate.sh` tree for other `rtl-wt` leakers (will be observed in the gate clone's temp dir).
 
-## Plan (smallest change, existing subsystems only)
+## Plan (smallest change, existing subsystems only) — revised after plan QA round 1
 
-1. `_scratch_keep_reason`: per clone found by the existing glob, add one `git rev-list --max-count=1 HEAD --branches --not --remotes [<pr-head>]` probe (pr-head = the dir's `pr-<N>-<sha8>` prefix resolved with `rev-parse` when the clone sits in such a child). Any output, or a git error, returns a keep reason ("unpublished commits in …"). This is the existing function and existing keep-reason path (#1578's ask), no second cleanup system.
-2. `prune_retained_scratch(current=None, primary_repo=None, integration_branch=None)`: when primary and branch are given, before the existing keep/age loop, for each tool-shaped `merge-cleanup-*` holder and each `pr-<N>-<sha8>-<rand8>` child: if PR N is proven merged (cached per N: `refresh_pr` state MERGED, base == branch, merge commit an ancestor of the primary's `origin/<branch>`), remove the child with the existing `_remove_own_scratch(child, f"pr-{N}-", root=holder)`; then remove a holder left empty. No age or keep floor for merged children. Unmerged/unknown PRs, `verify-*`, `merge-check-*`, and any lookup failure fall through to today's logic unchanged.
-3. Wire: the landing `finally` and the `--reconcile-pr` success path (not dry run) pass `primary_repo` and `integration_branch`.
-4. `test/gh388-run-log-durability.sh`: before Part C's launch, `mkdir -p "$WORK/rtl-tmp"` and `export TMPDIR="$WORK/rtl-tmp"`; add a short end-of-file assertion that the scope is `$WORK`-owned and that the inherited temp dir gained no `rtl-wt.*`/`.seedsig` entries during the run.
-5. Evidence under `TESTS-RESULTS/2026-11-30+GH-1726/`: red-before and green-after logs for both leaks, a #1578 keep/prune matrix, and a smoke of the real `prune_retained_scratch` on fixture holders.
+1. `_scratch_keep_reason` (existing): per clone found by the existing glob, one probe `git rev-list --max-count=1 HEAD --branches --not --remotes`; any output or a git error returns a keep reason. No folder-name exemption. A repo whose parent folder is `verify-<sha8>` is skipped by this probe: it is a re-fetch of the repair commit from the sibling landing clone, which the same scan already guards, so a pushed repair no longer pins the holder.
+2. `prepare_landing_clone` (`:1152`): fetch the PR head as `pull/N/head:refs/remotes/origin/pull/N/head` so the detached head is a real remote-tracking ref (the existing branch-name fallback is unchanged). Clones made before this change that hold a fork-PR head stay kept; they age out with the temp dir.
+3. `prune_retained_scratch(current=None, primary_repo=None, integration_branch=None, reconciled=())`. With `primary_repo` and a non-empty `reconciled`, before the existing keep/age loop and only after the existing process, owner, current and tool-shape filters: per `pr-<N>-<sha8>-<rand>` child of a holder whose own `inspect_open_handles(holder)` is verified idle, apply the Acceptance conditions (one cached `refresh_pr` + one `git merge-base --is-ancestor` per (origin, N)), then `_remove_own_scratch(child, f"pr-{N}-", root=holder)`; an emptied holder is removed with `rmdir`. Everything else falls through to the unchanged loop.
+4. Wire: in `_land_prs_loop` keep a `reconciled_prs` set filled where `track["reconciled"]` is updated (after successful reconcile and sync, `:2776`); the `finally` passes it with `primary_repo` and `branch`. `--reconcile-pr` passes `{N}` after `commit_and_push_phase5_writes` succeeds and before the QA-pending return. Both stay behind `not dry_run`; `current=workdir` exclusion and `landed_scratch` are unchanged.
+5. `test/gh388-run-log-durability.sh`: before Part C, `mkdir -p "$WORK/rtl-tmp"; export TMPDIR="$WORK/rtl-tmp"` (Parts A/B unchanged), plus one `pass`/`fail` line that the scope is `$WORK`-owned.
+6. Evidence only (GH-831, no new test file, no new gh436 class): `TESTS-RESULTS/2026-11-30+GH-1726/` holds a manual fixture script run on base (red) and on the fix (green) with `provenance.jsonl`: merged fast path vs. cross-repo same-N, failed-reconcile, head-mismatch, holder-cwd-occupied controls; #1578 matrix (unpublished repair kept inside/outside keep=3, same R after push eligible in landing and verify clones, fully published holder still pruned, stale-tracking-ref case recorded as a known limit); and the gh388 outer-dir check with a planted entry per leak family. Existing suites run unchanged: `test/gh436-merge-cleanup.sh`, `test/gh388-run-log-durability.sh`.
 
-**Non-goals:** SKILL.md edits (Part 2), changes to keep count / age floor / lsof / tool-shape rules, pruning `merge-check-*` or `verify-*` by merge state, GitHub queries when no primary is given, new suites or `validate.sh` entries (GH-831).
+**Non-goals:** SKILL.md edits (Part 2); changes to keep count, age floor, lsof or tool-shape rules; fast-pathing `merge-check-*`/`verify-*` or older runs' PRs not reconciled in this process; live remote queries for stale tracking refs (a commit once pushed and later rewritten away is not the #1578 never-pushed case); new test files, a new gh436 class, or `validate.sh` entries.
 
-**Tests (GH-831 position):** no new test file or registry entry. Pinned-behavior cases are added as one small class to the existing `test/gh436-merge-cleanup.py` and one assertion block to the existing `test/gh388-run-log-durability.sh`, plus retained red/green receipts. Plan QA is asked to rule on this.
-
-**Preflight Bet Check:** *Outcome:* retained merged-PR scratch stops pinning ~1 GiB, with no loss of unpublished repair work, and the gate stops leaving temp worktrees. *Smallest bet:* above; *not built:* pruning by age alone, a new cleanup tool, per-test TMPDIR plumbing in `_setup.sh`. *Rejected:* lowering `keep` (does not prove merge, still immortal-ish), scoping `TMPDIR` globally in `_setup.sh` (changes every suite's temp semantics for one leaker). *Rollback:* revert the PR; behavior returns to GH-1475 pruning.
+**Preflight Bet Check:** *Outcome:* merged, reconciled PR scratch stops pinning ~1 GiB; no unpublished repair is lost; the gate stops leaving temp worktrees. *Smallest bet:* above. *Rejected:* lowering `keep`; a folder-name exemption for the PR head (reviewer showed it forgeable and a number-only PR key crosses repositories); a global `_setup.sh` TMPDIR change. *Rollback:* revert the PR; behavior returns to GH-1475 pruning.
 
 ## Rating rationale
 

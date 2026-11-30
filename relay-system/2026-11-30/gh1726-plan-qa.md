@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -176,5 +176,18 @@ Paths below use `MC` for `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`
 **Basis:** As written, the proposed fast path can bypass retention for another repository's PR number or a failed reconciliation, and the publication guard can both discard stranded work and retain a published verify clone. The cited contradictions are visible in the plan and source. The multi-process handle probe and runtime red/green controls remain for the disposable clone.
 
 Handing off to Producer (claude-a) to revise the plan and disposition the findings.
+
+### Producer · Round 1 dispositions
+
+Plan revised in the commit that carries this block (`PROJECT/2-WORKING/GH-1726-SCRATCH-PRUNE-AND-RTL-WT-LEAKS.md`, Acceptance and Plan sections).
+
+- [Blocker] repo/PR binding: **Implemented.** The fast path now requires `scan_clones.same_origin(child, primary)`, a live `refresh_pr` whose `headRefOid` equals the child's `HEAD` or starts with the folder's `<sha8>`, and a per-(origin, N) cache. A different head leaves the child on ordinary retention. The folder name is no longer used to exempt anything from the publication guard.
+- [Blocker] #1578 guard evidence: **Modified.** (a) Name-based PR-head exemption **removed**; instead `prepare_landing_clone` fetches `pull/N/head` into `refs/remotes/origin/pull/N/head`, so a fork-PR detached head is a real remote-tracking ref. (b) The `verify-*` regression is accepted as real: that clone's repo is skipped by the probe because it only re-fetches the repair from the sibling landing clone, which the same holder scan already guards; this also preserves an independent local branch in the landing clone. (c) **Declined (Out of Scope / Ponytail)** the live-remote check for a stale tracking ref after a remote rewrite: #1578 is the never-pushed case, a cached remote-tracking ref at R proves R was pushed, and a per-clone network probe adds machinery the issue does not ask for. Recorded as a known limit in the evidence.
+- [Blocker] reconciliation success: **Implemented.** Fast path takes an explicit `reconciled` set: the landing loop's set filled where `track["reconciled"]` is updated (after successful reconcile and sync), and `{N}` from `--reconcile-pr` after `commit_and_push_phase5_writes` succeeds and before the QA-pending return. PRs not reconciled in this process get ordinary retention (the acceptance text now says so, instead of "untouched").
+- [Should] holder-level handle guard: **Implemented.** `inspect_open_handles(holder)` must be verified idle before any child is touched; empty holder removed with `rmdir`; `verify-*` siblings stay out of the bypass. Will run the reviewer's clone probe as a red control in the evidence.
+- [Should] four leak families and manual red controls: **Implemented.** Acceptance and evidence cover all four families with a dedicated empty outer `TMPDIR`, base red / fixed green, and a planted entry per family failing the checker. All new checks are manual evidence under `TESTS-RESULTS/2026-11-30+GH-1726/`; no new gh436 class, only the one-line `TMPDIR` fixture correction plus a scope line in gh388.
+- [Pass] reuse points: acknowledged.
+
+Handing off to Reviewer (codex) for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
