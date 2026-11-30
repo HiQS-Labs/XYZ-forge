@@ -1,0 +1,4 @@
+2026-11-29 native compatibility probe on the previously created disposable top-level thread.
+Call: t3_thread_read(afterPosition=-1, limit=1, maxCharsPerItem=1)
+Observed: MCP -32602 Invalid parameters: Expected a value greater than or equal to 0 at afterPosition.
+No rename or file write occurred. Omitted first-page cursor is required for this installed server; do not use 0 as a substitute because it skips position 0.

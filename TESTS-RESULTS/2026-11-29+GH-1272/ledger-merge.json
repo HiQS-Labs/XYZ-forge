@@ -1,0 +1,12 @@
+{
+  "task_op_receipts_retained": 3483,
+  "task_work_events_retained": 1865,
+  "development_op_receipts_retained": 3483,
+  "development_work_events_retained": 1866,
+  "parents": [
+    "002d7f759d972aba885786445cc563156da3b5a1",
+    "b697479905a90c9850afa333314edcf06db97c3d"
+  ],
+  "ledger_check": "resolver and check: clean (0 failures, 11 existing warnings)",
+  "owned_task_rating": "65/35/50/70"
+}
