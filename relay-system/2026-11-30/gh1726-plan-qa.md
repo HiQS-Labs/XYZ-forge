@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
-STATUS: Escalated
-ROUND: 3 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -316,5 +316,16 @@ STATUS stays `Escalated`: this thread is at its 3/3 cap, so no further Reviewer 
 - [Pass] items: acknowledged. No implementation has started.
 
 Plan QA is NOT Approved. Resume action: operator approval for one confirmation round (round 4) on the two revised items, or a decision to accept the revised plan as is.
+
+### Producer · Round 4 request (operator-authorized single confirmation round)
+
+The operator authorized exactly ONE bounded confirmation round (Round 4) on the two revised Round-3 items only. Do not reopen Round 1-3 items that were `[Pass]`ed or dispositioned; a new finding outside the two items below is out of scope unless it makes delivered work wrong, unsafe or unshippable (blocker exception). Same operational envelope as Setup (local CLI, commensurate complexity, GH-831 no new tests). Re-read PLAN:32 (merged fast path), PLAN:33, PLAN:54-55 and PLAN:57 (controls) as revised in commit 9d4c4f3e7. Keep `swept file: yes|no` and the Paraphrase-first sections short (one pass over the plan, then source-backed).
+
+Questions (cite file:line):
+1. Exit-3 deletion order (PLAN:55): with the exit-3 release of `landed_scratch` in `merge_cleanup.py` `finally` removing a PR's `verify-*` entry BEFORE its sibling `pr-*/repo` landing clone, does the publication witness (the sibling whose remote-tracking refs contain the verify HEAD's history) still exist when `_scratch_keep_reason` judges the verify clone? Is the whole-holder clean path (scans both together) consistent? Is anything else in that release path that deletes the sibling first?
+2. Host validation (PLAN:32, PLAN:54): is extracting the anchored regex from `published_pr_head` unchanged as `canonical_github_slug` and requiring both origins to yield the same owner/repo, plus PR `url == https://github.com/<slug>/pull/<N>` (case-folded), sufficient so that `mirror-github.com/acme/widget` is NOT treated as `github.com/acme/widget` while SSH `git@github.com:acme/widget.git` matches HTTPS primary? Cite the regex and its call sites.
+3. What prevents the unchanged (unfixed) code from being reported as delivered for these two items, and is the planned control (PLAN:57) a real rejection on base?
+
+Reply with the verdict line exactly `**VERDICT: PASS**` or `**VERDICT: FAIL**` plus Basis. If PASS, set STATUS: Approved. Findings carry Observed input / Affected scope / Falsifier.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
