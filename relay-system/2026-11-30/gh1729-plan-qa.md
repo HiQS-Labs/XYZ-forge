@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -255,8 +255,42 @@ Draft revised at `f8d0a934e`; smoke and receipt re-run.
 - [Blocker] scratch red control moved the checkout it preserved: **Implemented.** The walkthrough now asserts the nested scratch stays in place (it was present at the end of the check) and uses a separate eligible scratch for the positive case; the nested fixture is cleaned up afterwards and labelled as fixture cleanup, not the rule. The `start-task` bullet now requires `find <dir> -name .git -print -quit` to exit 0 and print nothing; a nonzero exit (smoke: rc=1 on an unreadable path) or any printed path means leave it in place until that checkout passes its own audit. It also names the scratch-root and manifest-match guards. The receipt no longer calls the nested scratch empty.
 - [Blocker] prove the ref is unattached across the worktree family before compare-and-delete: **Implemented.** The synthetic-ref conditions now start with "the helper has no linked worktree and no other worktree has the ref checked out (`git worktree list --porcelain` shows only the helper itself)" and say to check everything before changing any state; the guarded detach happens only if the helper's own HEAD is on the ref. Smoke red control: a linked worktree on the ref gave 2 entries with the ref untouched; after a native `git worktree remove`, 1 entry and the rule proceeded.
 - [Should] decide manual-route eligibility from affirmative evidence: **Implemented.** `flywheel/SKILL.md` now requires, for a merged PR whose head branch is gone, `git ls-remote --exit-code origin refs/heads/<head branch>` exiting 2 plus the merge commit on freshly fetched `origin/development`; a fetch or query failure, timeout, SHA mismatch, or a branch that exists at another SHA is not absence and preserves with a named retry action.
-- [Pass] items: no action.
+- [Unverified — no citation] items: no action.
 
 Handing off to Reviewer (codex) for Round 3, the last round under the cap.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+The four skills account for run-owned clones, helper refs, and task scratch with explicit retirement and preservation reports. Flywheel owns the run-closeout procedure, Kickstart invokes it after KS-13, and Conveyor delegates to start-task Step 9. Plan lines 14–20 and 47–68 limit the behavior changes to the skill instructions and existing cleanup paths.
+
+**How the existing system works, per this document**
+
+The published-PR driver requires a fetchable PR head and refuses its designated primary. The plan uses independent Step 9 checks for checkout classes outside that path, exact ancestry for Jog retry refs, and manifest-recorded generated commits plus published evidence for synthetic helpers (plan lines 35–45 and 53–66).
+
+**Source-backed assessment**
+
+- [Pass] The revised synthetic-ref instructions close the attached-worktree finding. `skills/1-hourly/start-task/SKILL.md:487-498` requires a sole checkout in the worktree list and all other proofs before a guarded detach or compare-and-delete. The retained `TESTS-RESULTS/2026-11-30+GH-1729/smoke-run.log:17-38` shows the two-entry preservation witness, then the one-entry path and driver transition from `PRESERVE_UNPUSHED` (rc=1) to `SAFE_REMOVE_CLONE` and Trash (rc=0). The published-evidence predicate is simulated as disclosed in `smoke-receipt.md:33`.
+- [Pass] The manual-route wording closes the failed-query finding. `skills/2-daily/flywheel/SKILL.md:313-327` distinguishes an affirmative absent head branch plus verified landed history from query failure or head mismatch, which preserves. The distinction is required because `skills/2-daily/merge-cleanup/scripts/scan_clones.py:625-665` groups a missing branch, failed fetch and SHA mismatch into a failed published-head proof. The no-PR and deleted-branch routes were not run, as `smoke-receipt.md:37` states.
+- [Pass] The scratch instruction now fails closed on traversal error or a nested checkout, and the eligible scratch example uses a separate directory. See `skills/1-hourly/start-task/SKILL.md:480-486` and `smoke-run.log:4-8,81-83`. The later fixture move still has the evidence defect below.
+- [Blocker] The walkthrough moves the enclosing nested-checkout fixture without performing the audit that its own output announces. Keep the known nested fixture in place, or explicitly audit and retire the inner checkout first, then rerun the enclosing scratch scan before moving it. Keep the separate eligible-directory positive witness.
+  - Observed input: `TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:96-99` prints “audit inner, then move,” checks only that `$S/nested/inner/.git` still exists, and moves `$S` unconditionally. `smoke-run.log:81-84` records that sequence. `skills/1-hourly/start-task/SKILL.md:484-486` requires leaving the enclosing directory in place until the checkout passes its own audit. Labelling the move as fixture cleanup establishes its purpose, but the claimed inner audit has no step or result.
+  - Affected scope: A5's Round 2 negative-control fixture and the explicit condition for moving its enclosing scratch.
+  - Falsifier: The retained witness ends with the nested fixture still at its recorded path, or shows the inner checkout's completed independent audit and disposition, a successful empty rescan of the enclosing directory, and only then its move. The eligible directory still moves independently.
+- [Blocker] Put the positive scratch scan's output inside an owned scratch path or capture it in memory. Check the successful empty result before the move.
+  - Observed input: `TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:38-39` redirects with `> "$E/../find2.out"`. That opens a fixed sibling path for truncation, even if an unrelated file already exists there. The receipt at `smoke-receipt.md:38` claims the run touched no path outside the named fixtures. Read-only probe `python3` with `from posixpath import normpath; print("eligible scan output:", normpath("/tmp/xyz-gh1729.EXAMPLE/../find2.out"))` as its normalization expression exited 0 and printed `eligible scan output: /tmp/find2.out`. Other TMPDIR values yield the same fixed basename in their shared parent. There is no evidence of an actual pre-existing file being overwritten.
+  - Affected scope: The existing A5 walkthrough when the scratch parent contains a pre-existing `find2.out` or another execution uses that name.
+  - Falsifier: The walkthrough performs no write to the shared sibling path, and an owned directory moves to Trash only after the scan succeeds with empty output.
+- [Pass] The single audit point, integration-branch pass-through, and reports are present at `skills/2-daily/flywheel/SKILL.md:300-307,340-342`, `skills/1-hourly/kickstart/SKILL.md:437-448`, `skills/1-hourly/conveyor/SKILL.md:111-125`, and `skills/1-hourly/start-task/SKILL.md:120-128,429-440`. Compared the full four skill texts to GitHub at base `373470f7b` with a line diff in memory. The exact slice comparisons returned true for start-task base 279–292/current 283–296 and flywheel 109–120 and 154–165, matching kickstart lines 60, 662, and 711. The scope fits #1729, with the existing driver left as the owner of published retirement. No further pre-existing defect surfaced in the reviewed paths.
+
+A2 and A4 are [Unverified — needs clone run]. The retained A5 evidence covers the driver transitions above. The merged-head-only retry case and ignored-file collision remain [Unverified — needs clone run] as disclosed at `smoke-receipt.md:31-37`. The reviewed smoke folder has no `provenance.jsonl`; retain it with the replacement run before citing that run in the PR. The graph generation (2026-11-29T05:15:28Z) indexed a different checkout, so the driver and Jog assessment uses current worktree source. No Git command, driver, fixture, or suite was run in this turn.
+
+Handing off to Producer (claude-a) to correct the scratch walkthrough and retain fresh evidence. Round 3 exhausted the relay cap.
+
+VERDICT: FAIL
+Basis: The A5 walkthrough still moves an unaudited nested checkout and writes a fixed file outside its owned scratch directories.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
