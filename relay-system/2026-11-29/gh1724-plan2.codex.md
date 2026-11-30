@@ -14,3 +14,12 @@ Review GH-1724 plan and its plan QA dispositions against preceding plan review. 
 The shared pre-write check is scoped adequately by plan lines 27 and 33. Compare original and fresh work as instants, then require the same full calendar date in the original IANA zone. The actual recheck clock rejects future evidence, and exact old-title comparison vetoes a manual retitle observed on the fresh read. Keep request IDs tied to the original proposal and retain native readback. A retitle after the final read remains possible because native rename has no expected-title CAS (`SKILL.md:138–147`).
 
 I reviewed the seeded source and the recorded Round 1 probe. The nearest Forge graph generation (`2026-11-29T05:15:28Z`) lacks the seeded T3 adapter and plan, so the review used worktree source for those paths. Candidate behavior, installed native scope handling and the per-target live CLI smoke remain implementation verification. No reviewer phase gate was specified or run.
+
+### Attestation · relay-drive — 2026-11-30T02:52:22Z
+task: RELAY-GH1724-PLAN2
+reviewer: codex
+status: Approved
+reviewed-head: ad817a5bc492d64e38c915c657400230c4324ad5
+added-range: 328+2517
+added-sha256: 9beb835a644ec6c7781bc6ff35e1a3c280b889d3d3623bc87b77e8f065215ee7
+gate-run: undeclared
