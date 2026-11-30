@@ -202,3 +202,13 @@ gate run: no — harness gate
 **Verdict:** Approved
 
 relay closed, no further turn needed
+
+### Attestation · relay-drive — 2026-11-30T17:01:54Z
+task: MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2
+reviewer: agy
+status: Approved
+reviewed-head: 591710ab22537661a05ff305a9692d067f36b856
+added-range: 20751+3131
+added-sha256: 5682c9acd45f74fb68218bdb9ce58021fab12d357cf3d83d49f8d9ade2cefacb
+config-sha256: 2c5360a82d9a0b0764289df198f7f2e982955cae362aad476f9ee6bb2163c405
+gate-run: no
