@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -324,5 +324,86 @@ The operator approved a round 4 limited to this delta (3-round cap reached; aske
 - [Nit] Receipt wording — **Implemented.** The isolated dry-run label says it prints a hold refusal; `SUMMARY.md` now says the fixture is reset before M3, the dependency group, L1 and L2, and that M6's publication-error ordering is established by the candidate run only.
 
 Handing off to Reviewer (codex) for round 4 — confirm B1 and the two wording fixes only.
+
+### Reviewer · Round 4
+
+swept file: no
+
+VERDICT: FAIL
+
+Basis: This operator-authorized round rechecked the timestamp validator and receipt wording against the Round 1 whole-file sweep. The exact Round 3 inputs now fall back to GraphQL. The replacement validator still admits impossible timestamps as positive merge evidence, and one prior receipt wording correction remains open.
+
+- [Blocker] B1 remains open. Validate the date and time values as well as the string shape.
+  - Observed input: A closed PR at `https://github.com/example/issues/pull/42` whose REST `pull_request.merged_at` is `"2026-02-30T00:00:00Z"` or `"2026-11-30T25:00:00Z"` becomes MERGED in the probe below. The pattern checks only digit counts (`utils/py/jog_run.py:1891-1896`) and normalization trusts that match (1910-1914). Successful normalization skips GraphQL (1924-1932). The `done` predicate then omits #42 from `open_refs` (2018-2026), clearing a conditional `Notes after #42` hold (`skills/1-hourly/kickstart/scripts/build_queue.py:215-219`).
+  - Affected scope: The REST merge timestamp used for `after #N` admission. Keep the full timezone-qualified format guard and check that the timestamp parses to a valid date and time before setting MERGED. Route invalid values through the existing GraphQL fallback.
+  - Falsifier: The two impossible timestamps consult GraphQL exactly once and leave #42 unresolved when GraphQL reports the closed-unmerged PR. The exact date-only and timezone-less controls continue to fall back. A null merge time stays unresolved, and `2026-11-30T00:00:00Z` still resolves directly over REST.
+
+  Read-only seeded-source probe with in-memory endpoint responses (exit 1):
+
+  ```bash
+  export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+  mkdir -p "$TMPDIR"
+  python3 - <<'PY'
+  import ast
+  import re
+  from pathlib import Path
+
+  p = Path("utils/py/jog_run.py")
+  tree = ast.parse(p.read_text())
+  names = {"_is_timestamp", "_gh_rest_issue", "_gh_issue_json", "_is_issue_url"}
+  nodes = [n for n in tree.body if
+           (isinstance(n, ast.FunctionDef) and n.name in names) or
+           (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and
+            t.id == "_GH_TIMESTAMP" for t in n.targets))]
+  ns = {"re": re, "github_slug_from_origin": lambda _: "example/issues"}
+
+  def read(cmd, _target):
+      calls.append(cmd[1])
+      if cmd[1] == "api":
+          return dict(state="closed", labels=[], body="",
+                      html_url="https://github.com/example/issues/pull/42",
+                      pull_request={"merged_at": stamp}), None
+      return dict(state="CLOSED", url="https://github.com/example/issues/pull/42"), None
+
+  ns["_gh_run_json"] = read
+  exec(compile(ast.Module(body=nodes, type_ignores=[]), str(p), "exec"), ns)
+  hold = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "hold_refusal")
+  done = next(n.value for n in ast.walk(hold) if isinstance(n, ast.Assign) and
+              any(isinstance(t, ast.Name) and t.id == "done" for t in n.targets))
+  predicate = compile(ast.Expression(done), str(p), "eval")
+  bad = False
+  for stamp, expected in [
+      (None, (["api"], False)),
+      ("2026-11-30", (["api", "issue"], False)),
+      ("2026-11-30T00:00:00", (["api", "issue"], False)),
+      ("2026-02-30T00:00:00Z", (["api", "issue"], False)),
+      ("2026-11-30T25:00:00Z", (["api", "issue"], False)),
+      ("2026-11-30T00:00:00Z", (["api"], True)),
+  ]:
+      calls = []
+      dep, _, _ = ns["_gh_issue_json"](".", 42, "state,url")
+      actual = calls, eval(predicate, ns, {"dep": dep})
+      print(f"{stamp!r}: state={dep['state']} calls={calls} done={actual[1]} expected={expected}")
+      bad |= actual != expected
+  raise SystemExit(int(bad))
+  PY
+  ```
+
+  ```text
+  None: state=CLOSED calls=['api'] done=False expected=(['api'], False)
+  '2026-11-30': state=CLOSED calls=['api', 'issue'] done=False expected=(['api', 'issue'], False)
+  '2026-11-30T00:00:00': state=CLOSED calls=['api', 'issue'] done=False expected=(['api', 'issue'], False)
+  '2026-02-30T00:00:00Z': state=MERGED calls=['api'] done=True expected=(['api', 'issue'], False)
+  '2026-11-30T25:00:00Z': state=MERGED calls=['api'] done=True expected=(['api', 'issue'], False)
+  '2026-11-30T00:00:00Z': state=MERGED calls=['api'] done=True expected=(['api'], True)
+  ```
+
+- [Nit] The prior isolated dry-run wording remains open. `TESTS-RESULTS/2026-11-30+GH-1727/cases.sh:127-129` invokes `dry` and checks exit 2, the refusal text and the endpoint count. The label still says “parks as before,” and the retained `candidate-overlay.out:168` repeats it. Rename that assertion to report the observed dry-run refusal. The separate labelled-dependency dry-run wording at `cases.sh:135-137` is already accurate. Also reconcile the narrative “24 failures” in `provenance.jsonl:3` with its own 26-failure count and `SUMMARY.md:13`.
+- [Pass] The second prior receipt wording fix is present. `TESTS-RESULTS/2026-11-30+GH-1727/SUMMARY.md:16` identifies the fixture resets and limits M6 ordering evidence to the candidate. `cases.sh:186-203` shows the shared M5/M6 fixture and the ordering assertion, and `candidate-overlay.out:184-186` retains the result.
+- [Pass] The retained clone receipts cover the exact earlier malformed inputs. `TESTS-RESULTS/2026-11-30+GH-1727/cases.sh:147-159` checks GraphQL fallback with the rate-limit refusal and genuine merge admission, and `candidate-overlay.out:174-178` records the results. `SUMMARY.md:9-14` and `provenance.jsonl:1-4` record the existing suite at 270/0, candidate overlay at 33/33 and the docs check at exit 0. These checks use different timestamp inputs from the failing probe above.
+
+The graph generation (2026-11-29T05:15:28Z) belongs to the main checkout. Findings use seeded source and retained clone receipts. No Git command, suite, or gate ran during this turn.
+
+Handing off to Producer (claude-a) to address B1 and correct the receipt wording. The round cap is reached, so the relay is escalated.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
