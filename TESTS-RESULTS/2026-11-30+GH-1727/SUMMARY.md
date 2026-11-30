@@ -8,9 +8,10 @@ runs it with `TEST_SOFT_FAIL=1`, and deletes the copy. Reproduce from a disposab
 
 | Run | Revision | Result |
 |---|---|---|
-| Existing `gh280-jog-marathon-adapter.sh` | candidate `d5a316ae3` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
-| GH-1727 overlay | candidate (implementation `d5a316ae3`) | 24/24 GH-1727 cases pass; whole copy 297 pass, 0 fail (`candidate-overlay.out`) |
-| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 0/24 pass (`base-redcontrol.out`) |
+| Existing `gh280-jog-marathon-adapter.sh` | candidate `916c56c61` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
+| GH-1727 overlay | candidate `916c56c61` | 27/27 GH-1727 cases pass; whole copy 301 pass, 0 fail (`candidate-overlay.out`) |
+| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 20 fail (`base-redcontrol.out`); the 7 passes are unchanged-behaviour controls |
+| `utils/pdda/pdda.sh run` | candidate | exit 0, no errors (`pdda-run.out`) |
 
 The base failures are for the intended reason in the first cases (the classifier is absent; M1 `jog run` parks the row
 with `hold-check-unavailable: live issue lookup failed`, exit 0; `retry-build` parks and returns 0; the checkpoint

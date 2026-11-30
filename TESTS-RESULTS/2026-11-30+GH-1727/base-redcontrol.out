@@ -151,63 +151,82 @@
   File "<stdin>", line 14, in <module>
 AttributeError: module 'jog_run' has no attribute '_gh_failure_reason'
   FAIL: GH-1727 M1 rc=0: jog: GH-901 not started: hold-check-unavailable: live issue lookup failed; parking item.
+jog: GH-902 not started: hold-check-unavailable: live issue lookup failed; parking item.
 jog: queue complete (0 pending tasks).
-  FAIL: GH-1727 M1 row: parked|hold-check-unavailable: live issue lookup failed|0
+  FAIL: GH-1727 M1 rows: before=901|pending|0|-|;902|pending|0|-|; after=901|parked|0|-|hold-check-unavailable: live issue lookup failed;902|parked|0|-|hold-check-unavailable: live issue lookup failed;
   FAIL: GH-1727 M1 call counts rest=0 gql=1 rl=0
 Traceback (most recent call last):
   File "<stdin>", line 4, in <module>
 AssertionError: deferral break not present (base commit)
   FAIL: GH-1727 M2 red control not applicable: mutation anchor absent (base commit)
-  FAIL: GH-1727 M3 rc=0 row=parked|hold-check-unavailable: live issue lookup failed|0: jog: execution clone aligned at 5ead0cb5b190a03203b2408495182a311a2de45e; other branches and untracked files retained
+  FAIL: GH-1727 M3 rc=0 rows=901|parked|0|-|hold-check-unavailable: live issue lookup failed;902|parked|0|-|hold-check-unavailable: live issue lookup failed;: jog: execution clone aligned at cde35b8eeef31b44193e060d7e670874efdbb221; other branches and untracked files retained
 jog: retry-build GH-901 → parked — hold-check-unavailable: live issue lookup failed
   FAIL: GH-1727 M3 call counts rest=0 gql=1
-  FAIL: GH-1727 malformed-REST case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+  PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
+  FAIL: GH-1727 malformed-REST case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 mixed-failure case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold-check-unavailable: live issue lookup failed
+  FAIL: GH-1727 mixed-failure case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 fallback case: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold-check-unavailable: live issue lookup failed
+  PASS: GH-1727 REST rate-limited but GraphQL answers: the fallback decides, no refusal
+  PASS: GH-1727 REST rate limit + GraphQL auth error: auth wins, fail-closed (not deferred)
+  FAIL: GH-1727 network case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 network case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold-check-unavailable: live issue lookup failed
+  PASS: GH-1727 auth failure stays fail-closed (hold-check-unavailable)
+  PASS: GH-1727 unknown failure stays fail-closed (hold-check-unavailable)
+  FAIL: GH-1727 body-null case: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 auth case: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+jog: GH-901 stale-evidence check skipped for PROJECT/2-WORKING/GH-901-FIXTURE-LANE.md: no prepared_commit recorded
+     preflight: ready (exit 0)
+  PASS: GH-1727 REST payload without a body key is malformed: GraphQL answers
+  FAIL: GH-1727 held-label case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 other case: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+jog: GH-901 stale-evidence check skipped for PROJECT/2-WORKING/GH-901-FIXTURE-LANE.md: no prepared_commit recorded
+     preflight: ready (exit 0)
+  FAIL: GH-1727 dep-rl case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 body-null case: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold: issue after #42
+  FAIL: GH-1727 labelled-dep case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 body-absent case: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold: issue label status:held
+  FAIL: GH-1727 dep-done case: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 held-label case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold: issue after #42
+  PASS: GH-1727 #42 closed-unmerged PR (API url has /issues/, html_url /pull/) stays open: holds
+  PASS: GH-1727 closed-unmerged PR in a repo named 'issues' (html_url .../issues/pull/42) stays open: exact route check, not a substring
+  FAIL: GH-1727 bad-merge case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 dep-rl case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold: issue after #42
+  FAIL: GH-1727 dep-pr-merged case: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 labelled-dep case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
-jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 dep-done case: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
-jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 dep-pr-closed case rc=0: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
-jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
-  FAIL: GH-1727 dep-pr-merged case: jog: [dry-run] simulating queue execution (root: <tmp>/root-install)
-jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
-jog: [dry-run] queue is empty (0 pending items).
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold: issue after #42
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   FAIL: GH-1727 M5 rc=0: jog: GH-901 not started: hold-check-unavailable: live issue lookup failed; parking item.
-jog: published primary checkpoint 5cba4250af1a3dcddc7acc46d0cc148e49b142b2
+jog: published primary checkpoint d286edff37dd3d78785196afa1ffc5d3bc1ab817
   FAIL: GH-1727 M5 close-out: phase=published row=parked|hold-check-unavailable: live issue lookup failed|0
-  FAIL: GH-1727 M6 rc=2: jog: checkpoint held: git fetch origin development failed: fatal: '<tmp>/remote.git' does not appear to be a git repository
+  FAIL: GH-1727 M6 rc=2: jog: checkpoint held: git fetch origin development failed: fatal: '<tmp>' does not appear to be a git repository
 fatal: Could not read from remote repository.
 
 Please make sure you have the correct access rights
@@ -338,5 +357,5 @@ jog: queue complete (0 pending tasks).
   PASS: P2 jog never invokes the tick binary or writes executor attempt state (Marathon keeps executor attempts and Tick tokens; Jog writes only GH-1653 publication rows through gate_receipt)
   PASS: P3 jog never cuts lane branches (branch identity is Marathon's)
   PASS: seed fixture byte-unchanged after the full suite (final check) (containment)
-  gh280-jog-marathon-adapter: 273 pass, 24 fail
+  gh280-jog-marathon-adapter: 281 pass, 20 fail
 rc=1

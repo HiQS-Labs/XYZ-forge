@@ -149,14 +149,16 @@
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: GH-1727 classifier table: real gh strings and TimeoutExpired map to the expected reasons
   PASS: GH-1727 M1 plain run: exit 2, named stop, reset time (earliest exhausted window)
-  PASS: GH-1727 M1 row stays pending, attempt_count 0, no lease or execution
+  PASS: GH-1727 M1 both rows and their lease/attempt fields unchanged, no execution, zero lookups for row 902 (901|pending|0|-|;902|pending|0|-|;)
   PASS: GH-1727 M1 exactly one REST, one GraphQL and one rate_limit call (no spin)
-  PASS: GH-1727 M2 red control: the continue-mutation re-looks-up the same pending row (73 GraphQL calls in 8s)
+  PASS: GH-1727 M2 red control: the continue-mutation re-looks-up the same first row (58 GraphQL calls in 8s), never row 902
   PASS: GH-1727 M3 retry-build: exit 2, distinct message, row untouched
   PASS: GH-1727 M3 retry-build tried each endpoint once (its bound)
+  PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: GH-1727 malformed REST + GraphQL rate limit: deferred, reset is the GraphQL window
   PASS: GH-1727 REST rate limit + GraphQL generic error: deferred (not parked as other), core reset
   PASS: GH-1727 REST rate-limited but GraphQL answers: the fallback decides, no refusal
+  PASS: GH-1727 REST rate limit + GraphQL auth error: auth wins, fail-closed (not deferred)
   PASS: GH-1727 network failure: deferred, no reset hint
   PASS: GH-1727 auth failure stays fail-closed (hold-check-unavailable)
   PASS: GH-1727 unknown failure stays fail-closed (hold-check-unavailable)
@@ -167,6 +169,8 @@
   PASS: GH-1727 known hold survives: labelled issue parks with zero #42 lookups
   PASS: GH-1727 #42 closed issue (html_url /issues/) resolves: hold check admits
   PASS: GH-1727 #42 closed-unmerged PR (API url has /issues/, html_url /pull/) stays open: holds
+  PASS: GH-1727 closed-unmerged PR in a repo named 'issues' (html_url .../issues/pull/42) stays open: exact route check, not a substring
+  PASS: GH-1727 malformed merged_at (true) is not MERGED: REST read rejected, GraphQL fallback consulted
   PASS: GH-1727 #42 merged PR (pull_request.merged_at) resolves
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: GH-1727 M5 checkpoint wake: named stop, exit 2
@@ -297,5 +301,5 @@
   PASS: P2 jog never invokes the tick binary or writes executor attempt state (Marathon keeps executor attempts and Tick tokens; Jog writes only GH-1653 publication rows through gate_receipt)
   PASS: P3 jog never cuts lane branches (branch identity is Marathon's)
   PASS: seed fixture byte-unchanged after the full suite (final check) (containment)
-  gh280-jog-marathon-adapter: 297 pass, 0 fail
+  gh280-jog-marathon-adapter: 301 pass, 0 fail
 rc=0
