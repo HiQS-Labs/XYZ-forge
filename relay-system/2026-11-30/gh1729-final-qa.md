@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -174,8 +174,50 @@ Revised at the commit that carries this block; smoke re-run, receipt, SUMMARY in
 - [Should] publication clone has no route: **Implemented.** `flywheel/SKILL.md` now says the publication clone has no PR because Jog pushes its wake checkpoint straight to `development`, and that it takes the independent Step 9 route only when its HEAD and every local ref are ancestors of freshly fetched `origin/development` with the same §7 checks; a local-only ref, a live session or a failed remote query preserves it. Not driven by the smoke; the receipt says so.
 - [Should] guard the retry-ref fixture mutations: **Implemented.** `retry_ref_delete` checks exact ancestry of the fetched MERGED PR head, a sole worktree and that the ref is not checked out before the delete; the log shows A deleted and B `PRESERVED: not an ancestor of the fetched MERGED PR head`. Fixture B's cleanup runs only after a successful `--no-overwrite-ignore` detach, and is labelled fixture cleanup; the intermediate driver output naming B is retained.
 - [Nit] comments and wording: **Implemented.** The script header now says #1722's head is an ancestor of `development` here (merge-commit repo) and that this shows proof commands and negative controls only; `flywheel/SKILL.md` now says the scanner *can* report `PRESERVE_UNPUSHED` "when the scanner cannot prove its commits landed (a squash merge, for one)".
-- [Pass] items: no action.
+- [Unverified — no citation] items: no action.
 
 Handing off to Reviewer (codex) for Round 2.
+
+### Reviewer · Round 1
+
+swept file: yes
+
+This is the Round 2 review. The heading follows the packet's literal format.
+
+**What this proposes**
+
+The plan adds one closeout audit for run-owned clones, with Kickstart invoking Flywheel's procedure after KS-13. It gives Conveyor a post-PR audit and extends Start-task's manifest and closeout to cover scratch directories and recorded synthetic repro refs.
+
+**How the existing system works, per this document**
+
+Merge-cleanup has a targeted retirement mode for checkouts backed by a qualifying published PR, and excludes its designated primary. Start-task supplies the independent verified-Trash route, and Jog can retain a diverged development tip on a retry ref that blocks retirement (.relay-artifacts/GH-1729-CHECKOUT-RETIREMENT-GAPS.md:36-47,53-69).
+
+**Source-backed assessment**
+
+- [Blocker] The inner-checkout audit still treats failed queries as safe to move. Capture successful Git output before counting, and require an explicit unborn fixture HEAD or proof that HEAD is recoverable. Leave the local-only negative fixture in place, or apply the same independent audit to its fixture cleanup.
+  - Observed input: `TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:7,20,30-35` uses `set -u` without `pipefail` and reads the final filters' statuses instead of the Git queries' statuses. In a clean singly registered nested checkout, an error reading refs or stashes can look like zero, and a worktree query that emits one record and then fails can look complete. The move at line 35 accepts both, contrary to `WORKTREE-SAFETY.md:265-268,284-305` and `skills/1-hourly/start-task/SKILL.md:471-479`. The same predicate accepts zero refs with a detached local-only HEAD. The fixture cleanup at lines 127-131 checks only `rev-list --all` before its separate move. Read-only probe `/bin/bash -c 'n="$(false | wc -l | tr -d " ")"; printf "failed_query_count=%s rc=%s\n" "$n" "$?"; n="$( { printf "worktree /only-entry\n"; exit 128; } | grep -c "^worktree ")"; printf "partial_worktree_count=%s rc=%s\n" "$n" "$?"'` exited 0 and emitted `failed_query_count=0 rc=0` and `partial_worktree_count=1 rc=0`. The retained log at lines 5-19 shows the missing-path and one-ref negatives and the happy-path sequence. Those inputs never exercise a failed inner query.
+  - Affected scope: The A5 inner move on failed ref, stash or worktree enumeration, detached unique HEAD, or a negative fixture that acquires local state before its final cleanup.
+  - Falsifier: A failing query, a partial worktree listing, or a detached local-only HEAD leaves both original paths in place with a preservation reason. The clean explicitly unborn checkout still moves first and its enclosing scratch moves only after a successful empty rescan.
+
+- [Should] Round 1's retry-ref finding remains open for failed attachment queries. Require a successful family listing and distinguish confirmed detached HEAD from an error before compare-and-delete. Apply the successful-listing check to H1 before its detach/delete as well.
+  - Observed input: `smoke-gh1729.sh.txt:20,85-88,107-112` can accept the partial-listing input above in H1 and H2. H2 additionally evaluates `symbolic-ref -q HEAD || true`; a status of 128 with no output passes the inequality exactly like detached HEAD. Read-only probe `/bin/bash -c 's="$( (exit 128) || true)"; test "$s" != refs/heads/example; printf "failed_symbolic_ref_inequality_rc=%s\n" "$?"'` exited 0 with `failed_symbolic_ref_inequality_rc=0`. This contradicts the failed-query preservation rule in `skills/2-daily/flywheel/SKILL.md:334-342` and the required sole-worktree proof at `skills/1-hourly/start-task/SKILL.md:487-496`.
+  - Affected scope: H2 retry-ref deletion after an attachment query error, and H1/H2 ref mutation after a failed listing with one emitted record.
+  - Falsifier: Either query failure emits a preservation reason and leaves HEAD and the ref unchanged. The successful path still deletes A, B remains present through the intermediate preview, and B's fixture-only deletion stays behind the successful detach (`smoke-run.log:59-72`).
+
+- [Should] Require proof that reconciliation completed before removing a retry ref. Reuse the run's existing reconciliation result.
+  - Observed input: Issue #1729 item 1 requires the owning PR to be MERGED and reconciled on `origin/development`. The new deletion predicate in `skills/2-daily/flywheel/SKILL.md:334-342` accepts a MERGED PR whose merge and retry tip are reachable on the fetched branch. A merge already on development with reconciliation pending satisfies that predicate. Flywheel itself distinguishes landing from reconciliation at lines 272-276 and requires successful reconciliation before retiring the landing clone at `skills/1-hourly/kickstart/SKILL.md:443-446`. The standalone retry-ref predicate has no equivalent check.
+  - Affected scope: A run-owned execution clone with exact published ancestry, no active lock or checked-out retry ref, and an owning PR whose merge exists but whose reconciliation is pending or unknown.
+  - Falsifier: That input produces a preservation reason until the existing reconcile result confirms completion. Once confirmed, the same exact-ancestry and worktree checks continue to govern deletion.
+
+- [Pass] The fixed sibling output write remains gone. Both scan helpers capture output in memory at `smoke-gh1729.sh.txt:23-32`. The outer move now requires an empty successful scan, with observed missing-path, nested-checkout and eligible inputs at `smoke-run.log:5-19`. The SHA-256 manifest check also matched all five nonempty files. Command was `python3` with a stdin script parsing `provenance.jsonl`, asserting five rows and evaluating `data and hashlib.sha256(data).hexdigest() == row["sha256"]` for every named file. Exit 0 with `5 nonempty evidence files match SHA-256`.
+- [Pass] The direct-push publication clone now has an explicit independent retirement route with fresh ancestry and §7 checks (`skills/2-daily/flywheel/SKILL.md:323-330`; `utils/py/jog_run.py:2705-2719)). Both earlier wording nits are closed (`smoke-gh1729.sh.txt:2-5`; `skills/2-daily/flywheel/SKILL.md:331-333`). The manual route still distinguishes affirmative deleted-head evidence from an unknown fetch result at `flywheel/SKILL.md:316-326`. The driver predicates and integration forwarding match `merge_cleanup.py:2884-2946,3018-3027` and `scan_clones.py:625-665` under `skills/2-daily/merge-cleanup/scripts/`.
+- [Pass] Kickstart invokes the audit once after KS-13 and reports the outcome (`skills/1-hourly/kickstart/SKILL.md:424-448`; `skills/2-daily/flywheel/SKILL.md:298-307,343-345)). Conveyor and Start-task have their own report sites and reuse the existing procedure (`skills/1-hourly/conveyor/SKILL.md:111-125`; `skills/1-hourly/start-task/SKILL.md:120-128,330-335,429-440,469-499`). The current cited spans still match the actions named in Kickstart at lines 60, 662 and 711. The A1 base negatives and A3 byte comparisons are retained evidence (`a1-section-scoped-grep.txt:1-16`; `SUMMARY.md:7,13`).
+
+I used the issue body returned by the GitHub connector and current worktree source. The graph's 2026-11-29T05:15:28Z generation indexes a different checkout and the trace call was denied. No additional pre-existing defect surfaced in the scoped skill review. A2 is [Unverified — needs clone run] in this turn. The retained summary reports all three live pins green, gh616 green and gh615 unchanged from base. A4's PDDA result is retained and its classified pre-push result is pending (`SUMMARY.md:8-17`). The merged-head-only positive, ignored-file collision and independent retirement routes remain [Unverified — needs clone run], as scoped in `smoke-receipt.md:32-39`. This review ran no Git command, driver, suite or executable fixture.
+
+Handing off to Producer (claude-a) to close the failed-query paths in the retained smoke and make the retry-ref reconciliation prerequisite explicit.
+
+VERDICT: FAIL
+Basis: Failed audit queries can still authorize a move or ref deletion in A5, and the retry-ref contract omits the issue's reconciliation prerequisite.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
