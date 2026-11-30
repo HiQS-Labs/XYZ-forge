@@ -148,10 +148,11 @@
   PASS: G10 stub builder ran on the refreshed packet
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: GH-1727 classifier table: real gh strings and TimeoutExpired map to the expected reasons
+  PASS: GH-1727 timeout: a hung gh defers through hold_refusal (no park)
   PASS: GH-1727 M1 plain run: exit 2, named stop, reset time (earliest exhausted window)
   PASS: GH-1727 M1 both rows and their lease/attempt fields unchanged, no execution, zero lookups for row 902 (901|pending|0|-|;902|pending|0|-|;)
   PASS: GH-1727 M1 exactly one REST, one GraphQL and one rate_limit call (no spin)
-  PASS: GH-1727 M2 red control: the continue-mutation re-looks-up the same first row (91 GraphQL calls in 8s), never row 902
+  PASS: GH-1727 M2 red control: the continue-mutation re-looks-up the same first row (142 GraphQL calls in 8s), never row 902
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: GH-1727 M3 retry-build: exit 2, distinct message, row untouched
   PASS: GH-1727 M3 retry-build tried each endpoint once (its bound)
@@ -313,5 +314,5 @@
   PASS: P2 jog never invokes the tick binary or writes executor attempt state (Marathon keeps executor attempts and Tick tokens; Jog writes only GH-1653 publication rows through gate_receipt)
   PASS: P3 jog never cuts lane branches (branch identity is Marathon's)
   PASS: seed fixture byte-unchanged after the full suite (final check) (containment)
-  gh280-jog-marathon-adapter: 313 pass, 0 fail
+  gh280-jog-marathon-adapter: 314 pass, 0 fail
 rc=0

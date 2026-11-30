@@ -8,9 +8,11 @@ runs it with `TEST_SOFT_FAIL=1`, and deletes the copy. Reproduce from a disposab
 
 | Run | Revision | Result |
 |---|---|---|
-| Existing `gh280-jog-marathon-adapter.sh` | candidate `e0a4bbb79` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
-| GH-1727 overlay | candidate `e0a4bbb79` | 35/35 GH-1727 cases pass; whole copy 313 pass, 0 fail (`candidate-overlay.out`) |
-| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 28 fail (`base-redcontrol.out`); the 7 passes are unchanged-behaviour controls |
+| Existing `gh280-jog-marathon-adapter.sh` | candidate `7dfd07caa` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
+| GH-1727 overlay | candidate `7dfd07caa` | 36/36 GH-1727 cases pass; whole copy 314 pass, 0 fail (`candidate-overlay.out`) |
+| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 28 fail (`base-redcontrol.out`, run at the earlier 35-case revision); the 7 passes are unchanged-behaviour controls |
+| Mutant: `timeout` not deferrable | `7dfd07caa` + one-line mutation | 35 pass, 1 fail: the timeout case (`mutant-timeout-overlay.out`) |
+| `ci-local.sh --fast`, pre-push gates | `e95875466` | green (`ci-local-fast.out`, `prepush-gates.out`) |
 | `utils/pdda/pdda.sh run` | candidate | exit 0, no errors (`pdda-run.out`) |
 
 The base failures are first-hand and for the intended reason: M1 `jog run` parks the row with `hold-check-unavailable: live issue lookup failed` and exits 0; `retry-build` parks and returns 0; the checkpoint wake parks and publishes a `published` journal; L1 parks both rows with `hold: issue after #42` (the failed lookup counted as an open reference); L2 makes two #42 GraphQL lookups before the known hold; M7 publishes a parked 901 instead of its reconciled `pending`. The fixture is reset before M3, the dependency group, L1 and L2, so those base transitions are independent; M6 reuses M5's fixture, so its publication-error ordering is established by the candidate run only. The 7 base passes are unchanged-behaviour controls, not red controls. The spin red control (M2) is not applicable on base (no deferral `break` to mutate).

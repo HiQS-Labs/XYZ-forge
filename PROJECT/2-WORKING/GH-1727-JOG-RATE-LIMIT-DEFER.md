@@ -25,7 +25,7 @@ Base: `origin/development@ed2faea19`. Seams re-verified on that base; line numbe
 
 | What was just completed | What's next |
 |---|---|
-| Implemented (`utils/py/jog_run.py`, Jog + Kickstart SKILL.md). Existing `gh280` suite 270/0; manual overlay 35/35 on candidate, 7 pass / 28 fail on base (the 7 are unchanged-behaviour controls) (`TESTS-RESULTS/2026-11-30+GH-1727/SUMMARY.md`). | Final Codex QA ended Escalated at the cap (4 rounds, all Blocker findings on REST `merged_at` validation; the last revision `e0a4bbb79` is un-reviewed). Operator decides how to ship. |
+| Implemented (`utils/py/jog_run.py`, Jog + Kickstart SKILL.md). Existing `gh280` suite 270/0; manual overlay 36/36 on candidate, 7 pass / 28 fail on base (the 7 are unchanged-behaviour controls) (`TESTS-RESULTS/2026-11-30+GH-1727/SUMMARY.md`). | Final Codex QA ended Escalated at the cap (4 rounds, all Blocker findings on REST `merged_at` validation; the last revision `e0a4bbb79` is un-reviewed). Operator decides how to ship. |
 
 ## Quad Concepts
 
