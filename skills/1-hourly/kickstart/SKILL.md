@@ -31,9 +31,12 @@ session and the single delegated outer-loop child session. There are never compe
 1. **Intake Resolution:** Resolves target repository, raw daily-goals requests, selected
    scope/holds, exact execution mode, provider/subscription preferences, and existing budgets.
 2. **Queue and Authority:** Builds the queue with
-   `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --out <queue file>`
-   (pass `--other-session` and `--needs-operator` for the holds resolved in step 1). `--out` overwrites
-   its target and the output carries no v1 headers (`build_queue.py:340-345,541-544`), so a new run
+   `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --out <queue file> --save-inputs <capture folder>`
+   (pass `--other-session` and `--needs-operator` for the holds resolved in step 1). The capture folder is new or
+   empty, under `temp/` or outside the checkout, and holds the run's inputs for an offline replay (`replay.json`
+   carries the command); it is local evidence, cited by hash, and holds issue and PR bodies and comments, so it is
+   written owner-only, inherited access entries cleared, and is not committed unreviewed. `--out` overwrites
+   its target and the output carries no v1 headers (`build_queue.py:366-371,638-641`), so a new run
    record is the two v1 headers followed by that output, built once as in
    [section 6, step 2](#6-start-and-resume-recipe-ol-17); a resume never rebuilds over an existing
    record. The parent records the operator's authority grant in the printed Authority block of that
@@ -569,23 +572,27 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 1. **Intake first.** Start from the daily-goals issue; Conveyor prepares each target before it is admitted
    (section 2 above; "Daily-Goals Queue Scoping" in section 1a).
 2. **Build the queue once, into a separate file, then compose the run record.**
-   `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --daily-goals <N> --out <queue file> [--other-session ..] [--needs-operator ..]`
-   (BQ:386-399). `--out` overwrites its target and the output has no v1 headers (BQ:340-345, 541-544), so on a **new** run:
+   `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --daily-goals <N> --out <queue file> --save-inputs <capture folder> [--other-session ..] [--needs-operator ..]`
+   Pass `--save-inputs` when the queue is built for a new run; a resume reuses the record and builds nothing. The queue
+   file is a sibling of the capture folder, never inside it.
+   (BQ:412-427, 433-445). `--out` overwrites its target and the output has no v1 headers (BQ:366-371, 638-641), so on a **new** run:
    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
    `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR:7-8, 54-55).
    On a **resume**, never rebuild: re-read the existing record. Record the operator's authority grant in its Authority block.
 3. **CLOSED targets are omitted, not reported.** The issue listing is open-only, a CLOSED daily-goals issue exits the
-   builder, and a CLOSED issue it references is skipped without appearing under `Not queued` (BQ:429, 458-459, 472-481).
-   Compare the goals issue's `- [ ]` selections with the OPEN targets actually queued (BQ:259-285) and
+   builder, and a CLOSED issue it references is skipped without appearing under `Not queued` (BQ:488, 518-519, 532-541).
+   Compare the goals issue's `- [ ]` selections with the OPEN targets actually queued (BQ:277-303) and
    `gh issue view <N>` each missing one before admission.
 4. **Unclassified and mislabelled targets go to the operator.** First match wins: a docs label or `.md` filename in the
    title queues as docs, then a bug label or a `.py/.sh/.txt/.json/.yml` filename queues as a bug, then
-   `Arc/Plan/Research/Spike/Umbrella/Radar/Daily goals` titles are `Not queued` (so `Plan: revise deploy.py` queues as a
-   bug), and anything else is Needs-operator `unclassified; operator picks scope` (BQ:90-92, 322-336). Fix a wrong
-   bucket before admission. If an authorized triager confirms an unlabelled selection is a bug and its title
-   has no code filename, apply the repository's `bug` label, then rerun queue construction and check its bucket.
-   When scope still needs a decision, use `--needs-operator`, `--other-session`, or an `--owner` comment that
-   starts `Operator decision` (BQ:153). Do not edit the queue by hand.
+   `Arc/Plan/Research/Spike/Umbrella/Radar/Daily goals` titles, a `Flywheel arc` ledger, run or batch record, a
+   `Merge sequence <date>: #N, #N` record and the `High-value automation fix candidates` list are `Not queued`
+   (so `Plan: revise deploy.py` queues as a bug), and anything else is Needs-operator
+   `unclassified; operator picks scope` (BQ:104-110, 348-362). Fix a wrong bucket before admission. If an
+   authorized triager confirms an unlabelled selection is a bug and its title has no code filename, apply the
+   repository's `bug` label, then rerun queue construction and check its bucket. When scope still needs a
+   decision, use `--needs-operator`, `--other-session`, or an `--owner` comment that starts
+   `Operator decision` (BQ:171). Do not edit the queue by hand.
 
 ### Step 3. Admit rows, hold rows last, and publish the admission before any wake
 

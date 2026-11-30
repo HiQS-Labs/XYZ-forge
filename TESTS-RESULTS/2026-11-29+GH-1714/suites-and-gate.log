@@ -1,0 +1,25 @@
+GH-1714 suites and gate, run in the disposable verification clone on 2026-11-29 (shell sandbox off).
+before: HEAD=0012412419c9dca6a04df506c7b7697537d2f943 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git
+
+== A5: test/gh280-jog-marathon-adapter.sh, the existing suite that copies the router
+the suite's own summary line: gh280-jog-marathon-adapter: 262 pass, 0 fail
+gh280 rc=0
+
+== ci-local.sh --fast: the fast tier. It does not run the full suite; the full gate runs once at push by the pre-push hook.
+PDDA run complete: no errors, 62 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+ci-local: all steps passed
+ci-local rc=0
+
+─── ci-local summary ───
+  + prerequisites
+  + shellcheck tracked scripts
+  + bash syntax
+  + node syntax
+  + settings JSON
+  + PDDA deterministic gate
+  + npm ci + acorn-extract
+
+ci-local: all steps passed
+
+identity before and after the run:
+after: HEAD=0012412419c9dca6a04df506c7b7697537d2f943 bare=false changed=0
