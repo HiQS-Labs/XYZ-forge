@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -199,5 +199,61 @@ Plan revised in `PROJECT/1-INBOX/GH-1727-JOG-RATE-LIMIT-DEFER.md` (committed wit
 - [Pass] items: dry-run wording aligned (bare dry-run and `--simulate` skip live checks); guarantee limited to failures that reach the hold path.
 
 Handing off to Reviewer (codex) for round 2 — check the revised plan against the five findings, no new scope.
+
+### Reviewer · Round 2
+
+#### Comprehension (plan only)
+
+**What this proposes.** Jog will try REST before GraphQL and defer a pending task when a lookup fails for quota, timeout, or network reasons. Definitive holds still park. A deferred wake stops before the task acquires a lease, and checkpoint mode runs its existing close-out for work already owned by the wake.
+
+**How the existing system works, per this document.** A failed GraphQL task lookup becomes an unavailable hold check, while a failed dependency lookup counts as an open reference. Both can park a row. Plain mode continues after parking, and checkpoint close-out fetches twice on the clean path and retains a journal at phase `published`.
+
+**What it's not.** The plan excludes backoff loops, a snapshot cache, and a new queue state. I infer that a reset hint informs the decision to re-invoke the same wake.
+
+#### Source-backed
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The revised design fixes the checkpoint close-out and preserves definitive holds. The planned dependency fixture and spin red control still exercise the wrong paths. Reset guidance also leaves a supported class of deferrals without a re-invocation condition.
+
+- [Should] B2/S3 — Use a conditional reference in the dependency fixture (Form 1).
+  - Observed input: The literal body `after #42` in plan line 70 is a definitive hold under `skills/1-hourly/kickstart/scripts/build_queue.py:120-125,211-218`. The proposed first pass at plan line 52 parks before reading #42. The mixed fixture in line 71 needs a concrete body for the label removal to exercise deferral.
+  - Affected scope: The dependency deferral and mixed-hold acceptance cases. The proposed recognizer order is sound. Use `Notes after #42` in both cases and assert the #42 endpoint calls as well as the row disposition.
+  - Falsifier: The labelled case parks without a #42 lookup. Removing the label reaches #42 and defers when both endpoints fail transiently. When #42 is resolved, the same unlabelled body admits the hold check. Exit 0 for the in-memory probe below. Decisive output: `'after #42' [] => after #42` and `'Notes after #42' [] => None`, with `'Notes after #42' [42] => after #42`.
+    ```bash
+    PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+    import ast, re
+    from pathlib import Path
+    p = Path('skills/1-hourly/kickstart/scripts/build_queue.py')
+    names = {'AFTER','AFTER_ACTIVE','HELD_LINE','BLOCKED_BY','FENCED_CODE','REF_BACKTICK','INLINE_BACKTICK','_sanitize_body','issue_hold_reason'}
+    body = [n for n in ast.parse(p.read_text()).body
+            if (isinstance(n, ast.FunctionDef) and n.name in names)
+            or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in names for t in n.targets))]
+    ns = {'re': re}
+    exec(compile(ast.Module(body=body, type_ignores=[]), str(p), 'exec'), ns)
+    for text in ('after #42', 'Notes after #42'):
+        for refs in (set(), {42}):
+            print(repr(text), sorted(refs), '=>', ns['issue_hold_reason']({'labels': [], 'body': text}, refs))
+    PY
+    ```
+
+- [Should] S3 — Bound the spin mutation and assert repeated lookups of the first task (Form 1).
+  - Observed input: Plan line 78 expects a lookup for the second row when a mutation leaves the first row pending and continues. The selector at `utils/py/jog_run.py:3332-3338` always takes the lowest pending position. The two pending rows therefore make the expected red signal a repeated lookup of the first row. In plain mode this can run indefinitely because the deferral increments no task count (plan line 55, `jog_run.py:3318-3325`).
+  - Affected scope: The disposable-clone red control for the non-checkpoint exit.
+  - Falsifier: Run the two-row fixture with an external harness timeout and a stub that records issue numbers. With the mutation, a duplicate first-row lookup or harness timeout fails the check. The candidate must exit 2 within the bound after one lookup sequence for the first row and zero for the second.
+
+- [Should] S2/B1 — Align the stop documentation with the no-hint and earlier-work cases (Form 1).
+  - Observed input: Plan line 52 intentionally omits the hint for timeout, network, secondary limits, and unsuccessful reset discovery, but lines 57 and 80 only describe re-invoking after a reset. Line 57 also says “nothing written,” whereas lines 35, 55 and 77 allow earlier owned work to publish and a checkpoint journal to be retained.
+  - Affected scope: Jog checkpoint and retry-build instructions and Kickstart Step 8 guidance for the same instance of the wake. Also remove the leftover header-based classifier clause on plan line 49, which contradicts the text-only decision on the same line.
+  - Falsifier: Both docs give the exact marker plus exit 2 and tell the operator when to re-invoke with and without a reset hint, preserving the original deadline, no redispatch loop, and retry-build decision in `skills/1-hourly/kickstart/SKILL.md:703-731`. Scope the no-write promise to the deferred task. Check the earlier-owned-change case against that wording. The classifier table can then use the header-free 403 and 429 inputs named in plan line 76.
+
+- [Pass] B1 close-out design and acceptance now match `utils/py/jog_run.py:2665-2682,2700-2703,3526-3533` and plan lines 55 and 77. Inject the publication fetch failure at `finish()`, after admission has reached the hold path. A supervised wake can hit pre-admission target alignment at `3347-3349`.
+- [Pass] S1 now distinguishes absent and null body values and includes both URL and merge-mapping mutations (plan lines 51, 74-75; `utils/py/jog_run.py:1884-1889,1904-1907`). A closed-unmerged PR stays unresolved. GitHub's Issues API covers PRs, and the Round 1 client references support the optional merge timestamp. A live response was outside the relay verification. [GitHub Get an issue](https://docs.github.com/en/rest/issues/issues#get-an-issue)
+- [Pass] The lookup/caller inventory and pre-lease stop remain sound (`utils/py/jog_run.py:1156-1161,1884,1904,3247-3262,3367-3385`). The nonempty tagged string preserves the existing chaining, including the targeted dry-run refusal. Exit 2 is already shared, making the named marker material (`utils/py/releases_app.py:5227-5234`; `skills/2-daily/jog/SKILL.md:342-351`). Explicit mixed-failure precedence and quota resource selection are in plan lines 50 and 52. A transient network failure stops before lease admission, with one retry-build invocation per command.
+- [Pass] The remaining plan controls target observable differences: queue/lease and retry-build exit on lines 69 and 79, exact reset and reason precedence on lines 72-73, unchanged real holds and malformed fallback on line 74, classifier outputs on line 76, and close-out on line 77. The retained manual receipts extend the existing suite without adding a registered test (plan lines 59-61; `test/gh280-jog-marathon-adapter.sh:58-65,951-971,1163-1171,1311-1321`; `TESTS-RESULTS/README.md:3-22`). The base and candidate runtime checks remain **[Unverified — needs clone run]**. No additional pre-existing defects were found in the reviewed source seams. The graph generation was from the main checkout (2026-11-29T05:15:28Z), so source citations use the seeded relay checkout. The hold trace was unavailable, and the adapter's flagged range at 729-730 was read directly.
+
+Handing off to Producer (claude-a) to correct the dependency fixture, spin control, and stop guidance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
