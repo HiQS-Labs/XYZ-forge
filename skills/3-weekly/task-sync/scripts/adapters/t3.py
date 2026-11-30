@@ -34,7 +34,7 @@ def units(text):
 def _excluded(row):
     return (row.get('archived') or row.get('deleted')
             or row.get('relationshipToParent') == 'subagent'
-            or row.get('parentThreadId') is not None)
+            or row.get('parentThreadId') is not None or row.get('titleRegeneration') is not None)
 
 
 def preview(transport, *, now, timezone, self_id, hours=None):
@@ -58,7 +58,7 @@ def preview(transport, *, now, timezone, self_id, hours=None):
         if key in seen:
             raise core.AdapterError('duplicate inventory identity')
         seen.add(key)
-        if _excluded(row) or _busy(row) or row['threadId'] == self_id:
+        if _excluded(row):
             continue
         rows.append(row)
     report = core.new_ide_report()
@@ -66,7 +66,7 @@ def preview(transport, *, now, timezone, self_id, hours=None):
         data = transport.read_thread(row['environmentId'], row['threadId'])
         if not isinstance(data, dict) or data.get('ok') is not True or data.get('complete') is not True or data.get('title') != row['title'] or 'userActivity' not in data or 'runActivity' not in data:
             raise core.AdapterError('failed, incomplete or drifting read')
-        if _excluded(data) or _busy(data):
+        if _excluded(data):
             report['skipped'] += 1
             continue
         activities = [data['userActivity'], data['runActivity']]
@@ -90,7 +90,7 @@ def preview(transport, *, now, timezone, self_id, hours=None):
             continue
         report['swept'] += 1
         if desired != row['title']:
-            p = {'environmentId': row['environmentId'], 'threadId': row['threadId'], 'old': row['title'], 'new': desired, 'activity': at.isoformat()}
+            p = {'environmentId': row['environmentId'], 'threadId': row['threadId'], 'old': row['title'], 'new': desired, 'activity': at.isoformat(), 'timezone': timezone}
             p.update(clientRequestId=request_id(p, 'apply'), undoClientRequestId=request_id(p, 'undo'))
             report['renamed'].append(p)
     return report
@@ -104,11 +104,7 @@ def apply(transport, proposals):
                 or current.get('complete') is not True
                 or 'userActivity' not in current or 'runActivity' not in current):
             raise core.AdapterError('recheck failed')
-        if _excluded(current) or _busy(current) or current.get('title') != p['old']:
-            results.append({'proposal': p, 'status': 'skipped'})
-            continue
-        dates = [_time(x) for x in (current['userActivity'], current['runActivity']) if x is not None]
-        if not dates or max(dates).isoformat() != p['activity']:
+        if not _still_applicable(current, p):
             results.append({'proposal': p, 'status': 'skipped'})
             continue
         rid = request_id(p, 'apply')
@@ -124,14 +120,26 @@ def request_id(proposal, purpose):
         ('environmentId', 'threadId', 'old', 'new', 'activity'))).encode()).hexdigest()
 
 
-def _busy(row):
-    return (row.get('status') in ('preparing', 'queued', 'starting', 'running', 'waiting')
-            or row.get('activeRunId') is not None or row.get('titleRegeneration') is not None
-            or row.get('blockedOnThreadWait') is True or bool(row.get('pendingBackgroundTasks')))
+def _still_applicable(current, proposal):
+    if (_excluded(current) or current.get('threadId') != proposal['threadId']
+            or current.get('title') != proposal['old']):
+        return False
+    dates = [_time(current[k]) for k in ('userActivity', 'runActivity') if current[k] is not None]
+    if not dates:
+        return False
+    planned = _time(proposal['activity'])
+    latest = max(dates)
+    if not planned <= latest <= datetime.now(utc.utc):
+        return False
+    # Older proposals did not retain the zone; only their exact instant is verifiable.
+    if 'timezone' not in proposal:
+        return latest == planned
+    zone = ZoneInfo(proposal['timezone'])
+    return latest.astimezone(zone).date() == planned.astimezone(zone).date()
 
 
 def _read(baseline, pages, *, rechecking=False, environment_id=None):
-    if not isinstance(pages, list) or not 1 <= len(pages) <= 5:
+    if not isinstance(pages, list) or not pages:
         raise core.AdapterError('missing read pages')
     fields = ('threadId', 'projectId', 'title', 'latestRunId', 'runCount', 'archived',
               'parentThreadId', 'relationshipToParent')
@@ -146,7 +154,7 @@ def _read(baseline, pages, *, rechecking=False, environment_id=None):
             if (req.get('view') != 'messages' or any(req.get(k) is not None for k in
                     ('beforePosition', 'itemId', 'textOffset')) or res.get('earlierPosition') is not None
                     or (cursor is not None and type(cursor) is not int)
-                    or req.get('environmentId') not in (None, environment_id)
+                    or req.get('environmentId') != environment_id
                     or (i and req.get('environmentId') != pages[0]['request'].get('environmentId'))
                     or (i == 0 and cursor not in (None, -1)) or (i and cursor != last)
                     or not isinstance(items, list) or not isinstance(runs, list)):
@@ -154,15 +162,15 @@ def _read(baseline, pages, *, rechecking=False, environment_id=None):
             if any(k not in thread for k in (*fields, 'activeRunId', 'titleRegeneration', 'status')):
                 raise ValueError()
             if (thread['threadId'] != baseline['threadId'] or thread['projectId'] != baseline['projectId']
-                    or req.get('threadId', baseline['threadId']) != baseline['threadId']
+                    or req.get('threadId') != baseline['threadId']
                     or not isinstance(thread['title'], str) or not thread['title']
                     or type(thread['archived']) is not bool):
                 raise ValueError()
             if first is None:
                 first = thread
-            elif any(first.get(k) != thread.get(k) for k in fields) or _excluded(thread) or _busy(thread):
+            elif any(first.get(k) != thread.get(k) for k in fields) or _excluded(thread):
                 raise ValueError()
-            if not rechecking and not (_excluded(thread) or _busy(thread)) and any(k in baseline and baseline[k] != thread.get(k) for k in fields):
+            if not rechecking and not _excluded(thread) and any(k in baseline and baseline[k] != thread.get(k) for k in fields):
                 raise ValueError()
             count = thread['runCount']
             if type(count) is not int or count < 0:
@@ -197,7 +205,7 @@ def _read(baseline, pages, *, rechecking=False, environment_id=None):
                     or res['nextPosition'] != (last if last >= 0 else None)
                     or (more and not items)):
                 raise ValueError()
-            if _excluded(thread) or _busy(thread):
+            if _excluded(thread):
                 if len(pages) != 1:
                     raise ValueError()
                 return {'ok': True, 'complete': True, **thread, 'userActivity': None, 'runActivity': None}
@@ -233,12 +241,12 @@ def normalize_snapshot(snapshot, self_id):
             req, res = page['request'], page['response']
             if (type(req.get('cursor', 0)) is not int or req.get('cursor', 0) != cursor
                     or req.get('includeSubagents') is not False
-                    or req.get('environmentId') not in (None, env)
+                    or req.get('environmentId') != env
                     or not isinstance(res['threads'], list)):
                 raise ValueError()
             query = {k: v for k, v in req.items() if k != 'cursor'}
             ident = (res['total'], res['projectId'], res['currentThreadId'])
-            if (scope is not None and query != scope) or (identity is not None and ident != identity) or (ident[2] is not None and ident[2] != self_id) or type(ident[0]) is not int or ident[0] < 0:
+            if (scope is not None and query != scope) or (identity is not None and ident != identity) or (ident[2] != self_id or not isinstance(ident[1], str) or not ident[1]) or type(ident[0]) is not int or ident[0] < 0:
                 raise ValueError()
             scope, identity = query, ident
             for row in res['threads']:
@@ -259,7 +267,7 @@ def normalize_snapshot(snapshot, self_id):
         if not set(selected) <= ids:
             raise ValueError()
         chosen = [r for r in rows if r['threadId'] in selected]
-        eligible = [r for r in chosen if r['threadId'] != self_id and not _excluded(r) and not _busy(r)]
+        eligible = [r for r in chosen if not _excluded(r)]
         if set(reads) != {r['threadId'] for r in eligible}:
             raise ValueError()
         normalized = {r['threadId']: _read(r, reads[r['threadId']], environment_id=env) for r in eligible}
@@ -270,10 +278,7 @@ def normalize_snapshot(snapshot, self_id):
 
 def recheck(baseline, pages, proposal):
     current = _read(baseline, pages, rechecking=True, environment_id=proposal['environmentId'])
-    dates = [_time(current[k]) for k in ('userActivity', 'runActivity') if current[k] is not None]
-    ready = (not _excluded(current) and not _busy(current) and current.get('title') == proposal['old']
-             and dates and max(dates).isoformat() == proposal['activity']
-             and current.get('threadId') == proposal['threadId'])
+    ready = _still_applicable(current, proposal)
     return {'status': 'ready' if ready else 'skipped', 'clientRequestId': request_id(proposal, 'apply'),
             'undoClientRequestId': request_id(proposal, 'undo')}
 
