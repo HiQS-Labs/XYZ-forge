@@ -134,7 +134,7 @@ M_MODE dep_rl; D_OUT="$(dry)"; rc=$?
   && pass "GH-1727 dry run: rate-limited after-#42 lookup is reported as a deferral (not a fabricated open reference)" || fail "GH-1727 dep-rl case rc=$rc: $D_OUT"
 M_LABELS '[{"name":"status:held"}]'; M_MODE dep_rl; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold: issue label status:held" && [ "$(M_COUNT "$M_REST42")" = 0 ] && [ "$(M_COUNT "$M_GQL42")" = 0 ] \
-  && pass "GH-1727 dry run: known hold survives, labelled issue is refused as a hold with zero #42 lookups" || fail "GH-1727 labelled-dep case rc=$rc: $D_OUT"
+  && pass "GH-1727 dry run: known hold survives, labelled issue prints a hold refusal with zero #42 lookups" || fail "GH-1727 labelled-dep case rc=$rc: $D_OUT"
 rm -f "${GH_STUB_LOG}.labels"
 M_MODE dep_done; D_OUT="$(dry)"
 ! has "$D_OUT" "hold" && has "$D_OUT" "preflight: ready (exit 0)" && pass "GH-1727 #42 closed issue (html_url /issues/) resolves: hold check admits" || fail "GH-1727 dep-done case: $D_OUT"
@@ -147,6 +147,11 @@ M_MODE dep_pr_closed_issuesrepo; D_OUT="$(dry)"; rc=$?
 M_MODE dep_pr_badmerge_str; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
   && pass "GH-1727 malformed merged_at (\"not-a-timestamp\") is not MERGED: REST read rejected, GraphQL fallback consulted" || fail "GH-1727 bad-merge-string case rc=$rc: $D_OUT"
+for M_BAD in dep_pr_baddate dep_pr_badnotz; do
+  M_MODE $M_BAD; D_OUT="$(dry)"; rc=$?
+  [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
+    && pass "GH-1727 malformed merged_at ($M_BAD: date-only / no timezone) is not MERGED: GraphQL fallback consulted" || fail "GH-1727 $M_BAD case rc=$rc: $D_OUT"
+done
 M_MODE dep_pr_badmerge; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
   && pass "GH-1727 malformed merged_at (true) is not MERGED: REST read rejected, GraphQL fallback consulted" || fail "GH-1727 bad-merge case rc=$rc: $D_OUT"

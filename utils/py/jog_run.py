@@ -1888,12 +1888,12 @@ def _gh_run_json(cmd, target):
         return None, "other"
 
 
+_GH_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})")
+
+
 def _is_timestamp(value):
-    try:
-        _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return True
-    except (AttributeError, ValueError):
-        return False
+    """A full, timezone-qualified ISO timestamp (what GitHub emits), nothing looser."""
+    return isinstance(value, str) and _GH_TIMESTAMP.fullmatch(value) is not None
 
 
 def _gh_rest_issue(value):
