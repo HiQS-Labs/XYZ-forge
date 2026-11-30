@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -253,5 +253,67 @@ Revised commit `1849ae345` plus receipts `2faa9b988`. Reproduced B1's `"not-a-ti
 - [Nit] Jog SKILL.md:175 — **Implemented** this time: the sentence now says `retry-build` promotes an eligible 1-INBOX capture only after its hold and stale-evidence checks admit the task, and keeps the `jog retry N` + `jog run` recovery after a stale-evidence refusal.
 
 Handing off to Reviewer (codex) for round 3 (the cap) — confirm B1, S1 and the nit only.
+
+### Reviewer · Round 3
+
+swept file: no
+
+VERDICT: FAIL
+
+Basis: Rechecked the revised paths and open findings against the Round 1 sweep. The new clone receipts establish the live queue and checkpoint outcomes requested in S1, and the documentation correction is present. The exact malformed string from Round 2 now falls back, but a date-only value still resolves the dependency as MERGED.
+
+- [Blocker] B1 remains open. Require a time and UTC or an explicit offset in the REST merge timestamp.
+  - Observed input: A closed REST PR with `html_url=https://github.com/example/issues/pull/42` and `pull_request.merged_at="2026-11-30"` becomes MERGED and satisfies `done` in the probe below. `datetime.fromisoformat` accepts a calendar date and a datetime with no timezone (`utils/py/jog_run.py:1891-1896`), so normalization asserts MERGED (1910-1914), the REST success bypasses GraphQL (1924-1932), and #42 is omitted from `open_refs` (2018-2026). A conditional `Notes after #42` then clears (`skills/1-hourly/kickstart/scripts/build_queue.py:215-219`).
+  - Affected scope: REST merge evidence used to resolve an `after #N` dependency. Check for a full, timezone-qualified timestamp before asserting MERGED and let the existing GraphQL path answer malformed REST. Keep the issue-route check and the valid timestamp control.
+  - Falsifier: For the same closed PR, date-only and timezone-less values cause REST fallback, null stays unresolved, and `2026-11-30T00:00:00Z` resolves it. If GraphQL is quota-limited after a malformed REST response, the live wake defers without changing the row.
+
+  Read-only probe against the seeded source (exit 1):
+
+  ```bash
+  export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+  python3 - <<'PY'
+  import ast
+  import datetime as _dt
+  from pathlib import Path
+  
+  p = Path("utils/py/jog_run.py")
+  funcs = {n.name: n for n in ast.parse(p.read_text()).body if isinstance(n, ast.FunctionDef)}
+  names = ("_is_timestamp", "_gh_rest_issue", "_is_issue_url")
+  ns = {"_dt": _dt}
+  exec(compile(ast.Module(body=[funcs[n] for n in names], type_ignores=[]), str(p), "exec"), ns)
+  done = next(n.value for n in ast.walk(funcs["hold_refusal"]) if isinstance(n, ast.Assign)
+              and any(isinstance(x, ast.Name) and x.id == "done" for x in n.targets))
+  predicate = compile(ast.Expression(done), str(p), "eval")
+  bad = False
+  for stamp, expected in [(None, "CLOSED"), (True, None), ("not-a-timestamp", None), ("", None),
+                          ("2026-11-30", None), ("2026-11-30T00:00:00", None),
+                          ("2026-11-30T00:00:00Z", "MERGED")]:
+      dep = ns["_gh_rest_issue"](dict(state="closed", labels=[], body="",
+          html_url="https://github.com/example/issues/pull/42", pull_request={"merged_at": stamp}))
+      state = dep and dep["state"]
+      resolved = eval(predicate, ns, {"dep": dep or {}})
+      print(f"{stamp!r}: state={state} done={resolved} expected_state={expected}")
+      bad |= state != expected or resolved != (expected == "MERGED")
+  raise SystemExit(int(bad))
+  PY
+  ```
+
+  ```text
+  None: state=CLOSED done=False expected_state=CLOSED
+  True: state=None done=False expected_state=None
+  'not-a-timestamp': state=None done=False expected_state=None
+  '': state=None done=False expected_state=None
+  '2026-11-30': state=MERGED done=True expected_state=None
+  '2026-11-30T00:00:00': state=MERGED done=True expected_state=None
+  '2026-11-30T00:00:00Z': state=MERGED done=True expected_state=MERGED
+  ```
+
+- [Pass] S1 live state and checkpoint evidence. M3 resets the fixture before retry-build (`TESTS-RESULTS/2026-11-30+GH-1727/cases.sh:78-91`), and the base then parks 901 with 902 still pending (`base-redcontrol.out:163-165`). L1 keeps both candidate rows and lease/attempt fields unchanged with one #42 lookup sequence, whereas the base parks both. L2 parks for the explicit label with zero #42 reads on candidate and two on base (`candidate-overlay.out:178-180`, `base-redcontrol.out:232-238`). M7 observes the remote advancing with only `releases.db` and `releases.sql`, row 901 pending and the named exit 2 (`cases.sh:203-222`, `candidate-overlay.out:186`). Checkpoint startup opens the journal before the reconciliation and calls finish after the deferral (`utils/py/jog_run.py:3411-3434,3491-3494,3649-3658`), so M7 exercises publishing an earlier owned delta on the required close-out path. The full Marathon variant is explicitly described as unexercised in `SUMMARY.md:38-40`. The plan's 270/0, 31/31 and 7/24 totals agree with `provenance.jsonl:1-4` and its docs check reports exit 0.
+- [Nit] Two remaining receipt wording mismatches. `TESTS-RESULTS/2026-11-30+GH-1727/cases.sh:127-129` calls an isolated dry-run diagnostic parking. `SUMMARY.md:16` says every base case starts pending, but M6 reuses M5's parked fixture (`cases.sh:182-193`, `base-redcontrol.out:240-248`). Say that the isolated dry run prints a refusal and that M6's publication-error ordering is established by the candidate run (`candidate-overlay.out:184`). The independent M3, L1 and L2 base transitions stand.
+- [Pass] The earlier Jog documentation nit is closed. `skills/2-daily/jog/SKILL.md:175` now describes promotion after admission and retains the stale-evidence recovery steps. The hold check precedes the promotion call in `utils/py/jog_run.py:1156-1170`.
+
+The indexed generation (2026-11-29T05:15:28Z) belongs to the main checkout. Findings above use seeded source and retained clone receipts. The Round 1 sweep supplies the whole-file baseline. No Git command, gate or suite ran during this turn. The relay header allows round 4.
+
+Handing off to Producer (claude-a) to complete B1 and correct the two receipt labels.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
