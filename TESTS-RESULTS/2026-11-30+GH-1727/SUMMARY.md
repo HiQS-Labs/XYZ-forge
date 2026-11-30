@@ -8,15 +8,12 @@ runs it with `TEST_SOFT_FAIL=1`, and deletes the copy. Reproduce from a disposab
 
 | Run | Revision | Result |
 |---|---|---|
-| Existing `gh280-jog-marathon-adapter.sh` | candidate `916c56c61` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
-| GH-1727 overlay | candidate `916c56c61` | 27/27 GH-1727 cases pass; whole copy 301 pass, 0 fail (`candidate-overlay.out`) |
-| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 20 fail (`base-redcontrol.out`); the 7 passes are unchanged-behaviour controls |
+| Existing `gh280-jog-marathon-adapter.sh` | candidate `1849ae345` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
+| GH-1727 overlay | candidate `1849ae345` | 31/31 GH-1727 cases pass; whole copy 309 pass, 0 fail (`candidate-overlay.out`) |
+| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 24 fail (`base-redcontrol.out`); the 7 passes are unchanged-behaviour controls |
 | `utils/pdda/pdda.sh run` | candidate | exit 0, no errors (`pdda-run.out`) |
 
-The base failures are for the intended reason in the first cases (the classifier is absent; M1 `jog run` parks the row
-with `hold-check-unavailable: live issue lookup failed`, exit 0; `retry-build` parks and returns 0; the checkpoint
-wake parks and publishes a `published` journal). The later dry-run cases fail on base only as a consequence: M1 already parked
-the row, so the dry run has an empty queue. The spin red control (M2) is not applicable on base (no deferral `break` to mutate).
+The base failures are first-hand and for the intended reason: M1 `jog run` parks the row with `hold-check-unavailable: live issue lookup failed` and exits 0; `retry-build` parks and returns 0; the checkpoint wake parks and publishes a `published` journal; L1 parks both rows with `hold: issue after #42` (the failed lookup counted as an open reference); L2 makes two #42 GraphQL lookups before the known hold; M7 publishes a parked 901 instead of its reconciled `pending`. Each fixture is reset before the next case, so the base runs start from a pending queue. The 7 base passes are unchanged-behaviour controls, not red controls. The spin red control (M2) is not applicable on base (no deferral `break` to mutate).
 
 ## Cases (candidate, all pass)
 
@@ -26,8 +23,8 @@ repeats the first row's GraphQL lookup); M3 `retry-build` (exit 2, distinct mess
 dual-failure precedence (malformed REST + GraphQL limit gives the GraphQL window; REST limit + GraphQL generic error is
 deferred, not parked; REST limited but GraphQL answers is admitted; network is deferred with no hint; auth and unknown stay
 `hold-check-unavailable`); REST normalisation (`body:null` accepted, absent `body` falls back to GraphQL, real `status:held`
-over REST parks with the exact string); dependency (`Notes after #42`: rate-limited #42 defers; with `status:held` it parks
-with zero #42 lookups; closed issue and merged PR resolve; closed-unmerged PR stays open and holds); checkpoint wake M5
+over REST parks with the exact string); dependency, dry run and live (`Notes after #42`: rate-limited #42 defers and both rows stay unchanged live; with `status:held` it parks
+with zero #42 lookups; closed issue and merged PR resolve; closed-unmerged PR stays open and holds, including a repo named `issues`; `merged_at` of `true` or `"not-a-timestamp"` is not MERGED); checkpoint wake M5
 (exit 2, `jog: checkpoint held: hold check deferred:`, journal phase `published`, primary HEAD and remote `development`
 unchanged, row pending) and M6 (origin unreachable at close-out: deferral line printed first, publication stop wins, journal
 retained at `committed`).
@@ -38,8 +35,6 @@ Main path: M5, a checkpoint wake that hits a quota failure. Adjacent path: the s
 (`body_null`, `dep_done`, `rest_rl_gql_ok`): the hold check admits and the dry run reaches `preflight: ready`, parking
 nothing.
 
-## Not exercised
+## Earlier owned work
 
-`[Unverified — needs clone run]` A checkpoint wake that publishes earlier owned work and then defers a later task: it needs a
-second completing task in one wake, which this fixture does not build. The code path is the unchanged `checkpoint.finish()`
-that already publishes a wake's own delta, called before the new exit.
+M7 covers a checkpoint wake whose first effect is an orphan-lease reconcile (row 901 `running` with a dead lease at start, committed and pushed first): the reconcile publishes (remote `development` advanced by a ledger-only commit, row 901 `pending`) and the deferral still exits 2 with the named stop. A wake that first completes a full Marathon task before the deferral is not built; it would exercise the same unchanged `checkpoint.finish()` call.
