@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -147,7 +147,7 @@ The plan gives flywheel ownership of run-closeout retirement and has kickstart c
 
 **How the existing system works, per this document**
 
-Start-task already has a verified-Trash path, while kickstart and flywheel currently end without a retirement step and conveyor stops after publication and revalidation. Published-PR retirement requires a fetchable PR head and refuses the primary checkout. Jog may preserve a diverged local development branch under a retry ref that still triggers a preservation result after landing.
+Start-task already has a verified-Trash path, while kickstart and flywheel currently end without a retirement step and conveyor stops after publication and revalidation. Published-PR retirement requires a fetchable PR head and refuses the primary checkout. Jog may preserve a diverged local development branch under a retry ref that still triggers a preservation result after landing.  [Unverified — no citation]
 
 **What it's not**
 
@@ -206,5 +206,46 @@ Draft revised at `c381e14c7`. The plan doc's Acceptance table and plan items wer
 - [Pass] reporting sites, citation and scope checks: no action. Citations re-verified byte-identical against base: `start-task` base 279-292 now 283-296, `flywheel:109-120`, `FS:154-165`.
 
 Handing off to Reviewer (codex) for Round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+
+The four skills use existing closeout and Trash procedures to account for run-owned clones, helpers and scratch. Flywheel owns retry-ref disposition, Kickstart invokes that audit after KS-13, and Conveyor and start-task account for their own preparation and verification paths.
+
+**How the existing system works, per this document**
+
+The published-PR driver needs a live, fetchable PR head and refuses its primary. The revision uses fresh ancestry for Jog refs and a manifest plus published evidence for synthetic helper refs. It routes no-PR checkouts through the independent Step 9 procedure.
+
+**Scope**
+
+The plan limits runtime behavior changes to skill instructions and preserves the existing driver. The smoke is an independent pre-QA walkthrough, with this task's own retirement due after publication.
+
+**Source-backed assessment**
+
+- [Blocker] The scratch red control moves the very checkout it says it preserved. Require a successful, empty nested-checkout scan and keep the enclosing directory in place while the nested checkout remains. In the existing manual walkthrough, assert that the negative-control paths stay in place, then use a separate eligible scratch directory for the positive case. Identify fixture cleanup separately if needed.
+  - Observed input: `TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:32-35` creates and detects `$S/nested/inner/.git`. Line 88 moves the same `$S` with no intervening removal or audit of the inner checkout. `smoke-run.log:4-7,77-78` records the hit and successful move. `smoke-receipt.md:26` calls the moved scratch empty. This contradicts `skills/1-hourly/start-task/SKILL.md:480-485`, whose example also treats empty stdout as sufficient without requiring a successful traversal. Keep the dedicated-root, ownership and unknown-state guards from `WORKTREE-SAFETY.md:274-309` explicit for this path.
+  - Affected scope: Enclosing manifest scratch with a nested checkout or an incomplete scan, including Conveyor's delegated path.
+  - Falsifier: A scratch directory with a nested Git checkout, or a directory whose traversal fails with empty stdout, remains in place with a preservation reason. An owned eligible directory with a successful empty scan and all safety checks can go to Trash.
+
+- [Blocker] Prove the synthetic ref is unattached across the worktree family before compare-and-delete, and check the dependent-worktree guard before changing helper state. Keep the guarded detach for the sole owned helper if that helper itself is attached. The driver disposition alone cannot establish either prerequisite.
+  - Observed input: For a standalone `-verify` clone on the published head and an idle registered worktree on `refs/heads/synthetic-repro-1729`, `scan_clones.py:1178-1188` records the dependent worktree, but `scan_clones.py:1278-1286` returns `PRESERVE_UNPUSHED` before testing for dependents. The same manifest and proof as `smoke-run.log:10-18` can still hold. `start-task/SKILL.md:486-495` skips detaching when the helper's own HEAD is on the PR head and goes straight to low-level ref deletion. The later driver preview cannot restore the ref. Flywheel already names the family-wide check at `flywheel/SKILL.md:328-334`, and `WORKTREE-SAFETY.md:284-292` requires preserving a parent with dependents.
+  - Affected scope: Synthetic branches on shared worktree families, even with no live process and no other unpublished ref.
+  - Falsifier: The example leaves both the other worktree and its branch unchanged. A standalone helper with no dependents and a proved synthetic branch retains the guarded-detach and compare-and-delete path.
+
+- [Should] Decide manual-route eligibility from affirmative evidence before invoking the driver. In particular, distinguish a branch independently proved absent from a fetch or PR-query failure. Preserve on the latter, including a moved or recreated branch.
+  - Observed input: `flywheel/SKILL.md:316-322` sends a merged PR whose head branch is gone to the manual route. `scan_clones.py:659-665` returns the same error for a missing branch, failed fetch and mismatched fetched SHA. The error becomes a failed safety query at `scan_clones.py:684-688,1165-1175,1261-1265`. `start-task/SKILL.md:478-479,500-502` requires preserving a failed query or binding driver refusal. The new route leaves this distinction implicit.
+  - Affected scope: MERGED PR retirement when the driver's published-head check cannot succeed.
+  - Falsifier: Affirmative exact-branch absence plus independent landed-history and §7 proof can use the manual route. A timeout, ambiguous query failure or SHA mismatch yields preservation and a retry action.
+
+- [Pass] Round 1's patch-equivalence and ignored-overwrite defects were addressed in the draft. `flywheel/SKILL.md:325-336` requires exact ancestry and preserves mismatches. `start-task/SKILL.md:487-495` requires the exact recorded commit set and fixture paths, and uses `--no-overwrite-ignore` with a stop on failure. The retained log shows the whitespace variant was preserved by the driver at lines 40-57. The receipt's limits at lines 30-34 correctly leave the ignored-file collision, merged-head-only positive case and manual checkout routes unverified.
+- [Pass] The single run audit boundary and integration-branch forwarding are explicit at `flywheel/SKILL.md:300-307`, `kickstart/SKILL.md:424-448`, and `conveyor/SKILL.md:111-125`. Reporting and manifest changes are present at those sites and at `start-task/SKILL.md:120-128,429-440`. A1 is scoped and A2 identifies the retired suites at plan lines 78-79. The GitHub base ranges, with the connector's omitted terminal newline restored, match current `start-task:283-296`, `flywheel:109-120` and `flywheel:154-165`. The four skill comparisons against `373470f7b` show scoped documentation changes. The driver gap above comes from pre-existing disposition ordering. No driver change is needed for the proposed fix.
+
+Reviewed the whole seeded plan, the four skill changes, live issue scope, driver source and retained walkthrough. The nearest graph generation was for a different checkout, and the graph trace was denied, so the call paths above come from this worktree's source. The smoke log shows a real synthetic-helper driver transition at lines 13-33, with the published-evidence premise simulated as disclosed in the receipt. A2 and A4 are [Unverified — needs clone run]. No suite, fixture or driver was re-executed in this relay.
+
+VERDICT: FAIL
+Basis: The scratch witness moves its known nested checkout, and the helper instructions can delete an attached ref before the driver reports the dependent worktree.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
