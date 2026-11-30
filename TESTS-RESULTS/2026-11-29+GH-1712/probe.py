@@ -8,7 +8,7 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, 'skills/3-weekly/task-sync/scripts')
 import core
-from adapters.t3 import normalize_snapshot, preview, recheck, T3Adapter
+from adapters.t3 import normalize_snapshot, preview, recheck as native_recheck, T3Adapter
 now = datetime.now(timezone.utc)
 at = (now - timedelta(hours=1)).isoformat()
 row = dict(threadId='target', projectId='project', title='Review task', latestRunId='run',
@@ -22,6 +22,9 @@ snapshot = dict(captured_at=now.timestamp(), environment_id='environment', selec
     list_pages=[dict(request=dict(environmentId='environment',includeSubagents=False, cursor=0, projectId='project'),
       response=dict(projectId='project', currentThreadId='self', total=1, threads=[row], nextCursor=None))],
     reads={'target':[read]})
+def recheck(row,pages,proposal):
+    return native_recheck(row,pages,proposal,scope=snapshot['list_pages'][0])
+
 def plan(s):
     return preview(normalize_snapshot(s, 'self'), now=now, timezone='America/Los_Angeles', self_id='self')
 def rejected(s):
@@ -146,6 +149,12 @@ q['list_pages'][0]['response']['currentThreadId']='target'
 q['list_pages'][0]['response']['threads'][0]['status']='running'
 q['reads']['target'][0]['response']['thread'].update(status='running',activeRunId='run')
 assert preview(normalize_snapshot(q,'target'),now=now,timezone='UTC',self_id='target')['swept']==1
+for key in ('currentThreadId','projectId'):
+    for replacement in (None,'other'):
+        scope=copy.deepcopy(snapshot['list_pages'][0])
+        scope['response'][key]=replacement
+        must_abort('fresh scope '+key,lambda:native_recheck(row,[read],p,scope=scope))
+assert not failures, failures
 for drop in ('list','read','caller'):
     q = changed()
     if drop=='caller': q['list_pages'][0]['response']['currentThreadId']=None

@@ -126,7 +126,7 @@ snapshot['reads'][thread_id] = [
    envelopes for the freshly captured target, not a snapshot or bare response.
 3. Run `python3 <skill>/scripts/task_sync.py --ide t3 --t3-snapshot <snapshot> --t3-timezone <IANA> --exclude-thread <self-id>`;
    The legacy `--exclude-thread` flag identifies the T3 caller and permits its selection. The default recent-work window is 24 hours. Count a correct title as evaluated only when the report shows it was swept. Add `--doctor` for readiness. Require exit 0, nonempty JSON and no T3 error.
-4. Before each proposed rename, freshly read only that target with the same complete
+4. Before each proposed rename, call t3_thread_list in the original project and environment to verify the current caller and project. Save that fresh request/response envelope as <fresh-list-scope>. Then freshly read only that target with the same complete
    pagination. Retain its original list row as baseline and use the adapter helper:
 
 ```python
@@ -138,7 +138,8 @@ proposal = json.load(open('<proposal>'))
 baseline = next(row for page in snapshot['list_pages'] for row in page['response']['threads']
                 if row['threadId'] == proposal['threadId'])
 fresh_pages = json.load(open('<fresh-read-pages>'))
-print(json.dumps(recheck(baseline, fresh_pages, proposal)))
+scope = json.load(open('<fresh-list-scope>'))
+print(json.dumps(recheck(baseline, fresh_pages, proposal, scope=scope)))
 ```
 
    A returned `skipped` skips that target. `AdapterError` or a nonzero helper exit

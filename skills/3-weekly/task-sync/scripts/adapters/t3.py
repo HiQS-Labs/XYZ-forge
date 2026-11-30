@@ -91,6 +91,7 @@ def preview(transport, *, now, timezone, self_id, hours=None):
         report['swept'] += 1
         if desired != row['title']:
             p = {'environmentId': row['environmentId'], 'threadId': row['threadId'], 'old': row['title'], 'new': desired, 'activity': at.isoformat(), 'timezone': timezone}
+            p.update(callerId=self_id, projectId=row.get('projectId'))
             p.update(clientRequestId=request_id(p, 'apply'), undoClientRequestId=request_id(p, 'undo'))
             report['renamed'].append(p)
     return report
@@ -276,7 +277,18 @@ def normalize_snapshot(snapshot, self_id):
         raise core.AdapterError('invalid or incomplete snapshot') from exc
 
 
-def recheck(baseline, pages, proposal):
+def recheck(baseline, pages, proposal, *, scope):
+    """Bind the fresh native list context and read to the original collector and project."""
+    try:
+        request, response = scope['request'], scope['response']
+        if (not proposal['callerId'] or response['currentThreadId'] != proposal['callerId']
+                or not proposal['projectId'] or response['projectId'] != proposal['projectId']
+                or baseline['projectId'] != proposal['projectId']
+                or request['environmentId'] != proposal['environmentId']
+                or request.get('projectId', proposal['projectId']) != proposal['projectId']):
+            raise ValueError()
+    except (KeyError, TypeError, ValueError) as exc:
+        raise core.AdapterError('fresh caller, project or environment mismatch') from exc
     current = _read(baseline, pages, rechecking=True, environment_id=proposal['environmentId'])
     ready = _still_applicable(current, proposal)
     return {'status': 'ready' if ready else 'skipped', 'clientRequestId': request_id(proposal, 'apply'),
