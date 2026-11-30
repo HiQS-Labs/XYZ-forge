@@ -167,11 +167,13 @@
   PASS: GH-1727 REST payload without a body key is malformed: GraphQL answers
   PASS: GH-1727 real hold read over REST still parks as before (exact string)
   PASS: GH-1727 dry run: rate-limited after-#42 lookup is reported as a deferral (not a fabricated open reference)
-  PASS: GH-1727 dry run: known hold survives, labelled issue is refused as a hold with zero #42 lookups
+  PASS: GH-1727 dry run: known hold survives, labelled issue prints a hold refusal with zero #42 lookups
   PASS: GH-1727 #42 closed issue (html_url /issues/) resolves: hold check admits
   PASS: GH-1727 #42 closed-unmerged PR (API url has /issues/, html_url /pull/) stays open: holds
   PASS: GH-1727 closed-unmerged PR in a repo named 'issues' (html_url .../issues/pull/42) stays open: exact route check, not a substring
   PASS: GH-1727 malformed merged_at ("not-a-timestamp") is not MERGED: REST read rejected, GraphQL fallback consulted
+  PASS: GH-1727 malformed merged_at (dep_pr_baddate: date-only / no timezone) is not MERGED: GraphQL fallback consulted
+  PASS: GH-1727 malformed merged_at (dep_pr_badnotz: date-only / no timezone) is not MERGED: GraphQL fallback consulted
   PASS: GH-1727 malformed merged_at (true) is not MERGED: REST read rejected, GraphQL fallback consulted
   PASS: GH-1727 #42 merged PR (pull_request.merged_at) resolves
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
@@ -309,5 +311,5 @@
   PASS: P2 jog never invokes the tick binary or writes executor attempt state (Marathon keeps executor attempts and Tick tokens; Jog writes only GH-1653 publication rows through gate_receipt)
   PASS: P3 jog never cuts lane branches (branch identity is Marathon's)
   PASS: seed fixture byte-unchanged after the full suite (final check) (containment)
-  gh280-jog-marathon-adapter: 309 pass, 0 fail
+  gh280-jog-marathon-adapter: 311 pass, 0 fail
 rc=0

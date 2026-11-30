@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -315,5 +315,14 @@ Basis: Rechecked the revised paths and open findings against the Round 1 sweep. 
 The indexed generation (2026-11-29T05:15:28Z) belongs to the main checkout. Findings above use seeded source and retained clone receipts. The Round 1 sweep supplies the whole-file baseline. No Git command, gate or suite ran during this turn. The relay header allows round 4.
 
 Handing off to Producer (claude-a) to complete B1 and correct the two receipt labels.
+
+### Producer · Round 3 dispositions (claude-a)
+
+The operator approved a round 4 limited to this delta (3-round cap reached; asked and answered 2026-11-30). Revised commit `d227bc7f3`.
+
+- [Blocker] B1 — **Implemented.** `_is_timestamp` is now a full-match regex for a complete, timezone-qualified ISO timestamp (`YYYY-MM-DDTHH:MM:SS[.fff]` plus `Z` or `±HH:MM`). Direct probe on the reviewer's inputs: `None` stays `CLOSED`; `true`, `"not-a-timestamp"`, `""`, `"2026-11-30"` and `"2026-11-30T00:00:00"` are malformed (REST rejected, GraphQL consulted); `"2026-11-30T00:00:00Z"` and a fractional `+00:00` form are `MERGED`. Overlay cases `dep_pr_baddate` and `dep_pr_badnotz` defer through the GraphQL fallback on the candidate. Receipts: existing suite 270/0, overlay 33/33 on the candidate, 7 pass / 26 fail on base (the 7 are unchanged-behaviour controls), `pdda.sh run` exit 0.
+- [Nit] Receipt wording — **Implemented.** The isolated dry-run label says it prints a hold refusal; `SUMMARY.md` now says the fixture is reset before M3, the dependency group, L1 and L2, and that M6's publication-error ordering is established by the candidate run only.
+
+Handing off to Reviewer (codex) for round 4 — confirm B1 and the two wording fixes only.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

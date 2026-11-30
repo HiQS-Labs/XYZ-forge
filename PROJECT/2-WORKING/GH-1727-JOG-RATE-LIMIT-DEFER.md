@@ -25,7 +25,7 @@ Base: `origin/development@ed2faea19`. Seams re-verified on that base; line numbe
 
 | What was just completed | What's next |
 |---|---|
-| Implemented (`utils/py/jog_run.py`, Jog + Kickstart SKILL.md). Existing `gh280` suite 270/0; manual overlay 31/31 on candidate, 7 pass / 24 fail on base (the 7 are unchanged-behaviour controls) (`TESTS-RESULTS/2026-11-30+GH-1727/SUMMARY.md`). | Final Codex QA, qualify the approved commit, push, open PR. |
+| Implemented (`utils/py/jog_run.py`, Jog + Kickstart SKILL.md). Existing `gh280` suite 270/0; manual overlay 33/33 on candidate, 7 pass / 26 fail on base (the 7 are unchanged-behaviour controls) (`TESTS-RESULTS/2026-11-30+GH-1727/SUMMARY.md`). | Final Codex QA, qualify the approved commit, push, open PR. |
 
 ## Quad Concepts
 

@@ -8,9 +8,9 @@ runs it with `TEST_SOFT_FAIL=1`, and deletes the copy. Reproduce from a disposab
 
 | Run | Revision | Result |
 |---|---|---|
-| Existing `gh280-jog-marathon-adapter.sh` | candidate `1849ae345` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
-| GH-1727 overlay | candidate `1849ae345` | 31/31 GH-1727 cases pass; whole copy 309 pass, 0 fail (`candidate-overlay.out`) |
-| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 24 fail (`base-redcontrol.out`); the 7 passes are unchanged-behaviour controls |
+| Existing `gh280-jog-marathon-adapter.sh` | candidate `d227bc7f3` | 270 pass, 0 fail (`candidate-gh280-suite.out`) |
+| GH-1727 overlay | candidate `d227bc7f3` | 33/33 GH-1727 cases pass; whole copy 311 pass, 0 fail (`candidate-overlay.out`) |
+| GH-1727 overlay (red control) | `origin/development@ed2faea19` | 7 pass, 26 fail (`base-redcontrol.out`); the 7 passes are unchanged-behaviour controls |
 | `utils/pdda/pdda.sh run` | candidate | exit 0, no errors (`pdda-run.out`) |
 
 The base failures are first-hand and for the intended reason: M1 `jog run` parks the row with `hold-check-unavailable: live issue lookup failed` and exits 0; `retry-build` parks and returns 0; the checkpoint wake parks and publishes a `published` journal; L1 parks both rows with `hold: issue after #42` (the failed lookup counted as an open reference); L2 makes two #42 GraphQL lookups before the known hold; M7 publishes a parked 901 instead of its reconciled `pending`. The fixture is reset before M3, the dependency group, L1 and L2, so those base transitions are independent; M6 reuses M5's fixture, so its publication-error ordering is established by the candidate run only. The 7 base passes are unchanged-behaviour controls, not red controls. The spin red control (M2) is not applicable on base (no deferral `break` to mutate).
@@ -24,7 +24,7 @@ dual-failure precedence (malformed REST + GraphQL limit gives the GraphQL window
 deferred, not parked; REST limited but GraphQL answers is admitted; network is deferred with no hint; auth and unknown stay
 `hold-check-unavailable`); REST normalisation (`body:null` accepted, absent `body` falls back to GraphQL, real `status:held`
 over REST parks with the exact string); dependency, dry run and live (`Notes after #42`: rate-limited #42 defers and both rows stay unchanged live; with `status:held` it parks
-with zero #42 lookups; closed issue and merged PR resolve; closed-unmerged PR stays open and holds, including a repo named `issues`; `merged_at` of `true` or `"not-a-timestamp"` is not MERGED); checkpoint wake M5
+with zero #42 lookups; closed issue and merged PR resolve; closed-unmerged PR stays open and holds, including a repo named `issues`; `merged_at` of `true`, `"not-a-timestamp"`, a date-only value or a timezone-less value is not MERGED); checkpoint wake M5
 (exit 2, `jog: checkpoint held: hold check deferred:`, journal phase `published`, primary HEAD and remote `development`
 unchanged, row pending) and M6 (origin unreachable at close-out: deferral line printed first, publication stop wins, journal
 retained at `committed`).
