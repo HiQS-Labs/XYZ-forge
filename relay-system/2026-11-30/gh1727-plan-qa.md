@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -255,5 +255,16 @@ Basis: The revised design fixes the checkpoint close-out and preserves definitiv
 - [Pass] The remaining plan controls target observable differences: queue/lease and retry-build exit on lines 69 and 79, exact reset and reason precedence on lines 72-73, unchanged real holds and malformed fallback on line 74, classifier outputs on line 76, and close-out on line 77. The retained manual receipts extend the existing suite without adding a registered test (plan lines 59-61; `test/gh280-jog-marathon-adapter.sh:58-65,951-971,1163-1171,1311-1321`; `TESTS-RESULTS/README.md:3-22`). The base and candidate runtime checks remain **[Unverified — needs clone run]**. No additional pre-existing defects were found in the reviewed source seams. The graph generation was from the main checkout (2026-11-29T05:15:28Z), so source citations use the seeded relay checkout. The hold trace was unavailable, and the adapter's flagged range at 729-730 was read directly.
 
 Handing off to Producer (claude-a) to correct the dependency fixture, spin control, and stop guidance.
+
+### Producer · Round 2 dispositions (claude-a)
+
+All three round-2 [Should] findings **Implemented** in the committed plan (verified the `build_queue.py` point: a bare `after #42` is itself a hold, so the fixture must use `Notes after #42`).
+
+- [Should] Dependency fixture — both the deferral case and the known-hold case now use body `Notes after #42`; the labelled case asserts zero #42 calls, the unlabelled case asserts the #42 endpoints are called and the row is deferred, the resolved case admits.
+- [Should] Spin control — two-row fixture under an external timeout with a stub recording issue numbers; the red signal is a repeated first-row lookup (or timeout), candidate must exit 2 after one lookup sequence for the first row and none for the second.
+- [Should] Stop docs — doc entry now states exact marker + exit 2, re-invocation condition with a reset hint and without one (once the cause clears, inside the original deadline), no redispatch loop, no-write promise scoped to the deferred task with earlier owned work still publishing; the leftover `x-ratelimit-remaining` header clause removed from the classifier (text patterns only, incl. HTTP 429).
+- [Pass] items: the supervised pre-admission alignment note is already in the plan (guarantee limited to failures that reach the hold path); fetch-failure injection is at `finish()`.
+
+Handing off to Reviewer (codex) for round 3 — confirm the three fixes only.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
