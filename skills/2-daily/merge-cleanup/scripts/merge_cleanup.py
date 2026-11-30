@@ -382,6 +382,14 @@ def _remove_own_scratch(path: Path, prefix: str, root: Optional[Path] = None) ->
         return False
 
 
+def _release_landed_scratch(landed: List[Tuple[Path, str]], workdir: Path) -> List[str]:
+    """GH-1475 (P2.3) exit-3 release of landed PRs' clones. GH-1726: `verify-*` entries go first, because a
+    verify clone's HEAD is judged published only while its sibling landing clone (the one that pushed the
+    repair) still exists."""
+    return [d.name for d, prefix in sorted(landed, key=lambda e: e[1] != "verify-")
+            if d.exists() and _remove_own_scratch(d, prefix, root=workdir)]
+
+
 KEEP_SCRATCH_ENV = "MERGE_CLEANUP_KEEP_WORKDIRS"
 SCRATCH_PREFIXES = ("merge-cleanup-", "merge-check-")
 SCRATCH_MIN_AGE_S = 3600
@@ -2946,10 +2954,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
         else:
             if deferred_only and not keep_workdir and not deferred_sync_pending and landed_scratch:
                 # GH-1475 (P2.3): kept only because a later PR deferred; landed PRs' clones are done.
-                # GH-1726: a `verify-*` clone is judged while its sibling landing clone still exists,
-                # because that sibling is the witness that a repair was pushed.
-                gone = [d.name for d, prefix in sorted(landed_scratch, key=lambda e: e[1] != "verify-")
-                        if d.exists() and _remove_own_scratch(d, prefix, root=workdir)]
+                gone = _release_landed_scratch(landed_scratch, workdir)
                 if gone:
                     log(f"Released landed PRs' clones: {', '.join(gone)}")
             log(f"Landing clones retained for inspection under {workdir}")
