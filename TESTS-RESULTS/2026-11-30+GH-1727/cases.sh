@@ -43,6 +43,22 @@ PY
 [ "$M_TABLE" = OK ] && pass "GH-1727 classifier table: real gh strings and TimeoutExpired map to the expected reasons" \
   || fail "GH-1727 classifier table: $M_TABLE"
 
+# -- timeout reaches hold_refusal as a deferral, not only _gh_run_json (kills the "timeout not deferrable" mutant) --
+M_T="$(PYTHONPATH="$FR/utils/py" python3 - "$FT" <<'PY' 2>&1
+import subprocess, sys
+import jog_run as j
+real = subprocess.run
+def hang(*a, **k): raise subprocess.TimeoutExpired("gh", 45)
+subprocess.run = hang
+try:
+    out = j.hold_refusal(sys.argv[1], 901)
+finally:
+    subprocess.run = real
+print("OK" if isinstance(out, j.HoldDeferred) and "timeout reading issue #901" in out else f"BAD {out!r}")
+PY
+)"
+[ "$M_T" = OK ] && pass "GH-1727 timeout: a hung gh defers through hold_refusal (no park)" || fail "GH-1727 timeout case: $M_T"
+
 # -- M1: both lookups rate-limited, plain `jog run`: deferred, row untouched, one attempt per endpoint --
 M_MODE rl_all
 M1_ROWS0="$(M_ROWS)"

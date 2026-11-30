@@ -369,7 +369,7 @@ At admission (before a task's lease; GH-1727):
   (`status:held`, `HELD:`, `Blocked by`) still park. Without `--checkpoint-root` the line is
   `jog: held: hold check deferred: ...`. `jog retry-build` prints
   `jog: retry-build GH-N not started — hold-check-deferred: ...` and exits 2 after one attempt; retrying
-  it stays an explicit operator decision.
+  it stays an explicit operator decision. A deferral leaves no ledger trace and the wake stops at the first deferred row, so a persistent failure on that row blocks the rows behind it with stderr as the only evidence; a supervisor should count repeated `hold check deferred:` stops rather than expect an attempt cap to trip.
 
 At publication:
 
