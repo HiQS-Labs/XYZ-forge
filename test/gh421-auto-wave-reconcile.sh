@@ -482,6 +482,43 @@ class ReconcileTests(unittest.TestCase):
         self.assertIn('updated: 2026-09-08',doc)
         self.assertNotIn('updated: 2026-09-07',doc)
 
+    def test_older_catch_up_closer_cannot_restore_confirmed_missing_issue(self):
+        newer = dict(self.pr, number=4004, body='Closes #3003. Closes #421.')
+        older = dict(self.pr, number=4002, body='Closes #3003.', mergedAt='2026-09-07T00:00:00Z')
+        self.planner_finding = {'check': 'marathon-plan/already-closed',
+                                'file': 'PROJECT/2-WORKING/GH-3003-missing.md',
+                                'message': 'issue #3003 is CLOSED but the ledger lists it under "In progress"'}
+
+        def discover(root, slug, offline, qualification_metadata=None):
+            qualification_metadata.update({('pr', '4002'): older, ('pr', '4004'): newer})
+            return ['4002']
+
+        argv = ['wave', '--root', str(self.root), '--pr', '4004', '--catch-up', '--qualify',
+                '--gate', '--skip-pull', '--skip-branch-check']
+        output = io.StringIO()
+        with patch.object(sys, 'argv', argv), \
+             patch.object(wave, 'catch_up_prs', side_effect=discover), \
+             patch.object(wave, 'qualify_landings'), \
+             patch.object(wave, 'check_provenance_receipts'), \
+             patch.object(wave, 'fetch_issue_state', side_effect=lambda root, issue, offline:
+                          {3003: 'NOT_FOUND', 421: 'CLOSED'}[issue]) as lookup, \
+             patch.object(wave, 'check_porcelain_cleanliness', return_value=''), \
+             patch.object(wave, 'verify_rollback_completeness') as rollback_check, \
+             patch.object(wave, 'github_slug_from_origin', return_value='test/repo'), \
+             patch.object(wave, 'harness_tool', side_effect=lambda root, path: str(source / path)), \
+             patch.object(wave.subprocess, 'run', side_effect=self.run_command), \
+             patch.object(wave, 'handle_marathon_plan_result', wraps=wave.handle_marathon_plan_result) as planner, \
+             contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            wave.main()
+
+        self.assertEqual([call.args[1] for call in lookup.call_args_list].count(3003), 1)
+        self.assertIn('GH-3003 lifecycle belongs to newer PR #4004', output.getvalue())
+        planner.assert_called_once()
+        self.assertEqual(planner.call_args.args[1], {421})
+        self.assertIn('pre-existing unrelated drift/held items; keeping reconciliation', output.getvalue())
+        rollback_check.assert_not_called()
+        self.assertTrue((self.root / self.doc.replace('2-WORKING', '3-COMPLETED')).is_file())
+
     # GH-740: the hosted publish step's bounded retry. Same enumeration and ownership as the run it
     # retries; landings without a committed, matching receipt are deferred, never qualified.
     def only_receipted(self, receipted, targets=(), discover=None, issue_state='CLOSED', lookup=None):

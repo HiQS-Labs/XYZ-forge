@@ -11,7 +11,7 @@ Inputs (reused, never re-classified):
 Ordering is a CLOSED list, first match wins (mirrored in skills/1-hourly/kickstart/SKILL.md):
 
   PRs:    1 --other-session -> Needs-operator   2 --needs-operator -> Needs-operator
-          3 its closing keywords name a parked issue (issue rules 1-2) -> Needs-operator
+          3 its closing keywords name a parked issue (issue rules 1-4) -> Needs-operator
           4 held / inherited hold -> Needs-operator   5 not --owner's -> Needs-operator
           6 draft -> D (a draft stays D even when it also conflicts)   7 conflicting or failing,
           or raw mergeable CONFLICTING -> B   8 behind, or raw mergeable not MERGEABLE -> C
@@ -28,21 +28,35 @@ Ordering is a CLOSED list, first match wins (mirrored in skills/1-hourly/kicksta
           8 "refactor" title -> H (gated on the first "after #N")   9 documentation label or a
           *.md in the title -> F   10 bug label or a code/config file in the title -> E
           11 released "Operator decision" (proceed) not matched by 7-10 -> DECIDED (never falls
-          into unclassified)   12 Arc/Plan/Research/Spike/Umbrella/Radar/Daily goals title ->
+          into unclassified)   12 Arc/Plan/Research/Spike/Umbrella/Radar/Daily goals title, a Flywheel-arc
+          ledger, run or batch record, a Merge-sequence record or the fix-candidates list ->
           Not queued   13 anything else -> Needs-operator (unclassified; the operator picks scope)
 
   Queue order: A -> B -> C -> D -> E -> DECIDED -> F -> G -> CLOSE -> H -> final QA; ascending number inside each.
 
 Replay: --prs-json/--pr-meta-json/--issues-json read saved inputs; with the same files, --as-of,
---owner, --other-session, --needs-operator and --since-days, the output is byte-identical.
-Read-only: writes nothing but --out.
+--owner, --repo-slug, --other-session, --needs-operator and --since-days, the output is byte-identical.
+A --daily-goals replay needs --daily-goals-json unless the goals issue is in issues.json. --save-inputs DIR
+writes a live run's inputs after the last fetch: pr_minder.json, pr_meta.json and issues.json as fetched,
+replay.json, and, when a daily-goals issue scoped the run, daily_goals.json and lookups.json, an ordered log
+of every extra issue lookup. It is refused with a replay flag, on a non-empty DIR, and when --out is DIR or
+lies inside it. The capture is owner-only (0700 and 0600, inherited access entries cleared on macOS) and is
+published in one rename, so a folder that appears after the preflight is kept, not overwritten. Replay a scoped
+run with --lookups-json when lookups.json holds entries:
+each logged row is handed back at the step that asked for it, and a log that is out of step or has unused
+entries is refused. The command is in replay.json. Publication is refused when the access entries cannot be
+cleared.
+Read-only on the repository and GitHub: writes nothing except --out and --save-inputs.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import json
+import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -89,7 +103,11 @@ REFACTOR = re.compile(r"^refactor\b", re.I)
 AFTER = re.compile(r"\bafter\s+(?:PR\s+)?#(\d+)", re.I)
 MD_FILE = re.compile(r"[\w./-]+\.md\b")
 CODE_FILE = re.compile(r"[\w./-]+\.(?:py|sh|txt|json|ya?ml)\b")
-OUT_OF_SCOPE = re.compile(r"^(?:arc:|plan:|architectural plan|research:|spike:|umbrella:|radar|daily goals)", re.I)
+OUT_OF_SCOPE = re.compile(
+    r"^(?:arc:|plan:|architectural plan|research:|spike:|umbrella:|radar|daily goals"
+    r"|flywheel arc (?:daily ledger — \d{4}-\d{2}-\d{2} — |— (?:engineering batch — |run [a-z] — |day \d+ — run [a-z]: ))"
+    r"|merge sequence \d{4}-\d{2}-\d{2}:\s+#\d+(?:,\s+#\d+)*$"
+    r"|high-value automation fix candidates$)", re.I)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+/[\w.-]+))?#(\d+)", re.I)
 TITLE_GH = re.compile(r"\bGH-(\d+)\b")
 FENCED_CODE = re.compile(r"```.*?```", re.S)
@@ -285,6 +303,14 @@ def parse_daily_goals_refs(body: str, slug: str, self_num: int) -> list[int]:
     return ordered
 
 
+def _clear_inherited_acl(folder: Path) -> bool:
+    """macOS only: drop access-control entries a folder inherited, so the mode bits alone decide who can
+    read. Files created afterwards inherit none. True when nothing inherited remains."""
+    if sys.platform != "darwin":
+        return True
+    return subprocess.run(["/bin/chmod", "-N", str(folder)], capture_output=True).returncode == 0
+
+
 def _gh_view_issue(num: int, root: Path):
     p = subprocess.run(
         ["gh", "issue", "view", str(num), "--json", "number,title,labels,body,createdAt,comments,state"],
@@ -397,11 +423,44 @@ def main() -> int:
     ap.add_argument("--issues-json", help="saved gh issue list --json number,title,labels,body,createdAt,comments output")
     ap.add_argument("--daily-goals", type=int, help="scope queue to items referenced by this daily-goals issue (ignores --since-days for referenced items)")
     ap.add_argument("--daily-goals-json", help="saved gh issue view <N> --json number,title,body,labels,state,comments output (offline replay)")
+    ap.add_argument("--save-inputs", help="after a live run, write its inputs here: pr_minder.json, pr_meta.json, issues.json, replay.json, and daily_goals.json plus lookups.json when scoped")
+    ap.add_argument("--lookups-json", help="offline replay only: the lookups.json a --save-inputs run wrote, handed back at the step that asked for each")
     args = ap.parse_args()
     root = Path(args.repo_root).resolve()
     args.other, args.decide = numbers(args.other_session), numbers(args.needs_operator)
     cutoff = (dt.date.fromisoformat(args.as_of) - dt.timedelta(days=args.since_days)).isoformat()
     offline_replay = bool(args.prs_json or args.pr_meta_json or args.issues_json or args.daily_goals_json)
+    if args.save_inputs:
+        if offline_replay:
+            sys.exit("build_queue: --save-inputs is for a live run; an offline replay already has saved inputs")
+        capture = Path(args.save_inputs).resolve()
+        if capture.exists() and (not capture.is_dir() or any(capture.iterdir())):
+            sys.exit(f"build_queue: --save-inputs {capture} is not a new or empty folder")
+        partial = capture.with_name(capture.name + ".partial")
+        if partial.exists():
+            sys.exit(f"build_queue: {partial} is in the way; remove it and retry")
+        if args.out:
+            out_path = Path(args.out).resolve()
+            if out_path == capture or capture in out_path.parents:
+                sys.exit("build_queue: --out must not be the --save-inputs folder or lie inside it")
+    lookups: list[dict] = []
+    if args.lookups_json:
+        if not offline_replay:
+            sys.exit("build_queue: --lookups-json applies to an offline replay only")
+        lookups = json.loads(Path(args.lookups_json).read_text())
+    log: list[dict] = []  # --save-inputs: every extra issue lookup, in call order
+
+    def _view(num: int, step: str):
+        if args.lookups_json:
+            head = lookups[0] if lookups else None
+            if not head or head.get("step") != step or head.get("number") != num:
+                sys.exit(f"build_queue: the lookup log is out of step at {step} #{num} (--lookups-json)")
+            return lookups.pop(0).get("row")
+        row = _gh_view_issue(num, root)
+        if args.save_inputs:
+            log.append({"step": step, "number": num, "row": row})
+        return row
+
     if offline_replay:
         missing_replay = [
             flag for flag, val in [
@@ -438,6 +497,7 @@ def main() -> int:
     safety_issues = list(issues)
     uninspectable_targets: set[int] = set()
 
+    dg_obj = None
     if args.daily_goals is not None:
         dg_num = args.daily_goals
         dg_obj = None
@@ -471,10 +531,10 @@ def main() -> int:
             elif num in issues_by_num:
                 if str(issues_by_num[num].get("state", "OPEN")).upper() == "OPEN":
                     sel_issues.add(num)
-            elif offline_replay:
+            elif offline_replay and not args.lookups_json:
                 sys.exit(f"build_queue: referenced #{num} in daily-goals #{dg_num} is missing from offline replay inputs")
             else:
-                fetched = _gh_view_issue(num, root)
+                fetched = _view(num, "selection")
                 if not fetched:
                     sys.exit(f"build_queue: failed to resolve referenced #{num} from daily-goals #{dg_num}")
                 if str(fetched.get("state", "OPEN")).upper() != "OPEN":
@@ -501,10 +561,10 @@ def main() -> int:
             for target in closing_refs(m.get("body") or "", slug):
                 if target in safety_by_num:
                     continue
-                if offline_replay:
+                if offline_replay and not args.lookups_json:
                     uninspectable_targets.add(target)
                 else:
-                    fetched = _gh_view_issue(target, root)
+                    fetched = _view(target, "safety")
                     if fetched:
                         safety_by_num[target] = fetched
                         safety_issues.append(fetched)
@@ -538,6 +598,43 @@ def main() -> int:
     # a folded mention is shown only for issues that did not route to Needs-operator (rules 1-2 win)
     folded_map = {n: (c & open_issues) - {i for i, _ in issue_needs} for n, c in folded_map.items()}
 
+    if args.save_inputs:
+        cmd = ["python3", "skills/1-hourly/kickstart/scripts/build_queue.py", "--as-of", args.as_of,
+               "--since-days", str(args.since_days), "--owner", args.owner, "--repo-slug", slug,
+               "--other-session", args.other_session, "--needs-operator", args.needs_operator,
+               "--prs-json", str(capture / "pr_minder.json"), "--pr-meta-json", str(capture / "pr_meta.json"),
+               "--issues-json", str(capture / "issues.json")]
+        if dg_obj is not None:
+            cmd += ["--daily-goals", str(args.daily_goals), "--daily-goals-json", str(capture / "daily_goals.json")]
+        if log:
+            cmd += ["--lookups-json", str(capture / "lookups.json")]
+        save = {"pr_minder.json": rows, "pr_meta.json": meta_rows, "issues.json": issues,
+                "replay.json": {"as_of": args.as_of, "since_days": args.since_days, "owner": args.owner,
+                                "repo_slug": slug, "other_session": args.other_session,
+                                "needs_operator": args.needs_operator, "daily_goals": args.daily_goals,
+                                "replay_command": " ".join(shlex.quote(c) for c in cmd)}}
+        if dg_obj is not None:
+            save["daily_goals.json"] = dg_obj
+            save["lookups.json"] = log
+        capture.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.mkdir(partial, 0o700)   # exclusive, and owner-only: the capture holds issue and PR bodies
+        except OSError:
+            sys.exit(f"build_queue: {partial} is in the way; remove it and retry")
+        if not _clear_inherited_acl(partial):
+            shutil.rmtree(partial, ignore_errors=True)
+            sys.exit(f"build_queue: inherited access entries on {partial} could not be cleared; the capture is not written")
+        for name, obj in save.items():
+            fd = os.open(partial / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as handle:
+                handle.write(json.dumps(obj, indent=1, sort_keys=True) + "\n")
+        try:
+            os.rename(partial, capture)   # one publish; a folder that appeared since the preflight is not overwritten
+        except OSError:
+            shutil.rmtree(partial, ignore_errors=True)
+            sys.exit(f"build_queue: --save-inputs {capture} was taken after the preflight; the first capture is kept")
+    if lookups:
+        sys.exit(f"build_queue: the lookup log has {len(lookups)} unused entries (--lookups-json)")
     text = render(args, prb, issb, pr_needs + issue_needs, skipped, folded_map)
     if args.out:
         Path(args.out).write_text(text)

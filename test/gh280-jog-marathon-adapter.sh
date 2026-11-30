@@ -11,6 +11,9 @@
 #   - both installation shapes: harness at repo ROOT and vendored under .xyz/
 source "$(dirname "$0")/_setup.sh" gh280-jog-marathon-adapter
 unset MARATHON_LANE_NS MARATHON_ROOT MARATHON_RELAY_DRIVE MARATHON_AGENT_CMD TICK_BIN
+# GH-1684: a nested drive must resolve the fixture harness when this suite runs as a Jog gate.
+unset XYZ_HARNESS XYZ_VENDORED XYZ_CALLER_ROOT
+unset GH280_HOLD_ISSUE
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 
 # ── deterministic GitHub shim: logs every call, canned PR answers ─────────────────────────────
@@ -55,7 +58,9 @@ fi
 # GH-1476: the pre-lease hold check asks `issue view N --json body,labels,state` (and
 # `state,url` per referenced dependency); a clean, open issue with no holds keeps ready rows ready.
 if [ "${1:-}" = "issue" ] && [ "${2:-}" = "view" ] && case " $* " in *" body,labels,state "*|*" state,url "*) true;; *) false;; esac; then
-  printf '{"state":"OPEN","url":"https://github.com/example/example/issues/901","body":"## Acceptance\\n- [ ] fixture\\n","labels":[]}\n'
+  labels='[]'
+  if [ "${GH280_HOLD_ISSUE:-0}" = 1 ]; then labels='[{"name":"status:held"}]'; fi
+  printf '{"state":"OPEN","url":"https://github.com/example/example/issues/901","body":"## Acceptance\\n- [ ] fixture\\n","labels":%s}\n' "$labels"
   exit 0
 fi
 # GH-1344: jog land reads the issue for whole-issue proof before closing it. The fixture issue's
@@ -925,10 +930,10 @@ no_exec() {  # no execution ledger entry for the row (no lease, no preflight, no
   [ ! -f "$FR/.tick/jog/$GID/state.json" ] \
     || python3 -c 'import json,sys; sys.exit(0 if not json.load(open(sys.argv[1])).get("executions") else 1)' "$FR/.tick/jog/$GID/state.json"
 }
-jog_run_direct() {  # jog run against the CURRENT execution clone (no re-clone)
+jog_run_direct() {  # <extra-args…> — jog run against the current execution clone (no re-clone)
   ( cd "$FR" && PATH="$JOG_AGENTS:$PATH" CODEX_BIN="$JOG_AGENTS/codex" \
     python3 "$FR/utils/py/releases_app.py" --root "$FR" jog run --target-root "$FT" \
-      --executor marathon --builder codex --reviewer agy < /dev/null 2>&1 )
+      --executor marathon --builder codex --reviewer agy "$@" < /dev/null 2>&1 )
 }
 
 # G9: prepared at A (artifact listed padded, as Preflight strips it), cited artifact changed at B,
@@ -941,7 +946,31 @@ set_contract "$G9_CAP" "$G9_A" main " src/feature.js "
 commit_fr "conveyor: prepared at A"
 printf 'module.exports = 3\n' > "$FR/src/feature.js"; commit_fr "cited artifact changed at B"
 git -C "$FR" branch -f main HEAD
-G9_OUT="$(jog_run_root --executor marathon --builder codex --reviewer agy 2>&1)"; rc=$?
+prepare_execution_target "$FR" "$FT"
+
+# GH-1684: the same pending row previews the hold first, then the stale packet once unheld.
+G9_DB_BEFORE="$(cksum < "$FR/releases.db")" || fail "GH-1684 could not checksum the fixture database"
+G9_HELD_DRY="$(GH280_HOLD_ISSUE=1 jog_run_direct --dry-run)"; rc=$?
+[ "$rc" -eq 2 ] && has "$G9_HELD_DRY" "hold: issue label status:held" \
+  && ! has "$G9_HELD_DRY" "stale-evidence:" && ! has "$G9_HELD_DRY" "preflight:" \
+  && pass "GH-1684 dry-run reports the hold before stale evidence or preflight" \
+  || fail "GH-1684 held dry-run exit=$rc: $G9_HELD_DRY"
+[ "$(cksum < "$FR/releases.db")" = "$G9_DB_BEFORE" ] \
+  && [ "$(queue_status "$FR")" = "pending||1" ] && no_exec \
+  && pass "GH-1684 held dry-run leaves queue, attempt count and execution state intact" \
+  || fail "GH-1684 held dry-run changed queue or execution state"
+G9_STALE_DRY="$(jog_run_direct --dry-run)"; rc=$?
+[ "$rc" -eq 2 ] && has "$G9_STALE_DRY" "stale-evidence: cited paths changed since prepared_commit ${G9_A:0:12}" \
+  && has "$G9_STALE_DRY" "in PROJECT/2-WORKING/$CAPTURE_DOC_NAME: src/feature.js" \
+  && ! has "$G9_STALE_DRY" "preflight:" \
+  && pass "GH-1684 dry-run reports stale evidence and the changed path" \
+  || fail "GH-1684 stale dry-run exit=$rc: $G9_STALE_DRY"
+[ "$(cksum < "$FR/releases.db")" = "$G9_DB_BEFORE" ] \
+  && [ "$(queue_status "$FR")" = "pending||1" ] && no_exec \
+  && pass "GH-1684 stale dry-run leaves queue, attempt count and execution state intact" \
+  || fail "GH-1684 stale dry-run changed queue or execution state"
+
+G9_OUT="$(jog_run_direct)"; rc=$?
 QS="$(queue_status "$FR")"
 case "$QS" in
   "parked|stale-evidence: cited paths changed since prepared_commit ${G9_A:0:12}"*"src/feature.js"*"|1")
@@ -1002,9 +1031,21 @@ set_contract "$G9_CAP" "$G12_A" origin/main
 commit_fr "conveyor: prepared at A (tracking ref)"
 git -C "$FR" branch -f main HEAD
 prepare_execution_target "$FR" "$FT"
+G12_CACHED_REF="$(git -C "$FT" rev-parse --verify refs/remotes/origin/main)" \
+  || fail "G12 could not pin fixture tracking ref before the remote-only change"
 printf 'module.exports = 4\n' > "$FR/src/feature.js"; commit_fr "cited artifact changed at B (remote only)"
 git -C "$FR" branch -f main HEAD
 git -C "$FT" config gh280.fixtureRemote "$WORK/no-such-fixture-remote"
+G13_DB_BEFORE="$(cksum < "$FR/releases.db")" || fail "G13 could not checksum the fixture database"
+G13_DRY="$(jog_run_direct --dry-run)"; rc=$?
+[ "$rc" -eq 2 ] && has "$G13_DRY" "stale-check-unavailable: fetch failed" \
+  && ! has "$G13_DRY" "preflight:" \
+  && pass "G13 dry-run refuses on a failed fetch before preflight" \
+  || fail "G13 dry-run exit=$rc: $G13_DRY"
+[ "$(cksum < "$FR/releases.db")" = "$G13_DB_BEFORE" ] \
+  && [ "$(queue_status "$FR")" = "pending||0" ] && no_exec \
+  && pass "G13 dry-run leaves queue, attempt count and execution state intact" \
+  || fail "G13 dry-run changed queue or execution state"
 G13_OUT="$(jog_run_direct)"
 case "$(queue_status "$FR")" in
   "parked|stale-check-unavailable: fetch failed"*"|0") pass "G13 failed fetch refuses before the lease (no cached-ref pass)" ;;
@@ -1013,6 +1054,22 @@ esac
 no_exec && pass "G13 no execution recorded" || fail "G13 an execution was recorded"
 git -C "$FT" config gh280.fixtureRemote "$FR"
 python3 "$FR/utils/py/releases_app.py" --root "$FR" jog retry 901 >/dev/null 2>&1
+[ "$(git -C "$FT" rev-parse --verify refs/remotes/origin/main)" = "$G12_CACHED_REF" ] \
+  || fail "G12 expected the tracking ref to still be cached before dry-run"
+G12_DB_BEFORE="$(cksum < "$FR/releases.db")" || fail "G12 could not checksum the fixture database"
+G12_DRY="$(jog_run_direct --dry-run)"; rc=$?
+[ "$rc" -eq 2 ] && has "$G12_DRY" "stale-evidence: cited paths changed since prepared_commit ${G12_A:0:12} (target.ref origin/main" \
+  && has "$G12_DRY" "in PROJECT/2-WORKING/$CAPTURE_DOC_NAME: src/feature.js" \
+  && ! has "$G12_DRY" "preflight:" \
+  && pass "G12 first dry-run reports the remote-only change before preflight" \
+  || fail "G12 dry-run exit=$rc: $G12_DRY"
+[ "$(cksum < "$FR/releases.db")" = "$G12_DB_BEFORE" ] \
+  && [ "$(queue_status "$FR")" = "pending||0" ] && no_exec \
+  && pass "G12 dry-run leaves queue, attempt count and execution state intact" \
+  || fail "G12 dry-run changed queue or execution state"
+# Restore the cached ref so the live check must fetch the change independently.
+git -C "$FT" update-ref refs/remotes/origin/main "$G12_CACHED_REF" \
+  || fail "G12 could not restore the fixture tracking ref for live admission"
 G12_OUT="$(jog_run_direct)"
 case "$(queue_status "$FR")" in
   "parked|stale-evidence: cited paths changed since prepared_commit ${G12_A:0:12} (target.ref origin/main"*"src/feature.js"*"|0")
@@ -1505,7 +1562,9 @@ mkdir -p "$FR/relay-system/n"
 printf '# RELAY · N\nSTATUS: Open\nNEXT: agy\n\nbody\n' > "$FR/relay-system/n/RELAY.md"
 TICK_REPO_ROOT="$FR" "$TICK" init >/dev/null 2>&1 || true
 TICK_REPO_ROOT="$FR" "$TICK" log task.created T --agent marathon >/dev/null 2>&1 || true
-TICK_REPO_ROOT="$FR" TICK_BIN="$TICK" MARATHON_BUILDER=codex bash "$ATTEST_STUB" --relay-file "$FR/relay-system/n/RELAY.md" --relay-task T --reviewer agy --target-root "$FR" >/dev/null 2>&1
+# N0 creates a standalone fixture attestation, outside any Marathon attempt.
+TICK_REPO_ROOT="$FR" TICK_BIN="$TICK" MARATHON_BUILDER=codex \
+  env -u XYZ_ATTEMPT_CONTEXT bash "$ATTEST_STUB" --relay-file "$FR/relay-system/n/RELAY.md" --relay-task T --reviewer agy --target-root "$FR" >/dev/null 2>&1
 grep -qE '^status:[[:space:]]+done$' <<<"$(TICK_REPO_ROOT="$FR" "$TICK" info T 2>/dev/null)" && pass "N0 token T reads done in the fixture root" || fail "N0 token T not done: $(TICK_REPO_ROOT="$FR" "$TICK" info T 2>&1 | head -3)"
 N_ATTEST="$(git -C "$FR" rev-parse --absolute-git-dir)/relay-attest/T.json"
 [ -f "$N_ATTEST" ] && pass "N0 attestation fixture published for token T" || fail "N0 attestation fixture missing: $N_ATTEST"

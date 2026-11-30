@@ -134,6 +134,15 @@ has "$out_bump_term" "jog-terminal"
 ok "jog bump refuses terminal row" $?
 
 # 7. Skip / Park item
+# GH-1685: record a real attempt before parking the head. The later row stays
+# pending, which is also how Jog stores a row held by an issue or capture.
+PYTHONPATH="$ROOT/utils/py" python3 -c '
+import sys
+from releases_app import jog_acquire_lease
+jog_acquire_lease(sys.argv[1], 103, int(sys.argv[2]))
+' "$R" "$$"
+ok "GH-1685 records an attempt on GH-103" $?
+
 ra "$R" jog skip 103 --reason "blocked on PR" >/dev/null 2>&1
 ok "jog skip 103 succeeds" $?
 out_skip="$(ra "$R" jog list)"
@@ -146,6 +155,12 @@ ok "jog retry 103 succeeds" $?
 out_retry="$(ra "$R" jog list)"
 has "$out_retry" "GH-103"
 ok "retried item GH-103 is active pending" $?
+
+retry_rows="$(sqlite3 "$R/releases.db" "
+  SELECT gh_number, position, attempt_count FROM jog_queue
+  WHERE status = 'pending' ORDER BY position, id;
+")" && same "$retry_rows" "$(printf '103|1|1\n102|2|0')"
+ok "GH-1685 retry restores the head ahead of the later row and preserves attempts" $?
 
 # 9. Clear terminal items
 ra "$R" jog clear >/dev/null 2>&1
@@ -207,12 +222,12 @@ ok "releases check clean after orphan lease reconciliation" $?
 
 # 15. Receipt-backed jog run execution loop (--simulate)
 out_run="$(ra "$R" jog run --simulate --auto-merge --max-tasks 1 2>&1)"
-has "$out_run" "simulated single-phase drive on GH-102"
+has "$out_run" "simulated single-phase drive on GH-103"
 run_rc=$?
 [ "$run_rc" -eq 0 ] || printf '%s\n' "$out_run"
 ok "jog run processes queue items in simulate mode" "$run_rc"
 
-status_done="$(sqlite3 "$R/releases.db" "SELECT status FROM jog_queue WHERE gh_number = 102;")"
+status_done="$(sqlite3 "$R/releases.db" "SELECT status FROM jog_queue WHERE gh_number = 103;")"
 same "$status_done" "completed"
 ok "processed item is marked completed" $?
 
@@ -220,7 +235,7 @@ out_final_check="$(ra "$R" check 2>&1)"
 ok "releases check 100% clean after jog run (receipt chain & dump intact)" $?
 
 # Refusal to drop completed item without --force
-out_drop_comp="$(ra "$R" jog drop 102 --reason "done" 2>&1 || true)"
+out_drop_comp="$(ra "$R" jog drop 103 --reason "done" 2>&1 || true)"
 has "$out_drop_comp" "jog-already-completed"
 ok "jog drop refuses already-completed item without --force" $?
 

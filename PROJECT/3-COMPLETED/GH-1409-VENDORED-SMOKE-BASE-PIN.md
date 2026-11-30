@@ -1,8 +1,8 @@
 ---
 title: "ci(vendored-smoke): base-pin ratchet, frozen-twin guard, and vendored smoke suites against self-modification"
-status: Active
+status: Complete
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-11-16
 owner: noel
 gh_issue: 1409
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1409

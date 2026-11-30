@@ -2,7 +2,7 @@
 gh_issue: 1685
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1685
 title: "jog retry re-queues a row behind held rows, so held rows use up --max-tasks slots first"
-status: "captured 2026-11-29"
+status: Active
 created: 2026-11-29
 updated: 2026-11-29
 owner: Conveyor preparation (Flywheel Run C; ledger #1695)
@@ -79,3 +79,19 @@ goal: >
 - [ ] Update `cmd_jog_retry` in `utils/py/releases_app.py` to select and restore the row's original position (shifting active rows as needed) while keeping `attempt_count` unchanged.
 - [ ] Add regression test in `test/jog-queue.sh` (tagged GH-1685) proving retried row stays ahead of a later/hold row and `attempt_count` is preserved.
 - [ ] Verify `bash test/jog-queue.sh` passes.
+
+## Merge evidence
+
+- PR #1702 merged 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1699 merged 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- commit 52c04d7a25c5 landed 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- commit c66d8553a305 landed 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

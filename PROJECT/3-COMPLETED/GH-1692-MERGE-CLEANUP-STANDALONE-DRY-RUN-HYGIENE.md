@@ -2,7 +2,7 @@
 gh_issue: 1692
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1692
 title: "merge-cleanup: a --standalone dry run writes /.tick/ into the primary's .git/info/exclude despite SAFE DRY-RUN"
-status: "captured 2026-11-29"
+status: Complete
 created: 2026-11-29
 updated: 2026-11-29
 owner: Conveyor preparation (Flywheel Run C; ledger #1695)

@@ -322,11 +322,41 @@ def pull_upstream(repo_root, branch="development"):
         time.sleep(wait)
 
 
-def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
-    """Linked issue state, or None when unknowable (GH-202).
+def _rest_confirms_issue_missing(repo_root, issue_num):
+    """Disambiguate the GraphQL miss from transfers and inaccessible issues."""
+    # gh api and gh issue view share the current repository or GH_REPO.
+    issue_api = "repos/{owner}/{repo}/issues"
+    try:
+        result = subprocess.run(
+            ["gh", "api", f"{issue_api}/{issue_num}"],
+            cwd=repo_root, capture_output=True, text=True, check=False,
+        )
+        if result.returncode != 1:
+            return False
+        error = json.loads(result.stdout)
+        if not isinstance(error, dict):
+            return False
+        status_and_message = (error.get("status"), error.get("message"))
+        if status_and_message == ("410", "This issue was deleted"):
+            return True
+        if status_and_message != ("404", "Not Found"):
+            return False
 
-    None means PROMOTE as before — backward-compatible for offline manifests that
-    carry no issue list; only a positively-OPEN issue suppresses promotion.
+        # GitHub can mask missing permissions as 404. Check issue access in the same repo.
+        listing = subprocess.run(
+            ["gh", "api", f"{issue_api}?per_page=1", "--jq", "type"],
+            cwd=repo_root, capture_output=True, text=True, check=False,
+        )
+        return listing.returncode == 0 and listing.stdout.strip() == "array"
+    except (OSError, ValueError):
+        return False
+
+
+def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
+    """Linked issue state, NOT_FOUND for confirmed absence, or None for legacy offline input.
+
+    None preserves merge behavior for legacy offline manifests that carry no issue list.
+    A confirmed missing issue has no lifecycle writes.
     Offline manifests may declare {"issues": [{"number": N, "state": "OPEN"}]}.
     """
     if offline_manifest:
@@ -346,7 +376,12 @@ def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
         die(f"gh issue view #{issue_num} could not run ({exc}); refusing to guess issue state — "
             f"fix gh access or pass --offline with an issues[] manifest", code=6)
     if r.returncode != 0:
-        die(f"gh issue view #{issue_num} failed (exit {r.returncode}): {r.stderr.strip()}; "
+        diagnostic = r.stderr.strip()
+        unresolved = f"GraphQL: Could not resolve to an issue or pull request with the number of {issue_num}. (repository.issue)"
+        if r.returncode == 1 and diagnostic == unresolved and _rest_confirms_issue_missing(repo_root, issue_num):
+            log(f"  Issue #{issue_num} is missing on GitHub — leaving issue artifacts untouched")
+            return "NOT_FOUND"
+        die(f"gh issue view #{issue_num} failed (exit {r.returncode}): {diagnostic}; "
             f"refusing to guess issue state — fix gh access or pass --offline with an issues[] manifest", code=6)
     try:
         import json as _json
@@ -358,7 +393,8 @@ def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
 def _may_terminalize_issue(issue_state, force_promote, is_merged=False, is_open=False):
     """Terminal writer authority: a confirmed CLOSED issue, an explicit --force-promote, or a
     MERGED closer whose issue is not positively OPEN (the GH-202 contract: an offline manifest
-    without an issues[] entry means "promote as before"; live mode already dies on a gh failure).
+    without an issues[] entry means "promote as before"). This decision follows the caller's
+    missing-issue guard.
     A declined (unmerged) PR is never terminal authority on its own (GH-646)."""
     return force_promote or issue_state == "CLOSED" or (is_merged and not is_open)
 
@@ -2840,6 +2876,7 @@ def main():
 
         with ReconcilerLock(lock_file):
             reconciled_issues = set()
+            confirmed_missing_issues = set()
             repo_slug = github_slug_from_origin(repo_root)  # GH-429: URL-form closers, this repo only
             metadata = {}
             # GH-684: landings named on the command line (or manifest) fail closed as before; only the
@@ -2923,7 +2960,7 @@ def main():
                 # PRs least likely to be scrutinized: ones with no linked issue at all.
                 if args.require_receipts:
                     check_provenance_receipts(repo_root, pr_meta)
-                reconciled_issues.update(linked_issues)
+                reconciled_issues.update(set(linked_issues) - confirmed_missing_issues)
                 log(f"  {landing} closes {linked_issues}; references {mentioned_issues}")
                 # GH-271: mentions never act on their own. --force-promote is the one
                 # explicit operator override that widens the action set past closers.
@@ -2938,8 +2975,12 @@ def main():
                     if owner and owner[1] != (landing_kind, landing_id):
                         log(f"  GH-{issue_num} lifecycle belongs to newer PR #{owner[1][1]}; retaining this landing's qualification")
                         continue
-                    doc_path = find_active_doc_for_issue(repo_root, issue_num)
                     issue_state = fetch_issue_state(repo_root, issue_num, offline_manifest)
+                    if issue_state == "NOT_FOUND":
+                        confirmed_missing_issues.add(issue_num)
+                        reconciled_issues.discard(issue_num)
+                        continue
+                    doc_path = find_active_doc_for_issue(repo_root, issue_num)
                     fm = parse_doc_frontmatter(doc_path) if doc_path else {}
                     is_multiphase = (
                         fm.get("umbrella") in ("true", "1", "yes")
