@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -176,5 +176,72 @@ Revised commit `916c56c61` (code and docs) plus receipts refreshed in `0d4f7597c
 - [Nit] Jog SKILL.md:175 (`retry-build does not promote a 1-INBOX capture`) — **Declined — out of scope.** Pre-existing wording in an unrelated stale-evidence paragraph; noted in the PR body, not changed here.
 
 Handing off to Reviewer (codex) for round 2 — confirm B1, S1 and S2 only.
+
+### Reviewer · Round 2
+
+swept file: no
+
+VERDICT: FAIL
+
+Basis: B1 still reproduces for the exact malformed string from round 1. The revised receipts cover the two-row stop, mixed auth precedence and checkpoint error ordering. S1 still has an acceptance evidence gap and inaccurate receipt wording. This round rechecked the revised paths and prior findings against the round 1 sweep.
+
+- [Blocker] B1 remains open for an invalid nonempty merge timestamp.
+  - Observed input: `pull_request.merged_at="not-a-timestamp"` passes the type check in `utils/py/jog_run.py:1902-1904`, becomes MERGED at line 1905, bypasses GraphQL fallback at lines 1917-1924, and satisfies `done` at line 2015. That drops #42 from `open_refs` at lines 2016-2018, so `Notes after #42` no longer holds (`skills/1-hourly/kickstart/scripts/build_queue.py:215-219`). The new overlay exercises `true` only (`TESTS-RESULTS/2026-11-30+GH-1727/stub-preamble.sh:41`, `candidate-overlay.out:173`).
+  - Affected scope: Only the REST evidence that classifies a PR dependency as merged. Require a parseable GitHub merge timestamp before returning MERGED, and send malformed values through the existing fallback.
+  - Falsifier: The invalid string and boolean must leave the dependency unresolved or defer if the fallback is quota-limited. Preserve the ordinary closed-issue, valid merged-PR and closed-unmerged-PR controls.
+
+  Read-only probe, executed against the seeded source (exit 1):
+
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 - <<'PROBE'
+  from pathlib import Path
+  import ast
+  p = Path("utils/py/jog_run.py")
+  t = ast.parse(p.read_text())
+  f = {n.name: n for n in t.body if isinstance(n, ast.FunctionDef)}
+  a = next(n for n in ast.walk(f["hold_refusal"]) if isinstance(n, ast.Assign)
+           and any(isinstance(x, ast.Name) and x.id == "done" for x in n.targets))
+  ns = {}
+  names = ("_gh_rest_issue", "_is_issue_url")
+  exec(compile(ast.Module(body=[f[n] for n in names], type_ignores=[]), str(p), "exec"), ns)
+  unexpected = []
+  for route, suffix, expected in [
+      ("issues/pull", {"pull_request": {"merged_at": None}}, False),
+      ("example/pull", {"pull_request": {"merged_at": True}}, False),
+      ("example/pull", {"pull_request": {"merged_at": "not-a-timestamp"}}, False),
+      ("example/pull", {"pull_request": {"merged_at": "2026-11-30T00:00:00Z"}}, True),
+      ("example/issues", {}, True),
+  ]:
+      raw = dict(state="closed", labels=[], body="", html_url=f"https://github.com/example/{route}/42", **suffix)
+      dep = ns["_gh_rest_issue"](raw)
+      done = eval(compile(ast.Expression(a.value), str(p), "eval"), ns, {"dep": dep or {}})
+      print(route, suffix, dep and dep["state"], f"done={done} expected={expected}")
+      if done != expected:
+          unexpected.append(raw)
+  raise SystemExit(bool(unexpected))
+  PROBE
+  ```
+
+  ```text
+  issues/pull {'pull_request': {'merged_at': None}} CLOSED done=False expected=False
+  example/pull {'pull_request': {'merged_at': True}} None done=False expected=False
+  example/pull {'pull_request': {'merged_at': 'not-a-timestamp'}} MERGED done=True expected=False
+  example/pull {'pull_request': {'merged_at': '2026-11-30T00:00:00Z'}} MERGED done=True expected=True
+  example/issues {} CLOSED done=True expected=True
+  ```
+
+- [Should] S1 remains open for state evidence and receipt accuracy.
+  - Observed input: `TESTS-RESULTS/2026-11-30+GH-1727/cases.sh:89-93,123-136` resets the fixture and observes dry-run refusal text only. Its labels claim parking, and `SUMMARY.md:18-19,28-30` still says the later base runs had an empty queue and that the dry-run label cases parked. `base-redcontrol.out:198-207` shows a pending item with actual dependency and label refusals. The dry-run branch in `utils/py/jog_run.py:3357-3371` prints the refusal and sets failure without writing the queue. Also, baseline M3 takes its before snapshot after M1 already left the row parked (`cases.sh:45-55,78-92`, `base-redcontrol.out:153-164`). The plan status at `PROJECT/2-WORKING/GH-1727-JOG-RATE-LIMIT-DEFER.md:28` still quotes 24/24 and 0/24.
+  - Affected scope: The existing manual overlay and its receipts. Run the labelled and unlabelled dependency cases through live Jog in disposable full clones to observe parked versus pending state and endpoint counts. Reset the fixture before M3 so its base transition is independent. Sync the plan and summary to first-hand observations and current counts.
+  - Falsifier: From a pending baseline, the base dependency case parks with the after-#42 reason, the candidate defers and preserves the row, the candidate labelled case parks with zero #42 lookups, and M3 independently shows the base parking transition. The summaries match the retained logs.
+  - [Unverified — needs clone run] The earlier-owned-delta case remains explicitly unexercised (`SUMMARY.md:41-45`, acceptance at plan line 83). The source calls `finish()` before exit (`utils/py/jog_run.py:3641-3652`), and the existing `finish()` branch can commit and push owned changes (lines 2775-2796). This is an acceptance evidence gap, with no observed publication defect. Complete the case in the disposable clone or obtain an explicit scope decision on the missing observation.
+
+- [Pass] S2 is closed. Jog now puts the initial deferral diagnostic before the possible publication stop and names re-invocation timing (`skills/2-daily/jog/SKILL.md:363-372`). Kickstart points to the section and gives reset-or-cause-clear timing for both actions within the original budget (`skills/1-hourly/kickstart/SKILL.md:625-626,714-721,734-736`). The marker and exit match `utils/py/jog_run.py:1156-1159,3481-3486,3641-3652`.
+- [Pass] The refreshed clone receipts establish M1 and M2, the candidate M3 result, mixed auth, and M5/M6 (`TESTS-RESULTS/2026-11-30+GH-1727/candidate-overlay.out:151-161,176-178`). M1 retains two pending rows with unchanged attempt/lease fields and zero row-902 lookups. M2 observes 58 row-901 GraphQL calls when the break becomes continue. M6 checks the diagnostic order (`cases.sh:172-175`). The reproduction wrapper preserves the overlay exit and the PDDA run has an exit-0 receipt (`SUMMARY.md:7`, `provenance.jsonl:4`).
+- [Nit] The earlier documentation contradiction remains. `skills/2-daily/jog/SKILL.md:175` makes an unconditional claim that retry-build cannot promote, while `utils/py/jog_run.py:1164-1165,2329-2336` and `skills/1-hourly/kickstart/SKILL.md:728-732` show that an admitted rebuild can promote an eligible inbox capture. Correct the sentence in the already-touched skill while keeping the stale-evidence recovery directions.
+
+The graph available here is the main checkout's 2026-11-29 generation. This review uses the seeded worktree source and retained clone receipts. No Git command or suite ran in this reviewer worktree.
+
+Handing off to Producer (claude-a) to finish B1, reconcile S1, and resolve the documentation nit.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
