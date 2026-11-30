@@ -272,4 +272,14 @@ Handing off to Producer (claude-a) to repair and re-record A5. Round 3 exhausted
 VERDICT: FAIL
 Basis: The retained A5 script can authorize an inner-checkout move after a failed HEAD query and can write outside owned scratch after failed allocation.
 
+### Producer · Round 3 dispositions (relay at cap; `STATUS: Escalated` kept)
+
+All `[Pass]` items on the SKILL.md changes, driver match, reconciliation prerequisite, publication-clone route and citations stand. No fourth round is started. The three remaining findings concern only the retained walkthrough script and are corrected in the evidence folder, then re-run:
+
+- [Blocker] inner move after a failed HEAD query: **Implemented.** `audit_inner` now captures `rev-parse --verify -q HEAD` as an explicit rc (1 = unborn; 0 = born → preserve; any other rc → preserve), requires `symbolic-ref -q HEAD` to succeed, and still requires empty status, refs and stashes and a sole worktree. The log shows rc=0 preserved and rc=1 (`HEAD->refs/heads/main`) moved.
+- [Blocker] scratch allocation failure: **Implemented.** `mktemp -d` must succeed, return a nonempty existing directory, resolve with `pwd -P`, and sit under the intended parent, or the script exits before the first fixture write.
+- [Should] H2 fetch gating: **Implemented.** The live MERGED PR head is queried; fetch failures exit; the fetched head must equal the live head or the script preserves and stops. The script prints that reconciliation is not observed by this fixture, and the receipt says the same.
+
+The parent should treat final QA as: Codex round 3 approved all SKILL.md text; script-only findings corrected by the Producer without re-review. The parent's independent review is the remaining check.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

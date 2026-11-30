@@ -13,7 +13,8 @@ ORIGIN="https://github.com/HiQS-Labs/XYZ-forge.git"
 PR=1706; MPR=1722
 H1="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify"
 H2="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate"
-S="$(mktemp -d "${TMPDIR:-/tmp}/xyz-gh1729.XXXXXX")"   # owned scratch root for every fixture below
+S="$(mktemp -d "${TMPDIR:-/tmp}/xyz-gh1729.XXXXXX")" && [ -n "$S" ] && [ -d "$S" ] && S="$(cd "$S" && pwd -P)" || { echo "scratch allocation failed: stop before any fixture write"; exit 1; }
+[ "${S#"$(cd "${TMPDIR:-/tmp}" && pwd -P)"/}" != "$S" ] || { echo "scratch root is not under the intended parent: stop"; exit 1; }   # owned scratch root for every fixture below
 TRASH="$HOME/.Trash"
 cd "$BASE" || exit 1
 drv() { (cd "$BASE" && python3 "$DRIVER" --primary "$PRIMARY" --retire-published-pr $PR --checkout "$1" ${2:-}); echo "rc=$?"; }
@@ -33,8 +34,10 @@ audit_inner() { # nested checkout: every query must succeed; clean tree, unborn 
   refs="$(git -C "$c" for-each-ref)" || { echo "PRESERVED $c: ref query failed"; return 1; }
   sh="$(git -C "$c" stash list)" || { echo "PRESERVED $c: stash query failed"; return 1; }
   we="$(entries "$c")" || { echo "PRESERVED $c: worktree listing failed"; return 1; }
-  echo "inner audit: status=[$st] refs=[$(printf '%s' "$refs" | grep -c . )] stashes=[$(printf '%s' "$sh" | grep -c .)] worktrees=$we head=$(git -C "$c" rev-parse --verify -q HEAD >/dev/null && echo born || echo unborn)"
-  if git -C "$c" rev-parse --verify -q HEAD >/dev/null; then echo "PRESERVED $c: HEAD has commits (unique or unverified)"; return 1; fi
+  git -C "$c" rev-parse --verify -q HEAD >/dev/null; hrc=$?
+  sym="$(git -C "$c" symbolic-ref -q HEAD)" || { echo "PRESERVED $c: HEAD is not symbolic or the query failed"; return 1; }
+  echo "inner audit: status=[$st] refs=[$(printf '%s' "$refs" | grep -c . )] stashes=[$(printf '%s' "$sh" | grep -c .)] worktrees=$we HEAD->$sym rev-parse rc=$hrc"
+  case "$hrc" in 1) ;; 0) echo "PRESERVED $c: HEAD has commits (unique or unverified)"; return 1;; *) echo "PRESERVED $c: HEAD query failed (rc=$hrc)"; return 1;; esac
   if [ -n "$st" ] || [ -n "$refs" ] || [ -n "$sh" ] || [ "$we" != 1 ]; then echo "PRESERVED $c: unique or unverified state"; return 1; fi
   mv "$c" "$TRASH/xyz-gh1729-smoke-inner-$(basename "$(dirname "$c")")-$$" && echo "MOVED TO TRASH inner checkout after its own audit"
 }
@@ -99,9 +102,12 @@ echo "--- H1 --execute"; drv "$H1" --execute
 
 echo; echo "=== H2 (-gate): jog-preserved retry refs ==="
 mk_helper "$H2"
-git -C "$H2" fetch -q origin development
-git -C "$H2" fetch -q origin "refs/pull/$MPR/head"
-MHEAD="$(git -C "$H2" rev-parse FETCH_HEAD)"
+MJ="$(gh pr view $MPR --repo HiQS-Labs/XYZ-forge --json headRefOid --jq .headRefOid)" || { echo "PRESERVED H2: live PR query failed"; exit 1; }
+git -C "$H2" fetch -q origin development || { echo "PRESERVED H2: fetch of development failed"; exit 1; }
+git -C "$H2" fetch -q origin "refs/pull/$MPR/head" || { echo "PRESERVED H2: fetch of the PR head failed"; exit 1; }
+MHEAD="$(git -C "$H2" rev-parse FETCH_HEAD)" || exit 1
+[ "$MHEAD" = "$MJ" ] || { echo "PRESERVED H2: fetched head $MHEAD != live MERGED PR head $MJ"; exit 1; }
+echo "fetched head matches the live MERGED PR head; reconciliation NOT observed here (this fixture shows the ancestry/attachment checks only)"
 DEV="$(git -C "$H2" rev-parse origin/development)"
 echo "merged PR head $MHEAD ; ancestor of origin/development? $(git -C "$H2" merge-base --is-ancestor "$MHEAD" "$DEV" && echo yes || echo no) (merge-commit repo: ref A is already landed)"
 git -C "$H2" branch "jog-preserved-development-$MHEAD" "$MHEAD"
