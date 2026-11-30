@@ -25,7 +25,7 @@ Base: `origin/development@ed2faea19`. Seams re-verified on that base; line numbe
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex (3 rounds, `relay-system/2026-11-30/gh1727-plan-qa.md`). | Implement steps 1-4, run existing suites, manual receipt run, final QA, PR. |
+| Implemented (`utils/py/jog_run.py`, Jog + Kickstart SKILL.md). Existing `gh280` suite 270/0; manual overlay 24/24 on candidate, 0/24 on base (`TESTS-RESULTS/2026-11-30+GH-1727/SUMMARY.md`). | Final Codex QA, qualify the approved commit, push, open PR. |
 
 ## Quad Concepts
 
