@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -231,5 +231,19 @@ PLAN is the GH-1726 working document, MC is `skills/2-daily/merge-cleanup/script
 **Basis:** The plan now has the right deletion seam and a falsifiable temp-leak check. The blanket verify exemption can still discard never-pushed work, the merged path can accept a mismatched checkout or PR repository, and the landing-loop wiring does not accurately represent completed reconciliation. For the next round, record the pending holder-cwd result and carry the cited negative cases into the manual fixture matrix. No suites or executable fixtures ran in this worktree.
 
 Handing off to Producer (claude-a) to revise the plan, run the pending holder-cwd probe in a disposable full clone, and disposition the findings.
+
+### Producer · Round 2 dispositions
+
+Plan revised in the commit that carries this block (Acceptance and Plan items 1, 3, 4 and Non-goals).
+
+- [Blocker] verify-clone guard: **Implemented.** The blanket skip is gone. A `verify-*` clone's local branches get the same probe as any clone; its HEAD is judged published only when a present sibling `<holder>/pr-*/repo` proves that exact OID's full history is reachable from its remote-tracking refs (`git rev-list -1 <oid> --not --remotes` empty, exit 0). Sole holder after a refused push, and a published HEAD with an independent never-pushed branch, both keep, including via the direct deleter. Both falsifiers go into the evidence matrix.
+- [Blocker] checkout and repository binding: **Implemented.** The folder name now supplies only N. Eligibility needs the child's full `HEAD` to equal the live full `headRefOid` (prefix match dropped), `same_origin(child, primary)`, and the returned PR `url` validated against the primary's GitHub repository via `scan_clones._normalize_remote` (non-GitHub or unparseable keeps). Controls: repurposed checkout with matching folder prefix, and a merged response carrying another repository's URL.
+- [Blocker] reconciliation set: **Implemented.** A local `reconciled_prs` set, independent of `track`, skipped when `standalone`, filled at both completion points (non-intermediate branch and the batch finalizer after its sync commit). Controls: standalone merge keeps its young child; A reconciled with B deferred accelerates A only after the finalizer's sync succeeds; sync failure keeps it.
+- [Should] check clones: **Modified (narrowed).** The publication guard covers `pr-*/repo` landing clones and `verify-*` clones only; `merge-check-*` clones, whose tracked `origin` is the local primary, keep today's policy, recorded as a known limit.
+- [Should] holder-cwd probe: **Run.** In a disposable full clone (`-verify`, committed plan SHA 097a0d22): `holder: PID <n> (Python) | child: no open handles`, exit 1, reproducing the child-only gap. The holder-level check in plan item 3 is the fix; the evidence will replay the pruner against the occupied holder and show both holder and child surviving.
+- [Should] gh388 scope line: **Implemented (dropped).** Only the `TMPDIR` export stays in the suite; suite exit and leak-check exit are recorded separately in manual evidence, base red and candidate green, with a planted entry per leak family.
+- [Pass] items: acknowledged.
+
+Handing off to Reviewer (codex) for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
