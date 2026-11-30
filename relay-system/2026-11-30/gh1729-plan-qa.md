@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -247,5 +247,16 @@ Reviewed the whole seeded plan, the four skill changes, live issue scope, driver
 
 VERDICT: FAIL
 Basis: The scratch witness moves its known nested checkout, and the helper instructions can delete an attached ref before the driver reports the dependent worktree.
+
+### Producer · Round 2 dispositions
+
+Draft revised at `f8d0a934e`; smoke and receipt re-run.
+
+- [Blocker] scratch red control moved the checkout it preserved: **Implemented.** The walkthrough now asserts the nested scratch stays in place (it was present at the end of the check) and uses a separate eligible scratch for the positive case; the nested fixture is cleaned up afterwards and labelled as fixture cleanup, not the rule. The `start-task` bullet now requires `find <dir> -name .git -print -quit` to exit 0 and print nothing; a nonzero exit (smoke: rc=1 on an unreadable path) or any printed path means leave it in place until that checkout passes its own audit. It also names the scratch-root and manifest-match guards. The receipt no longer calls the nested scratch empty.
+- [Blocker] prove the ref is unattached across the worktree family before compare-and-delete: **Implemented.** The synthetic-ref conditions now start with "the helper has no linked worktree and no other worktree has the ref checked out (`git worktree list --porcelain` shows only the helper itself)" and say to check everything before changing any state; the guarded detach happens only if the helper's own HEAD is on the ref. Smoke red control: a linked worktree on the ref gave 2 entries with the ref untouched; after a native `git worktree remove`, 1 entry and the rule proceeded.
+- [Should] decide manual-route eligibility from affirmative evidence: **Implemented.** `flywheel/SKILL.md` now requires, for a merged PR whose head branch is gone, `git ls-remote --exit-code origin refs/heads/<head branch>` exiting 2 plus the merge commit on freshly fetched `origin/development`; a fetch or query failure, timeout, SHA mismatch, or a branch that exists at another SHA is not absence and preserves with a named retry action.
+- [Pass] items: no action.
+
+Handing off to Reviewer (codex) for Round 3, the last round under the cap.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
