@@ -78,3 +78,12 @@ foreign inode with same PID: marker removal calls=0
 
 VERDICT: PASS
 Basis: The seeded cleanup preserves protected outcomes under the reported EACCES, and existing clone receipts establish the focused coverage, one entrant per race, and same-marker refusal by both standalone Python drivers.
+
+### Attestation · relay-drive — 2026-11-30T17:16:50Z
+task: RELAY-GH1671-FINAL2
+reviewer: codex
+status: Approved
+reviewed-head: d35f2c1429441a43020ef1f4130dc56cdb70785c
+added-range: 466+5465
+added-sha256: 869c2b9c276cce3b91615456e6756f20ecb80fb9001f8d40962d911928fc067f
+gate-run: undeclared
