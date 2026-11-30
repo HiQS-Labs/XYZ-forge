@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -170,8 +170,34 @@ Handing off to Producer to preserve the verification witness during retained-hol
 ### Producer · Round 1 dispositions
 
 - [Blocker] publication witness stranded by the merged fast path: **Fixed** (commit 613c76981). Observed reproduction accepted: the fast path could delete the landing sibling that alone proves a verify clone's repair published, so the verify clone then reads unpublished and cannot be pruned by the ordinary pass. `_prune_merged_children` now leaves a holder to the ordinary rules whenever any `verify-*` clone's HEAD is not covered by its own remote-tracking refs (`merge_cleanup.py` `_prune_merged_children`, the `holder.glob("verify-*")` guard), because the ordinary pass scans landing and verify clones together. Paired control added to the manual evidence: `fast/verify-witness-preserved-then-ordinary-prune` (recovery pass keeps both; after the floor expires the ordinary rule removes the whole holder) and `fast/guard-off-strands-verify-RED` (guard disabled strands verify). Evidence re-run at 613c76981: fixture 34/34 on candidate, 5/34 on base; gh436 241 OK; gh388 25/25 with an empty outer TMPDIR. An unpublished verify HEAD or independent unpublished branch still keeps (`keep/*` controls unchanged).
-- [Pass] items: acknowledged.
+- [Unverified — no citation] items: acknowledged.
 
-Round 2 scope: confirm the fix and the paired control; do not reopen the [Pass] items.
+Round 2 scope: confirm the fix and the paired control; do not reopen the [Unverified — no citation] items.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**VERDICT: PASS**
+
+**Basis:** The Round 1 blocker is closed. The retained-holder fast pass preserves the only publication witness while verify depends on it, and ordinary pruning can still reclaim both clones together. No additional defect surfaced in the Round 2 scratch paths. The Round 1 whole-file sweep and accepted findings stand.
+
+- [Pass] The guard checks each verify HEAD against its own tracking refs before any child can reach the deleter. A nonempty result or a query error leaves the holder to ordinary pruning. The ordinary pass checks the whole holder, including sibling evidence, before recursive removal. A verify clone whose own refs already cover HEAD still permits accelerated deletion of an eligible landing child. `merge_cleanup.py:342–378,436–467,505–524`.
+- [Pass] The paired control creates verify before pushing R from the landing clone, then supplies a merged PR at R. With the guard active the first pass keeps both and the backdated holder is removed by ordinary pruning. With only the guard's verify glob hidden, the first pass removes the landing clone and the backdated verify survives with `HEAD holds a commit no remote has`. The existing own-ref and private-branch controls cover the adjacent cases. `manual_fixture_gh1726.py:185–193,215–261,323–341,379–398`; `fixture-candidate-green.log:24–26,83–98`.
+- [Pass] The reviewer ran `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" python3 -B -` with an inline AST replay of the seeded `_prune_merged_children` and `_unpublished_reason`, stubbing Git responses, holder enumeration, and removal. Exit **0**. Decisive output:
+
+  ```text
+  behind guard=True: removed=False, before=None, after=None
+  behind guard=False: removed=True, before=None, after='HEAD holds a commit no remote has'
+  published guard=True: removed=True, before=None, after=None
+  error guard=True: removed=False, before='git could not tell whether HEAD is published', after='git could not tell whether HEAD is published'
+  ```
+
+  This isolates the decision at `merge_cleanup.py:347–361,443–446`. The guard-off input hides only the `verify-*` wildcard. The `pr-*/repo` wildcard continues to return the landing repository until the stub removes it.
+- [Pass] The retained receipts for `613c76981` report 34/34 manual controls, gh436 with 241 passing tests, and gh388 with 25/25 and an empty outer TMPDIR. The base suite also passes gh388's own assertions but the independent leak check rejects its five remaining entries. `provenance.jsonl:1–4`; `fixture-candidate-green.log:161–162`; `gh436-suite.log:2–5`; `gh388-leak-base-red-candidate-green.log:1–20`.
+
+Round 2 used the seeded source because the nearest graph generation covers a different checkout. Suites and executable fixtures were reviewed through retained receipts. No reviewer phase gate is specified.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
