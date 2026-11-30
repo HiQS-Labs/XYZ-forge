@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2154,SC2034,SC2317
 # ═══ GH-1727 manual-check cases (evidence, not a registered test; AGENTS.md GH-831) ════════════
 # Inserted by build-overlay.py before section G11 of a COPY of the gh280 suite. Every label starts
 # with "GH-1727". Run on the candidate (expect all PASS) and on origin/development (red control:

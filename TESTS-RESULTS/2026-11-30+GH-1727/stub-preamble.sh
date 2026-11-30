@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2154,SC2034,SC2317
 # GH-1727 manual-check evidence (NOT a registered test; AGENTS.md GH-831).
 # Inserted verbatim by build-overlay.py into the stub `gh` of a COPY of test/gh280-jog-marathon-adapter.sh.
 # Modes come from "${GH_STUB_LOG}.mode"; with no mode file the stub behaves exactly as before.
