@@ -26,7 +26,8 @@ The post-publication retirement of this task's own checkouts is separate follow-
 | B was this smoke's own manifest-recorded fixture: removed by compare-and-delete after `--no-overwrite-ignore` detach | preview `SAFE_REMOVE_CLONE`; `--execute` moved it to Trash, rc=0 |
 | Scratch rule, nested checkout (negative control) | `find <dir> -name .git -print -quit` rc=0 and printed the inner `.git`: the directory is preserved in place; it was still present at the end of the check |
 | Scratch rule, failed traversal (negative control) | `find` on a missing path rc=1: nonzero exit means preserve |
-| Scratch rule, eligible directory | `find` rc=0, printed nothing: moved to Trash. The nested fixture was cleaned up afterwards, separately from the rule |
+| Scratch rule, eligible directory | `find` rc=0, printed nothing (captured in memory): moved to Trash only after that scan |
+| Nested fixture cleanup (after the rule checks) | inner checkout audited first (clean, 0 refs, 0 stashes), moved to Trash; the enclosing directory rescanned rc=0, empty; only then moved |
 
 ## Limits
 

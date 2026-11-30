@@ -1,0 +1,5 @@
+{"file": "SUMMARY.md", "sha256": "f7c936259bbd99da413702693ae84ed8ef0758e836d8487b14ed9d2397e08bdf", "base": "373470f7bb529b7f8dd1e5f8478180563e6d8e2c", "platform": "macOS, Python 3, git, gh", "recorded": "2026-11-30"}
+{"file": "a1-section-scoped-grep.txt", "sha256": "6a41125c6679a7d179b53ba515efe1c41422ff6fbbed4f11ebbb89a8450792b8", "base": "373470f7bb529b7f8dd1e5f8478180563e6d8e2c", "platform": "macOS, Python 3, git, gh", "recorded": "2026-11-30"}
+{"file": "smoke-gh1729.sh.txt", "sha256": "e5f3f5d8179224bf06370ce58eb410d6a1987368de60081f5f0dd18c68ed4e57", "base": "373470f7bb529b7f8dd1e5f8478180563e6d8e2c", "platform": "macOS, Python 3, git, gh", "recorded": "2026-11-30"}
+{"file": "smoke-receipt.md", "sha256": "0419624d9ad4a9b1f7524a6870443bba353f98b1a0804a2389812f285a511762", "base": "373470f7bb529b7f8dd1e5f8478180563e6d8e2c", "platform": "macOS, Python 3, git, gh", "recorded": "2026-11-30"}
+{"file": "smoke-run.log", "sha256": "54627bdad329b10cdb9de48df2a6be49bcf6d0d5d4d4724fdbf23860d40da22b", "base": "373470f7bb529b7f8dd1e5f8478180563e6d8e2c", "platform": "macOS, Python 3, git, gh", "recorded": "2026-11-30"}

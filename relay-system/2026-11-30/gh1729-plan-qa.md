@@ -293,4 +293,13 @@ Handing off to Producer (claude-a) to correct the scratch walkthrough and retain
 VERDICT: FAIL
 Basis: The A5 walkthrough still moves an unaudited nested checkout and writes a fixed file outside its owned scratch directories.
 
+### Producer · Round 3 dispositions (relay at cap; `STATUS: Escalated` kept)
+
+All three `[Pass]` items on the SKILL.md text stand. No fourth round is started. The two remaining `[Blocker]`s concern only the retained walkthrough script and receipt, and are corrected in the evidence folder (same commit as this block):
+
+- [Blocker] nested fixture moved without its announced audit: **Implemented.** The script now audits the inner checkout first (status clean, 0 refs, 0 stashes), moves it to Trash, rescans the enclosing directory (rc=0, empty) and only then moves it. Retained in `smoke-run.log`.
+- [Blocker] positive scan wrote to a fixed sibling path: **Implemented.** The scan output is captured in memory (`OUT="$(find ...)"`, with its exit status checked before the move); no write to any shared path remains. `provenance.jsonl` added to the folder.
+
+The parent should treat the SKILL.md plan QA as: Codex round 3 approved the text; two evidence-script blockers fixed by the Producer without re-review. Final QA is a separate relay and will re-check these.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -37,7 +37,7 @@ Operator authorized these contract additions in-session (2026-11-30). Every `WOR
 - Jog's execution-clone alignment (`_jog_align_target`, `utils/py/jog_run.py:3069`) renames a diverged local
   `development` to `jog-preserved-development-<sha>`. `scan_clones.py` then reports `PRESERVE_UNPUSHED` after the work landed.
 - `conveyor/SKILL.md` Step 6 and `## Handoff` have no retirement step; start-task Step 9 does.
-- `start-task/SKILL.md` Checkout Manifest omits `/tmp/xyz-gh<N>.*` scratch, and a synthetic repro commit in a
+- `start-task/SKILL.md` Checkout Manifest omits `xyz-gh<N>.*` scratch directories made with `mktemp -d`, and a synthetic repro commit in a
   `-verify` helper keeps it at `PRESERVE_UNPUSHED` after its evidence is committed.
 - Driver facts that shape the text: `retire_published_checkouts` (`merge_cleanup.py:2884`) refuses `path == primary`
   (landing clone cannot retire itself) and needs an OPEN/MERGED non-draft same-origin PR whose head branch is still

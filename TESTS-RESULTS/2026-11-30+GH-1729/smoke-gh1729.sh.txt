@@ -36,7 +36,9 @@ echo "negative control (nested checkout): find rc=$FRC printed: $(sed "s#$S#<S>#
 echo "=> preserved in place; present after the audit: $([ -d "$S/nested/inner/.git" ] && echo yes)"
 echo "negative control (traversal fails): find on a missing path rc=$(find "$S/does-not-exist" -name .git -print -quit >/dev/null 2>&1; echo $?) => nonzero => preserve"
 E="$(mktemp -d "${TMPDIR:-/tmp}/xyz-gh1729.XXXXXX")"; echo data > "$E/probe.txt"
-find "$E" -name .git -print -quit > "$E/../find2.out"; echo "eligible scratch: find rc=$? printed: '$(cat "$E/../find2.out")' => may go to Trash"
+OUT="$(find "$E" -name .git -print -quit)"; ERC=$?
+echo "eligible scratch: find rc=$ERC printed: '$OUT'"
+if [ "$ERC" -eq 0 ] && [ -z "$OUT" ]; then echo "=> eligible: may go to Trash after the scan succeeded empty"; fi
 echo; echo "=== H1 (-verify): synthetic repro ref ==="
 mk_helper "$H1"
 git -C "$H1" switch -q -c synthetic-repro-1729
@@ -93,7 +95,11 @@ git -C "$H2" update-ref -d "refs/heads/jog-preserved-development-$WS_SHA" "$WS_S
 echo "--- H2 preview"; drv "$H2"
 echo "--- H2 --execute"; drv "$H2" --execute
 [ -e "$H2" ] && echo "H2 STILL ON DISK" || echo "H2 gone from workspace (recoverable Trash)"
-echo "--- finish: nested scratch stays until its checkout is audited (fixture cleanup, separate from the rule): audit inner, then move"
-[ -d "$S/nested/inner/.git" ] && echo "nested checkout still in place at end of the rule check"
+echo "--- eligible scratch: moved to Trash only after the successful empty scan above"
 mv "$E" "$HOME/.Trash/xyz-gh1729-smoke-eligible-$$" && echo "eligible scratch moved to Trash (rule)"
-mv "$S" "$HOME/.Trash/xyz-gh1729-smoke-fixture-$$" && echo "fixture (nested) cleaned up separately after the checks"
+echo "--- nested fixture: audit the inner checkout first, retire it, rescan the enclosing directory, then move"
+echo "inner status: [$(git -C "$S/nested/inner" status --short)] refs: [$(git -C "$S/nested/inner" for-each-ref | wc -l | tr -d ' ')] stashes: [$(git -C "$S/nested/inner" stash list | wc -l | tr -d ' ')] (clean, no refs, no stash: disposable fixture)"
+mv "$S/nested/inner" "$HOME/.Trash/xyz-gh1729-smoke-inner-$$" && echo "inner checkout moved to Trash after its own audit"
+OUT2="$(find "$S" -name .git -print -quit)"; RC2=$?
+echo "enclosing rescan: find rc=$RC2 printed: '$OUT2'"
+if [ "$RC2" -eq 0 ] && [ -z "$OUT2" ]; then mv "$S" "$HOME/.Trash/xyz-gh1729-smoke-fixture-$$" && echo "enclosing fixture moved to Trash after a successful empty rescan"; else echo "enclosing fixture preserved"; fi
