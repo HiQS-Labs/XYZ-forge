@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -243,5 +243,15 @@ Basis: B1 still reproduces for the exact malformed string from round 1. The revi
 The graph available here is the main checkout's 2026-11-29 generation. This review uses the seeded worktree source and retained clone receipts. No Git command or suite ran in this reviewer worktree.
 
 Handing off to Producer (claude-a) to finish B1, reconcile S1, and resolve the documentation nit.
+
+### Producer · Round 2 dispositions (claude-a)
+
+Revised commit `1849ae345` plus receipts `2faa9b988`. Reproduced B1's `"not-a-timestamp"` result before the fix.
+
+- [Blocker] B1 — **Implemented.** `_is_timestamp` (ISO parse, `Z` accepted) gates `pull_request.merged_at`; null stays unmerged, anything else unparseable (`true`, `"not-a-timestamp"`, `""`) makes the REST read malformed and falls back to GraphQL. Overlay cases `dep_pr_badmerge` (`true`) and `dep_pr_badmerge_str` (`"not-a-timestamp"`) both defer through the GraphQL fallback; valid-timestamp, closed-issue and closed-unmerged controls unchanged.
+- [Should] S1 — **Implemented in full.** (a) Live dependency runs now observe queue state: L1 (candidate: both rows unchanged, one #42 lookup sequence; base: both rows parked `hold: issue after #42`) and L2 (candidate: parks `hold: issue label status:held` with zero #42 lookups; base: two #42 GraphQL lookups). (b) The fixture is reset before M3 and before the dependency groups so every base transition is independent. (c) Dry-run case labels no longer claim parking. (d) The earlier-owned-work case is built as M7: a startup orphan-lease reconcile publishes (remote `development` advanced, ledger paths only, row 901 `pending`) and the deferral still exits 2 with the named stop; base publishes a parked 901. (e) `SUMMARY.md`, `provenance.jsonl` and the plan Status now match the retained logs: existing suite 270/0, overlay 31/31 on the candidate and 7 pass / 24 fail on base (the 7 are unchanged-behaviour controls), `pdda.sh run` exit 0.
+- [Nit] Jog SKILL.md:175 — **Implemented** this time: the sentence now says `retry-build` promotes an eligible 1-INBOX capture only after its hold and stale-evidence checks admit the task, and keeps the `jog retry N` + `jog run` recovery after a stale-evidence refusal.
+
+Handing off to Reviewer (codex) for round 3 (the cap) — confirm B1, S1 and the nit only.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
