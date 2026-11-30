@@ -1778,6 +1778,7 @@ if mode == "pause":  # pause inside the fence, between mkdir and the PID write
                 time.sleep(0.1)
     os.mkdir = paused
 if mode == "race":
+    open(start + ".ready." + str(os.getpid()), "w").close()  # ready barrier: imports done
     for _ in range(300):
         if os.path.exists(start):
             break
@@ -1785,9 +1786,13 @@ if mode == "race":
 lock = jog_run.JogSupervisorLock(root, conservative=False)
 try:
     lock.acquire()
-except (Exception, SystemExit):
-    print(f"refused:{mode}")
-    sys.exit(3)
+except jog_run.ContractError as exc:  # expected refusal; anything else crashes (exit 1)
+    print(f"contract:{mode}:{exc}")
+    sys.exit(2)
+except SystemExit as exc:
+    code = exc.code if isinstance(exc.code, int) else 1
+    print(f"exit:{mode}:{code}")
+    sys.exit(code)
 with open(entries, "a") as f:
     f.write(f"{mode}:{os.getpid()}\n")
 if mode == "race":
@@ -1804,7 +1809,7 @@ for _ in $(seq 1 150); do [ -e "$Q_READY" ] && break; sleep 0.1; done
 [ -e "$Q_READY" ] || fail "Q1 paused owner never reached the initialization seam"
 Q1_OUT="$(q_owner wake 2>&1)"; rc=$?
 touch "$Q_GO"; wait "$Q_PID"; Q_RC=$?
-[ "$rc" -eq 3 ] && has "$Q1_OUT" "refused:wake" \
+[ "$rc" -eq 2 ] && has "$Q1_OUT" "contract:wake:driver lock owner is initializing or releasing:" \
   && pass "Q1 second unsupervised wake refused while the owner is paused (exit $rc)" || fail "Q1 rc=$rc: $Q1_OUT"
 [ "$Q_RC" -eq 0 ] && [ "$(wc -l < "$Q_ENTRIES" | tr -d ' ')" -eq 1 ] && has "$(cat "$Q_ENTRIES")" "pause:" \
   && pass "Q1 original owner entered once after release (exit $Q_RC, entries=1)" || fail "Q1 owner rc=$Q_RC entries: $(cat "$Q_ENTRIES" 2>/dev/null)"
@@ -1817,19 +1822,30 @@ Q2_OUT="$(q_owner wake 2>&1)"; rc=$?
   && pass "Q2 abandoned owner-less lock is recovered on the wake path" || fail "Q2 rc=$rc: $Q2_OUT"
 
 # Q3: a visible live holder still excludes another entrant.
-rm -rf "$Q_LOCK" "$Q_ENTRIES"; mkdir "$Q_LOCK"; printf '%s\n' "$$" > "$Q_LOCK/pid"
+# The dir is aged past LOCK_INIT_GRACE_S after the PID is written, so only live-PID detection (not the
+# init grace) can exclude the entrant.
+rm -rf "$Q_LOCK" "$Q_ENTRIES"; mkdir "$Q_LOCK"; printf '%s\n' "$$" > "$Q_LOCK/pid"; touch -t 200001010000 "$Q_LOCK"
 Q3_OUT="$(q_owner wake 2>&1)"; rc=$?
-[ "$rc" -eq 3 ] && [ ! -e "$Q_ENTRIES" ] && [ "$(cat "$Q_LOCK/pid")" = "$$" ] \
+[ "$rc" -eq 4 ] && has "$Q3_OUT" "another driver is active" && [ ! -e "$Q_ENTRIES" ] && [ "$(cat "$Q_LOCK/pid")" = "$$" ] \
   && pass "Q3 live holder excludes another entrant and keeps its PID" || fail "Q3 rc=$rc: $Q3_OUT"
 
 # Q4: simultaneous contenders on a recoverable lock — exactly one claims it.
-rm -rf "$Q_LOCK" "$Q_ENTRIES" "$Q_START"; mkdir "$Q_LOCK"; touch -t 200001010000 "$Q_LOCK"
+rm -rf "$Q_LOCK" "$Q_ENTRIES" "$Q_START" "$Q_START".ready.*; mkdir "$Q_LOCK"; touch -t 200001010000 "$Q_LOCK"
 Q_PIDS=""
 for i in 1 2 3 4 5 6; do q_owner race >/dev/null 2>&1 & Q_PIDS="$Q_PIDS $!"; done
-sleep 1; touch "$Q_START"
-for p in $Q_PIDS; do wait "$p" || true; done
-[ "$(wc -l < "$Q_ENTRIES" | tr -d ' ')" -eq 1 ] \
-  && pass "Q4 six simultaneous contenders: exactly one claimed the recoverable lock" || fail "Q4 entries: $(cat "$Q_ENTRIES" 2>/dev/null)"
+for _ in $(seq 1 300); do
+  [ "$(ls "$Q_START".ready.* 2>/dev/null | wc -l | tr -d ' ')" -ge 6 ] && break; sleep 0.1
+done
+touch "$Q_START"
+Q_WIN=0; Q_LOSE=0; Q_BAD=0
+for p in $Q_PIDS; do
+  wait "$p"; qrc=$?
+  case "$qrc" in 0) Q_WIN=$((Q_WIN+1));; 2|4) Q_LOSE=$((Q_LOSE+1));; *) Q_BAD=$((Q_BAD+1));; esac
+done
+[ -f "$Q_ENTRIES" ] && [ "$(wc -l < "$Q_ENTRIES" | tr -d ' ')" -eq 1 ] \
+  && [ "$Q_WIN" -eq 1 ] && [ "$Q_LOSE" -eq 5 ] && [ "$Q_BAD" -eq 0 ] \
+  && pass "Q4 six simultaneous contenders: exactly one claimed the recoverable lock (1 exit 0, 5 refused)" \
+  || fail "Q4 winners=$Q_WIN losers=$Q_LOSE unexpected=$Q_BAD entries: $(cat "$Q_ENTRIES" 2>/dev/null)"
 rm -rf "$Q_ROOT"
 
 # Final containment control: the seed that anchored every section boundary is still pristine.

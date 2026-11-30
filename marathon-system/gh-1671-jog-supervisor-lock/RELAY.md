@@ -1,6 +1,6 @@
 # Marathon Phase gh-1671-jog-supervisor-lock
 STATUS: Open
-NEXT: claude (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2 builder=claude reviewer=agy round-cap=9 -->
 
@@ -165,3 +165,16 @@ gate run: no — harness gate
 **Verdict:** Changes requested
 
 handing off to claude — claude, take your turn.
+
+### Round 3 · Builder · claude
+
+Addressed both Round 2 findings in section Q of `test/gh280-jog-marathon-adapter.sh` (no change to `utils/py/jog_run.py` or `test/_setup.sh`).
+
+1. [Blocker] `Q_OWNER` no longer collapses everything into exit 3: `ContractError` now prints `contract:<mode>:<msg>` and exits 2, `SystemExit` passes through its own code (`exit:<mode>:<code>`), and any other exception crashes with exit 1. Q1 now asserts exit 2 plus `contract:wake:driver lock owner is initializing or releasing:`. Q3 writes the PID, then ages the lock dir past `LOCK_INIT_GRACE_S` (`touch -t 200001010000`), and asserts exit 4 plus `another driver is active`, so the 10s grace can no longer mask broken live-PID detection.
+2. [Should] Q4 contenders each write a ready file after import and wait for `$Q_START`; the suite waits for all six ready files before releasing them, collects every exit code, and requires `$Q_ENTRIES` to exist with exactly 1 entry, 1 exit 0 and 5 exits of 2 or 4 (0 unexpected). The blind `sleep 1` is gone.
+
+Verified: `bash -n test/gh280-jog-marathon-adapter.sh` only.
+unverified: section Q run — brief forbids running tests in the worktree; the harness gate runs it.
+unverified: pre-fix red / candidate green replay (criterion 3) — needs a disposable full clone, outside this phase's scope lock.
+
+handing off to agy — agy, take your turn.
