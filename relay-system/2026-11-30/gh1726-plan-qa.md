@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -313,7 +313,7 @@ STATUS stays `Escalated`: this thread is at its 3/3 cap, so no further Reviewer 
 
 - [Blocker] deletion order for verify evidence: **Implemented in plan.** Exit-3 release removes a PR's `verify-*` entry before its `pr-*` child (plan item 4); controls: one landing sibling proving R releases both clean clones; a verify clone with a never-pushed branch survives.
 - [Blocker] host validation: **Implemented in plan.** The new path no longer uses `same_origin`/`_normalize_remote`. It uses the strict anchored canonical-GitHub regex already in `published_pr_head`, extracted unchanged as `canonical_github_slug`, for both origins, and requires the PR `url` to equal `https://github.com/<slug>/pull/<N>`. Controls: `mirror-github.com` child stays, canonical SSH child matching HTTPS primary is eligible.
-- [Pass] items: acknowledged. No implementation has started.
+- [Unverified — no citation] items: acknowledged. No implementation has started.
 
 Plan QA is NOT Approved. Resume action: operator approval for one confirmation round (round 4) on the two revised items, or a decision to accept the revised plan as is.
 
@@ -327,5 +327,60 @@ Questions (cite file:line):
 3. What prevents the unchanged (unfixed) code from being reported as delivered for these two items, and is the planned control (PLAN:57) a real rejection on base?
 
 Reply with the verdict line exactly `**VERDICT: PASS**` or `**VERDICT: FAIL**` plus Basis. If PASS, set STATUS: Approved. Findings carry Observed input / Affected scope / Falsifier.
+
+### Reviewer · Round 4
+
+swept file: yes
+
+**What this proposes**
+
+The plan adds a publication guard to landing scratch cleanup and lets proven merged, reconciled PR children bypass retention. It checks verification clones before deleting the landing clone that can prove their detached HEAD was published. It also scopes gh388's interrupted-run temp files to the test workspace.
+
+**How the existing system works, per this document**
+
+Landing simulations detach at the PR head, and repairs are validated in a second clone before the landing clone pushes. Cleanup checks local state and open handles. It normally applies age and count floors to retained scratch.
+
+**Scope in the plan**
+
+PLAN:32–33,59 limits accelerated cleanup to current-process overlay reconciliation and uses local remote-tracking refs as publication evidence.
+
+**Source-backed assessment**
+
+PLAN is `PROJECT/2-WORKING/GH-1726-SCRATCH-PRUNE-AND-RTL-WT-LEAKS.md`. MC and SCAN are `merge_cleanup.py` and `scan_clones.py` under `skills/2-daily/merge-cleanup/scripts/`. The nearest graph generation, 2026-11-29T05:15:28Z, covers a different checkout. Trace calls were denied, so the findings cite the seeded source. No additional pre-existing defects surfaced in the two reviewed paths.
+
+- [Pass] Verify-first ordering preserves the publication witness (PLAN:33,52,55). The verify clone fetches repair R by SHA from the landing clone before that clone pushes (MC:1173–1183,2475–2492,1218–1221). The current queue puts the `pr-*` entries first (MC:2738–2740), and the exit-3 loop consumes that queue in order (MC:2858–2861). With the proposed order, the verify guard runs while its own landing sibling can still prove R. The whole-holder clean path already completes the scan before recursive removal (MC:308–350,2855–2856). The later pruner excludes the current holder (MC:414–416,2865–2866). **Falsifier:** in the Round 3 Producer control, use the real exit-3 release with one sibling that tracks R and a verify clone whose own refs lack R. Both clean clones should be released. Give verify an independent never-pushed branch and it must survive. Base can remove both clean clones because it lacks the publication guard, so the ordering-specific red control is candidate code with the old queue order restored. That must strand verify while removing the landing sibling. PLAN:57's published-repair and direct-deleter matrix is where to retain these results. [Unverified — needs clone run]
+
+- [Pass] Both origins must pass the existing `re.fullmatch` before comparing slugs (PLAN:32,54, SCAN:628–635). SCAN:645–647 checks the exact PR URL, and the proposed helper extraction preserves that check in `published_pr_head` and its existing classifier caller (SCAN:625–650,683–688). The new caller applies the same canonical origin predicate to both sides and checks the URL returned by `refresh_pr` (MC:590–603). **Observed input:** the seeded normalizer maps the mirror and both canonical forms to `acme/widget` (SCAN:520–538). The extracted full-match predicate returns no slug for the mirror and the same slug for HTTPS and SSH. The source-only probe below exited 0 and printed `legacy: ['acme/widget', 'acme/widget', 'acme/widget']` and `anchored: ['acme/widget', 'acme/widget', None]`.
+
+  ```bash
+  export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+  python3 - <<'PY'
+  import ast, re
+  from pathlib import Path
+  p = Path("skills/2-daily/merge-cleanup/scripts/scan_clones.py")
+  f = {n.name:n for n in ast.parse(p.read_text()).body if isinstance(n, ast.FunctionDef)}
+  g = {"re": re}
+  exec(compile(ast.Module(body=[f["_normalize_remote"]], type_ignores=[]), str(p), "exec"), g)
+  rx = next(n.args[0].value for n in ast.walk(f["published_pr_head"])
+            if isinstance(n, ast.Call) and ast.unparse(n.func) == "re.fullmatch"
+            and "github" in n.args[0].value)
+  urls = ("https://github.com/acme/widget.git", "git@github.com:acme/widget.git",
+          "https://mirror-github.com/acme/widget.git")
+  old = [g["_normalize_remote"](u) for u in urls]
+  strict = [slug if re.fullmatch(rx, u) else None for u, slug in zip(urls, old)]
+  print("legacy:", old)
+  print("anchored:", strict)
+  assert old == ["acme/widget"] * 3
+  assert strict == ["acme/widget", "acme/widget", None]
+  PY
+  ```
+
+  **Affected scope:** young same-number holders with the same slug and otherwise matching merge and HEAD evidence. **Falsifier:** exercise PLAN:57's paired fast-path control with an HTTPS primary and two young children, one canonical SSH and one mirror. Require removal of the SSH child and retention of the mirror. Base keeps both (MC:420–426), so the positive arm rejects an absent fast path. The mirror arm rejects a candidate that uses the legacy matcher in place of the two strict origin checks. A response with the wrong PR URL must also leave the young child in place. [Unverified — needs clone run]
+
+**VERDICT: PASS**
+
+**Basis:** The two Round 3 findings are closed at plan level. The exit-3 sequence preserves the publication witness, and the strict origin and PR URL checks bind accelerated deletion to the intended GitHub repository. The paired controls distinguish the fixes from both base and a candidate with either check regressed. Runtime evidence remains for implementation in a disposable full clone. No suites or executable fixtures ran in this worktree.
+
+Relay closed (Approved). The Producer can proceed with implementation and the manual checks. No further plan QA turn is needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
