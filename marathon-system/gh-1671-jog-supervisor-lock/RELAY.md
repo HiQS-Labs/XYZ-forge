@@ -1,5 +1,5 @@
 # Marathon Phase gh-1671-jog-supervisor-lock
-STATUS: Open
+STATUS: Approved
 NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2 builder=claude reviewer=agy round-cap=9 -->
@@ -178,3 +178,27 @@ unverified: section Q run — brief forbids running tests in the worktree; the h
 unverified: pre-fix red / candidate green replay (criterion 3) — needs a disposable full clone, outside this phase's scope lock.
 
 handing off to agy — agy, take your turn.
+
+### Round 4 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+**Whole-file sweep:** Read all three artifact files in full (`utils/py/jog_run.py` 3578 lines, `test/gh280-jog-marathon-adapter.sh` 1855 lines, `test/_setup.sh` 177 lines), plus `PROJECT/2-WORKING/GH-1671-JOG-SUPERVISOR-LOCK.md`, `utils/py/rtl.py:1230-1257`, `utils/py/marathon_drive.py:1400-1460`, `utils/py/relay_drive.py:665-735`, and `ContractError` handling in `utils/py/releases_app.py:5210-5268`. No new or pre-existing defects found in `utils/py/jog_run.py`, `test/_setup.sh`, or `test/gh280-jog-marathon-adapter.sh` (sections A–Q).
+
+**Round 2 findings disposition (verified by non-mutating probes in `.relay-scratch/tmp` with `PYTHONDONTWRITEBYTECODE=1`):**
+1. **[Blocker] Closed — `Q_OWNER` exception narrowing & Q3 aged-dir live-PID check (`test/gh280-jog-marathon-adapter.sh:1787-1830`):**
+   - `Q_OWNER` now catches only `jog_run.ContractError` (prints `contract:{mode}:{exc}`, exits `2`) and `SystemExit` (prints `exit:{mode}:{code}`, exits with `code`); unexpected exceptions crash with exit `1`.
+   - Q1 asserts `[ "$rc" -eq 2 ]` and `has "$Q1_OUT" "contract:wake:driver lock owner is initializing or releasing:"`.
+   - Q3 ages `$Q_LOCK` past `LOCK_INIT_GRACE_S` *after* writing `$Q_LOCK/pid` (`touch -t 200001010000 "$Q_LOCK"`) and asserts `[ "$rc" -eq 4 ] && has "$Q3_OUT" "another driver is active" && [ ! -e "$Q_ENTRIES" ] && [ "$(cat "$Q_LOCK/pid")" = "$$" ]`.
+   - Red-control mutation probe (`PYTHONPATH="$PWD/utils/py" python3 ...` mutating `lock.pid_file` to `pid.broken` on an aged lock dir in `.relay-scratch/tmp`): exited `0` with `jog: reclaiming stale relay-driver.lock (holder pid none not running).` and `RED_CONTROL_MUTANT: ENTERED (exit 0 — Q3 would FAIL mutant as expected)`.
+2. **[Should] Closed — Q4 ready barrier & contender exit-code accounting (`test/gh280-jog-marathon-adapter.sh:1780-1785`, `1832-1848`):**
+   - Each `race` contender writes `$Q_START.ready.<pid>` after `import jog_run` before polling `$Q_START`; Q4 waits until all 6 ready files exist (`-ge 6`) before `touch "$Q_START"`, collects all 6 `wait "$p"` codes, and asserts `[ -f "$Q_ENTRIES" ]`, 1 entry, `Q_WIN=1`, `Q_LOSE=5` (exits `2|4`), `Q_BAD=0`.
+   - Bash probe extracting Section Q verbatim (`sed -n '1753,1849p' test/gh280-jog-marathon-adapter.sh` sourced under `bash` with `set -u; set -o pipefail` in `$PWD/.relay-scratch/tmp/probe-q.$$`): exited `0`, `SUMMARY: PASS=6 FAIL=0` (Q1 pause/refusal/entry/release, Q2 abandoned recovery, Q3 aged live-holder exclusion, Q4 6-contender race with 1 exit 0 and 5 refused).
+   - Syntax/AST checks (`bash -n test/gh280-jog-marathon-adapter.sh`, `bash -n test/_setup.sh`, `ast.parse` on `utils/py/jog_run.py`): exited `0`, all ok.
+
+*Note on Criterion 3:* `bash test/gh280-jog-marathon-adapter.sh` runs as the harness pre-advance gate outside this isolated worktree, and retaining the pre-fix red / candidate green manual interleaving artifacts belongs to the disposable-clone / PR closeout step outside this phase's scope lock.
+
+**Verdict:** Approved
+
+relay closed, no further turn needed
