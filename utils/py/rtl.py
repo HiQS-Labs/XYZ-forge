@@ -1345,13 +1345,17 @@ class DriverLock:
     def release(self):
         if self.owner is None or self.owner[0] != os.getpid():
             return
-        with self._transition(blocking=True):
-            try:
-                current = os.lstat(self.path)
-            except FileNotFoundError:
+        try:
+            with self._transition(blocking=True):
+                try:
+                    current = os.lstat(self.path)
+                except FileNotFoundError:
+                    self.owner = None
+                    return
+                pid, device, inode = self.owner
+                if (current.st_dev, current.st_ino) == (device, inode) and self._read_pid() == str(pid):
+                    shutil.rmtree(self.path)
                 self.owner = None
-                return
-            pid, device, inode = self.owner
-            if (current.st_dev, current.st_ino) == (device, inode) and self._read_pid() == str(pid):
-                shutil.rmtree(self.path)
-            self.owner = None
+        except OSError as exc:
+            # A cleanup failure must preserve the protected command's outcome.
+            print(f"could not release driver lock {self.path}: {exc}", file=sys.stderr)
