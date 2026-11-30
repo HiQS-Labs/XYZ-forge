@@ -1261,9 +1261,8 @@ def driver_lock_path(root):
 class DriverLockBusy(Exception):
     """A live owner, unknown owner or in-progress transition prevented admission."""
 
-    def __init__(self, message, holder=None):
-        super().__init__(message)
-        self.holder = holder
+class DriverLockUnknownOwner(DriverLockBusy):
+    """Conservative admission could not verify an existing marker's PID."""
 
 
 class DriverLock:
@@ -1307,7 +1306,7 @@ class DriverLock:
                 pid = int(holder) if holder.isascii() and holder.isdigit() else 0
                 if pid <= 0:
                     if conservative:
-                        raise DriverLockBusy(f"driver lock owner is unknown or initializing: {self.label}")
+                        raise DriverLockUnknownOwner(f"driver lock owner is unknown or initializing: {self.label}")
                 else:
                     try:
                         os.kill(pid, 0)
@@ -1318,7 +1317,6 @@ class DriverLock:
                     if pid:
                         raise DriverLockBusy(
                             f"another driver is active in this repo (pid {holder}, lock: {self.label}).",
-                            holder,
                         )
 
             staging = self.parent

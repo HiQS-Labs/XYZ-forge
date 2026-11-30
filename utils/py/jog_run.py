@@ -38,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness_paths import (harness_home, repo_root, is_vendored, resolve_tool,
                            primary_config_key, require_primary, github_slug_from_origin,
                            LEDGER_REPAIR_PATHS)  # noqa: E402
-from rtl import driver_lock_path, DriverLock, DriverLockBusy  # noqa: E402
+from rtl import driver_lock_path, DriverLock, DriverLockBusy, DriverLockUnknownOwner  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: validated reader of relay-drive/attest@1
 from releases_app import (  # noqa: E402
     _ensure_jog_schema,
@@ -1739,9 +1739,9 @@ class JogSupervisorLock(DriverLock):
                     file=sys.stderr,
                 ),
             )
+        except DriverLockUnknownOwner as exc:
+            raise ContractError(str(exc)) from exc
         except DriverLockBusy as exc:
-            if exc.holder is None:
-                raise ContractError(str(exc)) from exc
             print(f"jog: {exc}\n"
                   "jog: Concurrent runs in the same clone are unsafe (GH-42 / GH-354).",
                   file=sys.stderr)
