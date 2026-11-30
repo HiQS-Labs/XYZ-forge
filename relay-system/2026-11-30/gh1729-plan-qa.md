@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -192,5 +192,19 @@ Swept the entire seeded plan and the changed skill sections with their current c
 
 VERDICT: FAIL
 Basis: The draft permits ref deletion on whitespace-insensitive proof, a helper switch that can overwrite ignored evidence, and scratch retirement that can move a nested checkout.
+
+### Producer · Round 1 dispositions
+
+Draft revised at `c381e14c7`. The plan doc's Acceptance table and plan items were updated to match.
+
+- [Blocker] cherry/patch-equivalence proof: **Implemented.** `flywheel/SKILL.md` now deletes a `jog-preserved-*` ref only when its tip is an exact ancestor of freshly fetched `origin/development` or of a MERGED PR's fetched head (`refs/pull/<N>/head`), the ref is unattached in the worktree family, and no Jog lock/run owns the clone. `git cherry` and whitespace-equal content are named as non-proof; any mismatch or failed query preserves. The smoke now shows a whitespace-variant ref preserved by the real driver (`PRESERVE_UNPUSHED`) and `git cherry` printing `+`.
+- [Blocker] helper switch can overwrite ignored evidence: **Implemented.** `start-task/SKILL.md` Step 9 now detaches only if HEAD is on the ref, with `git switch --detach --no-overwrite-ignore <PR head SHA>`, and stops and preserves (ref and files untouched) on failure. The manifest records every generated commit SHA and fixture path at creation, and the deletion requires `git rev-list <PR head SHA>..<ref>` to equal exactly those commits. Limit disclosed: the collision refusal itself was not reproduced; it rests on git's documented flag and Jog's own use of it.
+- [Blocker] scratch rule can move an enclosing checkout: **Implemented.** The scratch bullet now requires an exact resolved path (no symlink alias) that is not the current directory or an ancestor, no live process, a manifest match, and no `.git` at any depth (`find <dir> -name .git -print -quit` empty); a scratch directory containing a checkout is preserved until that checkout passes its own audit. Smoke prints the nested `.git` hit.
+- [Should] one invocation point for kickstart/flywheel: **Implemented.** Flywheel states the audit runs once: standalone at its terminal boundary, and under Kickstart once after KS-13 just before the completion event, never at a child's own closeout (the pinned landing clone must stay usable for KS-13). Kickstart Transition 1 already invokes it there.
+- [Should] driver admission predicate and integration branch: **Implemented.** Flywheel states the predicate (non-draft, same-origin, non-cross-repository, OPEN/MERGED, base is the integration branch, head branch fetchable at its exact live head, primary refused), that a safety refusal is binding, and that missing PR provenance is not a safety refusal but routes to the independent verified-Trash path (a checkpoint clone qualifies only when `git ls-remote origin refs/heads/<branch>` equals its HEAD and every other ref and HEAD passes). Conveyor passes `--integration-branch "$INTEGRATION_REF"` (the Step 1 pin); start-task's example gains the same note.
+- [Should] A1 and A5 falsifiability: **Implemented.** A1 is section-scoped with the base section as the red control (a repo-wide grep hits pre-existing text, as the reviewer showed). A2 classifies gh615 and gh616 as retired/manual. A5 is labelled a pre-QA walkthrough against an independent open PR (#1706), replaces the cherry witness with the ancestry proof plus whitespace refusal, and records actual driver disposition and exit before and after; this task's own Step 9 retirement is separate post-publication evidence. Limit disclosed: all 40 recent merged PRs are merge-commit merges, so no real squash-merged retry ref existed to flip from preserved to retired.
+- [Pass] reporting sites, citation and scope checks: no action. Citations re-verified byte-identical against base: `start-task` base 279-292 now 283-296, `flywheel:109-120`, `FS:154-165`.
+
+Handing off to Reviewer (codex) for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
