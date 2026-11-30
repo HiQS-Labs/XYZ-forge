@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -136,5 +136,61 @@ End it with exactly:
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**
+
+The plan gives flywheel ownership of run-closeout retirement and has kickstart call that contract on a successful terminal transition. It adds conveyor retirement after publication and extends start-task's manifest and Step 9 to cover issue scratch and synthetic repro refs. Each path reports the disposition of its checkouts.
+
+**How the existing system works, per this document**
+
+Start-task already has a verified-Trash path, while kickstart and flywheel currently end without a retirement step and conveyor stops after publication and revalidation. Published-PR retirement requires a fetchable PR head and refuses the primary checkout. Jog may preserve a diverged local development branch under a retry ref that still triggers a preservation result after landing.
+
+**What it's not**
+
+The non-goals and four-file plan limit this change to skill instructions. The plan excludes driver changes, new automation, merging the task PR and retiring unrelated clones.
+
+**Source-backed assessment**
+
+- [Blocker] Flywheel allows a whitespace-changing retry ref to be deleted on patch equivalence. Use exact ancestry to fetched, recoverable history or the scanner's exact-content landing proof. Preserve on mismatch or failed query. Confirm the ref is unattached in the worktree family before compare-and-delete. The expected SHA guards against a changed ref, but cannot establish recoverability.
+  - Observed input: "'`skills/2-daily/flywheel/SKILL.md:319-323` accepts all `-` from `git cherry`. `skills/2-daily/merge-cleanup/scripts/scan_clones.py:673-679,778-792` explicitly rejects that proof and compares paths, modes and blob IDs. The existing whitespace example at `test/gh534_phase_a_tests.py:208-218` changes `work 0'"\\n"'` to `work 0 '"\\n"'` on landing and expects `PRESERVE_UNPUSHED`. A local retry variant with the first content and a reconciled squash with the second can satisfy the proposed cherry predicate without either ancestry proof. [Git cherry equivalence](https://git-scm.com/docs/git-cherry)
+  - Affected scope: Run-owned retry refs outside exact ancestry of both freshly verified development and the fetched PR head.
+  - Falsifier: Preserve the whitespace-only mismatch and its exact SHA. Permit an otherwise eligible ref whose tip is an ancestor of fetched development.
+
+- [Blocker] The synthetic helper'"'s HEAD switch can overwrite ignored evidence before Trash. Switch only if needed, use "'`--no-overwrite-ignore`, and stop before deleting the ref on a switch failure. Record the exact generated commits or fixture paths at creation, then require positive proof that all local-only commits reachable through the ref are synthetic. A manifest ref/SHA and the existence of committed output alone do not establish that.
+  - Observed input: `skills/1-hourly/start-task/SKILL.md:482-488` calls plain `git switch --detach <PR head SHA>` after a preview. A full helper can have an ignored `local-repro.log` holding unique bytes, with the live PR head adding a tracked file at the same path. `scan_clones.py:1139-1155` enumerates ignored files only for linked worktrees because whole-clone Trash preserves those bytes. Git'"'s shared switch implementation defaults to updating ignored files, while existing Jog alignment passes "'`--no-overwrite-ignore` at `utils/py/jog_run.py:3072-3077`. The manifest at `start-task/SKILL.md:125-127` only requires the ref and SHA, although the deletion rule relies on manifest-recorded fixture paths.
+  - Affected scope: Helpers eligible for synthetic-ref disposition, including standalone helpers with ignored data and refs whose ancestry exceeds the recorded synthetic repro.
+  - Falsifier: With an ignored file colliding with the target tree, leave HEAD, the ignored bytes and the ref intact. With a proved synthetic-only ref and no collision, detach if needed, compare-and-delete and re-preview. Preserve a ref with any unclassified local-only commit. [Git switch implementation](https://raw.githubusercontent.com/git/git/master/builtin/checkout.c)
+
+- [Blocker] The standalone scratch rule can move an enclosing checkout folder through the scratch route. Resolve the exact recorded path under its task scratch root, reject symlink aliases, CWD containment and any nested checkout, and apply the checkout'"'s own audit before any enclosing scratch can move.
+  - Observed input: An owned "'`/tmp/xyz-gh1729.ABC` with no top-level `.git` contains `/tmp/xyz-gh1729.ABC/verify`, a helper with local work. It is outside the helper, so the literal checks at `skills/1-hourly/start-task/SKILL.md:477-481` do not exclude it. Contrast the enclosing-path exclusions at `merge_cleanup.py:2900-2913,2931-2937` and the resolved-root guard in `WORKTREE-SAFETY.md:274-296`. Probe `python3 -c '"'from pathlib import PurePosixPath as P; s=P(\"/tmp/xyz-gh1729.ABC\"); c=s/\"verify\"; print(\"scratch_is_outside_checkout =\", s "'!= c and c not in s.parents, "| scratch_contains_checkout =", s in c.parents)'"'"'` exited 0 with `scratch_is_outside_checkout = True | scratch_contains_checkout = True`.
+  - Affected scope: Manifest scratch paths that contain a checkout or the executing directory, including conveyor'"'s delegation to the same Step 9 rule.
+  - Falsifier: The example is preserved even if idle. An exact owned, empty-of-checkouts scratch directory with successful checks is eligible for recoverable Trash.
+
+- [Should] Assign kickstart one invocation point for the run-owned audit. In nested use, flywheel supplies the procedure and kickstart invokes it after KS-13 and immediately before the completion event. Standalone flywheel can run the procedure at its own terminal boundary.
+  - Observed input: "'`skills/1-hourly/kickstart/SKILL.md:425-438` requires the execution owner'"'s closeout before KS-13 and the run audit afterward, and KS-13 uses the physical "'`LANDING_CLONE` at lines 111-124. For the same run-owned landing clone, `skills/2-daily/flywheel/SKILL.md:298-315` has an unconditional completion audit before returning its report and allows moving the landing clone when records are no longer needed. The two sites leave closeout ordering implicit.
+  - Affected scope: The kickstart → flywheel nested completion path with a disposable landing clone.
+  - Falsifier: A child finishing its execution-owner closeout leaves the pinned clone usable for KS-13. After a passing KS-13 there is one audit. A held or unsafe stop reports preservation with a next action and does no retirement.
+
+- [Should] State the driver'"'s full admission predicate, and distinguish missing PR provenance from binding safety refusals. For conveyor, pass the target integration branch already pinned in Step 1. For intentional no-PR/manual paths, name the exact live branch proof for a checkpoint and keep the §7 checks, with no manual retry past a driver safety refusal.
+  - Observed input: "'`skills/2-daily/flywheel/SKILL.md:310-315` describes OPEN/MERGED, and sends a clone the driver cannot take to the manual route. `scan_clones.py:625-662` requires non-draft, same-origin, non-cross-repository and matching integration base plus an exact live PR-head branch fetch for both states. `start-task/SKILL.md:468-476` makes safety refusals binding. A ready same-origin Conveyor PR targeting `main` as allowed by its Step 1 hits the default `development` when invoked as written at `conveyor/SKILL.md:111-115` and `merge_cleanup.py:2980,3026-3027`. The analogous pre-existing omission in start-task'"'s example at lines 462-465 matters to this new caller.
+  - Affected scope: Conveyor on non-development integration branches, and closeout routing for missing/deleted PR heads versus safety refusals.
+  - Falsifier: A ready same-origin PR targeting the pinned "'`main` is evaluated against `main`. A dirty or unverifiable checkout stays preserved. A no-PR checkpoint is eligible only after its owned exact remote branch and every other ref/HEAD pass the independent proof and §7 checks.
+
+- [Should] Make A1 and A5 falsifiable at the correct lifecycle points. Scope A1 to each changed section and require the caller and its safety prerequisite, with the old section as the red control. Classify gh616 as retained/manual alongside gh615. Keep post-publication Step 9 retirement as follow-up evidence, and use an existing independent published candidate or a documented consumer walkthrough before final QA. Replace the A5 cherry witness with the exact proof and whitespace refusal above. Record actual driver disposition/exit before and after any claim of runtime verification.
+  - Observed input: A1 at `.relay-artifacts/GH-1729-CHECKOUT-RETIREMENT-GAPS.md:69` says the strings are absent on base. `rg -n -F -e '"'Run Closeout Checkout Retirement' -e 'jog-preserved-*' -e 'Checkouts retired:' -e 'Checkouts preserved:' -e '--retire-published-pr' -e 'update-ref -d' <base copies>"'` exited 0 on the GitHub base, with start-task lines 418, 429, 430, 445 and 457 and kickstart line 148. A2 lists gh616 with active compatibility checks, but `test/gh306-registry-bidirectional.sh:64-65` exempts both gh615 and gh616. A5 at plan line 73 needs this task'"'s ready PR and live PR evidence, while "'`start-task/SKILL.md:338-359,387-397` requires the smoke receipt for final QA before opening that ready PR.
+  - Affected scope: Candidate evidence for the changed closeout instructions. A2 and A4 compatibility results alone cannot demonstrate those instructions.
+  - Falsifier: Base fails each scoped new-contract assertion. A pre-QA receipt has a real, independent input or is labelled as a walkthrough. Post-publication evidence shows the actual driver preserving the helper with its ref present, then eligible after verified deletion. A wrong-ref input preserves.
+
+- [Pass] The four skill changes cover the reporting sites and keep the primary pinned for driver calls. Kickstart lines 437-448 require the completion-event audit and retain KS-07/KS-09. Flywheel lines 326-328 and conveyor line 122 require retired/preserved reporting. Start-task lines 125-127 and 329-334 add manifest tracking and prefer self-cleaning synthetic repos. The landing clone itself must take the independent path after its dependencies are satisfied. `merge_cleanup.py:2900-2908` refuses `path == primary`.
+- [Pass] Citation and scope checks. Base-to-candidate `diff -U2` returned 1 for each of the four skill files and showed the expected GH-1729 sections plus the accounting line update. Both `cmp -s` checks exited 0 for base start-task 279-292 vs current 282-295 and flywheel 109-120/154-165 at the same offsets. Current citation sites are kickstart lines 60, 662 and 711. The plan'"'s four-file scope and explicit runtime exclusions at lines 14-17 and 47-63 keep #1726's scratch-pruning and test leak work outside this task. No new tool or suite is needed.
+
+Swept the entire seeded plan and the changed skill sections with their current callers and safety rules. The pre-existing start-task integration-branch example issue is noted above. The nearest graph index was a different checkout generation and trace access was rejected, so source findings use the relay worktree line numbers. Base text came from GitHub at "'`373470f7bb529b7f8dd1e5f8478180563e6d8e2c`. A2, A4 and live A5 are [Unverified — needs clone run]. No driver execution, suite or future gate was credited.
+
+VERDICT: FAIL
+Basis: The draft permits ref deletion on whitespace-insensitive proof, a helper switch that can overwrite ignored evidence, and scratch retirement that can move a nested checkout.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
