@@ -72,7 +72,7 @@ fi
 # -- M3: retry-build: one attempt, named message, exit 2, row untouched --
 M_MODE rl_all
 M3_OUT="$( cd "$FR" && PATH="$JOG_AGENTS:$PATH" CODEX_BIN="$JOG_AGENTS/codex" python3 "$FR/utils/py/releases_app.py" --root "$FR" \
-  jog retry-build 901 --target-root "$FT" --executor marathon --builder codex --reviewer agy < /dev/null 2>&1 )"; rc=$?
+  jog retry-build 901 --target-root "$FT" --builder codex --reviewer agy < /dev/null 2>&1 )"; rc=$?
 [ "$rc" -eq 2 ] && has "$M3_OUT" "jog: retry-build GH-901 not started — hold-check-deferred: rate_limited" \
   && [ "$(queue_status "$FR")" = "pending||0" ] && no_exec \
   && pass "GH-1727 M3 retry-build: exit 2, distinct message, row untouched" || fail "GH-1727 M3 rc=$rc row=$(queue_status "$FR"): $M3_OUT"
