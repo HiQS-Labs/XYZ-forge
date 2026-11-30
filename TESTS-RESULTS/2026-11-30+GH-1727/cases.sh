@@ -126,7 +126,7 @@ M_MODE body_absent; D_OUT="$(dry)"
   && pass "GH-1727 REST payload without a body key is malformed: GraphQL answers" || fail "GH-1727 body-absent case: $D_OUT"
 M_MODE held_label; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold: issue label status:held" && [ "$(M_COUNT "$M_GQL901")" = 0 ] \
-  && pass "GH-1727 real hold read over REST still parks as before (exact string)" || fail "GH-1727 held-label case rc=$rc: $D_OUT"
+  && pass "GH-1727 dry run: a real hold read over REST prints the exact hold refusal" || fail "GH-1727 held-label case rc=$rc: $D_OUT"
 
 # -- dependency (conditional `Notes after #42`) --
 M_MODE dep_rl; D_OUT="$(dry)"; rc=$?
@@ -147,10 +147,10 @@ M_MODE dep_pr_closed_issuesrepo; D_OUT="$(dry)"; rc=$?
 M_MODE dep_pr_badmerge_str; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
   && pass "GH-1727 malformed merged_at (\"not-a-timestamp\") is not MERGED: REST read rejected, GraphQL fallback consulted" || fail "GH-1727 bad-merge-string case rc=$rc: $D_OUT"
-for M_BAD in dep_pr_baddate dep_pr_badnotz; do
+for M_BAD in dep_pr_baddate dep_pr_badnotz dep_pr_badcal dep_pr_badhour; do
   M_MODE $M_BAD; D_OUT="$(dry)"; rc=$?
   [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
-    && pass "GH-1727 malformed merged_at ($M_BAD: date-only / no timezone) is not MERGED: GraphQL fallback consulted" || fail "GH-1727 $M_BAD case rc=$rc: $D_OUT"
+    && pass "GH-1727 malformed merged_at ($M_BAD: date-only, no timezone, impossible date or hour) is not MERGED: GraphQL fallback consulted" || fail "GH-1727 $M_BAD case rc=$rc: $D_OUT"
 done
 M_MODE dep_pr_badmerge; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \

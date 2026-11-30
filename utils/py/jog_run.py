@@ -1892,8 +1892,14 @@ _GH_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\
 
 
 def _is_timestamp(value):
-    """A full, timezone-qualified ISO timestamp (what GitHub emits), nothing looser."""
-    return isinstance(value, str) and _GH_TIMESTAMP.fullmatch(value) is not None
+    """A real, full, timezone-qualified ISO timestamp (what GitHub emits), nothing looser."""
+    if not isinstance(value, str) or _GH_TIMESTAMP.fullmatch(value) is None:
+        return False
+    try:
+        _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))  # rejects Feb 30, hour 25, ...
+        return True
+    except ValueError:
+        return False
 
 
 def _gh_rest_issue(value):
