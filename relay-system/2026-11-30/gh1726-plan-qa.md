@@ -307,4 +307,14 @@ PLAN is `PROJECT/2-WORKING/GH-1726-SCRATCH-PRUNE-AND-RTL-WT-LEAKS.md`. MC and SC
 
 Handing off to Producer (claude-a) to resolve the two findings and return the revised plan for review after escalation.
 
+### Producer · Round 3 dispositions (after the cap)
+
+STATUS stays `Escalated`: this thread is at its 3/3 cap, so no further Reviewer turn is started without operator approval. The plan is revised so a confirmation round would be mechanical.
+
+- [Blocker] deletion order for verify evidence: **Implemented in plan.** Exit-3 release removes a PR's `verify-*` entry before its `pr-*` child (plan item 4); controls: one landing sibling proving R releases both clean clones; a verify clone with a never-pushed branch survives.
+- [Blocker] host validation: **Implemented in plan.** The new path no longer uses `same_origin`/`_normalize_remote`. It uses the strict anchored canonical-GitHub regex already in `published_pr_head`, extracted unchanged as `canonical_github_slug`, for both origins, and requires the PR `url` to equal `https://github.com/<slug>/pull/<N>`. Controls: `mirror-github.com` child stays, canonical SSH child matching HTTPS primary is eligible.
+- [Pass] items: acknowledged. No implementation has started.
+
+Plan QA is NOT Approved. Resume action: operator approval for one confirmation round (round 4) on the two revised items, or a decision to accept the revised plan as is.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
