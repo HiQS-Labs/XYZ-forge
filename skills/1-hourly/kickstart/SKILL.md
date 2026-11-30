@@ -622,8 +622,8 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 executor, and the publication clone must differ from the exec clone (JR:2825-2834). The wake works from local state,
 publishes once at the end, and reconciles a moved `development` itself (it prints `reconciled wake checkpoint onto moved
 development`, then `published primary checkpoint`: both are a normal success). A checkpoint stop is only
-`jog: checkpoint held: <message>` with exit 2; the list is closed and lives in JS:311-350, which this recipe does not
-restate. A fresh clone of `development` then shows the run's exact rows, states and attempts, holds included, with no hand
+`jog: checkpoint held: <message>` with exit 2; the list is closed and lives in the "Checkpoint publication (`--checkpoint-root`)" section of `skills/2-daily/jog/SKILL.md`
+(including its "At admission" entry `hold check deferred:`), which this recipe does not restate. A fresh clone of `development` then shows the run's exact rows, states and attempts, holds included, with no hand
 copy (rehearsal R1, R2). Edits made between wakes (`retry`, `bump`, `add`) are committed and pushed first, as in step 3;
 an uncommitted one is refused (rehearsal R2).
 
@@ -733,7 +733,7 @@ it will push, in ONE shell command:
    Follow the Jog crash-leftover rules. If changing clones would lose lane-attempt accounting, hold.
    Standalone `retry-build` has no `--supervise-until`; if the host cannot enforce the remaining authorized
    time, hold. It tries the hold lookup once: `jog: retry-build GH-N not started — hold-check-deferred: ...` (exit 2) means a
-   quota or transient failure, with the row untouched; run it again only as a new operator decision. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
+   quota or transient failure, with the row untouched; run it again only as a new operator decision, after the printed reset time or, when none is shown, once the cause clears, inside the original budget. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
 5. **A killed landing** follows the Killed-Landing Self-Recovery Protocol (KS-08, section 4); never retry an unknown outcome.
 
 ### Known limitations (do not rely on them; each has an avoidance)

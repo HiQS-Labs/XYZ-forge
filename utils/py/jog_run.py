@@ -1847,6 +1847,13 @@ class HoldDeferred(str):
     callers test the type and stop WITHOUT parking or leasing the row."""
 
 
+def _is_issue_url(url):
+    """True for `https://github.com/<owner>/<repo>/issues/<n>` by its route segment (a repo named
+    `issues` or a PR URL must not match, as a bare `"/issues/" in url` would)."""
+    parts = str(url).split("/")
+    return len(parts) >= 6 and parts[5] == "issues"
+
+
 _GH_DEFERRABLE = ("rate_limited", "timeout", "network")
 _GH_REASON_RANK = ("auth", "rate_limited", "timeout", "network", "other")  # strongest first
 _GH_REASON_PATTERNS = (  # first match wins; `gh` prints these on stderr
@@ -1893,6 +1900,8 @@ def _gh_rest_issue(value):
             or not (body is None or isinstance(body, str)) or not isinstance(value.get("html_url"), str)):
         return None
     pr = value.get("pull_request")
+    if pr is not None and not (isinstance(pr, dict) and (pr.get("merged_at") is None or isinstance(pr.get("merged_at"), str))):
+        return None  # a PR object whose merge timestamp is not null/string is malformed
     state = "MERGED" if isinstance(pr, dict) and pr.get("merged_at") else value["state"].upper()
     return {"state": state, "body": body or "", "labels": labels, "url": value["html_url"]}
 
@@ -2003,7 +2012,7 @@ def hold_refusal(target, gh_num):
             if dep is None and dep_reason in _GH_DEFERRABLE:
                 return deferred(dep_reason, dep_hint, f"dependency #{n}")
             dep = dep or {}
-            done = dep.get("state") == "MERGED" or (dep.get("state") == "CLOSED" and "/issues/" in str(dep.get("url")))
+            done = dep.get("state") == "MERGED" or (dep.get("state") == "CLOSED" and _is_issue_url(dep.get("url")))
             if not done:
                 open_refs.add(n)
         reason = rules.issue_hold_reason(issue, open_refs)

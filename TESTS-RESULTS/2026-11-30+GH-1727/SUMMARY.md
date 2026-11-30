@@ -4,7 +4,7 @@ Manual evidence under AGENTS.md *No new tests* (GH-831). Nothing here is under `
 `validate.sh`. `build-overlay.py` writes a throwaway copy of `test/gh280-jog-marathon-adapter.sh` into a
 disposable clone with `stub-preamble.sh` (mode-driven stub `gh`) and `cases.sh` (the GH-1727 cases) added,
 runs it with `TEST_SOFT_FAIL=1`, and deletes the copy. Reproduce from a disposable full clone:
-`python3 TESTS-RESULTS/2026-11-30+GH-1727/build-overlay.py "$PWD" && TEST_SOFT_FAIL=1 bash test/zz-gh1727-manual.sh; rm test/zz-gh1727-manual.sh`.
+`python3 TESTS-RESULTS/2026-11-30+GH-1727/build-overlay.py "$PWD" && TEST_SOFT_FAIL=1 bash test/zz-gh1727-manual.sh; rc=$?; rm -f test/zz-gh1727-manual.sh; exit $rc`.
 
 | Run | Revision | Result |
 |---|---|---|

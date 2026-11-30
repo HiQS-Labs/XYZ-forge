@@ -22,6 +22,7 @@ if [ -n "$_m" ]; then
       auth_all) echo "gh: HTTP 401: Bad credentials" >&2; exit 1 ;;
       other_all) echo "gh: Something went wrong" >&2; exit 1 ;;
       rest_malformed_gql_rl) if [ "$_api" = 1 ]; then echo '{"state":"open"}'; exit 0; fi; _rl ;;
+      rest_rl_gql_auth) if [ "$_api" = 1 ]; then _rl; fi; echo "gh: HTTP 401: Bad credentials" >&2; exit 1 ;;
       rest_rl_gql_other) if [ "$_api" = 1 ]; then _rl; fi; echo "gh: Something went wrong" >&2; exit 1 ;;
       rest_rl_gql_ok) if [ "$_api" = 1 ]; then _rl; fi ;;       # GraphQL falls through to the canned answer
       body_null) if [ "$_api" = 1 ]; then _rest open null "$_lbl" "$_H/issues/901"; exit 0; fi ;;
@@ -36,6 +37,8 @@ if [ -n "$_m" ]; then
           dep_rl) _rl ;;
           dep_done) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/issues/42"; exit 0; fi; _rl ;;
           dep_pr_closed) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/pull/42" ',"pull_request":{"merged_at":null}'; exit 0; fi; _rl ;;
+          dep_pr_closed_issuesrepo) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "https://github.com/example/issues/pull/42" ',"pull_request":{"merged_at":null}'; exit 0; fi; _rl ;;
+          dep_pr_badmerge) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/pull/42" ',"pull_request":{"merged_at":true}'; exit 0; fi; _rl ;;
           dep_pr_merged) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/pull/42" ',"pull_request":{"merged_at":"2026-11-30T00:00:00Z"}'; exit 0; fi; _rl ;;
         esac ;;
     esac
