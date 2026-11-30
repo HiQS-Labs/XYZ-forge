@@ -2,9 +2,10 @@
 gh_issue: 1727
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1727
 title: "Jog: treat GitHub rate-limit and transient lookup failures as defer, not park; read issue state over REST first"
-status: Proposed (1-INBOX — not yet active)
+status: In progress (plan QA approved 2026-11-30; implementation)
 created: 2026-11-30
 updated: 2026-11-30
+branch: feat/XYZ-forge-gh1727-jog-rate-limit-defer-2026-11-30
 owner: noelsaw
 doc_type: bugfix
 goal: A GitHub quota or transient lookup failure delays a Jog task (no ledger change, named stop) instead of parking its row as a hold.
@@ -19,6 +20,12 @@ non_goals: "removing the hold check; caching holds; changing caps or gates; movi
 # GH-1727 — Jog: defer, do not park, on GitHub quota / transient failures
 
 Base: `origin/development@ed2faea19`. Seams re-verified on that base; line numbers below are `utils/py/jog_run.py`.
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Plan QA Approved by Codex (3 rounds, `relay-system/2026-11-30/gh1727-plan-qa.md`). | Implement steps 1-4, run existing suites, manual receipt run, final QA, PR. |
 
 ## Quad Concepts
 
@@ -60,9 +67,8 @@ Rollback: revert the commit; the behavior change is confined to `hold_refusal`, 
 
 Verification is the existing jog suites plus one retained manual run of the real `jog_run.py` against a stub `gh` on `PATH`, receipts in `TESTS-RESULTS/2026-11-30+GH-1727/` with `provenance.jsonl`. The stub and driver live in that receipt directory as evidence, not under `test/`, and are not registered in `validate.sh`.
 
-| Acceptance (issue §4) | Observation | Red control |
-|---|---|---|
 All runs use a stub `gh` that appends each invocation (endpoint + fields) to a call log, in a disposable `-verify` clone with a throwaway primary; each case is run on the candidate and, as the red control, on `origin/development@ed2faea19`. Receipts mark any case not run as `[Unverified — needs clone run]`.
+A "mutation" red control is run in addition to, not instead of, the base comparison where both are listed.
 
 | Acceptance (issue §4) | Observation | Red control |
 |---|---|---|
