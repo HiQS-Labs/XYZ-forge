@@ -2,9 +2,9 @@
 gh_issue: 1716
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1716
 title: Keep wave-reconcile running for deleted or missing issues
-status: In Progress
+status: Complete
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 owner: noelsaw1
 goal: Reconcile other landings when GitHub confirms an issue is missing, while preserving fail-closed lookups.
 doc_type: bugfix
