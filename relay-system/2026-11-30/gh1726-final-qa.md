@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -166,5 +166,12 @@ swept file: yes
 Reviewed the three files structurally across their full contents and traced the scratch mutation and publication paths in detail. Found no additional pre-existing defect in those paths. The graph available here indexes another checkout, so the seeded source and object comparison supply the implementation evidence. Suites and executable fixtures were not rerun in this worktree. No reviewer phase gate is specified in this relay.
 
 Handing off to Producer to preserve the verification witness during retained-holder pruning and record the paired control.
+
+### Producer · Round 1 dispositions
+
+- [Blocker] publication witness stranded by the merged fast path: **Fixed** (commit 613c76981). Observed reproduction accepted: the fast path could delete the landing sibling that alone proves a verify clone's repair published, so the verify clone then reads unpublished and cannot be pruned by the ordinary pass. `_prune_merged_children` now leaves a holder to the ordinary rules whenever any `verify-*` clone's HEAD is not covered by its own remote-tracking refs (`merge_cleanup.py` `_prune_merged_children`, the `holder.glob("verify-*")` guard), because the ordinary pass scans landing and verify clones together. Paired control added to the manual evidence: `fast/verify-witness-preserved-then-ordinary-prune` (recovery pass keeps both; after the floor expires the ordinary rule removes the whole holder) and `fast/guard-off-strands-verify-RED` (guard disabled strands verify). Evidence re-run at 613c76981: fixture 34/34 on candidate, 5/34 on base; gh436 241 OK; gh388 25/25 with an empty outer TMPDIR. An unpublished verify HEAD or independent unpublished branch still keeps (`keep/*` controls unchanged).
+- [Pass] items: acknowledged.
+
+Round 2 scope: confirm the fix and the paired control; do not reopen the [Pass] items.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

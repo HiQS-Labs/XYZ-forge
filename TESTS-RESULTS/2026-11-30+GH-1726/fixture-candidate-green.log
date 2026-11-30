@@ -1,6 +1,6 @@
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/merged-reconciled-removed
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/merged-reconciled-removed
 CONTROL fast/merged-reconciled-removed PASS child removed, holder gone
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/ssh-origin-matches-https-primary
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/ssh-origin-matches-https-primary
 CONTROL fast/ssh-origin-matches-https-primary PASS child removed, holder gone
 CONTROL fast/not-reconciled-in-this-process PASS child kept, holder present
 CONTROL fast/same-N-other-repo PASS child kept, holder present
@@ -12,40 +12,40 @@ CONTROL fast/wrong-pr-url PASS child kept, holder present
 CONTROL fast/head-mismatch PASS child kept, holder present
 CONTROL fast/merge-commit-not-in-primary-origin-branch PASS child kept, holder present
 CONTROL fast/unpushed-repair-on-child PASS child kept, holder present
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/untracked-file-in-child/merge-cleanup-o25fmduj/pr-7-9a06f844-abcdefgh: untracked files or a stash in repo
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/untracked-file-in-child/merge-cleanup-0nauisvg/pr-7-8e0d3621-abcdefgh: untracked files or a stash in repo
 CONTROL fast/untracked-file-in-child PASS child kept, holder present
 CONTROL fast/occupied-holder-replay PASS child kept, holder present
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/verify-sibling-untouched
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/verify-sibling-untouched
 CONTROL fast/verify-sibling-untouched PASS child gone=True verify kept=True holder kept=True
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/emptied-holder
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/emptied-holder
 CONTROL fast/emptied-holder-removed PASS holder removed
 CONTROL slug/canonical_github_slug PASS ['acme/widget', 'acme/widget', None, None]
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/mirror-legacy
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/mirror-legacy
 CONTROL fast/mirror-with-legacy-matcher-RED PASS child removed (legacy matcher is rejected by the strict control)
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=squash; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/wire-reconcile-main/primary
+merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/wire-reconcile-main/primary
 
 ================================================================================
 PHASE 0: PRIMARY ON-DISK CHECKOUT
 ================================================================================
 
-Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/wire-reconcile-main/primary
+Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/wire-reconcile-main/primary
   branch: development  (integration: development)
   clean: yes
   landing: READY
   dirty paths: 0; stashes: unknown (advisory); integration commits ahead: unknown, behind: unknown (behind alone is advisory)
 
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/wire-reconcile-main
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/wire-reconcile-main
 CONTROL wiring/reconcile-pr-execute-prunes-merged-child PASS rc=0; child removed
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=squash; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/wire-reconcile-dry/primary
+merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/wire-reconcile-dry/primary
 merge-cleanup: Running in SAFE DRY-RUN mode. Pass --execute to apply changes.
 
 ================================================================================
 PHASE 0: PRIMARY ON-DISK CHECKOUT
 ================================================================================
 
-Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/wire-reconcile-dry/primary
+Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/wire-reconcile-dry/primary
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -55,45 +55,51 @@ Primary landing summary: READY
   dirty paths: 0; stashes: unknown (advisory); integration commits ahead: unknown, behind: unknown (behind alone is advisory)
 CONTROL wiring/reconcile-pr-dry-run-prunes-nothing PASS rc=0; child kept
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=squash; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/wire-reconcile-failed/primary
+merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/wire-reconcile-failed/primary
 
 ================================================================================
 PHASE 0: PRIMARY ON-DISK CHECKOUT
 ================================================================================
 
-Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/wire-reconcile-failed/primary
+Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/wire-reconcile-failed/primary
   branch: development  (integration: development)
   clean: yes
   landing: READY
   dirty paths: 0; stashes: unknown (advisory); integration commits ahead: unknown, behind: unknown (behind alone is advisory)
 
 CONTROL wiring/failed-reconcile-prunes-nothing PASS rc=2; child kept
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-unpushed-landing/merge-cleanup-fmg15vsf/pr-9-73aaf453-abcdefgh: HEAD holds a commit no remote has in repo
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-unpushed-landing/merge-cleanup-fmg15vsf: HEAD holds a commit no remote has in pr-9-73aaf453-abcdefgh/repo
-merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-unpushed-landing; kept 1: merge-cleanup-fmg15vsf
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-unpushed-landing/merge-cleanup-h5n10frv/pr-9-65578a57-abcdefgh: HEAD holds a commit no remote has in repo
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-unpushed-landing/merge-cleanup-h5n10frv: HEAD holds a commit no remote has in pr-9-65578a57-abcdefgh/repo
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-unpushed-landing; kept 1: merge-cleanup-h5n10frv
 CONTROL keep/unpushed-landing-repair-kept PASS direct deleter removed=False; repair clone kept
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-published
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-published
 CONTROL keep/fully-published-holder-still-pruned PASS holder removed
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-verify-sole/merge-cleanup-xciucyy6/verify-a496ccbd: HEAD holds a commit no remote has in .
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-verify-sole/merge-cleanup-xciucyy6: HEAD holds a commit no remote has in verify-a496ccbd
-merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-verify-sole; kept 1: merge-cleanup-xciucyy6
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-verify-sole/merge-cleanup-30bvh5k2/verify-c4374088: HEAD holds a commit no remote has in .
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-verify-sole/merge-cleanup-30bvh5k2: HEAD holds a commit no remote has in verify-c4374088
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-verify-sole; kept 1: merge-cleanup-30bvh5k2
 CONTROL keep/unpushed-verify-sole-holder-kept PASS direct deleter removed=False; verify kept
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-verify-branch/merge-cleanup-hrnxtu1n/verify-82f705e3: a local branch holds a commit no remote has (or git could not tell) in .
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-verify-branch/merge-cleanup-hrnxtu1n: a local branch holds a commit no remote has (or git could not tell) in verify-82f705e3
-merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-verify-branch; kept 1: merge-cleanup-hrnxtu1n
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-verify-branch/merge-cleanup-4z6q_u85/verify-9fe71863: a local branch holds a commit no remote has (or git could not tell) in .
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-verify-branch/merge-cleanup-4z6q_u85: a local branch holds a commit no remote has (or git could not tell) in verify-9fe71863
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-verify-branch; kept 1: merge-cleanup-4z6q_u85
 CONTROL keep/published-verify-plus-private-branch-kept PASS direct deleter removed=False; verify kept
 CONTROL keep/pushed-repair-eligible-landing-and-verify PASS verify removed=True; landing removed=True
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-git-error/merge-cleanup-omgz1qri/pr-9-34813549-abcdefgh: a local branch holds a commit no remote has (or git could not tell) in repo
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-git-error/merge-cleanup-f7mafi2m/pr-9-1c450e7c-abcdefgh: a local branch holds a commit no remote has (or git could not tell) in repo
 CONTROL keep/git-error-keeps PASS removed=False
-merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/k-merge-check
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/k-merge-check
 CONTROL keep/merge-check-policy-unchanged PASS holder pruned (unchanged)
-merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/x3-old-order/merge-cleanup-fllra56z/verify-b6f0ffa4: HEAD holds a commit no remote has in .
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/witness-recovery
+CONTROL fast/verify-witness-preserved-then-ordinary-prune PASS after recovery pass both kept=True; after the floor expires holder removed
+merge-cleanup: Scratch pruning: removed 1 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/witness-red
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/witness-red/merge-cleanup-_7ms29t7: HEAD holds a commit no remote has in verify-e7ce2724
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/witness-red; kept 1: merge-cleanup-_7ms29t7
+CONTROL fast/guard-off-strands-verify-RED PASS guard off: landing removed, verify STRANDED
+merge-cleanup: Keeping /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/x3-old-order/merge-cleanup-1ah6z07t/verify-2805198f: HEAD holds a commit no remote has in .
 CONTROL exit3/verify-first-releases-both PASS (landing kept, verify kept)=(False, False)
 CONTROL exit3/old-order-strands-verify-RED PASS (landing kept, verify kept)=(False, True) (candidate with the old order restored must strand verify)
 merge-cleanup: PR #5: standalone — landing clone has no githooks/install.sh; nothing is pushed from it, and any push stays refused without a proven gate hook
 CONTROL clone/fork-pr-head-is-a-tracking-ref PASS merge_rc=0 error='' unpublished-HEAD-probe=''
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=squash; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/fork-head/gh436-suite-tmp-57i1o72e/tmp6sm4pwy4/primary
+merge-cleanup: Operating on primary repo: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/fork-head/gh436-suite-tmp-spugn_3e/tmp8q_5ncpy/primary
 merge-cleanup: WARNING — PRE-FLIGHT: githooks/install.sh is missing in the primary, so every landing clone refuses (GH-1576); declare --standalone only for a repository without the XYZ overlay
 merge-cleanup: WARNING — PRE-FLIGHT: no RELEASES ledger (releases.sql with releases_app.py), so the pre-merge ledger gate refuses; --standalone skips it for a repository without the overlay
 
@@ -101,7 +107,7 @@ merge-cleanup: WARNING — PRE-FLIGHT: no RELEASES ledger (releases.sql with rel
 PHASE 0: PRIMARY ON-DISK CHECKOUT
 ================================================================================
 
-Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/fork-head/gh436-suite-tmp-57i1o72e/tmp6sm4pwy4/primary
+Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/fork-head/gh436-suite-tmp-spugn_3e/tmp8q_5ncpy/primary
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -112,7 +118,7 @@ Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/fork
 PHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (0 found)
 ================================================================================
 
-Scanned roots: /Users/noelsaw/Documents/GH Repos, /Users/noelsaw/agent-workspaces, /Users/noelsaw/Documents/agent-workspaces, /Users/noelsaw/marathon-clones, /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/fork-head/gh436-suite-tmp-57i1o72e/tmp6sm4pwy4 (only checkouts with the primary's origin from /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/fork-head/gh436-suite-tmp-57i1o72e/tmp6sm4pwy4)
+Scanned roots: /Users/noelsaw/Documents/GH Repos, /Users/noelsaw/agent-workspaces, /Users/noelsaw/Documents/agent-workspaces, /Users/noelsaw/marathon-clones, /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/fork-head/gh436-suite-tmp-spugn_3e/tmp8q_5ncpy (only checkouts with the primary's origin from /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/fork-head/gh436-suite-tmp-spugn_3e/tmp8q_5ncpy)
 
 | Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
@@ -126,7 +132,7 @@ PHASE 4: TOPOLOGICAL PR SEQUENCE (1 open PRs)
 | 1 | [#7]() | t | `` | `development` | no | PASS | UNKNOWN | 0 |
 
 merge-cleanup: Refreshing remote refs before the first merge, then re-checking the primary...
-Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/fork-head/gh436-suite-tmp-57i1o72e/tmp6sm4pwy4/primary
+Primary checkout: /private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/fork-head/gh436-suite-tmp-spugn_3e/tmp8q_5ncpy/primary
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -141,7 +147,7 @@ merge-cleanup: PR #7: pre-merge ledger gate green on aaaaaaaaaa + origin/develop
 merge-cleanup: PR #7: required checks: no required checks
 merge-cleanup: PR #7: already published at origin/development; no push needed
 merge-cleanup: ✅ PR #7 committed; primary is clean at origin/development
-merge-cleanup: Landing clones removed after a clean run (/private/tmp/claude-501/gh1726-fx/gh1726-fixture-5uwhgghr/fork-head/gh436-suite-tmp-57i1o72e/merge-cleanup-kpy3sg9r)
+merge-cleanup: Landing clones removed after a clean run (/private/tmp/claude-501/gh1726-fx/gh1726-fixture-mqrn4igo/fork-head/gh436-suite-tmp-spugn_3e/merge-cleanup-aye2v33f)
 merge-cleanup: Merged set ⊆ --prs: #7 within #7
 ================================================================================
 PHASE 6: SAFE TEARDOWN & RECOVERY PRUNING
@@ -153,4 +159,4 @@ merge-cleanup: No candidate checkouts qualify for safe removal (all are preserve
 ================================================================================
 merge-cleanup: Merge cleanup run complete.
 CONTROL wiring/landing-loop-passes-reconciled-prs PASS rc=0; prune args reconciled={7} branch=development
-SUMMARY 32/32 controls PASS
+SUMMARY 34/34 controls PASS
