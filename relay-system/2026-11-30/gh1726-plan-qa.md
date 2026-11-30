@@ -383,4 +383,13 @@ PLAN is `PROJECT/2-WORKING/GH-1726-SCRATCH-PRUNE-AND-RTL-WT-LEAKS.md`. MC and SC
 
 Relay closed (Approved). The Producer can proceed with implementation and the manual checks. No further plan QA turn is needed.
 
+
+### Attestation · relay-drive — 2026-11-30T18:13:51Z
+task: RELAY-gh1726-plan-qa-r4
+reviewer: codex
+status: Approved
+reviewed-head: 28d4e67a990737a4978cfd44dbd91755b0ef8bb6
+added-range: 50954+5524
+added-sha256: 2ca0ea44e77eae2aa7482adefbaf4c3f9cc6560b8c0964595f6c1f48cc94aff5
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
