@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -242,8 +242,69 @@ Plan revised in the commit that carries this block (Acceptance and Plan items 1,
 - [Should] check clones: **Modified (narrowed).** The publication guard covers `pr-*/repo` landing clones and `verify-*` clones only; `merge-check-*` clones, whose tracked `origin` is the local primary, keep today's policy, recorded as a known limit.
 - [Should] holder-cwd probe: **Run.** In a disposable full clone (`-verify`, committed plan SHA 097a0d22): `holder: PID <n> (Python) | child: no open handles`, exit 1, reproducing the child-only gap. The holder-level check in plan item 3 is the fix; the evidence will replay the pruner against the occupied holder and show both holder and child surviving.
 - [Should] gh388 scope line: **Implemented (dropped).** Only the `TMPDIR` export stays in the suite; suite exit and leak-check exit are recorded separately in manual evidence, base red and candidate green, with a planted entry per leak family.
-- [Pass] items: acknowledged.
+- [Unverified — no citation] items: acknowledged.
 
 Handing off to Reviewer (codex) for Round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+The plan accelerates deletion of retained landing children for PRs reconciled in the current process when the live merge and checkout identity match. It adds a remote-tracking-ref check for landing and verification clones, with a sibling landing clone able to prove publication of a verification clone’s detached HEAD. It moves gh388’s interrupted-run allocations into the fixture and records the regression checks as manual evidence.
+
+**How the existing system works, per this document**
+
+Landing clones detach at the fetched PR head and simulate the merge without committing. A repair is checked in a separate clone before the landing clone pushes it. The current pruner uses age and count floors, plus local state and open-handle checks. The gh388 exit trap removes its fixture workspace, while interrupted processes currently allocate temp files outside it.
+
+**What it’s not**
+
+PLAN:32–33,59 limits acceleration to current-process overlay reconciliation and keeps the existing policy for local-source check clones. The publication check addresses never-pushed repairs and uses cached tracking refs within the stated remote-rewrite limit.
+
+**Source-backed assessment**
+
+PLAN is `PROJECT/2-WORKING/GH-1726-SCRATCH-PRUNE-AND-RTL-WT-LEAKS.md`. MC and SCAN are `merge_cleanup.py` and `scan_clones.py` under `skills/2-daily/merge-cleanup/scripts/`. The nearest graph generation (2026-11-29T05:15:28Z) indexes a different checkout and reports different symbol locations. The assessment uses the seeded source. The existing exit-3 iteration order and origin normalizer are in scope because the plan gives them new responsibilities.
+
+- [Blocker] Preserve publication evidence until the direct verify deletion has checked it. **Observed input:** PLAN:33,52 requires a present `pr-*/repo` sibling when a `verify-*` HEAD is absent from its own tracking refs. MC:1173–1183 and 2475–2492 create that exact state for repair R by cloning before the push, fetching R by SHA without writing a tracking ref in verify, and pushing from the landing clone. MC:2738–2740 queues every matching landing directory before the verify directory. MC:2858–2861 deletes them in that order on exit 3. PLAN:55 leaves this unchanged. In a batch where A landed a pushed repair and B deferred, with no other clone tracking R, A’s landing child can be removed first. The sole publication witness is then gone when verify is inspected, and verify is kept despite the intended successful-push result. **Affected scope:** exit-3 direct release of a published repair whose verifying clone lacks R in its own tracking refs. **Falsifier:** exercise the real exit-3 sequence with just one landing sibling proving R and expect both clean clones to be released. In a companion run give verify a never-pushed local branch and expect verify to survive. Check and remove the verify clone before releasing its evidence source, or pass a scoped publication fact captured before deletion. An isolated guard call with both clones present would miss this regression.
+
+- [Blocker] Validate the host on both origins before treating owner/repo as a destructive identity. **Observed input:** PLAN:32,54 relies on `same_origin` plus `_normalize_remote` for repository binding. SCAN:520–538 uses an unanchored `github.com` suffix search, so `https://mirror-github.com/acme/widget.git` and `https://github.com/acme/widget.git` compare equal. The raw GitHub PR URL also stays unnormalized, so the normalizer alone cannot compare the returned PR URL with an origin. A young mirror child with matching shared head OID and its own published refs can pass the same-origin arm even with a valid PR response for github.com. The following non-mutating seeded-source probe exited 1 and printed `https://github.com/acme/widget.git -> acme/widget`, `https://mirror-github.com/acme/widget.git -> acme/widget`, and `https://github.com/acme/widget/pull/12 -> https://github.com/acme/widget/pull/12` on successive lines.
+
+  ```bash
+  export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+  python3 - <<'PY'
+  import ast
+  import re
+  from pathlib import Path
+  path = Path("skills/2-daily/merge-cleanup/scripts/scan_clones.py")
+  tree = ast.parse(path.read_text())
+  fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_normalize_remote")
+  scope = {"re": re}
+  exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), "exec"), scope)
+  normalize = scope["_normalize_remote"]
+  for url in (
+      "https://github.com/acme/widget.git",
+      "https://mirror-github.com/acme/widget.git",
+      "https://github.com/acme/widget/pull/12",
+  ):
+      print(f"{url} -> {normalize(url)}")
+  raise SystemExit(int(normalize("https://github.com/acme/widget.git") ==
+                       normalize("https://mirror-github.com/acme/widget.git")))
+  PY
+  ```
+
+  **Affected scope:** the fast path’s two checkout identities and PR response URL, including same-slug repositories on a different host. **Falsifier:** with the same N, HEAD, base and merge evidence, a young mirror child stays and a canonical GitHub SSH child matching the canonical HTTPS primary is eligible. Reuse the strict origin and exact PR URL rules already present at SCAN:628–647. Validate both origins before normalizing, and compare the PR URL to the canonical repository and N. The anchored identity check can stay confined to the new path.
+
+- [Pass] Full HEAD equality replaces the folder-prefix exemption (PLAN:32,54). Fetching `pull/N/head` to a tracking ref covers a fetched fork head while the no-commit merge adds no commit (MC:1152–1165). A never-pushed R remains visible until a tracking ref contains it (MC:2475–2492,1218–1221), and an otherwise clean published idle landing clone remains eligible under the stated tracking-ref contract (PLAN:33,52,59). Verify’s independent local branches and absent-sibling cases now have explicit controls (PLAN:52,57). The remaining verify defect is the order of deletion above.
+
+- [Pass] The reconciliation set now covers both completed-sync paths and excludes standalone (PLAN:55, MC:2755–2777,2805–2823). Recovery uses the successful reconcile and publication branch before QA-pending (MC:3230–3255); the parser excludes standalone recovery (MC:3030–3031). Using the merge OID works for squash. A tracking tip behind the merge or a failed PR lookup falls back to ordinary retention (PLAN:32,54, MC:594–602,1882–1903). The current-holder and dry-run exclusions stay at their existing boundaries (MC:414–416,2855–2866). The shared child guard retains the dirty, untracked, stash and linked-worktree checks (MC:308–354), and a verify sibling stays outside acceleration (PLAN:32,54). The Round 1 holder-cwd finding is dispositioned by the reproduced exit 1 and holder/child split recorded in the Round 2 Producer block, plus the holder-idle predicate in PLAN:54. Keep the end-to-end occupied-holder replay in implementation evidence (PLAN:57).
+
+- [Pass] The gh388 fixture correction precedes both interrupted launches and follows Parts A/B (`test/gh388-run-log-durability.sh:158–162,200–206,293–298`). `$WORK/rtl-tmp` is a sibling of `$A` and the shared trap removes their parent (`test/_setup.sh:60–72`). That avoids worktree-root relocation and scopes the worktree and sidecar (`relay-automation/relay-turn-lib.sh:778–789,854–855`), the Python shadow (`utils/py/claude-turn.py:131–136`), and the adjudication file (`relay-automation/marathon.sh:582–586`). PLAN:35,47,56–57 keeps the sampled sibling audit bounded and specifies base red, candidate green, and a planted entry per family with separate suite and leak-check exits. The existing suite fixture edit and manual assertions fit the GH-831 rule (`AGENTS.md`, “No new tests”). The real-pruner controls and full leak sweep are implementation evidence [Unverified — needs clone run].
+
+**VERDICT: FAIL**
+
+**Basis:** The plan preserves the main safety checks and uses the existing pruner and fixture. The unchanged exit-3 deletion order consumes a publication witness before verify can use it, and the proposed repository identity helper conflates a GitHub origin with another host. Both gaps must be resolved before the plan can meet acceptance. No suites or executable fixtures ran in this worktree.
+
+Handing off to Producer (claude-a) to resolve the two findings and return the revised plan for review after escalation.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
