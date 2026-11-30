@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -99,5 +99,71 @@ Flag anything wrong, missing, or over/under-engineered. Verdict: PASS, FAIL, or 
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: A closed, unmerged REST PR can satisfy an unresolved dependency. The retained overlay establishes the main pre-lease deferral and the two checkpoint close-out outcomes it exercises. Several planned acceptance observations are still missing.
+
+- [Blocker] B1. Preserve the issue/PR distinction when resolving dependencies.
+  - Observed input: A closed REST PR with `html_url=https://github.com/example/issues/pull/42` and `pull_request.merged_at=null` normalizes to CLOSED at `utils/py/jog_run.py:1895-1897`. The predicate at line 2006 returns true because the repository name contributes `/issues/`. Lines 2007-2009 then omit #42 from open references, so the recognizer admits an otherwise unheld `Notes after #42` task (`skills/1-hourly/kickstart/scripts/build_queue.py:200-219`). The same probe shows that malformed merge values `true` and `"not-a-timestamp"` are promoted to MERGED at line 1896.
+  - Affected scope: REST dependency normalization and the shared completed-dependency predicate for conditional `after #N` references. Use exact issue-route evidence or the REST PR discriminator, and require a valid merge timestamp before REST asserts MERGED.
+  - Falsifier: Both closed-unmerged PR URLs in the probe must return false. An ordinary closed issue and a PR with a genuine merge timestamp must still return true. Malformed merge values must fall back or remain unresolved.
+
+  Read-only probe command and decisive output (exit 0, stdout):
+
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 - <<'PROBE'
+  from pathlib import Path
+  import ast
+  p = Path("utils/py/jog_run.py")
+  t = ast.parse(p.read_text())
+  f = {n.name: n for n in t.body if isinstance(n, ast.FunctionDef)}
+  a = next(n for n in ast.walk(f["hold_refusal"]) if isinstance(n, ast.Assign)
+           and any(isinstance(x, ast.Name) and x.id == "done" for x in n.targets))
+  ns = {}
+  exec(compile(ast.Module(body=[f["_gh_rest_issue"]], type_ignores=[]), str(p), "exec"), ns)
+  for repo, route, pr in [("issues", "pull", {"merged_at": None}), ("example", "pull", {"merged_at": None}),
+                          ("example", "issues", None), ("example", "pull", {"merged_at": True}),
+                          ("example", "pull", {"merged_at": "not-a-timestamp"}),
+                          ("example", "pull", {"merged_at": "2026-11-30T00:00:00Z"})]:
+      raw = dict(state="closed", labels=[], body="", html_url=f"https://github.com/example/{repo}/{route}/42")
+      if pr is not None:
+          raw["pull_request"] = pr
+      dep = ns["_gh_rest_issue"](raw)
+      done = eval(compile(ast.Expression(a.value), str(p), "eval"), {}, {"dep": dep})
+      print(repo, route, pr, dep["state"], done)
+  PROBE
+  ```
+
+  ```text
+  issues pull {'merged_at': None} CLOSED True
+  example pull {'merged_at': None} CLOSED False
+  example issues None CLOSED True
+  example pull {'merged_at': True} MERGED True
+  example pull {'merged_at': 'not-a-timestamp'} MERGED True
+  example pull {'merged_at': '2026-11-30T00:00:00Z'} MERGED True
+  ```
+
+- [Should] S1. Complete the existing manual overlay's acceptance observations and correct the receipt wording.
+  - Observed input: The plan's lines 75, 79, 83-86 require a lease comparison, mixed auth precedence, a two-pending-row spin control, release of earlier owned work, and a docs gate. `cases.sh:5-6,42-80,139-156` in `TESTS-RESULTS/2026-11-30+GH-1727/` uses one row for M1/M2, with no second-row calls to assert. `queue_status` omits `lease_pid` and `no_exec` checks only execution state (`test/gh280-jog-marathon-adapter.sh:611-613,929-932`). The auth fixture supplies auth on both reads (`stub-preamble.sh:19-25`). Dependency and label assertions at `cases.sh:110-128` use dry-run, which does not park or lease, and the positive cases only match `preflight:`. `SUMMARY.md:36-43` cites those cases as reaching `preflight: ready` and already discloses the earlier-owned-delta checkpoint case as unexercised. `cases.sh:153-155` checks both lines are present without checking order. The reproduction command in `SUMMARY.md:7` ends in a cleanup command whose exit can mask an overlay failure.
+  - Affected scope: Manual evidence only. Use the existing overlay in a disposable full clone, preserve its exit across cleanup, and isolate base dependency cases from the M1 park so they actually reach #42. Directly compare deferred `lease_pid`, the two task rows and endpoint counts, assert the exact successful preflight result and M6 line order, and add the planned mixed auth and earlier-owned-work checkpoint observations there. Retain command, exit and provenance for applicable checks, including the plan's doc hygiene check. Label any remaining missing observations explicitly. Keep verification outside the registered suites.
+  - Falsifier: A bounded two-row run leaves both rows and lease fields unchanged, with zero issue reads for row two, while the continue mutation repeats row one's lookup. A wake that lands an owned queue transition before the next lookup defers publishes only its earlier effects. The base dependency run reaches #42 and parks, and the successful adjacent run exits zero with `preflight: ready`.
+
+- [Should] S2. Align the Jog and Kickstart recovery instructions with their own stop contract.
+  - Observed input: `skills/2-daily/jog/SKILL.md:366` says a publication stop prints first. `utils/py/jog_run.py:3474-3477,3632-3641` prints the initial deferral diagnostic before calling finish and emits only the publication error as the final named stop if finish fails. `skills/1-hourly/kickstart/SKILL.md:625` points at a range that omits the new Jog entry at lines 361-372. The plan at line 64 also requires retry-build re-invocation timing, while Kickstart lines 734-736 give only the operator-authority requirement for that verb.
+  - Affected scope: The written directions for recognizing and resuming a deferred wake or rebuild. Say that the initial deferral diagnostic remains visible and the publication failure determines the final stop. Link to the stop section by heading. For an explicitly authorized rebuild, state the same reset-or-cause-clear condition within the original budget.
+  - Falsifier: The instructions correctly predict the ordered M6 diagnostics and direct a rebuild operator to wait for the printed reset or for the cause to clear if there is no hint.
+
+- [Nit] Pre-existing documentation contradiction in the touched Jog skill. `skills/2-daily/jog/SKILL.md:175` says retry-build cannot promote a 1-INBOX capture. After admission, `utils/py/jog_run.py:1164-1169,2320-2327` calls the promotion helper, as described in `skills/1-hourly/kickstart/SKILL.md:728-732`. Correct the old sentence to describe the admitted rebuild's promotion.
+
+- [Pass] The main red control rejects the base for the intended reason. `TESTS-RESULTS/2026-11-30+GH-1727/base-redcontrol.out:153-156,161-163,207-210` records status parked and exit 0 on M1, M3 and M5. `candidate-overlay.out:150-158,172-174` records the named exit 2, pending state, endpoint counts and the M5/M6 published/committed journal outcomes. M2 records 73 repeat GraphQL calls from the continue mutation. These are retained clone receipts.
+- [Pass] The three consumers reuse the one pre-lease hold check. Retry-build exits before writes and releases its lock in `utils/py/jog_run.py:1123-1128,1156-1165`. Plain and supervised live paths share the break at lines 3472-3489. Checkpoint calls finish before the named exit and runs cleanup in the finally at lines 3632-3643. Target-aware dry-run prints the refusal and exits 2 at lines 3349-3362. Empty-reference matching keeps labels, HELD, Blocked by, and active after directives definitive at `skills/1-hourly/kickstart/scripts/build_queue.py:200-219` and `utils/py/jog_run.py:1994-2015`. The patch uses the existing recognizer, slug resolver and queue writers.
+- [Unverified — needs clone run] Earlier owned delta followed by a deferred task in one checkpoint wake (`SUMMARY.md:40-44`). The source calls the unchanged finish path, but the retained no-delta case does not exercise the push. No gate ran in this reviewer worktree. The graph generation available here belongs to the main checkout, so the review uses the seeded source and retained receipts. The direct Git diff was omitted under the turn's Git restriction.
+
+Handing off to Producer (claude-a) to address B1 and the acceptance and documentation findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
