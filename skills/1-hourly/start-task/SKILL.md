@@ -479,22 +479,24 @@ in Step 1. Apply it during clone provisioning, final verification and every push
      a driver safety refusal is binding.
    - **Scratch directories and verified-synthetic repro refs (GH-1729).** Audit every manifest
      scratch directory in the same pass. Move one to recoverable Trash only when its exact recorded
-     path resolves (no symlink alias) to an absolute directory that is not the current directory or
-     an ancestor of it, has no live process, matches its manifest entry, and holds no `.git` at any
-     depth (`find <dir> -name .git -print -quit` prints nothing). A scratch directory that contains a
-     checkout is preserved until that checkout has passed its own audit. Otherwise preserve it with
-     the reason. A `-verify`/`-gate` helper that the preview preserves as `PRESERVE_UNPUSHED` solely for
-     a synthetic repro ref is cleared only when all of these hold: the ref and its SHA are in the
-     manifest and unchanged; `git rev-list <PR head SHA>..<ref>` lists exactly the manifest-recorded
-     generated commits and nothing else, and they touch only the recorded fixture paths; and the
-     evidence they produced is committed under `TESTS-RESULTS/` at the live PR head verified on
-     canonical origin. Then, only if HEAD is on the ref, run
-     `git switch --detach --no-overwrite-ignore <PR head SHA>`; if that fails, stop and preserve with
-     the reason, leaving ref and files untouched. Remove only that ref by compare-and-delete
-     (`git update-ref -d refs/heads/<ref> <recorded SHA>`, never `git branch -D`), record ref and
-     SHA in the audit, and re-run the preview so the driver's fresh inspection decides. Any other
-     unpushed commit, a mismatch or doubt preserves the helper with the exact reason; real unpushed
-     work is never discarded.
+     path resolves (no symlink alias) to an absolute directory under the task's scratch root that
+     matches its manifest entry, is not the current directory or an ancestor of it, has no live
+     process, and `find <dir> -name .git -print -quit` exits 0 and prints nothing. A nonzero `find`
+     exit or any printed path means a checkout may be inside: leave the directory in place until that
+     checkout has passed its own audit. Otherwise preserve it with the reason. A `-verify`/`-gate`
+     helper that the preview preserves as `PRESERVE_UNPUSHED` solely for a synthetic repro ref is
+     cleared only when all of these hold: the helper has no linked worktree and no other worktree has
+     the ref checked out (`git worktree list --porcelain` shows only the helper itself); the ref and
+     its SHA are in the manifest and unchanged; `git rev-list <PR head SHA>..<ref>` lists exactly the
+     manifest-recorded generated commits and nothing else, and they touch only the recorded fixture
+     paths; and the evidence they produced is committed under `TESTS-RESULTS/` at the live PR head
+     verified on canonical origin. Check all of that before changing any state. Then, only if the
+     helper's own HEAD is on the ref, run `git switch --detach --no-overwrite-ignore <PR head SHA>`;
+     if that fails, stop and preserve with the reason, leaving ref and files untouched. Remove only
+     that ref by compare-and-delete (`git update-ref -d refs/heads/<ref> <recorded SHA>`, never
+     `git branch -D`), record ref and SHA in the audit, and re-run the preview so the driver's fresh
+     inspection decides. Any other unpushed commit, a mismatch or doubt preserves the helper with
+     the exact reason; real unpushed work is never discarded.
    - Full clones go to recoverable Trash; linked worktrees use native `git worktree remove`
      (which updates the parent's worktree metadata). Report the actual retired paths
      or the exact preservation reason and next action. An older driver, failed query,

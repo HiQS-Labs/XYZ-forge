@@ -315,9 +315,12 @@ child's own closeout, because the pinned landing clone must stay usable until KS
   `--integration-branch <branch>` when the target's integration branch is not `development`. The driver
   accepts only a non-draft, same-origin, non-cross-repository PR, OPEN or MERGED, that targets the integration
   branch and whose head branch can be fetched at its exact live head, and it refuses the primary itself. A
-  driver safety refusal is binding: never retry it by hand. Missing PR provenance (a checkpoint clone with
-  no PR, a merged PR whose head branch is gone, the landing clone) is not a safety refusal; that checkout
-  takes the independent verified-Trash path in
+  driver safety refusal is binding: never retry it by hand. Missing PR provenance is not a safety refusal, but
+  it needs affirmative evidence before the manual route: a checkpoint clone has no PR, or a MERGED PR's head
+  branch is shown gone by `git ls-remote --exit-code origin refs/heads/<head branch>` exiting 2 (no such ref)
+  with the PR's merge commit on freshly fetched `origin/development`. A fetch or query failure, timeout, SHA
+  mismatch, or a branch that exists at another SHA is not absence: preserve it and name the retry action.
+  A checkout that qualifies, and the landing clone itself, take the independent verified-Trash path in
   [start-task Step 9](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md),
   and a checkpoint clone qualifies only when `git ls-remote origin refs/heads/<its branch>` equals its HEAD
   and every other ref and HEAD passes that path's proof. Retire the landing clone last, and only when no

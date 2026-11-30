@@ -29,11 +29,14 @@ mk_helper() {
   git -C "$1" config user.email "smoke@example.invalid"; git -C "$1" config user.name smoke
 }
 
-echo; echo "=== scratch rule: a scratch directory that contains a checkout is not scratch ==="
+echo; echo "=== scratch rule ==="
 mkdir "$S/nested"; git init -q "$S/nested/inner"
-echo "find <dir> -name .git -print -quit:"; find "$S" -name .git -print -quit
-echo "(non-empty => the enclosing scratch directory is preserved until the inner checkout is audited)"
-
+find "$S/nested" -name .git -print -quit > "$S/find.out"; FRC=$?
+echo "negative control (nested checkout): find rc=$FRC printed: $(sed "s#$S#<S>#" "$S/find.out")"
+echo "=> preserved in place; present after the audit: $([ -d "$S/nested/inner/.git" ] && echo yes)"
+echo "negative control (traversal fails): find on a missing path rc=$(find "$S/does-not-exist" -name .git -print -quit >/dev/null 2>&1; echo $?) => nonzero => preserve"
+E="$(mktemp -d "${TMPDIR:-/tmp}/xyz-gh1729.XXXXXX")"; echo data > "$E/probe.txt"
+find "$E" -name .git -print -quit > "$E/../find2.out"; echo "eligible scratch: find rc=$? printed: '$(cat "$E/../find2.out")' => may go to Trash"
 echo; echo "=== H1 (-verify): synthetic repro ref ==="
 mk_helper "$H1"
 git -C "$H1" switch -q -c synthetic-repro-1729
@@ -46,6 +49,11 @@ git -C "$H1" rev-list "$HEAD_SHA..synthetic-repro-1729"
 echo "--- H1 preview BEFORE (expect PRESERVE_UNPUSHED naming the synthetic ref)"
 git -C "$H1" switch -q pr-head
 drv "$H1"
+echo "--- red control: a linked worktree has the ref checked out (rule: preserve before any state change)"
+git -C "$H1" worktree add -q "$S/wt-synth" synthetic-repro-1729
+echo "worktree entries: $(git -C "$H1" worktree list --porcelain | grep -c '^worktree ') (>1 => preserve; ref untouched: $(git -C "$H1" rev-parse refs/heads/synthetic-repro-1729 | cut -c1-10))"
+git -C "$H1" worktree remove "$S/wt-synth"
+echo "after native worktree remove: entries $(git -C "$H1" worktree list --porcelain | grep -c '^worktree ') => the rule may proceed"
 git -C "$H1" switch -q synthetic-repro-1729
 echo "--- apply the revised bullet: --no-overwrite-ignore detach, then compare-and-delete the exact ref"
 git -C "$H1" switch -q --detach --no-overwrite-ignore "$HEAD_SHA" || { echo "SWITCH FAILED: preserve, ref untouched"; exit 1; }
@@ -85,4 +93,7 @@ git -C "$H2" update-ref -d "refs/heads/jog-preserved-development-$WS_SHA" "$WS_S
 echo "--- H2 preview"; drv "$H2"
 echo "--- H2 --execute"; drv "$H2" --execute
 [ -e "$H2" ] && echo "H2 STILL ON DISK" || echo "H2 gone from workspace (recoverable Trash)"
-echo "scratch dir $S left for the audit: moved to Trash by the manifest rule" ; mv "$S" "$HOME/.Trash/xyz-gh1729-smoke-scratch-$$" && echo "scratch moved to Trash"
+echo "--- finish: nested scratch stays until its checkout is audited (fixture cleanup, separate from the rule): audit inner, then move"
+[ -d "$S/nested/inner/.git" ] && echo "nested checkout still in place at end of the rule check"
+mv "$E" "$HOME/.Trash/xyz-gh1729-smoke-eligible-$$" && echo "eligible scratch moved to Trash (rule)"
+mv "$S" "$HOME/.Trash/xyz-gh1729-smoke-fixture-$$" && echo "fixture (nested) cleaned up separately after the checks"

@@ -11,6 +11,7 @@ The post-publication retirement of this task's own checkouts is separate follow-
 |---|---|
 | `git rev-list <PR head>..synthetic-repro-1729` | exactly the one manifest-recorded generated commit |
 | Preview, helper at the PR head with that local-only ref | `PRESERVE_UNPUSHED`, "Unlanded local refs: refs/heads/synthetic-repro-1729", rc=1 (red control: the helper lingers) |
+| Red control: a linked worktree has the ref checked out | `git worktree list --porcelain` showed 2 entries and the ref was untouched (rule: preserve before any state change); after a native `git worktree remove`, 1 entry |
 | Revised rule: `git switch --detach --no-overwrite-ignore <PR head>`, then `git update-ref -d refs/heads/synthetic-repro-1729 <recorded SHA>` | rc=0, rc=0 |
 | Fresh preview | `SAFE_REMOVE_CLONE`, "Would remove verified standalone clone", rc=0 |
 | `--execute` | "Moved clone ... to Trash (~/.Trash/...)", rc=0; helper gone from the workspace, recoverable |
@@ -23,7 +24,9 @@ The post-publication retirement of this task's own checkouts is separate follow-
 | Ref B: whitespace-only variant of that head (a retry the rule must not delete) | not an ancestor of the merged PR head nor of `origin/development`; `git cherry` printed `+`; preview `PRESERVE_UNPUSHED` naming B, rc=1 |
 | Compare-and-delete of A only | rc=0; preview still `PRESERVE_UNPUSHED` naming only B, rc=1 (unproven work stays preserved) |
 | B was this smoke's own manifest-recorded fixture: removed by compare-and-delete after `--no-overwrite-ignore` detach | preview `SAFE_REMOVE_CLONE`; `--execute` moved it to Trash, rc=0 |
-| Scratch containing a nested checkout | `find <dir> -name .git -print -quit` printed the inner `.git`, so the enclosing scratch must be preserved until that checkout is audited; the empty scratch was then moved to Trash |
+| Scratch rule, nested checkout (negative control) | `find <dir> -name .git -print -quit` rc=0 and printed the inner `.git`: the directory is preserved in place; it was still present at the end of the check |
+| Scratch rule, failed traversal (negative control) | `find` on a missing path rc=1: nonzero exit means preserve |
+| Scratch rule, eligible directory | `find` rc=0, printed nothing: moved to Trash. The nested fixture was cleaned up afterwards, separately from the rule |
 
 ## Limits
 
