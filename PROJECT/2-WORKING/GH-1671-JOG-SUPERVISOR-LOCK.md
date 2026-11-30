@@ -78,17 +78,17 @@ is the original short initialization race, not a third independent mechanism.
 
 1. Use the existing rtl.py lock resolver, Python fcntl flock pattern, and shared
    directory/PID marker. Serialize inspect/reclaim/publish/release among Jog,
-   Python Marathon and Python Relay with one stable sibling guard inode. A
-   contender finding the short transition busy fails closed. Keep the inode,
-   including after unlock, to avoid splitting waiters into different lock domains.
+   Python Marathon and Python Relay with a flock on the existing marker parent directory inode. A
+   contender finding the short transition busy fails closed. The parent must remain stable. Release waits for the transition and checks ownership.
    Only remove an owned marker on release. Preserve positive live and unknown
    owner handling, exit contracts, Relay stop receipts, Marathon stale telemetry,
    nested bypass, and existing marker locations. Treat EPERM as a live holder.
-2. Publish a fully populated PID directory by same-parent rename to avoid an
+2. Publish a fully populated PID directory by same-filesystem rename from private staging under Git metadata or the vendored ignored .tick path to avoid an
    observable ownerless initialization window. Reclaim only on the established
    recovery paths. Existing Bash and older versions cannot participate in the
-   serialization, so mixed old/new active writers during recovery remain
-   unsupported. Keep frozen Bash twins intact. A live marker remains visible
+   serialization, so overlapping old/new top-level writers on the same clone or worktree family
+   are outside the supported rollout, including simultaneous first acquisition.
+   Quiesce all writers before switching versions, runtime modes or refreshing a vendor. Keep frozen Bash twins intact. A live marker remains visible
    to legacy readers and prevents ordinary acquisition by those writers.
    No timeout tuning, new service, additional lock API, or checkpoint changes.
 3. Replay the two original red cases against the actual acquisition seams in
@@ -98,8 +98,7 @@ is the original short initialization race, not a third independent mechanism.
    nested-driver behavior through registered Jog and lock-parity coverage.
    Retain the manual receipts and provenance. No new suite or registry entry.
 
-Unknowns: mixed-version simultaneous reclamation is not protected by the new
-guard. Expansion to a frozen Bash writer or a vendored layout change requires
+Unknowns: mixed-version startup and reclamation are outside the guarded Python path. Expansion to a frozen Bash writer or a vendored layout change requires
 explicit justification in plan review, with evidence from the corresponding
 path. Checkpoint reservation and forced-rewrite hardening remain tracked in
 GH-1673 and GH-1697 respectively.
@@ -107,3 +106,15 @@ GH-1673 and GH-1697 respectively.
 The existing rating 91/86/50/70 covers the verified coordination impact and
 operator priority. Retain it. GH-1671 is the single implementation tracker.
 Private checkout manifest is keyed by GH-1671.
+
+## Plan review dispositions
+
+The mixed-startup primitive replay entered twice because plain rename replaced
+a legacy writer's empty marker. Quiesce legacy top-level writers even during
+first admission. Frozen Bash remains unchanged. Nested children inherit the
+outer owner's marker. Scope also includes Python Relay and Marathon standalone.
+
+A macOS probe with distinct descriptors verified flock on a directory inode.
+This creates no persistent runtime file. Stage under Git metadata for full
+clones/worktrees and under the existing ignored .tick path for tracked vendors.
+Verify parity and a tracked-vendor clean release. Read errors must fail closed.
