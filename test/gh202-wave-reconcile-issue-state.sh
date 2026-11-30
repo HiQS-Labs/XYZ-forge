@@ -305,12 +305,49 @@ cat > "$REPO/bin/gh" <<'GHEOF'
 #!/usr/bin/env bash
 case "$1" in
   pr)
+    case "$3" in
+      4002) body='Closes #3003.' ;;
+      4003) body='References #3003.' ;;
+      4004) body='Closes #3003.' ;;
+      4005) body='Closes #3001.' ;;
+    esac
+    if [ -n "${body:-}" ]; then
+      printf '{"number":%s,"title":"fixture landing","state":"MERGED","mergedAt":"2026-08-24T00:00:00Z","baseRefName":"development","body":"%s"}\n' "$3" "$body"
+      exit 0
+    fi
     # gh pr view 4001 --json ... -> merged PR metadata
     printf '{"number":4001,"title":"feat: lands 3001 phase + all of 3002","state":"MERGED","mergedAt":"%sT00:00:00Z","baseRefName":"development","headRefName":"feat/x","body":"Closes #3002. Advances GH-3001 (phase 1 of 2).","url":"https://example/pr/4001"}\n' "${FAKE_TODAY:-2026-08-24}"
     ;;
   issue)
     if [ "${GH_MOCK_FAIL:-0}" = "1" ]; then echo "gh: API rate limit exceeded" >&2; exit 1; fi
+    if [ "$3" = 3003 ]; then
+      case "$GH_MOCK_MISSING" in
+        network) echo 'Post "https://api.github.com/graphql": connection reset' >&2 ;;
+        auth) echo 'HTTP 401: Bad credentials' >&2 ;;
+        *) echo 'GraphQL: Could not resolve to an issue or pull request with the number of 3003. (repository.issue)' >&2 ;;
+      esac
+      exit 1
+    fi
     printf '{"state":"OPEN"}\n'
+    ;;
+  api)
+    case "$2:$GH_MOCK_MISSING" in
+      'repos/{owner}/{repo}/issues/3003:deleted')
+        echo '{"status":"410","message":"This issue was deleted"}'; exit 1 ;;
+      'repos/{owner}/{repo}/issues/3003:missing'|'repos/{owner}/{repo}/issues/3003:blocked')
+        echo '{"status":"404","message":"Not Found"}'; exit 1 ;;
+      'repos/{owner}/{repo}/issues?per_page=1:missing')
+        [ "$3 $4" = '--jq type' ] || exit 2
+        echo array ;;
+      'repos/{owner}/{repo}/issues?per_page=1:blocked')
+        echo 'gh: Resource not accessible by integration (HTTP 403)' >&2; exit 1 ;;
+      'repos/{owner}/{repo}/issues/3003:transferred')
+        echo '{"number":3004,"state":"open"}' ;;
+      'repos/{owner}/{repo}/issues/3003:rest-network')
+        echo 'gh: connection reset' >&2; exit 1 ;;
+      *)
+        echo "unexpected gh api fixture endpoint: $2 ($GH_MOCK_MISSING)" >&2; exit 2 ;;
+    esac
     ;;
 esac
 GHEOF
@@ -342,7 +379,7 @@ out="$(PATH="$REPO/bin:$PATH" python3 "$REPO/utils/py/wave_reconcile.py" --root 
 # Live failure: gh errors -> reconcile DIES, doc untouched (fail-closed, no blind promotion)
 git -C "$REPO" add -A && git -C "$REPO" commit -qm "fixture: post-live-success" 2>/dev/null || true
 out="$(GH_MOCK_FAIL=1 PATH="$REPO/bin:$PATH" python3 "$REPO/utils/py/wave_reconcile.py" --root "$REPO" --pr 4001 --skip-pull 2>&1)"; rc=$?
-[ "$rc" -ne 0 ] && grep -q "refusing to guess issue state" <<<"$out"   && pass "live gh FAILURE: reconcile dies loudly instead of promoting blindly (fail-closed)"   || fail "live gh failure was swallowed (rc=$rc): $out"
+[ "$rc" -eq 6 ] && grep -q "refusing to guess issue state" <<<"$out"   && pass "live gh FAILURE: reconcile dies loudly instead of promoting blindly (fail-closed)"   || fail "live gh failure was swallowed (rc=$rc): $out"
 [ -f "$REPO/PROJECT/2-WORKING/GH-3001-OPEN.md" ] && [ ! -f "$REPO/PROJECT/3-COMPLETED/GH-3001-OPEN.md" ]   && pass "live gh FAILURE: no mis-promotion occurred" || fail "live gh failure caused mis-promotion"
 
 # ── GH-474: RELEASES-PREVIEW.html is adopted-by-presence in the reconciler too ────────────────
@@ -385,6 +422,72 @@ out="$(PATH="$REPO/bin:$PATH" python3 "$REPO/utils/py/wave_reconcile.py" --root 
 grep -q "regenerated" "$REPO/RELEASES-PREVIEW.html" \
   && pass "GH-474: an ADOPTED RELEASES-PREVIEW.html is still refreshed (gate is not a mute button)" \
   || fail "GH-474: adopted preview was not refreshed (rc=$rc): $out"
+
+
+# GH-1716: exercise live issue lookup in discovery and in each landing path.
+git -C "$REPO" remote add origin https://github.com/HiQS-Labs/XYZ-forge.git
+missing_doc="$REPO/PROJECT/2-WORKING/GH-3003-MISSING.md"
+cat > "$missing_doc" <<DOCEOF
+---
+gh_issue: 3003
+title: GH-3003
+status: In Progress
+created: $TODAY
+updated: $TODAY
+---
+
+# GH-3003
+DOCEOF
+printf '\n### In progress\n- **GH-3003 · Missing issue** 🚧 **active %s** → [GH-3003-MISSING.md](PROJECT/2-WORKING/GH-3003-MISSING.md) · [#3003](https://github.com/HiQS-Labs/XYZ-forge/issues/3003)\n' "$TODAY" >> "$REPO/ROADMAP.md"
+git -C "$REPO" add -A && git -C "$REPO" commit -qm "fixture: missing issue with active artifacts"
+cp "$missing_doc" "$WORK/missing-doc.before"
+cp "$REPO/ROADMAP.md" "$WORK/roadmap.before"
+
+for scenario in deleted:4002 missing:4003 deleted:4004; do
+  pr="${scenario#*:}"
+  case "$pr" in
+    4002) args=(--pr 4002 4005 --catch-up) ;;
+    4004) args=(--pr 4004 --force-promote) ;;
+    *) args=(--pr "$pr" --catch-up) ;;
+  esac
+  out="$(GH_MOCK_MISSING="${scenario%:*}" PATH="$REPO/bin:$PATH" python3 "$RECONCILE_PY" --root "$REPO" --skip-pull "${args[@]}" 2>&1)"; rc=$?
+  if [ "$rc" -eq 0 ] && grep -Fq "Processing PR #$pr" <<<"$out" \
+      && grep -Fq "Issue #3003 is missing on GitHub" <<<"$out" \
+      && ! grep -q '^wave-reconcile: SKIPPED ' <<<"$out"; then
+    pass "GH-1716 $scenario: continues the landing with ordinary missing-issue diagnostics"
+  else
+    fail "GH-1716 $scenario: expected successful reconciliation (rc=$rc): $out"
+  fi
+  if cmp -s "$missing_doc" "$WORK/missing-doc.before" \
+      && cmp -s "$REPO/ROADMAP.md" "$WORK/roadmap.before" \
+      && [ ! -f "$REPO/PROJECT/3-COMPLETED/GH-3003-MISSING.md" ]; then
+    pass "GH-1716 $scenario: keeps missing issue doc, merge evidence and roadmap intact"
+  else
+    fail "GH-1716 $scenario: missing issue artifacts changed"
+  fi
+  if [ "$pr" = 4002 ]; then
+    open_doc="$REPO/PROJECT/2-WORKING/GH-3001-OPEN.md"
+    if [ -f "$open_doc" ] && grep -Fq 'PR #4005 merged' "$open_doc" \
+        && [ ! -f "$REPO/PROJECT/3-COMPLETED/GH-3001-OPEN.md" ]; then
+      pass "GH-1716: the next landing's OPEN closer receives merge evidence and stays active"
+    else
+      fail "GH-1716: OPEN closer was promoted or missed merge evidence"
+    fi
+    git -C "$REPO" add -A && git -C "$REPO" commit -qm "fixture: retain OPEN closer evidence" \
+      || [ -z "$(git -C "$REPO" status --porcelain)" ]
+  fi
+done
+
+for scenario in auth network transferred blocked rest-network; do
+  out="$(GH_MOCK_MISSING="$scenario" PATH="$REPO/bin:$PATH" python3 "$RECONCILE_PY" --root "$REPO" --pr 4004 --catch-up --skip-pull 2>&1)"; rc=$?
+  if [ "$rc" -eq 6 ] && grep -Fq 'refusing to guess issue state' <<<"$out" \
+      && cmp -s "$missing_doc" "$WORK/missing-doc.before" \
+      && cmp -s "$REPO/ROADMAP.md" "$WORK/roadmap.before"; then
+    pass "GH-1716 $scenario: exits 6 with state untouched"
+  else
+    fail "GH-1716 $scenario: expected fail-closed exit 6 (rc=$rc): $out"
+  fi
+done
 
 echo "  gh202-wave-reconcile-issue-state: $PASS pass, $FAIL fail"
 [ "$FAIL" -eq 0 ] || exit 1
