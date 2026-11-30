@@ -1261,6 +1261,7 @@ def driver_lock_path(root):
 class DriverLockBusy(Exception):
     """A live owner, unknown owner or in-progress transition prevented admission."""
 
+
 class DriverLockUnknownOwner(DriverLockBusy):
     """Conservative admission could not verify an existing marker's PID."""
 
