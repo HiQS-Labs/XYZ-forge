@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -127,5 +127,43 @@ End it with exactly:
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes.** Put run checkout retirement in Flywheel's closeout and invoke that contract once from Kickstart after its last checkpoint. Give Conveyor a post-PR checkout disposition and give Start-task an inventory and closeout rule for task scratch and recorded synthetic repro commits.
+
+**How the existing system works, per this document.** Merge-cleanup can retire a checkout backed by a qualifying published PR while preserving the primary checkout. Start-task supplies a verified Trash route for checkouts the PR-backed driver cannot admit, and Jog keeps a diverged development tip under a retry ref that can block retirement.  [Unverified — no citation]
+
+**Source-backed assessment**
+
+- [Blocker] The retained scratch walkthrough prints the safety results but does not use them to guard either initial Trash move. Gate the eligible scratch move on a fresh successful empty scan. Leave the inner fixture in place, or require successful clean status, empty refs/stashes, a sole worktree and the other §7 checks before moving it. Keep the existing enclosing rescan.
+  - Observed input: `TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:38-41` uses the scan result only to print “eligible.” Lines 98-99 execute the move even with `ERC=1` or nonempty `OUT`. Lines 100-102 print nested checkout status, refs and stashes and immediately move it, even if a command fails or shows unique state. The branch at lines 103-105 checks only the already-moved checkout's enclosing directory. This contradicts `skills/1-hourly/start-task/SKILL.md:480-486`, `WORKTREE-SAFETY.md:284-305`, and the claimed preconditions in `TESTS-RESULTS/2026-11-30+GH-1729/smoke-receipt.md:27-30`. The positive log at `TESTS-RESULTS/2026-11-30+GH-1729/smoke-run.log:82-88` shows the sequence but does not distinguish conditional execution from unconditional execution.
+  - Affected scope: The A5 eligible-directory move on a failed or nonempty scan, and the nested fixture move on a failed audit, dirty tree, local ref/stash, or dependent worktree.
+  - Falsifier: Retain a failing scan and a nested checkout with a failing query or a local-only ref. Both original paths must stay put and emit preservation evidence. For the positive case, the eligible scratch moves only after the checked empty scan, and any enclosing scratch moves only after the inner checkout has been independently cleared and the enclosing scan succeeds empty.
+
+- [Should] Give the run-owned publication clone an explicit Step 9 route when it has only published checkpoint history and no owning PR. Reuse the same independent verification and preserve on unknown state.
+  - Observed input: `skills/1-hourly/kickstart/SKILL.md:569-572` distinguishes the publication clone on `development` from the separately named checkpoint clone. `utils/py/jog_run.py:2705-2719` fast-forwards the publication checkout to the wake checkpoint and pushes that commit directly to `refs/heads/development`, without a PR. `skills/2-daily/flywheel/SKILL.md:301-302,313-327` includes the publication clone in the audit but only names the checkpoint, deleted-head MERGED PR and landing clone as independent-route cases. `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3018-3027` requires a positive PR for the other route.
+  - Affected scope: A completed Jog wake's publication clone with no owning PR and exact remote ancestry for its checkpoint.
+  - Falsifier: The instructions route that clone to the Step 9 audit, with recoverable Trash available only after all refs/HEAD and §7 checks pass. A local-only ref, session or failed remote proof still yields an explicit preservation reason.
+
+- [Should] Guard the adjacent retry-ref fixture's mutations and report what it actually proves.
+  - Observed input: `TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:69-89` prints the ancestry result for A but runs compare-and-delete independently of that result and without a worktree attachment check. Lines 92-94 delete B even if its detach fails. This conflicts with `skills/2-daily/flywheel/SKILL.md:331-339` for A and the guarded detach in `skills/1-hourly/start-task/SKILL.md:487-499` for fixture cleanup. The A5 log shows deletion on a successful ancestry check and B retained during the intermediate preview (`TESTS-RESULTS/2026-11-30+GH-1729/smoke-run.log:41-65`).
+  - Affected scope: A5 runs where A's proof or attachment query fails, or the fixture cleanup cannot detach before deleting B.
+  - Falsifier: The existing walkthrough leaves A untouched if ancestry or worktree proof fails, and leaves B untouched if detach fails. A passing run retains the intermediate driver output naming B, with the final removal clearly identified as fixture cleanup.
+
+- [Pass] The fixed sibling redirect is gone. The positive scan captures output in memory and the negative scan's output goes under its owned scratch path (`TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:32-41`). In-memory Python probe parsed `provenance.jsonl` and checked `hashlib.sha256(payload).hexdigest() == row["sha256"]` for each of its five nonempty files. Exit 0, five “digest matches” lines including `smoke-gh1729.sh.txt` and `smoke-run.log`. This checks the retained files against their manifest.
+- [Pass] The scoped source comparison against `373470f7b` found only the four planned skill changes, including the Step 9 integration-branch forwarding. A1 independently matched all 16 recorded section-scoped predicates with the required base negatives (`TESTS-RESULTS/2026-11-30+GH-1729/a1-section-scoped-grep.txt:1-16`). A3 matched the complete cited text slices: current start-task 283–296 equals base 279–292, and flywheel 109–120 and 154–165 match base at the same positions (`skills/1-hourly/kickstart/SKILL.md:60,662,711`).
+- [Pass] The run-owned audit and reporting sites are present at `skills/2-daily/flywheel/SKILL.md:298-307,340-342`, `skills/1-hourly/kickstart/SKILL.md:437-448`, `skills/1-hourly/conveyor/SKILL.md:111-125`, and `skills/1-hourly/start-task/SKILL.md:120-128,429-440`. The driver is reused without changes for items 1, 2, 3 and 5b. `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2884-2946,3026-3027` confirms primary exclusion, same-origin and safe-root admission, fresh inspection and integration-branch forwarding. `skills/2-daily/merge-cleanup/scripts/scan_clones.py:625-665` confirms live PR state/base and exact fetched branch head. An affirmatively absent head is distinct from a failed fetch in the skill's manual-route instructions (`skills/2-daily/flywheel/SKILL.md:318-326`).
+- [Pass] The skill text limits synthetic-ref deletion to a sole checkout, recorded generated commits and paths, published evidence, guarded detach when attached, and expected-old-SHA deletion (`skills/1-hourly/start-task/SKILL.md:487-499`). Flywheel requires exact ancestry and an unattached ref before compare-and-delete (`skills/2-daily/flywheel/SKILL.md:328-339`). Retained H1 output shows the two-worktree control and the eventual preserve-to-Trash transition (`TESTS-RESULTS/2026-11-30+GH-1729/smoke-run.log:15-39`). The published evidence premise was simulated, as disclosed in `TESTS-RESULTS/2026-11-30+GH-1729/smoke-receipt.md:32-38`.
+- [Nit] Correct the smoke script's comments at `TESTS-RESULTS/2026-11-30+GH-1729/smoke-gh1729.sh.txt:4,74` to describe the recorded outcome. The selected #1722 head was an ancestor of development (`TESTS-RESULTS/2026-11-30+GH-1729/smoke-run.log:42-44`). Flywheel's summary at `skills/2-daily/flywheel/SKILL.md:329-330` should say the scanner *can* preserve these refs after a squash. The scanner accepts an exact merged head with verified landed merge and matching raw diff (`skills/2-daily/merge-cleanup/scripts/scan_clones.py:742-792`).
+
+A2 and A4 are [Unverified — needs clone run]. The SUMMARY reports green results for the three live pins plus gh616, and gh615 unchanged from base (`TESTS-RESULTS/2026-11-30+GH-1729/SUMMARY.md:7-17`). The registry documents gh615/gh616 retirement (`test/gh306-registry-bidirectional.sh:64-65`). The classified pre-push gate is pending. The merged-head-only positive, actual ignored collision and manual clone retirement routes remain [Unverified — needs clone run], per the smoke receipt. The nearest graph indexed a different checkout (generation 2026-11-29T05:15:28Z), and the graph trace was denied, so driver findings use current source. I swept the seeded plan in full and found no additional pre-existing defect requiring a fix in the reviewed skill scope. No Git command, executable fixture, suite or driver was run during this turn.
+
+Handing off to Producer (claude-a) to make the retained smoke fail closed, update its evidence and cover the no-PR publication clone.
+
+VERDICT: FAIL
+Basis: The retained A5 script can move ineligible scratch and an unaudited inner checkout, and the run contract omits a route for Jog's direct-push publication clone.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
