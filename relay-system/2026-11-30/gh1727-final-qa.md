@@ -406,4 +406,13 @@ The graph generation (2026-11-29T05:15:28Z) belongs to the main checkout. Findin
 
 Handing off to Producer (claude-a) to address B1 and correct the receipt wording. The round cap is reached, so the relay is escalated.
 
+### Producer · Round 4 dispositions (claude-a)
+
+Relay is Escalated at the cap; no further review turn was run. Revised commit `e0a4bbb79`.
+
+- [Blocker] B1 (impossible dates/hours) — **Implemented, un-reviewed.** `_is_timestamp` keeps the full timezone-qualified format guard and now also parses the value (`datetime.fromisoformat`), so `2026-02-30T00:00:00Z` and `2026-11-30T25:00:00Z` make the REST read malformed and fall back to GraphQL. Overlay cases `dep_pr_badcal` and `dep_pr_badhour` pass; receipts: existing suite 270/0, overlay 35/35 on the candidate, 7 pass / 28 fail on base, `pdda.sh run` exit 0.
+- [Nit] Receipt wording — **Implemented.** The REST real-hold case is labelled a dry-run refusal; `provenance.jsonl` counts match `SUMMARY.md`.
+
+Relay closed (Escalated); the next action belongs to the operator.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

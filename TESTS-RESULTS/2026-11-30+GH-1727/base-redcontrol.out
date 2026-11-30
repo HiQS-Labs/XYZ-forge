@@ -160,7 +160,7 @@ Traceback (most recent call last):
 AssertionError: deferral break not present (base commit)
   FAIL: GH-1727 M2 red control not applicable: mutation anchor absent (base commit)
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
-  FAIL: GH-1727 M3 rc=0 rows=901|parked|0|-|hold-check-unavailable: live issue lookup failed;902|pending|0|-|;: jog: execution clone aligned at f233341da2e45d1e7f6e88e1bf7089fd3ce1e199; other branches and untracked files retained
+  FAIL: GH-1727 M3 rc=0 rows=901|parked|0|-|hold-check-unavailable: live issue lookup failed;902|pending|0|-|;: jog: execution clone aligned at bae6ac758a68f1c163f73638153776f5290a0835; other branches and untracked files retained
 jog: retry-build GH-901 → parked — hold-check-unavailable: live issue lookup failed
   FAIL: GH-1727 M3 call counts rest=0 gql=1
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
@@ -228,6 +228,16 @@ jog: [dry-run] not verified: live provider capacity, gate environment/services, 
 jog: [dry-run] would process 1 pending item(s):
   1. GH-901 (builder=codex, auto_merge=False)
      hold: issue after #42
+  FAIL: GH-1727 dep_pr_badcal case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
+jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold: issue after #42
+  FAIL: GH-1727 dep_pr_badhour case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
+jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-901 (builder=codex, auto_merge=False)
+     hold: issue after #42
   FAIL: GH-1727 bad-merge case rc=2: jog: [dry-run] simulating queue execution (root: <tmp>)
 jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
 jog: [dry-run] would process 1 pending item(s):
@@ -248,7 +258,7 @@ jog: GH-902 not started: hold: issue label status:held; parking item.
 jog: queue complete (0 pending tasks).
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   FAIL: GH-1727 M5 rc=0: jog: GH-901 not started: hold-check-unavailable: live issue lookup failed; parking item.
-jog: published primary checkpoint c99b16981277f3af04691770a90d01c36385242a
+jog: published primary checkpoint 49084976f590d40714f20333527e545a914b3b9d
   FAIL: GH-1727 M5 close-out: phase=published row=parked|hold-check-unavailable: live issue lookup failed|0
   FAIL: GH-1727 M6 rc=2: jog: checkpoint held: git fetch origin development failed: fatal: '<tmp>' does not appear to be a git repository
 fatal: Could not read from remote repository.
@@ -259,7 +269,7 @@ jog: queue complete (0 pending tasks).
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   FAIL: GH-1727 M7 rc=0 files=[releases.db releases.sql ]: jog: reconciled orphan lease(s) for: GH-901
 jog: GH-901 not started: hold-check-unavailable: live issue lookup failed; parking item.
-jog: published primary checkpoint 8068efaeb9038e266c3ffb26e918d33e5e22a937
+jog: published primary checkpoint 026dd3201232be31d2e24825e0f45117952682db
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: G11 unresolvable prepared_commit refuses before the lease
@@ -385,5 +395,5 @@ jog: published primary checkpoint 8068efaeb9038e266c3ffb26e918d33e5e22a937
   PASS: P2 jog never invokes the tick binary or writes executor attempt state (Marathon keeps executor attempts and Tick tokens; Jog writes only GH-1653 publication rows through gate_receipt)
   PASS: P3 jog never cuts lane branches (branch identity is Marathon's)
   PASS: seed fixture byte-unchanged after the full suite (final check) (containment)
-  gh280-jog-marathon-adapter: 285 pass, 26 fail
+  gh280-jog-marathon-adapter: 285 pass, 28 fail
 rc=1

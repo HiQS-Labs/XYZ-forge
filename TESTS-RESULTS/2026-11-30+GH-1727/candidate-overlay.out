@@ -151,7 +151,7 @@
   PASS: GH-1727 M1 plain run: exit 2, named stop, reset time (earliest exhausted window)
   PASS: GH-1727 M1 both rows and their lease/attempt fields unchanged, no execution, zero lookups for row 902 (901|pending|0|-|;902|pending|0|-|;)
   PASS: GH-1727 M1 exactly one REST, one GraphQL and one rate_limit call (no spin)
-  PASS: GH-1727 M2 red control: the continue-mutation re-looks-up the same first row (51 GraphQL calls in 8s), never row 902
+  PASS: GH-1727 M2 red control: the continue-mutation re-looks-up the same first row (91 GraphQL calls in 8s), never row 902
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
   PASS: GH-1727 M3 retry-build: exit 2, distinct message, row untouched
   PASS: GH-1727 M3 retry-build tried each endpoint once (its bound)
@@ -165,15 +165,17 @@
   PASS: GH-1727 unknown failure stays fail-closed (hold-check-unavailable)
   PASS: GH-1727 REST body:null is accepted (no GraphQL fallback, no 'incomplete')
   PASS: GH-1727 REST payload without a body key is malformed: GraphQL answers
-  PASS: GH-1727 real hold read over REST still parks as before (exact string)
+  PASS: GH-1727 dry run: a real hold read over REST prints the exact hold refusal
   PASS: GH-1727 dry run: rate-limited after-#42 lookup is reported as a deferral (not a fabricated open reference)
   PASS: GH-1727 dry run: known hold survives, labelled issue prints a hold refusal with zero #42 lookups
   PASS: GH-1727 #42 closed issue (html_url /issues/) resolves: hold check admits
   PASS: GH-1727 #42 closed-unmerged PR (API url has /issues/, html_url /pull/) stays open: holds
   PASS: GH-1727 closed-unmerged PR in a repo named 'issues' (html_url .../issues/pull/42) stays open: exact route check, not a substring
   PASS: GH-1727 malformed merged_at ("not-a-timestamp") is not MERGED: REST read rejected, GraphQL fallback consulted
-  PASS: GH-1727 malformed merged_at (dep_pr_baddate: date-only / no timezone) is not MERGED: GraphQL fallback consulted
-  PASS: GH-1727 malformed merged_at (dep_pr_badnotz: date-only / no timezone) is not MERGED: GraphQL fallback consulted
+  PASS: GH-1727 malformed merged_at (dep_pr_baddate: date-only, no timezone, impossible date or hour) is not MERGED: GraphQL fallback consulted
+  PASS: GH-1727 malformed merged_at (dep_pr_badnotz: date-only, no timezone, impossible date or hour) is not MERGED: GraphQL fallback consulted
+  PASS: GH-1727 malformed merged_at (dep_pr_badcal: date-only, no timezone, impossible date or hour) is not MERGED: GraphQL fallback consulted
+  PASS: GH-1727 malformed merged_at (dep_pr_badhour: date-only, no timezone, impossible date or hour) is not MERGED: GraphQL fallback consulted
   PASS: GH-1727 malformed merged_at (true) is not MERGED: REST read rejected, GraphQL fallback consulted
   PASS: GH-1727 #42 merged PR (pull_request.merged_at) resolves
   PASS: seed fixture byte-unchanged after the section that just ran (cleanup boundary) (containment)
@@ -311,5 +313,5 @@
   PASS: P2 jog never invokes the tick binary or writes executor attempt state (Marathon keeps executor attempts and Tick tokens; Jog writes only GH-1653 publication rows through gate_receipt)
   PASS: P3 jog never cuts lane branches (branch identity is Marathon's)
   PASS: seed fixture byte-unchanged after the full suite (final check) (containment)
-  gh280-jog-marathon-adapter: 311 pass, 0 fail
+  gh280-jog-marathon-adapter: 313 pass, 0 fail
 rc=0
