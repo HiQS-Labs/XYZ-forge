@@ -358,6 +358,19 @@ At start (nothing has run yet):
 - `checkpoint requires a local origin/development ref`
 - `checkpoint refuses unpublished local commits`
 
+At admission (before a task's lease; GH-1727):
+
+- `hold check deferred:` (GitHub's quota, a timeout or the network stopped the live hold lookup for the
+  next task or for an `after #N` reference, so no hold decision was possible). The deferred task is
+  untouched: no park, no lease, no attempt, and its row stays `pending`. Earlier owned work in the same
+  wake still publishes, and a publication stop prints first and wins. The reset time is shown when GitHub
+  gave one. **Re-run the same wake** after that time, or, when none is shown, once the cause clears and
+  still inside the original `--supervise-until` deadline; there is no automatic redispatch. Real holds
+  (`status:held`, `HELD:`, `Blocked by`) still park. Without `--checkpoint-root` the line is
+  `jog: held: hold check deferred: ...`. `jog retry-build` prints
+  `jog: retry-build GH-N not started — hold-check-deferred: ...` and exits 2 after one attempt; retrying
+  it stays an explicit operator decision.
+
 At publication:
 
 - `development changed the same Jog queue row(s) as this wake` (a real overlap; the rows are named)

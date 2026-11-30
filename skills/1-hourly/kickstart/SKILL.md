@@ -715,6 +715,10 @@ it will push, in ONE shell command:
    command recovers and publishes it first, and a committed journal refuses new ledger edits; an already-expired deadline refuses
    before any work starts (JS:44; JR:2582-2609, 2636-2641, 3142-3150, 3254-3275). A supervised re-invocation can start ordinary
    dispatch right after recovery, so keep it inside the remaining authorized budget; never extend or reset the deadline.
+   A wake that ends with `jog: checkpoint held: hold check deferred: ...` (exit 2) was stopped by GitHub's quota or a transient
+   lookup failure before the next task's lease (GH-1727). The row is still `pending`, not parked, and nothing needs `retry`.
+   Re-invoke the same wake after the printed reset time, or once the cause clears when none is shown, inside the same deadline;
+   do not loop a redispatch.
 4. **Resolve the recorded dispatch before choosing another build.** The supervised wake can recover a valid
    approved result for the recorded target without a new builder turn. It parks an interrupted dispatch
    with a missing or invalid result, even if `retry` or `bump` put that row back in the queue.
@@ -728,7 +732,8 @@ it will push, in ONE shell command:
    in the same lane.
    Follow the Jog crash-leftover rules. If changing clones would lose lane-attempt accounting, hold.
    Standalone `retry-build` has no `--supervise-until`; if the host cannot enforce the remaining authorized
-   time, hold. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
+   time, hold. It tries the hold lookup once: `jog: retry-build GH-N not started — hold-check-deferred: ...` (exit 2) means a
+   quota or transient failure, with the row untouched; run it again only as a new operator decision. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
 5. **A killed landing** follows the Killed-Landing Self-Recovery Protocol (KS-08, section 4); never retry an unknown outcome.
 
 ### Known limitations (do not rely on them; each has an avoidance)
