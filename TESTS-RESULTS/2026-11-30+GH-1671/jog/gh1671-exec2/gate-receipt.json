@@ -1,0 +1,20 @@
+{
+  "sha": "f04da0bdd54c99930daa850435ead3d2c8881759",
+  "gate": "bash test/gh280-jog-marathon-adapter.sh",
+  "mode": "marathon",
+  "exit_code": 0,
+  "passed": null,
+  "total": null,
+  "duration_s": null,
+  "timestamp": "2026-11-30T17:05:30.927951+00:00",
+  "host": "Darwin 24.6.0",
+  "attempt": {
+    "attestation": "/Users/noelsaw/flywheel-runD2-clones/exec/.git/relay-attest/MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2.json",
+    "id": "8598ba56e3b94fa2a676651f8efa72b1",
+    "kind": "lane",
+    "record": "/Users/noelsaw/flywheel-runD2-clones/exec/.tick/attempt-history/gh-1671-jog-supervisor-lock-uxz44ldr/attempts",
+    "archived": true,
+    "sha": "f04da0bdd54c99930daa850435ead3d2c8881759",
+    "state": "active"
+  }
+}

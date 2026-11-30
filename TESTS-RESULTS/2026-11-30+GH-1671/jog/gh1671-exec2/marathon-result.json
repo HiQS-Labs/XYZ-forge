@@ -1,0 +1,52 @@
+{
+  "schema": "marathon-drive/result@1",
+  "execution_id": "gh1671-exec2",
+  "generated_at": "2026-11-30T17:05:31Z",
+  "outcome": "approved",
+  "reason": "approved, gate passed",
+  "exit_code": 0,
+  "approval_preserved": false,
+  "issue": "1671",
+  "phase": "gh-1671-jog-supervisor-lock",
+  "lane": "gh-1671-jog-supervisor-lock",
+  "token": "MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2",
+  "attempt": {
+    "count": 2,
+    "max": 2
+  },
+  "builder": "claude",
+  "reviewer": "agy",
+  "target_repo": {
+    "path": "/Users/noelsaw/flywheel-runD2-clones/exec",
+    "origin_url": "https://github.com/HiQS-Labs/XYZ-forge.git"
+  },
+  "base_branch": null,
+  "head_branch": "marathon/gh-1671-jog-supervisor-lock-2026-11-29",
+  "head_sha": "f04da0bdd54c99930daa850435ead3d2c8881759",
+  "reviewed_candidate": "f04da0bdd54c99930daa850435ead3d2c8881759",
+  "reviewed_head": "591710ab22537661a05ff305a9692d067f36b856",
+  "added_sha256": "5682c9acd45f74fb68218bdb9ce58021fab12d357cf3d83d49f8d9ade2cefacb",
+  "attest_path": "/Users/noelsaw/flywheel-runD2-clones/exec/.git/relay-attest/MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2.json",
+  "branch_redirect": false,
+  "gate": {
+    "cmd": "bash test/gh280-jog-marathon-adapter.sh",
+    "result": "green",
+    "exit": 0,
+    "receipt_path": "/Users/noelsaw/flywheel-runD2-clones/exec/.xyz/receipts/f04da0bdd54c99930daa850435ead3d2c8881759.json"
+  },
+  "acceptance": {
+    "checked": false,
+    "unmet_count": 0
+  },
+  "pr": {
+    "number": null,
+    "url": null,
+    "state": null
+  },
+  "pr_note": null,
+  "relay_status": "Approved",
+  "timestamps": {
+    "started_at": "2026-11-30T16:46:03Z",
+    "finished_at": "2026-11-30T17:05:31Z"
+  }
+}

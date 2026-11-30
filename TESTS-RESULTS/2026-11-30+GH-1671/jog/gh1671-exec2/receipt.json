@@ -1,0 +1,16 @@
+{
+  "schema": "jog/receipt-bundle@1",
+  "issue": 1671,
+  "execution_id": "gh1671-exec2",
+  "repository": "xyz.primary.repo-7640ec7706729605e696547d",
+  "base_branch": "development",
+  "head_branch": "marathon/gh-1671-jog-supervisor-lock-2026-11-29",
+  "pr_number": null,
+  "result": "marathon-result.json",
+  "gate_receipt": "gate-receipt.json",
+  "files": {
+    "marathon-result.json": "f5cdf1782b1476135cc233342eac9e6ec65937baa0b42862977d1e0dc9d58a5a",
+    "gate-receipt.json": "9290ed8e431918785549384d73306d144a41218a7158a56b6081382a91d2fc3b",
+    "provenance.jsonl": "8937b40abe8e165e8a4f7a9be436b1c14d46cbaf95c1766c19f149ea8732e1b9"
+  }
+}
