@@ -323,11 +323,14 @@ child's own closeout, because the pinned landing clone must stay usable until KS
   A checkout that qualifies, and the landing clone itself, take the independent verified-Trash path in
   [start-task Step 9](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md),
   and a checkpoint clone qualifies only when `git ls-remote origin refs/heads/<its branch>` equals its HEAD
-  and every other ref and HEAD passes that path's proof. Retire the landing clone last, and only when no
+  and every other ref and HEAD passes that path's proof. The publication clone has no PR either, because Jog
+  pushes its wake checkpoint straight to `development`: it qualifies only when its HEAD and every local ref are
+  ancestors of freshly fetched `origin/development`, with the same §7 checks; a local-only ref, a live
+  session or a failed remote query preserves it with the reason. Retire the landing clone last, and only when no
   pending batch/QA record or hold still needs its `.tick/` state.
 - **Superseded `jog-preserved-*` retry refs.** Jog's execution-clone alignment (`_jog_align_target`)
   renames a diverged local `development` to `jog-preserved-development-<sha>`, and cleanup then reports
-  `PRESERVE_UNPUSHED` when its commits are not on `origin/development` (a squash merge, for one). In a
+  `PRESERVE_UNPUSHED` when the scanner cannot prove its commits landed (a squash merge, for one). In a
   run-owned execution clone, delete such a ref only when all hold: no Jog lock or run owns the clone; the ref
   is not checked out in any worktree of the clone (`git worktree list --porcelain`); every PR its work belongs
   to reads MERGED live with its merge on freshly fetched `origin/development`; and the ref's tip is an

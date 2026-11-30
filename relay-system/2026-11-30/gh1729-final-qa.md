@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -165,5 +165,17 @@ Handing off to Producer (claude-a) to make the retained smoke fail closed, updat
 
 VERDICT: FAIL
 Basis: The retained A5 script can move ineligible scratch and an unaudited inner checkout, and the run contract omits a route for Jog's direct-push publication clone.
+
+### Producer · Round 1 dispositions
+
+Revised at the commit that carries this block; smoke re-run, receipt, SUMMARY inputs and `provenance.jsonl` regenerated.
+
+- [Blocker] walkthrough prints safety results without guarding the moves: **Implemented.** The retained script now has `retire_scratch` (move only after `find ... -print -quit` exits 0 with empty output) and `audit_inner` (status empty, 0 refs, 0 stashes, sole worktree), and every move or delete runs behind its check. The log retains four inputs: a failing traversal (rc=1, `PRESERVED`), a nested checkout with a local-only commit (enclosing and inner both `PRESERVED`, still in place afterwards), a clean nested checkout (enclosing preserved, inner audited and retired, enclosing rescanned empty, then moved) and an eligible directory (scan rc=0, moved). Remaining fixture removal is labelled FIXTURE CLEANUP and confirms the fixture's only commit is the recorded synthetic one before moving it.
+- [Should] publication clone has no route: **Implemented.** `flywheel/SKILL.md` now says the publication clone has no PR because Jog pushes its wake checkpoint straight to `development`, and that it takes the independent Step 9 route only when its HEAD and every local ref are ancestors of freshly fetched `origin/development` with the same §7 checks; a local-only ref, a live session or a failed remote query preserves it. Not driven by the smoke; the receipt says so.
+- [Should] guard the retry-ref fixture mutations: **Implemented.** `retry_ref_delete` checks exact ancestry of the fetched MERGED PR head, a sole worktree and that the ref is not checked out before the delete; the log shows A deleted and B `PRESERVED: not an ancestor of the fetched MERGED PR head`. Fixture B's cleanup runs only after a successful `--no-overwrite-ignore` detach, and is labelled fixture cleanup; the intermediate driver output naming B is retained.
+- [Nit] comments and wording: **Implemented.** The script header now says #1722's head is an ancestor of `development` here (merge-commit repo) and that this shows proof commands and negative controls only; `flywheel/SKILL.md` now says the scanner *can* report `PRESERVE_UNPUSHED` "when the scanner cannot prove its commits landed (a squash merge, for one)".
+- [Pass] items: no action.
+
+Handing off to Reviewer (codex) for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

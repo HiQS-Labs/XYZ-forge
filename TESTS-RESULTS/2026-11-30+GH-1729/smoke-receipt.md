@@ -20,20 +20,21 @@ The post-publication retirement of this task's own checkouts is separate follow-
 
 | Observation | Result |
 |---|---|
-| Ref A at merged PR #1722's fetched head | `merge-base --is-ancestor` yes; already in `origin/development` history, so the driver did not count it |
+| Ref A at merged PR #1722's fetched head | exact-ancestry rule passed (ancestor of the fetched MERGED PR head, sole worktree, not checked out) → compare-and-delete; it was already in `origin/development` history (merge-commit repo), so the driver had not counted it |
 | Ref B: whitespace-only variant of that head (a retry the rule must not delete) | not an ancestor of the merged PR head nor of `origin/development`; `git cherry` printed `+`; preview `PRESERVE_UNPUSHED` naming B, rc=1 |
-| Compare-and-delete of A only | rc=0; preview still `PRESERVE_UNPUSHED` naming only B, rc=1 (unproven work stays preserved) |
-| B was this smoke's own manifest-recorded fixture: removed by compare-and-delete after `--no-overwrite-ignore` detach | preview `SAFE_REMOVE_CLONE`; `--execute` moved it to Trash, rc=0 |
-| Scratch rule, nested checkout (negative control) | `find <dir> -name .git -print -quit` rc=0 and printed the inner `.git`: the directory is preserved in place; it was still present at the end of the check |
-| Scratch rule, failed traversal (negative control) | `find` on a missing path rc=1: nonzero exit means preserve |
-| Scratch rule, eligible directory | `find` rc=0, printed nothing (captured in memory): moved to Trash only after that scan |
-| Nested fixture cleanup (after the rule checks) | inner checkout audited first (clean, 0 refs, 0 stashes), moved to Trash; the enclosing directory rescanned rc=0, empty; only then moved |
+| Rule applied to B | `PRESERVED ...: not an ancestor of the fetched MERGED PR head`; B untouched; preview still `PRESERVE_UNPUSHED` naming only B, rc=1 |
+| FIXTURE CLEANUP (not the rule): B was this smoke's own recorded fixture; guarded `--no-overwrite-ignore` detach, then delete | preview `SAFE_REMOVE_CLONE`; `--execute` moved it to Trash, rc=0 |
+| Scratch rule (1): traversal fails (missing path) | `find` rc=1 → `PRESERVED ... scan failed`, nothing moved |
+| Scratch rule (2): nested checkout holding a local-only commit | enclosing scan found the inner `.git` → preserved; inner audit `refs=1` → `PRESERVED ... unique or unverified state`; both paths still in place afterwards |
+| Scratch rule (3): nested clean checkout | enclosing preserved; inner audited (clean, 0 refs, 0 stashes, 1 worktree) and moved to Trash; enclosing rescanned rc=0 empty and only then moved |
+| Scratch rule (4): eligible scratch | `find` rc=0, empty → moved to Trash |
 
 ## Limits
 
 - #1706 is not this task's PR, so the "evidence committed at the PR head" precondition is asserted by the fixture design, not observed.
 - The 40 most recent merged PRs on this repo are merge-commit merges (their heads are ancestors of `development`), so no real squash-merged retry ref was available.
   The delete-on-ancestry path is therefore shown by its proof commands and negative controls, not by a driver flip from preserved to retired for a MERGED-PR-only ancestor.
+- The publication-clone route (no PR; HEAD and refs ancestors of fetched `origin/development`) was not driven.
 - The `--no-overwrite-ignore` refusal on an ignored-file collision was not reproduced; it rests on git's documented flag and Jog's own use of it (`utils/py/jog_run.py` `_jog_align_target`).
 - A MERGED PR whose head branch is deleted, the checkpoint clone and the landing clone were not driven; they follow the unchanged start-task Step 9 independent verified-Trash bullet.
 - Nothing here touched the primary working tree, peers, or any path outside the two named helpers and one scratch directory.
