@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-forge/issues/1673
 title: "Reserve the gate attempt for checkpoint publication"
 status: "Proposed (1-INBOX — not yet active)"
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 owner: Kickstart-checkpoint-owner
 doc_type: bugfix
 effort: 2
@@ -26,11 +26,15 @@ goal: "Let a Kickstart checkpoint publish through the installed gate using its o
 
 Prepared against `origin/development` at `b257020386632a82638351bd5fa300d858219b08`. The indexed primary was at `e22fd2374b54af062cfc661f9eaa65d22aa85fba`. Its graph supplied leads, with exact source and test ranges read in the disposable clone. Selection was bounded to three open issues and one read-only research attempt, with a deadline of 21:06:39 UTC on 2026-11-29. Implementation starts with the named subsystem owner after pickup.
 
+### Refresh (2026-11-30)
+
+Jog parked this lane with `stale-evidence` (GH-1664) because `skills/1-hourly/kickstart/SKILL.md` changed after `prepared_commit` `b257020386632a82638351bd5fa300d858219b08`. The edits are in Section 1 (Parent item 2, `--save-inputs` guidance) and Section 6 Step 2 (items 2–4: `--save-inputs` guidance, shifted `build_queue.py` line references and three new `Not queued` classes from GH-1714). Step 5 (the cited booking recipe) is byte-identical (old lines 623–643, now 630–650). The other cited paths (`run_record.py`, `gate_receipt.py`, `rtl.py`, `jog_run.py`, `githooks/pre-push`, `test/lane-attempt-cap.sh`, `test/gh280-jog-marathon-adapter.sh` and both `TESTS-RESULTS/` files) have identical Git blobs at `e8b4670bf0bba6157eebd1bdf2b7da4e38820447`. The refresh updates only the line range, the `SKILL.md` evidence identity and `prepared_commit`. Scope, acceptance and probes are unchanged.
+
 ### Current behavior and boundaries
 
 - `skills/1-hourly/kickstart/scripts/run_record.py:706–713,782–797` routes the CLI to `checkpoint_record`. Lines 519–588 enforce clone confinement and select the actual checkpoint branch. Lines 590–599 stage and commit only the redacted snapshot. Lines 602–609 compare exact remote and local heads, check hook wiring when they differ, then push without a reservation.
 - `githooks/pre-push:90–98` checks admission before route selection. `utils/py/gate_receipt.py:110–187,190–206` validates branch, origin, candidate and context and exposes the canonical manual writer. `utils/py/rtl.py:69–114,149–190` writes consumed attempts under its lock and archives on completion. A retry sees the committed snapshot and existing consumed rows. Post-push accounting errors need truthful status and same-candidate recovery.
-- `utils/py/jog_run.py:1374–1413` is the existing pattern for receipt publication. PR #1672 covers that producer. Kickstart's Step 5 at `skills/1-hourly/kickstart/SKILL.md:623–643` still requires manual booking on the chosen branch in the landing clone for this separate producer.
+- `utils/py/jog_run.py:1374–1413` is the existing pattern for receipt publication. PR #1672 covers that producer. Kickstart's Step 5 at `skills/1-hourly/kickstart/SKILL.md:630–650` still requires manual booking on the chosen branch in the landing clone for this separate producer.
 - GH-1576 retained a real hook refusal with an absent remote ref. The transcript did not capture the wrapper exit status. GH-1543 recorded confinement, redaction, retry and same-head controls. The Day 3 operator log is referenced by #1673. Its private path was unnecessary to establish the source and gate behavior.
 
 ## Acceptance
@@ -51,7 +55,7 @@ Priority 92 and severity 82 reflect confirmed blockage of supervised checkpoint 
 ## Evidence identities
 
 - `skills/1-hourly/kickstart/scripts/run_record.py` · Git blob `d2a786c34caf3a8deb1ac7b152b66893fdee9617` · SHA-256 `479f48cbd83de4ecaa19a0dd6eddf95b1a20476a65b62e5a37cfdad22cbffa37`
-- `skills/1-hourly/kickstart/SKILL.md` · Git blob `fee92c84f92a464b0974d68fb6aad4dabb93dcde` · SHA-256 `9e2f5cb161b1814912a7fce6c358a1e0e7b3b581f73336e0e8947f258df40bab`
+- `skills/1-hourly/kickstart/SKILL.md` · Git blob `fbf8283a08cf474574636b795bb48e8161577199` · SHA-256 `9722bdf08ad1bf258fb95e7a4d23370ee0d39f8545c52b81241f1e1223a0e779`
 - `utils/py/gate_receipt.py` · Git blob `dc08dfea9d78dd527e12a328a226f05a940458cc` · SHA-256 `95bd28add7e2240ae2d1d86071ce88e0d9324fb65fa520ba037d2ea75939114c`
 - `githooks/pre-push` · Git blob `0ebffb81175f1779b9111f6cbd928a6f7da4f50f` · SHA-256 `062ada684bedf828b184b862d22e60e7944221a2622bdc542b4d3dbb801299e6`
 - `test/lane-attempt-cap.sh` · Git blob `0367dfc0ddb34b94337139274ccd1c599718985d` · SHA-256 `146d4b62971033868c412ca171f7542610febb85d6c19256fa01ad1f5944fdc3`
@@ -71,7 +75,7 @@ Ledger selection `rmi-01M8MHVDFZ4APA45KMRJ7DRWYF` · rated **92/82/50/77** · no
     "repo": ".",
     "ref": "development"
   },
-  "prepared_commit": "b257020386632a82638351bd5fa300d858219b08",
+  "prepared_commit": "e8b4670bf0bba6157eebd1bdf2b7da4e38820447",
   "gate": "bash test/gh280-jog-marathon-adapter.sh",
   "fix_probes": [
     {
