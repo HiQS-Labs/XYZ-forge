@@ -2,7 +2,7 @@
 gh_issue: 1726
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1726
 title: "Prune merged-PR merge-cleanup scratch safely (#1578) and stop gh388 rtl-wt test worktree leaks"
-status: "In progress (2-WORKING — plan QA escalated at the 3-round cap; round 4 needs operator approval)"
+status: "In progress (2-WORKING — plan QA Approved in round 4; implemented; final QA, gate and PR next)"
 created: 2026-11-30
 updated: 2026-11-30
 owner: start-task (Part 1 of 2)
@@ -25,15 +25,15 @@ Also closes #1578 (same function, same safety gap).
 
 | What was just completed | What's next |
 |---|---|
-| Fresh clone, intake, recon, both leaks reproduced (red) on `origin/development` e71aacd0d, plan drafted. | Independent plan QA (Codex relay), then implement, focused suites, smoke, final relay QA, gate, ready PR. |
+| Plan QA Approved (round 4, operator-authorized confirmation of the two revised items); implemented; gh436 241 OK, gh388 25/25 with empty outer TMPDIR, 32/32 manual controls (base 5/32). Evidence: `TESTS-RESULTS/2026-11-30+GH-1726/`. | Final relay QA, full gate in a `-gate` clone, ready PR. |
 
 ## Acceptance
 
-- [ ] **Merged fast path.** A retained `merge-cleanup-*` holder's `pr-<N>-<sha8>-*` child is pruned even inside `keep=3` and under the 1 h floor only when ALL hold: N was merged AND reconciled successfully in this process (overlay mode only, never `--standalone`: the landing loop's `reconciled_prs` set, filled at both completion points, or a successful `--reconcile-pr N`); the child's `origin` and the primary's `origin` both pass the strict canonical-GitHub check (`scan_clones.canonical_github_slug`, the anchored regex now inlined in `published_pr_head`, extracted unchanged) and yield the same owner/repo; live `refresh_pr(N)` is `MERGED`, its returned `url` equals `https://github.com/<slug>/pull/<N>` exactly (case-folded), as `published_pr_head` already requires, base == integration branch, its `mergeCommit` is an ancestor of the primary's `origin/<branch>`, and its full `headRefOid` equals the child's full `HEAD` (the folder name only supplies N); the holder passes today's open-handle check; and the child passes the shared `_scratch_keep_reason`. Anything else (unmerged, unreconciled, other repo, lookup failure, stale branch, `verify-*`, `merge-check-*`) gets today's `keep`/age treatment, unchanged.
-- [ ] **#1578 keep (landing clones only).** For `pr-*/repo` landing clones and `verify-*` clones, `_scratch_keep_reason` keeps a clone whose HEAD or any local branch holds a commit reachable from no remote-tracking ref, inside and outside `keep=3`; a git error keeps; a fully published idle clone is still pruned. A `verify-*` clone's local branches get the same probe; its HEAD may be judged published only by a present sibling `pr-*/repo` in the same holder whose remote-tracking refs contain that exact OID's history, otherwise it is kept (also when removed directly, and when it is the holder's only clone). `merge-check-*` clones (whose `origin` is the local primary) keep today's policy. A new landing clone records its fetched PR head as a remote-tracking ref so a fork PR's detached head counts as published; no folder-name evidence anywhere.
-- [ ] Dry run still prunes nothing (GH-1626); `lsof`, dirty/untracked/stash/linked-worktree and tool-shape guards unchanged.
-- [ ] **gh388.** With a dedicated empty outer `TMPDIR`, the suite exits 0 and the outer dir is empty afterwards (no `rtl-wt.*`, `.seedsig`, `claude-turn-shadow.*`, `marathon-adjudicated.*`); red on base, green after; a planted entry of each family makes the leak check fail.
-- [ ] Zero `SKILL.md` edits.
+- [x] **Merged fast path.** A retained `merge-cleanup-*` holder's `pr-<N>-<sha8>-*` child is pruned even inside `keep=3` and under the 1 h floor only when ALL hold: N was merged AND reconciled successfully in this process (overlay mode only, never `--standalone`: the landing loop's `reconciled_prs` set, filled at both completion points, or a successful `--reconcile-pr N`); the child's `origin` and the primary's `origin` both pass the strict canonical-GitHub check (`scan_clones.canonical_github_slug`, the anchored regex now inlined in `published_pr_head`, extracted unchanged) and yield the same owner/repo; live `refresh_pr(N)` is `MERGED`, its returned `url` equals `https://github.com/<slug>/pull/<N>` exactly (case-folded), as `published_pr_head` already requires, base == integration branch, its `mergeCommit` is an ancestor of the primary's `origin/<branch>`, and its full `headRefOid` equals the child's full `HEAD` (the folder name only supplies N); the holder passes today's open-handle check; and the child passes the shared `_scratch_keep_reason`. Anything else (unmerged, unreconciled, other repo, lookup failure, stale branch, `verify-*`, `merge-check-*`) gets today's `keep`/age treatment, unchanged.
+- [x] **#1578 keep (landing clones only).** For `pr-*/repo` landing clones and `verify-*` clones, `_scratch_keep_reason` keeps a clone whose HEAD or any local branch holds a commit reachable from no remote-tracking ref, inside and outside `keep=3`; a git error keeps; a fully published idle clone is still pruned. A `verify-*` clone's local branches get the same probe; its HEAD may be judged published only by a present sibling `pr-*/repo` in the same holder whose remote-tracking refs contain that exact OID's history, otherwise it is kept (also when removed directly, and when it is the holder's only clone). `merge-check-*` clones (whose `origin` is the local primary) keep today's policy. A new landing clone records its fetched PR head as a remote-tracking ref so a fork PR's detached head counts as published; no folder-name evidence anywhere.
+- [x] Dry run still prunes nothing (GH-1626); `lsof`, dirty/untracked/stash/linked-worktree and tool-shape guards unchanged.
+- [x] **gh388.** With a dedicated empty outer `TMPDIR`, the suite exits 0 and the outer dir is empty afterwards (no `rtl-wt.*`, `.seedsig`, `claude-turn-shadow.*`, `marathon-adjudicated.*`); red on base, green after; a planted entry of each family makes the leak check fail.
+- [x] Zero `SKILL.md` edits.
 
 ## Recon note
 

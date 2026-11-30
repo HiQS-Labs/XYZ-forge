@@ -1,0 +1,4 @@
+{"label": "candidate", "scenario": "manual_fixture_gh1726.py (32 controls)", "code_rev": "4cc81eb9c6b83d0acd01bc0ad3b9fe66ecf0e8cd", "base_rev": "e71aacd0d", "result": "32/32 PASS", "log": "fixture-candidate-green.log"}
+{"label": "base-red", "scenario": "manual_fixture_gh1726.py against base scripts", "code_rev": "e71aacd0d", "result": "5/32 PASS (red as designed)", "log": "fixture-base-red.log"}
+{"label": "gh388 leak", "scenario": "gh388_leak_check.sh base then candidate", "code_rev": "4cc81eb9c6b83d0acd01bc0ad3b9fe66ecf0e8cd", "result": "base: suite 25/25, outer dir leaks 5 entries; candidate: suite 25/25, outer dir empty", "log": "gh388-leak-base-red-candidate-green.log"}
+{"label": "gh436", "scenario": "test/gh436-merge-cleanup.sh", "code_rev": "4cc81eb9c6b83d0acd01bc0ad3b9fe66ecf0e8cd", "result": "Ran 241 tests, OK", "log": "gh436-suite.log"}
