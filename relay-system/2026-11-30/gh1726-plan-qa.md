@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -106,5 +106,75 @@ Local developer CLI (merge_cleanup.py) and a bash test suite, XYZ-forge repo. Gr
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**
+
+The plan adds publication checks to the existing scratch-deletion guard and lets proven merged landing children bypass the usual retention count and age floor. It calls that cleanup after landing and explicit reconciliation. It also puts gh388's interrupted-run temporary files under the test's own work directory.
+
+**How the existing system works, per this document**
+
+Landing simulations use disposable clones detached at a PR head and may leave a merge in progress. The current pruner keeps recent holders and checks for open handles, dirty state, stashes, and linked worktrees before deleting older ones. The gh388 test kills real subprocesses that inherit the caller's temp directory, while its exit trap cleans only the test workspace.
+
+**What it's not**
+
+The plan's Non-goals (§59) limits the merge-state bypass to landing children and leaves normal retention policy, `SKILL.md`, and the test registry outside the change.
+
+**Source-backed assessment**
+
+Paths below use `MC` for `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, `SCAN` for its sibling `scan_clones.py`, and `PLAN` for the reviewed artifact. I read the entire plan, the relevant source paths, and the gh388 test. The parent Forge graph did not resolve the requested symbols in this worktree, so citations use the seeded source. The current publication gap is in scope below. No other pre-existing defect surfaced in the reviewed paths.
+
+- [Blocker] Bind each accelerated deletion to its repository and PR snapshot. **Observed input:** PLAN:54 uses PR number N from a machine-wide temp holder (MC:403–419, 2228); the name records only N and eight head digits (MC:1122–1133). A young repo-B `pr-12-…/repo` with published tips and open PR #12 passes the proposed checks if repo A's #12 is merged into A's integration branch. MC:590–603 checks the returned number and infers the queried repo from the cwd. Neither that lookup nor A's merge ancestry says anything about B's child. **Affected scope:** merged fast-path children, including redirected or unreadable origin. **Falsifier:** in one temp root, give two holders the same number and branch across two origins, and stub the merged response for A. A's proven child is removed and B's survives within keep/age. Reuse `same_origin` (SCAN:529–538), bind the GitHub response to that origin by explicit repository or validated PR URL, and require a full verified head match for any PR-head exclusion. A historical head with a different final OID needs independent publication evidence. Cache evidence by repository and PR number.
+
+- [Blocker] A directory name and cached remote refs cannot discharge the #1578 guard as specified. **Observed input:** PLAN:33/53 promises to keep local commits without a remote ref, yet takes an exclusion from a name and uses only local `refs/remotes/*`. MC:1129, 1152–1165 records only a short name and fetches the PR head at creation. MC:2475–2492 and 1172–1183 create a `verify-*` clone at repair R before the push, fetching R from the landing clone. The push happens only in the landing clone (MC:1218). Thus the verify clone still reports R as unpublished under the proposed probe even after a successful push, blocking current clean/exit-3 cleanup at MC:2855–2861. Conversely, a cached tracking ref at R still excludes R after the live branch is rewritten away. **Affected scope:** any removal through the shared guard, including a fork/PR-only detached head or an independently published repair in a verify clone. **Falsifier:** use the same R before push, after push in both clones, and after a remote rewrite that leaves a stale local tracking ref. Expected keep, eligible in both clones, then keep if no remote ref or verified landed PR head retains R. A fully published idle clone also stays eligible. Use bounded, verified publication evidence at deletion and keep on unreadable proof. An exact verified original PR head can be an exclusion for a detached simulation with MERGE_HEAD (which creates no commit). A descendant repair still shows up before publication. Reuse that proof for the verify clone and preserve any independent local branch. Do not exempt a commit solely because its abbreviated object ID appears in a folder name.
+
+- [Blocker] Carry reconciliation success to the fast path. **Observed input:** PLAN:32/34 requires merged **and reconciled**, while PLAN:54 checks merge ancestry alone. MC:2744–2749 advances the remote-tracking branch before MC:2757–2762 can return reconciliation failure, and MC:2865–2866 still enters pruning. MC:2770–2777 and 2852–2854 also distinguish pending batch sync. **Affected scope:** failed or pending reconcile, previously retained holders, and the direct recovery path. **Falsifier:** a same-repo merged PR whose merge is reachable but whose post-merge reconcile returns failure must retain its young child. After successful reconcile and publication, the identical child becomes eligible. Pass a per-PR success fact from existing landing/reconcile state or use durable existing reconciliation evidence for earlier PRs. Keep the fast path closed on missing ancestry, failed lookup, unknown reconciliation, or stale branch evidence. MC:516–518, 590–603 supports the squash-safe ancestry check on the merge OID. A stale tip behind the merge must defer removal; a cached tip after a rewrite cannot prove live reachability. The successful recovery path already refreshes the integration ref (MC:1882–1900, 3230–3238). Place its prune call after successful publication and before the QA-pending return at MC:3251–3255. In the landing path retain the `current=workdir` exclusion, leaving explicit `landed_scratch` release in its existing role (MC:414–416, 2855–2866). Preserve the `not dry_run` pruning guard on both paths. Clarify that unmerged/unknown children get ordinary retention treatment (PLAN:54), since PLAN:32's “untouched” reads as a broader promise.
+
+- [Should] Preserve the holder-level handle guard when switching from whole-holder to child deletion. **Observed input:** PLAN:54 calls the deleter on the child and then removes the empty holder. MC:426 → MC:336–350 → MC:313–315 currently sends the holder to SCAN:465/499–508, which looks only at the supplied subtree and counts its root. A process whose cwd is the holder can therefore escape a child-only check. **Affected scope:** a merged child in a holder occupied at the holder root, even with no second merge-cleanup process. **Falsifier:** the child-only probe would have to report the same holder-cwd process as active, or the implementation must independently preserve the occupied holder and child. Keep the existing process check, real-directory/owner/current filters (MC:399–416), and tool-shape check (MC:361–369) before the new pass. Check holder occupancy as well as child state, keep `verify-*` siblings out of the bypass, and use nonrecursive `rmdir` for an idle empty holder. An unpublished repair under a merged child still goes through the shared guard. **Clone probe:** run the following in a disposable full clone. Exit 1 with the displayed holder/child split reproduces the scope gap. Exit 2 means the probe could not verify.
+
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+  import os, shutil, subprocess, sys, tempfile
+  from pathlib import Path
+  sys.path.insert(0, "skills/2-daily/merge-cleanup/scripts")
+  from scan_clones import inspect_open_handles
+  base = Path("temp").resolve()
+  assert base.parent == Path.cwd().resolve()
+  base.mkdir(exist_ok=True)
+  lsof = shutil.which("lsof")
+  if not lsof:
+      sys.exit(2)
+  os.environ["MERGE_CLEANUP_LSOF_BIN"] = lsof
+  with tempfile.TemporaryDirectory(dir=base) as sandbox:
+      holder = Path(sandbox) / "merge-cleanup-abcdefgh"
+      child = holder / "pr-12-deadbeef-abcdefgh"
+      child.mkdir(parents=True)
+      tempfile.tempdir = sandbox
+      proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], cwd=holder)
+      try:
+          parent, nested = (inspect_open_handles(path) for path in (holder, child))
+          print("holder:", parent["details"], "| child:", nested["details"])
+          if proc.poll() is not None or not parent["verified"] or not nested["verified"] or not parent["active"]:
+              sys.exit(2)
+          sys.exit(0 if nested["active"] else 1)
+      finally:
+          if proc.poll() is None:
+              proc.terminate()
+          proc.wait()
+  PY
+  ```
+
+- [Should] Check all four known leak families and put the red controls in retained manual evidence. **Observed input:** PLAN:36/47 names four observed families while PLAN:56 asserts only `rtl-wt.*` and its sidecar. `test/_setup.sh:60–72` puts `A` under `WORK`, so a sibling scratch root created before `test/gh388-run-log-durability.sh:200–206` leaves Parts A/B alone and is inherited by Parts C/D. `utils/py/relay_drive.py:479–480,1370–1372` enables isolation and launches the turn; `utils/py/claude-turn.py:136,186–187` allocates the shadow directory and calls `utils/py/rtl.py:1096–1102,1156–1158`. `relay-automation/relay-turn-lib.sh:778–789,854–855` uses the sibling TMPDIR directly and roots the sidecar beside the checkout. `relay-automation/marathon.sh:585` allocates the adjudication temp file there too. **Affected scope:** nested temp allocations in the two interrupted paths, including a run that leaks only a shadow or adjudication file. **Falsifier:** in a disposable clone, run the suite with a dedicated empty outer TMPDIR before and after the export; require successful C/D assertions, inspect the entire outer directory after exit, and retain the suite exit and leak-check exit separately. On base the leak check must fail with observed names; after the fix the empty outer dir must pass. A planted entry for each of the four names must also fail the checker. Keep the sibling audit as bounded to the five runs in PLAN:48 and the full-gate sweep as unverified until run (PLAN:49).
+
+- [Pass] The existing pruner and shared deleter are the right reuse points (MC:308–354, 390–432). The local TMPDIR fix also reuses the existing trap (`test/_setup.sh:60–72`). For GH-831, keep that fixture correction, run both existing suites, and use manual evidence for the proposed new gh436 class and gh388 leak decision check. AGENTS.md:166–171 permits edits to existing checks when needed to keep a changed pin truthful. The proposed checks add coverage for new outcomes and can be recorded manually, as in `TESTS-RESULTS/2026-11-14+GH-1475-phase2a/README.md:6–10,56`. In addition to the temp control above, run real-pruner fixtures in a disposable clone: base retains the young merged child and removes the old idle holder with unpublished R; candidate must reverse both outcomes, preserve the protected siblings and negative controls, and still remove an old fully published holder. Save outputs and `provenance.jsonl`. [Unverified — needs clone run]
+
+**VERDICT: FAIL**
+
+**Basis:** As written, the proposed fast path can bypass retention for another repository's PR number or a failed reconciliation, and the publication guard can both discard stranded work and retain a published verify clone. The cited contradictions are visible in the plan and source. The multi-process handle probe and runtime red/green controls remain for the disposable clone.
+
+Handing off to Producer (claude-a) to revise the plan and disposition the findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
