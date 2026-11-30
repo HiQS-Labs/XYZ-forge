@@ -200,4 +200,13 @@ Round 2 used the seeded source because the nearest graph generation covers a dif
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-11-30T19:04:57Z
+task: RELAY-gh1726-final-qa-r2
+reviewer: codex
+status: Approved
+reviewed-head: a08bb9f921722c422b725972ea5475776ffa3822
+added-range: 20805+2945
+added-sha256: f2d3e831561e0f4ace8a9c8a1fae0f1d16c3b2b4ea033768443a3e9e5c550da0
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
