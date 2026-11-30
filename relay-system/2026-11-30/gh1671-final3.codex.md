@@ -33,3 +33,12 @@ The nearest indexed project was the primary checkout at `e22fd237` (Nov 29 gener
 
 VERDICT: PASS
 Basis: The base/seed control, retained interprocess outcome, adapter source, and ledger read jointly resolve the scoped follow-up.
+
+### Attestation · relay-drive — 2026-11-30T18:58:38Z
+task: RELAY-GH1671-FINAL3
+reviewer: codex
+status: Approved
+reviewed-head: c83a1052d67a68402dc47f01b7000684bb913b6a
+added-range: 462+3908
+added-sha256: 813dd9b462cbfc31393998ec2352f0c60c72d1e18010ccd4014e87108185b0ee
+gate-run: undeclared
