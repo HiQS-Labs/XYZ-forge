@@ -1,6 +1,6 @@
 # Marathon Phase gh-1671-jog-supervisor-lock
 STATUS: Open
-NEXT: claude (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1671-JOG-SUPERVISOR-LOCK-TURN-2 builder=claude reviewer=agy round-cap=9 -->
 
@@ -125,3 +125,13 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
    claude, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
    Producer, so the relay looked stalled when it was simply waiting. Do this EVERY round.
+
+### Round 1 · Builder · claude
+
+Reviewed the already-committed fix in `utils/py/jog_run.py` (`JogSupervisorLock`): publication (mkdir + PID write), stale takeover and release all run under a `flock` on the stable parent directory (`_owner_fence`); `acquire` takes it non-blocking, so a second unsupervised wake is refused while an owner is paused mid-initialization, regardless of lock-dir age. The kernel drops the flock if the owner dies, so an abandoned owner-less lock stays recoverable (existing 10s grace kept for standalone drivers that do not take the flock). `release` only removes a lock whose PID file is its own. I made no further change to `jog_run.py`.
+
+Added section Q to `test/gh280-jog-marathon-adapter.sh` (no `_setup.sh` change): Q1 paused owner (dir aged 20s at the real mkdir→PID seam) — wake refused (exit 3), original enters once, lock released; Q2 abandoned owner-less lock recovered; Q3 live holder excludes entrant and keeps its PID; Q4 six simultaneous contenders on a recoverable lock — exactly one entry.
+
+unverified: `bash test/gh280-jog-marathon-adapter.sh` and section Q — brief forbids running tests in the worktree; the harness gate runs them.
+unverified: pre-fix red / candidate green replay (criterion 3) with exit codes — requires a disposable full clone, not run this turn.
+unverified: standalone marathon/relay drivers (no flock) overlapping a Jog owner — not exercised.

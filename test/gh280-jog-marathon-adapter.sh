@@ -1746,6 +1746,92 @@ JOG_SRC="$(cat "$FR/utils/py/jog_run.py")"
   && pass "P3 jog never cuts lane branches (branch identity is Marathon's)" \
   || fail "P3 jog_run.py cuts branches directly"
 
+# ═══ Q. GH-1671: the supervisor lock stays exclusive while its owner is still initializing ═══
+# Two-process replays against the real JogSupervisorLock on a disposable root. Process A is
+# paused at the real seam — after it created the lock directory, before it published its PID —
+# and the directory's age is pushed past LOCK_INIT_GRACE_S, standing in for an 11s+ pause.
+Q_ROOT="$WORK/gh1671-root"
+mkdir -p "$Q_ROOT/.git"
+Q_LOCK="$Q_ROOT/.git/relay-driver.lock"
+Q_ENTRIES="$WORK/gh1671-entries"
+Q_READY="$WORK/gh1671-ready"
+Q_GO="$WORK/gh1671-go"
+Q_START="$WORK/gh1671-start"
+Q_OWNER="$WORK/gh1671-owner.py"
+cat > "$Q_OWNER" <<'PY'
+import os, sys, time
+sys.path.insert(0, sys.argv[1] + "/utils/py")
+import jog_run
+root, entries, mode = sys.argv[2], sys.argv[3], sys.argv[4]
+ready, go, start = sys.argv[5], sys.argv[6], sys.argv[7]
+if mode == "pause":  # pause inside the fence, between mkdir and the PID write
+    real_mkdir = os.mkdir
+    def paused(path, *a, **k):
+        real_mkdir(path, *a, **k)
+        if str(path).endswith("relay-driver.lock"):
+            old = time.time() - 20
+            os.utime(path, (old, old))
+            open(ready, "w").close()
+            for _ in range(300):
+                if os.path.exists(go):
+                    break
+                time.sleep(0.1)
+    os.mkdir = paused
+if mode == "race":
+    for _ in range(300):
+        if os.path.exists(start):
+            break
+        time.sleep(0.05)
+lock = jog_run.JogSupervisorLock(root, conservative=False)
+try:
+    lock.acquire()
+except (Exception, SystemExit):
+    print(f"refused:{mode}")
+    sys.exit(3)
+with open(entries, "a") as f:
+    f.write(f"{mode}:{os.getpid()}\n")
+if mode == "race":
+    time.sleep(3)
+lock.release()
+PY
+q_owner() { python3 "$Q_OWNER" "$FR" "$Q_ROOT" "$Q_ENTRIES" "$@" "$Q_READY" "$Q_GO" "$Q_START"; }
+rm -rf "$Q_LOCK" "$Q_ENTRIES" "$Q_READY" "$Q_GO" "$Q_START"
+
+# Q1: a first owner paused >10s before visible ownership; a second unsupervised wake is refused,
+# and the original enters exactly once after release.
+q_owner pause & Q_PID=$!
+for _ in $(seq 1 150); do [ -e "$Q_READY" ] && break; sleep 0.1; done
+[ -e "$Q_READY" ] || fail "Q1 paused owner never reached the initialization seam"
+Q1_OUT="$(q_owner wake 2>&1)"; rc=$?
+touch "$Q_GO"; wait "$Q_PID"; Q_RC=$?
+[ "$rc" -eq 3 ] && has "$Q1_OUT" "refused:wake" \
+  && pass "Q1 second unsupervised wake refused while the owner is paused (exit $rc)" || fail "Q1 rc=$rc: $Q1_OUT"
+[ "$Q_RC" -eq 0 ] && [ "$(wc -l < "$Q_ENTRIES" | tr -d ' ')" -eq 1 ] && has "$(cat "$Q_ENTRIES")" "pause:" \
+  && pass "Q1 original owner entered once after release (exit $Q_RC, entries=1)" || fail "Q1 owner rc=$Q_RC entries: $(cat "$Q_ENTRIES" 2>/dev/null)"
+[ ! -e "$Q_LOCK" ] && pass "Q1 lock released after the owner finished" || fail "Q1 lock left behind"
+
+# Q2: an actually abandoned owner-less lock (no fence holder, older than the grace) is reclaimed.
+rm -rf "$Q_LOCK" "$Q_ENTRIES"; mkdir "$Q_LOCK"; touch -t 200001010000 "$Q_LOCK"
+Q2_OUT="$(q_owner wake 2>&1)"; rc=$?
+[ "$rc" -eq 0 ] && [ "$(wc -l < "$Q_ENTRIES" | tr -d ' ')" -eq 1 ] \
+  && pass "Q2 abandoned owner-less lock is recovered on the wake path" || fail "Q2 rc=$rc: $Q2_OUT"
+
+# Q3: a visible live holder still excludes another entrant.
+rm -rf "$Q_LOCK" "$Q_ENTRIES"; mkdir "$Q_LOCK"; printf '%s\n' "$$" > "$Q_LOCK/pid"
+Q3_OUT="$(q_owner wake 2>&1)"; rc=$?
+[ "$rc" -eq 3 ] && [ ! -e "$Q_ENTRIES" ] && [ "$(cat "$Q_LOCK/pid")" = "$$" ] \
+  && pass "Q3 live holder excludes another entrant and keeps its PID" || fail "Q3 rc=$rc: $Q3_OUT"
+
+# Q4: simultaneous contenders on a recoverable lock — exactly one claims it.
+rm -rf "$Q_LOCK" "$Q_ENTRIES" "$Q_START"; mkdir "$Q_LOCK"; touch -t 200001010000 "$Q_LOCK"
+Q_PIDS=""
+for i in 1 2 3 4 5 6; do q_owner race >/dev/null 2>&1 & Q_PIDS="$Q_PIDS $!"; done
+sleep 1; touch "$Q_START"
+for p in $Q_PIDS; do wait "$p" || true; done
+[ "$(wc -l < "$Q_ENTRIES" | tr -d ' ')" -eq 1 ] \
+  && pass "Q4 six simultaneous contenders: exactly one claimed the recoverable lock" || fail "Q4 entries: $(cat "$Q_ENTRIES" 2>/dev/null)"
+rm -rf "$Q_ROOT"
+
 # Final containment control: the seed that anchored every section boundary is still pristine.
 seed_intact "the full suite (final check)"
 
