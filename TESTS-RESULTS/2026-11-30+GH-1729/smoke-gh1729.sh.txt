@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# GH-1729 manual smoke (no suite): drive the revised start-task / flywheel instructions against the real
+# merge_cleanup.py --retire-published-pr driver. Open non-draft PR #1706 is only the published-head proof for the
+# helpers; merged squash PR #1722 supplies a retry ref that is recoverable from a MERGED PR head but not from development.
+set -u
+BASE="<GH-Repos>"
+TASK="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30"
+PRIMARY="$BASE/XYZ-forge"
+DRIVER="$TASK/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
+ORIGIN="https://github.com/HiQS-Labs/XYZ-forge.git"
+PR=1706; MPR=1722
+H1="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify"
+H2="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate"
+S="$(mktemp -d "${TMPDIR:-/tmp}/xyz-gh1729.XXXXXX")"
+cd "$BASE" || exit 1
+drv() { (cd "$BASE" && python3 "$DRIVER" --primary "$PRIMARY" --retire-published-pr $PR --checkout "$1" ${2:-}); echo "rc=$?"; }
+
+PRJ="$(gh pr view $PR --repo HiQS-Labs/XYZ-forge --json headRefName,headRefOid,state,isDraft)"
+BR="$(python3 -c 'import json,sys;print(json.loads(sys.argv[1])["headRefName"])' "$PRJ")"
+HEAD_SHA="$(python3 -c 'import json,sys;print(json.loads(sys.argv[1])["headRefOid"])' "$PRJ")"
+echo "## proof PR #$PR: $PRJ"
+echo "## merged PR #$MPR: $(gh pr view $MPR --repo HiQS-Labs/XYZ-forge --json state,headRefOid,mergeCommit)"
+
+mk_helper() {
+  git clone -q "$ORIGIN" "$1" || exit 1
+  git -C "$1" fetch -q origin "refs/heads/$BR"
+  git -C "$1" switch -q -c pr-head FETCH_HEAD
+  [ "$(git -C "$1" rev-parse HEAD)" = "$HEAD_SHA" ] || { echo "head mismatch (PR moved)"; exit 1; }
+  git -C "$1" config user.email "smoke@example.invalid"; git -C "$1" config user.name smoke
+}
+
+echo; echo "=== scratch rule: a scratch directory that contains a checkout is not scratch ==="
+mkdir "$S/nested"; git init -q "$S/nested/inner"
+echo "find <dir> -name .git -print -quit:"; find "$S" -name .git -print -quit
+echo "(non-empty => the enclosing scratch directory is preserved until the inner checkout is audited)"
+
+echo; echo "=== H1 (-verify): synthetic repro ref ==="
+mk_helper "$H1"
+git -C "$H1" switch -q -c synthetic-repro-1729
+echo "synthetic" > "$H1/synthetic-repro.txt"; git -C "$H1" add synthetic-repro.txt
+git -C "$H1" commit -q -m "synthetic repro (local only)"
+SYN_SHA="$(git -C "$H1" rev-parse HEAD)"
+echo "manifest entry: refs/heads/synthetic-repro-1729 generated commit $SYN_SHA fixture path synthetic-repro.txt"
+echo "--- proof: rev-list <PR head>..<ref> == recorded generated commits only"
+git -C "$H1" rev-list "$HEAD_SHA..synthetic-repro-1729"
+echo "--- H1 preview BEFORE (expect PRESERVE_UNPUSHED naming the synthetic ref)"
+git -C "$H1" switch -q pr-head
+drv "$H1"
+git -C "$H1" switch -q synthetic-repro-1729
+echo "--- apply the revised bullet: --no-overwrite-ignore detach, then compare-and-delete the exact ref"
+git -C "$H1" switch -q --detach --no-overwrite-ignore "$HEAD_SHA" || { echo "SWITCH FAILED: preserve, ref untouched"; exit 1; }
+git -C "$H1" update-ref -d refs/heads/synthetic-repro-1729 "$SYN_SHA"; echo "update-ref rc=$?"
+echo "--- H1 preview AFTER"; drv "$H1"
+echo "--- H1 --execute"; drv "$H1" --execute
+[ -e "$H1" ] && echo "H1 STILL ON DISK" || echo "H1 gone from workspace (recoverable Trash)"
+
+echo; echo "=== H2 (-gate): jog-preserved retry refs ==="
+mk_helper "$H2"
+git -C "$H2" fetch -q origin development
+git -C "$H2" fetch -q origin "refs/pull/$MPR/head"
+MHEAD="$(git -C "$H2" rev-parse FETCH_HEAD)"
+DEV="$(git -C "$H2" rev-parse origin/development)"
+echo "merged PR head $MHEAD ; ancestor of origin/development? $(git -C "$H2" merge-base --is-ancestor "$MHEAD" "$DEV" && echo yes || echo no)"
+# A: retry ref at the merged PR's head (recoverable from the MERGED PR head, not from development after a squash)
+git -C "$H2" branch "jog-preserved-development-$MHEAD" "$MHEAD"
+# B: whitespace-only variant: same tree content plus a trailing space on one line, not an ancestor of anything
+git -C "$H2" switch -q --detach "$MHEAD"
+f="$(git -C "$H2" ls-files '*.md' | head -1)"; printf ' \n' >> "$H2/$f"; git -C "$H2" commit -q -am "whitespace-only variant"
+WS_SHA="$(git -C "$H2" rev-parse HEAD)"
+git -C "$H2" branch "jog-preserved-development-$WS_SHA" "$WS_SHA"
+git -C "$H2" switch -q pr-head
+echo "--- ancestry proof A (rule): is-ancestor ref -> fetched MERGED PR head:"; git -C "$H2" merge-base --is-ancestor "jog-preserved-development-$MHEAD" "$MHEAD" && echo yes
+echo "--- ancestry proof B (whitespace variant) -> merged PR head / development:"
+git -C "$H2" merge-base --is-ancestor "$WS_SHA" "$MHEAD" && echo "yes" || echo "no (preserve)"
+git -C "$H2" merge-base --is-ancestor "$WS_SHA" "$DEV" && echo "yes" || echo "no (preserve)"
+echo "--- git cherry B (NOT accepted as proof by the rule): $(git -C "$H2" cherry origin/development "jog-preserved-development-$WS_SHA" | head -1)"
+echo "--- H2 preview BEFORE (expect PRESERVE_UNPUSHED)"; drv "$H2"
+echo "--- delete ONLY A by compare-and-delete; keep B"
+git -C "$H2" update-ref -d "refs/heads/jog-preserved-development-$MHEAD" "$MHEAD"; echo "update-ref rc=$?"
+echo "--- H2 preview AFTER (expect still PRESERVE_UNPUSHED, naming only B)"; drv "$H2"
+git -C "$H2" for-each-ref --format='%(refname:short) %(objectname:short)' refs/heads
+echo "--- B is this smoke's own manifest-recorded fixture: remove by compare-and-delete, then retire H2"
+git -C "$H2" switch -q --detach --no-overwrite-ignore "$HEAD_SHA"
+git -C "$H2" update-ref -d "refs/heads/jog-preserved-development-$WS_SHA" "$WS_SHA"; echo "update-ref rc=$?"
+echo "--- H2 preview"; drv "$H2"
+echo "--- H2 --execute"; drv "$H2" --execute
+[ -e "$H2" ] && echo "H2 STILL ON DISK" || echo "H2 gone from workspace (recoverable Trash)"
+echo "scratch dir $S left for the audit: moved to Trash by the manifest rule" ; mv "$S" "$HOME/.Trash/xyz-gh1729-smoke-scratch-$$" && echo "scratch moved to Trash"

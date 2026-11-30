@@ -51,26 +51,35 @@ retire tool or hook (the driver already exists, GH-831), a ninth `merge_cleanup.
 the `jog-preserved-*` rule in kickstart (cite flywheel instead). Rollback: revert the PR.
 
 1. `skills/2-daily/flywheel/SKILL.md` — new `### Run closeout checkout retirement (GH-1729)` after the Completion
-   contract: audit set, route (published-PR mode vs verified-Trash path, landing clone last), the `jog-preserved-*`
-   disposition (proof, compare-and-delete, preserve conditions), mandatory report lines. Single owner of the rule.
+   contract: audit set, one invocation point (standalone at its terminal boundary; under Kickstart, once after KS-13), the
+   driver's full admission predicate and `--integration-branch`, the independent verified-Trash path for missing PR provenance
+   (checkpoint clone proof by `ls-remote`), and the `jog-preserved-*` disposition by exact ancestry only (fetched
+   `origin/development` or a MERGED PR's fetched head; unattached in the worktree family; `git cherry` and whitespace-equal
+   content are not proof), compare-and-delete, mandatory report lines. Single owner of the rule.
 2. `skills/1-hourly/kickstart/SKILL.md` — Transition 1 bullet citing item 1, adding KS-09 (`--primary <LANDING_CLONE>`),
    KS-07 (background `--execute`), landing-clone-last; Transitions 2/3 retire nothing; one pointer in §6 Step 1.
-3. `skills/1-hourly/conveyor/SKILL.md` — new flow step 7 (retire; defer only a clone Step 6 revalidation needs) and
-   the `Checkouts retired:` / `Checkouts preserved:` / `NONE_CREATED` lines in `## Handoff`.
-4. `skills/1-hourly/start-task/SKILL.md` — manifest lists scratch dirs and synthetic refs; Step 7 keeps synthetic repro in
-   a self-cleaning throwaway repo (`WORKTREE-SAFETY.md` §3); Step 9 bullet for scratch and verified-synthetic refs.
-   Citation fallout: `kickstart/SKILL.md` cites `start-task/SKILL.md:279-292`; the manifest edit adds three lines before it
-   (now `:282-295`). `flywheel/SKILL.md:109-120` (cited by kickstart and `build_queue.py`) is untouched, edits are after line 296.
+3. `skills/1-hourly/conveyor/SKILL.md` — new flow step 7 (retire, passing the Step 1 integration branch; defer only a clone Step 6
+   revalidation needs) and the `Checkouts retired:` / `Checkouts preserved:` / `NONE_CREATED` lines in `## Handoff`.
+4. `skills/1-hourly/start-task/SKILL.md` — manifest lists scratch dirs and, for synthetic refs, every generated commit SHA and
+   fixture path; Step 7 keeps synthetic repro in a self-cleaning throwaway repo (`WORKTREE-SAFETY.md` §3); Step 9 bullet for scratch
+   (exact resolved path, not CWD/ancestor, no `.git` at any depth) and verified-synthetic refs (`rev-list <PR head>..<ref>` equals
+   the recorded commits; `git switch --detach --no-overwrite-ignore`, stop on failure; compare-and-delete).
+   Citation fallout: `kickstart/SKILL.md` cites `start-task/SKILL.md:279-292`; the added manifest lines before it move it to `:283-296`
+   (byte-compared with base). `flywheel/SKILL.md:109-120` and `FS:154-165` are untouched (edits are after line 296).
+
+Plan QA round 1 (Codex, `relay-system/2026-11-30/gh1729-plan-qa.md`) returned FAIL on three blockers (cherry proof, switch overwriting
+ignored files, scratch containing a checkout) and three should-fixes (single invocation point, driver predicate/integration branch,
+acceptance honesty). All six are implemented above and below.
 
 ## Acceptance (what each check observes)
 
 | # | Check | Observes | Red control |
 |---|---|---|---|
-| A1 | `grep` each new contract string in its file (`Run Closeout Checkout Retirement`, `jog-preserved-*`, `Checkouts retired:`, `Checkouts preserved:`, `--retire-published-pr`, `update-ref -d`) | the requirement text exists | the same grep on base `373470f7b` returns none |
-| A2 | `test/gh609`, `gh616`, `gh777`, `gh280` green; `gh615` compared with base | no existing pin broken | `gh615` is already red on base (retired suite, stale GH-1518 pins); result must match base |
-| A3 | Cited ranges re-read: `start-task:282-295`, `flywheel:109-120`, `FS:154-165` | no citation drifted | pre-edit range `279-292` no longer holds |
+| A1 | Per changed section, `grep -F` the section heading plus its caller and safety prerequisite (flywheel: `Run closeout checkout retirement`, `--retire-published-pr`, `merge-base --is-ancestor`, `update-ref -d`; kickstart: `Run Closeout Checkout Retirement`; conveyor: `7. **Retire the conveyor checkouts`; start-task: `Scratch directories and verified-synthetic repro refs`, `--no-overwrite-ignore`) | the new section is present in the section that owns it | the same section-scoped grep on base `373470f7b` finds none (a repo-wide grep would hit pre-existing `--retire-published-pr` text) |
+| A2 | `test/gh609`, `gh777`, `gh280` green. `gh615` and `gh616` are retired suites (`test/gh306-registry-bidirectional.sh:64-65`), reported as retained/manual | no live pin broken | `gh615` is red on base (stale GH-1518 pins): result must equal base |
+| A3 | Cited ranges byte-compared with base: `start-task` base `279-292` vs now `283-296`; `flywheel:109-120`, `FS:154-165` | no citation drifted | the old `279-292` range no longer holds |
 | A4 | `utils/pdda/pdda.sh run` and the classified pre-push gate | repo gates | real push gate, no bypass |
-| A5 | Smoke (manual, `TESTS-RESULTS/2026-11-30+GH-1729/`): main path = this task's Step 9 preview/execute; adjacent = a `-verify` helper with a synthetic ref preserved, ref removed per the new bullet, preview now retires; plus a `git cherry` supersession proof for a `jog-preserved-*`-shaped ref | the new instructions work against the real driver | the helper is preserved while the synthetic ref exists |
+| A5 | Pre-QA walkthrough smoke (manual, `TESTS-RESULTS/2026-11-30+GH-1729/`): helpers bound to an independent open PR (#1706): synthetic ref preserved, then cleared per the rule, then retired; whitespace-variant and novel refs stay preserved; nested-checkout scratch probe. Post-publication: this task's Step 9 preview/execute as follow-up evidence | the new instructions against the real driver's actual disposition and exit before and after | the helper is preserved while the synthetic ref exists; a non-ancestor ref is never deleted |
 
 ## Rating (2026-11-30)
 

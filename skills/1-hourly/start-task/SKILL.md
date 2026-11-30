@@ -124,7 +124,8 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    sibling clones, Git's worktree list and any recorded external helper locations.
    Also list every task-created scratch directory outside a clone (for example
    `mktemp -d /tmp/xyz-gh<N>.*`) by absolute path, and any synthetic repro ref made in a
-   `-verify`/`-gate` helper by ref name and SHA the moment it is created (GH-1729).
+   `-verify`/`-gate` helper by ref name, every generated commit SHA and fixture path the moment
+   it is created (GH-1729).
    **Clone and branch names are a formula, not a choice (GH-970).** Resolve the
    tracking issue first, so the number is known before anything is named:
    - Folder: `<repo-name>-gh<issue>-<very-short-desc>-<yyyy-mm-dd>`, e.g.
@@ -465,6 +466,8 @@ in Step 1. Apply it during clone provisioning, final verification and every push
      # Apply the same exact scope with --execute; the driver re-inspects before removal.
      ```
 
+     Add `--integration-branch <branch>` when the target's integration branch is not `development`.
+
    - For a disposable helper outside the published-PR mode's scope (another repo's smoke
      clone or a probe/repro outside `primary_safe_roots`), independently
      verify ownership, CWD outside it, no live processes, a clean tree (including untracked
@@ -475,18 +478,23 @@ in Step 1. Apply it during clone provisioning, final verification and every push
      plain `git worktree remove` for a linked worktree. Preserve on any uncertainty;
      a driver safety refusal is binding.
    - **Scratch directories and verified-synthetic repro refs (GH-1729).** Audit every manifest
-     scratch directory in the same pass. When the exact recorded path is an absolute directory
-     outside every clone, holds no `.git`, has no live process and matches its manifest entry,
-     move it to recoverable Trash; otherwise preserve it with the reason. A `-verify`/`-gate`
-     helper that the preview preserves as `PRESERVE_UNPUSHED` solely for a synthetic repro ref is
-     cleared only when all of these hold: the ref and SHA are in the manifest and unchanged; its
-     commits touch only manifest-recorded synthetic fixture paths; and the evidence they produced
-     is committed under `TESTS-RESULTS/` at the live PR head verified on canonical origin. Then
-     move HEAD off it (`git switch --detach <PR head SHA>`), remove only that ref by
-     compare-and-delete (`git update-ref -d refs/heads/<ref> <recorded SHA>`, never
-     `git branch -D`), record the ref and SHA in the audit, and re-run the preview so the driver's
-     fresh inspection decides. Any other unpushed commit, a mismatch or doubt preserves the helper
-     with the exact reason; real unpushed work is never discarded.
+     scratch directory in the same pass. Move one to recoverable Trash only when its exact recorded
+     path resolves (no symlink alias) to an absolute directory that is not the current directory or
+     an ancestor of it, has no live process, matches its manifest entry, and holds no `.git` at any
+     depth (`find <dir> -name .git -print -quit` prints nothing). A scratch directory that contains a
+     checkout is preserved until that checkout has passed its own audit. Otherwise preserve it with
+     the reason. A `-verify`/`-gate` helper that the preview preserves as `PRESERVE_UNPUSHED` solely for
+     a synthetic repro ref is cleared only when all of these hold: the ref and its SHA are in the
+     manifest and unchanged; `git rev-list <PR head SHA>..<ref>` lists exactly the manifest-recorded
+     generated commits and nothing else, and they touch only the recorded fixture paths; and the
+     evidence they produced is committed under `TESTS-RESULTS/` at the live PR head verified on
+     canonical origin. Then, only if HEAD is on the ref, run
+     `git switch --detach --no-overwrite-ignore <PR head SHA>`; if that fails, stop and preserve with
+     the reason, leaving ref and files untouched. Remove only that ref by compare-and-delete
+     (`git update-ref -d refs/heads/<ref> <recorded SHA>`, never `git branch -D`), record ref and
+     SHA in the audit, and re-run the preview so the driver's fresh inspection decides. Any other
+     unpushed commit, a mismatch or doubt preserves the helper with the exact reason; real unpushed
+     work is never discarded.
    - Full clones go to recoverable Trash; linked worktrees use native `git worktree remove`
      (which updates the parent's worktree metadata). Report the actual retired paths
      or the exact preservation reason and next action. An older driver, failed query,

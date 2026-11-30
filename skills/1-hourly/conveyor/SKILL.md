@@ -112,8 +112,11 @@ or execution authority; the later review and live consumer checks still apply.
 
    ```bash
    python3 "$CLEANUP_DRIVER" --primary "$PRIMARY_REPO" \
-     --retire-published-pr "$PR_NUMBER" --checkout "$CONVEYOR_CHECKOUT"
+     --retire-published-pr "$PR_NUMBER" --checkout "$CONVEYOR_CHECKOUT" \
+     --integration-branch "$INTEGRATION_REF"
    ```
+
+   `$INTEGRATION_REF` is the integration branch pinned in Step 1 (`development` in XYZ Forge).
 
    A validation clone with no PR of its own, and a scratch directory, take start-task's independent verified-Trash path. Defer only a clone the post-merge revalidation in Step 6 still needs: record `Checkouts preserved: <path> (awaiting preparation PR merge for readiness revalidation)` and retire it when that revalidation ends. A held, blocked or failed item preserves its clone with the reason and next action. Never touch the primary or a peer's checkout.
 

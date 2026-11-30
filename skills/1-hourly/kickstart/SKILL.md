@@ -659,7 +659,7 @@ it will push, in ONE shell command:
    `git -C <checkpoint clone> ls-remote origin refs/heads/<branch>`. Otherwise `--outcome failed`; the consumed count stays
    (GR:347-349, 370-375). A resumed clone with an unrelated untracked file makes the command exit 1 (RR:558-560, 795-797)
    while an older SHA on the remote still matches, so the exit status and `head_sha` are both required, never a SHA match alone.
-5. `unset XYZ_ATTEMPT_CONTEXT` before any unrelated administrative work (`skills/1-hourly/start-task/SKILL.md:282-295`).
+5. `unset XYZ_ATTEMPT_CONTEXT` before any unrelated administrative work (`skills/1-hourly/start-task/SKILL.md:283-296`).
 
 ### Step 6. Landing authority (pin, approval, sweep)
 
