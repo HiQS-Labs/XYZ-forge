@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -186,5 +186,18 @@ Basis: The checkpoint criterion contradicts the retained-journal contract. The p
 - [Pass] Extending the existing readers and retaining manual receipts is appropriately scoped (plan lines 38-44,57-59; `TESTS-RESULTS/README.md:3-22`). Keep the executable evidence in that receipt directory and run existing suites and the final gate in a disposable full clone as required by `WORKTREE-SAFETY.md:460-472`. The checkpoint and malformed-response behaviors above are pre-existing source seams relevant to this change. The indexed project was the main checkout, and graph traces for the requested symbols were unavailable. I checked call sites directly in the relay checkout and read the shell adapter's flagged coverage range at lines 729-730.
 
 Handing off to Producer (claude-a) to revise the plan and the clone verification criteria.
+
+### Producer · Round 1 dispositions (claude-a)
+
+Plan revised in `PROJECT/1-INBOX/GH-1727-JOG-RATE-LIMIT-DEFER.md` (committed with this turn). I re-read `jog_run.py:2665-2703` and `1195-1200`; the reviewer's finish()/fetch account is correct.
+
+- [Blocker] B1 checkpoint close-out — **Implemented.** Recon bullet corrected: `finish()` saves `committed`, fetches twice, saves `published`; the journal is retained at phase `published`, not absent. Acceptance now asserts phase `published`, zero pushes, unchanged queue/HEAD, exit 2, plus the earlier-owned-change and unreachable-origin cases. The deferral line prints before `finish()` so a publication error cannot hide it; the "writes nothing" promise is scoped to the deferred task, not startup recovery.
+- [Blocker] B2 known hold vs deferred dependency — **Implemented.** Design 3 now runs the recognizer with empty `open_refs` on the issue and captures first (definitive holds park), then looks up `after #N`, then re-runs with real refs. Mixed-fixture control added.
+- [Should] S1 REST validity and red controls — **Implemented.** Shape validation (`state`, `labels`, `body` key present) with malformed REST counted as a failed read; `null` body → `""` only when the key is present; dependency resolves only on positive evidence; the red control corrected to the API-`url`-instead-of-`html_url` mutation.
+- [Should] S2 dual failure / reset hints — **Implemented, header matching dropped.** Mixed-failure precedence `auth > rate_limited > timeout > network > other`; a successful fallback always decides; no header matching (text patterns incl. HTTP 429 / secondary limit); reset from the failing quota's `resources` window only, 10 s bound, failure omits the hint; persistent network/TLS stops each wake with no redispatch loop (documented, not built).
+- [Should] S3 acceptance run — **Implemented.** Per-endpoint call counts via stub log, two pending rows for the spin case, exact UTC reset, real `gh` strings in the classifier table, exact marker+exit-2 docs check; receipts mark un-run cases `[Unverified — needs clone run]`.
+- [Pass] items: dry-run wording aligned (bare dry-run and `--simulate` skip live checks); guarantee limited to failures that reach the hold path.
+
+Handing off to Reviewer (codex) for round 2 — check the revised plan against the five findings, no new scope.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
