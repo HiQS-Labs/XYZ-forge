@@ -25,7 +25,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import signal
 import sqlite3
 import subprocess
@@ -39,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness_paths import (harness_home, repo_root, is_vendored, resolve_tool,
                            primary_config_key, require_primary, github_slug_from_origin,
                            LEDGER_REPAIR_PATHS)  # noqa: E402
-from rtl import driver_lock_path  # noqa: E402
+from rtl import driver_lock_path, DriverLock, DriverLockBusy  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: validated reader of relay-drive/attest@1
 from releases_app import (  # noqa: E402
     _ensure_jog_schema,
@@ -1724,87 +1723,32 @@ def jog_land(root, gh_num, pr_arg=None):
     return 0
 
 
-LOCK_INIT_GRACE_S = 10  # GH-1653: owner-less lock younger than this is initializing
-
-
-class JogSupervisorLock:
-    """Outer driver lock supervisor ensuring exclusive execution on the clone."""
+class JogSupervisorLock(DriverLock):
+    """Apply Jog's admission and exit policy to the shared driver lock."""
 
     def __init__(self, root, conservative=False):
-        self.root = root
-        self.lock_dir, self.lock_label = driver_lock_path(root)
-        self.acquired = False
+        super().__init__(*driver_lock_path(root))
         self.conservative = conservative
 
     def acquire(self):
         try:
-            os.mkdir(self.lock_dir)
-            self.acquired = True
-        except OSError:
-            holder = ""
-            pid_file = os.path.join(self.lock_dir, "pid")
-            if os.path.isfile(pid_file):
-                try:
-                    with open(pid_file, "r") as f:
-                        holder = f.read().strip()
-                except Exception:
-                    pass
-
-            if self.conservative and (not holder.isdigit() or int(holder) <= 0):
-                raise ContractError(f"driver lock owner is unknown or initializing: {self.lock_label}")
-            # GH-1653: an owner-less lock this young is another entry between mkdir and its PID
-            # write, not an abandoned one; older empty locks are still reclaimed as stale.
-            if not holder:
-                try:
-                    initializing = time.time() - os.stat(self.lock_dir).st_mtime < LOCK_INIT_GRACE_S
-                except OSError:
-                    initializing = False
-                if initializing:
-                    raise ContractError(f"driver lock owner is initializing: {self.lock_label}")
-            is_running = False
-            if holder and holder.isdigit():
-                try:
-                    os.kill(int(holder), 0)
-                    is_running = True
-                except OSError:
-                    pass
-
-            if is_running:
-                print(
-                    f"jog: another driver is active in this repo (pid {holder}, lock: {self.lock_label}).\n"
-                    f"jog: Concurrent runs in the same clone are unsafe (GH-42 / GH-354).",
+            super().acquire(
+                conservative=self.conservative,
+                on_stale=lambda holder: print(
+                    f"jog: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).",
                     file=sys.stderr,
-                )
-                sys.exit(4)
-
-            print(
-                f"jog: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).",
-                file=sys.stderr,
+                ),
             )
-            try:
-                shutil.rmtree(self.lock_dir)
-                os.mkdir(self.lock_dir)
-                self.acquired = True
-            except Exception as exc:
-                print(f"jog: could not acquire relay-driver.lock: {exc}", file=sys.stderr)
-                sys.exit(4)
-
-        try:
-            with open(os.path.join(self.lock_dir, "pid"), "w") as f:
-                f.write(f"{os.getpid()}\n")
-        except Exception:
-            pass
-
-        os.environ["RELAY_DRIVER_LOCKED"] = "1"
-
-    def release(self):
-        if self.acquired:
-            try:
-                if os.path.exists(self.lock_dir):
-                    shutil.rmtree(self.lock_dir)
-            except Exception:
-                pass
-            self.acquired = False
+        except DriverLockBusy as exc:
+            if exc.holder is None:
+                raise ContractError(str(exc)) from exc
+            print(f"jog: {exc}\n"
+                  "jog: Concurrent runs in the same clone are unsafe (GH-42 / GH-354).",
+                  file=sys.stderr)
+            sys.exit(4)
+        except (OSError, ValueError, OverflowError) as exc:
+            print(f"jog: could not acquire relay-driver.lock: {exc}", file=sys.stderr)
+            sys.exit(4)
 
 
 def lint_probe(root, probe_cmd):

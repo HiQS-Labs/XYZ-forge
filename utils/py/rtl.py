@@ -9,6 +9,7 @@ import uuid
 import os
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -1255,3 +1256,102 @@ def driver_lock_path(root):
         if common:
             return os.path.join(common, "relay-driver.lock"), ".git/relay-driver.lock"
     return os.path.join(root, ".relay-driver.lock"), ".relay-driver.lock"
+
+
+class DriverLockBusy(Exception):
+    """A live owner, unknown owner or in-progress transition prevented admission."""
+
+    def __init__(self, message, holder=None):
+        super().__init__(message)
+        self.holder = holder
+
+
+class DriverLock:
+    """Serialize Python driver ownership changes while retaining the public PID marker."""
+
+    def __init__(self, path, label):
+        self.path = path
+        self.label = label
+        self.parent = os.path.dirname(path)
+        self.marker = os.path.join(path, "pid")
+        self.owner = None
+
+    @contextlib.contextmanager
+    def _transition(self, *, blocking):
+        # The common directory inode is stable across linked worktrees. No guard
+        # file is created or unlinked. Quiesce legacy writers before a rollout.
+        fd = os.open(self.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+            except BlockingIOError as exc:
+                raise DriverLockBusy(f"driver lock ownership is changing: {self.label}") from exc
+            yield
+        finally:
+            os.close(fd)
+
+    def _read_pid(self):
+        try:
+            with open(self.marker) as stream:
+                return stream.read().strip()
+        except FileNotFoundError:
+            return ""
+
+    def acquire(self, *, conservative=False, on_stale=None):
+        with self._transition(blocking=False):
+            existing = os.path.lexists(self.path)
+            if existing:
+                if os.path.islink(self.path) or not os.path.isdir(self.path):
+                    raise OSError(f"unexpected driver lock marker: {self.path}")
+                holder = self._read_pid()
+                pid = int(holder) if holder.isascii() and holder.isdigit() else 0
+                if pid <= 0:
+                    if conservative:
+                        raise DriverLockBusy(f"driver lock owner is unknown or initializing: {self.label}")
+                else:
+                    try:
+                        os.kill(pid, 0)
+                    except ProcessLookupError:
+                        pid = 0
+                    except PermissionError:
+                        pass
+                    if pid:
+                        raise DriverLockBusy(
+                            f"another driver is active in this repo (pid {holder}, lock: {self.label}).",
+                            holder,
+                        )
+
+            staging = self.parent
+            if self.label == ".relay-driver.lock":
+                staging = os.path.join(self.parent, ".tick")
+                os.makedirs(staging, exist_ok=True)
+            pid = os.getpid()
+            ready = tempfile.mkdtemp(prefix="driver-lock-", dir=staging)
+            try:
+                with open(os.path.join(ready, "pid"), "w") as stream:
+                    stream.write(f"{pid}\n")
+                marker_stat = os.stat(ready)
+                if existing:
+                    if on_stale is not None:
+                        on_stale(holder)
+                    shutil.rmtree(self.path)
+                os.rename(ready, self.path)
+            except BaseException:
+                shutil.rmtree(ready, ignore_errors=True)
+                raise
+            self.owner = (pid, marker_stat.st_dev, marker_stat.st_ino)
+        os.environ["RELAY_DRIVER_LOCKED"] = "1"
+
+    def release(self):
+        if self.owner is None or self.owner[0] != os.getpid():
+            return
+        with self._transition(blocking=True):
+            try:
+                current = os.lstat(self.path)
+            except FileNotFoundError:
+                self.owner = None
+                return
+            pid, device, inode = self.owner
+            if (current.st_dev, current.st_ino) == (device, inode) and self._read_pid() == str(pid):
+                shutil.rmtree(self.path)
+            self.owner = None
