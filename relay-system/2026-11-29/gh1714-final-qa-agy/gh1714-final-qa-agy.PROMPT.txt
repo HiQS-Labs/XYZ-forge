@@ -1,0 +1,35 @@
+# Consult: final review for GH-1714 (advisory, read-only)
+
+You are an independent advisor. Advisory only and read-only: do not modify, create or delete any file; do not run validate.sh, anything under test/, or any driver; do not write to GitHub. Read the files named below in this worktree. Narrow, non-mutating probes that write only under your scratch folder are allowed; quote the command, exit status and decisive output.
+## Final review brief, round 1 (GH-1714)
+
+**Goal.** Final QA of the implementation of GH-1714 on its committed diff. Evidence only is not enough here: the router's behaviour changes, so grade the behaviour.
+
+**Operational envelope.** A local developer CLI repository. No new suite, gate or Bash script (GH-831, GH-551); verification is a manual receipt with `provenance.jsonl` under `TESTS-RESULTS/`. Machinery must stay commensurate. The pull request changes no ledger file, and nothing lands while Run C (#1695) is live.
+
+**Read, in this order.**
+
+- The diff against the integration base: `git diff b82a45bd5...HEAD -- skills/1-hourly/kickstart/`.
+- `TESTS-RESULTS/2026-11-29+GH-1714/`: `SUMMARY.md`, `manual-check.md`, `a1-a2.txt`, `a3-a6.txt`, `capture-hashes.json`, and the three scripts.
+- `relay-system/2026-11-29/gh1714-plan-qa.md`: the plan review, three rounds, and the override note after the cap.
+- Base router for comparison: `git show b82a45bd5:skills/1-hourly/kickstart/scripts/build_queue.py`.
+
+**Paraphrase first (GH-1414).** Before reading anything else, write 2 to 5 sentences each under **What this proposes** and **How the existing system works, per this document**, plus a short **What it's not**.
+
+**What was planned (revision 4, on the issue).** (1) `--save-inputs DIR`: after a live run's last fetch it writes `pr_minder.json`, `pr_meta.json` and `issues.json` as fetched, `replay.json` with the arguments and the ready replay command, and, when a daily-goals issue scoped the run, `daily_goals.json` and `lookups.json`, an ordered log of every extra issue lookup with the row returned or null. Refused before any fetch or write with a replay flag, on a non-empty folder, and when `--out` is DIR or lies inside it. (2) `--lookups-json`: replay-only; hands each logged row back at the step that asked for it; refused live; a replay needing a lookup the log lacks exits. (3) Three shapes added to `OUT_OF_SCOPE`, order unchanged: a dated `Flywheel arc daily ledger`, a `Flywheel arc` engineering-batch, `Run <letter>` or `Day <n> Run <letter>:` record; `Merge sequence <date>: #N, #N`; the exact title `High-value automation fix candidates`. (4) Kickstart's two queue commands pass `--save-inputs`; router line citations recomputed. **Non-goals:** no change to the order of the closed list, the fail-closed rules or queue order; no ledger change.
+
+**The finding open at the plan cap.** A merged one-row-per-number capture cannot replay a run in which the selection lookup and the safety lookup of one issue returned different rows. The build answers it with the ordered lookup log.
+
+**Questions.**
+
+1. **Match to the plan.** Does each of the four changes do exactly what the plan says? Cite any divergence with `file:line`.
+2. **The open finding, on the real entry point.** Re-run or re-read A4's two scripted fixtures (`gh1714_evidence_a3.py`, `scripted()`): mixed lookups, and changed state between lookups. Is each replay byte-identical with the log, and different with one row per number? Is the finding closed?
+3. **Old replay path.** Without `--lookups-json`, is an offline replay exactly as on the base router? The two guards changed from `offline_replay` to `offline_replay and not args.lookups_json`: name any input where that changes an old-style replay.
+4. **Receipts.** Does each number in `SUMMARY.md` follow from `a1-a2.txt`, `a3-a6.txt` and `capture-hashes.json`? Can each red control fail? Invert or mutate one and report what you saw.
+5. **Text.** Is the router docstring truthful now (the read-only claim, the file list, how to replay)? Is every router line citation in `skills/1-hourly/kickstart/SKILL.md` correct after the shift? Is the documented resume behaviour untouched?
+6. **Scope and privacy.** Any change outside the two files and the evidence? Any key, machine path, login, private repository name or personal name in committed files?
+
+Tag each finding `[Blocker]`, `[Should]`, `[Nit]` or `[Pass]` with a `file:line` citation. A finding that asks for a behaviour change needs `Observed input:`, `Affected scope:` and `Falsifier:` lines. End with `STATUS: Approved` or `STATUS: Changes requested`, and one `CONFIDENCE:` line.
+
+End with READY / FIX THEN PUBLISH / NOT READY and a CONFIDENCE line.
+
