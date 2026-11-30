@@ -75,6 +75,10 @@ else
   fail "GH-1727 M2 red control not applicable: mutation anchor absent (base commit)"
 fi
 
+# Reset so M3's base transition is independent of M1 (on base M1 parked the row).
+cleanup_root_fixture
+prepare_execution_target "$FR" "$FT"
+M_TWO
 # -- M3: retry-build: one attempt, named message, exit 2, row untouched --
 M_MODE rl_all
 M3_ROWS0="$(M_ROWS)"
@@ -127,10 +131,10 @@ M_MODE held_label; D_OUT="$(dry)"; rc=$?
 # -- dependency (conditional `Notes after #42`) --
 M_MODE dep_rl; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_REST42")" = 1 ] && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
-  && pass "GH-1727 rate-limited after-#42 lookup defers (not a fabricated open reference)" || fail "GH-1727 dep-rl case rc=$rc: $D_OUT"
+  && pass "GH-1727 dry run: rate-limited after-#42 lookup is reported as a deferral (not a fabricated open reference)" || fail "GH-1727 dep-rl case rc=$rc: $D_OUT"
 M_LABELS '[{"name":"status:held"}]'; M_MODE dep_rl; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold: issue label status:held" && [ "$(M_COUNT "$M_REST42")" = 0 ] && [ "$(M_COUNT "$M_GQL42")" = 0 ] \
-  && pass "GH-1727 known hold survives: labelled issue parks with zero #42 lookups" || fail "GH-1727 labelled-dep case rc=$rc: $D_OUT"
+  && pass "GH-1727 dry run: known hold survives, labelled issue is refused as a hold with zero #42 lookups" || fail "GH-1727 labelled-dep case rc=$rc: $D_OUT"
 rm -f "${GH_STUB_LOG}.labels"
 M_MODE dep_done; D_OUT="$(dry)"
 ! has "$D_OUT" "hold" && has "$D_OUT" "preflight: ready (exit 0)" && pass "GH-1727 #42 closed issue (html_url /issues/) resolves: hold check admits" || fail "GH-1727 dep-done case: $D_OUT"
@@ -140,11 +144,30 @@ M_MODE dep_pr_closed; D_OUT="$(dry)"; rc=$?
 M_MODE dep_pr_closed_issuesrepo; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold: issue after #42" \
   && pass "GH-1727 closed-unmerged PR in a repo named 'issues' (html_url .../issues/pull/42) stays open: exact route check, not a substring" || fail "GH-1727 issues-repo case rc=$rc: $D_OUT"
+M_MODE dep_pr_badmerge_str; D_OUT="$(dry)"; rc=$?
+[ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
+  && pass "GH-1727 malformed merged_at (\"not-a-timestamp\") is not MERGED: REST read rejected, GraphQL fallback consulted" || fail "GH-1727 bad-merge-string case rc=$rc: $D_OUT"
 M_MODE dep_pr_badmerge; D_OUT="$(dry)"; rc=$?
 [ "$rc" -eq 2 ] && has "$D_OUT" "hold-check-deferred: rate_limited reading dependency #42" && [ "$(M_COUNT "$M_GQL42")" = 1 ] \
   && pass "GH-1727 malformed merged_at (true) is not MERGED: REST read rejected, GraphQL fallback consulted" || fail "GH-1727 bad-merge case rc=$rc: $D_OUT"
 M_MODE dep_pr_merged; D_OUT="$(dry)"
 ! has "$D_OUT" "hold" && has "$D_OUT" "preflight: ready (exit 0)" && pass "GH-1727 #42 merged PR (pull_request.merged_at) resolves" || fail "GH-1727 dep-pr-merged case: $D_OUT"
+
+# -- live dependency cases: queue state observed (not dry-run text) --
+cleanup_root_fixture; prepare_execution_target "$FR" "$FT"; M_TWO
+M_MODE dep_rl; L1_ROWS0="$(M_ROWS)"
+L1_OUT="$(jog_run_direct)"; rc=$?
+[ "$rc" -eq 2 ] && has "$L1_OUT" "hold check deferred: rate_limited reading dependency #42" && [ "$(M_ROWS)" = "$L1_ROWS0" ] && no_exec \
+  && [ "$(M_COUNT "$M_REST42")" = 1 ] && [ "$(M_COUNT "$M_GQL42")" = 1 ] && [ "$(M_COUNT "issues/902")" = 0 ] \
+  && pass "GH-1727 L1 live run: rate-limited #42 defers, both rows unchanged (lease/attempts), one lookup sequence for #42" \
+  || fail "GH-1727 L1 rc=$rc rows=$(M_ROWS) (before $L1_ROWS0): $L1_OUT"
+cleanup_root_fixture; prepare_execution_target "$FR" "$FT"; M_TWO
+M_LABELS '[{"name":"status:held"}]'; M_MODE dep_rl
+L2_OUT="$(jog_run_direct)"
+[ "$(queue_status "$FR")" = "parked|hold: issue label status:held|0" ] && [ "$(M_COUNT "$M_REST42")" = 0 ] && [ "$(M_COUNT "$M_GQL42")" = 0 ] \
+  && pass "GH-1727 L2 live run: labelled issue parks as a hold with zero #42 lookups" \
+  || fail "GH-1727 L2 row=$(queue_status "$FR") #42 lookups rest=$(M_COUNT "$M_REST42") gql=$(M_COUNT "$M_GQL42"): $L2_OUT"
+rm -f "${GH_STUB_LOG}.labels"
 
 # -- checkpoint wake: journal closes at phase `published`, nothing pushed, exit 2; a fetch failure keeps the journal --
 cleanup_root_fixture
@@ -174,6 +197,29 @@ mv "$REMOTE.off" "$REMOTE"
   && [ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["phase"])' "$FR/.tick/jog/checkpoint.json" 2>/dev/null)" = committed ] \
   && pass "GH-1727 M6 unreachable origin: deferral line printed first, publication stop wins, recovery journal retained" \
   || fail "GH-1727 M6 rc=$rc: $M6_OUT"
+rm -rf "$FR/.tick/jog/checkpoint.json" "$M_CK"
+git --git-dir="$REMOTE" update-ref -d refs/heads/development; git -C "$FR" update-ref -d refs/remotes/origin/development
+
+# -- M7: an earlier owned effect of the same wake (orphan-lease reconcile at startup) still publishes; the deferral still stops --
+cleanup_root_fixture; prepare_execution_target "$FR" "$FT"
+sqlite3 "$FR/releases.db" "UPDATE jog_queue SET status='running', lease_pid=999999 WHERE gh_number=901;"
+commit_fr "fixture: crashed lease"
+git -C "$FR" push -q origin development && git -C "$FR" fetch -q origin
+M_CK="$WORK/gh1727-ckpt2"; git clone -q "$REMOTE" "$M_CK"
+git -C "$M_CK" remote set-url origin https://github.com/example/example.git
+git -C "$M_CK" config user.email gh280@test.invalid; git -C "$M_CK" config user.name gh280
+git -C "$M_CK" fetch -q origin && git -C "$M_CK" checkout -q -B development origin/development
+M_REMOTE0="$(git --git-dir="$REMOTE" rev-parse refs/heads/development)"
+M_MODE rl_all
+M7_OUT="$(jog_run_direct --checkpoint-root "$M_CK" --max-tasks 1)"; rc=$?
+M7_DB="$WORK/m7-remote-releases.db"; git --git-dir="$REMOTE" show refs/heads/development:releases.db > "$M7_DB" 2>/dev/null
+M7_FILES="$(git --git-dir="$REMOTE" diff --name-only "$M_REMOTE0" refs/heads/development | tr '\n' ' ')"
+[ "$rc" -eq 2 ] && has "$M7_OUT" "reconciled orphan lease(s) for: GH-901" && has "$M7_OUT" "jog: checkpoint held: hold check deferred: rate_limited reading issue #901" \
+  && [ "$(git --git-dir="$REMOTE" rev-parse refs/heads/development)" != "$M_REMOTE0" ] \
+  && [ "$(sqlite3 "$M7_DB" "SELECT status FROM jog_queue WHERE gh_number = 901;")" = pending ] \
+  && ! printf '%s' "$M7_FILES" | tr ' ' '\n' | grep -v -E '^(releases\.db|releases\.sql|RELEASES-PREVIEW\.html|LEADERBOARD\.(html|md))$' | grep -q . \
+  && pass "GH-1727 M7 earlier owned effect publishes (remote advanced, row 901 pending, ledger paths only: $M7_FILES) and the deferral still exits 2" \
+  || fail "GH-1727 M7 rc=$rc files=[$M7_FILES]: $M7_OUT"
 rm -rf "$FR/.tick/jog/checkpoint.json" "$M_CK"
 git --git-dir="$REMOTE" update-ref -d refs/heads/development; git -C "$FR" update-ref -d refs/remotes/origin/development
 rm -f "${GH_STUB_LOG}.mode" "${GH_STUB_LOG}.labels"

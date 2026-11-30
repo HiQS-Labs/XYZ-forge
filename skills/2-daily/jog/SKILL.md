@@ -172,7 +172,7 @@ releases jog retry <GH-NUM>
     paths) changed between that commit and `target.ref`, fetched as Preflight fetches it. It
     names the paths and takes no lease. After Conveyor republishes the refreshed capture,
     bring the execution clone current, including a local-branch target.ref (supervised runs
-    align it), then `jog retry N` + `jog run`. retry-build does not promote a 1-INBOX capture.
+    align it), then `jog retry N` + `jog run`. `retry-build` promotes an eligible 1-INBOX capture only after its hold and stale-evidence checks admit the task; after a stale-evidence refusal use `jog retry N` + `jog run` as above.
 
 releases jog skip <GH-NUM> [--reason "<text>"]
     Park the current head task and advance to the next item.

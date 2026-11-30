@@ -39,6 +39,7 @@ if [ -n "$_m" ]; then
           dep_pr_closed) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/pull/42" ',"pull_request":{"merged_at":null}'; exit 0; fi; _rl ;;
           dep_pr_closed_issuesrepo) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "https://github.com/example/issues/pull/42" ',"pull_request":{"merged_at":null}'; exit 0; fi; _rl ;;
           dep_pr_badmerge) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/pull/42" ',"pull_request":{"merged_at":true}'; exit 0; fi; _rl ;;
+          dep_pr_badmerge_str) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/pull/42" ',"pull_request":{"merged_at":"not-a-timestamp"}'; exit 0; fi; _rl ;;
           dep_pr_merged) if [ "$_api" = 1 ]; then _rest closed '"d"' '[]' "$_H/pull/42" ',"pull_request":{"merged_at":"2026-11-30T00:00:00Z"}'; exit 0; fi; _rl ;;
         esac ;;
     esac

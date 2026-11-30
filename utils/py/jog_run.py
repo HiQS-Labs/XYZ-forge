@@ -1888,6 +1888,14 @@ def _gh_run_json(cmd, target):
         return None, "other"
 
 
+def _is_timestamp(value):
+    try:
+        _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return True
+    except (AttributeError, ValueError):
+        return False
+
+
 def _gh_rest_issue(value):
     """GH-1727: a REST issue/PR payload in the GraphQL shape the hold check reads, or None when
     it is malformed (the caller then falls back to GraphQL). `state` is open/closed; a merged PR
@@ -1900,8 +1908,8 @@ def _gh_rest_issue(value):
             or not (body is None or isinstance(body, str)) or not isinstance(value.get("html_url"), str)):
         return None
     pr = value.get("pull_request")
-    if pr is not None and not (isinstance(pr, dict) and (pr.get("merged_at") is None or isinstance(pr.get("merged_at"), str))):
-        return None  # a PR object whose merge timestamp is not null/string is malformed
+    if pr is not None and not (isinstance(pr, dict) and (pr.get("merged_at") is None or _is_timestamp(pr["merged_at"]))):
+        return None  # a PR object whose merge timestamp is neither null nor a parseable timestamp is malformed
     state = "MERGED" if isinstance(pr, dict) and pr.get("merged_at") else value["state"].upper()
     return {"state": state, "body": body or "", "labels": labels, "url": value["html_url"]}
 
