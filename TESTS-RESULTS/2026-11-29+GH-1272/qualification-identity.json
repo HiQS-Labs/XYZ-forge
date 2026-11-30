@@ -1,0 +1,39 @@
+{
+  "before": {
+    "head": {
+      "rc": 0,
+      "output": "d378a99d015322ad6ce741cf2c1609fa1856cffc"
+    },
+    "bare": {
+      "rc": 0,
+      "output": "false"
+    },
+    "remotes": {
+      "rc": 0,
+      "output": "origin\thttps://github.com/HiQS-Labs/XYZ-forge.git (fetch)\norigin\thttps://github.com/HiQS-Labs/XYZ-forge.git (push)"
+    },
+    "email": {
+      "rc": 1,
+      "output": ""
+    }
+  },
+  "after": {
+    "head": {
+      "rc": 0,
+      "output": "d378a99d015322ad6ce741cf2c1609fa1856cffc"
+    },
+    "bare": {
+      "rc": 0,
+      "output": "false"
+    },
+    "remotes": {
+      "rc": 0,
+      "output": "origin\thttps://github.com/HiQS-Labs/XYZ-forge.git (fetch)\norigin\thttps://github.com/HiQS-Labs/XYZ-forge.git (push)"
+    },
+    "email": {
+      "rc": 1,
+      "output": ""
+    }
+  },
+  "equal": true
+}
