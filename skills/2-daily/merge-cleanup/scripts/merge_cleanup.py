@@ -437,6 +437,13 @@ def _prune_merged_children(holder: Path, primary_repo: Path, branch: str, reconc
     handles = scan_clones.inspect_open_handles(holder)
     if not primary_slug or not handles.get("verified") or handles.get("active"):
         return []
+    # A verify clone whose HEAD no ref of its own covers is judged published only through a sibling landing
+    # clone (`_unpublished_reason`). Deleting that sibling early would strand it, so such a holder is left to
+    # the ordinary rules, which remove both together.
+    for verify in holder.glob("verify-*"):
+        own = run_git(verify, ["rev-list", "--max-count=1", "HEAD", "--not", "--remotes"])
+        if own.returncode or own.stdout.strip():
+            return []
     removed = []
     for child in sorted(holder.iterdir()):
         m = _PR_CHILD.match(child.name)

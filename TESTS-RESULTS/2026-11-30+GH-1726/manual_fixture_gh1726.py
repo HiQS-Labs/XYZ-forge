@@ -212,6 +212,55 @@ def slug_helper():
 attempt("slug/canonical_github_slug", slug_helper)
 
 
+def witness_fixture(name):
+    """Holder with a landing clone that pushed repair R (PR 9 merged at R) and a verify clone of R made before
+    the push, so only the landing clone proves R is published (the recovery-path shape from final QA round 1)."""
+    a = arena(name)
+    bare, c0, h1 = make_origin(a)
+    primary = a / "primary"
+    git(a, "clone", "-q", str(bare), str(primary))
+    git(primary, "remote", "set-url", "origin", CANON)
+    m = commit(primary, "squash-merge")
+    git(primary, "update-ref", "refs/remotes/origin/development", m)
+    holder = holder_dir(a)
+    L, v, R = published_pair(a, holder, bare, h1, push=True)
+    git(L, "remote", "set-url", "origin", CANON)
+    gh_dir = a / "gh"
+    gh_dir.mkdir()
+    os.environ["FAKE_GH_DIR"] = str(gh_dir)
+    (gh_dir / "pr-9.json").write_text(json.dumps({
+        "number": 9, "state": "MERGED", "isDraft": False, "title": "t", "body": "", "mergeable": "UNKNOWN",
+        "headRefOid": R, "headRefName": "feat", "baseRefName": "development", "labels": [],
+        "mergeCommit": {"oid": m}, "url": "https://github.com/acme/widget/pull/9"}))
+    return a, primary, holder, L, v
+
+
+def witness_preserved():
+    a, primary, holder, L, v = witness_fixture("witness-recovery")
+    prune(a, keep="3", primary_repo=primary, integration_branch="development", reconciled={9})
+    both = L.exists() and v.exists()
+    backdate(holder)
+    prune(a, keep="0", primary_repo=primary, integration_branch="development", reconciled={9})
+    return both and not holder.exists(), \
+        f"after recovery pass both kept={both}; after the floor expires holder {'removed' if not holder.exists() else 'STRANDED'}"
+
+
+def witness_stranded_red():
+    """RED control: switch the new holder guard off; the fast path then removes the witness and strands verify."""
+    a, primary, holder, L, v = witness_fixture("witness-red")
+    # guard off: hide verify-* dirs from the holder glob, so the new check never sees the dependent clone
+    orig_glob = Path.glob
+    Path.glob = lambda self, pat: iter([]) if str(pat) == "verify-*" else orig_glob(self, pat)
+    try:
+        prune(a, keep="3", primary_repo=primary, integration_branch="development", reconciled={9})
+    finally:
+        Path.glob = orig_glob
+    backdate(holder)
+    prune(a, keep="0")
+    return (not L.exists()) and v.exists(), \
+        f"guard off: landing {'removed' if not L.exists() else 'kept'}, verify {'STRANDED' if v.exists() else 'removed'}"
+
+
 def mirror_legacy_red():
     """RED control: swap the strict slug helper for the legacy matcher; the mirror child must then go."""
     real = scan_clones.canonical_github_slug
@@ -370,6 +419,8 @@ def keep_matrix():
 
 
 keep_matrix()
+attempt("fast/verify-witness-preserved-then-ordinary-prune", witness_preserved)
+attempt("fast/guard-off-strands-verify-RED", witness_stranded_red)
 
 
 def release_order():
