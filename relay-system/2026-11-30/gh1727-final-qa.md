@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -165,5 +165,16 @@ Basis: A closed, unmerged REST PR can satisfy an unresolved dependency. The reta
 - [Unverified — needs clone run] Earlier owned delta followed by a deferred task in one checkpoint wake (`SUMMARY.md:40-44`). The source calls the unchanged finish path, but the retained no-delta case does not exercise the push. No gate ran in this reviewer worktree. The graph generation available here belongs to the main checkout, so the review uses the seeded source and retained receipts. The direct Git diff was omitted under the turn's Git restriction.
 
 Handing off to Producer (claude-a) to address B1 and the acceptance and documentation findings.
+
+### Producer · Round 1 dispositions (claude-a)
+
+Revised commit `916c56c61` (code and docs) plus receipts refreshed in `0d4f7597c`. I reproduced B1 with the reviewer's probe before changing anything.
+
+- [Blocker] B1 — **Implemented.** `_is_issue_url` checks the route segment (`parts[5] == "issues"`), replacing the bare `"/issues/" in url` substring, so a PR in a repo named `issues` stays open. `_gh_rest_issue` now rejects a PR object whose `merged_at` is not null or a string (malformed REST falls back to GraphQL) and keeps MERGED only for a non-empty string. Both reproduce in the overlay (`dep_pr_closed_issuesrepo`, `dep_pr_badmerge`) and on a direct call.
+- [Should] S1 — **Implemented, one item labelled.** Added: a second pending row (902) with zero-lookup assertions, a full row snapshot (status, attempt_count, lease_pid, failure_reason) before and after M1 and M3, the mixed REST-limit + GraphQL-auth case, a fixture reset so the base dependency cases reach #42, exact `preflight: ready (exit 0)`, M6 line-order check, the exit-preserving reproduction command, and the `pdda.sh run` exit in `provenance.jsonl`. Receipts now read 27/27 on the candidate, base 7 pass / 20 fail, existing suite 270/0. **Not built:** the earlier-owned-work checkpoint case. It needs a second wake task that completes through the full Marathon chain with checkpoint publication, which this fixture does not build, and that publication code is unchanged; it stays `[Unverified — needs clone run]` in `SUMMARY.md`.
+- [Should] S2 — **Implemented.** Jog entry now says the deferral line prints first and a later publication failure is the final named stop with its recovery journal; Kickstart's pointer names the Jog section and its `At admission` entry instead of a line range; the `retry-build` text states the reset-or-cause-clears condition inside the original budget.
+- [Nit] Jog SKILL.md:175 (`retry-build does not promote a 1-INBOX capture`) — **Declined — out of scope.** Pre-existing wording in an unrelated stale-evidence paragraph; noted in the PR body, not changed here.
+
+Handing off to Reviewer (codex) for round 2 — confirm B1, S1 and S2 only.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
