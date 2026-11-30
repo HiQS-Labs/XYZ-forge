@@ -622,17 +622,25 @@ def _raw_diff(repo_path: Path, a: str, b: str) -> Optional[List[Tuple[str, str, 
     return sorted(out)
 
 
+_CANONICAL_GITHUB_ORIGIN = re.compile(
+    r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)[\w.-]+/[\w.-]+/?")
+
+
+def canonical_github_slug(url: str) -> Optional[str]:
+    """GH-1726: owner/repo (lowercase) only for an anchored canonical github.com origin (https, scp
+    or ssh form); None otherwise. Unlike `_normalize_remote`, `mirror-github.com/a/b` is not `a/b`."""
+    u = url.strip()
+    return _normalize_remote(u) if _CANONICAL_GITHUB_ORIGIN.fullmatch(u) else None
+
+
 def published_pr_head(repo_path: Path, number: int, integration_branch: str) -> Dict[str, Any]:
     """Prove an exact, same-origin PR head is recoverable before pre-merge retirement."""
     result = {"ok": False, "head": "", "reason": ""}
     origin = run_git(repo_path, ["remote", "get-url", "origin"])
-    if origin.returncode or not re.fullmatch(
-        r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)[\w.-]+/[\w.-]+/?",
-        origin.stdout.strip(),
-    ):
+    repo = None if origin.returncode else canonical_github_slug(origin.stdout)
+    if not repo:
         result["reason"] = "canonical GitHub origin is unavailable or unsupported"
         return result
-    repo = _normalize_remote(origin.stdout)
     try:
         view = subprocess.run(
             [_gh_bin(), "pr", "view", str(number), "--repo", repo, "--json",
