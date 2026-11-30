@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -104,5 +104,87 @@ Flag anything wrong, missing, or over/under-engineered. Verdict: PASS, FAIL, or 
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+#### Comprehension (plan only)
+
+**What this proposes.** Jog would read issue state over REST first, then fall back to GraphQL. If the lookup ultimately fails with a quota, timeout, or network error, the task stays pending and the wake stops with exit 2. That applies to the task issue and its hold dependencies.
+
+**How the existing system works, per this document.** The GraphQL lookup collapses all failures into a missing response, which becomes an unavailable hold check for the task issue or an open reference for an `after #N` dependency. The run and retry-build paths park the row, while dry-run reports the refusal. A non-checkpoint run ordinarily continues after parking, and checkpoint finish closes the journal and publishes the wake's own ledger changes.
+
+**What it's not.** The plan explicitly leaves stale-snapshot fallback and backoff out of scope. I infer that a reset timestamp is advisory and that the operator or supervisor must decide when to invoke the same wake again.
+
+#### Source-backed
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The checkpoint criterion contradicts the retained-journal contract. The proposed dependency ordering can also turn a known hold into a deferral, and the acceptance checks do not yet distinguish several important regressions.
+
+- [Blocker] Fix the checkpoint close-out criterion and account for fetch failure after deferral (Form 1).
+  - Observed input: Plan lines 34, 53 and 68 expect a no-delta `finish()` to close the journal and the acceptance check demands that the journal be absent. `utils/py/jog_run.py:2665-2682,2700-2703` saves `committed`, fetches even for a clean primary equal to origin, fetches again, then saves `published`. `save()` persists the file (`2551,2558-2562`). A fetch error raises `ContractError` (`1195-1200`), caught before the proposed deferred diagnostic (`3526-3531`).
+  - Affected scope: A checkpoint wake that reaches hold deferral, including a clean first-row stop, earlier owned work, and a fetch error at publication.
+  - Falsifier: With equal local/remote HEAD and zero owned delta, assert unchanged queue and HEAD, zero pushes, journal phase `published`, and named exit 2. Also distinguish a publication failure, which must retain the recovery journal and report the publication error and the pending task's deferred lookup. With earlier owned changes, check that only those changes publish. A no-write promise should apply to the deferred task, since startup recovery runs before selection (`3307-3316`).
+  - Narrow in-memory source probe, exit 0. No checkout, subprocess, journal, or remote writes. Decisive output: `offline=False: outcome='returned', saves=['committed', 'published'], fetches=2` and `offline=True: outcome='offline', saves=['committed'], fetches=1`.
+    ```bash
+    PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+    import ast
+    from pathlib import Path
+    from types import SimpleNamespace
+    path = Path("utils/py/jog_run.py")
+    tree = ast.parse(path.read_text())
+    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "JogCheckpoint")
+    fn = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "finish")
+    for offline in (False, True):
+        saves, fetches = [], []
+        def fake_git(root, *args):
+            if args[0] == "fetch":
+                fetches.append(args[1:])
+                if offline:
+                    raise RuntimeError("offline")
+            return b"same-head"
+        ns = {"_git": fake_git, "print": lambda *args: None}
+        exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), "exec"), ns)
+        state = {"base": "same-head", "phase": "running", "anchor": {}}
+        obj = SimpleNamespace(root="unused", state=state, _merging=lambda: False,
+                              check_owned=lambda: None, dirty=lambda _: [],
+                              save=lambda: saves.append(state["phase"]))
+        try:
+            ns["finish"](obj)
+            outcome = "returned"
+        except RuntimeError as exc:
+            outcome = str(exc)
+        print(f"{offline=}: {outcome=}, {saves=}, fetches={len(fetches)}")
+        assert (outcome, saves, len(fetches)) == (
+            ("offline", ["committed"], 1) if offline else ("returned", ["committed", "published"], 2))
+    PY
+    ```
+
+- [Blocker] Preserve a known hold when a dependency lookup is deferred (Form 1).
+  - Observed input: Issue JSON `{"body":"Notes after #42","labels":[{"name":"status:held"}]}` plus a quota failure for #42. The proposed immediate return (plan line 50) precedes the hold recognizer (`utils/py/jog_run.py:1901-1914`), which returns the label even with empty `open_refs` (`skills/1-hourly/kickstart/scripts/build_queue.py:103,200-218`). That contradicts the real-hold requirement on plan line 66.
+  - Affected scope: Task issue or capture with a definitive hold and any reference whose lookup fails transiently. Reuse the same recognizer with empty `open_refs` before dependency lookups, or otherwise establish the definitive outcome before deferring.
+  - Falsifier: The mixed fixture parks with `hold: issue label status:held`. Removing only the label produces the named defer, while a resolved #42 allows the conditional check to pass. Include the mixed case in the retained manual check.
+
+- [Should] Specify valid REST inputs and fix the REST red controls (Form 1).
+  - Observed input: Plan lines 49 and 66 distinguish an explicit `"body":null` from an absent field. REST normalization that constructs `body` from `get("body")` turns both into `""`, defeating the current refusal at `utils/py/jog_run.py:1887-1889`. Separately, the plan line 67 red control has the sign reversed: `{"state":"CLOSED"}` stays **unresolved** at `1905-1907`. Mapping REST's API `url` instead of `html_url` is the mutation that can falsely resolve a closed PR, because its API URL contains `/issues/`.
+  - Affected scope: Malformed successful responses and dependency state/identity mapping. Specify field presence and basic shape before normalization, and pass a malformed REST response to the fallback as a failed read. Require positive evidence to map a dependency to resolved. The mapped state, labels, body and HTML URL cover what Jog and the hold recognizer read (`1884-1889,1901-1914`; `build_queue.py:200-218`). GitHub documents that the Issues API includes PRs. Go GitHub's Issues.Get decodes this endpoint into its Issue model, whose nested pull_request has an optional merged_at. PyGithub's matching parser identifies the Issue OpenAPI schema and reads that same field when present. This supports the mapping for a present timestamp. A direct live payload was unavailable, so retain representative merged and closed-unmerged response shapes in the manual evidence. [GitHub Issues REST API](https://docs.github.com/en/rest/issues/issues#get-an-issue), [go-github Issues client](https://github.com/google/go-github/blob/master/github/issues.go#L137), [PyGithub parser](https://github.com/PyGithub/PyGithub/blob/main/github/IssuePullRequest.py#L45)
+  - Falsifier: With a closed unmerged PR that has both URL forms, the candidate holds and the wrong-URL mutation admits. With a merge timestamp the candidate admits and removal of MERGED mapping holds. Present null body is accepted, while a missing body plus unusable fallback refuses. Keep an ordinary closed issue control too.
+
+- [Should] Define what happens when both lookups fail and give reset hints only when the relevant quota supplies them (Form 1).
+  - Observed input: Plan lines 48-50 report only GraphQL's reason when both calls fail. REST exit 1 with `gh: API rate limit exceeded (HTTP 403)`, then GraphQL exit 1 with `gh: Something went wrong`, follows `other` into a park despite direct quota evidence, contrary to plan line 10. The header-only match on line 48 also needs a way to capture headers and cover GitHub's documented 429 response. Plain `gh api` omits headers by default. `rate_limit` reports separate `resources.core` and `resources.graphql` windows and cannot report secondary quota status. [GitHub rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#exceeding-the-rate-limit), [Rate-limit resources](https://docs.github.com/en/rest/rate-limit/rate-limit), [gh api flags](https://cli.github.com/manual/gh_api)
+  - Affected scope: Dual failure, header-based quota classification, and reset messages. Specify mixed-error precedence, including genuine auth/permission failure, and primary quota resource selection. An authoritative successful fallback can still decide the hold. Bound any optional reset request and allow it to fail without masking the defer. For persistent network/TLS errors or missing reset, document stopping until the cause clears or the existing deadline expires, with no automatic redispatch loop. Keep the retry-build operator decision and host deadline at `skills/1-hourly/kickstart/SKILL.md:723-731`.
+  - Falsifier: The mixed quota-plus-generic error does not silently park, a known auth refusal and unknown-only failure remain closed, and a GraphQL exhaustion fixture with different core/GraphQL reset times reports the GraphQL timestamp or no hint. Check actual 403/429 inputs and distinguish successful fallback, a single hold decision, and the number of attempts to each endpoint.
+
+- [Should] Make the acceptance run reject incomplete delivery. Plan lines 63-65 and 68-70 prescribe useful base comparisons, but one stub call is the wrong assertion when REST, GraphQL and optional quota discovery can each run. A one-row base fixture that parks and continues then empties the queue; it does not expose a pending-row loop. Use a bounded run with a second pending row, exact per-endpoint calls, unchanged deferred-row/lease and no execution assertions, and a red control that leaves the row pending and continues. For reset output assert the exact expected UTC value, not just a timestamp. Line 71's unknown-text control validates one fallback case only; use expected outputs for actual rate, timeout and network inputs as well. Line 72 needs the exact stderr marker paired with exit 2 and the applicable re-invocation condition in both docs. The real-hold/incomplete checks on line 66 are valid unchanged-behavior controls where parsing and precedence remain equivalent. The base and candidate receipts are still **[Unverified — needs clone run]**. `test/gh280-jog-marathon-adapter.sh:19-32,58-65,951-971,1163-1171,1311-1321` exercises legacy fixture fallback, dry-run and rebuild behavior. It cannot establish REST success or these new stops by itself.
+
+- [Pass] The caller inventory is accurate in this checkout: task/dependency reads at `utils/py/jog_run.py:1884,1904`, and refusal consumers at `1156,3248,3370`. A nonempty `HoldDeferred(str)` survives the existing `or` exactly as needed. Check its type before parking in the two writers. Targeted dry-run can keep its existing string response and exit 2, bare dry-run skips it, and `--simulate` skips live hold checks (`3208-3227,3247-3262,3367-3379`). Adjust plan line 51 to match the dry-run exception in line 54. This is a small local outcome type with no reason to introduce a new queue state. The nearest lookup convention is an existing `(value, error)` pair at `1177-1192`.
+
+- [Pass] A break before the lease avoids the pending-head spin (`utils/py/jog_run.py:3318-3338,3370-3385`); post-loop exit still releases the supervisor lock (`3526-3533`). Retry-build's single invocation is bounded before lease and releases its lock on exit (`1123-1128,1156-1161`). Exit 2 already means other refusals (`1132-1143`; `utils/py/releases_app.py:5227-5234`), so match the named message as well. Kickstart already uses the prefix plus exit 2 and preserves the original deadline (`skills/1-hourly/kickstart/SKILL.md:624-628,703-717`). Network deferral is safe for lease admission. Full-origin outages may hit target alignment first (`utils/py/jog_run.py:1153-1156,3049-3062,3347-3349`), so limit the stated guarantee to hold lookup failures that reach the hold path.
+
+- [Pass] Extending the existing readers and retaining manual receipts is appropriately scoped (plan lines 38-44,57-59; `TESTS-RESULTS/README.md:3-22`). Keep the executable evidence in that receipt directory and run existing suites and the final gate in a disposable full clone as required by `WORKTREE-SAFETY.md:460-472`. The checkpoint and malformed-response behaviors above are pre-existing source seams relevant to this change. The indexed project was the main checkout, and graph traces for the requested symbols were unavailable. I checked call sites directly in the relay checkout and read the shell adapter's flagged coverage range at lines 729-730.
+
+Handing off to Producer (claude-a) to revise the plan and the clone verification criteria.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
