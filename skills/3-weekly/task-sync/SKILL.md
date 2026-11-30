@@ -86,19 +86,25 @@ cron options or CLI apply are supported. Keep snapshots and receipts private in 
    IDs. Call `t3_thread_list` with `includeSubagents=false`, limit 100, following
    cursor for at most five pages in one environment and project or filtered scope.
    Require stable total, project and caller identity, advancing cursors and a terminal
-   page. Report this bounded scope. Before any reads skip self, parented, subagent,
-   archived, deleted and busy threads (preparing, queued, starting, running, waiting,
-   active run, title regeneration, blocked thread wait or pending background tasks).
-2. For each remaining target call `t3_thread_read` with `view=messages`, `limit=100`,
-   `maxCharsPerItem=1`, `runLimit=5`. On the installed schema omit `afterPosition`
-   on the first page; never substitute 0. Use -1 only when the server schema permits
-   it. Follow ascending `nextPosition`, at most five pages, requiring complete coverage,
-   `hasMore=false` and `earlierPosition` null or absent. Stop on incomplete data.
+   page. Include the conversation running the sweep and other active top-level threads.
+   Within the ten-target budget prioritize the caller and recent activity candidates.
+   Report listed, selected, evaluated, deferred and unselected counts. Skip archived,
+   deleted, parented and subagent threads before reading; defer pending title regeneration.
+   A running, queued or waiting state permits a read. It supplies no activity date by itself.
+   Every list/read request, including rechecks, must carry the verified environment ID.
+   Require a matching nonempty caller and project in the list response.
+2. Read each selected target with `view=messages`, `limit=100`,
+   `maxCharsPerItem=1`, `runLimit=5`. Never select by timeline itemCount. Omit
+   afterPosition on the first page unless the server supports -1. Page forward to
+   a terminal response, even beyond five message pages. Require advancing cursors,
+   hasMore=false at termination and earlierPosition null or absent throughout.
+   If one capture changes, expires or cannot finish, report that target as deferred
+   and collect fresh single-target snapshots for the other selected targets.
    Save raw requests and responses in this envelope (empty selection is explicit):
 
 ```json
 {"captured_at": 1796000000, "environment_id": "ENV", "selected_thread_ids": [],
- "list_pages": [{"request": {"includeSubagents": false, "limit": 100}, "response": {"threads": [], "total": 0, "projectId": "PROJECT", "currentThreadId": "SELF", "nextCursor": null}}],
+ "list_pages": [{"request": {"environmentId": "ENV", "includeSubagents": false, "limit": 100}, "response": {"threads": [], "total": 0, "projectId": "PROJECT", "currentThreadId": "SELF", "nextCursor": null}}],
  "reads": {}}
 ```
 
@@ -119,8 +125,8 @@ snapshot['reads'][thread_id] = [
    every page. `<fresh-read-pages>` below is the same list of request/response
    envelopes for the freshly captured target, not a snapshot or bare response.
 3. Run `python3 <skill>/scripts/task_sync.py --ide t3 --t3-snapshot <snapshot> --t3-timezone <IANA> --exclude-thread <self-id>`;
-   add `--doctor` for readiness. Require exit 0, nonempty JSON and no T3 error.
-4. Before each proposed rename, freshly read only that target with the same complete
+   The legacy `--exclude-thread` flag identifies the T3 caller and permits its selection. The default recent-work window is 24 hours. Count a correct title as evaluated only when the report shows it was swept. Add `--doctor` for readiness. Require exit 0, nonempty JSON and no T3 error.
+4. Before each proposed rename, call t3_thread_list in the original project and environment to verify the current caller and project. Save that fresh request/response envelope as <fresh-list-scope>. Then freshly read only that target with the same complete
    pagination. Retain its original list row as baseline and use the adapter helper:
 
 ```python
@@ -132,7 +138,8 @@ proposal = json.load(open('<proposal>'))
 baseline = next(row for page in snapshot['list_pages'] for row in page['response']['threads']
                 if row['threadId'] == proposal['threadId'])
 fresh_pages = json.load(open('<fresh-read-pages>'))
-print(json.dumps(recheck(baseline, fresh_pages, proposal)))
+scope = json.load(open('<fresh-list-scope>'))
+print(json.dumps(recheck(baseline, fresh_pages, proposal, scope=scope)))
 ```
 
    A returned `skipped` skips that target. `AdapterError` or a nonzero helper exit

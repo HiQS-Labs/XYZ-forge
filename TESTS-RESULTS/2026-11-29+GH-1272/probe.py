@@ -71,7 +71,7 @@ for count, accepted in [(253, True), (254, False)]:
         assert units(report['renamed'][0]['new']) == 512
         apply(x, report['renamed']); verify(x, report['renamed'][0])
 
-exclusions = [dict(threadId='self'), dict(threadId='child', parentThreadId='t'),
+exclusions = [dict(threadId='child', parentThreadId='t'),
               dict(threadId='sub', relationshipToParent='subagent'),
               dict(threadId='arch', archived=True), dict(threadId='gone', deleted=True)]
 class Unfiltered(Mock):

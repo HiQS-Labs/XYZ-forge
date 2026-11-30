@@ -8,7 +8,7 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, 'skills/3-weekly/task-sync/scripts')
 import core
-from adapters.t3 import normalize_snapshot, preview, recheck, T3Adapter
+from adapters.t3 import normalize_snapshot, preview, recheck as native_recheck, T3Adapter
 now = datetime.now(timezone.utc)
 at = (now - timedelta(hours=1)).isoformat()
 row = dict(threadId='target', projectId='project', title='Review task', latestRunId='run',
@@ -16,12 +16,15 @@ row = dict(threadId='target', projectId='project', title='Review task', latestRu
 detail = dict(row, runCount=1, archived=False, activeRunId=None, titleRegeneration=None)
 run = dict(runId='run', ordinal=5, requestedAt=at, startedAt=at, completedAt=at)
 item = dict(position=0, type='user_message', visibility='local', sourceThreadId='target', updatedAt=at)
-read = dict(request=dict(threadId='target', view='messages', limit=100, maxCharsPerItem=1, runLimit=5),
+read = dict(request=dict(environmentId='environment',threadId='target', view='messages', limit=100, maxCharsPerItem=1, runLimit=5),
             response=dict(thread=detail, recentRuns=[run], items=[item], nextPosition=0, hasMore=False))
 snapshot = dict(captured_at=now.timestamp(), environment_id='environment', selected_thread_ids=['target'],
-    list_pages=[dict(request=dict(includeSubagents=False, cursor=0, projectId='project'),
+    list_pages=[dict(request=dict(environmentId='environment',includeSubagents=False, cursor=0, projectId='project'),
       response=dict(projectId='project', currentThreadId='self', total=1, threads=[row], nextCursor=None))],
     reads={'target':[read]})
+def recheck(row,pages,proposal):
+    return native_recheck(row,pages,proposal,scope=snapshot['list_pages'][0])
+
 def plan(s):
     return preview(normalize_snapshot(s, 'self'), now=now, timezone='America/Los_Angeles', self_id='self')
 def rejected(s):
@@ -35,10 +38,10 @@ assert p['clientRequestId'] != p['undoClientRequestId']
 assert recheck(row, [read], p)['status'] == 'ready'
 # Same normalization with a fresh title/activity/lifecycle drift returns skip.
 for patch in [dict(title='manual'), dict(archived=True), dict(parentThreadId='parent'),
-              dict(relationshipToParent='subagent'), dict(activeRunId='busy'), dict(status='running')]:
+              dict(relationshipToParent='subagent'), dict(titleRegeneration={'requestId':'auto'})]:
     r=copy.deepcopy(read); r['response']['thread'].update(patch)
     assert recheck(row,[r],p)['status']=='skipped'
-r=copy.deepcopy(read); r['response']['recentRuns'][0]['completedAt']=now.isoformat()
+r=copy.deepcopy(read); r['response']['recentRuns'][0]['completedAt']=(now+timedelta(days=1)).isoformat()
 assert recheck(row,[r],p)['status']=='skipped'
 # Two complete forward pages; omit first cursor so position zero survives.
 s=changed(); a=s['reads']['target'][0]; a['response'].update(hasMore=True)
@@ -72,8 +75,8 @@ for mutation in [
     lambda s:s.update(captured_at=now.timestamp()-301),
 ]:
     s=changed(); mutation(s); rejected(s)
-for patch in [dict(threadId='self'),dict(parentThreadId='parent'),dict(relationshipToParent='subagent'),
-              dict(archived=True),dict(deleted=True),dict(status='running')]:
+for patch in [dict(parentThreadId='parent'),dict(relationshipToParent='subagent'),
+              dict(archived=True),dict(deleted=True),dict(titleRegeneration={'requestId':'auto'})]:
     s=changed(); s['list_pages'][0]['response']['threads'][0].update(patch)
     tid=s['list_pages'][0]['response']['threads'][0]['threadId']; s['selected_thread_ids']=[tid]
     s['reads']={tid:[read]}; rejected(s)
@@ -97,7 +100,7 @@ bad['response']['thread'].update(archived=True,runCount='not-an-int')
 bad['response'].update(recentRuns=[],items=[{'position':-99}],hasMore='garbage',nextPosition='bad')
 must_abort('malformed excluded preview',lambda:plan(s))
 must_abort('malformed excluded recheck',lambda:recheck(row,[bad],p))
-busy=copy.deepcopy(read); busy['response']['thread']['status']='running'
+busy=copy.deepcopy(read); busy['response']['thread']['titleRegeneration']={'requestId':'auto'}
 must_abort('ignored extra busy page',lambda:recheck(row,[busy,{'request':None,'response':None}],p))
 for part in ['list','read']:
     s=changed()
@@ -130,6 +133,45 @@ assert recheck(row,[busy],p)['status']=='skipped'
 if failures: print('UNREJECTED final-QA repros:',', '.join(failures),flush=True)
 assert not failures, failures
 print('PASS final-QA malformed busy, environment, later-page timestamps, item type and cursor repros')
+# Newer same-day activity keeps the proposed stamp, including the fall-back hour.
+for instant, expected in [('2026-11-01T09:05:00Z','ready'), ('2026-11-02T08:00:00Z','skipped'),
+                          ('2026-11-01T08:00:00Z','skipped')]:
+    q = changed(); rr = q['reads']['target'][0]['response']
+    old = '2026-11-01T08:55:00Z'
+    rr['items'][0]['updatedAt'] = old
+    rr['recentRuns'][0].update(requestedAt=old,startedAt=old,completedAt=old)
+    prop = plan(q)['renamed'][0]
+    rr['items'][0]['updatedAt'] = instant
+    rr['recentRuns'][0].update(requestedAt=instant,startedAt=instant,completedAt=instant)
+    assert recheck(row,q['reads']['target'],prop)['status']==expected
+q = changed()
+q['list_pages'][0]['response']['currentThreadId']='target'
+q['list_pages'][0]['response']['threads'][0]['status']='running'
+q['reads']['target'][0]['response']['thread'].update(status='running',activeRunId='run')
+assert preview(normalize_snapshot(q,'target'),now=now,timezone='UTC',self_id='target')['swept']==1
+for key in ('currentThreadId','projectId'):
+    for replacement in (None,'other'):
+        scope=copy.deepcopy(snapshot['list_pages'][0])
+        scope['response'][key]=replacement
+        must_abort('fresh scope '+key,lambda:native_recheck(row,[read],p,scope=scope))
+assert not failures, failures
+for drop in ('list','read','caller'):
+    q = changed()
+    if drop=='caller': q['list_pages'][0]['response']['currentThreadId']=None
+    else: (q['list_pages'][0] if drop=='list' else q['reads']['target'][0])['request'].pop('environmentId')
+    rejected(q)
+q=paged()
+pages=q['reads']['target']
+for i in range(3,7):
+    pages[-1]['response']['hasMore']=True
+    page=copy.deepcopy(pages[-1]); page['request']['afterPosition']=pages[-1]['response']['nextPosition']
+    page['response'].update(nextPosition=i,hasMore=False,items=[dict(item,position=i)])
+    pages.append(page)
+decisive=(now-timedelta(minutes=1)).isoformat()
+pages[-1]['response']['items'][0]['updatedAt']=decisive
+assert plan(q)['renamed'][0]['activity']==decisive
+pages.pop(); rejected(q)
+print('PASS active caller, sixth-page activity, scope binding, monotone local work date and DST')
 with tempfile.TemporaryDirectory(prefix='t3-native-manual-') as tmp:
     path=Path(tmp)/'snapshot.json'; path.write_text(json.dumps(snapshot))
     adapter=T3Adapter(path,'self','America/Los_Angeles'); assert adapter.doctor()['ok']

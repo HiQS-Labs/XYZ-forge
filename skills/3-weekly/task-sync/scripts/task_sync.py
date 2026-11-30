@@ -191,7 +191,7 @@ def main(argv=None) -> int:
     parser.add_argument("--codex-snapshot", metavar="PATH",
                         help="fresh native Codex state + actual turn activity snapshot (planning only)")
     parser.add_argument("--exclude-thread", metavar="ID",
-                        help="Codex heartbeat chat / Claude cloud or Desktop session ID; required to avoid self-grooming")
+                        help="Codex heartbeat chat / Claude cloud or Desktop session ID; excluded there; for T3, identifies the caller and permits its selection")
     parser.add_argument("--claude-root", metavar="PATH", default=None,
                         help="override the Claude Code root (default ~/.claude: projects/ transcripts, "
                              "sessions/ running registry); probes use fixture roots")
