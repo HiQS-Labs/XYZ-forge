@@ -318,4 +318,13 @@ PRs that reference issues can land while those issues remain open. The existing 
 
 Relay closed (Approved), no further reviewer turn needed. Producer can proceed to implementation and smoke.
 
+
+### Attestation · relay-drive — 2026-12-01T06:31:52Z
+task: RELAY-gh1738-plan-qa-r4
+reviewer: codex
+status: Approved
+reviewed-head: dbbcaea6ff69f8ad5b5efd8f5be453fd7a6e6b9d
+added-range: 46423+5300
+added-sha256: 0e44cae1fcf3f0c9d76223fd5d26b71c680b041acd8d6cd789719ea2aec8565d
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
