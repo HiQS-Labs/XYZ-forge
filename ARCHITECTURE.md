@@ -52,6 +52,7 @@ _the in-task loop: intake, recon, planning discipline, review relays, the ledger
 
 | Skill | Purpose |
 |---|---|
+| [anti-stall](skills/1-hourly/anti-stall/SKILL.md) | Name which kind of stall a session is in and route it to the one existing skill or contract that owns the way out. |
 | [better-options](skills/1-hourly/better-options/SKILL.md) | Falsify the apparent option set, then surface smaller viable alternatives. |
 | [consult](skills/1-hourly/consult/SKILL.md) | One-shot cross-model second opinion (Codex + agy in parallel), reconciled. |
 | [conveyor](skills/1-hourly/conveyor/SKILL.md) | Refine existing issues into grounded capture plans, Preflight Contracts and rated, published pickup packets. |
