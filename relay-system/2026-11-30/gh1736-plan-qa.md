@@ -118,3 +118,12 @@ done
 Both scans exited 0. Each reported only `has() { printf '%s' "$1" | grep -Fq -- "$2"; }`, at line 33 in Jog and line 26 in the fuzz suite. This matches the two count-1 allowances at `test/baselines/GH-139-pipe-grep-baseline.txt:19,22`. With the old baseline, require both `shrank 1 -> 0` messages and the absence of the tight-baseline PASS. The shrink check can still exit zero. With the new baseline, either unfixed helper fails the growth check (`test/gh139-pipe-grep-guard.sh:48-72,81-82`).
 
 The existing suites, baseline red control, old-vs-new mechanism witness, and 30-run CPU-load check are [Unverified — needs clone run]. Approval covers the four planned edits and their verification plan.
+
+### Attestation · relay-drive — 2026-12-01T05:01:59Z
+task: RELAY-gh1736-plan-qa-r2
+reviewer: codex
+status: Approved
+reviewed-head: 236202b4a6a93b7b87b859c5d2c75b090a8a7fe2
+added-range: 8397+1631
+added-sha256: 25121a926632394cff49ca8a1701d118d24fe70e56d3dfbdcbfa903f1bd82a68
+gate-run: undeclared
