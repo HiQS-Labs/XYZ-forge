@@ -1,0 +1,20 @@
+== base
+LEAKCHECK planted-rtl-wt.AAAAAA PASS (detected)
+LEAKCHECK planted-rtl-wt.AAAAAA.seedsig PASS (detected)
+LEAKCHECK planted-claude-turn-shadow.AAAAAA PASS (detected)
+LEAKCHECK planted-marathon-adjudicated.AAAAAA PASS (detected)
+LEAKCHECK empty-dir PASS (accepted)
+LEAKCHECK suite-exit=0 (gh388-run-log-durability: 25 passed, 0 failed)
+LEAKCHECK outer-dir-contents: [claude-turn-shadow.f557425r marathon-adjudicated.sdpFGd rtl-wt.lmLRnS rtl-wt.lmLRnS.seedsig tmpa4ur5fwc ]
+LEAKCHECK outer-dir-empty exit=1
+verdict-exit=1
+== cand
+LEAKCHECK planted-rtl-wt.AAAAAA PASS (detected)
+LEAKCHECK planted-rtl-wt.AAAAAA.seedsig PASS (detected)
+LEAKCHECK planted-claude-turn-shadow.AAAAAA PASS (detected)
+LEAKCHECK planted-marathon-adjudicated.AAAAAA PASS (detected)
+LEAKCHECK empty-dir PASS (accepted)
+LEAKCHECK suite-exit=0 (gh388-run-log-durability: 25 passed, 0 failed)
+LEAKCHECK outer-dir-contents: []
+LEAKCHECK outer-dir-empty exit=0
+verdict-exit=0

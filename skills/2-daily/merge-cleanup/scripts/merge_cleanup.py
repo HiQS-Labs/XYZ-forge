@@ -330,7 +330,35 @@ def _scratch_keep_reason(path: Path) -> Optional[str]:
         wt = run_git(repo, ["worktree", "list", "--porcelain"])
         if wt.returncode or sum(l.startswith("worktree ") for l in wt.stdout.splitlines()) > 1:
             return f"linked worktree or unreadable worktree list in {repo.relative_to(path)}"
+        # GH-1726 (#1578): landing (`pr-*/repo`) and verify clones may hold a repair no remote has.
+        # `merge-check-*` clones track the local primary, so they keep today's policy.
+        if repo.name.startswith("verify-") or (repo.name == "repo" and repo.parent.name.startswith("pr-")):
+            lost = _unpublished_reason(repo)
+            if lost:
+                return f"{lost} in {repo.relative_to(path)}"
     return None
+
+
+def _unpublished_reason(repo: Path) -> Optional[str]:
+    """GH-1726 (#1578): why this landing/verify clone holds a commit no remote-tracking ref has (a git
+    error counts), else None. A verify clone's detached HEAD is the repair fetched from the landing
+    clone, so it is published only when a sibling `pr-*/repo` in the same holder has that exact
+    commit's history under its remote-tracking refs (the repair was pushed from there)."""
+    branches = run_git(repo, ["rev-list", "--max-count=1", "--branches", "--not", "--remotes"])
+    if branches.returncode or branches.stdout.strip():
+        return "a local branch holds a commit no remote has (or git could not tell)"
+    head = run_git(repo, ["rev-list", "--max-count=1", "HEAD", "--not", "--remotes"])
+    if head.returncode:
+        return "git could not tell whether HEAD is published"
+    if not head.stdout.strip():
+        return None
+    if repo.name.startswith("verify-"):
+        oid = run_git(repo, ["rev-parse", "HEAD"]).stdout.strip()
+        for sibling in sorted(repo.parent.glob("pr-*/repo")):
+            seen = run_git(sibling, ["rev-list", "--max-count=1", oid, "--not", "--remotes"])
+            if oid and seen.returncode == 0 and not seen.stdout.strip():
+                return None
+    return "HEAD holds a commit no remote has"
 
 
 def _remove_own_scratch(path: Path, prefix: str, root: Optional[Path] = None) -> bool:
@@ -352,6 +380,14 @@ def _remove_own_scratch(path: Path, prefix: str, root: Optional[Path] = None) ->
     except OSError as exc:
         log_warn(f"Could not remove {path}: {exc}")
         return False
+
+
+def _release_landed_scratch(landed: List[Tuple[Path, str]], workdir: Path) -> List[str]:
+    """GH-1475 (P2.3) exit-3 release of landed PRs' clones. GH-1726: `verify-*` entries go first, because a
+    verify clone's HEAD is judged published only while its sibling landing clone (the one that pushed the
+    repair) still exists."""
+    return [d.name for d, prefix in sorted(landed, key=lambda e: e[1] != "verify-")
+            if d.exists() and _remove_own_scratch(d, prefix, root=workdir)]
 
 
 KEEP_SCRATCH_ENV = "MERGE_CLEANUP_KEEP_WORKDIRS"
@@ -387,10 +423,59 @@ def _other_merge_cleanup_running() -> Optional[bool]:
     return any(p.isdigit() and int(p) not in mine for p in res.stdout.split())
 
 
-def prune_retained_scratch(current: Optional[Path] = None) -> None:
+_PR_CHILD = re.compile(r"^pr-(\d+)-[0-9a-f]{8}-[a-z0-9_]{8}$")
+
+
+def _prune_merged_children(holder: Path, primary_repo: Path, branch: str, reconciled) -> List[str]:
+    """GH-1726: inside an idle retained holder, remove each `pr-N-*` landing clone whose PR was merged
+    and reconciled by THIS process, whatever the keep count or age floor says. Everything must hold:
+    both origins are the same canonical GitHub repo; live GitHub says that PR is MERGED into `branch`
+    at the primary's exact repo URL; its merge commit is in the primary's `origin/<branch>`; and the
+    child's full HEAD is the PR's final head (so a never-pushed repair keeps it). The shared keep
+    reason still runs inside `_remove_own_scratch`. Any failed check leaves the child to the old rules."""
+    primary_slug = scan_clones.canonical_github_slug(origin_url(primary_repo) or "")
+    handles = scan_clones.inspect_open_handles(holder)
+    if not primary_slug or not handles.get("verified") or handles.get("active"):
+        return []
+    # A verify clone whose HEAD no ref of its own covers is judged published only through a sibling landing
+    # clone (`_unpublished_reason`). Deleting that sibling early would strand it, so such a holder is left to
+    # the ordinary rules, which remove both together.
+    for verify in holder.glob("verify-*"):
+        own = run_git(verify, ["rev-list", "--max-count=1", "HEAD", "--not", "--remotes"])
+        if own.returncode or own.stdout.strip():
+            return []
+    removed = []
+    for child in sorted(holder.iterdir()):
+        m = _PR_CHILD.match(child.name)
+        if not m or int(m.group(1)) not in reconciled:
+            continue
+        n = int(m.group(1))
+        repo = child / "repo"
+        theirs = run_git(repo, ["remote", "get-url", "origin"])
+        head = run_git(repo, ["rev-parse", "HEAD"])
+        if (theirs.returncode or scan_clones.canonical_github_slug(theirs.stdout) != primary_slug
+                or head.returncode or not head.stdout.strip()):
+            continue
+        info = refresh_pr(n, primary_repo)
+        merge_oid = (info.get("mergeCommit") or {}).get("oid")
+        if (info.get("error") or info.get("state") != "MERGED" or info.get("baseRefName") != branch
+                or str(info.get("url", "")).lower() != f"https://github.com/{primary_slug}/pull/{n}"
+                or not merge_oid or info.get("headRefOid") != head.stdout.strip()):
+            continue
+        if run_git(primary_repo, ["merge-base", "--is-ancestor", merge_oid, f"origin/{branch}"]).returncode:
+            continue
+        if _remove_own_scratch(child, f"pr-{n}-", root=holder):
+            removed.append(child.name)
+    return removed
+
+
+def prune_retained_scratch(current: Optional[Path] = None, primary_repo: Optional[Path] = None,
+                           integration_branch: Optional[str] = None, reconciled=()) -> None:
     """GH-1475 (P2.3, F1): bound retained landing and check clones. Per prefix, keep the newest
     MERGE_CLEANUP_KEEP_WORKDIRS (default 3) and anything touched in the last hour; remove older ones
-    only when `lsof` verifies nothing holds them. Skipped while another merge_cleanup.py may run."""
+    only when `lsof` verifies nothing holds them. Skipped while another merge_cleanup.py may run.
+    GH-1726: with `primary_repo`, `integration_branch` and `reconciled` (PR numbers merged and
+    reconciled by this process), their proven-published landing clones go first, floors aside."""
     try:
         keep = int(os.environ.get(KEEP_SCRATCH_ENV, "3"))
         keep = keep if keep >= 0 else 3
@@ -417,6 +502,18 @@ def prune_retained_scratch(current: Optional[Path] = None) -> None:
         except OSError as exc:
             log_warn(f"Scratch pruning skipped: cannot list {root} ({exc})")
             return
+        if prefix == "merge-cleanup-" and reconciled and primary_repo is not None and integration_branch:
+            for _mtime, d in list(found):
+                if not _tool_shaped(d, prefix):
+                    continue
+                gone = _prune_merged_children(d, primary_repo, integration_branch, reconciled)
+                pruned += [f"{d.name}/{name}" for name in gone]
+                try:
+                    if gone and not any(d.iterdir()):
+                        d.rmdir()
+                        found = [(t, x) for t, x in found if x != d]
+                except OSError:
+                    pass
         found.sort(reverse=True)
         for mtime, d in found[keep:]:
             if now - mtime < SCRATCH_MIN_AGE_S:
@@ -1149,7 +1246,9 @@ def prepare_landing_clone(pr: Dict[str, Any], primary_repo: Path, integration_br
         unwired = gate_unwired_reason(clone, install=True)
     if unwired:
         return {"clone": clone, "merge_rc": None, "error": f"landing clone gate wiring failed: {unwired}"}
-    r = _retry_call(lambda: _net_git(clone, ["fetch", "--quiet", "origin", f"pull/{pr['number']}/head", integration_branch]),
+    r = _retry_call(lambda: _net_git(clone, ["fetch", "--quiet", "origin",
+                                                    f"pull/{pr['number']}/head:refs/remotes/origin/pull/{pr['number']}/head",
+                                                    integration_branch]),  # GH-1726: head is a real tracking ref
                     f"PR #{pr['number']} fetch")
     if r.returncode != 0:
         # Some remotes (a bare fixture) have no pull/N/head; the branch name is the fallback.
@@ -2244,6 +2343,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
     deferred_only = False
     no_checks_warned = False
     landed_scratch: List[Tuple[Path, str]] = []  # GH-1475 (P2.3): landed PRs' clones, released on exit 3
+    reconciled_prs: Set[int] = set()  # GH-1726: merged AND reconciled by this process (overlay mode only)
     if track is not None:
         track["failed"] = failed
     pending = {pr["number"] for pr in ordered_prs}
@@ -2773,6 +2873,8 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
             else:
                 if track is not None:
                     track["reconciled"].update(deferred_sync_prs | {p_num})
+                if not standalone:
+                    reconciled_prs.update(deferred_sync_prs | {p_num})
                 deferred_sync_pending = False
                 deferred_sync_prs.clear()
 
@@ -2817,6 +2919,8 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                         commit_msg="chore: batch finalization issue-doc-sync"):
                     log_err("batch finalization writes were not made durable — stopping")
                     return 2
+                if not standalone:
+                    reconciled_prs.update(deferred_sync_prs)
             deferred_sync_pending = False
             if track is not None:
                 track["reconciled"].update(deferred_sync_prs)
@@ -2857,13 +2961,13 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
         else:
             if deferred_only and not keep_workdir and not deferred_sync_pending and landed_scratch:
                 # GH-1475 (P2.3): kept only because a later PR deferred; landed PRs' clones are done.
-                gone = [d.name for d, prefix in landed_scratch
-                        if d.exists() and _remove_own_scratch(d, prefix, root=workdir)]
+                gone = _release_landed_scratch(landed_scratch, workdir)
                 if gone:
                     log(f"Released landed PRs' clones: {', '.join(gone)}")
             log(f"Landing clones retained for inspection under {workdir}")
         if not dry_run:
-            prune_retained_scratch(workdir)
+            prune_retained_scratch(workdir, primary_repo=primary_repo, integration_branch=branch,
+                                   reconciled=reconciled_prs)
 
 
 def prepare_primary_landing(primary_repo: Path, args) -> Dict[str, Any]:
@@ -3237,6 +3341,9 @@ def main():
                 args.reconcile_pr, primary_repo, args.integration_branch):
             return finish_preview(2)
         if not dry_run:
+            if getattr(args, "standalone", False) is not True:  # GH-1726: reconciled just now, by this process
+                prune_retained_scratch(primary_repo=primary_repo, integration_branch=args.integration_branch,
+                                       reconciled={args.reconcile_pr})
             # GH-1475 (F8): a recovered PR counts as landed and reconciled in its unfinished batch.
             batch = batch_record.find_unfinished(primary_repo, origin_url(primary_repo) or "",
                                                  args.integration_branch, [args.reconcile_pr])
