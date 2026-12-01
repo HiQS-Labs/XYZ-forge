@@ -37,16 +37,16 @@ Issue evidence: leaked env gave 9 red and 1 green on ten suites; clean env gave 
 
 ## Recon (what was traced)
 
-- Entry: `githooks/pre-push` (full gate at lines 445-459) runs `validate.sh` as a child; `validate.sh:48` sources `gate-env.sh`, which reads `python3 utils/py/gate_env.py --list-scrubbed`. One registry, one writer. `marathon_drive._gate_env()` (`utils/py/marathon_drive.py:2387`, used at 2418 for the pre-advance gate subprocess) delegates to the same registry.
+- Entry: `githooks/pre-push` (full gate at lines 445-459) runs `validate.sh` as a child; `validate.sh:48` sources `gate-env.sh`, which reads `python3 utils/py/gate_env.py --list-scrubbed`. One registry, one writer. `marathon_drive._gate_env()` (`utils/py/marathon_drive.py:2387`, used at 2418 for the pre-advance gate subprocess) does NOT import the registry: it pops from the literal tuple `GATE_SCRUBBED_ENV` (`marathon_drive.py:2370-2385`), which cannot import `gate_env` (loaded from bare stdin by gh322) and is pinned equal to the registry by `test/gh441-gate-env-contract.sh` C3d. Relay-QA round 1 (B1) caught that the first draft of this plan missed it; editing only the registry fails C3d.
 - Cap reads: `LANE_MAX_ATTEMPTS` is read by the drivers from their own environment (`marathon_drive.py:388,1303,3249`, `relay_drive.py:435`, `marathon-drive.sh:98`, `relay-drive.sh:72`) and by `gate_receipt.manual_attempt_start` (`gate_receipt.py:193`), which is called from `jog_run._jog_publish_under_attempt` BEFORE the push runs. None of these run inside the gate's scrub: the scrub happens in the `validate.sh` child (and the pre-advance gate subprocess), after the booking. An operator-granted override (AGENTS.md:344) therefore still books its reservation. `validate.sh:1086` `gate_receipt.py admit` verifies an existing reservation and does not read the cap.
-- `CLAUDE_AUTH_MODE` is read by `claude-turn.sh:24` and `utils/py/claude_cli.py:34` only; `validate.sh` itself has no use for it.
+- Default Python path: `claude-turn.sh:9-18` execs `utils/py/claude-turn.py` first, which fails through `claude_cli.py:34-57` with the same exit 5; `claude-turn.sh:24` is the `XYZ_PYTHON=0` guard. `consult.sh:24` also reads it. `CLAUDE_AUTH_MODE` is read by `claude-turn.sh:24` and `utils/py/claude_cli.py:34` only; `validate.sh` itself has no use for it.
 - Guard rails: `test/gh441-gate-env-contract.sh` C1 diffs driver exports against the registry; adding entries cannot make it fail. C3 asserts the shell and Python lists agree (they are generated from one registry).
 
 ## Plan (smallest bet)
 
-1. Add two `SCRUB` entries to `HARNESS_ENV` in `utils/py/gate_env.py`: `CLAUDE_AUTH_MODE` and `LANE_MAX_ATTEMPTS`, each with a MEASURED reason string that states why the booking path is unaffected. This is the existing canonical writer; `validate.sh`, `gate-env.sh` and the driver pre-advance gate pick it up with no further edit.
-2. Verification, no new tests (AGENTS.md "No new tests", GH-831): run the ten suites from the issue with the leaked env before and after the edit, plus `gh441-gate-env-contract`, `gh307-gate-env-scrub`, `gh217-gate-env-plan-outside`, `lane-attempt-cap`, and record the result under `TESTS-RESULTS/2026-11-30+GH-1734/`.
-3. Smoke: (main) `env CLAUDE_AUTH_MODE=subscription LANE_MAX_ATTEMPTS=3 ./validate.sh --tier 2 --subsystem <small>` style run on the fix equals the clean-env result; (adjacent) `gate_receipt.py attempt-start` with `LANE_MAX_ATTEMPTS=3` still books against cap 3 (override still reaches booking).
+1. Add two `SCRUB` entries to `HARNESS_ENV` in `utils/py/gate_env.py`: `CLAUDE_AUTH_MODE` and `LANE_MAX_ATTEMPTS`, each with a MEASURED reason string that states why the booking path is unaffected, and add the same two names to the `GATE_SCRUBBED_ENV` literal in `utils/py/marathon_drive.py` (lockstep copy required by C3d). `validate.sh` and `ci-local.sh` (both source `gate-env.sh`) pick up the registry with no further edit. Also correct the stale docstring claim at `gate_env.py:166-167` ("delegates here") to say the driver keeps a pinned literal.
+2. Verification, no new tests (AGENTS.md "No new tests", GH-831). The ten issue suites are `claude-turn, gh308-turn-shim-parity, gh432-failed-turn-persist, gh409-claim-leak, archive-commit, relay-artifact-file, relay-turn-timeout, worktree-isolation, gh280-jog-marathon-adapter, jog-queue`. Direct `bash test/<suite>.sh` bypasses `gate-env.sh` (`test/_setup.sh` does not scrub), so run them THROUGH the gate boundary: `env CLAUDE_AUTH_MODE=subscription LANE_MAX_ATTEMPTS=3 bash -c '. relay-automation/gate-env.sh && bash test/<suite>.sh'`, on unfixed `origin/development` (control, expect the 9 reds) and on the fix (expect green). Also run `gh441-gate-env-contract` (C3d), `gh307-gate-env-scrub`, `gh217-gate-env-plan-outside`, `lane-attempt-cap`, and probe `marathon_drive._gate_env()` for both names. Record commands, output and a `provenance.jsonl` under `TESTS-RESULTS/2026-11-30+GH-1734/` (AGENTS.md:123,170).
+3. Smoke: (main) the full gate in step 4 plus the gh280 suite through the boundary under the leaked env (gh280 is in no Tier-2 subsystem, so `--subsystem small` would not exercise `LANE_MAX_ATTEMPTS`); (adjacent) `gate_receipt.py attempt-start` with `LANE_MAX_ATTEMPTS=3` still books against cap 3 (override still reaches booking).
 4. Full gate from a disposable clone via the installed hook, run with the leaked variables absent from the command environment (our own run must not depend on the fix).
 
 ## Non-goals and deviations from the issue text
@@ -58,12 +58,12 @@ Issue evidence: leaked env gave 9 red and 1 green on ten suites; clean env gave 
 
 ## Alternatives rejected
 
-- `env -u ...` in `githooks/pre-push`: a second list that drifts from the registry, and it would also affect the `gate_receipt admit` call that precedes it.
+- `env -u ...` in `githooks/pre-push`: a second list that drifts from the registry (GH-441), and it would miss direct `validate.sh`, `ci-local.sh` and `marathon_drive` callers.
 - Unsetting inside `jog_run._jog_publish_under_attempt`: would defeat the operator's cap override at booking.
 
 ## Rollback
 
-Delete the two registry entries; nothing else changes.
+Delete the two names from `gate_env.py` and `marathon_drive.py` (and the docstring tweak); nothing else changes.
 
 ## Acceptance
 

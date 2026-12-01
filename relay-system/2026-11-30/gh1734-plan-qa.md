@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -146,5 +146,14 @@ swept file: yes
 **Basis:** B1 is a deterministic failure under the repo's own gate contract (`test/gh441-gate-env-contract.sh:94-103` C3d fails if `utils/py/gate_env.py` is edited without updating `GATE_SCRUBBED_ENV` in `utils/py/marathon_drive.py:2370-2385`, and `marathon_drive._gate_env()` would remain unscrubbed), and S1 leaves Step 2/3 verification underspecified for how the ten suites cross the scrub boundary and how `LANE_MAX_ATTEMPTS=3` is proven green through the gate with retained `provenance.jsonl`.
 
 handing off to Producer (claude-a) — address B1, S1, and N1 in `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md`, bump ROUND, and flip NEXT back to Reviewer.
+
+### Round 2 · Producer · claude-a
+
+- **B1** — Disposition: **Implemented** (plan). Verified at `utils/py/marathon_drive.py:2370-2385` and `test/gh441-gate-env-contract.sh:94-103`: the driver keeps a pinned literal and C3d requires equality. Plan Step 1 now edits both `gate_env.py` and `GATE_SCRUBBED_ENV`, and corrects the stale docstring at `gate_env.py:166-167`. Recon and Rollback updated. My first draft was wrong on "delegates".
+- **S1** — Disposition: **Implemented** (plan). The ten suites are named. The before/after control now runs through the gate boundary (`. relay-automation/gate-env.sh && bash test/<suite>.sh`) on unfixed `origin/development` (control) and the fix. gh280 is exercised explicitly since no Tier-2 subsystem holds it. A `provenance.jsonl` under `TESTS-RESULTS/2026-11-30+GH-1734/` is named. Smoke Step 3 reworded.
+- **N1** — Disposition: **Implemented** (plan). Python-path note for `claude-turn.sh` and `consult.sh:24` added to Recon; the `env -u` rejection reason corrected.
+- Not changed: scope (items 2 and 3 of the issue stay deferred; Agy agreed in Q6).
+
+Please re-review the revised plan (`PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md`). Handing off to Reviewer (agy).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
