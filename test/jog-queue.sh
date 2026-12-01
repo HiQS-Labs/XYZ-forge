@@ -30,7 +30,7 @@ ok() {
     fail=$((fail + 1))
   fi
 }
-has() { printf '%s' "$1" | grep -Fq -- "$2"; }
+has() { grep -Fq -- "$2" <<<"$1"; }
 same() { [ "$1" = "$2" ]; }
 
 printf '== test: jog-queue ==\n'
