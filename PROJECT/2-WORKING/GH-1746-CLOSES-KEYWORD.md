@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake, rating (`rated 45/30/50/90`) and plan written. Plan QA round 1: FAIL (1 blocker, 2 should, 1 nit), all accepted and the plan revised. | Plan QA round 2, then the Step 9 edit, readback, final QA, PR. |
+| Intake, rating (`rated 45/30/50/90`) and plan written. Plan QA round 1: FAIL (1 blocker, 2 should, 1 nit); round 2: FAIL (1 should, 1 nit, round-1 findings graded Pass). All accepted and the plan revised. | Plan QA round 3 (the cap), then the Step 9 edit, readback, final QA, PR. |
 
 ## Observed problem (base `4f6df7a0b`)
 
@@ -84,25 +84,38 @@ already names "what stays open"; R5 is carried by the same inserted passage, so 
 
 ## Ordered implementation list
 
-1. Insert the passage into Step 9 after the sentence ending "dependencies and remaining limitations." Verify inline:
-   `git diff` shows only that insertion in `SKILL.md`.
+Order follows start-task Steps 7 to 9 (smoke and qualification before publication, readback after it).
+
+1. Insert the passage into Step 9 after the sentence ending "dependencies and remaining limitations." It keeps the
+   default-branch condition (the keyword acts when the PR merges into the default branch, `development`) and the
+   either/or proof. Verify inline: `git diff` shows only that insertion in `SKILL.md`.
 2. Manual check (no new test, GH-831): read Step 9 from the skill entry point as an agent about to write a PR body and
-   record, under `TESTS-RESULTS/2026-12-01+GH-1746/manual-checks.log`, the form chosen for four cases: (a) issue with
-   Approved whole-issue assertion -> `Closes`; (b) partial delivery -> `Refs` + one line; (c) nonempty all-checked
-   Acceptance, no assertion -> `Closes`; (d) empty/missing Acceptance and no assertion -> `Refs`. Red control: the
-   unchanged base text (`git show origin/development:skills/1-hourly/start-task/SKILL.md`) gives no instruction for any
-   of the four and no `leaves #N open` wording (grep count 0), so the check detects the missing rule.
-3. Two-PR readback (the issue's own verification, "read one PR of each kind"). Commit the intended PR body as
-   `TESTS-RESULTS/2026-12-01+GH-1746/pr-body.md` before the push. After Step 9 emits the PR, run `gh pr view <n> --json
-   baseRefName,headRefOid,body` and diff the emitted body against that file; record the output in the closeout comment and
-   handoff (a second push would re-run the full gate, so the post-emit readback is not committed). Complete kind: this PR,
-   `Closes #1746` (final QA Approved states it covers the whole issue) with base `development`. Partial kind: this PR's
-   `Refs #1340` plus one line on what stays open (tasks other than the folded #1746 task) and where (#1340), and the
-   existing open draft PR #1745 (`Refs #1738`, body states what is unreviewed) read as the before-rule partial example.
-   The red side is the base text (zero `Closes #` / `Refs #` / `leaves #N open` in Step 9, measured in step 2).
-4. Smoke (docs-only): main path = read the new Step 9 from `SKILL.md`'s top (Workflow list item 9); adjacent path = the
-   closeout-comment bullet and `todo-list` §4 still agree ("Never close or relabel here" vs `Closes` keyword at merge).
-5. Run the docs gate route (`utils/pdda/pdda.sh run`) on the final diff; qualification per Step 9 in a disposable clone.
+   record, under `TESTS-RESULTS/2026-12-01+GH-1746/manual-checks.log`, the form chosen for four cases and the sentence of
+   Step 9 that answers each: (a) Approved whole-issue assertion -> `Closes`; (b) partial delivery -> `Refs` + one line;
+   (c) nonempty all-checked Acceptance, no assertion -> `Closes`; (d) empty/missing Acceptance, no assertion -> `Refs`.
+   Red control: the same read-through of the base text (`git show origin/development:...`) cannot cite any sentence, and
+   a Python count over the Step 9 span gives `Closes #`=0, `Refs #`=0, `leaves #N open`=0 (command and output recorded).
+3. Capture the before-rule partial example before the first push: `gh pr view 1745` (state, base, head SHA, the authored
+   `Refs #1738 (not Closes ...)` line and the generated additions in its body) into
+   `TESTS-RESULTS/2026-12-01+GH-1746/pr-1745-baseline.md`. Describe #1745 as an open PR whose body labels itself an
+   unapproved draft, not as a missed closure.
+4. Smoke (docs-only), recorded as `TESTS-RESULTS/2026-12-01+GH-1746/smoke-run.log`: main path = read the new Step 9 from
+   the top of `SKILL.md` (Workflow list item 9); adjacent path = the closeout-comment bullet and `todo-list` §4 still
+   agree ("Never close or relabel here" vs the `Closes` keyword acting at merge).
+5. Commit the intended PR body as `TESTS-RESULTS/2026-12-01+GH-1746/pr-body.md` (`Closes #1746`, `Refs #1340` + one line
+   on what stays open and where) and the `provenance.jsonl` for steps 2 to 4 (command, exit, decisive excerpt, verdict).
+   Run final Codex QA (Step 8); its Approved verdict must state whether the PR covers the whole of #1746.
+6. Qualify the exact approved commit and push from a disposable full clone (Step 9; the hook picks the gate route from the
+   actual diff, `pdda.sh run` for docs). Open the ready PR with the `pr-body.md` text.
+7. Post-publication readback receipt. After the PR exists, run `gh pr view <n> --json baseRefName,headRefOid,body` and
+   record in `TESTS-RESULTS/2026-12-01+GH-1746/pr-readback.md` (plus a `provenance.jsonl` line): PR number, base
+   (`development`), head SHA, the matched authored issue-map lines (`Closes #1746`; `Refs #1340` and its remaining-work
+   line), a scan of the full emitted body for any unintended closing keyword, and any generated additions reported
+   explicitly if the body differs from `pr-body.md`. Complete kind = this PR for #1746; partial kind = this PR for #1340,
+   with #1745's baseline from step 3 as the before-rule example. Commit and push this evidence-only update through the
+   ordinary qualification route, classified by its actual diff (TESTS-RESULTS only), not assumed to be the full gate.
+   It does not change the approved skill text; the PR head moves by that one evidence commit and the closeout comment
+   names both SHAs.
 
 ## Risks
 

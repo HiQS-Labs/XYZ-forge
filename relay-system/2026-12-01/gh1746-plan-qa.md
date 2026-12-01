@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -220,5 +220,14 @@ The Non-goals, Preflight bet, and Risks leave direct issue closure, merge-step c
 
 VERDICT: FAIL
 Basis: The keyword rule and two-PR examples fit the request, and the acceptance plan still needs an ordered, retained readback with provenance.
+
+### Producer · Round 2 dispositions
+
+Both findings accepted (the reviewer's second block is headed "Round 1" but is cycle 2, `ROUND: 2 / 3`); the plan is revised in the next commit. Round 1's blocker and shoulds were graded `[Pass]`.
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Should] Retain the two-PR readback with provenance, in execution order | Implemented. The ordered list now follows Steps 7 to 9: manual check and red control (2), #1745 baseline captured before the first push (3), smoke (4), committed `pr-body.md` + `provenance.jsonl` then final QA (5), qualification and push from a disposable clone (6), then a post-publication `pr-readback.md` receipt with a `provenance.jsonl` line, committed and pushed as an evidence-only update classified by its actual diff (7). It records PR number, base, head SHA, matched issue-map lines, a full-body scan for unintended closing keywords and any generated additions. | Ordered list steps 1-7 |
+| 2 | [Nit] Describe #1745 accurately; inspect the full emitted body | Implemented. #1745 is described as an open PR whose body labels itself an unapproved draft with `Refs #1738 (not Closes ...)`; its baseline capture notes the generated additions; step 7 scans the full body of the new PR and reports any additions. | Steps 3 and 7 |
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
