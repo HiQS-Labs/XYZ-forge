@@ -1,6 +1,6 @@
 ---
 title: "GH-1729: close checkout-retirement gaps across kickstart, flywheel, conveyor and start-task"
-status: In Progress
+status: completed
 created: 2026-11-30
 updated: 2026-11-30
 owner: operator (via /start-task)

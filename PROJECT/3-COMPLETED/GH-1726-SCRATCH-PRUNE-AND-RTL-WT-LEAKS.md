@@ -2,7 +2,7 @@
 gh_issue: 1726
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1726
 title: "Prune merged-PR merge-cleanup scratch safely (#1578) and stop gh388 rtl-wt test worktree leaks"
-status: "In progress (2-WORKING — plan QA Approved in round 4; implemented; final QA, gate and PR next)"
+status: completed
 created: 2026-11-30
 updated: 2026-11-30
 owner: start-task (Part 1 of 2)

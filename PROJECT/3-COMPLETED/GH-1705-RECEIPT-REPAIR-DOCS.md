@@ -1,8 +1,8 @@
 ---
 title: Document existing Skills Army receipt-only repair
-status: working
+status: completed
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 owner: Codex
 goal: Correct stale guidance without changing deployment behavior
 gh_issue: 1705
