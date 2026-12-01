@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -172,5 +172,17 @@ The one open finding is accepted; the foreign-identity finding and the staged-bo
 | # | Finding (original severity) | Disposition | Where |
 |---|---|---|---|
 | 1 | [Should] Smoke provenance row's decisive excerpt is a pointer, not an observation | Implemented. The step 4 row's `excerpt` now states both smoke observations: the keyword rule sits inside Step 9's list item (item 9 at line 388, rule at line 403) before "Query the emitted PR", and the three closeout/premature-close sentences (with their file:line) still prohibit direct closing while the new text only adds the PR-body keyword and the closeout record. Hashes recomputed; no other row changed in substance. | `provenance.jsonl` row 4 |
+
+### Reviewer · Round 1
+
+swept file: yes
+
+- [Pass] This PR covers the whole of #1746. Step 9 applies the two independent proofs to each issue in the map, requires a nonempty all-checked Acceptance checklist for that route, and retains the mapped identity in both complete and partial routes. Partial delivery uses `Refs` and a remaining-work line, the prose uses “leaves … open,” and the closeout records the form (`.relay-artifacts/SKILL.md:403-411`, `gh1746-requirements.md:29-37,45-52`, plan R1–R6 at `PROJECT/2-WORKING/GH-1746-CLOSES-KEYWORD.md:66-77`). This Approved assertion supports `Closes #1746`. `Refs #1340` is correct because its other tasks and task 7's merge-step work remain open (`pr-body.md:9-14`). A shared PR can take both routes, and the foreign partial case preserves its identity even when the PR's repo has the same issue number (`manual-checks.log:18-23`).
+- [Pass] The remaining provenance finding is closed. `provenance.jsonl:4` now records the manual action, outcome, decisive excerpt and verdict. The main observation places the rule at line 403 inside Step 9 before “Query the emitted PR.” The adjacent observation cites the existing premature-close and closeout rules, including `skills/2-daily/todo-list/SKILL.md:193`, consistent with `smoke-run.log:2-10`. Step 8 already asks whether each issue is satisfied, and Step 9 and todo-list preserve the separate closeout procedure (`.relay-artifacts/SKILL.md:358-365,381-386,412-417,438-444`, `skills/2-daily/todo-list/SKILL.md:172-194`). The whole-file sweep surfaced no additional pre-existing defect. [GitHub closing keyword rules](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+- [Pass] The read-only probe `python3 "$TMPDIR/review-gh1746.py"` exited 0. It decoded the stored commit objects for base `4f6df7a0b69f` and reviewed head `dc44d3fe9dba`, compared the seed with the committed blob, and returned `skill hunks: [('insert', 402, 402, 402, 411)]`, `base 10460 [0, 0, 0, 0]`, `seed 11224 [1, 1, 1, 1]`, and `receipt hashes: 5`. The latest round changed only the provenance and relay files. Across the full range the other paths are the plan, six evidence files, three relay files and the two pickup/accepted-start ledger files. No new writer, script, test, suite or registry entry. The marker control observes instruction absence on the unchanged base. The decision cases observe meaning and can fail on misrouting even when the markers all appear (`manual-checks.log:8-27,30-40`).
+- [Pass] The same probe returned `body closing mentions: [(9, 'Closes #1746'), (12, 'Closes #1746')]` and `rating: [(1746, 45, 30, 50, 90, None)]`. The staged body contains only the intended closing target and labels publication readback pending (`pr-body.md:9-20`). The persisted rating matches the rationale (`PROJECT/2-WORKING/GH-1746-CLOSES-KEYWORD.md:126-133`). This review covers the seeded skill and staged evidence. Qualification, emitted PR readback and the merge-time issue transition remain pending in the delivery sequence (plan lines 108-118). No phase gate ran in this reviewer turn.
+
+VERDICT: PASS
+Basis: The PR covers the whole of #1746, the partial #1340 reference is correct, and the final smoke receipt closes the remaining evidence finding.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
