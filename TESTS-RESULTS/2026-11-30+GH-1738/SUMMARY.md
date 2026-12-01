@@ -37,13 +37,16 @@ evidence; #1299 (closed) is in `skipped`. `--only 1299,1250` (both closed) -> rc
 
 | Input | rc | stdout |
 |---|---|---|
-| Forge checkout with `--repo BinoidCBD/LTVera-Pandas` | 2 ("checkout ... is not BinoidCBD/LTVera-Pandas (origin: HiQS-Labs/XYZ-forge)") | empty |
+| Forge checkout with `--repo BinoidCBD/LTVera-Pandas` | 2 ("checkout ... is not github.com/BinoidCBD/LTVera-Pandas (origin: github.com/HiQS-Labs/XYZ-forge)") | empty |
+| same owner/name on another host (`https://github.example/...`) | 2, before any log read | empty |
+| `git@github.com:` SCP-style origin of the right repo | passes identity (rc 1 later from the missing ref, not 2) | empty |
 | nonexistent repo slug | 1 | empty |
 | `STALE_ISSUES_OPEN_PR_LIMIT=1` (open-PR list capped) | 3 | empty |
 | `--only 99999999` (no such issue) | 1 | empty |
 | sandboxed TLS failure | 1 | empty |
 
 No failed read printed a clean zero. The script contains no `gh` write verb (`write verbs present: False`).
+The reference-matching probe (22 cases, 0 bad) includes same-repo and other-repo issue URLs.
 
 ## Tier 2 replay (`replay-output.txt`, `replay.sh`)
 
@@ -55,15 +58,21 @@ for a pass; nothing runs against GitHub.
 
 | Variant | Result |
 |---|---|
-| V0 positive | bucket T1, evidence PR 1300 plus real commit entries from the checkout's log -> would-close `gh issue close 1299 -R BinoidCBD/LTVera-Pandas --reason completed --comment '<!-- stale-issues sweep --> ...'` |
+| V0 positive | bucket T1, evidence PR 1300 at a 40-character merge commit (plus real commit entries from the checkout's log) -> one would-close `gh issue close 1299 -R BinoidCBD/LTVera-Pandas --reason completed --comment '<!-- stale-issues sweep --> PR 1300 (7d0ecc9c); app/campaigns/status_label.py:47'` |
 | V2 body edited ("Leave this open until rollout") after review | `content_sha` changed -> NO CLOSE, back to QA |
 | V2b new comment after review | `content_sha` changed -> NO CLOSE, back to QA |
-| V3 open PR now references it | HOLD -> NO CLOSE |
+| V9 merge commit changed, issue content unchanged | evidence changed -> NO CLOSE, back to QA |
+| V3 open PR references it by `#` | HOLD -> NO CLOSE |
+| V3b open PR references it by the same-repo issue URL | HOLD -> NO CLOSE |
+| V3c open PR references an issue URL of another repo | still T1 -> would-close (the URL does not hold it) |
 | V4 title now says "roadmap" | UMBRELLA -> NO CLOSE |
 | V5 open-PR list capped | rc 3 -> NO CLOSE |
 | V6 closed meanwhile | in `skipped` -> NO CLOSE |
 | V7 prior sweep marker on a reopened issue | SWEPT -> NO CLOSE |
 | V8 merge-sequence title, all boxes ticked, PR landed | UMBRELLA -> NO CLOSE (a person closes it) |
+
+Not exercised: the "base advanced, re-read cited file:line" sentence of Tier 2 step 3. It is an
+instruction; the replay uses a fixed `base_sha`.
 
 Judgement steps done by hand on live base-branch code (read-only `git show origin/development:...`):
 - Complete case, issue #1299 (evidence read; the issue is closed): `app/campaigns/status_label.py:47`
@@ -76,4 +85,6 @@ Judgement steps done by hand on live base-branch code (read-only `git show origi
 
 ## Gate
 
-See `provenance.jsonl` for the commit each check ran against and the qualification gate result.
+Focused gate before QA: `utils/pdda/pdda.sh run` clean (0 errors). The classified qualification gate and the
+pre-push hook run at publication on the approved commit; their result is reported in the PR, not here,
+and is **pending** at the time of this receipt.

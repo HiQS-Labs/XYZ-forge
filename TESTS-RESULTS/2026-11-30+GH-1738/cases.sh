@@ -27,6 +27,12 @@ echo "# adjacent A2: all-closed input is a valid empty result, distinct from a f
 case_ allclosed python3 -I "$S" --repo $R --repo-root "$LT" --base development --only 1299,1250; san "$RAW/allclosed.json"
 echo "# red: Forge checkout with the sample repo (expect rc 2, no stdout)"
 case_ red_identity python3 -I "$S" --repo $R --repo-root "$PWD" --base development
+echo "# red: same owner/name on another host (expect rc 2 before any log read); SCP-style github.com origin passes identity (rc 1 from the missing ref, not 2)"
+mkdir -p "$RAW/hostchk" && git -C "$RAW/hostchk" init -q 2>/dev/null
+git -C "$RAW/hostchk" remote remove origin 2>/dev/null; git -C "$RAW/hostchk" remote add origin https://github.example/BinoidCBD/LTVera-Pandas.git
+case_ red_host python3 -I "$S" --repo $R --repo-root "$RAW/hostchk" --base development
+git -C "$RAW/hostchk" remote set-url origin git@github.com:BinoidCBD/LTVera-Pandas.git
+case_ ok_scp_identity python3 -I "$S" --repo $R --repo-root "$RAW/hostchk" --base development
 echo "# red: wrong repo slug (expect rc!=0, no stdout)"
 case_ red_slug python3 -I "$S" --repo BinoidCBD/no-such-repo-gh1738 --repo-root "$LT"
 echo "# red: open-PR list capped (expect rc 3, no stdout)"

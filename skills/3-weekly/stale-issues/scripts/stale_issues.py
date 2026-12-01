@@ -6,14 +6,15 @@ Exit: 0 ok | 1 a read failed or returned no evidence | 2 usage or checkout is no
 """
 import argparse, hashlib, json, os, re, subprocess, sys
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
 MARK = "<!-- stale-issues sweep -->"
 OPEN_PR_LIMIT = int(os.environ.get("STALE_ISSUES_OPEN_PR_LIMIT", "1000"))  # diagnostic knob
 SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|tracking|merge[- ]sequence|phase\s*\d", re.I)
-# Same-repo reference: #N, GH-N, ghN, or owner/repo#N (only when owner/repo is this repo). Bounded on both sides.
-REF = r"(?:(?P<q>[\w.-]+/[\w.-]+)#|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
+# Same-repo reference: #N, GH-N, ghN, owner/repo#N or .../owner/repo/issues/N (only when owner/repo is this repo).
+REF = r"(?:(?P<q>[\w.-]+/[\w.-]+)(?:#|/issues/)|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
 REF_RE = re.compile(REF, re.I)
-CLOSE_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+" + REF, re.I)
+CLOSE_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+(?:https?://[^/\s]+/)?" + REF, re.I)
 
 
 def die(code, msg):
@@ -45,11 +46,11 @@ def main():
     ap.add_argument("--only", help="comma-separated issue numbers: re-check exactly these; skips any not OPEN")
     a = ap.parse_args()
     root = a.repo_root
-    info = json.loads(run(["gh", "repo", "view", *([a.repo] if a.repo else []), "--json", "nameWithOwner,defaultBranchRef"], cwd=root))
-    slug, base = info["nameWithOwner"], a.base or info["defaultBranchRef"]["name"]
-    m = re.search(r"[:/]([^/:]+/[^/]+?)(?:\.git)?/?$", run(["git", "-C", root, "remote", "get-url", "origin"]).strip())
-    if not m or m[1].lower() != slug.lower():
-        die(2, f"checkout {root} is not {slug} (origin: {m[1] if m else 'unparsed'})")
+    info = json.loads(run(["gh", "repo", "view", *([a.repo] if a.repo else []), "--json", "nameWithOwner,defaultBranchRef,url"], cwd=root))
+    slug, base, host = info["nameWithOwner"], a.base or info["defaultBranchRef"]["name"], urlparse(info["url"]).hostname.lower()
+    m = re.match(r"^(?:[a-z+]+://)?(?:[^@/]+@)?([^/:]+)[:/]([^/]+/[^/]+?)(?:\.git)?/?$", run(["git", "-C", root, "remote", "get-url", "origin"]).strip())
+    if not m or (m[1].lower(), m[2].lower()) != (host, slug.lower()):
+        die(2, f"checkout {root} is not {host}/{slug} (origin: {m[1] + '/' + m[2] if m else 'unparsed'})")
 
     fields = "number,title,body,labels,comments"
     skipped = []

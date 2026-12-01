@@ -16,7 +16,12 @@
   repo=BinoidCBD/LTVera-Pandas base=development base_sha=de784fb3 counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs'] skipped=[1299, 1250] rows=0
 # red: Forge checkout with the sample repo (expect rc 2, no stdout)
 == red_identity
-  rc=2 stdout_bytes=       0 stderr_first_line=stale-issues: checkout <task-clone> is not BinoidCBD/LTVera-Pandas (origin: HiQS-Labs/XYZ-forge)
+  rc=2 stdout_bytes=       0 stderr_first_line=stale-issues: checkout <task-clone> is not github.com/BinoidCBD/LTVera-Pandas (origin: github.com/HiQS-Labs/XYZ-forge)
+# red: same owner/name on another host (expect rc 2 before any log read); SCP-style github.com origin passes identity (rc 1 from the missing ref, not 2)
+== red_host
+  rc=2 stdout_bytes=       0 stderr_first_line=stale-issues: checkout <raw>/hostchk is no
+== ok_scp_identity
+  rc=1 stdout_bytes=       0 stderr_first_line=stale-issues: git -C <raw>/hostchk log fai
 # red: wrong repo slug (expect rc!=0, no stdout)
 == red_slug
   rc=1 stdout_bytes=       0 stderr_first_line=stale-issues: gh repo view BinoidCBD/no-such-repo-gh1738 failed: GraphQL: Could not resolve to a Repository with the name 'BinoidCBD/no-such-repo-gh1738'. (repo
@@ -29,9 +34,30 @@
 # receipt: the script has no gh write verb
   gh calls: ['*args, cwd=None', '*args, "-R", slug', '"repo", "view", *([a.repo', '"issue", "view", str(n', '"issue", "list", "--state", "open", "--limit", str(a.limit', '"pr", "list", "--state", "merged", "--base", base, "--limit", "300", "--json", "number,title,body,headRefName,mergeCommit"', '"pr", "list", "--state", "open", "--limit", str(OPEN_PR_LIMIT']
   write verbs present: False
+# reference-matching probe on the shipped REF_RE / CLOSE_RE (slug o/r; python3 -I, module loaded from the script)
+  ok  'Fixes GH-12' for 12 -> counts
+  ok  'feat/gh12-fix' for 12 -> counts
+  ok  'XYZ-forge-gh12-x' for 12 -> counts
+  ok  'see #12.' for 12 -> counts
+  ok  'o/r#12' for 12 -> counts
+  ok  '#120' for 12 -> does not count
+  ok  '#12abc' for 12 -> does not count
+  ok  'other/repo#12' for 12 -> does not count
+  ok  'high5' for 5 -> does not count
+  ok  'abc#12' for 12 -> does not count
+  ok  'Fixes #12abc' for 12 -> does not count
+  ok  'resolved: #12' for 12 -> counts
+  ok  'Part of #12' for 12 -> does not count
+  ok  'Refs #12' for 12 -> does not count
+  ok  'Refs https://github.com/o/r/issues/12' for 12 -> counts
+  ok  'Refs https://github.com/other/r/issues/12' for 12 -> does not count
+  ok  'Fixes https://github.com/o/r/issues/12' for 12 -> counts
+  ok  'Fixes https://github.com/other/r/issues/12' for 12 -> does not count
+  ok  'see https://github.com/o/r/issues/12#issuecomment-5' for 12 -> counts
+  ok  'https://github.com/o/r/pull/12' for 12 -> does not count
+  ok  'https://github.com/o/r/issues/120' for 12 -> does not count
+  ok  'Fixes o/r#12' for 12 -> counts
+  cases=22 bad=0
 # red: sandboxed TLS failure (run inside the Bash sandbox, outside cases.sh; expect rc!=0, no stdout)
 == red_tls
   rc=1 stdout_bytes=0 stderr_first_line=stale-issues: gh repo view BinoidCBD/LTVera-Pandas failed: Post "https://api.github.com/graphql": tls: failed to verify certificate: x509: OSStatus -26276
-# reference-matching probe on the shipped REF_RE / CLOSE_RE (python3 -I, module loaded from the script)
-  ok  'Fixes GH-12' counts for 12 | ok 'feat/gh12-fix' counts | ok 'XYZ-forge-gh12-x' counts | ok 'see #12.' counts | ok 'o/r#12' counts for slug o/r
-  ok  '#120', '#12abc', 'other/repo#12', 'high5'(5), 'abc#12', 'Fixes #12abc', 'Part of #12', 'Refs #12' do NOT count (bad=0 of 14 cases)

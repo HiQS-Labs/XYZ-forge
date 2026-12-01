@@ -20,16 +20,19 @@ In the 2026-11-30 sweep of 75 issues in a sample repo, the script alone settled 
 28 with no evidence; models judged the rest ([run report](https://github.com/BinoidCBD/LTVera-Pandas/issues/1342)).
 `gh` needs the sandbox off for TLS in this environment.
 
-`$SI` is this skill's `scripts/stale_issues.py`. Run from the checkout of the repo being swept (or pass
-`--repo-root` and `--repo`). The script refuses a checkout whose `origin` is not the repo it was asked
-to scan (exit 2), so commit evidence can never come from the wrong repo.
+`$SI` is this skill's `scripts/stale_issues.py`. Pick the repo (`$REPO`, OWNER/NAME), a checkout of it
+(`$ROOT`) and the base branch (`$BASE`) once, and pass all three explicitly to every Tier 0 run, the
+pre-close re-check included: omitted values are re-resolved from the cwd and the repo default, which can
+differ between runs. The script refuses a checkout whose `origin` host and owner/name are not the repo's
+(exit 2), so commit evidence can never come from the wrong repo.
 
 ## Tier 0: script (no model, seconds)
 
 ```bash
-git fetch origin <base>     # one-time; the script never fetches. Output records base_sha.
+git -C "$ROOT" fetch origin "$BASE"     # one-time; the script never fetches. Output records base_sha.
 mkdir -p temp/stale-issues
-python3 -I "$SI" --limit 75 > temp/stale-issues/candidates.json     # counts line goes to stderr
+python3 -I "$SI" --repo "$REPO" --repo-root "$ROOT" --base "$BASE" --limit 75 \
+  > temp/stale-issues/candidates.json     # counts line goes to stderr
 ```
 
 Read-only. Exit 0 ok, 1 a `gh`/`git` read failed or returned nothing, 2 wrong checkout, 3 the open-PR
@@ -53,7 +56,7 @@ and `content_sha` (title, body and non-marker comments hashed).
 ## Tier 1: Haiku (only `T2` rows)
 
 At most 3 read-only agents (model `haiku`, medium effort where the harness has an effort setting),
-about 25 issues each. Each reads the issue body and comments and the evidence (`gh pr view`, `gh pr
+about 25 issues each, dispatched in parallel (all in one message). Each reads the issue body and comments and the evidence (`gh pr view`, `gh pr
 diff` for a `pr` entry; `git show <sha>` for a `commit` entry) and returns one JSON line per issue:
 `{"issue": N, "verdict": "CLOSE|PARTIAL|KEEP", "confidence": "high|medium|low", "evidence": "PR/SHA, file:line"}`.
 No comments, labels or closes. Give them the leave-open rules below.
@@ -76,8 +79,10 @@ Merged is enough; deployed is not required. A merged mention alone proves nothin
    `content_sha`, the reviewed `base_sha` and the cited file:line.
 2. A commit-only row closes only if the commit is on the base branch (`git merge-base --is-ancestor <sha>
    origin/<base>`) and `git show` shows the change; otherwise report only.
-3. Fail-closed pre-close re-check. Run `python3 -I "$SI" --only N,M,...` on the close set. Close a
-   number only if that run exited 0, returned a fresh row for it, the row's bucket is `T1` or `T2`
+3. Fail-closed pre-close re-check. Fetch `$BASE` again in `$ROOT`, then run
+   `python3 -I "$SI" --repo "$REPO" --repo-root "$ROOT" --base "$BASE" --only N,M,...` on the close set
+   (the same three values as Tier 0). Close a number only if that run exited 0, its `repo` and `base`
+   equal the reviewed ones, it returned a fresh row for the number, the row's bucket is `T1` or `T2`
    (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`), and its evidence and `content_sha` match what you
    reviewed. A missing or skipped (no longer open) row is dropped. A changed bucket, evidence or
    `content_sha` (an edit to the issue or a new comment) goes back through step 1. If `base_sha`

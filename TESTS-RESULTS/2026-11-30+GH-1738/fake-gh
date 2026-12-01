@@ -5,7 +5,7 @@ import json, os, sys
 a, fix = sys.argv[1:], os.environ["FIX"]
 load = lambda n: json.load(open(f"{fix}/{n}.json"))
 if a[:2] == ["repo", "view"]:
-    print(json.dumps({"nameWithOwner": "BinoidCBD/LTVera-Pandas", "defaultBranchRef": {"name": "development"}}))
+    print(json.dumps({"nameWithOwner": "BinoidCBD/LTVera-Pandas", "defaultBranchRef": {"name": "development"}, "url": "https://github.com/BinoidCBD/LTVera-Pandas"}))
 elif a[:2] == ["issue", "view"]:
     i = load("issue")
     print(json.dumps(i) if str(i["number"]) == a[2] else sys.exit(f"no issue {a[2]}"))

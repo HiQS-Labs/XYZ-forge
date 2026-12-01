@@ -107,9 +107,10 @@ one by one with `gh issue reopen N -R OWNER/REPO`; each close comment carries th
 
 **Repo identity.** One slug is resolved once: `--repo OWNER/NAME`, else `gh repo view` of
 `--repo-root` (default cwd). Every `gh` read passes `-R <slug>`, and the output records it. Before the
-script reads local commits it parses `git -C <repo-root> remote get-url origin` to `owner/name`; a
-mismatch with the resolved slug exits 2 ("checkout is not <slug>"), so a Forge checkout can never supply
-commit evidence for an LTVera scan. The base defaults to the repo's default branch (`gh repo view`) and is
+script reads local commits it parses `git -C <repo-root> remote get-url origin` (HTTPS, SCP and ssh://
+forms) to `host` and `owner/name`; a mismatch with the resolved repo's host (from `gh repo view`) or slug
+exits 2 ("checkout is not <host>/<slug>"), so neither a Forge checkout nor a same-named repo on another
+host can supply commit evidence. (Added after final QA round 1: the first build compared the slug only.) The base defaults to the repo's default branch (`gh repo view`) and is
 used for the merged-PR query and `git log origin/<base>`.
 
 **Pulls.** Open issues (`number,title,body,labels,comments`, limit N, default 75; `--only N,M` fetches
@@ -125,7 +126,9 @@ succeeded (`counts` all zero, exit 0); `--only` on numbers that are all closed p
 and a `skipped` list, exit 0, distinct from a failed read.
 
 **Reference matching.** One regex finds same-repo references with explicit boundaries, case-insensitive:
-`#N` not preceded by a word char, `/`, `.` or `-` (so `other/repo#12` and `abc#12` do not count);
+`#N` not preceded by a word char, `/`, `.` or `-` (so `other/repo#12` and `abc#12` do not count); a
+same-repo issue URL `.../owner/repo/issues/N` counts like `owner/repo#N` (final QA round 1: an open PR
+citing the issue by its URL must still HOLD), a URL for another repo does not;
 `GH-N` or `ghN` not preceded by an alphanumeric (so `feat/gh12-fix` and `XYZ-forge-gh12-x` count, `high5`
 does not); and a qualified `owner/repo#N` only when it equals the resolved slug. The digits must end at a
 non-word char (`#12abc`, `#120` do not count for 12). `closes_kw` is a closing keyword (close/closes/closed,
@@ -177,8 +180,9 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
      reviewed `content_sha`, the reviewed `base_sha` and the cited file:line.
   2. Evidence for a commit-only row: the commit must be reachable (`git merge-base --is-ancestor <sha>
      origin/<base>`) and `git show` must show the change; otherwise the row is report-only.
-  3. **Fail-closed pre-close re-check.** Run Tier 0 again with `--only <close set>`. A number may be closed
-     only if that run exited 0 with no `truncated` open-PR condition, returned a fresh row for it, and the
+  3. **Fail-closed pre-close re-check.** Fetch the base again, then run Tier 0 again with the same
+     `--repo`, `--repo-root` and `--base` as the review (never re-resolved from the cwd) and
+     `--only <close set>`. A number may be closed only if that run exited 0, its `repo` and `base` equal the reviewed ones, it returned a fresh row for the number, and the
      fresh bucket is `T1` or `T2` (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`) with the same
      evidence and the same `content_sha` as reviewed. A missing or skipped (non-OPEN) row is dropped. A
      changed bucket, evidence or `content_sha` (any edit to the issue or a new comment) goes back through
