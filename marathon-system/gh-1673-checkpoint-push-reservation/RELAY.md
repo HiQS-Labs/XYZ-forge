@@ -209,3 +209,13 @@ Verification of Round 1 findings (non-mutating Python probes under `.relay-scrat
 Note: `[Unverified — needs clone run]` remains for the live local bare-origin + installed `githooks/pre-push` replay (prohibited in this no-git relay turn; static trace against `githooks/pre-push:68-99,259-398` and `gate_receipt.py:92-206` confirms exact `<head>:refs/heads/<branch>` admission alignment) and `bash test/gh280-jog-marathon-adapter.sh` (runs in the harness after approval).
 
 **Verdict:** Approved
+
+### Attestation · relay-drive — 2026-12-01T05:05:50Z
+task: MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN
+reviewer: agy
+status: Approved
+reviewed-head: 677ff5debb95e88d0e0a73ad7750ee89283faec6
+added-range: 23264+3631
+added-sha256: b9baca9b89c9b5ba191339a10b523d5f0f1f3ad7b079f9a70b8393092829c720
+config-sha256: def561024290d9c9629312b18c2fd32b7341b2353a3ce68ff75a5476c42d960c
+gate-run: no
