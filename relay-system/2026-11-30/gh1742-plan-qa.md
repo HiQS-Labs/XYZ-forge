@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -136,5 +136,31 @@ End it with exactly:
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**  
+A manual `/anti-stall` command classifies the facts using a first-match table, examines the blocker once with `/triangulate`, and records the selected move and the evidence for it. The deliverable is an instruction-only skill under 150 lines plus one Skills Index row.
+
+**How the existing system works, per this document**  
+`/unstuck` has its own automatic recovery triggers, and `/triangulate` can exit early for a mechanical blocker. Kickstart and Flywheel own job survival, wake and deadline behavior. Attempt booking reads the cap and the operator authorizes any parked-lane override.
+
+**What it's not**  
+The preflight bet and non-goals exclude a new tripwire, gate, or accounting policy. I infer from R4–R5 that choosing a route delegates execution under its owner's rules and carries no authority of its own.
+
+**Source-backed assessment**
+
+- [Blocker] Make the five incident routes reachable. Observed input: requirements :15–18 distinguish the exhausted *publish* cap with approvals pending from a governing wall-clock cutoff and separately describe a gate already killed with its reservation still active. The plan :82–90 admits the publish cap to (a) before (d), and sends “long job tied to the session” to a background launch with no recovery branch for an already interrupted job. Kickstart :469–489 and :719–731 require stopped-ownership proof and reconciliation before redispatch. Affected scope: a spent operation cap under a live run deadline, and session-tied gates with an interrupted attempt. Falsifier: the capped, already-diagnosed publish case selects (d) alone, an expired run cutoff selects (a) alone even with that same cap, and the killed gate selects (b) with owner recovery first and no fresh launch on the active reservation. Keep the approved order. Distinguish a governing stop from a local cap awaiting approval, a red that still requires diagnosis from diagnosed history, and a live at-risk job from an interrupted one within (b).
+- [Should] Preserve the approval and stop conditions explicitly. Observed input: plan :77,86,89 does not carry the approved consecutive-red budget bound or who records the approval, and “on its own” also grammatically qualifies the two bypass mechanisms. Requirements :51,54,68,96–98 require the original deadline on resume, operator/owner recording, the bounded same-suite stop, and an unconditional ban on both bypass mechanisms in this router. Affected scope: expired deadlines and operator-authorized publish retries. Falsifier: a receipt for “up to N attempts” states the two-consecutive-same-suite-red stop and identifies the existing run record or issue and its authorized recorder. Even with permission to override a lane, only the owner books the attempt and the router never uses either bypass. Preserve Kickstart’s original deadline on resume (:728–731) and leave changes to governing authorization with the operator and workflow owner.
+- [Should] Give the replay an expected route as well as a route count. Observed input: plan :115–118 accepts one route per case; a case matching (a) and (d) would still pass if the reader picked the wrong one. Plan :91 also offers two destinations in one row; the concrete overlap is a new client request for a confirmed release which is also asserted to block the current milestone. The owners distinguish release placement from judging necessity (laser-focus :4–16 and sanity-check :4–8). Affected scope: overlap replay and scope creep. Falsifier: fix the expected class and destination from input facts before reading the candidate, fail on the wrong route or multiple moves, and require the same multi-class case to expose both candidates with precedence removed. State the branch criterion in (f) and include the verified-wake “none” condition from requirements :48. In (c), make the failing log the evidence for the single examination (requirements :49,53), with any Workhorse handoff for unresolved work using that evidence.
+- [Nit] Correct the evidence description. Check B is scoped as stated (test/path-integrity.sh :45–63); Check C scans all skill Markdown and ARCHITECTURE.md, resolves both planned link forms and fails for a missing target (:165–198; test/_setup.sh :174). The source probe `rg -n -F -e 'docs = list((root / "skills").rglob("*.md"))' -e 'docs.append(root / "ARCHITECTURE.md")' -e 'assert not broken' test/path-integrity.sh` exited 0 and returned those statements at 173, 175 and 192. Credit Check C; the manual extraction can cover additional link forms if used. For the planted link, preserve the skill’s original relative-path base and require a nonempty extraction.
+- [Pass] Grounding and scope. Unstuck’s five tripwires and existing routes are at :48–56,81–84,211–217 of its SKILL.md. Triangulate :28–62 owns the two-lens threshold and the evidence-based Step 0b exit. Kickstart :709–731 owns native completion, missing-capability hold and the absolute deadline. Flywheel :154–172 owns verified wakes, unarmed handoff and accounting. gate_receipt.py :190–193,342–368 books with the environment cap and refuses exhaustion; AGENTS.md :342–347 reserves the parked-lane override. The proposed scope follows skills/README.md :15–30 and AGENTS.md :166–172. Both Markdown files take the docs route, and neither named suite is in Small (ci-route.sh :38,63–70). No unrelated defect found in the plan sweep.
+- [Pass] Remaining checks by inspection. Step 3’s explicit `anti-stall` row check rejects an unchanged tree; the generic viewer suite alone would pass it. The viewer rejects folder/name mismatch and invalid frontmatter (list_skills.py :82–113), with existing malformed/empty controls (gh589-skill-viewer.sh :50–56). Step 5’s new-folder/pre-index state makes the parity control meaningful (plan :103–114, ARCHITECTURE.md :40–73). Step 7 rejects either missing discovery entry but adds no behavioral proof beyond Steps 3–6. Both suites and candidate controls are [Unverified — needs clone run]; no reviewer phase gate was specified.
+- [Nit] The 60/40/50/85 rationale is proportionate to the recorded incident and two-file scope (plan :36–40,94–99,135–142); neutral appeal follows PROJECT/PDDA.md :297. The local GH-1637 capture (:6,33–35) corroborates a separate stall in the recent window, and requirements :15–19 support recurrence within Run D. The cross-window count remains unverified; cite the original query/results or keep the recurrence claim to those documented incidents.
+
+VERDICT: FAIL
+Basis: The route table misroutes or underspecifies two Run D inputs, and acceptance needs expected outcomes to catch a wrong route.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
