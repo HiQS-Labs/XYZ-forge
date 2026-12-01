@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -442,6 +443,140 @@ def _require_gate_wired(clone_root: Path) -> None:
                          + (chk.stderr or chk.stdout).strip())
 
 
+def _checkpoint_attempt_utils(primary: Path, clone: Path) -> None:
+    """Resolve the canonical writer from Forge or an explicit checkout."""
+    script = Path(__file__).resolve()
+    roots = [primary, clone]
+    if len(script.parents) > 4 and script.relative_to(script.parents[4]).as_posix() == (
+        "skills/1-hourly/kickstart/scripts/run_record.py"
+    ):
+        roots.insert(0, script.parents[4])
+    for root in roots:
+        utils = root / "utils" / "py"
+        if (utils / "gate_receipt.py").is_file() and (utils / "rtl.py").is_file():
+            if str(utils) not in sys.path:
+                sys.path.insert(0, str(utils))
+            return
+    raise ValueError("checkpoint accounting requires Forge utils/py in the script checkout, --primary or --clone")
+
+
+def _checkpoint_attempt_task(record_path: Path) -> str:
+    # Identify the private record without storing its path or hashing its changing contents.
+    return hashlib.sha256(os.fsencode(record_path.resolve())).hexdigest() + "-checkpoint-publish"
+
+
+def _live_checkpoint_attempt(
+    attempts: Path, task: str, clone: Path, branch: str,
+) -> dict[str, Any] | None:
+    """Find this exact publication's live reservation after an interrupted finish."""
+    try:
+        rows = attempts.read_text(encoding="utf-8").splitlines()
+        row = json.loads(rows[-1]) if rows else None
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None  # No live reservation, or a legacy timestamp-only row.
+    if not isinstance(row, dict) or (
+        row.get("kind") != "manual" or row.get("task") != task
+        or row.get("target_root") != str(clone) or row.get("branch") != branch
+        or row.get("state") not in ("active", "completed")
+    ):
+        return None
+    return row
+
+
+def _checkpoint_is_published(clone: Path, ref: str, head: str) -> bool:
+    remote = _git(clone, "ls-remote", "--heads", "origin", ref)
+    return any(line.split() == [head, ref] for line in remote.stdout.splitlines())
+
+
+def _settle_checkpoint_attempt(
+    task: str, clone: Path, primary: Path, branch: str, head: str,
+    *, already_published: bool = False,
+) -> None:
+    attempts = primary / ".tick" / "attempts" / task
+    row = _live_checkpoint_attempt(attempts, task, clone, branch)
+    if row is None:
+        return
+
+    _checkpoint_attempt_utils(primary, clone)
+    from gate_receipt import manual_attempt_finish
+    from rtl import ATTEMPT_CONTEXT_ENV, archive_lane_attempts, lane_attempt_lock, lane_attempt_row
+
+    saved_context = os.environ.pop(ATTEMPT_CONTEXT_ENV, None)
+    try:
+        context = {"kind": "manual", "record": str(attempts), "id": row["id"]}
+        if row["state"] == "completed":
+            # The writer already bound the published candidate. Archive it even if HEAD advanced.
+            with lane_attempt_lock(attempts):
+                current = _live_checkpoint_attempt(attempts, task, clone, branch)
+                if current and current.get("id") == row["id"] and current["state"] == "completed":
+                    completed = lane_attempt_row(context)
+                    if completed.get("candidate") != completed["start_sha"]:
+                        raise ValueError("completed checkpoint candidate differs from its reserved SHA")
+                    archive_lane_attempts(attempts, _locked=True)
+        elif row["start_sha"] == head and (
+            already_published or _checkpoint_is_published(clone, f"refs/heads/{branch}", head)
+        ):
+            if _git(clone, "rev-parse", "HEAD").stdout.strip() != head:
+                raise ValueError("checkpoint clone HEAD changed before attempt completion")
+            manual_attempt_finish(clone, context, "completed")
+    except Exception as exc:
+        raise RuntimeError(f"checkpoint accounting pending on origin/{branch}: {exc}") from exc
+    finally:
+        os.environ.pop(ATTEMPT_CONTEXT_ENV, None)
+        if saved_context is not None:
+            os.environ[ATTEMPT_CONTEXT_ENV] = saved_context
+
+
+def _publish_checkpoint(
+    record_path: Path, clone: Path, primary: Path, branch: str, head: str,
+) -> str:
+    task = _checkpoint_attempt_task(record_path)
+    ref = f"refs/heads/{branch}"
+    if _checkpoint_is_published(clone, ref, head):
+        _settle_checkpoint_attempt(task, clone, primary, branch, head, already_published=True)
+        return "up-to-date"
+
+    _require_gate_wired(clone)
+    _checkpoint_attempt_utils(primary, clone)
+    from gate_receipt import manual_attempt_finish, manual_attempt_start
+    from rtl import ATTEMPT_CONTEXT_ENV
+
+    saved_context = os.environ.get(ATTEMPT_CONTEXT_ENV)
+    try:
+        count, context = manual_attempt_start(clone, task, primary)
+        if context is None:
+            raise ValueError(f"gate-attempt budget exhausted after {count} consumed rounds for {task}")
+        try:
+            _git(clone, "push", "origin", f"{head}:{ref}")
+        except Exception as push_error:
+            try:
+                published = _checkpoint_is_published(clone, ref, head)
+            except Exception as remote_error:
+                raise RuntimeError(f"{push_error}; could not confirm the remote ref, "
+                                   f"attempt remains consumed: {remote_error}") from push_error
+            if not published:
+                try:
+                    manual_attempt_finish(clone, context, "failed")
+                except Exception as finish_error:
+                    raise RuntimeError(f"{push_error}; failed attempt remains consumed, "
+                                       f"accounting pending: {finish_error}") from push_error
+                raise
+
+        try:
+            if _git(clone, "rev-parse", "HEAD").stdout.strip() != head:
+                raise ValueError("checkpoint clone HEAD changed before attempt completion")
+            manual_attempt_finish(clone, context, "completed")
+        except Exception as exc:
+            raise RuntimeError(f"checkpoint {head} published on origin/{branch}; "
+                               f"attempt accounting pending (retry this checkpoint): {exc}") from exc
+        return "pushed"
+    finally:
+        if saved_context is None:
+            os.environ.pop(ATTEMPT_CONTEXT_ENV, None)
+        else:
+            os.environ[ATTEMPT_CONTEXT_ENV] = saved_context
+
+
 def _git_common_dir(path: Path) -> Path | None:
     proc = _git(path, "rev-parse", "--git-common-dir", check=False)
     if proc.returncode != 0:
@@ -587,6 +722,13 @@ def checkpoint_record(
             _git(clone_root, "checkout", orig_ref, check=False)
         raise
 
+    if push:
+        record_path = record_path.resolve()
+        prior_head = _git(clone_root, "rev-parse", "HEAD").stdout.strip()
+        _settle_checkpoint_attempt(
+            _checkpoint_attempt_task(record_path), clone_root, primary_root, branch, prior_head,
+        )
+
     _atomic_write_text(dest_abs, redacted)
     _git(clone_root, "add", "--", dest.as_posix())
     diff_rc = _git(clone_root, "diff", "--cached", "--quiet", "--", dest.as_posix(), check=False).returncode
@@ -597,18 +739,9 @@ def checkpoint_record(
         committed = True
 
     head_sha = _git(clone_root, "rev-parse", "HEAD").stdout.strip()
-    pushed = False
     push_status = "skipped"
     if push:
-        ls_rem = _git(clone_root, "ls-remote", "--heads", "origin", f"refs/heads/{branch}")
-        remote_sha = ls_rem.stdout.split()[0] if ls_rem.stdout.strip() else None
-        if remote_sha == head_sha:
-            push_status = "up-to-date"
-        else:
-            _require_gate_wired(clone_root)
-            _git(clone_root, "push", "origin", f"HEAD:refs/heads/{branch}")
-            pushed = True
-            push_status = "pushed"
+        push_status = _publish_checkpoint(record_path, clone_root, primary_root, branch, head_sha)
 
     return {
         "clone": str(clone_root),
@@ -616,7 +749,7 @@ def checkpoint_record(
         "dest": dest.as_posix(),
         "head_sha": head_sha,
         "committed": committed,
-        "pushed": pushed,
+        "pushed": push_status == "pushed",
         "push_status": push_status,
     }
 
@@ -710,7 +843,8 @@ def main(argv: list[str] | None = None) -> int:
     p_cp.add_argument("--branch", required=True, help="dedicated non-integration branch name")
     p_cp.add_argument("--dest", required=True, help="relative destination path inside --clone")
     p_cp.add_argument("--message", help="commit message")
-    p_cp.add_argument("--push", action="store_true", help="push explicitly to origin HEAD:refs/heads/<branch>")
+    p_cp.add_argument("--push", action="store_true",
+                      help="reserve an attempt and publish the checkpoint commit to origin refs/heads/<branch>")
 
     args = ap.parse_args(argv)
     try:
