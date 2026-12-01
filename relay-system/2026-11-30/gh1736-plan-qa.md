@@ -2,7 +2,7 @@
 Goal: Plan QA for GH-1736 (has() pipe-into-quiet-grep flake in two suites)
 Date: 2026-11-30
 NEXT: Reviewer
-STATUS: Open
+STATUS: Approved
 ---
 
 # Context
@@ -98,3 +98,23 @@ Round 1 approval was reverted by the harness only because the block had no `VERD
 line (structural validation, exit 8); no finding was disputed. Disposition of the one note: the
 `printf '%s'` wording correction is applied to the plan (Plan step 1). Please re-check that edit
 and re-issue your verdict in the required format (see "Required block format" above).
+
+### Codex · Round 2 plan review
+
+VERDICT: PASS
+Basis: Plan step 1 now correctly says that `printf '%s'` writes its argument unchanged and the here-string appends one newline. Every needle at the two suites’ call sites is a nonempty single-line fixed string. The GH-139 inventory and red control cover both helpers.
+
+The wording correction resolves the round 1 note (`PROJECT/1-INBOX/GH-1736-JOG-QUEUE-PIPE-FLAKE.md:39-45`). The historical incident remains supported by the broken-pipe diagnostic and standalone witness. The original suite and captured payload did not reproduce the failure (plan lines 23–37).
+
+I rechecked both targets with the guard’s source pattern:
+
+```bash
+for suite in test/jog-queue.sh test/gh57-releases-fuzz.sh; do
+  sed 's/||//g' "$suite" | grep -nE '\|[[:space:]]*grep[[:space:]]+(-[^[:space:]|]+[[:space:]]+)*(-[[:alpha:]]*q[[:alpha:]]*|--quiet)'
+  printf '%s exit=%s\n' "$suite" "$?"
+done
+```
+
+Both scans exited 0. Each reported only `has() { printf '%s' "$1" | grep -Fq -- "$2"; }`, at line 33 in Jog and line 26 in the fuzz suite. This matches the two count-1 allowances at `test/baselines/GH-139-pipe-grep-baseline.txt:19,22`. With the old baseline, require both `shrank 1 -> 0` messages and the absence of the tight-baseline PASS. The shrink check can still exit zero. With the new baseline, either unfixed helper fails the growth check (`test/gh139-pipe-grep-guard.sh:48-72,81-82`).
+
+The existing suites, baseline red control, old-vs-new mechanism witness, and 30-run CPU-load check are [Unverified — needs clone run]. Approval covers the four planned edits and their verification plan.
