@@ -2,9 +2,9 @@
 gh_issue: 1671
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1671
 title: "Preserve exclusive Jog supervisor lock ownership"
-status: "In progress"
+status: completed
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 owner: Jog-supervisor-owner
 doc_type: bugfix
 effort: 2

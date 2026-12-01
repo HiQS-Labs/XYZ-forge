@@ -2,7 +2,7 @@
 gh_issue: 1673
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1673
 title: "Reserve the gate attempt for checkpoint publication"
-status: Active
+status: completed
 created: 2026-11-29
 updated: 2026-12-01
 owner: Kickstart-checkpoint-owner

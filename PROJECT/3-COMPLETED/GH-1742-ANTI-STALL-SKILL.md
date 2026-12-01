@@ -1,8 +1,8 @@
 ---
 title: "GH-1742: /anti-stall router skill (classify a stall, examine it once, route to one existing move)"
-status: active
+status: completed
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 owner: operator (via /start-task)
 gh_issue: 1742
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1742

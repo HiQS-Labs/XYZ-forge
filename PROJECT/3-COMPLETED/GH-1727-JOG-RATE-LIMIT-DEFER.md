@@ -2,9 +2,9 @@
 gh_issue: 1727
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1727
 title: "Jog: treat GitHub rate-limit and transient lookup failures as defer, not park; read issue state over REST first"
-status: In progress (plan QA approved 2026-11-30; implementation)
+status: completed
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 branch: feat/XYZ-forge-gh1727-jog-rate-limit-defer-2026-11-30
 owner: noelsaw
 doc_type: bugfix
