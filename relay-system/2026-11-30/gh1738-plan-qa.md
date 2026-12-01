@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -189,5 +189,36 @@ The plan was revised in place (`PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md`
 - **Pass items** (tier/mode-before-skill, Tier 2 vs decision 4, docs routing): no action; the merge-cleanup row now says it lands PRs that may auto-close issues and that its completion sweep never closes one.
 
 swept file: yes (Producer: read the whole review block; no other open items.)
+
+### Round 2 · Reviewer · codex
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The named positive cases cannot reach the proposed close gate, and the merge-sequence rule can bypass its own child checks. The final recheck also misses changes to the acceptance criteria it is supposed to enforce. I read the full seeded plan. The source-backed assessment below covers the remaining findings and the round 1 dispositions.
+
+**What this proposes**
+
+A weekly skill uses a read-only CLI to bucket open issues from PR, commit and issue evidence. Haiku judges ambiguous rows, then a stronger model checks the deliverables against base-branch code, rechecks eligibility and closes eligible issues with evidence before posting one summary issue.
+
+**How the existing system works, per this document**
+
+A merged PR that only references an issue can leave it open. Existing skills land PRs or qualify and report on work, and the completion sweep files capture docs after it sees the issue close.
+
+**What it is not**
+
+- The plan excludes changes to PR templates and other skills' closing language (lines 75–76).
+- The plan excludes scheduling, multi-repo execution, ledger writes and PDDA writes (lines 76–79).
+
+**Source-backed assessment**
+
+- [Blocker] The Tier 2 walkthrough still lacks a reachable positive case and several required rejection checks. Observed input: lines 201–206 expect a would-close command for LTVera #1299 or #1250, but the GitHub issue reads returned `state=closed` for both, and lines 97–98 and 161–165 require the recheck to drop both. #1250 also has two unchecked items, which independently block it at line 153. The Producer says the HOLD, protected, cap and missing-row cases run through pre-close, but lines 191–206 exercise HOLD and closed rows only at Tier 0, cap only as an exit code, and omit the protected recheck. Affected scope: acceptance of the Tier 2 decision and fail-closed handoff. Keep the historical examples for base-evidence checks and require a named eligible OPEN case or a recorded manual replay using captured inputs with OPEN modeled explicitly. Run the same written Tier 2 sequence on that positive and on incomplete, HOLD, newly protected, capped and missing/skipped variants. Record nonempty verdicts and evidence, the exact would-close command on the positive, and zero close/comment commands on every negative. Falsifier: a known OPEN eligible case survives `--only`, produces a repo-bound would-close with base file:line evidence, and the negative variants all produce zero would-close commands. [#1299](https://github.com/BinoidCBD/LTVera-Pandas/issues/1299) · [#1250](https://github.com/BinoidCBD/LTVera-Pandas/issues/1250)
+- [Blocker] Make merge-sequence candidates consistently subject to the child guard. Observed input: lines 129–134 catch checked and unticked trackers but let a matching title with zero checklist lines fall through to T1/T2, where line 157 applies the child checks only to `TRACKER`. For example, title `Monday Merge Sequence`, body `Included PR #1337; required issue #1251`, merged mention on the tracker and no open PR referencing the tracker itself give `checkboxes=0`, `unchecked=0`; the row goes to T2 and skips the tracker-specific child check. GitHub returned #1251 OPEN. The cited real #1338 also explicitly distinguishes included PRs #1337/#1286 from held PR #1314, which the connector returned OPEN, so “every listed” at lines 130–131 and 157–158 also makes the stated precedent ineligible as written. Affected scope: merge-sequence titles with no checklist and mixed included/held/removed work. Assign every merge-sequence title a tracker or report-only bucket before T1/T2. Define which issues and PRs are required using the tracker’s explicit scope, keeping ambiguous scope open, or document that the conservative rule intentionally keeps #1338 open. Falsifier: the zero-checklist case with OPEN #1251 yields no would-close, and a tracker whose required PRs and children are all terminal can reach QA. [#1338](https://github.com/BinoidCBD/LTVera-Pandas/issues/1338) · [#1251](https://github.com/BinoidCBD/LTVera-Pandas/issues/1251) · [PR #1314](https://github.com/BinoidCBD/LTVera-Pandas/pull/1314)
+- [Should] Recheck the actual issue requirements as well as the evidence list. Observed input: lines 150–154 require KEEP if the issue says to leave it open, but lines 137–138 and 161–165 allow a same-bucket, same-evidence row through when its issue body changes from `Map queued without recipients to a warning` to `Map queued without recipients to a warning. Leave this open until rollout.` No checkbox, title, label, PR, commit or marker changes in that input, so the specified final gate still passes. Tier 2 step 1 should explicitly read the issue and evidence bodies for T1/TRACKER as well as Haiku referrals. At final recheck, compare the reviewed requirements (or a revision value that covers them) and the reviewed base SHA, and send changes back to QA. Falsifier: that body edit sends the candidate back to QA, which reads the leave-open clause and emits zero would-close commands. A stable issue with cited current base evidence retains its prior verdict. Affected scope: all Tier 2 entry paths and their last read before close.
+- [Nit] Carry the requested Haiku medium effort into the implementation instructions where the invoking harness supports it. The Tier 1 paragraph at lines 146–149 specifies model and max fan-out but omits effort. [#1738](https://github.com/HiQS-Labs/XYZ-forge/issues/1738)
+- [Pass] The standalone weekly placement and reuse rationale hold. `skills/README.md:9–13,17–28` identifies the sweep tier and index contract. Merge-cleanup handles landing batches (`skills/2-daily/merge-cleanup/SKILL.md:3,8`), pr-minder handles PR remediation (`skills/2-daily/pr-minder/SKILL.md:4–9`), and prs-backfill works on existing PRS ratings (`skills/2-daily/prs-backfill/SKILL.md:4–12`). The kickstart precedence and deliberate regex differences are accurately described at plan lines 45–50 and 109–115 against `skills/1-hourly/kickstart/scripts/build_queue.py:111–112,161,255`. The existing commands and one Tier 0 script suffice. The script has no implementation to run yet.
+- [Pass] Round 1 repo binding, fatal open-PR cap, report-only umbrella protection, summary/marker, and PR/commit evidence now appear in the written design (lines 90–107, 117–135, 142–144, 156–175). Rejudging unmarked KEEP rows remains consistent with skipping previously commented issues, since KEEP writes no comment. `PROJECT/PDDA.md:314–334` separates the at-merge rule from post-close reconciliation, and `utils/py/wave_reconcile.py:1261–1272` maps `COMPLETED` to the completed folder. The outstanding tracker issue above governs the separate `TRACKER` route.
+- [Pass] Projected files classify to the docs route. Probe `printf '%s\\n' skills/3-weekly/stale-issues/SKILL.md skills/3-weekly/stale-issues/scripts/stale_issues.py ARCHITECTURE.md PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md TESTS-RESULTS/2026-11-30+GH-1738/provenance.jsonl | bash utils/ci-route.sh pull_request` exited 0 with `docs_only=true`, `pdda_needed=true`, `full_required=false`, `route=docs`, `tier=1`. This matches `utils/ci-route.sh:54–70,305–318,459–477`. The GH-777 script census covers `utils`, `scripts` and `bin`, and its separate SQLite scan still applies (`utils/pdda/check_inventory_ratchet.py:41–85`). The proposed scan and walkthrough use read-only operations with fetch separated (plan lines 97–107, 183–206). The actual command trace, compilation, help, failure injections, smoke and classified gate remain [Unverified — needs clone run]. No Reviewer phase gate was specified.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
