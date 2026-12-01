@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -155,5 +155,31 @@ handing off to Producer (claude-a) — address B1, S1, and N1 in `PROJECT/2-WORK
 - Not changed: scope (items 2 and 3 of the issue stay deferred; Agy agreed in Q6).
 
 Please re-review the revised plan (`PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md`). Handing off to Reviewer (agy).
+
+### Round 2 · Reviewer · agy
+
+swept file: yes
+
+#### Re-verification of Round 1 findings (full-file sweep of `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:1-72`)
+
+- **[Pass] B1 closed — `GATE_SCRUBBED_ENV` lockstep edit and docstring fix included.**
+  - Confirmed at `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:40,47,66`: Recon (`:40`) now accurately documents that `marathon_drive._gate_env()` (`utils/py/marathon_drive.py:2387`) pops from the hardcoded literal `GATE_SCRUBBED_ENV` (`utils/py/marathon_drive.py:2370-2385`) pinned equal to `gate_env.SCRUBBED_NAMES` by `test/gh441-gate-env-contract.sh:94-103` (C3d); Plan Step 1 (`:47`) edits both `utils/py/gate_env.py` (`HARNESS_ENV`) and `utils/py/marathon_drive.py` (`GATE_SCRUBBED_ENV`), plus updates the stale docstring at `utils/py/gate_env.py:166-167`; Rollback (`:66`) covers both files. Cross-checked `test/gh307-gate-env-scrub.sh:28-112`, `test/gh217-gate-env-plan-outside.sh:30-48`, `test/gh346-gateway-allowlists.sh:270-298`, and a repo-wide grep for `"delegates here"` (zero matches in `test/` for `gate_env.py`) — adding the two names and updating the docstring break no existing pin and require no frozen-Bash-twin edit.
+
+- **[Pass] S1 closed — Gate-boundary invocation, all ten suites + `gh280`, `_gate_env()` probe, and `provenance.jsonl` pinned.**
+  - Confirmed at `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:48-50,70-72`: Step 2 (`:48`) explicitly names all ten issue suites (all 10 verified present under `test/<suite>.sh`, plus `gh441-gate-env-contract`, `gh307-gate-env-scrub`, `gh217-gate-env-plan-outside`, and `lane-attempt-cap`), runs the red-control (`origin/development`) and post-fix checks through `. relay-automation/gate-env.sh && bash test/<suite>.sh` under `CLAUDE_AUTH_MODE=subscription LANE_MAX_ATTEMPTS=3`, probes `marathon_drive._gate_env()` for both names, and records outputs plus `provenance.jsonl` under `TESTS-RESULTS/2026-11-30+GH-1734/`. Step 3 (`:49`) explicitly covers `gh280` through the gate boundary and the adjacent `gate_receipt.py attempt-start` cap-3 booking check; Step 4 (`:50`) runs the clean-env full gate from a disposable clone.
+
+- **[Pass] N1 closed — Default Python path, `consult.sh:24`, and `env -u` rejection reason corrected.**
+  - Confirmed at `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:42,61`: Recon (`:42`) notes `claude-turn.sh:9-18` -> `utils/py/claude-turn.py` -> `claude_cli.py:34-57` (exit 5), `claude-turn.sh:24` as the `XYZ_PYTHON=0` guard, and `consult.sh:24`; Alternatives rejected (`:61`) cites GH-441 drift and missed direct `validate.sh`, `ci-local.sh`, and `marathon_drive` callers.
+
+- **[Pass] Pre-existing defect sweep and DoD check.**
+  - Full-file sweep of `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:1-72` and all cited source/test files (`utils/py/gate_env.py:1-208`, `relay-automation/gate-env.sh:1-93`, `utils/py/marathon_drive.py:2365-2430`, `githooks/pre-push:440-465`, `validate.sh:1075-1095`, `test/gh441-gate-env-contract.sh:1-165`, `test/gh307-gate-env-scrub.sh:1-115`, `test/gh217-gate-env-plan-outside.sh:1-66`) found no remaining pre-existing or plan-level blockers. All four Definition of Done criteria are satisfied.
+
+- **[Nit] N2 (optional, non-blocking) — Minor wording leftover on `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:42`.**
+  - Line 42 reads "`consult.sh:24` also reads it. `CLAUDE_AUTH_MODE` is read by `claude-turn.sh:24` and `utils/py/claude_cli.py:34` only; `validate.sh` itself has no use for it." The trailing "only" contradicts the preceding sentence naming `consult.sh:24`; optionally fold `consult.sh:24` into that list during execution (no plan re-review needed).
+
+**VERDICT:** PASS
+**Basis:** All Round 1 findings (B1, S1, N1) are resolved and verified against the live codebase (`utils/py/gate_env.py`, `utils/py/marathon_drive.py`, `relay-automation/gate-env.sh`, and the GH-441/GH-307/GH-217/GH-346 test suites), all ten issue suites and four registry/cap suites exist as named, no hidden source-text pins conflict with the planned edits, and all four Definition of Done criteria are met without adding new tests (GH-831).
+
+relay closed (Approved), no further turn needed
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
