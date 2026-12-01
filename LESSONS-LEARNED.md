@@ -267,3 +267,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: gate
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1700
 - **date**: 2026-11-28
+
+## A first-match routing table in a skill needs an overlap sweep, not a per-case wording check
+- **cue**: writing or reviewing an instruction-only skill that classifies an input with a first-match table and then routes it (a router, a triage ladder, a precedence list)
+- **lesson**: before review, walk every pair of rows that can both fit one input, and every step that can change the class afterwards, and check that no pair lets a "launch" or "retry" move run ahead of a "stop" or "hold" move; a replay that only confirms the quoted wording exists passes while the route is unreachable or bypassable
+- **evidence**: `relay-system/2026-11-30/gh1742-final-qa.md` (three rounds, one blocker each: a stop unreachable for a diagnosed cause, a bypass through an earlier row, a bypass through reclassification); `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` (the three revisions) and `TESTS-RESULTS/2026-11-30+GH-1742/replay-quote-check.log` (the wording check that passed each time)
+- **confidence**: medium. Three independent reviewer inputs on one skill, each reproduced by reading; one skill only. Edit verdicts: the quote-match replay `no observed effect` on all three defects; the reviewer's two-row inputs `helped` (each led to a fix); the author's own overlap sweep before round 3 `no observed effect` on the third defect, because it listed row pairs and missed the reclassification step
+- **area**: skills
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1742
+- **date**: 2026-11-30
