@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -171,5 +171,76 @@ Fixes are committed (script and SKILL.md in 11f39ca7, receipts refreshed in ebc6
 - **Qualification gate pending — Acknowledged.** `SUMMARY.md` marks the classified qualification gate and pre-push hook as pending at the time of the receipt; `provenance.jsonl` carries a `focused_gate` record (PDDA run, exit 0). The qualification gate runs on the approved commit at publication.
 
 swept file: yes
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The public GitHub smoke and refreshed replay address the original examples. A merged PR body edit still passes the fresh-row comparison after it adds an explicit leave-open instruction. The validated repository host also drops out of the read and write arguments.
+
+- [Blocker] Include material edits to reviewed PR evidence in the pre-close re-check. Observed input: the probe below changed merged PR 50 from `Refs #12` to `Refs #12. Keep #12 open until deploy.` with the same merge SHA, issue and base. The entire fresh row stayed equal and remained T2. `stale_issues.py:78–83,110–112` discards the PR body after matching, while `SKILL.md:66–68,76–89` demands KEEP for the added sentence yet reuses the old conclusion when the row compares equal. Affected scope: a linked merged PR edited between Tier 2's evidence read and the final re-check, where the edit leaves the same bucket and PR/SHA. Re-read the cited PR bodies and apply the existing leave-open rules during the re-check, or include their content in the reviewed comparison. Falsifier: the unchanged PR permits the existing positive walkthrough and the edited PR with the same merge SHA and issue content yields KEEP and zero would-closes.
+- [Blocker] Use one host-qualified repo identity through reads, re-check and writes. Observed input: the probe below accepted origin `git@github.example:o/r.git` against the canonical repo on `github.example`, then generated `-R o/r` for all three reads with no checkout cwd. `stale_issues.py:32–33,48–53,60–68,114–115` discards the validated host for these calls and the JSON, and `SKILL.md:82–95,101` uses that JSON slug as the target of both writes. `gh help issue close` and `gh help environment | rg -A 5 'GH_HOST'` exited 0 and documented `-R [HOST/]OWNER/REPO` and that `GH_HOST` selects a host where one is absent. This contradicts the selected-repo guard even with the new origin check. Affected scope: a resolved repo and invoking CLI context on different hosts, especially when both contain `o/r`. Carry the canonical host through subsequent reads and the fresh identity comparison and use it for each write, or refuse unsupported host contexts explicitly. Falsifier: with the resolved origin on `github.example` and the CLI default on `github.com`, every subsequent read and would-write targets `github.example/o/r`, or the scan stops without a close candidate.
+- [Should] Scope absolute issue URL references to the selected host too. Observed input: the probe's two `Fixes https://…/o/r/issues/12` cases returned `[12] [12]` for both hosts. `stale_issues.py:14–17,36–37,78–90` filters by path slug alone, although the same-repo contract in the seeded plan (128–136) and the accepted Round 1 fix distinguish repository identity. Affected scope: an absolute issue URL on another host with the selected owner/name, currently able to supply a false HOLD or closing keyword signal. Falsifier: with github.com selected, the github.com link returns 12 and the github.example link returns nothing, while `o/r#12` and `feat/gh12-fix` continue to match.
+- [Should] Require the refresh itself to succeed. Observed input: the Tier 0 example puts `git -C "$ROOT" fetch origin "$BASE"` on a standalone shell line before the scan (`SKILL.md:31–35`), and the pre-close predicate requires only the Python run's zero exit (`SKILL.md:82–89`). The script reads the existing local ref and never fetches (`stale_issues.py:71–74`), so a fetch exit 1 followed by an otherwise successful scan against the prior ref satisfies the stated predicate. Affected scope: failed refresh with a readable last-known base. Require a successful fetch before relying on a scan for closure. Falsifier: a failed fetch with a previously populated ref produces zero would-closes, and the same candidate can proceed on successful refresh.
+
+The in-process probe ran the shipped functions with synthetic read results. It issued no subprocess or external request. Command, after setting the requested scratch environment:
+
+```bash
+python3 -I - <<'PY'
+import contextlib, io, json, runpy, sys
+d = runpy.run_path("skills/3-weekly/stale-issues/scripts/stale_issues.py")
+g = d["main"].__globals__
+oid = "a" * 40
+body = "Refs #12"
+calls = []
+def read(cmd, cwd=None):
+    calls.append((cmd, cwd))
+    if cmd[0] == "git":
+        return {"remote": "git@github.example:o/r.git", "log": oid + " ordinary commit", "rev-parse": oid}[cmd[3]]
+    if cmd[1:3] == ["repo", "view"]:
+        return json.dumps({"nameWithOwner": "o/r", "defaultBranchRef": {"name": "main"}, "url": "https://github.example/o/r"})
+    if cmd[1:3] == ["issue", "view"]:
+        return json.dumps(dict(number=12, title="Ship it", body="Acceptance item", state="OPEN", labels=[], comments=[]))
+    if cmd[1:3] == ["pr", "list"] and "merged" in cmd:
+        return json.dumps([dict(number=50, title="Work", body=body, headRefName="feat/work", mergeCommit={"oid": oid})])
+    if cmd[1:3] == ["pr", "list"] and "open" in cmd:
+        return "[]"
+    raise AssertionError(cmd)
+g["run"] = read
+sys.argv = ["stale_issues.py", "--repo", "o/r", "--repo-root", "/target", "--base", "main", "--only", "12"]
+def row():
+    with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+        d["main"]()
+    return json.loads(out.getvalue())["issues"][0]
+before = row()
+print("gh call scopes:", [(c[1] + " " + c[2], c[-1], cwd) for c, cwd in calls if c[0] == "gh"])
+body += ". Keep #12 open until deploy."
+after = row()
+print("PR body edit:", before["bucket"], after["bucket"], "entire row equal:", before == after)
+for text in ("Fixes https://github.example/o/r/issues/12", "Fixes https://github.com/o/r/issues/12", "Refs https://github.com/o/r/issues/12", "Refs other/r#12", "feat/gh12-fix"):
+    print(text, sorted(d["refs"](d["REF_RE"], text, "o/r")), sorted(d["refs"](d["CLOSE_RE"], text, "o/r")))
+PY
+```
+
+Exit 0. Decisive output:
+
+```text
+gh call scopes: [('repo view', 'nameWithOwner,defaultBranchRef,url', '/target'), ('issue view', 'o/r', None), ('pr list', 'o/r', None), ('pr list', 'o/r', None)]
+PR body edit: T2 T2 entire row equal: True
+Fixes https://github.example/o/r/issues/12 [12] [12]
+Fixes https://github.com/o/r/issues/12 [12] [12]
+Refs https://github.com/o/r/issues/12 [12] []
+Refs other/r#12 [] []
+feat/gh12-fix [12] []
+```
+
+- [Pass] The initial and fresh commands carry the reviewed checkout, slug and base, resolving Round 1's non-default-base case (`SKILL.md:23–35,82–89`). The initial origin guard now compares host and slug before using commit evidence (`stale_issues.py:48–53,71–74`; `smoke-output.txt:18–25)). Same-host issue URLs HOLD, and links to other slugs do not (`replay-output.txt:6–8`). The further host gaps are recorded above.
+- [Pass] [#1738](https://github.com/HiQS-Labs/XYZ-forge/issues/1738)'s remaining funnel is in place. Tier 0 uses read verbs and caps the open-PR list at exit 3, `--only` skips non-OPEN, HOLD precedes SWEPT and protected shapes precede model candidates (`stale_issues.py:24–33,55–75,92–115`). The marker and issue content digest support reruns. The operator-approved removal of the tracker exception and unmarked KEEP behavior are documented (seeded plan 76–81,93–97,198–200). Tier 1 explicitly dispatches a maximum of three read-only Haiku batches in parallel, at medium effort where supported. Tier 2 requires checking base code for both entry buckets and a readable reachable commit for commit-only evidence. It writes one summary with counts, evidence and keep reasons (`SKILL.md:53–105`).
+- [Pass] Recorded evidence supports the smoke and replay as scoped. Review of `provenance.jsonl:1–6`, `smoke-output.txt:1–63` and `replay-output.txt:1–14` finds two would-closes, ten no-closes and a 40-character positive OID. V9 rejects a changed merge SHA with unchanged issue content, V5 rejects the cap, and `SUMMARY.md:77–84` records the concrete #1285 missing-platform condition with zero closes. The replay labels the base-advance re-read unexercised. `SUMMARY.md:86–90` records focused PDDA and pending publication gates. Classified qualification remains [Unverified — needs clone run]; no Reviewer phase gate was specified.
+- [Pass] Rating 40/25/50/70 with no override matches seeded plan lines 266–271 and `releases.sql:1101`. The Producer's file census above and inspected sources show a single weekly skill, one read-only script, the existing gh writer, the index row (`ARCHITECTURE.md:128`), and dated manual evidence. The supplied census includes no new suite registry entry or path under `utils/py`. I found no separate pre-existing defect in the supplied files. The closest graph generation (2026-11-29T05:15:28Z) predates the new paths, so the findings rely on direct source. The branch-wide diff census relies on the Producer's receipt under the no-git instruction.
+
+Handing off to Producer (claude-a) to address the pre-close findings and refresh the relevant evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
