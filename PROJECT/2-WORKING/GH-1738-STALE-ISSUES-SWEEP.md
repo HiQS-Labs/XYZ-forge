@@ -16,23 +16,17 @@ doc_type: feature
 
 | What was just completed | What's next |
 |---|---|
-| Intake registered and rated; recon done; plan revised twice after Codex plan QA rounds 1 and 2 (both FAIL, all findings adopted). Round 3 (the cap) ended FAIL, STATUS Escalated, on the `TRACKER` rule only. **No implementation written.** | Operator decision on the tracker rule (see "Blocked: plan QA escalated"), then one more plan-QA round, then build |
+| Intake registered and rated; recon done; plan QA rounds 1-3 (the cap) all FAIL, every finding adopted except round 3's two `TRACKER` blockers, which the operator resolved on 2026-11-30 by dropping `TRACKER` from v1 (see Decisions) and authorising one extra round (round 4) for this revision only. **No implementation written.** | Plan QA round 4; on Approved, build, smoke, final QA, PR |
 
-## Blocked: plan QA escalated at the round cap
+## History: plan QA escalated at the round cap (resolved)
 
-Round 3 left two blockers, both about the `TRACKER` class (the narrow exception that lets Tier 2 close a
-merge-sequence tracker like #1338): its required-child extractor counts every `#N` on a checked
-checklist line (a verification line "comment landed SHA on #1251 and #1338" makes OPEN #1251 and a
-self-reference required children, so the plan's own precedent fails its own rule), and the walkthrough
-never replays the same all-checked tracker with one child OPEN. Everything else the reviewer checked
-passed (placement, repo binding, protected classes, marker, summary, evidence, docs routing).
-Recommended resolution (Easy to reverse, simplest): drop `TRACKER` from v1. Every `merge[- ]sequence`
-title becomes report-only `UMBRELLA` with a `tracker_done` flag (all boxes ticked) so the operator can
-close it by hand; this also matches #1738's own guard ("never close umbrella/ledger/ballot issues
-automatically"). It removes the extractor, the prose rule, `checklist_refs` and the tracker replays.
-The alternative keeps the exception and needs an explicit-subject rule for checklist items plus the paired
-open-child/terminal-child replay. Either way another plan-QA round, outside the default 3-round cap,
-needs the operator's go-ahead.
+Round 3 left two blockers, both about a `TRACKER` class (a narrow exception that let Tier 2 close a
+merge-sequence tracker like #1338): its required-child extractor counted every `#N` on a checked
+checklist line (a verification line "comment landed SHA on #1251 and #1338" made OPEN #1251 and a
+self-reference required children), and the walkthrough never replayed one all-checked tracker with a
+child OPEN. Everything else the reviewer checked passed. Resolution (operator, 2026-11-30): remove the
+exception, its child extractor and its paired replay. Merge-sequence, ledger, roadmap, ballot and
+umbrella issues are report-only; a person closes them by hand and the sweep never auto-closes them.
 
 ## Observed problem and evidence
 
@@ -41,11 +35,13 @@ auto-closes them. On 2026-11-30 an operator swept 75 open issues in BinoidCBD/LT
 ([BinoidCBD/LTVera-Pandas#1342](https://github.com/BinoidCBD/LTVera-Pandas/issues/1342)).
 A script pass bucketed them without a model: 17 HOLD (an open PR still references the issue),
 28 no evidence, 30 mentioned by a merged PR or commit. Three Haiku agents then judged the
-mentioned ones; Opus QA closed 3, kept 15 as partly done, and left the rest open. No merged PR in
-the last 300 used `closes #N`. Two QA lessons shape the design: QA overrode Haiku's KEEP on a
-merge-sequence tracker whose PRs had all landed and whose boxes were all ticked (#1338), and kept
-open any issue its merged PR says is still open (deploy step, tracked separately, remaining parts)
-or whose code on the base branch was still missing (#1285).
+mentioned ones; Opus QA closed 3 (#1299, #1250, #1338), kept 15 as partly done, and left the rest
+open. A follow-up comment on #1342 closed #1305 as well, for 4 in total. No merged PR in
+the last 300 used `closes #N`. QA lessons shape the design: it kept open any issue its merged PR says
+is still open (deploy step, tracked separately, remaining parts) or whose code on the base branch was
+still missing (#1285), and it treated daily ledgers, ballots and roadmaps as trackers. The two
+tracker-shaped closes (#1338 merge-sequence, #1305 roadmap) were human QA judgment calls; v1 leaves
+that class to a person (Decisions, item 4).
 
 Base: `origin/development` at 977cbdf5. Prior-art scan found no existing skill or script that
 closes landed-but-open issues. Nearest neighbours, checked per GH-1299 (mode before skill):
@@ -77,6 +73,12 @@ inventory ratchet; skill scripts live with the skill, as in `prs-backfill` and `
 3. Closing is the Costly part (visible to others; reopenable in one click, so Easy to reverse).
    Guards: one resolved repo slug and base used for every read and write; a fail-closed pre-close
    re-check (Tier 2, step 3); HOLD never closed; protected classes report-only.
+4. Operator decision, 2026-11-30: no auto-close exception for trackers. Merge-sequence, ledger,
+   roadmap, ballot and umbrella issues are report-only; a person closes them by hand. This keeps
+   #1738's own guard ("never close umbrella/ledger/ballot issues automatically"), and it deletes the
+   tracker child extractor, its prose rule and its paired replays rather than refining them. Reversible:
+   a later version can add a tracker class with an explicit-subject rule. One extra plan-QA round
+   (round 4) was authorised beyond the 3-round cap for this revision only; a fail there stops the task.
 
 ## Smallest bet and non-goals
 
@@ -133,28 +135,21 @@ merged PR body.
 **Per-issue signals.** `closes_kw` (merged PR numbers), `mentioned` (merged PR title, body or branch, or a
 commit subject), `open_pr` (the same match against open PRs), `unchecked` and `checkboxes` (counts of
 `- [ ]` and `- [x]` lines), `swept` (an existing comment contains the marker
-`<!-- stale-issues sweep -->`), `checklist_refs` (`TRACKER` rows only) and `content_sha` (SHA-256 of the
-title, body and every non-marker comment body, so any edit or new comment changes it). Evidence entries are `{kind: "pr", number, sha}` using the PR's merge
-commit, or `{kind: "commit", sha}`.
+`<!-- stale-issues sweep -->`) and `content_sha` (SHA-256 of the title, body and every non-marker comment
+body, so any edit or new comment changes it). Evidence entries are `{kind: "pr", number, sha}` using the
+PR's merge commit, or `{kind: "commit", sha}`.
 
 **Buckets, first match wins:**
 
 1. `HOLD`: `open_pr` non-empty.
 2. `SWEPT`: marker present (a reopened or already-handled issue is never closed or commented twice).
-3. `UMBRELLA`: report only, never closed by the sweep. Title or labels match
-   umbrella/ledger/ballot/roadmap/daily/radar/checklist/tracking/Phase N.
-4. Every title matching `merge[- ]sequence` is assigned here, so none can fall through to T1/T2:
-   `TRACKER` if `checkboxes>0` and `unchecked==0` (after rules 1-3, so an umbrella-worded or held
-   tracker never lands here); otherwise report-only `UMBRELLA` (unticked boxes, or no checklist at all,
-   so its scope is not machine-readable). The tracker's **required set is its checklist lines**: the
-   script emits `checklist_refs` (the `#N` on `- [x]` lines). Tier 2 must prove each is a merged PR or a
-   closed issue before closing. A reference outside the checklist (prose) does not join the required set,
-   except that an open PR or issue the prose describes as in scope, or whose scope is ambiguous, keeps
-   the tracker open; one described as held, excluded or removed is ignored. This conservative rule is
-   what #1338 needs (its checklist all ticked, the open PR #1314 named in prose as held).
-5. `T1`: `closes_kw` non-empty and `unchecked==0`: straight to Tier 2.
-6. `T2`: any mention (including `closes_kw` with unticked boxes): Tier 1 (Haiku), then Tier 2.
-7. `NONE`.
+3. `UMBRELLA`: report only, never closed by the sweep and never sent to a model. Title or labels match
+   umbrella/ledger/ballot/roadmap/daily/radar/checklist/tracking/`merge[- ]sequence`/Phase N. An over-match only makes an issue report-only, never closed.
+   The row keeps its `checkboxes` and `unchecked` counts, so the summary can point a person at
+   fully-ticked ones to close by hand.
+4. `T1`: `closes_kw` non-empty and `unchecked==0`: straight to Tier 2.
+5. `T2`: any mention (including `closes_kw` with unticked boxes): Tier 1 (Haiku), then Tier 2.
+6. `NONE`.
 
 Output: JSON with `repo`, `base`, `base_sha`, `generated_at`, `counts`, `truncated`, `skipped` and
 `issues[]` (`number`, `title`, `bucket`, signals, evidence). Counts also go to stderr.
@@ -170,22 +165,21 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
   issue body and comments and the evidence (`gh pr view` body and diff for `pr` entries, `git show <sha>`
   for `commit` entries) and returns one JSON line per issue: `CLOSE | PARTIAL | KEEP`, confidence,
   evidence. No comments, labels or closes. The leave-open rules below are in its prompt too.
-- **Leave-open rules (apply to every Tier 2 row, whichever tier sent it: `T1`, `T2` and `TRACKER`).**
+- **Leave-open rules (apply to every Tier 2 row, whichever tier sent it: `T1` or `T2`).**
   Verdict is `PARTIAL` or `KEEP` when: the merged PR or the issue says the issue stays open, leaves a
   deploy step, is "tracked separately" or lists remaining parts; any acceptance item has no matching
   code on `origin/<base>` (the #1285 case: a condition still missing); unticked boxes remain; or evidence
   is only a commit whose change cannot be read. Merged is enough; deployed is not required.
 - **Tier 2** (Sonnet or Opus only; a Haiku-class session stops after writing the Tier 1 report):
-  1. For every `T1` and `TRACKER` row and every Tier 1 `CLOSE`, read the issue body and comments and the
-     evidence bodies (not only Haiku's referral), apply the leave-open rules, and check the acceptance list
+  1. For every `T1` row and every Tier 1 `CLOSE`, read the issue body and comments and the evidence
+     bodies (not only Haiku's referral), apply the leave-open rules, and check the acceptance list
      against the code on `origin/<base>`; spot-check a sample of Tier 1 `KEEP`s. Record, per row, the
-     reviewed `content_sha`, the reviewed `base_sha` and the cited file:line. `TRACKER`: verify each
-     `checklist_refs` entry is a merged PR or closed issue with `gh`, and apply the prose rule above.
+     reviewed `content_sha`, the reviewed `base_sha` and the cited file:line.
   2. Evidence for a commit-only row: the commit must be reachable (`git merge-base --is-ancestor <sha>
      origin/<base>`) and `git show` must show the change; otherwise the row is report-only.
   3. **Fail-closed pre-close re-check.** Run Tier 0 again with `--only <close set>`. A number may be closed
      only if that run exited 0 with no `truncated` open-PR condition, returned a fresh row for it, and the
-     fresh bucket is `T1`, `T2` or `TRACKER` (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`) with the same
+     fresh bucket is `T1` or `T2` (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`) with the same
      evidence and the same `content_sha` as reviewed. A missing or skipped (non-OPEN) row is dropped. A
      changed bucket, evidence or `content_sha` (any edit to the issue or a new comment) goes back through
      step 1. If `base_sha` advanced, re-read each cited file:line at the new base first.
@@ -194,8 +188,9 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
      file:line on the base branch.
   5. File one summary issue in `<repo>` in the compact house format (FYI line first): per-tier counts
      (so the funnel's savings show), the closed list with evidence, the held list with each hold reason
-     (the open PR), the partial/kept list with reasons, and `UMBRELLA`/`SWEPT` rows counted. Detail in
-     `<details>`.
+     (the open PR), the partial/kept list with reasons, `SWEPT` rows counted, and the `UMBRELLA` rows
+     listed with their ticked/unticked counts, calling out fully-ticked ones for a person to close by
+     hand. Detail in `<details>`.
 - Idempotency: a close adds the marker, and `swept` rows are never closed or commented again, including
   a reopened issue; closed issues leave the open list; `--only` skips non-OPEN. Sandbox note: `gh` needs
   the sandbox off for TLS in this environment.
@@ -211,7 +206,7 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
    origin development` in the LTVera checkout is a separate step from the script smoke.
    - Main path: `--repo BinoidCBD/LTVera-Pandas --repo-root <LTVera checkout> --base development
      --limit 75`. -> exit 0; `issues` nonempty; bucket counts sum to the issue total; `base_sha`
-     present; spot-check with `gh` one issue per bucket present (HOLD: an open PR names it; T1/T2/TRACKER:
+     present; spot-check with `gh` one issue per bucket present (HOLD: an open PR names it; T1/T2:
      the cited PR is merged, with its merge commit; commit-only evidence reachable from base if any row
      has it; NONE: no hit in a bounded `gh pr list --search` / `git log --grep`).
    - Adjacent path A (rerun): `--only` on one row from each of HOLD and an eligible bucket, plus a closed
@@ -236,8 +231,8 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
      variant (body edited to add "Leave this open until rollout", so `content_sha` changes and the row
      returns to QA, which emits no close); HOLD (an open PR now references it); newly protected (title
      now contains "roadmap", bucket `UMBRELLA`); capped (`STALE_ISSUES_OPEN_PR_LIMIT=1`, exit 3);
-     missing/skipped (state CLOSED); and the merge-sequence cases: a zero-checklist title with an OPEN
-     child (`UMBRELLA`, no close) and an all-terminal checklist tracker (reaches QA as `TRACKER`). Each
+     missing/skipped (state CLOSED); and a merge-sequence-titled issue whose boxes are all ticked and
+     whose merged PRs are all landed (bucket `UMBRELLA`, listed for hand-close, zero would-close). Each
      decision prints `echo gh issue close N -R <repo> --reason completed …` only for a passing row.
      -> positive: survives `--only`, prints one repo-bound would-close command citing base file:line;
      every variant: nonempty verdict and evidence, zero would-close commands; nothing is executed against
@@ -259,8 +254,10 @@ script's refusal paths.
   are the repo-identity check, the fatal open-PR cap, the `swept` marker and the pre-close re-check.
 - A commit-only mention gives weaker evidence than a PR; it closes only if the change is readable and
   reachable from base.
-- 2026-11-30 numbers: the brief says Haiku proposed 2 and QA added 2; the evidence issue says 3
-  closed (two from Haiku, one tracker override). This plan cites the issue.
+- 2026-11-30 numbers: this plan cites #1342 (3 closed: #1299, #1250, #1338) and its follow-up comment
+  (#1305 closed too, 4 in total), per the operator's correction.
+- The two tracker-shaped closes in that run (#1338, #1305) would be report-only under v1; the sweep
+  surfaces them for hand-close instead. That is a deliberate narrowing, not a regression.
 
 ## Rating rationale
 

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
-STATUS: Escalated
-ROUND: 3 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -271,6 +271,18 @@ Both round-3 blockers are accepted as valid and **not implemented**: the 3-round
 - **Blocker, paired tracker replay — Accepted, open.** The only OPEN-child tracker input was routed to `UMBRELLA` before Tier 2, so the `TRACKER` child check is never exercised.
 
 Recommended resolution, for the operator to approve before a further round: drop `TRACKER` from v1 (merge-sequence titles become report-only `UMBRELLA` with a `tracker_done` flag), which removes both findings' subject. Alternative: keep it with an explicit-subject rule for checklist items and the paired open-child/terminal-child replay. See the plan's "Blocked: plan QA escalated" section.
+
+swept file: yes
+
+### Producer · Round 4 (operator-authorised extra round)
+
+Operator decision, 2026-11-30: drop the merge-sequence `TRACKER` exception from v1. Merge-sequence, ledger, roadmap, ballot and umbrella issues are report-only; a person closes them by hand and the sweep never auto-closes them. One extra plan-QA round (round 4) is authorised beyond the 3-round cap for this revision only. The operator also corrected the evidence: #1342 closed 3 (#1299, #1250, #1338) and a follow-up comment closed #1305, 4 in total.
+
+Round 3 dispositions, both **Implemented by removal**:
+- **Blocker, required-child extractor** — the `TRACKER` class, `checklist_refs` and the prose rule are deleted from the plan. `merge[- ]sequence` titles join the report-only `UMBRELLA` regex (bucket rule 3), keep their ticked/unticked counts, and are listed for hand-close in the summary.
+- **Blocker, paired tracker replay** — the tracker replays are deleted; the smoke now has one merge-sequence-titled issue with all boxes ticked and all PRs landed that must land in `UMBRELLA` with zero would-close commands.
+
+Nothing else in the design changed: buckets are `HOLD`, `SWEPT`, `UMBRELLA`, `T1`, `T2`, `NONE`; the pre-close re-check accepts only fresh `T1`/`T2` rows. The plan keeps "History" and Decisions item 4 mentioning `TRACKER` deliberately. Please review whether anything still assumes the removed class, and the corrected #1342 figures (plan, "Observed problem and evidence" and Risks).
 
 swept file: yes
 
