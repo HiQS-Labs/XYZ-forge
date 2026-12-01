@@ -75,6 +75,17 @@ HARNESS_ENV = {
         "value satisfies the flag so the guard exits 0 instead. Ambient → 10/1, unset → 11/0. This "
         "is the one that cost two marathon rounds.",
     ),
+    "CLAUDE_AUTH_MODE": (
+        SCRUB,
+        "MEASURED (GH-1734). An inherited subscription mode makes relay-automation/claude-turn.sh:24 "
+        "and utils/py/claude_cli.py:34 refuse with exit 5, failing eight gate suites.",
+    ),
+    "LANE_MAX_ATTEMPTS": (
+        SCRUB,
+        "MEASURED (GH-1734). An inherited cap of 3 makes test/gh280-jog-marathon-adapter.sh:342 "
+        "see attempt.max 3 when it expects 2. Driver cap reads and gate_receipt.manual_attempt_start "
+        "use the operator override in the parent before the gate child scrubs it.",
+    ),
     "RELAY_FILE": (SCRUB, "Names the parent's relay thread; a suite building its own relay must not see it."),
     "RELAY_TASK": (SCRUB, "The parent's tick token. Inherited, a suite's token assertions describe the parent."),
     "RELAY_AGENT": (SCRUB, "The parent's actor identity; ownership assertions would resolve to it."),
@@ -163,8 +174,9 @@ PASSED_NAMES = tuple(sorted(n for n, (d, _) in HARNESS_ENV.items() if d == PASS)
 def gate_env(base=None):
     """Return the environment a pre-advance gate should run with.
 
-    This is the single enforcement point. `marathon_drive._gate_env()` delegates here so the driver
-    side and the shell side (relay-automation/gate-env.sh) cannot drift apart.
+    The shell helper (relay-automation/gate-env.sh) reads this module's registry.
+    `marathon_drive._gate_env()` uses the literal `GATE_SCRUBBED_ENV` tuple, which C3d in
+    test/gh441-gate-env-contract.sh pins to `SCRUBBED_NAMES`.
     """
     env = dict(os.environ if base is None else base)
     for name in SCRUBBED_NAMES:

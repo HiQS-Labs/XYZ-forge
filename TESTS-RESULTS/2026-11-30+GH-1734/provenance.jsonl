@@ -1,0 +1,6 @@
+{"kind": "before_control", "command": "ten suites via gate-env.sh boundary, leaked CLAUDE_AUTH_MODE=subscription LANE_MAX_ATTEMPTS=3", "sha": "977cbdf55084b02d721b355844cb94fec95155d0", "platform": "macOS darwin", "result": "1 pass, 9 fail", "log": "before-unfixed-977cbdf55.txt", "identity": "disposable full clone; origin restored to canonical"}
+{"kind": "after_fix", "command": "same", "sha": "5fe457763", "platform": "macOS darwin", "result": "10 pass, 0 fail", "log": "after-fix-5fe457763.txt", "identity": "same clone"}
+{"kind": "existing_suites", "command": "bash test/{gh441-gate-env-contract,gh307-gate-env-scrub,gh217-gate-env-plan-outside,lane-attempt-cap}.sh", "sha": "5fe457763", "result": "18/12/4/26 pass, 0 fail", "log": "existing-suites.txt"}
+{"kind": "adjacent_smoke", "command": "gate_receipt.py attempt-start x4 with LANE_MAX_ATTEMPTS=3 in throwaway clone", "sha": "5fe457763", "result": "3 booked, 4th refused (exit 3)", "log": "README.md"}
+{"kind": "plan_review", "reviewer": "agy", "verdict": "Approved", "evidence": "relay-system/2026-11-30/gh1734-plan-qa.md", "qualification": "round 1 FAIL (B1 driver literal, S1), round 2 PASS"}
+{"kind":"negative_probe","command":"ten suites via gate-env.sh boundary with leaked CLAUDE_MODEL and ANTHROPIC_API_KEY","sha":"5fe457763","result":"10 pass, 0 fail; not scrubbed","log":"probe-claude-model-api-key.txt"}
