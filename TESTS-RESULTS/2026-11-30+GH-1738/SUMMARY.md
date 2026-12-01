@@ -102,6 +102,9 @@ is **not approved**: the PR is a draft.
 
 ## Gate
 
-Focused gate before QA: `utils/pdda/pdda.sh run` clean (0 errors). The classified qualification gate and the
-pre-push hook run at publication on the approved commit; their result is reported in the PR, not here,
-and is **pending** at the time of this receipt.
+Focused gate: `utils/pdda/pdda.sh run` clean at the merge head (0 errors, 58 existing warnings), after
+integrating `origin/development` (the ledger conflict was resolved by taking the integration ledger and
+replaying only the GH-1738 row through the CLI, then `utils/releases-merge-resolve.sh`). Route classifier:
+`docs_only=true route=docs tier=1`. The pre-push hook re-decides its route at push time and may fall back to
+the full gate; its output is quoted in the PR body, not here, because a receipt committed after the push
+would change the pushed head.
