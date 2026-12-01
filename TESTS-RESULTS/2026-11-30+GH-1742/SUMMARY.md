@@ -14,10 +14,10 @@ before and after the run (`manual-checks.log`, first and last blocks).
 | Existing viewer suite | `bash test/gh589-skill-viewer.sh` | PASS, 8 passed, 0 failed (86 skills = 86 folders) | the suite's own controls (missing frontmatter, empty inventory) | `manual-checks.log` check 3 |
 | Existing path suite, including skill links | `bash test/path-integrity.sh` (Check C: 325 cross-folder links) | PASS, 3 pass, 0 fail | one dead `../` link planted in the real `SKILL.md`: Check C fails and names it (rc 1); edit discarded, tree clean | `manual-checks.log` check 4 |
 | `ARCHITECTURE.md` Skills Index row, parity with the folder | 1-hourly index links equal the folder set (20 = 20) | PASS | base index against candidate folders reports `anti-stall` missing | `manual-checks.log` check 5 |
-| Five stall classes, precedence, one route each, `/triangulate` once with its Step 0 exit | manual replay, 8 cases (9 rows), expected values fixed from the approved plan before the skill text existed | PASS, 9 of 9 (case 4b uses the final QA round 1 input: known cause, third attempt already approved) | case 6 with the precedence passages removed: rows a and d both fit and nothing chooses | `replay.md`, `replay-quote-check.log`, `replay-red-control.log` |
+| Five stall classes, precedence, one route each, `/triangulate` once with its Step 0 exit | manual replay, 8 cases (11 rows); expected values follow the approved plan's route map and were written by the skill's author (see `replay.md` for what the commit order does and does not show) | PASS, 11 of 11 (cases 4b-4d are the final QA round 1 and 2 inputs: known cause with a third attempt approved, the same with the retry about to start as a session child, and an undiagnosed red with its retry about to start) | case 6 with the precedence passages removed: rows a and d both fit and nothing chooses | `replay.md`, `replay-quote-check.log`, `replay-red-control.log` |
 | Every in-repo link resolves | Check C above; per-file extraction in the smoke (16 in-repo links, 0 broken) | PASS | the planted link above | `smoke-run.log` |
 | Retry-budget wording and bans | read against the text: row d, "Row d, where a retry budget is applied", and "Limits" | PASS (review item for final QA; not mechanically checked) | none | `skills/1-hourly/anti-stall/SKILL.md` |
-| Under 150 lines, no scripts | `wc -l` = 135; folder holds `SKILL.md` only | PASS | n/a | `manual-checks.log` check 1 |
+| Under 150 lines, no scripts | `wc -l` = 140; folder holds `SKILL.md` only | PASS | n/a | `manual-checks.log` check 1 |
 | No new suite, registry entry, script or publish-manifest change | full changed-path list against the base; classifier output `route=docs`, `tier=1` | PASS | n/a | `changed-paths.txt` |
 
 Smoke (documentation-only change): the skill was read from its two consumer entry points, the skill viewer (main path)
@@ -26,6 +26,8 @@ and the Skills Index row (adjacent path); both lead to the file and the descript
 
 Honest limits: the replay is a reading of instruction text, not an agent run, and its expected values were written by
 the skill's author (the route map they follow predates the skill; see `replay.md`). Final QA round 1 found that case 4b
-had passed on wording while the classifier excluded it; row c was widened, and every check here was rerun on the fixed text. The quote check's first run caught one
+had passed on wording while the classifier excluded it; row c was widened. Round 2 found that a retry about to start
+could take row b's background launch instead of row c's stop; the skill now states one exception to the order. Every
+check here was rerun on the final text. The quote check's first run caught one
 inexact quote in `replay.md` (a span crossing a line break); it was corrected and the check rerun (noted in the log).
 Neither suite runs in the Tier-1 `small` route, which is why both were run by hand.

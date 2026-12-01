@@ -31,11 +31,12 @@ read that owner for the procedure. One pass, in order: **classify, examine, rout
 
 Read the rows top to bottom and take the **first** one that fits. The order is the tie-break: a
 stall that fits two rows is the earlier row, and the later one is handled after the session moves.
+The one exception is stated under the table.
 
 | # | Class | It fits when |
 |---|---|---|
 | a | Time limit already passed | The system clock, read now, is past a wall-clock cutoff or supervision deadline the run set. |
-| b | Long job tied to the session | A job that will outlive this turn (a full gate, a gated push, a long build) is running, or about to run, as a child of the session, or was already killed with it. |
+| b | Long job tied to the session | A job that will outlive this turn (a full gate, a gated push, a long build) is running as a child of the session, was already killed with it, or is about to start as one with nothing in row c or row d holding it back. |
 | c | Red result, undiagnosed or repeated | A gate, test or publish attempt failed and its cause has not been read from the logs, or the last two reds in a row failed the same suites. A single red whose cause is already known is not this row. |
 | d | Waiting on the operator for each retry | An attempt cap is reached, the cause is already diagnosed, and every further attempt waits for a fresh approval. |
 | e | Child session waiting with no wake source | A delegated session ended its turn "waiting" and nothing verified will wake it. |
@@ -45,6 +46,10 @@ stall that fits two rows is the earlier row, and the later one is handled after 
 Row a is about time and row d is about a count: a reached attempt cap is row d, not row a, and
 an expired run cutoff is row a even when a cap is also reached. Two identical reds in a row are
 row c whether or not the cause is known, a cap is reached, or more attempts are already approved.
+
+One exception to the order: a job that has **not started yet** is row c or row d, not row b, when
+either fits (its red is undiagnosed or repeated, or its attempt still waits for approval). Nothing
+is launched, in the foreground or the background, until that row's move is done.
 
 If no row fits and the session is waiting on a wake source it has verified, say
 `anti-stall: none, waiting on <source>` and stop. A healthy wait is not a stall.
