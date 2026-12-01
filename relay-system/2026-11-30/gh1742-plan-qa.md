@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -184,5 +184,30 @@ questions 3, 4 and 5. Add exactly one block headed `### Reviewer · Round 2` wit
 `swept file: no` line, ending with exactly `VERDICT: PASS` (or `VERDICT: FAIL`) and a non-empty `Basis:` line.
 
 handing off to Reviewer — take your turn.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+The plan adds a manual `/anti-stall` skill and one Skills Index row. It classifies the stall in priority order, examines it once with `/triangulate`, and records the deciding evidence, the chosen move, and what could have caught the stall earlier.
+
+**How the existing system works, per this document**
+`/unstuck` runs its own recovery ladder, while `/triangulate` has an early exit for mechanical blockers. Kickstart and Flywheel govern surviving jobs, wake verification, deadlines, and accounting. The workflow owner applies any operator-approved retry budget when booking the attempt.
+
+**What it's not**
+I infer from the non-goals and R5 that the router delegates to existing controls and adds no runtime, trigger, or booking mechanism.
+
+**Source-backed assessment**
+
+- [Unverified — no citation] Round 1 routing and authority dispositions are present. Plan :82–94 gives Run D the routes (d), interrupted (b), (a), (c), and (e), respectively, for the isolated inputs in requirements :15–19. An expired governing deadline plus an exhausted diagnosed cap matches (a) and (d), so (a) wins. A new release request claimed to block the milestone selects /laser-focus under (f), and a healthy verified wait with no matching stall returns “none.” The interrupted (b) path now points to stopped-ownership proof and reconciliation before any fresh launch (Kickstart :469–491,719–721). Plan :77,86,89 preserves the original deadline on resume, operator authorization, owner-only booking, the recorder and the unconditional bypass bans (requirements :51,54,68,96–98; gate_receipt.py :190–193,360–368; AGENTS.md :342–347).
+- [Should] Keep the two-identical-red stop in route (c). Observed input: requirements :53 says “two identical reds in a row means stop and report,” while plan :88 adds “with nothing changed.” A failed gate, a targeted attempted fix, and a second gate result with the same failure on the same suites do not trigger the plan’s stop because the fix changed something. Route (d)'s stop applies to the separate authorized-budget path (:89). Affected scope: route (c) while diagnosing recurring reds outside a retry-budget approval. Falsifier: replay those two identical results with the attempted fix between them and a new proposed fix after the second result. The receipt must say stop and report, even though the ordinary “only if something changed” prerequisite would otherwise admit a third attempt. Remove the extra qualifier from the stop rule and record the disposition in Step 6's red-gate case.
+- [Should] Use the owner's continuation rule in the live/not-started branch of (b). Observed input: plan :87 says “hand the wait over” and names /handsfree alongside Kickstart, while Kickstart :131–138,709–715 requires native completion for full gates and halts when it cannot survive. Flywheel :154–165 permits the /handsfree timer only when no suitable event continuation exists and capability checks pass. A full gate with a verified native completion notification already has its wait path, even if /handsfree is available. Affected scope: route (b) for full gates and any wait with a suitable native completion event. Falsifier: the live-gate case with a verified event consumes it without a timer, and a Kickstart full gate with only a timer available holds. State that the owner's continuation rules decide the wait, including any eligible /handsfree fallback.
+- [Pass] Round 1 acceptance dispositions are present. Step 3's named viewer row rejects the unchanged tree, and the existing suite exercises bad frontmatter and an empty inventory (plan :113–117; list_skills.py :82–113; gh589-skill-viewer.sh :50–56). Step 4's real-folder dead-link mutation is recognized by Check C and can fail with the target named (plan :118–121; test/path-integrity.sh :173–198; test/_setup.sh :174). Step 5 compares independent inventories and the new-folder/before-index state rejects the omitted row (plan :122–123; ARCHITECTURE.md :40–55). Step 6 can now fail on a wrong class or destination even with one move, and the expired-deadline-plus-cap control admits both candidates when priority is removed (plan :82–89,124–130). Step 7 observes the two discovery paths and fails if either is missing (plan :131–133). Candidate suites and red controls are [Unverified — needs clone run]; no reviewer phase gate was specified.
+- [Nit] Step 4 expects Check C to “report the new links as checked” (plan :119–120). The command `rg -n -F -e 'print(f"  checked' -e 'assert not broken' test/path-integrity.sh` exited 0 and returned line 192's broken-target assertion and line 193's aggregate count. Describe the clean output as an aggregate pass and the planted target as the link-specific witness.
+- [Unverified — no citation] The recurrence disposition now bounds the rating evidence to documented incidents and marks the keyword trend unverified (plan :148–157; requirements :15–19; GH-1637-REVIEW-CAP-CONSULT.md :6,33–35). Appeal remains neutral under PROJECT/PDDA.md :297. The proposed product remains one Markdown skill and one index row, with existing checks and manual evidence (plan :59–65,100–112,137–138; skills/README.md :15–28; AGENTS.md :166–172; utils/ci-route.sh :38,63–70). No unrelated defect found in the full plan sweep.
+
+VERDICT: FAIL
+Basis: The prior route and replay fixes are present, but route (c) narrows the approved repeated-red stop and route (b) needs to preserve the owner's native completion rule.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
