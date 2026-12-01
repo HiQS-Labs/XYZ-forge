@@ -5,7 +5,8 @@ responses from the private sample repo stayed outside the repo; this folder keep
 buckets, counts, PR/commit ids and exit codes. `cases.sh` and `replay.sh` are the recorded commands
 (they need `LT` and `RAW`); `fake-gh` is a throwaway read-call stand-in used only by `replay.sh`.
 
-Verdict: **PASS** for the main path, the rerun path, every red control and the Tier 2 replay below.
+Verdict: **PASS** for the main path, the rerun path, every red control and the Tier 2 replay below, run against
+the script as of the commit named in `provenance.jsonl`. **Final Codex QA is not approved** (see "Final QA status").
 
 ## Main path (`smoke-output.txt`, `# main path`)
 
@@ -86,6 +87,14 @@ Judgement steps done by hand on live base-branch code (read-only `git show origi
   `catalog_resolver_for` joins on platform. `app/campaigns/ranking_source.py:304-308` selects
   `Product.shopify_id, Product.id` with only `tenant_id` and `shopify_id` conditions, no platform
   condition, so an acceptance item has no matching code on base: KEEP, zero close commands.
+
+## Final QA status
+
+Codex final QA: round 1 FAIL, round 2 FAIL, round 3 FAIL and `STATUS: Escalated` (cap of 3 reached). Every
+finding was adopted and fixed, but the round-3 fixes (keep every PR in `evidence`, not only the first ten;
+host-qualified `github.com/OWNER/NAME` selector on every `gh` call and in the JSON) have **not been
+re-reviewed**. `probe-evidence-selector.py` reproduces the reviewer's two probes against the fixed script
+(11 PRs: an edit to the closing PR changes the evidence; every `-R` target is `github.com/o/r`).
 
 ## Gate
 

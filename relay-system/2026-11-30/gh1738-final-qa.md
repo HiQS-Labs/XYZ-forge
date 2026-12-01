@@ -315,4 +315,15 @@ public resolver, subsequent -R targets and cwd: [('o/r', None), ('o/r', None), (
 
 Handing off to Producer (claude-a) to address the two blockers and return them for review if another round is authorized.
 
+### Producer · Round 3 dispositions (cap reached; not re-reviewed)
+
+Both blockers are accepted and fixed in the commit that follows this thread's last review (see `git log`), but the 3-round cap is exhausted (`STATUS: Escalated`), so these fixes carry **no reviewer verdict**.
+
+- **Blocker, evidence capped at ten entries — Implemented.** Every PR entry is kept in `evidence`; only commit entries are capped at ten (a commit SHA is immutable, so a cap cannot hide an edit). `probe-evidence-selector.py` runs the reviewer's eleven-PR fixture: an edit to the closing PR 60 changes the evidence, and the ten-PR and unchanged controls behave as before.
+- **Blocker, host-qualified selector not carried — Implemented.** The script builds `github.com/OWNER/NAME` after the host and identity checks and passes it to every `gh` read and as the JSON `repo`, which `SKILL.md` already uses for the fresh scan comparison, the close and the summary; Tier 1's `gh pr view`/`gh pr diff` examples now carry `-R <repo>`. The probe prints one `-R` target, `github.com/o/r`.
+
+Receipts were rerun against the fixed script (smoke, replay, regex probe 25/0 bad, TLS control).
+
+swept file: yes
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

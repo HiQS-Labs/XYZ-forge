@@ -16,7 +16,7 @@ doc_type: feature
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved at round 4 (operator-authorised extra round; TRACKER dropped). Skill, script and Skills Index row built; manual smoke (main path, rerun path, red controls, Tier 2 replay) passed; PDDA gate clean | Final Codex QA, qualification gate in a disposable clone, PR to `development` |
+| Plan QA Approved at round 4. Skill, script, index row and manual smoke built. **Final Codex QA FAIL x3 (cap), STATUS Escalated**; all findings fixed, the round-3 fixes are not re-reviewed | Operator authorises one more final-QA round, then qualification gate and PR |
 
 ## History: plan QA escalated at the round cap (resolved)
 
@@ -279,6 +279,18 @@ repo; trend unknown. No override score.
 - Built: `skills/3-weekly/stale-issues/SKILL.md`, `skills/3-weekly/stale-issues/scripts/stale_issues.py` (119 lines, stdlib plus `gh`/`git`, no `gh` write verb), Skills Index row in `ARCHITECTURE.md`. No test file, `validate.sh` entry or registry entry (GH-831).
 - Smoke: `TESTS-RESULTS/2026-11-30+GH-1738/` (`SUMMARY.md`, `smoke-output.txt`, `replay-output.txt`, `provenance.jsonl`, plus the recorded `cases.sh`, `replay.sh` and the throwaway `fake-gh`). PASS.
 - Follow-ups for the PR (out of scope here): none of the PR templates or other skills' `Closes`/`Refs` wording changed. A later version could add a tracker class with an explicit-subject rule, and a rerun skip list if re-judging unmarked KEEPs proves costly.
+
+## Blocked: final QA escalated at the round cap
+
+Final QA (`relay-system/2026-11-30/gh1738-final-qa.md`): round 1 FAIL (3 blockers: re-check bound to cwd and
+default base, open-PR issue URL bypassing HOLD, origin identity by owner/name only), round 2 FAIL (2 blockers:
+edited PR body not part of the evidence comparison, host dropped from reads and writes), round 3 FAIL
+(2 blockers: evidence kept only the first ten PRs, so an edited closing PR was invisible; the host-qualified
+selector was not carried into the commands). Each was reproduced by the reviewer from the code, accepted and
+fixed (code, SKILL.md, receipts). The cap of 3 is spent, so the final revision has no Approved verdict and
+no PR was opened. Next action: the operator authorises a further final-QA round on the current head (as was
+done for plan QA round 4); on Approved, run the classified qualification gate in a disposable clone, push and
+open the ready PR.
 
 ## Lessons Learned (For Future Agents)
 
