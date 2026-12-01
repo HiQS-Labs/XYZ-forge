@@ -16,7 +16,23 @@ doc_type: feature
 
 | What was just completed | What's next |
 |---|---|
-| Intake registered and rated; recon done; plan revised after Codex plan QA round 1 (FAIL, all findings adopted) | Plan QA round 2, then build the skill and smoke it |
+| Intake registered and rated; recon done; plan revised twice after Codex plan QA rounds 1 and 2 (both FAIL, all findings adopted). Round 3 (the cap) ended FAIL, STATUS Escalated, on the `TRACKER` rule only. **No implementation written.** | Operator decision on the tracker rule (see "Blocked: plan QA escalated"), then one more plan-QA round, then build |
+
+## Blocked: plan QA escalated at the round cap
+
+Round 3 left two blockers, both about the `TRACKER` class (the narrow exception that lets Tier 2 close a
+merge-sequence tracker like #1338): its required-child extractor counts every `#N` on a checked
+checklist line (a verification line "comment landed SHA on #1251 and #1338" makes OPEN #1251 and a
+self-reference required children, so the plan's own precedent fails its own rule), and the walkthrough
+never replays the same all-checked tracker with one child OPEN. Everything else the reviewer checked
+passed (placement, repo binding, protected classes, marker, summary, evidence, docs routing).
+Recommended resolution (Easy to reverse, simplest): drop `TRACKER` from v1. Every `merge[- ]sequence`
+title becomes report-only `UMBRELLA` with a `tracker_done` flag (all boxes ticked) so the operator can
+close it by hand; this also matches #1738's own guard ("never close umbrella/ledger/ballot issues
+automatically"). It removes the extractor, the prose rule, `checklist_refs` and the tracker replays.
+The alternative keeps the exception and needs an explicit-subject rule for checklist items plus the paired
+open-child/terminal-child replay. Either way another plan-QA round, outside the default 3-round cap,
+needs the operator's go-ahead.
 
 ## Observed problem and evidence
 

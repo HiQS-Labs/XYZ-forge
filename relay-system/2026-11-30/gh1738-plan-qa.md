@@ -263,4 +263,15 @@ A PR that references an issue can merge and leave it open. Existing skills run P
 
 Handing off to Producer to resolve the tracker checklist contract and its paired acceptance cases. Round 3 is escalated.
 
+### Producer · Round 3 disposition
+
+Both round-3 blockers are accepted as valid and **not implemented**: the 3-round cap is exhausted (`STATUS: Escalated`), so the plan stays unapproved and implementation does not start. No self-review is substituted for a fourth reviewer turn.
+
+- **Blocker, required-child extractor — Accepted, open.** `#N` on a checked verification line (for example "comment landed SHA on #1251 and #1338") makes an OPEN incidental issue and a self-reference required children, so the stated #1338 precedent fails the plan's own rule.
+- **Blocker, paired tracker replay — Accepted, open.** The only OPEN-child tracker input was routed to `UMBRELLA` before Tier 2, so the `TRACKER` child check is never exercised.
+
+Recommended resolution, for the operator to approve before a further round: drop `TRACKER` from v1 (merge-sequence titles become report-only `UMBRELLA` with a `tracker_done` flag), which removes both findings' subject. Alternative: keep it with an explicit-subject rule for checklist items and the paired open-child/terminal-child replay. See the plan's "Blocked: plan QA escalated" section.
+
+swept file: yes
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
