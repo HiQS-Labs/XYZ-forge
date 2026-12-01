@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Approved on round 3 of 3 (`relay-system/2026-11-30/gh1742-plan-qa.md`, attested at `345646c71`). Skill and index row built at `f992adfee` (134 lines, no scripts). Existing suites, red controls, the 8-case replay and the smoke are green and recorded in `TESTS-RESULTS/2026-11-30+GH-1742/`. | Codex final QA (relay), then the classified gate at push from a disposable clone and a ready PR against `development` (not merged here). |
+| Codex plan QA Approved on round 3 of 3 (`relay-system/2026-11-30/gh1742-plan-qa.md`, attested at `345646c71`). Skill and index row built (135 lines, no scripts). Final QA round 1 returned FAIL with one blocker (the repeated-red stop was unreachable for a diagnosed cause); row c now also fits two identical reds in a row, and the replay, checks and smoke were rerun on the fixed text (`TESTS-RESULTS/2026-11-30+GH-1742/`). | Final QA round 2, then the classified gate at push from a disposable clone and a ready PR against `development` (not merged here). |
 
 ## Observed problem (base `4065b33e9`)
 
@@ -85,7 +85,7 @@ Route map the skill will carry (precedence top to bottom; first match wins):
 |---|---|---|---|
 | (a) time limit already passed | the clock, read now, is past a wall-clock cutoff or supervision deadline that governs the run; a reached attempt cap is (d), not (a) | re-read the clock, hold, ask the operator for an explicit extension; keep the original absolute deadline on resume; an attempt budget replaces a wall-clock cutoff only on the operator's word | Kickstart section 6 Step 8 |
 | (b) long job tied to the session | a job that outlives the turn runs, or is about to run, as a child of the session, or was already killed with it | still live or not yet started: move it to the owner's supported background path and capture logs while it runs; the owner's continuation rules decide the wait (a verified native completion event is consumed as is, `/handsfree` is only the fallback those rules allow when no event continuation exists, and a host with neither holds). Already killed: owner recovery first (prove it stopped, reconcile its saved result and its still-active reservation) and no fresh launch on that reservation until then | Kickstart KS-07 and section 6 Step 7, Flywheel "Wait on the result that can unlock work" (which owns the `/handsfree` fallback); for the killed case Kickstart "Transition 4: Interruption & Session Recovery" and Flywheel "Accounting belongs to the operation's owner" |
-| (c) red result not yet diagnosed | a gate, test or publish attempt failed and its cause has not been read from the logs; a red whose cause is already known is not (c) | diagnose before retry: the failing log is the evidence the single examination runs on; retry only if something changed; two identical reds in a row (the same suites failing) stop and report, even when a fix was tried between them and another is proposed; a large or unclear cause is handed over with that log | `/workhorse` |
+| (c) red result, undiagnosed or repeated | a gate, test or publish attempt failed and its cause has not been read from the logs, or the last two reds in a row failed the same suites (cause known or not, cap reached or not, more attempts approved or not); a single red whose cause is already known is not (c) | two identical reds in a row: stop and report before any retry or budget decision. Otherwise diagnose before retry: the failing log is the evidence the single examination runs on; retry only if something changed; a large or unclear cause is handed over with that log | `/workhorse` |
 | (d) waiting on the operator for each retry | an attempt cap is reached, the cause is already diagnosed, and each further attempt waits for a fresh approval | ask once for a bounded budget ("up to N attempts; stop after 2 consecutive reds failing the same suites"); if granted, the workflow owner applies it at the booking command only and the operator or owning orchestrator records it; if not granted, park the item and continue the rest | attempt reservation (`gate_receipt.py attempt-start`), `AGENTS.md` override rail, Flywheel accounting paragraph, `/todo-list` |
 | (e) child waiting with no wake source | a delegated session ended a turn "waiting" and nothing verified will wake it | verify the wake source or nudge once; verify the result on wake | Flywheel "Wait on the result that can unlock work" |
 | (f) scope creep | the work has grown past the request or the confirmed release target | one branch rule: new input against a confirmed release target goes to placement, even when it is also claimed to block the milestone; anything else is one claimed blocker whose necessity is tested | `/laser-focus` (first branch), `/sanity-check` (second branch) |
@@ -127,7 +127,8 @@ prescribe a log file or a `.done` marker, so the skill points at Kickstart's wor
    before the candidate text is read. The replay then records the quoted `SKILL.md` line that decides the case and the
    route the text gives. -> a case fails on a wrong class, a wrong destination, or more than one move. The red-gate case carries two
    sub-checks: a first undiagnosed red expects "diagnose, retry only if something changed", and two identical reds with
-   an attempted fix between them and a new fix proposed expects "stop and report", not a third attempt. Red control: the
+   a known cause, an attempted fix between them and a third attempt already approved expects "stop and report", not a
+   third attempt (final QA round 1: the stop must be reachable when the cause is already diagnosed). Red control: the
    two-class case read with the precedence sentence removed exposes both candidate routes, which shows the rule, not the
    reader, makes the choice.
 7. Smoke (documentation-only work): read the skill from its consumer entry points, the viewer listing (main path) and the
@@ -172,8 +173,9 @@ Task ID `GH-1742-start-task`. Live entries are kept in the session handoff, outs
 | Every in-repo link resolves | met | path-integrity Check C; `TESTS-RESULTS/2026-11-30+GH-1742/smoke-run.log` |
 | Retry-budget wording and the two bans | met by text | `SKILL.md` row d, "Row d, where a retry budget is applied", "Limits" |
 | Manual replay of the five Run D stalls plus a multi-class case | met (8 cases, 9 rows) | `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` and its two logs |
-| Under 150 lines, no scripts, no new suite or registry entry | met (134 lines) | same log, check 1; `git diff --stat` |
+| Under 150 lines, no scripts, no new suite or registry entry | met (135 lines) | same log, check 1; `TESTS-RESULTS/2026-11-30+GH-1742/changed-paths.txt` |
 
 Deviation from the issue text, recorded: issue section 3 route (b) says a detached session "with log and `.done` marker as
 Kickstart already prescribes". Kickstart prescribes no such marker, so the skill cites Kickstart's actual wording. Plan QA
-also made route (c)'s repeated-red stop unconditional, to match the issue.
+also made route (c)'s repeated-red stop unconditional, to match the issue, and final QA round 1 made it reachable for a
+diagnosed cause by widening row (c)'s "fits when" to two identical reds in a row.

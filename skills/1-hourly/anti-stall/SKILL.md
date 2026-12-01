@@ -3,10 +3,10 @@ name: anti-stall
 description: >-
   Name which kind of stall a session is in and route it to the one existing
   skill or contract that gets it moving. Classifies the stall (a time limit
-  already passed, a long job tied to the session, a red result retried without
-  diagnosis, waiting on the operator for each retry, a child session waiting
-  with no wake source, scope creep, a plain no-progress loop), examines the
-  blocker once with /triangulate, then takes exactly one move through /unstuck,
+  already passed, a long job tied to the session, a red result that is
+  undiagnosed or repeated, waiting on the operator for each retry, a child
+  session waiting with no wake source, scope creep, a plain no-progress loop),
+  examines the blocker once with /triangulate, then takes exactly one move through /unstuck,
   /workhorse, /todo-list, /handsfree, /sanity-check, /laser-focus, Kickstart's
   background-job and deadline contract, Flywheel's verified continuation, or an
   operator-approved retry budget. Manual only: trigger on /anti-stall, "why do
@@ -36,14 +36,15 @@ stall that fits two rows is the earlier row, and the later one is handled after 
 |---|---|---|
 | a | Time limit already passed | The system clock, read now, is past a wall-clock cutoff or supervision deadline the run set. |
 | b | Long job tied to the session | A job that will outlive this turn (a full gate, a gated push, a long build) is running, or about to run, as a child of the session, or was already killed with it. |
-| c | Red result not yet diagnosed | A gate, test or publish attempt failed and its cause has not been read from the logs. A red whose cause is already known is not this row. |
+| c | Red result, undiagnosed or repeated | A gate, test or publish attempt failed and its cause has not been read from the logs, or the last two reds in a row failed the same suites. A single red whose cause is already known is not this row. |
 | d | Waiting on the operator for each retry | An attempt cap is reached, the cause is already diagnosed, and every further attempt waits for a fresh approval. |
 | e | Child session waiting with no wake source | A delegated session ended its turn "waiting" and nothing verified will wake it. |
 | f | Scope creep | The work has grown past the request or the confirmed release target. |
 | g | Plain no-progress loop | Turns pass with activity and no milestone change, and none of a-f fits. |
 
 Row a is about time and row d is about a count: a reached attempt cap is row d, not row a, and
-an expired run cutoff is row a even when a cap is also reached.
+an expired run cutoff is row a even when a cap is also reached. Two identical reds in a row are
+row c whether or not the cause is known, a cap is reached, or more attempts are already approved.
 
 If no row fits and the session is waiting on a wake source it has verified, say
 `anti-stall: none, waiting on <source>` and stop. A healthy wait is not a stall.
@@ -69,7 +70,7 @@ or unclear.
 |---|---|---|
 | a | Re-read the system clock, hold, and ask the operator for an explicit extension, naming the limit and how far past it the run is. On resume keep the original absolute deadline; never reset or extend it yourself. An attempt budget replaces a wall-clock cutoff only when the operator says so. | [kickstart](../kickstart/SKILL.md) section 6, "Step 8. Resume under the original deadline" |
 | b | Still live or not yet started: put the job on the owning workflow's supported background path and keep its logs while it runs. The owner's continuation rules decide the wait (see below). Already killed: owner recovery first, and no fresh launch on its still-active reservation until that is done. | [kickstart](../kickstart/SKILL.md) "Long Operations (Background-Only Execution, KS-07)" and section 6 Step 7; Flywheel "Wait on the result that can unlock work"; for the killed job, Kickstart "Transition 4: Interruption & Session Recovery" |
-| c | Diagnose before retry: capture the failing logs (per-suite gate logs are removed when the gate exits) and run the step 2 examination on them. Spend another attempt only if something changed since the last red. Two identical reds in a row (the same suites failing): stop and report, even when a fix was tried between them and another is proposed. A cause that is large or unclear goes to workhorse, with those logs. | [workhorse](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/workhorse/SKILL.md) |
+| c | Two identical reds in a row (the same suites failing): stop and report before any retry or budget decision, even when the cause is known, a fix was tried between them, another is proposed, or attempts remain approved. Otherwise diagnose before retry: capture the failing logs (per-suite gate logs are removed when the gate exits) and run the step 2 examination on them, then spend another attempt only if something changed since the last red. A cause that is large or unclear goes to workhorse, with those logs. | [workhorse](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/workhorse/SKILL.md) |
 | d | Ask the operator **once** for a bounded retry budget, in one sentence: "up to N attempts; stop after 2 consecutive reds failing the same suites". If it is granted, the override is the operator's, the workflow owner applies it only through its reservation path (see below), and the receipt repeats the bound. If it is not granted, park the blocked item with todo-list and continue the rest. | [flywheel](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md) "Accounting belongs to the operation's owner"; [todo-list](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md) |
 | e | Check that the child has a wake source that will notify (a background task or a native watcher). If it has none, nudge it once. On wake, verify the live head and the actual terminal result before resuming; if no continuation can be armed, say so instead of promising a wake. | [flywheel](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md) "Wait on the result that can unlock work" |
 | f | One branch rule: new input measured against a confirmed release target goes to laser-focus, even when it is also claimed to block the milestone. Anything else is one claimed blocker whose necessity is in doubt, and goes to sanity-check. | [laser-focus](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/laser-focus/SKILL.md); [sanity-check](../sanity-check/SKILL.md) |
