@@ -267,8 +267,8 @@ contract rather than ad-hoc regexes or unlocked appends.
   - `checkpoint --record <path> --clone <dir> --primary <dir> --branch <branch> --dest <relpath> [--push]` —
     commits (and optionally pushes without force) a redacted snapshot to a clean, dedicated
     non-integration branch clone confined against `--primary`, `LANDING_CLONE`, and symlink escapes.
-    `--push` first runs the clone's `bash githooks/install.sh --check` and refuses to push when the
-    pre-push gate is not installed (GH-1576); run `bash githooks/install.sh` in the clone, then retry.
+    Before publishing a new remote head, `--push` checks the clone's hook installation (GH-1576)
+    and reserves a gate attempt on the selected branch in `--primary` (GH-1673).
 
 ### Authoritative Amendment Enforcement (KS-06, U2/U11/U12)
 - **Single Authoritative Channel:** The run record is the sole authoritative channel for
@@ -557,7 +557,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 | Run clone | the Jog primary and `LANDING_CLONE`; on `development`; runs `jog add`, `jog run`, `merge_cleanup.py` | one clone for all three; never switch it mid-run | JR:1558-1565; MC:2997-3012; `utils/py/harness_paths.py:156-185` |
 | Exec clone | `jog run --target-root`; builders and reviewers run here | not the run clone, no ledger changes before dispatch | JR:542-553, 2833-2834; JS:286-288 |
 | Publication clone | `jog run --checkpoint-root`; pushes the wake checkpoint ledger | not the run or exec clone; on `development`; clean; gate installed | JR:2525-2529, 2575-2580, 1187-1204, 2825-2834; JS:311-322 |
-| Checkpoint clone | `run_record.py checkpoint --clone`; pushes the redacted run record to its own branch | clean; branch is not `development`, `main` or `master` | RR:49, 706-714 |
+| Checkpoint clone | `run_record.py checkpoint --clone`; pushes the redacted run record to its own branch | clean; branch is not `development`, `main` or `master` | RR: `checkpoint_record` |
 
 - **Primary pin, clone-local.** Pin the run clone once, from inside it, with a clone-local setting (no `--global`; the
   pin lookup reads local or global config):
@@ -627,25 +627,18 @@ restate. A fresh clone of `development` then shows the run's exact rows, states 
 copy (rehearsal R1, R2). Edits made between wakes (`retry`, `bump`, `add`) are committed and pushed first, as in step 3;
 an uncommitted one is refused (rehearsal R2).
 
-### Step 5. Record-checkpoint reservation (the checkpoint clone's branch)
+### Step 5. Publish the run record from the checkpoint clone
 
-`run_record.py checkpoint --push` is refused by the pre-push gate without an attempt reservation
-(`task qualification has no attempt reservation`, GR:129; open issue #1673). Book it in the checkpoint clone, on the branch
-it will push, in ONE shell command:
+Run `python3 skills/1-hourly/kickstart/scripts/run_record.py checkpoint --record <run record> --clone <checkpoint clone> --primary <LANDING_CLONE> --branch <branch> --dest <relpath> --push`.
+Start a new checkpoint branch from the intended base in the clean checkpoint clone. The helper selects the named branch,
+commits the redacted snapshot, and books its own reservation only when that exact remote ref needs publishing. The installed
+gate admits the push under that reservation, and the helper archives the budget on success (RR: `_publish_checkpoint`).
 
-1. Put the clean clone on the checkpoint branch first: `git switch -c <branch> origin/development`, or `git switch <branch>`
-   on a resume. The reservation records the current branch and the gate refuses a different one (`utils/py/rtl.py:104`;
-   GR:179-184), and the checkpoint writer would otherwise switch branches after booking (RR:569-576).
-2. `env_code=$(python3 utils/py/gate_receipt.py attempt-start --repo <checkpoint clone> --accounting-root <LANDING_CLONE> --task <run>-checkpoint-publish --env); rc=$?`.
-   Stop unless `rc` is 0 and `env_code` is nonempty. Do not write `eval "$(...)"`: it hides the exit code, and exit 3 (an
-   exhausted budget) prints no export (GR:342-349, 360-368). Then `eval "$env_code"`.
-3. `cp_json=$(python3 skills/1-hourly/kickstart/scripts/run_record.py checkpoint --record <run record> --clone <checkpoint clone> --primary <LANDING_CLONE> --branch <branch> --dest <relpath> --push); crc=$?`.
-4. In the same shell, `python3 utils/py/gate_receipt.py attempt-finish --repo <checkpoint clone> --outcome completed` **only if**
-   `crc` is 0, the JSON's `push_status` is `pushed` or `up-to-date`, and its `head_sha` equals the SHA printed by
-   `git -C <checkpoint clone> ls-remote origin refs/heads/<branch>`. Otherwise `--outcome failed`; the consumed count stays
-   (GR:347-349, 370-375). A resumed clone with an unrelated untracked file makes the command exit 1 (RR:558-560, 795-797)
-   while an older SHA on the remote still matches, so the exit status and `head_sha` are both required, never a SHA match alone.
-5. `unset XYZ_ATTEMPT_CONTEXT` before any unrelated administrative work (`skills/1-hourly/start-task/SKILL.md:279-292`).
+Keep the same private run record path and landing clone on retries. The budget key uses a digest of the resolved record path
+and the `-checkpoint-publish` suffix. A failed push leaves the local commit and consumes an attempt. An exhausted budget
+leaves the remote ref untouched. The helper books no attempt for a local-only checkpoint or an already-published head.
+If it reports that publication succeeded with accounting pending, retry the unchanged checkpoint in the same clone to finish
+its matching reservation. Use the result's `head_sha` and `push_status` to identify the published checkpoint.
 
 ### Step 6. Landing authority (pin, approval, sweep)
 
@@ -737,4 +730,3 @@ it will push, in ONE shell command:
   (`utils/py/jog_run.py:1723-1778`). *Avoid:* start exactly one named replacement observer, never two (step 8.1).
 - **#1697, a rewritten `development` loses an earlier-published row.** A non-fast-forward rewrite of `development` between wakes can publish
   without a row published earlier (`utils/py/jog_run.py:2602-2614, 2761-2819`). *Avoid:* never force-push or rewrite `development`.
-- **#1673 is an open run-owner assist.** The run owner books the checkpoint reservation (step 5).

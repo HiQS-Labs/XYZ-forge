@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -442,6 +443,86 @@ def _require_gate_wired(clone_root: Path) -> None:
                          + (chk.stderr or chk.stdout).strip())
 
 
+def _published_checkpoint_attempt(
+    attempts: Path, task: str, clone: Path, branch: str, head: str,
+) -> dict[str, str] | None:
+    """Find this exact publication's live reservation after an interrupted finish."""
+    try:
+        rows = attempts.read_text(encoding="utf-8").splitlines()
+        row = json.loads(rows[-1]) if rows else None
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None  # No live reservation, or a legacy timestamp-only row.
+    if not isinstance(row, dict) or (
+        row.get("kind") != "manual" or row.get("task") != task
+        or row.get("target_root") != str(clone) or row.get("branch") != branch
+        or row.get("start_sha") != head or row.get("state") not in ("active", "completed")
+    ):
+        return None
+    return {"kind": "manual", "record": str(attempts), "id": row["id"]}
+
+
+def _checkpoint_is_published(clone: Path, ref: str, head: str) -> bool:
+    remote = _git(clone, "ls-remote", "--heads", "origin", ref)
+    return any(line.split() == [head, ref] for line in remote.stdout.splitlines())
+
+
+def _publish_checkpoint(
+    record_path: Path, clone: Path, primary: Path, branch: str, head: str,
+) -> str:
+    ref = f"refs/heads/{branch}"
+    already_published = _checkpoint_is_published(clone, ref, head)
+    if not already_published:
+        _require_gate_wired(clone)
+
+    # Identify the private record without storing its path or hashing its changing contents.
+    task = hashlib.sha256(os.fsencode(record_path.resolve())).hexdigest() + "-checkpoint-publish"
+    utils = Path(__file__).resolve().parents[4] / "utils" / "py"
+    if str(utils) not in sys.path:
+        sys.path.insert(0, str(utils))
+    from gate_receipt import manual_attempt_finish, manual_attempt_start
+    from rtl import ATTEMPT_CONTEXT_ENV
+
+    saved_context = os.environ.get(ATTEMPT_CONTEXT_ENV)
+    try:
+        if not already_published:
+            count, context = manual_attempt_start(clone, task, primary)
+            if context is None:
+                raise ValueError(f"gate-attempt budget exhausted after {count} consumed rounds for {task}")
+            try:
+                _git(clone, "push", "origin", f"{head}:{ref}")
+            except Exception as push_error:
+                try:
+                    published = _checkpoint_is_published(clone, ref, head)
+                except Exception as remote_error:
+                    raise RuntimeError(f"{push_error}; could not confirm the remote ref, "
+                                       f"attempt remains consumed: {remote_error}") from push_error
+                if not published:
+                    try:
+                        manual_attempt_finish(clone, context, "failed")
+                    except Exception as finish_error:
+                        raise RuntimeError(f"{push_error}; failed attempt remains consumed, "
+                                           f"accounting pending: {finish_error}") from push_error
+                    raise
+
+        try:
+            if already_published:
+                attempts = primary / ".tick" / "attempts" / task
+                context = _published_checkpoint_attempt(attempts, task, clone, branch, head)
+            if context is not None:
+                if _git(clone, "rev-parse", "HEAD").stdout.strip() != head:
+                    raise ValueError("checkpoint clone HEAD changed before attempt completion")
+                manual_attempt_finish(clone, context, "completed")
+        except Exception as exc:
+            raise RuntimeError(f"checkpoint {head} published on origin/{branch}; "
+                               f"attempt accounting pending (retry the unchanged checkpoint): {exc}") from exc
+        return "up-to-date" if already_published else "pushed"
+    finally:
+        if saved_context is None:
+            os.environ.pop(ATTEMPT_CONTEXT_ENV, None)
+        else:
+            os.environ[ATTEMPT_CONTEXT_ENV] = saved_context
+
+
 def _git_common_dir(path: Path) -> Path | None:
     proc = _git(path, "rev-parse", "--git-common-dir", check=False)
     if proc.returncode != 0:
@@ -597,18 +678,9 @@ def checkpoint_record(
         committed = True
 
     head_sha = _git(clone_root, "rev-parse", "HEAD").stdout.strip()
-    pushed = False
     push_status = "skipped"
     if push:
-        ls_rem = _git(clone_root, "ls-remote", "--heads", "origin", f"refs/heads/{branch}")
-        remote_sha = ls_rem.stdout.split()[0] if ls_rem.stdout.strip() else None
-        if remote_sha == head_sha:
-            push_status = "up-to-date"
-        else:
-            _require_gate_wired(clone_root)
-            _git(clone_root, "push", "origin", f"HEAD:refs/heads/{branch}")
-            pushed = True
-            push_status = "pushed"
+        push_status = _publish_checkpoint(record_path, clone_root, primary_root, branch, head_sha)
 
     return {
         "clone": str(clone_root),
@@ -616,7 +688,7 @@ def checkpoint_record(
         "dest": dest.as_posix(),
         "head_sha": head_sha,
         "committed": committed,
-        "pushed": pushed,
+        "pushed": push_status == "pushed",
         "push_status": push_status,
     }
 
@@ -710,7 +782,8 @@ def main(argv: list[str] | None = None) -> int:
     p_cp.add_argument("--branch", required=True, help="dedicated non-integration branch name")
     p_cp.add_argument("--dest", required=True, help="relative destination path inside --clone")
     p_cp.add_argument("--message", help="commit message")
-    p_cp.add_argument("--push", action="store_true", help="push explicitly to origin HEAD:refs/heads/<branch>")
+    p_cp.add_argument("--push", action="store_true",
+                      help="reserve an attempt and publish the checkpoint commit to origin refs/heads/<branch>")
 
     args = ap.parse_args(argv)
     try:

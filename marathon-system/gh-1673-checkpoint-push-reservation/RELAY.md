@@ -1,6 +1,6 @@
 # Marathon Phase gh-1673-checkpoint-push-reservation
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -121,3 +121,13 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
    codex, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
    Producer, so the relay looked stalled when it was simply waiting. Do this EVERY round.
+
+
+### Round 1 · Builder · codex
+
+- `run_record.py` now reserves through the canonical manual writer in `--primary` after branch selection, the exact remote-head comparison, and hook verification. It pushes the pinned checkpoint SHA and restores the inherited environment after the operation. The reservation key is a digest of the resolved private record path with the `-checkpoint-publish` suffix. This recipe owns its reservation independently of any caller context.
+- A failed push keeps the commit and counts toward the same cap on retry. Successful publication archives the budget. A same-head retry can settle a matching pending finish without booking, and a local-only checkpoint never books. A lost push response can settle from the exact remote ref.
+- Kickstart Step 5 now calls the checkpoint helper directly and describes retry identity and accounting recovery.
+- Verified with a focused Python probe using the real canonical admission, writer and archive code, with Git and hook wiring simulated. The pre-change helper reproduced the admission refusal. The candidate passed checks for exact-ref publication, redaction, unwired hook, same-head and local-only behavior, gate failure, retry, cap, separate run identities, inherited context isolation, pending completion and archival, and a lost push response. Python syntax, CLI help and the updated recipe also passed. Probe and logs are under `.relay-scratch/`.
+unverified: installed pre-push hook and real local bare-origin checkpoint replay — the relay turn prohibits running Git.
+unverified: `bash test/gh280-jog-marathon-adapter.sh` — reserved for the relay harness.
