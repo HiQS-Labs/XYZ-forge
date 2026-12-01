@@ -273,4 +273,13 @@ Plan review only. Implementation, qualification and post-publication readback re
 VERDICT: PASS
 Basis: The plan applies both authorized proofs per issue and specifies falsifiable manual checks and retained PR-body evidence in execution order.
 
+
+### Attestation · relay-drive — 2026-12-01T23:12:21Z
+task: RELAY-gh1746-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: d6e9f474b0c14008c654c2159a8be4a179fab8ea
+added-range: 28767+6543
+added-sha256: afef49726b51723808d9106b865f1a21676d9e3bf41a0243923b57ed90502e81
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
