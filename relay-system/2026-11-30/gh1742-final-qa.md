@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -174,5 +174,18 @@ tie-break?). Add exactly one block headed `### Reviewer · Round 2` with a liter
 line, ending with exactly `VERDICT: PASS` (or `VERDICT: FAIL`) and a non-empty `Basis:` line.
 
 handing off to Reviewer — take your turn.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+- [Blocker] The repeat-red stop can still be bypassed through row b. Observed input: Take replay 4b (`TESTS-RESULTS/2026-11-30+GH-1742/replay.md:24`) with the approved third gated push about to run as a session child and no expired deadline. This matches b at `.relay-artifacts/SKILL.md:38` and c at :39. First-match at :32-33 selects b, whose move at :72 sends the pending job to the background path. Lines :46-47 name c for these repeated reds and :73 requires stopping before another retry. The plan carries the same conflict at `PROJECT/2-WORKING/GH-1742-ANTI-STALL-SKILL.md:82-88` and expects a stop at :129-131, following `relay-system/2026-11-30/gh1742-requirements.md:53`. Affected scope: a pending long retry of the same operation after two consecutive reds failing the same suites. Falsifier: replay 4b with the third gated push about to start as a session child. It must yield one move, stop and report, without a background launch. Exclude retries subject to the repeated-red stop from row b's pending-launch branch and make the scope of the c tie-break explicit. Preserve the expired-deadline hold and the killed-job reconciliation path. Read-only text probe `python3 -c 'from pathlib import Path; s=Path(".relay-artifacts/SKILL.md").read_text().splitlines(); assert "earlier row" in s[32] and "about to run" in s[37] and "last two reds" in s[38] and "row c whether or not" in s[46] and "not yet started: put the job" in s[71] and "before any retry or budget decision" in s[72]; print("queued repeat matches b and c; b offers background launch; c requires stop")'` exited 0 with `queued repeat matches b and c; b offers background launch; c requires stop`.
+- [Should] The timing claim from round 1 remains in the acceptance evidence. `TESTS-RESULTS/2026-11-30+GH-1742/SUMMARY.md:17` says the expectations were fixed before the skill text existed. `TESTS-RESULTS/2026-11-30+GH-1742/replay.md:6-14` dates the route map, leaves the timing of individual expectations unverified and documents the revision to case 4b during final QA. `SUMMARY.md:27-29` also records the author's role and the 4b revision. Replace the claim in the table with the documented source of the expectations and refresh the provenance hash.
+- [Pass] The original c/d gap is closed for the isolated input. Two same-suite reds with a diagnosed cause and a third attempt already approved select c and stop. If fresh approval is also pending, c precedes d. A single diagnosed red at an exhausted cap awaiting approval still selects d. A single diagnosed red with an authorized retry and no other stall has no recovery decision to route. `.relay-artifacts/SKILL.md:32-50,73-74`, `TESTS-RESULTS/2026-11-30+GH-1742/replay.md:20,23-24`. The case 6 control removes the explicit priority and preserves both a and d predicates (`TESTS-RESULTS/2026-11-30+GH-1742/replay-red-control.log:1-17`).
+- [Pass] The changed-path disposition supplies the prior missing producer evidence. `TESTS-RESULTS/2026-11-30+GH-1742/changed-paths.txt:1-24` records the staged diff against the base and tier 1. The recorded list includes the skill and index plus plan, ledger, evidence and relay records, with no suite, registry, script or publish manifest. The existing viewer and link suite results are producer clone receipts (`TESTS-RESULTS/2026-11-30+GH-1742/manual-checks.log:19-46)). The reviewer did not rerun them or a phase gate. Hash probe `python3 -c 'import hashlib,json,pathlib; d=pathlib.Path("TESTS-RESULTS/2026-11-30+GH-1742"); s=pathlib.Path(".relay-artifacts/SKILL.md").read_bytes(); rows=[json.loads(l) for l in (d/"provenance.jsonl").read_text().splitlines()]; assert len(rows)==7 and all(hashlib.sha256((d/r["file"]).read_bytes()).hexdigest()==r["sha256"] and hashlib.sha256(s).hexdigest()==r["candidate_skill_sha256"] for r in rows); print("7/7 evidence hashes and candidate hash match")'` exited 0 with `7/7 evidence hashes and candidate hash match`.
+- [Pass] The full artifact sweep found no other defect. R1, R3 and R5-R8 remain supported by the manual triggers, once-only examination, operator and owner retry controls, receipt, index and 135-line skill-only folder (`.relay-artifacts/SKILL.md:1-19,52-65,90-126`, `ARCHITECTURE.md:55`, `TESTS-RESULTS/2026-11-30+GH-1742/manual-checks.log:4-13,49-55`, `TESTS-RESULTS/2026-11-30+GH-1742/smoke-run.log:7-17`). R2 and R4 remain open for the b/c overlap above.
+
+VERDICT: FAIL
+Basis: The queued third gate can take the background launch route after two identical reds, and the summary still overstates when replay expectations were fixed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
