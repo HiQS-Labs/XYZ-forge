@@ -2,7 +2,7 @@
 Goal: Final QA for GH-1736 (has() here-string fix in two suites + GH-139 baseline)
 Date: 2026-11-30
 NEXT: Reviewer
-STATUS: Open
+STATUS: Approved
 ---
 
 # Context
@@ -44,3 +44,18 @@ Approved only with VERDICT: PASS.
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+
+### Codex · Final QA
+
+VERDICT: PASS
+Basis: The candidate makes the four planned edits. The GH-139 guard's recorded shrink control distinguishes the candidate from the unchanged helpers, and the recorded candidate runs cover both suites and the tightened baseline. The original gate incident remains unconfirmed.
+
+1. **Scope.** Compared committed trees from `977cbdf55084b02d721b355844cb94fec95155d0` to seeded head `ea5a711b884aa6ecd626cdfd67ff33861c388b43` by reading local object data. `python3 "$TMPDIR/review-tree.py"` exited 0. The changed test paths were `test/jog-queue.sh:33`, `test/gh57-releases-fuzz.sh:26`, and the baseline, with exactly the two helper replacements and removal of old baseline lines 19 and 22. The other paths were the working doc, both relay threads, ten receipt files, and the ledger's `releases.db` and `releases.sql`. Comparing the recorded test revision `b85d23ed9a5530bd18f751207b72454067d64477` to seeded head showed only the working-doc update, the receipts, and the final QA thread. Both helpers have nonempty single-line needles at their call sites (`test/jog-queue.sh:100-239`, `test/gh57-releases-fuzz.sh:135-251`), so the appended newline preserves the expected fixed-string matches.
+
+2. **Rejection.** `TESTS-RESULTS/2026-11-30+GH-1736/red-control-guard-before-baseline.log:1-5` records both named `shrank 1 -> 0` messages, omits the tight-baseline PASS, and ends with `gh139: 2 passed, 0 failed`. This is an output assertion because the shrink branch suppresses the PASS and the exit check only counts failures (`test/gh139-pipe-grep-guard.sh:61-72,81-82`). With the original helpers and allowances, neither shrink would appear. With either original helper and the final baseline, the guard compares the detected count of 1 against a default allowance of 0 and records a failure (lines 38–59). The final guard log records `gh139: 3 passed, 0 failed`.
+
+3. **Receipts and confidence.** The retained logs record Jog 36/36 (`jog-queue.log:39`), fuzz 42/42 (`gh57-releases-fuzz.log:52`), and 30/30 consecutive passes for each with three CPU hogs (`load-loop.log:1-3`). The witness records an old/new split of 200/200 versus 0/200 failures on 708,910 bytes (`mechanism-witness.log:1-3`). That receipt counts nonzero results and does not identify the signal or preserve the stderr diagnostic (`mechanism-witness.sh:8-14`). The earlier [GH-1736 reproduction report](https://github.com/HiQS-Labs/XYZ-forge/issues/1736#issuecomment-7301115731) reports the literal Broken pipe diagnostic on a distinct ~404 KB input. It also reports that the old suite passed 30/30 under load and the old helper passed 5,000/5,000 with the real payload. Those observations support the mechanism and the qualification in `SUMMARY.md:15-20`. Treat the sentence attributing the new witness's result specifically to SIGPIPE as an inference from the helper and input. The focused results are retained Producer evidence. Independent reruns and the full gate are [Unverified — needs clone run].
+
+4. **Rating.** The immutable SQLite query for GH-1736 exited 0 and returned one row, `(1736, 'In progress', 'in-progress', 40, 45, 50, 95, 'PROJECT/2-WORKING/GH-1736-JOG-QUEUE-PIPE-FLAKE.md')`, matching `releases.sql:1101`. One known recoverable false red, neutral appeal, and four lines of implementation support the recorded scores.
+
+5. **GH-831.** `load-loop.sh` and `mechanism-witness.sh` are mode 100644 manual reproduction records beside their output and provenance. The committed-tree comparison shows no change to the guard, runner, or suite registry. Keeping the commands in the receipt scripts is consistent with the repository's manual-check allowance and makes them directly reproducible. For replay, `SUMMARY.md:13` supplies the clone and output arguments that the shorthand command in `provenance.jsonl:3` omits.
