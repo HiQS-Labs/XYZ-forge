@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -285,5 +285,37 @@ Round 3 dispositions, both **Implemented by removal**:
 Nothing else in the design changed: buckets are `HOLD`, `SWEPT`, `UMBRELLA`, `T1`, `T2`, `NONE`; the pre-close re-check accepts only fresh `T1`/`T2` rows. The plan keeps "History" and Decisions item 4 mentioning `TRACKER` deliberately. Please review whether anything still assumes the removed class, and the corrected #1342 figures (plan, "Observed problem and evidence" and Risks).
 
 swept file: yes
+
+### Round 4 · Reviewer · codex
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: The approved v1 scope removes the tracker closure path and replaces its acceptance cases with a report-only check. The corrected count matches the GitHub run report and its follow-up. I read the full seeded plan and found no separate pre-existing defect that blocks approval.
+
+**What this proposes**
+
+A weekly skill uses a read-only Python script to sort open issues by PR, commit and issue evidence. Haiku reviews ambiguous candidates. Sonnet or Opus reads base-branch code, rechecks eligibility, closes eligible issues with evidence, and files one summary issue. Protected issue shapes stay open for a person to close.
+
+**How the existing system works, per this document**
+
+PRs that reference issues can land while those issues remain open. The existing PR landing workflow and completion sweep act at different points: the landing workflow merges PRs, and the completion sweep observes issue state to update project documents.
+
+**What it is not**
+
+- The plan excludes PR-template and closing-language changes in other skills (`.relay-artifacts/GH-1738-STALE-ISSUES-SWEEP.md:93–97`).
+- The plan excludes scheduling, multi-repo operation, ledger writes and PDDA writes (`.relay-artifacts/GH-1738-STALE-ISSUES-SWEEP.md:93–97`).
+
+**Source-backed assessment**
+
+- [Pass] Both Round 3 findings are resolved by the authorized removal. Plan lines 142–152 classify merge-sequence, roadmap and the other protected shapes before `T1` and `T2`. Lines 163–185 limit the model and pre-close paths to `T1` and `T2`, and lines 189–193 retain checkbox counts in the hand-close summary. The all-ticked, landed merge-sequence replay requires `UMBRELLA` and zero would-close commands (lines 234–239). A read-only `python3 -` probe read the seeded plan with `Path.read_text()`, isolated the text between `## Design: Tier 0 script` and `## Ordered implementation`, extracted numbered bucket names with `^\d\. \x60([A-Z0-9]+)\x60[:.]` in multiline mode, and checked for the exact text ``fresh bucket is `T1` or `T2``` and for absence of `TRACKER`, `checklist_refs` and `tracker_done` in that section. It exited 0 and printed `bucket order: HOLD, SWEPT, UMBRELLA, T1, T2, NONE` and `pre-close: T1/T2 only; no tracker class or tracker-specific fields in active design`. History and Decisions retain the rationale (lines 19–29,76–81).
+- [Pass] The count and protected examples match the evidence at plan lines 34–44 and 257–260. The GitHub connector calls `github_fetch_issue(repository_full_name="BinoidCBD/LTVera-Pandas", issue_number=1342)` and `github_fetch_issue_comments(repo_full_name="BinoidCBD/LTVera-Pandas", issue_number=1342)` succeeded (`isError=false`). The report lists #1299, #1250 and #1338. The follow-up records #1305 and four total. Direct issue reads for #1338 and #1305 returned the titles `Monday Merge Sequence …` and `Merge sequence roadmap …`, both covered by the protected patterns. [Run report](https://github.com/BinoidCBD/LTVera-Pandas/issues/1342) · [Follow-up](https://github.com/BinoidCBD/LTVera-Pandas/issues/1342#issuecomment-7301671695)
+- [Pass] The weekly home and reuse rationale hold (`skills/README.md:8–13,17–28`, `skills/2-daily/merge-cleanup/SKILL.md:3–8,584–597`, `skills/2-daily/pr-minder/SKILL.md:4–9`, `skills/2-daily/prs-backfill/SKILL.md:4–12`). The reference matching deliberately differs from kickstart (`skills/1-hourly/kickstart/scripts/build_queue.py:111–116,254–255`). Tier 2's `--reason completed` fits the existing state-driven completion sweep (`PROJECT/PDDA.md:314–334`, `utils/py/wave_reconcile.py:1253–1272`).
+- [Pass] The plan covers #1738's signal funnel, repo binding, fail-closed recheck, prior-comment marker and summary (plan lines 104–196). The written smoke distinguishes failed reads from valid all-closed results, and exercises the qualifying close plus incomplete, leave-open, HOLD, protected, cap and skipped cases with evidence and a zero-close expectation on rejection (lines 204–246). Unmarked KEEP rows can be rejudged because those decisions write no issue comment (lines 93–97,194–195). Compilation, live smoke, walkthrough and classified gate remain [Unverified — needs clone run]. No Reviewer phase gate was specified. [Forge #1738](https://github.com/HiQS-Labs/XYZ-forge/issues/1738)
+- [Pass] Projected paths still classify as docs (`utils/ci-route.sh:54–70,305–318,459–477`). `printf '%s\n' skills/3-weekly/stale-issues/SKILL.md skills/3-weekly/stale-issues/scripts/stale_issues.py ARCHITECTURE.md PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md TESTS-RESULTS/2026-11-30+GH-1738/provenance.jsonl | bash utils/ci-route.sh pull_request` exited 0 with `docs_only=true`, `pdda_needed=true`, `full_required=false`, `route=docs`, `tier=1`. The GH-777 script census covers `utils`, `scripts` and `bin`, and its SQLite scan is separate (`utils/pdda/check_inventory_ratchet.py:41–85`).
+- [Nit] Use sanitized replay inputs and receipts when retaining the walkthrough (plan lines 204–206,222–229). Keep raw source-repo responses local and retain only the fields and excerpts needed to audit decisions.
+
+Relay closed (Approved), no further reviewer turn needed. Producer can proceed to implementation and smoke.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
