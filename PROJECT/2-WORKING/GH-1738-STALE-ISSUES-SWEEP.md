@@ -97,7 +97,7 @@ read-only, so that costs tokens, not state); no ledger or PDDA writes (the exist
 reacts to the closed issue state); no change to kickstart.
 
 Rollback: delete the skill folder and its Skills Index row. Issues the sweep closed are reopened
-one by one with `gh issue reopen N -R OWNER/REPO`; each close comment carries the marker to find them.
+one by one with `gh issue reopen N -R github.com/OWNER/REPO`; each close comment carries the marker to find them.
 
 ## Design: Tier 0 script
 
@@ -150,7 +150,7 @@ evidence, so the pre-close re-check sends it back to QA), or `{kind: "commit", s
 1. `HOLD`: `open_pr` non-empty.
 2. `SWEPT`: marker present (a reopened or already-handled issue is never closed or commented twice).
 3. `UMBRELLA`: report only, never closed by the sweep and never sent to a model. Title or labels match
-   umbrella/ledger/ballot/roadmap/daily/radar/checklist/tracking/`merge[- ]sequence`/Phase N. An over-match only makes an issue report-only, never closed.
+   umbrella/ledger/ballot/roadmap/daily/radar/checklist/tracking/tracker/`merge[- ]sequence`/Phase N. An over-match only makes an issue report-only, never closed.
    The row keeps its `checkboxes` and `unchecked` counts, so the summary can point a person at
    fully-ticked ones to close by hand.
 4. `T1`: `closes_kw` non-empty and `unchecked==0`: straight to Tier 2.

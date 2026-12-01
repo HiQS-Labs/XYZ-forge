@@ -46,7 +46,7 @@ Buckets, first match wins:
 |---|---|---|
 | `HOLD` | an open PR references the issue (`open_pr` lists it) | report only |
 | `SWEPT` | a prior sweep's marker is in its comments | report only; never closed or commented twice |
-| `UMBRELLA` | title or label is umbrella / ledger / ballot / roadmap / daily / radar / checklist / tracking / merge-sequence / Phase N | report only; a person closes it. Rows keep `checkboxes` / `unchecked`, so fully ticked ones are easy to spot |
+| `UMBRELLA` | title or label is umbrella / ledger / ballot / roadmap / daily / radar / checklist / tracking / tracker / merge-sequence / Phase N | report only; a person closes it. Rows keep `checkboxes` / `unchecked`, so fully ticked ones are easy to spot |
 | `T1` | a merged PR body has a closing keyword for it, no unticked boxes | Tier 2 |
 | `T2` | mentioned by a merged PR (title, body, branch) or a commit subject | Tier 1, then Tier 2 |
 | `NONE` | no evidence | report only |
@@ -69,6 +69,7 @@ Verdict is `PARTIAL` or `KEEP` when any of these holds:
 - the merged PR or the issue says the issue stays open, leaves a deploy step, is "tracked separately", or lists remaining parts;
 - an acceptance item has no matching code on `origin/<base>` (a condition still missing);
 - unticked boxes remain;
+- the issue body says it is a tracker, umbrella, ledger, roadmap or merge sequence (Tier 0 reads only the title and labels), so it is report-only like an `UMBRELLA` row;
 - the only evidence is a commit whose change cannot be read.
 
 Merged is enough; deployed is not required. A merged mention alone proves nothing.
@@ -91,7 +92,9 @@ Merged is enough; deployed is not required. A merged mention alone proves nothin
    merge commit, or an edited PR title or body, which changes `body_sha`) or `content_sha` (an edit to
    the issue or a new comment) goes back through step 1. If the fresh `base_sha` differs from the reviewed one for any reason (a newer tip, a
    rollback or a rewritten branch), repeat the acceptance check against the code at the fresh base (step 1,
-   cited file:line) before closing; a row whose acceptance code is not on the fresh base is dropped.
+   cited file:line) before closing; a row whose acceptance code is not on the fresh base is dropped. After
+   any such re-read, run the same `--only` check again immediately before closing and apply this step's
+   rules to that newest run, so a PR opened during the re-read still holds the issue.
 4. Close at high or medium confidence only:
    `gh issue close N -R <repo> --reason completed --comment "<body>"`, where the body starts with the
    marker line `<!-- stale-issues sweep -->` and gives the PR or commit, its SHA and the file:line on the

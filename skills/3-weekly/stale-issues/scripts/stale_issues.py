@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 MARK = "<!-- stale-issues sweep -->"
 OPEN_PR_LIMIT = int(os.environ.get("STALE_ISSUES_OPEN_PR_LIMIT", "1000"))  # diagnostic knob
-SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|tracking|merge[- ]sequence|phase\s*\d", re.I)
+SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|track(?:ing|er)|merge[- ]sequence|phase\s*\d", re.I)
 # Same-repo reference: #N, GH-N, ghN, owner/repo#N or a github.com issue URL (qualified forms count only for this repo).
 REF = r"(?:https?://github\.com/(?P<u>[\w.-]+/[\w.-]+)/issues/|(?P<q>[\w.-]+/[\w.-]+)#|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
 REF_RE = re.compile(REF, re.I)
@@ -46,7 +46,8 @@ def main():
     ap.add_argument("--only", help="comma-separated issue numbers: re-check exactly these; skips any not OPEN")
     a = ap.parse_args()
     root = a.repo_root
-    info = json.loads(run(["gh", "repo", "view", *([a.repo] if a.repo else []), "--json", "nameWithOwner,defaultBranchRef,url"], cwd=root))
+    want = a.repo if not a.repo or a.repo.count("/") > 1 else f"github.com/{a.repo}"  # bare OWNER/NAME never resolves on GH_HOST
+    info = json.loads(run(["gh", "repo", "view", *([want] if want else []), "--json", "nameWithOwner,defaultBranchRef,url"], cwd=root))
     slug, base, host = info["nameWithOwner"], a.base or info["defaultBranchRef"]["name"], urlparse(info["url"]).hostname.lower()
     if host != "github.com":  # only github.com is supported; after this every gh call carries the host-qualified selector (sel)
         die(2, f"{slug} resolved on {host}: only github.com repos are supported")
@@ -71,8 +72,8 @@ def main():
     opened = gh(sel, "pr", "list", "--state", "open", "--limit", str(OPEN_PR_LIMIT), "--json", "number,title,body,headRefName")
     if len(opened) >= OPEN_PR_LIMIT:
         die(3, f"open-PR list hit its limit ({OPEN_PR_LIMIT}); an omitted PR could be the one holding an issue")
-    log = run(["git", "-C", root, "log", f"origin/{base}", "-n", "3000", "--format=%H %s"]).splitlines()
-    base_sha = run(["git", "-C", root, "rev-parse", f"origin/{base}"]).strip()
+    base_sha = run(["git", "-C", root, "rev-parse", f"origin/{base}"]).strip()  # resolve once; log reads that exact SHA
+    log = run(["git", "-C", root, "log", base_sha, "-n", "3000", "--format=%H %s"]).splitlines()
     if not merged and not log:
         die(1, "no merged PRs and no commits read: refusing to report 'no evidence'")
     truncated = (["issues"] if not a.only and len(issues) >= a.limit else []) + (["merged_prs"] if len(merged) >= 300 else [])
