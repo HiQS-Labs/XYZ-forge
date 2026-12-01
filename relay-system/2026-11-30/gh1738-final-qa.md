@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -253,5 +253,66 @@ Fixes are committed (a3126b72; receipts and provenance refreshed against it). Ea
 - **Should, the refresh must succeed — Implemented.** `SKILL.md` Tier 0 chains `git fetch ... &&` before the scan, and Tier 2 step 3 requires the fetch to exit 0 (else stop, no closes) in addition to the scan's zero exit.
 
 swept file: yes
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: A merged PR can make a row eligible while its body is excluded from the fresh comparison. The repository check refuses a non-public resolver response, but the commands still discard a validated public hostname.
+
+- [Blocker] Include every PR that can drive eligibility or a leave-open decision in the reviewed and fresh evidence, or make a row with omitted PR evidence report-only. Observed input: the probe below adds “Keep #12 open until deploy” to merged PR 60, the only closing-keyword PR. With eleven matching PRs, #12 stays T1, `closes_kw` still contains 60, and the entire fresh row compares equal. The ten-entry slice drops PR 60's fingerprint (`stale_issues.py:79–86,107–115`). Tier 2 reads the returned evidence bodies, then accepts the equal row even though its leave-open rule applies to the omitted PR (`SKILL.md:68–70,78–81,87–93`). Affected scope: rows with more than ten matching merged PRs, including a PR outside the retained ten that qualifies the row or supplies a leave-open reason. Falsifier: the eleven-PR fixture exposes PR 60's changed body to Tier 2 and sends the issue back through QA with zero would-closes, or makes the row report-only. An unchanged ten-PR control remains eligible.
+- [Blocker] Finish the Round 2 repository-binding fix. Observed input: with `--repo github.com/o/r` and a public resolver response, the probe emits three subsequent reads with `-R o/r` and no checkout cwd. The accepted host is discarded at `stale_issues.py:49–62,68–70,117–118`; the close and summary reuse that bare value at `SKILL.md:94–105`. Tier 1's PR read examples also lack the repository argument at lines 60–62. `gh help issue close` and `gh help environment` exit 0 and document `-R [HOST/]OWNER/REPO` and `GH_HOST` for commands without a specified or inferred host. This is a command-target mismatch with the one-repo requirement, even though V10 rejects a non-public resolver response. Affected scope: a host-qualified public resolver or checkout-based resolution with later commands run in another CLI context. Carry the canonical public repository selector into explicit arguments for all evidence reads, fresh scans, closes and the summary, or stop before issuing an unbound command. Falsifier: stub a public resolver from a different invoking cwd and inspect every read and would-write for `github.com/o/r`, or observe refusal before any further repository operation. The probe measures command arguments without requiring a GitHub request.
+
+Both findings use this read-only probe with in-process responses. Exit 0.
+
+```bash
+python3 -I - <<'PY'
+import contextlib, io, json, runpy, sys
+m = runpy.run_path("skills/3-weekly/stale-issues/scripts/stale_issues.py")
+sha = "a" * 40
+prs = [dict(number=n, title="Work", body="Refs #12", headRefName="work", mergeCommit={"oid": sha}) for n in range(50, 61)]
+prs[-1]["body"] = "Fixes #12"
+targets = []
+def read(cmd, cwd=None):
+    key = tuple(cmd[1:3])
+    if cmd[0] == "git":
+        return {"remote": "git@github.com:o/r.git", "log": sha + " baseline", "rev-parse": sha}[cmd[3]]
+    if "-R" in cmd:
+        targets.append((cmd[-1], cwd))
+    return json.dumps({("repo","view"): dict(nameWithOwner="o/r", defaultBranchRef={"name":"main"}, url="https://github.com/o/r"),
+        ("issue","view"): dict(number=12, title="Ship", body="Show status", state="OPEN", labels=[], comments=[]),
+        ("pr","list"): prs if "merged" in cmd else []}[key])
+m["main"].__globals__["run"] = read
+sys.argv = ["stale_issues.py", "--repo", "github.com/o/r", "--repo-root", "/target", "--base", "main", "--only", "12"]
+def row():
+    with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+        m["main"]()
+    return json.loads(out.getvalue())["issues"][0]
+a = row()
+prs[-1]["body"] += ". Keep #12 open until deploy."
+b = row()
+print(a["bucket"], a["closes_kw"], [p["number"] for p in a["evidence"]], "row unchanged:", a == b)
+prs.pop(0)
+a = row()
+prs[-1]["body"] = "Fixes #12"
+print("10 PR control, evidence changed:", a["evidence"] != row()["evidence"])
+print("public resolver, subsequent -R targets and cwd:", targets[:3])
+PY
+```
+
+```text
+T1 [60] [50, 51, 52, 53, 54, 55, 56, 57, 58, 59] row unchanged: True
+10 PR control, evidence changed: True
+public resolver, subsequent -R targets and cwd: [('o/r', None), ('o/r', None), ('o/r', None)]
+```
+
+- [Pass] An edited **retained** PR changes evidence at fixed issue content and merge SHA (ten-PR control above, `replay-output.txt:5–6`). The script refuses a non-public resolver and foreign origin (`stale_issues.py:49–55`, `replay-output.txt:7`, `smoke-output.txt:18–24`). The host-specific URL, same-repo shorthand, foreign shorthand, keyword and branch cases agree with `smoke-output.txt:40–66`; an open PR with a public same-repo issue URL holds the issue while the other-repo and other-host cases remain eligible (`replay-output.txt:8–11`). Both the first scan and pre-close scan require a successful fetch and use the same repo, root and base (`SKILL.md:23–36,84–93`).
+- [Pass] Tier 0 is read-only and implements the ordered buckets, host/checkout refusal, open-PR cap, non-OPEN skips, marker and content fingerprint (`stale_issues.py:25–33,48–77,91–119`). The tracker exception was deliberately removed and KEEP rows remain unmarked (seeded plan 76–81,93–97). Tier 1 uses at most three parallel read-only Haiku agents at medium effort when supported. Both eligible buckets require higher-tier base-code review, the leave-open rules and high or medium confidence before close, and the summary includes the required counts and reasons (`SKILL.md:58–108`).
+- [Pass] The recorded #1285 missing platform condition is a KEEP with zero closes (`SUMMARY.md:81–88`). Missing issue, empty evidence reads, cap and valid all-closed behavior are distinguishable in source or receipts (`stale_issues.py:25–28,59–76,101–115`, `smoke-output.txt:13–16,28–39`). The refreshed receipts carry three would-closes and twelve no-closes, consistent with `provenance.jsonl:1–6` and `replay-output.txt:1–17`. The base-advance reread remains unexercised. The classified gate is [Unverified — needs clone run], disclosed at `SUMMARY.md:90–94`. No Reviewer phase gate was specified.
+- [Pass] The 40/25/50/70 rating matches the neutral appeal and effort rationale (seeded plan 266–271, `releases.sql:1101`). The inspected weekly skill and index row (`ARCHITECTURE.md:128`) contain one read script and one existing-CLI write procedure. The Producer's path census shows no new suite, gate or `utils/py` path. I found no separate pre-existing defect in the supplied files. The nearest graph generation (2026-11-29T05:15:28Z) lacks the task paths, so the review uses direct source. The branch-wide census relies on the Producer's receipt under the no-git instruction.
+
+Handing off to Producer (claude-a) to address the two blockers and return them for review if another round is authorized.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
