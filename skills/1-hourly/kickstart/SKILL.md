@@ -267,8 +267,8 @@ contract rather than ad-hoc regexes or unlocked appends.
   - `checkpoint --record <path> --clone <dir> --primary <dir> --branch <branch> --dest <relpath> [--push]` —
     commits (and optionally pushes without force) a redacted snapshot to a clean, dedicated
     non-integration branch clone confined against `--primary`, `LANDING_CLONE`, and symlink escapes.
-    `--push` first runs the clone's `bash githooks/install.sh --check` and refuses to push when the
-    pre-push gate is not installed (GH-1576); run `bash githooks/install.sh` in the clone, then retry.
+    Before publishing a new remote head, `--push` checks the clone's hook installation (GH-1576)
+    and reserves a gate attempt on the selected branch in `--primary` (GH-1673).
 
 ### Authoritative Amendment Enforcement (KS-06, U2/U11/U12)
 - **Single Authoritative Channel:** The run record is the sole authoritative channel for
@@ -555,7 +555,7 @@ daemon or scheduler: every command below is an existing tool, cited `file:line`.
 Forge checkout. Abbreviations: **JS** = `skills/2-daily/jog/SKILL.md`, **JR** = `utils/py/jog_run.py`,
 **BQ** = `skills/1-hourly/kickstart/scripts/build_queue.py`, **RR** = `skills/1-hourly/kickstart/scripts/run_record.py`,
 **MC** = `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, **MS** = `skills/2-daily/merge-cleanup/SKILL.md`,
-**BR** = `skills/2-daily/merge-cleanup/scripts/batch_record.py`, **GR** = `utils/py/gate_receipt.py`,
+**BR** = `skills/2-daily/merge-cleanup/scripts/batch_record.py`,
 **FS** = `skills/2-daily/flywheel/SKILL.md`. Evidence for the publication steps (3 and 4) is the manual rehearsal
 `TESTS-RESULTS/2026-11-28+GH-1688/` (no suite covers `--checkpoint-root`; the rehearsal drives `JogCheckpoint`
 and the canonical writers, with a stubbed pre-push hook on a local origin, so the real push gate is not part of it).
@@ -569,7 +569,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 | Run clone | the Jog primary and `LANDING_CLONE`; on `development`; runs `jog add`, `jog run`, `merge_cleanup.py` | one clone for all three; never switch it mid-run | JR:1558-1565; MC:2997-3012; `utils/py/harness_paths.py:156-185` |
 | Exec clone | `jog run --target-root`; builders and reviewers run here | not the run clone, no ledger changes before dispatch | JR:542-553, 2833-2834; JS:286-288 |
 | Publication clone | `jog run --checkpoint-root`; pushes the wake checkpoint ledger | not the run or exec clone; on `development`; clean; gate installed | JR:2525-2529, 2575-2580, 1187-1204, 2825-2834; JS:311-322 |
-| Checkpoint clone | `run_record.py checkpoint --clone`; pushes the redacted run record to its own branch | clean; branch is not `development`, `main` or `master` | RR:49, 706-714 |
+| Checkpoint clone | `run_record.py checkpoint --clone`; pushes the redacted run record to its own branch | clean; branch is not `development`, `main` or `master` | RR: `checkpoint_record` |
 
 - **Retirement.** At Normal Completion these clones are audited and retired under Transition 1
   (Run Closeout Checkout Retirement, GH-1729); until then they stay, because resume needs them.
@@ -579,7 +579,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
   (`utils/py/harness_paths.py:156-170`; JS:277-279). Jog and merge-cleanup then refuse any other path.
 - **Hooks.** In every clone that pushes (run, publication, checkpoint), run `bash githooks/install.sh` then
   `bash githooks/install.sh --check`; a clone without the gate refuses the push (`githooks/install.sh:62-85`;
-  JR:1187-1204; RR:430-441). Never use `--no-verify` or `XYZ_SKIP_PREPUSH`.
+  JR:1187-1204; RR: `_require_gate_wired`). Never use `--no-verify` or `XYZ_SKIP_PREPUSH`.
 
 ### Step 2. Start from the daily-goals issue and build the queue
 
@@ -591,7 +591,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    file is a sibling of the capture folder, never inside it.
    (BQ:412-427, 433-445). `--out` overwrites its target and the output has no v1 headers (BQ:366-371, 638-641), so on a **new** run:
    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
-   `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR:7-8, 54-55).
+   `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR: `parse_record`).
    On a **resume**, never rebuild: re-read the existing record. Record the operator's authority grant in its Authority block.
 3. **CLOSED targets are omitted, not reported.** The issue listing is open-only, a CLOSED daily-goals issue exits the
    builder, and a CLOSED issue it references is skipped without appearing under `Not queued` (BQ:488, 518-519, 532-541).
@@ -636,30 +636,25 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 executor, and the publication clone must differ from the exec clone (JR:2825-2834). The wake works from local state,
 publishes once at the end, and reconciles a moved `development` itself (it prints `reconciled wake checkpoint onto moved
 development`, then `published primary checkpoint`: both are a normal success). A checkpoint stop is only
-`jog: checkpoint held: <message>` with exit 2; the list is closed and lives in JS:311-350, which this recipe does not
-restate. A fresh clone of `development` then shows the run's exact rows, states and attempts, holds included, with no hand
+`jog: checkpoint held: <message>` with exit 2; the list is closed and lives in the "Checkpoint publication (`--checkpoint-root`)" section of `skills/2-daily/jog/SKILL.md`
+(including its "At admission" entry `hold check deferred:`), which this recipe does not restate. A fresh clone of `development` then shows the run's exact rows, states and attempts, holds included, with no hand
 copy (rehearsal R1, R2). Edits made between wakes (`retry`, `bump`, `add`) are committed and pushed first, as in step 3;
 an uncommitted one is refused (rehearsal R2).
 
-### Step 5. Record-checkpoint reservation (the checkpoint clone's branch)
+### Step 5. Publish the run record from the checkpoint clone
 
-`run_record.py checkpoint --push` is refused by the pre-push gate without an attempt reservation
-(`task qualification has no attempt reservation`, GR:129; open issue #1673). Book it in the checkpoint clone, on the branch
-it will push, in ONE shell command:
+Run `python3 skills/1-hourly/kickstart/scripts/run_record.py checkpoint --record <run record> --clone <checkpoint clone> --primary <LANDING_CLONE> --branch <branch> --dest <relpath> --push`.
+Start a new checkpoint branch from the intended base in the clean checkpoint clone. The helper selects the named branch,
+commits the redacted snapshot, and books its own reservation only when that exact remote ref needs publishing. The installed
+gate admits the push under that reservation, and the helper archives the budget on success (RR: `_publish_checkpoint`).
 
-1. Put the clean clone on the checkpoint branch first: `git switch -c <branch> origin/development`, or `git switch <branch>`
-   on a resume. The reservation records the current branch and the gate refuses a different one (`utils/py/rtl.py:104`;
-   GR:179-184), and the checkpoint writer would otherwise switch branches after booking (RR:569-576).
-2. `env_code=$(python3 utils/py/gate_receipt.py attempt-start --repo <checkpoint clone> --accounting-root <LANDING_CLONE> --task <run>-checkpoint-publish --env); rc=$?`.
-   Stop unless `rc` is 0 and `env_code` is nonempty. Do not write `eval "$(...)"`: it hides the exit code, and exit 3 (an
-   exhausted budget) prints no export (GR:342-349, 360-368). Then `eval "$env_code"`.
-3. `cp_json=$(python3 skills/1-hourly/kickstart/scripts/run_record.py checkpoint --record <run record> --clone <checkpoint clone> --primary <LANDING_CLONE> --branch <branch> --dest <relpath> --push); crc=$?`.
-4. In the same shell, `python3 utils/py/gate_receipt.py attempt-finish --repo <checkpoint clone> --outcome completed` **only if**
-   `crc` is 0, the JSON's `push_status` is `pushed` or `up-to-date`, and its `head_sha` equals the SHA printed by
-   `git -C <checkpoint clone> ls-remote origin refs/heads/<branch>`. Otherwise `--outcome failed`; the consumed count stays
-   (GR:347-349, 370-375). A resumed clone with an unrelated untracked file makes the command exit 1 (RR:558-560, 795-797)
-   while an older SHA on the remote still matches, so the exit status and `head_sha` are both required, never a SHA match alone.
-5. `unset XYZ_ATTEMPT_CONTEXT` before any unrelated administrative work (`skills/1-hourly/start-task/SKILL.md:283-296`).
+Keep the same private run record path and landing clone on retries. The budget key uses a digest of the resolved record path
+and the `-checkpoint-publish` suffix. A failed push leaves the local commit and consumes an attempt. An exhausted budget
+leaves the remote ref untouched. The helper books no attempt for a local-only checkpoint or an already-published head.
+If it reports that publication succeeded with accounting pending, retry the unchanged checkpoint in the same clone to finish
+its matching reservation. Before staging a new snapshot with `--push`, the helper archives a matching completed reservation
+or finishes a matching active reservation when the clone's current head is already on the exact remote ref
+(RR: `_settle_checkpoint_attempt`). Use the result's `head_sha` and `push_status` to identify the published checkpoint.
 
 ### Step 6. Landing authority (pin, approval, sweep)
 
@@ -689,8 +684,8 @@ it will push, in ONE shell command:
    - *Failed, deferred, stale or mismatched hosted run:* never `clean`, and not `findings` while a redispatch is still wanted
      (findings covers the batch exactly as deferred does). Record the failure as
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind gate --target wave-reconcile --sha <tip> --route full --verdict red`
-     (RR:625-660) and as a comment on the batch issue while the owner fixes and redispatches; use `verdict: findings` only as the
-     terminal handoff.
+     (RR: `_format_append_line`, gate branch) and as a comment on the batch issue while the owner fixes and redispatches.
+     Use `verdict: findings` only as the terminal handoff.
    - *Single-PR queue:* no batch is opened (`select_batch` needs 2+ PRs, MC:3555-3578), so `--record-sweep` has nothing to attach to
      and may surface unrelated older pending debt. Verify the hosted run the same way and record it as a `GATE:` line.
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
@@ -721,14 +716,19 @@ it will push, in ONE shell command:
    for a read-only snapshot: `skills/1-hourly/kickstart/scripts/kickstart_status.py:979-998`). Unknown or live ownership holds.
 2. **Every amendment needs its disposition.** Run `python3 skills/1-hourly/kickstart/scripts/run_record.py check-amendments <run record>`
    on resume and before every landing; it exits 2 while any `OPERATOR_AMENDMENT:`, `INTERVENTION:` or `PARENT_NOTE:` lacks its
-   `APPLIED:` (RR:737-764; section 1a). A pending-hosted-sweep note is no exception. After reconciling the run id and its live state
-   (`gh run view <run id>`), append `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind applied --id SWEEP-<run id> --action "<what was adopted or done>"`
-   (use `--disposition escalated` to hold when the live state is uncertain; RR:633-647). Then apply the step 6.3 receipt checks and
-   record the verdict.
+   `APPLIED:` (RR: `main`, `check-amendments` branch; section 1a). A pending-hosted-sweep note is no exception. After
+   reconciling the run id and its live state (`gh run view <run id>`), append
+   `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind applied --id SWEEP-<run id> --action "<what was adopted or done>"`
+   (use `--disposition escalated` to hold when the live state is uncertain; RR: `_format_append_line`, applied branch).
+   Then apply the step 6.3 receipt checks and record the verdict.
 3. **Re-invoke the same wake command with the same absolute `--supervise-until`.** If a checkpoint wake left a journal, the same
    command recovers and publishes it first, and a committed journal refuses new ledger edits; an already-expired deadline refuses
    before any work starts (JS:44; JR:2582-2609, 2636-2641, 3142-3150, 3254-3275). A supervised re-invocation can start ordinary
    dispatch right after recovery, so keep it inside the remaining authorized budget; never extend or reset the deadline.
+   A wake that ends with `jog: checkpoint held: hold check deferred: ...` (exit 2) was stopped by GitHub's quota or a transient
+   lookup failure before the next task's lease (GH-1727). The row is still `pending`, not parked, and nothing needs `retry`.
+   Re-invoke the same wake after the printed reset time, or once the cause clears when none is shown, inside the same deadline;
+   do not loop a redispatch.
 4. **Resolve the recorded dispatch before choosing another build.** The supervised wake can recover a valid
    approved result for the recorded target without a new builder turn. It parks an interrupted dispatch
    with a missing or invalid result, even if `retry` or `bump` put that row back in the queue.
@@ -742,7 +742,8 @@ it will push, in ONE shell command:
    in the same lane.
    Follow the Jog crash-leftover rules. If changing clones would lose lane-attempt accounting, hold.
    Standalone `retry-build` has no `--supervise-until`; if the host cannot enforce the remaining authorized
-   time, hold. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
+   time, hold. It tries the hold lookup once: `jog: retry-build GH-N not started — hold-check-deferred: ...` (exit 2) means a
+   quota or transient failure, with the row untouched; run it again only as a new operator decision, after the printed reset time or, when none is shown, once the cause clears, inside the original budget. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
 5. **A killed landing** follows the Killed-Landing Self-Recovery Protocol (KS-08, section 4); never retry an unknown outcome.
 
 ### Known limitations (do not rely on them; each has an avoidance)
@@ -751,4 +752,3 @@ it will push, in ONE shell command:
   (`utils/py/jog_run.py:1723-1778`). *Avoid:* start exactly one named replacement observer, never two (step 8.1).
 - **#1697, a rewritten `development` loses an earlier-published row.** A non-fast-forward rewrite of `development` between wakes can publish
   without a row published earlier (`utils/py/jog_run.py:2602-2614, 2761-2819`). *Avoid:* never force-push or rewrite `development`.
-- **#1673 is an open run-owner assist.** The run owner books the checkpoint reservation (step 5).

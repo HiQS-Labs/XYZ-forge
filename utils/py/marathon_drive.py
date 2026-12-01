@@ -18,7 +18,7 @@ import datetime as _dt
 # python-lane.sh caught it). Same pattern as marathon_plan.py's `_marathon_plan` import.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: E402
-from rtl import driver_lock_path, archive_lane_attempts, lane_attempt_reserve, ATTEMPT_CONTEXT_ENV  # noqa: E402
+from rtl import driver_lock_path, DriverLock, DriverLockBusy, archive_lane_attempts, lane_attempt_reserve, ATTEMPT_CONTEXT_ENV  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: validated reader of relay-drive/attest@1
 
 # GH-284 Phase 2 / GH-322: hooks run on EVERY terminal path with the driver's real exit code — the
@@ -1410,47 +1410,24 @@ def main():
         # driver_lock_path (with a byte-for-byte Bash twin in relay-automation/driver-lock-lib.sh)
         # rather than being reimplemented here.
         lock_dir, lock_label = driver_lock_path(root)
+        lock = DriverLock(lock_dir, lock_label)
+
+        def report_reclaim(holder):
+            eprint(f"marathon-drive: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).")
+            xyz_debug_log_stale_lock(root)
 
         try:
-            os.mkdir(lock_dir)
-        except OSError:
-            holder = ""
-            pid_file = os.path.join(lock_dir, "pid")
-            if os.path.isfile(pid_file):
-                try:
-                    with open(pid_file, 'r') as f: holder = f.read().strip()
-                except: pass
-            
-            is_running = False
-            if holder:
-                try:
-                    os.kill(int(holder), 0)
-                    is_running = True
-                except: pass
-            
-            if is_running:
-                eprint(f"marathon-drive: another driver is active in this repo (pid {holder}, lock: {lock_label}).")
-                eprint("marathon-drive: Concurrent runs in the same clone are unsafe (GH-42 ROOT HEAD hazard).")
-                sys.exit(1)
-            
-            eprint(f"marathon-drive: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).")
-            # Sentinel Tier 1 (GH-281/GH-342): record the auto-heal. Emitted BEFORE the reclaim, so
-            # the finding survives even if the rmtree/mkdir below fails and the run exits 1.
-            xyz_debug_log_stale_lock(root)
-            try:
-                shutil.rmtree(lock_dir)
-                os.mkdir(lock_dir)
-            except:
-                eprint("marathon-drive: could not acquire relay-driver.lock after reclaiming a stale one.")
-                sys.exit(1)
-        
-        with open(os.path.join(lock_dir, "pid"), 'w') as f:
-            f.write(str(os.getpid()) + "\n")
-        
-        os.environ["RELAY_DRIVER_LOCKED"] = "1"
+            lock.acquire(on_stale=report_reclaim)
+        except DriverLockBusy as exc:
+            eprint(f"marathon-drive: {exc}")
+            eprint("marathon-drive: Concurrent runs in the same clone are unsafe (GH-42 ROOT HEAD hazard).")
+            sys.exit(1)
+        except (OSError, ValueError, OverflowError) as exc:
+            eprint(f"marathon-drive: could not acquire relay-driver.lock: {exc}")
+            sys.exit(1)
+
         def cleanup_lock():
-            try: shutil.rmtree(lock_dir)
-            except: pass
+            lock.release()
         import atexit
         atexit.register(cleanup_lock)
 
@@ -2370,6 +2347,8 @@ relay-file: {rel_relay}
     GATE_SCRUBBED_ENV = (
         "AGY_AGENT", "AIDER_AGENT", "ALLOW_PATHS",
         "CLAUDE_AGENT", "CODEX_AGENT", "MARATHON_ALLOW_PLAN_OUTSIDE_WORKING",
+        # GH-1734: keep caller auth mode and attempt cap out of the gate child.
+        "CLAUDE_AUTH_MODE", "LANE_MAX_ATTEMPTS",
         "MARATHON_BUILDER",
         "MARATHON_LANE_NS", "MARATHON_REVIEWER", "MARATHON_REVIEWER_GATE_CMD", "RELAY_AGENT",
         "PI_AGENT", "RELAY_ARTIFACT_FILE", "RELAY_FILE", "RELAY_PEER",
