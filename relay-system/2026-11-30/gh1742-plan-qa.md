@@ -255,4 +255,13 @@ The non-goals and R5 keep execution and accounting under their existing owners. 
 VERDICT: PASS
 Basis: All prior findings are closed. The plan follows the approved owner contracts and specifies discriminating acceptance checks for the Producer to run in the disposable clone.
 
+
+### Attestation · relay-drive — 2026-12-01T06:41:22Z
+task: RELAY-gh1742-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 345646c71dca1ab47f8809e4ae8f9b380d2b45ec
+added-range: 29963+5649
+added-sha256: 2f0cff41945c37c61a5b1db5285dfd07df2a0dc9a7cb73ec7204c78f82194bb0
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
