@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -331,5 +331,61 @@ swept file: yes
 Operator decision, 2026-12-01: one more final Codex QA round, round 4, is authorised on the current head. It is the last one; there will be no round 5. The head under review carries the round-3 fixes (every PR kept in `evidence`; host-qualified `github.com/OWNER/NAME` selector on every `gh` call and in the JSON) together with refreshed receipts (`TESTS-RESULTS/2026-11-30+GH-1738/`, including `probe-evidence-selector.py`, which reproduces your round-3 probes against the fixed script). Please review the whole head against the Definition of Done and the earlier rounds' findings, and grade any remaining finding precisely (Form 1 evidence for a blocker, as before) so the Producer can remediate it.
 
 swept file: yes
+
+### Reviewer · Round 4
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The Round 3 fixes hold. The final close instructions still permit reuse of QA from a different base snapshot when the branch rolls back.
+
+- [Blocker] Require fresh base-code QA on every changed base SHA, including a rollback. Observed input: with a merged PR 50 at `bbbbbbbb…` citing #12 and an open issue with no matching commit subjects, the probe below returns an identical T1 row after the base moves back to `aaaaaaaa…`. `stale_issues.py:74–75,81–87,115–119` reports the new base SHA separately and still lists the historical merged PR. `SKILL.md:84–93` accepts unchanged evidence/content and says to re-read the base only if the SHA “advanced.” The seeded plan repeats that condition at 186–192. On a backwards move every stated close predicate can pass without a fresh code read, contradicting the acceptance-on-base guard at `SKILL.md:68–72,78–81,105–106`. Affected scope: a reviewed close candidate with a backwards or non-fast-forward base change that leaves the issue row equal. Route any unequal base SHA through the existing acceptance review on the fresh SHA before closing. Falsifier: review #12 on a tip containing the delivered change, then return its parent as the fresh tip with unchanged PR/issue metadata. The rollback must produce zero would-closes when the acceptance code is gone, and the equal-tip control can still proceed.
+
+  Read-only in-process probe. All CLI reads are stubbed and no subprocess ran.
+
+  ```bash
+  python3 -I - <<'PY'
+  import contextlib, io, json, runpy, sys
+  p = "skills/3-weekly/stale-issues/scripts/stale_issues.py"
+  m = runpy.run_path(p)
+  old, delivered, newer = "a"*40, "b"*40, "c"*40
+  base = delivered
+  def read(cmd, cwd=None):
+      if cmd[0] == "git":
+          return {"remote": "git@github.com:o/r.git", "log": base + " baseline", "rev-parse": base}[cmd[3]]
+      return json.dumps({("repo","view"): dict(nameWithOwner="o/r",defaultBranchRef={"name":"main"},url="https://github.com/o/r"),
+          ("issue","view"): dict(number=12,title="Ship",body="Show status",state="OPEN",labels=[],comments=[]),
+          ("pr","list"): [dict(number=50,title="Work",body="Fixes #12",headRefName="work",mergeCommit={"oid":delivered})] if "merged" in cmd else []}[tuple(cmd[1:3])])
+  m["main"].__globals__["run"] = read
+  sys.argv = [p, "--repo", "github.com/o/r", "--base", "main", "--only", "12"]
+  def scan():
+      with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+          m["main"]()
+      return json.loads(out.getvalue())
+  reviewed = scan()
+  for movement, base in [("unchanged",delivered),("forward",newer),("rollback",old)]:
+      fresh = scan()
+      print(movement, "base:", reviewed["base_sha"][:8], "->", fresh["base_sha"][:8],
+            "row equal:", reviewed["issues"] == fresh["issues"], "bucket:", fresh["issues"][0]["bucket"])
+  PY
+  ```
+
+  Exit 0. Decisive output:
+
+  ```text
+  unchanged base: bbbbbbbb -> bbbbbbbb row equal: True bucket: T1
+  forward base: bbbbbbbb -> cccccccc row equal: True bucket: T1
+  rollback base: bbbbbbbb -> aaaaaaaa row equal: True bucket: T1
+  ```
+
+- [Pass] The earlier evidence and selector blockers are resolved. All matching PR entries survive, including PR 60 in the eleven-PR receipt, and its title/body fingerprint changes when edited. Repo resolution and origin validation precede construction of `github.com/OWNER/NAME`, which all subsequent Tier 0 reads, the JSON, the Tier 1 PR examples and both Tier 2 writes carry (`stale_issues.py:49–71,81–87,115–119`; `SKILL.md:60–62,84–101`; `smoke-output.txt:37–40`). The earlier explicit repo/root/base arguments, successful-fetch check, foreign-host/checkout refusal and evidence-edit recheck remain in place (`SKILL.md:23–41,84–93`; `smoke-output.txt:17–33`; `replay-output.txt:3–9`).
+- [Pass] Tier 0 implements HOLD → SWEPT → UMBRELLA → T1 → T2 → NONE, refuses the capped open-PR read at exit 3, skips non-OPEN in `--only`, and records the issue digest and prior-sweep marker. Its calls are read-only (`stale_issues.py:25–33,49–78,96–120`). The bounded reference cases cover same-repo shorthand and canonical URLs, foreign slugs/hosts, closing keywords, branches and numeric boundaries (`smoke-output.txt:44–70`; `replay-output.txt:8–11`). [#1738](https://github.com/HiQS-Labs/XYZ-forge/issues/1738)'s scoped open-PR text check covers title, body and branch (`stale_issues.py:70–73,92–94`). GitHub Development-sidebar links without a text/branch match are outside this approved input set (seeded plan 118–138); keep the coverage claim scoped to that set.
+- [Pass] Tier 1 is parallel, read-only, Haiku at medium effort where supported, and capped at three. Tier 2 re-verifies acceptance on base for both paths, applies leave-open rules, checks reachability/readability for commit-only cases, requires cited evidence at high or medium confidence, and writes one summary with the requested counts and reasons (`SKILL.md:58–108`). The removal of the tracker exception and re-judging unmarked KEEP rows are deliberate (seeded plan 76–81,93–97,201–202). The all-ticked merge sequence stays report-only (`replay-output.txt:16`).
+- [Pass] Smoke and replay agree with the outcome counts in `provenance.jsonl:1–6`: 75 rows, three would-closes and twelve no-closes (`smoke-output.txt:1–33,41–43`; `replay-output.txt:1–16`). Empty merged and commit evidence fails before producing rows (`stale_issues.py:74–78`), and #1285 stays open with zero close commands because the platform condition is absent from the base code (`SUMMARY.md:82–89`). The replay uses a fixed base SHA (`replay-output.txt:17`); classified qualification and pre-push remain pending (`SUMMARY.md:99–103`, `provenance.jsonl:7`). [Unverified — needs clone run] No Reviewer phase gate was specified.
+- [Nit] Refresh the stale selector references in the closeout docs and receipt command extractor. Seeded plan 108–116 and `stale_issues.py:51` still describe unqualified post-resolution `-R`, and `SUMMARY.md:63` prints an unqualified positive example. `cases.sh:43–48` looks for `gh(slug, …)`, so the printed command list in `smoke-output.txt:35` omits the actual `gh(sel, …)` sites. Use the host-qualified examples and enumerate the current read call sites.
+- [Pass] The stored 40/25/50/70 rating, neutral appeal and absent override match the seeded plan 269–274 and `releases.sql:1101`. The index has one weekly skill (`ARCHITECTURE.md:128`), with one read script and one existing-CLI write procedure (`stale_issues.py:25–33`; `SKILL.md:94–101`). Within the supplied census and inspected paths the receipt helpers are standalone manual checks, with no suite registration or `utils/py` additions. I found no separate pre-existing defect in the supplied files. The canonical graph had no coverage for the task paths, so the findings use direct source. Branch-wide path verification relies on the Producer's census because this turn prohibits Git commands.
+
+Handing off to Producer (claude-a) to address the rollback guard. Round 4 is exhausted and escalation requires operator disposition.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
