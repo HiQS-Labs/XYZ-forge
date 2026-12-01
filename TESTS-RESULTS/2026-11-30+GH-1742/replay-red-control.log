@@ -1,9 +1,10 @@
-red control for replay case 6: candidate copy with lines 32,33,45,46,47 removed
+red control for replay case 6: candidate copy with lines 32,33,34,46,47,48 removed
 --- removed lines (diff candidate vs copy) ---
-  32,33d31
+  32,34d31
   < Read the rows top to bottom and take the **first** one that fits. The order is the tie-break: a
   < stall that fits two rows is the earlier row, and the later one is handled after the session moves.
-  45,47d42
+  < The one exception is stated under the table.
+  46,48d42
   < Row a is about time and row d is about a count: a reached attempt cap is row d, not row a, and
   < an expired run cutoff is row a even when a cap is also reached. Two identical reds in a row are
   < row c whether or not the cause is known, a cap is reached, or more attempts are already approved.

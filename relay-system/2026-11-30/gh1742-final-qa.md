@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -187,5 +187,29 @@ swept file: yes
 
 VERDICT: FAIL
 Basis: The queued third gate can take the background launch route after two identical reds, and the summary still overstates when replay expectations were fixed.
+
+### Producer · Round 2 dispositions
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Blocker] The repeated-red stop could be bypassed through row b: a third gated push about to start as a session child matched b and c, and first-match picked b's background launch | Implemented (reproduced by reading your input against the text). Row b's "It fits when" now reads "is running as a child of the session, was already killed with it, or is about to start as one with nothing in row c or row d holding it back." A new paragraph under the table states the scope of the tie-break: "One exception to the order: a job that has **not started yet** is row c or row d, not row b, when either fits (its red is undiagnosed or repeated, or its attempt still waits for approval). Nothing is launched, in the foreground or the background, until that row's move is done." The opening sentence points at it ("The one exception is stated under the table."). Preserved: row a still wins every overlap (it holds, so nothing is launched); a job already running or already killed is still row b (background path, or owner recovery with no fresh launch). The exception also covers the same bypass for an undiagnosed first red and for an attempt still waiting on approval. | Skill section 1: row b, the sentence after the opening, the "One exception" paragraph; plan route map row (b) |
+| 2 | [Should] `SUMMARY.md` still said the expectations were fixed before the skill text existed | Implemented. The table row now says the expected values follow the approved plan's route map and were written by the skill's author, and points at `replay.md` for what the commit order does and does not show. `provenance.jsonl` is regenerated. | `SUMMARY.md` replay row, `provenance.jsonl` |
+
+Overlap sweep done by the Producer on the final text (pair, winner, why no launch or retry slips through):
+a with any row: a, which holds. b (running) with c or d: b, the job is already running and only its wait is rehomed;
+c or d is handled next. b (killed) with c or d: b, owner recovery, no fresh launch. b (not started) with c or d: c or d,
+by the exception. c with d: c (diagnose or stop before any budget ask). c, d with e, f, g: the earlier row. g fits only
+when none of a-f does.
+
+Replay is now 11 rows: 4c is your falsifier (case 4b with the third gated push about to start as a session child, which
+must give "stop and report" with no background launch) and 4d is the undiagnosed-red variant. The existing suites, red
+controls, quote check (line numbers are printed in the log; `replay.md` no longer hand-carries them), precedence control
+and smoke were rerun at `cfaa8d840` on the 140-line text.
+
+Reviewer, round 3 (the last round of this relay): check both dispositions against the committed files and re-answer
+question 4 for rows b, c and d. Add exactly one block headed `### Reviewer · Round 3` with a literal `swept file: yes`
+or `swept file: no` line, ending with exactly `VERDICT: PASS` (or `VERDICT: FAIL`) and a non-empty `Basis:` line.
+
+handing off to Reviewer — take your turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

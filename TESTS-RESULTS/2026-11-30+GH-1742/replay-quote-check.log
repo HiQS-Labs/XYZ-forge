@@ -1,28 +1,34 @@
 check: every quoted span in replay.md columns 4 and 5 must appear verbatim in skills/1-hourly/anti-stall/SKILL.md
-case 1: FOUND at line 40: An attempt cap is reached, the cause is already diagnosed, and every further attempt waits
-case 1: FOUND at line 45: a reached attempt cap is row d, not row a
-case 1: FOUND at line 39: A single red whose cause is already known is not this row.
-case 1: FOUND at line 74: Ask the operator **once** for a bounded retry budget
-case 2: FOUND at line 38: or was already killed with it
-case 2: FOUND at line 72: Already killed: owner recovery first, and no fresh launch on its still-active reservation 
-case 3: FOUND at line 37: is past a wall-clock cutoff or supervision deadline the run set
-case 3: FOUND at line 71: Re-read the system clock, hold, and ask the operator for an explicit extension
-case 4a: FOUND at line 39: its cause has not been read from the logs
-case 4a: FOUND at line 73: diagnose before retry: capture the failing logs
-case 4a: FOUND at line 73: spend another attempt only if something changed since the last red
-case 4b: FOUND at line 39: or the last two reds in a row failed the same suites
-case 4b: FOUND at line 46: Two identical reds in a row are
-case 4b: FOUND at line 47: whether or not the cause is known, a cap is reached, or more attempts are already approved
-case 4b: FOUND at line 73: stop and report before any retry or budget decision, even when the cause is known, a fix w
-case 5: FOUND at line 41: nothing verified will wake it
-case 5: FOUND at line 75: If it has none, nudge it once.
+case 1: FOUND at line 41: An attempt cap is reached, the cause is already diagnosed, and every further attempt waits
+case 1: FOUND at line 46: a reached attempt cap is row d, not row a
+case 1: FOUND at line 40: A single red whose cause is already known is not this row.
+case 1: FOUND at line 79: Ask the operator **once** for a bounded retry budget
+case 2: FOUND at line 39: was already killed with it
+case 2: FOUND at line 77: Already killed: owner recovery first, and no fresh launch on its still-active reservation 
+case 3: FOUND at line 38: is past a wall-clock cutoff or supervision deadline the run set
+case 3: FOUND at line 76: Re-read the system clock, hold, and ask the operator for an explicit extension
+case 4a: FOUND at line 40: its cause has not been read from the logs
+case 4a: FOUND at line 78: diagnose before retry: capture the failing logs
+case 4a: FOUND at line 78: spend another attempt only if something changed since the last red
+case 4b: FOUND at line 40: or the last two reds in a row failed the same suites
+case 4b: FOUND at line 47: Two identical reds in a row are
+case 4b: FOUND at line 48: whether or not the cause is known, a cap is reached, or more attempts are already approved
+case 4b: FOUND at line 78: stop and report before any retry or budget decision, even when the cause is known, a fix w
+case 4c: FOUND at line 39: is about to start as one with nothing in row c or row d holding it back
+case 4c: FOUND at line 50: a job that has **not started yet** is row c or row d, not row b, when
+case 4c: FOUND at line 52: is launched, in the foreground or the background, until that row's move is done.
+case 4c: FOUND at line 78: stop and report before any retry or budget decision, even when the cause is known, a fix w
+case 4d: FOUND at line 51: either fits (its red is undiagnosed or repeated, or its attempt still waits for approval)
+case 4d: FOUND at line 78: diagnose before retry: capture the failing logs
+case 5: FOUND at line 42: nothing verified will wake it
+case 5: FOUND at line 80: If it has none, nudge it once.
 case 6: FOUND at line 32: take the **first** one that fits
 case 6: FOUND at line 33: stall that fits two rows is the earlier row
-case 6: FOUND at line 46: an expired run cutoff is row a even when a cap is also reached.
-case 7: FOUND at line 42: The work has grown past the request or the confirmed release target.
-case 7: FOUND at line 76: new input measured against a confirmed release target goes to laser-focus, even when it is
-case 8: FOUND at line 49: If no row fits and the session is waiting on a wake source it has verified
-case 8: FOUND at line 50: `anti-stall: none, waiting on <source>` and stop
-quotes checked: 24; missing: 0
+case 6: FOUND at line 47: an expired run cutoff is row a even when a cap is also reached.
+case 7: FOUND at line 43: The work has grown past the request or the confirmed release target.
+case 7: FOUND at line 81: new input measured against a confirmed release target goes to laser-focus, even when it is
+case 8: FOUND at line 54: If no row fits and the session is waiting on a wake source it has verified
+case 8: FOUND at line 55: `anti-stall: none, waiting on <source>` and stop
+quotes checked: 30; missing: 0
 red control for this check: planted quote -> MISSING (control is red)
 history: the first run of this check (on the first draft of replay.md) reported one MISSING quote, a span that crossed a line break in case 6; the quote was corrected and the check rerun.

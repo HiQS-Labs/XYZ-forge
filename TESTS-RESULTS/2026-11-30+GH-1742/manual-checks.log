@@ -1,8 +1,8 @@
 == identity before ==
-HEAD=1d9dc004864a3f7d8f40d19f8f427bff1cb44996 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
+HEAD=cfaa8d840c3acb34deaad63bacefcc083e8b88bc bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
 
 == check 1: wc -l (expect under 150) and folder contents (expect SKILL.md only) ==
-     135 skills/1-hourly/anti-stall/SKILL.md
+     140 skills/1-hourly/anti-stall/SKILL.md
 SKILL.md
 
 == check 2: viewer lists anti-stall by name ==
@@ -31,7 +31,7 @@ gh589 rc=0
 
 == check 4: bash test/path-integrity.sh (Check C covers skill links) ==
 == test: path-integrity ==
-  workdir: <tmp>/tick-path-integrity.XXXXXX.pKD1PsjN1e
+  workdir: <tmp>/tick-path-integrity.XXXXXX.GN83LGui4y
   PASS: make-pkg.sh source list matches the committed tarball (18 files)
   PASS: all referenced relay/script/doc paths resolve (scanned 679 scripts + curated docs)
   checked 325 cross-folder skill links
@@ -55,4 +55,4 @@ red control (base index, candidate folders): index: 19 folders: 20 missing-from-
 name: anti-stall
 
 == identity after ==
-HEAD=1d9dc004864a3f7d8f40d19f8f427bff1cb44996 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
+HEAD=cfaa8d840c3acb34deaad63bacefcc083e8b88bc bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
