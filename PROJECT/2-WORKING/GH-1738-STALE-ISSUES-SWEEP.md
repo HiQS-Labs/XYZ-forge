@@ -16,7 +16,7 @@ doc_type: feature
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved at round 4. Skill, script, index row and manual smoke built. **Final Codex QA FAIL in all four rounds (round 4 operator-authorised, last)**; every finding fixed, the round-3 and round-4 fixes are unreviewed. Draft PR opened, not approved | Operator review of the draft PR; decide whether to accept it unreviewed or authorise another review |
+| Plan QA Approved at round 4. Skill, script, index row and manual smoke built. **Final Codex QA FAIL in all four rounds (round 4 operator-authorised, last)**; every finding fixed, the round-3 and round-4 fixes are unreviewed. Draft PR [#1745](https://github.com/HiQS-Labs/XYZ-forge/pull/1745) opened against `development`, not approved; `development` integrated (ledger row replayed via the CLI) | Operator review of the draft PR; decide whether to accept it unreviewed or authorise another review |
 
 ## History: plan QA escalated at the round cap (resolved)
 
