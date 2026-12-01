@@ -185,4 +185,13 @@ swept file: yes
 VERDICT: PASS
 Basis: The PR covers the whole of #1746, the partial #1340 reference is correct, and the final smoke receipt closes the remaining evidence finding.
 
+
+### Attestation · relay-drive — 2026-12-01T23:23:31Z
+task: RELAY-gh1746-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: dc44d3fe9dba434dd3463b639e72d251e3d89b14
+added-range: 24100+3309
+added-sha256: 03c2a80c99454c22faefa645227df04ced82082746f296f603211b4abf811f46
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
