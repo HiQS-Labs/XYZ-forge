@@ -1,5 +1,5 @@
 # Marathon Phase gh-1673-checkpoint-push-reservation
-STATUS: Open
+STATUS: Approved
 NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN builder=codex reviewer=agy round-cap=9 -->
@@ -179,3 +179,33 @@ Reviewed the entirety of `skills/1-hourly/kickstart/scripts/run_record.py` (line
 
 unverified: installed pre-push hook and real local bare-origin checkpoint replay — this relay turn prohibits running Git.
 unverified: `bash test/gh280-jog-marathon-adapter.sh` — reserved for the relay harness.
+
+### Round 2 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+Re-swept the entirety of `skills/1-hourly/kickstart/scripts/run_record.py` (lines 1–936) and `skills/1-hourly/kickstart/SKILL.md` (lines 1–735) against GH-1673 acceptance criteria, `utils/py/gate_receipt.py`, `utils/py/rtl.py`, `utils/py/jog_run.py`, and `githooks/pre-push`. No pre-existing or newly introduced defects found.
+
+Verification of Round 1 findings (non-mutating Python probes under `.relay-scratch/tmp` with `PYTHONDONTWRITEBYTECODE=1`, exercising real `utils/py/rtl.py` + `utils/py/gate_receipt.py` + `run_record.checkpoint_record` with mocked `_git`/`attempt_git`, plus isolated `python3 -I` layout probes and `run_record.py checkpoint --help`, all exited `0`):
+
+1. **Round 1 [Blocker] #1 (Post-push interrupted accounting recovery) — Resolved.**
+   - `checkpoint_record` (`run_record.py:725-730`) now calls `_settle_checkpoint_attempt` on the selected branch before staging/committing the next snapshot when `push=True`.
+   - Verified via probes:
+     - `PROBE A (completed unarchived H1 -> advance H2): PASS 2 archives` — live unarchived `state="completed"` row is validated (`candidate == start_sha`) and archived under `lane_attempt_lock` even when advancing to `H2`; `H2` books a fresh budget, pushes, and archives cleanly, while preserving an inherited `XYZ_ATTEMPT_CONTEXT`.
+     - `PROBE B ([failed, active(H1)] at cap=2 -> advance H2): PASS` — matching live `active` row with `start_sha == prior_head` and `origin/<branch> == H1` is finished and archived via `manual_attempt_finish` before committing `H2`, allowing `H2` to book a fresh budget and publish.
+     - `PROBE C (unpublished active at cap=2 refuses without push): PASS` — when `origin/<branch>` is not at `H1`, the active row stays consumed and budget exhaustion raises `ValueError` with zero pushes.
+     - `PROBE D (push=False books nothing): PASS` — local-only checkpoint skips settlement, hook check, and reservation.
+
+2. **Round 1 [Should] #2 (Deployed skill copy `utils/py` import resolution) — Resolved.**
+   - `_checkpoint_attempt_utils` (`run_record.py:446-460`) guards `len(script.parents) > 4` and checks `skills/1-hourly/kickstart/scripts/run_record.py` before preferring the Forge checkout, then falls back cleanly to `--primary` and `--clone`.
+   - Verified via `python3 -I` probes:
+     - `PROBE E (deployed->primary): PASS` (`home/.claude/skills/kickstart/scripts/run_record.py` resolves `<primary>/utils/py`).
+     - `PROBE E (shallow->clone): PASS` (`s/run_record.py` resolves `<clone>/utils/py` with no `IndexError`).
+
+3. **Round 1 [Should] #3 & [Nit] (`SKILL.md` `RR:` citations and unused `GR` abbreviation) — Resolved.**
+   - Verified via AST/regex probe: `GR hits: []`; all 8 `RR:` references (`SKILL.md:560, 568, 580, 635, 643, 673, 705, 708`) resolve to exact defined symbols in `run_record.py` (`checkpoint_record`, `_require_gate_wired`, `parse_record`, `_publish_checkpoint`, `_settle_checkpoint_attempt`, `_format_append_line`, `main`) with zero stale line-number citations. Step 5 (`SKILL.md:630-644`) accurately describes the digest-based budget key, retry/cap rules, and pre-staging settlement order.
+
+Note: `[Unverified — needs clone run]` remains for the live local bare-origin + installed `githooks/pre-push` replay (prohibited in this no-git relay turn; static trace against `githooks/pre-push:68-99,259-398` and `gate_receipt.py:92-206` confirms exact `<head>:refs/heads/<branch>` admission alignment) and `bash test/gh280-jog-marathon-adapter.sh` (runs in the harness after approval).
+
+**Verdict:** Approved
