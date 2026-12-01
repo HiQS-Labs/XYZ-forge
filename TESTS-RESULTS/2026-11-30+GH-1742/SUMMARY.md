@@ -33,3 +33,14 @@ let row b launch the unchanged retry; step 2 now keeps it in row c. That last fi
 been independently re-reviewed. Every check here was rerun on the final text. The quote check's first run caught one
 inexact quote in `replay.md` (a span crossing a line break); it was corrected and the check rerun (noted in the log).
 Neither suite runs in the Tier-1 `small` route, which is why both were run by hand.
+
+**Post-escalation fix (2026-12-01, operator decision).** Final QA stayed Escalated at its 3-round cap. The operator then had an
+independent re-review run on the skill text (Codex only; Agy returned a 404, so this was a single-model, unreconciled
+pass). It confirmed that every in-repo reference resolves and that the skill neither duplicates `/unstuck` nor invents a
+mechanism, and it found one gap: a single red whose cause is already known, with a retry queued and attempts remaining,
+was not held until something changed (row c excluded it and row b could launch it). The operator chose the one-sentence fix
+(row c now adds: "Its queued retry is, while attempts remain and nothing has changed since that red."), applied without a
+further independent review. The two existing suites were rerun on the new text (`gh589-skill-viewer.sh` 8 passed, 0 failed;
+`path-integrity.sh` 3 pass, 0 fail); the replay's quoted row-c sentence is unchanged, and replay case 1 (cap reached, so
+row d) is unaffected because the new sentence applies only while attempts remain. Candidate skill SHA-256 after the fix:
+`480248672e59013edddde8a084065e05d5973a2071c903cc0e9e1574d76bdc40`.

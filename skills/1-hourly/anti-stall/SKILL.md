@@ -37,7 +37,7 @@ The one exception is stated under the table.
 |---|---|---|
 | a | Time limit already passed | The system clock, read now, is past a wall-clock cutoff or supervision deadline the run set. |
 | b | Long job tied to the session | A job that will outlive this turn (a full gate, a gated push, a long build) is running as a child of the session, was already killed with it, or is about to start as one with nothing in row c or row d holding it back. |
-| c | Red result, undiagnosed or repeated | A gate, test or publish attempt failed and its cause has not been read from the logs, or the last two reds in a row failed the same suites. A single red whose cause is already known is not this row. |
+| c | Red result, undiagnosed or repeated | A gate, test or publish attempt failed and its cause has not been read from the logs, or the last two reds in a row failed the same suites. A single red whose cause is already known is not this row. Its queued retry is, while attempts remain and nothing has changed since that red. |
 | d | Waiting on the operator for each retry | An attempt cap is reached, the cause is already diagnosed, and every further attempt waits for a fresh approval. |
 | e | Child session waiting with no wake source | A delegated session ended its turn "waiting" and nothing verified will wake it. |
 | f | Scope creep | The work has grown past the request or the confirmed release target. |
