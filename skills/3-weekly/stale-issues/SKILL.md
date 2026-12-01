@@ -58,8 +58,8 @@ and `content_sha` (title, body and non-marker comments hashed).
 ## Tier 1: Haiku (only `T2` rows)
 
 At most 3 read-only agents (model `haiku`, medium effort where the harness has an effort setting),
-about 25 issues each, dispatched in parallel (all in one message). Each reads the issue body and comments and the evidence (`gh pr view`, `gh pr
-diff` for a `pr` entry; `git show <sha>` for a `commit` entry) and returns one JSON line per issue:
+about 25 issues each, dispatched in parallel (all in one message). Each reads the issue body and comments and the evidence (`gh pr view N -R <repo>`, `gh pr
+diff N -R <repo>` for a `pr` entry; `git show <sha>` for a `commit` entry) and returns one JSON line per issue:
 `{"issue": N, "verdict": "CLOSE|PARTIAL|KEEP", "confidence": "high|medium|low", "evidence": "PR/SHA, file:line"}`.
 No comments, labels or closes. Give them the leave-open rules below.
 
@@ -94,7 +94,7 @@ Merged is enough; deployed is not required. A merged mention alone proves nothin
 4. Close at high or medium confidence only:
    `gh issue close N -R <repo> --reason completed --comment "<body>"`, where the body starts with the
    marker line `<!-- stale-issues sweep -->` and gives the PR or commit, its SHA and the file:line on the
-   base branch that satisfies each acceptance item. Always pass `-R <repo>` from the JSON's `repo`.
+   base branch that satisfies each acceptance item. Always pass `-R <repo>` from the JSON's `repo` (it is host-qualified, `github.com/OWNER/NAME`, so no command depends on `GH_HOST`).
 5. File one summary issue in `<repo>` (`gh issue create -R <repo>`), compact: an FYI line first, then
    per-tier counts (so the funnel's saving shows), the closed list with evidence, the `HOLD` list with
    each open PR, the partial/kept list with a reason each, the `SWEPT` count, and the `UMBRELLA` rows with

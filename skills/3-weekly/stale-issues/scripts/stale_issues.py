@@ -50,6 +50,7 @@ def main():
     slug, base, host = info["nameWithOwner"], a.base or info["defaultBranchRef"]["name"], urlparse(info["url"]).hostname.lower()
     if host != "github.com":  # later gh calls use -R OWNER/NAME on the CLI's default host; only github.com is supported
         die(2, f"{slug} resolved on {host}: only github.com repos are supported")
+    sel = f"{host}/{slug}"  # host-qualified selector: every later gh call and the JSON carry it
     m = re.match(r"^(?:[a-z+]+://)?(?:[^@/]+@)?([^/:]+)[:/]([^/]+/[^/]+?)(?:\.git)?/?$", run(["git", "-C", root, "remote", "get-url", "origin"]).strip())
     if not m or (m[1].lower(), m[2].lower()) != (host, slug.lower()):
         die(2, f"checkout {root} is not {host}/{slug} (origin: {m[1] + '/' + m[2] if m else 'unparsed'})")
@@ -59,15 +60,15 @@ def main():
     if a.only:
         issues = []
         for n in [int(x) for x in a.only.split(",") if x.strip()]:
-            i = gh(slug, "issue", "view", str(n), "--json", fields + ",state")
+            i = gh(sel, "issue", "view", str(n), "--json", fields + ",state")
             if i["state"] == "OPEN":
                 issues.append(i)
             else:
                 skipped.append(n)
     else:
-        issues = gh(slug, "issue", "list", "--state", "open", "--limit", str(a.limit), "--json", fields)
-    merged = gh(slug, "pr", "list", "--state", "merged", "--base", base, "--limit", "300", "--json", "number,title,body,headRefName,mergeCommit")
-    opened = gh(slug, "pr", "list", "--state", "open", "--limit", str(OPEN_PR_LIMIT), "--json", "number,title,body,headRefName")
+        issues = gh(sel, "issue", "list", "--state", "open", "--limit", str(a.limit), "--json", fields)
+    merged = gh(sel, "pr", "list", "--state", "merged", "--base", base, "--limit", "300", "--json", "number,title,body,headRefName,mergeCommit")
+    opened = gh(sel, "pr", "list", "--state", "open", "--limit", str(OPEN_PR_LIMIT), "--json", "number,title,body,headRefName")
     if len(opened) >= OPEN_PR_LIMIT:
         die(3, f"open-PR list hit its limit ({OPEN_PR_LIMIT}); an omitted PR could be the one holding an issue")
     log = run(["git", "-C", root, "log", f"origin/{base}", "-n", "3000", "--format=%H %s"]).splitlines()
@@ -112,9 +113,9 @@ def main():
             b = "NONE"
         sha = hashlib.sha256("\0".join([i["title"], body, *[c for c in comments if MARK not in c]]).encode()).hexdigest()[:16]
         rows.append({"number": n, "title": i["title"], "bucket": b, "closes_kw": closes.get(n, []), "open_pr": holds.get(n, []),
-                     "unchecked": unchecked, "checkboxes": unchecked + ticked, "content_sha": sha, "evidence": ev.get(n, [])[:10]})
+                     "unchecked": unchecked, "checkboxes": unchecked + ticked, "content_sha": sha, "evidence": [e for e in ev.get(n, []) if e["kind"] == "pr"] + [e for e in ev.get(n, []) if e["kind"] == "commit"][:10]})
     counts = {b: sum(r["bucket"] == b for r in rows) for b in ("HOLD", "SWEPT", "UMBRELLA", "T1", "T2", "NONE")}
-    print(json.dumps({"repo": slug, "base": base, "base_sha": base_sha, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    print(json.dumps({"repo": sel, "base": base, "base_sha": base_sha, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                       "counts": counts, "truncated": truncated, "skipped": skipped, "issues": rows}, indent=1))
     print(f"stale-issues: {slug}@{base} {base_sha[:8]} issues={len(rows)} {counts} truncated={truncated} skipped={skipped}", file=sys.stderr)
 

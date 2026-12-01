@@ -1,19 +1,19 @@
 # main path
 == main
-  rc=0 stdout_bytes=   39669 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development de784fb3 issues=75 {'HOLD': 18, 'SWEPT': 0, 'UMBRELLA': 12, 'T1': 0, 'T2': 25, 'NONE': 20} truncated=['issues'
-  repo=BinoidCBD/LTVera-Pandas base=development base_sha=de784fb3 counts={'HOLD': 18, 'SWEPT': 0, 'UMBRELLA': 12, 'T1': 0, 'T2': 25, 'NONE': 20} truncated=['issues', 'merged_prs'] skipped=[] rows=75
+  rc=0 stdout_bytes=   41409 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development de784fb3 issues=75 {'HOLD': 18, 'SWEPT': 0, 'UMBRELLA': 12, 'T1': 0, 'T2': 25, 'NONE': 20} truncated=['issues'
+  repo=github.com/BinoidCBD/LTVera-Pandas base=development base_sha=de784fb3 counts={'HOLD': 18, 'SWEPT': 0, 'UMBRELLA': 12, 'T1': 0, 'T2': 25, 'NONE': 20} truncated=['issues', 'merged_prs'] skipped=[] rows=75
   #1342 NONE open_pr=[] ev=[]
   #1341 UMBRELLA open_pr=[] ev=[]
 # adjacent A: rerun with --only (HOLD 1334, T2 1285, closed 1299)
 == only
-  rc=0 stdout_bytes=    1112 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development de784fb3 issues=2 {'HOLD': 1, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 0} truncated=['merged_prs']
-  repo=BinoidCBD/LTVera-Pandas base=development base_sha=de784fb3 counts={'HOLD': 1, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 0} truncated=['merged_prs'] skipped=[1299] rows=2
+  rc=0 stdout_bytes=    1123 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development de784fb3 issues=2 {'HOLD': 1, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 0} truncated=['merged_prs']
+  repo=github.com/BinoidCBD/LTVera-Pandas base=development base_sha=de784fb3 counts={'HOLD': 1, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 0} truncated=['merged_prs'] skipped=[1299] rows=2
   #1334 HOLD open_pr=[1336, 1333] ev=[]
   #1285 T2 open_pr=[] ev=[('pr', 1286, 'de784fb3')]
 # adjacent A2: all-closed input is a valid empty result, distinct from a failed read
 == allclosed
-  rc=0 stdout_bytes=     344 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development de784fb3 issues=0 {'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs']
-  repo=BinoidCBD/LTVera-Pandas base=development base_sha=de784fb3 counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs'] skipped=[1299, 1250] rows=0
+  rc=0 stdout_bytes=     355 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development de784fb3 issues=0 {'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs']
+  repo=github.com/BinoidCBD/LTVera-Pandas base=development base_sha=de784fb3 counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs'] skipped=[1299, 1250] rows=0
 # red: Forge checkout with the sample repo (expect rc 2, no stdout)
 == red_identity
   rc=2 stdout_bytes=       0 stderr_first_line=stale-issues: checkout <task-clone> is not github.com/BinoidCBD/LTVera-Pandas (origin: github.com/HiQS-Labs/XYZ-forge)
@@ -32,8 +32,12 @@
 == red_missing
   rc=1 stdout_bytes=       0 stderr_first_line=stale-issues: gh issue view 99999999 failed: GraphQL: Could not resolve to an issue or pull request with the number of 99999999. (repository.issue)
 # receipt: the script has no gh write verb
-  gh calls: ['*args, cwd=None', '*args, "-R", slug', '"repo", "view", *([a.repo', '"issue", "view", str(n', '"issue", "list", "--state", "open", "--limit", str(a.limit', '"pr", "list", "--state", "merged", "--base", base, "--limit", "300", "--json", "number,title,body,headRefName,mergeCommit"', '"pr", "list", "--state", "open", "--limit", str(OPEN_PR_LIMIT']
+  gh calls: ['*args, cwd=None', '*args, "-R", slug', '"repo", "view", *([a.repo']
   write verbs present: False
+# in-process probe: evidence for every PR, host-qualified -R targets (probe-evidence-selector.py)
+  eleven-PR fixture: bucket=T1 closes_kw=[60] pr_entries=11
+  edit to the closing PR (60) changes the evidence: True
+  JSON repo: github.com/o/r | every -R target: ['github.com/o/r']
 # red: sandboxed TLS failure (run inside the Bash sandbox, outside cases.sh; expect rc!=0, no stdout)
 == red_tls
   rc=1 stdout_bytes=0 stderr_first_line=stale-issues: gh repo view BinoidCBD/LTVera-Pandas failed: Post "https://api.github.com/graphql": tls: failed to verify certificate: x509: OSStatus -26276
