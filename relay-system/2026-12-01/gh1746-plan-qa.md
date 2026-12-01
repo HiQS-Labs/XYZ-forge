@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -135,5 +135,44 @@ End it with exactly:
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**Paraphrase-first input:** `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md`.
+
+**What this proposes**
+
+Add one passage to start-task Step 9 so the author evaluates delivery per issue in the PR's issue map. The planned read-through treats an Approved whole-issue assertion and a nonempty, fully checked Acceptance list as alternative proofs. For partial delivery, the author uses the reference form, gives the reason the issue remains open, and records the chosen form in the closeout comment.
+
+**How the existing system works, per this document**
+
+Step 9 already asks for issue mapping and verification evidence in the PR body, and leaves the keyword choice unspecified. Jog uses the closing form for single-phase lanes and the reference form for multi-phase ones, and Express already writes a closing keyword. The plan says GitHub applies that keyword when the PR reaches the default branch.
+
+**What it's not**
+
+The Non-goals and Preflight bet sections keep immediate issue closure, #1340's merge-step work and PR-body enforcement outside this edit.
+
+**Source-backed assessment**
+
+- [Blocker] The acceptance map substitutes a read-through for the issue's explicit two-PR check. **Observed input:** `gh1746-requirements.md:29-31` requires reading one fully delivering PR and one partial PR. `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:81-89,111-115` records four hypothetical choices and a docs gate. Neither observes a PR body. **Affected scope:** final verification of the complete and partial Step 9 outcomes, including the reason in the partial body. **Falsifier:** a receipt specified in the plan that cites two actual PRs and shows the expected keyword for each, the partial rationale, and the relevant PR base. Keep the four-case read-through for decision coverage. Use Step 9's existing emitted-PR readback for this PR (`Closes #1746` after final whole-issue review, `Refs #1340` with the remaining landing work) and cite an existing partial PR whose body states its remaining scope. Capture the inspected bodies or decisive excerpts and provenance under the planned evidence directory. Distinguish body verification before merge from an observed issue-state transition after default-branch merge. No new PR or suite is needed solely for the partial example.
+- [Should] Update the current Jog baseline in the plan. **Observed input:** `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:15-17,43-46` says Jog single-phase lanes currently write `Closes`. The dispatch helper at `utils/py/jog_run.py:497-523` removes every `--lane-closes-issue` before dispatch, and its callers at `:673,1066` use that argv. The driver flag is opt-in at `utils/py/marathon_drive.py:1209-1211`, is forwarded at `:2751-2755`, and `:137-143` emits `Refs` for a known issue with the flag false. **Affected scope:** the plan's claim about the current Jog-to-Marathon path for a named single-phase issue, including packets that carry the historical flag. **Falsifier:** the current Jog invocation retains or restores that flag before the cited writer and the writer emits the closing form. Describe GH-1234 as historical, note GH-1344's current suppression, and keep Jog implementation outside this change. Express's commit keyword is present at `utils/py/express.py:1145-1150`.
+- [Should] Carry forward Step 1's repository qualification into the keyword instruction. **Observed input:** `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:62-67` prescribes bare issue numbers for every tracked issue. `skills/1-hourly/start-task/SKILL.md:83-105` preserves repository identity across repos and issue URLs in the map, and `PROJECT/PDDA.md:336-337` explicitly admits foreign tracking issues. GitHub resolves bare closing references in the PR's repository. **Affected scope:** a tracked issue whose canonical repository differs from the PR's base repository. **Falsifier:** the existing workflow excludes all foreign tracked issues from Step 9, or GitHub resolves a bare number against the foreign mapped repository. Use `#N` for a same-repo issue and `OWNER/REPO#N` for a foreign one, using the identity already in the issue map. State that GitHub acts on a PR-body closing keyword when the PR targets and merges into the default branch. Forge repository metadata returned `default_branch: development`, which matches the Step 9 target at `skills/1-hourly/start-task/SKILL.md:397-398`. [GitHub closing keyword rules](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+- [Pass] The existing Step 8 per-issue review (`skills/1-hourly/start-task/SKILL.md:358-365,381-386`) can record an explicit whole-issue assertion without another gate. The alternatives are borne out by the plan's cases (a) and (c) at `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:81-84` and Task 7 at `gh1746-requirements.md:47-51`. For #1746, whose frozen issue body has no Acceptance section (`:9-32`), a final Approved review must explicitly cover the whole issue. For the shared PR, judge #1746 and #1340 separately. R3-R5 fit in this insertion (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:66-75`). Step 9 already defers direct closure (`skills/1-hourly/start-task/SKILL.md:406-409,429-435`), and todo-list §4 preserves that ownership (`skills/2-daily/todo-list/SKILL.md:172-181,192-194`). Make the word **either** explicit in the passage and have the closeout record the form used per issue.
+- [Pass] The red control checks the actual current Step 9 text and rejects an unchanged passage if the reader must point to the rule for each decision. Presence checks alone can miss reversed conditions or a dropped closeout requirement, so retain the semantic read-through alongside the PR evidence. Command and output for the nonempty worktree baseline, exit 0:
+
+  ```text
+  python3 -c 'from pathlib import Path; s=Path("skills/1-hourly/start-task/SKILL.md").read_text().split("\n9. **Open or update the ready PR and hand off.**",1)[1].split("\n## Task rating policy",1)[0]; assert "dependencies and remaining limitations." in s; print([(p,s.count(p)) for p in ("Closes #","Refs #","leaves #N open")])'
+  [('Closes #', 0), ('Refs #', 0), ('leaves #N open', 0)]
+  ```
+
+- [Pass] One Step 9 insertion fits the scope. The body instruction and per-issue closeout are owned by `skills/1-hourly/start-task/SKILL.md:397-402,429-435`. The targeted duplicate-text search in `skills/` and `docs/` returned only `skills/1-hourly/start-task/SKILL.md:401`. No further pre-existing defect surfaced in the whole-file read relevant to the proposed change.
+- [Nit] Keep `45/30/50/90`. The repeated missing-keyword examples, manual cleanup and size of the edit support the order of magnitude, and appeal 50 follows `skills/1-hourly/start-task/SKILL.md:517-529`. Correct the recurrence wording at `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:99-103` to two known fully fixed LTVera cases from the sweep plus one Forge example of the reference form (`gh1746-requirements.md:13`). The live [PR #1745](https://github.com/HiQS-Labs/XYZ-forge/pull/1745) is open and says its final fixes lack review, so it does not establish a third missed closure after merge. Keep the trend unknown.
+
+No qualification or hosted merge was run in this plan-review turn.
+
+VERDICT: FAIL
+Basis: The plan needs the required two-PR evidence, a corrected Jog baseline, and repository-qualified issue references before implementation.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
