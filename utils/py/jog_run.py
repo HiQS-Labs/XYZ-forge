@@ -1154,6 +1154,9 @@ def _jog_retry_build_locked(root, gh_num, args):
         _jog_align_target(exec_root)
         _validate_execution_target(root, exec_root)
     held = hold_refusal(exec_root, gh_num) or stale_evidence_refusal(exec_root, gh_num)
+    if isinstance(held, HoldDeferred):  # GH-1727: quota/transient lookup failure: no park, no lease, exit 2
+        print(f"jog: retry-build GH-{gh_num} not started — {held}", file=sys.stderr)
+        sys.exit(2)
     if held:  # GH-1476 holds / GH-1664 stale evidence: same refusal as `jog run`, before the lease
         jog_set_status(root, gh_num, "parked", failure_reason=held)
         print(f"jog: retry-build GH-{gh_num} → parked — {held}")
@@ -1835,15 +1838,120 @@ def find_issue_doc(root, gh_num):
     return resolve_issue_doc(root, gh_num)
 
 
-def _gh_issue_json(target, number, fields):
-    """`gh issue view N --json fields` as a dict, or None when it cannot be answered."""
+_DEFER_PREFIX = "hold-check-deferred: "
+
+
+class HoldDeferred(str):
+    """GH-1727: a hold check that could not be answered for a transient reason (quota, timeout,
+    network). A non-empty str, so `hold_refusal(...) or stale_evidence_refusal(...)` still chains;
+    callers test the type and stop WITHOUT parking or leasing the row."""
+
+
+def _is_issue_url(url):
+    """True for `https://github.com/<owner>/<repo>/issues/<n>` by its route segment (a repo named
+    `issues` or a PR URL must not match, as a bare `"/issues/" in url` would)."""
+    parts = str(url).split("/")
+    return len(parts) >= 6 and parts[5] == "issues"
+
+
+_GH_DEFERRABLE = ("rate_limited", "timeout", "network")
+_GH_REASON_RANK = ("auth", "rate_limited", "timeout", "network", "other")  # strongest first
+_GH_REASON_PATTERNS = (  # first match wins; `gh` prints these on stderr
+    ("rate_limited", re.compile(r"rate limit|RATE_LIMIT|HTTP 429", re.I)),
+    ("auth", re.compile(r"HTTP 401|gh auth login|authentication", re.I)),
+    ("network", re.compile(r"dial tcp|no such host|i/o timeout|tls:|connection (refused|reset)|"
+                           r"error connecting|network is unreachable", re.I)),
+)
+
+
+def _gh_failure_reason(text):
+    """Classify a failed `gh` call from its output; unmatched text is `other` (fails closed)."""
+    for reason, pattern in _GH_REASON_PATTERNS:
+        if pattern.search(text or ""):
+            return reason
+    return "other"
+
+
+def _gh_run_json(cmd, target):
+    """One `gh` call as (parsed JSON or None, failure reason or None)."""
     try:
-        r = subprocess.run(["gh", "issue", "view", str(number), "--json", fields],
-                           cwd=target, capture_output=True, text=True, timeout=45)
-        value = json.loads(r.stdout) if r.returncode == 0 else None
+        r = subprocess.run(cmd, cwd=target, capture_output=True, text=True, timeout=45)
+    except subprocess.TimeoutExpired:
+        return None, "timeout"
     except Exception:
+        return None, "other"
+    if r.returncode != 0:
+        return None, _gh_failure_reason(r.stderr + r.stdout)
+    try:
+        return json.loads(r.stdout), None
+    except ValueError:
+        return None, "other"
+
+
+_GH_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})")
+
+
+def _is_timestamp(value):
+    """A real, full, timezone-qualified ISO timestamp (what GitHub emits), nothing looser."""
+    if not isinstance(value, str) or _GH_TIMESTAMP.fullmatch(value) is None:
+        return False
+    try:
+        _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))  # rejects Feb 30, hour 25, ...
+        return True
+    except ValueError:
+        return False
+
+
+def _gh_rest_issue(value):
+    """GH-1727: a REST issue/PR payload in the GraphQL shape the hold check reads, or None when
+    it is malformed (the caller then falls back to GraphQL). `state` is open/closed; a merged PR
+    is `MERGED` only with positive evidence (`pull_request.merged_at`); `url` is `html_url`, never
+    the API URL (a closed-unmerged PR's API URL contains `/issues/` and would count as done)."""
+    if not isinstance(value, dict) or value.get("state") not in ("open", "closed") or "body" not in value:
         return None
-    return value if isinstance(value, dict) else None
+    labels, body = value.get("labels"), value["body"]
+    if (not isinstance(labels, list) or not all(isinstance(x, dict) and isinstance(x.get("name"), str) for x in labels)
+            or not (body is None or isinstance(body, str)) or not isinstance(value.get("html_url"), str)):
+        return None
+    pr = value.get("pull_request")
+    if pr is not None and not (isinstance(pr, dict) and (pr.get("merged_at") is None or _is_timestamp(pr["merged_at"]))):
+        return None  # a PR object whose merge timestamp is neither null nor a parseable timestamp is malformed
+    state = "MERGED" if isinstance(pr, dict) and pr.get("merged_at") else value["state"].upper()
+    return {"state": state, "body": body or "", "labels": labels, "url": value["html_url"]}
+
+
+def _gh_issue_json(target, number, fields):
+    """GH-1727: `(issue dict, None, "")` or `(None, reason, reset_hint)`. Reads over REST first
+    (its own quota), falls back to `gh issue view --json` (GraphQL). Both failing reports the
+    strongest reason (auth > rate_limited > timeout > network > other); a successful fallback
+    always wins. `reset_hint` is `; resets <UTC>` for a rate_limited reason when known."""
+    failed = []  # (reason, quota resource) per failed attempt
+    slug = github_slug_from_origin(target)
+    if slug:
+        value, reason = _gh_run_json(["gh", "api", f"repos/{slug}/issues/{number}"], target)
+        issue = _gh_rest_issue(value) if reason is None else None
+        if issue is not None:
+            return issue, None, ""
+        failed.append((reason or "other", "core"))  # a malformed REST success is a failed read
+    value, reason = _gh_run_json(["gh", "issue", "view", str(number), "--json", fields], target)
+    if reason is None and isinstance(value, dict):
+        return value, None, ""
+    failed.append((reason or "other", "graphql"))
+    reason = min((r for r, _ in failed), key=_GH_REASON_RANK.index)
+    hint = _gh_reset_hint([res for r, res in failed if r == "rate_limited"]) if reason == "rate_limited" else ""
+    return None, reason, hint
+
+
+def _gh_reset_hint(resources):
+    """`; resets <UTC>` for the earliest exhausted quota window among `resources`, else ''.
+    Best effort: one bounded `gh api rate_limit` (not counted against quota); never raises."""
+    try:
+        r = subprocess.run(["gh", "api", "rate_limit"], capture_output=True, text=True, timeout=10)
+        windows = json.loads(r.stdout)["resources"]
+        resets = [int(windows[x]["reset"]) for x in resources if int(windows[x]["remaining"]) == 0]
+        return "; resets " + _dt.datetime.fromtimestamp(min(resets), _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if resets else ""
+    except Exception:
+        return ""
 
 
 def _admission_captures(target, gh_num):
@@ -1872,6 +1980,10 @@ def hold_refusal(target, gh_num):
     every number its own AFTER pattern finds in the issue body and capture is looked up once,
     and anything not confirmed done (open, closed-unmerged PR, lookup failure) is open.
     A check that cannot be made refuses: "hold-check-unavailable: ...", never a pass.
+    GH-1727: a quota/timeout/network failure (issue or dependency lookup) is not a hold: it returns
+    a `HoldDeferred` ("hold-check-deferred: ...") that callers must not park. A hold the issue or
+    capture already shows (label, HELD:, Blocked by) is definitive and parks even when a dependency
+    lookup would have been deferred, so those are decided first with no references resolved.
     """
     import importlib.util
     path = Path(__file__).resolve().parents[2] / "skills" / "1-hourly" / "kickstart" / "scripts" / "build_queue.py"
@@ -1881,8 +1993,14 @@ def hold_refusal(target, gh_num):
         spec.loader.exec_module(rules)
     except Exception as exc:
         return f"hold-check-unavailable: hold rules not loadable ({type(exc).__name__})"
-    issue = _gh_issue_json(target, gh_num, "body,labels,state")
+
+    def deferred(reason, hint, what):
+        return HoldDeferred(f"{_DEFER_PREFIX}{reason} reading {what}; GH-{gh_num} not started; no row changed{hint}")
+
+    issue, reason, hint = _gh_issue_json(target, gh_num, "body,labels,state")
     if issue is None:
+        if reason in _GH_DEFERRABLE:
+            return deferred(reason, hint, f"issue #{gh_num}")
         return "hold-check-unavailable: live issue lookup failed"
     if (not isinstance(issue.get("body"), str) or not isinstance(issue.get("labels"), list)
             or not all(isinstance(lab, dict) and isinstance(lab.get("name"), str) for lab in issue["labels"])):
@@ -1898,11 +2016,17 @@ def hold_refusal(target, gh_num):
         return "hold-check-unavailable: capture document unreadable"
     try:
         bodies = (issue["body"], *captures)
-        refs = {int(n) for text in bodies for n in rules.AFTER.findall(rules._sanitize_body(text))}
+        definitive = any(rules.issue_hold_reason(x, set())  # holds that need no reference resolved
+                         for x in (issue, *({"body": text, "labels": []} for text in captures)))
+        refs = set() if definitive else {
+            int(n) for text in bodies for n in rules.AFTER.findall(rules._sanitize_body(text))}
         open_refs = set()
         for n in refs:
-            dep = _gh_issue_json(target, n, "state,url") or {}
-            done = dep.get("state") == "MERGED" or (dep.get("state") == "CLOSED" and "/issues/" in str(dep.get("url")))
+            dep, dep_reason, dep_hint = _gh_issue_json(target, n, "state,url")
+            if dep is None and dep_reason in _GH_DEFERRABLE:
+                return deferred(dep_reason, dep_hint, f"dependency #{n}")
+            dep = dep or {}
+            done = dep.get("state") == "MERGED" or (dep.get("state") == "CLOSED" and _is_issue_url(dep.get("url")))
             if not done:
                 open_refs.add(n)
         reason = rules.issue_hold_reason(issue, open_refs)
@@ -3316,6 +3440,7 @@ def jog_run_main(args=None):
                 jog_reconcile_cold_start(root, reconciled)
 
         tasks_processed = 0
+        deferred_stop = None  # GH-1727: a HoldDeferred that stopped this wake before any lease
         while True:
             if deadline is not None and time.monotonic() >= deadline:
                 print("jog: stopped at supervision dispatch deadline; publication/cleanup retain their own clocks")
@@ -3369,6 +3494,10 @@ def jog_run_main(args=None):
             # --simulate starts no worker, so it is not gated. GH-1664: so does stale cited evidence.
             held = None if simulate else (hold_refusal(target, gh_num)
                                           or stale_evidence_refusal(target, gh_num, deadline=deadline))
+            if isinstance(held, HoldDeferred):  # GH-1727: no park, no lease, no count; stop the wake
+                print(f"jog: GH-{gh_num} not started: {held}", file=sys.stderr)
+                deferred_stop = held
+                break
             if held:
                 print(f"jog: GH-{gh_num} not started: {held}; parking item.")
                 jog_set_status(root, gh_num, "parked", failure_reason=held)
@@ -3529,6 +3658,10 @@ def jog_run_main(args=None):
             except ContractError as exc:
                 print(f"jog: checkpoint held: {exc}", file=sys.stderr)
                 sys.exit(2)
+        if deferred_stop:  # after finish(): earlier owned work publishes; a publication stop wins above
+            detail = deferred_stop[len(_DEFER_PREFIX):]
+            print(f"jog: {'checkpoint ' if checkpoint else ''}held: hold check deferred: {detail}", file=sys.stderr)
+            sys.exit(2)
     finally:
         _cleanup()
 
