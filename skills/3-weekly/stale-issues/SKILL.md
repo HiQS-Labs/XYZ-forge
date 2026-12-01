@@ -89,8 +89,9 @@ Merged is enough; deployed is not required. A merged mention alone proves nothin
    (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`), and its evidence and `content_sha` match what you
    reviewed. A missing or skipped (no longer open) row is dropped. A changed bucket, evidence (a different
    merge commit, or an edited PR title or body, which changes `body_sha`) or `content_sha` (an edit to
-   the issue or a new comment) goes back through step 1. If `base_sha`
-   advanced, re-read each cited file:line at the new base first.
+   the issue or a new comment) goes back through step 1. If the fresh `base_sha` differs from the reviewed one for any reason (a newer tip, a
+   rollback or a rewritten branch), repeat the acceptance check against the code at the fresh base (step 1,
+   cited file:line) before closing; a row whose acceptance code is not on the fresh base is dropped.
 4. Close at high or medium confidence only:
    `gh issue close N -R <repo> --reason completed --comment "<body>"`, where the body starts with the
    marker line `<!-- stale-issues sweep -->` and gives the PR or commit, its SHA and the file:line on the

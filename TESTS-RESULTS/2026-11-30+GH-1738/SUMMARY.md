@@ -11,22 +11,24 @@ the script as of the commit named in `provenance.jsonl`. **Final Codex QA is not
 ## Main path (`smoke-output.txt`, `# main path`)
 
 `--repo BinoidCBD/LTVera-Pandas --base development --limit 75` against a checkout whose origin is that
-repo, after a one-time `git fetch origin development` (kept separate from the script). rc 0; 75 rows;
-`base_sha` de784fb3 equals the remote branch tip (`gh api .../branches/development`); counts
-HOLD 18, SWEPT 0, UMBRELLA 12, T1 0, T2 25, NONE 20 (sum 75); `truncated: [issues, merged_prs]`.
-Spot checks with `gh` / `git`, one per bucket:
+repo, after a one-time `git fetch origin development` (kept separate from the script). The remote branch
+moved during the work, so this receipt is the last run: rc 0; 75 rows; `base_sha` 7416947a equals the
+remote branch tip (`gh api .../branches/development`); `repo` is the host-qualified
+`github.com/BinoidCBD/LTVera-Pandas`; counts HOLD 24, SWEPT 0, UMBRELLA 11, T1 0, T2 22, NONE 18 (sum 75);
+`truncated: [issues, merged_prs]`. Spot checks with `gh` / `git`, one or more per bucket:
 
 | Row | Script said | Independent check | Result |
 |---|---|---|---|
-| #1334 | HOLD, open PRs 1336, 1333 | both PRs are OPEN and reference #1334 | match |
+| #1344, #1343 | HOLD, open PR 1345 | PR 1345 is OPEN and references both | match |
 | #1285 | T2, PR 1286, merge de784fb3 | PR 1286 MERGED into development, merge commit de784fb3, body references #1285 | match |
 | #1320 | T2, PR 1321, merge 514033b4 | PR 1321 MERGED into development, merge commit 514033b4 | match |
-| #1281 | T2 with a commit entry a952df8b | `git merge-base --is-ancestor` rc 0; `git show` shows a change | match |
-| #1340 | NONE | no commit subject mentions it; the one PR returned by a text search (#492) does not contain "1340" | match |
-| #1341 | UMBRELLA | not independently checked (bucket comes from the title/label rule) | by rule |
+| #1281 | T2, PRs 1298, 1296, 1294 plus a commit entry a952df8b | PR 1298 MERGED, merge commit 5f9d828c, references #1281 | match |
+| commit entry for #1297 (5f9d828c) | evidence kind `commit` | `git merge-base --is-ancestor` rc 0 against origin/development | match |
+| #1331, #1348 | NONE | no commit subject mentions either; the one PR each text search returns has no true reference | match |
+| #1280 | UMBRELLA | its title/labels match the protected-shape pattern | match |
 
-T1 is 0 in this sample (no merged PR used a closing keyword), which agrees with the run report. A
-commit-only T2 row did not occur; the commit evidence kind is exercised on #1281 (a commit entry, verified reachable from base).
+T1 is 0 in this sample (no merged PR used a closing keyword), which agrees with the run report. No commit-only
+T2 row occurred; the commit evidence kind is exercised on the entries above.
 
 ## Adjacent path A: rerun (`--only`) and all-closed
 
@@ -60,12 +62,13 @@ for a pass; nothing runs against GitHub.
 
 | Variant | Result |
 |---|---|
-| V0 positive | bucket T1, evidence PR 1300 at a 40-character merge commit (plus real commit entries from the checkout's log) -> one would-close `gh issue close 1299 -R BinoidCBD/LTVera-Pandas --reason completed --comment '<!-- stale-issues sweep --> PR 1300 (7d0ecc9c); app/campaigns/status_label.py:47'` |
+| V0 positive | bucket T1, evidence PR 1300 at a 40-character merge commit (plus real commit entries from the checkout's log) -> one would-close `gh issue close 1299 -R github.com/BinoidCBD/LTVera-Pandas --reason completed --comment '<!-- stale-issues sweep --> PR 1300 (7d0ecc9c); app/campaigns/status_label.py:47'` |
 | V2 body edited ("Leave this open until rollout") after review | `content_sha` changed -> NO CLOSE, back to QA |
 | V2b new comment after review | `content_sha` changed -> NO CLOSE, back to QA |
 | V9 merge commit changed, issue content unchanged | evidence changed -> NO CLOSE, back to QA |
 | V9b merged PR body edited (same merge commit, same issue content; adds "Keep #1299 open until deploy") | `body_sha` changed, so evidence changed -> NO CLOSE, back to QA |
 | V10 repo resolved on another host | scan refused, rc 2 -> NO CLOSE |
+| V11 base moved since review (advance or rollback), PR and issue metadata equal | base_sha differs -> NO CLOSE until the acceptance code is re-read at the fresh base (final QA round 4) |
 | V3 open PR references it by `#` | HOLD -> NO CLOSE |
 | V3b open PR references it by the same-repo issue URL | HOLD -> NO CLOSE |
 | V3c open PR references an issue URL of another repo | still T1 -> would-close (the URL does not hold it) |
@@ -76,8 +79,8 @@ for a pass; nothing runs against GitHub.
 | V7 prior sweep marker on a reopened issue | SWEPT -> NO CLOSE |
 | V8 merge-sequence title, all boxes ticked, PR landed | UMBRELLA -> NO CLOSE (a person closes it) |
 
-Not exercised: the "base advanced, re-read cited file:line" sentence of Tier 2 step 3. It is an
-instruction; the replay uses a fixed `base_sha`.
+The re-read of the cited file:line at the fresh base is a model step. V11 shows the mechanical predicate that
+sends the row back to it; it does not perform the read.
 
 Judgement steps done by hand on live base-branch code (read-only `git show origin/development:...`):
 - Complete case, issue #1299 (evidence read; the issue is closed): `app/campaigns/status_label.py:47`
@@ -90,11 +93,12 @@ Judgement steps done by hand on live base-branch code (read-only `git show origi
 
 ## Final QA status
 
-Codex final QA: round 1 FAIL, round 2 FAIL, round 3 FAIL and `STATUS: Escalated` (cap of 3 reached). Every
-finding was adopted and fixed, but the round-3 fixes (keep every PR in `evidence`, not only the first ten;
-host-qualified `github.com/OWNER/NAME` selector on every `gh` call and in the JSON) have **not been
-re-reviewed**. `probe-evidence-selector.py` reproduces the reviewer's two probes against the fixed script
-(11 PRs: an edit to the closing PR changes the evidence; every `-R` target is `github.com/o/r`).
+Codex final QA: round 1 FAIL, round 2 FAIL, round 3 FAIL (cap of 3, escalated), round 4 FAIL (operator-authorised
+last round, escalated). Round 4's one blocker and its nit were remediated after review and are **unreviewed**:
+a changed `base_sha` (advance, rollback or rewritten branch) now requires repeating the acceptance check at the
+fresh base before any close (`SKILL.md` Tier 2 step 3; replay V11), and the stale unqualified selector wording in
+the plan, the script comment, this summary and the call-site extractor in `cases.sh` was refreshed. This work
+is **not approved**: the PR is a draft.
 
 ## Gate
 

@@ -4,6 +4,7 @@ V2 leave-open edit after review: content_sha changed -> NO CLOSE (back to QA)
 V2b new comment after review: content_sha changed -> NO CLOSE (back to QA)
 V9 evidence changed, content unchanged (merge commit differs): evidence changed (same content_sha) -> NO CLOSE (back to QA)
 V9b merged PR body edited after review (same merge commit, same issue content): evidence changed (same content_sha) -> NO CLOSE (back to QA)
+V11 base moved since review (rollback or advance), PR/issue metadata equal: base_sha 00000000 -> 7416947a (advance or rollback, row otherwise equal) -> NO CLOSE (acceptance re-read at the fresh base first)
 V10 repo resolved on another host: rc=2 stale-issues: BinoidCBD/LTVera-Pandas resolved on github.example: only github.com repos are supported -> NO CLOSE (scan refused)
 V3 HOLD (an open PR now references it by #): bucket=HOLD open_pr=[1301] -> NO CLOSE (protected/held)
 V3b HOLD (open PR references it by same-repo issue URL): bucket=HOLD open_pr=[1301] -> NO CLOSE (protected/held)
@@ -14,4 +15,4 @@ V5 capped open-PR list: rc=3 -> NO CLOSE (fresh run failed)
 V6 skipped (closed meanwhile): skipped=[1299] -> NO CLOSE (missing or not open)
 V7 swept (marker present, reopened issue): bucket=SWEPT open_pr=[] -> NO CLOSE (protected/held)
 V8 merge-sequence title, all ticked, PR landed: bucket=UMBRELLA open_pr=[] -> NO CLOSE (protected/held)
-base-advance re-read (SKILL.md step 3, last sentence): not exercised here; it is an instruction, the replay uses a fixed base_sha.
+base re-read itself (SKILL.md step 1 at the fresh base) is a model step; V11 shows the mechanical predicate that sends the row back to it.

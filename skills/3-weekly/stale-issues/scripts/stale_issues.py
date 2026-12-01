@@ -48,7 +48,7 @@ def main():
     root = a.repo_root
     info = json.loads(run(["gh", "repo", "view", *([a.repo] if a.repo else []), "--json", "nameWithOwner,defaultBranchRef,url"], cwd=root))
     slug, base, host = info["nameWithOwner"], a.base or info["defaultBranchRef"]["name"], urlparse(info["url"]).hostname.lower()
-    if host != "github.com":  # later gh calls use -R OWNER/NAME on the CLI's default host; only github.com is supported
+    if host != "github.com":  # only github.com is supported; after this every gh call carries the host-qualified selector (sel)
         die(2, f"{slug} resolved on {host}: only github.com repos are supported")
     sel = f"{host}/{slug}"  # host-qualified selector: every later gh call and the JSON carry it
     m = re.match(r"^(?:[a-z+]+://)?(?:[^@/]+@)?([^/:]+)[:/]([^/]+/[^/]+?)(?:\.git)?/?$", run(["git", "-C", root, "remote", "get-url", "origin"]).strip())

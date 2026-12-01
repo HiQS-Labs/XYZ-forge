@@ -21,27 +21,29 @@ EOF
 fresh() { PATH="$RAW/bin:$PATH" python3 -I "$S" --repo BinoidCBD/LTVera-Pandas --repo-root "$LT" --base development --only 1299 2>/dev/null; }
 decide() { # name reviewed_content_sha reviewed_evidence_json -> pre-close verdict from a fresh --only run
   local out rc; out=$(fresh); rc=$?
-  python3 -I - "$1" "$2" "$3" "$rc" "$out" "$CITE" <<'EOF'
+  python3 -I - "$1" "$2" "$3" "$rc" "$out" "$CITE" "${4-$BASE}" <<'EOF'
 import json,sys
-name,rsha,rev,rc,out,cite=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),sys.argv[5],sys.argv[6]
+name,rsha,rev,rc,out,cite,rbase=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),sys.argv[5],sys.argv[6],sys.argv[7]
 if rc: print(f"{name}: rc={rc} -> NO CLOSE (fresh run failed)"); sys.exit()
 d=json.loads(out); r=next((r for r in d["issues"] if r["number"]==1299),None)
 if r is None: print(f"{name}: skipped={d['skipped']} -> NO CLOSE (missing or not open)")
 elif r["bucket"] not in ("T1","T2"): print(f"{name}: bucket={r['bucket']} open_pr={r['open_pr']} -> NO CLOSE (protected/held)")
 elif rsha and r["content_sha"]!=rsha: print(f"{name}: content_sha changed -> NO CLOSE (back to QA)")
 elif rev and json.dumps(r["evidence"])!=rev: print(f"{name}: evidence changed (same content_sha) -> NO CLOSE (back to QA)")
+elif rbase and d["base_sha"]!=rbase: print(f"{name}: base_sha {rbase[:8]} -> {d['base_sha'][:8]} (advance or rollback, row otherwise equal) -> NO CLOSE (acceptance re-read at the fresh base first)")
 else:
     pr=r["evidence"][0]; print(f"{name}: bucket={r['bucket']} reviewed content_sha={r['content_sha']} evidence PR {pr['number']} @ {pr['sha']} -> echo gh issue close 1299 -R {d['repo']} --reason completed --comment '<!-- stale-issues sweep --> PR {pr['number']} ({pr['sha'][:8]}); {cite}'")
 EOF
 }
 mk "Show the status label" $'Show a status label.\n- [x] label is shown'; BODY=$'Show a status label.\n- [x] label is shown'
-J=$(fresh | python3 -I -c 'import json,sys; r=json.load(sys.stdin)["issues"][0]; print(r["content_sha"]); print(json.dumps(r["evidence"]))')
-SHA=$(echo "$J" | sed -n 1p); EV=$(echo "$J" | sed -n 2p); echo "reviewed content_sha=$SHA evidence_entries=$(echo "$EV" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)))')"
+J=$(fresh | python3 -I -c 'import json,sys; d=json.load(sys.stdin); r=d["issues"][0]; print(r["content_sha"]); print(json.dumps(r["evidence"])); print(d["base_sha"])')
+SHA=$(echo "$J" | sed -n 1p); EV=$(echo "$J" | sed -n 2p); BASE=$(echo "$J" | sed -n 3p); echo "reviewed content_sha=$SHA evidence_entries=$(echo "$EV" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)))')"
 decide "V0 positive (OPEN, closing keyword, all ticked, no open PR)" "$SHA" "$EV"
 mk "Show the status label" "$BODY"$'\nLeave this open until rollout.'; decide "V2 leave-open edit after review" "$SHA" "$EV"
 mk "Show the status label" "$BODY" "note from a person"; decide "V2b new comment after review" "$SHA" "$EV"
 mk "Show the status label" "$BODY" "" "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"; decide "V9 evidence changed, content unchanged (merge commit differs)" "$SHA" "$EV"
 mk "Show the status label" "$BODY" "" "$OID" $'Closes #1299\nKeep #1299 open until deploy.'; decide "V9b merged PR body edited after review (same merge commit, same issue content)" "$SHA" "$EV"
+mk "Show the status label" "$BODY"; decide "V11 base moved since review (rollback or advance), PR/issue metadata equal" "$SHA" "$EV" "0000000000000000000000000000000000000000"
 FAKE_URL=https://github.example/BinoidCBD/LTVera-Pandas PATH="$RAW/bin:$PATH" python3 -I "$S" --repo BinoidCBD/LTVera-Pandas --repo-root "$LT" --base development --only 1299 >/dev/null 2>"$RAW/hosterr.txt"; echo "V10 repo resolved on another host: rc=$? $(head -c 120 "$RAW/hosterr.txt") -> NO CLOSE (scan refused)"
 mk "Show the status label" "$BODY"; echo '[{"number":1301,"title":"More label work","body":"Refs #1299","headRefName":"feat/x"}]' > "$FIX/open.json"; decide "V3 HOLD (an open PR now references it by #)" "$SHA" "$EV"
 echo '[{"number":1301,"title":"More label work","body":"Refs https://github.com/BinoidCBD/LTVera-Pandas/issues/1299","headRefName":"feat/x"}]' > "$FIX/open.json"; decide "V3b HOLD (open PR references it by same-repo issue URL)" "$SHA" "$EV"
@@ -53,4 +55,4 @@ PATH="$RAW/bin:$PATH" STALE_ISSUES_OPEN_PR_LIMIT=1 python3 -I "$S" --repo Binoid
 mk "Show the status label" "$BODY"; python3 -I -c 'import json,os; f=os.environ["FIX"]+"/issue.json"; d=json.load(open(f)); d["state"]="CLOSED"; json.dump(d,open(f,"w"))'; decide "V6 skipped (closed meanwhile)" "$SHA" "$EV"
 mk "Show the status label" "$BODY" $'<!-- stale-issues sweep -->\nclosed by a previous sweep'; decide "V7 swept (marker present, reopened issue)" "" ""
 mk "Monday Merge Sequence" $'- [x] PR 1300 landed\n- [x] verify'; decide "V8 merge-sequence title, all ticked, PR landed" "" ""
-echo "base-advance re-read (SKILL.md step 3, last sentence): not exercised here; it is an instruction, the replay uses a fixed base_sha."
+echo "base re-read itself (SKILL.md step 1 at the fresh base) is a model step; V11 shows the mechanical predicate that sends the row back to it."

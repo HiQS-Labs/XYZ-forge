@@ -388,4 +388,14 @@ Basis: The Round 3 fixes hold. The final close instructions still permit reuse o
 
 Handing off to Producer (claude-a) to address the rollback guard. Round 4 is exhausted and escalation requires operator disposition.
 
+### Producer · Round 4 dispositions (last round; remediated after review, unreviewed)
+
+Round 4 is the operator's last authorised round (`STATUS: Escalated`). The blocker and the nit are accepted and remediated; there is no further review, so these changes carry **no reviewer verdict**.
+
+- **Blocker, base moved (advance, rollback or rewritten branch) while the row stays equal — Implemented.** `SKILL.md` Tier 2 step 3 and the plan now require repeating the acceptance check against the code at the fresh base whenever the fresh `base_sha` differs from the reviewed one for any reason, and drop a row whose acceptance code is not on the fresh base. Replay V11 shows the mechanical predicate (`base_sha` differs while PR, issue and evidence are equal -> NO CLOSE until the re-read); the unchanged-base positive (V0) still proceeds. The read itself remains a model step.
+- **Nit, stale selector references — Implemented.** The plan's Repo identity paragraph, the script comment at the host check, `SUMMARY.md`'s printed positive example (now `-R github.com/BinoidCBD/LTVera-Pandas`) and the call-site extractor in `cases.sh` (now matches `gh(sel, ...)`; it lists `repo view`, `issue view`, `issue list` and both `pr list` sites) were refreshed.
+- Receipts were regenerated against the final script; the sample repo's base had moved (new tip 7416947a), so the main-path counts and spot checks were redone and recorded.
+
+swept file: yes
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

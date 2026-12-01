@@ -16,7 +16,7 @@ doc_type: feature
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved at round 4. Skill, script, index row and manual smoke built. **Final Codex QA FAIL x3 (cap), STATUS Escalated**; all findings fixed, the round-3 fixes are not re-reviewed | Operator authorises one more final-QA round, then qualification gate and PR |
+| Plan QA Approved at round 4. Skill, script, index row and manual smoke built. **Final Codex QA FAIL in all four rounds (round 4 operator-authorised, last)**; every finding fixed, the round-3 and round-4 fixes are unreviewed. Draft PR opened, not approved | Operator review of the draft PR; decide whether to accept it unreviewed or authorise another review |
 
 ## History: plan QA escalated at the round cap (resolved)
 
@@ -106,13 +106,13 @@ one by one with `gh issue reopen N -R OWNER/REPO`; each close comment carries th
 `python3 -I "$SI" … > temp/stale-issues/candidates.json` (stdout is the JSON; a counts line goes to stderr).
 
 **Repo identity.** One slug is resolved once: `--repo OWNER/NAME`, else `gh repo view` of
-`--repo-root` (default cwd). Every `gh` read passes `-R <slug>`, and the output records it. Before the
+`--repo-root` (default cwd). Every `gh` read passes the host-qualified selector `-R github.com/<slug>`, and the output records it as `repo`. Before the
 script reads local commits it parses `git -C <repo-root> remote get-url origin` (HTTPS, SCP and ssh://
 forms) to `host` and `owner/name`; a mismatch with the resolved repo's host (from `gh repo view`) or slug
 exits 2 ("checkout is not <host>/<slug>"), so neither a Forge checkout nor a same-named repo on another
 host can supply commit evidence. Only github.com repos are supported: a repo resolved on another host exits 2
-(every later `gh` call uses `-R OWNER/NAME` on the CLI's default host, so a mixed-host context cannot be
-trusted). (Added after final QA rounds 1 and 2: the first build compared the slug only.) The base defaults to the repo's default branch (`gh repo view`) and is
+(after the checks, every `gh` read, and the JSON `repo` that Tier 1/2 reuse for every `gh` write, carry the
+host-qualified selector `github.com/OWNER/NAME`, so no command depends on the CLI's default host). (Added after final QA rounds 1 and 2: the first build compared the slug only.) The base defaults to the repo's default branch (`gh repo view`) and is
 used for the merged-PR query and `git log origin/<base>`.
 
 **Pulls.** Open issues (`number,title,body,labels,comments`, limit N, default 75; `--only N,M` fetches
@@ -189,7 +189,9 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
      fresh bucket is `T1` or `T2` (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`) with the same
      evidence and the same `content_sha` as reviewed. A missing or skipped (non-OPEN) row is dropped. A
      changed bucket, evidence or `content_sha` (any edit to the issue or a new comment) goes back through
-     step 1. If `base_sha` advanced, re-read each cited file:line at the new base first.
+     step 1. If the fresh `base_sha` differs from the reviewed one for any reason (a newer tip, a rollback or a
+     rewritten branch), repeat the acceptance check against the code at the fresh base before closing (final QA round 4:
+     the earlier wording covered only an advance); a row whose acceptance code is not on the fresh base is dropped.
   4. `gh issue close N -R <repo> --reason completed --comment <evidence>` for high or medium confidence
      only. The comment starts with `<!-- stale-issues sweep -->` and gives the PR or commit, SHA and
      file:line on the base branch.
@@ -280,17 +282,16 @@ repo; trend unknown. No override score.
 - Smoke: `TESTS-RESULTS/2026-11-30+GH-1738/` (`SUMMARY.md`, `smoke-output.txt`, `replay-output.txt`, `provenance.jsonl`, plus the recorded `cases.sh`, `replay.sh` and the throwaway `fake-gh`). PASS.
 - Follow-ups for the PR (out of scope here): none of the PR templates or other skills' `Closes`/`Refs` wording changed. A later version could add a tracker class with an explicit-subject rule, and a rerun skip list if re-judging unmarked KEEPs proves costly.
 
-## Blocked: final QA escalated at the round cap
+## Final QA status: FAIL x4, unreviewed fixes (draft PR)
 
 Final QA (`relay-system/2026-11-30/gh1738-final-qa.md`): round 1 FAIL (3 blockers: re-check bound to cwd and
 default base, open-PR issue URL bypassing HOLD, origin identity by owner/name only), round 2 FAIL (2 blockers:
 edited PR body not part of the evidence comparison, host dropped from reads and writes), round 3 FAIL
-(2 blockers: evidence kept only the first ten PRs, so an edited closing PR was invisible; the host-qualified
-selector was not carried into the commands). Each was reproduced by the reviewer from the code, accepted and
-fixed (code, SKILL.md, receipts). The cap of 3 is spent, so the final revision has no Approved verdict and
-no PR was opened. Next action: the operator authorises a further final-QA round on the current head (as was
-done for plan QA round 4); on Approved, run the classified qualification gate in a disposable clone, push and
-open the ready PR.
+(2 blockers: evidence kept only the first ten PRs; the host-qualified selector not carried into the commands),
+round 4 FAIL (operator-authorised last round: one blocker, a changed base SHA incl. a rollback must force an
+acceptance re-read at the fresh base, plus a nit on stale selector wording). Each finding was reproduced by the
+reviewer from the code, accepted and fixed (code, SKILL.md, receipts). **The round-3 and round-4 fixes were not
+re-reviewed**; no round 5 was authorised. The PR is therefore a draft and is not approved or ready.
 
 ## Lessons Learned (For Future Agents)
 

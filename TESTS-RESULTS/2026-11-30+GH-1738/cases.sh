@@ -7,6 +7,7 @@ S="$PWD/skills/3-weekly/stale-issues/scripts/stale_issues.py"
 LT="${LT:?set LT to a checkout whose origin is the sample repo}"
 R=BinoidCBD/LTVera-Pandas
 RAW="${RAW:?set RAW to a scratch dir outside the repo}"
+mkdir -p "$RAW"
 san() { python3 -I -c '
 import json,sys
 d=json.load(open(sys.argv[1]))
@@ -43,6 +44,6 @@ echo "# receipt: the script has no gh write verb"
 python3 -I -c '
 import re,sys
 t=open(sys.argv[1]).read()
-calls=re.findall(r"gh\(slug, ([^)]*)\)|\[\"gh\", ([^\]]*)\]",t)
+calls=re.findall(r"gh\((?:slug|sel), (\"[a-z]+\", \"[a-z]+\")|\[\"gh\", (\"[a-z]+\", \"[a-z]+\")",t)
 print("  gh calls:", [c[0] or c[1] for c in calls])
 print("  write verbs present:", bool(re.search(r"\"(close|comment|edit|create|reopen|delete|merge)\"", t)))' "$S"
