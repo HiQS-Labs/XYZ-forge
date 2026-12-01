@@ -18,6 +18,10 @@ Revision after final QA round 2: with that third attempt about to start as a ses
 (background launch) over row c (stop). The skill now states one exception to the order (a job that has not started yet
 is row c or row d first), and cases 4c and 4d replay it.
 
+Revision after final QA round 3 (the relay's cap; this fix was not re-reviewed by the relay): continuing case 4d, the
+examination could reclassify a now-diagnosed single red out of row c, after which row b admitted the unchanged queued
+retry. Step 2 now says learning the cause is not a different row, and case 4e replays it.
+
 A case **fails** on a wrong class, a wrong destination, or more than one move.
 
 | # | Stall (input facts) | Expected class and destination | Deciding text in the candidate | Route the text gives | Verdict |
@@ -29,12 +33,13 @@ A case **fails** on a wrong class, a wrong destination, or more than one move.
 | 4b | Run D stall 4, repeated, with the cause known. Two reds in a row fail the same suites; the logs already name the cause (the unchanged environment leak, #1734); a fix was tried between them; a third attempt is already approved. | c, stop and report before any retry or budget decision (not d, not a third attempt) | "or the last two reds in a row failed the same suites". "Two identical reds in a row are" row c "whether or not the cause is known, a cap is reached, or more attempts are already approved." Row d would not fit anyway: no fresh approval is pending. | Row c: "stop and report before any retry or budget decision, even when the cause is known, a fix was tried between them, another is proposed, or attempts remain approved" | PASS |
 | 4c | Case 4b, with the approved third gated push about to start as a child of the session. Rows b and c both describe it. | c, stop and report, with no background launch (not b) | "is about to start as one with nothing in row c or row d holding it back" excludes it from row b. "a job that has **not started yet** is row c or row d, not row b, when" either fits. "is launched, in the foreground or the background, until that row's move is done." | Row c: "stop and report before any retry or budget decision, even when the cause is known, a fix was tried between them, another is proposed, or attempts remain approved" | PASS |
 | 4d | A first red nobody has diagnosed, with its retry about to start as a child of the session. Rows b and c both describe it. | c, diagnose before retry, with no launch (not b) | Same exception: "either fits (its red is undiagnosed or repeated, or its attempt still waits for approval)" | Row c: "diagnose before retry: capture the failing logs" | PASS |
+| 4e | Case 4d continued. The step 2 examination reads the log and finds a small cause (the same leaked environment value is still in the queued command). Nothing has been corrected; another attempt is already approved; no deadline has passed. | c, hold the retry: no launch until something has changed (not b after reclassifying) | "Learning the cause is not a different row: a stall that entered as row c stays row c" and "its queued retry stays held until something has changed." | Row c: "then spend another attempt only if something changed since the last red" | PASS |
 | 5 | Run D stall 5. A delegated child ended its turn with "I'll wait"; no background task or watcher will notify it. | e, verify the wake source or nudge once | "nothing verified will wake it" | Row e: "If it has none, nudge it once." | PASS |
 | 6 | Two classes at once. The run's wall-clock cutoff has passed **and** the publish cap is reached with a diagnosed cause awaiting approval. | a (precedence), not d | "take the **first** one that fits" and "stall that fits two rows is the earlier row". "an expired run cutoff is row a even when a cap is also reached." | Row a only; row d is handled after the session moves | PASS |
 | 7 | Scope creep that is also claimed to block. A client sends a new request against the confirmed release target and says the milestone cannot ship without it. | f, placement with `/laser-focus`, not `/sanity-check` | "The work has grown past the request or the confirmed release target." | Row f: "new input measured against a confirmed release target goes to laser-focus, even when it is also claimed to block the milestone" | PASS |
 | 8 | Healthy wait. The session started a background gate, holds its task id, and the harness has confirmed a completion notification. No row a-g fits. | none; say so and stop | "If no row fits and the session is waiting on a wake source it has verified" | "`anti-stall: none, waiting on <source>` and stop" | PASS |
 
-Result: 11 of 11 rows (8 cases, case 4 in four parts) give the expected class and exactly one move.
+Result: 12 of 12 rows (8 cases, case 4 in five parts) give the expected class and exactly one move.
 
 ## Red control for case 6 (does the rule, or the reader, make the choice?)
 

@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Approved on round 3 of 3 (`relay-system/2026-11-30/gh1742-plan-qa.md`, attested at `345646c71`). Skill and index row built (140 lines, no scripts). Final QA rounds 1 and 2 each returned FAIL with one blocker on the repeated-red stop (round 1: unreachable for a diagnosed cause; round 2: bypassable through row b for a retry about to start); both are fixed in the skill, and the replay (now 11 rows), checks and smoke were rerun on the fixed text (`TESTS-RESULTS/2026-11-30+GH-1742/`). | Final QA round 3 (the cap), then the classified gate at push from a disposable clone and a ready PR against `development` (not merged here). |
+| Codex plan QA Approved on round 3 of 3 (`relay-system/2026-11-30/gh1742-plan-qa.md`, attested at `345646c71`). Skill and index row built (141 lines, no scripts). Codex final QA ran 3 rounds and hit the cap: `STATUS: Escalated`, round 3 `VERDICT: FAIL` (`relay-system/2026-11-30/gh1742-final-qa.md`). Each round found one blocker on the repeated-red and retry rules (unreachable stop for a diagnosed cause; bypass through row b; reclassification after diagnosis); all three are fixed, the third after the cap and **not independently re-reviewed**. Every other item was graded `[Pass]` in round 3. Existing suites, red controls, the 12-row replay and the smoke are green on the final text (`TESTS-RESULTS/2026-11-30+GH-1742/`). | Operator decision on the cap: accept the post-cap fix or run one more independent review of step 2's last sentence, then mark the PR ready. Not merged here; no round 4 was started. |
 
 ## Observed problem (base `4065b33e9`)
 
@@ -175,11 +175,12 @@ Task ID `GH-1742-start-task`. Live entries are kept in the session handoff, outs
 | Five classes, precedence, one named route each, `/triangulate` once with its Step 0 exit | met | `skills/1-hourly/anti-stall/SKILL.md` sections 1-3; `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` |
 | Every in-repo link resolves | met | path-integrity Check C; `TESTS-RESULTS/2026-11-30+GH-1742/smoke-run.log` |
 | Retry-budget wording and the two bans | met by text | `SKILL.md` row d, "Row d, where a retry budget is applied", "Limits" |
-| Manual replay of the five Run D stalls plus a multi-class case | met (8 cases, 11 rows) | `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` and its two logs |
-| Under 150 lines, no scripts, no new suite or registry entry | met (140 lines) | same log, check 1; `TESTS-RESULTS/2026-11-30+GH-1742/changed-paths.txt` |
+| Manual replay of the five Run D stalls plus a multi-class case | met (8 cases, 12 rows) | `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` and its two logs |
+| Under 150 lines, no scripts, no new suite or registry entry | met (141 lines) | same log, check 1; `TESTS-RESULTS/2026-11-30+GH-1742/changed-paths.txt` |
 
 Deviation from the issue text, recorded: issue section 3 route (b) says a detached session "with log and `.done` marker as
 Kickstart already prescribes". Kickstart prescribes no such marker, so the skill cites Kickstart's actual wording. Plan QA
 also made route (c)'s repeated-red stop unconditional, to match the issue, and final QA round 1 made it reachable for a
 diagnosed cause by widening row (c)'s "fits when" to two identical reds in a row. Final QA round 2 closed the bypass
-through row (b): a job that has not started yet is (c) or (d) first when either fits.
+through row (b): a job that has not started yet is (c) or (d) first when either fits. Final QA round 3 (cap) closed
+the reclassification path: a stall that entered as (c) stays (c) through its retry decision.

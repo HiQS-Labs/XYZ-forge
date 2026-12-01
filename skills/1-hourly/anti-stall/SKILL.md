@@ -67,7 +67,8 @@ straight to routing.
 For a red result (row c), capture the failing log first: it is the evidence the examination runs
 on. The examination may change two things only: the class, if the evidence shows a different row
 (reclassify once, then route), and, inside row c, whether the cause is small and known or large
-or unclear.
+or unclear. Learning the cause is not a different row: a stall that entered as row c stays row c
+through its retry decision, and its queued retry stays held until something has changed.
 
 ## 3. Route to exactly one move
 
