@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -229,5 +229,48 @@ Both findings accepted (the reviewer's second block is headed "Round 1" but is c
 |---|---|---|---|
 | 1 | [Should] Retain the two-PR readback with provenance, in execution order | Implemented. The ordered list now follows Steps 7 to 9: manual check and red control (2), #1745 baseline captured before the first push (3), smoke (4), committed `pr-body.md` + `provenance.jsonl` then final QA (5), qualification and push from a disposable clone (6), then a post-publication `pr-readback.md` receipt with a `provenance.jsonl` line, committed and pushed as an evidence-only update classified by its actual diff (7). It records PR number, base, head SHA, matched issue-map lines, a full-body scan for unintended closing keywords and any generated additions. | Ordered list steps 1-7 |
 | 2 | [Nit] Describe #1745 accurately; inspect the full emitted body | Implemented. #1745 is described as an open PR whose body labels itself an unapproved draft with `Refs #1738 (not Closes ...)`; its baseline capture notes the generated additions; step 7 scans the full body of the new PR and reports any additions. | Steps 3 and 7 |
+
+### Reviewer · Round 1
+
+swept file: yes
+
+This is cycle 3 of 3. Paraphrase input: `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md` only.
+
+**What this proposes**
+
+Add two sentences to Step 9 so the PR author chooses a keyword separately for each mapped issue. Either an Approved whole-issue assertion or a nonempty, fully checked Acceptance checklist qualifies. The plan checks four examples against the instruction, then retains the published body readback and a historical partial PR as evidence.
+
+**How the existing system works, per this document**
+
+Step 9 asks for issue mapping and verification evidence and leaves the keyword choice open. Jog removes Marathon's opt-in closing flag, while Express uses the closing form. GitHub acts on the PR-body keyword at default-branch merge.
+
+**What it's not**
+
+The Non-goals and Preflight bet put direct issue closure, changes to the merge step, and automated PR-body checks outside this task.
+
+**Source-backed assessment**
+
+- [Pass] The round-2 evidence finding is closed. The plan places the nonempty baseline, manual cases and smoke before final QA and qualification, then retains the observed PR body and provenance in the same PR (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:87-118`). This follows `AGENTS.md:118-124,166-171` and `skills/1-hourly/start-task/SKILL.md:339-345,381-404,442-444`. Keep the first readback SHA in the receipt and verify the final live head and required checks after the evidence-only push under Step 9. `utils/ci-route.sh:63-66,309-318,452-477` maps evidence paths to the docs route when the diff supports it.
+- [Pass] The round-2 #1745 finding is closed. Read-only `github_fetch_pr(repo_full_name="HiQS-Labs/XYZ-forge", pr_number=1745)` succeeded and returned `state=open, draft=false, merged=false, base=development`, the authored reference-and-reason excerpt ``Refs #1738 (not `Closes`: this is a draft with unreviewed fixes).``, and a generated CodeRabbit block. The plan treats it as a before-rule example and checks the complete emitted body of the new PR (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:98-101,110-116`). The proposed PR itself exercises both decisions across #1746 and #1340. A readback witnesses what GitHub received and the target branch. Observing the issue-state transition requires the eventual merge. [PR #1745](https://github.com/HiQS-Labs/XYZ-forge/pull/1745)
+- [Pass] R1–R6 and the operator's fold-in are covered (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:48-52,64-77,139-145`, `gh1746-requirements.md:29-31,35-51`). Step 8 already asks whether each issue is satisfied (`skills/1-hourly/start-task/SKILL.md:358-365,381-386`). An explicit whole-issue assertion in its Approved verdict supplies the first proof, including for #1746, whose frozen body has no Acceptance checklist. A nonempty all-checked checklist supplies the second proof independently. The current Jog dispatch strips the closing flag (`utils/py/jog_run.py:497-523,673,1066`), the Marathon writer uses that flag to choose the keyword (`utils/py/marathon_drive.py:137-143,1209-1211,2751-2755`), and Express writes its keyword in the commit message (`utils/py/express.py:1145-1150`).
+- [Pass] One insertion fits the scope. It uses the identity already preserved across repos (`skills/1-hourly/start-task/SKILL.md:83-105`), and the merge-time keyword is consistent with the closeout rules (`SKILL.md:397-409,429-435`, `skills/2-daily/todo-list/SKILL.md:172-181,192-194`). Read-only `github_get_repo(repository_full_name="HiQS-Labs/XYZ-forge")` returned `default_branch=development`. GitHub documents both issue-reference forms and interprets PR-body closing keywords only on PRs targeting the default branch. The literal probe `rg -n 'Include the problem/result,|validation and relay evidence, dependencies and remaining limitations' skills docs` exited 0 and returned only `skills/1-hourly/start-task/SKILL.md:401-402`. The full-file sweep found no additional pre-existing defect affecting the insertion. [GitHub closing keyword rules](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+- [Pass] Step 2 observes the actual skill text and requires a decision and the supporting instruction for each case (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:92-97`). An unchanged candidate cannot supply the instruction. This is a semantic read-through with an absence control, with published PR bodies providing stronger evidence of use. I repeated the worktree control below. It exited 0, checked a nonempty Step 9 span, and printed zero occurrences. The planned producer check records the exact base revision.
+
+  ```text
+  python3 -c 'from pathlib import Path; s=Path("skills/1-hourly/start-task/SKILL.md").read_text().split("\n9. **Open or update the ready PR and hand off.**",1)[1].split("\n## Task rating policy",1)[0]; assert "dependencies and remaining limitations." in s; print([(p,s.count(p)) for p in ("Closes #","Refs #","leaves #N open")])'
+  [('Closes #', 0), ('Refs #', 0), ('leaves #N open', 0)]
+  ```
+
+- [Pass] The `45/30/50/90` rating reflects the reported manual cleanup, the two known delivered LTVera cases and the small edit, with appeal neutral and trend unknown (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:126-133`, `gh1746-requirements.md:13,27`, `skills/1-hourly/start-task/SKILL.md:517-529`).
+- [Nit] Align the frontmatter's historical Jog parenthesis (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:16`) with the correct current baseline at lines 44–48 by shortening it to “Jog lane keyword policy is out of scope.”
+
+**Candidate Step 9 wording** (derived from R1–R5 and the default-branch condition)
+
+> For each tracked issue in the PR's issue map, use `#N` for the PR's repository or `OWNER/REPO#N` for another repository, and write `Closes <ref>` if the Step 8 Approved review explicitly states that the PR covers the whole issue or the issue has a nonempty `## Acceptance` checklist with every item checked (automatic closure takes effect on merge into the default branch), otherwise write `Refs <ref>` and one line saying what remains and where. Record the form used for every issue in its closeout comment and describe partial delivery as “leaves <ref> open” to avoid negated closing keywords.
+
+Plan review only. Implementation, qualification and post-publication readback remain to be performed by the Producer.
+
+VERDICT: PASS
+Basis: The plan applies both authorized proofs per issue and specifies falsifiable manual checks and retained PR-body evidence in execution order.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
