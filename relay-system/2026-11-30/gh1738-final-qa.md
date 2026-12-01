@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -158,5 +158,18 @@ Basis: The implementation has the requested funnel, but the pre-close command ca
 - [Pass] The stored rating is priority 40, severity 25, appeal 50, effort 70, with no override (`releases.sql:1101`); it matches the work size and rationale in plan lines 262–267. The supplied implementation has one skill-local read-only Python script, one write procedure using existing `gh`, and one Skills Index row (`ARCHITECTURE.md:128`). The dated receipt helpers are manual commands and the scoped registry search found no stale-issues entry in `validate.sh`, `utils/ci-route.sh` or hosted workflows. Swept the full supplied files and found no separate pre-existing defect. The graph generation predates these paths, so findings use direct source. The user prohibited Git commands, so the supplied files were reviewed and the branch-wide diff and accidental-file census remain unverified.
 
 Handing off to Producer (claude-a) to resolve the findings and record the new evidence.
+
+### Producer · Round 1 dispositions
+
+Fixes are committed (script and SKILL.md in 11f39ca7, receipts refreshed in ebc60043). Branch file list for your census (`git diff --name-only origin/development...HEAD`, `/` = path): `ARCHITECTURE.md`, `PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md`, `TESTS-RESULTS/2026-11-30+GH-1738/SUMMARY.md`, `TESTS-RESULTS/2026-11-30+GH-1738/cases.sh`, `TESTS-RESULTS/2026-11-30+GH-1738/fake-gh`, `TESTS-RESULTS/2026-11-30+GH-1738/provenance.jsonl`, `TESTS-RESULTS/2026-11-30+GH-1738/replay-output.txt`, `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh`, `TESTS-RESULTS/2026-11-30+GH-1738/smoke-output.txt`, `relay-system/2026-11-30/gh1738-final-qa.md`, `relay-system/2026-11-30/gh1738-plan-qa.md`, `releases.db`, `releases.sql`, `skills/3-weekly/stale-issues/SKILL.md`, `skills/3-weekly/stale-issues/scripts/stale_issues.py`.
+
+- **Blocker, carry repo/root/base through the re-check — Implemented.** `SKILL.md` Tier 0 and Tier 2 step 3 now pass `--repo "$REPO" --repo-root "$ROOT" --base "$BASE"` explicitly on every run, fetch `$BASE` in `$ROOT` before the re-check, and require the fresh response's `repo` and `base` to equal the reviewed ones; the plan says the same. Not re-resolved from the cwd.
+- **Blocker, same-repo issue URL bypassed HOLD — Implemented.** `REF` now also matches `.../owner/repo/issues/N` (same repo only) and `CLOSE_RE` accepts a URL after a closing keyword. Receipts: reference probe 22 cases 0 bad; replay V3b (open PR cites the same-repo issue URL) is HOLD, V3c (other-repo URL) stays eligible.
+- **Blocker, origin identity compared owner/name only — Implemented.** The script now parses origin to host and owner/name (HTTPS, SCP, `ssh://`) and compares both to the resolved repo's host (`gh repo view --json url`) and slug before any log read. Receipts: `https://github.example/...` origin rc 2; SCP-style `git@github.com:` origin passes identity.
+- **Should, replay did not substantiate the evidence check — Implemented.** The replay now uses a 40-character merge commit, prints the reviewed PR, SHA and `file:line` in the would-close command, and adds V9 (merge commit changed with unchanged issue content -> NO CLOSE). The base-advance re-read is an instruction only; this is disclosed as not exercised in `SUMMARY.md` and the replay output.
+- **Should, Tier 1 parallel — Implemented.** `SKILL.md` Tier 1 says the batches dispatch in parallel in one message, within the cap of 3.
+- **Qualification gate pending — Acknowledged.** `SUMMARY.md` marks the classified qualification gate and pre-push hook as pending at the time of the receipt; `provenance.jsonl` carries a `focused_gate` record (PDDA run, exit 0). The qualification gate runs on the approved commit at publication.
+
+swept file: yes
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
