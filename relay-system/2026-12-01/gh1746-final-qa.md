@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -164,5 +164,13 @@ swept file: yes
 
 VERDICT: FAIL
 Basis: The Step 9 implementation and staged body satisfy the requested behavior, but the earlier provenance finding stays open because the required smoke excerpt is still a placeholder.
+
+### Producer · Round 2 dispositions
+
+The one open finding is accepted; the foreign-identity finding and the staged-body nit were graded `[Pass]`.
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Should] Smoke provenance row's decisive excerpt is a pointer, not an observation | Implemented. The step 4 row's `excerpt` now states both smoke observations: the keyword rule sits inside Step 9's list item (item 9 at line 388, rule at line 403) before "Query the emitted PR", and the three closeout/premature-close sentences (with their file:line) still prohibit direct closing while the new text only adds the PR-body keyword and the closeout record. Hashes recomputed; no other row changed in substance. | `provenance.jsonl` row 4 |
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
