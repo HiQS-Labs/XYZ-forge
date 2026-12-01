@@ -295,6 +295,56 @@ Report the capability delivered, actual PR/queue state, verification, repairs an
 assistance, remaining gaps and one next recommended action. A prepared plan, open PR,
 healthy process or elapsed window is not completion of the work itself.
 
+### Run closeout checkout retirement (GH-1729)
+
+On a verified completion, before reporting, audit every checkout this run created. This is a
+closeout audit of recorded paths, not a clone sweep: the Jog execution clone, any publication or
+checkpoint clone, and a run-scoped landing clone only when this run created it and it is not pinned
+as the operator's active primary. Never the operator's primary, a peer session's clone or an
+unrecorded path. A held, blocked or unsafe-stopped run retires nothing; its resumable state needs the clones.
+Run the audit once. Standalone, that is at this skill's terminal boundary. When Kickstart owns the run,
+Kickstart invokes it once, after its KS-13 gate and just before its completion event; do not run it at a
+child's own closeout, because the pinned landing clone must stay usable until KS-13 passes.
+
+- **Route.** Preview, then `--execute`, through `merge_cleanup.py` under
+  [`WORKTREE-SAFETY.md` §7](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md):
+  current directory outside every retiring clone, no live process or Jog lock/run on it, a clean tree and
+  every ref proven published or landed. Full clones go only to recoverable Trash; never `rm -rf` or a force
+  flag. A clone whose owning PR the driver accepts uses
+  `--primary <pinned landing clone> --retire-published-pr <N> --checkout <exact path>`, adding
+  `--integration-branch <branch>` when the target's integration branch is not `development`. The driver
+  accepts only a non-draft, same-origin, non-cross-repository PR, OPEN or MERGED, that targets the integration
+  branch and whose head branch can be fetched at its exact live head, and it refuses the primary itself. A
+  driver safety refusal is binding: never retry it by hand. Missing PR provenance is not a safety refusal, but
+  it needs affirmative evidence before the manual route: a checkpoint clone has no PR, or a MERGED PR's head
+  branch is shown gone by `git ls-remote --exit-code origin refs/heads/<head branch>` exiting 2 (no such ref)
+  with the PR's merge commit on freshly fetched `origin/development`. A fetch or query failure, timeout, SHA
+  mismatch, or a branch that exists at another SHA is not absence: preserve it and name the retry action.
+  A checkout that qualifies, and the landing clone itself, take the independent verified-Trash path in
+  [start-task Step 9](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md),
+  and a checkpoint clone qualifies only when `git ls-remote origin refs/heads/<its branch>` equals its HEAD
+  and every other ref and HEAD passes that path's proof. The publication clone has no PR either, because Jog
+  pushes its wake checkpoint straight to `development`: it qualifies only when its HEAD and every local ref are
+  ancestors of freshly fetched `origin/development`, with the same §7 checks; a local-only ref, a live
+  session or a failed remote query preserves it with the reason. Retire the landing clone last, and only when no
+  pending batch/QA record or hold still needs its `.tick/` state.
+- **Superseded `jog-preserved-*` retry refs.** Jog's execution-clone alignment (`_jog_align_target`)
+  renames a diverged local `development` to `jog-preserved-development-<sha>`, and cleanup then reports
+  `PRESERVE_UNPUSHED` when the scanner cannot prove its commits landed (a squash merge, for one). In a
+  run-owned execution clone, delete such a ref only when all hold: no Jog lock or run owns the clone; the ref
+  is not checked out in any worktree of the clone (`git worktree list --porcelain`); every PR its work belongs
+  to reads MERGED live with its merge on freshly fetched `origin/development` and its post-merge reconciliation
+  recorded complete (the run's existing `merge_cleanup.py --reconcile-pr` result; pending or unknown
+  preserves); and the ref's tip is an ancestor (`git merge-base --is-ancestor`) of that fetched `origin/development` or of that MERGED PR's fetched
+  head (`git fetch origin refs/pull/<N>/head`). Patch-equivalence (`git cherry`) or similar content is not
+  proof; the scanner rejects it, and a whitespace-only difference must preserve. Delete exactly that ref by
+  compare-and-delete (`git update-ref -d refs/heads/<ref> <verified-sha>`, never `git branch -D`), then repeat
+  the preview. On any mismatch, failed query or doubt, preserve it, naming ref, SHA, reason and next action,
+  as also when an owning PR is open or unlanded. Touch no other ref, stash or file.
+- **Report.** Put `Checkouts retired: <paths and deleted refs>` and `Checkouts preserved: <path> (<exact reason +
+  next action>)` for every audited checkout in the completion report and each tracked issue's closeout comment;
+  write `NONE_CREATED` when the run made none. A preserved checkout does not fail completion; a missing audit does.
+
 ## Source and maintenance
 
 The canonical source is `skills/2-daily/flywheel/SKILL.md` in XYZ Forge, indexed from

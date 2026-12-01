@@ -434,6 +434,18 @@ Every state transition leaves durable, verifiable evidence.
   final verified `origin/development` head (when landings occurred), and independent review verdicts.
 - **Action:** Child returns completion event with summary. Parent inspects results, records
   completion, and presents the deliverable to the operator.
+- **Run Closeout Checkout Retirement (GH-1729):** After the KS-13 gate passes and before the completion
+  event, the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
+  pinned `LANDING_CLONE` when this run created it solely for itself (never an operator-pinned primary, a peer
+  clone or an unrecorded path). It follows the
+  [flywheel run closeout contract](../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
+  which owns the retirement route, the `jog-preserved-*` retry-ref disposition and the report. Kickstart adds:
+  every `merge_cleanup.py` call keeps `--primary <LANDING_CLONE>` (KS-09) and `--execute` runs in the
+  background (KS-07); the landing clone cannot retire itself that way, so it takes the verified-Trash path
+  from outside it, only after the final reconcile and when no batch record, hold or `.tick/merge-cleanup/`
+  attempt record is still needed. Put the `Checkouts retired:` / `Checkouts preserved:` lines in the
+  completion event. Preservation does not downgrade Normal Completion; an unaudited run does. Transitions 2
+  and 3 retire nothing.
 
 ### Transition 2: Task-Local Hold
 - **Condition:** An individual task hits a blocker, missing product decision, or local failure.
@@ -559,6 +571,8 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 | Publication clone | `jog run --checkpoint-root`; pushes the wake checkpoint ledger | not the run or exec clone; on `development`; clean; gate installed | JR:2525-2529, 2575-2580, 1187-1204, 2825-2834; JS:311-322 |
 | Checkpoint clone | `run_record.py checkpoint --clone`; pushes the redacted run record to its own branch | clean; branch is not `development`, `main` or `master` | RR:49, 706-714 |
 
+- **Retirement.** At Normal Completion these clones are audited and retired under Transition 1
+  (Run Closeout Checkout Retirement, GH-1729); until then they stay, because resume needs them.
 - **Primary pin, clone-local.** Pin the run clone once, from inside it, with a clone-local setting (no `--global`; the
   pin lookup reads local or global config):
   `key="$(PYTHONPATH=utils/py python3 -c 'from harness_paths import primary_config_key; print(primary_config_key("."))')"; git config "$key" "$PWD"`
@@ -645,7 +659,7 @@ it will push, in ONE shell command:
    `git -C <checkpoint clone> ls-remote origin refs/heads/<branch>`. Otherwise `--outcome failed`; the consumed count stays
    (GR:347-349, 370-375). A resumed clone with an unrelated untracked file makes the command exit 1 (RR:558-560, 795-797)
    while an older SHA on the remote still matches, so the exit status and `head_sha` are both required, never a SHA match alone.
-5. `unset XYZ_ATTEMPT_CONTEXT` before any unrelated administrative work (`skills/1-hourly/start-task/SKILL.md:279-292`).
+5. `unset XYZ_ATTEMPT_CONTEXT` before any unrelated administrative work (`skills/1-hourly/start-task/SKILL.md:283-296`).
 
 ### Step 6. Landing authority (pin, approval, sweep)
 
