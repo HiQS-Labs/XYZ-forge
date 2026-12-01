@@ -23,16 +23,17 @@ In the 2026-11-30 sweep of 75 issues in a sample repo, the script alone settled 
 `$SI` is this skill's `scripts/stale_issues.py`. Pick the repo (`$REPO`, OWNER/NAME), a checkout of it
 (`$ROOT`) and the base branch (`$BASE`) once, and pass all three explicitly to every Tier 0 run, the
 pre-close re-check included: omitted values are re-resolved from the cwd and the repo default, which can
-differ between runs. The script refuses a checkout whose `origin` host and owner/name are not the repo's
-(exit 2), so commit evidence can never come from the wrong repo.
+differ between runs. The script supports github.com repos only and refuses any other host (exit 2). It
+also refuses a checkout whose `origin` host and owner/name are not the repo's (exit 2), so commit
+evidence can never come from the wrong repo.
 
 ## Tier 0: script (no model, seconds)
 
 ```bash
-git -C "$ROOT" fetch origin "$BASE"     # one-time; the script never fetches. Output records base_sha.
 mkdir -p temp/stale-issues
+git -C "$ROOT" fetch origin "$BASE" &&     # the script never fetches; a failed fetch stops the run
 python3 -I "$SI" --repo "$REPO" --repo-root "$ROOT" --base "$BASE" --limit 75 \
-  > temp/stale-issues/candidates.json     # counts line goes to stderr
+  > temp/stale-issues/candidates.json     # counts line goes to stderr; output records base_sha
 ```
 
 Read-only. Exit 0 ok, 1 a `gh`/`git` read failed or returned nothing, 2 wrong checkout, 3 the open-PR
@@ -50,7 +51,8 @@ Buckets, first match wins:
 | `T2` | mentioned by a merged PR (title, body, branch) or a commit subject | Tier 1, then Tier 2 |
 | `NONE` | no evidence | report only |
 
-Every row carries `evidence` (`{kind: pr, number, sha}` with the merge commit, or `{kind: commit, sha}`)
+Every row carries `evidence` (`{kind: pr, number, sha, body_sha}` with the merge commit and a hash of the
+PR's title and body, or `{kind: commit, sha}`)
 and `content_sha` (title, body and non-marker comments hashed).
 
 ## Tier 1: Haiku (only `T2` rows)
@@ -79,13 +81,15 @@ Merged is enough; deployed is not required. A merged mention alone proves nothin
    `content_sha`, the reviewed `base_sha` and the cited file:line.
 2. A commit-only row closes only if the commit is on the base branch (`git merge-base --is-ancestor <sha>
    origin/<base>`) and `git show` shows the change; otherwise report only.
-3. Fail-closed pre-close re-check. Fetch `$BASE` again in `$ROOT`, then run
+3. Fail-closed pre-close re-check. Fetch `$BASE` again in `$ROOT` (`git -C "$ROOT" fetch origin "$BASE"`
+   must exit 0, else stop: no closes), then run
    `python3 -I "$SI" --repo "$REPO" --repo-root "$ROOT" --base "$BASE" --only N,M,...` on the close set
    (the same three values as Tier 0). Close a number only if that run exited 0, its `repo` and `base`
    equal the reviewed ones, it returned a fresh row for the number, the row's bucket is `T1` or `T2`
    (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`), and its evidence and `content_sha` match what you
-   reviewed. A missing or skipped (no longer open) row is dropped. A changed bucket, evidence or
-   `content_sha` (an edit to the issue or a new comment) goes back through step 1. If `base_sha`
+   reviewed. A missing or skipped (no longer open) row is dropped. A changed bucket, evidence (a different
+   merge commit, or an edited PR title or body, which changes `body_sha`) or `content_sha` (an edit to
+   the issue or a new comment) goes back through step 1. If `base_sha`
    advanced, re-read each cited file:line at the new base first.
 4. Close at high or medium confidence only:
    `gh issue close N -R <repo> --reason completed --comment "<body>"`, where the body starts with the

@@ -9,12 +9,12 @@ LT="${LT:?set LT to a checkout whose origin is the sample repo}"; : "${RAW:?}"; 
 cp "$D/fake-gh" "$RAW/bin/gh"; chmod +x "$RAW/bin/gh"; export FIX
 OID=7d0ecc9c54b15139a1504f5b5c50fe970dcc078f          # synthetic 40-char merge commit for PR 1300
 CITE="app/campaigns/status_label.py:47"               # base-branch line read by hand (SUMMARY.md)
-mk() { # title body [comment] [merge-oid] -> issue.json (OPEN), merged.json (PR 1300 "Closes #1299"), open.json (none)
-  python3 -I - "$1" "$2" "${3:-}" "${4:-$OID}" <<'EOF'
+mk() { # title body [comment] [merge-oid] [pr-body] -> issue.json (OPEN), merged.json (PR 1300 "Closes #1299"), open.json (none)
+  python3 -I - "$1" "$2" "${3:-}" "${4:-$OID}" "${5:-Closes #1299}" <<'EOF'
 import json,os,sys
-t,b,c,oid=sys.argv[1:5]; f=os.environ["FIX"]
+t,b,c,oid,pb=sys.argv[1:6]; f=os.environ["FIX"]
 json.dump({"number":1299,"title":t,"body":b,"state":"OPEN","labels":[],"comments":([{"body":c}] if c else [])},open(f+"/issue.json","w"))
-json.dump([{"number":1300,"title":"Show the status label","body":"Closes #1299","headRefName":"feat/status-label","mergeCommit":{"oid":oid}}],open(f+"/merged.json","w"))
+json.dump([{"number":1300,"title":"Show the status label","body":pb,"headRefName":"feat/status-label","mergeCommit":{"oid":oid}}],open(f+"/merged.json","w"))
 json.dump([],open(f+"/open.json","w"))
 EOF
 }
@@ -41,9 +41,12 @@ decide "V0 positive (OPEN, closing keyword, all ticked, no open PR)" "$SHA" "$EV
 mk "Show the status label" "$BODY"$'\nLeave this open until rollout.'; decide "V2 leave-open edit after review" "$SHA" "$EV"
 mk "Show the status label" "$BODY" "note from a person"; decide "V2b new comment after review" "$SHA" "$EV"
 mk "Show the status label" "$BODY" "" "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"; decide "V9 evidence changed, content unchanged (merge commit differs)" "$SHA" "$EV"
+mk "Show the status label" "$BODY" "" "$OID" $'Closes #1299\nKeep #1299 open until deploy.'; decide "V9b merged PR body edited after review (same merge commit, same issue content)" "$SHA" "$EV"
+FAKE_URL=https://github.example/BinoidCBD/LTVera-Pandas PATH="$RAW/bin:$PATH" python3 -I "$S" --repo BinoidCBD/LTVera-Pandas --repo-root "$LT" --base development --only 1299 >/dev/null 2>"$RAW/hosterr.txt"; echo "V10 repo resolved on another host: rc=$? $(head -c 120 "$RAW/hosterr.txt") -> NO CLOSE (scan refused)"
 mk "Show the status label" "$BODY"; echo '[{"number":1301,"title":"More label work","body":"Refs #1299","headRefName":"feat/x"}]' > "$FIX/open.json"; decide "V3 HOLD (an open PR now references it by #)" "$SHA" "$EV"
 echo '[{"number":1301,"title":"More label work","body":"Refs https://github.com/BinoidCBD/LTVera-Pandas/issues/1299","headRefName":"feat/x"}]' > "$FIX/open.json"; decide "V3b HOLD (open PR references it by same-repo issue URL)" "$SHA" "$EV"
 echo '[{"number":1301,"title":"More label work","body":"Refs https://github.com/other/repo/issues/1299","headRefName":"feat/x"}]' > "$FIX/open.json"; decide "V3c other-repo issue URL does not hold it (still eligible)" "$SHA" "$EV"
+echo '[{"number":1301,"title":"More label work","body":"Refs https://github.example/BinoidCBD/LTVera-Pandas/issues/1299","headRefName":"feat/x"}]' > "$FIX/open.json"; decide "V3d same owner/name on another host does not hold it (still eligible)" "$SHA" "$EV"
 mk "Status label roadmap" "$BODY"; decide "V4 newly protected (title now says roadmap)" "$SHA" "$EV"
 mk "Show the status label" "$BODY"; echo '[{"number":1301,"title":"x","body":"","headRefName":"feat/x"}]' > "$FIX/open.json"
 PATH="$RAW/bin:$PATH" STALE_ISSUES_OPEN_PR_LIMIT=1 python3 -I "$S" --repo BinoidCBD/LTVera-Pandas --repo-root "$LT" --base development --only 1299 >/dev/null 2>&1; echo "V5 capped open-PR list: rc=$? -> NO CLOSE (fresh run failed)"

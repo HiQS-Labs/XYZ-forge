@@ -40,13 +40,14 @@ evidence; #1299 (closed) is in `skipped`. `--only 1299,1250` (both closed) -> rc
 | Forge checkout with `--repo BinoidCBD/LTVera-Pandas` | 2 ("checkout ... is not github.com/BinoidCBD/LTVera-Pandas (origin: github.com/HiQS-Labs/XYZ-forge)") | empty |
 | same owner/name on another host (`https://github.example/...`) | 2, before any log read | empty |
 | `git@github.com:` SCP-style origin of the right repo | passes identity (rc 1 later from the missing ref, not 2) | empty |
+| repo resolved on another host (replay V10, `FAKE_URL=https://github.example/...`) | 2 ("only github.com repos are supported") | empty |
 | nonexistent repo slug | 1 | empty |
 | `STALE_ISSUES_OPEN_PR_LIMIT=1` (open-PR list capped) | 3 | empty |
 | `--only 99999999` (no such issue) | 1 | empty |
 | sandboxed TLS failure | 1 | empty |
 
 No failed read printed a clean zero. The script contains no `gh` write verb (`write verbs present: False`).
-The reference-matching probe (22 cases, 0 bad) includes same-repo and other-repo issue URLs.
+The reference-matching probe (25 cases, 0 bad) includes same-repo, other-repo and other-host issue URLs.
 
 ## Tier 2 replay (`replay-output.txt`, `replay.sh`)
 
@@ -62,9 +63,12 @@ for a pass; nothing runs against GitHub.
 | V2 body edited ("Leave this open until rollout") after review | `content_sha` changed -> NO CLOSE, back to QA |
 | V2b new comment after review | `content_sha` changed -> NO CLOSE, back to QA |
 | V9 merge commit changed, issue content unchanged | evidence changed -> NO CLOSE, back to QA |
+| V9b merged PR body edited (same merge commit, same issue content; adds "Keep #1299 open until deploy") | `body_sha` changed, so evidence changed -> NO CLOSE, back to QA |
+| V10 repo resolved on another host | scan refused, rc 2 -> NO CLOSE |
 | V3 open PR references it by `#` | HOLD -> NO CLOSE |
 | V3b open PR references it by the same-repo issue URL | HOLD -> NO CLOSE |
 | V3c open PR references an issue URL of another repo | still T1 -> would-close (the URL does not hold it) |
+| V3d open PR references the same owner/name on another host | still T1 -> would-close (the URL does not hold it) |
 | V4 title now says "roadmap" | UMBRELLA -> NO CLOSE |
 | V5 open-PR list capped | rc 3 -> NO CLOSE |
 | V6 closed meanwhile | in `skipped` -> NO CLOSE |

@@ -3,9 +3,12 @@ V0 positive (OPEN, closing keyword, all ticked, no open PR): bucket=T1 reviewed 
 V2 leave-open edit after review: content_sha changed -> NO CLOSE (back to QA)
 V2b new comment after review: content_sha changed -> NO CLOSE (back to QA)
 V9 evidence changed, content unchanged (merge commit differs): evidence changed (same content_sha) -> NO CLOSE (back to QA)
+V9b merged PR body edited after review (same merge commit, same issue content): evidence changed (same content_sha) -> NO CLOSE (back to QA)
+V10 repo resolved on another host: rc=2 stale-issues: BinoidCBD/LTVera-Pandas resolved on github.example: only github.com repos are supported -> NO CLOSE (scan refused)
 V3 HOLD (an open PR now references it by #): bucket=HOLD open_pr=[1301] -> NO CLOSE (protected/held)
 V3b HOLD (open PR references it by same-repo issue URL): bucket=HOLD open_pr=[1301] -> NO CLOSE (protected/held)
 V3c other-repo issue URL does not hold it (still eligible): bucket=T1 reviewed content_sha=4a091c5db095a4be evidence PR 1300 @ 7d0ecc9c54b15139a1504f5b5c50fe970dcc078f -> echo gh issue close 1299 -R BinoidCBD/LTVera-Pandas --reason completed --comment '<!-- stale-issues sweep --> PR 1300 (7d0ecc9c); app/campaigns/status_label.py:47'
+V3d same owner/name on another host does not hold it (still eligible): bucket=T1 reviewed content_sha=4a091c5db095a4be evidence PR 1300 @ 7d0ecc9c54b15139a1504f5b5c50fe970dcc078f -> echo gh issue close 1299 -R BinoidCBD/LTVera-Pandas --reason completed --comment '<!-- stale-issues sweep --> PR 1300 (7d0ecc9c); app/campaigns/status_label.py:47'
 V4 newly protected (title now says roadmap): bucket=UMBRELLA open_pr=[] -> NO CLOSE (protected/held)
 V5 capped open-PR list: rc=3 -> NO CLOSE (fresh run failed)
 V6 skipped (closed meanwhile): skipped=[1299] -> NO CLOSE (missing or not open)

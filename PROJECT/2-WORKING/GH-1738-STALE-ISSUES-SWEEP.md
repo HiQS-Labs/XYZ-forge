@@ -110,7 +110,9 @@ one by one with `gh issue reopen N -R OWNER/REPO`; each close comment carries th
 script reads local commits it parses `git -C <repo-root> remote get-url origin` (HTTPS, SCP and ssh://
 forms) to `host` and `owner/name`; a mismatch with the resolved repo's host (from `gh repo view`) or slug
 exits 2 ("checkout is not <host>/<slug>"), so neither a Forge checkout nor a same-named repo on another
-host can supply commit evidence. (Added after final QA round 1: the first build compared the slug only.) The base defaults to the repo's default branch (`gh repo view`) and is
+host can supply commit evidence. Only github.com repos are supported: a repo resolved on another host exits 2
+(every later `gh` call uses `-R OWNER/NAME` on the CLI's default host, so a mixed-host context cannot be
+trusted). (Added after final QA rounds 1 and 2: the first build compared the slug only.) The base defaults to the repo's default branch (`gh repo view`) and is
 used for the merged-PR query and `git log origin/<base>`.
 
 **Pulls.** Open issues (`number,title,body,labels,comments`, limit N, default 75; `--only N,M` fetches
@@ -127,8 +129,8 @@ and a `skipped` list, exit 0, distinct from a failed read.
 
 **Reference matching.** One regex finds same-repo references with explicit boundaries, case-insensitive:
 `#N` not preceded by a word char, `/`, `.` or `-` (so `other/repo#12` and `abc#12` do not count); a
-same-repo issue URL `.../owner/repo/issues/N` counts like `owner/repo#N` (final QA round 1: an open PR
-citing the issue by its URL must still HOLD), a URL for another repo does not;
+`https://github.com/owner/repo/issues/N` counts like `owner/repo#N` (final QA round 1: an open PR citing the
+issue by its URL must still HOLD); a URL for another repo or another host does not;
 `GH-N` or `ghN` not preceded by an alphanumeric (so `feat/gh12-fix` and `XYZ-forge-gh12-x` count, `high5`
 does not); and a qualified `owner/repo#N` only when it equals the resolved slug. The digits must end at a
 non-word char (`#12abc`, `#120` do not count for 12). `closes_kw` is a closing keyword (close/closes/closed,
@@ -139,8 +141,9 @@ merged PR body.
 commit subject), `open_pr` (the same match against open PRs), `unchecked` and `checkboxes` (counts of
 `- [ ]` and `- [x]` lines), `swept` (an existing comment contains the marker
 `<!-- stale-issues sweep -->`) and `content_sha` (SHA-256 of the title, body and every non-marker comment
-body, so any edit or new comment changes it). Evidence entries are `{kind: "pr", number, sha}` using the
-PR's merge commit, or `{kind: "commit", sha}`.
+body, so any edit or new comment changes it). Evidence entries are `{kind: "pr", number, sha, body_sha}`
+using the PR's merge commit and a hash of its title and body (final QA round 2: an edited PR changes the
+evidence, so the pre-close re-check sends it back to QA), or `{kind: "commit", sha}`.
 
 **Buckets, first match wins:**
 

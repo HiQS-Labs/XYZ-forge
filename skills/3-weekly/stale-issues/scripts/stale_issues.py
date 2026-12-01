@@ -11,10 +11,10 @@ from urllib.parse import urlparse
 MARK = "<!-- stale-issues sweep -->"
 OPEN_PR_LIMIT = int(os.environ.get("STALE_ISSUES_OPEN_PR_LIMIT", "1000"))  # diagnostic knob
 SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|tracking|merge[- ]sequence|phase\s*\d", re.I)
-# Same-repo reference: #N, GH-N, ghN, owner/repo#N or .../owner/repo/issues/N (only when owner/repo is this repo).
-REF = r"(?:(?P<q>[\w.-]+/[\w.-]+)(?:#|/issues/)|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
+# Same-repo reference: #N, GH-N, ghN, owner/repo#N or a github.com issue URL (qualified forms count only for this repo).
+REF = r"(?:https?://github\.com/(?P<u>[\w.-]+/[\w.-]+)/issues/|(?P<q>[\w.-]+/[\w.-]+)#|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
 REF_RE = re.compile(REF, re.I)
-CLOSE_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+(?:https?://[^/\s]+/)?" + REF, re.I)
+CLOSE_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+" + REF, re.I)
 
 
 def die(code, msg):
@@ -34,7 +34,7 @@ def gh(slug, *args, cwd=None):
 
 
 def refs(rx, text, slug):
-    return {int(m["n"]) for m in rx.finditer(text or "") if not m["q"] or m["q"].lower() == slug.lower()}
+    return {int(m["n"]) for m in rx.finditer(text or "") if (m["u"] or m["q"] or slug).lower() == slug.lower()}
 
 
 def main():
@@ -48,6 +48,8 @@ def main():
     root = a.repo_root
     info = json.loads(run(["gh", "repo", "view", *([a.repo] if a.repo else []), "--json", "nameWithOwner,defaultBranchRef,url"], cwd=root))
     slug, base, host = info["nameWithOwner"], a.base or info["defaultBranchRef"]["name"], urlparse(info["url"]).hostname.lower()
+    if host != "github.com":  # later gh calls use -R OWNER/NAME on the CLI's default host; only github.com is supported
+        die(2, f"{slug} resolved on {host}: only github.com repos are supported")
     m = re.match(r"^(?:[a-z+]+://)?(?:[^@/]+@)?([^/:]+)[:/]([^/]+/[^/]+?)(?:\.git)?/?$", run(["git", "-C", root, "remote", "get-url", "origin"]).strip())
     if not m or (m[1].lower(), m[2].lower()) != (host, slug.lower()):
         die(2, f"checkout {root} is not {host}/{slug} (origin: {m[1] + '/' + m[2] if m else 'unparsed'})")
@@ -78,7 +80,8 @@ def main():
     for p in merged:
         text = f"{p['title']}\n{p['body']}\n{p['headRefName']}"
         for n in refs(REF_RE, text, slug):
-            ev.setdefault(n, []).append({"kind": "pr", "number": p["number"], "sha": (p["mergeCommit"] or {}).get("oid")})
+            ev.setdefault(n, []).append({"kind": "pr", "number": p["number"], "sha": (p["mergeCommit"] or {}).get("oid"),
+                                         "body_sha": hashlib.sha256(f"{p['title']}\0{p['body']}".encode()).hexdigest()[:16]})
         for n in refs(CLOSE_RE, p["body"], slug):
             closes.setdefault(n, []).append(p["number"])
     for line in log:
