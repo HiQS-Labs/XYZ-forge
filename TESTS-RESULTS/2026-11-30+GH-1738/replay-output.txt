@@ -1,0 +1,10 @@
+reviewed content_sha=4a091c5db095a4be
+V0 positive (OPEN, closing keyword, all ticked, no open PR): bucket=T1 evidence=[{'kind': 'pr', 'number': 1300, 'sha': '7d0ecc9c0000000000000000000000000000000'}, {'kind': 'commit', 'sha': '7d0ecc9c54b15139a1504f5b5c50fe970dcc078f'}, {'kind': 'commit', 'sha': 'fdfe1d5e0cfa127cdf10ef3ba308304efd75aff3'}, {'kind': 'commit', 'sha': '46c45f5d2e25a5be508a9afa3f84ba1e8b1bc5f8'}, {'kind': 'commit', 'sha': 'e00df5368271a324980f97f0f74584d10cfaed04'}, {'kind': 'commit', 'sha': 'd45f0721fe4b73b0eaf7d50c84bb3168dab3e54f'}, {'kind': 'commit', 'sha': '041cbdcbcf71c2d726bc4af1c6f2b6c283162f88'}, {'kind': 'commit', 'sha': 'd3c5cb533da849d7824d2f00b2fe2944acff0206'}, {'kind': 'commit', 'sha': '63dd46b4477ba1b414184c50a070820c2b859209'}] sha=4a091c5db095a4be -> echo gh issue close 1299 -R BinoidCBD/LTVera-Pandas --reason completed --comment '<!-- stale-issues sweep --> ...'
+V2 leave-open edit after review: content_sha changed -> NO CLOSE (back to QA)
+V2b new comment after review: content_sha changed -> NO CLOSE (back to QA)
+V3 HOLD (an open PR now references it): bucket=HOLD -> NO CLOSE (protected/held)
+V4 newly protected (title now says roadmap): bucket=UMBRELLA -> NO CLOSE (protected/held)
+V5 capped open-PR list: rc=3 -> NO CLOSE (fresh run failed)
+V6 skipped (closed meanwhile): skipped=[1299] -> NO CLOSE (missing or not open)
+V7 swept (marker present, reopened issue): bucket=SWEPT -> NO CLOSE (protected/held)
+V8 merge-sequence title, all ticked, PR landed: bucket=UMBRELLA -> NO CLOSE (protected/held)
