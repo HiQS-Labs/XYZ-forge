@@ -2,9 +2,9 @@
 gh_issue: 1724
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1724
 title: T3 active title eligibility
-status: In progress
+status: completed
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 owner: Codex
 goal: Date-stamp eligible active T3 threads including the caller.
 doc_type: project

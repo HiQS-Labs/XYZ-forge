@@ -2,9 +2,9 @@
 gh_issue: 1712
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1712
 title: T3 native snapshot workflow
-status: Phase 1 — PR ready; awaiting stacked landing
+status: completed
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 owner: Codex
 goal: Make the Phase 0 T3 planner usable through the existing CLI and bounded native-tool sweep.
 doc_type: project
