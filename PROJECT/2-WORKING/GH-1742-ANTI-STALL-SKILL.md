@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake: ledger row picked up (rated 60/40/50/85), recon at base `4065b33e9`, plan written; Codex plan QA round 1 returned FAIL with 1 blocker, 2 shoulds, 2 nits, all accepted and applied here (`relay-system/2026-11-30/gh1742-plan-qa.md`). | Plan QA round 2, then build the two-file change, verify, smoke, final QA, ready PR. |
+| Intake: ledger row picked up (rated 60/40/50/85), recon at base `4065b33e9`, plan written; Codex plan QA rounds 1 and 2 returned FAIL (round 1: 1 blocker, 2 shoulds, 2 nits; round 2: 2 shoulds, 1 nit), all accepted and applied here (`relay-system/2026-11-30/gh1742-plan-qa.md`). | Plan QA round 3 (the cap), then build the two-file change, verify, smoke, final QA, ready PR. |
 
 ## Observed problem (base `4065b33e9`)
 
@@ -84,8 +84,8 @@ Route map the skill will carry (precedence top to bottom; first match wins):
 | Class | Fits when | One move | Owner it points to |
 |---|---|---|---|
 | (a) time limit already passed | the clock, read now, is past a wall-clock cutoff or supervision deadline that governs the run; a reached attempt cap is (d), not (a) | re-read the clock, hold, ask the operator for an explicit extension; keep the original absolute deadline on resume; an attempt budget replaces a wall-clock cutoff only on the operator's word | Kickstart section 6 Step 8 |
-| (b) long job tied to the session | a job that outlives the turn runs, or is about to run, as a child of the session, or was already killed with it | still live or not yet started: move it to the owner's supported background path, capture logs while it runs, hand the wait over. Already killed: owner recovery first (prove it stopped, reconcile its saved result and its still-active reservation) and no fresh launch on that reservation until then | Kickstart KS-07 and section 6 Step 7, `/handsfree`; for the killed case Kickstart "Transition 4: Interruption & Session Recovery" and Flywheel "Accounting belongs to the operation's owner" |
-| (c) red result not yet diagnosed | a gate, test or publish attempt failed and its cause has not been read from the logs; a red whose cause is already known is not (c) | diagnose before retry: the failing log is the evidence the single examination runs on; retry only if something changed; two reds in a row on the same suites with nothing changed stop and report; a large or unclear cause is handed over with that log | `/workhorse` |
+| (b) long job tied to the session | a job that outlives the turn runs, or is about to run, as a child of the session, or was already killed with it | still live or not yet started: move it to the owner's supported background path and capture logs while it runs; the owner's continuation rules decide the wait (a verified native completion event is consumed as is, `/handsfree` is only the fallback those rules allow when no event continuation exists, and a host with neither holds). Already killed: owner recovery first (prove it stopped, reconcile its saved result and its still-active reservation) and no fresh launch on that reservation until then | Kickstart KS-07 and section 6 Step 7, Flywheel "Wait on the result that can unlock work" (which owns the `/handsfree` fallback); for the killed case Kickstart "Transition 4: Interruption & Session Recovery" and Flywheel "Accounting belongs to the operation's owner" |
+| (c) red result not yet diagnosed | a gate, test or publish attempt failed and its cause has not been read from the logs; a red whose cause is already known is not (c) | diagnose before retry: the failing log is the evidence the single examination runs on; retry only if something changed; two identical reds in a row (the same suites failing) stop and report, even when a fix was tried between them and another is proposed; a large or unclear cause is handed over with that log | `/workhorse` |
 | (d) waiting on the operator for each retry | an attempt cap is reached, the cause is already diagnosed, and each further attempt waits for a fresh approval | ask once for a bounded budget ("up to N attempts; stop after 2 consecutive reds failing the same suites"); if granted, the workflow owner applies it at the booking command only and the operator or owning orchestrator records it; if not granted, park the item and continue the rest | attempt reservation (`gate_receipt.py attempt-start`), `AGENTS.md` override rail, Flywheel accounting paragraph, `/todo-list` |
 | (e) child waiting with no wake source | a delegated session ended a turn "waiting" and nothing verified will wake it | verify the wake source or nudge once; verify the result on wake | Flywheel "Wait on the result that can unlock work" |
 | (f) scope creep | the work has grown past the request or the confirmed release target | one branch rule: new input against a confirmed release target goes to placement, even when it is also claimed to block the milestone; anything else is one claimed blocker whose necessity is tested | `/laser-focus` (first branch), `/sanity-check` (second branch) |
@@ -116,8 +116,8 @@ prescribe a log file or a `.done` marker, so the skill points at Kickstart's wor
    generic count check alone would pass an unchanged tree, so the row is checked by name), count equal to the folder
    count, both suites green.
 4. Link check: `test/path-integrity.sh` Check C already scans every `skills/**/*.md` and `ARCHITECTURE.md`, resolves both
-   the `../` and the `blob/development/` link forms and fails on a missing target. -> expect it to report the new links as
-   checked and pass. Red control, in the `-verify` clone only: plant one dead `../` link in the new `SKILL.md`, keeping
+   the `../` and the `blob/development/` link forms and fails on a missing target. -> expect its aggregate
+   pass line (it prints a count of links checked, not each link); the planted link below is the link-specific witness. Red control, in the `-verify` clone only: plant one dead `../` link in the new `SKILL.md`, keeping
    its real folder so the relative base is unchanged, and expect Check C to fail naming that link; then discard the edit.
 5. Index parity check (manual, recorded): the `1-hourly` index links must equal the `skills/1-hourly/` folder set.
    Red control: the same comparison on the tree before step 2 reports `anti-stall` missing.
@@ -125,7 +125,9 @@ prescribe a log file or a `.done` marker, so the skill points at Kickstart's wor
    (d), one scope-creep input that is also claimed to block the milestone, and one healthy verified wait ("none"). For each,
    the expected class and destination are written first, from the input facts in #1719/#1742 and this plan's route map,
    before the candidate text is read. The replay then records the quoted `SKILL.md` line that decides the case and the
-   route the text gives. -> a case fails on a wrong class, a wrong destination, or more than one move. Red control: the
+   route the text gives. -> a case fails on a wrong class, a wrong destination, or more than one move. The red-gate case carries two
+   sub-checks: a first undiagnosed red expects "diagnose, retry only if something changed", and two identical reds with
+   an attempted fix between them and a new fix proposed expects "stop and report", not a third attempt. Red control: the
    two-class case read with the precedence sentence removed exposes both candidate routes, which shows the rule, not the
    reader, makes the choice.
 7. Smoke (documentation-only work): read the skill from its consumer entry points, the viewer listing (main path) and the
