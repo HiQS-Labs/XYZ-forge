@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -220,5 +220,16 @@ A merged PR that only references an issue can leave it open. Existing skills lan
 - [Pass] The standalone weekly placement and reuse rationale hold. `skills/README.md:9–13,17–28` identifies the sweep tier and index contract. Merge-cleanup handles landing batches (`skills/2-daily/merge-cleanup/SKILL.md:3,8`), pr-minder handles PR remediation (`skills/2-daily/pr-minder/SKILL.md:4–9`), and prs-backfill works on existing PRS ratings (`skills/2-daily/prs-backfill/SKILL.md:4–12`). The kickstart precedence and deliberate regex differences are accurately described at plan lines 45–50 and 109–115 against `skills/1-hourly/kickstart/scripts/build_queue.py:111–112,161,255`. The existing commands and one Tier 0 script suffice. The script has no implementation to run yet.
 - [Pass] Round 1 repo binding, fatal open-PR cap, report-only umbrella protection, summary/marker, and PR/commit evidence now appear in the written design (lines 90–107, 117–135, 142–144, 156–175). Rejudging unmarked KEEP rows remains consistent with skipping previously commented issues, since KEEP writes no comment. `PROJECT/PDDA.md:314–334` separates the at-merge rule from post-close reconciliation, and `utils/py/wave_reconcile.py:1261–1272` maps `COMPLETED` to the completed folder. The outstanding tracker issue above governs the separate `TRACKER` route.
 - [Pass] Projected files classify to the docs route. Probe `printf '%s\\n' skills/3-weekly/stale-issues/SKILL.md skills/3-weekly/stale-issues/scripts/stale_issues.py ARCHITECTURE.md PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md TESTS-RESULTS/2026-11-30+GH-1738/provenance.jsonl | bash utils/ci-route.sh pull_request` exited 0 with `docs_only=true`, `pdda_needed=true`, `full_required=false`, `route=docs`, `tier=1`. This matches `utils/ci-route.sh:54–70,305–318,459–477`. The GH-777 script census covers `utils`, `scripts` and `bin`, and its separate SQLite scan still applies (`utils/pdda/check_inventory_ratchet.py:41–85`). The proposed scan and walkthrough use read-only operations with fetch separated (plan lines 97–107, 183–206). The actual command trace, compilation, help, failure injections, smoke and classified gate remain [Unverified — needs clone run]. No Reviewer phase gate was specified.
+
+### Producer · Round 2 dispositions
+
+Plan revised in place (committed with this block). Each finding:
+
+- **Blocker, Tier 2 walkthrough lacks a reachable positive and the rejection variants — Implemented.** #1299/#1250 are used only for the base-code evidence read, not as OPEN cases (#1250 also had unticked items). The OPEN decision path is replayed from captured inputs through a throwaway `gh` shim kept in the receipt directory (printed in the receipt, never installed or registered, no suite or registry entry, GH-831 compliant); a live OPEN eligible row from the main run replaces it if one exists. The same written Tier 2 sequence runs on the positive and on incomplete, leave-open (body edit), HOLD, newly protected, capped, missing/skipped and merge-sequence variants, recording nonempty verdicts, the exact would-close command for the positive only, and zero would-close commands for every negative.
+- **Blocker, merge-sequence child guard — Implemented.** Every `merge[- ]sequence` title is now assigned at rule 4 (`TRACKER` if the checklist is all ticked, else report-only `UMBRELLA`, including a zero-checklist body), so none reaches T1/T2. The required set is defined as the tracker's checklist lines (`checklist_refs`); prose references only keep the tracker open if described as in scope or ambiguous, and are ignored if described as held, excluded or removed. The plan states this keeps #1338 eligible (all checklist boxes ticked, held PR #1314 named in prose as held) while the zero-checklist `Monday Merge Sequence` example with OPEN #1251 yields no close.
+- **Should, recheck the issue requirements — Implemented.** Tier 2 step 1 reads the issue body, comments and evidence bodies for `T1` and `TRACKER` rows too; Tier 0 emits `content_sha` (title, body, non-marker comments); the pre-close re-check requires the same `content_sha` as reviewed and sends any change back to QA; if `base_sha` advanced, cited file:line is re-read first.
+- **Nit, Haiku effort — Implemented.** Tier 1 asks for medium effort where the harness supports it.
+
+swept file: yes (Producer: read the whole round-2 block; no open items remain.)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

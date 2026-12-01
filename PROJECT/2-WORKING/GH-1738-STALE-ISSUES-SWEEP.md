@@ -117,7 +117,8 @@ merged PR body.
 **Per-issue signals.** `closes_kw` (merged PR numbers), `mentioned` (merged PR title, body or branch, or a
 commit subject), `open_pr` (the same match against open PRs), `unchecked` and `checkboxes` (counts of
 `- [ ]` and `- [x]` lines), `swept` (an existing comment contains the marker
-`<!-- stale-issues sweep -->`). Evidence entries are `{kind: "pr", number, sha}` using the PR's merge
+`<!-- stale-issues sweep -->`), `checklist_refs` (`TRACKER` rows only) and `content_sha` (SHA-256 of the
+title, body and every non-marker comment body, so any edit or new comment changes it). Evidence entries are `{kind: "pr", number, sha}` using the PR's merge
 commit, or `{kind: "commit", sha}`.
 
 **Buckets, first match wins:**
@@ -126,10 +127,15 @@ commit, or `{kind: "commit", sha}`.
 2. `SWEPT`: marker present (a reopened or already-handled issue is never closed or commented twice).
 3. `UMBRELLA`: report only, never closed by the sweep. Title or labels match
    umbrella/ledger/ballot/roadmap/daily/radar/checklist/tracking/Phase N.
-4. `TRACKER`: title matches `merge[- ]sequence`, `checkboxes>0` and `unchecked==0` (after rules 1-3, so
-   an umbrella-worded or held tracker never lands here). Goes to Tier 2, which must prove every listed
-   `#N` landed (merged PR) or is closed (issue) before closing; any outstanding child keeps it open.
-   Merge-sequence trackers with unticked boxes report as `UMBRELLA`.
+4. Every title matching `merge[- ]sequence` is assigned here, so none can fall through to T1/T2:
+   `TRACKER` if `checkboxes>0` and `unchecked==0` (after rules 1-3, so an umbrella-worded or held
+   tracker never lands here); otherwise report-only `UMBRELLA` (unticked boxes, or no checklist at all,
+   so its scope is not machine-readable). The tracker's **required set is its checklist lines**: the
+   script emits `checklist_refs` (the `#N` on `- [x]` lines). Tier 2 must prove each is a merged PR or a
+   closed issue before closing. A reference outside the checklist (prose) does not join the required set,
+   except that an open PR or issue the prose describes as in scope, or whose scope is ambiguous, keeps
+   the tracker open; one described as held, excluded or removed is ignored. This conservative rule is
+   what #1338 needs (its checklist all ticked, the open PR #1314 named in prose as held).
 5. `T1`: `closes_kw` non-empty and `unchecked==0`: straight to Tier 2.
 6. `T2`: any mention (including `closes_kw` with unticked boxes): Tier 1 (Haiku), then Tier 2.
 7. `NONE`.
@@ -143,7 +149,8 @@ Both tiers use the resolved `repo` and `base` from the JSON. Every `gh` write pa
 full issue URL) and every code read is against `origin/<base>` of a checkout whose origin matches `repo`
 (the script already refused a mismatch).
 
-- **Tier 1** reads `T2` rows only: at most 3 read-only Haiku agents, about 25 issues each. Each reads the
+- **Tier 1** reads `T2` rows only: at most 3 read-only Haiku agents at medium effort where the invoking
+  harness supports an effort setting, about 25 issues each. Each reads the
   issue body and comments and the evidence (`gh pr view` body and diff for `pr` entries, `git show <sha>`
   for `commit` entries) and returns one JSON line per issue: `CLOSE | PARTIAL | KEEP`, confidence,
   evidence. No comments, labels or closes. The leave-open rules below are in its prompt too.
@@ -153,16 +160,19 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
   code on `origin/<base>` (the #1285 case: a condition still missing); unticked boxes remain; or evidence
   is only a commit whose change cannot be read. Merged is enough; deployed is not required.
 - **Tier 2** (Sonnet or Opus only; a Haiku-class session stops after writing the Tier 1 report):
-  1. Re-check every `T1` and `TRACKER` row and every Tier 1 `CLOSE` against the issue's acceptance list by
-     reading the code on `origin/<base>`; spot-check a sample of Tier 1 `KEEP`s. `TRACKER`: verify each
-     listed PR merged and each listed issue closed with `gh`.
+  1. For every `T1` and `TRACKER` row and every Tier 1 `CLOSE`, read the issue body and comments and the
+     evidence bodies (not only Haiku's referral), apply the leave-open rules, and check the acceptance list
+     against the code on `origin/<base>`; spot-check a sample of Tier 1 `KEEP`s. Record, per row, the
+     reviewed `content_sha`, the reviewed `base_sha` and the cited file:line. `TRACKER`: verify each
+     `checklist_refs` entry is a merged PR or closed issue with `gh`, and apply the prose rule above.
   2. Evidence for a commit-only row: the commit must be reachable (`git merge-base --is-ancestor <sha>
      origin/<base>`) and `git show` must show the change; otherwise the row is report-only.
   3. **Fail-closed pre-close re-check.** Run Tier 0 again with `--only <close set>`. A number may be closed
      only if that run exited 0 with no `truncated` open-PR condition, returned a fresh row for it, and the
-     fresh bucket is `T1`, `T2` or `TRACKER` (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`) with evidence
-     unchanged. A missing or skipped (non-OPEN) row is dropped; a changed bucket or evidence goes back
-     through step 1.
+     fresh bucket is `T1`, `T2` or `TRACKER` (not `HOLD`, `SWEPT`, `UMBRELLA`, `NONE`) with the same
+     evidence and the same `content_sha` as reviewed. A missing or skipped (non-OPEN) row is dropped. A
+     changed bucket, evidence or `content_sha` (any edit to the issue or a new comment) goes back through
+     step 1. If `base_sha` advanced, re-read each cited file:line at the new base first.
   4. `gh issue close N -R <repo> --reason completed --comment <evidence>` for high or medium confidence
      only. The comment starts with `<!-- stale-issues sweep -->` and gives the PR or commit, SHA and
      file:line on the base branch.
@@ -198,12 +208,24 @@ full issue URL) and every code read is against `origin/<base>` of a checkout who
      by `STALE_ISSUES_OPEN_PR_LIMIT=1` (documented as a diagnostic knob) -> exit 3.
    - Reference-matching probe on the shipped regex, quoted in the receipt: `Fixes GH-12` and
      `feat/gh12-fix` count for 12; `#120`, `#12abc`, `other/repo#12` and `high5` do not.
-   - Tier 2 walkthrough (manual, read-only): follow the SKILL.md Tier 2 steps by hand on one complete case
-     (an issue whose code is on base, for example #1299 or #1250, closed in the real run, read
-     from base code) and one incomplete case (for example #1285 or #1208, per the run report), printing
-     `echo gh issue close … -R <repo>` for the complete case only. -> the incomplete case ends KEEP/PARTIAL
-     with zero close commands; the complete case prints a repo-bound would-close command citing base
-     file:line; nothing is executed.
+   - Tier 2 walkthrough (manual, read-only, no code added): the historical issues #1299 and #1250 are
+     closed now, and #1250 had unticked items, so they are used only for the base-code evidence read
+     (`git show origin/development:<file>` at the cited file:line), not as OPEN cases. The OPEN
+     decision path is replayed from captured inputs: a throwaway `gh` shim kept in the receipt directory
+     (about 25 lines, printed in the receipt; never installed or registered) serves JSON captured from the
+     real `gh` for one eligible case modelled on #1299 (state OPEN, merged PR #1300 with its merge commit,
+     a closing keyword, an acceptance list, no open PR). A live OPEN eligible `T1`/`T2` row from the main
+     run is used instead when one exists. The SKILL.md Tier 2 steps 1-5 are then followed by hand for:
+     the positive; an incomplete variant (acceptance item without base code, as #1285); a leave-open
+     variant (body edited to add "Leave this open until rollout", so `content_sha` changes and the row
+     returns to QA, which emits no close); HOLD (an open PR now references it); newly protected (title
+     now contains "roadmap", bucket `UMBRELLA`); capped (`STALE_ISSUES_OPEN_PR_LIMIT=1`, exit 3);
+     missing/skipped (state CLOSED); and the merge-sequence cases: a zero-checklist title with an OPEN
+     child (`UMBRELLA`, no close) and an all-terminal checklist tracker (reaches QA as `TRACKER`). Each
+     decision prints `echo gh issue close N -R <repo> --reason completed …` only for a passing row.
+     -> positive: survives `--only`, prints one repo-bound would-close command citing base file:line;
+     every variant: nonempty verdict and evidence, zero would-close commands; nothing is executed against
+     GitHub.
 4. Existing gates: `utils/ci-route.sh` classification of the real diff, then the classified gate in a
    disposable full clone (docs route expected: `utils/pdda/pdda.sh run`).
 5. Final Codex QA, PR to `development`, closeout comment on #1738.
