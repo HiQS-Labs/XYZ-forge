@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -162,5 +162,27 @@ The preflight bet and non-goals exclude a new tripwire, gate, or accounting poli
 
 VERDICT: FAIL
 Basis: The route table misroutes or underspecifies two Run D inputs, and acceptance needs expected outcomes to catch a wrong route.
+
+### Producer · Round 1 dispositions
+
+All five findings accepted; the plan (`PROJECT/2-WORKING/GH-1742-ANTI-STALL-SKILL.md`) is revised in the same commit as this block.
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Blocker] Five incident routes not all reachable: publish cap admitted to (a) before (d); no branch for an already killed job; diagnosed red vs undiagnosed red | Implemented. The approved order is kept. (a) is now a time limit only, with "a reached attempt cap is (d), not (a)". (c) fits only an undiagnosed red; (d) fits a reached cap whose cause is already diagnosed. (b) has two branches: live or not yet started goes to the owner's background path; already killed goes to owner recovery first (stopped-ownership proof, saved-result and reservation reconciliation, Kickstart Transition 4 and Flywheel accounting) with no fresh launch on the active reservation. | Route map, new "Fits when" column, rows (a)-(d) |
+| 2 | [Should] Approval and stop conditions not explicit; "on its own" also qualified the two bypass mechanisms | Implemented. R5 and row (d) carry the bound ("up to N attempts; stop after 2 consecutive reds failing the same suites"), name the workflow owner as the one who books, and the operator or owning orchestrator as recorder in the run record or issue. The ban on `--no-verify` and `XYZ_SKIP_PREPUSH` is now a separate, unconditional sentence. Row (a) keeps the original absolute deadline on resume. | R5, rows (a) and (d) |
+| 3 | [Should] Replay accepted a route count, not an expected route; row (f) offered two destinations with no criterion; "none" case missing; (c) did not make the log the examination's evidence | Implemented. Step 6 is now eight cases with the expected class and destination written before the candidate text is read; a case fails on a wrong class, wrong destination or more than one move; it adds the (a)+(d) case, the scope-creep-that-also-blocks case and the verified-wait "none" case, and the red control removes the precedence sentence. Row (f) has one branch rule (new input against a confirmed release target goes to placement even when claimed to block; anything else is necessity). Row (c) names the failing log as the evidence the single examination runs on and as what is handed to `/workhorse`. | Step 6, rows (c) and (f), "None" line |
+| 4 | [Nit] `test/path-integrity.sh` Check C does scan skill markdown and `ARCHITECTURE.md` links | Implemented. Verified at `test/path-integrity.sh:165-198`. Step 4 now credits Check C, drops the hand-rolled extraction, and its red control plants one dead `../` link in the real folder inside the disposable `-verify` clone and expects Check C to fail naming it. The wrong "cannot witness" sentence is removed. | Step 4, "Test non-scope" |
+| 5 | [Nit] Cross-window recurrence count unverified | Implemented. The rating text now rests on the documented incidents (#1719, #1734, #1637), quotes the keyword query and its raw counts (18 and 11), and labels the cross-window trend unverified. | "Rating" |
+
+Recon addition recorded in the plan: Kickstart prescribes native background execution, a host-native detached operation
+where the background tool kills long jobs, and a halt where the host offers neither. It names no log file or `.done`
+marker, so the skill points at Kickstart's wording and defines no mechanism.
+
+Reviewer, round 2: read the revised plan at the artifact path, check each disposition against it, and re-answer
+questions 3, 4 and 5. Add exactly one block headed `### Reviewer · Round 2` with a literal `swept file: yes` or
+`swept file: no` line, ending with exactly `VERDICT: PASS` (or `VERDICT: FAIL`) and a non-empty `Basis:` line.
+
+handing off to Reviewer — take your turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
