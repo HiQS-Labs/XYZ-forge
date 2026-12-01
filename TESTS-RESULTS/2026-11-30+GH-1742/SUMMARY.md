@@ -1,0 +1,27 @@
+# GH-1742: `/anti-stall` router skill, manual verification
+
+Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1742 · candidate commit `f992adfee` · base `4065b33e9` (development)
+
+No new test, suite or registry entry (AGENTS.md "No new tests", GH-831). Everything here is an existing check run by
+hand, or a manual check, recorded with `provenance.jsonl`. The suites ran unsandboxed in a disposable full clone of the
+committed branch (the `-verify` clone); its identity (HEAD, `core.bare`, origin, local identity, clean tree) was the same
+before and after the run (`manual-checks.log`, first and last blocks).
+
+| Acceptance item (issue section 4) | Check | Result | Red control | Evidence |
+|---|---|---|---|---|
+| `SKILL.md` exists, frontmatter name equals folder, description carries the triggers | viewer lists `anti-stall` by name; `name: anti-stall` | PASS | the same grep on the base tree's viewer output finds no row (rc 1) | `manual-checks.log` checks 2 and 6, `smoke-run.log` |
+| Existing viewer suite | `bash test/gh589-skill-viewer.sh` | PASS, 8 passed, 0 failed (86 skills = 86 folders) | the suite's own controls (missing frontmatter, empty inventory) | `manual-checks.log` check 3 |
+| Existing path suite, including skill links | `bash test/path-integrity.sh` (Check C: 325 cross-folder links) | PASS, 3 pass, 0 fail | one dead `../` link planted in the real `SKILL.md`: Check C fails and names it (rc 1); edit discarded, tree clean | `manual-checks.log` check 4 |
+| `ARCHITECTURE.md` Skills Index row, parity with the folder | 1-hourly index links equal the folder set (20 = 20) | PASS | base index against candidate folders reports `anti-stall` missing | `manual-checks.log` check 5 |
+| Five stall classes, precedence, one route each, `/triangulate` once with its Step 0 exit | manual replay, 8 cases (9 rows), expected values fixed from the approved plan before the skill text existed | PASS, 9 of 9 | case 6 with the precedence passages removed: rows a and d both fit and nothing chooses | `replay.md`, `replay-quote-check.log`, `replay-red-control.log` |
+| Every in-repo link resolves | Check C above; per-file extraction in the smoke (16 in-repo links, 0 broken) | PASS | the planted link above | `smoke-run.log` |
+| Retry-budget wording and bans | read against the text: row d, "Row d, where a retry budget is applied", and "Limits" | PASS (review item for final QA; not mechanically checked) | none | `skills/1-hourly/anti-stall/SKILL.md` |
+| Under 150 lines, no scripts | `wc -l` = 134; folder holds `SKILL.md` only | PASS | n/a | `manual-checks.log` check 1 |
+
+Smoke (documentation-only change): the skill was read from its two consumer entry points, the skill viewer (main path)
+and the Skills Index row (adjacent path); both lead to the file and the description carries all four triggers
+(`smoke-run.log`). The smoke proves discovery only; behaviour is covered by the replay.
+
+Honest limits: the replay is a reading of instruction text, not an agent run. The quote check's first run caught one
+inexact quote in `replay.md` (a span crossing a line break); it was corrected and the check rerun (noted in the log).
+Neither suite runs in the Tier-1 `small` route, which is why both were run by hand.

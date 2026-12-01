@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake: ledger row picked up (rated 60/40/50/85), recon at base `4065b33e9`, plan written; Codex plan QA rounds 1 and 2 returned FAIL (round 1: 1 blocker, 2 shoulds, 2 nits; round 2: 2 shoulds, 1 nit), all accepted and applied here (`relay-system/2026-11-30/gh1742-plan-qa.md`). | Plan QA round 3 (the cap), then build the two-file change, verify, smoke, final QA, ready PR. |
+| Codex plan QA Approved on round 3 of 3 (`relay-system/2026-11-30/gh1742-plan-qa.md`, attested at `345646c71`). Skill and index row built at `f992adfee` (134 lines, no scripts). Existing suites, red controls, the 8-case replay and the smoke are green and recorded in `TESTS-RESULTS/2026-11-30+GH-1742/`. | Codex final QA (relay), then the classified gate at push from a disposable clone and a ready PR against `development` (not merged here). |
 
 ## Observed problem (base `4065b33e9`)
 
@@ -161,3 +161,19 @@ trend is unverified. No user override.
 ## Checkout Manifest
 
 Task ID `GH-1742-start-task`. Live entries are kept in the session handoff, outside the checkouts.
+
+## Per-issue acceptance map (issue #1742 section 4)
+
+| Acceptance item | Status | Evidence |
+|---|---|---|
+| `SKILL.md` with frontmatter, passes the viewer and path checks | met | `TESTS-RESULTS/2026-11-30+GH-1742/manual-checks.log` checks 2-4 and 6 |
+| `ARCHITECTURE.md` `1-hourly` row, parity with the folder | met | same log, check 5 |
+| Five classes, precedence, one named route each, `/triangulate` once with its Step 0 exit | met | `skills/1-hourly/anti-stall/SKILL.md` sections 1-3; `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` |
+| Every in-repo link resolves | met | path-integrity Check C; `TESTS-RESULTS/2026-11-30+GH-1742/smoke-run.log` |
+| Retry-budget wording and the two bans | met by text | `SKILL.md` row d, "Row d, where a retry budget is applied", "Limits" |
+| Manual replay of the five Run D stalls plus a multi-class case | met (8 cases, 9 rows) | `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` and its two logs |
+| Under 150 lines, no scripts, no new suite or registry entry | met (134 lines) | same log, check 1; `git diff --stat` |
+
+Deviation from the issue text, recorded: issue section 3 route (b) says a detached session "with log and `.done` marker as
+Kickstart already prescribes". Kickstart prescribes no such marker, so the skill cites Kickstart's actual wording. Plan QA
+also made route (c)'s repeated-red stop unconditional, to match the issue.

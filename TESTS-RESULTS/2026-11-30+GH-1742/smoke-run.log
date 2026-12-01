@@ -1,0 +1,17 @@
+== smoke, main path: the skill viewer (the consumer entry point for 'what skills exist') ==
+name: anti-stall
+description: Name which kind of stall a session is in and route it to the one existing skill or contract that gets it moving. Classifies the stall (a time limit already passed, a long job tied to the session, a red result retried without diagnosis, waiting on the operator for each retry, a child session waiting with no wake source, scope creep, a plain no-progress loop), examines the blocker once with /triangulate, then takes exactly one move through /unstuck, /workhorse, /todo-list, /handsfree, /sanity-check, /laser-focus, Kickstart's background-job and deadline contract, Flywheel's verified continuation, or an operator-approved retry budget. Manual only: trigger on /anti-stall, "why do we keep stalling", "how could we have caught this sooner", or "we're blocked again". It does not self-fire; /unstuck keeps the self-firing tripwires. Not a way to raise a cap, skip a gate, or replace the skill that already owns a stall you can name.
+triggers present: True
+rc=0
+
+== smoke, adjacent path: the Skills Index row in ARCHITECTURE.md leads to the file ==
+55:| [anti-stall](skills/1-hourly/anti-stall/SKILL.md) | Name which kind of stall a session is in and route it to the one existing skill or contract that owns the way out. |
+---
+name: anti-stall
+index link resolves: yes
+
+== smoke, adjacent path 2: every link inside the skill resolves from its own folder ==
+external (not checked): https://github.com/HiQS-Labs/XYZ-forge/issues/1719
+external (not checked): https://github.com/HiQS-Labs/XYZ-forge/issues/1742
+in-repo links checked: 16 broken: []
+rc=0
