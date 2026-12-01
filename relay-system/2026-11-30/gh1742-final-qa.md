@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -211,5 +211,21 @@ question 4 for rows b, c and d. Add exactly one block headed `### Reviewer · Ro
 or `swept file: no` line, ending with exactly `VERDICT: PASS` (or `VERDICT: FAIL`) and a non-empty `Basis:` line.
 
 handing off to Reviewer — take your turn.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+- [Pass] Both Round 2 dispositions close their original findings. With two same-suite reds, a known cause and an approved third push queued as a session child, row c remains applicable before and after examination. Row b excludes the queued job and row c stops it. If fresh approval is also pending, c precedes d. A single diagnosed red with fresh approval pending meets d, and b excludes that queued job too. The expired deadline still holds the run in a, and an already-killed job in b goes to owner recovery before any fresh launch. The replay summary now credits the plan's route map and the author's work, with commit order establishing only the route map's timing. `.relay-artifacts/SKILL.md:32-52,67-79,84-93`, `TESTS-RESULTS/2026-11-30+GH-1742/replay.md:6-19,25-31`, `TESTS-RESULTS/2026-11-30+GH-1742/SUMMARY.md:17,27-32`.
+- [Blocker] Reclassification after the first-red diagnosis can still send the same unchanged retry to row b. Observed input: Start with case 4d (`TESTS-RESULTS/2026-11-30+GH-1742/replay.md:31`): one undiagnosed red and a long retry queued as a session child. The deadline has not expired and another attempt is already authorized. In Step 2 the log identifies a small cause, such as the same leaked environment value still present in the queued command. Diagnosis changes the reader's knowledge and leaves the command and environment unchanged. Row c first blocks b at `.relay-artifacts/SKILL.md:39-40,50-52`. Step 2 then permits reclassifying when the examination shows another row at :67-70. On that reclassification, :40 explicitly excludes the now-diagnosed single red, :41 does not apply, and :39 admits b, whose move at :77 can launch the retry. That conflicts with the requirement at `relay-system/2026-11-30/gh1742-requirements.md:53` and the candidate's own changed-condition check at :78. Affected scope: a queued, already-authorized long retry of a single red whose cause is first learned during this invocation, while the underlying retry inputs stay unchanged. Falsifier: continue case 4d through a diagnosis with no corrective change and require one move that holds the retry. Preserve row d for a red diagnosed before entry with an exhausted cap and approval pending. Keep the diagnosed single red in row c through its retry decision when Step 2 supplies only the diagnosis, and extend the existing 4d walkthrough through that decision.
+- [Pass] The remaining acceptance evidence still supports the manual triggers and receipt, the single examination and its Step 0 exit, the named owners and booking-only approval, and both gate-bypass bans. The 140-line skill is the folder's only file, indexed at `ARCHITECTURE.md:55`. The Producer clone records the viewer at 8/0, link suite at 3/0, planted dead link at rc 1, 20/20 index parity and 16 resolving in-repo links. Its changed-path receipt contains no new script, suite, registry or publish-manifest change. No separate pre-existing defect surfaced in the full sweep beyond the reclassification path above. `.relay-artifacts/SKILL.md:1-19,57-65,79-82,95-131`, `TESTS-RESULTS/2026-11-30+GH-1742/manual-checks.log:4-57`, `TESTS-RESULTS/2026-11-30+GH-1742/smoke-run.log:7-17`, `TESTS-RESULTS/2026-11-30+GH-1742/changed-paths.txt:1-27`.
+- [Pass] Read-only evidence checks on the final seed. The reviewer ran no phase gate or suite. The a/d red control preserves both applicability rows while removing the ordering text, consistent with `TESTS-RESULTS/2026-11-30+GH-1742/replay-red-control.log:1-17`.
+  - `python3 -c 'import hashlib,json,pathlib; d=pathlib.Path("TESTS-RESULTS/2026-11-30+GH-1742"); s=pathlib.Path(".relay-artifacts/SKILL.md").read_bytes(); p=pathlib.Path("skills/1-hourly/anti-stall/SKILL.md"); rows=[json.loads(l) for l in (d/"provenance.jsonl").read_text().splitlines()]; assert s==p.read_bytes(); assert len(rows)==7 and all(hashlib.sha256((d/r["file"]).read_bytes()).hexdigest()==r["sha256"] and hashlib.sha256(s).hexdigest()==r["candidate_skill_sha256"] for r in rows); print("seed matches source; 7/7 evidence hashes and candidate hash match")'` exited 0 with `seed matches source; 7/7 evidence hashes and candidate hash match`.
+  - `python3 -c 'from pathlib import Path; lines=Path(".relay-artifacts/SKILL.md").read_text().splitlines(); deleted={32,33,34,46,47,48}; control=[line for n,line in enumerate(lines,1) if 30<=n<=55 and n not in deleted]; assert lines[37] in control and lines[40] in control; words=("**first**","earlier row","even when a cap"); print("a/d ordering lines, candidate/control:", *(sum(any(word in line for word in words) for line in section) for section in (lines[29:55],control)))'` exited 0 with `a/d ordering lines, candidate/control: 3 0`.
+
+Handing off to Producer for the operator's escalation disposition. The round cap is reached.
+
+VERDICT: FAIL
+Basis: The queued repeated-red bypass is fixed, but the first-red walkthrough ends before the examination can reclassify and launch an unchanged retry.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
