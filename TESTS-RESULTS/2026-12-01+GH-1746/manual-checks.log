@@ -1,12 +1,13 @@
 # GH-1746 manual checks (no new test, GH-831)
-recorded: 2026-12-01   base: 4f6df7a0b69f43212f4764793dd0e583f5b62ec9 (origin/development)   candidate SKILL.md sha256: 10329889c26064f3e85a22cdcb6a7a8568dd57279009773ac6f9dc522e465936
-method: read Step 9 of skills/1-hourly/start-task/SKILL.md from its entry point as an agent about to write a PR body; for each case state the form chosen and
-quote the Step 9 sentence that decides it. Then the same read-through on the base text.
+recorded: 2026-12-01   base: 4f6df7a0b69f43212f4764793dd0e583f5b62ec9 (origin/development)   candidate SKILL.md sha256: e2ddbb732a1402357e106bddc177ad07c03cc1946dc4840bc18b5817903fdaeb
+method: manual read-through (steps marked MANUAL) plus one executable marker count (step marked EXEC).
+MANUAL: read Step 9 of skills/1-hourly/start-task/SKILL.md from its entry point as an agent about to write a PR body; for each case state the form chosen and
+quote the Step 9 sentence that decides it.
 
-## Candidate: decision cases
+## Candidate: decision cases (MANUAL)
 case a  issue with an Approved final-review statement that the PR covers the whole issue (e.g. #1746, no Acceptance section)
         -> `Closes #1746`        deciding sentence: "only when the issue map shows it fully delivered and either proof holds: the Step 8 final review's Approved verdict states the PR covers the whole of #N"
-case b  partial delivery (e.g. this PR for #1340, whose other tasks stay open)
+case b  partial delivery of a same-repo issue (e.g. this PR for #1340, whose other tasks stay open)
         -> `Refs #1340` + one line on what stays open and where   deciding sentence: "Otherwise write `Refs #N` plus one line on what stays open and where"
 case c  nonempty Acceptance checklist, every item checked, no review assertion
         -> `Closes #N`           deciding sentence: "or #N has a nonempty `## Acceptance` checklist with every item checked"
@@ -14,19 +15,26 @@ case d  Acceptance section empty or missing, no review assertion
         -> `Refs #N` + one line  deciding sentences: "(an empty or missing list is not proof)" then "Otherwise write `Refs #N` plus one line on what stays open and where"
 case e  author wants to say a PR does not finish an issue
         -> write "leaves #N open", never "does not close #N"   deciding sentence: "never "does not close #N" (GitHub still closes on it; write "leaves #N open")"
-case f  tracked issue lives in another repository
-        -> `OWNER/REPO#N`        deciding sentence: "(`OWNER/REPO#N` for an issue in another repository)"
+case f  tracked issue lives in another repository AND is fully delivered (proof a or c)
+        -> `Closes HiQS-Labs/XYZ-forge#1340`-style `OWNER/REPO#N`   deciding sentence: "In every form `#N` is the issue's identity from the issue map (`OWNER/REPO#N` for an issue in another repository)"
+case f2 tracked issue lives in another repository and neither proof holds (the final-QA round 1 case: a PR in BinoidCBD/LTVera-Pandas
+        mapping HiQS-Labs/XYZ-forge#1340)
+        -> `Refs HiQS-Labs/XYZ-forge#1340` + the remaining-work line; "leaves HiQS-Labs/XYZ-forge#1340 open" when stated;
+        identity stays distinct from any local #1340.   deciding sentences: "Otherwise write `Refs #N` plus one line on what stays open and where" with "In every form `#N` is the issue's identity from the issue map (`OWNER/REPO#N` for an issue in another repository)" ("in every form")
 case g  author fears the keyword closes the issue before review
         -> it acts only at merge into the default branch   sentence: "GitHub acts on the keyword only when the PR merges into the default branch, so it closes nothing early"
 case h  closeout comment content
-        -> names the form used per issue   sentence: "record in the closeout comment which form each issue used"
-verdict: PASS (every case answered by one quoted sentence)
+        -> names the form used per issue   sentence: "the closeout comment records which form each issue used"
+verdict: PASS (every case answered by one quoted sentence, the partial foreign route included)
 
-## Red control: the same read-through on the base text
-command: python3 (split Step 9 span, count patterns) on `git show origin/development:skills/1-hourly/start-task/SKILL.md` and on the candidate file
-base span length 10460 chars: [('Closes #', 0), ('Refs #', 0), ('leaves #N open', 0), ('does not close #N', 0)]
-candidate span length 11160 chars: [('Closes #', 1), ('Refs #', 1), ('leaves #N open', 1), ('does not close #N', 1)]
-base read-through: no sentence in Step 9 decides any of cases a-h (zero hits for `Closes #`, `Refs #`, `leaves #N open`),
-so the check cannot pass on the unchanged text.
+## Red control (EXEC): marker count on base Step 9 and on the candidate
+command (path as argv[1]): python3 -c 'import sys; from pathlib import Path; s=Path(sys.argv[1]).read_text().split("\n9. **Open or update the ready PR and hand off.**",1)[1].split("\n## Task rating policy",1)[0]; assert "dependencies and remaining limitations." in s; print(len(s), [(p,s.count(p)) for p in ("Closes #","Refs #","leaves #N open","does not close #N")])' <path>
+base file = `git show origin/development:skills/1-hourly/start-task/SKILL.md` saved under $TMPDIR; candidate = the file at the branch head
+base       exit 0: 10460 [('Closes #', 0), ('Refs #', 0), ('leaves #N open', 0), ('does not close #N', 0)]
+candidate  exit 0: 11224 [('Closes #', 1), ('Refs #', 1), ('leaves #N open', 1), ('does not close #N', 1)]
+Output form: (Step 9 span length in chars, [(marker, count)]). The assert proves the span was found and nonempty.
+base read-through (MANUAL): no sentence in Step 9 decides any of cases a-h, matching the zero counts, so the check cannot pass on
+the unchanged text. A marker count alone can pass wording that keeps the tokens but misroutes a case (final QA round 1 found
+exactly that for the foreign partial route), which is why the decision cases above are the primary check.
 verdict: RED on base (all of a-h unanswered), GREEN on candidate
 note: 'does not close #N' appears once in the candidate, inside the ban itself (case e); it is skill prose, not a PR body.

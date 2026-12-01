@@ -400,14 +400,15 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    query `gh pr list --head <branch>` to verify whether the PR was registered before
    re-executing. Include the problem/result, issue mapping,
    relevant validation and relay evidence, dependencies and remaining limitations.
-   For each tracked issue, write `Closes #N` (`OWNER/REPO#N` for an issue in another repository)
-   only when the issue map shows it fully delivered and either proof holds: the Step 8 final
-   review's Approved verdict states the PR covers the whole of #N, or #N has a nonempty
-   `## Acceptance` checklist with every item checked (an empty or missing list is not proof);
-   GitHub acts on the keyword only when the PR merges into the default branch, so it closes
-   nothing early. Otherwise write `Refs #N` plus one line on what stays open and where, never
-   "does not close #N" (GitHub still closes on it; write "leaves #N open"), and record in the
-   closeout comment which form each issue used.
+   For each tracked issue, write `Closes #N` only when the issue map shows it fully delivered
+   and either proof holds: the Step 8 final review's Approved verdict states the PR covers the
+   whole of #N, or #N has a nonempty `## Acceptance` checklist with every item checked (an empty
+   or missing list is not proof); GitHub acts on the keyword only when the PR merges into the
+   default branch, so it closes nothing early. Otherwise write `Refs #N` plus one line on what
+   stays open and where, never "does not close #N" (GitHub still closes on it; write
+   "leaves #N open"). In every form `#N` is the issue's identity from the issue map
+   (`OWNER/REPO#N` for an issue in another repository), and the closeout comment records
+   which form each issue used.
    Query the emitted PR to verify its base, head SHA, scope and readiness; verify
    hosted checks for that SHA when required by the repo. A configured workflow is
    not a completed run. A blocked group may have a clearly labelled draft when

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -141,5 +141,15 @@ swept file: yes
 
 VERDICT: FAIL
 Basis: The partial branch drops the explicit foreign issue identity, and the pre-publication provenance omits the execution details required by the approved plan.
+
+### Producer · Round 1 dispositions
+
+All three findings accepted. The skill text and evidence are revised in the next commit; the four `[Pass]` findings stand.
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Should] Partial route drops the foreign issue identity | Implemented. The passage now ends "In every form `#N` is the issue's identity from the issue map (`OWNER/REPO#N` for an issue in another repository)", so `Refs` and "leaves ... open" carry it too; the qualifier moved out of the `Closes` clause. New manual case f2 (PR in BinoidCBD/LTVera-Pandas mapping HiQS-Labs/XYZ-forge#1340, no proof) reads to `Refs HiQS-Labs/XYZ-forge#1340` plus the remaining-work line. | `skills/1-hourly/start-task/SKILL.md` Step 9; `manual-checks.log` case f2 |
+| 2 | [Should] Pre-publication provenance rows are hash manifests only | Implemented. Each row now carries step, kind (manual vs executable), exact command or manual action, exit or outcome, decisive excerpt and verdict; hashes preserved. The marker-count command is now the exact one-liner (path as argv[1]) with base and candidate exit codes; the #1745 baseline records the full `gh pr view` command. | `provenance.jsonl`, `manual-checks.log`, `pr-1745-baseline.md`, `smoke-run.log` |
+| 3 | [Nit] PR body wording | Implemented. "tasks 1-6 and 8-13, including task 7" replaced with "its other tasks and task 7's merge-step closing logic"; the readback is labelled pending in Validation; case count updated to nine. | `pr-body.md` |
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
