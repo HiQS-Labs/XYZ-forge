@@ -100,3 +100,6 @@ ROUND: 1 / 1
 Handing off to agy for the Reviewer turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+
+### Extension · System
+relay-drive: round cap (1) reached but lane is converging (new commits or resolved items) — bounded extension granted to cap 2
