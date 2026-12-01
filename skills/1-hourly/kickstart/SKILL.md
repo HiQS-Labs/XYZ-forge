@@ -543,7 +543,7 @@ daemon or scheduler: every command below is an existing tool, cited `file:line`.
 Forge checkout. Abbreviations: **JS** = `skills/2-daily/jog/SKILL.md`, **JR** = `utils/py/jog_run.py`,
 **BQ** = `skills/1-hourly/kickstart/scripts/build_queue.py`, **RR** = `skills/1-hourly/kickstart/scripts/run_record.py`,
 **MC** = `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, **MS** = `skills/2-daily/merge-cleanup/SKILL.md`,
-**BR** = `skills/2-daily/merge-cleanup/scripts/batch_record.py`, **GR** = `utils/py/gate_receipt.py`,
+**BR** = `skills/2-daily/merge-cleanup/scripts/batch_record.py`,
 **FS** = `skills/2-daily/flywheel/SKILL.md`. Evidence for the publication steps (3 and 4) is the manual rehearsal
 `TESTS-RESULTS/2026-11-28+GH-1688/` (no suite covers `--checkpoint-root`; the rehearsal drives `JogCheckpoint`
 and the canonical writers, with a stubbed pre-push hook on a local origin, so the real push gate is not part of it).
@@ -565,7 +565,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
   (`utils/py/harness_paths.py:156-170`; JS:277-279). Jog and merge-cleanup then refuse any other path.
 - **Hooks.** In every clone that pushes (run, publication, checkpoint), run `bash githooks/install.sh` then
   `bash githooks/install.sh --check`; a clone without the gate refuses the push (`githooks/install.sh:62-85`;
-  JR:1187-1204; RR:430-441). Never use `--no-verify` or `XYZ_SKIP_PREPUSH`.
+  JR:1187-1204; RR: `_require_gate_wired`). Never use `--no-verify` or `XYZ_SKIP_PREPUSH`.
 
 ### Step 2. Start from the daily-goals issue and build the queue
 
@@ -577,7 +577,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    file is a sibling of the capture folder, never inside it.
    (BQ:412-427, 433-445). `--out` overwrites its target and the output has no v1 headers (BQ:366-371, 638-641), so on a **new** run:
    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
-   `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR:7-8, 54-55).
+   `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR: `parse_record`).
    On a **resume**, never rebuild: re-read the existing record. Record the operator's authority grant in its Authority block.
 3. **CLOSED targets are omitted, not reported.** The issue listing is open-only, a CLOSED daily-goals issue exits the
    builder, and a CLOSED issue it references is skipped without appearing under `Not queued` (BQ:488, 518-519, 532-541).
@@ -638,7 +638,9 @@ Keep the same private run record path and landing clone on retries. The budget k
 and the `-checkpoint-publish` suffix. A failed push leaves the local commit and consumes an attempt. An exhausted budget
 leaves the remote ref untouched. The helper books no attempt for a local-only checkpoint or an already-published head.
 If it reports that publication succeeded with accounting pending, retry the unchanged checkpoint in the same clone to finish
-its matching reservation. Use the result's `head_sha` and `push_status` to identify the published checkpoint.
+its matching reservation. Before staging a new snapshot with `--push`, the helper archives a matching completed reservation
+or finishes a matching active reservation when the clone's current head is already on the exact remote ref
+(RR: `_settle_checkpoint_attempt`). Use the result's `head_sha` and `push_status` to identify the published checkpoint.
 
 ### Step 6. Landing authority (pin, approval, sweep)
 
@@ -668,8 +670,8 @@ its matching reservation. Use the result's `head_sha` and `push_status` to ident
    - *Failed, deferred, stale or mismatched hosted run:* never `clean`, and not `findings` while a redispatch is still wanted
      (findings covers the batch exactly as deferred does). Record the failure as
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind gate --target wave-reconcile --sha <tip> --route full --verdict red`
-     (RR:625-660) and as a comment on the batch issue while the owner fixes and redispatches; use `verdict: findings` only as the
-     terminal handoff.
+     (RR: `_format_append_line`, gate branch) and as a comment on the batch issue while the owner fixes and redispatches.
+     Use `verdict: findings` only as the terminal handoff.
    - *Single-PR queue:* no batch is opened (`select_batch` needs 2+ PRs, MC:3555-3578), so `--record-sweep` has nothing to attach to
      and may surface unrelated older pending debt. Verify the hosted run the same way and record it as a `GATE:` line.
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
@@ -700,10 +702,11 @@ its matching reservation. Use the result's `head_sha` and `push_status` to ident
    for a read-only snapshot: `skills/1-hourly/kickstart/scripts/kickstart_status.py:979-998`). Unknown or live ownership holds.
 2. **Every amendment needs its disposition.** Run `python3 skills/1-hourly/kickstart/scripts/run_record.py check-amendments <run record>`
    on resume and before every landing; it exits 2 while any `OPERATOR_AMENDMENT:`, `INTERVENTION:` or `PARENT_NOTE:` lacks its
-   `APPLIED:` (RR:737-764; section 1a). A pending-hosted-sweep note is no exception. After reconciling the run id and its live state
-   (`gh run view <run id>`), append `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind applied --id SWEEP-<run id> --action "<what was adopted or done>"`
-   (use `--disposition escalated` to hold when the live state is uncertain; RR:633-647). Then apply the step 6.3 receipt checks and
-   record the verdict.
+   `APPLIED:` (RR: `main`, `check-amendments` branch; section 1a). A pending-hosted-sweep note is no exception. After
+   reconciling the run id and its live state (`gh run view <run id>`), append
+   `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind applied --id SWEEP-<run id> --action "<what was adopted or done>"`
+   (use `--disposition escalated` to hold when the live state is uncertain; RR: `_format_append_line`, applied branch).
+   Then apply the step 6.3 receipt checks and record the verdict.
 3. **Re-invoke the same wake command with the same absolute `--supervise-until`.** If a checkpoint wake left a journal, the same
    command recovers and publishes it first, and a committed journal refuses new ledger edits; an already-expired deadline refuses
    before any work starts (JS:44; JR:2582-2609, 2636-2641, 3142-3150, 3254-3275). A supervised re-invocation can start ordinary

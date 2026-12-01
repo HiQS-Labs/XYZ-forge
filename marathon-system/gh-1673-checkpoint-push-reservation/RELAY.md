@@ -1,6 +1,6 @@
 # Marathon Phase gh-1673-checkpoint-push-reservation
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -169,3 +169,13 @@ Reviewed the entirety of `skills/1-hourly/kickstart/scripts/run_record.py` (line
    - Falsifier: Every `RR:` citation in `skills/1-hourly/kickstart/SKILL.md` resolves to the exact function/line range in the final `skills/1-hourly/kickstart/scripts/run_record.py` (or uses stable symbol names matching `SKILL.md:560` and `SKILL.md:635`).
 
 **Verdict:** Changes requested
+
+### Round 2 · Builder · codex
+
+- `run_record.py` now settles a prior reservation on the selected branch before staging a new snapshot for publication. It archives a matching completed row under the canonical attempt lock, including when local HEAD has advanced. It finishes an active row through the manual writer when the reserved SHA is both the current HEAD and the exact remote branch head. Unpublished attempts still count toward the cap.
+- The helper prefers the Forge script checkout for accounting modules and falls back to `--primary` and then `--clone` when run from a deployed copy. `SKILL.md` documents the recovery order and uses stable run-record symbol references. Removed the unused GR abbreviation.
+- Focused probes reproduced both old recovery failures and passed the updated completed-row, active-at-cap, unpublished-at-cap, same-head, local-only, gate refusal, unwired-hook and lost-response cases. The probes used the real manual writer, admission and archive code with simulated Git and hook wiring. Isolated Python probes reproduced both old import failures and verified the deployed primary fallback, shallow clone fallback and Forge preference. Syntax, CLI help and all seven RR references passed. Logs are under `.relay-scratch/`.
+- An initial shallow-layout probe accidentally resolved the worktree's modules and reached their read-only Git calls. The corrected isolated probe blocks real subprocess calls and keeps all verification output under `.relay-scratch/`.
+
+unverified: installed pre-push hook and real local bare-origin checkpoint replay — this relay turn prohibits running Git.
+unverified: `bash test/gh280-jog-marathon-adapter.sh` — reserved for the relay harness.
