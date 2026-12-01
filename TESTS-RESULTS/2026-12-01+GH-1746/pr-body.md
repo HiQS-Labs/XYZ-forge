@@ -16,7 +16,7 @@ Refs #1340 (this PR delivers only the start-task PR-body task folded into it on 
 ## Validation
 
 - Plan QA (Codex relay): Approved on round 3 of 3, reviewed head `d6e9f474b` (`relay-system/2026-12-01/gh1746-plan-qa.md`).
-- Final QA (Codex relay): see `relay-system/2026-12-01/gh1746-final-qa.md` (verdict recorded in the closeout comment).
+- Final QA (Codex relay): Approved on round 3 of 3, reviewed head `dc44d3fe9` (`relay-system/2026-12-01/gh1746-final-qa.md`); rounds 1 and 2 found the dropped foreign-repo identity on the partial route and thin provenance rows, both fixed. Its Approved verdict states the PR covers the whole of #1746.
 - Manual checks (`TESTS-RESULTS/2026-12-01+GH-1746/`): nine read-through cases (including a foreign-repo partial route) each answered by one quoted Step 9 sentence, with a red control on the base text (`Closes #`, `Refs #`, `leaves #N open` all 0); smoke of the entry point and the closeout bullet; the #1745 before-rule partial example; a post-publication readback of this PR body (`pr-readback.md`, pending: recorded after this PR is opened).
 
 ## Limitations

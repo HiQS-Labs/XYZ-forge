@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake, rating (`rated 45/30/50/90`) and plan written. Plan QA round 1: FAIL (1 blocker, 2 should, 1 nit); round 2: FAIL (1 should, 1 nit, round-1 findings graded Pass). All accepted and the plan revised. | Plan QA round 3 (the cap), then the Step 9 edit, readback, final QA, PR. |
+| Plan QA Approved round 3 of 3 (reviewed `d6e9f474b`). Step 9 passage built; manual checks, red control and smoke recorded under `TESTS-RESULTS/2026-12-01+GH-1746/`. Final QA Approved round 3 of 3 (reviewed `dc44d3fe9`), asserting the PR covers the whole of #1746. | Qualify and push from a disposable clone, open the ready PR (`Closes #1746`, `Refs #1340`), record `pr-readback.md`. Not merged here. |
 
 ## Observed problem (base `4f6df7a0b`)
 
