@@ -20,7 +20,7 @@ goal: "Make the gate's verdict independent of the caller's builder-auth and atte
 
 | What was just completed | What's next |
 |---|---|
-| Recon and plan written against `origin/development` `977cbdf55`. | Plan QA (Agy), then add the two registry entries and record the before/after check. |
+| Plan QA (Agy) PASS, two names added in `gate_env.py` and `marathon_drive.py`, before/after recorded (9 red to 10 green), final QA (Agy) PASS. | Full gate via the installed hook from a disposable clone, then the ready PR. |
 
 ## Rating (2026-11-30, existing `rated` vocabulary)
 
