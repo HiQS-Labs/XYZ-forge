@@ -59,3 +59,12 @@ Basis: The candidate makes the four planned edits. The GH-139 guard's recorded s
 4. **Rating.** The immutable SQLite query for GH-1736 exited 0 and returned one row, `(1736, 'In progress', 'in-progress', 40, 45, 50, 95, 'PROJECT/2-WORKING/GH-1736-JOG-QUEUE-PIPE-FLAKE.md')`, matching `releases.sql:1101`. One known recoverable false red, neutral appeal, and four lines of implementation support the recorded scores.
 
 5. **GH-831.** `load-loop.sh` and `mechanism-witness.sh` are mode 100644 manual reproduction records beside their output and provenance. The committed-tree comparison shows no change to the guard, runner, or suite registry. Keeping the commands in the receipt scripts is consistent with the repository's manual-check allowance and makes them directly reproducible. For replay, `SUMMARY.md:13` supplies the clone and output arguments that the shorthand command in `provenance.jsonl:3` omits.
+
+### Attestation · relay-drive — 2026-12-01T05:15:14Z
+task: RELAY-gh1736-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: ea5a711b884aa6ecd626cdfd67ff33861c388b43
+added-range: 2518+3837
+added-sha256: 734ac2ba8cf3f805d9e28143d247ed697701bc7064aae93a7f59fa8946114c7e
+gate-run: undeclared
