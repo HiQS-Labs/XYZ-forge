@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake, rating (`rated 45/30/50/90`) and plan written. | Plan QA (Codex relay), then the one-paragraph edit to Step 9, manual check, final QA, PR. |
+| Intake, rating (`rated 45/30/50/90`) and plan written. Plan QA round 1: FAIL (1 blocker, 2 should, 1 nit), all accepted and the plan revised. | Plan QA round 2, then the Step 9 edit, readback, final QA, PR. |
 
 ## Observed problem (base `4f6df7a0b`)
 
@@ -37,11 +37,15 @@ goal: >
 validation and relay evidence, dependencies and remaining limitations" and says nothing about a closing keyword.
 Agents therefore default to `Refs #N`, and fully delivered issues stay open after merge (issue #1746 evidence: a
 2026-11-30 sweep of 75 open issues in another repo found no merged PR using a closing keyword; two fully fixed their
-issue and said `Refs`; this repo's own PR #1745 for #1738 also says `Refs #1738`). Counts come from the issue body and
-were not re-derived here.
+issue and said `Refs`; this repo's own open draft PR #1745 for #1738 says `Refs #1738`, which is a reference form but
+not a third missed closure because it is unmerged and unreviewed). Counts come from the issue body and were not re-derived
+here.
 
-Already covered elsewhere (not touched): Jog single-phase lanes write `Closes` (`utils/py/marathon_drive.py:136-145`,
-GH-1234); multi-phase lanes write `Refs` by design; `express` writes `Closes` (`utils/py/express.py:1148`). The broad
+Already covered elsewhere (not touched): the Marathon writer emits `Closes` only when `--lane-closes-issue` is passed
+(`utils/py/marathon_drive.py:137-143`, flag opt-in at `:1209-1211`; GH-1234 added it). **Current Jog baseline:** Jog
+removes that flag before dispatch (`utils/py/jog_run.py:497-523`, "A one-phase lane is not proof of whole-issue delivery
+(GH-1344)"), so a Jog lane PR for a named issue writes `Refs` today; that is GH-1344's deliberate choice and #1340 task 7's
+domain, and it is out of scope here. `express` writes `Closes` (`utils/py/express.py:1148`). The broad
 closing owner is #1333 / #1340 task 7, which is decided but not implemented (`PROJECT/PDDA.md`, "Closing an issue at
 merge"). Prior-art recon listed #1343 and #1562 as possible existing fixes; both are policy-only text for other
 asks (PDDA decisions 4-6; Kickstart defaults) and neither touches start-task's PR body. Operator decision on scope:
@@ -59,13 +63,17 @@ fold into #1340 as a tracked task delivered here (#1340 comment 7328618730; #174
 
 ## Requirements (issue #1746, with operator answers)
 
-1. R1: Step 9 tells the agent to write `Closes #N` for each tracked issue the PR's issue map shows fully delivered.
-2. R2: "Fully delivered" uses #1340 task 7's proof conditions: condition one, a reviewed whole-issue coverage
-   assertion (here: the Step 8 final review's Approved verdict states the PR covers the whole of #N); condition two, a
-   **nonempty** `## Acceptance` checklist with every item checked (empty or missing list is not proof).
+1. R1: Step 9 tells the agent to write `Closes #N` for each tracked issue the PR's issue map shows fully delivered,
+   judged per issue (a shared PR can close one issue and only reference another). The reference is `#N` for an issue in
+   the PR's own repository and `OWNER/REPO#N` for a tracked issue in another repository, using the identity already in the
+   issue map (Step 1).
+2. R2: "Fully delivered" uses #1340 task 7's proof conditions, **either** of which suffices: condition one, a reviewed
+   whole-issue coverage assertion (here: the Step 8 final review's Approved verdict states the PR covers the whole of #N;
+   an issue with no `## Acceptance` section, like #1746, can only use this one); condition two, a **nonempty**
+   `## Acceptance` checklist with every item checked (empty or missing list is not proof).
 3. R3: Otherwise write `Refs #N` plus one line on what stays open and where.
 4. R4: Never write "does not close #N" (GitHub still closes on that phrase, #1333); write "leaves #N open".
-5. R5: The closeout comment records which form was used.
+5. R5: The closeout comment records which form was used, per issue.
 6. R6: This PR's own body follows the rule: `Closes #1746` if it fully delivers, `Refs #1340`.
 
 ## Smallest affected surface
@@ -84,9 +92,17 @@ already names "what stays open"; R5 is carried by the same inserted passage, so 
    Acceptance, no assertion -> `Closes`; (d) empty/missing Acceptance and no assertion -> `Refs`. Red control: the
    unchanged base text (`git show origin/development:skills/1-hourly/start-task/SKILL.md`) gives no instruction for any
    of the four and no `leaves #N open` wording (grep count 0), so the check detects the missing rule.
-3. Smoke (docs-only): main path = read the new Step 9 from `SKILL.md`'s top (Workflow list item 9); adjacent path = the
+3. Two-PR readback (the issue's own verification, "read one PR of each kind"). Commit the intended PR body as
+   `TESTS-RESULTS/2026-12-01+GH-1746/pr-body.md` before the push. After Step 9 emits the PR, run `gh pr view <n> --json
+   baseRefName,headRefOid,body` and diff the emitted body against that file; record the output in the closeout comment and
+   handoff (a second push would re-run the full gate, so the post-emit readback is not committed). Complete kind: this PR,
+   `Closes #1746` (final QA Approved states it covers the whole issue) with base `development`. Partial kind: this PR's
+   `Refs #1340` plus one line on what stays open (tasks other than the folded #1746 task) and where (#1340), and the
+   existing open draft PR #1745 (`Refs #1738`, body states what is unreviewed) read as the before-rule partial example.
+   The red side is the base text (zero `Closes #` / `Refs #` / `leaves #N open` in Step 9, measured in step 2).
+4. Smoke (docs-only): main path = read the new Step 9 from `SKILL.md`'s top (Workflow list item 9); adjacent path = the
    closeout-comment bullet and `todo-list` §4 still agree ("Never close or relabel here" vs `Closes` keyword at merge).
-4. Run the docs gate route (`utils/pdda/pdda.sh run`) on the final diff; qualification per Step 9 in a disposable clone.
+5. Run the docs gate route (`utils/pdda/pdda.sh run`) on the final diff; qualification per Step 9 in a disposable clone.
 
 ## Risks
 
@@ -99,7 +115,8 @@ already names "what stays open"; R5 is carried by the same inserted passage, so 
 `rated 45/30/50/90` (pri/sev/appeal/effort). Severity 30: no data loss; consequence is fully delivered issues staying
 open until swept by hand. Priority 45: recurring across several PRs per the issue, and #1340 task 7 depends on the PR
 body agreeing with the merge step. Appeal 50 (neutral, no operator value). Effort 90: one passage. Recurrence: the
-issue reports at least three distinct same-class PRs in a one-day sweep; trend unknown (no prior-window count). No
+issue's sweep names two fully fixed LTVera cases closed by hand (#1300 -> #1299, #1302 -> #1250) plus the SP1-SP4 fold PRs
+that used `Refs`; those counts are from the issue, not re-derived, and the trend is unknown (no prior-window count). No
 operator override.
 
 ## Checkout Manifest
@@ -112,4 +129,4 @@ operator override.
 |---|---|
 | A fully delivering start-task PR closes its issue on merge | R1/R2 passage in Step 9; this PR's own body uses `Closes #1746` |
 | A partial one leaves it open with the reason stated | R3/R4 passage (`Refs #N` + one line, "leaves #N open") |
-| Verify by reading one PR of each kind; no new test | `TESTS-RESULTS/2026-12-01+GH-1746/manual-checks.log` (four read-through cases) |
+| Verify by reading one PR of each kind; no new test | Two-PR readback of this PR (`Closes #1746`, `Refs #1340` + line) and the #1745 partial example (step 3), plus `TESTS-RESULTS/2026-12-01+GH-1746/manual-checks.log` (four read-through cases) |

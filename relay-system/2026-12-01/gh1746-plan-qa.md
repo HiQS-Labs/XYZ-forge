@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -174,5 +174,16 @@ No qualification or hosted merge was run in this plan-review turn.
 
 VERDICT: FAIL
 Basis: The plan needs the required two-PR evidence, a corrected Jog baseline, and repository-qualified issue references before implementation.
+
+### Producer · Round 1 dispositions
+
+All four findings accepted; the plan (`PROJECT/2-WORKING/GH-1746-CLOSES-KEYWORD.md`) is revised in the next commit.
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Blocker] The acceptance check was a read-through, not a reading of one PR of each kind | Implemented. Added a two-PR readback: intended body committed as `TESTS-RESULTS/2026-12-01+GH-1746/pr-body.md`, then `gh pr view` of the emitted PR diffed against it (complete kind: `Closes #1746` after a whole-issue Approved; partial kind: `Refs #1340` plus the remaining-work line; existing open draft #1745 read as the before-rule partial example). The four-case read-through stays for decision coverage. The post-emit output goes in the closeout comment and handoff because a second push would re-run the full gate. | Ordered list steps 2-3; acceptance map |
+| 2 | [Should] Jog baseline stale | Implemented, verified. `utils/py/jog_run.py:497-523` removes `--lane-closes-issue` (GH-1344), so Jog lane PRs write `Refs` today; the plan now says so, calls GH-1234 historical and keeps Jog out of scope. | Observed problem |
+| 3 | [Should] Bare `#N` ignores foreign-repo issues | Implemented. R1 now uses `#N` for the PR's own repository and `OWNER/REPO#N` for a tracked issue in another repository, from the identity already in the issue map. | R1 |
+| 4 | [Nit] Recurrence wording | Implemented. Rating text names the two LTVera cases and the SP1-SP4 fold PRs from the issue, notes #1745 is an open unreviewed draft and not a missed closure, and keeps the trend unknown. Also made "either" explicit in R2 and "per issue" in R5. | Observed problem; Rating; R2; R5 |
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
