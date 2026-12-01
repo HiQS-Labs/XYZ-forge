@@ -1,0 +1,11 @@
+FAIL claude-turn
+FAIL gh308-turn-shim-parity
+FAIL gh432-failed-turn-persist
+FAIL gh409-claim-leak
+FAIL archive-commit
+FAIL relay-artifact-file
+FAIL relay-turn-timeout
+FAIL worktree-isolation
+FAIL gh280-jog-marathon-adapter
+PASS jog-queue
+pass=1 fail=9

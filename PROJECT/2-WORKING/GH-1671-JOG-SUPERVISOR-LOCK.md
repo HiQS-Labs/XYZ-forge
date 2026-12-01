@@ -1,10 +1,10 @@
 ---
 gh_issue: 1671
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1671
-title: "Keep the Jog supervisor lock exclusive during initialization"
-status: "Proposed (1-INBOX — not yet active)"
+title: "Preserve exclusive Jog supervisor lock ownership"
+status: "In progress"
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 owner: Jog-supervisor-owner
 doc_type: bugfix
 effort: 2
@@ -14,13 +14,13 @@ phases: 1
 goal: "Preserve exclusive Jog entry through a prolonged initialization pause and recover a genuinely abandoned lock."
 ---
 
-# GH-1671 · Keep the Jog supervisor lock exclusive during initialization
+# GH-1671 · Preserve exclusive Jog supervisor lock ownership
 
 ## Status
 
 | What was just completed | What's next |
 |---|---|
-| Grounded the capture and checked the proposed scope against the live issue. | Review and land the Conveyor preparation, then have Jog revalidate before any execution pickup. |
+| Expanded GH-1671 after reproducing both races on development. | Review the shared ownership transition, implement and qualify. |
 
 ## Recon Map
 
@@ -59,34 +59,62 @@ Priority 91 reflects Run D's immediate dependency. Severity 86 reflects the poss
 
 Ledger selection `rmi-01M8MHVD9TRCSNTCD8X7XJQHND` · rated **91/86/50/70** · no override.
 
-## Swarm Preflight Contract
+## Triangulation and implementation
 
-```json
-{
-  "target": {
-    "repo": ".",
-    "ref": "development"
-  },
-  "prepared_commit": "b257020386632a82638351bd5fa300d858219b08",
-  "gate": "bash test/gh280-jog-marathon-adapter.sh",
-  "fix_probes": [
-    {
-      "type": "grep_present",
-      "path": "utils/py/jog_run.py",
-      "pattern": "(?ms)^class JogSupervisorLock:\\n(?:(?!^class |^def ).)*?^    def acquire\\(self\\):\\n        try:\\n            os\\.mkdir\\(self\\.lock_dir\\)\\n(?:(?!^    def ).)*?^            with open\\(os\\.path\\.join\\(self\\.lock_dir, \\\"pid\\\"\\), \\\"w\\\"\\) as f:"
-    }
-  ],
-  "artifacts": [
-    "utils/py/jog_run.py",
-    "test/gh280-jog-marathon-adapter.sh"
-  ],
-  "remediation": {
-    "source": "https://github.com/HiQS-Labs/XYZ-forge/issues/1671",
-    "criteria": "In a controlled two-process check, a live owner paused for more than 10 seconds before owner information is published retains exclusive entry. Unsupervised wake refuses, owner enters once after release, and a genuinely abandoned owner-less lock remains recoverable. Existing Jog lock and recovery cases pass."
-  }
-}
-```
+Crossing and costly. The released Python and frozen Bash drivers, linked worktrees
+and read-only observers share the marker. Wait for active drivers before upgrading
+or reverting. Keep the marker and path, with no ledger or protocol schema rewrite.
 
-## Merge evidence
+Ground: Jog, Python Marathon and Python Relay each read a PID and then remove or
+recreate the same lock outside an ownership transaction. Read-only recovery and
+status commands consume the existing directory and PID. Nested drivers rely on
+RELAY_DRIVER_LOCKED. The graph did not resolve the queried symbols on the stale
+primary, so direct reads on development e71aacd0d are the evidence.
 
-- PR #1721 merged 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+Falsify: the retained GH-1653 11-second extended wake and GH-1696 two-reclaimer
+probes each exited 1 on e71aacd0d. Both contenders entered in each case. A grace
+increase or atomic publication alone cannot close stale-PID reclaim. GH-1579
+is the original short initialization race, not a third independent mechanism.
+
+1. Use the existing rtl.py lock resolver, Python fcntl flock pattern, and shared
+   directory/PID marker. Serialize inspect/reclaim/publish/release among Jog,
+   Python Marathon and Python Relay with a flock on the existing marker parent directory inode. A
+   contender finding the short transition busy fails closed. The parent must remain stable. Release waits for the transition and checks ownership.
+   Only remove an owned marker on release. Preserve positive live and unknown
+   owner handling, exit contracts, Relay stop receipts, Marathon stale telemetry,
+   nested bypass, and existing marker locations. Treat EPERM as a live holder.
+2. Publish a fully populated PID directory by same-filesystem rename from private staging under Git metadata or the vendored ignored .tick path to avoid an
+   observable ownerless initialization window. Reclaim only on the established
+   recovery paths. Existing Bash and older versions cannot participate in the
+   serialization, so overlapping old/new top-level writers on the same clone or worktree family
+   are outside the supported rollout, including simultaneous first acquisition.
+   Quiesce all writers before switching versions, runtime modes or refreshing a vendor. Keep frozen Bash twins intact. A live marker remains visible
+   to legacy readers and prevents ordinary acquisition by those writers.
+   No timeout tuning, new service, additional lock API, or checkpoint changes.
+3. Replay the two original red cases against the actual acquisition seams in
+   the candidate and require one protected entrant and a stable winner marker.
+   Also verify abandoned and dead-owner recovery, sharing between the three
+   Python entry points, marker release, linked worktree resolution, and existing
+   nested-driver behavior through registered Jog and lock-parity coverage.
+   Retain the manual receipts and provenance. No new suite or registry entry.
+
+Unknowns: mixed-version startup and reclamation are outside the guarded Python path. Expansion to a frozen Bash writer or a vendored layout change requires
+explicit justification in plan review, with evidence from the corresponding
+path. Checkpoint reservation and forced-rewrite hardening remain tracked in
+GH-1673 and GH-1697 respectively.
+
+The existing rating 91/86/50/70 covers the verified coordination impact and
+operator priority. Retain it. GH-1671 is the single implementation tracker.
+Private checkout manifest is keyed by GH-1671.
+
+## Plan review dispositions
+
+The mixed-startup primitive replay entered twice because plain rename replaced
+a legacy writer's empty marker. Quiesce legacy top-level writers even during
+first admission. Frozen Bash remains unchanged. Nested children inherit the
+outer owner's marker. Scope also includes Python Relay and Marathon standalone.
+
+A macOS probe with distinct descriptors verified flock on a directory inode.
+This creates no persistent runtime file. Stage under Git metadata for full
+clones/worktrees and under the existing ignored .tick path for tracked vendors.
+Verify parity and a tracked-vendor clean release. Read errors must fail closed.

@@ -18,7 +18,7 @@ from contextlib import contextmanager
 # module via importlib.util.spec_from_file_location rather than `python3 <path>`, which does NOT put
 # the script's own directory on sys.path. Same pattern, and the same reason, as marathon_drive.py:19.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rtl import driver_lock_path, archive_lane_attempts, lane_attempt_reserve, lane_attempt_finish, ATTEMPT_CONTEXT_ENV  # noqa: E402  GH-376: the shared lock resolver, called not copied
+from rtl import driver_lock_path, DriverLock, DriverLockBusy, archive_lane_attempts, lane_attempt_reserve, lane_attempt_finish, ATTEMPT_CONTEXT_ENV  # noqa: E402  GH-376: the shared lock resolver, called not copied
 from rtl import (resolve_turn_root, rtl_default_log, checkout_snapshot,
                  restore_checkout_after_timeout)  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: the ONE writer of relay-drive/attest@1
@@ -678,52 +678,28 @@ def main():
         # driver_lock_path is #448's shared resolver (Bash twin: relay-automation/driver-lock-lib.sh).
         # Reused, never reimplemented — a fourth inline copy is the bug class, not the fix.
         lock_dir, lock_label = driver_lock_path(root_dir)
+        lock = DriverLock(lock_dir, lock_label)
 
+        def report_reclaim(holder):
+            eprint(f"relay-drive: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).")
 
         try:
-            os.mkdir(lock_dir)
-        except OSError:
-            holder = ""
-            pid_file = os.path.join(lock_dir, "pid")
-            if os.path.isfile(pid_file):
-                try:
-                    with open(pid_file, 'r') as f: holder = f.read().strip()
-                except: pass
-            
-            is_running = False
-            if holder:
-                try:
-                    os.kill(int(holder), 0)
-                    is_running = True
-                except: pass
-            
-            if is_running:
-                eprint(f"relay-drive: another driver is active in this repo (pid {holder}, lock: {lock_label}).")
-                eprint("relay-drive: Concurrent runs in the same clone are unsafe (GH-42 ROOT HEAD hazard).")
-                write_stop_receipt("driver-lock-active", 1, update_legacy_file=False)
-                sys.exit(1)
-            
-            eprint(f"relay-drive: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).")
-            try:
-                shutil.rmtree(lock_dir)
-                os.mkdir(lock_dir)
-            except:
-                eprint("relay-drive: could not acquire relay-driver.lock after reclaiming a stale one.")
-                write_stop_receipt("driver-lock-acquire-failed", 1, update_legacy_file=False)
-                sys.exit(1)
-        
-        with open(os.path.join(lock_dir, "pid"), 'w') as f:
-            f.write(str(os.getpid()) + "\n")
-        
-        os.environ["RELAY_DRIVER_LOCKED"] = "1"
-        # GH-331: the cost summary is wired into the SAME atexit as the lock cleanup (the one place
-        # every exit path funnels through), mirroring relay-drive.sh's GH-152 EXIT trap. The summary
-        # runs FIRST, then the lock is removed. Skipped entirely when nested (RELAY_DRIVER_LOCKED=1):
-        # the outer driver owns this exit hook, exactly as the Bash trap is only armed by the lock owner.
+            lock.acquire(on_stale=report_reclaim)
+        except DriverLockBusy as exc:
+            eprint(f"relay-drive: {exc}")
+            eprint("relay-drive: Concurrent runs in the same clone are unsafe (GH-42 ROOT HEAD hazard).")
+            write_stop_receipt("driver-lock-active", 1, update_legacy_file=False)
+            sys.exit(1)
+        except (OSError, ValueError, OverflowError) as exc:
+            eprint(f"relay-drive: could not acquire relay-driver.lock: {exc}")
+            write_stop_receipt("driver-lock-acquire-failed", 1, update_legacy_file=False)
+            sys.exit(1)
+
         def _relay_drive_on_exit():
-            xyz_relay_cost_summary()
-            try: shutil.rmtree(lock_dir)
-            except: pass
+            try:
+                xyz_relay_cost_summary()
+            finally:
+                lock.release()
         import atexit
         atexit.register(_relay_drive_on_exit)
 

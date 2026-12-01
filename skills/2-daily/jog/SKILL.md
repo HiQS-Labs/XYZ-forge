@@ -172,7 +172,7 @@ releases jog retry <GH-NUM>
     paths) changed between that commit and `target.ref`, fetched as Preflight fetches it. It
     names the paths and takes no lease. After Conveyor republishes the refreshed capture,
     bring the execution clone current, including a local-branch target.ref (supervised runs
-    align it), then `jog retry N` + `jog run`. retry-build does not promote a 1-INBOX capture.
+    align it), then `jog retry N` + `jog run`. `retry-build` promotes an eligible 1-INBOX capture only after its hold and stale-evidence checks admit the task; after a stale-evidence refusal use `jog retry N` + `jog run` as above.
 
 releases jog skip <GH-NUM> [--reason "<text>"]
     Park the current head task and advance to the next item.
@@ -357,6 +357,19 @@ At start (nothing has run yet):
 - `checkpoint refuses pre-existing ledger changes without an active journal`
 - `checkpoint requires a local origin/development ref`
 - `checkpoint refuses unpublished local commits`
+
+At admission (before a task's lease; GH-1727):
+
+- `hold check deferred:` (GitHub's quota, a timeout or the network stopped the live hold lookup for the
+  next task or for an `after #N` reference, so no hold decision was possible). The deferred task is
+  untouched: no park, no lease, no attempt, and its row stays `pending`. Earlier owned work in the same
+  wake still publishes. The deferral line is printed first and stays visible; if publication then fails, that publication stop is the final named stop and keeps its recovery journal. The reset time is shown when GitHub
+  gave one. **Re-run the same wake** after that time, or, when none is shown, once the cause clears and
+  still inside the original `--supervise-until` deadline; there is no automatic redispatch. Real holds
+  (`status:held`, `HELD:`, `Blocked by`) still park. Without `--checkpoint-root` the line is
+  `jog: held: hold check deferred: ...`. `jog retry-build` prints
+  `jog: retry-build GH-N not started — hold-check-deferred: ...` and exits 2 after one attempt; retrying
+  it stays an explicit operator decision. A deferral leaves no ledger trace and the wake stops at the first deferred row, so a persistent failure on that row blocks the rows behind it with stderr as the only evidence; a supervisor should count repeated `hold check deferred:` stops rather than expect an attempt cap to trip.
 
 At publication:
 
