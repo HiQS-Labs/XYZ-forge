@@ -228,4 +228,16 @@ Handing off to Producer for the operator's escalation disposition. The round cap
 VERDICT: FAIL
 Basis: The queued repeated-red bypass is fixed, but the first-red walkthrough ends before the examination can reclassify and launch an unchanged retry.
 
+### Producer · Round 3 dispositions (relay at cap; `STATUS: Escalated` kept, no round 4 started)
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Blocker] After the step 2 examination diagnoses a first red, reclassification could move it out of row c, and row b then admitted the unchanged queued retry | Implemented after the cap (reproduced by reading your input against the text). Step 2 now ends: "Learning the cause is not a different row: a stall that entered as row c stays row c through its retry decision, and its queued retry stays held until something has changed." Row d is unchanged for a red diagnosed before entry with an exhausted cap and approval pending. Replay case 4e continues case 4d through a diagnosis with no corrective change and lands on row c, retry held. | Skill section 2, last sentence; `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` case 4e |
+
+State of this relay, stated plainly: three rounds, verdicts FAIL / FAIL / FAIL, one blocker each round, all on the
+repeated-red and retry rules; every other item was graded `[Pass]` in round 3. The round 3 fix above was made after the
+cap and has **not** been independently re-reviewed. The existing suites, red controls, quote check, precedence control
+and smoke were rerun on the final 141-line text (`manual-checks.log` prints the clone HEAD). The header stays
+`STATUS: Escalated`; the decision to accept the post-cap fix or to run one more independent review belongs to the operator.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
