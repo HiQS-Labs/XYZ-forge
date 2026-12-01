@@ -2,9 +2,9 @@
 gh_issue: 1272
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1272
 title: T3 native rename spike
-status: Phase 0 — QA and qualification passed; publication pending
+status: completed
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 owner: Codex
 goal: Prove a reusable Task Sync planner against synthetic T3 sidebar and native rename semantics.
 doc_type: project
