@@ -1,6 +1,6 @@
 # Marathon Phase gh-1673-checkpoint-push-reservation
 STATUS: Open
-NEXT: agy (Reviewer)
+NEXT: codex (Builder)
 
 <!-- marathon-drive: task=MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -131,3 +131,41 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
 - Verified with a focused Python probe using the real canonical admission, writer and archive code, with Git and hook wiring simulated. The pre-change helper reproduced the admission refusal. The candidate passed checks for exact-ref publication, redaction, unwired hook, same-head and local-only behavior, gate failure, retry, cap, separate run identities, inherited context isolation, pending completion and archival, and a lost push response. Python syntax, CLI help and the updated recipe also passed. Probe and logs are under `.relay-scratch/`.
 unverified: installed pre-push hook and real local bare-origin checkpoint replay — the relay turn prohibits running Git.
 unverified: `bash test/gh280-jog-marathon-adapter.sh` — reserved for the relay harness.
+
+### Round 1 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+Reviewed the entirety of `skills/1-hourly/kickstart/scripts/run_record.py` (lines 1–875) and `skills/1-hourly/kickstart/SKILL.md` (lines 1–732) against the GH-1673 acceptance criteria, `utils/py/gate_receipt.py`, `utils/py/rtl.py`, `utils/py/jog_run.py`, and `githooks/pre-push`. Pre-existing parser, locking, redaction, confinement, and CLI sections in `run_record.py` and the non-Step-5 sections of `SKILL.md` had no other defects beyond the findings below. Static tracing of `githooks/pre-push:68-99,259-398` and `gate_receipt.py:92-206` confirms that pushing `<head>:refs/heads/<branch>` resolves `branch` via `git branch --show-current` and passes canonical admission; the real local bare-origin + installed pre-push hook replay and `bash test/gh280-jog-marathon-adapter.sh` remain `[Unverified — needs clone run]` / harness-gated outside this no-git relay turn.
+
+1. **[Blocker] Post-push interrupted accounting permanently wedges the next distinct checkpoint once the run record advances (`skills/1-hourly/kickstart/scripts/run_record.py:446-518,671-684` vs `utils/py/rtl.py:89-95`, `utils/py/jog_run.py:1352-1364`).**
+   - Observed input: Non-mutating Python probes (`PYTHONDONTWRITEBYTECODE=1`, real `utils/py/rtl.py` + `utils/py/gate_receipt.py` + `run_record._publish_checkpoint` with mocked `_git`/`attempt_git` in `$TMPDIR`) exited `0` with:
+     - Probe 1 (live `.tick/attempts/<task>` left with `state="completed", candidate=H1` after an interrupted archival, then run record advances so `checkpoint_record` commits `H2` on `branch` before calling `_publish_checkpoint`):
+       `PROBE1 pre-state: True completed`
+       `PROBE1 FAILED AS PREDICTED: ValueError completed reservation awaits archival; retry attempt-finish before starting another budget`
+       `PROBE1 RETRY STILL WEDGED: ValueError completed reservation awaits archival; retry attempt-finish before starting another budget`
+       Because `checkpoint_record` (`run_record.py:671-680`) already committed `H2` onto `branch`, `clone` `HEAD` is now `H2 != H1`: every retry sees `already_published == False`, skips `_published_checkpoint_attempt`, and fails `rtl.py:94-95` indefinitely (and manual `gate_receipt.py attempt-finish` in `clone` also fails `gate_receipt.py:177-178` because `HEAD` is `H2`, not `H1`).
+     - Probe 2 (attempt cap 2 reached with `[failed, active(start_sha=H1)]` after `git push` updated `origin/<branch>` to `H1` and the process died before `manual_attempt_finish`, then run record advances and `checkpoint_record` commits `H2`):
+       `PROBE2 FAILED: ValueError gate-attempt budget exhausted after 2 consumed rounds for 66e4066d0e2f87317c77298d929af8b4aa077a4d653ff574d19d925e00dda193-checkpoint-publish`
+       Even though `H1` was already published on `origin/<branch>`, committing `H2` before settling `H1` leaves the budget stuck at cap and prevents `H1`'s reservation from ever being completed/archived on retry.
+   - Affected scope: `skills/1-hourly/kickstart/scripts/run_record.py` (`_published_checkpoint_attempt`, `_publish_checkpoint`, `checkpoint_record:671-684`), violating Acceptance Criterion #2 (*"A later successful publication archives the current budget and supports the next distinct checkpoint"*) and post-push accounting recoverability.
+   - Falsifier: With a live `<primary>/.tick/attempts/<task>` holding (a) a matching `state="completed"` row for `H1` (unarchived), OR (b) `[failed, active(start_sha=H1)]` at `LANE_MAX_ATTEMPTS=2` while `origin/<branch>` is already at `H1` and `clone` `HEAD` starts at `H1`, running `checkpoint_record(..., push=True)` for an updated record that produces `H2` settles and archives `H1`'s budget first (mirroring `utils/py/jog_run.py:1352-1364`: archive a matching live `completed` row under `rtl.lane_attempt_lock`, and before committing `H2` settle a matching `active` row whose `start_sha == prev_head` when `_checkpoint_is_published(clone, ref, prev_head)` is `True`), then books a fresh budget for `H2`, pushes `H2`, and archives `H2`'s budget cleanly — while still booking nothing when `push=False` or when `H1` is unchanged and already published without a live row.
+
+2. **[Should] `run_record.py:479` hardcodes `Path(__file__).resolve().parents[4] / "utils" / "py"`, failing when invoked from a deployed skill copy.**
+   - Observed input: Copied `skills/1-hourly/kickstart/scripts/run_record.py` into a deployed Skills Army HQ layout (`<tmp>/home/.claude/skills/kickstart/scripts/run_record.py`) with `utils/py/{gate_receipt.py,rtl.py}` present under both `clone` and `primary`, and ran `_publish_checkpoint` under `python3 -I` (no `PYTHONPATH`, `cwd=/tmp`): exited `1` with `ModuleNotFoundError: No module named 'gate_receipt'` at `run_record.py:482` (and at path depth < 5 `parents[4]` raises `IndexError`). Compare `skills/1-hourly/kickstart/scripts/kickstart_status.py:179-181` and `run_record.py:434`, which resolve repo assets from the checkout arguments as well as the script root.
+   - Affected scope: `skills/1-hourly/kickstart/scripts/run_record.py:479-483` (`_publish_checkpoint`) whenever invoked from a deployed `~/.claude/skills/kickstart/` or `~/.gemini/config/skills/kickstart/` copy without `PYTHONPATH`.
+   - Falsifier: Running the exact `python3 -I` probe from `<tmp>/home/.claude/skills/kickstart/scripts/run_record.py` (and a shallow `<tmp>/s/run_record.py`) with `utils/py/{gate_receipt.py,rtl.py}` in `clone` or `primary` resolves `gate_receipt` and `rtl` without `ModuleNotFoundError` or `IndexError`, while still preferring the Forge checkout's own `utils/py` when `run_record.py` is run from `skills/1-hourly/kickstart/scripts/run_record.py`.
+
+3. **[Should] Stale `RR:` line-number citations in `skills/1-hourly/kickstart/SKILL.md` point into the wrong functions of `run_record.py`.**
+   - Observed input: Direct file-line mismatch after inserting `_published_checkpoint_attempt`, `_checkpoint_is_published`, and `_publish_checkpoint` into `run_record.py`:
+     - `skills/1-hourly/kickstart/SKILL.md:568` cites `RR:430-441` (`_require_gate_wired` is `run_record.py:428-443`).
+     - `skills/1-hourly/kickstart/SKILL.md:580` cites `RR:7-8, 54-55` (`HEADER_VERSION_RE`/`HEADER_LANDING_RE` are `run_record.py:55-56`; line 54 is blank).
+     - `skills/1-hourly/kickstart/SKILL.md:671` cites `RR:625-660` for `append --kind gate`, which now points inside `checkpoint_record` (`_format_append_line` is `run_record.py:696-738`, gate arm `720-736`).
+     - `skills/1-hourly/kickstart/SKILL.md:703` cites `RR:737-764` for `check-amendments`, which now points to `_format_append_line`/`argparse` (`check-amendments` handler is `run_record.py:810-837`).
+     - `skills/1-hourly/kickstart/SKILL.md:705` cites `RR:633-647` for `append --kind applied`, which now points to `LANDING_CLONE`/`status` in `checkpoint_record` (`applied` formatting is `run_record.py:712-719`).
+     - `[Nit]` `skills/1-hourly/kickstart/SKILL.md:546` retains the `**GR** = utils/py/gate_receipt.py` abbreviation even though `grep -nE '\bGR:' skills/1-hourly/kickstart/SKILL.md` now has zero matches.
+   - Affected scope: `skills/1-hourly/kickstart/SKILL.md` Section 6 citations (`lines 546, 568, 580, 671, 703, 705`).
+   - Falsifier: Every `RR:` citation in `skills/1-hourly/kickstart/SKILL.md` resolves to the exact function/line range in the final `skills/1-hourly/kickstart/scripts/run_record.py` (or uses stable symbol names matching `SKILL.md:560` and `SKILL.md:635`).
+
+**Verdict:** Changes requested
