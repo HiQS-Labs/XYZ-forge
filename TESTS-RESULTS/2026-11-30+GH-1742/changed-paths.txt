@@ -1,0 +1,27 @@
+git diff --cached --name-status 4065b33e9 (base: development) — every path this branch changes
+M	ARCHITECTURE.md
+A	PROJECT/2-WORKING/GH-1742-ANTI-STALL-SKILL.md
+A	TESTS-RESULTS/2026-11-30+GH-1742/SUMMARY.md
+A	TESTS-RESULTS/2026-11-30+GH-1742/changed-paths.txt
+A	TESTS-RESULTS/2026-11-30+GH-1742/manual-checks.log
+A	TESTS-RESULTS/2026-11-30+GH-1742/provenance.jsonl
+A	TESTS-RESULTS/2026-11-30+GH-1742/replay-quote-check.log
+A	TESTS-RESULTS/2026-11-30+GH-1742/replay-red-control.log
+A	TESTS-RESULTS/2026-11-30+GH-1742/replay.md
+A	TESTS-RESULTS/2026-11-30+GH-1742/smoke-run.log
+A	relay-system/2026-11-30/gh1742-final-qa.md
+A	relay-system/2026-11-30/gh1742-plan-qa.md
+A	relay-system/2026-11-30/gh1742-requirements.md
+M	releases.db
+M	releases.sql
+A	skills/1-hourly/anti-stall/SKILL.md
+classifier: git diff --name-only | bash utils/ci-route.sh pull_request
+docs_only=true
+pdda_needed=true
+full_required=false
+changed_tests=
+route=docs
+tier=1
+tier2_subsystems=
+tier2_tests=
+tier_reason=docs-only

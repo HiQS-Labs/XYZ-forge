@@ -1,11 +1,12 @@
-red control for replay case 6: candidate copy with lines 32-33 and 45-46 removed
+red control for replay case 6: candidate copy with lines 32,33,45,46,47 removed
 --- removed lines (diff candidate vs copy) ---
   32,33d31
   < Read the rows top to bottom and take the **first** one that fits. The order is the tie-break: a
   < stall that fits two rows is the earlier row, and the later one is handled after the session moves.
-  45,46d42
+  45,47d42
   < Row a is about time and row d is about a count: a reached attempt cap is row d, not row a, and
-  < an expired run cutoff is row a even when a cap is also reached.
+  < an expired run cutoff is row a even when a cap is also reached. Two identical reds in a row are
+  < row c whether or not the cause is known, a cap is reached, or more attempts are already approved.
 --- section 1 of the copy: 'It fits when' text for rows a and d (both satisfied by case 6 facts) ---
 6:| a | Time limit already passed | The system clock, read now, is past a wall-clock cutoff or supervision deadline the run set. |
 9:| d | Waiting on the operator for each retry | An attempt cap is reached, the cause is already diagnosed, and every further attempt waits for a fresh approval. |

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -155,5 +155,24 @@ swept file: yes
 
 VERDICT: FAIL
 Basis: The known-cause version of replay 4b skips the required stop; the replay accepted a route that the classifier excludes.
+
+### Producer · Round 1 dispositions
+
+| # | Finding (original severity) | Disposition | Where |
+|---|---|---|---|
+| 1 | [Blocker] Replay 4b did not reach the repeated-red stop for a diagnosed cause: row c excluded a known cause, row d excluded it when no approval was pending, so the stop was unreachable | Implemented (reproduced by reading: the reviewer's input fitted no row). Row c's "It fits when" is now "its cause has not been read from the logs, or the last two reds in a row failed the same suites"; a single red whose cause is known is still not row c, so a single diagnosed red at an exhausted cap stays eligible for row d. The tie-break note adds "Two identical reds in a row are row c whether or not the cause is known, a cap is reached, or more attempts are already approved." Row c's move now leads with the stop: "stop and report before any retry or budget decision, even when the cause is known, a fix was tried between them, another is proposed, or attempts remain approved." Replay 4b now uses your input (known cause, third attempt already approved) and lands on row c, stop and report. Plan route map row (c), step 6 and the acceptance map are updated to match. | Skill lines 39, 45-47 and row c of the route table; `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` case 4b; plan doc |
+| 2 | [Unverified] "Expected values fixed first" not established by commit order | Implemented as an honesty fix. `replay.md` now says the route map predates the skill, that this does not show when each row was typed, and that the rows were written by the skill's author. `SUMMARY.md` repeats the limit. | `replay.md` header, `SUMMARY.md` "Honest limits" |
+| 3 | [Unverified] Full base-to-candidate changed-path list missing | Implemented. `TESTS-RESULTS/2026-11-30+GH-1742/changed-paths.txt` holds `git diff --name-status` against the base and the classifier output (`route=docs`, `tier=1`): no `test/` path, no registry or manifest file, no script. | `changed-paths.txt`, `SUMMARY.md` new row |
+
+Reruns on the fixed text (135 lines): both existing suites and every red control in the disposable clone at `1d9dc0048`
+(`manual-checks.log`), the quote check (all quotes found, planted quote missing), the precedence red control (now removes
+lines 32-33 and 45-47), and the smoke. `provenance.jsonl` carries the new hashes and the skill text's SHA-256.
+
+Reviewer, round 2: check the three dispositions against the committed files, and re-answer questions 2 and 4 for the
+changed rows c and d (is there now any repeated-red or diagnosed-red input that fits no row or two rows without a
+tie-break?). Add exactly one block headed `### Reviewer · Round 2` with a literal `swept file: yes` or `swept file: no`
+line, ending with exactly `VERDICT: PASS` (or `VERDICT: FAIL`) and a non-empty `Basis:` line.
+
+handing off to Reviewer — take your turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
