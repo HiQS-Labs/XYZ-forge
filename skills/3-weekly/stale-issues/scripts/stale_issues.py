@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""stale-issues Tier 0 (GH-1738): bucket open issues by merged/open PR and commit evidence.
+
+Read-only; stdlib plus `gh` and `git`. JSON on stdout, a counts line on stderr.
+Exit: 0 ok | 1 a read failed or returned no evidence | 2 usage or checkout is not the repo | 3 open-PR list capped.
+"""
+import argparse, hashlib, json, os, re, subprocess, sys
+from datetime import datetime, timezone
+
+MARK = "<!-- stale-issues sweep -->"
+OPEN_PR_LIMIT = int(os.environ.get("STALE_ISSUES_OPEN_PR_LIMIT", "1000"))  # diagnostic knob
+SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|tracking|merge[- ]sequence|phase\s*\d", re.I)
+# Same-repo reference: #N, GH-N, ghN, or owner/repo#N (only when owner/repo is this repo). Bounded on both sides.
+REF = r"(?:(?P<q>[\w.-]+/[\w.-]+)#|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
+REF_RE = re.compile(REF, re.I)
+CLOSE_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+" + REF, re.I)
+
+
+def die(code, msg):
+    print(f"stale-issues: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def run(cmd, cwd=None):
+    p = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    if p.returncode:
+        die(1, f"{' '.join(cmd[:4])} failed: {(p.stderr or p.stdout).strip()[:300]}")
+    return p.stdout
+
+
+def gh(slug, *args, cwd=None):
+    return json.loads(run(["gh", *args, "-R", slug], cwd=cwd) or "null")
+
+
+def refs(rx, text, slug):
+    return {int(m["n"]) for m in rx.finditer(text or "") if not m["q"] or m["q"].lower() == slug.lower()}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--repo", help="OWNER/NAME (default: the checkout's repo)")
+    ap.add_argument("--repo-root", default=".", help="git checkout used for commit subjects")
+    ap.add_argument("--base", help="base branch (default: the repo's default branch)")
+    ap.add_argument("--limit", type=int, default=75, help="newest open issues to scan")
+    ap.add_argument("--only", help="comma-separated issue numbers: re-check exactly these; skips any not OPEN")
+    a = ap.parse_args()
+    root = a.repo_root
+    info = json.loads(run(["gh", "repo", "view", *([a.repo] if a.repo else []), "--json", "nameWithOwner,defaultBranchRef"], cwd=root))
+    slug, base = info["nameWithOwner"], a.base or info["defaultBranchRef"]["name"]
+    m = re.search(r"[:/]([^/:]+/[^/]+?)(?:\.git)?/?$", run(["git", "-C", root, "remote", "get-url", "origin"]).strip())
+    if not m or m[1].lower() != slug.lower():
+        die(2, f"checkout {root} is not {slug} (origin: {m[1] if m else 'unparsed'})")
+
+    fields = "number,title,body,labels,comments"
+    skipped = []
+    if a.only:
+        issues = []
+        for n in [int(x) for x in a.only.split(",") if x.strip()]:
+            i = gh(slug, "issue", "view", str(n), "--json", fields + ",state")
+            if i["state"] == "OPEN":
+                issues.append(i)
+            else:
+                skipped.append(n)
+    else:
+        issues = gh(slug, "issue", "list", "--state", "open", "--limit", str(a.limit), "--json", fields)
+    merged = gh(slug, "pr", "list", "--state", "merged", "--base", base, "--limit", "300", "--json", "number,title,body,headRefName,mergeCommit")
+    opened = gh(slug, "pr", "list", "--state", "open", "--limit", str(OPEN_PR_LIMIT), "--json", "number,title,body,headRefName")
+    if len(opened) >= OPEN_PR_LIMIT:
+        die(3, f"open-PR list hit its limit ({OPEN_PR_LIMIT}); an omitted PR could be the one holding an issue")
+    log = run(["git", "-C", root, "log", f"origin/{base}", "-n", "3000", "--format=%H %s"]).splitlines()
+    base_sha = run(["git", "-C", root, "rev-parse", f"origin/{base}"]).strip()
+    if not merged and not log:
+        die(1, "no merged PRs and no commits read: refusing to report 'no evidence'")
+    truncated = (["issues"] if not a.only and len(issues) >= a.limit else []) + (["merged_prs"] if len(merged) >= 300 else [])
+
+    ev, closes, holds = {}, {}, {}
+    for p in merged:
+        text = f"{p['title']}\n{p['body']}\n{p['headRefName']}"
+        for n in refs(REF_RE, text, slug):
+            ev.setdefault(n, []).append({"kind": "pr", "number": p["number"], "sha": (p["mergeCommit"] or {}).get("oid")})
+        for n in refs(CLOSE_RE, p["body"], slug):
+            closes.setdefault(n, []).append(p["number"])
+    for line in log:
+        sha, _, subject = line.partition(" ")
+        for n in refs(REF_RE, subject, slug):
+            ev.setdefault(n, []).append({"kind": "commit", "sha": sha})
+    for p in opened:
+        for n in refs(REF_RE, f"{p['title']}\n{p['body']}\n{p['headRefName']}", slug):
+            holds.setdefault(n, []).append(p["number"])
+
+    rows = []
+    for i in sorted(issues, key=lambda i: -i["number"]):
+        n, body = i["number"], i["body"] or ""
+        comments = [c["body"] for c in i["comments"]]
+        labels = [l["name"] for l in i["labels"]]
+        unchecked, ticked = len(re.findall(r"^\s*[-*]\s*\[ \]", body, re.M)), len(re.findall(r"^\s*[-*]\s*\[[xX]\]", body, re.M))
+        if n in holds:
+            b = "HOLD"
+        elif any(MARK in c for c in comments):
+            b = "SWEPT"
+        elif SHAPE.search(" ".join([i["title"], *labels])):
+            b = "UMBRELLA"
+        elif n in closes and not unchecked:
+            b = "T1"
+        elif n in ev:
+            b = "T2"
+        else:
+            b = "NONE"
+        sha = hashlib.sha256("\0".join([i["title"], body, *[c for c in comments if MARK not in c]]).encode()).hexdigest()[:16]
+        rows.append({"number": n, "title": i["title"], "bucket": b, "closes_kw": closes.get(n, []), "open_pr": holds.get(n, []),
+                     "unchecked": unchecked, "checkboxes": unchecked + ticked, "content_sha": sha, "evidence": ev.get(n, [])[:10]})
+    counts = {b: sum(r["bucket"] == b for r in rows) for b in ("HOLD", "SWEPT", "UMBRELLA", "T1", "T2", "NONE")}
+    print(json.dumps({"repo": slug, "base": base, "base_sha": base_sha, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                      "counts": counts, "truncated": truncated, "skipped": skipped, "issues": rows}, indent=1))
+    print(f"stale-issues: {slug}@{base} {base_sha[:8]} issues={len(rows)} {counts} truncated={truncated} skipped={skipped}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
