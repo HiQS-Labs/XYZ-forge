@@ -2370,6 +2370,8 @@ relay-file: {rel_relay}
     GATE_SCRUBBED_ENV = (
         "AGY_AGENT", "AIDER_AGENT", "ALLOW_PATHS",
         "CLAUDE_AGENT", "CODEX_AGENT", "MARATHON_ALLOW_PLAN_OUTSIDE_WORKING",
+        # GH-1734: keep caller auth mode and attempt cap out of the gate child.
+        "CLAUDE_AUTH_MODE", "LANE_MAX_ATTEMPTS",
         "MARATHON_BUILDER",
         "MARATHON_LANE_NS", "MARATHON_REVIEWER", "MARATHON_REVIEWER_GATE_CMD", "RELAY_AGENT",
         "PI_AGENT", "RELAY_ARTIFACT_FILE", "RELAY_FILE", "RELAY_PEER",

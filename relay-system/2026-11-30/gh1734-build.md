@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 1
 
@@ -90,5 +90,13 @@ ROUND: 1 / 1
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Producer · Round 1
+
+- Implemented plan Step 1. Added measured `SCRUB` entries for `CLAUDE_AUTH_MODE` and `LANE_MAX_ATTEMPTS` at `utils/py/gate_env.py:78-88` and the matching literals with a GH-1734 comment at `utils/py/marathon_drive.py:2373-2374`. Attempt booking reads the cap in the parent before the gate child scrubs it.
+- Corrected the driver tuple description at `utils/py/gate_env.py:177-179`. Implemented plan QA nit N2 at `PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:42` by listing all three cited readers together.
+- Focused verification passed. The baseline `python3 utils/py/gate_env.py --list-scrubbed` output lacked both entries and failed the presence check. After the edit the CLI listed exactly those two additions, and the C3d literal extraction matched the full CLI list. Probe output is in `.relay-scratch/`. Gate suites and the live attempt-booking check remain for verification outside this turn.
+
+Handing off to agy for the Reviewer turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
