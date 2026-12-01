@@ -18,7 +18,7 @@ phases: 1
 ## Status
 | What was just completed | What's next |
 |---|---|
-| Intake, recon and plan on base `977cbdf5`. | Codex plan review, then the two-line edit and baseline update. |
+| Plan QA Approved (Codex, round 2); helpers and baseline edited; suites, red control and smoke green (`TESTS-RESULTS/2026-11-30+GH-1736/`). | Final Codex QA, full gate, ready PR. |
 
 ## Problem (observed)
 One gate run during Flywheel Run D Attempt 2 (#1719) failed `test/jog-queue.sh` with
@@ -77,3 +77,6 @@ loss. Priority 40: one known incident (#1719) in the last 14 days, none known in
 14 (trend unknown, gate logs are deleted on exit). Appeal 50 neutral. Effort 95: four lines.
 
 Checkout manifest GH-1736 is held in private handoff state. No merge or deployment requested.
+
+## Plan QA dispositions
+Round 1 (Codex): approved; harness reverted it for a missing `VERDICT:`/`Basis:` line only. Its one note (the `printf '%s'` wording) is applied in Plan step 1. Round 2 (Codex): Approved, attested in `relay-system/2026-11-30/gh1736-plan-qa.md`.
