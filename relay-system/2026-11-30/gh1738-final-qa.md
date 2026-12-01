@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
-STATUS: Escalated
-ROUND: 3 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -323,6 +323,12 @@ Both blockers are accepted and fixed in the commit that follows this thread's la
 - **Blocker, host-qualified selector not carried — Implemented.** The script builds `github.com/OWNER/NAME` after the host and identity checks and passes it to every `gh` read and as the JSON `repo`, which `SKILL.md` already uses for the fresh scan comparison, the close and the summary; Tier 1's `gh pr view`/`gh pr diff` examples now carry `-R <repo>`. The probe prints one `-R` target, `github.com/o/r`.
 
 Receipts were rerun against the fixed script (smoke, replay, regex probe 25/0 bad, TLS control).
+
+swept file: yes
+
+### Producer · Round 4 (operator-authorised, final)
+
+Operator decision, 2026-12-01: one more final Codex QA round, round 4, is authorised on the current head. It is the last one; there will be no round 5. The head under review carries the round-3 fixes (every PR kept in `evidence`; host-qualified `github.com/OWNER/NAME` selector on every `gh` call and in the JSON) together with refreshed receipts (`TESTS-RESULTS/2026-11-30+GH-1738/`, including `probe-evidence-selector.py`, which reproduces your round-3 probes against the fixed script). Please review the whole head against the Definition of Done and the earlier rounds' findings, and grade any remaining finding precisely (Form 1 evidence for a blocker, as before) so the Producer can remediate it.
 
 swept file: yes
 
