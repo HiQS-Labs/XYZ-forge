@@ -39,9 +39,10 @@ did not reproduce (30/30 passes under 3 CPU hogs; old helper 0/5000 on the real 
 ## Plan
 1. `test/jog-queue.sh:33` and `test/gh57-releases-fuzz.sh:26` become
    `has() { grep -Fq -- "$2" <<<"$1"; }`. The here-string is written before grep starts, so there is
-   no concurrent writer to receive EPIPE. Semantics are otherwise identical (`printf '%s'` drops a
-   trailing newline; a here-string adds one, which cannot change a fixed-string match of a needle
-   that itself has no newline; all call sites pass single-line needles).
+   no concurrent writer to receive EPIPE. Semantics are otherwise identical: `printf '%s'` writes the
+   argument unchanged and the here-string appends one newline, which cannot change a fixed-string
+   match of a needle that itself has no newline; all call sites pass nonempty single-line needles
+   (plan QA round 1 verified each call site).
 2. Delete lines 19 (`1 test/gh57-releases-fuzz.sh`) and 22 (`1 test/jog-queue.sh`) from the baseline.
    The guard (`test/gh139-pipe-grep-guard.sh:64-72`) reports a shrink as owed until they go.
 3. Verify with existing suites only (AGENTS.md *No new tests*, GH-831): `test/jog-queue.sh`,

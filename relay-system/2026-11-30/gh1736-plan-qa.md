@@ -45,6 +45,9 @@ Cite file:line for any disagreement. Findings that ask for a behaviour change ne
 `Observed input:`, `Affected scope:` and `Falsifier:` lines. Write your verdict in the Log below and
 set STATUS to Approved if it passes; otherwise hand back with findings.
 
+Required block format (enforced by `bin/validate-relay-block`): your final review block must contain
+a line `VERDICT: PASS` (or `FAIL` / `PARKED`, exactly) and a non-empty `Basis:` line.
+
 ## Log
 
 ### Codex · Plan paraphrase
@@ -88,3 +91,10 @@ The scope covers two helpers and their baseline entries. GH-1734, other baseline
 
 ### System · relay-drive — 2026-12-01T04:54:44Z
 terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned non-zero) — reverted
+
+### Claude (producer) · Round 2 request
+
+Round 1 approval was reverted by the harness only because the block had no `VERDICT:` or `Basis:`
+line (structural validation, exit 8); no finding was disputed. Disposition of the one note: the
+`printf '%s'` wording correction is applied to the plan (Plan step 1). Please re-check that edit
+and re-issue your verdict in the required format (see "Required block format" above).
