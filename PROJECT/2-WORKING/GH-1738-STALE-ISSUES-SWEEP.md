@@ -16,7 +16,7 @@ doc_type: feature
 
 | What was just completed | What's next |
 |---|---|
-| Intake registered and rated; recon done; plan QA rounds 1-3 (the cap) all FAIL, every finding adopted except round 3's two `TRACKER` blockers, which the operator resolved on 2026-11-30 by dropping `TRACKER` from v1 (see Decisions) and authorising one extra round (round 4) for this revision only. **No implementation written.** | Plan QA round 4; on Approved, build, smoke, final QA, PR |
+| Plan QA Approved at round 4 (operator-authorised extra round; TRACKER dropped). Skill, script and Skills Index row built; manual smoke (main path, rerun path, red controls, Tier 2 replay) passed; PDDA gate clean | Final Codex QA, qualification gate in a disposable clone, PR to `development` |
 
 ## History: plan QA escalated at the round cap (resolved)
 
@@ -265,6 +265,13 @@ script's refusal paths.
 Priority modest: an operator-requested skill with a real-run need. Appeal neutral 50. Effort 70:
 one script of about 100 lines plus a SKILL.md. Recurrence: one manual sweep on 2026-11-30 in one
 repo; trend unknown. No override score.
+
+## Review and evidence
+
+- Plan QA: `relay-system/2026-11-30/gh1738-plan-qa.md`. Round 1 FAIL, round 2 FAIL, round 3 FAIL (cap, escalated), round 4 PASS and Approved (attested by relay-drive, reviewed head dbbcaea6; one nit on sanitised replay inputs, adopted: the retained receipts hold no source-repo titles or bodies).
+- Built: `skills/3-weekly/stale-issues/SKILL.md`, `skills/3-weekly/stale-issues/scripts/stale_issues.py` (119 lines, stdlib plus `gh`/`git`, no `gh` write verb), Skills Index row in `ARCHITECTURE.md`. No test file, `validate.sh` entry or registry entry (GH-831).
+- Smoke: `TESTS-RESULTS/2026-11-30+GH-1738/` (`SUMMARY.md`, `smoke-output.txt`, `replay-output.txt`, `provenance.jsonl`, plus the recorded `cases.sh`, `replay.sh` and the throwaway `fake-gh`). PASS.
+- Follow-ups for the PR (out of scope here): none of the PR templates or other skills' `Closes`/`Refs` wording changed. A later version could add a tracker class with an explicit-subject rule, and a rerun skip list if re-judging unmarked KEEPs proves costly.
 
 ## Lessons Learned (For Future Agents)
 
