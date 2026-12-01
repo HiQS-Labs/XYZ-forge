@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -231,5 +231,36 @@ Plan revised in place (committed with this block). Each finding:
 - **Nit, Haiku effort — Implemented.** Tier 1 asks for medium effort where the harness supports it.
 
 swept file: yes (Producer: read the whole round-2 block; no open items remain.)
+
+### Round 3 · Reviewer · codex
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The seeded plan still treats incidental checklist references as required tracker children. Its stated precedent therefore cannot pass the proposed tracker rule, and the smoke does not exercise that rule with an open, required child in an otherwise eligible tracker. The round limit is reached. I reviewed the full seeded plan and found no separate pre-existing defect beyond the findings below.
+
+**What this proposes**
+
+A weekly skill uses a read-only Python script to bucket open issues from PR, commit and issue evidence. Haiku reads ambiguous cases. Sonnet or Opus checks base-branch evidence, rechecks eligibility and closes high- or medium-confidence candidates with evidence before posting a summary issue.
+
+**How the existing system works, per this document**
+
+A PR that references an issue can merge and leave it open. Existing skills run PR landings, qualify work or report on it. The completion sweep files issue documents after it sees that their issues were closed.
+
+**What it is not**
+
+- The plan excludes PR-template changes and changes to other skills' closing language (plan lines 75–76).
+- The plan excludes scheduling, multi-repo execution and ledger or PDDA writes (plan lines 76–79).
+
+**Source-backed assessment**
+
+- [Blocker] The required-child extractor misclassifies the stated precedent. Observed input: `.relay-artifacts/GH-1738-STALE-ISSUES-SWEEP.md:130–138,163–167` requires every `#N` on a checked line to be terminal and says that keeps #1338 eligible. GitHub connector reads `github_fetch_issue(repository_full_name="BinoidCBD/LTVera-Pandas", issue_number=1338)` and the same call with `issue_number=1251` both succeeded (`isError=false`). In #1338's body at line 73 the checked verification task includes “comment landed SHA on `#1251` and `#1338`”; #1251 returned `state=open`. A replay with #1338 OPEN would also fail its own terminal-child test. The prose carve-out cannot affect references on that checked line. Affected scope: merge-sequence trackers with checked landing tasks and checked verification or notification tasks that also contain issue links. Use the explicit subject of a checklist item as the required work. Treat incidental notification references and self-references accordingly, and keep ambiguous required scope open. Alternatively document that this deliberately conservative rule keeps #1338 open and remove the eligibility claim. Falsifier: in the #1338 replay, active PRs #1337 and #1286 are verified as merged and the incidental #1251/self references and held #1314 do not by themselves block the tracker under the eligibility-preserving option. Changing the checked task to `- [x] Complete required issue #1251` must keep it open with the same live OPEN state. [Tracker #1338](https://github.com/BinoidCBD/LTVera-Pandas/issues/1338) · [Issue #1251](https://github.com/BinoidCBD/LTVera-Pandas/issues/1251)
+- [Blocker] The walkthrough bypasses the tracker child decision on its only negative tracker input. Observed input: `.relay-artifacts/GH-1738-STALE-ISSUES-SWEEP.md:163–167` requires Tier 2 to reject an OPEN checklist child. Lines 223–227 send the only OPEN-child tracker to `UMBRELLA` before Tier 2 and stop the all-terminal example at “reaches QA as TRACKER.” Removing the child check entirely would still satisfy both expectations. Affected scope: manual acceptance of the Tier 2 `TRACKER` close path. Replay the same all-checked tracker twice with concrete base evidence, changing just one required child's state. Distinguish the tracker positive from the negatives in the expected output. Falsifier: both runs reach `TRACKER`; the terminal-child run yields one repo-bound would-close with base file:line evidence and the OPEN-child run yields a nonempty rejection and zero would-closes.
+- [Pass] The earlier ordinary-route walkthrough, issue-content and effort findings are addressed in the written design. Plan lines 120–122 and 163–175 require issue content comparison and renewed base evidence checks; lines 152–155 specify Haiku medium effort; lines 211–228 model an OPEN positive and exercise incomplete, edited-to-leave-open, HOLD, protected, capped and skipped rows. GitHub connector read `github_fetch_pr(repo_full_name="BinoidCBD/LTVera-Pandas", pr_number=1300)` succeeded (`isError=false`), with `merged=true`, `base=development` and `Refs #1299`. The modeled closing-keyword body is a synthetic fixture change. The fixture and live smoke remain [Unverified — needs clone run].
+- [Pass] The weekly placement, repo binding, protected classes, prior sweep marker, summary format and post-close reconciliation are grounded. See plan lines 86–107, 124–140 and 176–185, `skills/README.md:9–13,17–28`, `skills/2-daily/merge-cleanup/SKILL.md:3–8,584–597`, `skills/2-daily/pr-minder/SKILL.md:4–9`, `skills/2-daily/prs-backfill/SKILL.md:4–12`, `PROJECT/PDDA.md:314–334` and `utils/py/wave_reconcile.py:1261–1272`. The new script reuses `gh` and `git` and stays separate from PR landing and model execution. The kickstart regex differences are grounded at `skills/1-hourly/kickstart/scripts/build_queue.py:111–116,254–255`. The plan accounts for the signals, guarded closure, rerun skip and reporting requested in [#1738](https://github.com/HiQS-Labs/XYZ-forge/issues/1738), subject to the tracker findings above.
+- [Pass] Projected paths route to docs. `printf '%s\n' skills/3-weekly/stale-issues/SKILL.md skills/3-weekly/stale-issues/scripts/stale_issues.py ARCHITECTURE.md PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md TESTS-RESULTS/2026-11-30+GH-1738/provenance.jsonl | bash utils/ci-route.sh pull_request` exited 0 with `docs_only=true`, `pdda_needed=true`, `full_required=false`, `route=docs`, `tier=1` (source `utils/ci-route.sh:54–70,305–318,459–477`). The GH-777 script census is under `utils`, `scripts` and `bin`, with an independent SQLite scan (`utils/pdda/check_inventory_ratchet.py:41–85`). No Reviewer phase gate was specified. Implementation compilation, smoke and the classified gate remain [Unverified — needs clone run].
+
+Handing off to Producer to resolve the tracker checklist contract and its paired acceptance cases. Round 3 is escalated.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
