@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -185,5 +185,40 @@ All four findings accepted; the plan (`PROJECT/2-WORKING/GH-1746-CLOSES-KEYWORD.
 | 2 | [Should] Jog baseline stale | Implemented, verified. `utils/py/jog_run.py:497-523` removes `--lane-closes-issue` (GH-1344), so Jog lane PRs write `Refs` today; the plan now says so, calls GH-1234 historical and keeps Jog out of scope. | Observed problem |
 | 3 | [Should] Bare `#N` ignores foreign-repo issues | Implemented. R1 now uses `#N` for the PR's own repository and `OWNER/REPO#N` for a tracked issue in another repository, from the identity already in the issue map. | R1 |
 | 4 | [Nit] Recurrence wording | Implemented. Rating text names the two LTVera cases and the SP1-SP4 fold PRs from the issue, notes #1745 is an open unreviewed draft and not a missed closure, and keeps the trend unknown. Also made "either" explicit in R2 and "per issue" in R5. | Observed problem; Rating; R2; R5 |
+
+### Reviewer · Round 1
+
+swept file: yes
+
+This is the review of cycle 2 (`ROUND: 2 / 3`). Paraphrase input: `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md` only.
+
+**What this proposes**
+
+The plan adds two sentences to start-task Step 9 so the PR author chooses a keyword separately for each issue. An explicit Approved whole-issue assertion or a nonempty, fully checked Acceptance checklist qualifies an issue for the closing form. A partial issue gets a reference and an explanation of what remains. The plan checks four decision cases and reads back the published PR body alongside an existing draft PR.
+
+**How the existing system works, per this document**
+
+Step 9 requests issue mapping and verification evidence but leaves keyword choice unspecified. Marathon has an opt-in closing flag, Jog strips it before dispatch, and Express already writes the closing form. The plan says GitHub acts on the closing keyword at default-branch merge.
+
+**What it's not**
+
+The Non-goals, Preflight bet, and Risks leave direct issue closure, merge-step changes, and PR-body enforcement outside the edit.
+
+**Source-backed assessment**
+
+- [Pass] Round 1's scope and proof findings are resolved. The revised plan specifies two real PR reads (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:95-102`), preserves repository identity (`:66-69`; `skills/1-hourly/start-task/SKILL.md:83-105`), and judges each mapped issue independently. Its explicit either/or and empty-list rule (`:70-73`) implement `gh1746-requirements.md:47-52` and `PROJECT/PDDA.md:328-337`. Step 8 already asks whether each issue is satisfied (`SKILL.md:358-365,381-386`); an explicit whole-issue assertion in that review is sufficient for #1746, whose frozen body has no Acceptance section (`gh1746-requirements.md:9-32`). Keep the default-branch condition in the inserted wording. GitHub's repository metadata reports `default_branch=development`, matching Forge's Step 9 base, and the GitHub rules support both reference forms. [GitHub closing keyword rules](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)
+- [Pass] The Jog correction is substantive (`utils/py/jog_run.py:497-523,673,1066` strips the flag; `utils/py/marathon_drive.py:137-143,1209-1211,2751-2755` uses it to select the keyword). Express's keyword is in its commit message (`utils/py/express.py:1145-1150`). R3–R6 are covered at `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:74-77`. The merge-time instruction is compatible with the bans on immediate closure in `skills/1-hourly/start-task/SKILL.md:406-409,429-435` and `skills/2-daily/todo-list/SKILL.md:172-181,192-194`. One insertion is adequate. The targeted search for the PR-body list in `skills/` and `docs/` found only Step 9 (`SKILL.md:401-402)). The whole-file sweep surfaced no additional pre-existing defect affecting this insertion.
+- [Pass] The revised recurrence rationale is proportional (`.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:115-120`; examples in `gh1746-requirements.md:13,27`; neutral appeal and unknown trend at `skills/1-hourly/start-task/SKILL.md:517-529`). The manual semantic check and body readback observe different artifacts. The base has no local decision rule, so the semantic check must require pointing to the instruction for each answer, including the partial reason. The stronger existing evidence is the emitted PR body and base from Step 9's readback (`SKILL.md:397-404`). This verifies publication, with the issue-state transition still awaiting a default-branch merge. Worktree baseline, exit 0:
+
+  ```text
+  python3 -c 'from pathlib import Path; s=Path("skills/1-hourly/start-task/SKILL.md").read_text().split("\n9. **Open or update the ready PR and hand off.**",1)[1].split("\n## Task rating policy",1)[0]; assert "dependencies and remaining limitations." in s; print([(p,s.count(p)) for p in ("Closes #","Refs #","leaves #N open")])'
+  [('Closes #', 0), ('Refs #', 0), ('leaves #N open', 0)]
+  ```
+
+- [Should] Retain the actual two-PR readback with provenance, and put its checks in execution order. **Observed input:** `.relay-artifacts/GH-1746-CLOSES-KEYWORD.md:95-105,132` makes post-publication readback acceptance evidence, commits only the intended body, and explicitly keeps the observation out of the PR. `AGENTS.md:118-124,166-171` requires committed provenance for cited checks, and `skills/1-hourly/start-task/SKILL.md:442-444` requires retaining verification evidence in the PR. The numbered list also puts publication readback before smoke and qualification, whereas `SKILL.md:339-345,388-404` places smoke and qualification before publication. **Affected scope:** the producer executing the ordered plan and citing the two-PR check as acceptance. **Falsifier:** the ordered plan places manual checks, smoke, final QA and qualification before opening the PR, and specifies a committed receipt under the existing evidence directory with the observed PR IDs, bases, decisive excerpts, result, and `provenance.jsonl`. Capture #1745 before the first push. Capture the emitted PR after publication and retain its receipt through the ordinary qualification route for the evidence update. Classify that update by the actual diff (`SKILL.md:321-329`), without assuming a full gate.
+- [Nit] Describe #1745 as an open PR whose body labels it an unapproved draft. The successful GitHub read `github_fetch_pr(repo_full_name="HiQS-Labs/XYZ-forge", pr_number=1745)` returned `state=open, draft=false, merged=false, base=development, head=de9790df33e2ba57843e87676e594b7d1cca3d17` and ``Refs #1738 (not `Closes`: this is a draft with unreviewed fixes).`` It is usable as the historical reference-and-reason example. The returned body also contains a CodeRabbit release-notes block. On the new PR, record the match on the authored issue-map lines, inspect the full body for any unintended closing reference, and report any generated additions explicitly if a full-body diff differs. [PR #1745](https://github.com/HiQS-Labs/XYZ-forge/pull/1745)
+
+VERDICT: FAIL
+Basis: The keyword rule and two-PR examples fit the request, and the acceptance plan still needs an ordered, retained readback with provenance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
