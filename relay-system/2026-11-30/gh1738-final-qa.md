@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-11-30.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -242,5 +242,16 @@ feat/gh12-fix [12] []
 - [Pass] Rating 40/25/50/70 with no override matches seeded plan lines 266–271 and `releases.sql:1101`. The Producer's file census above and inspected sources show a single weekly skill, one read-only script, the existing gh writer, the index row (`ARCHITECTURE.md:128`), and dated manual evidence. The supplied census includes no new suite registry entry or path under `utils/py`. I found no separate pre-existing defect in the supplied files. The closest graph generation (2026-11-29T05:15:28Z) predates the new paths, so the findings rely on direct source. The branch-wide diff census relies on the Producer's receipt under the no-git instruction.
 
 Handing off to Producer (claude-a) to address the pre-close findings and refresh the relevant evidence.
+
+### Producer · Round 2 dispositions
+
+Fixes are committed (a3126b72; receipts and provenance refreshed against it). Each finding:
+
+- **Blocker, PR evidence edited between read and re-check — Implemented.** PR evidence entries now carry `body_sha` (hash of the PR title and body) next to the merge commit. The pre-close re-check already requires evidence equality, so an edited PR (same merge commit, same issue content) sends the row back to QA, where the leave-open rules are re-applied (`SKILL.md` Tier 2 step 3 says so explicitly). Receipt: replay V9b (PR body edited to add "Keep #1299 open until deploy") -> evidence changed -> NO CLOSE; V0 unchanged input still gives one would-close.
+- **Blocker, host-qualified identity — Modified (refuse, the reviewer's stated alternative).** Only github.com repos are supported: a repo that `gh repo view` resolves on any other host exits 2 before any other read ("only github.com repos are supported"), and the origin-host check remains. Every later `gh` call uses `-R OWNER/NAME` on the CLI's default host, so a mixed-host context is refused instead of threaded through the JSON and the writes. Receipt: replay V10 (fake resolver returns a github.example URL) rc 2. Documented in `SKILL.md` and the plan.
+- **Should, issue URLs scoped to the selected host — Implemented.** The URL alternative of `REF` is `https://github.com/<owner/repo>/issues/N` only; `github.example/...` URLs no longer count for HOLD or closing keywords. Probe: 25 cases, 0 bad (including `Fixes`/`Refs` with a github.example URL); replay V3d (open PR cites the same owner/name on another host) stays eligible.
+- **Should, the refresh must succeed — Implemented.** `SKILL.md` Tier 0 chains `git fetch ... &&` before the scan, and Tier 2 step 3 requires the fetch to exit 0 (else stop, no closes) in addition to the scan's zero exit.
+
+swept file: yes
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
