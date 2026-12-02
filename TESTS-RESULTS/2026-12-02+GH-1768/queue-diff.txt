@@ -1,0 +1,24 @@
+4,10c4,6
+< - Merge PRs authored by noelsaw1 when ALL hold: development is merged in where needed; the classified
+<   gate is green on that exact SHA; independent cross-model QA has approved the final head; hosted
+<   checks are green; and EITHER CodeRabbit has reviewed the current head with no open Major OR 30 min
+<   have passed since a "@coderabbitai review" request on the current head with no review. Re-read
+<   reviews immediately before the merge. Record the timeout path as "advisory not received;
+<   predeclared waiver used", never as reviewed or approved. Any Major that CodeRabbit posted blocks
+<   until it is fixed or answered.
+---
+> - Merge nothing (#1328 R9, live repository): deliver viable PRs plus the handoff manifest
+>   (Kickstart section 6, Step 4b), then stop; posting the handback is terminal. Landing,
+>   batches and merge sequences belong to the receiving side.
+32,34d27
+< - Flywheel per-PR approval: once granted below, this launch grant satisfies Flywheel's per-PR merge
+<   approval step (skills/2-daily/flywheel/SKILL.md:109-120) for noelsaw1 PRs within these bounds;
+<   exact full-SHA --prs N@<approved-full-sha> pin verification before --execute still applies.
+40,42c33,35
+< 1. #1765 feat(kickstart): launch-ready gate for the Authority block (#1764): CLEAN. Wait for review, then merge.
+< 2. #1767 fix(GH-1757): merge-cleanup adopts and sweeps only this run's merge batch (closes #1757): CLEAN. Wait for review, then merge.
+< 3. #1748 docs(GH-1746): start-task Step 9 writes Closes #N when a PR fully delivers its issue (closes #1746): CONFLICTING or failing. Merge development in, gate, merge.
+---
+> 1. #1765 feat(kickstart): launch-ready gate for the Authority block (#1764): CLEAN. Wait for review, then hand off (Step 4b).
+> 2. #1767 fix(GH-1757): merge-cleanup adopts and sweeps only this run's merge batch (closes #1757): CLEAN. Wait for review, then hand off (Step 4b).
+> 3. #1748 docs(GH-1746): start-task Step 9 writes Closes #N when a PR fully delivers its issue (closes #1746): CONFLICTING or failing. Fix, or merge development in once if DIRTY/CONFLICTING (R9), gate, review, hand off.

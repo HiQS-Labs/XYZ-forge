@@ -1,0 +1,3 @@
+SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
+
+PDDA run complete: no errors, 75 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa

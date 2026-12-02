@@ -1,0 +1,57 @@
+GH-1768 manual check: launch-and-resume walkthrough under #1328 R9
+Tested commit: ba2cf0a66 (skills + build_queue.py), base origin/development 78d3a3dec. macOS darwin.
+Disposable full clone ~/marathon-clones/xyz-forge-gh1768-handoff. No suite pins these Kickstart steps (GH-831).
+Fixture: a scratch run record built exactly as section 6 step 2 says (v1 headers + build_queue.py output),
+with a "## Progress log" section; fake PR numbers #9001-#9003 and fake SHAs. Nothing remote was written.
+
+A. Launch: build the queue with --handoff-only (section 6, step 2.5)
+  Live run against HiQS-Labs/XYZ-forge with --save-inputs, then two offline replays of that capture.
+  - live --handoff-only output == replay --handoff-only output (cmp exit 0).
+  - replay default output == output of build_queue.py from origin/development on the same capture
+    (cmp exit 0): default behaviour unchanged.
+  - queue-diff.txt: exactly three changes. The merge grant becomes "Merge nothing (#1328 R9 ...)", the
+    Flywheel per-PR approval line is gone, and the own-PR queue lines read "hand off" (#1765, #1767 CLEAN;
+    #1748 CONFLICTING: "Fix, or merge development in once if DIRTY/CONFLICTING (R9), gate, review, hand off.").
+  - replay command in replay.json ends with --handoff-only, so an offline replay reproduces the run.
+  Red controls:
+  - build_queue.py from origin/development rejects the flag: "error: unrecognized arguments: --handoff-only" (rc 2).
+  - mutated copy ("- Merge PRs authored by" -> "- Land PRs authored by"): --handoff-only exits 1 with
+    "build_queue: --handoff-only could not strike the merge grant; the Authority text changed", 0 bytes of output.
+    The flag fails closed instead of emitting a record that still grants merges.
+
+B. Handback: Step 4b mirror line
+  run_record.py validate --require-landing-clone -> OK v1, rc 0.
+  run_record.py append --line "BASELINE: handoff HiQS-Labs/XYZ-forge base=78d3a3dec111... T=2026-12-02T21:00Z
+    VIABLE=#9001@aaaa... NOT-VIABLE=#9002@bbbb... WITHHELD=#9003@cccc..." -> rc 0, lands under "## Progress log".
+  run_record.py check-amendments --require-landing-clone -> "OK amendments=0 unresolved=0", rc 0.
+  kickstart_status.py --skip-prs --development-head dddd... (base moved after the handoff) -> status-moved-base.json:
+    final_qa.status=missing, recommended_action=handback-ready-no-landings, later_landings=[], items_done=[].
+    The mirror line is not read as a landing or a finished item.
+  Red control (the "never write MERGED/DONE/PARKED/CLOSED" warning in Step 4b):
+    the same record with "BASELINE: handoff ... MERGED=#9001@aaaa... PARKED=#9004" ->
+    status-red-control-merged-parked.json: items_done=1, latest_landing_sha=aaaa..., recommended_action=run-final-qa.
+    Writing those words would make the tool report a landing and demand a final-QA re-run.
+
+C. Moved base before handback (Child step 5 scoping)
+  Record with GATE: final-QA 78d3a3dec111... green, then development head dddd... ->
+  status-final-qa-then-moved.json: status=stale, rerun-final-qa, reason "development head ... differs from final-QA head".
+  The tool alone would send the child after the moving base. The new Child step 5 sentence makes a drift-only
+  stale with zero landings by this run not a re-run trigger under R9; Step 4b records B instead.
+
+D. Resume after the handback (Step 8.6): zero dispatches, withheld draft untouched
+  Resume reads run in order: check-amendments (rc 0) and kickstart_status.py --skip-prs with a further-moved head
+  eeee... (rc 0). sha256 of the run record before and after both reads: 71d7cb60d878934f == 71d7cb60d878934f;
+  the pinned LANDING_CLONE directory stays empty. Terminal state check: exactly one "BASELINE: handoff" line.
+  Walkthrough of the instructions a resuming owner follows from here:
+  - Step 8.6: both terminal checks hold -> stop. No step 8.3 wake re-invocation, so `jog run` is never called:
+    zero dispatches, however far the base moved.
+  - Step 4b terminal rule: no merge-up, rebase, update-branch or push to any handed-off branch, including the
+    WITHHELD draft #9003; no re-approval request; base movement spends no R2 round.
+  - Step 6 banner: the landing steps (6.1-6.4) are reference for the receiving side; the run does not execute them.
+  - Flywheel step 6: a live-repo run does not take it, including from step 1's ready-PR shortcut.
+  - The --handoff-only Authority block grants no merge class, so no later step has merge authority to use.
+  This is instruction-level evidence, not a live unattended run (Kickstart section 5, item 5).
+
+E. Existing coverage
+  bash test/gh280-jog-marathon-adapter.sh (copies build_queue.py into its fixture): 270 pass, 0 fail, rc 0.
+  utils/pdda/pdda.sh run: no errors, 75 warnings, none in the changed files.
