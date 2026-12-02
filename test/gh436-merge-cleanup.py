@@ -909,7 +909,8 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
     def test_batch_is_refused_where_it_would_be_ignored(self):
         # GH-1757 review r1: --batch outside the --resume landing path is a usage error, not a no-op.
         for extra in ([], ["--resume", "--record-sweep", "v.txt"], ["--resume", "--reconcile-pr", "7"],
-                      ["--resume", "--landing-plan", "group", "--landing-reason", "r"]):
+                      ["--resume", "--landing-plan", "group", "--landing-reason", "r"],
+                      ["--resume", "--scan-only"], ["--resume", "--prs-only"], ["--resume", "--teardown-only"]):
             with mock.patch.object(sys, "argv", ["merge_cleanup.py", "--primary", str(self.primary),
                                                  "--execute", "--batch", "x"] + extra), \
                  mock.patch.object(merge_cleanup, "record_sweep") as rec, \

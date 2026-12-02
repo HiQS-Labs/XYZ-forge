@@ -3148,14 +3148,15 @@ def main():
                 or args.root or args.prefix or args.exclude or args.prs or args.strategy or args.show_merge_policy
                 or args.scan_only or args.prs_only or args.teardown_only or args.reconcile_pr
                 or args.marker or args.allow_unready_primary or args.resume or args.backup_first or args.backup_root or args.record_sweep
-                or args.no_auto_sweep or args.standalone):
+                or args.no_auto_sweep or args.standalone or args.batch):
             parser.error("published retirement requires a positive PR, absolute --primary and --checkout path(s), without other workflow modes/overrides")
         return retire_published_checkouts(primary_repo, args.checkout, args.retire_published_pr,
                                          args.integration_branch, args.execute)
-    if args.batch and (not args.resume or args.record_sweep or args.reconcile_pr or args.landing_plan == "group"):
+    if args.batch and (not args.resume or args.record_sweep or args.reconcile_pr or args.landing_plan == "group"
+                       or args.scan_only or args.prs_only or args.teardown_only):
         # GH-1757: only the --resume landing path adopts by id; elsewhere it would be silently ignored.
         parser.error("--batch names the batch --resume adopts; pass it with --resume, and not with "
-                     "--record-sweep, --reconcile-pr or --landing-plan group")
+                     "--record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only")
     if args.record_sweep:
         return record_sweep(primary_repo, args.integration_branch, Path(args.record_sweep))
     if args.standalone and args.reconcile_pr:

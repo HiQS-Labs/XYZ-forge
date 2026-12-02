@@ -545,8 +545,8 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
   integration branch whose planned PRs overlap the effective queue (after deferrals). A found batch
   keeps its issue. If another unfinished batch exists instead, or the queue is empty, the run
   refuses with exit 2 before any merge and names it; `--resume --batch <record name>` (for example
-  `batch-20261017T000000Z-41`) adopts that batch explicitly. `--batch` is refused with `--record-sweep`, `--reconcile-pr` or
-  `--landing-plan group`, which do not adopt by id; a group plan always opens its own new batch. With no unfinished batch at all, a 2+
+  `batch-20261017T000000Z-41`) adopts that batch explicitly. `--batch` is refused with `--record-sweep`, `--reconcile-pr`,
+  `--landing-plan group`, `--scan-only`, `--prs-only` or `--teardown-only`, which do not adopt by id; a group plan always opens its own new batch. With no unfinished batch at all, a 2+
   queue opens a new batch, even on `--resume`.
 - **Created before the first merge.** The record lives at
   `<primary>/.tick/merge-cleanup/<owner>-<repo>/batch-<utc>-<pr>.json`. The issue is opened
