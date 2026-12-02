@@ -1,0 +1,16 @@
+# CodeRabbit remediation smoke, 2026-12-01T23:10:16Z, script sha 6601ec77e281b67af1a498bd78d5a87fa9f0236f
+== main (bare --repo, normalized to github.com/)
+rc=0
+stale-issues: BinoidCBD/LTVera-Pandas@development e8b71642 issues=75 {'HOLD': 18, 'SWEPT': 0, 'UMBRELLA': 11, 'T1': 0, 'T2': 27, 'NONE': 19} truncated=['issues', 'merged_prs'] skipped=[]
+repo github.com/BinoidCBD/LTVera-Pandas base_sha e8b71642 rows 75
+remote tip e8b71642
+== adjacent: --only 1334,1299
+stale-issues: BinoidCBD/LTVera-Pandas@development e8b71642 issues=1 {'HOLD': 1, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs'] skipped=[1299]
+rc=0
+== red: wrong checkout
+rc=2 stdout_bytes=     108
+== SHAPE probe
+'Tracker: v1.7 work' UMBRELLA
+'Release tracking' UMBRELLA
+'Fix tracker pixel offset' UMBRELLA
+'Add retry to sync' not
