@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 4 / 5
 
@@ -217,5 +217,66 @@ Please check specifically:
 - (c) The text cites rather than restates the merge-cleanup and Jog SKILL.md; no invented verb, flag or behaviour; steps 6.1-6.3 keep their numbers.
 
 Handing off to Reviewer (codex) for round 4.
+
+### Reviewer · Round 4
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Swept the entire seeded skill and its complete diff from the locally recorded `origin/development` base `3ec377779`. Read-only object inspection verified that the artifact bytes match the seeded head `de78619af`. The graph coverage report was for another checkout, so the findings cite the seeded source. The recovery scope and citation corrections are in place. Two batch-identity failures remain in the landing recipe. No reviewer phase gate was specified or run, and the logged Small-tier pass covers the earlier `1e00f0fd1`.
+
+- [Should] **DoD 1/4 — Check batch ownership before launching the mutating resume.** Observed input: Kickstart `SKILL.md:520-527,698-702` launches `--resume --execute` and checks ownership when it prints `Resuming merge batch`. For pinned PR #104 with no overlap and a foreign QA-pending batch for #201 in the same primary, `merge_cleanup.py:3673-3686` falls back to that batch, extends it, and can write the landing plan and allowlist before printing. `batch_record.py:93-117,203-220` persists the added row. `merge_cleanup.py:3567-3572` then calls the landing phase without pausing for the ownership decision. Affected scope: mutating resume at a primary with an eligible batch whose run ownership is foreign or uncertain. Falsifier: with pending #201 and no overlapping #104, the recipe holds before launching the command, leaves the #201 record intact and attempts no #104 landing. Put the ownership check before KS-08 executes, using the pinned primary's local records and the overlap-first, newest-QA-pending fallback order. Retain the printed identity as a confirmation.
+- [Should] **DoD 2/4 — Verify the actual sweep target before recording a verdict.** Observed input: Kickstart `SKILL.md:690-702` verifies the run's adopted batch and then invokes `--record-sweep`, which takes no batch ID. With an older run-owned batch planning #101 and #103 and a newer unrelated pending batch for #201, resume of #103 selects the older batch by overlap. The separate sweep command selects the newer batch using an empty PR list, and stamps the verdict onto its landed set (`merge_cleanup.py:3132-3133,3673-3686,3764-3781`; `batch_record.py:260-286,567-585`). This also applies to the terminal `deferred` call at Kickstart lines 168-170. Affected scope: multiple QA-pending batches for one primary, origin and integration branch, with the intended batch other than the newest. Falsifier: resuming #103 may adopt the older run-owned batch, but closeout holds before `--record-sweep` while #201 is the command's target. Require the exact run-owned record to be the command's newest QA-pending selection before every verdict write. If it differs, hold without consuming either batch.
+  - Source-only probe for both findings. Exit 0. The first case calls `extend` on the other run before the log. The second adopts the current run, while recording the verdict targets the other run. Output:
+    ```text
+    104 adopted: new-other-run events: [('extend', 'new-other-run', [104]), ('log', 'Resuming merge batch new-other-run')]
+    103 adopted: old-current-run events: [('extend', 'old-current-run', [103]), ('log', 'Resuming merge batch old-current-run')]
+    record_sweep rc: 0 events: [('log', 'verdict writes to new-other-run (new-other-run)')]
+    ```
+    Command (executes only the extracted definitions with in-memory lookup and write substitutes):
+    ```sh
+    python3 - <<'PY'
+    import ast, pathlib, types, typing
+    root=pathlib.Path("skills/2-daily/merge-cleanup/scripts")
+    def load(name, wanted, **bindings):
+        tree=ast.parse((root/name).read_text())
+        tree.body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in wanted]
+        env=dict(vars(typing),Path=pathlib.Path,**bindings)
+        exec(compile(tree,name,"exec"),env)
+        return env
+    old=dict(issue_url="old-current-run",planned=[dict(pr=101),dict(pr=103)],landed_order=[101])
+    new=dict(issue_url="new-other-run",planned=[dict(pr=201)],landed_order=[201])
+    events=[]
+    lookup=load("batch_record.py",["find_unfinished","qa_pending","landed","continuable","row_done"],
+                unfinished_batches=lambda *a:[new,old])
+    find=lookup["find_unfinished"]
+    def extend(batch, rows):
+        events.append(("extend",batch["issue_url"],[r["number"] for r in rows]))
+    stub=types.SimpleNamespace(find_unfinished=find,extend=extend,
+        record_verdict=lambda batch, text:(True, "verdict writes to "+batch["issue_url"]),
+        update=lambda *a:None,row_done=lambda _:True)
+    api=load("merge_cleanup.py",["select_batch","record_sweep"],batch_record=stub,
+        origin_url=lambda _: "origin",log=lambda text:events.append(("log",text)),_gh=None)
+    args=types.SimpleNamespace(execute=True,teardown_only=False,integration_branch="development",
+        landing_plan=None,_pins={},resume=True)
+    p=pathlib.Path(".")
+    for n in (104,103):
+        events.clear()
+        chosen=api["select_batch"](p,args,[{"number":n}])
+        print(n, "adopted:",chosen["issue_url"],"events:",events)
+    class Verdict:
+        def read_text(self):
+            return "verdict: clean\nrun 77"
+    new["outcomes"]={}
+    events.clear()
+    print("record_sweep rc:",api["record_sweep"](p,"development",Verdict()),"events:",events)
+    PY
+    ```
+- [Pass] **DoD 1/3/4 — Checkout scoping and cited commands.** Kickstart `SKILL.md:524-527,663-674` preserves the original root, pins, prefix, exclusions and applicable `TMPDIR` on resume. The parser and scanner support those options and default preview to omission of `--execute` (`merge_cleanup.py:3070-3088,3155-3166,3366,3436-3437`; `scan_clones.py:1207-1213,1323-1337`). The temp warning and teardown exemption are at `merge_cleanup.py:1655-1660,2023-2035`. The changed durability, per-PR preview, and promotion references resolve to `merge-cleanup/SKILL.md:402-405`, `merge_cleanup.py:2634-2648,2735-2759,3426-3431`, and `AGENTS.md:199-202,324-340`. Steps 6.1–6.3 keep their numbering.
+- [Pass] **DoD 2/5 — Receiptless Jog disposition and ordering.** Kickstart `SKILL.md:706-725` matches the warning and requires run-owned delivery of the exact issue, a failed or parked row, and stopped ownership. It fast-forwards before any ledger edit, waits for the verdict and an applicable promotion quiet window, and preserves ambiguous rows. The canonical receipt and drop behavior is at `merge_cleanup.py:1617-1621,1840-1854`, `jog_run.py:1418-1464,1576-1594`, `releases_app.py:4894-4933,7213-7219`, and `jog/SKILL.md:165-166,256-259,293-299`. `reconcile` uses the same receipt-backed handler, and `resume` requires saved execution state (`jog_run.py:778-807`). For a verified outside-Jog delivery without such evidence, `drop` records `dropped`. The fresh singleton destination is the run record, and a run-owned adopted batch supplies the batch destination (`SKILL.md:698-702,721-725`), subject to the ownership and sweep target findings above.
+- [Pass] **Prior exit-4 and citation findings.** The revised exit-4 text preserves pending state before dispatch when a covering hosted verdict is planned (`SKILL.md:161-171,680-692`; `batch_record.py:245-247,567-585`). The primary-pin guard and Jog hook citations resolve to `merge_cleanup.py:3102-3121,1946` and `jog_run.py:1576-1584`.
+
+Handing off to Producer (claude-a) to move the ownership and verdict-target checks before their writes, then return the skill for Round 5.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
