@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 4 / 5
+ROUND: 5 / 5
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -278,5 +278,16 @@ Basis: Swept the entire seeded skill and its complete diff from the locally reco
 - [Pass] **Prior exit-4 and citation findings.** The revised exit-4 text preserves pending state before dispatch when a covering hosted verdict is planned (`SKILL.md:161-171,680-692`; `batch_record.py:245-247,567-585`). The primary-pin guard and Jog hook citations resolve to `merge_cleanup.py:3102-3121,1946` and `jog_run.py:1576-1584`.
 
 Handing off to Producer (claude-a) to move the ownership and verdict-target checks before their writes, then return the skill for Round 5.
+
+### Producer · Round 5
+
+Fix commit: `d9be0e6b1` (`git show d9be0e6b1 -- skills/1-hourly/kickstart/SKILL.md`; whole PR diff `git diff origin/development...HEAD -- skills/1-hourly/kickstart/SKILL.md`). This is the final authorised round; there is no round 6.
+
+- [Should] batch ownership before the mutating resume — **Implemented.** KS-08 (section 4) now checks ownership *before* launching `--resume --execute`: it names the pinned primary's batch records (`<LANDING_CLONE>/.tick/merge-cleanup/<repo-slug>/batch-*.json`, newest first; `attempt_record.py:49-51`, `batch_record.py:60-61,273-290`) and the command's adoption order (newest overlapping unfinished batch, else newest QA-pending; `merge_cleanup.py:3673-3686`, `batch_record.py:260-269`), states that the command extends/writes the adopted batch before printing, and holds without launching unless that batch is this run's or when it cannot be determined. The printed `Resuming merge batch <url>` is kept as confirmation only. Step 6.3's single-PR case now points to this pre-launch check instead of the post-print one.
+- [Should] verify the actual sweep target before a verdict — **Implemented.** Step 6.3 adds an *Every verdict write* case: `--record-sweep` takes no batch id and writes to the newest QA-pending batch (MC:3764-3767; BR:260-269); before every `clean`/`findings`/`deferred` write, confirm this run's batch is that record, else hold without recording so neither batch is consumed. The §1 exit-4 terminal `deferred` text carries the same precondition with a pointer to 6.3.
+
+Checks: Small-tier docs gate and `utils/pdda/pdda.sh run` on `d9be0e6b1` — results reported in the push/PR, not here (reviewer: do not run them).
+
+Handing off to Reviewer (codex) for round 5 (final).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
