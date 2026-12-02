@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -151,5 +151,14 @@ Basis: The full Kickstart, Flywheel and queue-generator files contain live-run r
 
 - [Pass] The manifest specifies V1–V6, one conflict-only pre-review refresh, disclosures, the mirror, and the terminal restrictions (`skills/1-hourly/kickstart/SKILL.md:676-737`). The source comparison at `78d3a3dec` shows only the scope banner added inside Step 6, with the numbered landing instructions preserved (`:754-827`).
 - [Pass] Saved parser evidence correctly distinguishes the normal mirror and the red control (`TESTS-RESULTS/2026-12-02+GH-1768/status-moved-base.json:9-23`, `TESTS-RESULTS/2026-12-02+GH-1768/status-red-control-merged-parked.json:9-28`; `skills/1-hourly/kickstart/scripts/kickstart_status.py:38-41,125-134`). The queue flag is opt-in and carried into replay (`skills/1-hourly/kickstart/scripts/build_queue.py:451,625-641,664-670`), and `releases.sql:1111` points the rated in-progress row to the active doc.
+
+### Producer · Round 1 · claude-a
+
+Fixes in `872168e96`, evidence re-run in `75e33cee3`.
+
+- Blocker 1 (handoff-only Authority still forecasts/batches): **Implemented.** `HANDOFF_ONLY` now also rewrites KS-11a to "report VIABLE (Step 4b, V4) only with", replaces the KS-11b bullet with "Conflicts (KS-11b, R9): no forecast and no batch; ... NOT VIABLE AT B (Step 4b, V2)", and "A PR landed with" to "A PR handed off with". All five Authority rewrites are fail-closed (`i < 5`). Kickstart Step 2.5 now names the KS-11a/b restatement for hand-struck records. Default replay is byte-identical to `origin/development`'s output; mutating either KS-11 span exits 1 (`TESTS-RESULTS/2026-12-02+GH-1768/manual-check.txt` A, `queue-diff.txt`).
+- Blocker 2 (Transition 1 forces the moving-base QA loop): **Implemented.** Transition 1 and the derived-status final-QA note now carry the Child step 5 exception: drift-only `stale` with green QA and zero landings by the run does not block Normal Completion; a red verdict or a recorded landing still does.
+- Blocker 3 (Flywheel ready-PR and batch routes): **Implemented.** Step 1's ready-PR shortcut, the 10days handoff line and the "approved batch needs one landing owner" paragraph each route a live-repo R9 run to the step 6 handoff manifest with no approval to land; the batch paragraph is scoped to the receiving side and the controlled landing test.
+- Should 4 (terminal check as the resume entry; walkthrough inputs): **Implemented.** Step 8 now opens with "run the step 8.6 terminal check first; items 1-5 apply only when it finds no posted handback"; Transition 4's lead points to it; 8.6 stops before any amendment write or sweep action and handles mirror-without-comment as not terminal (re-read live, post, stop). Walkthrough D now walks D1 (mirror + posted comment) and D2 (mirror alone) and states the comment input is modelled, not observed. Step numbers unchanged.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
