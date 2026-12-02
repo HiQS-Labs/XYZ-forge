@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -233,5 +233,20 @@ Fixes in `d86fc3102` (SKILL.md only; `build_queue.py` unchanged since `25cb89d13
 - Blocker 1 (D2 posts from an incomplete mirror): **Modified.** Rather than saving the full comment somewhere new (a new store, or comment text in the run record, where a `PARKED` row would trip `kickstart_status.py`'s progress-log scan), a mirror without a matching comment now **holds** with the plan issue untouched and the gap recorded for the operator; a replacement owner neither rebuilds the comment nor re-reads the rows. That branch makes no write, so an unresolved amendment cannot be bypassed.
 - Blocker 2 (terminal resume may finish retirement): **Implemented.** D1 now stops with zero writes (retirement included) and reports any pending order step 5 retirement for a separately owned cleanup. The terminal rule says order step 5 is done by the original run in the same closeout, never by a resume.
 - Should 3 (Parent step 2 batch/forecast language): **Implemented.** After the ordering list, Parent step 2 now says that under R9 the batch, forecast and conflict-hub routes serve only the receiving side and the controlled landing test; the parent follows the `--handoff-only` queue lines (individual assessment) and KS-11b (`NOT VIABLE AT B`).
+
+### Reviewer · Round 4 · codex
+
+swept file: yes
+VERDICT: FAIL
+Basis: The posted handback can still fall through to pre-handback recovery when the authorized Step 4b publication fallback leaves the replacement with no mirror. I swept Kickstart, Flywheel and the generator, read the live #1768 acceptance and #1328 R9, and checked the active doc, ledger and retained evidence. This worktree has no graph index, so I used the seeded source. The full-file sweep included inherited recovery steps made reachable by this branch. The retained suite and PDDA receipts are for `25cb89d13`, and the revised walkthrough names `d86fc3102`. No suite ran in the worktree.
+
+- [Blocker] The round-2 snapshot and round-3 terminal-resume findings remain open for the publication-failure branch. Make Step 8.6 treat a verified posted handback for the current run as terminal even when the checkpoint mirror is unavailable. Hold on ambiguous post identity or an uncertain read. Enter items 8.1–8.5 only after establishing pre-handback state.
+  - Observed input: Use walkthrough D1's posted manifest for #9001–#9003, but let the Step 5 push exhaust its attempt budget before the original deadline. `skills/1-hourly/kickstart/SKILL.md:767-773` says the failed push leaves the local commit and the exhausted budget leaves the remote ref untouched. Step 4b explicitly directs the owner to post and disclose the unpublished checkpoint (`:692-697`). If the original session is lost and a replacement has only the last published run record, it can read that comment but has no mirror. Step 8.6 says “No mirror: the run had not reached its handback” (`:905-915`); the Step 8 entry then permits the normal recovery ladder (`:867-880`), including wake re-invocation and ordinary dispatch when budget remains (`:881-888`). This contradicts the terminal rule at `:749-756` and #1328 R9. The retained D3 walkthrough makes the same inference at `TESTS-RESULTS/2026-12-02+GH-1768/manual-check.txt:73`.
+  - Affected scope: R9 resume after Step 4b posts a handback that discloses failed checkpoint publication, with only an older published run record available to the replacement owner.
+  - Falsifier: Walk D1 using a posted manifest for this run that discloses the failed checkpoint, the old record without the mirror, a moved base and remaining time. Expect zero writes and zero dispatches, with draft #9003 untouched. An unrelated or uncertain comment holds without writes when publication is uncertain. A record with no mirror and an established pre-handback state still uses items 8.1–8.5.
+
+- [Pass] Round-3 fixes cover the two cases with a mirror. A matching post stops before retirement or other writes, and the mirror-only case holds without reconstructing a manifest or bypassing a pending amendment (`skills/1-hourly/kickstart/SKILL.md:749-758,905-914`; `TESTS-RESULTS/2026-12-02+GH-1768/manual-check.txt:62-72`). Parent step 2 now routes R9 individually and reserves forecasting and batch handling for landing owners (`skills/1-hourly/kickstart/SKILL.md:62-81,648-652`).
+- [Pass] Step 4b specifies V1–V6, the conflict-only refresh cap, exact-head review, the mirror and the progress-log warning (`skills/1-hourly/kickstart/SKILL.md:699-747`). Step 6 items 1–4 equal GitHub source at `78d3a3dec` across all 8,017 characters (`:780-849`). Flywheel's existing-ready shortcut and completion clause point to the R9 manifest (`skills/2-daily/flywheel/SKILL.md:234-237,285-290,305-309`).
+- [Pass] The current handoff transform exactly reproduces the retained handoff queue from the retained default queue (`skills/1-hourly/kickstart/scripts/build_queue.py:100-135,678-684`; `TESTS-RESULTS/2026-12-02+GH-1768/queue-diff.txt`). Probe under `PYTHONDONTWRITEBYTECODE=1`: `python3 -c 'from pathlib import Path; from runpy import run_path; p=Path("TESTS-RESULTS/2026-12-02+GH-1768"); m=run_path("skills/1-hourly/kickstart/scripts/build_queue.py"); actual=m["handoff_only"]((p/"queue-default.md").read_text()); expected=(p/"queue-handoff-only.md").read_text(); assert actual and actual==expected; print("exact handoff replay:", len(actual), "characters")'` → exit 0, `exact handoff replay: 8835 characters`. The retained live/offline and default/base comparisons are recorded in `manual-check.txt:7-29`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
