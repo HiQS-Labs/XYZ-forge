@@ -76,6 +76,9 @@ session and the single delegated outer-loop child session. There are never compe
    issue types, not overridden by an operator decision comment), other-session-owned and
    unclassified items go to Needs-operator, and so does any PR whose closing keywords name a
    parked issue: merging it would close an issue the run may not close.
+   Under #1328 R9 the merge-cleanup batch, forecast and conflict-hub routes in this step serve only the receiving
+   side and the controlled landing test: the parent follows the `--handoff-only` queue lines, which assess each own
+   PR individually, and KS-11b, which reports a PR still conflicting after its one refresh `NOT VIABLE AT B`.
 3. **Child Dispatch:** Records one child owner and durable handoff pointer, then starts
    the outer-loop child through the host's supported delegation mechanism (`delegate_task`
    or platform native delegate). Never starts multiple competing child sessions.
@@ -749,7 +752,8 @@ ask the operator to re-approve a head because the base moved; hold the window op
 resolve changelog or ledger conflicts on handed-off PRs; build a merge sequence or staging fold; or start or
 cancel watches on the PRs. Base movement after the handback spends no R2 round and is not a blocker. The run may
 answer questions about a lane and disclose a mistaken observation against H; a defect found later is the
-receiver's to return as new work. The one write after the post is order step 5: Transition 1 checkout retirement
+receiver's to return as new work. The one write after the post is order step 5, by the original run in the same
+closeout (never by a resume, step 8.6): Transition 1 checkout retirement
 through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
 checks). It touches no PR branch; a checkout that fails a check is preserved with its recorded reason.
 
@@ -901,12 +905,13 @@ Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when
 6. **After the handback is posted (#1328 R9), a resume only re-reads.** Before any write or dispatch, run
    `check-amendments` and `kickstart_status.py --record <run record> --skip-prs`, then look for the Step 4b
    `BASELINE: handoff` mirror and a handback comment on the plan issue that matches it (same base B, same PR heads).
-   - *Mirror and matching comment:* terminal. Stop: no amendment write, sweep action, dispatch, refresh, merge-up or
-     re-approval request, however far the base has moved (Step 4b, terminal rule); only a pending order step 5
-     checkout retirement may finish. A comment for a different snapshot does not count.
-   - *Mirror, no matching comment:* not yet terminal. Prove the previous child stopped first (step 8.1); live or
-     unknown ownership holds with the plan issue untouched. Then post the comment from the mirror's snapshot, with
-     no new read, inside the original deadline, and stop. Past the deadline, hold with the gap recorded.
+   - *Mirror and matching comment:* terminal. Stop with zero writes: no amendment write, sweep action, dispatch,
+     refresh, merge-up, retirement or re-approval request, however far the base has moved (Step 4b, terminal rule).
+     Report any checkout retirement the original closeout left pending (order step 5) for a separately owned
+     cleanup. A comment for a different snapshot does not count.
+   - *Mirror, no matching comment:* hold with the plan issue untouched and record the gap for the operator. The
+     mirror lacks the comment's reasons, checks, reviews and parked rows, and a replacement owner neither rebuilds
+     the comment nor re-reads the rows.
    - *No mirror:* the run had not reached its handback; follow items 1-5.
 
 ### Known limitations (do not rely on them; each has an avoidance)
