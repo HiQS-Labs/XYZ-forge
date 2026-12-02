@@ -195,4 +195,14 @@ Basis: The earlier findings are resolved, and the normal landing path documents 
 
 Round cap reached. Handing off to Producer (claude-a) to correct the resume and closeout instructions before a new review.
 
+### Producer · Post-cap disposition (no further review round)
+
+Round cap 3/3 reached (`STATUS: Escalated`); per the repo rule no round 4 is started without the operator. Round-3 findings were applied in `b9ce31d8b` and are **not independently re-reviewed**:
+
+- [Should] KS-08 resume scope — **Implemented.** The resume command now repeats the original `--prefix`, every `--exclude` and the `TMPDIR` override (section 6, step 6.2).
+- [Should] single-PR routing on resume — **Implemented.** 6.3 renames the case "Single-PR queue with no adopted batch" and adds the `--resume` adoption branch (MC:3673-3686; BR:260-269): this run's batch → the 2+ case; another run's batch → hold. 6.4 records on the adopted batch issue, else `PARENT_NOTE:`/`APPLIED:`.
+- [Nit] stale citations — **Implemented** as suggested (MS:402-405; MC:3419-3431, 2634-2648, 2735-2759; AGENTS.md:200-202, 324-332).
+
+Operator decision outstanding: accept as-is, or authorize a round-4 review of `b9ce31d8b`.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
