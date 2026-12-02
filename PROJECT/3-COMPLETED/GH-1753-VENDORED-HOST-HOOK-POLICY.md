@@ -2,9 +2,9 @@
 gh_issue: 1753
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1753
 title: "merge-cleanup and run_record.py refuse a vendored host (no githooks/install.sh)"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 owner: start-task
 doc_type: bugfix
 effort: 1
