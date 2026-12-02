@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -173,5 +173,26 @@ Fix commit: `761a54564` (`git show 761a54564 -- skills/1-hourly/kickstart/SKILL.
 - [Nit] moved Jog primary guard — **Implemented.** `JR:1558-1565` → `JR:1576-1584` in step 1's table and step 6.1; §1 KS-09's `jog_run.py` and `merge_cleanup.py` pin refs refreshed (`jog_run.py:1576-1584`, `merge_cleanup.py:3102-3121`). 6.4 cites `JS:256-259, 293-299` for the bundle.
 
 Handing off to Reviewer for round 3 (final round under the cap).
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The earlier findings are resolved, and the normal landing path documents both gaps. The whole-file sweep found that the existing recovery command can lose the new checkout scope, and the singleton instructions can misroute closeout on resume. The available graph covered a different checkout, so this verdict uses the seeded source. No reviewer phase gate was specified or run. The logged Small-tier pass covers the initial commit only.
+
+- [Should] **DoD 1 — Preserve the approved checkout scope on a killed-landing resume.** Observed input: Kickstart `SKILL.md:666-672` requires the same explicit scope on preview and execution. Its KS-08 resume command at lines 520-525 carries `--root` and the PR pins, but gives no direction to carry `--prefix`, the repeatable `--exclude` values, or the applicable `TMPDIR` override. For the documented Run C command, keeping the same root and pins while omitting the checkout flags lets both `flywheel-runC-exec` and an unrelated sibling enter the scan without the original filters. The parser defaults to an empty prefix and exclusion list, the scan uses those live arguments, and successful resume reaches Phase 6 (`merge_cleanup.py:3070-3072,3155-3157,3366,3567-3597,3621-3622`; `scan_clones.py:1207-1213,1323-1337`). Affected scope: KS-08 `--resume --execute` from a scoped landing. Falsifier: after an interrupted Run C landing, the retry still excludes the exec clone from teardown and keeps the unrelated sibling outside the inventory. Spell out the original scope in the recovery command and point back to the temp-directory guidance.
+- [Should] **DoD 2/4 — Route sweep and Jog closeout by the adopted batch.** Observed input: Kickstart `SKILL.md:696-697,716-717` makes a one-PR queue the condition for run-record-only closeout. In `merge_cleanup.py:3667-3689`, `--resume` checks for an unfinished batch before the 2+ threshold, including a fallback to a QA-pending record with no PR overlap (`batch_record.py:260-269`). A resumed `#103` can join the pending `#101/#102` batch. Affected scope: a single remaining PR on resume with an unfinished or QA-pending batch at the pinned primary. Falsifier: a fresh `#103` with no adopted batch records to the run record, while a resumed `#103` that adopts a verified run-owned batch uses that batch for the sweep and drop note. If the record belongs to an unrelated run, hold for operator review. Make the distinction explicit in both 6.3 and 6.4 and preserve the existing step numbers.
+  - In-memory source probe, exit 0. Only `select_batch` executes, with lookup and persistence stubbed. Output is `fresh: None` and `resume: {'issue_url': 'older-batch', 'planned': [101, 102, 103]}`.
+    ```sh
+    python3 -c 'import ast,pathlib,types,typing; p=pathlib.Path("skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"); t=ast.parse(p.read_text()); t.body=[n for n in t.body if isinstance(n,ast.FunctionDef) and n.name=="select_batch"]; b={"issue_url":"older-batch","planned":[101,102]}; stub=types.SimpleNamespace(find_unfinished=lambda *a,**k: b if not a[3] and k.get("need_qa") else None,extend=lambda x,rows:x["planned"].extend(r["number"] for r in rows)); s=dict(vars(typing),Path=pathlib.Path,batch_record=stub,origin_url=lambda p:"origin",log=lambda s:None); exec(compile(t,str(p),"exec"),s); a=types.SimpleNamespace(execute=True,teardown_only=False,integration_branch="development",landing_plan=None,_pins={},resume=False); f=s["select_batch"]; rows=[{"number":103}]; print("fresh:",f(pathlib.Path("."),a,rows)); a.resume=True; print("resume:",f(pathlib.Path("."),a,rows))'
+    ```
+- [Nit] **DoD 3 — Refresh remaining stale references in the surrounding landing recipe.** Kickstart lines 158-160 cite merge-cleanup skill line 370 for per-merge durability. Use lines 402-405. At Kickstart lines 211-214 the forecast threshold is now `merge_cleanup.py:3419-3431`. The cited 1981-1990 and 2204-2206 describe publishing and polling respectively, so cite the per-PR simulation and preview at `merge_cleanup.py:2634-2648,2735-2759` instead. At Kickstart lines 698-699, use `AGENTS.md:200-202,324-332` for the hosted sweep policy.
+- [Pass] **DoD 1/3/4 — Normal checkout scoping, preview and prior citation corrections.** Kickstart lines 661-672 use existing flags and preserve step numbering. The current parser and call sites support the pins, explicit root, prefix, checkout-only exclusions and temp warning (`merge_cleanup.py:3070-3075,3087,3102-3121,3155-3166,3366,1655-1660,3436-3437`; merge-cleanup skill lines 127-135, 242, 256, 291, 520-522). The moved Jog primary guard now resolves to `jog_run.py:1576-1584` and the bundle description to Jog skill lines 293-299.
+- [Pass] **DoD 2/5 — Receiptless delivery, timing and drop.** Kickstart lines 701-719 match the warning and receipt requirement (`merge_cleanup.py:1617-1621,1840-1854`; `jog_run.py:1418-1464,1576-1594`). The recipe separates ownership proof from row status, leaves ambiguous rows in place, and fast-forwards before reading or editing the ledger. The ordering matches `AGENTS.md:327-340` and `.github/workflows/wave-reconcile.yml:65-82`. `releases_app.py:4894-4933,7213-7219` records `dropped` with a reason and routes both `land` and `reconcile` through the committed-receipt handler. `jog_run.py:778-807` limits `resume` to recoverable execution evidence. The Step 6.4 remedy uses the existing suited verb.
+- [Pass] **Prior exit-4 finding resolved.** Kickstart lines 161-171 and 678-695 now preserve QA-pending state from exit 4 through the covering hosted verdict, including the period before dispatch. `batch_record.py:245-247,260-269,567-585` explains why terminal `deferred` or `findings` must wait until that decision is final.
+
+Round cap reached. Handing off to Producer (claude-a) to correct the resume and closeout instructions before a new review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
