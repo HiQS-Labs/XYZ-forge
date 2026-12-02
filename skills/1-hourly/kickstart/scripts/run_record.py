@@ -426,10 +426,12 @@ def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
 
 
 def _harness_is_vendored() -> bool:
-    """GH-1753: `harness_paths.is_vendored()` for the harness this script ships in.
+    """GH-1753: `harness_paths.is_vendored` for the harness this script ships in.
 
-    Same detection as Jog's `_require_gate_wired` (utils/py/jog_run.py). The path is not resolved, so a
-    symlinked `.xyz/` keeps its identity. A script copy outside a harness tree is not vendored.
+    Same detection as Jog's `_require_gate_wired` (utils/py/jog_run.py), given this script's own lexical
+    install root: the path is not resolved, so a symlinked `.xyz/` keeps its identity, and the
+    XYZ_VENDORED / XYZ_HARNESS overrides cannot widen it. A script copy outside a harness tree is not
+    vendored.
     """
     parents = Path(os.path.abspath(__file__)).parents
     if len(parents) <= 4:
@@ -440,7 +442,7 @@ def _harness_is_vendored() -> bool:
     if str(utils) not in sys.path:
         sys.path.insert(0, str(utils))
     from harness_paths import is_vendored
-    return bool(is_vendored())
+    return bool(is_vendored(str(parents[4])))
 
 
 def _require_gate_wired(clone_root: Path) -> None:

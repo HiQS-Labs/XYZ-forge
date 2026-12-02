@@ -1637,7 +1637,9 @@ class TestVendoredHostHookPolicy(unittest.TestCase):
     """GH-1753: a vendored host with no githooks/install.sh (BinoidCBD/LTVera-Pandas) follows its own hook
     policy, as Jog does (jog_run._require_gate_wired); the same scripts run from a Forge checkout keep the
     GH-1576 refusal. Each probe runs in a subprocess so the module-wide gate stub above does not apply and
-    `harness_paths.is_vendored()` sees the real layout: the scripts are copied into `<host>/.xyz/`."""
+    `harness_paths.is_vendored` sees the real layout: the scripts are copied into `<host>/.xyz/`. The Forge
+    probes run with XYZ_VENDORED=1 and XYZ_HARNESS=<host>/.xyz set, so an environment override cannot widen
+    the exemption; the vendored probes run with both unset."""
 
     PROBE = r'''
 import json, sys
@@ -1691,8 +1693,9 @@ print(json.dumps(out))
         self.assertFalse((clone / "githooks").exists())
         (clone / "reconcile.txt").write_text("post-merge write\n")
         scripts, kickstart = self.vendored if vendored else self.forge
+        env = dict(self.env) if vendored else dict(self.env, XYZ_VENDORED="1", XYZ_HARNESS=str(self.tmp / "host" / ".xyz"))
         p = subprocess.run([sys.executable, "-c", self.PROBE, str(scripts), str(kickstart), str(clone), what],
-                           capture_output=True, text=True, env=self.env, timeout=120)
+                           capture_output=True, text=True, env=env, timeout=120)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(p.stdout.strip(), p.stderr)
         return json.loads(p.stdout.strip().splitlines()[-1]), p.stderr

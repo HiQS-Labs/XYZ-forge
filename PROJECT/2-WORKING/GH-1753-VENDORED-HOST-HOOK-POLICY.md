@@ -42,7 +42,8 @@ Jog's `_require_gate_wired` (`utils/py/jog_run.py`) already exempts a vendored h
 - One detection, cited, not re-derived: `harness_paths.is_vendored()` (`utils/py/harness_paths.py`), the check Jog uses.
 - `merge_cleanup.vendored_host_hook_policy(root)` loads it through the installation's existing shared path policy (`ledger_merge.harness_paths_module`) and is consulted only when `githooks/install.sh` is absent, by `gate_unwired_reason` (all push sites: landing clones, the local-merge rung, post-merge writes) and by `default_mode_preflight`.
 - `run_record._harness_is_vendored()` imports the same function from the harness the script ships in; `_require_gate_wired` consults it only when the installer is absent.
-- Not changed: an installer that is present is always run with `--check`; a Forge checkout and any repository with the overlay installed natively are not vendored and keep the GH-1576 refusal. No new flags. The landing clones of a vendored host have no `.xyz/` (it is gitignored), so the detection is keyed on the running harness, exactly as Jog does.
+- Both call `is_vendored(<this script's lexical install root>)`, never the no-argument form, so `XYZ_VENDORED=1` or an `XYZ_HARNESS=.../.xyz` export cannot switch the exemption on for a Forge checkout (independent review finding, round 1). A symlinked `.xyz/` keeps its identity because the path is not resolved.
+- Not changed: an installer that is present is always run with `--check`; a Forge checkout and any repository with the overlay installed natively are not vendored and keep the GH-1576 refusal. No new flags. The landing clones of a vendored host have no `.xyz/` (it is gitignored), so the detection is keyed on the running harness's own install path, the layout check Jog's `is_vendored()` makes.
 
 Reversibility: Easy (three guarded early returns; revert the commit).
 

@@ -1162,17 +1162,22 @@ def origin_url(repo_path: Path) -> Optional[str]:
 
 
 def vendored_host_hook_policy(root: Path) -> bool:
-    """GH-1753: True when this run's harness is the vendored `.xyz/` copy inside a host repository.
+    """GH-1753: True when this script runs from the vendored `.xyz/` harness copy inside a host repository.
 
-    The detection is `harness_paths.is_vendored()`, the same check Jog's `_require_gate_wired` uses
-    (utils/py/jog_run.py), loaded through this installation's shared path policy. Only then does a
-    missing `githooks/install.sh` leave the hook policy to the host (BinoidCBD/LTVera-Pandas ships no
-    installer). A Forge checkout, or any repository carrying the overlay natively, is not vendored and
-    keeps the GH-1576 refusal; an installer that is present is always checked.
+    The detection is `harness_paths.is_vendored`, the check Jog's `_require_gate_wired` uses
+    (utils/py/jog_run.py), loaded through this installation's shared path policy. It is given this
+    script's own lexical install root (symlinked `.xyz/` keeps its identity), so the XYZ_VENDORED and
+    XYZ_HARNESS overrides cannot widen it. Only then does a missing `githooks/install.sh` leave the hook
+    policy to the host (BinoidCBD/LTVera-Pandas ships no installer). A Forge checkout, a skill deployed
+    outside a harness tree, or a repository carrying the overlay natively is not vendored and keeps the
+    GH-1576 refusal; an installer that is present is always checked.
     """
+    parents = Path(os.path.abspath(__file__)).parents
+    if len(parents) <= 4:
+        return False
     policy = ledger_merge.harness_paths_module(Path(root))
     is_vendored = getattr(policy, "is_vendored", None)
-    return bool(is_vendored and is_vendored())
+    return bool(is_vendored and is_vendored(str(parents[4])))
 
 
 def gate_unwired_reason(clone: Path, install: bool = False) -> str:
