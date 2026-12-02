@@ -97,6 +97,29 @@ AUTHORITY = """## Authority granted (one grant, covers the whole run)
   ledger rewrites outside the reconcile, anything owned by another session{other}.
 - Status: NOT YET GRANTED. The parent records the operator's grant here before dispatch."""
 
+# --handoff-only (#1328 R9, #1768): a Flywheel run on a live repository merges nothing. Each pair
+# rewrites the rendered text; the two Authority pairs must match or the render fails closed.
+HANDOFF_ONLY = [
+    (re.compile(r"^- Merge PRs authored by .*?(?=^- Close issues)", re.M | re.S),
+     "- Merge nothing (#1328 R9, live repository): deliver viable PRs plus the handoff manifest\n"
+     "  (Kickstart section 6, Step 4b), then stop; posting the handback is terminal. Landing,\n"
+     "  batches and merge sequences belong to the receiving side.\n"),
+    (re.compile(r"^- Flywheel per-PR approval: .*?(?=^- Out of scope)", re.M | re.S), ""),
+    (re.compile(r"CLEAN\. Wait for review, then merge\."), "CLEAN. Wait for review, then hand off (Step 4b)."),
+    (re.compile(r"CONFLICTING or failing\. Merge development in, gate, merge\."),
+     "CONFLICTING or failing. Fix, or merge development in once if DIRTY/CONFLICTING (R9), gate, review, hand off."),
+    (re.compile(r"Refresh their state, then land them as one merge-cleanup batch .*?at the end\."),
+     "Refresh their state, then hand off each (Step 4b); BEHIND alone needs no merge-up."),
+]
+
+
+def handoff_only(text: str) -> str:
+    for i, (pat, repl) in enumerate(HANDOFF_ONLY):
+        text, hits = pat.subn(repl, text)
+        if i < 2 and hits != 1:
+            sys.exit("build_queue: --handoff-only could not strike the merge grant; the Authority text changed")
+    return text
+
 DECISION = re.compile(r"\bdecid(?:e|ing)\b|\bdecision\b", re.I)
 BATCH = re.compile(r"^merge batch|merge inventory|^\S+ sweep \d{4}-\d{2}-\d{2}", re.I)
 REFACTOR = re.compile(r"^refactor\b", re.I)
@@ -425,6 +448,7 @@ def main() -> int:
     ap.add_argument("--daily-goals-json", help="saved gh issue view <N> --json number,title,body,labels,state,comments output (offline replay)")
     ap.add_argument("--save-inputs", help="after a live run, write its inputs here: pr_minder.json, pr_meta.json, issues.json, replay.json, and daily_goals.json plus lookups.json when scoped")
     ap.add_argument("--lookups-json", help="offline replay only: the lookups.json a --save-inputs run wrote, handed back at the step that asked for each")
+    ap.add_argument("--handoff-only", action="store_true", help="#1328 R9 live-repository run: no merge grant, queue lines hand off instead of merging")
     args = ap.parse_args()
     root = Path(args.repo_root).resolve()
     args.other, args.decide = numbers(args.other_session), numbers(args.needs_operator)
@@ -608,6 +632,8 @@ def main() -> int:
             cmd += ["--daily-goals", str(args.daily_goals), "--daily-goals-json", str(capture / "daily_goals.json")]
         if log:
             cmd += ["--lookups-json", str(capture / "lookups.json")]
+        if args.handoff_only:
+            cmd.append("--handoff-only")
         save = {"pr_minder.json": rows, "pr_meta.json": meta_rows, "issues.json": issues,
                 "replay.json": {"as_of": args.as_of, "since_days": args.since_days, "owner": args.owner,
                                 "repo_slug": slug, "other_session": args.other_session,
@@ -636,6 +662,8 @@ def main() -> int:
     if lookups:
         sys.exit(f"build_queue: the lookup log has {len(lookups)} unused entries (--lookups-json)")
     text = render(args, prb, issb, pr_needs + issue_needs, skipped, folded_map)
+    if args.handoff_only:
+        text = handoff_only(text)
     if args.out:
         Path(args.out).write_text(text)
     else:

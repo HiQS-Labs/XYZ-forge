@@ -277,6 +277,12 @@ needed and step 6 for verified ready PRs, preserving per-PR merge approval.
    Record approval waits separately and advance eligible independent work when the
    existing engine supports it. After a landing, select the next eligible item rather
    than waiting for a redundant prompt.
+   **Live repositories (#1328 R9):** a run on a live repository does not take this step,
+   including from step 1's ready-PR shortcut. It delivers viable PRs plus the handoff
+   manifest ([Kickstart section 6, Step 4b](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/kickstart/SKILL.md#step-4b-handback-and-handoff-manifest-1328-r9-1768))
+   and stops; landing belongs to the merge-sequence system and the operator's
+   exact-head approval. This step applies to the receiving side and the controlled
+   landing test.
 7. **Deploy only when explicitly requested.** After the source skill is ready and
    merged, use
    [skills-army-hq](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/3-weekly/skills-army-hq/SKILL.md)
@@ -293,7 +299,9 @@ authority or safety boundary, an exhausted recorded budget, or no eligible real 
 
 Report the capability delivered, actual PR/queue state, verification, repairs and human
 assistance, remaining gaps and one next recommended action. A prepared plan, open PR,
-healthy process or elapsed window is not completion of the work itself.
+healthy process or elapsed window is not completion of the work itself. Under #1328 R9
+(a run on a live repository), the posted handoff manifest with its viable PRs is the
+completed deliverable, and posting it is terminal.
 
 ### Run closeout checkout retirement (GH-1729)
 
