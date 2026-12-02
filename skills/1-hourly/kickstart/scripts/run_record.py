@@ -827,7 +827,7 @@ def launch_blockers(text: str) -> list[str]:
     out: list[str] = []
     in_auth = found = False
     for line in text.splitlines():
-        if line.startswith("## "):
+        if re.match(r"##[ \t]", line):  # a tab-separated heading also ends the section
             # exact generated heading (build_queue.py AUTHORITY): a look-alike must not stand in for the block
             in_auth = line.rstrip() == "## Authority granted (one grant, covers the whole run)"
             found = found or in_auth

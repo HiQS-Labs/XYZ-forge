@@ -37,3 +37,8 @@ suites on this head: test/gh436-merge-cleanup.py OK; test/gh280-jog-marathon-ada
 decoy: "## Authority granted in a previous run" + real block renamed "## Current authority" with NOT YET GRANTED / PENDING -> launch_blockers non-empty (was [] -> rc 0)
 heading now matched exactly as the generated "## Authority granted (one grant, covers the whole run)"; build_queue.AUTHORITY first line asserted equal
 granted record (status granted, decisions answered, PENDING only in a later section) -> []
+
+== 10 round-5 (cap override by the operator; re-review of 6e7dcb0db: code PASS, attestation FAIL on one refusal-only edge; PR #1765 comment 7360418803)
+a later heading written "##<TAB>Queue" now ends the Authority section (re.match(r"##[ \t]", line)); granted record with a PENDING under it -> []
+decoy (heading "## Authority granted in a previous run" + renamed real block) still refuses; missing heading still refuses; granted record still passes
+suites unchanged by this one-line edit (gh436 OK, gh280 270/0 at the previous head)
