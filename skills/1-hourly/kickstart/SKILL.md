@@ -209,8 +209,8 @@ session and the single delegated outer-loop child session. There are never compe
       that subset folds clean and all hard dependencies are met; record remaining conflict hubs
       as a held separate batch (KS-11b).
     - **1–2 PR clean subset** (below `merge_cleanup.py:2775`'s `len >= 3` forecast threshold):
-      NEVER pad with unrelated PRs to reach 3, and NEVER describe independent per-PR `--dry-run`
-      output as proof of a combined fold (`merge_cleanup.py:1981-1990,2204-2206` simulates each
+      NEVER pad with unrelated PRs to reach 3, and NEVER describe independent per-PR dry-run
+      output (the command without `--execute`) as proof of a combined fold (`merge_cleanup.py:1981-1990,2204-2206` simulates each
       PR against the unchanged integration base without advancing it):
       - *1-PR singleton:* verify via fresh pinned dry run against current base + hard
         dependencies met + GH-1066 scope check (or HOLD if uncertain).
@@ -659,25 +659,25 @@ or finishes a matching active reservation when the clone's current head is alrea
 ### Step 6. Landing authority (pin, approval and scope, sweep, Jog rows)
 
 1. **Pin.** Every merge-cleanup call passes `--primary <LANDING_CLONE>`, and that path must be the Jog pin from step 1, or
-   merge-cleanup exits 2 at startup or, after the first merge, `jog land` halts (MC:2997-3012; JR:1558-1565; MC:1674-1690).
+   merge-cleanup exits 2 at startup or, after the first merge, `jog land` halts (MC:3102-3121; JR:1558-1565; MC:1946).
 2. **Approval.** The operator approves exact PR heads. Take the dry run's `--prs N@<approved-full-sha>,...` pins, compare
    each to the approved SHA, then run `--execute` in the host's native background mechanism (KS-07 and KS-10 in section 1;
-   MS:454-465). The dry run is the same command without `--execute`; there is no `--dry-run` flag (MC:3087).
+   MC:3073-3075; MS:291). The dry run is the same command without `--execute`; there is no `--dry-run` flag (MC:3087).
    **Scope both runs identically** when the run's clones sit beside other checkouts: `--root <folder holding the run's clones>`
    replaces the default scan roots (MC:3155-3161; MS:242), `--prefix <substring unique to this run's clones>` limits what
-   can reach teardown (MS:127-135), and one `--exclude <name>` keeps each step 1 clone that must survive to closeout
-   (exec, publication, checkpoint) and any matching sibling out of the scan and teardown; it never filters PRs (MC:3070-3072;
-   MS:256). Run C's form: `merge_cleanup.py --primary <LANDING_CLONE> --root <parent> --prefix flywheel-runC --exclude flywheel-runC-checkpoint --exclude flywheel-runC-exec --exclude flywheel-runC-pub --prs N@<sha>,...`.
+   can reach teardown (MS:127-135), and one `--exclude <name>` per step 1 clone that must survive to closeout (exec,
+   publication, checkpoint) and per matching sibling lists it as `PRESERVED_USER_EXCLUDE` and keeps it out of teardown;
+   it never filters PRs (MC:3070-3072, 2023-2035; `skills/2-daily/merge-cleanup/scripts/scan_clones.py:1205-1213`; MS:256). Run C's form: `merge_cleanup.py --primary <LANDING_CLONE> --root <parent> --prefix flywheel-runC --exclude flywheel-runC-checkpoint --exclude flywheel-runC-exec --exclude flywheel-runC-pub --prs N@<sha>,...`.
    Prefix the `--execute` with `TMPDIR=/tmp` when the dry run's `PRE-FLIGHT:` lines warn that a harness `TMPDIR` may be
    deleted mid-run (MC:1655-1660; MS:520-522).
 3. **Sweep.** `.merge-cleanup.json:3-6` sets `full_suite: promotion` and the hosted `sweep_command`
-   `gh workflow run wave-reconcile.yml --ref development`, so merge-cleanup exits 4 by design (MC:3536-3550). Three cases:
-   - *Small-gate batch:* merge-cleanup runs the local sweep itself and can record `clean` before any hosted run (MC:3536-3546;
+   `gh workflow run wave-reconcile.yml --ref development`, so merge-cleanup exits 4 by design (MC:3642-3664). Three cases:
+   - *Small-gate batch:* merge-cleanup runs the local sweep itself and can record `clean` before any hosted run (MC:3649-3658;
      BR:539-555). When the run requires the hosted sweep, pass `--no-auto-sweep` on the `--execute` so the batch stays
-     QA-pending (MC:2983).
+     QA-pending (MC:3092).
    - *Batch of 2+ PRs, full gate:* exit 4, batch pending. **Keep it pending while the hosted run is in flight.** A `deferred`
      or `findings` verdict covers the landed PRs, ends the QA-pending state and removes the batch from `--record-sweep`'s
-     newest-pending selection (BR:245-247, 567-585; MC:3652-3658), so a later `clean` would have nothing to attach to.
+     newest-pending selection (BR:245-247, 567-585; MC:3764-3768), so a later `clean` would have nothing to attach to.
      Instead: (a) the owner dispatches `gh workflow run wave-reconcile.yml --ref development`, takes the run id from
      `gh run list --workflow wave-reconcile.yml --limit 1`, and appends
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind parent-note --id SWEEP-<run id> --text "hosted run <run id> pending for #A #B"`
@@ -693,7 +693,7 @@ or finishes a matching active reservation when the clone's current head is alrea
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind gate --target wave-reconcile --sha <tip> --route full --verdict red`
      (RR: `_format_append_line`, gate branch) and as a comment on the batch issue while the owner fixes and redispatches.
      Use `verdict: findings` only as the terminal handoff.
-   - *Single-PR queue:* no batch is opened (`select_batch` needs 2+ PRs, MC:3555-3578), so `--record-sweep` has nothing to attach to
+   - *Single-PR queue:* no batch is opened (`select_batch` needs 2+ PRs, MC:3667-3689), so `--record-sweep` has nothing to attach to
      and may surface unrelated older pending debt. Verify the hosted run the same way and record it as a `GATE:` line.
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
    AGENTS.md:206-207). MS:456 says to record `verdict: deferred` until the receipt exists; for a run that must record a covering
@@ -702,11 +702,17 @@ or finishes a matching active reservation when the clone's current head is alrea
    PR's committed `TESTS-RESULTS/<date>+GH-<n>/jog/<id>/receipt.json` bundle (MC:1840-1854; MS:763-770; JS:256). A PR
    published by an assist outside Jog has none, so the landing logs `warn: Jog row GH-<n> is mapped to PR #<p> but the
    merged tree has no committed receipt bundle; not a Jog delivery — row left as-is` and the row keeps its status (Run C:
-   #1707 left GH-1692 `failed`). For each such line, after step 3 has recorded its verdict (an earlier ledger push adds a
-   non-bot commit that step 3's receipt check rejects), confirm `gh pr view <p> --json state,mergeCommit` shows the merge,
-   then in the run clone run `python3 utils/py/releases_app.py jog drop <GH-n> --reason "landed by PR #<p> without a Jog receipt bundle"`
-   (JS:165-166), publish the ledger delta as in step 3.3, and note it on the batch issue. Never `jog retry` it (that
-   requeues landed work) and never leave it `failed`.
+   #1707 left GH-1692 `failed`). The same warning also fires for a PR whose branch name merely contains `gh<N>`
+   (MC:1617-1621), so a warning alone proves nothing. Drop the row only when all of these hold: the PR is a run-owned
+   assist the operator approved for this exact issue; `gh pr view <p> --json state,mergeCommit,baseRefName,body` shows it
+   merged into `development` and naming GH-<n> as its delivery; `python3 utils/py/releases_app.py jog list --all` shows GH-<n>
+   `failed` or `parked` and no live run or lease owns it. Then, in the run clone,
+   `python3 utils/py/releases_app.py jog drop <GH-n> --reason "delivered by PR #<p> without a Jog receipt bundle"` sets it
+   `dropped`, never `completed` (JS:165-166, 256). Any other match is ambiguous: leave the row and record it for the operator.
+   Publish the ledger delta as in step 3.3 only after step 3 has recorded its verdict and, when that hosted run also
+   qualifies a promotion, after the promotion PR merges: a direct push inside that quiet window, or after the tested
+   commit, breaks the bot-only check (`AGENTS.md:327-340`). Record the drop on the batch issue, or for a single-PR queue as a
+   `PARENT_NOTE:` with its `APPLIED:` (step 8.2). Never `jog retry` it (that requeues landed work) and never leave it `failed`.
 
 ### Step 7. Subscription routes, observer ownership, delegation, bounded waits
 
