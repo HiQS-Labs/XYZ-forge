@@ -149,26 +149,27 @@ session and the single delegated outer-loop child session. There are never compe
   `--primary <LANDING_CLONE>`. Never create or switch to a second landing clone mid-run, and
   never write to the user's primary checkout unless it was explicitly pinned as `LANDING_CLONE`.
   If an existing Jog primary pin conflicts with `LANDING_CLONE` (`--primary differs from the pinned
-  Jog primary`, `merge_cleanup.py:2997-3012`, exit `2`), resolve the pin explicitly before launch rather
+  Jog primary`, `merge_cleanup.py:3102-3121`, exit `2`), resolve the pin explicitly before launch rather
   than switching primaries mid-run. The pin must be `LANDING_CLONE` itself, because the post-merge Jog
-  step calls `jog land`, which requires the pinned primary (`jog_run.py:1558-1565`).
+  step calls `jog land`, which requires the pinned primary (`jog_run.py:1576-1584`).
   Task builds NEVER write to `LANDING_CLONE`. Status, recovery, and audit tools read attempt
   records ONLY from `<LANDING_CLONE>/.tick/merge-cleanup/` so the 2-repair ceiling cannot be
   reset by switching clones.
 - **Per-Merge Durability (No Deferred Reconciliation):** `merge-cleanup` runs post-merge
-  reconciliation after EACH verified remote merge (`merge-cleanup/SKILL.md:370`); do NOT defer
+  reconciliation after EACH verified remote merge (`merge-cleanup/SKILL.md:402-405`); do NOT defer
   reconciliation to the end of a batch. One post-batch sweep runs at the end.
 - **Exit 4 (`landed, QA pending`):** When `merge_cleanup.py` exits `4` under a
   `qualification.full_suite=promotion` policy, first confirm the pending batch record is the
-  intended batch and preserve any real findings if a sweep ran; only when the promotion policy
-  explicitly defers the full sweep to promotion, write a sweep receipt file whose first line is
-  `verdict: deferred` followed by a non-empty reason citing the deferred promotion-gate policy,
-  and run `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file>`. Note that exit `0`
-  from `--record-sweep` records receipt of the deferred verdict — it is NOT proof of a passing
-  full gate. A `deferred` (or `findings`) verdict covers the landed PRs and ends the batch's
-  QA-pending state (`batch_record.py:245-247,567-585`), so it is the wrong tool while a hosted
-  `wave-reconcile` run is still pending: [section 6, step 7](#6-start-and-resume-recipe-ol-17) keeps
-  the batch pending and records one covering `clean` verdict instead.
+  intended batch and preserve any real findings if a sweep ran, then follow
+  [section 6, step 6.3](#6-start-and-resume-recipe-ol-17) before recording any verdict. A `deferred`
+  (or `findings`) verdict covers the landed PRs and ends the batch's QA-pending state
+  (`batch_record.py:245-247,567-585`), so a batch that will receive a covering hosted `clean` stays
+  pending from exit 4 onward, including before the hosted run is dispatched. Record `verdict: deferred`
+  (first line, then a non-empty reason citing the deferred promotion-gate policy) with
+  `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file>` only as a terminal closeout where
+  no covering hosted verdict is planned, and only after confirming the intended batch is the newest QA-pending
+  record, which is the one `--record-sweep` writes to (section 6, step 6.3). Exit `0` from `--record-sweep` records receipt of the
+  deferred verdict — it is NOT proof of a passing full gate.
 - **Active Hosted `wave-reconcile.yml` Run During Local Reconciliation (Child Exit `8` → Wrapper Exit `2`):**
   `wave_reconcile.py` exits `8` when a hosted `wave-reconcile.yml` run is active, while the
   `merge_cleanup.py` wrapper (`run_local_wave_reconcile` → `land_prs` / `--reconcile-pr`) converts
@@ -208,9 +209,9 @@ session and the single delegated outer-loop child session. There are never compe
     - **3+ PR clean subset:** execute ONLY after a fresh, complete 3+ PR dry-run forecast proves
       that subset folds clean and all hard dependencies are met; record remaining conflict hubs
       as a held separate batch (KS-11b).
-    - **1–2 PR clean subset** (below `merge_cleanup.py:2775`'s `len >= 3` forecast threshold):
-      NEVER pad with unrelated PRs to reach 3, and NEVER describe independent per-PR `--dry-run`
-      output as proof of a combined fold (`merge_cleanup.py:1981-1990,2204-2206` simulates each
+    - **1–2 PR clean subset** (below `merge_cleanup.py:3419-3431`'s `len >= 3` forecast threshold):
+      NEVER pad with unrelated PRs to reach 3, and NEVER describe independent per-PR dry-run
+      output (the command without `--execute`) as proof of a combined fold (`merge_cleanup.py:2634-2648,2735-2759` simulates each
       PR against the unchanged integration base without advancing it):
       - *1-PR singleton:* verify via fresh pinned dry run against current base + hard
         dependencies met + GH-1066 scope check (or HOLD if uncertain).
@@ -520,9 +521,17 @@ this fail-closed recovery protocol BEFORE touching any stale attempt record:
      3. Confirm every PR in the original `--prs` list is still `OPEN` (do NOT run `--resume --execute`
         while any PR in the original `--prs` list is no longer open; reconcile already-merged PRs via
         `--reconcile-pr` with the original `--integration-branch` or HOLD for operator review before
-        proceeding) and confirm `repair_count` is preserved and within budget, then launch
+        proceeding) and confirm `repair_count` is preserved and within budget. Check batch ownership before
+        launching, not after: `--resume --execute` extends, and can write the landing plan and allowlist into, the batch it
+        adopts before it prints `Resuming merge batch <url>` (`merge_cleanup.py:3673-3686`). From the pinned primary's
+        batch records (`<LANDING_CLONE>/.tick/merge-cleanup/<repo-slug>/batch-*.json`, newest first;
+        `attempt_record.py:49-51`, `batch_record.py:60-61,273-290`), the command adopts the newest unfinished batch whose
+        planned PRs overlap the original `--prs`, else the newest QA-pending batch (`batch_record.py:260-269`). Unless that batch is this run's, or when it cannot be determined, HOLD for the
+        operator and do not launch; the printed URL only confirms the check. Then launch
         `merge_cleanup.py --primary <LANDING_CLONE> --root <ROOT> --prs <original-authorized-N@full-sha-list> [<original-landing-policy-flags>] --resume --execute`
-        (backgrounded). Never widen the PR selection during recovery.
+        (backgrounded), repeating the original run's exact checkout scope (`--prefix` and every `--exclude`) and its
+        `TMPDIR` override (section 6, step 6.2); without them the scan falls back to no filters. Never widen the PR
+        selection during recovery.
    - **`OPEN` with `headRefOid` changed, `CLOSED`, or remote state/outcome unknown:** HOLD (never
      retry an unknown outcome).
 3. **Budget & Repair-Ceiling Preservation:** Recovery preserves original wall deadlines, global
@@ -566,7 +575,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 
 | Role | What it is | Rule | Cite |
 |---|---|---|---|
-| Run clone | the Jog primary and `LANDING_CLONE`; on `development`; runs `jog add`, `jog run`, `merge_cleanup.py` | one clone for all three; never switch it mid-run | JR:1558-1565; MC:2997-3012; `utils/py/harness_paths.py:156-185` |
+| Run clone | the Jog primary and `LANDING_CLONE`; on `development`; runs `jog add`, `jog run`, `merge_cleanup.py` | one clone for all three; never switch it mid-run | JR:1576-1584; MC:3102-3121; `utils/py/harness_paths.py:156-185` |
 | Exec clone | `jog run --target-root`; builders and reviewers run here | not the run clone, no ledger changes before dispatch | JR:542-553, 2833-2834; JS:286-288 |
 | Publication clone | `jog run --checkpoint-root`; pushes the wake checkpoint ledger | not the run or exec clone; on `development`; clean; gate installed | JR:2525-2529, 2575-2580, 1187-1204, 2825-2834; JS:311-322 |
 | Checkpoint clone | `run_record.py checkpoint --clone`; pushes the redacted run record to its own branch | clean; branch is not `development`, `main` or `master` | RR: `checkpoint_record` |
@@ -656,21 +665,28 @@ its matching reservation. Before staging a new snapshot with `--push`, the helpe
 or finishes a matching active reservation when the clone's current head is already on the exact remote ref
 (RR: `_settle_checkpoint_attempt`). Use the result's `head_sha` and `push_status` to identify the published checkpoint.
 
-### Step 6. Landing authority (pin, approval, sweep)
+### Step 6. Landing authority (pin, approval and scope, sweep, Jog rows)
 
 1. **Pin.** Every merge-cleanup call passes `--primary <LANDING_CLONE>`, and that path must be the Jog pin from step 1, or
-   merge-cleanup exits 2 at startup or, after the first merge, `jog land` halts (MC:2997-3012; JR:1558-1565; MC:1674-1690).
+   merge-cleanup exits 2 at startup or, after the first merge, `jog land` halts (MC:3102-3121; JR:1576-1584; MC:1946).
 2. **Approval.** The operator approves exact PR heads. Take the dry run's `--prs N@<approved-full-sha>,...` pins, compare
    each to the approved SHA, then run `--execute` in the host's native background mechanism (KS-07 and KS-10 in section 1;
-   MS:454-465).
+   MC:3073-3075; MS:291). The dry run is the same command without `--execute`; there is no `--dry-run` flag (MC:3087).
+   **Scope both runs identically** when the run's clones sit beside other checkouts: `--root <folder holding the run's clones>`
+   replaces the default scan roots (MC:3155-3161; MS:242), `--prefix <substring unique to this run's clones>` limits what
+   can reach teardown (MS:127-135), and one `--exclude <name>` per step 1 clone that must survive to closeout (exec,
+   publication, checkpoint) and per matching sibling lists it as `PRESERVED_USER_EXCLUDE` and keeps it out of teardown;
+   it never filters PRs (MC:3070-3072, 2023-2035; `skills/2-daily/merge-cleanup/scripts/scan_clones.py:1205-1213`; MS:256). Run C's form: `merge_cleanup.py --primary <LANDING_CLONE> --root <parent> --prefix flywheel-runC --exclude flywheel-runC-checkpoint --exclude flywheel-runC-exec --exclude flywheel-runC-pub --prs N@<sha>,...`.
+   Prefix the `--execute` with `TMPDIR=/tmp` when the dry run's `PRE-FLIGHT:` lines warn that a harness `TMPDIR` may be
+   deleted mid-run (MC:1655-1660; MS:520-522).
 3. **Sweep.** `.merge-cleanup.json:3-6` sets `full_suite: promotion` and the hosted `sweep_command`
-   `gh workflow run wave-reconcile.yml --ref development`, so merge-cleanup exits 4 by design (MC:3536-3550). Three cases:
-   - *Small-gate batch:* merge-cleanup runs the local sweep itself and can record `clean` before any hosted run (MC:3536-3546;
+   `gh workflow run wave-reconcile.yml --ref development`, so merge-cleanup exits 4 by design (MC:3642-3664). Three cases:
+   - *Small-gate batch:* merge-cleanup runs the local sweep itself and can record `clean` before any hosted run (MC:3649-3658;
      BR:539-555). When the run requires the hosted sweep, pass `--no-auto-sweep` on the `--execute` so the batch stays
-     QA-pending (MC:2983).
+     QA-pending (MC:3092).
    - *Batch of 2+ PRs, full gate:* exit 4, batch pending. **Keep it pending while the hosted run is in flight.** A `deferred`
      or `findings` verdict covers the landed PRs, ends the QA-pending state and removes the batch from `--record-sweep`'s
-     newest-pending selection (BR:245-247, 567-585; MC:3652-3658), so a later `clean` would have nothing to attach to.
+     newest-pending selection (BR:245-247, 567-585; MC:3764-3768), so a later `clean` would have nothing to attach to.
      Instead: (a) the owner dispatches `gh workflow run wave-reconcile.yml --ref development`, takes the run id from
      `gh run list --workflow wave-reconcile.yml --limit 1`, and appends
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind parent-note --id SWEEP-<run id> --text "hosted run <run id> pending for #A #B"`
@@ -686,11 +702,40 @@ or finishes a matching active reservation when the clone's current head is alrea
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind gate --target wave-reconcile --sha <tip> --route full --verdict red`
      (RR: `_format_append_line`, gate branch) and as a comment on the batch issue while the owner fixes and redispatches.
      Use `verdict: findings` only as the terminal handoff.
-   - *Single-PR queue:* no batch is opened (`select_batch` needs 2+ PRs, MC:3555-3578), so `--record-sweep` has nothing to attach to
-     and may surface unrelated older pending debt. Verify the hosted run the same way and record it as a `GATE:` line.
+   - *Single-PR queue with no adopted batch:* a fresh run opens no batch (`select_batch` needs 2+ PRs, MC:3667-3689), so
+     `--record-sweep` has nothing to attach to and may surface unrelated older pending debt. Verify the hosted run the same
+     way and record it as a `GATE:` line. A `--resume` run checks for an unfinished or QA-pending batch before that
+     threshold, even for one PR, and writes to the batch it adopts before printing `Resuming merge batch <url>`
+     (MC:3673-3686; BR:260-269). Check the adoption before launching, as in the KS-08 resume (section 4): when the batch
+     it will adopt is this run's, treat it as the 2+ case above; otherwise hold for the operator without launching.
+   - *Every verdict write:* `--record-sweep` takes no batch id; it writes to the newest QA-pending batch for this primary,
+     origin and integration branch (MC:3764-3767; BR:260-269), which need not be the batch this run adopted or opened.
+     Before every `--record-sweep` (`clean`, `findings` or `deferred`), confirm from the batch records (KS-08) that this
+     run's batch is that newest QA-pending record. If another batch is newer, hold for the operator without recording,
+     so neither batch is consumed.
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
-   AGENTS.md:206-207). MS:456 says to record `verdict: deferred` until the receipt exists; for a run that must record a covering
+   AGENTS.md:200-202, 324-332). MS:456 says to record `verdict: deferred` until the receipt exists; for a run that must record a covering
    hosted `clean`, this step governs, because a recorded `deferred` ends the QA-pending state (BR:245-247).
+4. **Jog rows a landed PR leaves open.** merge-cleanup completes a mapped Jog row only through `jog land`, which needs the
+   PR's committed `TESTS-RESULTS/<date>+GH-<n>/jog/<id>/receipt.json` bundle (MC:1840-1854; MS:763-770; JS:256-259,
+   293-299). A PR published by an assist outside Jog has none, so the landing logs `warn: Jog row GH-<n> is mapped to PR
+   #<p> but the merged tree has no committed receipt bundle; not a Jog delivery — row left as-is` and the row keeps its
+   status (Run C: #1707 left GH-1692 `failed`). The same warning also fires for a PR whose branch name merely contains
+   `gh<N>` (MC:1617-1621), so a warning alone proves nothing.
+   - *When:* only after step 3 has recorded its verdict and, when that hosted run also qualifies a promotion, after the
+     promotion PR merges. A non-bot commit pushed during that quiet window invalidates the receipt for the advanced tip
+     (`AGENTS.md:327-340`).
+   - *Verified delivery:* with the run clone clean, run `git pull --ff-only origin development` there first (the hosted
+     run publishes its receipt commit to `development`). Then all of these must hold: the PR is a run-owned assist the
+     operator approved for this exact issue; `gh pr view <p> --json state,mergeCommit,baseRefName,body` shows it merged
+     into `development` and naming GH-<n> as its delivery; `python3 utils/py/releases_app.py jog list --all` shows GH-<n>
+     `failed` or `parked`; and the step 8.1 check (Transition 4) proves no Jog run, supervisor or lease still owns it.
+     Then, in the run clone, `python3 utils/py/releases_app.py jog drop <GH-n> --reason "delivered by PR #<p> without a Jog receipt bundle"`
+     sets it `dropped`, never `completed` (JS:165-166). Publish the ledger delta as in step 3.3 and record the drop on
+     the batch issue (including a batch a `--resume` adopted, per step 3), or, when no batch was opened or adopted, as a
+     `PARENT_NOTE:` with its `APPLIED:` (step 8.2). Never `jog retry` a
+     verified delivery (that requeues landed work) and never leave it `failed`.
+   - *Anything else is ambiguous:* leave the row unchanged, `failed` included, and record it for the operator.
 
 ### Step 7. Subscription routes, observer ownership, delegation, bounded waits
 
