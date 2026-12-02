@@ -822,6 +822,18 @@ def _format_append_line(args: argparse.Namespace) -> str:
     raise ValueError(f"unsupported --kind {kind!r}")
 
 
+def launch_blockers(text: str) -> list[str]:
+    """Authority-block lines that still await the operator: `NOT YET GRANTED` or a whole-word `PENDING`."""
+    out: list[str] = []
+    in_auth = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_auth = line.startswith("## Authority")
+        elif in_auth and ("NOT YET GRANTED" in line or re.search(r"\bPENDING\b", line)):
+            out.append(line)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Kickstart v1 run-record contract CLI (GH-1543 / KS-15)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -829,6 +841,8 @@ def main(argv: list[str] | None = None) -> int:
     p_val = sub.add_parser("validate", help="parse and validate a v1 run record")
     p_val.add_argument("record", help="path to run record file")
     p_val.add_argument("--require-landing-clone", action="store_true")
+    p_val.add_argument("--require-launch-ready", action="store_true",
+                       help="refuse (exit 1) while the Authority block has NOT YET GRANTED or a PENDING line; prints those lines")
     p_val.add_argument("--json", action="store_true", dest="as_json")
 
     p_chk = sub.add_parser(
@@ -876,7 +890,13 @@ def main(argv: list[str] | None = None) -> int:
             if not rec.is_file():
                 sys.stderr.write(f"run_record: file not found: {rec}\n")
                 return 1
-            parsed = parse_record(rec.read_text(encoding="utf-8"), require_landing_clone=args.require_landing_clone)
+            text = rec.read_text(encoding="utf-8")
+            parsed = parse_record(text, require_landing_clone=args.require_landing_clone)
+            if args.require_launch_ready and parsed["valid"]:
+                blockers = launch_blockers(text)
+                if blockers:
+                    sys.stderr.write("\n".join(blockers) + "\n")
+                    return 1
             if args.as_json:
                 print(json.dumps(parsed, indent=2, sort_keys=True))
             else:

@@ -602,6 +602,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
    `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR: `parse_record`).
    On a **resume**, never rebuild: re-read the existing record. Record the operator's authority grant in its Authority block.
+   On a new run, pass each of the plan's pre-launch decisions as `--decision "<id>: <question>"` to `build_queue.py`, and before any Step 3 write run `run_record.py validate <run record> --require-launch-ready`; put the lines it prints in the single operator ask (#1328 R8, #1763), and replace each `PENDING` / the `NOT YET GRANTED` status with the answer.
 3. **CLOSED targets are omitted, not reported.** The issue listing is open-only, a CLOSED daily-goals issue exits the
    builder, and a CLOSED issue it references is skipped without appearing under `Not queued` (BQ:488, 518-519, 532-541).
    Compare the goals issue's `- [ ]` selections with the OPEN targets actually queued (BQ:277-303) and

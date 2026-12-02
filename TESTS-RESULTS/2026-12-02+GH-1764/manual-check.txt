@@ -1,0 +1,22 @@
+== 1 fresh record, status NOT YET GRANTED, no flag
+$ validate  -> rc=0
+  stdout: OK v1 landing_clone=/x amendments=0 unresolved=0 interventions=0 gates=0
+  stderr: ''
+== 2 same, --require-launch-ready (expect rc=1, status line verbatim)
+$ validate --require-launch-ready -> rc=1
+  stdout: 
+  stderr: "- Status: NOT YET GRANTED. The parent records the operator's grant here before dispatch."
+== 3 plus two --decision lines (expect rc=1, 3 lines)
+$ validate --require-launch-ready -> rc=1
+  stdout: 
+  stderr: "- Status: NOT YET GRANTED. The parent records the operator's grant here before dispatch.\n- DECISION OL-12: control decision? PENDING\n- DECISION PUSH: lane push authority? PENDING"
+== 4 status granted, decisions still PENDING (expect rc=1, 2 lines)
+$ validate --require-launch-ready -> rc=1
+  stdout: 
+  stderr: '- DECISION OL-12: control decision? PENDING\n- DECISION PUSH: lane push authority? PENDING'
+== 5 all answered (expect rc=0; PENDING in Queue is ignored)
+$ validate --require-launch-ready -> rc=0
+  stdout: OK v1 landing_clone=/x amendments=0 unresolved=0 interventions=0 gates=0
+  stderr: ''
+== 6 build_queue render emits decision lines
+['- DECISION OL-12: control decision? PENDING']
