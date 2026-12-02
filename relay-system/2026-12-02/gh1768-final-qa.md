@@ -72,8 +72,9 @@ ROUND: 1 / 4
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the change `git diff 78d3a3dec..HEAD` (base `origin/development@78d3a3dec`), i.e.
-  `skills/1-hourly/kickstart/SKILL.md`, `skills/2-daily/flywheel/SKILL.md`,
+- Artifact under review: skills/1-hourly/kickstart/SKILL.md
+- Change under review: everything in `git diff 78d3a3dec..HEAD` (base commit 78d3a3dec on development):
+  the Kickstart SKILL.md above, `skills/2-daily/flywheel/SKILL.md`,
   `skills/1-hourly/kickstart/scripts/build_queue.py`, `PROJECT/2-WORKING/GH-1768-FLYWHEEL-HANDOFF-SEAM.md`,
   `TESTS-RESULTS/2026-12-02+GH-1768/` (and `releases.*` for the roadmap row only). Sweep the whole of the three
   skill/script files, not just the diff.
