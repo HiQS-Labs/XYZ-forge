@@ -147,13 +147,15 @@ session and the single delegated outer-loop child session. There are never compe
    foreground-timeout kill versus host-native background completion without manufacturing
    production incidents (U8), while full run-2 acceptance additionally requires at least one real
    run-2 operation exceeding 10 minutes completing in the background with its result consumed
-   exactly once (U7 — uncredited until run 2). Under #1328 R9 a run never starts
-   `merge-cleanup --execute`; the rule still governs its full gates.
+   exactly once (U7 — uncredited until run 2). Under #1328 R9 a run starts no landing
+   `merge-cleanup --execute`; the rule still governs its full gates and the retirement-only
+   `--retire-published-pr --execute` of Transition 1.
 
 ### Unambiguous Landing Path & Exit-Code Handling (KS-09, U10)
 Under #1328 R9 a Flywheel run on a live repository runs none of the landing commands below; they are the
-reference for the receiving side and the controlled landing test, and `LANDING_CLONE` stays pinned only
-because it is the Jog primary (section 6, step 1).
+reference for the receiving side and the controlled landing test, and `LANDING_CLONE` stays pinned because it
+is the Jog primary (section 6, step 1) and because Transition 1's retirement-only `--retire-published-pr` still
+passes `--primary <LANDING_CLONE>`.
 - **Single Pinned `LANDING_CLONE:`:** The run record (`## 1a. Run Record Contract (v1)`) declares
   exactly one `LANDING_CLONE: <path>` header for the entire run. Every `merge_cleanup.py`
   invocation (`--execute`, `--reconcile-pr`, `--record-sweep`, `--retire-published-pr`) MUST pass
@@ -452,7 +454,8 @@ Every state transition leaves durable, verifiable evidence.
 - **Action:** Child returns completion event with summary. Parent inspects results, records
   completion, and presents the deliverable to the operator.
 - **Run Closeout Checkout Retirement (GH-1729):** After the KS-13 gate passes and before the completion
-  event, the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
+  event (under #1328 R9: after the KS-13 gate or its drift-only exception, as order step 5 of section 6, Step 4b,
+  once the handback is posted), the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
   pinned `LANDING_CLONE` when this run created it solely for itself (never an operator-pinned primary, a peer
   clone or an unrecorded path). It follows the
   [flywheel run closeout contract](../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
@@ -485,7 +488,7 @@ Every state transition leaves durable, verifiable evidence.
 
 ### Transition 4: Interruption & Session Recovery
 When a parent session drops, disconnects, or is reinvoked to recover an in-flight run (under #1328 R9, first
-apply the section 6, step 8.6 terminal check; a posted handback ends recovery there):
+apply the read-only section 6, step 8.6 terminal check; a matching posted handback ends recovery there):
 
 1. **Concrete Evidence Identification:** Returning parent re-reads existing records to identify:
    - Child session / thread ID.
@@ -603,8 +606,8 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 - **Retirement.** At Normal Completion these clones are audited and retired under Transition 1
   (Run Closeout Checkout Retirement, GH-1729); until then they stay, because resume needs them.
 - **`LANDING_CLONE:` under #1328 R9.** The run clone still carries the `LANDING_CLONE:` header, because it is the
-  Jog primary and `run_record.py validate --require-landing-clone` needs it, but a live-repo run runs no
-  `merge_cleanup.py` there.
+  Jog primary and `run_record.py validate --require-landing-clone` needs it, but a live-repo run makes no landing,
+  reconcile or sweep `merge_cleanup.py` call there; only Transition 1's retirement-only `--retire-published-pr` uses it.
 - **Primary pin, clone-local.** Pin the run clone once, from inside it, with a clone-local setting (no `--global`; the
   pin lookup reads local or global config):
   `key="$(PYTHONPATH=utils/py python3 -c 'from harness_paths import primary_config_key; print(primary_config_key("."))')"; git config "$key" "$PWD"`
@@ -681,8 +684,14 @@ an uncommitted one is refused (rehearsal R2).
 ### Step 4b. Handback and handoff manifest (#1328 R9, #1768)
 
 A Flywheel run on a live repository delivers viable PRs plus this manifest, then stops. It never lands, never
-builds or computes a merge sequence, and never asks for exact-head approval to land. Write the manifest after the
-last lane finishes and before the Step 5 checkpoint.
+builds or computes a merge sequence, and never asks for exact-head approval to land.
+
+**Order, one snapshot.** After the last lane finishes, inside the original deadline: (1) read every row live once
+(head H, base B, time T); (2) append the run-record mirror from that read; (3) publish the Step 5 checkpoint;
+(4) post the handback comment carrying that same snapshot, without a new read; (5) run the Transition 1 checkout
+retirement. The staleness line covers a base move between T and the post; it spends no refresh and no R2 round.
+If the checkpoint cannot publish inside the deadline, post the comment anyway and disclose the unpublished
+checkpoint in it.
 
 **Viable PR, at one observed snapshot (head H, base B, time T).** Every row is read live; all of V1-V6 hold:
 
@@ -717,7 +726,7 @@ write classes, no deploy or send.
 
 ```
 ### Handoff (Flywheel to merge-sequence system)
-Verified against: <owner>/<repo> <integration-branch>@<full 40-char base SHA B> at <ISO UTC T> (live read, last act before posting; per row if rows used different bases)
+Verified against: <owner>/<repo> <integration-branch>@<full 40-char base SHA B> at <ISO UTC T> (the one live read, step 1 of the order above; per row if rows used different bases)
 | PR | Head H (full SHA) | Status | mergeable / mergeStateStatus at B | Required checks on H (run URLs) | Independent review naming H (who) | Receipt bundle path | Disclosures | Receiver prerequisites |
 Status: VIABLE | NOT VIABLE AT B (reason) | WITHHELD (reason) | PARKED (reason)
 Disclosures: post-review changes (merge-only delta or repair commits and their review), agent-assisted repairs (R4), scope wider than prefill, Jog attempt caps reached.
@@ -726,20 +735,23 @@ Staleness: states (H, B) at T and promises nothing about a later base. A moved b
 Not done by the Flywheel: landing, merge-sequence building, any refresh after this comment.
 ```
 
-**Run-record mirror**, appended before the Step 5 checkpoint so the published record carries it:
+**Run-record mirror** (order step 2), appended before the Step 5 checkpoint so the published record carries the
+same snapshot the comment posts:
 `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --line "BASELINE: handoff <owner>/<repo> base=<B> T=<ts> VIABLE=#<n>@<H>,... NOT-VIABLE=#<n>@<H> WITHHELD=#<n>@<H>"`.
 Keep parked items in the comment only, and never write the literal words `MERGED`, `DONE`, `PARKED` or `CLOSED`
 in this line or any progress-log line: `kickstart_status.py` counts a line under `## Progress log` that carries
 them as a landing or a finished item (`kickstart_status.py:38-41, 125-134`). `check-amendments` must still exit 0;
 it proves the record is valid, not that the handoff is.
 
-**Terminal rule.** After the handback is posted the run is over. It does not run `merge_cleanup.py --execute`,
-`jog land` or any merge; merge the base into, rebase, `update-branch` or otherwise push to a handed-off branch;
+**Terminal rule.** After the handback is posted the run is over. It does not land or reconcile (no landing
+`merge_cleanup.py` run, `--reconcile-pr` or `--record-sweep`, no `jog land`, no merge); merge the base into, rebase, `update-branch` or otherwise push to a handed-off branch;
 ask the operator to re-approve a head because the base moved; hold the window open for the base to quiet;
 resolve changelog or ledger conflicts on handed-off PRs; build a merge sequence or staging fold; or start or
 cancel watches on the PRs. Base movement after the handback spends no R2 round and is not a blocker. The run may
 answer questions about a lane and disclose a mistaken observation against H; a defect found later is the
-receiver's to return as new work. Closeout checkout retirement (Transition 1) is unaffected.
+receiver's to return as new work. The one write after the post is order step 5: Transition 1 checkout retirement
+through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
+checks). It touches no PR branch; a checkout that fails a check is preserved with its recorded reason.
 
 ### Step 5. Publish the run record from the checkpoint clone
 
@@ -850,7 +862,7 @@ or finishes a matching active reservation when the clone's current head is alrea
 
 ### Step 8. Resume under the original deadline
 
-Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when it finds no posted handback.
+Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when it finds no handoff mirror.
 
 1. **One replacement observer, never two.** Re-read the run record, then prove the previous child, builders, locks and sessions
    are stopped before any redispatch (Transition 4 in section 4; `kickstart_status.py --record <run record> --json`, `--skip-prs`
@@ -886,12 +898,16 @@ Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when
    time, hold. It tries the hold lookup once: `jog: retry-build GH-N not started — hold-check-deferred: ...` (exit 2) means a
    quota or transient failure, with the row untouched; run it again only as a new operator decision, after the printed reset time or, when none is shown, once the cause clears, inside the original budget. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
 5. **A killed landing** follows the Killed-Landing Self-Recovery Protocol (KS-08, section 4); never retry an unknown outcome.
-6. **After the handback is posted (#1328 R9), a resume only re-reads.** Before any dispatch, run `check-amendments` and
-   `kickstart_status.py --record <run record> --skip-prs`, and check the terminal state: the record carries the Step 4b
-   `BASELINE: handoff` line and the handback comment is on the plan issue. When both hold, stop: no amendment write,
-   sweep action, dispatch, refresh, merge-up or re-approval request, however far the base has moved (Step 4b,
-   terminal rule). A mirror without the posted comment is not terminal (Step 4b writes the mirror before the
-   checkpoint): re-read the rows live, post the handback per Step 4b, then stop.
+6. **After the handback is posted (#1328 R9), a resume only re-reads.** Before any write or dispatch, run
+   `check-amendments` and `kickstart_status.py --record <run record> --skip-prs`, then look for the Step 4b
+   `BASELINE: handoff` mirror and a handback comment on the plan issue that matches it (same base B, same PR heads).
+   - *Mirror and matching comment:* terminal. Stop: no amendment write, sweep action, dispatch, refresh, merge-up or
+     re-approval request, however far the base has moved (Step 4b, terminal rule); only a pending order step 5
+     checkout retirement may finish. A comment for a different snapshot does not count.
+   - *Mirror, no matching comment:* not yet terminal. Prove the previous child stopped first (step 8.1); live or
+     unknown ownership holds with the plan issue untouched. Then post the comment from the mirror's snapshot, with
+     no new read, inside the original deadline, and stop. Past the deadline, hold with the gap recorded.
+   - *No mirror:* the run had not reached its handback; follow items 1-5.
 
 ### Known limitations (do not rely on them; each has an avoidance)
 
