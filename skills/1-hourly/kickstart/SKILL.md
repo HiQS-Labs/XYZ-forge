@@ -866,7 +866,8 @@ or finishes a matching active reservation when the clone's current head is alrea
 
 ### Step 8. Resume under the original deadline
 
-Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when it finds no handoff mirror.
+Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when it establishes that no handback
+was posted.
 
 1. **One replacement observer, never two.** Re-read the run record, then prove the previous child, builders, locks and sessions
    are stopped before any redispatch (Transition 4 in section 4; `kickstart_status.py --record <run record> --json`, `--skip-prs`
@@ -912,7 +913,9 @@ Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when
    - *Mirror, no matching comment:* hold with the plan issue untouched and record the gap for the operator. The
      mirror lacks the comment's reasons, checks, reviews and parked rows, and a replacement owner neither rebuilds
      the comment nor re-reads the rows.
-   - *No mirror:* the run had not reached its handback; follow items 1-5.
+   - *No mirror:* a handback comment for this run on the plan issue (posted while the checkpoint failed to publish,
+     Step 4b order) is terminal: zero writes, as above. An uncertain read or comment identity holds with zero writes.
+     Only when the read establishes that no handback was posted did the run stop short of it; follow items 1-5.
 
 ### Known limitations (do not rely on them; each has an avoidance)
 

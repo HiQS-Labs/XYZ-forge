@@ -20,7 +20,7 @@ goal: "Make Kickstart, Flywheel and build_queue.py stop a live-repo Flywheel run
 
 | What was just completed | What's next |
 |---|---|
-| Kickstart Step 4b (manifest, V1-V6, one refresh, terminal rule), Step 6 scope banner, Step 8.6, R9 scoping sentences; Flywheel step 6 and completion clause scoped; `build_queue.py --handoff-only`. Walkthrough and red controls recorded. | Independent review, ready PR. The operator merges; the supervisor redeploys `kickstart` and `flywheel` via `/skills-army-hq` after merge. |
+| Kickstart Step 4b, Step 6 banner, Step 8.6, R9 scoping; Flywheel scoped; `build_queue.py --handoff-only`. Codex relay: 4 rounds, Escalated at the cap (3 rounds of findings fixed and re-reviewed; the round-4 finding fixed after the cap, unreviewed). Walkthrough and red controls recorded. | Operator: review the round-4 fix or authorize one more review round, then merge; the supervisor redeploys `kickstart` and `flywheel` via `/skills-army-hq` after merge. |
 
 ## Rating (2026-12-02, from the #1768 proposal)
 

@@ -70,7 +70,11 @@ D. Resume after the handback (Step 8.6): zero dispatches, withheld draft untouch
     only base, time and grouped heads; it cannot yield why #9002 is NOT VIABLE, the checks, reviews or parked rows,
     so a replacement owner does not rebuild the comment or re-read the rows (round-3 finding 1). An unresolved
     amendment (check-amendments exit 2) changes nothing: the branch already writes nothing.
-  Case D3, no mirror: the run never reached its handback; items 8.1-8.5 apply as before.
+  Case D3, no mirror (round-4 finding, fixed after the review cap and NOT independently reviewed):
+  - posted handback for this run whose checkpoint failed to publish (old record, no mirror) -> terminal, zero writes,
+    zero dispatches, draft #9003 untouched;
+  - uncertain read or comment identity -> hold, zero writes;
+  - read establishes no handback was posted -> items 8.1-8.5 apply as before.
   Closeout: the only write after the post is order step 5 by the original run in the same closeout: Transition 1
   retirement through `--retire-published-pr` (preview, then `--execute`, existing checks); it touches no PR branch.
   In all handed-off cases:
