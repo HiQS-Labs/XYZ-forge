@@ -45,3 +45,7 @@ Reversibility: Easy (revert the commit). Stricter behaviour: a `--resume` run th
 
 - `TESTS-RESULTS/2026-12-02+GH-1757/`: red control (new cases fail against the unfixed script) and the registered `bash test/gh436-merge-cleanup.sh` run.
 - The two GH-1383 auto-sweep tests pinned the defect (they swept an unrelated batch from a one-PR queue); they now adopt it explicitly with `--resume --batch`, and a new case pins that the unadopted batch is not swept.
+
+## Merge evidence
+
+- PR #1767 merged 2026-12-02 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
