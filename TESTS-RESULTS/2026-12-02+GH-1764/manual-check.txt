@@ -32,3 +32,8 @@ launch_blockers("## Authority granted\n- Status: NOT YET GRANTED") -> non-empty;
 launch_blockers granted record (status GRANTED, decision answered, PENDING only in a later section) -> []
 build_queue replay: --decision saved as one argv `--decision=<value>` (a value starting with "-" now replays)
 suites on this head: test/gh436-merge-cleanup.py OK; test/gh280-jog-marathon-adapter.sh 270 pass, 0 fail
+
+== 9 round-4 (re-review of 6e7dcb0db = FAIL, 1 Blocking; PR #1765 comment 7359985772)
+decoy: "## Authority granted in a previous run" + real block renamed "## Current authority" with NOT YET GRANTED / PENDING -> launch_blockers non-empty (was [] -> rc 0)
+heading now matched exactly as the generated "## Authority granted (one grant, covers the whole run)"; build_queue.AUTHORITY first line asserted equal
+granted record (status granted, decisions answered, PENDING only in a later section) -> []

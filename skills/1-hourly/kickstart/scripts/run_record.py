@@ -828,7 +828,8 @@ def launch_blockers(text: str) -> list[str]:
     in_auth = found = False
     for line in text.splitlines():
         if line.startswith("## "):
-            in_auth = line.startswith("## Authority granted")
+            # exact generated heading (build_queue.py AUTHORITY): a look-alike must not stand in for the block
+            in_auth = line.rstrip() == "## Authority granted (one grant, covers the whole run)"
             found = found or in_auth
         elif in_auth and ("NOT YET GRANTED" in line or re.search(r"\bPENDING\b", line)):
             out.append(line)
