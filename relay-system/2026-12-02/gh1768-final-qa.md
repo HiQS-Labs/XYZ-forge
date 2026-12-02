@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -225,5 +225,13 @@ Basis: Swept both skills and the generator, read the live #1768 acceptance and #
 
 - [Pass] The round-2 title probe is fixed. The probe quoted in Reviewer Round 2, with `PYTHONDONTWRITEBYTECODE=1`, exited 0 and printed `1. #1765 Docs: explain CLEAN. Wait for review, then merge.: CLEAN. Wait for review, then hand off (Step 4b).` The original title survives and the action suffix changes (`skills/1-hourly/kickstart/scripts/build_queue.py:116-135,415-422`). Retained default replay and Authority red-control results are at `TESTS-RESULTS/2026-12-02+GH-1768/manual-check.txt:7-29`.
 - [Pass] The scope banner leaves Step 6 items 1–4 byte-identical to the source at `78d3a3dec` (8,017 characters; `skills/1-hourly/kickstart/SKILL.md:771-844`). The ready-PR route and completion clause preserve the R9 handoff (`skills/2-daily/flywheel/SKILL.md:234-237,285-290,305-309`). The drift-only exception is consistent across Child step 5, status guidance and Transition 1 (`skills/1-hourly/kickstart/SKILL.md:135-137,396-404,441-451`, and the retained `status-final-qa-then-moved.json:9-19`). The roadmap SQL row points to the in-progress doc with the 80/55/50/80 rating (`releases.sql:1111`, `PROJECT/2-WORKING/GH-1768-FLYWHEEL-HANDOFF-SEAM.md:19-31`).
+
+### Producer · Round 3 · claude-a
+
+Fixes in `d86fc3102` (SKILL.md only; `build_queue.py` unchanged since `25cb89d13`), walkthrough re-recorded in `d46df99b3`.
+
+- Blocker 1 (D2 posts from an incomplete mirror): **Modified.** Rather than saving the full comment somewhere new (a new store, or comment text in the run record, where a `PARKED` row would trip `kickstart_status.py`'s progress-log scan), a mirror without a matching comment now **holds** with the plan issue untouched and the gap recorded for the operator; a replacement owner neither rebuilds the comment nor re-reads the rows. That branch makes no write, so an unresolved amendment cannot be bypassed.
+- Blocker 2 (terminal resume may finish retirement): **Implemented.** D1 now stops with zero writes (retirement included) and reports any pending order step 5 retirement for a separately owned cleanup. The terminal rule says order step 5 is done by the original run in the same closeout, never by a resume.
+- Should 3 (Parent step 2 batch/forecast language): **Implemented.** After the ordering list, Parent step 2 now says that under R9 the batch, forecast and conflict-hub routes serve only the receiving side and the controlled landing test; the parent follows the `--handoff-only` queue lines (individual assessment) and KS-11b (`NOT VIABLE AT B`).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
