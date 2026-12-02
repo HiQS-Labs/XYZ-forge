@@ -656,13 +656,20 @@ its matching reservation. Before staging a new snapshot with `--push`, the helpe
 or finishes a matching active reservation when the clone's current head is already on the exact remote ref
 (RR: `_settle_checkpoint_attempt`). Use the result's `head_sha` and `push_status` to identify the published checkpoint.
 
-### Step 6. Landing authority (pin, approval, sweep)
+### Step 6. Landing authority (pin, approval and scope, sweep, Jog rows)
 
 1. **Pin.** Every merge-cleanup call passes `--primary <LANDING_CLONE>`, and that path must be the Jog pin from step 1, or
    merge-cleanup exits 2 at startup or, after the first merge, `jog land` halts (MC:2997-3012; JR:1558-1565; MC:1674-1690).
 2. **Approval.** The operator approves exact PR heads. Take the dry run's `--prs N@<approved-full-sha>,...` pins, compare
    each to the approved SHA, then run `--execute` in the host's native background mechanism (KS-07 and KS-10 in section 1;
-   MS:454-465).
+   MS:454-465). The dry run is the same command without `--execute`; there is no `--dry-run` flag (MC:3087).
+   **Scope both runs identically** when the run's clones sit beside other checkouts: `--root <folder holding the run's clones>`
+   replaces the default scan roots (MC:3155-3161; MS:242), `--prefix <substring unique to this run's clones>` limits what
+   can reach teardown (MS:127-135), and one `--exclude <name>` keeps each step 1 clone that must survive to closeout
+   (exec, publication, checkpoint) and any matching sibling out of the scan and teardown; it never filters PRs (MC:3070-3072;
+   MS:256). Run C's form: `merge_cleanup.py --primary <LANDING_CLONE> --root <parent> --prefix flywheel-runC --exclude flywheel-runC-checkpoint --exclude flywheel-runC-exec --exclude flywheel-runC-pub --prs N@<sha>,...`.
+   Prefix the `--execute` with `TMPDIR=/tmp` when the dry run's `PRE-FLIGHT:` lines warn that a harness `TMPDIR` may be
+   deleted mid-run (MC:1655-1660; MS:520-522).
 3. **Sweep.** `.merge-cleanup.json:3-6` sets `full_suite: promotion` and the hosted `sweep_command`
    `gh workflow run wave-reconcile.yml --ref development`, so merge-cleanup exits 4 by design (MC:3536-3550). Three cases:
    - *Small-gate batch:* merge-cleanup runs the local sweep itself and can record `clean` before any hosted run (MC:3536-3546;
@@ -691,6 +698,15 @@ or finishes a matching active reservation when the clone's current head is alrea
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
    AGENTS.md:206-207). MS:456 says to record `verdict: deferred` until the receipt exists; for a run that must record a covering
    hosted `clean`, this step governs, because a recorded `deferred` ends the QA-pending state (BR:245-247).
+4. **Jog rows a landed PR leaves open.** merge-cleanup completes a mapped Jog row only through `jog land`, which needs the
+   PR's committed `TESTS-RESULTS/<date>+GH-<n>/jog/<id>/receipt.json` bundle (MC:1840-1854; MS:763-770; JS:256). A PR
+   published by an assist outside Jog has none, so the landing logs `warn: Jog row GH-<n> is mapped to PR #<p> but the
+   merged tree has no committed receipt bundle; not a Jog delivery — row left as-is` and the row keeps its status (Run C:
+   #1707 left GH-1692 `failed`). For each such line, after step 3 has recorded its verdict (an earlier ledger push adds a
+   non-bot commit that step 3's receipt check rejects), confirm `gh pr view <p> --json state,mergeCommit` shows the merge,
+   then in the run clone run `python3 utils/py/releases_app.py jog drop <GH-n> --reason "landed by PR #<p> without a Jog receipt bundle"`
+   (JS:165-166), publish the ledger delta as in step 3.3, and note it on the batch issue. Never `jog retry` it (that
+   requeues landed work) and never leave it `failed`.
 
 ### Step 7. Subscription routes, observer ownership, delegation, bounded waits
 
