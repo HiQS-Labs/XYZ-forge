@@ -167,7 +167,8 @@ session and the single delegated outer-loop child session. There are never compe
   pending from exit 4 onward, including before the hosted run is dispatched. Record `verdict: deferred`
   (first line, then a non-empty reason citing the deferred promotion-gate policy) with
   `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file>` only as a terminal closeout where
-  no covering hosted verdict is planned. Exit `0` from `--record-sweep` records receipt of the
+  no covering hosted verdict is planned, and only after confirming the intended batch is the newest QA-pending
+  record, which is the one `--record-sweep` writes to (section 6, step 6.3). Exit `0` from `--record-sweep` records receipt of the
   deferred verdict — it is NOT proof of a passing full gate.
 - **Active Hosted `wave-reconcile.yml` Run During Local Reconciliation (Child Exit `8` → Wrapper Exit `2`):**
   `wave_reconcile.py` exits `8` when a hosted `wave-reconcile.yml` run is active, while the
@@ -520,7 +521,13 @@ this fail-closed recovery protocol BEFORE touching any stale attempt record:
      3. Confirm every PR in the original `--prs` list is still `OPEN` (do NOT run `--resume --execute`
         while any PR in the original `--prs` list is no longer open; reconcile already-merged PRs via
         `--reconcile-pr` with the original `--integration-branch` or HOLD for operator review before
-        proceeding) and confirm `repair_count` is preserved and within budget, then launch
+        proceeding) and confirm `repair_count` is preserved and within budget. Check batch ownership before
+        launching, not after: `--resume --execute` extends, and can write the landing plan and allowlist into, the batch it
+        adopts before it prints `Resuming merge batch <url>` (`merge_cleanup.py:3673-3686`). From the pinned primary's
+        batch records (`<LANDING_CLONE>/.tick/merge-cleanup/<repo-slug>/batch-*.json`, newest first;
+        `attempt_record.py:49-51`, `batch_record.py:60-61,273-290`), the command adopts the newest unfinished batch whose
+        planned PRs overlap the original `--prs`, else the newest QA-pending batch (`batch_record.py:260-269`). Unless that batch is this run's, or when it cannot be determined, HOLD for the
+        operator and do not launch; the printed URL only confirms the check. Then launch
         `merge_cleanup.py --primary <LANDING_CLONE> --root <ROOT> --prs <original-authorized-N@full-sha-list> [<original-landing-policy-flags>] --resume --execute`
         (backgrounded), repeating the original run's exact checkout scope (`--prefix` and every `--exclude`) and its
         `TMPDIR` override (section 6, step 6.2); without them the scan falls back to no filters. Never widen the PR
@@ -698,8 +705,14 @@ or finishes a matching active reservation when the clone's current head is alrea
    - *Single-PR queue with no adopted batch:* a fresh run opens no batch (`select_batch` needs 2+ PRs, MC:3667-3689), so
      `--record-sweep` has nothing to attach to and may surface unrelated older pending debt. Verify the hosted run the same
      way and record it as a `GATE:` line. A `--resume` run checks for an unfinished or QA-pending batch before that
-     threshold, even for one PR (MC:3673-3686; BR:260-269): when it prints `Resuming merge batch <url>` and that batch is
-     this run's, treat it as the 2+ case above; when it belongs to another run, hold for the operator.
+     threshold, even for one PR, and writes to the batch it adopts before printing `Resuming merge batch <url>`
+     (MC:3673-3686; BR:260-269). Check the adoption before launching, as in the KS-08 resume (section 4): when the batch
+     it will adopt is this run's, treat it as the 2+ case above; otherwise hold for the operator without launching.
+   - *Every verdict write:* `--record-sweep` takes no batch id; it writes to the newest QA-pending batch for this primary,
+     origin and integration branch (MC:3764-3767; BR:260-269), which need not be the batch this run adopted or opened.
+     Before every `--record-sweep` (`clean`, `findings` or `deferred`), confirm from the batch records (KS-08) that this
+     run's batch is that newest QA-pending record. If another batch is newer, hold for the operator without recording,
+     so neither batch is consumed.
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
    AGENTS.md:200-202, 324-332). MS:456 says to record `verdict: deferred` until the receipt exists; for a run that must record a covering
    hosted `clean`, this step governs, because a recorded `deferred` ends the QA-pending state (BR:245-247).
