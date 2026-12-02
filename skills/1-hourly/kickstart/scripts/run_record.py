@@ -828,7 +828,7 @@ def launch_blockers(text: str) -> list[str]:
     in_auth = False
     for line in text.splitlines():
         if line.startswith("## "):
-            in_auth = line.startswith("## Authority")
+            in_auth = line.startswith("## Authority granted")
         elif in_auth and ("NOT YET GRANTED" in line or re.search(r"\bPENDING\b", line)):
             out.append(line)
     return out

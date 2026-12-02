@@ -20,3 +20,8 @@ $ validate --require-launch-ready -> rc=0
   stderr: ''
 == 6 build_queue render emits decision lines
 ['- DECISION OL-12: control decision? PENDING']
+== 7 round-2 (after Codex consult findings): multiline decision folded, heading scoped
+'q? ## Queue - x'
+1 '- DECISION a: q? ## Queue - x PENDING\n'
+
+Independent review: Codex consult (gpt-6.2-sol, read-only clone) round 1 = FAIL: [Blocker] multiline --decision escaped Authority block (fixed: whitespace folded); [Should] replay.json dropped --decision (fixed); [Should] SKILL sentence ambiguity (reworded); [Nit] heading match scoped to "## Authority granted" (fixed). Attested relay-drive turn did not run (codex turn exited after SessionStart); the consult is the review record. Round 2 not run.

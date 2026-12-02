@@ -369,7 +369,7 @@ def render(args, prb, issb, needs, skipped, folded_map) -> str:
            f"inputs: pr_minder.py --json, gh pr list, gh issue list -->", ""]
     other = f" ({fmt(args.other)})" if args.other else ""
     out += [AUTHORITY.format(owner=args.owner, other=other)]
-    out += [f"- DECISION {d.strip()} PENDING" for d in args.decision]
+    out += [f"- DECISION {d} PENDING" for d in args.decision]
     out += ["", "## Queue (execution order)"]
     lines = []
 
@@ -432,6 +432,7 @@ def main() -> int:
     args = ap.parse_args()
     root = Path(args.repo_root).resolve()
     args.other, args.decide = numbers(args.other_session), numbers(args.needs_operator)
+    args.decision = [" ".join(d.split()) for d in args.decision]
     cutoff = (dt.date.fromisoformat(args.as_of) - dt.timedelta(days=args.since_days)).isoformat()
     offline_replay = bool(args.prs_json or args.pr_meta_json or args.issues_json or args.daily_goals_json)
     if args.save_inputs:
@@ -608,6 +609,8 @@ def main() -> int:
                "--other-session", args.other_session, "--needs-operator", args.needs_operator,
                "--prs-json", str(capture / "pr_minder.json"), "--pr-meta-json", str(capture / "pr_meta.json"),
                "--issues-json", str(capture / "issues.json")]
+        for d in args.decision:
+            cmd += ["--decision", d]
         if dg_obj is not None:
             cmd += ["--daily-goals", str(args.daily_goals), "--daily-goals-json", str(capture / "daily_goals.json")]
         if log:
