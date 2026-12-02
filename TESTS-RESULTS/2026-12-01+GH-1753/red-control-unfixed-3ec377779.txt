@@ -1,0 +1,40 @@
+test_default_mode_preflight_follows_vendored_host_policy (t.TestVendoredHostHookPolicy.test_default_mode_preflight_follows_vendored_host_policy) ... FAIL
+test_post_merge_push_follows_vendored_host_policy (t.TestVendoredHostHookPolicy.test_post_merge_push_follows_vendored_host_policy) ... FAIL
+test_run_record_push_follows_vendored_host_policy (t.TestVendoredHostHookPolicy.test_run_record_push_follows_vendored_host_policy) ... FAIL
+
+======================================================================
+FAIL: test_default_mode_preflight_follows_vendored_host_policy (t.TestVendoredHostHookPolicy.test_default_mode_preflight_follows_vendored_host_policy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test/gh436-merge-cleanup.py", line 1706, in test_default_mode_preflight_follows_vendored_host_policy
+    self.assertEqual(got["gate"], "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: "githooks/install.sh is missing, so this [44 chars]576)" != ''
+- githooks/install.sh is missing, so this clone's pre-push gate cannot be proven (GH-1576)
+
+
+======================================================================
+FAIL: test_post_merge_push_follows_vendored_host_policy (t.TestVendoredHostHookPolicy.test_post_merge_push_follows_vendored_host_policy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test/gh436-merge-cleanup.py", line 1719, in test_post_merge_push_follows_vendored_host_policy
+    self.assertIs(got["pushed"], True, err)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not True : merge-cleanup: ERROR — post-merge write: refusing to push post-merge writes: githooks/install.sh is missing, so this clone's pre-push gate cannot be proven (GH-1576)
+
+
+======================================================================
+FAIL: test_run_record_push_follows_vendored_host_policy (t.TestVendoredHostHookPolicy.test_run_record_push_follows_vendored_host_policy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "test/gh436-merge-cleanup.py", line 1724, in test_run_record_push_follows_vendored_host_policy
+    self.assertEqual(got["refusal"], "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: "refusing push: githooks/install.sh is mi[59 chars]576)" != ''
+- refusing push: githooks/install.sh is missing, so this clone's pre-push gate cannot be proven (GH-1576)
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.209s
+
+FAILED (failures=3)

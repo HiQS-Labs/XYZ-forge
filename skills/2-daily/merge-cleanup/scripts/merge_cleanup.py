@@ -1161,15 +1161,37 @@ def origin_url(repo_path: Path) -> Optional[str]:
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
+def vendored_host_hook_policy(root: Path) -> bool:
+    """GH-1753: True when this script runs from the vendored `.xyz/` harness copy inside a host repository.
+
+    The detection is `harness_paths.is_vendored`, the check Jog's `_require_gate_wired` uses
+    (utils/py/jog_run.py), loaded through this installation's shared path policy. It is given this
+    script's own lexical install root (symlinked `.xyz/` keeps its identity), so the XYZ_VENDORED and
+    XYZ_HARNESS overrides cannot widen it. Only then does a missing `githooks/install.sh` leave the hook
+    policy to the host (BinoidCBD/LTVera-Pandas ships no installer). A Forge checkout, a skill deployed
+    outside a harness tree, or a repository carrying the overlay natively is not vendored and keeps the
+    GH-1576 refusal; an installer that is present is always checked.
+    """
+    parents = Path(os.path.abspath(__file__)).parents
+    if len(parents) <= 4:
+        return False
+    policy = ledger_merge.harness_paths_module(Path(root))
+    is_vendored = getattr(policy, "is_vendored", None)
+    return bool(is_vendored and is_vendored(str(parents[4])))
+
+
 def gate_unwired_reason(clone: Path, install: bool = False) -> str:
     """GH-1576: '' when the clone's pre-push gate is installed, else why a push must not happen.
 
     The authority is the clone's own `githooks/install.sh --check`. With install=True (only for a
     clone this tool just made) `bash githooks/install.sh` runs first. A missing installer is not
-    proof of a downstream host, so it refuses too; never fall back to --no-verify.
+    proof of a downstream host, so it refuses too, unless this run's harness is vendored (GH-1753,
+    `vendored_host_hook_policy`); never fall back to --no-verify.
     """
     installer = Path(clone) / "githooks" / "install.sh"
     if not installer.is_file():
+        if vendored_host_hook_policy(Path(clone)):
+            return ""
         return "githooks/install.sh is missing, so this clone's pre-push gate cannot be proven (GH-1576)"
     if install:
         done = subprocess.run(["bash", str(installer)], cwd=str(clone), capture_output=True, text=True)
@@ -1726,7 +1748,7 @@ def default_mode_preflight(primary: Path, integration: str) -> List[str]:
     """GH-1662: requirements of the default (Forge overlay) mode that the primary lacks, named before the first
     clone. Report-only: the later guards are unchanged, and a repository with the overlay gets no line."""
     out: List[str] = []
-    if not (Path(primary) / "githooks" / "install.sh").is_file():
+    if not (Path(primary) / "githooks" / "install.sh").is_file() and not vendored_host_hook_policy(Path(primary)):
         out.append("githooks/install.sh is missing in the primary, so every landing clone refuses (GH-1576); "
                    "declare --standalone only for a repository without the XYZ overlay")
     if not (Path(primary) / LEDGER_DUMP).is_file() or not tool_path(Path(primary), "releases_app.py").is_file():

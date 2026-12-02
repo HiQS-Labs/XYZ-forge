@@ -425,14 +425,37 @@ def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
     return proc
 
 
+def _harness_is_vendored() -> bool:
+    """GH-1753: `harness_paths.is_vendored` for the harness this script ships in.
+
+    Same detection as Jog's `_require_gate_wired` (utils/py/jog_run.py), given this script's own lexical
+    install root: the path is not resolved, so a symlinked `.xyz/` keeps its identity, and the
+    XYZ_VENDORED / XYZ_HARNESS overrides cannot widen it. A script copy outside a harness tree is not
+    vendored.
+    """
+    parents = Path(os.path.abspath(__file__)).parents
+    if len(parents) <= 4:
+        return False
+    utils = parents[4] / "utils" / "py"
+    if not (utils / "harness_paths.py").is_file():
+        return False
+    if str(utils) not in sys.path:
+        sys.path.insert(0, str(utils))
+    from harness_paths import is_vendored
+    return bool(is_vendored(str(parents[4])))
+
+
 def _require_gate_wired(clone_root: Path) -> None:
     """GH-1576: refuse to push from a clone whose pre-push gate is not installed.
 
     The authority is the clone's own `githooks/install.sh --check`. A missing installer is not
-    proof of a downstream host, so it refuses too; never fall back to --no-verify.
+    proof of a downstream host: only the harness's own vendored layout leaves the hook policy to
+    the host, as Jog does (GH-1753). Never fall back to --no-verify.
     """
     installer = clone_root / "githooks" / "install.sh"
     if not installer.is_file():
+        if _harness_is_vendored():
+            return
         raise ValueError("refusing push: githooks/install.sh is missing, so this clone's pre-push gate "
                          "cannot be proven (GH-1576)")
     chk = subprocess.run(["bash", str(installer), "--check"], cwd=clone_root,
