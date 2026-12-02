@@ -20,7 +20,7 @@ goal: "merge-cleanup writes only to the merge batch this run opened, queued or w
 
 | What was just completed | What's next |
 |---|---|
-| Ownership check in `select_batch` (refuse, exit 2, naming the batch) plus a new `--batch ID` for explicit adoption; the end-of-run auto-sweep runs only on this run's batch; SKILL.md contract updated; regression cases in `test/gh436-merge-cleanup.py`; red control recorded. | Independent review, then the ready PR. The supervisor merges after Flywheel Run E hands back. |
+| Ownership check in `select_batch` (refuse, exit 2, naming the batch) plus `--batch ID` for explicit adoption (refused in every mode that would ignore it); the end-of-run auto-sweep runs only on this run's batch; SKILL.md updated; regression cases in `test/gh436-merge-cleanup.py`; red controls recorded; gh436 249 OK; independent review (Codex) Approved in round 4. | Ready PR. The supervisor merges after Flywheel Run E hands back. |
 
 ## Rating (2026-12-02, existing `rated` vocabulary)
 
@@ -35,7 +35,7 @@ Found by Codex round 5 on PR #1755.
 
 ## Fix
 
-- `select_batch`: with `--resume`, adopt only a batch whose planned PRs overlap the effective queue, or the batch named by `--batch <record name>` (with or without the `batch-` prefix). Any other unfinished batch, including when the queue is empty, raises `BatchRefused`; `main()` logs it and returns 2 before Phase 5. `--batch` without `--resume` is a usage error.
+- `select_batch`: with `--resume`, adopt only a batch whose planned PRs overlap the effective queue, or the batch named by `--batch <record name>` (with or without the `batch-` prefix). Any other unfinished batch, including when the queue is empty, raises `BatchRefused`; `main()` logs it and returns 2 before Phase 5. `--batch` is a usage error without `--resume`, and with `--record-sweep`, `--reconcile-pr`, a group plan (given or restored), `--scan-only`, `--prs-only`, `--teardown-only` or `--retire-published-pr` (review rounds 1-3).
 - End of run: `own_batch` is the batch `select_batch` returned. The auto-sweep runs only when the QA-pending batch is that one (same record path). A surfaced batch is reported with a warning and the existing exit 4; nothing is written to it.
 - Unchanged: new-batch creation, `--reconcile-pr` (binds to the batch planning that PR), the group-landing path, manual `--record-sweep`.
 
