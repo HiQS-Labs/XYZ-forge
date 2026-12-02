@@ -1633,5 +1633,98 @@ class TestBatchRecordStaleState(unittest.TestCase):
             self.assertEqual(disk["planned"][0]["files"], ["a", "b"])
 
 
+class TestVendoredHostHookPolicy(unittest.TestCase):
+    """GH-1753: a vendored host with no githooks/install.sh (BinoidCBD/LTVera-Pandas) follows its own hook
+    policy, as Jog does (jog_run._require_gate_wired); the same scripts run from a Forge checkout keep the
+    GH-1576 refusal. Each probe runs in a subprocess so the module-wide gate stub above does not apply and
+    `harness_paths.is_vendored()` sees the real layout: the scripts are copied into `<host>/.xyz/`."""
+
+    PROBE = r'''
+import json, sys
+from pathlib import Path
+scripts, kickstart, clone, what = sys.argv[1:5]
+sys.path[:0] = [scripts, kickstart]
+import merge_cleanup as mc
+clone = Path(clone)
+if what == "default-mode":
+    out = {"gate": mc.gate_unwired_reason(clone), "preflight": mc.default_mode_preflight(clone, "main")}
+elif what == "post-merge-push":
+    out = {"pushed": mc.commit_and_push_phase5_writes(0, clone, "main", commit_msg="post-merge write")}
+else:
+    import run_record
+    try:
+        run_record._require_gate_wired(clone)
+        out = {"refusal": ""}
+    except ValueError as exc:
+        out = {"refusal": str(exc)}
+print(json.dumps(out))
+'''
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="gh1753-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        repo = Path(__file__).resolve().parent.parent
+        self.forge = (repo / "skills" / "2-daily" / "merge-cleanup" / "scripts",
+                      repo / "skills" / "1-hourly" / "kickstart" / "scripts")
+        xyz = self.tmp / "host" / ".xyz"
+        self.vendored = (xyz / "skills" / "2-daily" / "merge-cleanup" / "scripts",
+                         xyz / "skills" / "1-hourly" / "kickstart" / "scripts")
+        shutil.copytree(self.forge[0], self.vendored[0], ignore=shutil.ignore_patterns("__pycache__"))
+        self.vendored[1].mkdir(parents=True)
+        shutil.copy2(self.forge[1] / "run_record.py", self.vendored[1] / "run_record.py")
+        (xyz / "utils" / "py").mkdir(parents=True)
+        shutil.copy2(repo / "utils" / "py" / "harness_paths.py", xyz / "utils" / "py" / "harness_paths.py")
+        self.env = {k: v for k, v in os.environ.items() if k not in ("XYZ_VENDORED", "XYZ_HARNESS")}
+        self.env.update(GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+        self.origin = self.tmp / "origin.git"
+        seed = self.tmp / "seed"
+        for argv in (["init", "-q", "--bare", "-b", "main", str(self.origin)],
+                     ["init", "-q", "-b", "main", str(seed)]):
+            subprocess.run(["git", *argv], check=True, capture_output=True)
+        (seed / "README.md").write_text("host without githooks/\n")
+        for argv in (["add", "-A"], ["commit", "-q", "-m", "seed"], ["push", "-q", str(self.origin), "main"]):
+            subprocess.run(["git", "-C", str(seed), *argv], check=True, capture_output=True, env=self.env)
+
+    def probe(self, vendored: bool, what: str):
+        clone = self.tmp / f"clone-{'v' if vendored else 'f'}-{what}"
+        subprocess.run(["git", "clone", "-q", str(self.origin), str(clone)], check=True, capture_output=True)
+        self.assertFalse((clone / "githooks").exists())
+        (clone / "reconcile.txt").write_text("post-merge write\n")
+        scripts, kickstart = self.vendored if vendored else self.forge
+        p = subprocess.run([sys.executable, "-c", self.PROBE, str(scripts), str(kickstart), str(clone), what],
+                           capture_output=True, text=True, env=self.env, timeout=120)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(p.stdout.strip(), p.stderr)
+        return json.loads(p.stdout.strip().splitlines()[-1]), p.stderr
+
+    def origin_tip(self):
+        return subprocess.run(["git", "--git-dir", str(self.origin), "rev-parse", "main"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_default_mode_preflight_follows_vendored_host_policy(self):
+        got, _ = self.probe(True, "default-mode")
+        self.assertEqual(got["gate"], "")
+        self.assertFalse([w for w in got["preflight"] if "GH-1576" in w], got["preflight"])
+        got, _ = self.probe(False, "default-mode")
+        self.assertIn("githooks/install.sh is missing", got["gate"])
+        self.assertTrue([w for w in got["preflight"] if "GH-1576" in w], got["preflight"])
+
+    def test_post_merge_push_follows_vendored_host_policy(self):
+        before = self.origin_tip()
+        got, err = self.probe(False, "post-merge-push")
+        self.assertIs(got["pushed"], False)
+        self.assertIn("refusing to push post-merge writes", err)
+        self.assertEqual(self.origin_tip(), before)
+        got, err = self.probe(True, "post-merge-push")
+        self.assertIs(got["pushed"], True, err)
+        self.assertNotEqual(self.origin_tip(), before)
+
+    def test_run_record_push_follows_vendored_host_policy(self):
+        got, _ = self.probe(True, "run-record")
+        self.assertEqual(got["refusal"], "")
+        got, _ = self.probe(False, "run-record")
+        self.assertIn("refusing push: githooks/install.sh is missing", got["refusal"])
+
+
 if __name__ == "__main__":
     unittest.main()
