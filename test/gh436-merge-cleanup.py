@@ -800,6 +800,14 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         batch_record.save(rec)
         return rec
 
+    _real_policy = staticmethod(merge_cleanup.resolve_merge_policy)
+
+    def _per_batch_policy(self, repo, *rest):
+        # An adopted batch recomputes its sweep inputs from the repo policy after landing.
+        policy = dict(self._real_policy(repo, *rest))
+        policy["qualification"] = {"full_suite": "per_batch", "sweep_command": "echo green"}
+        return policy
+
     def test_plain_rerun_one_pr_queue_surfaces_owed_qa_as_exit_4(self):
         # GH-1140/#1084 Major: a QA-pending batch this run never adopted must surface at final
         # status — here a one-PR queue (select_batch returns None at <2) after a prior landing.
@@ -817,12 +825,99 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         import batch_record
         batch_record.save(batch)
 
-        with mock.patch("merge_cleanup.run_auto_sweep", return_value=0) as m_sweep:
+        # GH-1757: the batch must be this run's; here it is named explicitly with --resume --batch.
+        with mock.patch("merge_cleanup.run_auto_sweep", return_value=0) as m_sweep, \
+             mock.patch.object(merge_cleanup, "resolve_merge_policy", side_effect=self._per_batch_policy):
             rc, _, _, _, _ = self._drive_phase5(
-                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute",
+                 "--resume", "--batch", "batch-20261017T000000Z-41"],
                 prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
             self.assertEqual(rc, 0)
             m_sweep.assert_called_once()
+
+    def test_auto_sweep_never_records_on_a_batch_this_run_did_not_adopt(self):
+        # GH-1757 defect 2: a fresh one-PR landing must not auto-sweep (and record `clean` on) an
+        # unrelated QA-pending batch; it surfaces it as exit 4 and leaves the record untouched.
+        batch = self._seed_qa_pending_batch()
+        batch["sweep_inputs"] = {"command": "echo 'all tests green'", "deferred": False}
+        batch["_sweep_touched"] = True
+        import batch_record
+        batch_record.save(batch)
+        before = Path(batch["path"]).read_text()
+        with mock.patch("merge_cleanup.run_auto_sweep", return_value=0) as m_sweep:
+            rc, _, merged, _, _ = self._drive_phase5(
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
+        self.assertEqual(rc, 4)
+        merged.assert_called_once()
+        m_sweep.assert_not_called()
+        self.assertEqual(Path(batch["path"]).read_text(), before)
+
+    def test_resume_refuses_a_batch_planning_none_of_the_queue(self):
+        # GH-1757 defect 1: --resume --execute must not adopt (extend, re-pin, sweep) another run's
+        # batch; it refuses before the first merge, naming the batch, and writes nothing.
+        batch = self._seed_qa_pending_batch()
+        before = Path(batch["path"]).read_text()
+        with mock.patch("merge_cleanup.run_auto_sweep") as m_sweep, \
+             mock.patch.object(merge_cleanup, "log_err") as err:
+            rc, _, merged, _, teardown = self._drive_phase5(
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute", "--resume"],
+                prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
+        self.assertEqual(rc, 2)
+        merged.assert_not_called()
+        teardown.assert_not_called()
+        m_sweep.assert_not_called()
+        self.assertTrue(any("batch-20261017T000000Z-41" in c.args[0] for c in err.call_args_list))
+        self.assertEqual(Path(batch["path"]).read_text(), before)
+
+    def test_resume_with_an_empty_queue_refuses_unless_the_batch_is_named(self):
+        # GH-1757 defect 1: an empty effective queue (every listed PR deferred) owns no batch.
+        import argparse
+        batch = self._seed_qa_pending_batch()
+        before = Path(batch["path"]).read_text()
+        args = argparse.Namespace(execute=True, teardown_only=False, resume=True, batch="",
+                                  integration_branch="development", landing_plan=None, _pins=None)
+        with self.assertRaises(merge_cleanup.BatchRefused):
+            merge_cleanup.select_batch(Path(self.primary), args, [])
+        self.assertEqual(Path(batch["path"]).read_text(), before)
+        args.batch = "20261017T000000Z-41"
+        self.assertEqual(merge_cleanup.select_batch(Path(self.primary), args, [])["path"], batch["path"])
+        args.batch = "batch-nope"
+        with self.assertRaises(merge_cleanup.BatchRefused):
+            merge_cleanup.select_batch(Path(self.primary), args, [])
+
+    def test_batch_is_refused_with_a_restored_group_plan(self):
+        # GH-1757 review r2: a group plan restored on --resume must not silently ignore --batch.
+        import batch_record
+        rec_dir = batch_record._dir(Path(self.primary), "")
+        rec_dir.mkdir(parents=True, exist_ok=True)
+        rows = [{"pos": i + 1, "pr": n, "title": "t", "files": ["z"], "hard": [], "soft": {}} for i, n in enumerate((7, 8, 9))]
+        batch_record.save({"schema": 1, "repo": "", "integration": "development", "created": "t", "issue": None,
+                           "issue_url": "", "issue_error": "", "planned": rows,
+                           "landing_plan": {"decision": "group", "reason": "r", "prs": [7, 8, 9]},
+                           "outcomes": {str(n): {"status": "unattempted"} for n in (7, 8, 9)},
+                           "landed_order": [], "sweep_inputs": {}, "verdict": None,
+                           "path": str(rec_dir / "batch-20261018T000000Z-7.json")})
+        prs = [{"number": n, "baseRefName": "development", "title": "t", "files": [], "body": ""} for n in (7, 8, 9)]
+        with mock.patch.object(batch_record, "new") as new:
+            rc, _, merged, _, _ = self._drive_phase5(
+                ["--primary", str(self.primary), "--execute", "--resume", "--batch", "batch-20261018T000000Z-7"], prs=prs)
+        self.assertEqual(rc, 2)
+        new.assert_not_called()
+        merged.assert_not_called()
+
+    def test_batch_is_refused_where_it_would_be_ignored(self):
+        # GH-1757 review r1: --batch outside the --resume landing path is a usage error, not a no-op.
+        for extra in ([], ["--resume", "--record-sweep", "v.txt"], ["--resume", "--reconcile-pr", "7"],
+                      ["--resume", "--landing-plan", "group", "--landing-reason", "r"],
+                      ["--resume", "--scan-only"], ["--resume", "--prs-only"], ["--resume", "--teardown-only"]):
+            with mock.patch.object(sys, "argv", ["merge_cleanup.py", "--primary", str(self.primary),
+                                                 "--execute", "--batch", "x"] + extra), \
+                 mock.patch.object(merge_cleanup, "record_sweep") as rec, \
+                 self.assertRaises(SystemExit) as cm:
+                merge_cleanup.main()
+            self.assertEqual(cm.exception.code, 2, extra)
+            rec.assert_not_called()
 
     def test_no_auto_sweep_flag_defers_and_exits_4(self):
         # GH-1383: --no-auto-sweep skips auto-execution and preserves exit 4
@@ -847,9 +942,11 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         import batch_record
         batch_record.save(batch)
 
-        with mock.patch("merge_cleanup.run_auto_sweep", return_value=4) as m_sweep:
+        with mock.patch("merge_cleanup.run_auto_sweep", return_value=4) as m_sweep, \
+             mock.patch.object(merge_cleanup, "resolve_merge_policy", side_effect=self._per_batch_policy):
             rc, _, _, _, _ = self._drive_phase5(
-                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute",
+                 "--resume", "--batch", "batch-20261017T000000Z-41"],
                 prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
             self.assertEqual(rc, 4)
             m_sweep.assert_called_once()
