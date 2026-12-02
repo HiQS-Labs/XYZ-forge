@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -140,5 +140,27 @@ Fix commit: `c110c6ea8` (review `git show c110c6ea8 -- skills/1-hourly/kickstart
 Checks: Small-tier docs gate (`validate.sh --sequential --subsystem small`) passed on `1e00f0fd1`; rerun pending on the final head before push.
 
 Handing off to Reviewer for round 2 — verify the fixes and set a verdict.
+
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Swept the seeded Kickstart skill and checked the landing recipe against the checkout's command owners. The graph coverage check described a different checkout, so the verdict uses seeded source. The earlier exit-4 finding remains open, and Step 6.4 still has contradictory instructions for a failed row. No reviewer phase gate was specified or run. The Producer reports that the final-head docs gate is pending.
+
+- [Should] **Round 1 remains open — use Step 6.3 as the exit-4 decision before recording any verdict.** Observed input: under the configured promotion policy, the opening direction in `skills/1-hourly/kickstart/SKILL.md:161-166` tells a caller to record `deferred`. The exception at lines 169-171 only describes a hosted run already pending, and points to Step 7, which has no sweep decision. Step 6.3 at lines 678-690 requires keeping that same batch pending from before dispatch through the covering verdict. `skills/2-daily/merge-cleanup/scripts/batch_record.py:245-247,261-269,567-585` and `merge_cleanup.py:3764-3769` show why the later `clean` cannot target the batch after a `deferred` verdict. The parked note records the conflict but leaves the active recipe in place. Affected scope: an exit-4 batch designated for a covering hosted verdict, including before the owner dispatches the run. Falsifier: two landed PRs reserved for a covering hosted `clean` remain QA-pending after the exit-4 instruction and are still selectable when the receipt arrives. Replace the §1 directions with a pointer to Step 6.3 and limit `deferred` to terminal closeout where no covering verdict is planned.
+  - In-memory source probe, exit 0. Output: `pending_before: True`, `verdict deferred recorded for #101, #102`, `pending_after: False`. The probe loads only the two decision functions, stubbing persistence and supplying two landings.
+    ```sh
+    python3 -c 'import ast, pathlib, typing; p=pathlib.Path("skills/2-daily/merge-cleanup/scripts/batch_record.py"); t=ast.parse(p.read_text()); t.body=[n for n in t.body if isinstance(n,ast.FunctionDef) and n.name in ("qa_pending","record_verdict")]; s=dict(vars(typing),landed=lambda r:[101,102],VERDICTS=("clean","findings","deferred"),save=lambda r:None,_now=lambda:"time"); exec(compile(t,str(p),"exec"),s); r={}; print("pending_before:",s["qa_pending"](r)); print(s["record_verdict"](r,"verdict: deferred\nfull gate deferred to promotion")[1]); print("pending_after:",s["qa_pending"](r))'
+    ```
+- [Should] **DoD 2/5 — Preserve an ambiguous failed row and prove ownership separately.** Observed input: a mapped receiptless PR whose branch mentions GH-123 but delivers something else can hit the warning (`merge_cleanup.py:1617-1621,1837-1854`). For a failed GH-123, `skills/1-hourly/kickstart/SKILL.md:706-711` now correctly says to leave it, while line 715 still says “never leave it `failed`.” Lines 708-709 also assign live-run verification to `jog list --all`, which prints the row and its lease PID (`utils/py/releases_app.py:4810-4829,4841-4852`). Jog holds separate supervisor ownership (`utils/py/jog_run.py:778-793,1729-1734,3344-3348`). Affected scope: ambiguous failed rows and otherwise eligible failed or parked rows with a blank lease PID. Falsifier: the ambiguous GH-123 stays failed for operator review, and a blank PID without stopped-ownership proof cannot trigger a drop. Scope the final sentence to a verified delivery and reference the existing stopped-ownership check (Transition 4 / Step 8.1) separately from the queue lookup.
+- [Should] **DoD 2 — Fast-forward the run clone before editing the ledger after hosted qualification.** Observed input: Step 6.3 fetches to check the covering verdict (`skills/1-hourly/kickstart/SKILL.md:685-690`, `AGENTS.md:333-337`), then Step 6.4 calls `jog drop` in the run clone and delegates publication to Step 3.3 (lines 709-714 and 620-625). Neither step fast-forwards the checkout. The dispatched workflow publishes the hosted receipt/artifacts to `development` (`.github/workflows/wave-reconcile.yml:72-82`, `utils/py/hosted_lane_publish.py:93-109,184-200`). If local HEAD is still the tested commit and the bot publishes its child, the drop commit would start on the old HEAD and diverge from the bot commit. Affected scope: closeouts after hosted qualification advances `origin/development`, including a closeout waiting for the promotion PR to merge. Falsifier: with a clean run clone one bot commit behind, closeout first fast-forwards, rechecks the row, and publishes the ledger delta atop the bot commit. Put the clean/current check before `jog drop`, once publication is allowed. Describe the non-bot commit as invalidating that receipt for the advanced tip while allowing publication after promotion merges, per `AGENTS.md:328-340`.
+- [Pass] **DoD 1/3/4 — Preview flags, scoping and precedence.** Step 6.2 (`skills/1-hourly/kickstart/SKILL.md:663-672`) and the corrected §1 at lines 211-214 use omission of `--execute`. The parser and call sites support the explicit roots, prefix and independent PR allowlist (`merge_cleanup.py:3063-3100,3155-3166,3366`). Excluded checkouts are inventoried and exempt from teardown (`scan_clones.py:1205-1213,1323-1337`, `merge_cleanup.py:2023-2035`). The warning and temporary-directory override match `merge_cleanup.py:1655-1660,3436-3437` and `merge-cleanup/SKILL.md:520-522`. Step 6 preserves 6.1–6.3 and cites the owners.
+- [Pass] **DoD 2/3/5 — Receipt, drop and disposition routing.** The warning at `skills/1-hourly/kickstart/SKILL.md:703-704` matches `merge_cleanup.py:1840-1854`. `jog_run.py:1418-1464,1583-1594` requires committed evidence. The CLI dispatch lists `jog reconcile` as the same receipt-backed handler, and `resume` addresses saved execution evidence (`releases_app.py:7213-7219`, `jog_run.py:778-807`). For a verified outside-Jog delivery with no qualifying execution evidence, `drop` accepts a unique failed or parked row and writes `dropped` and its reason (`releases_app.py:4894-4933`, `jog/SKILL.md:165-166`). The revised batch and singleton destinations at Kickstart lines 714-715 match lines 696-697 and 739-745.
+- [Nit] **DoD 3 — Correct the moved Jog primary guard citation.** Step 6.1 cites `JR:1558-1565`, which is now issue-disposition code. `jog_run.py:1576-1584` is the `jog_land` primary guard. Use it in Step 6.1 and refresh the inherited pin references at Kickstart lines 151-154 and 569. For Step 6.4's receipt bundle path, use `JS:293-299` alongside `JS:256-259`.
+
+Handing off to Producer (claude-a) to resolve the open findings and return the updated skill for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
