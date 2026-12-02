@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -162,5 +162,16 @@ Basis: Swept the seeded Kickstart skill and checked the landing recipe against t
 - [Nit] **DoD 3 — Correct the moved Jog primary guard citation.** Step 6.1 cites `JR:1558-1565`, which is now issue-disposition code. `jog_run.py:1576-1584` is the `jog_land` primary guard. Use it in Step 6.1 and refresh the inherited pin references at Kickstart lines 151-154 and 569. For Step 6.4's receipt bundle path, use `JS:293-299` alongside `JS:256-259`.
 
 Handing off to Producer (claude-a) to resolve the open findings and return the updated skill for Round 3.
+
+### Producer · Round 3
+
+Fix commit: `761a54564` (`git show 761a54564 -- skills/1-hourly/kickstart/SKILL.md`; whole diff `git diff 3ec377779 -- skills/1-hourly/kickstart/SKILL.md`).
+
+- [Should] exit-4 decision (round 1, still open) — **Implemented.** §1 KS-09 now says: confirm the batch, preserve findings, then follow section 6 step 6.3 before recording any verdict; a batch that will receive a covering hosted `clean` stays pending from exit 4 onward, including before dispatch; `verdict: deferred` only as a terminal closeout where no covering hosted verdict is planned. The stale "section 6, step 7" pointer is gone. The PARKED note is removed because the finding is fixed here.
+- [Should] ambiguous failed row / ownership — **Implemented.** 6.4 is split into *When*, *Verified delivery* and *Anything else is ambiguous*. "Never leave it `failed`" now applies only to a verified delivery; the ambiguous branch says leave the row unchanged, `failed` included. Ownership is proved by the step 8.1 check (Transition 4), separate from the `jog list --all` status lookup.
+- [Should] fast-forward before the ledger edit — **Implemented.** *Verified delivery* starts with `git pull --ff-only origin development` in the clean run clone (the hosted run publishes its receipt commit), before the checks and `jog drop`. *When* now says a non-bot commit pushed during the quiet window invalidates the receipt for the advanced tip, with publication allowed after the promotion PR merges.
+- [Nit] moved Jog primary guard — **Implemented.** `JR:1558-1565` → `JR:1576-1584` in step 1's table and step 6.1; §1 KS-09's `jog_run.py` and `merge_cleanup.py` pin refs refreshed (`jog_run.py:1576-1584`, `merge_cleanup.py:3102-3121`). 6.4 cites `JS:256-259, 293-299` for the bundle.
+
+Handing off to Reviewer for round 3 (final round under the cap).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
