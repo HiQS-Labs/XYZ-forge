@@ -3108,6 +3108,7 @@ def main():
     parser.add_argument("--allow-unready-primary", action="store_true", help="Explicitly defer primary-checkout cleanup and proceed even though the primary cannot receive the landing")
     parser.add_argument("--execute", action="store_true", help="Execute mutations (default is safe dry-run)")
     parser.add_argument("--resume", action="store_true", help="Continue a previous run: consult each PR's attempt record and skip one that is already parked (the live refresh stays authoritative — a PR whose repair resolved and now merges cleanly still lands)")
+    parser.add_argument("--batch", metavar="ID", default="", help="With --resume: adopt exactly this unfinished merge batch (its record name, e.g. batch-20261017T000000Z-41). Without it, --resume adopts only a batch that plans one of this run's queued PRs and refuses otherwise (GH-1757)")
     parser.add_argument("--backup-first", action="store_true", help="Back up and verify candidate clone folders before tearing them down")
     parser.add_argument("--backup-root", help="Directory where standardized clone backups are stored (defaults to <top_level_folder>/_backups)")
     parser.add_argument("--record-sweep", metavar="FILE", help="Record the post-merge regression-sweep verdict for the newest batch with QA pending (first line `verdict: clean|findings|deferred`), update its issue, and exit; nothing is scanned, merged or torn down (GH-1064)")
@@ -3153,6 +3154,8 @@ def main():
                                          args.integration_branch, args.execute)
     if args.record_sweep:
         return record_sweep(primary_repo, args.integration_branch, Path(args.record_sweep))
+    if args.batch and not args.resume:
+        parser.error("--batch names the batch --resume adopts; pass it with --resume")
     if args.standalone and args.reconcile_pr:
         parser.error("--standalone has no post-merge reconcile; --reconcile-pr is a Forge-overlay step")
     args.prs = {n: sha for group in args.prs for n, sha in group}
@@ -3586,7 +3589,12 @@ def main():
             log_err(f"REFUSING to execute: queue holds {len(ordered_prs)} PRs without a valid landing plan.")
             return EXIT_LANDING_PLAN_REQUIRED
 
-    batch = select_batch(primary_repo, args, ordered_prs)
+    try:
+        batch = select_batch(primary_repo, args, ordered_prs)
+    except BatchRefused as exc:
+        log_err(str(exc))
+        return 2
+    own_batch = batch
     if not args.teardown_only and ordered_prs:
         print("=" * 80)
         print("PHASE 5: EXECUTING PR MERGES & RECONCILIATION")
@@ -3669,7 +3677,11 @@ def main():
         deferred = inputs.get("deferred", False)
         # GH-1383: On by default when executing with an executable local sweep command.
         # Can be opted out via --no-auto-sweep or deferred when full suite is deferred to promotion dispatch.
-        if (args.execute and not getattr(args, "no_auto_sweep", False)
+        # GH-1757: only for THIS run's batch — a surfaced batch is reported, never swept or recorded.
+        mine = own_batch is not None and batch.get("path") == own_batch.get("path")
+        if args.execute and not mine:
+            log_warn(f"QA-pending batch {where} is not this run's batch; auto-sweep skipped (GH-1757)")
+        if (mine and args.execute and not getattr(args, "no_auto_sweep", False)
                 and cmd and not deferred and not cmd.startswith("gh workflow run")):
             rc = run_auto_sweep(primary_repo, batch, cmd)
             if rc == 0:
@@ -3686,17 +3698,35 @@ def main():
     return finish_preview(0)
 
 
+class BatchRefused(Exception):
+    """GH-1757: --resume would adopt a merge batch this run neither queued nor was given."""
+
+
 def select_batch(primary_repo: Path, args, ordered_prs: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """GH-1064: continue the unfinished batch on --resume (whatever the queue size, even 0), else
-    open a new one when an executing queue holds 2+ PRs. Runs before the first merge."""
+    """GH-1064: continue the unfinished batch on --resume, else open a new one when an executing
+    queue holds 2+ PRs. Runs before the first merge. GH-1757: --resume adopts only the batch named
+    by --batch, or one that plans a PR in this run's effective queue; any other unfinished batch
+    (an empty queue included) raises BatchRefused instead of being extended and written."""
     if not args.execute or args.teardown_only:
         return None
     origin = origin_url(primary_repo) or ""
     if args.resume:
-        batch = batch_record.find_unfinished(primary_repo, origin, args.integration_branch,
-                                             [pr["number"] for pr in ordered_prs]) \
-            or batch_record.find_unfinished(primary_repo, origin, args.integration_branch, [], need_qa=True)
-        # GH-1074: a queue of only new PRs must not orphan a batch whose QA is still pending.
+        nums = [pr["number"] for pr in ordered_prs]
+        if args.batch:
+            batch = next((r for r in batch_record.unfinished_batches(primary_repo, origin, args.integration_branch)
+                          if Path(r["path"]).stem in (args.batch, f"batch-{args.batch}")), None)
+            if batch is None:
+                raise BatchRefused(f"REFUSING to resume: no unfinished merge batch '{args.batch}' for this "
+                                   f"repository and {args.integration_branch} (GH-1757).")
+        else:
+            batch = batch_record.find_unfinished(primary_repo, origin, args.integration_branch, nums) if nums else None
+            other = None if batch else batch_record.find_unfinished(primary_repo, origin, args.integration_branch, [])
+            if other is not None:
+                where = other.get("issue_url") or other["path"]
+                raise BatchRefused(
+                    f"REFUSING to resume: unfinished merge batch {where} plans none of this run's queued PRs "
+                    f"({', '.join(f'#{n}' for n in nums) or 'queue is empty'}), so it is not this run's batch "
+                    f"(GH-1757). Pass --batch {Path(other['path']).stem} to continue it, or drop --resume.")
         if batch is not None:
             batch_record.extend(batch, ordered_prs)
             if args.landing_plan:
