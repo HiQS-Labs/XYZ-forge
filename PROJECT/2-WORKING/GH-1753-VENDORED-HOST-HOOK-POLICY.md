@@ -20,7 +20,7 @@ goal: "Let merge-cleanup and run_record.py follow a vendored host's hook policy 
 
 | What was just completed | What's next |
 |---|---|
-| Narrow `is_vendored()` exemption added to the three push guards (merge-cleanup gate probe and default-mode pre-flight, run_record checkpoint push); one regression test per surface in `test/gh436-merge-cleanup.py`; red control on the unfixed scripts recorded. | Independent review receipt, full gate via the installed hook from a disposable clone, then the ready PR. Operator decides the merge (gate surface). |
+| Narrow vendored exemption in the three push guards, keyed on the script's own install path; one regression test per surface in `test/gh436-merge-cleanup.py`; red controls recorded; gh436 244 OK; independent review (Codex) Approved in round 2. | Full gate via the installed hook from a disposable clone, then the ready PR. Operator decides the merge (gate surface). |
 
 ## Rating (2026-12-01, existing `rated` vocabulary)
 
