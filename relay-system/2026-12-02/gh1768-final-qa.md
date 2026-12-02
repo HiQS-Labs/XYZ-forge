@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -121,5 +121,35 @@ ROUND: 1 / 4
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The full Kickstart, Flywheel and queue-generator files contain live-run routes that contradict the new terminal handoff. The retained walkthrough also omits one input to its terminal decision. Reviewed the live #1768 acceptance and #1328 R9, compared all three files with GitHub's `78d3a3dec` source, and inspected the seeded evidence and roadmap entry. The findings include inherited instructions still reachable under R9. No suite ran in this worktree.
+
+- [Blocker] The handoff-only Authority block still instructs the live operator to use a landing forecast and sends conflict hubs to a batch. Apply the R9 versions of KS-11a/b to the generated Authority and to the Step 2.5 guidance for already-built records. Keep the default render byte-identical.
+  - Observed input: `TESTS-RESULTS/2026-12-02+GH-1768/queue-handoff-only.md:4-6` says landing, batches and sequences belong to the receiver, while lines 11-22 in the same block say “land only” and “conflict hubs reported by the merge-cleanup forecast route to a separate recorded batch.” The renderer strips only the two grant spans (`skills/1-hourly/kickstart/scripts/build_queue.py:75-95,102-121,664-666`). Kickstart's KS-11b explicitly bans this forecast under R9 (`skills/1-hourly/kickstart/SKILL.md:324-325`).
+  - Probe: `export PYTHONDONTWRITEBYTECODE=1; python3 -c 'from runpy import run_path; from types import SimpleNamespace; m=run_path("skills/1-hourly/kickstart/scripts/build_queue.py"); a=SimpleNamespace(as_of="2026-12-02",since_days=14,other=set(),owner="owner"); p={k:[(i,k,[])] for i,k in enumerate("ABCD",1)}; s=dict.fromkeys(("E","DECIDED","F","G","CLOSE","H"),()); print(m["handoff_only"](m["render"](a,p,s,[],[],{})))'` → exit 0. Output included “Merge nothing (#1328 R9, live repository)” and “conflict hubs reported by the merge-cleanup forecast route to a separate”, followed by “recorded batch.” The A/B/C queue rows each pointed to handoff.
+  - Affected scope: a live-repo launch or already-built run record whose lane reaches round-cap or conflict-hub handling.
+  - Falsifier: replay the seeded capture and inspect its Authority. Expect exact-head viability language and a `NOT VIABLE AT B` disposition for remaining conflicts, with no forecast or batch instruction in handoff-only mode and the original language in default mode.
+
+- [Blocker] Kickstart's Normal Completion transition still forces the pre-handback moving-base QA loop for an R9 run. Scope Transition 1 and the derived status guidance to the same Child step 5 exception. Preserve the landing QA gate for its existing landing callers and keep independent final-head review and required checks in Step 4b.
+  - Observed input: `TESTS-RESULTS/2026-12-02+GH-1768/status-final-qa-then-moved.json:10-19` shows a green QA result, zero later landings, a moved base, `handback_allowed: false`, and `rerun_required: true`. `skills/1-hourly/kickstart/SKILL.md:135-137` excludes this precise drift from the rerun trigger, but `:438-446` makes the false boolean and rerun mandatory for Normal Completion. The status guide at `:396-403` repeats the unqualified prohibition.
+  - Affected scope: an R9 run with zero landings and a green previous final-QA entry made stale solely by upstream base advancement.
+  - Falsifier: walk the retained drift-only status JSON through both Child step 5 and Transition 1. Both should advance to the Step 4b snapshot without rerunning base QA on drift alone. The same walkthrough with a red verdict or a recorded later landing should continue to respect the applicable existing QA rules.
+
+- [Blocker] Flywheel routes an already-ready live-repo PR directly to approval and landing, and its shared batch recipe independently calls for approval and execution. Route live PRs directly to Step 4b at the ready shortcut and scope the batch recipe and 10days ready-PR cross-reference to their actual owners.
+  - Observed input: for a verified ready PR from start-task, `skills/2-daily/flywheel/SKILL.md:229-232` says “go directly to step 6 for approval and landing,” and `:138-150` directs the batch owner to obtain per-PR merge approval and execute the pins. For a ready 10days PR `:213-217` gives the same landing redirect. `:280-285` expressly says the live-repo run does not take Step 6, including from the ready-PR shortcut.
+  - Affected scope: live-repo Flywheel entry with an existing ready PR, including a resumed 10days result, or a ready set presented as an approved batch.
+  - Falsifier: start the ordered flow with an already-reviewed, green, ready live-repo PR and walk through the shortcut and its adjacent batch rules. Expect a Step 4b manifest and terminal stop without a new build, merge pinning, or approval to land. An explicitly scoped controlled landing still takes Step 6.
+
+- [Should] Make the terminal check the entry branch of both resume descriptions and correct the walkthrough to exercise both terminal inputs. Preserve step numbers and direct pre-handback resumes to the existing recovery ladder.
+  - Observed input: `skills/1-hourly/kickstart/SKILL.md:882-885` requires a mirror and the actual posted comment for a read-only stop. The earlier ordered resume instructions permit applying an amendment and writing a sweep verdict (`:848-857`), followed by wake re-invocation (`:858-865`), while Transition 4 offers recovery and redispatch (`:483-507`) with no pointer to the terminal check. The recorded walkthrough `TESTS-RESULTS/2026-12-02+GH-1768/manual-check.txt:41-47` counts one mirror line and then says both checks hold, with no observed or explicitly modelled plan-issue comment. Step 4b writes the mirror before the checkpoint (`skills/1-hourly/kickstart/SKILL.md:724-729`), so that mirror alone can exist before posting.
+  - Affected scope: resume of an R9 run around handback, especially a posted manifest with a pending note or a checkpoint containing a mirror before the comment exists.
+  - Falsifier: walk two explicit records, one with the mirror and a matching posted comment and one with the mirror alone. The first should stop before any amendment write, sweep action or dispatch, even after base movement. The second should reconcile the pre-post handoff state without claiming the run is terminal. Keep the withheld draft untouched in the posted case.
+
+- [Pass] The manifest specifies V1–V6, one conflict-only pre-review refresh, disclosures, the mirror, and the terminal restrictions (`skills/1-hourly/kickstart/SKILL.md:676-737`). The source comparison at `78d3a3dec` shows only the scope banner added inside Step 6, with the numbered landing instructions preserved (`:754-827`).
+- [Pass] Saved parser evidence correctly distinguishes the normal mirror and the red control (`TESTS-RESULTS/2026-12-02+GH-1768/status-moved-base.json:9-23`, `TESTS-RESULTS/2026-12-02+GH-1768/status-red-control-merged-parked.json:9-28`; `skills/1-hourly/kickstart/scripts/kickstart_status.py:38-41,125-134`). The queue flag is opt-in and carried into replay (`skills/1-hourly/kickstart/scripts/build_queue.py:451,625-641,664-670`), and `releases.sql:1111` points the rated in-progress row to the active doc.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
