@@ -610,7 +610,7 @@ def main() -> int:
                "--prs-json", str(capture / "pr_minder.json"), "--pr-meta-json", str(capture / "pr_meta.json"),
                "--issues-json", str(capture / "issues.json")]
         for d in args.decision:
-            cmd += ["--decision", d]
+            cmd += [f"--decision={d}"]  # one argv so a value starting with "-" replays
         if dg_obj is not None:
             cmd += ["--daily-goals", str(args.daily_goals), "--daily-goals-json", str(capture / "daily_goals.json")]
         if log:

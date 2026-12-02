@@ -825,12 +825,15 @@ def _format_append_line(args: argparse.Namespace) -> str:
 def launch_blockers(text: str) -> list[str]:
     """Authority-block lines that still await the operator: `NOT YET GRANTED` or a whole-word `PENDING`."""
     out: list[str] = []
-    in_auth = False
+    in_auth = found = False
     for line in text.splitlines():
         if line.startswith("## "):
             in_auth = line.startswith("## Authority granted")
+            found = found or in_auth
         elif in_auth and ("NOT YET GRANTED" in line or re.search(r"\bPENDING\b", line)):
             out.append(line)
+    if not found:  # a missing or renamed heading must refuse, not pass (PR #1765 review)
+        out.append("(no `## Authority granted` section in the record: the grant cannot be confirmed)")
     return out
 
 

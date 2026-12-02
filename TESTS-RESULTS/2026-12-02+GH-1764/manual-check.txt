@@ -25,3 +25,10 @@ $ validate --require-launch-ready -> rc=0
 1 '- DECISION a: q? ## Queue - x PENDING\n'
 
 Independent review: Codex consult (gpt-6.2-sol, read-only clone) round 1 = FAIL: [Blocker] multiline --decision escaped Authority block (fixed: whitespace folded); [Should] replay.json dropped --decision (fixed); [Should] SKILL sentence ambiguity (reworded); [Nit] heading match scoped to "## Authority granted" (fixed). Attested relay-drive turn did not run (codex turn exited after SessionStart); the consult is the review record. Round 2 not run.
+
+== 8 round-3 (independent review of cbc994da9 = FAIL, 1 Blocking + 1 Worth doing; PR #1765 comment 7355522710)
+launch_blockers("## Queue\n- x\n") -> non-empty (missing/renamed "## Authority granted" heading now refuses; was exit 0)
+launch_blockers("## Authority granted\n- Status: NOT YET GRANTED") -> non-empty; "...DECISION d: q PENDING" -> non-empty
+launch_blockers granted record (status GRANTED, decision answered, PENDING only in a later section) -> []
+build_queue replay: --decision saved as one argv `--decision=<value>` (a value starting with "-" now replays)
+suites on this head: test/gh436-merge-cleanup.py OK; test/gh280-jog-marathon-adapter.sh 270 pass, 0 fail
