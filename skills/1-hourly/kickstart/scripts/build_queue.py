@@ -98,13 +98,18 @@ AUTHORITY = """## Authority granted (one grant, covers the whole run)
 - Status: NOT YET GRANTED. The parent records the operator's grant here before dispatch."""
 
 # --handoff-only (#1328 R9, #1768): a Flywheel run on a live repository merges nothing. Each pair
-# rewrites the rendered text; the two Authority pairs must match or the render fails closed.
+# rewrites the rendered text; the five Authority pairs must match or the render fails closed.
 HANDOFF_ONLY = [
     (re.compile(r"^- Merge PRs authored by .*?(?=^- Close issues)", re.M | re.S),
      "- Merge nothing (#1328 R9, live repository): deliver viable PRs plus the handoff manifest\n"
      "  (Kickstart section 6, Step 4b), then stop; posting the handback is terminal. Landing,\n"
      "  batches and merge sequences belong to the receiving side.\n"),
     (re.compile(r"^- Flywheel per-PR approval: .*?(?=^- Out of scope)", re.M | re.S), ""),
+    (re.compile(r"Round cap \(KS-11a\): land only with"), "Round cap (KS-11a): report VIABLE (Step 4b, V4) only with"),
+    (re.compile(r"^  - Conflict hubs \(KS-11b\): .*?(?=^  - Operator decisions)", re.M | re.S),
+     "  - Conflicts (KS-11b, R9): no forecast and no batch; a PR still DIRTY or CONFLICTING after its one\n"
+     "    refresh is reported NOT VIABLE AT B (Step 4b, V2).\n"),
+    (re.compile(r"A PR landed with accepted"), "A PR handed off with accepted"),
     (re.compile(r"CLEAN\. Wait for review, then merge\."), "CLEAN. Wait for review, then hand off (Step 4b)."),
     (re.compile(r"CONFLICTING or failing\. Merge development in, gate, merge\."),
      "CONFLICTING or failing. Fix, or merge development in once if DIRTY/CONFLICTING (R9), gate, review, hand off."),
@@ -116,7 +121,7 @@ HANDOFF_ONLY = [
 def handoff_only(text: str) -> str:
     for i, (pat, repl) in enumerate(HANDOFF_ONLY):
         text, hits = pat.subn(repl, text)
-        if i < 2 and hits != 1:
+        if i < 5 and hits != 1:
             sys.exit("build_queue: --handoff-only could not strike the merge grant; the Authority text changed")
     return text
 

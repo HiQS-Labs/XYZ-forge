@@ -400,7 +400,8 @@ writes refs, `FETCH_HEAD`, objects, or locks):
   (`rerun_required`, `handback_allowed`, `latest_landing_sha`, `target_head`, `recommended_action`).
   Handback is allowed ONLY when `handback_allowed == true` (`fresh`, or `missing` with 0 landings);
   `stale` or `missing` with landings requires autonomous child re-run before handback, and `unknown`
-  requires verifying the live remote head.
+  requires verifying the live remote head. Under #1328 R9 a drift-only `stale` with zero landings by the run
+  follows the Child step 5 exception instead (section 1).
 - **Verbatim stop reason (KS-05 seam):** quotes exclusive `--receipt` / `--run-log` diagnostics, or a
   shared `<harness-root>/.relay-scratch/escalation-reason` ONLY when its own self-contained payload
   carries both matching `--invocation-id` and `reason` (mtime-only and sidecar-only attribution are
@@ -443,7 +444,9 @@ Every state transition leaves durable, verifiable evidence.
   landings). If `final_qa.rerun_required == true`, the child autonomously re-runs final QA,
   re-verifies `origin/development` after QA completes, and re-checks before handback; on a red
   re-run or unverified remote head (`unknown`), the child holds Normal Completion and hands back
-  with failure/hold evidence.
+  with failure/hold evidence. Under #1328 R9 the Child step 5 exception applies: a `stale` caused only by
+  `origin/development` drift, with a green final-QA line and zero landings by this run, does not block Normal
+  Completion; the run proceeds to the section 6, Step 4b handoff (a red verdict or a recorded landing still does).
 - **Evidence:** PR URLs, commit SHAs, passing gate logs, canonical `GATE: final-QA` matching the
   final verified `origin/development` head (when landings occurred), and independent review verdicts.
 - **Action:** Child returns completion event with summary. Parent inspects results, records
@@ -481,7 +484,8 @@ Every state transition leaves durable, verifiable evidence.
   assesses the boundary and engages the operator if required.
 
 ### Transition 4: Interruption & Session Recovery
-When a parent session drops, disconnects, or is reinvoked to recover an in-flight run:
+When a parent session drops, disconnects, or is reinvoked to recover an in-flight run (under #1328 R9, first
+apply the section 6, step 8.6 terminal check; a posted handback ends recovery there):
 
 1. **Concrete Evidence Identification:** Returning parent re-reads existing records to identify:
    - Child session / thread ID.
@@ -636,8 +640,9 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    decision, use `--needs-operator`, `--other-session`, or an `--owner` comment that starts
    `Operator decision` (BQ:171). Do not edit the queue by hand.
 5. **Live-repo runs under #1328 R9: no merge grant, no merge verbs.** Add `--handoff-only` to the step 2
-   command. It strikes the merge grant and the Flywheel per-PR approval line from the Authority block and words
-   each own-PR queue line as a handoff (Step 4b). A record already built without it gets those lines struck
+   command. It strikes the merge grant and the Flywheel per-PR approval line from the Authority block, restates
+   KS-11a/b in their R9 form (report `VIABLE`; no forecast or batch, a still-conflicting PR is `NOT VIABLE AT B`)
+   and words each own-PR queue line as a handoff (Step 4b). A record already built without it gets those lines struck
    before the grant is recorded; that is the one allowed hand edit. The operator's grant then names no merge class.
 
 ### Step 3. Admit rows, hold rows last, and publish the admission before any wake
@@ -845,6 +850,8 @@ or finishes a matching active reservation when the clone's current head is alrea
 
 ### Step 8. Resume under the original deadline
 
+Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when it finds no posted handback.
+
 1. **One replacement observer, never two.** Re-read the run record, then prove the previous child, builders, locks and sessions
    are stopped before any redispatch (Transition 4 in section 4; `kickstart_status.py --record <run record> --json`, `--skip-prs`
    for a read-only snapshot: `skills/1-hourly/kickstart/scripts/kickstart_status.py:979-998`). Unknown or live ownership holds.
@@ -881,8 +888,10 @@ or finishes a matching active reservation when the clone's current head is alrea
 5. **A killed landing** follows the Killed-Landing Self-Recovery Protocol (KS-08, section 4); never retry an unknown outcome.
 6. **After the handback is posted (#1328 R9), a resume only re-reads.** Before any dispatch, run `check-amendments` and
    `kickstart_status.py --record <run record> --skip-prs`, and check the terminal state: the record carries the Step 4b
-   `BASELINE: handoff` line and the handback comment is on the plan issue. When both hold, stop: no dispatch, refresh,
-   merge-up or re-approval request, however far the base has moved (Step 4b, terminal rule).
+   `BASELINE: handoff` line and the handback comment is on the plan issue. When both hold, stop: no amendment write,
+   sweep action, dispatch, refresh, merge-up or re-approval request, however far the base has moved (Step 4b,
+   terminal rule). A mirror without the posted comment is not terminal (Step 4b writes the mirror before the
+   checkpoint): re-read the rows live, post the handback per Step 4b, then stop.
 
 ### Known limitations (do not rely on them; each has an avoidance)
 
