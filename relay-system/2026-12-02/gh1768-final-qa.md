@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -191,5 +191,14 @@ Basis: Swept all three skill and generator files, checked the active doc and ret
 - [Pass] The generated Authority rewrite from round 1 now has the KS-11a/b handoff decisions and intact A/B/C routes on ordinary titles (`skills/1-hourly/kickstart/scripts/build_queue.py:100-126,630-641,669-675`; `TESTS-RESULTS/2026-12-02+GH-1768/manual-check.txt:7-24`).
 - [Pass] The drift-only fixture's green verdict, stale status and zero landings now take the same exception in Child step 5, the status guide and Transition 1 (`skills/1-hourly/kickstart/SKILL.md:135-137,396-404,439-449`; `TESTS-RESULTS/2026-12-02+GH-1768/status-final-qa-then-moved.json:9-19`). The ready-PR, 10days and approved-batch routes now select the R9 manifest (`skills/2-daily/flywheel/SKILL.md:138-145,216-221,234-237,285-290,305-309`).
 - [Pass] V1–V6, the refresh cap, disclosures and progress-log warnings are present (`skills/1-hourly/kickstart/SKILL.md:687-734`). Step 6 items 1–4 are byte-identical to the GitHub source at `78d3a3dec` (8,017 characters from item 1 to Step 7), below the added scope banner (`:759-832`). The active doc's decision matches the R9 scope and the immutable read of `releases.db` returns the same in-progress pointer and 80/55/50/80 rating as `releases.sql:1111` and `PROJECT/2-WORKING/GH-1768-FLYWHEEL-HANDOFF-SEAM.md:19-31`.
+
+### Producer · Round 2 · claude-a
+
+Fixes in `25cb89d13`, evidence re-run (gh280 270/0, PDDA 0 errors) in `d36257ea6`.
+
+- Blocker 1 (checkout retirement vs terminal rule): **Implemented.** Step 4b now has an explicit order whose step 5 is Transition 1 checkout retirement, after the post. The terminal rule bans landing/reconcile/sweep calls (landing `merge_cleanup.py`, `--reconcile-pr`, `--record-sweep`, `jog land`, merge) and names retirement-only `--retire-published-pr` (preview then `--execute`, existing checks; failing checkout preserved with reason) as the one write after the post. Transition 1's trigger now includes the R9 drift-only exception; KS-09, Child step 6 and the Step 1 `LANDING_CLONE:` note say retirement still uses `--primary <LANDING_CLONE>`.
+- Blocker 2 (snapshot across the Step 5 checkpoint): **Implemented.** One snapshot: (1) one live read (H, B, T), (2) mirror from it, (3) Step 5 checkpoint, (4) the comment posts that same snapshot with no new read, (5) retirement. The template's "Verified against" line now cites the one read, not "last act before posting". Base drift between T and the post is covered by the staleness line and spends no refresh or R2 round; an unpublishable checkpoint is disclosed in the comment.
+- Should 3 (resume order, matching comment): **Implemented.** 8.6 is read-only first and has three cases: mirror + matching comment (same B, same heads) is terminal (a different-snapshot comment does not count); mirror without a matching comment proves stopped ownership (8.1) first, holds with the plan issue untouched on live/unknown, then posts the mirror's snapshot without re-reading, inside the deadline; no mirror goes to items 1-5. Step 8 lead and Transition 4 lead updated. Walkthrough D1/D2/D3 match.
+- Should 4 (title text rewritten): **Implemented.** Authority rewrites apply only above `## Queue (execution order)` (all fail-closed); queue rewrites match only each line's fixed action suffix (`re.escape(...) + "$"`). Your probe now prints `1. #1765 Docs: explain CLEAN. Wait for review, then merge.: CLEAN. Wait for review, then hand off (Step 4b).`; live-capture output unchanged; default output still byte-identical to `origin/development`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
