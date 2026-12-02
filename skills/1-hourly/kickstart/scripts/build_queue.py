@@ -368,7 +368,9 @@ def render(args, prb, issb, needs, skipped, folded_map) -> str:
     out = [f"<!-- build_queue.py (GH-1527) as of {args.as_of}; window {args.since_days} days{dg_note}; "
            f"inputs: pr_minder.py --json, gh pr list, gh issue list -->", ""]
     other = f" ({fmt(args.other)})" if args.other else ""
-    out += [AUTHORITY.format(owner=args.owner, other=other), "", "## Queue (execution order)"]
+    out += [AUTHORITY.format(owner=args.owner, other=other)]
+    out += [f"- DECISION {d} PENDING" for d in args.decision]
+    out += ["", "## Queue (execution order)"]
     lines = []
 
     def with_issues(n, closes):
@@ -411,6 +413,8 @@ def render(args, prb, issb, needs, skipped, folded_map) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--repo-root", default=".")
+    ap.add_argument("--decision", action="append", default=[], metavar='"ID: QUESTION"',
+                help="pre-launch decision; adds one `DECISION <id>: <question> PENDING` Authority line (repeatable)")
     ap.add_argument("--out", help="write here instead of stdout")
     ap.add_argument("--owner", help="GitHub login whose PRs the run may merge (default: gh's current user)")
     ap.add_argument("--other-session", default="", help="PR/issue numbers owned by another session (comma list)")
@@ -428,6 +432,7 @@ def main() -> int:
     args = ap.parse_args()
     root = Path(args.repo_root).resolve()
     args.other, args.decide = numbers(args.other_session), numbers(args.needs_operator)
+    args.decision = [" ".join(d.split()) for d in args.decision]
     cutoff = (dt.date.fromisoformat(args.as_of) - dt.timedelta(days=args.since_days)).isoformat()
     offline_replay = bool(args.prs_json or args.pr_meta_json or args.issues_json or args.daily_goals_json)
     if args.save_inputs:
@@ -604,6 +609,8 @@ def main() -> int:
                "--other-session", args.other_session, "--needs-operator", args.needs_operator,
                "--prs-json", str(capture / "pr_minder.json"), "--pr-meta-json", str(capture / "pr_meta.json"),
                "--issues-json", str(capture / "issues.json")]
+        for d in args.decision:
+            cmd += [f"--decision={d}"]  # one argv so a value starting with "-" replays
         if dg_obj is not None:
             cmd += ["--daily-goals", str(args.daily_goals), "--daily-goals-json", str(capture / "daily_goals.json")]
         if log:
