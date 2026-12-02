@@ -1,5 +1,5 @@
 GH-1768 manual check: launch-and-resume walkthrough under #1328 R9
-Tested commit: ba2cf0a66 (skills + build_queue.py), base origin/development 78d3a3dec. macOS darwin.
+Tested commits: ba2cf0a66 (first build), 872168e96 (after round-1 review fixes; sections A, C, D re-checked), base origin/development 78d3a3dec. macOS darwin.
 Disposable full clone ~/marathon-clones/xyz-forge-gh1768-handoff. No suite pins these Kickstart steps (GH-831).
 Fixture: a scratch run record built exactly as section 6 step 2 says (v1 headers + build_queue.py output),
 with a "## Progress log" section; fake PR numbers #9001-#9003 and fake SHAs. Nothing remote was written.
@@ -9,15 +9,19 @@ A. Launch: build the queue with --handoff-only (section 6, step 2.5)
   - live --handoff-only output == replay --handoff-only output (cmp exit 0).
   - replay default output == output of build_queue.py from origin/development on the same capture
     (cmp exit 0): default behaviour unchanged.
-  - queue-diff.txt: exactly three changes. The merge grant becomes "Merge nothing (#1328 R9 ...)", the
-    Flywheel per-PR approval line is gone, and the own-PR queue lines read "hand off" (#1765, #1767 CLEAN;
-    #1748 CONFLICTING: "Fix, or merge development in once if DIRTY/CONFLICTING (R9), gate, review, hand off.").
+  - queue-diff.txt: the merge grant becomes "Merge nothing (#1328 R9 ...)", the Flywheel per-PR approval line
+    is gone, KS-11a reads "report VIABLE (Step 4b, V4) only with", KS-11b reads "Conflicts (KS-11b, R9): no
+    forecast and no batch; ... NOT VIABLE AT B", "A PR landed with" reads "A PR handed off with", and the
+    own-PR queue lines read "hand off" (#1765, #1767 CLEAN; #1748 CONFLICTING: "Fix, or merge development in
+    once if DIRTY/CONFLICTING (R9), gate, review, hand off."). The Authority block (lines 3-30) has no
+    remaining land/forecast instruction (round-1 review finding 1; re-checked after the fix).
   - replay command in replay.json ends with --handoff-only, so an offline replay reproduces the run.
   Red controls:
   - build_queue.py from origin/development rejects the flag: "error: unrecognized arguments: --handoff-only" (rc 2).
   - mutated copy ("- Merge PRs authored by" -> "- Land PRs authored by"): --handoff-only exits 1 with
     "build_queue: --handoff-only could not strike the merge grant; the Authority text changed", 0 bytes of output.
-    The flag fails closed instead of emitting a record that still grants merges.
+    The flag fails closed instead of emitting a record that still grants merges. The same holds for the KS-11a
+    and KS-11b spans: rewording either in a scratch copy exits 1 with the same message.
 
 B. Handback: Step 4b mirror line
   run_record.py validate --require-landing-clone -> OK v1, rc 0.
@@ -35,20 +39,29 @@ B. Handback: Step 4b mirror line
 C. Moved base before handback (Child step 5 scoping)
   Record with GATE: final-QA 78d3a3dec111... green, then development head dddd... ->
   status-final-qa-then-moved.json: status=stale, rerun-final-qa, reason "development head ... differs from final-QA head".
-  The tool alone would send the child after the moving base. The new Child step 5 sentence makes a drift-only
-  stale with zero landings by this run not a re-run trigger under R9; Step 4b records B instead.
+  The tool alone would send the child after the moving base. Under R9 the Child step 5 sentence, the matching
+  Transition 1 sentence and the derived-status note all make a drift-only stale (green QA, zero landings by this
+  run) not a re-run trigger and not a Normal Completion blocker; the run proceeds to Step 4b, which records B.
+  A red final-QA verdict or a recorded landing still follows the existing KS-13 rules (unchanged text).
 
 D. Resume after the handback (Step 8.6): zero dispatches, withheld draft untouched
   Resume reads run in order: check-amendments (rc 0) and kickstart_status.py --skip-prs with a further-moved head
   eeee... (rc 0). sha256 of the run record before and after both reads: 71d7cb60d878934f == 71d7cb60d878934f;
-  the pinned LANDING_CLONE directory stays empty. Terminal state check: exactly one "BASELINE: handoff" line.
-  Walkthrough of the instructions a resuming owner follows from here:
-  - Step 8.6: both terminal checks hold -> stop. No step 8.3 wake re-invocation, so `jog run` is never called:
-    zero dispatches, however far the base moved.
+  the pinned LANDING_CLONE directory stays empty. Terminal state check, input 1: exactly one "BASELINE: handoff"
+  line. Input 2 (the posted handback comment on the plan issue) is modelled, not observed: the fixture has no
+  plan issue, so both cases are walked.
+  Case D1, mirror + posted comment (the posted case):
+  - Step 8 lead sentence and Transition 4 lead: the step 8.6 check runs first.
+  - Step 8.6: both terminal inputs hold -> stop before any amendment write, sweep action or dispatch. No step 8.3
+    wake re-invocation, so `jog run` is never called: zero dispatches, however far the base moved.
+  Case D2, mirror alone (checkpoint published before the comment was posted):
+  - Step 8.6: not terminal. Re-read the rows live, post the handback per Step 4b, then stop. Still no landing,
+    merge-up of a handed-off branch or re-approval request; the one-refresh rule applies only before the read.
+  In both cases:
   - Step 4b terminal rule: no merge-up, rebase, update-branch or push to any handed-off branch, including the
     WITHHELD draft #9003; no re-approval request; base movement spends no R2 round.
   - Step 6 banner: the landing steps (6.1-6.4) are reference for the receiving side; the run does not execute them.
-  - Flywheel step 6: a live-repo run does not take it, including from step 1's ready-PR shortcut.
+  - Flywheel step 6: a live-repo run does not take it; the step 1 ready-PR shortcut, the 10days handoff line and the "approved batch" paragraph all route a live-repo run to the handoff manifest.
   - The --handoff-only Authority block grants no merge class, so no later step has merge authority to use.
   This is instruction-level evidence, not a live unattended run (Kickstart section 5, item 5).
 

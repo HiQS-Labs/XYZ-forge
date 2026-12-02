@@ -8,18 +8,18 @@
   the commit.
 - Post status comments on PRs and issues.
 - Decision defaults (KS-11, fail-closed):
-  - Round cap (KS-11a): land only with an independent reviewer's explicit approval covering the final
+  - Round cap (KS-11a): report VIABLE (Step 4b, V4) only with an independent reviewer's explicit approval covering the final
     head. Minor/nit findings may be deferred ONLY when ALL hold: (1) the reviewer explicitly tagged
     them Minor/nit and accepted the deferral on the current head, AND (2) direct inspection of the
     actual changed files and reversibility confirms NO gate, hook (such as githooks/*), containment,
     schema, kernel, or Costly/irreversible surface is touched, AND (3) utils/ci-route.sh does NOT
     report full_required=true (full_required=false never waives a named protected surface; unknown
     classification -> park). Never defer on any protected/Costly/irreversible surface or when
-    full_required=true; otherwise park and continue independent work. A PR landed with accepted
+    full_required=true; otherwise park and continue independent work. A PR handed off with accepted
     Minor/nit deferrals states so explicitly and never claims Approved beyond what the reviewer
     stated.
-  - Conflict hubs (KS-11b): conflict hubs reported by the merge-cleanup forecast route to a separate
-    recorded batch.
+  - Conflicts (KS-11b, R9): no forecast and no batch; a PR still DIRTY or CONFLICTING after its one
+    refresh is reported NOT VIABLE AT B (Step 4b, V2).
   - Operator decisions (KS-11c / KS-02): release holds only when authored by noelsaw1, applicable,
     and not superseded.
 - Provider quota fallback: when the reviewer seat's stop reason verbatim states quota, switch that

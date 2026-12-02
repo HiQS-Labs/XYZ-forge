@@ -10,6 +10,20 @@
 > - Merge nothing (#1328 R9, live repository): deliver viable PRs plus the handoff manifest
 >   (Kickstart section 6, Step 4b), then stop; posting the handback is terminal. Landing,
 >   batches and merge sequences belong to the receiving side.
+15c11
+<   - Round cap (KS-11a): land only with an independent reviewer's explicit approval covering the final
+---
+>   - Round cap (KS-11a): report VIABLE (Step 4b, V4) only with an independent reviewer's explicit approval covering the final
+22c18
+<     full_required=true; otherwise park and continue independent work. A PR landed with accepted
+---
+>     full_required=true; otherwise park and continue independent work. A PR handed off with accepted
+25,26c21,22
+<   - Conflict hubs (KS-11b): conflict hubs reported by the merge-cleanup forecast route to a separate
+<     recorded batch.
+---
+>   - Conflicts (KS-11b, R9): no forecast and no batch; a PR still DIRTY or CONFLICTING after its one
+>     refresh is reported NOT VIABLE AT B (Step 4b, V2).
 32,34d27
 < - Flywheel per-PR approval: once granted below, this launch grant satisfies Flywheel's per-PR merge
 <   approval step (skills/2-daily/flywheel/SKILL.md:109-120) for noelsaw1 PRs within these bounds;
