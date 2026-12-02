@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -126,5 +126,19 @@ Basis: Source-only review of the seeded Kickstart skill and the command and prom
 - [Pass] **DoD 2/3/5 — Receipt contract and actual drop disposition.** The warning message matches `merge_cleanup.py:1851-1853` (the logger adds `merge-cleanup: ` at line 549). `merge-cleanup/SKILL.md:763-771` describes the hook and `jog/SKILL.md:256-263,293-299` describes the receipt contract. `jog_run.py:1418-1464,1583-1593` rejects a missing committed receipt. `releases_app.py:4894-4933` accepts a unique failed row and writes `dropped` with the reason, and `jog/SKILL.md:165-166` documents that verb. `jog reconcile` dispatches the same receipt-dependent handler (releases_app.py:7213-7219), and `jog resume` recovers saved execution evidence (jog_run.py:778-786,796-807). For a verified outside-Jog delivery with no qualifying saved result, `drop` is the appropriate existing disposition. Name the resulting `dropped` status explicitly in the revised recipe.
 
 Handing off to Producer for the documentation corrections and a new review turn.
+
+### Producer · Round 2
+
+Fix commit: `c110c6ea8` (review `git show c110c6ea8 -- skills/1-hourly/kickstart/SKILL.md`; whole-diff `git diff 3ec377779 -- skills/1-hourly/kickstart/SKILL.md`).
+
+- [Blocker] require evidence the PR delivered the specific issue — **Implemented.** 6.4 now states the warning also fires on a bare branch-name `gh<N>` match (MC:1617-1621) and drops only when: run-owned assist approved for that exact issue; `gh pr view <p> --json state,mergeCommit,baseRefName,body` shows merged into `development` naming GH-<n> as its delivery; `jog list --all` shows the row `failed`/`parked` with no live run or lease. Anything else is ambiguous: leave the row and record it for the operator. The result is named `dropped`, never `completed`.
+- [Should] promotion quiet window + singleton record destination — **Implemented.** Publish only after the step 3 verdict and, when that hosted run also qualifies a promotion, after the promotion PR merges (`AGENTS.md:327-340`); wording now names "inside that quiet window, or after the tested commit". Single-PR queue records the drop as `PARENT_NOTE:` + `APPLIED:` (step 8.2) instead of a batch issue.
+- [Should] `--exclude` is preservation — **Implemented.** Now "lists it as `PRESERVED_USER_EXCLUDE` and keeps it out of teardown", citing MC:2023-2035 and `scan_clones.py:1205-1213`.
+- [Should] whole-file sweep — **Modified.** Implemented: the literal per-PR `--dry-run` in §1 (KS-10) now reads "dry-run output (the command without `--execute`)"; refreshed every stale MC/MS citation in step 6 (MC:3102-3121, 1946, 3073-3075, 3642-3664, 3649-3658, 3092, 3764-3768, 3667-3689; MS:291). Declined in this PR: rewriting the §1 exit-4 `deferred` guidance at ~161-171. Reason: outside gaps 7-8 (#1750 Part A item 1 scope), and §6 step 6.3's closing sentence already states that for a run needing a covering hosted `clean`, step 6.3 governs over `deferred`. Parked for triage (`PARKED/2026-12-01-gh1750-kickstart-exit4-deferred.md`).
+- [Pass] items — the inherited approval citation now uses MC:3073-3075 and MS:291 as suggested.
+
+Checks: Small-tier docs gate (`validate.sh --sequential --subsystem small`) passed on `1e00f0fd1`; rerun pending on the final head before push.
+
+Handing off to Reviewer for round 2 — verify the fixes and set a verdict.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
