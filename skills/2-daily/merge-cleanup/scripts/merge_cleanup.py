@@ -3249,6 +3249,10 @@ def main():
                         args.landing_plan = lp.get("decision")
                         args.landing_reason = lp.get("reason") or ""
                         log(f"Resumed merge batch has recorded landing plan: {args.landing_plan} ({args.landing_reason})")
+            if args.batch and args.landing_plan == "group":  # GH-1757: a group plan never adopts by id
+                log_err("REFUSING to execute: --batch cannot be combined with a group landing plan "
+                        "(restored from the resumed batch); a group plan always opens its own batch.")
+                return 2
 
             pr_list_str = ", ".join("#%s" % p["number"] for p in early_ordered)
             valid_plan = bool(args.landing_plan in ("direct", "group") and args.landing_reason and args.landing_reason.strip())

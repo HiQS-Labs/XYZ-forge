@@ -886,6 +886,26 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         with self.assertRaises(merge_cleanup.BatchRefused):
             merge_cleanup.select_batch(Path(self.primary), args, [])
 
+    def test_batch_is_refused_with_a_restored_group_plan(self):
+        # GH-1757 review r2: a group plan restored on --resume must not silently ignore --batch.
+        import batch_record
+        rec_dir = batch_record._dir(Path(self.primary), "")
+        rec_dir.mkdir(parents=True, exist_ok=True)
+        rows = [{"pos": i + 1, "pr": n, "title": "t", "files": ["z"], "hard": [], "soft": {}} for i, n in enumerate((7, 8, 9))]
+        batch_record.save({"schema": 1, "repo": "", "integration": "development", "created": "t", "issue": None,
+                           "issue_url": "", "issue_error": "", "planned": rows,
+                           "landing_plan": {"decision": "group", "reason": "r", "prs": [7, 8, 9]},
+                           "outcomes": {str(n): {"status": "unattempted"} for n in (7, 8, 9)},
+                           "landed_order": [], "sweep_inputs": {}, "verdict": None,
+                           "path": str(rec_dir / "batch-20261018T000000Z-7.json")})
+        prs = [{"number": n, "baseRefName": "development", "title": "t", "files": [], "body": ""} for n in (7, 8, 9)]
+        with mock.patch.object(batch_record, "new") as new:
+            rc, _, merged, _, _ = self._drive_phase5(
+                ["--primary", str(self.primary), "--execute", "--resume", "--batch", "batch-20261018T000000Z-7"], prs=prs)
+        self.assertEqual(rc, 2)
+        new.assert_not_called()
+        merged.assert_not_called()
+
     def test_batch_is_refused_where_it_would_be_ignored(self):
         # GH-1757 review r1: --batch outside the --resume landing path is a usage error, not a no-op.
         for extra in ([], ["--resume", "--record-sweep", "v.txt"], ["--resume", "--reconcile-pr", "7"],
