@@ -886,6 +886,18 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         with self.assertRaises(merge_cleanup.BatchRefused):
             merge_cleanup.select_batch(Path(self.primary), args, [])
 
+    def test_batch_is_refused_where_it_would_be_ignored(self):
+        # GH-1757 review r1: --batch outside the --resume landing path is a usage error, not a no-op.
+        for extra in ([], ["--resume", "--record-sweep", "v.txt"], ["--resume", "--reconcile-pr", "7"],
+                      ["--resume", "--landing-plan", "group", "--landing-reason", "r"]):
+            with mock.patch.object(sys, "argv", ["merge_cleanup.py", "--primary", str(self.primary),
+                                                 "--execute", "--batch", "x"] + extra), \
+                 mock.patch.object(merge_cleanup, "record_sweep") as rec, \
+                 self.assertRaises(SystemExit) as cm:
+                merge_cleanup.main()
+            self.assertEqual(cm.exception.code, 2, extra)
+            rec.assert_not_called()
+
     def test_no_auto_sweep_flag_defers_and_exits_4(self):
         # GH-1383: --no-auto-sweep skips auto-execution and preserves exit 4
         batch = self._seed_qa_pending_batch()
