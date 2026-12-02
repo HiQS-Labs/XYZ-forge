@@ -1,5 +1,5 @@
 GH-1768 manual check: launch-and-resume walkthrough under #1328 R9
-Tested commits: ba2cf0a66 (first build), 872168e96 (after round-1 review fixes; sections A, C, D re-checked), base origin/development 78d3a3dec. macOS darwin.
+Tested commits: ba2cf0a66 (first build), 872168e96 (round-1 fixes), 25cb89d13 (round-2 fixes; A and D re-checked, suites re-run), base origin/development 78d3a3dec. macOS darwin.
 Disposable full clone ~/marathon-clones/xyz-forge-gh1768-handoff. No suite pins these Kickstart steps (GH-831).
 Fixture: a scratch run record built exactly as section 6 step 2 says (v1 headers + build_queue.py output),
 with a "## Progress log" section; fake PR numbers #9001-#9003 and fake SHAs. Nothing remote was written.
@@ -21,7 +21,12 @@ A. Launch: build the queue with --handoff-only (section 6, step 2.5)
   - mutated copy ("- Merge PRs authored by" -> "- Land PRs authored by"): --handoff-only exits 1 with
     "build_queue: --handoff-only could not strike the merge grant; the Authority text changed", 0 bytes of output.
     The flag fails closed instead of emitting a record that still grants merges. The same holds for the KS-11a
-    and KS-11b spans: rewording either in a scratch copy exits 1 with the same message.
+    and KS-11b spans: rewording either in a scratch copy exits 1 with the same message (re-checked at 25cb89d13).
+  - Titles are not rewritten (round-2 review finding 4, probe re-run at 25cb89d13): a CLEAN PR titled
+    "Docs: explain CLEAN. Wait for review, then merge." renders
+    "1. #1765 Docs: explain CLEAN. Wait for review, then merge.: CLEAN. Wait for review, then hand off (Step 4b)."
+    Authority rewrites apply only above "## Queue"; queue rewrites match only each line's fixed action suffix.
+    The live-capture handoff output is byte-identical to the 872168e96 output.
 
 B. Handback: Step 4b mirror line
   run_record.py validate --require-landing-clone -> OK v1, rc 0.
@@ -50,14 +55,24 @@ D. Resume after the handback (Step 8.6): zero dispatches, withheld draft untouch
   the pinned LANDING_CLONE directory stays empty. Terminal state check, input 1: exactly one "BASELINE: handoff"
   line. Input 2 (the posted handback comment on the plan issue) is modelled, not observed: the fixture has no
   plan issue, so both cases are walked.
-  Case D1, mirror + posted comment (the posted case):
-  - Step 8 lead sentence and Transition 4 lead: the step 8.6 check runs first.
-  - Step 8.6: both terminal inputs hold -> stop before any amendment write, sweep action or dispatch. No step 8.3
-    wake re-invocation, so `jog run` is never called: zero dispatches, however far the base moved.
-  Case D2, mirror alone (checkpoint published before the comment was posted):
-  - Step 8.6: not terminal. Re-read the rows live, post the handback per Step 4b, then stop. Still no landing,
-    merge-up of a handed-off branch or re-approval request; the one-refresh rule applies only before the read.
-  In both cases:
+  Step 4b order (after round-2 review): one live read (H, B=78d3a3dec111..., T) -> mirror from that read ->
+  Step 5 checkpoint -> comment posts the same snapshot, no new read -> Transition 1 retirement-only closeout.
+  With the fixture's later base dddd... at post time, the comment and the published mirror both carry B=78d3a3dec111...;
+  the staleness line covers the move, and it spends no refresh and no R2 round.
+  Case D1, mirror + matching comment (same B, same heads):
+  - Step 8 lead sentence and Transition 4 lead: the read-only step 8.6 check runs first.
+  - Step 8.6: terminal -> stop before any amendment write, sweep action or dispatch. No step 8.3 wake
+    re-invocation, so `jog run` is never called: zero dispatches, however far the base moved. A comment naming a
+    different base or heads does not satisfy D1 and falls to D2.
+  Case D2, mirror without a matching comment (checkpoint published before the post):
+  - Step 8.6: not terminal. Step 8.1 stopped-ownership proof first; a live or unknown previous child holds with the
+    plan issue untouched. With ownership proved stopped, post the comment from the mirror's snapshot (B=78d3a3dec111...,
+    no re-read, so mirror and comment agree), inside the original deadline, then stop; past it, hold with the gap
+    recorded. Still no landing, merge-up of a handed-off branch or re-approval request.
+  Case D3, no mirror: the run never reached its handback; items 8.1-8.5 apply as before.
+  Closeout: the only write after the post is Transition 1 retirement through `--retire-published-pr` (preview, then
+  `--execute`, existing checks); it touches no PR branch.
+  In all handed-off cases:
   - Step 4b terminal rule: no merge-up, rebase, update-branch or push to any handed-off branch, including the
     WITHHELD draft #9003; no re-approval request; base movement spends no R2 round.
   - Step 6 banner: the landing steps (6.1-6.4) are reference for the receiving side; the run does not execute them.
@@ -66,5 +81,5 @@ D. Resume after the handback (Step 8.6): zero dispatches, withheld draft untouch
   This is instruction-level evidence, not a live unattended run (Kickstart section 5, item 5).
 
 E. Existing coverage
-  bash test/gh280-jog-marathon-adapter.sh (copies build_queue.py into its fixture): 270 pass, 0 fail, rc 0.
-  utils/pdda/pdda.sh run: no errors, 75 warnings, none in the changed files.
+  bash test/gh280-jog-marathon-adapter.sh (copies build_queue.py into its fixture): 270 pass, 0 fail, rc 0 (ba2cf0a66 and 25cb89d13).
+  utils/pdda/pdda.sh run at 25cb89d13: no errors, 72 warnings, none in the changed files.
