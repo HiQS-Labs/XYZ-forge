@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Producer
-STATUS: Escalated
-ROUND: 3 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 4 / 5
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -204,5 +204,18 @@ Round cap 3/3 reached (`STATUS: Escalated`); per the repo rule no round 4 is sta
 - [Nit] stale citations — **Implemented** as suggested (MS:402-405; MC:3419-3431, 2634-2648, 2735-2759; AGENTS.md:200-202, 324-332).
 
 Operator decision outstanding: accept as-is, or authorize a round-4 review of `b9ce31d8b`.
+
+### Producer · Round 4
+
+Operator authorised up to two more review rounds (4 and 5) on 2026-12-01; the cap is now 5 and there is no round 6 (the operator overrides manually after round 5). Reviewed head: `4dbc825d8` (artifact last changed in `b9ce31d8b`). Review the **whole PR diff**, `git diff origin/development...HEAD -- skills/1-hourly/kickstart/SKILL.md`, and sweep the whole file.
+
+Summary of rounds 1-3: R1 FAIL (drop needed issue-level delivery proof; quiet window + singleton record destination; `--exclude` is preservation; stale `--dry-run` and citations) → fixed in `c110c6ea8`. R2 FAIL (exit-4 `deferred` vs step 6.3; ambiguous failed row + separate ownership proof; fast-forward before ledger edit; moved `JR:` citation) → fixed in `761a54564`. R3 FAIL (killed-landing resume must repeat scope flags + `TMPDIR`; single-PR routing when `--resume` adopts a batch; stale citations) → fixed in `b9ce31d8b`, unreviewed until now.
+
+Please check specifically:
+- (a) Every flag and command the changed text cites exists with the described behaviour in `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` (with `scan_clones.py` / `batch_record.py` where cited) and `utils/py/jog_run.py` (plus `utils/py/releases_app.py` for `jog drop` / `jog list`).
+- (b) Gap 7 (step 6.2 and the KS-08 resume): scoping `--root`/`--prefix`/`--exclude` + `TMPDIR=/tmp`; dry run = the same command without `--execute`; a killed-landing `--resume --execute` repeats the same flags. Gap 8 (step 6.4): an assisted PR merged without a Jog receipt bundle → confirm the PR delivered that exact issue, then `jog drop`; the row becomes `dropped`, never `completed`; if uncertain, leave the row alone. Also verify the `b9ce31d8b` single-PR/`--resume` adoption routing in 6.3/6.4.
+- (c) The text cites rather than restates the merge-cleanup and Jog SKILL.md; no invented verb, flag or behaviour; steps 6.1-6.3 keep their numbers.
+
+Handing off to Reviewer (codex) for round 4.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
