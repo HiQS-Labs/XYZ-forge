@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-01.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 5 / 5
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -289,5 +289,83 @@ Fix commit: `d9be0e6b1` (`git show d9be0e6b1 -- skills/1-hourly/kickstart/SKILL.
 Checks: Small-tier docs gate and `utils/pdda/pdda.sh run` on `d9be0e6b1` — results reported in the push/PR, not here (reviewer: do not run them).
 
 Handing off to Reviewer (codex) for round 5 (final).
+
+### Reviewer · Round 5
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The seeded skill documents Gap 7's checkout scoping and Gap 8's receiptless Jog disposition. The manual sweep write check now protects the intended record. The resume check still uses a different PR set from the CLI, and the whole-file sweep found a pre-existing automatic verdict path that can consume an unrelated batch. The graph indexes a different checkout, so the verdict uses the seeded files. The review did not invoke Git or run phase gates. The Producer refers to final-head gate results elsewhere, so this verdict makes no claim about those results.
+
+- [Blocker] **DoD 1/4 — Check resume ownership against the effective queue.** Observed input: `skills/1-hourly/kickstart/SKILL.md:521-534` uses overlap with the original `--prs`. With open, pinned #104 in the older run-owned unfinished batch, open unlisted #99 as its hard prerequisite, and a newer foreign QA-pending batch for #201, the documented lookup selects the run-owned record. `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:889-901,3440-3463` filters #104 out. `merge_cleanup.py:3567,3583-3587,3673-3686` selects and can write to the foreign batch before returning exit 3. An empty effective queue skips the overlap filter entirely (`batch_record.py:260-269`). Affected scope: killed-landing resume when the original pinned set and Phase 5 queue diverge, including hard dependency deferral while all pinned PRs remain open. Falsifier: the #104/#99 case holds before executing and the foreign #201 batch receives no write. Use the effective sequence and exact origin/integration scope for the pre-launch check, including the no-overlap-filter behavior for an empty sequence. Hold when the effective sequence or target is uncertain.
+- [Should] **DoD 2/4 — Cover automatic verdict writes in the singleton route.** Observed input: `skills/1-hourly/kickstart/SKILL.md:684-686,705-715` limits the newest-batch check to manual `--record-sweep` and describes a fresh singleton as only surfacing older debt. After a fresh singleton #105 with no adopted batch, if an unrelated QA-pending batch for #201 has a stored executable Small sweep, `merge_cleanup.py:3633-3658` can select it and run its sweep. `merge_cleanup.py:3743-3752` writes `clean` to that record and returns 0, bypassing both the new manual check and the exit-4 handling. Affected scope: fresh singleton execution at the pinned primary with unrelated QA-pending Small debt, and the same fallback when the current batch is no longer QA-pending. Falsifier: a fresh #105 can land without altering #201's QA-pending record and records its own evidence in the run record. Use `--no-auto-sweep` when the fallback could reach unrelated debt, or hold before launch if the target cannot be established. Keep the singleton's own closeout in the run record.
+  - Source-only probe for both findings. Exit 0. The bindings substitute a local record list, a successful isolated check, and in-memory writes. No landing, shell command, suite, or network call ran. Output:
+    ```text
+    raw-pins lookup: own
+    effective queue: []
+    resume target: foreign [('extend', 'foreign')]
+    fresh singleton batch: None
+    fresh singleton closeout: 0 [('verdict', 'foreign', 'verdict: clean')]
+    ```
+    Command:
+    ```sh
+    export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+    mkdir -p "$TMPDIR"
+    python3 - <<'PY'
+    import ast, pathlib, types, typing
+    root = pathlib.Path("skills/2-daily/merge-cleanup/scripts")
+    def load(file, names, **bindings):
+        tree = ast.parse((root / file).read_text())
+        tree.body = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
+        ns = dict(vars(typing), Path=pathlib.Path, **bindings)
+        exec(compile(tree, file, "exec"), ns)
+        return ns
+    own = dict(issue_url="own", planned=[dict(pr=104)], outcomes={})
+    foreign = dict(issue_url="foreign", planned=[dict(pr=201)], outcomes={},
+                   landed_order=[201], sweep_inputs={"command":"bash small"})
+    br = load("batch_record.py", ["find_unfinished", "qa_pending", "landed", "row_done", "continuable"],
+              unfinished_batches=lambda *a: [foreign, own])
+    events = []
+    def record(batch, verdict):
+        events.append(("verdict", batch["issue_url"], verdict.splitlines()[0]))
+        return True, "recorded"
+    api = types.SimpleNamespace(find_unfinished=br["find_unfinished"], qa_pending=br["qa_pending"],
+          extend=lambda b, rows: events.append(("extend", b["issue_url"])),
+          record_verdict=record, update=lambda *a:None)
+    common = dict(batch_record=api, origin_url=lambda _: "origin", log=lambda _:None, _gh=None)
+    mc = load("merge_cleanup.py", ["select_batch", "deferred_closure", "run_auto_sweep"],
+              DEFAULT_SWEEP_TIMEOUT_S=900, shlex=__import__("shlex"), subprocess=__import__("subprocess"),
+              run_isolated_check=lambda *a:(0,"stub gate passed",""), **common)
+    p = pathlib.Path(".")
+    args = types.SimpleNamespace(execute=True, teardown_only=False, integration_branch="development",
+          landing_plan=None, _pins=None, resume=True, no_auto_sweep=False)
+    print("raw-pins lookup:", br["find_unfinished"](p,"origin","development",[104])["issue_url"])
+    rows = [{"number":99},{"number":104,"_hard_deps":[99]}]
+    deferred = mc["deferred_closure"](rows,{104})
+    ordered = [r for r in rows if r["number"] not in deferred]
+    print("effective queue:", [r["number"] for r in ordered])
+    print("resume target:", mc["select_batch"](p,args,ordered)["issue_url"], events)
+    events.clear()
+    args.resume = False
+    batch = mc["select_batch"](p,args,[{"number":105}])
+    print("fresh singleton batch:",batch)
+    # Run the exact final sweep branch with the earlier landing/teardown phases omitted.
+    main = next(n for n in ast.parse((root/"merge_cleanup.py").read_text()).body
+                if isinstance(n,ast.FunctionDef) and n.name=="main")
+    tail = [n for n in main.body if n.lineno >= 3633]
+    assert tail and tail[0].lineno == 3633
+    body = ast.Module(body=[ast.parse("def closeout(primary_repo, args, batch): pass").body[0]],type_ignores=[])
+    body.body[0].body = tail
+    mc["finish_preview"] = lambda rc:rc
+    exec(compile(ast.fix_missing_locations(body),"closeout","exec"),mc)
+    print("fresh singleton closeout:",mc["closeout"](p,args,batch),events)
+    PY
+    ```
+- [Pass] **DoD 1/3/4 — Preview and teardown scope.** `skills/1-hourly/kickstart/SKILL.md:531-534,670-681` keeps the exact PR pins and checkout scope on execution and resume, uses omission of `--execute` for preview, and applies the warned `TMPDIR=/tmp` override. The pins, flags, default roots and warning match `merge_cleanup.py:3070-3088,3155-3166,1655-1660,3436-3437` and `skills/2-daily/merge-cleanup/SKILL.md:127-135,242,256,291,520-522`. Excluded checkouts are inventoried as preserved and skipped at teardown (`scan_clones.py:1207-1213,1323-1337`; `merge_cleanup.py:2023-2035`). Steps 6.1–6.3 keep their numbering and link to the owners. This passes for the flags and cited scope, with the resume target outstanding above.
+- [Pass] **DoD 2/3/4 — Manual verdict selection.** `skills/1-hourly/kickstart/SKILL.md:161-172,687-718` keeps the batch pending through planned hosted qualification and requires checking the newest QA-pending target before any manual verdict write. `merge_cleanup.py:3091,3132-3133,3764-3780` and `batch_record.py:245-247,260-288,567-585` match the lookup and terminal effects. For run-owned overlap and a newer foreign QA-pending record, the documented manual write holds. The automatic path above remains open.
+- [Pass] **DoD 2/3/5 — Jog receipt, disposition and promotion ordering.** `skills/1-hourly/kickstart/SKILL.md:719-738` matches the receiptless warning, separates ownership proof from row status, and requires exact-issue delivery proof before the drop. The warning and branch fallback are at `merge_cleanup.py:1617-1621,1840-1854`; committed evidence is at `jog_run.py:1418-1464,1576-1594` and `skills/2-daily/jog/SKILL.md:256-259,293-299`. `releases_app.py:4894-4933,7213-7219` and `jog/SKILL.md:165-166` support `drop` as `dropped` and show `reconcile` uses the receipt-backed handler. `jog_run.py:778-807` limits `resume` to saved execution state. For the verified assist in scope, the existing drop verb is appropriate. The quiet window and fast-forward preserve the hosted receipt ordering (`AGENTS.md:327-340`; `.github/workflows/wave-reconcile.yml:65-82`).
+
+Final round escalated. Handing off to Producer (claude-a) for the operator's disposition on the two batch-selection findings. No further relay round is authorized.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
