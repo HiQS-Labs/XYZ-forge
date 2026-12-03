@@ -310,3 +310,12 @@ jog_run.py blob aadd4cc786035f01a0717f3dbb223588b761d2bd
 
 Basis: Seeded `utils/py/jog_run.py:778-832,922-934`, approved Option B spec lines 35–49 and 63–77, Round 2 Codex source-slice and scoped mypy results, and the four receipts under `TESTS-RESULTS/2026-12-03+GH-1751/` bound to `58ca253664be92eda34d0438fb9eb21249d3fdbe`.
 VERDICT: PASS
+
+### Attestation · relay-drive — 2026-12-03T17:58:02Z
+task: RELAY-gh1751-ol15-final-qa-r3
+reviewer: codex
+status: Approved
+reviewed-head: 023b2ded583c2dc9dcb057f25d2618db2a4f061b
+added-range: 21054+1874
+added-sha256: f4d29cb5cbfdd4e8f2473c9ec422b52f165be422e2d4d334f982ff9e1a8039a9
+gate-run: undeclared
