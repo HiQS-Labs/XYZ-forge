@@ -1,0 +1,73 @@
+# GH-1787 verification summary
+
+Cited receipts must cover the reviewed head: `skills/2-daily/review-pr-xyz/SKILL.md` gains a check under
+its Evidence claim that dates each cited run against the claim's target revision and reads the receipt's
+own fields. One file, +55/−2 against `origin/development`. No new test file, pin, `validate.sh` entry or
+script (GH-831); `utils/py/relay_attest.py` is untouched.
+
+- Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1787
+- Plan: `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md`
+- Plan QA: Codex, Approved in the operator-authorized round 4 (`relay-system/2026-12-02/gh1787-plan-qa.md`;
+  `reviewed-head 945f52664`, attested at `c323421c3`)
+- Implementation commit: `b1bb67cf5` on `fix/XYZ-forge-gh1787-receipt-freshness-2026-12-02`
+- Evidence directory: `TESTS-RESULTS/2026-12-03+GH-1787/`
+
+## What was verified and how
+
+The pin suite for this skill, `test/gh778-review-code-skill.sh`, is EXEMPT and runs in no runner, so
+verification is a set of recorded manual checks. All Git facts come from read-only queries against
+historical objects in the task clone (HEAD `b1bb67cf5`). No suite or gate ran in that clone besides the
+docs gate. `HEAD`, `core.bare`, `origin` and local `user.email` were compared before and after and are
+identical (`identity.json`).
+
+| Check | File | Result |
+|---|---|---|
+| Implemented text equals the approved plan block | 45-line Phase 1 block, byte-identical | pass |
+| Source-level red control, same probe on both texts | `source-control.txt` | base `0/2` (exit 1), new `2/2` (exit 0) |
+| Read-only witnesses | `witnesses.jsonl` (68 records) | all exit codes as expected |
+| Red control on one input, PR #1588 | `red-control-1588.md` | rows a–e as expected |
+| Consumer smoke, main path, PR #1608 | `smoke-1608.md` | Final QA `Invalid — stale`; gate from trailer `Unverifiable` |
+| Consumer smoke, adjacent path, PR #1728 | `smoke-1728.md` | Final QA `Valid`; gate claim from the body `Invalid — stale` |
+| Docs gate `bash utils/pdda/pdda.sh run` | `pdda-run.log` | exit 0, no errors (85 pre-existing warnings) |
+
+## What the checks show
+
+- **The unchanged text cannot produce the finding.** On `origin/development` the Phase 1 section has
+  neither the ancestry/freshness criteria nor the `Invalid — stale` reason. With the new text, one
+  attestation trailer for PR #1588 yields five different verdicts: a historical approval is `Valid` on its
+  own terms, the same receipt cited for head coverage is `Invalid — stale` at `9b7a90b53` and `Valid` at
+  `ca92a0c02`, a gate claim from that trailer is `Unverifiable`, and a "driven Producer" label is
+  `Unverifiable` rather than `Invalid`.
+- **Real merged PRs carry both shapes.** PR #1608's Final QA is stale on its own later code commits
+  (`scripts/sync.py` +18/−4, `scripts/intake.py` +6/−1). PR #1728's Final QA covers its head (one
+  transcript change), while its body's gate receipt does not (`utils/py/jog_run.py`, `utils/py/rtl.py`
+  changed after it).
+- **Failure shapes are distinct.** A missing object exits 128 with `fatal: Not a valid commit name`; a
+  resolvable non-ancestor exits 1 with no output. Both read `Unverifiable` with different reasons.
+- **A red-on-base receipt keeps its own target.** With the receipt SHA equal to the intended base, the
+  ancestry and freshness checks exit 0 while this PR's head edits the skill file.
+
+## Limitations
+
+- The two consumer smokes and the #1588 red control are manual walk-throughs by the executing agent
+  following the new text. They are not a model-driven run of `/review-pr-xyz`, and they do not measure
+  whether a future reviewer will apply the step unaided.
+- Freshness is a committed-tree result. It says nothing about flags, untracked inputs, the working tree
+  or the environment; those remain provenance questions, as the text states.
+- The docs gate result is a self-reported local run on macOS. Hosted CI was not consulted for this
+  evidence.
+- No judgement is made about whether any post-receipt change was safe to merge.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `provenance.jsonl` | one record per check (`gh1787-verification@1`) |
+| `witnesses.jsonl` | every read-only Git query with argv, exit code and output |
+| `witness-prs.md` | expected readings for #1608, #1613, #1679 and #1728, and the base-merge falsifier |
+| `identity.json` | identity bracket before and after the witnesses |
+| `source-control.txt` | the two-text source-level probe |
+| `red-control-1588.md` | base text and new text on one attestation trailer |
+| `smoke-1608.md` | consumer smoke, main path |
+| `smoke-1728.md` | consumer smoke, adjacent path |
+| `pdda-run.log` | full docs gate output |

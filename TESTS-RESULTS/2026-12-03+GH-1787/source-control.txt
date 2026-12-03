@@ -1,0 +1,2 @@
+base (origin/development): freshness criteria present: 0/2 -> exit 1
+new  (working tree)      : freshness criteria present: 2/2 -> exit 0

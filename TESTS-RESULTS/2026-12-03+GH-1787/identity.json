@@ -1,0 +1,15 @@
+{
+  "before": {
+    "head": "b1bb67cf54fa72119b9b4c133db558579b40fa53",
+    "core.bare": "false",
+    "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+    "local_user_email": ""
+  },
+  "after": {
+    "head": "b1bb67cf54fa72119b9b4c133db558579b40fa53",
+    "core.bare": "false",
+    "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+    "local_user_email": ""
+  },
+  "invariants_match": true
+}
