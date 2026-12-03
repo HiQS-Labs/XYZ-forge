@@ -557,6 +557,14 @@ def log_warn(msg: str):
 # can be recorded against that PR with its own diagnostic, whichever of the loop's returns fired.
 _ERR_SINK: Optional[Dict[str, Any]] = None
 
+# GH-1797: an off-pin plan reads per-PR repair history (attempt records) from the pinned coordinator, the
+# only checkout that holds it. Reads only: every record write needs --execute, which the pin refuses off-pin.
+_REPAIR_HISTORY_ROOT: Optional[Path] = None
+
+
+def repair_history_root(primary: Path) -> Path:
+    return _REPAIR_HISTORY_ROOT or primary
+
 
 def log_err(msg: str):
     print(f"merge-cleanup: ERROR — {msg}", file=sys.stderr)
@@ -820,7 +828,8 @@ def _listed_open(listed: List[int], open_prs: List[Dict[str, Any]]) -> Tuple[Dic
 
 
 def pin_selection(primary: Path, integration: str, listed: Dict[int, Optional[str]],
-                  open_prs: List[Dict[str, Any]], forecast: Optional[Dict[str, Any]] = None) -> bool:
+                  open_prs: List[Dict[str, Any]], forecast: Optional[Dict[str, Any]] = None,
+                  persist: bool = True) -> bool:
     """Dry run: record each listed PR's head so --execute can refuse if anything moved, and print the
     same pins as a self-contained `--prs N@sha` list (from #1231) for a run from another checkout.
 
@@ -833,26 +842,32 @@ def pin_selection(primary: Path, integration: str, listed: Dict[int, Optional[st
     if problems:
         log_err("--prs: nothing pinned — " + "; ".join(problems))
         return False
-    path = selection_path(primary, origin_url(primary) or "", integration)
-    path.parent.mkdir(parents=True, exist_ok=True)
     pins = {str(n): found[n]["headRefOid"] for n in sorted(found)}
-    snapshot: Dict[str, Any] = {"integration": integration, "pinned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                "prs": pins}
-    if forecast is not None:
-        snapshot["forecast"] = forecast
-    try:
-        with attempt_record.RecordLock(path):
-            tmp = path.with_name(path.name + ".tmp")
-            tmp.write_text(json.dumps(snapshot, indent=1) + "\n")
-            os.replace(tmp, path)
-    except (attempt_record.RecordError, OSError) as exc:
-        log_err(f"--prs: nothing pinned — could not publish the selection snapshot ({exc})")
-        return False
+    if persist:
+        path = selection_path(primary, origin_url(primary) or "", integration)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        snapshot: Dict[str, Any] = {"integration": integration, "pinned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                    "prs": pins}
+        if forecast is not None:
+            snapshot["forecast"] = forecast
+        try:
+            with attempt_record.RecordLock(path):
+                tmp = path.with_name(path.name + ".tmp")
+                tmp.write_text(json.dumps(snapshot, indent=1) + "\n")
+                os.replace(tmp, path)
+        except (attempt_record.RecordError, OSError) as exc:
+            log_err(f"--prs: nothing pinned — could not publish the selection snapshot ({exc})")
+            return False
+    else:
+        # GH-1797: an off-pin plan leaves no selection snapshot; the inline list below is the only pin it hands on.
+        log("--prs: no selection snapshot from an unpinned --primary; pass the inline list below to --execute "
+            "from the pinned primary")
     stale = [f"#{n} (given {sha[:10]}, now {found[n]['headRefOid'][:10]})"
              for n, sha in listed.items() if sha and not found[n]["headRefOid"].lower().startswith(sha)]
     if stale:
         log_warn("--prs: inline pin(s) no longer match; pinned the live head instead: " + ", ".join(stale))
-    log(f"--prs pinned for --execute ({path}): " + ", ".join(f"#{n} @ {sha[:10]}" for n, sha in pins.items()))
+    if persist:
+        log(f"--prs pinned for --execute ({path}): " + ", ".join(f"#{n} @ {sha[:10]}" for n, sha in pins.items()))
     log("Pinned for --execute: --prs " + ",".join(f"{n}@{sha}" for n, sha in pins.items()))
     return True
 
@@ -952,7 +967,7 @@ def build_landing_forecast(primary_repo: Path, integration: str, ordered: List[D
                     unknown[n] = f"fetched head {got[:10]} differs from the pinned {heads[n][:10]}"
                     continue
                 try:
-                    rec_path = attempt_record.record_path(primary_repo, url, n)
+                    rec_path = attempt_record.record_path(repair_history_root(primary_repo), url, n)
                     consumed[n] = attempt_record.repair_count(attempt_record.load(rec_path)) if rec_path.exists() else 0
                 except attempt_record.RecordError as exc:
                     unknown[n] = f"attempt record unreadable: {str(exc)[:100]}"
@@ -1806,7 +1821,7 @@ def jog_primary_precondition(primary_repo: Path, listed: List[Dict[str, Any]]) -
         return None
     try:
         policy.primary_root(str(primary_repo))
-        return None  # pinned; startup already refuses a --primary that differs from the pin
+        return None  # pinned; startup refuses (--execute) or warns (dry run) on a --primary that differs (GH-1797)
     except ValueError as exc:
         unpinned = str(exc)
     except (OSError, subprocess.CalledProcessError):
@@ -2353,7 +2368,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
         # GH-623 (Antigravity review): say up front what resume does and does not trust. The
         # live refresh stays authoritative — counts are only known per-PR as the loop reaches
         # them, never pre-skipped from records alone.
-        coordinator = attempt_record.record_path(primary_repo, origin, 0).parent
+        coordinator = attempt_record.record_path(repair_history_root(primary_repo), origin, 0).parent
         log(f"Resume mode: attempt records under {coordinator} are consulted only after each "
             f"PR's live refresh; a repaired, now-mergeable PR still lands.")
     # C: runtime map of predecessor outcomes. toposort only ORDERS; a dependent of a parked or
@@ -2511,7 +2526,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 # ceiling, skip as previously parked instead of re-running the B1 machinery.
                 # reserve() below remains the under-lock authority without --resume.
                 if args.resume:
-                    record_path = attempt_record.record_path(primary_repo, origin, p_num)
+                    record_path = attempt_record.record_path(repair_history_root(primary_repo), origin, p_num)
                     rec = None
                     if record_path.exists():
                         try:
@@ -2538,7 +2553,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                         continue
                 # C: one durable attempt record at the pinned coordinator (the --primary path),
                 # shared with the caller's repair rungs. B1 is a repair: it needs a slot.
-                record = attempt_record.record_path(primary_repo, origin, p_num)
+                record = attempt_record.record_path(repair_history_root(primary_repo), origin, p_num)
                 fresh = attempt_record.new_record(p_num, origin, base_sha=info.get("headRefOid", ""))
                 log(f"PR #{p_num}: attempt record {record}")
                 try:
@@ -3122,6 +3137,8 @@ def main():
 
     args = parser.parse_args()
 
+    global _REPAIR_HISTORY_ROOT
+    off_pin, _REPAIR_HISTORY_ROOT = False, None
     try:
         primary_repo = Path(args.primary).expanduser().resolve()
         ledger_merge.TOOL_FALLBACK_ROOT = primary_repo
@@ -3138,7 +3155,15 @@ def main():
                     raise
             else:
                 if str(primary_repo) != pinned:
-                    raise ValueError(f"--primary differs from the pinned Jog primary: {pinned}")
+                    # GH-1797: the pin guards writes (GH-1108). A run that can write (--execute, or
+                    # --record-sweep, which updates the batch record and its issue) still refuses, and so
+                    # does --marker in every mode; a plan-only dry run from a fresh clone warns and
+                    # continues, persisting no selection.
+                    if args.execute or args.record_sweep or args.marker:
+                        raise ValueError(f"--primary differs from the pinned Jog primary: {pinned}")
+                    log_warn(f"--primary differs from the pinned Jog primary: {pinned}; "
+                             "a real run (--execute) would refuse here")
+                    off_pin, _REPAIR_HISTORY_ROOT = True, Path(pinned)
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
         log_err(f"cannot resolve the primary path {args.primary!r}: {exc}")
         return 2
@@ -3460,7 +3485,8 @@ def main():
                 forecast = build_landing_forecast(primary_repo, args.integration_branch, listed_order,
                                                   **({"standalone": True} if args.standalone else {}))
         args._forecast = forecast
-        if not pin_selection(primary_repo, args.integration_branch, args.prs, prs, forecast=forecast):
+        if not pin_selection(primary_repo, args.integration_branch, args.prs, prs, forecast=forecast,
+                             persist=not off_pin):
             return finish_preview(2)
         jog_warning = jog_primary_precondition(primary_repo, [p for p in prs if int(p.get("number", 0)) in args.prs])
         if jog_warning:

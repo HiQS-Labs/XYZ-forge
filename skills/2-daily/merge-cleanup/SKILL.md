@@ -276,7 +276,7 @@ Parking preserves work for later review; it never qualifies it for integration o
 - Builds a Directed Acyclic Graph (DAG) and computes topological merge order.
 - **`--prs` allowlist.** The PRs a run may land are fixed when it starts, never discovered at merge time:
   - A merging `--execute` (anything but `--teardown-only`, `--scan-only`, `--prs-only` or `--reconcile-pr`) without `--prs N[,N...]` exits 2 before any mutation.
-  - The dry run with `--prs` pins each listed PR's head SHA to `.tick/merge-cleanup/<slug>/selection-<integration>.json`. It refuses to pin (exit 2) if a listed PR is not open or is a draft. It also prints the same pins as `Pinned for --execute: --prs N@sha,...`.
+  - The dry run with `--prs` pins each listed PR's head SHA to `.tick/merge-cleanup/<slug>/selection-<integration>.json`. It refuses to pin (exit 2) if a listed PR is not open or is a draft. It also prints the same pins as `Pinned for --execute: --prs N@sha,...`. A dry run from an unpinned `--primary` writes no selection file and prints only that line (GH-1797, see *Jog post-merge completion*).
   - An entry may carry its own pin as `N@sha` (7-40 hex; a prefix is enough). Such an entry needs no record, so the printed line can be passed to `--execute` from another checkout. A bare `N` needs the dry run's record.
   - `--execute` with the same `--prs` refuses (exit 2, before any mutation) if there is no pin, if it names a PR the dry run did not, or if a listed PR closed, went draft, or moved off its pinned head. `--prs` may narrow the pinned list (drop PRs that already landed on `--resume`), never widen it.
   - Every open PR is still sequenced so dependency edges stay visible. Unlisted PRs are logged `not in --prs; not sequenced` and never merged, and B1 repairs touch only listed PRs. A listed PR with a hard dependency on an unlisted one is deferred, and an executing run then exits 3. The same exit 3 applies when a pinned PR closes or merges between the startup check and Phase 4.
@@ -313,7 +313,7 @@ For queues of 3 or more PRs, `--execute` strictly requires an explicit landing d
 
 #### Planning-time landing forecast
 
-Decide direct vs group when the PR set is chosen, not when `--execute` is first refused. A dry run (`--prs`) over **3 or more** PRs prints a **Landing forecast** and stores it with the head pins as one snapshot in the selection file, written atomically under the record lock. `--scan-only`, a dry run without `--prs` and queues of fewer than 3 PRs write none, and a pin file from an older driver still verifies.
+Decide direct vs group when the PR set is chosen, not when `--execute` is first refused. A dry run (`--prs`) over **3 or more** PRs prints a **Landing forecast** and stores it with the head pins as one snapshot in the selection file, written atomically under the record lock. `--scan-only`, a dry run without `--prs`, a dry run from an unpinned `--primary` (it prints the forecast only, GH-1797) and queues of fewer than 3 PRs write none, and a pin file from an older driver still verifies.
 
 - When presenting the forecast for a batch of three or more PRs, remind the operator once alongside the recommendation: “If the repository supports a grouped landing, you can merge the PRs in order in a disposable local clone, resolve conflicts and run focused checks there, then push the finished candidate branch to origin for one landing PR. This can save time otherwise spent waiting for CI after intermediate pushes. Required per-PR checks still apply.”
 - The forecast covers the queue Phase 4 will land (every open PR is sorted so collision edges through unlisted PRs stay visible, then the allowlist and hard-dependency deferrals apply), and the comparison is refreshed against that queue after discovery.
@@ -767,7 +767,13 @@ python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/D
 
 ### Jog post-merge completion
 
-When an origin-specific Jog primary pin exists, `--primary` must name that same checkout.
+When an origin-specific Jog primary pin exists, an `--execute` run, `--record-sweep` (which updates
+the batch record and its issue) and `--marker` in every mode (it posts only with `--execute`) must name
+that same checkout as `--primary`. A plan-only dry run (including `--prs-only` and `--scan-only`) may
+use a fresh clone: it prints one warning that a real run would refuse there, and continues. It writes
+no selection snapshot. When a valid `--prs` list reaches Phase 4, it still prints the
+`Pinned for --execute: --prs N@sha,...` line for the real run from the pinned primary. Its forecast
+and repair-budget checks read per-PR repair history from the pinned primary, which only it holds (GH-1797).
 When the pin is missing and a listed PR maps to an open Jog row, the dry run warns in advance.
 After successful merge/reconciliation and primary fast-forward, positively mapped issue/body
 or branch references are intersected with existing Jog rows. The hook calls `jog land` in
