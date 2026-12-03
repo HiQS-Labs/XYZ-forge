@@ -137,4 +137,13 @@ Basis: textual only — whole-plan review plus source-backed inspection of the n
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T02:30:25Z
+task: RELAY-GH1782-PLAN
+reviewer: codex
+status: Approved
+reviewed-head: e3f57541ac3d66331933a55c0307a8eeb6f288b6
+added-range: 9181+3786
+added-sha256: 15008d651dda66aa55a3a0dfcb564812b34815aeb51257a7ea3abefb3b6aea6e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
