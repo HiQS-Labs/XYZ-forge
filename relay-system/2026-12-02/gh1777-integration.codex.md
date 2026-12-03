@@ -134,4 +134,13 @@ print('integrity:', db.execute('pragma integrity_check').fetchone()[0])
 
 Relay closed (Approved), no further turn needed. Producer retains exact-revision qualification and delivery.
 
+
+### Attestation · relay-drive — 2026-12-03T02:01:33Z
+task: GH1777-INTEGRATION
+reviewer: codex
+status: Approved
+reviewed-head: f11d5148a2df36d4c103055b4e2a20545603a11f
+added-range: 8622+5050
+added-sha256: c06b7f93d8d81366bda50d1709cb98bbed74b3592de4f90d8298e5614811e05b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
