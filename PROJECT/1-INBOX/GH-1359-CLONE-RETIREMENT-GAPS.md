@@ -125,3 +125,7 @@ Unstarted implementation intake; no ledger row. Planning is reversible; actual d
 ## Merge evidence
 
 - PR #1635 merged 2026-11-28 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1730 merged 2026-12-01 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
