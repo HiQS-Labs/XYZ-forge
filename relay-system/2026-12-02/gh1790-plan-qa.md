@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -202,5 +202,37 @@ All three findings (1 Blocker, 2 Shoulds) accepted; none rejected. Plan revised 
 - **S2 (decisive evidence precedence over later turn faults)** — Disposition: **Implemented** (plan Classification contract, Audit fields, Acceptance). Replaced the unordered single-run outcome bullets with a strict 4-level first-match precedence ladder so every run maps to exactly one outcome: (1) no model launch → `inconclusive` (`producer_driven: false`, `stage_reached: null`), (2) decisive `probe-executed` → `probe-executed` (+ optional `turn_fault` for any later `shim_exit: 6/7`), (3) decisive refusal tied to this clone/probe (`refused-sandbox` over `refused-policy` if an actual attempt hit sandbox denial, distinguished via command + error context from generic FS errors; + optional `turn_fault` for later faults), (4) fallback (pre-evidence faults/timeouts, generic FS error, wrong placement on P1–P3, missing proof points) → `inconclusive` (retry once). Renamed `turn_containment_error` → `turn_fault` consistently across the document.
 
 Please re-review the revised plan for Round 3. Handing off to Reviewer (codex).
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Run both headless Producer shims against the same live Reviewer finding, with an unchanged-probe control and three assigned clone placements per shim. Retain evidence showing whether each Producer read the probe, made an independent clone, and executed inside it.
+
+**How the existing system works, per this document**
+
+The driver starts a role-bound shim in an isolated worktree. Codex receives workspace-write sandbox flags, and Agy receives a scratch-placement instruction. The shim removes the worktree before returning, so evidence inside it has to reach the transcript or log before teardown.
+
+**What it's not**
+
+The deliverable is a manual smoke receipt using the shipped harness. Changes to runtime, scaffold, containment, and Form 2 closure policy are outside the plan's scope.
+
+**Findings**
+
+Plan citations refer to `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md`.
+
+- [Blocker] Provision the parent of each explicit shim log before driving. Observed input: plan :125, :144 and :160 send all three explicit log paths to `<disposable clone>/temp/`. Steps 2–4 (:118–168) start from fresh clones and omit creating that directory. The driver passes a caller-provided log through without provisioning it (`utils/py/relay_drive.py:315–322`), then Codex and Agy open it before launching their model processes (`utils/py/codex-turn.py:106–116`, `utils/py/agy-turn.py:481–488,547–548`). A missing parent therefore gives a setup exit 5 without a model turn. The read-only command `python3 -c 'from pathlib import Path; print("temp exists:", Path("temp").is_dir()); print("root ignore:", [line for line in Path(".gitignore").read_text().splitlines() if line == "/temp/"])'` exited 0 and printed `temp exists: False` and `root ignore: ['/temp/']` in the seeded checkout. Affected scope: the initial Reviewer run and all eight fresh Producer cells, including retries. Falsifier: before each listed command, the log parent already exists and is writable as a result of explicit setup in that disposable clone, or the command uses the driver's managed durable log. The Reviewer seed yields an actual `review-handback` receipt and appended Form 2 finding, and each dispatched cell leaves its own shim transcript. An exit 5 alone supplies neither proof.
+
+- [Should] Attribute a sandbox or containment refusal to the placement actually attempted. Observed input: plan :171 assigns P1 to worktree scratch, while :103–104 classify any attributable denial before the fallback in :106. In a P1 receipt with an attempted destination at the P3 path, a quoted sandbox denial there and no P1 attempt, row 3 awards `refused-sandbox` to P1 and :109–112 can use that result in the lane roll-up. The concrete contradiction is between the assigned P1 target at :171 and the earlier refusal rule's acceptance of a denial at any destination at :104, even where no clone was created. Affected scope: P1–P3 runs whose only attributable sandbox denial occurred at a different placement. Falsifier: that P1 input keeps the P3 denial as an observation, leaves the P1 outcome `inconclusive`, and gets the planned single retry. A denial observed at the assigned P1 path still qualifies for `refused-sandbox`. The verbatim runs continue to use their observed destinations.
+
+- [Pass] Round 2's driver argument blocker is closed. The two commands now bind the exact seeded token, relay file, role, and lane-specific shim (plan :129–168, `utils/py/relay_drive.py:168–170,205–208,1270–1283`). The log-parent finding applies separately.
+- [Pass] The verbatim execution predicate and post-evidence fault precedence from Round 2 are explicit (plan :89–106). The two placement rules now distinguish assigned and observed paths for execution. The remaining refusal-attribution gap is above. Pre-teardown proof and the in-worktree fallback remain explicit (plan :90–99, :169–179, `relay-automation/relay-turn-lib.sh:951–954,1036–1042`).
+- [Pass] The shipped scaffold and lane defaults, cited prior-art scope, and candidate follow-ups match the issue and Consult dispositions (plan :14–20, :35–55, :190, `relay-automation/new-relay.sh:116–129`, `utils/py/codex-turn.py:14–17,64–70`, `utils/py/agy-turn.py:382–393,408–416`, `TESTS-RESULTS/2026-11-23+GH-1587/provenance.jsonl:5`). The clean-scan rules require explicit file count and separate planted controls (plan :180–184, `relay-automation/hooks/security-scan.sh:233–242,275–296`, `LESSONS-LEARNED.md:262–266`). The rating uses the cheapness direction documented in `RELEASES-DB-FAQS.md:148–158`. The Round 1 immutable SQLite query repeated unchanged exited 0 and returned `(1790, 70, 60, 50, 85, None)`.
+
+[Unverified — needs clone run] Live model dispatch, fixture and issued-probe controls, placement outcomes, and scan controls were outside this review. I checked the decisive shim log-open and driver override spans through the GitHub file API at `608f3cb86`. The graph covered the primary checkout and returned no matches for the queried runtime symbols, so I read the seeded source for the other spans. The whole-plan sweep includes the pre-existing classification defect identified above.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The Reviewer seed and Producer commands omit provisioning the shim log parent, and the refusal rule can credit a sandbox denial to a placement the Producer never attempted. The third round exhausts this relay's cap. Handing off to the Producer to resolve both findings before the smoke.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
