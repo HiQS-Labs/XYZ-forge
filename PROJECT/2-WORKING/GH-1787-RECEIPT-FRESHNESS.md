@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA round 3 (Codex): FAIL, `STATUS: Escalated` at the 3/3 cap — 1 Blocker (`Invalid` example reads a Producer name as a contradiction), 1 Should (example and red control score a historical claim), 6 Pass. The operator authorized one follow-up turn (2026-12-03); both findings are applied in this revision. | Codex plan QA round 4 of 4 (operator-authorized follow-up). On approval: `--accepted-start`, implement the Evidence row, record the witnesses and the smoke, final QA, ready PR. |
+| Plan QA Approved (Codex, operator-authorized round 4): 8 Pass, 1 Nit (wording, applied). Receipt `reviewed-head 945f52664`, attested at `c323421c3`; the only later change is the transcript. The Evidence rule is implemented in `skills/2-daily/review-pr-xyz/SKILL.md` as the plan's exact text: Evidence row, target revision, three checks, four verdict lines, early-exit clarification and the Phase 4 example row. | Record the witnesses and the consumer smokes under `TESTS-RESULTS/2026-12-03+GH-1787/`; `pdda.sh run`; final Codex QA; ready PR. |
 
 ## Rating (2026-12-02, existing `rated` vocabulary)
 
@@ -133,10 +133,10 @@ All edits are in `skills/2-daily/review-pr-xyz/SKILL.md`.
    `<target-sha>`. **Invalid**: the receipt or its linked evidence contradicts the label (a Plan-QA
    receipt cited as Final QA; a "driven Producer" label on a turn the evidence shows was manual).
    **Unverifiable**: the receipt is silent or incomplete on something the claim needs (an actor is
-   named without an execution mode). Report only what the sources establish. An attestation block's `gate-run:` line records what
-   the Reviewer declared; its `driver-gate:` line records a gate the driver ran. Read both before
-   saying whether a gate ran. A receipt that names a narrower scope (`route=docs`) is judged against
-   the coverage that route defines in `utils/ci-route.sh`.
+   named without an execution mode). Report only what the sources establish. An attestation block's
+   `gate-run:` line records what the Reviewer declared; its `driver-gate:` line records a gate the
+   driver ran. Read both before saying whether a gate ran. A receipt that names a narrower scope
+   (`route=docs`) is judged against the coverage that route defines in `utils/ci-route.sh`.
    ```
 
 3. **Verdict list (`:118`).** The Invalid line gains: "`Invalid — stale` when the evidence was real but does not cover the claim's target revision."
@@ -156,7 +156,7 @@ All edits are in `skills/2-daily/review-pr-xyz/SKILL.md`.
 - *One verdict per claim, after all three checks.* A clean diff is a freshness result, not a verdict. #1588's trailer at `ca92a0c02` supports "Final QA approved" and cannot support "qualifying gate passed".
 - *Whole-tree freshness diff with transcript-only default exclusions (round 2).* `candidate_ok()`'s literal paths (`relay-system/`, plus the relay file and `ESCALATION.md`/`PHASE-INTERRUPTED.md` beside it when outside `relay-system/`). Every other changed path — whether from PR commits or merged from base — is checked against the receipt's inputs. Filtering to PR-own paths (`origin/<base>...<headRefOid>`) would hide tracked inputs merged from base; PR-own paths may explain authorship or the recurrence proxy, not which inputs a run covered. Any additional exclusion requires a stated reason showing it is outside the receipt's inputs.
 - *Select the claim's target revision before Git checks (round 2).* Head claims compare against `headRefOid`; red-on-base claims compare against the PR's intended base (`origin/<base>` pinned at review time, or `<merge>^1` for a merged PR). A base receipt at the intended base stays fresh when the PR head changes the defect file, and establishes only that the failure reproduced on base (never a head pass).
-- *`Invalid — stale` is not an early-exit trigger.* The claim is true; the fix is to repeat the run. The core premise is judged separately.
+- *`Invalid — stale` is not an early-exit trigger.* The receipt is authentic for its original revision; the fix is to repeat the run. The core premise is judged separately.
 - *A Plan-QA receipt covers the plan.* #1613's plan changed +9/−9 and #1679's +3/−2 after their Plan-QA approvals, and neither branch carries a Final-QA approval. Both read `Invalid — stale` on the plan input and establish nothing about the implementation.
 - *`Invalid` needs a contradiction (round 3).* A named actor without an execution mode is `Unverifiable`, not `Invalid` (`AGENTS.md:261–265` allows an explicitly chosen driven Claude builder). The skill's example is now a stage contradiction or an evidence-contradicted label.
 - *Score the head-coverage claim (round 3).* "Final QA approved at `6d507781`" is true of `6d507781` (`relay-system/2026-11-23/gh1587-final-qa-v2.md:162–169`). The Phase 4 example and the red control score "Final QA covers the reviewed head", with the receipt SHA in the Evidence column. The `[Blocker]` applies when the PR relies on the receipt for the target revision.
