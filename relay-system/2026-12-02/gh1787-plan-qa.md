@@ -293,4 +293,13 @@ Basis: Both Round 3 findings are closed. The exact proposed rule correctly disti
 
 Relay closed (Approved). The Producer can proceed to implementation.
 
+
+### Attestation · relay-drive — 2026-12-03T15:54:49Z
+task: RELAY-gh1787-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 945f52664f1f8a7b3a89f72167033ae2cffba4e2
+added-range: 47566+6778
+added-sha256: 4550450dc9a403597ab9011820d847d784ee705d4e1a7307f424be3773c1918e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
