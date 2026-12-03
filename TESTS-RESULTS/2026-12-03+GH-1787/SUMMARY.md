@@ -16,18 +16,19 @@ script (GH-831); `utils/py/relay_attest.py` is untouched.
 
 The pin suite for this skill, `test/gh778-review-code-skill.sh`, is EXEMPT and runs in no runner, so
 verification is a set of recorded manual checks. All Git facts come from read-only queries against
-historical objects in the task clone (HEAD `b1bb67cf5`). No suite or gate ran in that clone besides the
-docs gate. `HEAD`, `core.bare`, `origin` and local `user.email` were compared before and after and are
-identical (`identity.json`).
+historical objects in the task clone. No suite or gate ran in that clone besides the docs gate.
+`HEAD`, `core.bare`, `origin` and local `user.email` were compared before and after in each of two
+sessions and are identical (`identity.json`); the second session added the six witnesses that final
+QA round 1 showed were missing.
 
 | Check | File | Result |
 |---|---|---|
 | Implemented text equals the approved plan block | 45-line Phase 1 block, byte-identical | pass |
 | Source-level red control, same probe on both texts | `source-control.txt` | base `0/2` (exit 1), new `2/2` (exit 0) |
-| Read-only witnesses | `witnesses.jsonl` (68 records) | all exit codes as expected |
+| Read-only witnesses | `witnesses.jsonl` (74 records) | all exit codes as expected |
 | Red control on one input, PR #1588 | `red-control-1588.md` | rows a–e as expected |
-| Consumer smoke, main path, PR #1608 | `smoke-1608.md` | Final QA `Invalid — stale`; gate from trailer `Unverifiable` |
-| Consumer smoke, adjacent path, PR #1728 | `smoke-1728.md` | Final QA `Valid`; gate claim from the body `Invalid — stale` |
+| Consumer smoke, main path, PR #1608 | `smoke-1608.md` | Final QA `Invalid — stale` for the head; Plan QA `Valid` on its own revision and `Invalid — stale` for the head; both gate claims `Unverifiable` as history |
+| Consumer smoke, adjacent path, PR #1728 | `smoke-1728.md` | Final QA `Valid`; gate claim from the body `Unverifiable` as history and `Invalid — stale` for the head |
 | Docs gate `bash utils/pdda/pdda.sh run` | `pdda-run.log` | exit 0, no errors (85 pre-existing warnings) |
 
 ## What the checks show
@@ -40,12 +41,26 @@ identical (`identity.json`).
   `Unverifiable` rather than `Invalid`.
 - **Real merged PRs carry both shapes.** PR #1608's Final QA is stale on its own later code commits
   (`scripts/sync.py` +18/−4, `scripts/intake.py` +6/−1). PR #1728's Final QA covers its head (one
-  transcript change), while its body's gate receipt does not (`utils/py/jog_run.py`, `utils/py/rtl.py`
-  changed after it).
+  transcript change), while its body's gate claim does not cover the head (`utils/py/jog_run.py`,
+  `utils/py/rtl.py` changed after it).
 - **Failure shapes are distinct.** A missing object exits 128 with `fatal: Not a valid commit name`; a
   resolvable non-ancestor exits 1 with no output. Both read `Unverifiable` with different reasons.
 - **A red-on-base receipt keeps its own target.** With the receipt SHA equal to the intended base, the
   ancestry and freshness checks exit 0 while this PR's head edits the skill file.
+- **A Plan-QA receipt is dated against the plan it read.** PR #1608's Plan QA is `Valid` on its own
+  revision and `Invalid — stale` for the head because the reviewed plan changed +8/−3 afterwards
+  (`smoke-1608.md`); subsystem paths changed too, but they are not that receipt's input.
+- **A body sentence that names a run is not a receipt.** Both PRs' gate claims read `Unverifiable` as
+  history (no actor, mode or skip flags) and `Invalid — stale` as head coverage.
+
+## Corrections after final QA round 1
+
+The reviewer found three errors in these records, all confirmed against the files and corrected; the
+skill text did not change. The witness rollup said 55 exit-0 records against 57 in the file (it is now
+generated from `witnesses.jsonl`). The #1608 Plan-QA row was grounded on subsystem paths instead of the
+reviewed plan. A #1728 table row paired a `git diff` command with a `git log` output, and one Claim
+Validation row folded a historical gate claim together with head coverage. Both smokes now read each
+gate claim twice, as the skill text directs.
 
 ## Limitations
 

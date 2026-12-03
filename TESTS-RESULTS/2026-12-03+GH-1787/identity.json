@@ -11,5 +11,21 @@
     "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
     "local_user_email": ""
   },
-  "invariants_match": true
+  "invariants_match": true,
+  "second_session": {
+    "before": {
+      "head": "ad26bcfd4a185e2c0abfb92310b7be66c4ac031b",
+      "core.bare": "false",
+      "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+      "local_user_email": ""
+    },
+    "after": {
+      "head": "ad26bcfd4a185e2c0abfb92310b7be66c4ac031b",
+      "core.bare": "false",
+      "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+      "local_user_email": ""
+    },
+    "invariants_match": true,
+    "same_invariants_as_first_session": true
+  }
 }
