@@ -73,3 +73,13 @@ Disposable full clone at candidate a3c71a56d: `bash test/new-relay.sh` → 17 pa
 `bash test/gh308-frozen-twin-guard.sh --check --staged` → no frozen/new Bash changes.
 Identity brackets show unchanged HEAD, core.bare, remotes, and local user.email.
 No new suite or registry entry. Required final full gate remains outstanding until qualification.
+
+## Final QA F1 control — completed review versus failed dispatch
+
+Observed red: pre-repair start-task Step 8 treats any nonzero driver exit as failure,
+contradicting relay-xyz's review-handback exit 5 and preventing the third-review path.
+Corrected instruction walkthrough: third review `VERDICT: FAIL`, `STATUS: Open`, nonempty
+review block, receipt `review-handback`, exit 5 → completed changes-requested review; producer
+may repair then consume the restricted fourth. Exit 5 with `provider-quota`/`turn-error`, or
+missing verdict → failed dispatch, stop; fourth nonapproval → Escalated and stop.
+This is a documented instruction contradiction and manual walkthrough, not a changed exit-code runtime.

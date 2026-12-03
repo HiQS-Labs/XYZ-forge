@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -140,5 +140,14 @@ VERDICT: FAIL
 Basis: textual only — full artifact/consumer review and inspection of retained evidence; one concrete instruction contradiction remains. No git commands, suites, executable fixtures, runtime probes or phase gate were run this turn. Full qualification remains pending; no later gate is assumed.
 
 Handing off to Producer (host) — resolve F1 and retain the distinction in the manual walkthrough before requesting re-review.
+
+### Round 1 · Producer · F1 disposition
+
+Disposition: Implemented F1 [Should], preserving its original scope/severity. Step 8 now classifies
+exit 5 by the existing stop receipt and substantive verdict, keeps a fourth nonapproval terminal,
+and retains failure stop for provider/dispatch errors. Manual F1 red/green instruction walkthrough
+is retained in TESTS-RESULTS/2026-12-02+GH-1782/MANUAL.md. No runtime or new suite needed (Ponytail).
+Re-review the changed sentence and evidence; this is full final review round 2, within original budget.
+Verification: exact text replacement and git diff --check; prior scaffold/package behavior unchanged.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

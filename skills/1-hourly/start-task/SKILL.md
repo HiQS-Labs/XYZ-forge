@@ -388,9 +388,12 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    Failed reviews and explicit escalations stop rather than qualifying for this allowance.
    Prevent review thrashing; do not extend cycles for speculative edge cases. Require Approved and passing applicable gates for the final artifact
    revision. Changes after approval must receive appropriate fresh verification/review;
-   do not reuse stale approval for a changed implementation. Treat a nonzero driver
-   exit, empty output or missing verdict as a failed review, even if a transcript
-   sounds positive. Preserve a resumable blocked state when review cannot complete,
+   do not reuse stale approval for a changed implementation. Classify single-review exits using
+   relay-xyz's per-invocation stop receipt: exit 5 with `review-handback` and a substantive verdict
+   is a completed changes-requested review, eligible within the first three rounds. It is never
+   approval, and a fourth nonapproval still escalates and stops. Provider/dispatch errors (including
+   exit 5 with `provider-quota` or `turn-error`), empty output, missing verdicts and other nonzero
+   failures stop the group even if a transcript sounds positive. Preserve a resumable blocked state when review cannot complete,
    and continue independent groups.
 
 9. **Open or update the ready PR and hand off.** Inspect the final diff for scope
