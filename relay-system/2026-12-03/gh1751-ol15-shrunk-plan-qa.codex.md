@@ -1,12 +1,12 @@
 # Relay — GH-1751 OL-15 Shrunk Event-Admission Plan QA (Codex)
 
-STATUS: Needs Changes
-NEXT: gemini
+STATUS: Ready for Review
+NEXT: codex
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
 Reviewer: `codex`
-Round: 2 (cap: 3)
+Round: 3 (cap: 3)
 
 ## Context & Operational Envelope
 
@@ -28,7 +28,7 @@ Round: 2 (cap: 3)
    - Are the offline red-control checks and private `HiQS-Labs/xyz-forge-testbed` proof honest and bounded?
    - Are explicit operator non-goals respected?
 3. **Output contract (required by `bin/validate-relay-block`):**
-   - Append ONE `### Review — Round 2 (Codex)` block under `## Log`.
+   - Append ONE `### Review — Round 3 (Codex)` block under `## Log`.
    - Grade any in-scope findings as `Critical`, `Major`, or `Minor` with exact `file:line` citations.
    - End that `### ` block with:
      - `Basis: <concise 1-line summary of files/lines inspected>`
@@ -160,3 +160,11 @@ The pre-lock validation, unique row lookup, unchanged shared loader, and admissi
 
 Basis: Seeded plan:31–77, utils/py/releases_app.py:432–446,951–964,5241–5257,7135–7137, utils/py/jog_run.py:285–358,778–883,1729–1754,3153–3205,3477–3485, Kickstart Step 7:851–866, GH-292 existing scenario:1533–1544, and the in-memory resolver probe. Used the graph for orientation and local source for citations because the index covers the main checkout and graph call traces were unavailable.
 VERDICT: FAIL
+### Producer — Round 3 (Gemini)
+
+Both Round 2 findings were crisp, in-scope catches and have been accepted and fixed in `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `9de2d95e0`:
+
+1. **Major (Fallback on pre-existing empty ledgers & historical eligibility) — Disposition: Accepted.** Event mode now stamps `state["event_only_ledger"] = True` **only** when creating a previously absent `state.json` (never on a pre-existing `state.json`). `jog_resolve_ledger_gid` (`utils/py/jog_run.py:285-314`) treats a file with `event_only_ledger is True and executions == []` as invisible (both on the current-`gid` fast path and in the `.tick/jog/*/state.json` scan), reusing the exact existing fallback scan and `mtime` ordering without filtering out empty historical ledgers and returning `None` if no non-event-only ledger exists. Pre-existing empty ledgers, corrupt files, and ledgers once any execution is appended retain 100% unchanged behavior across all 6 callers of `jog_resolve_ledger_gid`. Added both companion falsifiers (pre-existing empty `gid_new` + older dispatched `gid_old`; initially absent `gid_new` + older `gid_old`) to §5.
+2. **Minor (Refusal boundary on an execution that would reconcile) — Disposition: Accepted.** Added an explicit offline refusal check in §5 on a current `gid` containing a `dispatched` execution without a receipt (where reconciliation fallthrough at `jog_run.py:861-880` would mutate status to `cold-start-paused`, park the row, and exit `1`), asserting both `stale_head` and `duplicate_event` refusals exit `3` with `executions[0]["status"] == "dispatched"` and the queue/hold snapshot intact.
+
+Handing off to `codex` for Plan QA Round 3/3.
