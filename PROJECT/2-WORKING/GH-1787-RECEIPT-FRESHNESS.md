@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (Codex, round 4): receipt `reviewed-head 945f52664`, attested at `c323421c3`. Evidence rule implemented in `b1bb67cf5` as the plan's exact text. Verification recorded under `TESTS-RESULTS/2026-12-03+GH-1787/`: source-level red control (base `0/2`, new `2/2`), 74 read-only witnesses with two identity brackets, the #1588 red control, consumer smokes on #1608 and #1728, and `pdda.sh run` with zero errors. Final QA rounds 1 and 2 returned findings on the evidence records only (six in all); each is corrected without a skill-text or witness change. Final QA Approved (Codex, round 3 of 3): `reviewed-head 1610ba894`, attested at `61af11dbc`. | Ready PR to `development` from branch `fix/XYZ-forge-gh1787-receipt-freshness-2026-12-02`; awaiting merge, which stays with the operator. |
+| Plan QA Approved (Codex, round 4): receipt `reviewed-head 945f52664`, attested at `c323421c3`. Evidence rule implemented in `b1bb67cf5` as the plan's exact text. Verification recorded under `TESTS-RESULTS/2026-12-03+GH-1787/`: source-level red control (base `0/2`, new `2/2`), 74 read-only witnesses with two identity brackets, the #1588 red control, consumer smokes on #1608 and #1728, and `pdda.sh run` with zero errors. Final QA rounds 1 and 2 returned findings on the evidence records only (six in all); each is corrected without a skill-text or witness change. Final QA Approved (Codex, round 3 of 3): `reviewed-head 1610ba894`, attested at `61af11dbc`. PR #1798 opened at `8f4c65fd8`. CodeRabbit's two Minor findings on it were adjudicated: the plan's gate checkbox now names each tested revision; the `relay-system/` exclusion gap is filed as #1799 and the skill text is unchanged. | Ready PR to `development` (#1798) from branch `fix/XYZ-forge-gh1787-receipt-freshness-2026-12-02`; awaiting merge, which stays with the operator. Open follow-up: #1799. |
 
 ## Rating (2026-12-02, existing `rated` vocabulary)
 
@@ -179,7 +179,7 @@ All edits are in `skills/2-daily/review-pr-xyz/SKILL.md`.
 - [x] Whole-tree base-merge falsifier recorded: a base-merged change to a receipt's tested input (e.g. a gate covering `utils/py/jog_run.py` on #1679's endpoint diff `115952ba7..98ecb746f`) is surfaced by the whole-tree diff and reads `Invalid — stale`, whereas a change proven outside the receipt's input scope stays fresh with a stated reason.
 - [x] A missing object reads `Unverifiable` with the reason `merge-base` gives (exit 128). A resolvable public non-ancestor (`2ac998d13` vs `9b7a90b53`) reads `Unverifiable` with "not an ancestor" (exit 1). Two distinct witnesses.
 - [x] #1608 → `Invalid — stale` (Final QA). #1613 → `Invalid — stale` on its plan input (Plan QA). #1679 → `Invalid — stale` on its plan input (Plan QA). #1728 → `Valid` (Final QA), with the one transcript change listed.
-- [x] `utils/pdda/pdda.sh run` zero errors on the final revision; the classified gate route passes.
+- [x] `utils/pdda/pdda.sh run` exits 0 with no errors at `b1bb67cf5` (`TESTS-RESULTS/2026-12-03+GH-1787/pdda-run.log`) and again through the pre-push documentation gate at each later pushed revision (`de1ce676c`, `8f4c65fd8`; records in `provenance.jsonl`, full outputs not committed). The classified route is docs, tier 1; its gate is the documentation gate.
 - [x] No new test file, pin, `validate.sh` entry or gate machinery (GH-831); `relay_attest.py` untouched.
 
 ## Verification and test scope

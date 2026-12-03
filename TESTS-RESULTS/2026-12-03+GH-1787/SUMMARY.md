@@ -30,7 +30,9 @@ the six witnesses that final QA round 1 showed were missing.
 | Red control on one input, PR #1588 | `red-control-1588.md` | rows a–e as expected |
 | Consumer smoke, main path, PR #1608 | `smoke-1608.md` | Final QA and Plan QA `Invalid — stale` for the head (Plan QA `Valid` on its own revision); both gate claims `Unverifiable` |
 | Consumer smoke, adjacent path, PR #1728 | `smoke-1728.md` | Final QA `Valid`; the body's gate claim `Unverifiable` |
-| Docs gate `bash utils/pdda/pdda.sh run` | `pdda-run.log` | exit 0, no errors (85 pre-existing warnings) |
+| Docs gate `bash utils/pdda/pdda.sh run` at `b1bb67cf5` | `pdda-run.log`; `provenance.jsonl` record 7 | exit 0, no errors (85 pre-existing warnings) |
+| Docs gate at the later pushed revisions | `provenance.jsonl` records 11–13 | `de1ce676c`: manual run in the push clone and the pre-push gate, exit 0 both; `8f4c65fd8`: pre-push gate, exit 0. Full outputs are local scratch and are not committed |
+| Hosted checks at `8f4c65fd8` | `provenance.jsonl` record 14 | CI run `47163201806`: vendored smoke gate success; promotion boundary and portability canary skipped. No hosted job runs the docs gate on a pull request |
 
 ## What the checks show
 
@@ -69,6 +71,29 @@ head without evidence the gate ran; the source-control record named an ASCII-hyp
 probe counts the em dash (the exact command and its replay from committed objects are now retained);
 `identity.json` said the second session matched the first without saying that HEAD differed.
 
+## After the PR opened
+
+PR #1798 was opened at `8f4c65fd8`. Its hosted checks are the vendored smoke gate (success) and
+CodeRabbit (success, two Minor findings). CodeRabbit's two findings were each checked against the
+files:
+
+- **Applied: the plan's gate checkbox named no revision.** It said the docs gate passed "on the final
+  revision", while this directory held a gate record only for `b1bb67cf5`. The checkbox now names each
+  tested revision, and `provenance.jsonl` carries one record per later run: `de1ce676c` (a manual run
+  in the push clone and the pre-push gate) and `8f4c65fd8` (the pre-push gate). Their full outputs are
+  local scratch and are not committed. The push that carries this correction is gated by the same hook,
+  and that run has no retained record either.
+- **Recorded, not changed here: the `relay-system/` exclusion can hide a changed record the receipt
+  read.** The freshness diff excludes all of `relay-system/`, so a relay record named among a receipt's
+  sources can change while the receipt still reads fresh. Checked on real commits on the GH-1790
+  branch: with only a relay record changed between two revisions, the whole-tree diff exits 0 and the
+  same diff on that file exits 1. No GH-1787 witness hits it. The skill text is the reviewed artifact
+  and the final QA's three-round budget is spent, so the text is left as approved and the gap is filed
+  as #1799.
+
+One push attempt was refused by the attempt-accounting guard before any gate ran (the task clone was
+one commit behind the candidate). The task clone was fast-forwarded and the push repeated.
+
 ## Limitations
 
 - The two consumer smokes and the #1588 red control are manual walk-throughs by the executing agent
@@ -76,15 +101,17 @@ probe counts the em dash (the exact command and its replay from committed object
   whether a future reviewer will apply the step unaided.
 - Freshness is a committed-tree result. It says nothing about flags, untracked inputs, the working tree
   or the environment; those remain provenance questions, as the text states.
-- The docs gate result is a self-reported local run on macOS. Hosted CI was not consulted for this
-  evidence.
+- Every docs-gate result is a self-reported local run on macOS. No hosted job runs the docs gate on a
+  pull request: the CI job that carries it runs only on a push to `development` or by dispatch.
+- The delivered rule has one known gap (#1799, above): a changed relay record that the receipt read
+  does not make the receipt stale.
 - No judgement is made about whether any post-receipt change was safe to merge.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `provenance.jsonl` | one record per check (`gh1787-verification@1`) |
+| `provenance.jsonl` | 15 records (`gh1787-verification@1`): one per check, one per later gate or hosted run, and the post-open review |
 | `witnesses.jsonl` | every read-only Git query with argv, exit code and output |
 | `witness-prs.md` | expected readings for #1608, #1613, #1679 and #1728, and the base-merge falsifier |
 | `identity.json` | identity brackets before and after each of the two witness sessions |
