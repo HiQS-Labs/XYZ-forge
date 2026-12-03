@@ -775,6 +775,83 @@ def _jog_exec_dir(root, gid, record):
         os.path.join(_jog_state_paths(root, gid)[0], record.get("execution_id", "exec"))
 
 
+_RESUME_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
+_RESUME_EVENT_ID_RE = re.compile(r"^check_run:[1-9][0-9]*$")
+_RESUME_ELIGIBLE_STATUSES = ("pending", "running", "parked")
+
+
+def _parse_resume_event_args(args):
+    """GH-1751 (OL-15): validate optional event-admission flags before acquiring lock."""
+    if args is None:
+        return None
+    raw_head = getattr(args, "head_sha", None)
+    raw_live = getattr(args, "live_head_sha", None)
+    raw_event = getattr(args, "event_id", None)
+    if raw_head is None and raw_live is None and raw_event is None:
+        return None
+    if raw_head is None or raw_live is None or raw_event is None:
+        raise ContractError(
+            "event admission requires all three flags: --head-sha, --live-head-sha, --event-id"
+        )
+    head_sha = raw_head.strip() if isinstance(raw_head, str) else ""
+    live_head_sha = raw_live.strip() if isinstance(raw_live, str) else ""
+    event_id = raw_event.strip() if isinstance(raw_event, str) else ""
+    if not _RESUME_SHA_RE.match(head_sha):
+        raise ContractError(f"invalid --head-sha {raw_head!r}: expected 40-hex commit SHA")
+    if not _RESUME_SHA_RE.match(live_head_sha):
+        raise ContractError(f"invalid --live-head-sha {raw_live!r}: expected 40-hex commit SHA")
+    if not _RESUME_EVENT_ID_RE.match(event_id):
+        raise ContractError(f"invalid --event-id {raw_event!r}: expected check_run:<positive-int>")
+    return (head_sha.lower(), live_head_sha.lower(), event_id)
+
+
+def _jog_load_resume_events(root, gid):
+    """GH-1751 (OL-15): load and validate <root>/.tick/jog/<gid>/resume-events.json."""
+    base, _ = _jog_state_paths(root, gid)
+    path = os.path.join(base, "resume-events.json")
+    if not os.path.exists(path):
+        return {"resume_events": []}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError) as exc:
+        raise ContractError(f"resume events unreadable at {path}: {exc}") from exc
+    if not isinstance(doc, dict) or not isinstance(doc.get("resume_events"), list):
+        raise ContractError(f"invalid resume events at {path}; expected object with resume_events list")
+    for entry in doc["resume_events"]:
+        if (not isinstance(entry, dict)
+                or not isinstance(entry.get("event_id"), str)
+                or not _RESUME_EVENT_ID_RE.match(entry["event_id"])
+                or not isinstance(entry.get("head_sha"), str)
+                or not _RESUME_SHA_RE.match(entry["head_sha"])
+                or entry["head_sha"] != entry["head_sha"].lower()
+                or entry.get("decision") not in ("accepted", "refused")
+                or not isinstance(entry.get("reason"), str)
+                or not entry["reason"].strip()):
+            raise ContractError(f"invalid resume_events entry at {path}; preserve it before recovery")
+    return doc
+
+
+def _jog_save_resume_events(root, gid, doc):
+    """GH-1751 (OL-15): atomic write of <root>/.tick/jog/<gid>/resume-events.json under lock."""
+    _require_jog_primary(root)
+    base, _ = _jog_state_paths(root, gid)
+    path = os.path.join(base, "resume-events.json")
+    tmp = path + f".tmp.{os.getpid()}"
+    try:
+        os.makedirs(base, exist_ok=True)
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(doc, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, path)
+    except OSError as exc:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise ContractError(f"failed to persist resume events at {path}: {exc}") from exc
+
+
 def jog_resume(root, gh_num, args=None):
     """`jog resume <GH>` — reconcile existing durable state; spends no build turn.
 
@@ -785,21 +862,80 @@ def jog_resume(root, gh_num, args=None):
     a new fire is always the explicit retry-build decision. Holds the supervisor lock like the
     retry verbs (GH-1653); supervised recovery, which already holds it, calls the locked body."""
     _require_jog_primary(root)
+    event = _parse_resume_event_args(args)
     supervisor_lock = JogSupervisorLock(root, conservative=True)
     supervisor_lock.acquire()
     try:
-        return _jog_resume_locked(root, gh_num, args)
+        return _jog_resume_locked(root, gh_num, args, _event=event)
     finally:
         supervisor_lock.release()
 
 
-def _jog_resume_locked(root, gh_num, args=None):
+def _jog_resume_locked(root, gh_num, args=None, _event=None):
     _require_jog_primary(root)
-    gid = jog_resolve_ledger_gid(root, gh_num)
-    if not gid:
-        print(f"jog: GH-{gh_num} is not in the jog queue")
-        sys.exit(2)
-    state = jog_load_state(root, gid)
+    if _event is not None:
+        head_sha, live_head_sha, event_id = _event
+        try:
+            conn = connect(os.path.join(root, "releases.db"), readonly=True)
+            try:
+                rows = conn.execute(
+                    "SELECT global_id, status FROM jog_queue WHERE gh_number = ? LIMIT 2",
+                    (gh_num,),
+                ).fetchall()
+            finally:
+                conn.close()
+        except (sqlite3.Error, OSError) as exc:
+            raise ContractError(f"cannot read jog queue for GH-{gh_num}: {exc}") from exc
+        if len(rows) != 1 or rows[0]["status"] not in _RESUME_ELIGIBLE_STATUSES:
+            raise ContractError(
+                f"GH-{gh_num} has no unique active jog queue row eligible for event admission"
+            )
+        gid = rows[0]["global_id"]
+        events_doc = _jog_load_resume_events(root, gid)
+        resume_events = events_doc["resume_events"]
+        recorded_at = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        refusal_reason = None
+        if head_sha != live_head_sha:
+            refusal_reason = "stale_head"
+        elif any(
+            e.get("decision") == "accepted"
+            and e.get("head_sha") == head_sha
+            and e.get("event_id") == event_id
+            for e in resume_events
+        ):
+            refusal_reason = "duplicate_event"
+        if refusal_reason is not None:
+            resume_events.append({
+                "event_id": event_id,
+                "head_sha": head_sha,
+                "live_head_sha": live_head_sha,
+                "decision": "refused",
+                "reason": refusal_reason,
+                "recorded_at": recorded_at,
+            })
+            _jog_save_resume_events(root, gid, events_doc)
+            print(
+                f"jog: resume GH-{gh_num} refused ({refusal_reason}): "
+                f"event {event_id} head {head_sha[:12]} live {live_head_sha[:12]}"
+            )
+            return 3
+        state = jog_load_state(root, gid)
+        resume_events.append({
+            "event_id": event_id,
+            "head_sha": head_sha,
+            "live_head_sha": live_head_sha,
+            "decision": "accepted",
+            "reason": "admitted",
+            "recorded_at": recorded_at,
+        })
+        _jog_save_resume_events(root, gid, events_doc)
+        print(f"jog: resume GH-{gh_num} admitted event {event_id} at {head_sha[:12]}")
+    else:
+        gid = jog_resolve_ledger_gid(root, gh_num)
+        if not gid:
+            print(f"jog: GH-{gh_num} is not in the jog queue")
+            sys.exit(2)
+        state = jog_load_state(root, gid)
     executions = state.get("executions") or []
     if not executions:
         print(f"jog: GH-{gh_num} has no marathon execution state — run `releases jog run "
