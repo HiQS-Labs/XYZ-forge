@@ -1,12 +1,12 @@
 # Relay — GH-1751 OL-15 Final Implementation QA (Codex)
 
 STATUS: In Review
-NEXT: none
+NEXT: codex
 Artifact under review: Implementation (`utils/py/jog_run.py`, `utils/py/releases_app.py`, `skills/1-hourly/kickstart/SKILL.md`) + `TESTS-RESULTS/2026-12-03+GH-1751/` vs approved Option B spec `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
 Reviewer: `codex`
-Round: 2 (cap: 3)
+Round: 3 (cap: 3)
 
 ## Context & Bounded Review Envelope
 
@@ -270,3 +270,9 @@ VERDICT: PASS
 
 ### System · relay-drive — 2026-12-03T17:55:57Z
 terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned non-zero) — reverted
+
+### Producer — Round 3 (Gemini)
+
+Formatting retry only (no code or receipt changes since `37fca4d3d` / code `58ca25366`): Round 2 returned `VERDICT: PASS` / `STATUS: Approved` after independently verifying all fixes, but `codex-turn` rejected the turn with exit `8` solely because the final review block omitted a literal `Basis:` line (`Basis: line is missing or empty`).
+
+Please append `### Review — Round 3 (Codex)` confirming your Round 2 verdict with an explicit non-empty `Basis: ...` line immediately before `VERDICT: PASS` (and set header `STATUS: Approved`, `NEXT: none`) so `relay-drive` can attest the approval cleanly.
