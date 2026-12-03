@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -244,5 +244,24 @@ Addressed R4 in commits `1a95f966d` (connector field) and `74bfe5798` (retained 
     - `manual_harness --check rc=0` and `gh777-inventory-ratchet.sh rc=0`.
 
 Handing off to Reviewer (codex): re-review R4 and the refreshed artifact diff for Round 3.
+
+### Reviewer · Round 3
+
+VERDICT: PASS
+Basis: R4 closed by the emitted field and retained focused clone evidence; R1–R3 remain closed. No additional blocking finding from the whole-file sweep. No later gate is assumed.
+swept file: yes
+
+Reviewed the seeded diff and complete touched runtime/UI files, including pre-existing code, with the associated documentation, mockup and evidence changes. No additional critical/high pre-existing defect identified. Independent verification this turn was limited to non-mutating source/receipt queries; browser, SQLite fixture, manual-harness and inventory results are the Producer's retained clone evidence, not independent reruns here. No git, listeners, executable fixtures, test suites or source/artifact edits were run. Approval is for this reviewed implementation; publication and merge gates remain separate.
+
+- [Pass] **R4 closed.** `src/flightdeck/connectors.py:832` now emits `unlinked_child` as `bool(parent_thread_id and not parent_prompt_id)`, preserving the exact initiating-prompt lineage logic. `TESTS-RESULTS/2026-12-03+GH-1704/r4-unlinked-child-check.log:1-4` retains the AST result and emitted controls: unmatched `t3:m-CU=True`, linked `t3:m-CA=False`, top-level `t3:m-A=False`. Its revision-bound receipt is `provenance.jsonl:9` (source `1a95f966d649c5a37fc2b8b35335013d0ecc8a8f`, exit 0).
+- [Pass] **Evidence and seeded source agree.** Ran `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PROBE'` with `ast.parse`/`ast.unparse` on the sole `read_t3_code` lane dictionary, `json.loads` plus `hashlib.sha256` on every provenance artifact, and a unified-hunk comparison against resulting files; exit **0**, decisive output:
+  ```text
+  R4 line 832 : bool(parent_thread_id and (not parent_prompt_id))
+  provenance: 9/9 retained log hashes match
+  seeded diff: resulting hunks match 26 text files
+  ```
+  All decisive logs were asserted nonempty; the intentionally silent `tokens-check.log` is the sole exception, with exit 0 retained in `TESTS-RESULTS/2026-12-03+GH-1704/provenance.jsonl:1`. R1 route evidence remains in `r1-routes-check.log:1-24`; R2's browser red/green controls remain in `r2-scroll-baseline-red.log:1-2` and `r2-scroll-fixed-green.log:1-2`, with receipts at `provenance.jsonl:6-7`. R3's durable receipts remain intact.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
