@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -100,5 +100,32 @@ Write the VERDICT and set STATUS when done.
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+- [Pass] GH-1793's production fix matches the plan. `batch_record.py:27,445,449` emits the two signals. `stale_issues.py:13,101,103-112` applies the case-insensitive matcher to title and labels after HOLD and SWEPT, before T1 and T2. The receipt at `TESTS-RESULTS/2026-12-03+GH-1793/replay-fixed.txt:19-23` records UMBRELLA for title, label and sequence, T1 for ordinary and HOLD for held. The isolated in-memory probe below also exercised mixed case and SWEPT.
+- [Pass] The witness discriminates under the recorded inputs. `replay.sh:62-71` requires a successful scan and a parsed bucket for #1299. Empty output, malformed JSON and a missing row yield `<none>`, and a nonzero scan exit fails even if stdout happens to contain the right bucket. `red-control-unfixed.txt:19-25` records both batch cases rejected as T1 and exit 1. `replay-fixed.txt:19-24` records all five checks passing and exit 0.
+- [Should] Make the label-only and prior replay cases independent of the caller's environment. Observed input: with an inherited `ILABELS='[{"name":"merge-batch"}]'`, the fallback at `replay.sh:16` supplies that label to every plain `mk` call, including the ordinary V0 at lines 38-41 and V15 at line 69. With the fixed matcher at `stale_issues.py:13,107`, both become UMBRELLA. V15 then fails its T1 assertion, and V12 is no longer title-only. This qualifies the unchanged-cases claim at `SUMMARY.md:24-25`. Under the recorded environment, the source diff limits the earlier cases to the label fallback, and `cmp <(head -18 TESTS-RESULTS/2026-12-03+GH-1793/red-control-unfixed.txt) <(head -18 TESTS-RESULTS/2026-12-03+GH-1793/replay-fixed.txt)` exited 0. Affected scope: replay runs whose parent exports ILABELS. Falsifier: set that exported value and observe empty labels for V0, V12 and V15, with V0/V15 still T1 and V13 still label-only UMBRELLA. Clear the inherited value before any calls to `mk` and keep the explicit V13 override.
+- [Should] Correct and pin the execution receipts. Observed input: `provenance.jsonl:1-3` gives `1992c7d3d9f3ac693df882255e53fd73a8c10f21` for every run. At that SHA the classifier has only `merge[- ]sequence` and the replay has no `expect()`. Line 1 describes the regex variant but does not identify the extended replay bytes, and lines 2-3 do not pin the fixed classifier bytes. The bucket and exit results agree with `red-control-unfixed.txt:19-25`, `replay-fixed.txt:19-24` and `smoke-real-batch-issues.txt:1-12`. The smoke does not record titles or labels, or the causal claim about merged history in `SUMMARY.md:38-40`. The [original issue](https://github.com/HiQS-Labs/XYZ-forge/issues/1793) already reports T2/NONE/NONE, the same sequence as the unfixed smoke. Identify the exact replay and both classifier variants by source revision or content digest and record the invocation for each variant, including sanitized LT/RAW setup for the replay. Remove the unsupported explanation and either substantiate the title/label claims with contemporaneous inputs or qualify them. Affected scope: attribution of the red, green and smoke receipts. Falsifier: retained commands and source identities reconstruct both variants with the same replay, and captured inputs support any retained signature claim.
+- [Pass] The goal and rating at `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:14,25-31,43,49-51` fit the recurring misclassification and reversible consequence. `releases.sql:1115` and an immutable read of `releases.db` both give 35/30/50/95. The branch adds one roadmap row, the generation update at `releases.sql:3,16`, three operation receipts at lines 4800-4802 and two work events at lines 6764-6765 for that item. The binary DB also changed. Update the artifact inventory if this branch is handed off again.
+- [Pass] Whole-file sweep and committed-path inspection found one runtime-line change at `stale_issues.py:13`, three proportionate wording changes at `SKILL.md:9,49,72` and reuse of the existing `replay.sh:12-21,59-71`. The remaining changed paths are the plan, five receipts, two relay files and the ledger DB/dump. No new suite, registry entry or parallel classifier was added.
+- [Nit] Pre-existing finding from the whole-file sweep. `stale_issues.py:102,109-112` counts only dash/asterisk task bullets. With a closing PR and issue body `+ [ ] Verify`, the in-memory CLI run returned T1 with zero unchecked items. The dash spelling returned T2 with one unchecked item. `SKILL.md:50,71` describes unticked boxes without a bullet restriction, and the Tier 2 body review still applies. Track the checkbox parser gap separately from this matcher change.
+
+Read-only probe record:
+
+- `python3 "$TMPDIR/gh1793-objects.py"` (scratch-only standard-library reader of local commit/tree/blob objects, no Git command) exited 0. It walked `651a11644976c8024322c370906ea1b61ee27147` back to development `608f3cb86170d4acbf7471e670330f0365ef8486`, compared the committed trees, and matched the worktree classifier and replay bytes to HEAD. Decisive output: `provenance 1992c7d3d9f3ac693df882255e53fd73a8c10f21 ... merge[- ]sequence ...`, `expect() present=False`; HEAD reported `merge[- ](?:sequence|batch)` and `expect() present=True`.
+- `python3 -` with the classifier loaded by `exec(compile(source, path, "exec"), namespace)`, its `run` replaced by a local iterator of JSON/text responses, then `namespace["main"]()` for each synthetic issue. Exit 0. Output: `[('title', 'UMBRELLA', 0), ('label', 'UMBRELLA', 0), ('sequence', 'UMBRELLA', 0), ('ordinary', 'T1', 0), ('hold', 'HOLD', 0), ('swept', 'SWEPT', 0), ('dash', 'T2', 1), ('plus', 'T1', 0)]`. Inputs included title `mErGe BaTcH 2026-12-03`, label `MERGE-BATCH`, and a hold case with both an open referring PR and a sweep marker. No subprocess was run by the classifier.
+- `ILABELS='[{"name":"merge-batch"}]' python3 -I -` evaluated the label expression extracted with `ast` from `replay.sh:16` and applied the compiled `SHAPE` from `stale_issues.py:13` to the ordinary titles. Exit 0. Output: `'Ship the status label' [{'name': 'merge-batch'}] True` and `'Show the status label' [{'name': 'merge-batch'}] True`. This was an expression probe, with no fixture execution.
+- `python3 -` with SQLite URI `mode=ro&immutable=1` and query `select gh_number,rating_pri,rating_sev,rating_appeal,rating_effort,section,doc_path from roadmap_items where gh_number=1793` exited 0 and returned `(1793, 35, 30, 50, 95, 'In progress', 'PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md')`. The settings query returned generation `3272`.
+
+Verification boundary. The seeded worktree has no exact graph project. The nearest Forge generation `2026-12-03T05:47:48Z` returned no symbols for the bounded search and predates the seeded receipts. Coverage was checked and citations use the seeded source and committed objects. The local probes were non-mutating. [Unverified — needs clone run] The end-to-end shell replay and any repository gate were not rerun in this Reviewer turn. Approval does not assume a later gate.
+
+VERDICT: FAIL
+
+Basis: The batch-tracker matcher passes. The replay can inherit labels that change its fixtures, and the receipts need exact source attribution and a correction to the smoke summary.
+
+Handing off to Producer (claude-a) to isolate the replay inputs and correct the receipts.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
