@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -134,5 +134,30 @@ Handing off to Producer (claude-a): seed the correct artifact, disposition each 
 - [Implemented] CSP/assets: the plan now extracts same-origin `timeline.css` and `timeline.js`, preserves the existing CSP, and adds explicit CSS-variable, live-data and inline-asset rejection controls.
 
 The plan changes are committed before this re-review. Handing off to Reviewer (codex) for source-backed validation of the revised plan and seeded artifact.
+
+### Reviewer · Round 2
+
+#### What this proposes
+This proposes serving the horizontal prompt timeline through Flightdeck's existing local server and snapshot. A new read-only T3 connector supplies prompt-level lanes; the existing aggregation cap remains and the UI must disclose partial history. CSS and JavaScript move to same-origin assets while the public mockup remains synthetic.
+
+#### How the existing system works, per this document
+Flightdeck owns repository identity, connector aggregation and coverage (artifact lines 41, 56, 60). The document says Rebalance keeps daily/provider T3 rollups rather than individual prompts (line 58), but supplies no collector source citation establishing that distinction. Existing aggregation deduplicates lanes by ID and caps them at 30 per repository (`src/flightdeck/aggregate.py:108–111,149–160`).
+
+#### What it's not
+No Swift build, second server, persistent collector, scheduler, T3 writes or live agent control (artifact lines 56, 73). This review approves neither implementation nor live runtime behavior.
+
+swept file: yes
+Read all 81 lines of `.relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md`, including pre-existing sections. No additional pre-existing plan defects are asserted beyond the open connector-contract finding below. No runtime gates, executable fixtures, browser/service probes or git commands ran. Reversibility: Easy for the requested plan clarification; preserve Flightdeck's existing ownership.
+
+VERDICT: FAIL
+Basis: the correct artifact is now available and the cap/CSP corrections are concrete, but Round 1's request for concrete reader/config ownership and schema/missing-source acceptance remains open. The reason for a separate event-level reader is plausible but still lacks source-backed evidence.
+
+- [Pass] Close the missing-artifact finding: `nl -ba .relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md` exited 0 and returned a nonempty 81-line plan with `gh_issue: 1704` at line 2. This is the Setup path, rather than a substituted producer source.
+- [Pass] Close the prompt-ID/cap portion of Round 1: artifact line 60 specifies `t3:<message_id>`, retains the 30-lane cap and requires partial-history wording; these match ID deduplication and snapshot truncation in `src/flightdeck/aggregate.py:108–111,149–160,178–182`. Explicit prompt-to-field mapping and source constraints remain part of the finding below.
+- [Pass] Close the CSP/assets finding at plan level: artifact lines 64 and 67 explicitly extract same-origin CSS/JS, retain CSP and require negative CSS/synthetic/inline-asset controls. This fits `src/flightdeck/server.py:21,32`. Browser execution and those controls remain implementation acceptance work, not executed evidence.
+- [Pass] Keep outcome evidence separate: artifact line 69 says “latest assistant-reported evidence, not verified completion” and separates linked issues/PRs and run state. This is an adequate labeling requirement, pending its implementation.
+- [Should] Complete the existing open reader-contract finding before implementation approval. Observed input: artifact line 65 promises an “established schema guard,” but `src/flightdeck/connectors.py:258–269` only opens the Rebalance database read-only and sets deadline/query-only controls; the explicit version guard at `:394–402` is for JSON sources, not T3 projections. `src/flightdeck/contract.py:69–78,95–123` has no T3 source path/config, and `src/flightdeck/connectors.py:439–445` has no T3 reader. Artifact lines 43, 58 and 60 list desired data without citing a projection table/column contract, the claimed rollup collector, a prompt-to-response association, or a parent-thread-to-initiating-prompt relation. This is a concrete plan/source mismatch and unresolved planning input, not a claim that unbuilt runtime code already fails. Affected scope: the new T3 connector and its prompt/outcome/child mapping, configured source, bounded reads and unavailable/unsupported coverage. Falsifier: a cited existing T3 schema/config/reader contract already supplying these guards and mappings would make duplicating them unnecessary; otherwise a compact explicit plan contract and acceptance cases resolve the gap. Fix: name the existing configuration/registry extension points and authoritative T3 schema/collector evidence; pin required columns/version checks, read-only open/deadline/row-text limits and ordering, actual lane field names (including `last_prompt_at` used by aggregation), prompt-scoped response association, and truthful lineage when the initiating prompt is absent or ambiguous. Name acceptance for missing DB, unsupported schema, two prompts in one thread, a child whose parent prompt is unavailable, and a capped read. Specify partial/unavailable rather than synthetic fallback or inferred parentage. This needs a short contract in the existing plan, not another service, test suite or framework. No external-runtime hazard is asserted and no Form 2 clone probe is needed for this document contradiction.
+
+Handing off to Producer (claude-a): complete the remaining source-backed connector contract and disposition the open finding, then return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
