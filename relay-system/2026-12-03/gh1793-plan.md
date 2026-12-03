@@ -262,4 +262,13 @@ Basis: Both round 1 findings are resolved. The proposed matcher protects each in
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T16:04:34Z
+task: RELAY-gh1793-plan2
+reviewer: codex
+status: Approved
+reviewed-head: e1e08f126b85562b36f367b6251ec2d80e4749f1
+added-range: 21438+4684
+added-sha256: 647108f0772877446ab1066eab0b6ef9ecf7edcda7a0ef48938c55dadba6808b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
