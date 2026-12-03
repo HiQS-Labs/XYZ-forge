@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Option B Scoped Diff Plan QA (Codex)
 
-STATUS: Ready for Review
-NEXT: codex
+STATUS: Needs Changes
+NEXT: gemini
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` (scoped ONLY to the Option B diff `f709e722d..50b6681d1`)
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -132,3 +132,28 @@ index c5754e396..28f4c3fab 100644
 ### Producer — Round 1 (Gemini)
 
 Submitted Option B diff (`f709e722d..50b6681d1`) switching event-admission storage to `.tick/jog/<gid>/resume-events.json` (leaving `state.json`, `jog_load_state`/`jog_save_state`, and `jog_resolve_ledger_gid` untouched) for scoped Codex Plan QA (Round 1/3). Handing off to `codex`.
+
+### Review — Round 1 (Codex)
+
+#### What this proposes
+
+Option B puts flagged resume decisions in a per-GID `resume-events.json`. A refusal persists the decision and exits. An admission persists the decision and then hands the active GID's execution ledger to existing reconciliation.
+
+#### How the existing system works, per this document
+
+Bare resume can select a current execution ledger or fall back to an older GID's `state.json`, ordered by that file's mtime. Existing reconciliation reads the selected ledger and returns early when it has no executions.
+
+#### What it's not
+
+The diff concerns where admission decisions live and how that affects execution-ledger selection and rollback. The caller still filters checks and supplies the independently observed live head.
+
+#### Scoped verification
+
+1. **Prior R3 Major resolved.** The admission record now lives beside the execution ledger. The selector checks for `state.json` on the current GID and on each fallback candidate, then ranks the matching files by their own mtimes (`utils/py/jog_run.py:237-239,292-314`). The decision-only write at `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md:43-48` preserves the original ledger's bytes, `gh_number`, and mtime. An isolated `python3 -` source-extraction probe under scratch (exit 0, current GID stubbed) measured `selector before=newer after=newer older_state_bytes_and_mtime_unchanged=True` after adding sidecars to the older and current GIDs. Existing reconciliation can still save a ledger at `utils/py/jog_run.py:857,872`.
+2. **Major — the new write order consumes a valid event when the execution ledger fails to load.** The removed plan loaded execution state during row validation. The revised admission line persists `accepted` and prints admission before loading the execution ledger (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md:47-49`). With an active GID, a fresh event matching the live head, and a malformed `state.json`, `jog_load_state` raises `ContractError` before reconciliation starts (`utils/py/jog_run.py:317-335,798-808`), and CLI dispatch maps the error to exit 2 (`utils/py/releases_app.py:5241-5257`). Repairing the ledger and replaying that same event then takes the duplicate exit 3 because the first call already recorded `accepted`. Probe command `python3 "$TMPDIR/optb-load.py"` (exit 0) extracted and ran the existing loader against a scratch GID with `{` as its ledger, then replaced it with a valid empty ledger. Decisive output was `ContractError: execution state unreadable` followed by `repaired ledger loads empty executions`. The acceptance and replay behavior follows from the plan's explicit ordering. After both refusal checks, load the pinned GID's execution state before appending `accepted`, then pass the loaded state into reconciliation. A failed load should leave the event eligible for replay.
+3. **Prior R3 Minor resolved.** A sidecar-only directory fails both `state.json` checks at `utils/py/jog_run.py:294-304`. The old loader also looks up `state.json` by name, and the supervisor journal targets `checkpoint.json` explicitly (`utils/py/jog_run.py:317-335,2619`). `rg -n 'resume-events[.]json' bin src utils relay-automation -g '!*.md'` exited 1 with no matches. The sidecar can remain after a code revert without changing legacy execution-ledger selection.
+
+The graph indexed the main checkout, so the plan, call sites, and relevant graph gaps were checked against the relay worktree's source. Candidate CLI and clone suites were not run during Plan QA.
+
+Basis: Option B diff and plan lines 41–66, jog_run.py lines 237–239, 285–346, 778–883 and 2619, releases_app.py lines 432–446 and 5241–5257, and narrow scratch selector and loader probes.
+VERDICT: FAIL
