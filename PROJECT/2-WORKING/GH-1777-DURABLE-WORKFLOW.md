@@ -2,7 +2,7 @@
 title: Durable semi-autonomous startup rules
 gh_issue: 1777
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1777
-status: Proposed
+status: In progress
 created: 2026-12-02
 updated: 2026-12-02
 owner: Codex
@@ -14,7 +14,7 @@ goal: Make factory continuation predictable without burdening vendored hosts or 
 
 | What was just completed | What's next |
 |---|---|
-| Operator approved implementation; Codex/Agy idea review complete; fresh clone and primary-rated pickup | Independent Codex plan QA |
+| Plan QA Approved round 1; compact rules implemented; manual startup walkthrough passed | Final QA and exact-revision qualification |
 
 ## Scope and recon
 
@@ -58,7 +58,7 @@ Read this plan first, without author chat. Write 2-5 sentences each: What this p
 
 ## Checkout manifest
 
-Task ID GH-1777; live absolute entries kept in private handoff state. Task clone XYZ-forge-gh1777-durable-workflow-2026-12-02; no helpers yet. Primary protected. No installation or external scratch.
+Task ID GH-1777; live absolute entries kept in private handoff state. Task clone XYZ-forge-gh1777-durable-workflow-2026-12-02; gate helper XYZ-forge-gh1777-durable-workflow-2026-12-02-gate. Relay worktree rtl-wt.n4021W was created and removed by the driver. Primary protected. No installation or external scratch.
 
 ## Lessons Learned
 

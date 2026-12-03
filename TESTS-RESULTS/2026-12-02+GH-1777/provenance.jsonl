@@ -1,0 +1,1 @@
+{"at": "2026-12-03T01:50:13.162159+00:00", "command": "Python read-only baseline/candidate byte, unchanged Danger/Promotion, stale-pointer and selected instruction discovery checks", "base": "656c307588d28b1ab62498511bf9303b50b575b0", "result": "pass", "artifact": "checks.json", "note": "precommit manual verification; Python stdlib, no new suite"}
