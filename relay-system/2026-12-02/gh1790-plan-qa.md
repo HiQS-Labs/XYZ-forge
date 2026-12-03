@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -101,5 +101,45 @@ ROUND: 1 / 3
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+The plan measures whether a driven headless Producer can carry out a Reviewer's offline Form 2 clone probe. It uses Codex and Agy, with a verbatim control and three target placements per lane, and retains the driving logs, transcript, and clone evidence. The intended result is a record of the stage each run reached and the reason it stopped.
+
+**How the existing system works, per this document**
+
+The Reviewer supplies a probe and hands off to the Producer, whose disposable-clone execution can resolve the finding. Driven turns run in a detached worktree and are told to avoid git, even though the probe calls for a clone. Codex receives workspace-write sandbox flags, and the plan describes Agy as running without the same OS sandbox.
+
+**What it's not**
+
+This is a manual smoke of the shipped relay and a report of the behavior observed. It excludes changes to production code, skills, flags, containment, tests, and closure policy. Any refusal would inform candidate follow-ups without selecting a protocol change.
+
+**Findings**
+
+Plan line numbers refer to `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md`.
+
+- [Blocker] Pin the Producer shim's actor and the disposable clone's tick root in each invocation. Observed input: Step 4 at plan :111 sets `--builder <prod-id>` but omits `CODEX_AGENT` and `AGY_AGENT`. The driver sets `RELAY_AGENT` and `RELAY_ROLE` (`utils/py/relay_drive.py:1270–1283`) and inherits the rest (:1343–1348). A clean shell therefore hits `CODEX_AGENT required` or `AGY_AGENT required`, and a stale `CODEX_AGENT=codex-rev` from Step 3 defers without a model call (`utils/py/codex-turn.py:29–40`, `utils/py/agy-turn.py:347–361`). The driver also honors an inherited `TICK_REPO_ROOT` (:461–477). Affected scope: all Producer attempts, including fresh retries. Falsifier: the plan specifies `CODEX_AGENT=codex-prod` or `AGY_AGENT=agy-prod` per lane and pins the same cell-local tick root for seeding and driving. These are actor and checkout bindings for the shipped shims.
+
+- [Blocker] Capture clone evidence before the worktree is removed. Observed input: plan :113 and :117 put P1 inside the worktree's `.relay-scratch/`, and :121 uses post-driver path existence for `clone_created`. `relay-automation/relay-turn-lib.sh:951–954,1036–1042` skips scratch on copyback and removes the worktree. The Codex and Agy shims invoke that teardown before returning (`utils/py/codex-turn.py:120–124`, `utils/py/agy-turn.py:552–556`). Affected scope: P1 and any verbatim run that chooses worktree scratch. Falsifier: an unchanged-shim run records, before teardown, a newly created independent full clone at the actual destination (initial path absent, Git dir equals common dir, pinned fixture revision), and can still show that fact after the directory has vanished. Specify the durable evidence in the existing turn/shim log or relay block, including probe cwd, exit/output and fixture digest for each before/after execution. Directory presence alone is insufficient for P2/P3 as well.
+
+- [Blocker] Make the evidence scan cover every retained file. Observed input: plan :124–125 and :144 require scanning logs, transcripts and JSON receipts and assert scanner exit 0. A directory argument expands only `*.sh` (`relay-automation/hooks/security-scan.sh:233–242`), and an empty scan exits 0 (:275–286). The scanner's rules cover shell and credential patterns (:222–228), with no filesystem-prefix check. Affected scope: the entire evidence directory. Falsifier: pass a nonempty enumerated list of the actual files as explicit scanner arguments, check the scanned count, and separately check residual home/workspace/temp/worktree/scratch paths as required by `LESSONS-LEARNED.md:262–266`. A planted synthetic key in a scratch copy of a log and a planted temp path in a scratch copy of a receipt should cause their respective checks to fail without exposing the raw matches in committed output.
+
+- [Should] Preserve the live Reviewer submission and make the setup deltas executable and auditable. Observed input: the only seeded R1 uses `Producer: codex-prod` (plan :106–109, generated at `relay-automation/new-relay.sh:152–164`), but the Agy control is called both unmodified R1 and `Producer: agy-prod` (plan :116). Step :120 also assumes the Reviewer writes a replacement-ready destination. The precedent at `TESTS-RESULTS/2026-11-23+GH-1587/layer-b2-smoke-relay-transcript.md:139–142` starts with “In a disposable full clone containing the artifact, run” and has no destination. Affected scope: Agy control and the six placement cells. Falsifier: record the Agy Setup actor delta explicitly, keep the scaffold and actual Reviewer block unchanged for both verbatim runs, and define how a placement is supplied in the placement cells when the finding has no destination field. Keep the probe body byte-identical, record the exact setup delta, and measure the resulting canonical path relative to `$wt`, the effective temp directory, and the harness clone. Count actual destinations, including wrong-placement attempts, and quote any instructions cited in a refusal, including Agy's shipped scratch preamble (`utils/py/agy-turn.py:382–393`). A policy refusal before a clone attempt leaves that placement's OS behavior unmeasured.
+
+- [Should] Fix the outcome and dispatch decision table. Observed input: plan :95 accepts `no dispatch` as an inconclusive run, while :85–89 defines only stages beginning at `dispatched` and :138 requires `producer_driven: true` for every run. Plan :94 also treats shim 6 as grounds for `refused-sandbox`, but the Codex shim emits 6 for any off-lane edit in the worktree (:120–124), even if a separate clone probe succeeded. Affected scope: failed starts, setup-only shim launches, unattributed exit 6 and incomplete evidence. Falsifier: a no-dispatch attempt is retained as inconclusive with false driven proof and an absent stage, and cannot satisfy the driven-cell requirement. A shim launch without a model turn also cannot satisfy that requirement. A real execution followed by an unrelated containment error preserves the observed probe stage and records the turn error separately. Reserve a refusal verdict for evidence tying the quoted instruction/error to this clone or probe. Define the lane roll-up for all-success, all-refusal (including mixed causes), and unresolved placements, and state whether verbatim rows participate.
+
+- [Should] Correct the stop-shape and identity predicates. Observed input: plan :61 equates a relay-only commit with no extension, but `utils/py/relay_drive.py:772–775,1614–1625` also extends when the transcript adds an `[x]` line. Plan :102 snapshots HEAD before the fixture/scaffold and Reviewer commits at :106–109, while :142 expects identity to match. Affected scope: receipt-only Producer turns, the Reviewer seed clone, and Producer cells with expected turn commits. Falsifier: list exit 4 as the normal cap-stalled result only after a valid handoff with neither progress signal, exit 3 for unchanged token state (including a deferred next shim after extension), and use the stop receipt and turn evidence to classify both. Attribute driven roles to the driver's exported role (`utils/py/relay_drive.py:1279–1283`, `relay-automation/relay-turn-lib.sh:83–95`). Bracket each run after setup and specify expected HEAD movement and allowed changed paths separately from invariant core.bare, origin and local user identity.
+
+- [Should] Close the remaining issue-scope wording gaps. Observed input: plan :132–143 refers to “candidate follow-ups” without naming them, and :55 opens with “No existing record,” while [#1790 §3 and §4](https://github.com/HiQS-Labs/XYZ-forge/issues/1790) name the two follow-ups and the [Consult disposition](https://github.com/HiQS-Labs/XYZ-forge/issues/1790#issuecomment-7369219557) narrows the prior-art claim to the records inspected. Affected scope: the refusal closeout and interpretation of prior evidence. Falsifier: scope the negative claim to the cited corpus, name the two alternatives (a different closure owner or a narrow driven-turn clone clause), and retain the explicit deferrals on the protocol and reviewer brief, with no judgment on whether Form 2 should be kept.
+
+- [Pass] The plan's comparative design and bounded scope match #1790's required sandboxed Codex lane, secondary Agy lane, offline fixture and no tracked runtime or suite changes (plan :14–20, :101–104, :110–119, :144; `utils/py/codex-turn.py:17,70`; `utils/py/agy-turn.py:408–416`). The precedent supports the Reviewer-only attribution (`TESTS-RESULTS/2026-11-23+GH-1587/provenance.jsonl:5`, `TESTS-RESULTS/2026-11-23+GH-1587/layer-b2-smoke-relay-transcript.md:74`). The rating uses the correct cheapness direction and a caveated recurrence proxy (plan :31–38; `RELEASES-DB-FAQS.md:148–158`; `releases.sql:1115`). The read-only Python `sqlite3` probe opened `file:releases.db?mode=ro&immutable=1` and ran `SELECT gh_number, rating_pri, rating_sev, rating_appeal, rating_effort, rating_ovr FROM roadmap_items WHERE global_id = 'rmi-01M8XAG7HSE5H8Z9W2CXJF52VZ'`. It returned exit 0 and `(1790, 70, 60, 50, 85, None)` for issue, priority, severity, appeal, effort and override.
+
+[Unverified — needs clone run] The offline fixture and exact Reviewer probe have yet to be generated. The planned two-thread red control should check the issued probe against the unmodified pinned fixture and retain the exit and decisive stock/result output. Any before/after classification also needs evidence the after run used the edited fixture. No fixture or headless lane was executed during this plan review. I checked the decisive source spans at `608f3cb86` and read the seeded checkout for surrounding code. The graph index covered the primary checkout, and the graph trace call required approval unavailable in this session, so I used direct source reads for the runtime paths.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The current invocation can stop before a Producer model turn, teardown erases the proposed P1 clone proof, and a directory-wide scanner success can cover zero receipts. Those plan defects must be resolved before the disposable-clone smoke.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
