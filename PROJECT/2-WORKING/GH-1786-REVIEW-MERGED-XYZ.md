@@ -88,6 +88,16 @@ All four findings accepted; the plan below is the revision. Originals keep their
 | 3 | [Should] trigger vs resumed batch target | Accepted: the run-local merged set says a landing happened; if the invocation opened or adopted a batch, review that batch's whole landed set and verify every selected merge OID in the record (earlier landings included); otherwise review the verified single PR(s) from `<merge OID>^1..<merge OID>`; foreign QA debt never selects the target |
 | 4 | [Should] acceptance controls for manual and single-PR paths; keep multiple-pending refusal; three-outcome handoff | Accepted with one adjustment: the skill refuses to record unless the batch id comes from the record read in Phase 0, and refuses when more than one batch is QA-pending and that id cannot be named (the issue scoped "exactly one pending" to "until #1780 lands"; the sibling `--batch` form is the operator-set contract). Compact-file acceptance is shown on a copy via the same `record_verdict` the CLI uses; receipts for both live runs get a missing-URL / wrong-target rejection check |
 
+## Plan QA round 3 disposition (Codex; cap reached, recorded `Escalated`)
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | [Blocker] ownership and coverage guard must precede every actionable caller instruction (step 6, exit-4 table row, protocol intro `SKILL.md:~537`, Done rule); use the canonical landed set | Accepted. The same leading condition ("for a batch this run opened or adopted whose landings no verdict covers; otherwise report only, run no sweep and write no verdict") is added to step 6, the exit-4 table cell and the protocol intro sentence; the `--record-sweep` tokens are not edited. Canonical landed set used throughout (see step 1). No fourth round: the fix is mechanical and final QA re-checks it |
+| 2 | [Should] named-CLI check after #1780; keep three-outcome QA wording | Accepted: three outcomes are in the skill's hand-off table; the named `--batch` CLI path is not exercisable before #1780 and is reported "unverified" (the compact-file format is shown via `record_verdict` on a copy) |
+| - | Round 2 #1 | Closed by the reviewer under the operator's comment-only limit; the rehearsal-only status is disclosed in the final receipts |
+
+Plan QA ended `Escalated` at the 3-round cap (precedent: GH-1729), not `Approved`. The one open item above is an accepted in-plan fix, not a disputed one.
+
 ## Implementation (ordered, verification inline)
 
 1. `skills/2-daily/review-merged-xyz/SKILL.md`: recital; Phase 0 Intake (batch record or merged PR number /
@@ -103,7 +113,7 @@ All four findings accepted; the plan below is the revision. Originals keep their
      does not apply: the tested SHA differs from the PR head by design. The report posts to the batch issue or
      the merged PR, and the URL is captured and verified.
    - **Verdict recording (finding 2).** Only when the batch record shows landings no verdict covers
-     (`verdict.covers` vs `landed_order`); a batch whose auto sweep already recorded any verdict (including
+     (`verdict.covers` vs the record's canonical landed set, `batch_record.landed`: `landed_order` plus any `merged` / `merge_oid` outcome; a new landing makes an older verdict partial); a batch whose auto sweep already recorded any verdict (including
      `findings`) gets its report and no second write. Compact file, `--batch <id>`, refuse when the batch cannot
      be named or more than one is pending and none is provably the reviewed one.
    - **Marker bytes (finding 2).** When the caller fills `## Regression sweep`, compare the script block before
@@ -129,7 +139,7 @@ All four findings accepted; the plan below is the revision. Originals keep their
    - **Target selection (round 2 #3).** Run-local merged set established, then: batch opened/adopted by this
      invocation -> review its whole recorded landed set, verifying every merge OID; otherwise -> the verified
      single PR(s). Foreign QA debt never selects the target.
-   - **First-branch conditions (round 2 #2).** Step 6 lead-in conditioned as above; one sentence appended to
+   - **First-branch conditions (round 2 #2, round 3 #1).** The same leading condition goes on step 6, the exit-4 table cell and the protocol intro sentence; one sentence appended to
      the exit-4 bullet ("a covering auto `findings` verdict needs no second write; the review still runs");
      one sentence under the exit-code table (exit 0 and exit 4 both pass through step 7); one clause in the
      Done rule.

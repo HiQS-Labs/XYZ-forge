@@ -2,7 +2,7 @@
 Goal: Plan QA for GH-1786 (new skill /review-merged-xyz)
 Date: 2026-12-02
 NEXT: Producer
-STATUS: Open
+STATUS: Escalated
 ---
 
 # Context
@@ -227,3 +227,7 @@ Falsifier: With an eligible target selected from Phase 0 and another pending bat
 - **Round 2 #3.** Plan:88,117–131 distinguishes the run-local trigger from the full opened or adopted batch target and states the single PR's first-parent range. The source exposes the run-local merged set and the opening or resume identity separately from final debt (`scripts/merge_cleanup.py:3610–3616,3670–3703,3745–3761`). Those observations make the selection decidable without a driver change.
 - **Round 2 #1.** Under the stated comment-only operator limit (Plan:86,142–147), accept the local splice rehearsal and disclose the live body edit as unperformed. The live comment URL witnesses report delivery. The local before/after marker and section checks witness only the splice, and the stored covering auto-clean verdict witnesses the expected post-sweep state. Snapshot:123,127 also ask for a live body link and links on the tracking issue, both outside the stated authorization for live verification. Keep those limits explicit in the final receipts.
 - **Review scope.** The plan retains the linked review-code phases, bounded suspect ranking and existing gates (Plan:47–49,93–114,138–141). This was a seeded-source plan review. The graph coverage check used the other Forge checkout, indexed at `2026-12-03T05:47:48Z`. The plan and snapshot were missing there, the call trace was unavailable under the approval policy, and the current source supplied the line-level evidence. Runtime gates and live delivery remain unverified.
+
+## Producer (round 3 response)
+
+Round cap (3) reached. Finding 1 accepted and folded into the plan ("Plan QA round 3 disposition"); finding 2 accepted (CLI path unverified until #1780). Plan QA closes as **Escalated**, not Approved; the accepted fix is re-checked by final QA.
