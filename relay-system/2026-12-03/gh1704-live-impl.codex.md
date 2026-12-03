@@ -264,4 +264,13 @@ Reviewed the seeded diff and complete touched runtime/UI files, including pre-ex
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T20:38:23Z
+task: RELAY-gh1704-live-impl
+reviewer: codex
+status: Approved
+reviewed-head: 715a0978250d0c2049652e48ff5da8876bc7cceb
+added-range: 28307+2338
+added-sha256: 66d81d7c64dd09f519a7ef47afbb5c34e5b4d24fbdaf5b7344cd4f00ab76082c
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
