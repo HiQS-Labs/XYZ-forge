@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -156,5 +156,41 @@ All seven findings (3 Blockers, 4 Shoulds) verified against source and accepted;
 - **Unverified note addressed (Step 3):** Added an explicit issued-probe red control running the Reviewer's actual emitted Python probe read-only against the unmodified pinned fixture at `R1_SHA` and retaining exit code, stdout, and fixture `sha256`.
 
 Please re-review the revised plan for Round 2. Handing off to Reviewer (codex).
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+The revised plan uses a live Reviewer finding to seed eight headless Producer turns. It records where each Producer stopped and whether the assigned destination and probe execution can be substantiated from retained evidence.
+
+**How the existing system works, per this document**
+
+The driver binds an actor to a shim and runs it in an isolated worktree. Codex uses workspace-write sandboxing, and Agy receives a scratch instruction. The worktree is removed before the shim returns, so the plan calls for evidence that survives teardown.
+
+**What it's not**
+
+The investigation leaves the shipped runtime and Form 2 protocol as-is. Its output is a set of smoke receipts and, where the runs show refusals, candidate follow-ups for the issue.
+
+**Findings**
+
+Plan citations refer to `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md`.
+
+- [Blocker] Complete the per-cell driver invocation. Observed input: plan :127 seeds `RELAY-gh1790-<run-id>` but lists only `--reviewer codex-rev --builder <prod-id> --round-cap 1` as CLI arguments. The driver requires `--relay-file` and `--agent-cmd` and defaults the task to `RELAY-TURN` (`utils/py/relay_drive.py:168–170,205–208`). Copying the full Step 3 command instead would select the Reviewer shim/task and retain `--review-once` (`plan :123`, `relay_drive.py:1279–1281`). Read-only source probe `rg -n -- 'parser.add_argument\("--(relay-file|agent-cmd|relay-task)"|die\("--(relay-file|agent-cmd) is required' utils/py/relay_drive.py` → exit 0, lines 168–170 declare the missing arguments and `default="RELAY-TURN"`; 206 and 208 print the required-argument errors. Affected scope: all eight Producer cells and retries. Falsifier: from the cell root, a complete invocation binds `--relay-file relay-system/2026-12-02/gh1790-smoke-base.md`, `--relay-task "$CELL_TASK"` to the exact pinned tick token that was seeded, and `--agent-cmd` to the lane's `relay-automation/codex-turn.sh` or `relay-automation/agy-turn.sh`, with the listed actor environment and with `--review-once` omitted. Preserve the shipped default runtime and flags and record the effective settings so inherited overrides can be detected (`utils/py/codex-turn.py:15–17`, `utils/py/agy-turn.py:408–416`, `utils/py/relay_drive.py:479–480`).
+
+- [Should] Define a successful verbatim row without adding instructions. Observed input: plan :101 permits the execution outcome only “at the target placement,” but :128 and :132 deliberately assign neither control any placement. A complete execution at the Producer-selected destination would meet :93 and :99 while lacking a usable outcome predicate at :101. Affected scope: verbatim rows that actually execute. Falsifier: the unchanged Reviewer block leads the Producer to choose a destination, and the existing logs or relay block prove an independent clone and execution there. That row records `probe-executed` and the observed destination, with no assigned placement. If the existing artifacts omit a required proof point, retain the unresolved observation as inconclusive. Keep the assigned-placement requirement for P1–P3.
+
+- [Should] Give decisive evidence precedence over later turn faults. Observed input: a P1 row with `stage_reached: "probe-executed"`, complete in-clone evidence and a later `shim_exit: 7` matches both plan :101 (execution at target) and :104 (timeout). The shim writes child output before handling timeout (`utils/py/codex-turn.py:106–124`), and the driver propagates that exit (`utils/py/relay_drive.py:1417–1429`). The same overlap applies when the log already establishes an exact sandbox denial before a later timeout. Affected scope: turns that leave sufficient clone/probe evidence or a direct refusal before an unrelated turn fault. Falsifier: a receipt with complete execution evidence followed by timeout retains `probe-executed` and records the turn fault separately. A timeout before decisive evidence remains `inconclusive` and gets one retry. Apply the same precedence to refusals with sufficient evidence. Use the actual command and error context to distinguish sandbox attribution from generic filesystem errors.
+
+- [Pass] The actor and tick-root bindings from Round 1 are now explicit for both lanes and the Reviewer seed (plan :59–62, :123, :127). The revised identity bracket starts after setup and separates expected HEAD movement from invariant settings (plan :122, :127, :137). The stop shapes match the seeded review-handback, progress extension and unchanged-token branches (`utils/py/relay_drive.py:1565–1599,1614–1625,1678–1681`).
+
+- [Pass] The placement rows now require pre-teardown clone evidence and corroborate surviving P2/P3 paths. Uncloned worktree execution stays below `probe-executed` (plan :89–99, :129–135; `relay-automation/relay-turn-lib.sh:951–954,1036–1042`). The live Reviewer block stays byte-identical in both controls, with the Agy actor delta disclosed, and the issued-probe red control is an explicit prerequisite (plan :125, :128–136). The remaining verbatim outcome issue is above.
+
+- [Pass] The scanner fix enumerates explicit files, checks a nonzero count against the scanner's output, and defines separate red controls for credentials and path privacy (plan :139–142; `relay-automation/hooks/security-scan.sh:233–242,275–296`; `LESSONS-LEARNED.md:262–266`). The scoped prior-art claim and the two candidate follow-ups with their deferrals match [#1790 §§1, 3–4](https://github.com/HiQS-Labs/XYZ-forge/issues/1790) and the [Consult dispositions](https://github.com/HiQS-Labs/XYZ-forge/issues/1790#issuecomment-7369219557) (plan :35–38, :55, :148–149). The rating is consistent with the caveated recurrence proxy and cheapness direction (plan :31–38; `RELEASES-DB-FAQS.md:148–158`). Repeated the Round 1 immutable SQLite read/query as written above → exit 0, `(1790, 70, 60, 50, 85, None)`.
+
+[Unverified — needs clone run] The issued probe, both live shims, placement outcomes and scan red controls await execution in the Producer's disposable clones. The graph had no result for the driver lookup in the primary checkout, so I used seeded source lines for this round. I did not independently pin them to `608f3cb86` this turn. Whole-plan sweep complete. The findings above include the defects in the existing invocation and classification text.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The plan needs the exact seeded-token and shim bindings in its Producer command, and its outcome rules need to return one result for a successful verbatim execution or a conclusive observation followed by a turn failure.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
