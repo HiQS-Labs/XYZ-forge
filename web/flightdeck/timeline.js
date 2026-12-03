@@ -93,20 +93,25 @@ function outcomeSummary(lane) {
   return 'No assistant response recorded for this prompt.';
 }
 
-function normalizeLanes(snapshot) {
-  const records = [];
+const MAX_ACTIVITY_PER_REPO = 24;
+
+function normalizeRecords(snapshot) {
+  const promptRecords = [];
+  const activityRecords = [];
   for (const repo of snapshot?.repos || []) {
+    const repoName = repo.name || repo.id;
     for (const lane of repo.lanes || []) {
       const at = lane.last_prompt_at;
       if (!at || !Number.isFinite(Date.parse(at))) continue;
-      records.push({
+      promptRecords.push({
         id: String(lane.id || `${repo.id}:${at}`),
+        entryType: 'prompt',
         repoId: repo.id,
-        repoName: repo.name || repo.id,
+        repoName,
         at,
         thread: lane.thread_title || (lane.session_id ? `Session ${lane.session_id}` : 'Prompt lane'),
         nativeTitle: lane.native_title || null,
-        nativeRef: lane.native_thread_ref || null,
+        nativeRef: lane.native_thread_ref || (lane.branch ? `branch · ${lane.branch}` : null),
         t3ThreadId: lane.t3_thread_id || lane.session_id || null,
         provider: lane.agent || 'Agent',
         prompt: lane.task || '',
@@ -122,11 +127,125 @@ function normalizeLanes(snapshot) {
         relationship: lane.relationship_to_parent || null,
         parentPromptId: lane.parent_prompt_id || null,
         sourceRef: lane.source_ref || 'unknown',
+        device: lane.device || null,
+        branch: lane.branch || null,
         links: repoLinks(repo.id, lane.issues || [], lane.prs || []),
       });
     }
+
+    for (const ev of repo.events || []) {
+      const at = ev.occurred_at;
+      if (!at || !Number.isFinite(Date.parse(at))) continue;
+      const sha = ev.sha ? String(ev.sha).slice(0, 8) : null;
+      const branch = ev.branch ? String(ev.branch) : null;
+      const summary = String(ev.summary || 'Commit').trim();
+      const links = repoLinks(repo.id, ev.issues || [], []);
+      if (ev.url && typeof ev.url === 'string' && ev.url.startsWith('https://github.com/')) {
+        links.unshift([sha ? `Commit ${sha}` : 'Commit', ev.url]);
+      }
+      activityRecords.push({
+        id: String(ev.id || `event:${repo.id}:${sha || at}`),
+        entryType: 'commit',
+        repoId: repo.id,
+        repoName,
+        at,
+        thread: branch ? `${branch}${sha ? ` · ${sha}` : ''}` : (sha ? `Commit ${sha}` : 'Local commit'),
+        nativeTitle: `Consumer · ${ev.source_ref || 'local'}`,
+        nativeRef: sha ? `sha · ${ev.sha}` : null,
+        t3ThreadId: null,
+        provider: ev.source_ref || 'local',
+        prompt: summary.split('\n')[0],
+        promptFull: summary,
+        runStatus: null,
+        runCompletedAt: null,
+        outcome: branch ? `Observed on ${branch} via local ${ev.source_ref || 'consumer'} cache.` : `Observed via local ${ev.source_ref || 'consumer'} cache.`,
+        outcomeRaw: null,
+        outcomeBasis: `local ${ev.source_ref || 'consumer'} ledger`,
+        kind: 'answered',
+        kindText: ev.kind === 'milestone' ? 'Local milestone' : 'Local commit',
+        parentThreadId: null,
+        relationship: null,
+        parentPromptId: null,
+        sourceRef: ev.source_ref || 'local',
+        device: null,
+        branch,
+        links,
+      });
+    }
+
+    for (const pr of repo.prs || []) {
+      const at = pr.updated_at;
+      if (!at || !Number.isFinite(Date.parse(at))) continue;
+      const stateText = pr.is_merged ? 'merged' : (pr.is_draft ? 'draft' : (pr.state || 'open'));
+      const links = repoLinks(repo.id, pr.issues || [], [pr.number]);
+      activityRecords.push({
+        id: `pr:${repo.id}:${pr.number}`,
+        entryType: 'pr',
+        repoId: repo.id,
+        repoName,
+        at,
+        thread: `PR #${pr.number} · ${stateText}`,
+        nativeTitle: `Consumer · ${pr.source_ref || 'rebalance'} cache`,
+        nativeRef: pr.head_sha ? `head · ${String(pr.head_sha).slice(0, 8)}` : null,
+        t3ThreadId: null,
+        provider: pr.source_ref || 'rebalance',
+        prompt: String(pr.title || `PR #${pr.number}`),
+        promptFull: String(pr.title || `PR #${pr.number}`),
+        runStatus: stateText,
+        runCompletedAt: null,
+        outcome: pr.readiness_reason || `Cached PR state (${stateText}) from local ${pr.source_ref || 'rebalance'} consumer.`,
+        outcomeRaw: null,
+        outcomeBasis: `cached local ${pr.source_ref || 'rebalance'} snapshot`,
+        kind: pr.is_merged ? 'reported' : 'answered',
+        kindText: `Cached PR · ${stateText}`,
+        parentThreadId: null,
+        relationship: null,
+        parentPromptId: null,
+        sourceRef: pr.source_ref || 'rebalance',
+        device: null,
+        branch: null,
+        links,
+      });
+    }
+
+    for (const issue of repo.issues || []) {
+      const at = issue.updated_at;
+      if (!at || !Number.isFinite(Date.parse(at))) continue;
+      const stateText = issue.state || 'open';
+      const links = repoLinks(repo.id, [issue.number], []);
+      activityRecords.push({
+        id: `issue:${repo.id}:${issue.number}`,
+        entryType: 'issue',
+        repoId: repo.id,
+        repoName,
+        at,
+        thread: `Issue #${issue.number} · ${stateText}`,
+        nativeTitle: `Consumer · ${issue.source_ref || 'rebalance'} cache`,
+        nativeRef: Array.isArray(issue.labels) && issue.labels.length ? issue.labels.slice(0, 3).join(', ') : null,
+        t3ThreadId: null,
+        provider: issue.source_ref || 'rebalance',
+        prompt: String(issue.title || `Issue #${issue.number}`),
+        promptFull: String(issue.title || `Issue #${issue.number}`),
+        runStatus: stateText,
+        runCompletedAt: null,
+        outcome: `Cached issue (${stateText}) from local ${issue.source_ref || 'rebalance'} consumer.`,
+        outcomeRaw: null,
+        outcomeBasis: `cached local ${issue.source_ref || 'rebalance'} snapshot`,
+        kind: stateText === 'closed' ? 'reported' : 'pending',
+        kindText: `Cached issue · ${stateText}`,
+        parentThreadId: null,
+        relationship: null,
+        parentPromptId: null,
+        sourceRef: issue.source_ref || 'rebalance',
+        device: null,
+        branch: null,
+        links,
+      });
+    }
   }
-  return records.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  promptRecords.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  activityRecords.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return {promptRecords, activityRecords};
 }
 
 function windowBounds(now) {
@@ -151,12 +270,13 @@ function matchesSearch(item, children, needle) {
   const haystack = [
     item.repoName, item.repoId, item.thread, item.nativeTitle || '', item.nativeRef || '',
     item.promptFull, item.outcome, item.provider, item.runStatus || '', item.relationship || '',
+    item.entryType || '', item.sourceRef || '',
     ...item.links.map(([label]) => label), ...childText,
   ].join(' ').toLowerCase();
   return haystack.includes(needle);
 }
 
-function buildView(allRecords) {
+function buildView({promptRecords, activityRecords}) {
   const now = new Date();
   const {start, end} = windowBounds(now);
   const inWindow = item => {
@@ -167,17 +287,17 @@ function buildView(allRecords) {
     return true;
   };
 
-  const windowRecords = allRecords.filter(inWindow);
+  const windowPrompts = promptRecords.filter(inWindow);
   const rootsById = new Map();
   const childrenByParent = new Map();
   const unlinkedChildren = [];
 
-  for (const item of windowRecords) {
+  for (const item of windowPrompts) {
     if (!item.parentThreadId) {
       rootsById.set(item.id, item);
     }
   }
-  for (const item of windowRecords) {
+  for (const item of windowPrompts) {
     if (!item.parentThreadId) continue;
     if (item.parentPromptId && rootsById.has(item.parentPromptId)) {
       if (!childrenByParent.has(item.parentPromptId)) childrenByParent.set(item.parentPromptId, []);
@@ -188,11 +308,33 @@ function buildView(allRecords) {
   }
 
   const needle = state.query.trim().toLowerCase();
-  const visibleRoots = [...rootsById.values(), ...unlinkedChildren]
+  const visiblePrompts = [...rootsById.values(), ...unlinkedChildren]
     .filter(item => matchesSearch(item, childrenByParent.get(item.id) || [], needle))
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 
-  return {visibleRoots, childrenByParent};
+  const promptRepoIds = new Set(visiblePrompts.map(item => item.repoId));
+  const activityByRepo = new Map();
+  for (const item of activityRecords) {
+    if (promptRepoIds.has(item.repoId)) continue;
+    if (!inWindow(item)) continue;
+    if (!matchesSearch(item, [], needle)) continue;
+    if (!activityByRepo.has(item.repoId)) activityByRepo.set(item.repoId, []);
+    activityByRepo.get(item.repoId).push(item);
+  }
+
+  const repoCappedActivity = new Set();
+  const visibleActivity = [];
+  for (const [repoId, items] of activityByRepo.entries()) {
+    items.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    if (items.length > MAX_ACTIVITY_PER_REPO) {
+      repoCappedActivity.add(repoId);
+      visibleActivity.push(...items.slice(-MAX_ACTIVITY_PER_REPO));
+    } else {
+      visibleActivity.push(...items);
+    }
+  }
+
+  return {visibleRoots: [...visiblePrompts, ...visibleActivity], childrenByParent, promptRepoIds, repoCappedActivity};
 }
 
 function renderSources() {
@@ -273,25 +415,37 @@ function createSpawnedCard(child) {
 
 function createPromptStack(item, children) {
   const stack = el('div', 'prompt-stack');
-  const isUnlinkedChild = Boolean(item.parentThreadId);
-  const btn = el('button', isUnlinkedChild ? 'prompt-card unlinked-child' : 'prompt-card');
+  const isPrompt = item.entryType === 'prompt';
+  const isUnlinkedChild = isPrompt && Boolean(item.parentThreadId);
+  const cardClass = !isPrompt
+    ? 'prompt-card activity-card'
+    : (isUnlinkedChild ? 'prompt-card unlinked-child' : 'prompt-card');
+  const btn = el('button', cardClass);
   btn.type = 'button';
   btn.dataset.id = item.id;
-  btn.setAttribute('aria-label', `Open prompt details: ${item.prompt}`);
+  btn.setAttribute('aria-label', `Open ${item.entryType} details: ${item.prompt}`);
 
   const topline = el('div', 'card-topline');
   const t = el('time', '', shortTime(item.at));
   t.dateTime = item.at;
-  const roleTag = isUnlinkedChild ? `↳ ${item.relationship || 'child'} · unlinked` : 'Prompt';
+  const roleTag = !isPrompt
+    ? (item.entryType === 'commit' ? 'Commit' : item.entryType === 'pr' ? 'PR' : 'Issue')
+    : (isUnlinkedChild ? `↳ ${item.relationship || 'child'} · unlinked` : 'Prompt');
   topline.append(t, el('span', '', roleTag), el('span', 'provider', item.provider));
 
-  const t3Title = el('div', 'thread-title', item.sourceRef === 't3_code' ? `T3 · ${item.thread}` : `Session · ${item.thread}`);
-  t3Title.title = 'T3 Code / session title';
+  const titlePrefix = !isPrompt
+    ? ''
+    : (item.sourceRef === 't3_code' ? 'T3 · ' : 'Session · ');
+  const t3Title = el('div', 'thread-title', `${titlePrefix}${item.thread}`);
+  t3Title.title = isPrompt ? 'T3 Code / session title' : 'Local consumer record';
 
-  const ideTitle = el('div', 'ide-title', item.nativeTitle ? `IDE · ${item.nativeTitle}` : `IDE · ${item.provider} title unavailable`);
-  ideTitle.title = 'IDE / provider-native title';
+  const ideText = !isPrompt
+    ? (item.nativeTitle || `Consumer · ${item.sourceRef}`)
+    : (item.nativeTitle ? `IDE · ${item.nativeTitle}` : `IDE · ${item.provider} title unavailable`);
+  const ideTitle = el('div', 'ide-title', ideText);
+  ideTitle.title = isPrompt ? 'IDE / provider-native title' : 'Local consumer source';
 
-  const promptEl = el('p', 'prompt-title', item.prompt || '(empty prompt)');
+  const promptEl = el('p', 'prompt-title', item.prompt || '(empty)');
 
   const evidence = el('div', 'evidence');
   for (const [label] of item.links.slice(0, 4)) {
@@ -444,11 +598,12 @@ function updateRepoButton() {
 function renderTimeline() {
   const content = $('timelineContent');
   content.replaceChildren();
-  const allRecords = normalizeLanes(state.snapshot);
-  state.itemsById = new Map(allRecords.map(item => [item.id, item]));
+  const normalized = normalizeRecords(state.snapshot);
+  const allItems = [...normalized.promptRecords, ...normalized.activityRecords];
+  state.itemsById = new Map(allItems.map(item => [item.id, item]));
 
   const t3Source = (state.snapshot?.sources || []).find(s => s.id === 't3_code');
-  const {visibleRoots, childrenByParent} = buildView(allRecords);
+  const {visibleRoots, childrenByParent, promptRepoIds, repoCappedActivity} = buildView(normalized);
 
   const grouped = new Map();
   for (const item of visibleRoots) {
@@ -456,36 +611,53 @@ function renderTimeline() {
     grouped.get(item.repoId).push(item);
   }
 
+  const orderedRows = [...grouped.entries()].sort((a, b) => {
+    const aHasPrompts = promptRepoIds.has(a[0]) ? 1 : 0;
+    const bHasPrompts = promptRepoIds.has(b[0]) ? 1 : 0;
+    if (aHasPrompts !== bHasPrompts) return bHasPrompts - aHasPrompts;
+    const aLatest = Date.parse(a[1][a[1].length - 1].at) || 0;
+    const bLatest = Date.parse(b[1][b[1].length - 1].at) || 0;
+    return bLatest - aLatest;
+  });
+
+  const promptCount = visibleRoots.filter(item => item.entryType === 'prompt').length;
+  const activityCount = visibleRoots.length - promptCount;
   const spawnedCount = visibleRoots.reduce((sum, item) => sum + (childrenByParent.get(item.id)?.length || 0), 0);
   const unlinkedCount = visibleRoots.filter(item => Boolean(item.parentThreadId)).length;
-  const linkedEvidence = visibleRoots.filter(item => item.links.length > 0).length;
   const unlinkedNote = unlinkedCount ? ` · ${unlinkedCount} unlinked child` : '';
+  const activityNote = activityCount ? ` · ${activityCount} repo update${activityCount === 1 ? '' : 's'}` : '';
   $('summary').textContent =
-    `${visibleRoots.length} prompt${visibleRoots.length === 1 ? '' : 's'} · ${spawnedCount} spawned${unlinkedNote} · ${grouped.size} repo${grouped.size === 1 ? '' : 's'} · ${linkedEvidence} evidence-linked`;
+    `${promptCount} prompt${promptCount === 1 ? '' : 's'} · ${spawnedCount} spawned${unlinkedNote}${activityNote} · ${orderedRows.length} active repo${orderedRows.length === 1 ? '' : 's'}`;
 
-  if (!visibleRoots.length) {
+  if (!orderedRows.length) {
     const empty = el('div', 'empty');
     if (!state.snapshot) {
       empty.append(el('strong', '', 'Snapshot unavailable'), document.createTextNode('Could not read /flightdeck.json. No synthetic rows are shown.'));
-    } else if (!allRecords.length && t3Source && t3Source.availability !== 'ok') {
-      empty.append(el('strong', '', 'T3 Code history unavailable'), document.createTextNode(`Source status: ${t3Source.availability}${t3Source.error ? ` (${t3Source.error})` : ''}. Missing history is not empty history.`));
+    } else if (!allItems.length && t3Source && t3Source.availability !== 'ok') {
+      empty.append(el('strong', '', 'Local activity unavailable'), document.createTextNode(`Source status: ${t3Source.availability}${t3Source.error ? ` (${t3Source.error})` : ''}. Missing history is not empty history.`));
     } else {
-      empty.append(el('strong', '', 'No prompts in this view'), document.createTextNode('Try switching Date to "All loaded", widening the time frame, or clearing search/repository filters.'));
+      empty.append(el('strong', '', 'No activity in this view'), document.createTextNode('Try switching Date to "All loaded", widening the time frame, or clearing search/repository filters.'));
     }
     content.append(empty);
     return;
   }
 
-  for (const [repoId, items] of grouped.entries()) {
+  for (const [repoId, items] of orderedRows) {
     const repoName = items[0].repoName;
+    const hasPrompts = promptRepoIds.has(repoId);
+    const sources = [...new Set(items.map(i => i.sourceRef))].join(', ');
     const row = el('div', 'repo-row');
 
     const label = el('div', 'repo-label');
+    const countSuffix = repoCappedActivity.has(repoId)
+      ? ` (latest ${MAX_ACTIVITY_PER_REPO})`
+      : (hasPrompts && state.snapshot?.truncated ? ' (capped)' : '');
     label.append(
       el('div', 'repo-mark', initials(repoName)),
       el('h3', '', repoName),
       el('p', '', repoId),
-      el('span', 'repo-count', `${items.length} card${items.length === 1 ? '' : 's'}${state.snapshot?.truncated ? ' (capped)' : ''}`),
+      el('span', 'repo-count', `${items.length} ${hasPrompts ? 'prompt' : 'update'}${items.length === 1 ? '' : 's'}${countSuffix}`),
+      el('span', 'repo-sources', sources),
     );
 
     const scroller = el('div', 'row-scroll');
@@ -507,27 +679,38 @@ function renderTimeline() {
 function openDetail(id) {
   const item = state.itemsById.get(id);
   if (!item) return;
+  const isPrompt = item.entryType === 'prompt';
   const rel = item.parentThreadId ? `${item.relationship || 'subagent'} · ` : '';
   $('detailEyebrow').textContent = `${item.repoName} · ${rel}${shortTime(item.at)} · ${item.provider}`;
   $('detailTitle').textContent = item.thread;
 
-  const lineageLine = item.parentThreadId
-    ? `Parent thread: ${item.parentThreadId} (${item.relationship || 'subagent'})\nParent prompt: ${item.parentPromptId || 'unlinked (initiating prompt absent or outside window)'}`
-    : 'Lineage: top-level thread';
+  if (isPrompt) {
+    const lineageLine = item.parentThreadId
+      ? `Parent thread: ${item.parentThreadId} (${item.relationship || 'subagent'})\nParent prompt: ${item.parentPromptId || 'unlinked (initiating prompt absent or outside window)'}`
+      : 'Lineage: top-level thread';
 
-  $('detailIdentity').textContent = [
-    `T3 Code title: ${item.thread}`,
-    `IDE / native title: ${item.nativeTitle || `${item.provider} · title unavailable (not supplied)`}`,
-    `Native reference: ${item.nativeRef || 'not supplied'}`,
-    `Thread ID: ${item.t3ThreadId || 'unavailable'}`,
-    `Source: ${item.sourceRef}`,
-    lineageLine,
-  ].join('\n');
+    $('detailIdentity').textContent = [
+      `T3 Code / session title: ${item.thread}`,
+      `IDE / native title: ${item.nativeTitle || `${item.provider} · title unavailable (not supplied)`}`,
+      `Native reference: ${item.nativeRef || 'not supplied'}`,
+      `Thread / session ID: ${item.t3ThreadId || 'unavailable'}`,
+      `Local consumer source: ${item.sourceRef}${item.device ? ` · ${item.device}` : ''}`,
+      lineageLine,
+    ].join('\n');
+    const basisNote = item.outcomeBasis ? `Basis: ${item.outcomeBasis} (not automatic proof of completion)` : 'Basis: run metadata only';
+    const statusNote = item.runStatus ? `Run status: ${item.runStatus}${item.runCompletedAt ? ` · completed ${shortTime(item.runCompletedAt)}` : ''}` : 'Run status: unavailable';
+    $('detailOutcome').textContent = `${statusNote}\n${basisNote}\n\n${item.outcome}`;
+  } else {
+    $('detailIdentity').textContent = [
+      `Activity type: ${item.kindText}`,
+      `Local consumer source: ${item.sourceRef} (read-only local cache, zero direct GitHub calls)`,
+      `Reference: ${item.nativeRef || item.thread}`,
+      `Observed at: ${item.at}`,
+    ].join('\n');
+    $('detailOutcome').textContent = `Basis: ${item.outcomeBasis || 'local consumer cache'}\n\n${item.outcome}`;
+  }
 
-  $('detailPrompt').textContent = item.promptFull || '(empty prompt)';
-  const basisNote = item.outcomeBasis ? `Basis: ${item.outcomeBasis} (not automatic proof of completion)` : 'Basis: run metadata only';
-  const statusNote = item.runStatus ? `Run status: ${item.runStatus}${item.runCompletedAt ? ` · completed ${shortTime(item.runCompletedAt)}` : ''}` : 'Run status: unavailable';
-  $('detailOutcome').textContent = `${statusNote}\n${basisNote}\n\n${item.outcome}`;
+  $('detailPrompt').textContent = item.promptFull || '(empty)';
 
   const linksEl = $('detailLinks');
   linksEl.replaceChildren();

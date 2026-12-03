@@ -154,18 +154,55 @@ def _available(batch: dict[str, Any], observed: str | None, coverage: str = "par
     return batch
 
 
+_TEMP_CHECKOUT_PREFIXES = ("/tmp/", "/private/tmp/", "/var/folders/", "/private/var/folders/")
+_TEMP_CHECKOUT_MARKERS = ("/antigravity-tmp/", "/temp/")
+_EPHEMERAL_REPO_RE = re.compile(r"^(?:rtl-wt\.|consult-wt-)", re.I)
+_T3_WORKTREE_RE = re.compile(r"/\.t3/worktrees/([^/]+)/")
+
+
+def _clio_repo_raw(row: dict[str, Any]) -> str | None:
+    checkout = str(row.get("checkout") or "").strip()
+    if checkout and (
+        any(checkout.startswith(prefix) for prefix in _TEMP_CHECKOUT_PREFIXES)
+        or any(marker in checkout for marker in _TEMP_CHECKOUT_MARKERS)
+    ):
+        return None
+    slug = str(row.get("repo_slug") or "").strip()
+    if slug:
+        return slug
+    if checkout:
+        wt_match = _T3_WORKTREE_RE.search(checkout)
+        if wt_match:
+            return wt_match.group(1)
+    raw = str(row.get("repo") or "").strip()
+    if not raw or _EPHEMERAL_REPO_RE.match(raw):
+        return None
+    return raw
+
+
 def read_clio(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
     caps = ("agent_intent", "repo_attention")
     batch = empty_batch("clio", caps, "unavailable")
     if not config.clio_jsonl:
         return batch
     path = safe_path(config.clio_jsonl)
+    if path.is_dir():
+        files = sorted(path.glob("*/clio.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)[:20]
+        if not files:
+            raise FileNotFoundError("no clio.jsonl files found")
+        sources = [safe_path(candidate, path) for candidate in files]
+    else:
+        sources = [path]
     newest: str | None = None
     repos: dict[str, dict[str, Any]] = {}
     lanes: dict[tuple[str, str], dict[str, Any]] = {}
-    rows = bounded_text(path).splitlines()[-MAX_RECORDS:]
+    rows: list[str] = []
+    per_file = max(250, MAX_RECORDS // max(1, len(sources)))
+    for src in sources:
+        deadline_guard(deadline)
+        rows.extend(bounded_text(src).splitlines()[-per_file:])
     parsed = []
-    for line in rows:
+    for line in rows[-MAX_RECORDS:]:
         deadline_guard(deadline)
         try:
             row = json.loads(line)
@@ -176,13 +213,14 @@ def read_clio(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
     for row in sorted(parsed, key=lambda row: datetime.fromisoformat(parse_time(row["timestamp"]).replace("Z", "+00:00")).timestamp()):
         deadline_guard(deadline)
         occurred = parse_time(row.get("timestamp"))
-        key = repo_key(row.get("repo"))
+        raw_repo = _clio_repo_raw(row)
+        key = repo_key(raw_repo)
         prompt_full = " ".join(str(row.get("prompt") or "").split())
         prompt = prompt_full[:240]
         if not occurred or not key or not prompt_full:
             continue
         newest = max(newest or occurred, occurred)
-        repos.setdefault(key, {"id": key, "name": repo_name(key), "aliases": [str(row.get("repo"))], "source_refs": ["clio"]})
+        repos.setdefault(key, {"id": key, "name": repo_name(key), "aliases": [str(raw_repo)], "source_refs": ["clio"]})
         refs = work_references(prompt_full, key)
         referenced_issues = refs["issues"]
         session = str(row.get("session_id") or row.get("id") or occurred)
@@ -201,7 +239,7 @@ def read_clio(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
             "prs": refs["prs"] if has_reference else prior.get("prs", []),
             "agent": row.get("agent") or prior.get("agent") or "Agent", "session_id": row.get("session_id"),
             "branch": row.get("branch") or prior.get("branch"), "device": row.get("machine") or prior.get("device"),
-            "task": prompt, "last_prompt_at": occurred, "last_progress_at": None,
+            "task": prompt, "prompt_text": prompt_full[:800], "last_prompt_at": occurred, "last_progress_at": None,
             "confidence": "inferred", "source_ref": "clio",
             "issue_context_at": occurred if has_reference else prior.get("issue_context_at"),
         }
@@ -256,18 +294,32 @@ def _sqlite_rows(conn: sqlite3.Connection, sql: str, params: tuple[Any, ...] = (
 
 
 def _open_sqlite_ro(path: Path, deadline: float) -> sqlite3.Connection:
-    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=1)
-    try:
-        conn.execute("PRAGMA query_only=ON")
-        remaining = max(0, int((deadline - time.monotonic()) * 1000))
-        conn.execute(f"PRAGMA busy_timeout={min(250, remaining)}")
-        conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
-        deadline_guard(deadline)
-        return conn
-    except Exception:
-        conn.set_progress_handler(None, 0)
-        conn.close()
-        raise
+    resolved = path.resolve()
+    uri = resolved.as_uri()
+    wal = resolved.with_name(f"{resolved.name}-wal")
+    wal_active = wal.exists() and wal.stat().st_size > 0
+    suffixes = ("?mode=ro",) if wal_active else ("?mode=ro", "?mode=ro&immutable=1")
+    last_err: sqlite3.OperationalError | None = None
+    for suffix in suffixes:
+        conn = sqlite3.connect(f"{uri}{suffix}", uri=True, timeout=1)
+        try:
+            conn.execute("PRAGMA query_only=ON")
+            remaining = max(0, int((deadline - time.monotonic()) * 1000))
+            conn.execute(f"PRAGMA busy_timeout={min(1000, remaining)}")
+            conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+            deadline_guard(deadline)
+            conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            return conn
+        except sqlite3.OperationalError as exc:
+            conn.set_progress_handler(None, 0)
+            conn.close()
+            last_err = exc
+        except Exception:
+            conn.set_progress_handler(None, 0)
+            conn.close()
+            raise
+    assert last_err is not None
+    raise last_err
 
 
 def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
@@ -289,7 +341,11 @@ def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
                 raw = alias.get("repo") if isinstance(alias, dict) else alias
                 key = repo_key(raw)
                 if key:
-                    repos.setdefault(key, {"id": key, "name": row["name"] or repo_name(key), "summary": row.get("summary"), "aliases": [str(raw)], "source_refs": ["rebalance"]})
+                    repo_aliases = [str(raw)]
+                    basename = key.rsplit("/", 1)[-1]
+                    if basename and basename not in repo_aliases:
+                        repo_aliases.append(basename)
+                    repos.setdefault(key, {"id": key, "name": row["name"] or repo_name(key), "summary": row.get("summary"), "aliases": repo_aliases, "source_refs": ["rebalance"]})
                     project_keys.setdefault(str(row["name"]), []).append(key)
         action_rows = _sqlite_rows(conn, "SELECT computed_at,payload_json FROM ranked_next_actions ORDER BY computed_at DESC LIMIT 1")
         if action_rows:

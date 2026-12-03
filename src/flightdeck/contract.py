@@ -112,10 +112,21 @@ class ConnectorConfig:
             raise ValueError("native_max_age_seconds must be between1 and86400")
         if roots and enabled_raw is None:
             enabled = enabled | {"xyz_work"}
+        default_git_pulse = home / "git-pulse-sync"
+        if not default_git_pulse.exists():
+            alt_git_pulse = home / "Documents" / "GitHub" / "rebalance-git-pulse"
+            if alt_git_pulse.is_dir():
+                default_git_pulse = alt_git_pulse
+        git_pulse_dir = source("git_pulse_dir", "FLIGHTDECK_GIT_PULSE_DIR", default_git_pulse)
+
+        default_clio = home / ".claude" / "prompt-log.jsonl"
+        if not default_clio.exists() and git_pulse_dir and (git_pulse_dir / "devices").is_dir():
+            default_clio = git_pulse_dir / "devices"
+
         return cls(
             rebalance_db=source("rebalance_db", "FLIGHTDECK_REBALANCE_DB", default_db),
-            clio_jsonl=source("clio_jsonl", "FLIGHTDECK_CLIO_JSONL", home / ".claude" / "prompt-log.jsonl"),
-            git_pulse_dir=source("git_pulse_dir", "FLIGHTDECK_GIT_PULSE_DIR", home / "git-pulse-sync"),
+            clio_jsonl=source("clio_jsonl", "FLIGHTDECK_CLIO_JSONL", default_clio),
+            git_pulse_dir=git_pulse_dir,
             topology_json=source("topology_json", "FLIGHTDECK_TOPOLOGY_JSON", None),
             continuity_json=source("continuity_json", "FLIGHTDECK_CONTINUITY_JSON", None),
             enabled=enabled,

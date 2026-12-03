@@ -57,7 +57,7 @@ class ConnectorTests(unittest.TestCase):
         )
 
     def test_registry_is_the_expected_static_first_party_set(self) -> None:
-        self.assertEqual(set(REGISTRY), {"rebalance", "clio", "git_pulse", "topology", "continuity", "xyz_work"})
+        self.assertEqual(set(REGISTRY), {"rebalance", "clio", "git_pulse", "topology", "continuity", "xyz_work", "t3_code"})
 
     def test_clio_reads_intent_without_counting_progress(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -73,6 +73,22 @@ class ConnectorTests(unittest.TestCase):
             self.assertEqual(batch["lanes"][0]["issues"], [494])
             self.assertIsNone(batch["lanes"][0]["last_progress_at"])
             self.assertEqual(batch["repos"][0]["id"], "github.com/hiqs-labs/xyz-forge")
+
+    def test_clio_reads_device_directory_and_skips_ephemeral_worktrees(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dev = root / "devices" / "dev-1"
+            dev.mkdir(parents=True)
+            rows = [
+                {"timestamp": "2026-09-08T15:00:00Z", "repo": "marketing-skills", "checkout": "/Users/test/marketing-skills", "session_id": "s1", "prompt": "Draft campaign"},
+                {"timestamp": "2026-09-08T15:05:00Z", "repo": "t3-abc123", "checkout": "/Users/test/.t3/worktrees/XYZ-forge/t3-abc123", "session_id": "s2", "prompt": "Fix timeline"},
+                {"timestamp": "2026-09-08T15:10:00Z", "repo": "rtl-wt.XYZ123", "checkout": "/tmp/rtl-wt.XYZ123", "session_id": "s3", "prompt": "Scratch relay"},
+            ]
+            dev.joinpath("clio.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+            cfg = ConnectorConfig(None, root / "devices", None, None, None, frozenset({"clio"}))
+            batch = read_clio(cfg, time.monotonic() + 1)
+            repo_ids = {r["id"] for r in batch["repos"]}
+            self.assertEqual(repo_ids, {"local/marketing-skills", "local/xyz-forge"})
 
     def test_clio_retains_issue_context_within_session(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -113,7 +129,7 @@ class ConnectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             batches = read_connectors(config(root, frozenset()), time.monotonic() + 1)
-            self.assertEqual(len(batches), 6)
+            self.assertEqual(len(batches), 7)
             self.assertTrue(all(batch["source"]["availability"] == "disabled" for batch in batches))
             snapshot = FlightdeckAggregator(config(root, frozenset())).snapshot()
             self.assertEqual(snapshot["repos"], [])
