@@ -2,7 +2,7 @@
 gh_issue: 1751
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1751
 title: "OL-15: Event-identity admission in jog resume"
-status: Active — Plan QA (Option B diff, Round 1)
+status: Active — Plan QA (Option B diff, Round 2)
 created: 2026-12-02
 updated: 2026-12-03
 owner: start-task
@@ -46,7 +46,7 @@ goal: "Add minimal event-identity admission (--head-sha, --live-head-sha, --even
   1. `head_sha != live_head_sha` -> refuse `reason="stale_head"`.
   2. `(head_sha, event_id)` already in `resume-events.json` (`resume_events`) with `decision == "accepted"` -> refuse `reason="duplicate_event"`.
 - **Refusal (exit `3`):** Append `{event_id, head_sha, live_head_sha, decision: "refused", reason, recorded_at}` to `<root>/.tick/jog/<gid>/resume-events.json` via atomic write under `JogSupervisorLock`, print `jog: resume GH-<N> refused (<reason>): ...`, return `3` with zero other application-state writes (zero `jog_queue`, hold/deadline, `state.json`, or execution-record writes; zero reconciliation fallthrough; zero dispatch).
-- **Admission:** Append `{event_id, head_sha, live_head_sha, decision: "accepted", reason: "admitted", recorded_at}` to `<root>/.tick/jog/<gid>/resume-events.json` via atomic write under `JogSupervisorLock`, print `jog: resume GH-<N> admitted event <event_id> at <head_sha[:12]>`, then load `<gid>/state.json` via unchanged `jog_load_state(root, gid)` and run existing `_jog_resume_locked` reconciliation on that validated `gid` unchanged (absent or empty `executions` hits `jog_run.py:804-808` and returns `0` with holds/queue/`state.json` untouched).
+- **Admission:** After both refusal checks pass, load `<gid>/state.json` via unchanged `jog_load_state(root, gid)` **before** persisting `accepted` (so a corrupt/unreadable `state.json` raises `ContractError` -> exit `2` with zero writes to `resume-events.json`, leaving the valid event eligible for replay after ledger repair); then append `{event_id, head_sha, live_head_sha, decision: "accepted", reason: "admitted", recorded_at}` to `<root>/.tick/jog/<gid>/resume-events.json` via atomic write under `JogSupervisorLock`, print `jog: resume GH-<N> admitted event <event_id> at <head_sha[:12]>`, and pass that loaded `state` into existing `_jog_resume_locked` reconciliation on the validated `gid` unchanged (absent or empty `executions` hits `jog_run.py:804-808` and returns `0` with holds/queue/`state.json` untouched).
 - **Docs seam:** Add one sentence in `skills/1-hourly/kickstart/SKILL.md` Step 7 instructing woken owners to filter third-party noise (e.g. CodeRabbit/Blacksmith) to the watched GitHub Actions check, observe the live PR head independently, and invoke `releases jog resume <GH> --head-sha ... --live-head-sha ... --event-id check_run:<id>` (exit `3` = refused stale/duplicate, take no action with holds/deadline intact).
 
 **4. Explicit non-goals (operator-decided, `/ponytail`).**
