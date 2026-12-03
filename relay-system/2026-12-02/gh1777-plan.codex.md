@@ -112,4 +112,13 @@ Basis: The full plan covers the issue's requested startup projection and host-po
 
 Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the approved plan.
 
+
+### Attestation · relay-drive — 2026-12-03T01:48:05Z
+task: GH1777-PLAN
+reviewer: codex
+status: Approved
+reviewed-head: 9b9629c4684f7271dd0282441098772f73b3befd
+added-range: 8008+4849
+added-sha256: 391276945a5d0ff0ebc6f9363d70f7fba8cbb3fb2f8037e9665b4d6885d5caf4
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
