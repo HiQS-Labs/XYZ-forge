@@ -1,0 +1,52 @@
+# GH-1786 — `/review-merged-xyz` evidence (2026-12-02)
+
+Base `origin/development` at `34d478c84`; candidate commits on `feat/XYZ-forge-gh1786-review-merged-xyz-2026-12-02`.
+No new test file or suite (GH-831): verification is existing suites plus the manual checks below.
+Runs were executed by blind sub-agents that were given only the skill path, a target and the report-only rules;
+the skill text they followed is the committed `skills/2-daily/review-merged-xyz/SKILL.md` at `b57518de8`
+(the later commit only folds their friction notes back in as clarifications).
+
+## Live runs (report-only; one review comment each, nothing else written)
+
+| Run | Target | Verdict | Comment |
+|---|---|---|---|
+| Real landed batch | merge batch issue #1103 (PRs #1101, #1102, #1104); record `batch-20261017T031558Z-1101` has a stored auto `clean` verdict covering all three landings, range, 6 shared files, repaired conflict sites on #1102 and #1104 | GO, 0 blockers, 1 should | https://github.com/HiQS-Labs/XYZ-forge/issues/1103#issuecomment-7369921594 |
+| Real single-PR landing | merged PR #1745 (no batch record) | GO with QA targets, 0 blockers, 2 should | https://github.com/HiQS-Labs/XYZ-forge/pull/1745#issuecomment-7369917408 |
+| Seeded regression | throwaway repo, two merges that pass alone and break together (`seed-regression.sh`) | **NO-GO**, 1 blocker naming `#1 × #2` | none (no GitHub target) |
+| Seeded negative control | same repo, #2 replaced by a harmless change | **GO**, 0 blockers | none |
+
+Full reports: `reports/`. The batch run read range, shared files, conflict sites and verdict from the record and did not
+recompute them; because a verdict covered every landing it wrote no verdict.
+
+## Seeded behavior matrix (`seeded-broken-matrix.txt`, `seeded-control-matrix.txt`)
+
+`check_lane.py` at: A-only PASS · B-only absent (A's file) · A+B **FAIL** (`priority_lane returned []`) in the broken
+variant; PASS everywhere in the control. `check_worker.py` passes at every state in both variants. An always-GO review
+fails the broken variant; an always-NO-GO review fails the control.
+
+## Receipts (`receipts.sh`; outputs `marker-rehearsal.txt`, `receipt-checks.txt`, `compact-verdict.txt`, `unchanged-base-replay.txt`, `no-copy-check.txt`)
+
+- **Script block byte-identical:** rehearsed on a copy of the live #1103 body (marker spans `cmp`-equal, link in
+  `## Regression sweep`); an edit inside the markers makes `cmp` fail (negative control). **The live issue body was not
+  edited**: the delegating operator limited live writes to a review comment, so the issue's "linked from the batch
+  issue's `## Regression sweep` section" item is *rehearsed, not performed live*.
+- **Receipt rejection:** the posted comments were read back with `gh api`; URL removed, wrong target, wrong SHA each
+  reject, the real receipts accept.
+- **Compact verdict:** accepted by `batch_record.record_verdict` (the function `--record-sweep` calls) on a copy of the
+  record; four malformed variants rejected. The `--record-sweep ... --batch <id>` CLI form needs the #1780 fix and was
+  not exercised.
+- **Unchanged base:** `origin/development`'s `merge-cleanup/SKILL.md` has 0 mentions of the skill; the branch has them at
+  the recital, step 6, step 7, Done rule, exit-code rows 0 and 4, protocol intro, single-PR bullet, auto-sweep bullet,
+  exit-4 bullet and caller-owned bullet; the template string changed in both `SKILL.md` and `scripts/batch_record.py`.
+- **No copy of review-code-xyz:** 0 occurrences of its lane table, categories, schema or Phase 3 text; `xyz_mini_sync.py`
+  does not mention the skill.
+
+## Existing suites (`focused/`, run in a disposable full clone of the task branch, unsandboxed)
+
+`test/path-integrity.sh` 3 pass · `test/gh778-review-code-skill.sh` 44 pass · `test/gh798-status-skill.sh` 21 pass ·
+`test/gh436-merge-cleanup.py` 249 OK · `test/gh534_phase_a/b/c_tests.py` 46 / 52 / 111 OK · `test/gh267-express-skill.sh` 130 pass.
+
+## Smoke (GH-1088)
+
+Main path: the batch run above. Adjacent real-world path: the single-PR run with no batch record, and the seeded control
+(healthy landing must not no-go).

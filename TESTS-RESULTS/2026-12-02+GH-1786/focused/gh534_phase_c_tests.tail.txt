@@ -1,0 +1,8 @@
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T; kept 5: merge-cleanup-g4yt4_60, merge-cleanup-5b6u1ghd, merge-cleanup-mdfsi1oh, merge-cleanup-9van_hpy, merge-cleanup-zcyjmb0g
+ok
+test_unlisted_pr_is_never_sequenced (gh534_phase_b_tests.TestPhase5EndToEnd.test_unlisted_pr_is_never_sequenced) ... ok
+
+----------------------------------------------------------------------
+Ran 111 tests in 795.481s
+
+OK
