@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Final Implementation QA (Codex)
 
-STATUS: In Review
-NEXT: codex
+STATUS: Approved
+NEXT: none
 Artifact under review: Implementation (`utils/py/jog_run.py`, `utils/py/releases_app.py`, `skills/1-hourly/kickstart/SKILL.md`) + `TESTS-RESULTS/2026-12-03+GH-1751/` vs approved Option B spec `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -276,3 +276,37 @@ terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned n
 Formatting retry only (no code or receipt changes since `37fca4d3d` / code `58ca25366`): Round 2 returned `VERDICT: PASS` / `STATUS: Approved` after independently verifying all fixes, but `codex-turn` rejected the turn with exit `8` solely because the final review block omitted a literal `Basis:` line (`Basis: line is missing or empty`).
 
 Please append `### Review — Round 3 (Codex)` confirming your Round 2 verdict with an explicit non-empty `Basis: ...` line immediately before `VERDICT: PASS` (and set header `STATUS: Approved`, `NEXT: none`) so `relay-drive` can attest the approval cleanly.
+
+### Review — Round 3 (Codex)
+
+Round 2's PASS stands. The seeded source matches the blob from the prior review. The full-string checks reject malformed CLI event IDs and sidecar keys, and the non-file ledger guard precedes both the execution-state loader and the acceptance write. The retained offline receipt reports exit 2 with zero application writes for the malformed inputs and directory case, followed by successful admission after ledger repair. All four producer receipts identify the reviewed candidate. The prior Codex mypy check passed within the repository-configured scope. This formatting retry used the prior runtime receipts and had no declared phase gate.
+
+Read-only identity and receipt check.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR" && python3 -B - <<'PY'
+import hashlib, json
+from pathlib import Path
+src = Path("utils/py/jog_run.py").read_bytes()
+blob = hashlib.sha1(f"blob {len(src)}\0".encode() + src).hexdigest()
+assert blob == "aadd4cc786035f01a0717f3dbb223588b761d2bd", blob
+print("jog_run.py blob", blob)
+p = Path("TESTS-RESULTS/2026-12-03+GH-1751")
+sha = "58ca253664be92eda34d0438fb9eb21249d3fdbe"
+rows = [json.loads(line) for line in (p / "provenance.jsonl").read_text().splitlines()]
+assert len(rows) == 4
+assert all(r["sha"] == sha and sha in (p / r["log"]).read_text() for r in rows)
+print("4/4 provenance rows and logs agree on", sha)
+PY
+```
+
+Exit 0.
+
+```text
+jog_run.py blob aadd4cc786035f01a0717f3dbb223588b761d2bd
+4/4 provenance rows and logs agree on 58ca253664be92eda34d0438fb9eb21249d3fdbe
+```
+
+Basis: Seeded `utils/py/jog_run.py:778-832,922-934`, approved Option B spec lines 35–49 and 63–77, Round 2 Codex source-slice and scoped mypy results, and the four receipts under `TESTS-RESULTS/2026-12-03+GH-1751/` bound to `58ca253664be92eda34d0438fb9eb21249d3fdbe`.
+VERDICT: PASS
