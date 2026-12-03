@@ -20,7 +20,8 @@ forward movement.
 
 **Which review skill:** local diff or branch → this skill. A GitHub PR →
 [`review-pr-xyz`](../review-pr-xyz/SKILL.md), which validates the PR's claims first, reuses this
-skill's Phase 1, 2 and 4 definitions, and only reports (it never pushes fixes). A multi-model
+skill's Phase 1, 2 and 4 definitions, and only reports (it never pushes fixes). Code that has
+already merged (one PR or a batch) → [`review-merged-xyz`](../review-merged-xyz/SKILL.md). A multi-model
 reviewer panel → [`review-xyz`](../review-xyz/SKILL.md).
 
 It coordinates four specialized disciplines into a cohesive review workflow:

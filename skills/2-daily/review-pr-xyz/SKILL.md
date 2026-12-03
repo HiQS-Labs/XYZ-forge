@@ -24,7 +24,8 @@ ground-truth testing, Phase 4 grading and delivery) by reference. Those definiti
 once and are not copied here.
 
 **Which review skill:** a GitHub PR → this skill. A local diff or branch →
-[`review-code-xyz`](../review-code-xyz/SKILL.md) (which also fixes reversible issues). A multi-model
+[`review-code-xyz`](../review-code-xyz/SKILL.md) (which also fixes reversible issues). A PR that has
+already merged, or a merged batch → [`review-merged-xyz`](../review-merged-xyz/SKILL.md). A multi-model
 reviewer panel → [`review-xyz`](../review-xyz/SKILL.md).
 
 ---

@@ -37,7 +37,7 @@ CALLER_SECTIONS = (
     "## Problems\n\n",
     "## Ad-hoc fixes & pivots\n\n",
     "## Findings\n\n",
-    "## Regression sweep (debug-mantra)\n- [ ] <!-- analysis with evidence; a clean sweep records what ran -->\n\n",
+    "## Regression sweep (debug-mantra)\n- [ ] <!-- post-merge review (/review-merged-xyz): summary and link to its report comment; a clean sweep records what ran -->\n\n",
     "## Post-deployment carry-overs\n- [ ] <!-- verbatim items, attributed to #PR / #issue -->\n",
 )
 
