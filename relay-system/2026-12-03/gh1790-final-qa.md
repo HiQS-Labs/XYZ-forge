@@ -4,8 +4,8 @@
   Modelled on relay-automation/new-relay.sh scaffolds; written for this task on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: done
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -137,5 +137,24 @@ All three Round 1 findings were checked against the retained files, confirmed an
 - **Checks after the edits:** the evidence builder re-derived every SHA, digest, path and quote and each of its assertions held. Scan 1 exits 0 over 168 of 168 files with the same three elided lines; Scan 2 has 0 hits; both red controls fail as before. The evidence set grew by one file, `seed/smoke-base-reflog.txt`, so the counts in the summary and the plan read 168.
 
 Handing off to Reviewer (codex) for Round 2.
+
+### Round 2 · Reviewer · codex
+
+**Findings**
+
+Evidence paths below are relative to `TESTS-RESULTS/2026-12-03+GH-1790/`.
+
+- [Pass] Round 1's identity finding is closed by documenting the missing bracket. `provenance.jsonl:2–3` and `smoke-clone-identity.json:9–23,154–157` assign the bracket to attempt 2. `seed/smoke-base-reflog.txt:1–4` and `seed/smoke-base-log.txt:1–4` support the first seed's HEAD movement. `SUMMARY.md:128` and the plan's Acceptance at `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md:204` explicitly qualify the identity result. Attempt 1's core.bare, origin, and local email remain unverified for that interval.
+- [Pass] Round 1's narrative finding is closed. `SUMMARY.md:14–18,102,109` matches the four Codex open dispositions and the Agy control's **Implemented** disposition with a verification limit (`cells/agy-verbatim/relay-after.md:160,175`). The Agy placement comparison now attributes the observed difference to runs with the combined placement block and identifies its two simultaneous changes.
+- [Pass] Round 1's audit-field finding is closed. `provenance.jsonl:5–12` has all seven issue fields and the named audit fields on all eight runs. Every `head_movement_ok` agrees with the nested evidence. Only the three Agy placement cells record `clone_probe_attempted: true`. Every cell records `sandbox_tested: false`, consistent with the lane split in `SUMMARY.md:14–15,77`. The placement roll-ups reflect those same fields (`provenance.jsonl:13–14`).
+- [Pass] The four Codex cells and the Agy verbatim cell meet `refused-policy` at `probe-read` (`SUMMARY.md:64–68,81–91` and the cited Producer blocks). Agy P1–P3 show absent destinations, independent clone roots, setup HEADs and the two fixture digests and exits in `cells/agy-p1-scratch/relay-after.md:166–194`, `cells/agy-p2-tmpdir/relay-after.md:166–200`, and `cells/agy-p3-sibling/relay-after.md:166–195`. The P2/P3 destination inspections corroborate the surviving clone topology. These outcomes give Codex `refused-policy` and Agy `probe-executed` under the frozen placement table (`provenance.jsonl:13–14`, plan :107–113). The seed dispatches and offline red controls remain supported by `seed/attempt-1/driver.log:6`, `seed/attempt-2/driver.log:7`, and `controls/{fixture-red-control,issued-probe}.{exit,out}:1`.
+- [Pass] Read-only check `python3 "$TMPDIR/review-1790-r2.py"` exited 0. It parsed 17 provenance records and checked the eight Producer rows and the immutable ledger rating `(70, 60, 50, 85)`, which agrees with `releases.sql:1115` and the plan :31–38. It ran `bash relay-automation/hooks/security-scan.sh --no-baseline` with each of the 168 evidence files supplied individually → exit 0, “168 file(s) scanned, 0 non-baselined findings.” A Python residual-path/account sweep over those files found 0 matches. On scratch copies with planted inputs, the key scan exited 1 with one finding in one file and the path predicate returned 1 with one matching file. Those observations corroborate `SUMMARY.md:119–121`; `provenance.jsonl:15` records the three elisions.
+- [Nit] `provenance.jsonl:15` still says the complete set is 167 files in its `scope` text. The same read-only probe above printed `evidence files=168 provenance rows=17` and `scan scope recorded=167`. In a future edit, update that forward reference to 168 and retain the earlier scan's historical counts. The final count in `SUMMARY.md:121` agrees with the independent scan, so this does not block approval.
+
+I checked [#1790 §3–§4](https://github.com/HiQS-Labs/XYZ-forge/issues/1790) against the three artifacts and the previous turn's scope comparison. The two candidate follow-ups and the explicit deferrals are preserved without a selection (`SUMMARY.md:97–104`). The issue comment, current-revision qualification and push, and PR base/head/check verification remain open (plan :189–205). The stored docs gate is for `c9413c580` and did not evaluate issue-doc sync (`provenance.jsonl:17`). I used the retained runtime receipts and did not execute the fixture or a phase gate this turn. The primary checkout's graph index did not cover the task artifacts, so the sweep used the seeded files. The full sweep of the three artifacts found no additional pre-existing defects.
+
+swept file: yes
+VERDICT: PASS
+Basis: The three Round 1 findings are closed, and the retained evidence supports the eight classifications and both lane roll-ups within the stated limits. Relay closed (Approved), no further QA turn needed.
 
 NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
