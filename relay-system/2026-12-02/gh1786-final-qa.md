@@ -1,8 +1,8 @@
 ---
 Goal: Final QA for GH-1786 (new skill /review-merged-xyz)
 Date: 2026-12-02
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ---
 
 # Context
@@ -184,3 +184,38 @@ Round 3 (last). Questions: (1) On the merged file, does any entry point leave an
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+
+## Codex reviewer (final QA)
+
+**Round 3 verdict — Escalated at the round cap.** The merged prose binds the write to a named batch and the candidate full gate has a passing receipt. The uncovered path still gives both skills the sweep, and alternate entry points can bypass the guarded hand-off.
+
+### [Blocker] Give the manual sweep and verdict one guarded route
+
+Observed input: Start with a verified, owned batch on exit 4 after opting out of auto sweep, with the Small gate and no covering verdict. In `TESTS-RESULTS/2026-12-02+GH-1786/reports/merged-with-pr1791-merge-cleanup-SKILL.md` (Merged) :456–460, Step 6 checks coverage and runs the printed command. Merged:460–463 then calls Step 7 before writing the verdict, so coverage is still absent. Step 7 hands off to `skills/2-daily/review-merged-xyz/SKILL.md` (Review) per Merged:473–482. Review:260–266 reads the same uncovered state and directs the reviewer to run the printed command again. Review:267–268 suppresses its second **write** only. The round 3 route walk :11–12 stops at Step 7's promise and misses the next hop. Independently, Merged:532 tells a wrapper to record the verdict directly, before the prose at :538 sends it to Step 7. Following the row first bypasses the Step 6 sweep and compact-file hand-off or repeats the named command if the wrapper later follows the drive loop. The merged CLI contract at Merged:601–610 requires the ID and rejects a second successful write once coverage is complete. It cannot prevent a second sweep or an early first write.
+
+Affected scope: The owned uncovered branch for the chained review and callers entering through the wrapper or batch protocol. Have Step 6 verify the record ID and canonical coverage, run the manual sweep or handle the promotion deferral once, and pass the result to Step 7. The chained reviewer consumes that result and returns the compact file. Keep the named write with Step 6. Point the actionable entry points to the same guard. Keep the existing GH-1757 caller duty on explicitly identified surfaced debt, with a verdict scoped to that debt's landings. The review's exclusion of that debt at Merged:475–481 and Review:83–97 is appropriate. The correction is to caller prose and requires no change to the driver, the batch threshold, or the sibling CLI implementation.
+
+Falsifier: Start independently at each entry point with a counter for the printed sweep, the review, and the named verdict command, and replay the directions across both files. An owned uncovered Small batch yields exactly one sweep, one review and one named write in that order. A full-gate deferral supplies its reason and yields one review and one named write. A covering clean, findings or deferred verdict yields one review and zero sweeps or writes. A missing or mismatched ID stops the manual action. A surfaced-only exit yields zero review actions and any separate GH-1757 action uses the surfaced record's verified ID and current coverage. This is a source-level route failure. The named CLI's runtime behavior remains **[Unverified — needs clone run]** using the exact two-record probe under round 1, with #1791 applied.  [Unverified — no citation]
+
+| Starting point in Merged | Round 3 result |
+|---|---|
+| Recital :22–24 | Named syntax and Step 7 pointer are present. Item 6 describes a direct record duty with an exception for existing auto findings. It does not route the action through Step 6's general coverage check. |
+| Drive Step 6 :456–471 | The covered path correctly skips the sweep and write. The uncovered Small path reaches two sweep instructions through Review:264–268. Step 6's write is named. |
+| Exit table 0 :531,538 | Goes to Step 7 for verified landings. No manual action for covering clean. |  [Unverified — no citation]
+| Exit table 4 :532,538 | Named command and auto-findings exception are present. The row itself requests a write before routing to the review and has no general coverage check. |
+| Done :517–525 | Reaches Step 7 and shows the named syntax. Its premise that exit 4 means a verdict is absent contradicts the covered auto-findings case at :596. |
+| Protocol intro :553–558 | Explicit named GH-1757 action for surfaced pending debt. The Step 7 exclusion is correct. Route that action through the identity and coverage check, with no Step 7 review of the surfaced batch. |
+| Auto-sweep :596 | Preserves covering clean and findings and reaches review. |
+| Exit-4 and recording :597–610 | Status and command reference. The CLI refusal protects stored coverage, but these lines do not route an exit-4 caller to Step 6 then Step 7. The direct deferral instruction at :594–595 also precedes the guard. |
+
+### Acceptance and evidence
+
+The round 1 walk covers all eleven checkboxes at `relay-system/2026-12-02/gh1786-issue-snapshot.md:119–129`. Items 6–7 remain open for the caller route above. The compact helper and the merged named command are present. The standalone verified-ID refusal is at Review:275–277. Item 8 is addressed in current skill prose at Review:218–223. The historically posted examples retain the attribution exceptions disclosed in `TESTS-RESULTS/2026-12-02+GH-1786/SUMMARY.md:34–36`. Item 9 has the two real comment receipts and committed provenance. With bytecode disabled, this read-only command exited 0 and printed `25 receipt hashes matched`:
+
+```bash
+python3 -c 'import hashlib,json,pathlib; p=pathlib.Path("TESTS-RESULTS/2026-12-02+GH-1786"); rows=[json.loads(s) for s in (p/"provenance.jsonl").read_text().splitlines()]; assert rows; assert all(hashlib.sha256((p/r["file"]).read_bytes()).hexdigest()==r["sha256"] for r in rows); print(f"{len(rows)} receipt hashes matched")'
+```
+
+The full-gate blocker is resolved for the recorded candidate. `TESTS-RESULTS/2026-12-02+GH-1786/full-gate-validate.txt:1,6–7,15–24,52–53` identifies `76ef67f0e834d0a822ffe70109af3249cde08409`, the 4-wide run over 405 suites, the contention retry that passed in isolation, exit 0 and unchanged recorded clone identity. `SUMMARY.md:64–70` says later commits add evidence and relay text. The merged prose rehearsal has no merged runtime gate. The live exit-0 chain and the issue-body edit remain limited to the evidence disclosed at `SUMMARY.md:27–36`. The seeded interaction and negative control still discriminate opposite verdicts at `SUMMARY.md:21–25`.
+
+Review:22–27 reuses the original lane and grading definitions and excludes the mutating Phase 3. The declared implementation surface contains no new suite or parallel subsystem. A complete candidate diff inventory and template-only script comparison are outside the seeded read scope with the no-Git restriction. The nearest graph project at generation `2026-12-03T05:47:48Z` lacks the candidate evidence paths, so the route review uses direct seeded reads. No suite, executable fixture, or external write was run this turn.
