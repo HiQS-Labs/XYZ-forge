@@ -14,7 +14,7 @@ doc_type: bugfix
 
 | What was just completed | What's next |
 |---|---|
-| Skill updated; native discovery, two-project doctor and 10+1 actual planner acceptance passed; reviewer evidence finding addressed. | Await operator approval for one --force final QA retry after parked driver attempts; then gated publication to development. |
+| Skill updated; native discovery, two-project doctor and 10+1 actual planner acceptance passed; reviewer evidence finding addressed. | Final Codex QA Approved after the authorized retry; PR #1781 open. Ledger-only development conflict resolved; run updated push gate and await merge. |
 
 ## Scope and recon
 
@@ -65,3 +65,12 @@ Operator asked for one explicit --force retry; no override used. Preserve task a
 disposable gate checkout until review/publication finishes. Checkout manifest is private
 in temp/gh1778-handoff.json. Plan review omitted under the simple-change exception.
 Lesson admission: NO_ENTRY (no generalizable observed outcome beyond bounded verification).
+
+## Publication update
+
+The operator authorized one forced retry. Final Codex QA is Approved in the retained
+relay receipt. PR #1781 targets development. The first push passed the documentation
+gate in 94 seconds at 2f4ea7f76; a later development merge required only ledger
+conflict resolution through utils/releases-merge-resolve.sh (check: clean, zero failures).
+The reviewed task-sync instructions are unchanged by that merge. Deployment is still
+separate from this PR. The preceding blocked handoff describes historical state.
