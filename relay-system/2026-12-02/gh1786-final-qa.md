@@ -131,3 +131,44 @@ Round 2 questions: (1) With single-write now explicit, does any entry point stil
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+
+## Codex reviewer (final QA)
+
+**Round 2 verdict — Changes Requested.** The duplicate writer was removed from the chained review, but the remaining writer still receives no batch ID and can be reached before the coverage check. The full candidate gate is also pending.
+
+### [Blocker] Guard and bind the one remaining sweep verdict command
+
+Observed input: In `skills/2-daily/merge-cleanup/SKILL.md` (Cleanup), :456–460 runs the sweep on exit 4 before Step 7 and then issues an unqualified `--record-sweep <file>`. Cleanup:468–478 checks ownership for the review and delegates the one write back to Step 6. In `skills/2-daily/review-merged-xyz/SKILL.md` (Review), :260–272 gives the chained review a second instruction to run the printed sweep on uncovered debt, then suppresses only its own record command. The verified-name refusal at Review:275–278 cannot guard the command that Step 6 already owns. Cleanup:590 correctly recognizes that covering automatic findings need no second write, but the Step 6, wrapper, and recording entry points do not route through that condition.
+
+The seeded driver records failed-sweep findings at `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3813–3820` and returns exit 4 to its caller at :3693–3699. `scripts/batch_record.py:235–247` determines pending from the canonical landed set and coverage, regardless of verdict value. The unqualified write from Cleanup:460 reaches driver :3160–3161 and :3823–3839, where selection supplies an empty PR filter to `scripts/batch_record.py:260–287`. The selected record receives the coverage write at :567–585. Another pending batch can therefore receive a verdict prepared for the owned batch.
+
+Probe: `PYTHONPATH=skills/2-daily/merge-cleanup/scripts python3 -`, with `TMPDIR` pinned to relay scratch and bytecode disabled. The inline probe used `batch_record._dir` to place two JSON records in a temporary directory for one origin and branch, each with one landed and reconciled PR, and called `find_unfinished(root, origin, "development", [], need_qa=True)` before and after giving the older owned #41 a covering findings verdict. The first attempt exited 1 with `KeyError: 'planned'` on the minimal fixture. After supplying the required `planned` and `outcomes` fields, the probe exited 0. Decisive output: `owned uncovered; unqualified selects: batch-20261202T000100Z-99` and `owned covered by findings; unqualified selects: batch-20261202T000100Z-99`. This exercised selection only.
+
+Affected scope: Keep the GH-1757 caller's separate sweep-and-record duty for explicitly identified surfaced debt. Step 7 may correctly skip that debt without changing the caller's duty. It may not use that debt as the review target or let its record substitute for the owned batch. Before any caller sweep or write, identify the intended record and check canonical coverage, including when the surfaced debt has a printed command. Have one owner run the suite or handle its promotion deferral and pass the result to the review. Have one owner submit the compact verdict with the verified ID. A missing or ambiguous identity stops the write. This change is to the caller instructions and needs no changes to `record_sweep`, `qa_pending`, or the sibling's CLI implementation.
+
+Falsifier: Each entry below directs an owned, covered auto-findings case to review with zero further sweeps or writes. An owned, uncovered case performs one sweep or deferral and one compact named verdict write. A surfaced-only case performs zero Step 7 actions. Any separate GH-1757 manual action must use that debt's verified identity and current coverage. An unrelated pending record stays byte-identical, including when it is newer than the owned record. The exact named-CLI clone probe in round 1 remains **[Unverified — needs clone run]** with #1791 applied. Include the caller replay from that finding, checking command count and target in addition to the direct CLI check.  [Unverified — no citation]
+
+| Independent Cleanup entry | Round 2 result |
+|---|---|
+| Recital, :22–24 | Item 7 reaches the review. Item 6 still describes exit 4 as awaiting an unqualified clean verdict even after findings. |
+| Drive Step 6, :456–466 | Sweeps before the coverage check and names no batch on the write. |
+| Exit table 0, :526,533 | Reaches Step 7 for verified landings and makes no direct record request. |  [Unverified — no citation]
+| Exit table 4, :527,533 | Table requests a write before the footnote routes verified landings to review. |  [Unverified — no citation]
+| Done, :512–520 | Reaches Step 7, but says exit 4 establishes missing coverage. |
+| Protocol intro, :548–553 | Preserves the distinct GH-1757 duty, but gives an immediate record instruction without binding an ID. |
+| Auto-sweep, :590 | Correctly preserves a covering findings verdict. Its handling conflicts with Step 6 and the table. |
+| Exit-4 and recording bullets, :591–600 | The former groups findings with uncovered debt and the latter shows the unqualified command. Neither directs the reader to the guarded path. |
+
+### [Blocker] Full gate remains pending
+
+Observed input: Issue snapshot :129 and the plan :150–151 require a full gate. The candidate evidence `TESTS-RESULTS/2026-12-02+GH-1786/SUMMARY.md:55–58` lists focused suites. The historical batch run and the Producer's pending gate do not establish a result on the reviewed candidate. The relay contains no authorized phase-gate command for this turn.
+
+Affected scope: Acceptance of the merge-cleanup changes.
+
+Falsifier: The final candidate revision has a retained full-gate receipt with exit 0. Clone probe **[Unverified — needs clone run]**: from the disposable full clone at that revision run `bash validate.sh --parallel 4 > "$TMPDIR/gh1786-full-gate.log" 2>&1`, capture the exit status, and retain the revision and nonempty result with provenance.
+
+### Acceptance update
+
+The round 1 acceptance walk covers all eleven snapshot checkboxes. Items 6 and 7 remain open on the chained caller. Item 8 is corrected in the skill (Review:218–223), and the evidence now identifies the older posted reports' exceptions (Summary:34–36). Item 9 still has two live comment receipts and missing committed provenance. `test -s TESTS-RESULTS/2026-12-02+GH-1786/provenance.jsonl` exited 1. Item 11 remains open as above. Summary:23–25 now accurately describes the B-only lane absence and both GO/NO-GO controls. Summary:29–33 discloses the absent live exit-0 trace, the rehearsed issue-body link, and the unexercised sibling CLI. Summary:49–51 still overstates the pointer replay, which cannot stand in for the route walk above.
+
+Review:22–27,182–223 keeps intake and suspect ranking local and reuses review-code-xyz Phases 1, 2 and 4; it excludes the source skill's mutating Phase 3. Direct reads show the existing script functions and the template in use. A complete candidate diff inventory was unavailable with the turn's Git restriction. The closest indexed Forge checkout is a different tree at generation `2026-12-03T05:47:48Z`; the candidate Review skill, snapshot, plan and summary are missing there. The findings use seeded source reads and the scratch selection probe. No gate, executable fixture, or live write was performed.
