@@ -74,12 +74,14 @@ When `/workhorse` is invoked on a large or ambiguous problem, intake typically a
 2. **Severity/Priority Ranking:** Order the items (P0 critical / blockers → P1 core fixes → P2 polish / optimizations).
 3. **Queue Segmentation:**
    - **Run Checklist (durable active queue, GH-911):** Immediately after the recital on direct invocation,
-     create or reopen the run checklist before diagnosis or other task work. Anchor it at the
-     original task repository root (`git rev-parse --show-toplevel`). In Claude use
+     create or reopen the run checklist before diagnosis or other task work. In Codex anchor it at the original task repository root
+     (`git rev-parse --show-toplevel`). In Claude use the Stop hook’s project root
+     (`CLAUDE_PROJECT_DIR` when available, otherwise the current Git root) for
      `<repo-root>/.workhorse/${CLAUDE_SESSION_ID}.md`. In Codex use
      `<repo-root>/.workhorse/${CODEX_THREAD_ID}.md` when the runtime supplies a UUID.
      Otherwise use a UTC timestamp slug and record the exact path in the durable task handoff.
-     Add `.workhorse/` to `.git/info/exclude` (repo-local; never committed).
+     From the chosen root, add `.workhorse/` to the exclude file located by
+     `git rev-parse --git-path info/exclude` (repo-local; never committed).
      On repeat invocation read the existing file before updating it; keep completed rows
      and their evidence while reconciling the latest request. One line per item, highest priority first:
      - `- [ ] W1 P0 <atomic item> — <acceptance check>` open
