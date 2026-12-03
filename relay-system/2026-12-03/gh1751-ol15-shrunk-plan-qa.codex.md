@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Shrunk Event-Admission Plan QA (Codex)
 
-STATUS: In Progress
-NEXT: codex
+STATUS: Needs Changes
+NEXT: gemini
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -41,3 +41,58 @@ Round: 1 (cap: 3)
 ### Producer — Round 1 (Gemini)
 
 Submitted shrunk `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `075838c05` for fresh Plan QA (Round 1/3). Handing off to `codex`.
+
+### Review — Round 1 (Codex)
+
+#### What this proposes
+
+Add three optional event arguments to Jog resume. Validate them before taking the supervisor lock, select the queue row's GID under that lock, and record the decision in its existing state file. A stale or previously accepted event returns 3. A fresh event is recorded before reconciliation.
+
+#### How the existing system works, per this document
+
+Bare resume reconciles existing execution records without dispatching Marathon. Kickstart wakes an owner on PR and check activity. Today the owner has no Jog admission record to distinguish fresh check completions from stale or replayed completions.
+
+#### What it's not
+
+Check filtering stays with the caller. Hold repair and cross-verb lock redesign are outside scope. The plan uses the existing state store and verification suites.
+
+#### Findings
+
+**Major — Event validation in the shared loader changes bare resume and supervisor recovery.**
+
+Observed input: .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:38 and :42 promise unchanged bare resume and require unconditional validation in `jog_load_state`. An otherwise valid state such as `{"schema":"jog/execution-state@1","executions":[],"resume_events":[null]}` passes the current loader at utils/py/jog_run.py:317–335. The proposed loader would reject it. Bare resume loads it at utils/py/jog_run.py:791 and :796–808. Supervised recovery reads the same loader at utils/py/jog_run.py:3171–3174 before its per-row recovery catch at :3181–3202.
+
+Affected scope: Bare resume and supervised recovery on a valid execution ledger with malformed event history. Keep strict event-history validation in the event-mode admission path after loading the ledger.
+
+Falsifier: On one disposable-clone row with that state, bare resume still returns 0 and the supervisor can read the execution ledger. Flagged resume returns 2 before recording a decision or reconciling.
+
+**Major — A decision-only state file masks the legacy execution ledger.**
+
+Observed input: .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:42, :46–47 require writing the decision to the active row GID even if its state file is absent. With a re-added GH row and an older execution ledger for the same issue, the existing resolver falls back to the older file until the new GID has any state file, then prefers the new file unconditionally (utils/py/jog_run.py:285–314). The new file begins with empty executions (utils/py/jog_run.py:335). A stale event alone can therefore change the next bare resume from recovering the old execution to returning 0 with “no marathon execution state” (utils/py/jog_run.py:796–808).
+
+Affected scope: Re-added rows with recoverable history, including after a refused event. Preserve legacy execution resolution across event-only writes and keep flagged reconciliation pinned to the validated GID. The event path should still ignore the older GID.
+
+Falsifier: With an active new GID and a same-issue historical ledger at an older GID, a stale flagged call writes only the decision under the new GID and returns 3. Bare resume still reconciles the historical execution it would have selected before the call. Fresh flagged admission uses only the new GID.
+
+**Major — The write and error promises need to match the existing lock boundary.**
+
+Observed input: .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:42, :46 and :62 require zero writes for a bad row and only the decision write for a refusal, both after acquiring the lock. The current lock stages and writes a PID marker, can replace a stale marker, and removes its own marker on release (utils/py/jog_run.py:788–793, :1729–1754 and utils/py/rtl.py:1323–1342, :1344–1360). Lock acquisition also catches `OSError` internally and exits 4 at utils/py/jog_run.py:1752–1754, so an outer SQLite/filesystem handler cannot map that failure to 2.
+
+Affected scope: Flagged rejected calls and interpretation of verification receipts. Specify zero writes before lock for invalid flags, and zero application-state writes beyond the specified decision after lock. Use the existing read-only DB connection (utils/py/releases_app.py:432–446). State whether the new exit-2 mapping is limited to admission I/O under the lock, with the existing lock policy retained.
+
+Falsifier: Invalid flags leave the lock untouched. A well-formed call with no eligible row returns 2 and leaves the queue, holds, and execution state untouched. A stale refusal returns 3 with only its decision added after lock cleanup. The lock-acquisition policy is explicit.
+
+**Major — The baseline parser check cannot serve as the red control for stale or duplicate admission.**
+
+Observed input: .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:62 stops the baseline event invocation at argparse, upstream of either decision (utils/py/releases_app.py:7135–7137, :7186–7188, :7217–7225). Probe `PYTHONDONTWRITEBYTECODE=1 python3 utils/py/releases_app.py jog resume 1751 --head-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --live-head-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --event-id check_run:1001` exited 2 with `releases: error: unrecognized arguments: --head-sha ... --live-head-sha ... --event-id check_run:1001`. That supports the parser baseline. It cannot fail on a candidate with either decision bypassed. AGENTS.md:126–132 requires a witnessed red control for each new decision gate.
+
+Affected scope: Offline qualification of the new decisions. Add a controlled before/after against each predicate in the existing manual proof, with no new suite.
+
+Falsifier: The stale HEAD case fails its exit-3 and reason assertions when the SHA comparison is bypassed. The replay case fails its exit-3 and reason assertions when the accepted-event lookup is bypassed. Both assertions pass with the candidate intact.
+
+**Minor — Make the controlled proof fixture and caller trace explicit.** The private proof in .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:63 and :71 bounds PR lifetime and distinguishes unobserved bot noise. Name the disposable candidate checkout with one active row and empty executions, and snapshot the existing hold/deadline and queue around refusals. That ties the expected exit 0 to utils/py/jog_run.py:802–808 and the proof to the configured Kickstart watcher at skills/1-hourly/kickstart/SKILL.md:860–866. Also correct .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:31. The CLI uses `jog_resume` through utils/py/releases_app.py:5241–5257. Supervisor recovery calls `_jog_resume_locked` directly at utils/py/jog_run.py:3199.
+
+The three parser flags, pre-lock validation, and a direct read-only GID lookup fit the existing wrappers. The planned private run is future verification [Unverified — needs clone run]. This review leaves caller-side filtering, hold repair, and cross-verb locking outside scope.
+
+Basis: Seeded plan:31–72, utils/py/releases_app.py:432–446,5241–5257,7135–7137,7186–7225, utils/py/jog_run.py:285–358,778–883,1729–1754,3153–3205, utils/py/rtl.py:1236–1360, Kickstart Step 7:851–866, AGENTS.md:126–132, and the read-only baseline parser probe.
+VERDICT: FAIL
