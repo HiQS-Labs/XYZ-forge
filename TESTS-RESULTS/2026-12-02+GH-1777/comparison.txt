@@ -1,11 +1,13 @@
 Base: 656c307588d28b1ab62498511bf9303b50b575b0
-Candidate reviewed before this evidence-only addition: dc954242938b60b52a7bb47b1c5f21246232271a
+Candidate: 264c0d9e81a3974d6cc3caf5779643492af4cb1d
 
 CHANGED PATHS
 M	AGENTS.md
 A	PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md
 A	TESTS-RESULTS/2026-12-02+GH-1777/SUMMARY.md
 A	TESTS-RESULTS/2026-12-02+GH-1777/checks.json
+A	TESTS-RESULTS/2026-12-02+GH-1777/comparison.txt
+A	TESTS-RESULTS/2026-12-02+GH-1777/pdda.log
 A	TESTS-RESULTS/2026-12-02+GH-1777/provenance.jsonl
 A	relay-system/2026-12-02/gh1777-final.codex.md
 A	relay-system/2026-12-02/gh1777-plan.codex.md
@@ -14,7 +16,7 @@ M	releases.sql
 
 AGENTS DIFF
 diff --git a/AGENTS.md b/AGENTS.md
-index 09f559622..b2176ffc2 100644
+index 09f559622..628117047 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -26,10 +26,9 @@ Read [`WORKTREE-SAFETY.md`](WORKTREE-SAFETY.md) for the rationale, recovery path
@@ -116,8 +118,8 @@ index 09f559622..b2176ffc2 100644
 -
 -This scale is how `GUIDING-PRINCIPLES.md` → "The North Star" gets applied per change; that section
 -owns the *why*, this one owns the read.
-+Rate consequential changes **Easy / Costly / One-way door**, with a reason. Undoing more than
-+a day's focused work is at least Costly and needs a rollback path. One-way doors require explicit
++Rate consequential changes **Easy / Costly / One-way door**, with a reason. Undoing over a day's work
++is at least Costly. All Costly changes need a rollback path; One-way doors require explicit
 +confirmation. This applies GUIDING-PRINCIPLES' North Star; it owns why, this scale owns the read.
  
  ### 4. Size the blast radius before changing shared surfaces
