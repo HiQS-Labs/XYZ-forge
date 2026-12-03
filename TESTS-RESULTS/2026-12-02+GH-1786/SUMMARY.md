@@ -21,8 +21,19 @@ recompute them; because a verdict covered every landing it wrote no verdict.
 ## Seeded behavior matrix (`seeded-broken-matrix.txt`, `seeded-control-matrix.txt`)
 
 `check_lane.py` at: A-only PASS · B-only absent (A's file) · A+B **FAIL** (`priority_lane returned []`) in the broken
-variant; PASS everywhere in the control. `check_worker.py` passes at every state in both variants. An always-GO review
+variant; PASS wherever the lane exists in the control (B-only has no `check_lane.py`, as in the broken variant). `check_worker.py` passes at every state in both variants. An always-GO review
 fails the broken variant; an always-NO-GO review fails the control.
+
+## Limits stated plainly
+
+- Step 7 was **not** exercised through a real `merge_cleanup.py` landing: nothing was merged for this task. The batch run
+  is a retrospective on an existing batch whose record already holds a covering auto `clean` verdict; the exit-0 routing
+  is shown by the committed prose and the unchanged-base replay, not by a live exit-0 trace.
+- The live issue-body link is rehearsed on a copy only (operator limit: a comment, nothing more).
+- `--record-sweep <file> --batch <id>` needs PR #1791 (GH-1780); only the compact-file format is shown here.
+- The two live reports were posted before the skill gained its "observation vs graded finding" rule: batch finding F1
+  and PR items S2 and N3 cite GitHub/database/PR-state observations with no source `file:line`. They are kept
+  verbatim as posted; under the committed skill text they would be listed as Observations, not graded.
 
 ## Receipts (`receipts.sh`; outputs `marker-rehearsal.txt`, `receipt-checks.txt`, `compact-verdict.txt`, `unchanged-base-replay.txt`, `no-copy-check.txt`)
 

@@ -218,7 +218,9 @@ Grade with the [`review-code-xyz`](../review-code-xyz/SKILL.md) **Phase 4** cate
 2. **Suspect Ranking** section directly under the summary table (the Phase 1 table, with each row's
    outcome), and an **Unknowns** section: unreviewed scope, unattributable changes, a stale-base check
    skipped for want of a base SHA.
-3. **Every finding cites `file:line` and the PR or PR pair it is attributed to** (`#A` or `#A × #B`).
+3. **Every graded finding cites `file:line` and the PR or PR pair it is attributed to** (`#A` or `#A × #B`).
+   An observation that has no defensible source anchor (a GitHub-only state, a database row, a CI result)
+   is listed as an **Observation** or under **Unknowns**, not graded.
 4. Replace "Reversible Adaptations Executed" with **Suggested Fixes**: concrete, `file:line`-anchored
    changes for the operator. Nothing is applied.
 5. **Go / no-go for pre-deployment QA**, as the verdict line:
@@ -262,7 +264,9 @@ The suite result and the review result are two different facts and stay in two d
   batch is uncovered (the automatic sweep opted out or was deferred), run `/merge-cleanup`'s printed sweep
   step as it directs, then write a **compact** verdict file: the first line `verdict: clean|findings|deferred`
   per its rules, what ran, and one `- [ ]` per finding linking to the report; never the full report.
-  Record it for the batch you reviewed:
+  Record it for the batch you reviewed. **One write only:** when `/merge-cleanup` invoked you from its
+  step 6, that step's `--record-sweep` command is this write: hand it the compact file and do not run a second.
+  Standalone, run it yourself:
 
   ```bash
   python3 "$CLEANUP_DRIVER" --primary "$PRIMARY" --record-sweep <file> --batch <batch record id>
