@@ -2,9 +2,9 @@
 gh_issue: 1768
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1768
 title: "Flywheel scope ends at a viable-PR handoff (skills and generator edits)"
-status: In progress
+status: Complete
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 owner: start-task
 doc_type: decision-implementation
 effort: 1
