@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
-ROUND: 1 / 4
+NEXT: done
+STATUS: Approved
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -149,5 +149,21 @@ and retains failure stop for provider/dispatch errors. Manual F1 red/green instr
 is retained in TESTS-RESULTS/2026-12-02+GH-1782/MANUAL.md. No runtime or new suite needed (Ponytail).
 Re-review the changed sentence and evidence; this is full final review round 2, within original budget.
 Verification: exact text replacement and git diff --check; prior scaffold/package behavior unchanged.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+Re-read all five artifact files in full, the approved plan and plan QA receipt, retained scaffold output, manual controls, logs, identity brackets and provenance. This is the second full final review, not the restricted fourth allowance. No additional pre-existing defect requiring a change was found in the swept files.
+
+- [Pass] F1 [Should] closed — textually fixed. `skills/1-hourly/start-task/SKILL.md:391-397` now uses the per-invocation stop receipt: exit 5 plus `review-handback` and a substantive verdict is a completed changes-requested review within the first three rounds; provider/dispatch errors, missing verdicts and other failures stop. Fourth nonapproval still escalates. This agrees with `skills/1-hourly/relay-xyz/SKILL.md:489-497` and the actual handback branch at `utils/py/relay_drive.py:1581-1585`. `TESTS-RESULTS/2026-12-02+GH-1782/MANUAL.md:77-85` retains the concrete pre-repair contradiction and corrected third-review/failure/fourth-review walkthrough. Original finding scope and severity are preserved; no runtime exit-code change is claimed.
+- [Pass] Canonical contract and consumers remain consistent. `skills/1-hourly/relay/SKILL.md:39-74` pins the original budget, same-thread consumption, outstanding findings/dispositions/evidence and immutable candidate; restricts the fourth review; preserves serious-defect blocking; and stops unresolved without a fifth/reset. `relay-automation/new-relay.sh` emits “That packet overrides the full-sweep and max-round rules for this turn” while retaining the ordinary whole-file instruction. The manual appendix's Ground rules 7 preserves the eligible third-review handback. Start-task Steps 6/8 point to this contract rather than creating another allowance.
+- [Pass] Dispatch stays within the existing owner. `skills/1-hourly/relay-xyz/SKILL.md:499-525` uses the existing token, contained shim and `--review-once`, forbids cap/consult stacking and retains failed consumption. `utils/py/relay_drive.py:231-232,1565-1593` returns from review-once before convergence/consult at `:1620-1626`; this is source inspection, not runtime execution. The README's “Host-managed final verification (GH-1782)” points to the same canonical contract and preserves factory policy.
+- [Pass] Evidence supports the stated instruction-only scope. `TESTS-RESULTS/2026-12-02+GH-1782/MANUAL.md:5-38` rejects empty scaffold output before six discriminating base-missing/candidate-present controls; `scaffold-controls.txt` retains all six plus the ordinary/restricted sweep assertions. `new-relay.log` reports “17 pass, 0 fail” and `pkg.log` reports “3 pass, 0 fail”; `provenance.jsonl` binds these prior runs to a3c71a56d, with matching identity brackets. `MANUAL.md:65-75` explicitly limits the walkthrough to manual protocol decisions and leaves final qualification outstanding. These earlier runs are not represented as final-commit qualification, executed autonomous fourth reviews, or evidence of intervention reduction. No new runtime enforcement or suite is requested for the textual F1 repair.
+
+VERDICT: PASS
+Basis: textual only — full artifact and consumer review, F1 reconciliation against the actual instruction text, and inspection of retained evidence. No git commands, suites, executable fixtures, runtime probes or phase gate were run this turn. Approval covers protocol delivery; exact approved-commit qualification remains pending and no later gate is assumed to pass.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
