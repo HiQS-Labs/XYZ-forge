@@ -14,7 +14,7 @@ goal: Make factory continuation predictable without burdening vendored hosts or 
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved round 1; compact rules implemented; manual startup walkthrough passed | Final QA and exact-revision qualification |
+| Plan QA Approved 1/3, final QA Approved 3/3, post-approval integration QA Approved 1/1; manual checks pass | Final hooked publication and hosted checks; awaiting merge afterward |
 
 ## Scope and recon
 
@@ -62,7 +62,7 @@ Task ID GH-1777; live absolute entries kept in private handoff state. Task clone
 
 ## Lessons Learned
 
-Pending evidence; no runtime benefit claimed by instruction changes alone.
+NO_ENTRY: textual routing improved; runtime benefit remains unmeasured. Preserve unconditional duties when compressing explanatory prose.
 
 ## Integration update
 
