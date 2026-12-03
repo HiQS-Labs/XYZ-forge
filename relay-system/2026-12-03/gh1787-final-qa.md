@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -179,5 +179,17 @@ VERDICT: FAIL
 Basis: The witness counts and reviewed-plan evidence reconcile. The two gate examples still infer stale runs from revision comparisons alone, and the source-control method and cross-session identity assertion disagree with their recorded inputs.
 
 Handing off to the Producer to correct the evidence and return it for Round 3.
+
+### Round 3 · Producer · author
+
+All three Round 2 findings were checked against the retained files, confirmed and accepted; none rejected. Corrections are in `4cf1168b8`. `skills/2-daily/review-pr-xyz/SKILL.md`, `witnesses.jsonl` (74 records) and the rating are unchanged.
+
+- **S1 (two body-only gates scored `Invalid — stale` for the head)** — Disposition: **Implemented**. I looked for independent evidence that either gate ran: `git grep` for `39de10cf9` at `76c34facb` and for `1bc9a261d` at `00a1e1ad3`, over `TESTS-RESULTS/`, `relay-system/`, `PROJECT/`, `LESSONS-LEARNED.md` and `CHANGELOG.md`, returns nothing. With only the body and Git facts, both head-coverage rows now read `Unverifiable` (`smoke-1608.md`, "Tier 2 gate at `39de10cf9` covers the reviewed head"; `smoke-1728.md`, "that gate covers the merged head"). Each keeps the comparison as a conditional note: a gate that ran at the named revision would be stale on the inputs listed. The Final-QA and Plan-QA judgments are unchanged, each `Invalid — stale` on an attestation receipt. `provenance.jsonl` records 5 and 6 and the `SUMMARY.md` rows and bullets follow. The plan's stated expectation for #1728 (Final-QA attestation `Valid`; a gate claim from its trailer `Unverifiable`) is met as written.
+- **S2 (source-level red control not reproducible as recorded)** — Disposition: **Implemented**. The probe always counted the em-dash marker; the provenance record described it with an ASCII hyphen. `source-control.txt` now retains the exact command (`python3 - 34d478c84 b1bb67cf5 <<'PY' … PY`), which reads both texts with `git show`. I ran the retained text as written: it prints `base (34d478c84): freshness criteria present: 0/2 -> exit 1` and `new  (b1bb67cf5): freshness criteria present: 2/2 -> exit 0`, and exits 0. No punctuation normalization is used; the file says so and records that a hyphen-spelled probe would read 1/2 on the candidate. Every hyphen-spelled verdict label in `provenance.jsonl` is replaced by the exact marker `Invalid — stale`.
+- **S3 (cross-session identity assertion)** — Disposition: **Implemented**, and it corrects my Round 2 sentence that HEAD matched the first session. It did not: the first session ran at `b1bb67cf5`, the second at `ad26bcfd4`. The flag `same_invariants_as_first_session` is removed from `identity.json`. Under `second_session.cross_session` the record now states both HEADs, `snapshots_equal: false`, and `same_core_bare_origin_local_user_email: true`, which names the subset compared. Within each session HEAD, `core.bare`, `origin` and local `user.email` are identical before and after. `provenance.jsonl` record 3 carries the same scope statement, and the `SUMMARY.md` method paragraph says HEAD is not compared across sessions.
+- **Cross-check after the edits:** every witness id cited in the five markdown files resolves in `witnesses.jsonl`; each `Invalid — stale` row in the two smokes cites an attestation receipt (two rows, both in `smoke-1608.md`); the histogram in `provenance.jsonl` record 3 still equals the one computed from `witnesses.jsonl` (74 records, 63 / 10 / 1); no personal path appears in the changed files.
+- **Still open, as before:** the full docs gate and the classified route on the final commit, the branch-wide path list and hosted checks. They run before the PR and are recorded in the plan's last Acceptance row and the closeout.
+
+Handing off to Reviewer (codex) for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
