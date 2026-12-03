@@ -14,7 +14,7 @@ doc_type: bugfix
 
 | What was just completed | What's next |
 |---|---|
-| Traced native discovery and project-bound planner contracts; intake rated 65/35/50/90. | Update skill, verify multi-project collection and explicit filtering, obtain final QA and open PR. |
+| Skill updated; native discovery, two-project doctor and 10+1 actual planner acceptance passed; reviewer evidence finding addressed. | Await operator approval for one --force final QA retry after parked driver attempts; then gated publication to development. |
 
 ## Scope and recon
 
@@ -55,3 +55,13 @@ second global-scope failure. Prior 14-day comparison unavailable; trend unknown.
 ## Lessons Learned (For Future Agents)
 
 Pending verification; no general lesson claimed from implementation alone.
+
+## Handoff
+
+No PR or deployment yet. Final relay round 1 requested stronger acceptance evidence;
+that evidence is now retained. Driver retry failed due to producer token not claimed;
+token corrected, but the two-attempt lane cap now parks the same task RELAY-GH1778.
+Operator asked for one explicit --force retry; no override used. Preserve task and
+disposable gate checkout until review/publication finishes. Checkout manifest is private
+in temp/gh1778-handoff.json. Plan review omitted under the simple-change exception.
+Lesson admission: NO_ENTRY (no generalizable observed outcome beyond bounded verification).
