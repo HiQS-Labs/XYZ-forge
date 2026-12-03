@@ -79,4 +79,4 @@ goal: "Add minimal event-identity admission (--head-sha, --live-head-sha, --even
 
 ## Lessons Learned (For Future Agents)
 
-NO_ENTRY — no new repo-wide gotcha discovered beyond the documented Option B design; existing Jog suites, offline red-control + 8-part candidate matrix, and private `HiQS-Labs/xyz-forge-testbed` controlled proof (`PR #3`, real Ubuntu `vendored smoke gate` check runs `144451454943` and `144452515567`, closed unmerged with branch deleted) all passed and are recorded in `TESTS-RESULTS/2026-12-03+GH-1751/`.
+NO_ENTRY — no new repo-wide gotcha discovered beyond the documented Option B design; existing Jog suites, offline red-control + 8-part candidate matrix, and private `HiQS-Labs/xyz-forge-testbed` controlled proof (`PR #4`, real Ubuntu `vendored smoke gate` check runs `144470303228` and `144470979916`, bound to code commit `58ca25366`, closed unmerged with branch deleted) all passed and are recorded in `TESTS-RESULTS/2026-12-03+GH-1751/`.

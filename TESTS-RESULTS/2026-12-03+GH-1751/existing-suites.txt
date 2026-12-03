@@ -1,3 +1,6 @@
+# Existing Jog Suites on candidate_sha=58ca253664be92eda34d0438fb9eb21249d3fdbe
+pre_identity={"head": "58ca253664be92eda34d0438fb9eb21249d3fdbe", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "bare": "false"}
+
 === test/jog-queue.sh (exit=0) ===
 == test: jog-queue ==
   PASS: releases init creates DB and dump
@@ -38,9 +41,12 @@
   PASS: jog drop refuses already-completed item without --force
 
 36 passed, 0 failed
+
+
+
 === test/gh280-jog-marathon-adapter.sh (exit=0) ===
 == test: gh280-jog-marathon-adapter ==
-  workdir: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh280-jog-marathon-adapter.XXXXXX.dUJLZPGjr0
+  workdir: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh280-jog-marathon-adapter.XXXXXX.XZKJqxvQtr
   PASS: A1 root preflight exits 0 (candidate ready)
   PASS: A2 packet still carries run-candidate.json (additive)
   PASS: A2 packet still carries lane-plan.json (additive)
@@ -312,9 +318,12 @@
   PASS: P3 jog never cuts lane branches (branch identity is Marathon's)
   PASS: seed fixture byte-unchanged after the full suite (final check) (containment)
   gh280-jog-marathon-adapter: 270 pass, 0 fail
+
+
+
 === test/gh291-contract-goldens.sh (exit=0) ===
 == test: gh291-contract-goldens ==
-  workdir: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh291-contract-goldens.XXXXXX.9zoNJnDoI2
+  workdir: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh291-contract-goldens.XXXXXX.7C1Xg6tS6F
   PASS: F1 root invocation: producer output conforms to the @1 golden
   PASS: F2 vendored invocation: producer output conforms to the @1 golden
   PASS: G1 loader accepts the adapted root golden
@@ -324,9 +333,9 @@
   PASS: M3 relative argv[0] refused
   PASS: M4 missing required field refused
   PASS: M5 non-object env refused
-marathon-drive: result receipt written: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh291-contract-goldens.XXXXXX.9zoNJnDoI2/res-approved.json (outcome: approved, exit 0)
+marathon-drive: result receipt written: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh291-contract-goldens.XXXXXX.7C1Xg6tS6F/res-approved.json (outcome: approved, exit 0)
   PASS: F3 approved receipt: writer output conforms to the @1 golden
-marathon-drive: result receipt written: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh291-contract-goldens.XXXXXX.9zoNJnDoI2/res-refused.json (outcome: refused, exit 2)
+marathon-drive: result receipt written: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh291-contract-goldens.XXXXXX.7C1Xg6tS6F/res-refused.json (outcome: refused, exit 2)
   PASS: F4 refused receipt: writer output conforms to the @1 golden
   PASS: G3 loader accepts the approved golden verbatim
   PASS: G4 loader accepts the refused golden verbatim
@@ -338,3 +347,5 @@ marathon-drive: result receipt written: /var/folders/69/3l_82qtj7fzglnt_jjg07jh4
   PASS: Z2 zero Tick mutation (no events dir, nothing dispatched)
   PASS: Z3 queue row parked (queue bookkeeping is Jog's own surface)
   gh291-contract-goldens: 20 pass, 0 fail
+
+
