@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: done
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -108,5 +108,33 @@ Do not edit plan/source. Only this relay file may change. Retain the scaffold VE
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+#### What this proposes
+The plan permits one restricted fourth review after three completed full reviews. The host must consume the allowance in the original thread and identify the exact candidate, outstanding findings and their dispositions.
+
+#### How the existing system works, per this document
+Start-task currently caps review cycles at three, while relay templates require a full sweep. The document says existing review-once dispatch returns before convergence extension and can provide the fourth call without runtime changes.
+
+#### What it’s not
+This is not a fourth full review, a factory-cap change, or mechanical enforcement of reviewer semantics.
+
+Input boundary: Read only PROJECT/2-WORKING/GH-1782-FINAL-VERIFICATION.md before recording the above; source-backed assessment follows below.
+
+swept file: yes
+
+**Assessment: approve the plan.** Read the entire 110-line plan, including its existing ratings, manifest and evidence limits; no pre-existing defect requiring a plan change was found. This approves implementation scope, not delivered runtime behavior.
+
+- [Pass] Restricted fourth and continuity: `PROJECT/2-WORKING/GH-1782-FINAL-VERIFICATION.md:64-76` requires three completed full turns, same-thread consumption, the original budget, third-turn findings/dispositions, exact revision/digest, restricted regression scope, serious-defect blocking and no fifth review/reset. Failure or explicit human/safety escalation is excluded. The contract preserves earlier findings and accepted dispositions.
+- [Pass] Existing dispatch is sufficient for the stated protocol-only scope: `utils/py/relay_drive.py:231-232` forces review-once to one turn; `:1565-1593` exits on approval, completed nonapproval (5), or stall (3), before extension at `:1620` and consult at `:1626`. `skills/1-hourly/relay-xyz/SKILL.md:485-497` documents the distinction between review-handback and shim failure. Approval records bind reviewed head and artifact digest at `utils/py/relay_drive.py:952-965`. These are source observations, not an executed driver probe.
+- [Pass] Consumer conflicts are identified and assigned edits: plan `:80-83` calls for precedence over cap escalation and sweep in both manual and generated protocols, plus start-task and dispatch instructions. Concrete existing conflict sites include `skills/1-hourly/relay/SKILL.md:68`, `:190`, `relay-automation/new-relay.sh:81-87`, `:125-127`, and `skills/1-hourly/start-task/SKILL.md:267-272`, `:379-384`. Factory separation is explicit at plan `:55`, `:75-76`; no new runtime allowance is proposed.
+- [Pass] Falsifiable acceptance is proportionate: plan `:84-89` names base cap/sweep red control, eligible repaired fourth, unresolved fourth, fix regression, serious defect, unrelated improvement, consumed/failure stop, and generated scaffold smoke. The unchanged base must fail the allowance check; an unresolved fourth must remain nonapproved and end review. Evidence with provenance is required, with no new suite or runner. These are planned checks, not passing results.
+- [Pass] Scope and rollback are bounded at plan `:32-36`, `:57-60`, `:90-100`: revert instructions, preserve runtime/factory/deployed copies, qualify in a disposable clone, publish to development without merging. Ratings are explicitly proposed and recurrence evidence is limited rather than claimed measured; neutral appeal remains 50. No effectiveness claim is inferred.
+
+VERDICT: PASS
+Basis: textual only — whole-plan review plus source-backed inspection of the named dispatch/protocol consumers. No tests, phase gate, executable fixtures, or runtime review were run; no later gate is assumed. Implementation acceptance and final QA remain outstanding under the plan.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
