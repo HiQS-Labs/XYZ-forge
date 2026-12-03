@@ -1,0 +1,130 @@
+# RELAY · GH-1704 live T3 connector plan QA
+<!--
+  Single source of truth for this two-agent relay. Read the ENTIRE file before acting.
+  Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+-->
+
+NEXT: Producer
+STATUS: Open
+ROUND: 1 / 4
+
+## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+2. **Check it's your turn:** `NEXT` (top) names the role to act. Confirm you are bound to it and the
+   last Log block isn't already yours. If not → STOP and reply "wrong window — nudge the <other> window."
+3. **Do your role's work** on the artifact named in Setup:
+   - **Reviewer:** review vs the Definition of Done → graded findings
+     (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`), each with a concrete fix → set a **VERDICT**
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268):
+     a beta test had this loop reach `Approved` in two rounds while an independent audit of the same
+     branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
+     change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
+     SCOPE; if you find none, say so explicitly rather than leaving it unstated.
+     **Declare it: every review block must contain a literal `swept file: yes` or `swept file: no`
+     line.** Without it a reviewer that skipped the sweep is indistinguishable in the transcript from
+     one that did it and found nothing — which is how the original 20 issues stayed invisible.
+     Any `[Pass]` or "verified"/"confirmed" finding MUST
+     carry a quoted span or a `file:line` citation — an uncited one is mechanically downgraded to
+     `[Unverified — no citation]` (GH-173 B3). Do **not** edit the artifact; only append findings here.
+     **A finding that asks for a behaviour change is a generalization unless you can paste the concrete
+     input — a row, a value, a `file:line` — that fails under the current code** (GH-681: the gh673
+     final QA relay generalized one late-error observation into "or a later invalid identity", the
+     Producer implemented it, the same seat `[Pass]`ed it next round, and one historical NULL-URL
+     ledger row then blanked every issue). Every `[Blocker]` or `[Should]` requesting a behaviour
+     change MUST carry `Observed input:`, `Affected scope:` (the input predicate the change would govern),
+     and `Falsifier:` (the fixture or data that would show the change unnecessary or wrong, and its expected
+     result). `Observed input:` accepts two strict, non-speculative forms:
+     (1) **Form 1 (observed failure or artifact contradiction):** a failing probe/gate output, or a concrete
+     `fileA:line` vs `fileB:line` contradiction (e.g. IAM SA mismatch, inverted test, sibling guard omission);
+     (2) **Form 2 (unrunnable runtime hazard trace):** permitted ONLY when reproduction requires an external
+     service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree —
+     must supply a hop-by-hop `file:line` trace plus an exact `Clone probe:` command/script for the Producer's
+     disposable full clone. Default severity for an unexecuted Form 2 hazard is `[Should]`.
+     A `[Blocker]` must cite an observed failure (Form 1); an unexecuted Form 2 hazard stays `[Should]`
+     until a probe reproduces it, and remains pending probe verification until the Producer runs
+     `Clone probe:` in a disposable full clone.
+     A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
+     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
+     This is a protocol rule, not a mechanical check —
+     the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + `Clone probe:` as `Declined — unproven generalization`.
+   - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
+     including `Declined — unproven generalization` for a behaviour-change request lacking Form 1 evidence and
+     lacking a complete Form 2 trace + `Observed input:` / `Affected scope:` / `Falsifier:` / `Clone probe:`).
+     For every Form 2 `Clone probe:` finding, read the probe before running it — refuse any probe that reaches
+     the network, credentials, or paths outside the disposable clone and record the refusal as
+     `[Unverified — clone probe failed/unavailable]` — then execute safe probes in a disposable full clone and
+     record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
+     (b) Falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; (c) Errored, refused, or
+     environment unavailable → keep the finding OPEN (`[Unverified — clone probe failed/unavailable]`, blocking
+     `STATUS: Approved` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
+4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+   Reviewer headings may be `### Reviewer · Round N`, `### Round N · Reviewer · <agent>`, `### Reviewer (<agent>)` (optionally followed by `— rN`), or `### Reviewer — Round N` (optionally followed by `(<agent>)`); follow the heading with a non-empty review body.
+5. **Update the header:** flip `NEXT`; set `STATUS` (`Approved` closes — Reviewer only; else `Open`);
+   the Producer bumps `ROUND` when opening a new cycle. If the max `ROUND` ends without `Approved`,
+   set `STATUS: Escalated`.
+6. **Manual relay: commit only the relay file** (`relay(gh1704-live-plan): <role> r<N>`); no push.
+   **Driven turn (relay-drive, marathon): do not run git — the harness commits the turn.** **Stop** and report one line.
+7. **Hand off explicitly — EVERY turn, not just the first** (GH-268). End your turn by naming who acts
+   next and what they should do: *"handing off to <other role> — go to the <other> window and say
+   'take your turn'"*, or *"relay closed (Approved), no further turn needed"*. (The window wording is
+   for a manual relay; in a driven turn, name the next role.) The beta report singled
+   this out: the Reviewer turn never told the user to return to the Producer window, so a relay that
+   was merely waiting looked stalled. A turn that ends without this line is not finished.
+
+## Setup
+- Artifact under review: **.relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md** — the read-only path that
+  `relay-drive.sh --artifact-file /Users/noelsaw/Documents/GitHub/XYZ-forge/temp/flightdeck-gh1704-publish/PROJECT/2-WORKING/GH-1704-HORIZONTAL-HISTORY-APP.md` seeds into the isolated worktree (read it there; do NOT edit it).
+- Reviewer: codex   ·   Producer: claude-a
+- Started: 2026-12-03
+- Definition of Done: approve the smallest safe live-integration plan that corrects standalone CSS and replaces synthetic prompts through Flightdeck's existing server/tokens/snapshot/connector registry. Only a read-only event-level T3 connector and lane/outcome mapping are new. No second server, store, scheduler, writer or production control path.
+- Operational envelope: local macOS read-only dashboard prototype; static UI with synthetic records remains the public design artifact, while local runtime reads real T3 metadata/prompts. Keep machinery proportionate and do not add tests where GH-831 forbids them.
+
+Before technical review, without conversation history, write 2–5 sentences under each of `What this proposes` and `How the existing system works, per this document`, plus a short `What it's not`. Then mark the source-backed assessment.
+
+Questions:
+1. Does the plan reuse Flightdeck's actual server, tokens, snapshot and aggregation owner instead of inventing parallel infrastructure?
+2. Is the daily Rebalance T3 rollup versus event-level prompt requirement a sufficient, evidence-backed reason for the small new connector?
+3. Are read-only schema guards, bounded queries, repo canonicalization, child lineage and missing-source behavior adequately constrained?
+4. Can the existing prompt-card/scroll/filter/detail UI consume the existing lane shape without a rewrite?
+5. Are outcome labels truthful about assistant-reported versus linked issue/PR evidence, and do the proposed checks reject both missing CSS and synthetic-only data?
+
+Give concrete `file:line` findings and do not expand into Swift, live control, another API service, persistent synthesis or a new test suite.
+
+## Ground rules
+1. This file is the single source of truth. The agents never share memory — read the whole file.
+2. Take a turn only if `NEXT` names your role — otherwise reply "not my turn" and stop.
+3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+4. Stay tight — findings are bullets, not essays. Grade every finding.
+5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
+6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
+
+## Log
+
+### Reviewer · Round 1
+
+#### What this proposes
+The available source plan proposes a local read-only horizontal prompt history that shares Flightdeck's server, tokens, snapshot and aggregation. A new T3 reader would supply individual prompts and lineage without another persistent store. This is a plan review, not runtime qualification.
+
+#### How the existing system works, per this document
+The document says Flightdeck owns connector aggregation, repository identity and coverage (source plan lines 39–43). It says Rebalance retains daily/provider T3 rollups, whereas this view needs individual prompts (lines 56–58); that collector claim is not independently evidenced here. The source plan describes a synthetic prompt-card UI with filters, detail and row-scroll controls (lines 28–37).
+
+#### What it's not
+No Swift implementation, second server/store/scheduler, T3 writes or agent control (source plan lines 56, 71).
+
+swept file: no
+The intended seeded artifact is absent. I read the entire 79-line source plan at `PROJECT/2-WORKING/GH-1704-HORIZONTAL-HISTORY-APP.md` and the same absolute producer-source path named in Setup; neither is represented as the missing seeded review snapshot. Findings below distinguish that limitation from source-plan observations. No executable fixtures, runtime gates or git commands ran.
+
+VERDICT: FAIL
+Basis: the review input is missing, and the available source plan leaves concrete lane-history and CSP integration contradictions unresolved. Reversibility: Easy for these plan corrections; preserve existing aggregator ownership and CSP.
+
+- [Blocker] Restore the intended review input before approval. Observed input: Setup names `.relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md`, but `cat .relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md` exited 1 with `No such file or directory`; `ls -la .relay-artifacts` exited 0 and showed only `gh182-claim-guards.md`. Affected scope: this relay's artifact identity and whole-file review. Falsifier: reseed the intended plan into the named artifact path and demonstrate that a complete read succeeds and matches the intended producer revision. Fix: repair artifact seeding outside the reviewer turn and rerun this review; do not approve the unrelated artifact or silently substitute an unpinned source file.
+
+- [Should] Define event identity and the bounded history mapping instead of promising that existing lanes already carry prompt history. Observed input: source plan `PROJECT/2-WORKING/GH-1704-HORIZONTAL-HISTORY-APP.md:30` requires one card per prompt, while lines 58, 63 promise the existing lane shape. `src/flightdeck/connectors.py:188–209` currently keys a lane by repository/session and replaces the prior prompt; `src/flightdeck/aggregate.py:108–111` deduplicates by lane ID and `:149–160` caps lanes at 30 per repository. Affected scope: multiple prompts in one T3 thread and repositories with more than 30 prompt records. Falsifier: two distinct prompts in one thread survive the snapshot as two identifiable cards, and a 31-prompt input shows explicit partial coverage rather than implying complete history. Fix: document the prompt-level stable ID, timestamp/text/outcome/lineage-to-UI mapping, how it passes through this aggregator, and the bounded/truncated-history presentation. Reuse the aggregation owner; no separate history service is requested. Schema guards, repo canonicalization and missing-source behavior at line 63 also need their concrete reader/config ownership and acceptance checks named before they can be assessed.
+
+- [Should] Include extracting the mockup's inline assets in the server-reuse step. Observed input: source plan line 62 proposes moving the page into the web root and consuming base styles, but `docs/mockups/flight-dashboard/liquid-glass.html:7` opens an inline `<style>` and `:241` opens an inline `<script>`; `src/flightdeck/server.py:21,32` serves `style-src 'self'; script-src 'self'` CSP without inline permission. Read-only probe `rg -n '<style|<script|</style|</script' docs/mockups/flight-dashboard/liquid-glass.html` exited 0 and identified both inline blocks. Affected scope: this standalone page served by the existing Flightdeck handler. Falsifier: the moved page references external same-origin CSS/JS, executes filters/detail/scroll handlers and has no CSP violations with the existing headers. Fix: explicitly extract CSS/JS as part of step 1; retain CSP. Name checks that reject unresolved CSS variables and a snapshot containing only synthetic rows, rather than only the generic interaction smoke at line 65. Browser verification remains unrun here.
+
+- [Unverified — no citation] The proposed ownership and evidence-label boundaries fit the requested scope: source plan line 56 explicitly rejects another server/store/scheduler and line 67 says “latest assistant-reported evidence, not verified completion.” These are design statements, not proof that the connector or live UI works. No additional pre-existing defects in the source plan are asserted beyond the findings above; the missing seeded artifact prevents the required artifact sweep.
+
+Handing off to Producer (claude-a): seed the correct artifact, disposition each finding and make the bounded plan concrete before the next reviewer turn.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
