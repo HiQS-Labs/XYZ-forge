@@ -3608,6 +3608,10 @@ _ROADMAP_FIELDS = ("gh_number", "title", "section", "position", "status_marker",
 
 
 
+# GH-1762: a title may hold a lone `*` (e.g. `rtl-wt.*`) but never `**`, which would end the bold early.
+_RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
+
+
 def validate_raw_text(raw_text, issue_num=None):
     """GH-257: validate that raw_text matches the markdown shape the renderer requires.
 
@@ -3621,7 +3625,7 @@ def validate_raw_text(raw_text, issue_num=None):
         refuse("invalid-raw-text",
                "malformed --raw-text: raw_text must be a single line (no newlines permitted)")
     stripped = raw_text.strip()
-    if not re.match(r'^- \*\*[^\r\n*]+?\*\*', stripped):
+    if not _RAW_BOLD_BULLET_RE.match(stripped):
         refuse("invalid-raw-text",
                "malformed --raw-text %r: expected markdown bullet starting with '- **<title>**' "
                "(e.g. '- **GH-%s · <title>** ...')" % (raw_text, str(issue_num) if issue_num else "<num>"))
@@ -4576,7 +4580,7 @@ def roadmap_render(conn):
             stripped = raw.strip()
             first_line = stripped.splitlines()[0]
             if first_line.startswith("- **"):
-                if not re.match(r'^- \*\*[^\r\n*]+?\*\*', first_line):
+                if not _RAW_BOLD_BULLET_RE.match(first_line):
                     unparseable.append(gh_label)
                     continue
             elif first_line.startswith("- ["):
