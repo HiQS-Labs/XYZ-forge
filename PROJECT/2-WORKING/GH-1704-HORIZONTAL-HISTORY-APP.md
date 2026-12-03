@@ -19,7 +19,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| The mockup now includes spawned sessions, T3/native identity, independent repository scrolling, and a lock toggle that aligns and synchronizes rows. | Run focused interaction checks, independent final QA and the classified publication gate. |
+| The mockup includes spawned sessions, T3/native identity, independent repository scrolling, and a lock toggle. Safari exposed missing standalone theme variables and the static data boundary was too limited. | Reuse Flightdeck's server/tokens and review the smallest event-level T3 connector before live integration. |
 
 ## Scope
 
@@ -51,9 +51,24 @@ The T3 read boundary is its local projection: thread title, parent/root lineage,
 - Synthetic behavior is visually labeled and no private activity snapshot is published.
 - A follow-on recommendation distinguishes verified facts, simulated behavior and unresolved choices.
 
+## Live integration spike
+
+The standalone mockup originally depended on preview-only CSS variables and embedded synthetic prompts. The correction reuses Flightdeck's existing loopback server, `tokens.css`, base styles, `/flightdeck.json` snapshot and connector registry. It does not add another server, data store, collector scheduler or source of truth.
+
+The only new production seam is a small read-only T3 connector in Flightdeck. Rebalance's existing T3 collector intentionally retains per-day/provider rollups, while this view needs individual prompt timestamps, run state, assistant-result evidence and parent lineage. The connector reads the existing T3 projection directly and emits Flightdeck's existing lane shape; it does not persist another copy.
+
+Implementation order:
+
+1. Move the mockup into Flightdeck's existing web root and consume its standalone tokens/base styles. -> Safari receives all variables and the page retains Liquid Glass styling.
+2. Add a read-only T3 connector using the established schema guard, bounded reads and existing repo identity aggregation. -> `/flightdeck.json` exposes prompt lanes and spawned lineage without a new store.
+3. Bind the existing timeline UI to the shared snapshot. -> Real prompts replace embedded mock rows; unavailable sources remain visible rather than empty.
+4. Re-run the interaction checks and smoke the existing server on its main timeline route and the existing overview route. -> The new view works without regressing the current dashboard.
+
+Outcome text remains labeled as latest assistant-reported evidence, not verified completion. Linked issues/PRs and run state stay separate so synthesis cannot upgrade intent into delivery.
+
 ## Non-goals for this mockup
 
-No T3 database writes, title renames, live agent control, scheduler, new collector, Flightdeck rewrite or Swift implementation. Remote-device pairing is omitted; shared T3 history can be considered only where the existing local projection exposes it.
+No T3 database writes, title renames, live agent control, scheduler, new persistent collector, Flightdeck rewrite or Swift implementation. Remote-device pairing is omitted; shared T3 history can be considered only where the existing local projection exposes it.
 
 Prior effort: [Flightdeck #494](https://github.com/HiQS-Labs/XYZ-forge/issues/494), `PROJECT/3-COMPLETED/GH-494-FLIGHT-DASHBOARD.md`, `src/flightdeck/`, `web/flightdeck/`.
 
