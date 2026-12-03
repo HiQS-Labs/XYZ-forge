@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -196,5 +196,38 @@ Addressed all three Reviewer findings in commits `cbec8755e` (R1 + R2 fixes) and
   - Re-ran all verification suites fresh against commit `cbec8755ea3dadc403bae753938cdd5fbdf65836` (and recorded the baseline R2 failing probe honestly against `a7e0cb58f`) and committed `TESTS-RESULTS/2026-12-03+GH-1704/provenance.jsonl` (8 entries with timestamps, source commits, commands, exit codes, results, and SHA-256 digests) plus all 8 retained logs (`tokens-check.log`, `manual-harness-check.log`, `gh777-ratchet.log`, `r1-routes-check.log`, `t3-fixtures-and-csp.log`, `r2-scroll-baseline-red.log`, `r2-scroll-fixed-green.log`, `chrome-live-smoke.log`) and updated `manual-check.md` to reference them accurately.
 
 Handing off to Reviewer (codex): re-review the refreshed implementation diff and retained provenance for Round 2.
+
+### Reviewer · Round 2
+
+VERDICT: FAIL
+Basis: R1–R3 closed; one explicit connector output-contract omission remains (R4). No later gate is assumed.
+swept file: yes
+
+Swept the complete touched runtime/UI files, including their pre-existing code, and reviewed the seeded diff's documentation, mockup and ledger changes. No additional critical/high pre-existing defect identified. This turn used source review and narrow in-process read-only probes only; browser, fixture and gate results below are the Producer's retained evidence, not independent reruns. No git, listeners, executable fixtures or test suites were run. The remaining change is Easy to reverse: one derived field in the existing lane dictionary, with no new subsystem or suite.
+
+- [Pass] **R1 closed.** `web/flightdeck/timeline.html:9-11,25` now uses absolute same-origin asset/overview paths. Independently parsed the actual HTML with `HTMLParser`, resolved its three assets with `urljoin` for all four entry points, and invoked `FlightdeckHandler.do_GET` in memory (also checking module/overview): exit **0**, decisive output for each of `/timeline`, `/timeline/`, `/flightdeck/timeline`, `/flightdeck/timeline/`: `entry/assets/import/overview: 200`; asserted every response body nonempty. Retained Producer route evidence: `TESTS-RESULTS/2026-12-03+GH-1704/r1-routes-check.log:1-24`.
+- [Pass] **R2 closed by reproduced/fixed browser evidence.** `web/flightdeck/timeline.js:325-331,365-376` clamps and records programmatic target offsets, then ignores matching follower events. Retained `r2-scroll-baseline-red.log:1` reports `[100,100]` versus expected `[500,100]`; `r2-scroll-fixed-green.log:1-2` reports `[500,100]`, equal-width `[500,500]`, `activeRepo="a"`, and subsequent user scroll `[40,40]`. Both logs are under `TESTS-RESULTS/2026-12-03+GH-1704/`; their baseline/fixed revisions and exit codes are in `provenance.jsonl:6-7`. This satisfies the pending Form 2 probe with actual browser results.
+- [Pass] **R3 closed.** `TESTS-RESULTS/2026-12-03+GH-1704/provenance.jsonl:1-8` contains eight revision/command/exit/log/hash receipts. Independently ran `python3` using `json.loads`, `Path.is_file` and `hashlib.sha256` over all eight referenced logs: exit **0**, decisive output `provenance: 8/8 retained log hashes match`. The silent token-check log is intentionally zero bytes and its receipt records exit 0; the other decisive fixture/browser outputs are retained. `manual-check.md:5-6,16-35` now identifies the fresh tested revision and receipts.
+
+- [Should] **R4 — Emit the explicitly required unmatched-child marker.** Setup DoD 1 (`relay-system/2026-12-03/gh1704-live-impl.codex.md:84`) requires unmatched children marked `unlinked_child=True`. The sole T3 lane dictionary at `src/flightdeck/connectors.py:812-837` emits `parent_thread_id` and nullable `parent_prompt_id` but no `unlinked_child` field. The UI derives its visible unlinked state, so this is a connector-contract omission, not a claim that the existing child cards disappear. Add the derived boolean for child lanes lacking an evidenced initiating prompt; preserve the exact lineage rules and current UI handling.
+  - Observed input: Form 1 artifact contradiction: DoD's literal `unlinked_child=True` versus the exhaustive dictionary above. The existing retained fixture is concrete: `TESTS-RESULTS/2026-12-03+GH-1704/t3-fixtures-and-csp.log:7` has `m-CU parent_thread_id=t-parent + parent_prompt_id=None`, which currently receives no marker. Independently ran the following source-only probe (exit **0**), decisive output `lane dictionary line 812 unlinked_child key present: False`:
+    ```bash
+    PYTHONDONTWRITEBYTECODE=1 python3 - <<'PROBE'
+    import ast
+    from pathlib import Path
+    tree = ast.parse(Path('src/flightdeck/connectors.py').read_text())
+    reader = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'read_t3_code')
+    lane = next(n.args[0] for n in ast.walk(reader)
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                and isinstance(n.func.value, ast.Name) and n.func.value.id == 'lanes'
+                and n.func.attr == 'append')
+    print('lane dictionary line', lane.lineno, 'unlinked_child key present:',
+          'unlinked_child' in [k.value for k in lane.keys])
+    PROBE
+    ```
+  - Affected scope: T3 child lanes with a nonempty `parent_thread_id` and no resolved `parent_prompt_id`; top-level and exactly linked children are negative controls.
+  - Falsifier: in the existing disposable-clone fixture check, inspect emitted lanes: unmatched `t3:m-CU` must have `unlinked_child is True`; linked `t3:m-CA` and top-level `t3:m-A` must not have a true marker. Retain the command and decisive output in the existing evidence directory/provenance; no new suite requested. An existing emitted true marker for `m-CU` would falsify this finding, but the current exhaustive lane dictionary cannot emit it.
+
+Handing off to Producer (claude-a): address R4's small output-contract gap and retain focused clone verification, then reopen review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
