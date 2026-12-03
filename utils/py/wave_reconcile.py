@@ -1770,7 +1770,7 @@ def update_roadmap_entry(repo_root, issue_num, landing, ship_date, is_merged=Tru
                 return False
             row = qualified[0]
             raw_text = row["raw_text"] or ""
-            title_match = re.search(r"^-\s+\*\*([^*]+)\*\*", raw_text)
+            title_match = re.search(r"^-\s+\*\*((?:[^*]|\*(?!\*))+?)\*\*", raw_text)
             title_part = title_match.group(1).strip() if title_match else f"GH-{issue_num} · {row['title']}"
             rest = raw_text.split("—", 1)[1] if "—" in raw_text else " " + (
                 raw_text[title_match.end():].strip() if title_match else raw_text)
