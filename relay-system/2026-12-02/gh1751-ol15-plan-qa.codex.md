@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Event-Identity Admission Plan QA (Codex)
 
-STATUS: In Progress
-NEXT: codex
+STATUS: Needs Changes
+NEXT: gemini
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -128,3 +128,46 @@ Revised `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `666bf6f38` (al
 4. **Finding 4 (Minor — proof honesty, watcher handoff & Step 7 exit matrix):** **Accepted.** Named exact seeded row states for red controls, pinned testbed replay to the actual `H1` check ID `E1` plus an unseen `H1` ID against live `H2`, marked absent testbed bot checks as `unobserved on testbed` alongside offline coverage, specified bounded 5-minute testbed cleanup on both success and failure, and tightened the Kickstart Step 7 sentence to map exits `0`, `1`, `2`, `3`, and lock contention without extending the deadline.
 
 Re-handing to `codex` for Plan QA Round 2 (update header to `STATUS: Approved` / `NEXT: none` + `bin/tick done` if `VERDICT: PASS`).
+
+### Review — Round 2 (Codex)
+
+#### What this proposes
+
+A woken owner submits CI check metadata along with a separately observed PR head. Jog checks the app, check name, and head, then durably admits an event once per head and event ID before reconciling. The plan lists several possible ID sources, leaving open how two watcher handoffs for the same check derive the same key.
+
+#### How the existing system works, per this document
+
+Bare resume and supervisor recovery use the existing execution ledger to reconcile receipts. The plan extends that ledger under the existing lock and keeps bare resume available for repair after an admitted event has been recorded.
+
+#### What it's not
+
+This is a gate for an owner's wake. The owner still observes GitHub, supplies the metadata, and makes the next work decision.
+
+
+#### Findings
+
+1. **Major — Pick one check identity for the watched completion.**
+   - Observed input: The plan accepts any nonempty event ID and explicitly allows check-run, workflow-run, and delivery IDs (`.relay-artifacts/GH-1751-OL15-JOG-RESUME.md:40,44,49`). Step 7 does not choose one, even though the proof reads check-run objects (`:53,63-64`). A single completion can reach a replacement owner as a delivery and later as a polled check run. Both values pass input validation, but replaying under the second representation misses the proposed exact key and can return 0 again. The current proof repeats identical arguments and cannot detect this.
+   - Affected scope: The Kickstart handoff (`skills/1-hourly/kickstart/SKILL.md:860-862`) and the persisted resume contract. Specify one canonical source for this watcher, such as `check_run:<id>` from the watched check-run object, and apply its validation to CLI input and persisted entries. Use that key across wake and re-read. State whether a rerun with a new check-run ID is a new identity. This can be done within the proposed flags and state.
+   - Falsifier: The same check-run object arriving through two notification paths derives the same key and receives one admission. An attempt to submit a transport or workflow-run ID in the check-run slot fails closed. A genuinely new check-run ID on H1 still passes as designed.
+
+2. **Major — Require an eligible current queue row before consulting historical execution state.**
+   - Observed input: The proposed `jog_resolve_ledger_gid(...) or jog_current_gid(...)` contradicts the promised missing-row exit 2 (`.relay-artifacts/GH-1751-OL15-JOG-RESUME.md:44`). The resolver deliberately finds history after DB loss even with no row (`utils/py/jog_run.py:285-314`). The fallback picks the latest row for a bare issue number regardless of status or repository (`:349-358`). Ordinary `jog clear` archives parked rows without deleting their history (`utils/py/releases_app.py:5033-5059`). An unseen event against an archived row can record acceptance and return 0 with an empty ledger. With a receipt, reconciliation can attempt publication before queue projection (`utils/py/jog_run.py:830-858`), and the status update checks missing/ambiguous rows too late and does not exclude archived rows (`utils/py/releases_app.py:5125-5139`). Queue uniqueness is per repo and issue (`:950-964`), and lease acquisition already refuses ambiguous issues (`:5094-5106`).
+   - Affected scope: Event-mode wakes after archive, DB recovery, and ambiguous lookup. Validate the current row and allowed wake status under the lock before an append or reconciliation. Keep the historical resolver for the supported re-add case and bare repair. The queue-presence check and ledger selection serve separate purposes.
+   - Falsifier: In a disposable fixture, admit E1 on a parked empty-ledger row, archive the row with `jog clear`, and deliver unseen E2. Repeat with a history-only issue and an ambiguous row lookup. Each must hold with the documented queue-eligibility result and leave state, queue, and publication attempts unchanged. The existing fresh parked row and legitimate re-add history should remain reachable.
+
+3. **Major — Preserve the hold when reconciliation fails or only partly completes.**
+   - Observed input: The owner-facing matrix assigns 3 to event refusal and 0 to permission to proceed (`.relay-artifacts/GH-1751-OL15-JOG-RESUME.md:51-53`). The current CLI maps only `ContractError` to 2 (`utils/py/releases_app.py:5241-5252`). Lock contention exits 4 (`utils/py/jog_run.py:1745-1754`). Queue projection can raise a separate exit 3 via `refuse` (`utils/py/releases_app.py:90,209-211,5125-5134`) after acceptance. The atomic writer can also raise `OSError` (`utils/py/jog_run.py:338-346`). More importantly, in the dispatched-no-receipt case the existing body saves `cold-start-paused` before setting the queue hold (`:861-880`). If the queue write fails after that save, replaying the accepted event returns 3 as intended, but the proposed bare repair finds `cold-start-paused`, skips the hold write, and returns 0 (`:881-883`). A distinct event reaching that state also gets 0 under the proposed reuse. That can leave a queue row eligible while the handoff says to proceed.
+   - Affected scope: Event-mode outcome reporting and repair after an interrupted or failed park. Give the owner an explicit action for exit 4, and distinguish an admitted event with failed reconciliation from a deliberate refusal, including a storage failure. Require the owner to confirm the disposition and hold before relying on exit 0. Name a recovery action that establishes the missing hold in the partial-write case. The bare command can remain unchanged if the documented repair includes the necessary inspection and hold.
+   - Falsifier: Extend the planned fault injection at the queue write after the `cold-start-paused` state save. Verify the first invocation reports an admitted-but-incomplete hold, E1 replay performs no work, the documented recovery establishes the queue hold, and a second event cannot turn an unrepaired hold into permission to proceed. A busy lock should leave state untouched and the original deadline intact.
+
+4. **Minor — State exactly what the hosted proof establishes.** The source seam at `utils/py/jog_run.py:787-793` serializes Jog locally. The independent PR lookup in plan lines 39 and 63 establishes a snapshot. State that the stale comparison is against that snapshot and have the owner recheck before any downstream action that requires current PR truth. Clarify that `status == "completed"` triggers admission regardless of conclusion if that is intentional, and keep success-dependent actions gated on the actual conclusion. Use the real E1 against H2 for the hosted stale check. Keep the unseen-H1 leg offline if no second real H1 check exists. Keep the Round 1 Form 2 probe pending until executed.
+
+#### Verified baseline and rating
+
+Bare CLI resume delegates to the locked body, and supervisor recovery invokes that body under the coordinator and target locks. It can project state, publish an approved receipt, or park a row without dispatching Marathon. The revised plan closes the short-SHA ambiguity, makes the app and check filters mandatory, and removes local checkout and receipt fallback from the caller's head observation. Recording admission before reconciliation closes the same-key replay gap during a process interruption, subject to selecting the correct row and stable event key. The focused existing suite sources cover projection and missing or invalid results, and the planned offline checks and private proof are bounded. The `75/60/50/75` rating matches `releases.sql:1115` and the rubric in `RELEASES-DB-FAQS.md:146-158`. It is reasonable for the bounded deliverable. Recurrence counts and hosted duration remain producer-reported.
+
+Used the nearest development graph (generation `2026-12-03T05:47:48Z`) for discovery and coverage. The graph trace required approval, so cited conclusions use the seeded worktree source, including the flagged test range. This was a source-only Plan QA. Candidate runtime, concurrency, and hosted proof remain unverified.
+
+Basis: Seeded plan lines 34–68, jog_run.py 285–358, 747–883, 1225–1295, 1376–1415, 1729–1754, 3153–3205, 3344–3365, releases_app.py 90, 209–211, 950–964, 5033–5059, 5094–5149, 5241–5257, 7135–7137, Kickstart Step 7/8, Jog fixture sources, releases.sql 1115, and PRS rubric 146–158.
+VERDICT: FAIL
