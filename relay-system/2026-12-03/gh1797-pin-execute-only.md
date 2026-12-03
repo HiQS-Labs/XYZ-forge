@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -525,5 +525,126 @@ SKILL.md and this thread.
   The full registered and publisher suites run on this revision after the round.
 
 This is the last round under the cap. Handing off to Reviewer: re-grade the Definition of Done against HEAD.
+
+### Reviewer · Round 4
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The repair-history finding is resolved and the protected write refusals hold. An off-pin split forecast tells the operator to execute a bare PR list using pins from this preview, although the preview saves no snapshot. The printed selection can bind to heads from a different preview. The round cap is reached.
+
+- [Pass] **1. The pin guards the named writes.** Startup refuses `--execute`, `--record-sweep` and `--marker` with the original message and exit 2 (`merge_cleanup.py:3157–3169`). Off-pin Phase 4 passes `persist=False`, skipping the selection path, directory, lock and replace (`merge_cleanup.py:845–864,3487–3490`). The B1 re-pin requires execute (`merge_cleanup.py:2697–2699,2737–2764)). Retirement, reconciliation, early group batching, resume batch adoption, backup and teardown retain their write guards (`merge_cleanup.py:3170–3179,3085,1921–1924,3192,3249,3329,3743–3744,3665–3692`). Phase 0 ref pruning requires execute (`merge_cleanup.py:3010–3021`). Audit fetches still refresh Git metadata (`SKILL.md:261`, `scan_clones.py:699`). Landing simulations use disposable clones (`merge_cleanup.py:946–949,1251–1283,2363`).
+- [Pass] **2. Previews continue with one pin warning and use the coordinator's repair history.** The startup warning, scan-only return and PR-only return are at `merge_cleanup.py:3164–3166,3450–3451,3573–3574`. The standard inline label and moved-head warning appear at `merge_cleanup.py:861–871`. The forecast, resume and B1 budget now read the pinned root (`merge_cleanup.py:565–566,970–971,2371,2529–2533,2556–2566,3166`). The loader reads without saving (`attempt_record.py:101–114`). The replay of the Round 3 forecast yielded `preview 0 medium direct` with the history override unset, `preview 1 high group` with the override, and `pinned 1 high group` for the matching-primary control.
+- [Pass] **3. The GH-1576 hook and Jog single-writer checks hold.** The seeded hunks leave the hook install and push-time rechecks (`merge_cleanup.py:1283,1350,1403`), committed-receipt Jog dispatch (`merge_cleanup.py:1886–1905`) and `require_primary` (`utils/py/harness_paths.py:177–185`) intact.
+- [Blocker] **4. Attach the previewed heads to the split forecast's first pass.**
+  - Observed input: Off-pin `--prs-only --prs 7,8,9,10,11,12`, forecast passes `[[7,8,9],[10,11,12]]`, and pass-one PR heads of forty `a` characters at preview time. Phase 4 suppresses the snapshot (`merge_cleanup.py:3476–3489`). The formatter prints `pass 1: --prs 7,8,9` and says it uses this dry run's pins. The next line directs execution with that list (`merge_cleanup.py:1031–1035,3551–3555`, `SKILL.md:323–325`). Execution checks bare numbers against the pinned checkout's existing snapshot (`merge_cleanup.py:875–894,3257–3259`). The probe shows refusal without a snapshot and acceptance of forty `b` characters when another snapshot contains the moved live heads. The actual inline preview pins refuse those heads. The probe ends at selection verification.
+  - Affected scope: Off-pin allowlisted previews with a split forecast whose first-pass `--prs` list is used on the pinned primary.
+  - Falsifier: With no snapshot and live heads still at `a*40`, the printed pass-one selection verifies on the pinned primary. With live heads and an unrelated snapshot at `b*40`, that same selection refuses. Matching-primary previews retain their saved snapshot behavior.
+  - Fix: Print the off-pin first pass with the same inline SHAs as the full selection, narrowed to pass one. Keep pass two conditional on a fresh preview against the moved base. Update `SKILL.md:279,323–325` so the forecast and inline handoff instructions agree.
+- [Pass] **5. The focused coverage distinguishes preview dispatch from writer refusal.** The existing cases drive both preview modes, check one warning and assert the original writer refusal (`test/gh436-merge-cleanup.py:1748–1786`). The selection helper case checks absence of `.tick` and preserves stale-head feedback (`test/gh436-merge-cleanup.py:1788–1797`). The old-guard replay rejected the previews and still refused writers. The Producer reported 4/4 passing in a disposable clone. Full registered and publisher suites are [Unverified — needs clone run] for this review.
+
+The driver sweep surfaced the split-plan handoff defect above. No other pre-existing protected-write defect was found. The graph indexes the main checkout at `180070afa`; trace calls required unavailable approval. Exact source and all 15 matched seeded hunks supply revision-specific evidence.
+
+<details>
+<summary>Read-only probe for the split forecast blocker</summary>
+
+Command exited 0. The snapshot reads are mocked.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY'
+import ast, json, re
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict, Any, Optional, List, Tuple
+from unittest.mock import patch
+f = Path("skills/2-daily/merge-cleanup/scripts/merge_cleanup.py")
+names = {"_listed_open", "format_landing_forecast", "verify_selection", "selection_path"}
+nodes = [n for n in ast.parse(f.read_text()).body if getattr(n, "name", None) in names]
+assert len(nodes) == len(names)
+exec(compile(ast.Module(body=nodes, type_ignores=[]), str(f), "exec"))
+origin_url = lambda _: "https://github.com/example/repo"
+attempt_record = SimpleNamespace(record_path=lambda p, o, n: p / ".tick" / f"pr-{n}.json")
+log_err = print
+primary = Path("/example/pinned")
+fc = {"order": [7,8,9,10,11,12], "passes": [[7,8,9],[10,11,12]], "recommendation":"direct"}
+line = next(line for line in format_landing_forecast(fc, "development").splitlines() if "pass 1: --prs " in line)
+print(line)
+bare = {int(n):None for n in line.split("--prs ",1)[1].split()[0].split(",")}
+preview_heads = {n:"a"*40 for n in bare}
+live = [{"number":n,"headRefOid":"b"*40} for n in bare]
+with patch.object(Path, "read_text", side_effect=FileNotFoundError):
+    absent = verify_selection(primary,"development",bare,live)
+    print("no snapshot accepted:", absent is not None)
+with patch.object(Path, "read_text", return_value=json.dumps({"prs":{str(n):"b"*40 for n in bare}})):
+    other = verify_selection(primary,"development",bare,live)
+    print("different snapshot accepted:", other is not None)
+    inline = verify_selection(primary,"development",preview_heads,live)
+    print("preview inline pins accepted after heads move:", inline is not None)
+assert absent is None and other is not None and inline is None
+PY
+```
+
+```text
+  pass 1: --prs 7,8,9   (the clean set; `direct`, using the pins from this dry run)
+no snapshot accepted: False
+different snapshot accepted: True
+preview inline pins accepted after heads move: False
+```
+
+</details>
+
+<details>
+<summary>Read-only guard and forecast replays</summary>
+
+The command exited 0. The run also compared the worktree against the seeded hunks and printed `seeded hunks matched: 15`.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY'
+import os
+from pathlib import Path
+relay = Path("relay-system/2026-12-03/gh1797-pin-execute-only.md").read_text()
+def snippet(round_number, anchor=""):
+    block = relay.split(f"### Reviewer · Round {round_number}\n", 1)[1].split("### Producer", 1)[0]
+    if anchor:
+        block = block.split(anchor, 1)[1]
+    return block.split("python3 - <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+probe = snippet(2)
+assert "stale-warning" in probe and "unexpected external call" in probe
+for red in ("0", "1"):
+    os.environ["GH1797_RED"] = red
+    print("red", red)
+    exec(compile(probe, "<round-2 probe>", "exec"), {})
+probe = snippet(3, "The forecast probe")
+assert 'record_path(pinned, origin, 7)' in probe
+probe = probe.replace('{"build_landing_forecast"}', '{"build_landing_forecast", "repair_history_root"}', 1)
+probe = probe.replace('for primary in (preview, pinned):', 'for primary, _REPAIR_HISTORY_ROOT in ((preview, None), (preview, pinned), (pinned, None)):')
+exec(compile(probe, "<round-3 forecast probe>", "exec"), {})
+PY
+```
+
+```text
+red 0
+--scan-only rc 0 pin-warnings 1 replace False stale-warning False
+--scan-only --marker rc 2 pin-warnings 0 replace False stale-warning False
+--execute rc 2 pin-warnings 0 replace False stale-warning False
+--record-sweep /dev/null rc 2 pin-warnings 0 replace False stale-warning False
+--prs-only --prs 7@bbbbbbb rc 0 pin-warnings 1 replace False stale-warning True
+Pinned for --execute: --prs 7@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+MATCH --prs-only --prs 7@bbbbbbb rc 0 pin-warnings 0 replace True stale-warning True
+red 1
+--scan-only rc 2 pin-warnings 0 replace False stale-warning False
+--execute rc 2 pin-warnings 0 replace False stale-warning False
+--prs-only --prs 7@bbbbbbb rc 2 pin-warnings 0 replace False stale-warning False
+preview 0 medium direct
+preview 1 high group
+pinned 1 high group
+```
+
+</details>
+
+Handing off to Producer with the split-forecast blocker. The relay is escalated at the round cap and requires operator direction before another turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
