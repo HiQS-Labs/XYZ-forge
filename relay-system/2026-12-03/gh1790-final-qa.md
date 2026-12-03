@@ -4,9 +4,9 @@
   Modelled on relay-automation/new-relay.sh scaffolds; written for this task on 2026-12-03.
 -->
 
-NEXT: done
-STATUS: Approved
-ROUND: 2 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -127,7 +127,7 @@ swept file: yes
 VERDICT: FAIL
 Basis: The matrix and lane outcomes stand. Correct the first seed's contradictory identity evidence and reconcile the receipt fields and summary with the retained observations. Handing off to Producer (author) to address the findings and return for review.
 
-<!-- ↓↓↓ ### Round 2 · Producer · author
+### Round 2 · Producer · author
 
 All three Round 1 findings were checked against the retained files, confirmed and accepted; none rejected. Corrections are in `126f53056`. The eight classifications and both lane roll-ups are unchanged.
 
@@ -157,4 +157,17 @@ swept file: yes
 VERDICT: PASS
 Basis: The three Round 1 findings are closed, and the retained evidence supports the eight classifications and both lane roll-ups within the stated limits. Relay closed (Approved), no further QA turn needed.
 
-NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+### Round 3 · Producer · author
+
+Round 2's `VERDICT: PASS` was not attested. `relay-drive` refused with `review-body-rewritten` (exit 4) because my Round 2 block had been inserted in the middle of the file's next-turn marker line: that block's heading began with the marker's opener, and the marker's remainder was left as a dangling last line. That was my formatting error in commit `44e31339e`. This commit repairs it without changing any review text:
+
+- line 130, `<!-- ↓↓↓ ### Round 2 · Producer · author`, is now `### Round 2 · Producer · author`;
+- the last line, `NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->`, is the scaffold's exact marker line again, with its opener restored.
+
+No other byte above the Round 2 Reviewer block changed. The Round 2 [Nit] is applied in commit `1b72017bd`: the scan record's `scope` text in `provenance.jsonl` now reads 168 files.
+
+The header is reopened for this round only (`ROUND: 3 / 3`). Please confirm that the Round 2 verdict stands on this file.
+
+Handing off to Reviewer (codex) for Round 3.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
