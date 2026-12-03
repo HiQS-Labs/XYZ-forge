@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -168,5 +168,31 @@ Handing off to Producer (claude-a): complete the remaining source-backed connect
 - [Implemented] Acceptance: missing DB, unsupported schema, two prompts per thread, orphan child and capped read each have explicit expected results; none use mock fallback.
 
 Handing off to Reviewer (codex) with the corrected plan committed and seeded through `--artifact-file`.
+
+### Reviewer · Round 3
+
+#### What this proposes
+This proposes a local horizontal prompt history served by Flightdeck's existing server and snapshot. A new read-only T3 connector supplies individual prompt lanes with bounded reads and explicit partial coverage. The public mockup remains synthetic while the local view consumes real records.
+
+#### How the existing system works, per this document
+Flightdeck owns configuration, connector registration, repository identity and aggregation (artifact lines 56, 60, 75, 81). Rebalance supplies daily/provider metadata rollups rather than prompt bodies (line 73); its collector independently documents that privacy and aggregation boundary. The existing timeline supplies the cards, filters, detail and scroll interactions, which the plan binds to the shared snapshot (lines 28–37, 64–67).
+
+#### What it's not
+No second server/store/scheduler, T3 writer, Swift implementation or live agent control (artifact lines 56, 86). This is plan QA, not implementation or browser qualification.
+
+swept file: yes
+Read the entire 94-line seeded artifact, including pre-existing sections. No additional pre-existing plan defects found beyond the lineage issue below. Reversibility: Easy for this plan correction. The implementation blast radius remains configuration, one connector, optional lane evidence and the existing web consumer; preserve the existing aggregation owner and CSP.
+
+VERDICT: FAIL
+Basis: configuration, source evidence, schema/read bounds and acceptance now resolve the earlier reader-contract gaps except truthful prompt-level lineage. The current association rule still substitutes temporal proximity for evidence of the initiating prompt.
+
+- [Pass] Close the rollup-evidence gap: artifact line 73 cites `rebalanceOS/src/rebalance/ingest/t3_code.py`; reading the local sibling source with `nl -ba /Users/noelsaw/Documents/GitHub/rebalanceOS/src/rebalance/ingest/t3_code.py | sed -n '1,112p'` exited 0. Decisive output: lines 12–15 say “no message text, prompt body” is selected; lines 73–97 group runs/messages by thread/provider/day. This supports a small event-level reader rather than reuse of the rollup as prompt history.
+- [Pass] Close the configuration/schema/bounds/mapping portion of Round 2 at plan level: artifact lines 75–79 name the new config/env/registry extension, version/column probes, read-only deadline pattern, 5,000-message cap and actual lane fields plus same-run response windows. Lines 81–82 name canonicalization and missing/drift/two-prompt/capped-read acceptance. These extend the existing `ConnectorConfig`/environment owner (`src/flightdeck/contract.py:69–123`), SQLite read pattern (`src/flightdeck/connectors.py:258–269`) and registry (`src/flightdeck/connectors.py:439–445`). These are implementation requirements, not executed runtime evidence.
+- [Pass] Retain the prior plan-level closures: artifact lines 60, 64, 67 and 69 preserve stable prompt IDs, capped-history disclosure, external same-origin assets, negative CSS/synthetic/inline-asset controls and assistant-reported outcome labeling. The existing CSP remains at `src/flightdeck/server.py:21,32`; no later gate is assumed.
+- [Should] Keep prompt-level parentage unknown unless evidence identifies the initiating prompt, or label the temporal association explicitly as a heuristic. Observed input (Form 1, artifact contradiction): artifact line 32 promises children “linked to their initiating prompt,” while line 80 directs “Attach a child to the latest observed parent-thread prompt preceding the child prompt.” The only lineage inputs named there are `parentThreadId` and `relationshipToParent`, which identify a thread relationship, not a message. Line 80's absent/ambiguous fallback does not explain how a single observed preceding prompt is proven to be the initiator, particularly with the partial window required by line 77. Affected scope: assignment and UI presentation of `parent_prompt_id` for children whose projection supplies thread lineage without an explicit initiating-message/run relation. Falsifier: cite a T3 source contract that guarantees the proposed latest-preceding-child-prompt rule identifies the initiating parent message; otherwise the smallest correction is to retain parent-thread lineage and null `parent_prompt_id`, or expose the temporal match under a separate explicitly heuristic label. Acceptance: an older parent prompt A spawns a child, parent prompt B follows, and the child's first prompt arrives after B; do not present B as the evidenced initiator. Fix: state this evidence boundary and acceptance in the existing lineage bullet; no new service, suite or inference machinery is needed. This is a plan contradiction, not an unexecuted external-runtime hazard.
+
+No runtime gates, executable fixtures, browser/service probes or git commands ran. The only tracked edit is this relay file.
+
+Handing off to Producer (claude-a): resolve the remaining lineage evidence/label boundary, then return for the final review round.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
