@@ -7,13 +7,14 @@ set -u
 D="$(cd "$(dirname "$0")" && pwd)"; S="$PWD/skills/3-weekly/stale-issues/scripts/stale_issues.py"
 LT="${LT:?set LT to a checkout whose origin is the sample repo}"; : "${RAW:?}"; FIX="$RAW/fix"; mkdir -p "$FIX" "$RAW/bin"
 cp "$D/fake-gh" "$RAW/bin/gh"; chmod +x "$RAW/bin/gh"; export FIX
+unset ILABELS  # GH-1793: only an explicit per-call ILABELS=... may label an issue; never an inherited one
 OID=7d0ecc9c54b15139a1504f5b5c50fe970dcc078f          # synthetic 40-char merge commit for PR 1300
 CITE="app/campaigns/status_label.py:47"               # base-branch line read by hand (SUMMARY.md)
 mk() { # title body [comment] [merge-oid] [pr-body] -> issue.json (OPEN), merged.json (PR 1300 "Closes #1299"), open.json (none)
   python3 -I - "$1" "$2" "${3:-}" "${4:-$OID}" "${5:-Closes #1299}" <<'EOF'
 import json,os,sys
 t,b,c,oid,pb=sys.argv[1:6]; f=os.environ["FIX"]
-json.dump({"number":1299,"title":t,"body":b,"state":"OPEN","labels":[],"comments":([{"body":c}] if c else [])},open(f+"/issue.json","w"))
+json.dump({"number":1299,"title":t,"body":b,"state":"OPEN","labels":json.loads(os.environ.get("ILABELS","[]")),"comments":([{"body":c}] if c else [])},open(f+"/issue.json","w"))
 json.dump([{"number":1300,"title":"Show the status label","body":pb,"headRefName":"feat/status-label","mergeCommit":{"oid":oid}}],open(f+"/merged.json","w"))
 json.dump([],open(f+"/open.json","w"))
 EOF
@@ -56,3 +57,16 @@ mk "Show the status label" "$BODY"; python3 -I -c 'import json,os; f=os.environ[
 mk "Show the status label" "$BODY" $'<!-- stale-issues sweep -->\nclosed by a previous sweep'; decide "V7 swept (marker present, reopened issue)" "" ""
 mk "Monday Merge Sequence" $'- [x] PR 1300 landed\n- [x] verify'; decide "V8 merge-sequence title, all ticked, PR landed" "" ""
 echo "base re-read itself (SKILL.md step 1 at the fresh base) is a model step; V11 shows the mechanical predicate that sends the row back to it."
+# GH-1793: tracker-shape cases with exact bucket assertions (red against a script whose SHAPE lacks `batch`).
+# `ILABELS` is the issue's label JSON for `mk` (default none). `expect` runs the real script through the fake gh.
+FAILS=0
+expect() { # name, expected bucket: needs rc 0, non-empty JSON and the #1299 row
+  local out rc got; out=$(fresh); rc=$?
+  got=$(python3 -I -c 'import json,sys; print(next(r["bucket"] for r in json.loads(sys.argv[1])["issues"] if r["number"]==1299))' "$out" 2>/dev/null) || got="<none>"
+  if [ "$rc" -eq 0 ] && [ "$got" = "$2" ]; then echo "$1: bucket=$got -> ok"; else echo "$1: rc=$rc bucket=$got expected=$2 -> FAIL"; FAILS=$((FAILS+1)); fi; }
+mk "Merge batch 2026-12-03 — HiQS-Labs/XYZ-forge — #1300" "$BODY"; expect "V12 merge-batch title only" UMBRELLA
+ILABELS='[{"name":"merge-batch"}]' mk "Ship the status label" "$BODY"; expect "V13 merge-batch label only" UMBRELLA
+mk "Monday Merge Sequence" "$BODY"; expect "V14 merge-sequence title (adjacent)" UMBRELLA
+mk "Show the status label" "$BODY"; expect "V15 ordinary issue (adjacent)" T1
+mk "Merge batch 2026-12-03 — HiQS-Labs/XYZ-forge — #1300" "$BODY"; echo '[{"number":1301,"title":"More label work","body":"Refs #1299","headRefName":"feat/x"}]' > "$FIX/open.json"; expect "V16 merge-batch title with an open PR still HOLD" HOLD
+[ "$FAILS" -eq 0 ] || { echo "replay: $FAILS expectation(s) FAILED"; exit 1; }
