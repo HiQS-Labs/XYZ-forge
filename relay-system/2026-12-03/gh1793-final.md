@@ -187,4 +187,13 @@ Basis: The matcher and witness satisfy GH-1793, the two prior Should findings re
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T16:17:18Z
+task: RELAY-gh1793-final
+reviewer: codex
+status: Approved
+reviewed-head: efaefb2006e2efb5ec7435cbc584e83797697eed
+added-range: 24957+2586
+added-sha256: ae62b79d542bd1ca894c99eb11683c5c3c798be6fbcef42a87a48a4adb8b957c
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
