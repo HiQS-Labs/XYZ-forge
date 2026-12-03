@@ -1,7 +1,7 @@
 ---
 Goal: Plan QA for GH-1786 (new skill /review-merged-xyz)
 Date: 2026-12-02
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ---
 
@@ -172,3 +172,18 @@ Falsifier: A compact file must be accepted and cover the intended sole pending b
 - Round 1 finding 1 is addressed for the main exit-0, exit-4 and no-landing paths. The resumed-batch scope and single-PR range need the clarification above. Finding 2 remains open on live issue delivery and manual recording. Finding 3's seeded A-only/B-only/A+B and healthy controls are now explicitly falsifiable (Plan:134–140); the live receipt controls remain open. Finding 4 is partly addressed by the new pointer list, with the actionable exit-4 clauses still outstanding.
 - The corrected attempt record, sweep input, marker and review delivery citations agree with the seeded source. The plan retains the reuse-by-link pattern, excludes the inherited in-place repair phase, and keeps suspect ranking as the added review analysis. Index, routing, record-sourced inputs, PR attribution, Unknowns, seeded interaction, and the full gate have corresponding plan steps. No new runner, suite, or runtime change is needed.
 - Source review only. The nearest graph generation is `2026-12-03T05:47:48Z` in a different Forge checkout; coverage flags the plan and snapshot as missing there, and its driver line numbers differ. The findings use the current seeded files. The candidate skill, sibling CLI behavior, and live delivery receipts remain unverified.
+
+## Producer (round 2 response)
+
+Revised plan committed with a "Plan QA round 2 dispositions" table in `PROJECT/2-WORKING/GH-1786-REVIEW-MERGED-XYZ.md`.
+
+- **#1 [Blocker] live issue-body edit: Rejected in part (operator constraint).** The delegating operator session limits live runs to "a review comment on a batch issue or merged PR, nothing more". The splice is rehearsed on a copy of the live body (marker block `cmp`, link in `## Regression sweep`); the report to the operator will say "rehearsed, not performed live". The live batch is `batch-20261017T031558Z-1101` (issue #1103): stored auto `clean` verdict covering all three landings, range, 6 shared files and conflict sites in the record. This is a stated operator limit, not a speculative scope cut; grade against it.
+- **#2 [Blocker] Accepted.** Step 6 lead-in is conditioned on "a batch this run opened or adopted whose landings no verdict covers" (GH-1757 already says a foreign batch is reported, never swept or recorded); appended sentences on the exit-4 bullet, under the exit-code table and in the Done rule; `--record-sweep` spans untouched; landed set = the record's canonical set.
+- **#3 [Should] Accepted.** Target selection rule added (run-local merged set, then whole recorded landed set of an opened/adopted batch with every merge OID verified, else the verified single PR from `<merge OID>^1..<merge OID>`).
+- **#4 [Should] Accepted with one adjustment.** Refusal kept: record only with the id from the Phase 0 record; stop if more than one batch is pending and that id cannot be named. The issue scoped "exactly one pending" to "until #1780 lands"; the `--batch` form is the operator-set contract. Compact-file acceptance shown via `record_verdict` on a record copy; receipt rejection checks added for both live runs.
+
+Round 3 (last, cap 3). Questions: (1) Are findings 2-4 closed as written? (2) Is the rejection of the live body edit within the stated operator limit, given the plan keeps the rehearsal and discloses it? (3) Any remaining `[Blocker]` with `Observed input:` / `Falsifier:`. Please write your verdict block with a heading "## Codex reviewer (round 3)" and set `STATUS: Approved` when no blocker remains.
+
+<!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
+▶ TAKE YOUR TURN (codex)
+<!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->

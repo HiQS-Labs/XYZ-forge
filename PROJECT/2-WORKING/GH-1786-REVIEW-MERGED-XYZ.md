@@ -79,6 +79,15 @@ All four findings accepted; the plan below is the revision. Originals keep their
 | 4 | [Should] more caller text conflicts (Done rule, exit table, exit 0 row, seam table) | Accepted: step 3 adds one-sentence cross-references at those rows, outside the `--record-sweep` spans |
 | - | Citation fixes | `attempt_record.py:166` (populated `conflict_files`), `review-code-xyz` delivery at `:378`, current merge-cleanup anchors adopted |
 
+## Plan QA round 2 dispositions (Codex, same thread)
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | [Blocker] batch report must be linked on the live issue's `## Regression sweep` section, with before/after bodies | **Rejected in part (operator constraint).** The delegating session limits live runs to a review comment ("nothing more"), so no live issue-body edit is made. The splice is rehearsed on a copy of the live body (byte-identical marker block, link in the right section, `cmp` receipt) and the issue's acceptance item is reported "rehearsed, not performed live". The live batch is chosen to have exit-0-equivalent state: a stored auto `clean` verdict covering the landings (`batch-20261017T031558Z-1101`, issue #1103) |
+| 2 | [Blocker] ownership and coverage must be the first branch before any caller sweep or verdict write | Accepted: step 6's lead-in is conditioned ("for a batch this run opened or adopted whose landings no verdict covers; a foreign batch is reported, never swept or recorded, GH-1757"); a sentence is appended to the exit-4 bullet and the Done rule; the `--record-sweep` spans are not edited. The landed set is the record's canonical one (`landed_order` plus any `merged` / `merge_oid` outcome, `batch_record.py:235-247`) |
+| 3 | [Should] trigger vs resumed batch target | Accepted: the run-local merged set says a landing happened; if the invocation opened or adopted a batch, review that batch's whole landed set and verify every selected merge OID in the record (earlier landings included); otherwise review the verified single PR(s) from `<merge OID>^1..<merge OID>`; foreign QA debt never selects the target |
+| 4 | [Should] acceptance controls for manual and single-PR paths; keep multiple-pending refusal; three-outcome handoff | Accepted with one adjustment: the skill refuses to record unless the batch id comes from the record read in Phase 0, and refuses when more than one batch is QA-pending and that id cannot be named (the issue scoped "exactly one pending" to "until #1780 lands"; the sibling `--batch` form is the operator-set contract). Compact-file acceptance is shown on a copy via the same `record_verdict` the CLI uses; receipts for both live runs get a missing-URL / wrong-target rejection check |
+
 ## Implementation (ordered, verification inline)
 
 1. `skills/2-daily/review-merged-xyz/SKILL.md`: recital; Phase 0 Intake (batch record or merged PR number /
@@ -117,6 +126,13 @@ All four findings accepted; the plan below is the revision. Originals keep their
    - One-sentence cross-references at: recital item 6, the Done rule, the exit-code table rows 0 and 4 (outside
      the `--record-sweep` text), the auto-sweep bullet, the caller-owned bullet, the single-PR trigger bullet,
      the issue template, the caller seam row `batch-regression-sweep`.
+   - **Target selection (round 2 #3).** Run-local merged set established, then: batch opened/adopted by this
+     invocation -> review its whole recorded landed set, verifying every merge OID; otherwise -> the verified
+     single PR(s). Foreign QA debt never selects the target.
+   - **First-branch conditions (round 2 #2).** Step 6 lead-in conditioned as above; one sentence appended to
+     the exit-4 bullet ("a covering auto `findings` verdict needs no second write; the review still runs");
+     one sentence under the exit-code table (exit 0 and exit 4 both pass through step 7); one clause in the
+     Done rule.
    -> expect the focused merge-cleanup suites (`test/gh436-merge-cleanup.py`, the batch-record suite) pass;
    a read of the recital, drive loop, exit table and Done rule each as an entry point reaches the same step 7.
 4. `merge-cleanup-deep/SKILL.md` Phase 4: one line under the PR-WORTHY row (lands through `/merge-cleanup`,
@@ -125,9 +141,10 @@ All four findings accepted; the plan below is the revision. Originals keep their
    disposable clone (the merge-cleanup `SKILL.md` edit routes there). No new test file.
 6. Live runs, report-only (a comment on a batch issue or merged PR at most), provenance committed under
    `TESTS-RESULTS/2026-12-02+GH-1786/`:
-   a. a real landed batch: nonempty report, destination, the posted URL, and the script block byte-identical
-      before/after the caller-section edit (shown on a local copy of the issue body, since the live body is not
-      edited). Unchanged-base replay: the pre-change `merge-cleanup/SKILL.md` at `origin/development` has no
+   a. a real landed batch with a stored covering auto `clean` verdict (`batch-20261017T031558Z-1101`, issue #1103;
+      range, 6 shared files and conflict sites read from the record): nonempty report, the posted comment URL, and
+      the script block byte-identical before/after the caller-section splice, rehearsed on a copy of the live body
+      (`cmp` receipt; the live body is not edited, per the operator's comment-only limit). Unchanged-base replay: the pre-change `merge-cleanup/SKILL.md` at `origin/development` has no
       exit-0 review route (grep receipt); the revised text does.
    b. a real single-PR landing: report names pre-landing, landed and tested SHAs, corroborated against
       `gh pr view` and `git rev-parse`.
@@ -136,7 +153,12 @@ All four findings accepted; the plan below is the revision. Originals keep their
       a blind sub-agent follows the skill and must say no-go naming both A and B. Negative control:
       interaction removed (B' that does not conflict with A) -> go. Always-go fails the first; always-no-go
       fails the control.
-   d. every finding in the three reports carries `file:line` and the PR or PR pair; unattributable or unreviewed
+   d. receipt rejection checks for (a) and (b): a receipt with the report URL removed, or pointing at the wrong
+      issue/PR, or with a wrong SHA, fails a small checker kept in the receipt directory (manual check, not a suite).
+   e. compact verdict acceptance: the compact file for the live batch is accepted by `batch_record.record_verdict`
+      (the function `--record-sweep` calls) on a copy of the record; a malformed file is rejected. The CLI form with
+      `--batch` depends on the #1780 PR and is not exercised here.
+   f. every finding in the three reports carries `file:line` and the PR or PR pair; unattributable or unreviewed
       scope is under Unknowns; derived QA targets are separate from verbatim carry-overs.
 
 ## Risks and rollback
