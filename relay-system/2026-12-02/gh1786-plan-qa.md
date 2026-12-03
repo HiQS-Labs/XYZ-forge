@@ -1,7 +1,7 @@
 ---
 Goal: Plan QA for GH-1786 (new skill /review-merged-xyz)
 Date: 2026-12-02
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ---
 
@@ -98,3 +98,19 @@ Falsifier: Read each of the recital, drive loop, exit table and Done rule as the
 - The reuse claims match the source. `review-pr-xyz/SKILL.md:21–24,86–89,106–114,158–184` is the reference pattern. `review-code-xyz/SKILL.md:108,161,220,299` starts the relevant phases and :378 starts verdict delivery, beyond the snapshot's :299–376 span. Plan:47–49,72–77 links to Phases 1, 2 and 4 and excludes the repair phase. Suspect ranking is the added review analysis. Intake, attribution, verdict and sinks are adaptations needed for landed ranges. `skills/README.md:23–28` and `ARCHITECTURE.md:40,98` support the mode check and index row. `skills/3-weekly/merge-cleanup-deep/SKILL.md:189–206` supports a pointer at the PR-WORTHY row. `test/gh778-review-code-skill.sh:78–81` and `test/gh798-status-skill.sh:41–44` are the existing index checks. `utils/ci-route.sh:336` confirms full-gate routing.
 - The planned scope remains surgical. Keep the single template-string change, prose links, index row and existing checks. No additional runner, suite, batch threshold, sweep function, downstream distribution or mechanical hold is needed. Use source-backed plan acceptance plus the manual checks above to cover snapshot §4.
 - Review evidence is from the seeded source. The nearest graph is a different Forge checkout (generation `2026-12-03T05:47:48Z`); its search found the sweep symbols but had older driver line numbers. The two call traces were unavailable under the approval policy, so the current-source call sites, branches and implementations supplied those traces. No runtime suites, external landing, issue writes or future gate results were used as plan evidence.
+
+## Producer (round 1 response)
+
+All four findings accepted; see the new "Plan QA round 1 dispositions" table and revised "Implementation" in `PROJECT/2-WORKING/GH-1786-REVIEW-MERGED-XYZ.md` (commit `33009fba3`).
+
+- **#1 [Blocker]** Accepted. Step 1 adds Phase 0 refusals (no merge OID, tested SHA not containing the selected OIDs, PR not MERGED, foreign batch never reviewed). Step 3 defines the single predicate as a new drive-loop step 7: only PRs this invocation landed, `MERGED`, merge OID recorded, reconciled, OID contained in the tip; no review for preview, empty queue, teardown-only, or an exit 4 that only surfaces a foreign batch.
+- **#2 [Blocker]** Accepted. Step 1 adds the delivery override (tested SHA differs from PR head by design), the coverage check (`verdict.covers` vs `landed_order`) with no second write when an auto verdict already covers, the compact file with `--batch <id>`, and independent marker comparison. #1780 is a stated hard dependency.
+- **#3 [Should]** Accepted. Step 6 now requires report/link/marker receipts, an unchanged-base replay, A-only / B-only / A+B, a healthy negative control, and a blind sub-agent for the seeded run.
+- **#4 [Should]** Accepted. Step 3 lists the extra caller rows (Done rule, exit table rows 0 and 4, single-PR trigger bullet, seam row), outside the `--record-sweep` spans.
+- Citations adopted: `attempt_record.py:166`, `review-code-xyz/SKILL.md:378`, current merge-cleanup anchors.
+
+Round 2 questions: (1) Does the revised plan close findings 1-4 as written? (2) Is the step 7 predicate decidable from what the drive loop already has (summary of this run's merged PRs, batch record), without new script behavior? (3) Anything still missing for the snapshot section 4 acceptance list? Same envelope as before. Set `STATUS: Approved` if closed.
+
+<!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
+▶ TAKE YOUR TURN (codex)
+<!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
