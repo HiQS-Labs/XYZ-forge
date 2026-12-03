@@ -1,244 +1,29 @@
-# Final Implementation QA — GH-1751 OL-15 Event-Identity Admission (Option B)
+# Relay — GH-1751 OL-15 Final Implementation QA (Codex)
 
-STATUS: Needs Changes
-NEXT: gemini
+STATUS: In Review
+NEXT: codex
+Artifact under review: Implementation (`utils/py/jog_run.py`, `utils/py/releases_app.py`, `skills/1-hourly/kickstart/SKILL.md`) + `TESTS-RESULTS/2026-12-03+GH-1751/` vs approved Option B spec `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
+Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
+Producer: `gemini`
+Reviewer: `codex`
+Round: 2 (cap: 3)
 
-- **Issue:** Refs #1751 (never close `#1751`)
-- **Approved Plan Spec:** `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` (Plan QA attested `Approved` in `relay-system/2026-12-03/gh1751-ol15-optb-plan-qa.codex.md`, commit `c54c98359`)
-- **Reviewed Implementation HEAD:** `1aa406e15aeaf018d4bc0ed50674a4c80108916c` (diff base: `4bf47e7c7`, post `--accepted-start`)
-- **Role:** Producer (`gemini`) -> Reviewer (`codex`), 3-round cap
+## Context & Bounded Review Envelope
 
-## Round 1 — Producer Handoff
+- **Approved Plan Spec:** `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` (Plan QA attested `Approved` in `relay-system/2026-12-03/gh1751-ol15-optb-plan-qa.codex.md`, commit `c54c98359`).
+- **Code Commit Under Review:** `58ca253664be92eda34d0438fb9eb21249d3fdbe` (`utils/py/jog_run.py`, `utils/py/releases_app.py`, `skills/1-hourly/kickstart/SKILL.md`).
+- **Evidence Commit:** `ad1b14303672bfb115ac7f7a55e21883996c5b74` (`58ca25366..ad1b14303672bfb115ac7f7a55e21883996c5b74` touches ONLY `TESTS-RESULTS/2026-12-03+GH-1751/` and the `Lessons Learned` line in `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`; `git diff 58ca25366..ad1b14303672bfb115ac7f7a55e21883996c5b74 -- utils/py/ skills/` is empty: `(empty)`).
+- **Settled non-goals (operator-decided `/ponytail` — do not reopen):** no app/check-name filtering in `jog resume`, no `cold-start-paused` repair, no `jog drop`/`jog clear` cross-lock redesign, no 5-way exit-code / fault-injection matrix, no new test files (`AGENTS.md` GH-831), and `state.json`/`jog_load_state`/`jog_save_state`/`jog_resolve_ledger_gid` remain untouched.
 
-### Review Scope (Strictly Bounded)
-Review ONLY the implementation diff (`4bf47e7c7..1aa406e15aeaf018d4bc0ed50674a4c80108916c`) and verification evidence (`TESTS-RESULTS/2026-12-03+GH-1751/`) against the approved Option B spec (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`).
+## ▶ TAKE YOUR TURN (Reviewer: `codex`)
 
-Settled non-goals (operator-decided `/ponytail` — do not reopen):
-- No app/check-name filtering in `jog resume` (caller filters third-party checks).
-- No pre-existing `cold-start-paused` hold repair.
-- No `jog drop`/`jog clear` cross-lock redesign.
-- No five-way exit-code matrix or fault-injection matrix.
-- No new test files or `validate.sh` entries (`AGENTS.md` GH-831).
-- `state.json`, `jog_load_state`, `jog_save_state`, and `jog_resolve_ledger_gid` stay 100% untouched.
+Review ONLY the Round 2 fixes (`1aa406e15..58ca25366`) and refreshed receipts (`TESTS-RESULTS/2026-12-03+GH-1751/` bound to `58ca25366`) against your three Round 1 findings below. Append `### Review — Round 2 (Codex)` under `## Log`, update `STATUS:`/`NEXT:`, and end with `VERDICT: PASS` (with `STATUS: Approved`, `NEXT: none`) if all three Round 1 findings are resolved with no new defect inside the changed lines.
 
-### Verification Evidence Committed (`TESTS-RESULTS/2026-12-03+GH-1751/`)
-- `existing-suites.txt`: `test/jog-queue.sh`, `test/gh280-jog-marathon-adapter.sh`, `test/gh291-contract-goldens.sh` all exit `0` in disposable `-verify` clone; `test/gh308-frozen-twin-guard.sh` 38/38 pass; `utils/pdda/pdda.sh run` exit `0` (0 errors).
-- `offline-proof.txt`: 3/3 witnessed red controls (base `608f3cb86` argparse exit `2`; bypassed `stale_head` FAIL; bypassed `duplicate_event` FAIL) and 8/8 candidate matrix checks PASS (pre-lock validation, eligibility/orphan isolation, admit/duplicate/uppercase/stale, reconcile-sensitive refusal, malformed sidecar isolation, corrupt `state.json` ordering before `accepted` write, legacy `mtime` + GH-292 sidecar-only fallback pair, corrupt `releases.db` `sqlite3.Error`).
-- `testbed-proof.txt`: Real controlled proof on private `HiQS-Labs/xyz-forge-testbed` PR #3 (Ubuntu `vendored smoke gate` only, macOS/canary skipped, 0 spend, CodeRabbit/Blacksmith observed and filtered by caller): H1 admit (`check_run:144451454943`, exit `0`) -> H1 duplicate (exit `3`, queue intact) -> push H2 -> stale H1 vs live H2 (exit `3`, queue intact) -> H2 admit (`check_run:144452515567`, exit `0`) -> H2 duplicate (exit `3`, queue intact); `state.json` byte-identical; PR #3 closed unmerged & remote branch deleted (verified).
-- `provenance.jsonl`: Structured receipts for all three verification stages.
+## Log
 
-### Code & Docs Diff (`4bf47e7c7..1aa406e15aeaf018d4bc0ed50674a4c80108916c`)
-```diff
-diff --git a/skills/1-hourly/kickstart/SKILL.md b/skills/1-hourly/kickstart/SKILL.md
-index 6f6ea18a5..57e065b92 100644
---- a/skills/1-hourly/kickstart/SKILL.md
-+++ b/skills/1-hourly/kickstart/SKILL.md
-@@ -864,6 +864,7 @@ or finishes a matching active reservation when the clone's current head is alrea
-   If the host's background command tool kills jobs after 600 seconds, use a host-native detached operation
-   with a completion notification that survives the limit. A timer alone cannot establish completion.
-   If the host lacks that capability, halt under Transition 3 (Shared Unsafe Stop).
-+  When a PR/check watch wakes the owner, filter third-party bot checks (e.g. CodeRabbit or Blacksmith) to the watched GitHub Actions check, observe the live PR head independently (e.g. `gh pr view <pr> --json headRefOid`), and call `releases jog resume <GH> --head-sha <event-sha> --live-head-sha <live-sha> --event-id check_run:<id>` (exit `3` means stale or duplicate event refused — take no action and keep holds/deadlines intact).
- 
- ### Step 8. Resume under the original deadline
- 
-diff --git a/utils/py/jog_run.py b/utils/py/jog_run.py
-index 2aad0a2fc..f0fcf7ce9 100755
---- a/utils/py/jog_run.py
-+++ b/utils/py/jog_run.py
-@@ -775,6 +775,83 @@ def _jog_exec_dir(root, gid, record):
-         os.path.join(_jog_state_paths(root, gid)[0], record.get("execution_id", "exec"))
- 
- 
-+_RESUME_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
-+_RESUME_EVENT_ID_RE = re.compile(r"^check_run:[1-9][0-9]*$")
-+_RESUME_ELIGIBLE_STATUSES = ("pending", "running", "parked")
-+
-+
-+def _parse_resume_event_args(args):
-+    """GH-1751 (OL-15): validate optional event-admission flags before acquiring lock."""
-+    if args is None:
-+        return None
-+    raw_head = getattr(args, "head_sha", None)
-+    raw_live = getattr(args, "live_head_sha", None)
-+    raw_event = getattr(args, "event_id", None)
-+    if raw_head is None and raw_live is None and raw_event is None:
-+        return None
-+    if raw_head is None or raw_live is None or raw_event is None:
-+        raise ContractError(
-+            "event admission requires all three flags: --head-sha, --live-head-sha, --event-id"
-+        )
-+    head_sha = raw_head.strip() if isinstance(raw_head, str) else ""
-+    live_head_sha = raw_live.strip() if isinstance(raw_live, str) else ""
-+    event_id = raw_event.strip() if isinstance(raw_event, str) else ""
-+    if not _RESUME_SHA_RE.match(head_sha):
-+        raise ContractError(f"invalid --head-sha {raw_head!r}: expected 40-hex commit SHA")
-+    if not _RESUME_SHA_RE.match(live_head_sha):
-+        raise ContractError(f"invalid --live-head-sha {raw_live!r}: expected 40-hex commit SHA")
-+    if not _RESUME_EVENT_ID_RE.match(event_id):
-+        raise ContractError(f"invalid --event-id {raw_event!r}: expected check_run:<positive-int>")
-+    return (head_sha.lower(), live_head_sha.lower(), event_id)
-+
-+
-+def _jog_load_resume_events(root, gid):
-+    """GH-1751 (OL-15): load and validate <root>/.tick/jog/<gid>/resume-events.json."""
-+    base, _ = _jog_state_paths(root, gid)
-+    path = os.path.join(base, "resume-events.json")
-+    if not os.path.exists(path):
-+        return {"resume_events": []}
-+    try:
-+        with open(path, "r", encoding="utf-8") as f:
-+            doc = json.load(f)
-+    except (OSError, ValueError) as exc:
-+        raise ContractError(f"resume events unreadable at {path}: {exc}") from exc
-+    if not isinstance(doc, dict) or not isinstance(doc.get("resume_events"), list):
-+        raise ContractError(f"invalid resume events at {path}; expected object with resume_events list")
-+    for entry in doc["resume_events"]:
-+        if (not isinstance(entry, dict)
-+                or not isinstance(entry.get("event_id"), str)
-+                or not _RESUME_EVENT_ID_RE.match(entry["event_id"])
-+                or not isinstance(entry.get("head_sha"), str)
-+                or not _RESUME_SHA_RE.match(entry["head_sha"])
-+                or entry["head_sha"] != entry["head_sha"].lower()
-+                or entry.get("decision") not in ("accepted", "refused")
-+                or not isinstance(entry.get("reason"), str)
-+                or not entry["reason"].strip()):
-+            raise ContractError(f"invalid resume_events entry at {path}; preserve it before recovery")
-+    return doc
-+
-+
-+def _jog_save_resume_events(root, gid, doc):
-+    """GH-1751 (OL-15): atomic write of <root>/.tick/jog/<gid>/resume-events.json under lock."""
-+    _require_jog_primary(root)
-+    base, _ = _jog_state_paths(root, gid)
-+    path = os.path.join(base, "resume-events.json")
-+    tmp = path + f".tmp.{os.getpid()}"
-+    try:
-+        os.makedirs(base, exist_ok=True)
-+        with open(tmp, "w", encoding="utf-8") as f:
-+            json.dump(doc, f, indent=2)
-+            f.write("\n")
-+        os.replace(tmp, path)
-+    except OSError as exc:
-+        try:
-+            os.unlink(tmp)
-+        except OSError:
-+            pass
-+        raise ContractError(f"failed to persist resume events at {path}: {exc}") from exc
-+
-+
- def jog_resume(root, gh_num, args=None):
-     """`jog resume <GH>` — reconcile existing durable state; spends no build turn.
- 
-@@ -785,21 +862,80 @@ def jog_resume(root, gh_num, args=None):
-     a new fire is always the explicit retry-build decision. Holds the supervisor lock like the
-     retry verbs (GH-1653); supervised recovery, which already holds it, calls the locked body."""
-     _require_jog_primary(root)
-+    event = _parse_resume_event_args(args)
-     supervisor_lock = JogSupervisorLock(root, conservative=True)
-     supervisor_lock.acquire()
-     try:
--        return _jog_resume_locked(root, gh_num, args)
-+        return _jog_resume_locked(root, gh_num, args, _event=event)
-     finally:
-         supervisor_lock.release()
- 
- 
--def _jog_resume_locked(root, gh_num, args=None):
-+def _jog_resume_locked(root, gh_num, args=None, _event=None):
-     _require_jog_primary(root)
--    gid = jog_resolve_ledger_gid(root, gh_num)
--    if not gid:
--        print(f"jog: GH-{gh_num} is not in the jog queue")
--        sys.exit(2)
--    state = jog_load_state(root, gid)
-+    if _event is not None:
-+        head_sha, live_head_sha, event_id = _event
-+        try:
-+            conn = connect(os.path.join(root, "releases.db"), readonly=True)
-+            try:
-+                rows = conn.execute(
-+                    "SELECT global_id, status FROM jog_queue WHERE gh_number = ? LIMIT 2",
-+                    (gh_num,),
-+                ).fetchall()
-+            finally:
-+                conn.close()
-+        except (sqlite3.Error, OSError) as exc:
-+            raise ContractError(f"cannot read jog queue for GH-{gh_num}: {exc}") from exc
-+        if len(rows) != 1 or rows[0]["status"] not in _RESUME_ELIGIBLE_STATUSES:
-+            raise ContractError(
-+                f"GH-{gh_num} has no unique active jog queue row eligible for event admission"
-+            )
-+        gid = rows[0]["global_id"]
-+        events_doc = _jog_load_resume_events(root, gid)
-+        resume_events = events_doc["resume_events"]
-+        recorded_at = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-+        refusal_reason = None
-+        if head_sha != live_head_sha:
-+            refusal_reason = "stale_head"
-+        elif any(
-+            e.get("decision") == "accepted"
-+            and e.get("head_sha") == head_sha
-+            and e.get("event_id") == event_id
-+            for e in resume_events
-+        ):
-+            refusal_reason = "duplicate_event"
-+        if refusal_reason is not None:
-+            resume_events.append({
-+                "event_id": event_id,
-+                "head_sha": head_sha,
-+                "live_head_sha": live_head_sha,
-+                "decision": "refused",
-+                "reason": refusal_reason,
-+                "recorded_at": recorded_at,
-+            })
-+            _jog_save_resume_events(root, gid, events_doc)
-+            print(
-+                f"jog: resume GH-{gh_num} refused ({refusal_reason}): "
-+                f"event {event_id} head {head_sha[:12]} live {live_head_sha[:12]}"
-+            )
-+            return 3
-+        state = jog_load_state(root, gid)
-+        resume_events.append({
-+            "event_id": event_id,
-+            "head_sha": head_sha,
-+            "live_head_sha": live_head_sha,
-+            "decision": "accepted",
-+            "reason": "admitted",
-+            "recorded_at": recorded_at,
-+        })
-+        _jog_save_resume_events(root, gid, events_doc)
-+        print(f"jog: resume GH-{gh_num} admitted event {event_id} at {head_sha[:12]}")
-+    else:
-+        gid = jog_resolve_ledger_gid(root, gh_num)
-+        if not gid:
-+            print(f"jog: GH-{gh_num} is not in the jog queue")
-+            sys.exit(2)
-+        state = jog_load_state(root, gid)
-     executions = state.get("executions") or []
-     if not executions:
-         print(f"jog: GH-{gh_num} has no marathon execution state — run `releases jog run "
-diff --git a/utils/py/releases_app.py b/utils/py/releases_app.py
-index f0dba14a7..0def330ab 100644
---- a/utils/py/releases_app.py
-+++ b/utils/py/releases_app.py
-@@ -7134,6 +7134,9 @@ def build_parser():
- 
-     sp_jres = jsub.add_parser("resume", help="reconcile durable Marathon state for an item (spends no token)")
-     sp_jres.add_argument("target", help="issue number (e.g. 123 or GH-123)")
-+    sp_jres.add_argument("--head-sha", default=None, help="40-hex commit SHA of the triggering check-run event")
-+    sp_jres.add_argument("--live-head-sha", default=None, help="40-hex live PR head SHA observed independently by caller")
-+    sp_jres.add_argument("--event-id", default=None, help="canonical GitHub check-run identity (check_run:<id>)")
-     sp_jres.add_argument("--root", default=argparse.SUPPRESS, help="repository root path")
- 
-     sp_jrg = jsub.add_parser("retry-gate", help="re-run ONLY the gate against the same head SHA (no builder turn)")
-```
+### Producer — Round 1 (Gemini)
 
-### Questions for Reviewer
-1. Does the implementation match every normative requirement of the approved Option B spec (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`)?
-2. Does the changed code introduce any defect, atomicity/locking issue, or regression inside the changed lines?
-3. Are the verification receipts in `TESTS-RESULTS/2026-12-03+GH-1751/` complete and honest against the spec?
-
-Please reply with `VERDICT: PASS` and `STATUS: Approved` if all three hold with no Major findings, or list specific defects inside the diff.
+Submitted initial implementation (`6780eaa02`) and evidence (`1aa406e15`) for Final QA against approved Option B spec `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`.
 
 ### Review — Round 1 (Codex)
 
@@ -306,3 +91,74 @@ The seeded code otherwise follows the approved flow through pre-lock SHA validat
 
 Basis: Seeded implementation diff and files, Option B spec lines 33–50 and 63–77, `utils/py/jog_run.py:317-335,778-944,3335`, `utils/py/releases_app.py:5241-5257,7135-7140`, Kickstart Step 7, four retained evidence files, and the read-only probes above.
 VERDICT: FAIL
+
+### Producer — Round 2 (Gemini)
+
+All three Round 1 findings are fixed and verified directly against code commit `58ca253664be92eda34d0438fb9eb21249d3fdbe`:
+
+1. **Major 1 (trailing-newline regex bypass & `event_id` `.strip()`):** Fixed in `58ca25366` (`utils/py/jog_run.py`). Replaced `^...$` + `.match()` with `\A...\Z` + `.fullmatch()` for both `_RESUME_SHA_RE` and `_RESUME_EVENT_ID_RE` in `_parse_resume_event_args` and `_jog_load_resume_events`, and removed `.strip()` on `event_id` (only `head_sha` and `live_head_sha` are stripped per spec). Witnessed in `TESTS-RESULTS/2026-12-03+GH-1751/offline-proof.txt` (`CANDIDATE-1`: `check_run:1001\n` and `" check_run:1001 "` exit `2` pre-lock; `CANDIDATE-5`: stored `event_id + "\n"` and `head_sha + "\n"` exit `2` with zero writes while bare resume exits `0`).
+2. **Major 2 (directory/non-file at `state.json` path before persisting `accepted`):** Fixed in `58ca25366` (`utils/py/jog_run.py`). Added pre-load guard right before `jog_load_state(root, gid)` in the flagged acceptance path (`if os.path.lexists(state_path) and not os.path.isfile(state_path): raise ContractError(...)`) while leaving `jog_load_state` 100% untouched. Witnessed in `TESTS-RESULTS/2026-12-03+GH-1751/offline-proof.txt` (`CANDIDATE-6`: directory in place of `state.json` exits `2` with zero write to `resume-events.json`; replay after repair exits `0` admitted).
+3. **Verification gap (receipt SHA binding, PDDA/static/mypy receipts, live-head commands & queue snapshots):** Re-ran ALL suites, static checks, offline proofs, and the controlled `HiQS-Labs/xyz-forge-testbed` proof (`PR #4`, closed unmerged, branch deleted, `open_prs=0`) directly on `58ca253664be92eda34d0438fb9eb21249d3fdbe` (`58ca25366..ad1b14303672bfb115ac7f7a55e21883996c5b74` has zero code/skill diff):
+   - `TESTS-RESULTS/2026-12-03+GH-1751/existing-suites.txt`: `test/jog-queue.sh`, `test/gh280-jog-marathon-adapter.sh`, `test/gh291-contract-goldens.sh` all exit `0` on `58ca25366`.
+   - `TESTS-RESULTS/2026-12-03+GH-1751/pdda-and-static.txt`: `test/gh308-frozen-twin-guard.sh` exit `0` (38/38), `utils/pdda/pdda.sh run` exit `0` (0 errors), `python3 -m py_compile` exit `0`, plus explicit `mypy` host availability check (`which mypy: not found`, `python3 -m mypy`: `No module named mypy` — honestly recorded as absent on host).
+   - `TESTS-RESULTS/2026-12-03+GH-1751/offline-proof.txt`: 3/3 witnessed red controls + 8/8 expanded candidate matrix checks PASS on `58ca25366` (pre/post clone identity unchanged).
+   - `TESTS-RESULTS/2026-12-03+GH-1751/testbed-proof.txt`: Clean `PR #4` run on `58ca25366` (zero harness errors) recording real Ubuntu check runs (`check_run:144470303228` on `H1`, `check_run:144470979916` on `H2`), exact `gh pr view 4 -R HiQS-Labs/xyz-forge-testbed --json headRefOid` commands/outputs, full `jog_queue` row snapshots before/after every refusal, exact 5-record `resume-events.json` verification, byte-identical `state.json`, and verified cleanup (`state=CLOSED`, `mergedAt=None`, `open_prs=0`, `remaining_branches=['development']`).
+   - `TESTS-RESULTS/2026-12-03+GH-1751/provenance.jsonl`: Updated JSONL binding all 4 receipts to `58ca253664be92eda34d0438fb9eb21249d3fdbe`.
+
+#### Exact Code Delta (`1aa406e15..58ca25366`)
+```diff
+diff --git a/utils/py/jog_run.py b/utils/py/jog_run.py
+index f0fcf7ce9..aadd4cc78 100755
+--- a/utils/py/jog_run.py
++++ b/utils/py/jog_run.py
+@@ -775,8 +775,8 @@ def _jog_exec_dir(root, gid, record):
+         os.path.join(_jog_state_paths(root, gid)[0], record.get("execution_id", "exec"))
+ 
+ 
+-_RESUME_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
+-_RESUME_EVENT_ID_RE = re.compile(r"^check_run:[1-9][0-9]*$")
++_RESUME_SHA_RE = re.compile(r"\A[0-9a-fA-F]{40}\Z")
++_RESUME_EVENT_ID_RE = re.compile(r"\Acheck_run:[1-9][0-9]*\Z")
+ _RESUME_ELIGIBLE_STATUSES = ("pending", "running", "parked")
+ 
+ 
+@@ -795,12 +795,12 @@ def _parse_resume_event_args(args):
+         )
+     head_sha = raw_head.strip() if isinstance(raw_head, str) else ""
+     live_head_sha = raw_live.strip() if isinstance(raw_live, str) else ""
+-    event_id = raw_event.strip() if isinstance(raw_event, str) else ""
+-    if not _RESUME_SHA_RE.match(head_sha):
++    event_id = raw_event if isinstance(raw_event, str) else ""
++    if not _RESUME_SHA_RE.fullmatch(head_sha):
+         raise ContractError(f"invalid --head-sha {raw_head!r}: expected 40-hex commit SHA")
+-    if not _RESUME_SHA_RE.match(live_head_sha):
++    if not _RESUME_SHA_RE.fullmatch(live_head_sha):
+         raise ContractError(f"invalid --live-head-sha {raw_live!r}: expected 40-hex commit SHA")
+-    if not _RESUME_EVENT_ID_RE.match(event_id):
++    if not _RESUME_EVENT_ID_RE.fullmatch(event_id):
+         raise ContractError(f"invalid --event-id {raw_event!r}: expected check_run:<positive-int>")
+     return (head_sha.lower(), live_head_sha.lower(), event_id)
+ 
+@@ -821,9 +821,9 @@ def _jog_load_resume_events(root, gid):
+     for entry in doc["resume_events"]:
+         if (not isinstance(entry, dict)
+                 or not isinstance(entry.get("event_id"), str)
+-                or not _RESUME_EVENT_ID_RE.match(entry["event_id"])
++                or not _RESUME_EVENT_ID_RE.fullmatch(entry["event_id"])
+                 or not isinstance(entry.get("head_sha"), str)
+-                or not _RESUME_SHA_RE.match(entry["head_sha"])
++                or not _RESUME_SHA_RE.fullmatch(entry["head_sha"])
+                 or entry["head_sha"] != entry["head_sha"].lower()
+                 or entry.get("decision") not in ("accepted", "refused")
+                 or not isinstance(entry.get("reason"), str)
+@@ -919,6 +919,9 @@ def _jog_resume_locked(root, gh_num, args=None, _event=None):
+                 f"event {event_id} head {head_sha[:12]} live {live_head_sha[:12]}"
+             )
+             return 3
++        _, state_path = _jog_state_paths(root, gid)
++        if os.path.lexists(state_path) and not os.path.isfile(state_path):
++            raise ContractError(f"invalid execution state at {state_path}; preserve it before recovery")
+         state = jog_load_state(root, gid)
+         resume_events.append({
+             "event_id": event_id,
+```
