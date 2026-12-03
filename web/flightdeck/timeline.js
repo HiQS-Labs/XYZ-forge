@@ -318,6 +318,16 @@ function rowScrollers() {
   return [...document.querySelectorAll('.row-scroll')];
 }
 
+const syncedScrollTargets = new WeakMap();
+
+function setRowScroll(row, targetOffset) {
+  const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+  const clamped = Math.max(0, Math.min(targetOffset, maxScroll));
+  if (Math.abs(row.scrollLeft - clamped) < 1) return;
+  syncedScrollTargets.set(row, clamped);
+  row.scrollLeft = clamped;
+}
+
 function activeRow(rows = rowScrollers()) {
   return rows.find(row => row.dataset.repo === state.activeRepo) || rows[0] || null;
 }
@@ -325,7 +335,7 @@ function activeRow(rows = rowScrollers()) {
 function alignRows(source) {
   state.rowOffset = source.scrollLeft;
   rowScrollers().forEach(row => {
-    if (row !== source && row.scrollLeft !== source.scrollLeft) row.scrollLeft = source.scrollLeft;
+    if (row !== source) setRowScroll(row, source.scrollLeft);
   });
 }
 
@@ -342,11 +352,20 @@ function installRowScrolling() {
   if (!state.activeRepo && rows[0]) state.activeRepo = rows[0].dataset.repo;
   rows.forEach(row => {
     const repo = row.dataset.repo;
-    row.scrollLeft = state.rowsLocked ? state.rowOffset : (state.rowOffsets.get(repo) || 0);
+    const initialOffset = state.rowsLocked ? state.rowOffset : (state.rowOffsets.get(repo) || 0);
+    setRowScroll(row, initialOffset);
     const activate = () => { state.activeRepo = repo; };
     row.addEventListener('pointerdown', activate);
     row.addEventListener('focus', activate);
     row.addEventListener('scroll', () => {
+      const expected = syncedScrollTargets.get(row);
+      if (expected !== undefined) {
+        syncedScrollTargets.delete(row);
+        if (Math.abs(row.scrollLeft - expected) <= 1) {
+          state.rowOffsets.set(repo, row.scrollLeft);
+          return;
+        }
+      }
       activate();
       state.rowOffsets.set(repo, row.scrollLeft);
       if (state.rowsLocked) alignRows(row);
@@ -362,7 +381,16 @@ function installRowScrolling() {
 function scrollRows(delta) {
   const rows = rowScrollers();
   const active = activeRow(rows);
-  (state.rowsLocked ? rows : active ? [active] : []).forEach(row => row.scrollBy({left: delta, behavior: 'smooth'}));
+  const canMove = row => (delta < 0 ? row.scrollLeft > 0 : row.scrollLeft < row.scrollWidth - row.clientWidth - 1);
+  let driver = active;
+  if (state.rowsLocked && (!driver || !canMove(driver))) {
+    driver = rows.reduce((best, row) => {
+      const span = row.scrollWidth - row.clientWidth;
+      const bestSpan = best ? best.scrollWidth - best.clientWidth : -1;
+      return span > bestSpan ? row : best;
+    }, null);
+  }
+  if (driver) driver.scrollBy({left: delta, behavior: 'smooth'});
 }
 
 function renderRepoMenu() {
