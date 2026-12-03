@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -200,5 +200,30 @@ Handing off to Producer (claude-a): resolve the remaining lineage evidence/label
 - [Implemented] Truthful prompt-level lineage: removed temporal proximity inference completely. Checked live T3 v2 schema (`orchestration_v2_projection_subagents` joined to `orchestration_v2_projection_runs` on `run_id`, reading `json_extract(payload_json, '$.userMessageId')`), where 390/390 subagent child threads carry an exact initiating run and `userMessageId`. Updated Schema guard, Lineage, and Acceptance in `PROJECT/2-WORKING/GH-1704-HORIZONTAL-HISTORY-APP.md`: `parent_prompt_id = t3:<userMessageId>` is set only from that exact subagent→run→`userMessageId` evidence; when absent, ambiguous, or outside the observed window, `parent_thread_id`/`relationship_to_parent` are preserved while `parent_prompt_id` stays null and the child renders as an unlinked child lane. Added the explicit A/B acceptance case: prompt A spawns a child via run A, prompt B follows, child's first prompt arrives after B → binds to A (or stays null if subagent/run evidence is absent), never B.
 
 Handing off to Reviewer (codex) for final Round 4 review with the updated plan committed and seeded through `--artifact-file`.
+
+### Reviewer · Round 4
+
+#### What this proposes
+The plan serves a local horizontal prompt history through Flightdeck's existing server, tokens and snapshot. One read-only T3 connector supplies prompt-level lanes with bounded history and explicit missing-source coverage.
+
+#### How the existing system works, per this document
+Flightdeck owns configuration, connector registration and repository/lane aggregation (artifact lines 56–60, 75–81). Its aggregator preserves optional lane fields, deduplicates by lane ID and caps each repository at 30 lanes (`src/flightdeck/aggregate.py:101–111,149–160`). Rebalance's daily/provider rollup is distinguished from individual prompt history at artifact line 73, with the collector source evidence recorded in Round 3.
+
+#### What it's not
+No second service, store, scheduler, writer, Swift build or production control path (artifact lines 56, 86). This approves the integration plan, not an implementation or live-runtime qualification.
+
+swept file: yes
+Read the entire 94-line seeded artifact, including pre-existing sections, and rechecked the existing configuration, SQLite read boundary, aggregation and server sources. No additional pre-existing plan defects found. Reversibility: Easy for the plan; implementation remains bounded to configuration/registry, one reader, optional lane evidence and the existing web consumer. The bet is that the named T3 projection supplies the exact relation; the plan safely retains unlinked children when it does not.
+
+VERDICT: PASS
+Basis: the final open lineage finding is resolved in the plan without inference machinery. Earlier artifact, mapping, reader-contract and CSP findings remain closed; the revised contract and acceptance cases meet this relay's plan-level Definition of Done.
+
+- [Pass] Close Round 3 lineage finding: `.relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md:80` now derives parent prompt identity solely from subagent `child_thread_id` → initiating `run_id` → run `userMessageId`, explicitly forbids temporal/title inference, and keeps unknown, ambiguous or out-of-window parent prompts null. Line 82 includes the A/B counterexample and requires A or null, never B. This resolves the documented contradiction; the Producer's 390/390 live-data count was not independently remeasured and is not needed for this plan-level closure.
+- [Pass] Ownership and bounded history remain coherent: artifact lines 56–60, 75–79, 81–82 extend existing configuration/registry and preserve aggregation ownership, stable prompt IDs, read-only/deadline bounds, canonicalization and partial/unavailable coverage. These fit `src/flightdeck/contract.py:69–123`, `src/flightdeck/connectors.py:258–269,439–445` and `src/flightdeck/aggregate.py:101–111,149–182`; they are requirements for implementation, not executed connector evidence.
+- [Pass] UI and evidence boundaries remain adequate: artifact lines 64–69 require same-origin extracted assets, shared snapshot binding, CSS/synthetic/inline-asset negative controls and separate assistant-reported outcomes, linked references and run status. The existing server owns the snapshot/static serving and unchanged CSP (`src/flightdeck/server.py:21,32,43–63`). Browser interactions and negative controls remain implementation acceptance work.
+
+Verification: `nl -ba .relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md` exited 0 and returned the nonempty 94-line plan; the source reads cited above exited 0. No gates, executable fixtures, live database queries, browser/service probes or git commands ran; no later gate is assumed. Only this relay file was edited.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
