@@ -460,7 +460,8 @@ never attempted:
    reconciled, recover that PR with `--reconcile-pr N --execute` instead (a successful
    `--reconcile-pr` records the PR as merged and reconciled in its unfinished batch, and exits 4 while
    that batch still lacks a covering sweep verdict). A `--resume` run
-   with nothing left to land still reports 4 until a verdict covers every landing.
+   with nothing left to land must name the batch with `--batch <record name>` (GH-1757), and still
+   reports 4 until a verdict covers every landing.
 
 ### Continuation contract — do not hand back reversible steps
 
@@ -532,17 +533,21 @@ The script owns the batch record, the
 issue's marked block, the outcomes, the sweep **inputs** and the verdict **record**. It adds no
 test suite. On an executing run it also runs the declared local sweep command at batch end
 and records the verdict, unless `--no-auto-sweep` is passed or the sweep is deferred to a
-hosted promotion run; then the caller runs the sweep and records it with `--record-sweep`.
+hosted promotion run. It sweeps only the batch this run opened or adopted; a QA-pending batch it
+merely finds is reported (exit 4), never swept or recorded (GH-1757); then the caller runs the sweep and records it with `--record-sweep`.
 
 - **Trigger & threshold.** An executing run whose Phase 4 sequence holds **two or more PRs**, after
   the `--prs` allowlist is applied, gets a batch. A single-PR run opens no batch of its own, but any
   `--execute` run (with or without `--resume`) exits 4 when it attaches to, or finds, a batch for this
   repo and integration branch whose QA is still pending.
-- **`--resume` continues the batch, whatever the queue size.** A resume first looks for an
-  unfinished batch (planned PRs not yet landed-and-reconciled, or landings no verdict covers) for
-  this repo and integration branch. A non-empty queue must overlap its planned PRs; an empty queue
-  (everything already landed) matches on repo and branch alone. A found batch keeps its issue. With
-  no match, a 2+ queue opens a new batch, even on `--resume`.
+- **`--resume` continues only this run's batch (GH-1757).** A resume looks for an unfinished batch
+  (planned PRs not yet landed-and-reconciled, or landings no verdict covers) for this repo and
+  integration branch whose planned PRs overlap the effective queue (after deferrals). A found batch
+  keeps its issue. If another unfinished batch exists instead, or the queue is empty, the run
+  refuses with exit 2 before any merge and names it; `--resume --batch <record name>` (for example
+  `batch-20261017T000000Z-41`) adopts that batch explicitly. `--batch` is refused with `--record-sweep`, `--reconcile-pr`,
+  `--landing-plan group`, `--scan-only`, `--prs-only` or `--teardown-only`, which do not adopt by id; a group plan always opens its own new batch. With no unfinished batch at all, a 2+
+  queue opens a new batch, even on `--resume`.
 - **Created before the first merge.** The record lives at
   `<primary>/.tick/merge-cleanup/<owner>-<repo>/batch-<utc>-<pr>.json`. The issue is opened
   (`gh label create merge-batch --force`, then `gh issue create`) after sequencing and before the

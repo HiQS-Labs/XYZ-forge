@@ -1,0 +1,44 @@
+== 1 fresh record, status NOT YET GRANTED, no flag
+$ validate  -> rc=0
+  stdout: OK v1 landing_clone=/x amendments=0 unresolved=0 interventions=0 gates=0
+  stderr: ''
+== 2 same, --require-launch-ready (expect rc=1, status line verbatim)
+$ validate --require-launch-ready -> rc=1
+  stdout: 
+  stderr: "- Status: NOT YET GRANTED. The parent records the operator's grant here before dispatch."
+== 3 plus two --decision lines (expect rc=1, 3 lines)
+$ validate --require-launch-ready -> rc=1
+  stdout: 
+  stderr: "- Status: NOT YET GRANTED. The parent records the operator's grant here before dispatch.\n- DECISION OL-12: control decision? PENDING\n- DECISION PUSH: lane push authority? PENDING"
+== 4 status granted, decisions still PENDING (expect rc=1, 2 lines)
+$ validate --require-launch-ready -> rc=1
+  stdout: 
+  stderr: '- DECISION OL-12: control decision? PENDING\n- DECISION PUSH: lane push authority? PENDING'
+== 5 all answered (expect rc=0; PENDING in Queue is ignored)
+$ validate --require-launch-ready -> rc=0
+  stdout: OK v1 landing_clone=/x amendments=0 unresolved=0 interventions=0 gates=0
+  stderr: ''
+== 6 build_queue render emits decision lines
+['- DECISION OL-12: control decision? PENDING']
+== 7 round-2 (after Codex consult findings): multiline decision folded, heading scoped
+'q? ## Queue - x'
+1 '- DECISION a: q? ## Queue - x PENDING\n'
+
+Independent review: Codex consult (gpt-6.2-sol, read-only clone) round 1 = FAIL: [Blocker] multiline --decision escaped Authority block (fixed: whitespace folded); [Should] replay.json dropped --decision (fixed); [Should] SKILL sentence ambiguity (reworded); [Nit] heading match scoped to "## Authority granted" (fixed). Attested relay-drive turn did not run (codex turn exited after SessionStart); the consult is the review record. Round 2 not run.
+
+== 8 round-3 (independent review of cbc994da9 = FAIL, 1 Blocking + 1 Worth doing; PR #1765 comment 7355522710)
+launch_blockers("## Queue\n- x\n") -> non-empty (missing/renamed "## Authority granted" heading now refuses; was exit 0)
+launch_blockers("## Authority granted\n- Status: NOT YET GRANTED") -> non-empty; "...DECISION d: q PENDING" -> non-empty
+launch_blockers granted record (status GRANTED, decision answered, PENDING only in a later section) -> []
+build_queue replay: --decision saved as one argv `--decision=<value>` (a value starting with "-" now replays)
+suites on this head: test/gh436-merge-cleanup.py OK; test/gh280-jog-marathon-adapter.sh 270 pass, 0 fail
+
+== 9 round-4 (re-review of 6e7dcb0db = FAIL, 1 Blocking; PR #1765 comment 7359985772)
+decoy: "## Authority granted in a previous run" + real block renamed "## Current authority" with NOT YET GRANTED / PENDING -> launch_blockers non-empty (was [] -> rc 0)
+heading now matched exactly as the generated "## Authority granted (one grant, covers the whole run)"; build_queue.AUTHORITY first line asserted equal
+granted record (status granted, decisions answered, PENDING only in a later section) -> []
+
+== 10 round-5 (cap override by the operator; re-review of 6e7dcb0db: code PASS, attestation FAIL on one refusal-only edge; PR #1765 comment 7360418803)
+a later heading written "##<TAB>Queue" now ends the Authority section (re.match(r"##[ \t]", line)); granted record with a PENDING under it -> []
+decoy (heading "## Authority granted in a previous run" + renamed real block) still refuses; missing heading still refuses; granted record still passes
+suites unchanged by this one-line edit (gh436 OK, gh280 270/0 at the previous head)

@@ -1,0 +1,4 @@
+Ran 247 tests in 427.118s
+OK
+bash test/gh436-merge-cleanup.sh  190.62s user 168.56s system 83% cpu 7:07.86 total
+rc=0

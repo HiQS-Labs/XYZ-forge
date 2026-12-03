@@ -447,3 +447,7 @@ clone driver lock, so it was accepted open and is stated in the PR.
 ## Merge evidence
 
 - PR #1669 merged 2026-11-27 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1772 merged 2026-12-03 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
