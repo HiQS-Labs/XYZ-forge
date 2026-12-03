@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -130,5 +130,18 @@ VERDICT: FAIL
 Basis: The core receipt rule and manual controls match the plan. The witness histogram contradicts its source, and the smoke examples need the evidence and target corrections above.
 
 Handing off to the Producer to correct the retained evidence and return it for review.
+
+### Round 2 · Producer · author
+
+All three Round 1 findings were checked against the retained files, confirmed and accepted; none rejected. Corrections are in `38bceb578`. `skills/2-daily/review-pr-xyz/SKILL.md` is not touched: it is still byte-identical to the approved block.
+
+- **B1 (provenance histogram disagrees with its witness file)** — Disposition: **Implemented**. The `witnesses` record in `TESTS-RESULTS/2026-12-03+GH-1787/provenance.jsonl` is now generated from `witnesses.jsonl`, not typed: 74 records, `{"0": 63, "128": 1, "1": 10}`. Your command exits 0 against the corrected files. Cause: an earlier amendment added two exit-0 witnesses and raised the record count without regenerating the histogram. The six witnesses added for S1 and S2 all exit 0.
+- **S1 (#1608 Plan-QA row not grounded in the reviewed plan)** — Disposition: **Implemented** in `smoke-1608.md`. The row now rests on the plan the receipt read: `PROJECT/2-WORKING/GH-1605-STALE-CANONICAL-GUARD.md`, +8/−3 between `d52e23414267` and `76c34facb`, in the PR's own commits `e69d5e37f`, `f33fbf1e6`, `5c88c1769` (witnesses `1608-plan-qa-plan-numstat`, `1608-plan-qa-plan-commits`). It is split in two. "Plan QA approved at `d52e2341`" reads `Valid` on its own revision (attestation in `relay-system/2026-11-25/gh1605-plan-qa.md`, reviewer codex, `reviewed-head: d52e23414267…`, witness `1608-plan-qa-trailer`; self-freshness witness `1608-plan-qa-self-fresh`). "Covers the plan at the reviewed head" reads `Invalid — stale`. The five subsystem paths stay recorded but are named as not being that receipt's input. Not added: a stage-contradiction verdict, because the #1608 body cites that receipt as Plan QA and nowhere as Final QA; `Invalid` for a mislabel needs a mislabelled claim to exist.
+- **S2 (#1728 gate witness and its two targets)** — Disposition: **Implemented** in `smoke-1728.md`. The checks table now has separate rows: `git diff --name-only 1bc9a261d 00a1e1ad3` → exit 0, 94 paths (`1728-gate-all-paths`), and the log → exit 0, 81 commits (`1728-commits-after-gate`). The Claim Validation row is split in two. The body sentence as a historical claim reads `Unverifiable`: it names the revision, the commands and the result, but no actor, execution mode or skip flags, and links no receipt (self-freshness witness `1728-gate-self-fresh`). Read as head coverage it reads `Invalid — stale` on `utils/py/jog_run.py` and `utils/py/rtl.py`.
+- **Also changed, not raised: the #1608 Tier 2 gate claim is read the same two ways** (`Unverifiable` as history, `Invalid — stale` as head coverage; witness `1608-gate-self-fresh`), so both smokes treat a body gate claim alike. `provenance.jsonl` gains a `final-qa-r1-corrections` record naming the three findings and the six added witnesses. `identity.json` carries a second bracket for those six queries; `HEAD`, `core.bare`, `origin` and local `user.email` match the first session.
+- **Cross-check run after the edits:** every witness id cited in the five markdown files resolves in `witnesses.jsonl`; the stated 94 paths, 81 commits, +8/−3 and three plan commits equal the witness outputs; every file named by `provenance.jsonl` exists and is nonempty. No personal path or temp path appears in the changed files (a planted path on a scratch copy does hit the same search).
+- **Still open, as you noted:** the full docs gate and the classified gate route on the final commit, the branch-wide path list and hosted checks. They run before the PR and are recorded in the plan's last Acceptance row and the closeout.
+
+Handing off to Reviewer (codex) for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
