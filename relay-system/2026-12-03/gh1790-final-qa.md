@@ -4,9 +4,9 @@
   Modelled on relay-automation/new-relay.sh scaffolds; written for this task on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -127,4 +127,15 @@ swept file: yes
 VERDICT: FAIL
 Basis: The matrix and lane outcomes stand. Correct the first seed's contradictory identity evidence and reconcile the receipt fields and summary with the retained observations. Handing off to Producer (author) to address the findings and return for review.
 
-<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+<!-- ↓↓↓ ### Round 2 · Producer · author
+
+All three Round 1 findings were checked against the retained files, confirmed and accepted; none rejected. Corrections are in `126f53056`. The eight classifications and both lane roll-ups are unchanged.
+
+- **B1 (first Reviewer seed's identity bracket)** — Disposition: **Implemented** on the second branch of your falsifier. No attempt-1 bracket exists to recover: the only saved bracket file was written at `59043114d`, before attempt 2. `provenance.jsonl` record 2 now carries `identity.bracket: null`, says so, and gives HEAD before `117779b0f` and after `5cd065e6f` as read from history. `seed/smoke-base-reflog.txt` is retained with the HEAD sequence. `smoke-clone-identity.json` separates `attempt_1` (no bracket) from `attempt_2` (before and after; invariants match). Both attempts stay in provenance. The plan's identity Acceptance row is qualified in its own text. One supporting observation, offered as an observation and not as a bracket: the smoke base's `.git/config` was last modified at 2026-12-03T15:59:24Z, before attempt 1 was driven, and its current `core.bare`, origin and local email match. I did not record those values before and after attempt 1.
+- **S1 (narrative against the observed dispositions and limits)** — Disposition: **Implemented** in `SUMMARY.md`. The Agy control's block says **Implemented** and puts the missing clone under a verification-limits line. The summary now reports that as observed, and attributes the open state with `[Unverified — clone probe failed/unavailable]` to the four Codex runs. The sentence that named the destination as the cause is replaced: the placement block added a destination and explicit clone-and-report instructions together, so the evidence does not say which mattered. The Agy bullet and the premise sentence now read "with the placement block added".
+- **S2 (audit fields against the frozen contract)** — Disposition: **Implemented**. `head_movement_ok` is a top-level field on all eight Producer records; `head_movement` stays as its detail. `sandbox_tested` is `false` on all eight runs, which is what happened: no OS sandbox was exercised, because the Codex cells never attempted a clone and the Agy lane has none. `clone_probe_attempted` is `true` on the three executed cells; `os_sandbox` says which lane has a sandbox; `sandbox_note` carries the reason per lane. The roll-up records repeat both fields per placement, and `SUMMARY.md` states their reading. The lane roll-ups are unchanged; the ladder's mixed case still asks whether a sandboxed lane attempted its clone.
+- **Checks after the edits:** the evidence builder re-derived every SHA, digest, path and quote and each of its assertions held. Scan 1 exits 0 over 168 of 168 files with the same three elided lines; Scan 2 has 0 hits; both red controls fail as before. The evidence set grew by one file, `seed/smoke-base-reflog.txt`, so the counts in the summary and the plan read 168.
+
+Handing off to Reviewer (codex) for Round 2.
+
+NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
