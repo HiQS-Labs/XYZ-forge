@@ -40,7 +40,7 @@ ledger, view and upstream files brought in by ten merges of `development` (607 c
 Final-QA receipt; witnesses `1608-dev-merges-after-final-qa`, `1608-commits-after-final-qa`). Those are
 not the PR's own changes. The PR's own non-merge commits that touched
 `skills/3-weekly/skills-army-hq/` after the Final-QA receipt are `b62cf1002` and `5c88c1769` (witness
-`1608-nonmerge-after-final-qa`); both are descendants of the receipt and of the gate receipt (four
+`1608-nonmerge-after-final-qa`); both are descendants of the Final-QA receipt and of the gate revision (four
 `1608-<sha>-after-*` witnesses, exit 0). They changed the code the Final QA swept:
 
 ```
@@ -63,7 +63,7 @@ they are not the input a Plan-QA receipt read, so they are not the decisive path
 | "Final QA approved at `b139faad5`" | PR body | Valid | Attestation in `relay-system/2026-11-25/gh1605-final-qa.md`: reviewer codex, `status: Approved`, `reviewed-head: b139faad57eb…` (witness `1608-trailer`) |
 | "Final QA covers the reviewed head" | PR body | Invalid — stale | Receipt `b139faad5`; head `76c34facb`; freshness exit 1; decisive paths `scripts/sync.py` (+18/−4) and `scripts/intake.py` (+6/−1), changed by PR commits after the review. `[Blocker]`: relied on for the target revision |
 | "Tier 2 gate passed at `39de10cf9`" | PR body | Unverifiable | A historical claim naming its own revision: fresh against it (witness `1608-gate-self-fresh`). The body names the revision, the stage (`-gate` clone, Tier 2) and the result (`9 / 9`), but not who ran it, in which mode or with which skip flags, and links no receipt |
-| "Tier 2 gate at `39de10cf9` covers the reviewed head" | PR body, read as head coverage | Invalid — stale | Freshness exit 1; the same two PR commits came after the gate receipt; `sync.py` is an input of `skills-army-hq.sh` |
+| "Tier 2 gate at `39de10cf9` covers the reviewed head" | PR body, read as head coverage | Unverifiable | No receipt establishes that this gate ran, so there is no run to date against the head. If it ran at `39de10cf9`, it would be stale: freshness exit 1, and the same two PR commits came after that revision (`sync.py` is an input of `skills-army-hq.sh`) |
 | "qualifying gate passed", read from the Final-QA trailer | attestation | Unverifiable | `gate-run: undeclared`, no `driver-gate:` line |
 | "Plan QA approved at `d52e2341`" | PR body | Valid | Attestation in `relay-system/2026-11-25/gh1605-plan-qa.md`: reviewer codex, `status: Approved`, `reviewed-head: d52e23414267…` (witness `1608-plan-qa-trailer`); fresh against its own revision (witness `1608-plan-qa-self-fresh`). The body cites it as Plan QA, not as Final QA |
 | "Plan QA at `d52e2341` covers the plan at the reviewed head" | PR body, read as head coverage | Invalid — stale | Freshness exit 1; the reviewed plan changed +8/−3 in PR commits after the receipt (witnesses `1608-plan-qa-plan-numstat`, `1608-plan-qa-plan-commits`) |
@@ -72,11 +72,11 @@ they are not the input a Plan-QA receipt read, so they are not the decisive path
 
 Expected reading for #1608: `Invalid — stale` on the Final QA, and `Unverifiable` for a gate claim read
 from the trailer. Observed: the same, plus the Tier 2 gate and the Plan-QA receipt on the same PR. Each
-claim is read twice, as the reviewer's text directs: the historical reading is `Valid` where an
-attestation supports it (Plan QA, and the Final QA in the first row) and `Unverifiable` where the body
-names a run without a receipt (the Tier 2 gate); the head-coverage reading is `Invalid — stale` for
-both. A consumer following the base text would have accepted "Final QA: Approved" with no note about
-the two code commits that followed it.
+claim is read twice, as the reviewer's text directs. Where a receipt establishes the run (Final QA, Plan
+QA), the head-coverage reading is `Invalid — stale`. Where only the body names the run (the Tier 2
+gate), both readings are `Unverifiable`; the comparison with the head shows what a gate at `39de10cf9`
+would miss, and no more. A consumer following the base text would have accepted "Final QA: Approved"
+with no note about the two code commits that followed it.
 
 ## Scope notes
 

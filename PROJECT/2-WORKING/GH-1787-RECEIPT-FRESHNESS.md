@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (Codex, round 4): receipt `reviewed-head 945f52664`, attested at `c323421c3`. Evidence rule implemented in `b1bb67cf5` as the plan's exact text. Verification recorded under `TESTS-RESULTS/2026-12-03+GH-1787/`: source-level red control (base `0/2`, new `2/2`), 74 read-only witnesses with two identity brackets, the #1588 red control, consumer smokes on #1608 and #1728, and `pdda.sh run` with zero errors. Final QA round 1 returned three findings on the evidence records; all three are corrected without a skill-text change. | Final Codex relay QA (round 2 of 3); `pdda.sh run` and the classified gate route on the final commit; ready PR. |
+| Plan QA Approved (Codex, round 4): receipt `reviewed-head 945f52664`, attested at `c323421c3`. Evidence rule implemented in `b1bb67cf5` as the plan's exact text. Verification recorded under `TESTS-RESULTS/2026-12-03+GH-1787/`: source-level red control (base `0/2`, new `2/2`), 74 read-only witnesses with two identity brackets, the #1588 red control, consumer smokes on #1608 and #1728, and `pdda.sh run` with zero errors. Final QA rounds 1 and 2 returned findings on the evidence records only (six in all); each is corrected without a skill-text or witness change. | Final Codex relay QA (round 3 of 3); `pdda.sh run` and the classified gate route on the final commit; ready PR. |
 
 ## Rating (2026-12-02, existing `rated` vocabulary)
 

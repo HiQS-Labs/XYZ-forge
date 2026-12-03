@@ -26,6 +26,12 @@
       "local_user_email": ""
     },
     "invariants_match": true,
-    "same_invariants_as_first_session": true
+    "cross_session": {
+      "first_session_head": "b1bb67cf54fa72119b9b4c133db558579b40fa53",
+      "second_session_head": "ad26bcfd4a185e2c0abfb92310b7be66c4ac031b",
+      "snapshots_equal": false,
+      "same_core_bare_origin_local_user_email": true,
+      "note": "HEAD is compared before and after within each session only. The two sessions ran at different commits."
+    }
   }
 }

@@ -18,8 +18,9 @@ The pin suite for this skill, `test/gh778-review-code-skill.sh`, is EXEMPT and r
 verification is a set of recorded manual checks. All Git facts come from read-only queries against
 historical objects in the task clone. No suite or gate ran in that clone besides the docs gate.
 `HEAD`, `core.bare`, `origin` and local `user.email` were compared before and after in each of two
-sessions and are identical (`identity.json`); the second session added the six witnesses that final
-QA round 1 showed were missing.
+sessions and are identical within each one (`identity.json`). The two sessions ran at different
+commits (`b1bb67cf5`, then `ad26bcfd4`); HEAD is not compared across them. The second session added
+the six witnesses that final QA round 1 showed were missing.
 
 | Check | File | Result |
 |---|---|---|
@@ -27,8 +28,8 @@ QA round 1 showed were missing.
 | Source-level red control, same probe on both texts | `source-control.txt` | base `0/2` (exit 1), new `2/2` (exit 0) |
 | Read-only witnesses | `witnesses.jsonl` (74 records) | all exit codes as expected |
 | Red control on one input, PR #1588 | `red-control-1588.md` | rows a–e as expected |
-| Consumer smoke, main path, PR #1608 | `smoke-1608.md` | Final QA `Invalid — stale` for the head; Plan QA `Valid` on its own revision and `Invalid — stale` for the head; both gate claims `Unverifiable` as history |
-| Consumer smoke, adjacent path, PR #1728 | `smoke-1728.md` | Final QA `Valid`; gate claim from the body `Unverifiable` as history and `Invalid — stale` for the head |
+| Consumer smoke, main path, PR #1608 | `smoke-1608.md` | Final QA and Plan QA `Invalid — stale` for the head (Plan QA `Valid` on its own revision); both gate claims `Unverifiable` |
+| Consumer smoke, adjacent path, PR #1728 | `smoke-1728.md` | Final QA `Valid`; the body's gate claim `Unverifiable` |
 | Docs gate `bash utils/pdda/pdda.sh run` | `pdda-run.log` | exit 0, no errors (85 pre-existing warnings) |
 
 ## What the checks show
@@ -41,8 +42,9 @@ QA round 1 showed were missing.
   `Unverifiable` rather than `Invalid`.
 - **Real merged PRs carry both shapes.** PR #1608's Final QA is stale on its own later code commits
   (`scripts/sync.py` +18/−4, `scripts/intake.py` +6/−1). PR #1728's Final QA covers its head (one
-  transcript change), while its body's gate claim does not cover the head (`utils/py/jog_run.py`,
-  `utils/py/rtl.py` changed after it).
+  transcript change), while its body's gate claim cannot be established: no receipt shows that gate
+  ran, and a gate at that revision would be stale (`utils/py/jog_run.py`, `utils/py/rtl.py` changed
+  after it).
 - **Failure shapes are distinct.** A missing object exits 128 with `fatal: Not a valid commit name`; a
   resolvable non-ancestor exits 1 with no output. Both read `Unverifiable` with different reasons.
 - **A red-on-base receipt keeps its own target.** With the receipt SHA equal to the intended base, the
@@ -50,17 +52,22 @@ QA round 1 showed were missing.
 - **A Plan-QA receipt is dated against the plan it read.** PR #1608's Plan QA is `Valid` on its own
   revision and `Invalid — stale` for the head because the reviewed plan changed +8/−3 afterwards
   (`smoke-1608.md`); subsystem paths changed too, but they are not that receipt's input.
-- **A body sentence that names a run is not a receipt.** Both PRs' gate claims read `Unverifiable` as
-  history (no actor, mode or skip flags) and `Invalid — stale` as head coverage.
+- **A body sentence that names a run is not a receipt.** Both PRs' gate claims read `Unverifiable`:
+  as history, because no actor, mode or skip flags are named; as head coverage, because no receipt
+  shows a run to date. The comparison with the head is still recorded, since it shows what a gate at
+  the named revision would miss. `Invalid — stale` needs a receipt that shows the run was real.
 
-## Corrections after final QA round 1
+## Corrections after final QA rounds 1 and 2
 
-The reviewer found three errors in these records, all confirmed against the files and corrected; the
-skill text did not change. The witness rollup said 55 exit-0 records against 57 in the file (it is now
-generated from `witnesses.jsonl`). The #1608 Plan-QA row was grounded on subsystem paths instead of the
-reviewed plan. A #1728 table row paired a `git diff` command with a `git log` output, and one Claim
-Validation row folded a historical gate claim together with head coverage. Both smokes now read each
-gate claim twice, as the skill text directs.
+The reviewer found three errors in these records in round 1 and three in round 2, all confirmed against
+the files and corrected; the skill text and the 74 witnesses did not change. Round 1: the witness
+rollup said 55 exit-0 records against 57 in the file (it is now generated from `witnesses.jsonl`); the
+#1608 Plan-QA row was grounded on subsystem paths instead of the reviewed plan; a #1728 table row
+paired a `git diff` command with a `git log` output, and one row folded a historical gate claim
+together with head coverage. Round 2: the two body-only gate claims read `Invalid — stale` for the
+head without evidence the gate ran; the source-control record named an ASCII-hyphen marker while the
+probe counts the em dash (the exact command and its replay from committed objects are now retained);
+`identity.json` said the second session matched the first without saying that HEAD differed.
 
 ## Limitations
 
@@ -80,8 +87,8 @@ gate claim twice, as the skill text directs.
 | `provenance.jsonl` | one record per check (`gh1787-verification@1`) |
 | `witnesses.jsonl` | every read-only Git query with argv, exit code and output |
 | `witness-prs.md` | expected readings for #1608, #1613, #1679 and #1728, and the base-merge falsifier |
-| `identity.json` | identity bracket before and after the witnesses |
-| `source-control.txt` | the two-text source-level probe |
+| `identity.json` | identity brackets before and after each of the two witness sessions |
+| `source-control.txt` | the two-text source-level probe: its command, output and marker spelling |
 | `red-control-1588.md` | base text and new text on one attestation trailer |
 | `smoke-1608.md` | consumer smoke, main path |
 | `smoke-1728.md` | consumer smoke, adjacent path |

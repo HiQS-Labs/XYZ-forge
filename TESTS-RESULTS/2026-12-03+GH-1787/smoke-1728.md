@@ -30,7 +30,7 @@ claims that are not. Manual walk-through by the executing agent, not a model-dri
 The one path after the Final-QA receipt is the Final-QA transcript itself,
 `relay-system/2026-11-30/gh1671-final3.codex.md` (+40/−1), which the default exclusion covers.
 
-After the gate receipt the PR's own commits `8c72c6956` ("Address lock contention and governance review
+After the gate revision the PR's own commits `8c72c6956` ("Address lock contention and governance review
 findings") and `4e386d6b2` ("Verify distinct Jog lock refusal exits") changed code (witnesses
 `1728-nonmerge-commits-in-pr`, `1728-code-paths-after-gate`, `1728-gate-vs-head-pr-own`):
 
@@ -39,7 +39,7 @@ findings") and `4e386d6b2` ("Verify distinct Jog lock refusal exits") changed co
 4       5       utils/py/rtl.py
 ```
 
-(witness `1728-numstat-code-after-gate`). Both commits are descendants of the gate receipt, and both
+(witness `1728-numstat-code-after-gate`). Both commits are descendants of the gate revision, and both
 are ancestors of the Final-QA reviewed head `c83a1052d` (four `1728-<sha>-*` witnesses, exit 0).
 
 The 94 paths between the gate revision and the merged head are mostly upstream: `development` was
@@ -52,15 +52,17 @@ merged in after the gate, 81 commits in all (witness `1728-commits-after-gate`).
 | "Final QA covers the reviewed head" | PR body, attestation | Valid | Receipt `c83a1052d`; head `00a1e1ad3`; ancestor exit 0; freshness exit 0; the one transcript change is listed above; the receipt names revision, stage, reviewer and result |
 | "qualifying gate passed", read from the Final-QA trailer | attestation | Unverifiable | `gate-run: undeclared`, no `driver-gate:` line |
 | "Exact published head `1bc9a261d` passed `ci-local.sh --fast` and the full macOS pre-push gate" | PR body | Unverifiable | A historical claim naming its own revision: fresh against it (witness `1728-gate-self-fresh`). The body names the revision, the commands and the result, but not who ran them, in which mode or with which skip flags, and links no receipt |
-| "that gate covers the merged head `00a1e1ad3`" | PR body, read as head coverage | Invalid — stale | Freshness exit 1; PR commits after the gate changed `utils/py/jog_run.py` (+3/−3) and `utils/py/rtl.py` (+4/−5), and `development` was merged in (81 commits). A later gate at the final head is not established by the PR body; it goes under Unknowns |
+| "that gate covers the merged head `00a1e1ad3`" | PR body, read as head coverage | Unverifiable | No receipt establishes that this gate ran, so there is no run to date against the head. If it ran at `1bc9a261d`, it would be stale: freshness exit 1; PR commits after that revision changed `utils/py/jog_run.py` (+3/−3) and `utils/py/rtl.py` (+4/−5), and `development` was merged in (81 commits). A later gate at the final head is not established by the PR body; it goes under Unknowns |
 
 ## Result
 
 Expected: the Final-QA attestation reads `Valid`, with the one transcript change listed, and a gate
-claim from its trailer alone reads `Unverifiable`. Observed: the same. The body's own gate claim is
-read twice, as the text directs: `Unverifiable` as a historical claim (no actor, mode or skip flags,
-no receipt linked) and `Invalid — stale` as head coverage. One PR carries a fresh Final QA and an
-unusable gate claim at once.
+claim from its trailer alone reads `Unverifiable`. Observed: the same. The body's own gate claim also
+reads `Unverifiable`, both as a historical claim (no actor, mode or skip flags, no receipt linked) and
+as head coverage (no receipt shows a run to date). The comparison with the head is kept because it
+shows what a gate at `1bc9a261d` would miss; it does not by itself make the claim `Invalid — stale`,
+which needs a receipt showing the run was real. One PR carries a fresh Final QA and a gate claim it
+cannot establish at once.
 
 ## Scope note
 
