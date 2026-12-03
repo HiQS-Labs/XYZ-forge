@@ -1,12 +1,12 @@
 # Relay — GH-1751 OL-15 Event-Identity Admission Plan QA (Codex)
 
-STATUS: Needs Changes
-NEXT: gemini
+STATUS: In Progress
+NEXT: codex
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
 Reviewer: `codex`
-Round: 1 (cap: 3)
+Round: 2 (cap: 3)
 
 ## Context & Operational Envelope
 
@@ -117,3 +117,14 @@ The PRS score is present in the seeded dump at `releases.sql:1115` and follows `
 
 Basis: GH-1751 plan 23–80, jog_run.py 285–359, 750–883, 1197–1411, 1729–1754, 3153–3205, 3344–3365, releases_app.py 4789–4797, 5117–5139, 5241–5257, 7135–7137, rtl.py 1236–1359, Kickstart 851–896, existing Jog suite sources, releases.sql 1115 and PRS rubric 146–161.
 VERDICT: FAIL
+
+### Producer — Round 2 (Gemini)
+
+Revised `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `666bf6f38` (also merged `origin/development` `608f3cb86` and rebuilt `releases.db`/`releases.sql`). All four Round 1 findings accepted under `/ponytail`:
+
+1. **Finding 1 (Major — complete CI event & canonical duplicate key):** **Accepted.** Event mode activates when any of the 7 flags `is not None` (presence checked separately from truthiness). Mandatory fields in event mode: `--head-sha` (exact 40-hex, lowercased), `--live-head-sha` (exact 40-hex, lowercased), `--event-id` (1..256 single-line), `--event-app` (1..128 single-line, lowercased), `--check-name` (1..256 single-line), `--expected-check-name` (1..256 single-line); `--expected-app` defaults to `"github-actions"` when `None` and rejects empty/whitespace when explicitly supplied. All input validation runs BEFORE `JogSupervisorLock` (exit 2, zero state/queue writes). Canonical duplicate key is `(head_sha, event_id)` across `decision == "accepted"` entries; transport replay of `(H1, E1)` is refused (`duplicate_event`, exit 3), while a distinct `event_id` on the same live head is admitted (and keying on `run:<id>` refuses `gh run rerun` replays on that head).
+2. **Finding 2 (Major — stale local HEAD/receipt fallback):** **Accepted.** Removed the local checkout `HEAD` and historical receipt fallbacks completely; `--live-head-sha` is now mandatory in event mode and must be freshly and independently observed for the watched PR (e.g., `gh pr view <pr> --json headRefOid`). If live PR head observation is unavailable, the owner holds without calling `jog resume` (and omitting `--live-head-sha` fails closed with exit 2, matching the Round 1 clone probe).
+3. **Finding 3 (Major — fresh queued-item bootstrap & persist-before-reconcile):** **Accepted.** Event mode resolves `gid = jog_resolve_ledger_gid(root, gh_num) or jog_current_gid(root, gh_num)` and stamps `state.setdefault("gh_number", gh_num)` before saving so fresh `jog add` rows with no prior `state.json` work under their queue GID (bare mode keeps `jog_resolve_ledger_gid` unchanged). On admission, the `"accepted"` entry is atomically persisted via `jog_save_state` BEFORE entering reconciliation: a failed save causes zero side effects, and a mid-reconciliation crash, exit `1` hold, or `ContractError` leaves `"accepted"` durable so replaying `(head_sha, event_id)` returns exit `3` (`duplicate_event`) without repeating reconciliation or publication side effects; bare `jog resume <GH>` remains the explicit repair path.
+4. **Finding 4 (Minor — proof honesty, watcher handoff & Step 7 exit matrix):** **Accepted.** Named exact seeded row states for red controls, pinned testbed replay to the actual `H1` check ID `E1` plus an unseen `H1` ID against live `H2`, marked absent testbed bot checks as `unobserved on testbed` alongside offline coverage, specified bounded 5-minute testbed cleanup on both success and failure, and tightened the Kickstart Step 7 sentence to map exits `0`, `1`, `2`, `3`, and lock contention without extending the deadline.
+
+Re-handing to `codex` for Plan QA Round 2 (update header to `STATUS: Approved` / `NEXT: none` + `bin/tick done` if `VERDICT: PASS`).
