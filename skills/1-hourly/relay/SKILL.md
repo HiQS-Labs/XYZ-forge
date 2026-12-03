@@ -32,7 +32,46 @@ Producer (build + request)  →  Reviewer (review + propose + verdict)
         └──────  Producer (decide + implement)  ←──┘
 ```
 
-One round = a Producer turn + a Reviewer turn. The relay ends when the Reviewer's verdict is **Approved**, or escalates to the human at the max round if it is still not Approved.
+One round = a Producer turn + a Reviewer turn. The relay ends when the Reviewer's verdict is **Approved**, or escalates to the human at the max round if it is still not Approved, subject to the final verification allowance below.
+
+## Final verification allowance
+
+For a host-supervised relay with a **three-review-round budget**, the host may automatically
+allow **one fourth, restricted verification review**, unless the operator explicitly forbids it.
+A review round includes a Producer turn and a completed substantive Reviewer verdict; driver
+`--round-cap` counts individual turns and is not this budget. Other budgets and factory
+consult policies keep their own rules; do not stack this allowance with their extensions.
+
+1. After the third completed full review requests changes, keep `STATUS: Open` and hand back
+   to the Producer for the host's eligibility decision. The Producer may address those findings
+   within the authorized task. Missing/empty reviews, stalls, quota errors, timeouts, containment
+   failures and explicit human/safety escalations are failures, not eligibility for an extra review.
+2. Before dispatch, the host appends a **Final verification allowance** packet to the **same thread**:
+   `Allowance: consumed (1/1)`, `Original budget: 3 full reviews`, third-review block reference,
+   every outstanding finding (including earlier unresolved findings), each disposition with fix and
+   evidence references, and `Candidate: <exact commit SHA or immutable artifact digest>`.
+   Freeze that candidate and finding list for review. Missing evidence or an unverified disposition
+   stays unresolved; a Producer's claim alone never closes a finding.
+3. The fourth Reviewer checks only whether those findings were correctly addressed and whether
+   their fixes caused regressions. Inspect surrounding code as needed to verify those changes;
+   do not start a fresh general audit, raise unrelated improvements, or reopen an accepted
+   disposition without materially new evidence. A serious newly noticed defect still blocks
+   approval and must be reported with the normal concrete evidence requirements.
+4. This packet overrides ordinary full-file sweep instructions and max-round escalation **only
+   for this fourth review**. Declare `swept file: no` and explain the restricted scope. Preserve
+   verdict, Basis, citations, prior-finding continuity, containment and exact-revision approval
+   requirements. Approve only when all outstanding findings have evidence-backed closure and no
+   blocking fix-induced regression or serious newly noticed defect remains.
+5. The fourth review ends with **Approved** or an unresolved/parked handback. On nonapproval,
+   set `STATUS: Escalated` (driven block: `VERDICT: FAIL` or `PARKED`, with Basis) and stop.
+   A failed dispatch also stops; it does not replenish the allowance. No fifth review, additional
+   repair/review cycle, consult fallback, raised turn cap, or new thread/token/invocation may reset
+   or extend this budget. Record the consumed allowance in the handoff; further work needs the
+   operator's authorization. Source changes after the frozen candidate invalidate its approval.
+
+This is a host/reviewer protocol, not a mechanical classifier of review scope. For headless
+execution use relay-xyz's single-review recipe; ordinary driver convergence extensions do not
+implement this allowance. The existing factory four-round/consult policy is unchanged.
 
 ## File location
 
@@ -64,7 +103,7 @@ If the user asks to take a turn but the file doesn't exist yet, you're in this m
    - **Producer:** build or update the artifact, then write your block. On later rounds, decide every Reviewer proposal *with the operator* — implement, modify, or decline — and log each disposition before adding new work.
    - **Reviewer:** review against the Definition of Done. **Do not edit the artifact** — it isn't yours to change. Write each issue as a graded finding, attaching a concrete suggested fix wherever you can (so the Producer can apply it in one step). Set a verdict.
 4. **Append your block** at the bottom, directly above the marker line. Never edit earlier turns.
-5. **Update the header:** flip `NEXT`; bump `ROUND` when a Producer opens a new cycle; set `STATUS` (`Approved` ends the relay; `Escalated` if the max `ROUND` ends without `Approved`).
+5. **Update the header:** flip `NEXT`; bump `ROUND` when a Producer opens a new cycle; set `STATUS` (`Approved` ends the relay; `Escalated` if the max `ROUND` ends without `Approved`, except the eligible third-review handback under Final verification allowance).
 6. **Commit your turn:** `relay(<slug>): <role> r<N>`, then fill the hash into your block's `Commit:` line. This is what lets the operator `git diff` exactly which proposals the Producer implemented — the safety net behind every applied change. A **Reviewer turn never changes the artifact**: if the relay log is gitignored (the common case) it writes `Commit: none (comments only)`; if the log is *tracked*, the Reviewer still commits the log (rule 9 — no uncommitted state across a handoff) and records that hash. The Producer's turn carries the actual artifact diff — or `Commit: none (comments only)` if it too touched no tracked files.
 7. **Report to the human** using the format in **Reporting to the human** below — TLDR first, sorted findings last, then the hand-off. The human nudges; they never paste.
 
@@ -187,7 +226,7 @@ A single Claude Code session can drive both roles — it takes the Producer turn
    ```
 3. Assert non-empty output (see gotchas below), then append the result directly above the `<!-- ↓↓↓ NEXT TURN -->` marker.
 4. Update `NEXT` and `STATUS` in the header.
-5. Loop until `STATUS: Approved` or max round.
+5. Loop until `STATUS: Approved` or max round; apply the Final verification allowance only for an eligible three-review budget, never by resetting the loop.
 
 The embedded **▶ TAKE YOUR TURN** block in the relay file is the Reviewer's full instruction set — pass the file verbatim and the tool knows what to do without extra scaffolding.
 
@@ -263,13 +302,15 @@ The operator just said "take your turn on this file." Everything you need is **i
 - Started: <YYYY-MM-DD>
 
 ## Ground rules
+
+For a host-supervised three-review budget, apply the canonical Final verification allowance in the relay skill. An appended same-thread allowance packet overrides ordinary review scope only for review four; unresolved review four escalates and stops.
 1. This file is the single source of truth. If it isn't written here, assume the other agent doesn't know it. The two agents may be different tools (e.g. Claude and Codex) and never share memory.
 2. Read the whole file. Take a turn only if `NEXT` names your role — otherwise reply "not my turn" and stop.
 3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Then update `NEXT`, `STATUS`, `ROUND` at the top. (Only exception: right after committing, fill the hash into your own just-written turn's `Commit:` line.)
 4. Stay tight. Requests and findings are bullets, not essays.
 5. **The Reviewer never edits the artifact.** It proposes graded findings, each with a concrete suggested fix where possible. The Producer (the original author), with the operator, decides each proposal and implements the approved ones — logging a disposition (Implemented / Modified / Declined + reason) for every one.
 6. Grade every finding:  `[Blocker]` must fix to ship · `[Should]` strong recommendation · `[Nit]` optional · `[Pass]` checked and sound (records what was verified, not assumed). Answer the Producer's "Re-review this" questions in an `Answers:` block.
-7. The Reviewer posts a Verdict every turn. The relay ends on **Approved** — so to get proposals actioned in-thread the Reviewer sets `Changes requested`, not `Approved`; a newly raised `[Nit]` left on an `Approved` verdict is the author's discretion, handled out-of-band. If the max `ROUND` ends without `Approved`, set `STATUS: Escalated` and hand back to the human.
+7. The Reviewer posts a Verdict every turn. The relay ends on **Approved** — so to get proposals actioned in-thread the Reviewer sets `Changes requested`, not `Approved`; a newly raised `[Nit]` left on an `Approved` verdict is the author's discretion, handled out-of-band. If the max `ROUND` ends without `Approved`, set `STATUS: Escalated` and hand back to the human, except when the Final verification allowance applies: the third review hands back Open to the host; a consumed fourth review stops without another cycle.
 8. End your turn by committing it (manual and hands-free relays; a driven turn does not run git): `relay(<slug>): <role> r<N>`, then fill the hash into your `Commit:` line — so the other agent can `git diff` exactly what changed. If your turn touched no tracked files (comments-only, or this log is gitignored), write `Commit: none (comments only)`.
 9. **One window at a time, clean tree at every handoff (manual and hands-free relays).** Both agents share one working tree; the `NEXT` pointer is honor-system, not a lock. Never start a turn while the other window may still be editing, and never flip `NEXT` with uncommitted changes left in the tree — commit or stash first, so the next agent never inherits half-finished state.
 10. **Evidence contract — state your proof every turn.** The Producer logs a one-line `Verification:` (what it ran / skipped / couldn't run); the Reviewer logs a verdict `Basis:` — `behaviorally proven` (ran/observed) or `textual only` (read, not run) — and classes any prior fix `textually fixed` vs `behaviorally proven`. An `Approved` can't silently mean "looked fine on read": if correctness rides on runtime behavior and nothing ran, `textual only` is the strongest honest verdict. Scales to the artifact — a pure doc answers `N/A — non-executable artifact`.

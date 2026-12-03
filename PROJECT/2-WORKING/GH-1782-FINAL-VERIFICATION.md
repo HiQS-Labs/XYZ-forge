@@ -16,7 +16,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Intake and instruction-path recon | Codex plan QA before edits |
+| Codex plan QA Approved; protocol consumers updated | Record controls and smoke, then final Codex QA |
 
 ## Quad Concepts
 
@@ -108,3 +108,10 @@ No helper created yet. Primary remains untouched.
 ## Lessons Learned (For Future Agents)
 
 Pending observed verification; no effectiveness claim from a single workflow walkthrough.
+
+## Plan QA and execution
+
+Codex plan relay Approved (driver exit 0), `relay-system/2026-12-02/gh1782-plan.codex.md`.
+No findings; independent paraphrase and source-backed assessment retained.
+Task admitted via owned roadmap row before implementation; manual attempt booked in maintained primary.
+No runtime policy change: existing review-once handles one dispatch; scope remains a host instruction.
