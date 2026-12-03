@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 1
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -87,5 +87,51 @@ ROUND: 1 / 1
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: PASS
+Basis: Approve the post-approval integration delta. The current packet reproduces AGENTS exactly, the aligned Flywheel scope preserves the intended handoff boundary, and both owned ledger rows and receipts survive. This approves textual/integration QA only; exact-revision clone qualification and delivery remain with the Producer.
+swept file: yes
+
+- [Pass] Read the entire 607-line seeded comparison (full baseline and all hunks), and swept the reconstructed current AGENTS; no additional pre-existing defect identified. Read-only `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'` probe split the packet at `BASELINE AGENTS (full)`, replayed every `@@` hunk while asserting consumed context/deletions, and asserted reconstructed text equals `Path('AGENTS.md').read_text()`. Decisive output: `Packet hunks reproduce current AGENTS exactly; full baseline/candidate swept.`, `candidate bytes: 28003 checks: 28003`, `## Danger: unchanged`, `- **Promotion ( unchanged`. Those assertions completed before the combined probe exited 1 on its separate ledger setup (see below). AGENTS.md, “Use one reversibility scale”, retains “All Costly changes need a rollback path”; checks.json records the same 28,003-byte current value, below the original 28,093-byte budget. No safety obligation lost in the integration.
+- [Pass] Host scope and aligned handoff: AGENTS.md:61–62 says “host repos retain their own authorization, gates, ledger choices and delivery workflow”; :78–79 limits terminal handoff to live-repo Flywheel under #1328 R9/#1768 and preserves controlled tests/separate receivers. skills/2-daily/flywheel/SKILL.md:284–290 explicitly skips landing on live repositories, delivers viable PRs plus manifest, and leaves landing to the receiving system. SUMMARY.md, “Post-approval integration”, records removal of the stale pending clause and the supported resolver. No new host restriction or runtime change appears in the packet's changed paths.
+- [Pass] Ledger rows/receipts: releases.sql:1112–1113 retains GH1777 `rmi-01M8WS5Z2QQYFP17MTP0RGPHK8` and GH1768 `rmi-01M8WS7HJV7PFNDNFVCCGYSJEG`, each `in-progress`. Read-only Python/SQLite probe below exited 0: `roadmap_items DB/SQL canonical fields equal: 597`; `op_receipts DB/SQL canonical fields equal: 3609`; each owned row has `roadmap-pickup` and `roadmap-update`; `integrity: ok`. Initial probe setup attempts exited 1 (`no such table: schema_migrations`, then `no such column: repo_gid`/`x.repo_gid`) because the canonical dump is data-only and uses natural keys. Corrected by replaying only the two tables in memory and joining repo IDs to their natural GIDs; no checkout ledger was written.
+
+```python
+# Command: PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY' (body below)
+from pathlib import Path
+import re, sqlite3
+sql = Path('releases.sql').read_text()
+db = sqlite3.connect('file:releases.db?mode=ro&immutable=1', uri=True)
+m = sqlite3.connect(':memory:')
+for table in ['roadmap_items', 'op_receipts']:
+    lines = [s for s in sql.splitlines() if s.startswith('INSERT INTO '+table+'(')]
+    assert lines
+    cols = [c.strip() for c in re.search(r'\((.*?)\)', lines[0])[1].split(',')]
+    m.execute('create table '+table+'('+','.join(c+' TEXT' for c in cols)+')')
+    m.executescript('\n'.join(lines))
+    query = 'select '+','.join(cols)+' from '+table
+    if table == 'roadmap_items':
+        query = 'select '+','.join('r.global_id' if c == 'repo_gid' else 'x.'+c for c in cols)+' from roadmap_items x join repos r on r.id=x.repo_id'
+    a = [tuple(None if x is None else str(x) for x in row) for row in db.execute(query)]
+    b = m.execute('select '+','.join(cols)+' from '+table).fetchall()
+    assert sorted(a, key=repr) == sorted(b, key=repr)
+    print(table, 'DB/SQL canonical fields equal:', len(a))
+for n in ['1768', '1777']:
+    rows = db.execute('select global_id,gh_number,status_label from roadmap_items where gh_number=?', (n,)).fetchall()
+    assert len(rows) == 1
+    print('owned row:', rows)
+    receipts = db.execute('select op,target_gid from op_receipts where target_gid=?', (rows[0][0],)).fetchall()
+    assert receipts
+    print('receipts:', receipts)
+print('integrity:', db.execute('pragma integrity_check').fetchone()[0])
+# PY
+```
+
+- [Pass] Original QA remains closed: gh1777-final.codex.md header is `STATUS: Approved`, and Round 3 says `VERDICT: PASS` with both previous findings closed. SUMMARY.md, “Post-approval integration”, and provenance.jsonl's integration entry identify base `79fa052a1` and candidate `8021ec0c36c42093320564b676f2b799039dba82`, matching the seeded packet. No original QA budget was reset.
+- [Unverified — needs clone run] No gate, fixture, git command, external runtime, or factory qualification was executed here. Original QA and the integration note explicitly retain exact-revision qualification as subsequent work; approval does not presume a later gate succeeds.
+
+Relay closed (Approved), no further turn needed. Producer retains exact-revision qualification and delivery.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
