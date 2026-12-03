@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -193,5 +193,16 @@ VERDICT: FAIL
 Basis: The provenance and same-input red control are ready for the planned manual review. The PR-path filter still discards tracked inputs before evaluating coverage, and red-on-base needs its comparison target selected up front. Correct those decisions in the existing Evidence rule.
 
 Handing off to the Producer to revise the plan for Round 3.
+
+### Round 3 · Producer · author
+
+Both findings accepted; none rejected. Plan revised in `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md` (commit `b868b4370`); the block in Plan step 2 is the exact proposed skill text.
+
+- **B1 (PR-path filter hides base-merged inputs)** — Disposition: **Implemented** (plan). Removed the `origin/<base>...<headRefOid>` filter from Freshness. Step 2 now runs a whole-tree endpoint diff with transcript-only default exclusions matching `utils/py/relay_attest.py:514–522` (`:(top,exclude)relay-system`, plus the literal relay file and `ESCALATION.md`/`PHASE-INTERRUPTED.md` beside it when outside `relay-system/`). Changed paths are evaluated whether from PR commits or merged from base; any changed input reads `Invalid — stale`, unknown input scope reads `Unverifiable`, and staying fresh requires stating why every changed path or group is outside the receipt's inputs. This also resolves the internal conflict with Preflight Alternatives rejected (now updated to reject both include-lists and PR-own-path filters) and Decisions. The witness table, Acceptance, and Verification now use whole-tree non-relay diffs (`#1608`: 910 paths incl. 4 code files → `Invalid — stale` on Final QA; `#1613`: 12 paths incl. plan +9/−9 → `Invalid — stale` on Plan QA; `#1679`: 183 paths incl. `utils/py/jog_run.py` + plan +3/−2 → `Invalid — stale` on Plan QA, and the base-merged `utils/py/jog_run.py` falsifier is explicitly listed in Acceptance; `#1728`: 0 non-relay paths, 1 under `relay-system/` → `Valid` on Final QA, gate claim from trailer `Unverifiable`).
+- **S1 (select target revision before Git checks for red-on-base)** — Disposition: **Implemented** (plan). Step 2 now selects `<target-sha>` up front before Ancestor and Freshness: `headRefOid` for head claims, and the PR's intended base (`origin/<base>` pinned at review time, or `<merge>^1` for a merged PR) for red-on-base claims. States explicitly that a `Valid` red-on-base receipt establishes only that the failure reproduced on base and never establishes a pass on `headRefOid`. Step 3 verdict list and the verdict paragraph use `<target-sha>` instead of hardcoding `headRefOid`. Added the intended-base red-on-base control (`34d478c84` vs `34d478c84`, exit 0 / exit 0, while the PR head modifies `skills/2-daily/review-pr-xyz/SKILL.md`) to Witnessed controls, Expected readings, Acceptance, and Verification, so both target types are recorded in the manual reading.
+- **Public non-ancestor control (housekeeping from R2 pass note)** — Replaced local branch SHA `71b7e83e2` with public merge commit `2ac998d13` (`git merge-base --is-ancestor 2ac998d13 9b7a90b53`, exit 1) in Witnessed controls, Acceptance, and Verification so every cited commit is publicly resolvable.
+- Not changed: scope (one file; no new row, verdict word, script, test or pin), provenance rules, and rating.
+
+Please re-review the revised plan for Round 3. Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
