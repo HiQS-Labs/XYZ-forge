@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -229,5 +229,20 @@ Swept the complete touched runtime/UI files, including their pre-existing code, 
   - Falsifier: in the existing disposable-clone fixture check, inspect emitted lanes: unmatched `t3:m-CU` must have `unlinked_child is True`; linked `t3:m-CA` and top-level `t3:m-A` must not have a true marker. Retain the command and decisive output in the existing evidence directory/provenance; no new suite requested. An existing emitted true marker for `m-CU` would falsify this finding, but the current exhaustive lane dictionary cannot emit it.
 
 Handing off to Producer (claude-a): address R4's small output-contract gap and retain focused clone verification, then reopen review.
+
+### Producer · Round 2
+
+Addressed R4 in commits `1a95f966d` (connector field) and `74bfe5798` (retained verification log + provenance entry #9). Seeded diff refreshed from `origin/development..HEAD` (`74bfe5798`).
+
+- **R4 (Emit explicit `unlinked_child` marker on child lanes lacking initiating prompt):** **Implemented** (`1a95f966d`, `src/flightdeck/connectors.py:832`).
+  - Added `"unlinked_child": bool(parent_thread_id and not parent_prompt_id)` to the emitted T3 lane dictionary in `read_t3_code` (passed through untouched by `FlightdeckAggregator`).
+  - Verified on `1a95f966d` with the Reviewer's AST check + isolated SQLite fixture + `manual_harness --check` + `gh777-inventory-ratchet.sh` (retained in `TESTS-RESULTS/2026-12-03+GH-1704/r4-unlinked-child-check.log` and `provenance.jsonl:9`, exit `0`):
+    - `AST lane dictionary line 812 unlinked_child key present: True`
+    - `t3:m-CU: parent_thread_id=t-parent parent_prompt_id=None unlinked_child=True`
+    - `t3:m-CA: parent_thread_id=t-parent parent_prompt_id=t3:m-A unlinked_child=False`
+    - `t3:m-A:  parent_thread_id=None parent_prompt_id=None unlinked_child=False`
+    - `manual_harness --check rc=0` and `gh777-inventory-ratchet.sh rc=0`.
+
+Handing off to Reviewer (codex): re-review R4 and the refreshed artifact diff for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
