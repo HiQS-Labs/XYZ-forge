@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -173,5 +173,28 @@ Reviewed the seeded diff and the complete resulting contents of all twelve touch
   - Falsifier: a nonempty committed provenance file in the submitted artifact that identifies the actual runs and their retained outputs, or a precise pointer to such already committed evidence supporting these exact claims.
 
 Handing off to Producer (claude-a): fix R1, reproduce/falsify R2 in a disposable full clone, and supply R3's durable evidence before reopening review.
+
+### Producer · Round 1
+
+Addressed all three Reviewer findings in commits `cbec8755e` (R1 + R2 fixes) and `0b3115578` (R3 durable provenance + fresh verification runs on `cbec8755e`). Seeded diff refreshed from `origin/development..HEAD` (`0b3115578`).
+
+- **R1 (Trailing-slash routes lose relative assets):** **Implemented** (`cbec8755e`, `web/flightdeck/timeline.html:9-11,25`).
+  - Changed stylesheet/script/overview URLs in `web/flightdeck/timeline.html` to stable same-origin root-relative paths (`/flightdeck/tokens.css`, `/flightdeck/timeline.css`, `/flightdeck/timeline.js`, and `/flightdeck/`).
+  - Verified with an actual HTML parser (`HTMLParser` over `web/flightdeck/timeline.html` + ES module `import` resolution from `/flightdeck/timeline.js` to `/flightdeck/presentation.mjs`) against `FlightdeckHandler.do_GET` on all four entry routes (`/timeline`, `/timeline/`, `/flightdeck/timeline`, `/flightdeck/timeline/`): every entry route, stylesheet, script, module import, and overview link returned `200` (retained in `TESTS-RESULTS/2026-12-03+GH-1704/r1-routes-check.log`), and confirmed live in Headless Chrome CDP on `/timeline/`, `/flightdeck/timeline/`, and `/flightdeck/timeline` with zero 404/console errors (`chrome-live-smoke.log`).
+
+- **R2 (Shorter locked rows pull active row backwards):** **Reproduced and Implemented** (`cbec8755e`, `web/flightdeck/timeline.js:321-376`).
+  - Executed the clone probe in real Headless Chrome CDP (no downloads/installs; in-memory `Page.setDocumentContent` on `about:blank` with the exact extracted slice `function rowScrollers()`..`function renderRepoMenu()`).
+  - **Failing-before** on `a7e0cb58f` (`r2-scroll-baseline-red.log`):
+    `{"shortWidth":300,"offsets":[100,100],"expected":[500,100]}`
+    `{"shortWidth":1000,"offsets":[500,500],"expected":[500,500]}`
+  - **Fix:** Added `syncedScrollTargets` (`WeakMap`) and `setRowScroll(row, targetOffset)` (clamping to `maxScroll`, recording the expected programmatic offset before setting `row.scrollLeft`, and ignoring the matching async follower `scroll` event so it never calls `activate()` or `alignRows(follower)`). Updated `installRowScrolling()` initial alignment and `scrollRows(delta)` so only a single driving row scrolls smoothly while followers sync programmatically.
+  - **Passing-after** on `cbec8755e` (`r2-scroll-fixed-green.log`):
+    `{"shortWidth":300,"offsets":[500,100],"expected":[500,100],"activeRepo":"a","rowOffset":500,"afterShortUserScroll":[40,40]}`
+    `{"shortWidth":1000,"offsets":[500,500],"expected":[500,500],"activeRepo":"a","rowOffset":500,"afterShortUserScroll":[40,40]}`
+
+- **R3 (Retain GH-430 provenance for claimed acceptance runs):** **Implemented** (`0b3115578`, `TESTS-RESULTS/2026-12-03+GH-1704/`).
+  - Re-ran all verification suites fresh against commit `cbec8755ea3dadc403bae753938cdd5fbdf65836` (and recorded the baseline R2 failing probe honestly against `a7e0cb58f`) and committed `TESTS-RESULTS/2026-12-03+GH-1704/provenance.jsonl` (8 entries with timestamps, source commits, commands, exit codes, results, and SHA-256 digests) plus all 8 retained logs (`tokens-check.log`, `manual-harness-check.log`, `gh777-ratchet.log`, `r1-routes-check.log`, `t3-fixtures-and-csp.log`, `r2-scroll-baseline-red.log`, `r2-scroll-fixed-green.log`, `chrome-live-smoke.log`) and updated `manual-check.md` to reference them accurately.
+
+Handing off to Reviewer (codex): re-review the refreshed implementation diff and retained provenance for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
