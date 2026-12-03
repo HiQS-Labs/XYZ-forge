@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -90,5 +90,45 @@ ROUND: 1 / 3
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+Give each cited run a target revision, then check ancestry, changes to the receipt's inputs, and whether the receipt fields support the claim. Keep the existing Evidence row and verdict vocabulary, with staleness recorded as a reason for Invalid. A stale supporting receipt leaves the premise review running, while a stale Final-QA or qualifying-gate receipt relied on for the target blocks approval.
+
+**How the existing system works, per this document**
+
+Phase 0 pins the review to the PR head, and Phase 1 already asks the reviewer to rerun a suite or inspect its actual run. The relay attestation code checks ancestry and a whole-tree diff with narrow record exclusions. The attestation distinguishes a reviewer's declared gate from one run by the driver.
+
+**What it's not**
+
+The scope is one edit to the existing review skill. The plan leaves the attestation writer, six other claim types, and test and gate machinery alone, and makes no judgment on the safety of a later code change.
+
+- [Blocker] The retained provenance disagrees with its witness file. **Observed input:** `TESTS-RESULTS/2026-12-03+GH-1787/provenance.jsonl:3` declares 68 records but only 55 exits of 0. The witness file has 57 exits of 0, ten of 1, and one of 128. **Affected scope:** the witness bundle and its rollup, under Definition of Done (4). **Falsifier:** rerun the command below after regenerating the histogram from the retained file. It should report 68 records, equal histograms and exit 0. Keep the witness rows and correct the rollup.
+
+  ```bash
+  python3 -c 'import json; from pathlib import Path; from collections import Counter; d=Path("TESTS-RESULTS/2026-12-03+GH-1787"); w=[json.loads(l) for l in (d/"witnesses.jsonl").read_text().splitlines()]; p=json.loads((d/"provenance.jsonl").read_text().splitlines()[2]); c=dict(Counter(str(r["exit_code"]) for r in w)); print(len(w), c, p["exit_code_histogram"]); raise SystemExit(c!=p["exit_code_histogram"])'
+  ```
+
+  Exit 1. Output: `68 {'0': 57, '128': 1, '1': 10} {'0': 55, '128': 1, '1': 10}`.
+
+- [Should] Ground the #1608 Plan-QA row in the plan that was reviewed. **Observed input:** `TESTS-RESULTS/2026-12-03+GH-1787/smoke-1608.md:17,56` expands the historical approval into coverage of the plan and subsystem, then cites five subsystem paths from `witnesses.jsonl:60`. The skill at `skills/2-daily/review-pr-xyz/SKILL.md:130–133,143–149,159–162` distinguishes historical approval, current coverage and a stage mismatch. The #1608 Plan-QA transcript at `76c34facb` names `d52e23414267`; a read-only GitHub file fetch of `PROJECT/2-WORKING/GH-1605-STALE-CANONICAL-GUARD.md` succeeded at both SHAs and shows a substantive plan edit at line 136, changing the canonical checkout lookup from `shared.collection_repo(canonical)` to `shared.collection_repo(canonical_top)` with an accompanying guard. **Affected scope:** the optional Plan-QA row and its provenance entry in the main-path smoke. **Falsifier:** the historical approval reads Valid at `d52e23414267`, coverage of the head's changed plan reads Invalid — stale on that plan input, and using Plan QA as Final QA is a stage contradiction. Split and cite the claims accordingly, or remove the optional row and its rollup entry.
+
+- [Should] Correct the #1728 gate witness and separate its two targets. **Observed input:** `TESTS-RESULTS/2026-12-03+GH-1787/smoke-1728.md:26` pairs `git diff --name-only` with an 81-commit output. `witnesses.jsonl:34` records the named diff, exit 0 and 94 paths; `:39` records the log, exit 0 and 81 commits. The body quote at `smoke-1728.md:14` names the gate revision `1bc9a261d`, while `:49` folds that historical result together with coverage of `00a1e1ad3`. **Affected scope:** the adjacent smoke's optional pre-push gate example and `provenance.jsonl:6`. **Falsifier:** the diff row cites 94 paths and the log row cites 81 commits. Scoring coverage of `00a1e1ad3` against `1bc9a261d` still yields Invalid — stale on the changed Jog inputs, while scoring the historical pass at `1bc9a261d` depends on the original run evidence. Label the head-coverage claim separately.
+
+- [Pass] The seeded implementation matches the approved plan shape. After removing the fence indentation, `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md:95–139` and `skills/2-daily/review-pr-xyz/SKILL.md:123–167` match byte for byte. Comparing the full skill to the GitHub file at `34d478c84` gave +55/−2, confined to the Evidence row, Invalid qualifier, check block, early exit and reporting example (`:111,118–178,224`). The same two-marker count scoped to Phase 1 gave base 0/2 and candidate 2/2, matching `source-control.txt:1–2`. The final plan's scope resolves the exploratory exclusions and Producer-mode wording in [#1787](https://github.com/HiQS-Labs/XYZ-forge/issues/1787). The comparison uses the existing Evidence claim and the attestation semantics at `utils/py/relay_attest.py:319–349,484–529`.
+
+- [Pass] The core manual controls are discriminating. `TESTS-RESULTS/2026-12-03+GH-1787/red-control-1588.md:55–90` covers the a–e rows, including the manual-mode counterfactual and the separate intended-base target. `witnesses.jsonl:1–8,12–16,21–31,56,67–68` records the transcript-only green, stale head and smoke, missing-object exit 128, non-ancestor exit 1, and all four witness outcomes. For #1679 the log shows 183 whole-tree paths including `utils/py/jog_run.py` and 13 PR-own paths without it. The #1608 and #1728 Final-QA judgments and the trailer-only gate judgments match `smoke-1608.md:52–55` and `smoke-1728.md:47–48`. These are manual consumer readings.
+
+- [Pass] `releases.sql:1115` preserves 75/60/50/90. The two recurrence windows are proxies, and the moderate consequence, operator sequencing, neutral appeal and cheap one-skill change fit `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md:31–39` and `RELEASES-DB-FAQS.md:150–156`. The SQL comparison with `34d478c84` matched the non-task roadmap, work-event and operation-receipt rows by digest. The eight provenance references resolve to nonempty files, and `identity.json:2–14` brackets `b1bb67cf5`. The evidence scan returned zero personal-path, relay-scratch or credential-marker hits.
+
+- [Pass] Swept the complete skill (`skills/2-daily/review-pr-xyz/SKILL.md:1–255)); no additional pre-existing defect surfaced. The seeded `utils/py/relay_attest.py` matches the base bytes, and `test/gh306-registry-bidirectional.sh:60` retains the pin exemption. The graph indexes the primary checkout, so the seeded source governed the sweep. The local-only SHAs did not resolve through the GitHub connector, so the committed branch-wide path list and gate status remain for the Producer's final check. `pdda-run.log:275–276` records zero errors at the implementation revision. The final-revision PDDA and classified route remain unchecked in `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md:182`. No phase gate was requested for this turn.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The core receipt rule and manual controls match the plan. The witness histogram contradicts its source, and the smoke examples need the evidence and target corrections above.
+
+Handing off to the Producer to correct the retained evidence and return it for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
