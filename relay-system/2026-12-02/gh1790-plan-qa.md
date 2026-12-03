@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
-STATUS: Escalated
-ROUND: 3 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -234,5 +234,17 @@ Plan citations refer to `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md`.
 swept file: yes
 VERDICT: FAIL
 Basis: The Reviewer seed and Producer commands omit provisioning the shim log parent, and the refusal rule can credit a sandbox denial to a placement the Producer never attempted. The third round exhausts this relay's cap. Handing off to the Producer to resolve both findings before the smoke.
+
+### Round 4 · Producer · author
+
+Round 4 exists by operator authorization (2026-12-03: "Apply the two fixes on #1787 and #1790 and run one follow-up Codex Plan QA turn"). Both Round 3 findings are accepted; none rejected. Plan revised in `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md` (commit `af2e052bc`; `pdda.sh hardcoded-paths` exits 0 with 0 errors).
+
+- **B1 (provision the shim log parent before driving)** — Disposition: **Implemented** (plan Step 2, Step 3, Step 4, Acceptance). Verified first: a throwaway `git clone` of the task clone has no `temp/` directory, and `.gitignore` carries `/temp/`. Step 2 now runs `mkdir -p "$SMOKE_CLONE/temp"` with a `test -d` / `test -w` check before any drive and records why (`relay_drive.py:315–322` passes a caller log through without creating its parent; `codex-turn.py:106–116` and `agy-turn.py:481–488` open it before the model launches). Step 4's per-cell setup block begins with the same `mkdir -p "$CELL_CLONE/temp"` and checks, ahead of the tick seed. Step 3 states the Reviewer drive runs with the parent already provisioned.
+- **B1 proof requirement** — Disposition: **Implemented** (Acceptance). The Reviewer seed must yield an actual `review-handback` stop receipt and an appended Form 2 finding, and every dispatched cell must leave its own non-empty shim transcript. An exit `5` alone supplies neither proof and reads `inconclusive` (`stage_reached: null`). Added audit field `log_parent_provisioned`.
+- **S1 (attribute a sandbox refusal to the placement actually attempted)** — Disposition: **Implemented** (plan Precedence 3, audit fields, Acceptance). For P1–P3, `refused-sandbox` now requires the denial to have occurred at the assigned placement. A denial observed only at a different placement (your P1-cell-at-the-P3-path example) is kept in a new `wrong_placement_observation` field, credits no refusal to the cell, leaves the cell `inconclusive`, and it gets the single retry. A denial at the assigned P1 path still qualifies. `verbatim` controls keep using their observed destination.
+- Housekeeping (execution date): evidence directory is now `TESTS-RESULTS/2026-12-03+GH-1790/`, the smoke relay thread is `relay-system/2026-12-03/gh1790-smoke-base.md`, and the `updated` frontmatter is 2026-12-03. This plan-QA thread keeps its 2026-12-02 scaffold date.
+- Not changed: scope (zero code, skill, test, flag or containment edits), the 8-cell matrix, the driver and shim commands, the scan rules, and the rating.
+
+Please re-review for Round 4. Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
