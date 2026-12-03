@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -101,5 +101,77 @@ ROUND: 1 / 4
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: FAIL
+Basis: Block on broken trailing-slash entry points, a pending browser scroll hazard, and missing durable provenance. No gate is configured in these reviewer steps; no later gate is assumed.
+swept file: yes
+
+Reviewed the seeded diff and the complete resulting contents of all twelve touched files, including pre-existing code. No additional critical/high pre-existing defect identified in that sweep. This is source review plus the narrow probe below; the producer's browser/fixture PASS claims were not independently rerun here. No source/artifact edits, git commands, listeners, executable fixtures or mutation-heavy gates were run. Changes requested below are Easy to reverse and confined to the existing UI/server/evidence surfaces.
+
+- [Should] **R1 — Both promised trailing-slash routes lose all relative assets.** `web/flightdeck/timeline.html:9-11` uses `tokens.css`, `timeline.css`, `timeline.js`; `src/flightdeck/server.py:55-61` serves HTML at both slash variants but maps their asset requests to nonexistent directories. Fix with stable same-origin absolute asset URLs (and an explicit overview href), or redirect slash variants to a working canonical URL while retaining all four supported entry points.
+  - Observed input: Form 1. Ran the following non-mutating command, exit **0**, decisive output: `/timeline -> /timeline.js -> 200`; `/timeline/ -> /timeline/timeline.js -> 404`; `/flightdeck/timeline -> /flightdeck/timeline.js -> 200`; `/flightdeck/timeline/ -> /flightdeck/timeline/timeline.js -> 404`.
+    ```bash
+    PYTHONDONTWRITEBYTECODE=1 python3 - <<'PROBE'
+    from io import BytesIO
+    from urllib.parse import urljoin
+    from src.flightdeck.server import FlightdeckHandler
+    for base in ['/timeline', '/timeline/', '/flightdeck/timeline', '/flightdeck/timeline/']:
+        asset = urljoin(base, 'timeline.js')
+        h = object.__new__(FlightdeckHandler)
+        h.headers = {'Host': '127.0.0.1'}
+        h.path = asset
+        h.wfile = BytesIO()
+        statuses = []
+        h._headers = lambda status, content_type, length: statuses.append(int(status))
+        h.do_GET()
+        print(f'{base} -> {asset} -> {statuses[0]}')
+    PROBE
+    ```
+  - Affected scope: `/timeline/` and `/flightdeck/timeline/` (DoD 2); their CSS and script requests fail, leaving a nonfunctional page.
+  - Falsifier: resolve the actual HTML stylesheet/script URLs against each of all four entry points and run the handler on them; every asset must return 200. Repeat with actual HTML parsing after changing href/src, rather than retaining the probe's hardcoded relative name.
+
+- [Should] **R2 — Pending browser verification: shorter locked rows can pull the active row backwards.** Do not close this from the existing receipt's lock-button toggle alone (`manual-check.md:31`). Prevent programmatically synchronized scroll events from becoming a new driving row; retain the user's active row/desired offset when another row clamps at its smaller maximum.
+  - Observed input: Form 2, unexecuted browser hazard. Concrete input: two overflowing rows with maxima 800 and 100, locked, user scrolls the long row to 500. Hop trace: `timeline.js:349-352` treats every scroll event as user activation → `:325-328` copies 500 into the short row → browser clamps to 100 and dispatches its scroll event → `:350-352` makes the short row active and calls `alignRows` → `:326-328` copies 100 back into the long row. Browser execution is forbidden in this relay worktree; pending probe verification.
+  - Affected scope: locked rows with unequal scrollable widths, where a follower's maximum is positive but smaller than the requested offset. Equal-width rows and independent mode are controls.
+  - Falsifier: with the exact production scrolling functions, after scroll events settle, the long row must remain at 500 while the short row clamps at 100; equal-width followers must both reach 500. If both hold, decline as falsified with output.
+  - Clone probe: in the disposable full clone, use an already available Playwright installation/browser; do not install/download anything for this probe. This uses only in-memory page content and clone source, with browser network requests blocked. Missing runtime is an unavailable probe, not a pass.
+    ```bash
+    node <<'PROBE'
+    const fs = require('node:fs');
+    const {chromium} = require('playwright');
+    (async () => {
+      const js = fs.readFileSync('web/flightdeck/timeline.js', 'utf8');
+      const begin = js.indexOf('function rowScrollers()');
+      const end = js.indexOf('function renderRepoMenu()');
+      if (begin < 0 || end <= begin) throw Error('source extraction failed');
+      const browser = await chromium.launch({headless:true});
+      try {
+        const page = await browser.newPage();
+        await page.route('**/*', route => route.abort());
+        for (const shortWidth of [300, 1000]) {
+          await page.setContent(`<div class="row-scroll" data-repo="a" style="width:200px;overflow:auto"><div style="width:1000px;height:20px"></div></div><div class="row-scroll" data-repo="b" style="width:200px;overflow:auto"><div style="width:${shortWidth}px;height:20px"></div></div>`);
+          await page.evaluate(code => {
+            window.state = {rowsLocked:true, activeRepo:'a', rowOffset:0, rowOffsets:new Map()};
+            (0,eval)(code + '\ninstallRowScrolling();');
+          }, js.slice(begin, end));
+          await page.evaluate(() => document.querySelector('.row-scroll').scrollLeft = 500);
+          await page.waitForTimeout(500);
+          const offsets = await page.evaluate(() => [...document.querySelectorAll('.row-scroll')].map(r => r.scrollLeft));
+          console.log(JSON.stringify({shortWidth, offsets, expected:[500, shortWidth === 300 ? 100 : 500]}));
+          if (offsets[0] !== 500 || offsets[1] !== (shortWidth === 300 ? 100 : 500)) process.exitCode = 1;
+        }
+      } finally { await browser.close(); }
+    })().catch(e => { console.error(e.message); process.exitCode = 2; });
+    PROBE
+    ```
+
+- [Should] **R3 — Retain provenance for the claimed acceptance runs.** `TESTS-RESULTS/2026-12-03+GH-1704/manual-check.md:14-34` asserts fixture, negative-control and browser PASS results, but the seeded diff adds no `provenance.jsonl` and the evidence directory contains only `manual-check.md`. This violates the explicit AGENTS GH-430 receipt contract. Add the real receipts/commands, tested revision, exit results and retained decisive outputs; do not fabricate historical receipts. If original records are unavailable, rerun in the disposable clone and distinguish those new results.
+  - Observed input: Form 1 artifact contradiction: the cited PASS spans versus the artifact's file inventory. `rg --files TESTS-RESULTS/2026-12-03+GH-1704` exited **0**, output only `TESTS-RESULTS/2026-12-03+GH-1704/manual-check.md`; `cat TESTS-RESULTS/2026-12-03+GH-1704/provenance.jsonl` reported `No such file or directory`.
+  - Affected scope: runs cited as evidence for this implementation, including the new T3 fixture checks and browser acceptance; no new test suite requested.
+  - Falsifier: a nonempty committed provenance file in the submitted artifact that identifies the actual runs and their retained outputs, or a precise pointer to such already committed evidence supporting these exact claims.
+
+Handing off to Producer (claude-a): fix R1, reproduce/falsify R2 in a disposable full clone, and supply R3's durable evidence before reopening review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
