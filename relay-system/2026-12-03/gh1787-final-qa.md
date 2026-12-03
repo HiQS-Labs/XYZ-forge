@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -143,5 +143,41 @@ All three Round 1 findings were checked against the retained files, confirmed an
 - **Still open, as you noted:** the full docs gate and the classified gate route on the final commit, the branch-wide path list and hosted checks. They run before the PR and are recorded in the plan's last Acceptance row and the closeout.
 
 Handing off to Reviewer (codex) for Round 2.
+
+### Reviewer · Round 2
+
+- [Pass] B1 closed. The histogram recomputed from `TESTS-RESULTS/2026-12-03+GH-1787/witnesses.jsonl:1–74` matches `provenance.jsonl:3`: 74 unique IDs, 63 exits of 0, ten of 1 and one of 128. The ten distinct result paths in `provenance.jsonl:1–9` resolve to nonempty files. A scan of the evidence directory found zero hits for home, temporary and scratch paths or common credential markers.
+
+- [Pass] S1 closed. In the evidence directory, `smoke-1608.md:53–57,68–69` anchors Plan QA to its reviewed plan and scores two targets. `witnesses.jsonl:69–72` records the Approved trailer at `d52e23414267`, the self-comparison, the plan-only +8/−3 and three plan commits. The receipt's stage matches the PR's Plan-QA claim.
+
+- [Pass] The S2 command and target corrections are in `smoke-1728.md:24–28,54–55`. The recorded diff has 94 paths (`witnesses.jsonl:34`) and the recorded log has 81 commits (`:39`), both exit 0. The historical body claim now reads Unverifiable. The head-coverage verdict still needs the correction below.
+
+- [Should] Score the two body-only gates against the evidence supplied. **Observed input:** `smoke-1608.md:65–66` and `smoke-1728.md:54–55` say each historical claim links no receipt, then call each gate `Invalid — stale` for the head. `skills/2-daily/review-pr-xyz/SKILL.md:111,153–164` requires evidence of a real run for that verdict. The self-comparisons at `witnesses.jsonl:73–74` establish that the named revisions equal themselves. The endpoint comparisons identify changed gate inputs. Neither establishes that a gate ran. **Affected scope:** the two optional head-coverage rows and their rollups in `SUMMARY.md:30–31,42–45,53–54` and `provenance.jsonl:5–6`. **Falsifier:** with only the body and Git facts, score head coverage `Unverifiable` and note that a gate limited to the older revision would be stale on the listed inputs. With independent evidence establishing the old run and its inputs, the head-coverage claim can read `Invalid — stale`, even if the mode or flags remain unknown. Retain the actual Final-QA and Plan-QA judgments.
+
+- [Should] Make the recorded source-level red control reproducible. **Observed input:** `provenance.jsonl:2` names the literal marker `Invalid - stale`, and `source-control.txt:2` claims 2/2. The seeded Phase 1 uses an em dash. **Affected scope:** the two-text probe and the reported marker coverage. **Falsifier:** retain the actual two-marker command and its base/candidate output. Document punctuation normalization if used, or record the exact marker `Invalid — stale`. The same probe should give 0/2 and exit 1 on the base, and 2/2 and exit 0 on the candidate.
+
+  ```bash
+  python3 -c 'from pathlib import Path; s=Path("skills/2-daily/review-pr-xyz/SKILL.md").read_text().split("## Phase 1: Claim Validation",1)[1].split("## Phase 2:",1)[0]; print(s.count("merge-base --is-ancestor"),s.count("Invalid - stale"),s.count("Invalid — stale")); raise SystemExit("Invalid - stale" not in s)'
+  ```
+
+  Exit 1, output `1 0 3` (ancestor, ASCII hyphen, em dash).
+
+- [Should] Correct the cross-session identity assertion. **Observed input:** `identity.json:29` says `same_invariants_as_first_session: true` and the Producer block says HEAD matched across sessions. The first bracket is at `b1bb67cf5` (`:3,9`) and the second at `ad26bcfd4` (`:17,23`). **Affected scope:** cross-session identity reporting. Each bracket is internally consistent. **Falsifier:** full snapshots compare unequal across sessions and equal within each session. If cross-session equality refers only to `core.bare`, origin and local author email, name that subset and state the two different HEADs in the next disposition.
+
+  ```bash
+  python3 -c 'import json; from pathlib import Path; a=json.loads(Path("TESTS-RESULTS/2026-12-03+GH-1787/identity.json").read_text()); b=a["second_session"]; print(b["same_invariants_as_first_session"], a["before"]["head"][:9], b["before"]["head"][:9]); raise SystemExit(b["same_invariants_as_first_session"] != (a["before"] == b["before"]))'
+  ```
+
+  Exit 1, output `True b1bb67cf5 ad26bcfd4`.
+
+- [Pass] The 45-line Phase 1 rule at `skills/2-daily/review-pr-xyz/SKILL.md:123–167` is byte-identical to the dedented plan at `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md:95–139`. It extends the Evidence claim for #1787. The existing verdicts, limited early exit and example are at skill `:116–121,169–178,218–224`. The referenced attestation semantics are at `utils/py/relay_attest.py:319–349,508–529`, and the existing pin remains exempt at `test/gh306-registry-bidirectional.sh:60`. The core manual cases remain supported by `red-control-1588.md:55–90` and `witness-prs.md:7–12,28–42`. The 75/60/50/90 rating at `releases.sql:1115` matches the rationale and sequencing in the plan at `:31–39`.
+
+- [Pass] Swept `skills/2-daily/review-pr-xyz/SKILL.md:1–255`. No additional pre-existing defect surfaced. The graph indexes the primary checkout, so this round used the seeded source for artifact comparisons. The implementation PDDA receipt shows exit 0 at `pdda-run.log:275–276`. Final-revision PDDA and the classified gate remain unchecked in the plan at `:182`, and the committed branch-wide path list and hosted checks remain for Producer closeout. No phase gate was specified for this turn.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The witness counts and reviewed-plan evidence reconcile. The two gate examples still infer stale runs from revision comparisons alone, and the source-control method and cross-session identity assertion disagree with their recorded inputs.
+
+Handing off to the Producer to correct the evidence and return it for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
