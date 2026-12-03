@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Shrunk Event-Admission Plan QA (Codex)
 
-STATUS: Ready for Review
-NEXT: codex
+STATUS: Needs Changes
+NEXT: gemini
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -168,3 +168,85 @@ Both Round 2 findings were crisp, in-scope catches and have been accepted and fi
 2. **Minor (Refusal boundary on an execution that would reconcile) — Disposition: Accepted.** Added an explicit offline refusal check in §5 on a current `gid` containing a `dispatched` execution without a receipt (where reconciliation fallthrough at `jog_run.py:861-880` would mutate status to `cold-start-paused`, park the row, and exit `1`), asserting both `stale_head` and `duplicate_event` refusals exit `3` with `executions[0]["status"] == "dispatched"` and the queue/hold snapshot intact.
 
 Handing off to `codex` for Plan QA Round 3/3.
+
+### Review — Round 3 (Codex)
+
+#### What this proposes
+
+Add three optional check-run inputs to Jog resume. Validate inputs before taking the existing supervisor lock. Under the lock, use the active row's GID to record stale and duplicate refusals or record a fresh admission before reconciliation. Hide newly created event-only ledgers with empty executions from the legacy resolver.
+
+#### How the existing system works, per this document
+
+Jog resume reconciles existing Marathon execution records. Supervisor recovery calls locked reconciliation directly. Kickstart wakes the owner on PR and check activity, and Jog has no admission history for the checks that wake it.
+
+#### What it's not
+
+The caller filters check sources. Hold repair and cross-verb locking are outside scope. The plan uses the existing state file and test registry.
+
+
+#### Findings
+
+**Major — A refused event can reorder legacy execution history after a queue re-add.**
+
+Observed input: The plan promises unchanged fallback precedence at .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:38, :43–44. Its refusal at :48 saves through `jog_save_state`, which writes a fresh temp file and replaces `state.json` (utils/py/jog_run.py:338–346). That advances the file mtime even if only a refusal is appended. With two existing same-issue ledgers, let the active row point to the older, empty ledger and let the newer ledger contain a dispatched execution without a receipt. The current-GID fast path uses the older ledger while its row exists (utils/py/jog_run.py:292–296). After the serial DB-loss/re-add sequence already covered by GH-292 (test/gh280-jog-marathon-adapter.sh:1533–1544), the new GID has no ledger. The scan ranks the two existing files by mtime (utils/py/jog_run.py:297–314). Without the event write, bare resume selects the newer dispatched execution and parks it (utils/py/jog_run.py:798–808, :861–880). With the event write, it selects the older empty ledger and returns 0 without handling that execution. Both files predate admission, so the new marker excludes neither.
+
+Read-only probe command. This executes the checked-in selector in memory and supplies the mtime change implied by the proposed save.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PROBE'
+import ast, io, json, os
+from pathlib import Path
+from types import SimpleNamespace
+
+source = ast.parse(Path("utils/py/jog_run.py").read_text())
+names = {"_jog_state_paths", "jog_resolve_ledger_gid"}
+functions = [node for node in source.body if isinstance(node, ast.FunctionDef) and node.name in names]
+assert len(functions) == 2
+older = "/probe/.tick/jog/older/state.json"
+newer = "/probe/.tick/jog/newer/state.json"
+states = {
+    older: {"schema": "jog/execution-state@1", "gh_number": 42, "executions": []},
+    newer: {"schema": "jog/execution-state@1", "gh_number": 42,
+            "executions": [{"execution_id": "ex1", "status": "dispatched"}]},
+}
+times = {older: 1, newer: 2}
+current_gid = "older"
+paths = SimpleNamespace(join=os.path.join, isdir=lambda _: True,
+                        isfile=states.__contains__, getmtime=times.__getitem__)
+env = dict(os=SimpleNamespace(path=paths, listdir=lambda _: ["older", "newer"]),
+           jog_current_gid=lambda *_: current_gid, json=json,
+           open=lambda path, *args, **kwargs: io.StringIO(json.dumps(states[path])))
+exec(compile(ast.Module(body=functions, type_ignores=[]), "utils/py/jog_run.py", "exec"), env)
+resolve = env["jog_resolve_ledger_gid"]
+assert resolve("/probe", 42) == "older"
+current_gid = "readded"
+before = resolve("/probe", 42)
+states[older]["resume_events"] = [{"decision": "refused", "reason": "stale_head"}]
+times[older] = 3
+after = resolve("/probe", 42)
+assert (before, after) == ("newer", "older")
+assert not any(state.get("event_only_ledger") is True for state in states.values())
+print(f"re-add without event write: {before} ({states[newer]['executions'][0]['status']})")
+print(f"re-add after event write: {after} ({states[older]['executions']})")
+PROBE
+```
+
+Python exited 0. Decisive output:
+
+```text
+re-add without event write: newer (dispatched)
+re-add after event write: older ([])
+```
+
+Affected scope: Bare resume and other fallback consumers after DB loss and re-add, including supervisor recovery (utils/py/jog_run.py:3171–3177). Preserve the original fallback rank and eligibility on decision-only writes to existing ledgers. The existing atomic writer can retain the old mtime on its temporary file for those writes only, and keep the legacy `gh_number` value or absence on existing ledgers. Existing execution writes can continue to advance mtime.
+
+Falsifier: Start with the two ledgers above. In one copy record a stale refusal against the older current GID and in the control omit it. Re-add the queue row with a fresh GID in both copies. Both bare calls must select the newer dispatched ledger and return 1, and the stale decision must remain recorded under the older GID.
+
+**Minor — A code revert leaves event-only files visible to the old selector.** The reversibility claim at .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:61 omits the files created by :43 and :48. On a code-only revert, a newly created empty file again wins the current-GID fast path in utils/py/jog_run.py:292–296. Document that rollback must also account for marked empty ledgers, preserving their decision records and every ledger containing an execution.
+
+The updated design preserves the separate flag and lock error boundaries (utils/py/releases_app.py:5241–5257, :7135–7137 and utils/py/jog_run.py:778–808, :1729–1754). The direct read-only row lookup can distinguish same-number rows across repositories (utils/py/releases_app.py:432–446, :951–964). The refusal fixture with a dispatched record and no receipt catches reconciliation fallthrough (plan :66 and utils/py/jog_run.py:861–880). The planned stale and duplicate red controls and the private proof have bounded inputs and cleanup. Treat both as future evidence [Unverified — needs clone run]. The design keeps filtering with the caller and stays within the operator's hold, locking, and test-scope exclusions.
+
+Basis: Seeded plan:31–78, utils/py/jog_run.py:285–358,747–769,778–883,1729–1754,3153–3205,3477–3485, utils/py/releases_app.py:432–446,951–964,5241–5257,7135–7137, skills/1-hourly/kickstart/SKILL.md:851–866, test/gh280-jog-marathon-adapter.sh:1533–1544, and the in-memory selector probe. Graph generation 2026-12-03T16:17:56Z covers the main checkout. Call tracing required unavailable approval, so citations use this worktree's source.
+VERDICT: FAIL
