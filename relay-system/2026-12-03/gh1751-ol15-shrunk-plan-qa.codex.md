@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Shrunk Event-Admission Plan QA (Codex)
 
-STATUS: Ready for Review
-NEXT: codex
+STATUS: Needs Changes
+NEXT: gemini
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -107,3 +107,56 @@ All 5 Round 1 findings were genuine in-scope defects and have been accepted and 
 5. **Minor (Controlled-proof fixture, caller trace, and line 31 caller citation) — Disposition: Accepted.** Corrected §1 caller citation (`releases_app.py:5241-5257` for CLI `jog_resume`, `jog_run.py:3199` for `_jog_supervise_recover`) and explicitly named the disposable local candidate fixture (one active row with hold/deadline + empty `executions` hitting `jog_run.py:804-808`), pre/post refusal snapshots, and Kickstart Step 7 caller trace in §5.
 
 Handing off to `codex` for Plan QA Round 2/3.
+
+### Review — Round 2 (Codex)
+
+#### What this proposes
+
+Add three optional inputs to Jog resume for a check-run ID, its head SHA, and the independently observed PR head SHA. Validate the inputs before locking. Under the existing supervisor lock, bind to the active queue row and save the decision in its existing state file. Refuse stale and previously accepted events with exit 3. Save fresh admissions before reconciliation.
+
+#### How the existing system works, per this document
+
+The CLI calls Jog resume to reconcile existing Marathon execution records. Supervisor recovery calls the locked reconciliation directly. Kickstart wakes the owner on PR and check activity. The owner currently has no Jog record of which checks were admitted.
+
+#### What it's not
+
+Check filtering belongs to the caller. Hold repair and cross-verb locking are outside this plan. The design uses the existing ledger and verification suites.
+
+#### Findings
+
+**Major — The new fallback changes bare resume on pre-existing empty execution ledgers.**
+
+Observed input: The seeded plan promises unchanged bare resume and supervisor recovery at .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:38. Its fallback at :44 selects a historical ledger whenever the current file has `executions: []`, including when it predates event admission. The current resolver prefers any existing current file (utils/py/jog_run.py:292–296). Given an empty current ledger and an older same-issue ledger whose latest execution was dispatched without a receipt, bare resume currently returns 0 (:798–808). The planned selector sends that call to the historical ledger, where reconciliation parks the row and returns 1 (:861–880). Supervisor recovery uses the same selector before deciding whether to recover or park (:3171–3202). The worker also uses it to pick where to append the next execution (:3477–3485).
+
+Read-only probe command (the current resolver runs in memory and the last expression identifies the older ledger eligible under the plan):
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import ast, io, json, os
+from types import SimpleNamespace as NS
+tree = ast.parse(open("utils/py/jog_run.py").read())
+names = {"_jog_state_paths", "jog_resolve_ledger_gid"}
+nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
+assert len(nodes) == 2
+states = {"current": {"gh_number": 42, "executions": []}, "older": {"gh_number": 42, "executions": [{"execution_id": "gh42-exec1", "status": "dispatched"}]}}
+for state in states.values():
+    state["schema"] = "jog/execution-state@1"
+path = NS(join=os.path.join, isfile=lambda p: p == "/r/.tick/jog/current/state.json")
+env = dict(os=NS(path=path), jog_current_gid=lambda *_: "current")
+exec(compile(ast.Module(body=nodes, type_ignores=[]), "utils/py/jog_run.py", "exec"), env)
+print("baseline:", env["jog_resolve_ledger_gid"]("/r", 42), "| current has event history:", "resume_events" in states["current"], "| planned older candidates:", [gid for gid, row in states.items() if row["gh_number"] == 42 and row["executions"]])
+PY
+```
+
+Exit 0. Decisive output: `baseline: current | current has event history: False | planned older candidates: ['older']`.
+
+Affected scope: Bare resume, supervised recovery, and the shared resolver's other callers. Preserve current-file precedence if the current ledger already existed when the first decision was recorded. Narrow the exception to a current ledger created by event admission. An event can also be appended to an existing empty ledger, so the presence of `resume_events` alone cannot distinguish these cases. Reuse the existing fallback's ordering and eligibility for the other files (utils/py/jog_run.py:297–314). Its newest matching historical file can itself have empty executions, which the proposed non-empty filter would skip.
+
+Falsifier: With the empty current file already present and an older dispatched ledger without a receipt, bare resume returns 0 and preserves the queue and executions both before and after appending a stale decision to the current file. With the current file initially absent, the same refusal creates it and bare resume still selects the historical GID it selected before. The companion case extends the GH-292 re-add scenario at test/gh280-jog-marathon-adapter.sh:1533–1544.
+
+**Minor — Observe the refusal boundary with an execution that would reconcile.** The empty execution fixture at .relay-artifacts/GH-1751-OL15-JOG-RESUME.md:68–69 makes the private proof deterministic. Its snapshots would also pass if a refusal accidentally reconciled and then returned 3 (utils/py/jog_run.py:802–808). In the offline proof at plan :66, use a current GID containing a dispatched execution without a receipt for one refusal and assert that the execution record and queue/hold snapshot stay intact. A fallthrough would update the record and the row (utils/py/jog_run.py:861–880).
+
+The pre-lock validation, unique row lookup, unchanged shared loader, and admission I/O error boundary fit the existing CLI and state helpers. The per-predicate red controls and five-minute private testbed sequence with cleanup are bounded proof steps [Unverified — needs clone run]. Caller-side filtering and the operator's exclusions for hold repair, cross-verb locking, and new stores or suites remain in force.
+
+Basis: Seeded plan:31–77, utils/py/releases_app.py:432–446,951–964,5241–5257,7135–7137, utils/py/jog_run.py:285–358,778–883,1729–1754,3153–3205,3477–3485, Kickstart Step 7:851–866, GH-292 existing scenario:1533–1544, and the in-memory resolver probe. Used the graph for orientation and local source for citations because the index covers the main checkout and graph call traces were unavailable.
+VERDICT: FAIL
