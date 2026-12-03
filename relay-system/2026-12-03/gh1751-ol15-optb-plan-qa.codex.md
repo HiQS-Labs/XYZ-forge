@@ -215,3 +215,12 @@ The graph covered the main checkout. I checked the relevant source and callers i
 
 Basis: Option B diff and Round 2 amendment, plan lines 41–49 and 60–66, jog_run.py lines 237–239, 285–346, 747–883, 2616–2619 and 3171–3199, and releases_app.py lines 5241–5257.
 VERDICT: PASS
+
+### Attestation · relay-drive — 2026-12-03T16:47:25Z
+task: RELAY-gh1751-ol15-optb-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: c26395bef9f18978f759bb58eb546c462633f933
+added-range: 31243+3036
+added-sha256: 94ba38199896b0336380c85fc2e3dc4d9d8b967074e3fa73947991380421121f
+gate-run: undeclared
