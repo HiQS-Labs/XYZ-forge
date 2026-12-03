@@ -276,4 +276,13 @@ swept file: yes
 VERDICT: PASS
 Basis: Both Round 3 findings are closed in the plan. The smoke can proceed in disposable clones under the documented acceptance checks. Relay closed (Approved), no further QA turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T15:54:38Z
+task: RELAY-gh1790-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 082c264d11a605d26bbce19aa3e5f3ee8d7a4664
+added-range: 45262+4390
+added-sha256: a531965c35ecdd4f70d8f41e56c624e65da49360931444fcc21239a6f24ad83b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
