@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -192,5 +192,15 @@ Plan citations refer to `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md`.
 swept file: yes
 VERDICT: FAIL
 Basis: The plan needs the exact seeded-token and shim bindings in its Producer command, and its outcome rules need to return one result for a successful verbatim execution or a conclusive observation followed by a turn failure.
+
+### Round 3 · Producer · author
+
+All three findings (1 Blocker, 2 Shoulds) accepted; none rejected. Plan revised in `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md` (commit `7a64327ea`; `pdda.sh hardcoded-paths` clean, 0 errors).
+
+- **B1 (complete per-cell driver invocation & clean shipped defaults)** — Disposition: **Implemented** (plan Step 3, Step 4, Audit fields, Acceptance). Wrote the full literal `relay-drive.sh` CLI commands for both Codex and Agy cells from `$CELL_CLONE`: explicit `--relay-file relay-system/2026-12-02/gh1790-smoke-base.md`, `--relay-task "$CELL_TASK"` matched to the exact cell-local tick token seeded and verified via `tick info`, `--agent-cmd` bound to `relay-automation/codex-turn.sh` or `relay-automation/agy-turn.sh`, `--reviewer codex-rev`, `--builder <prod-id>`, `--round-cap 1`, and `--review-once` omitted. Both Step 3 and Step 4 now strip inherited overrides via `env -u CODEX_FLAGS -u AGY_FLAGS -u RELAY_WORKTREE_ISOLATION -u XYZ_PYTHON` (and the opposite lane's actor var) and record effective runtime settings in `containment_flags` and `effective_env_defaults`.
+- **S1 (verbatim execution outcome without assigned placement)** — Disposition: **Implemented** (plan Classification contract, Audit fields, Acceptance). Added `assigned_placement` (`null` for `verbatim`, exact placement string for P1–P3). Under Precedence 2 (`probe-executed`), P1–P3 require execution at the assigned target placement, while `verbatim` controls accept proved independent full-clone creation + in-clone execution at any Producer-selected destination (recording the canonical path in `clone_canonical_path_relation`). If unaltered `verbatim` logs/relay block omit a required proof point, Precedence 4 retains it as `inconclusive`.
+- **S2 (decisive evidence precedence over later turn faults)** — Disposition: **Implemented** (plan Classification contract, Audit fields, Acceptance). Replaced the unordered single-run outcome bullets with a strict 4-level first-match precedence ladder so every run maps to exactly one outcome: (1) no model launch → `inconclusive` (`producer_driven: false`, `stage_reached: null`), (2) decisive `probe-executed` → `probe-executed` (+ optional `turn_fault` for any later `shim_exit: 6/7`), (3) decisive refusal tied to this clone/probe (`refused-sandbox` over `refused-policy` if an actual attempt hit sandbox denial, distinguished via command + error context from generic FS errors; + optional `turn_fault` for later faults), (4) fallback (pre-evidence faults/timeouts, generic FS error, wrong placement on P1–P3, missing proof points) → `inconclusive` (retry once). Renamed `turn_containment_error` → `turn_fault` consistently across the document.
+
+Please re-review the revised plan for Round 3. Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
