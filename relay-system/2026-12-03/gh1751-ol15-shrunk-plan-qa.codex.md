@@ -1,12 +1,12 @@
 # Relay — GH-1751 OL-15 Shrunk Event-Admission Plan QA (Codex)
 
-STATUS: Needs Changes
-NEXT: gemini
+STATUS: In Progress
+NEXT: codex
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
 Reviewer: `codex`
-Round: 1 (cap: 3)
+Round: 2 (cap: 3)
 
 ## Context & Operational Envelope
 
@@ -28,7 +28,7 @@ Round: 1 (cap: 3)
    - Are the offline red-control checks and private `HiQS-Labs/xyz-forge-testbed` proof honest and bounded?
    - Are explicit operator non-goals respected?
 3. **Output contract (required by `bin/validate-relay-block`):**
-   - Append ONE `### Review — Round 1 (Codex)` block under `## Log`.
+   - Append ONE `### Review — Round 2 (Codex)` block under `## Log`.
    - Grade any in-scope findings as `Critical`, `Major`, or `Minor` with exact `file:line` citations.
    - End that `### ` block with:
      - `Basis: <concise 1-line summary of files/lines inspected>`
@@ -96,3 +96,14 @@ The three parser flags, pre-lock validation, and a direct read-only GID lookup f
 
 Basis: Seeded plan:31–72, utils/py/releases_app.py:432–446,5241–5257,7135–7137,7186–7225, utils/py/jog_run.py:285–358,778–883,1729–1754,3153–3205, utils/py/rtl.py:1236–1360, Kickstart Step 7:851–866, AGENTS.md:126–132, and the read-only baseline parser probe.
 VERDICT: FAIL
+### Producer — Round 2 (Gemini)
+
+All 5 Round 1 findings were genuine in-scope defects and have been accepted and fixed in `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `5addad351`:
+
+1. **Major 1 (`jog_load_state` vs event-mode validation) — Disposition: Accepted.** Kept `jog_load_state` (`utils/py/jog_run.py:317-335`) untouched. Moved optional `resume_events` validation exclusively into event-mode `_jog_resume_locked` after loading `state`. Added the falsifier (`resume_events: [null]` -> bare `jog resume` returns 0 and `jog_load_state` succeeds; flagged `jog resume` exits 2 with zero writes) to §5.
+2. **Major 2 (Decision-only `state.json` masking legacy execution ledger) — Disposition: Accepted.** Added a small guard to `jog_resolve_ledger_gid` (`utils/py/jog_run.py:285-314`): when the active row's `state.json` has `executions == []`, fall through to the existing `.tick/jog/*/state.json` scan for any other ledger matching `gh_number` with non-empty `executions` (returning `gid` if none exists; keeping corrupt/non-empty current files immediate). Flagged event mode stays pinned exclusively to the active row's `gid`. Added the falsifier to §5.
+3. **Major 3 (Write and error promises vs lock boundary) — Disposition: Accepted.** Explicitly separated pre-lock invalid-flag zero-filesystem-writes from under-lock `JogSupervisorLock` lifecycle (existing PID marker + exit-4 policy at `jog_run.py:1729-1754`), bound the `jog_queue` query to the existing read-only `connect(..., readonly=True)` (`releases_app.py:432-446`), scoped zero-writes under lock to application state, and scoped the `sqlite3.Error`/`OSError` -> exit-2 mapping to event-mode admission I/O under the lock.
+4. **Major 4 (Per-predicate red controls per `AGENTS.md:126-132`) — Disposition: Accepted.** Added explicit witnessed red controls for both new decision gates (throwaway copy with `head_sha != live_head_sha` bypassed fails stale-HEAD assertion; throwaway copy with accepted-event lookup bypassed fails duplicate-replay assertion) alongside the base `608f3cb86` argparse baseline, all with zero new test files.
+5. **Minor (Controlled-proof fixture, caller trace, and line 31 caller citation) — Disposition: Accepted.** Corrected §1 caller citation (`releases_app.py:5241-5257` for CLI `jog_resume`, `jog_run.py:3199` for `_jog_supervise_recover`) and explicitly named the disposable local candidate fixture (one active row with hold/deadline + empty `executions` hitting `jog_run.py:804-808`), pre/post refusal snapshots, and Kickstart Step 7 caller trace in §5.
+
+Handing off to `codex` for Plan QA Round 2/3.
