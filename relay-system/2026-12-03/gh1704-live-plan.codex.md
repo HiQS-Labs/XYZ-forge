@@ -226,4 +226,13 @@ Verification: `nl -ba .relay-artifacts/GH-1704-HORIZONTAL-HISTORY-APP.md` exited
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T20:01:59Z
+task: RELAY-gh1704-live-plan
+reviewer: codex
+status: Approved
+reviewed-head: c60f275357033255ec303402ccaf4284936fd92b
+added-range: 28202+3674
+added-sha256: 2a5533b7772b003272bf679607e752079b46835042a698e792aef00d4907eaf7
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
