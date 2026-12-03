@@ -59,6 +59,9 @@ session and the single delegated outer-loop child session. There are never compe
    - **Flywheel per-PR approval:** once granted by the operator, this block satisfies Flywheel's
      per-PR merge approval step (`skills/2-daily/flywheel/SKILL.md:109-120`) for `--owner` PRs while
      preserving full-SHA `--prs N@<approved-full-sha>` pin verification before `--execute`.
+   - **Live-repo runs (#1328 R9):** a Flywheel run on a live repository is built with
+     `--handoff-only` (section 6, step 2.5): its grant has no merge class, so the CodeRabbit and Flywheel
+     per-PR approval defaults above apply only to the receiving side and the controlled landing test.
    The script's ordering is a
    closed list, first match wins: own clean (confirmed `MERGEABLE`) PRs, own conflicting or
    failing PRs, own behind or not-yet-`MERGEABLE` PRs as one merge-cleanup batch, drafts (finish
@@ -73,6 +76,9 @@ session and the single delegated outer-loop child session. There are never compe
    issue types, not overridden by an operator decision comment), other-session-owned and
    unclassified items go to Needs-operator, and so does any PR whose closing keywords name a
    parked issue: merging it would close an issue the run may not close.
+   Under #1328 R9 the merge-cleanup batch, forecast and conflict-hub routes in this step serve only the receiving
+   side and the controlled landing test: the parent follows the `--handoff-only` queue lines, which assess each own
+   PR individually, and KS-11b, which reports a PR still conflicting after its one refresh `NOT VIABLE AT B`.
 3. **Child Dispatch:** Records one child owner and durable handoff pointer, then starts
    the outer-loop child through the host's supported delegation mechanism (`delegate_task`
    or platform native delegate). Never starts multiple competing child sessions.
@@ -91,7 +97,8 @@ session and the single delegated outer-loop child session. There are never compe
    reports assisted versus unattended operation truthfully.
 8. **Authority Boundary:** Merging `--owner` PRs requires the operator's recorded grant in the
    run record's Authority block (step 2). Never merges anyone else's PR, deploys code, or updates
-   installed skills without explicit separate operator authorization.
+   installed skills without explicit separate operator authorization. Under #1328 R9 there is no
+   merge grant: the run ends at the section 6, Step 4b handoff and merges nothing.
 
 ### Child (Outer-Loop Executor)
 1. **Skill Composition:** Composes existing skills — Conveyor for raw intake and preparation,
@@ -128,6 +135,9 @@ session and the single delegated outer-loop child session. There are never compe
    - `status == "unknown"` (`handback_allowed == false`, `rerun_required == false` ->
      `verify-development-head`): fetch/verify live `origin/development` head and reassess; if remote
      head verification fails, hold handback and never claim Normal Completion.
+   Under #1328 R9 the run lands nothing: a `stale` caused only by other maintainers moving
+   `origin/development` is not a re-run trigger, because the section 6, Step 4b handoff records the base it
+   was verified against and promises nothing about a later one.
 6. **Long Operations (Background-Only Execution, KS-07):** `merge-cleanup --execute` and every full
    classified gate (`./validate.sh`, full-route pre-push or disposable-clone gates) MUST launch
    through the host's native background execution mechanism and wait via native completion
@@ -140,9 +150,15 @@ session and the single delegated outer-loop child session. There are never compe
    foreground-timeout kill versus host-native background completion without manufacturing
    production incidents (U8), while full run-2 acceptance additionally requires at least one real
    run-2 operation exceeding 10 minutes completing in the background with its result consumed
-   exactly once (U7 — uncredited until run 2).
+   exactly once (U7 — uncredited until run 2). Under #1328 R9 a run starts no landing
+   `merge-cleanup --execute`; the rule still governs its full gates and the retirement-only
+   `--retire-published-pr --execute` of Transition 1.
 
 ### Unambiguous Landing Path & Exit-Code Handling (KS-09, U10)
+Under #1328 R9 a Flywheel run on a live repository runs none of the landing commands below; they are the
+reference for the receiving side and the controlled landing test, and `LANDING_CLONE` stays pinned because it
+is the Jog primary (section 6, step 1) and because Transition 1's retirement-only `--retire-published-pr` still
+passes `--primary <LANDING_CLONE>`.
 - **Single Pinned `LANDING_CLONE:`:** The run record (`## 1a. Run Record Contract (v1)`) declares
   exactly one `LANDING_CLONE: <path>` header for the entire run. Every `merge_cleanup.py`
   invocation (`--execute`, `--reconcile-pr`, `--record-sweep`, `--retire-published-pr`) MUST pass
@@ -190,6 +206,8 @@ session and the single delegated outer-loop child session. There are never compe
      recorded `HOLD` and hand back with observed evidence.
 
 ### Batch Planning & 3+ PR Landing Defaults (KS-10, U5/U9)
+Under #1328 R9 the run builds no batch, forecast or merge sequence; this section is the receiving side's
+and the controlled landing test's reference.
 - **Forecast Acquisition & U5 Pin Revalidation:** Before landing a 3+ PR batch, obtain the
   landing forecast from `merge-cleanup`'s dry run with exact `--prs N@<approved-full-sha>,...`.
   A newly ready PR or changed head SHA, integration base, or ordering NEVER silently joins an
@@ -308,8 +326,8 @@ When an item hits a decision point during an authorized run, the child applies t
   1. The reviewer explicitly tagged every deferred finding `Minor`/`nit` AND explicitly accepted the deferral on the current head SHA; AND
   2. Direct inspection of the actual changed files AND change-level reversibility confirms NO gate, hook (e.g., `githooks/*`), containment, schema, kernel, or Costly/irreversible surface is touched; AND
   3. `utils/ci-route.sh` does NOT report `full_required=true`. Treat `full_required=false` conservatively: it NEVER grants permission to defer on a named protected surface (for example, `githooks/pre-push` classifies as `full_required=false` because it is unmapped) or when surface/reversibility classification is unknown (`unknown -> PARK`).
-  Any PR landed with reviewer-accepted Minor/nit deferrals MUST state the deferred items explicitly in the PR body and run record and NEVER claim unqualified `Approved` beyond what the reviewer stated. Otherwise, **PARK** the item in `PARKED/` and continue independent work.
-- **(b) Conflict Hubs (`KS-11b`):** PRs identified as conflict hubs by the `merge-cleanup` landing forecast route to a separate recorded batch rather than stalling clean PRs or asking the operator.
+  Any PR landed with reviewer-accepted Minor/nit deferrals MUST state the deferred items explicitly in the PR body and run record and NEVER claim unqualified `Approved` beyond what the reviewer stated. Otherwise, **PARK** the item in `PARKED/` and continue independent work. Under #1328 R9, "land" here reads "report `VIABLE` in the handoff" (section 6, Step 4b, V4).
+- **(b) Conflict Hubs (`KS-11b`):** PRs identified as conflict hubs by the `merge-cleanup` landing forecast route to a separate recorded batch rather than stalling clean PRs or asking the operator. Under #1328 R9 the run runs no forecast; a PR still `DIRTY` or `CONFLICTING` after its one refresh is reported `NOT VIABLE AT B` (section 6, Step 4b, V2).
 - **(c) Operator Decisions (`KS-11c` / KS-02):** Honor an operator hold release ONLY when authored by `--owner`, applicable to the current issue/head state, and not superseded by a later owner decision or run-record amendment; otherwise keep the item **HELD**.
 
 ### Daily-Goals Queue Scoping (`build_queue.py --daily-goals <issue>`, KS-14)
@@ -387,7 +405,8 @@ writes refs, `FETCH_HEAD`, objects, or locks):
   (`rerun_required`, `handback_allowed`, `latest_landing_sha`, `target_head`, `recommended_action`).
   Handback is allowed ONLY when `handback_allowed == true` (`fresh`, or `missing` with 0 landings);
   `stale` or `missing` with landings requires autonomous child re-run before handback, and `unknown`
-  requires verifying the live remote head.
+  requires verifying the live remote head. Under #1328 R9 a drift-only `stale` with zero landings by the run
+  follows the Child step 5 exception instead (section 1).
 - **Verbatim stop reason (KS-05 seam):** quotes exclusive `--receipt` / `--run-log` diagnostics, or a
   shared `<harness-root>/.relay-scratch/escalation-reason` ONLY when its own self-contained payload
   carries both matching `--invocation-id` and `reason` (mtime-only and sidecar-only attribution are
@@ -430,13 +449,16 @@ Every state transition leaves durable, verifiable evidence.
   landings). If `final_qa.rerun_required == true`, the child autonomously re-runs final QA,
   re-verifies `origin/development` after QA completes, and re-checks before handback; on a red
   re-run or unverified remote head (`unknown`), the child holds Normal Completion and hands back
-  with failure/hold evidence.
+  with failure/hold evidence. Under #1328 R9 the Child step 5 exception applies: a `stale` caused only by
+  `origin/development` drift, with a green final-QA line and zero landings by this run, does not block Normal
+  Completion; the run proceeds to the section 6, Step 4b handoff (a red verdict or a recorded landing still does).
 - **Evidence:** PR URLs, commit SHAs, passing gate logs, canonical `GATE: final-QA` matching the
   final verified `origin/development` head (when landings occurred), and independent review verdicts.
 - **Action:** Child returns completion event with summary. Parent inspects results, records
   completion, and presents the deliverable to the operator.
 - **Run Closeout Checkout Retirement (GH-1729):** After the KS-13 gate passes and before the completion
-  event, the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
+  event (under #1328 R9: after the KS-13 gate or its drift-only exception, as order step 5 of section 6, Step 4b,
+  once the handback is posted), the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
   pinned `LANDING_CLONE` when this run created it solely for itself (never an operator-pinned primary, a peer
   clone or an unrecorded path). It follows the
   [flywheel run closeout contract](../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
@@ -468,7 +490,8 @@ Every state transition leaves durable, verifiable evidence.
   assesses the boundary and engages the operator if required.
 
 ### Transition 4: Interruption & Session Recovery
-When a parent session drops, disconnects, or is reinvoked to recover an in-flight run:
+When a parent session drops, disconnects, or is reinvoked to recover an in-flight run (under #1328 R9, first
+apply the read-only section 6, step 8.6 terminal check; a matching posted handback ends recovery there):
 
 1. **Concrete Evidence Identification:** Returning parent re-reads existing records to identify:
    - Child session / thread ID.
@@ -495,7 +518,8 @@ When a parent session drops, disconnects, or is reinvoked to recover an in-fligh
 
 ### Killed-Landing Self-Recovery Protocol (KS-08)
 When a landing (`merge-cleanup --execute`) is killed or interrupted mid-flight, the child executes
-this fail-closed recovery protocol BEFORE touching any stale attempt record:
+this fail-closed recovery protocol BEFORE touching any stale attempt record. Under #1328 R9 a run starts no
+landing, so this protocol serves the receiving side and the controlled landing test:
 
 1. **Stopped-Ownership Proof (Mandatory First Gate):**
    - Verify the prior landing owner, its lock owner (`<record>.lock` and any repo/driver lock), and
@@ -568,6 +592,8 @@ Forge checkout. Abbreviations: **JS** = `skills/2-daily/jog/SKILL.md`, **JR** = 
 **FS** = `skills/2-daily/flywheel/SKILL.md`. Evidence for the publication steps (3 and 4) is the manual rehearsal
 `TESTS-RESULTS/2026-11-28+GH-1688/` (no suite covers `--checkpoint-root`; the rehearsal drives `JogCheckpoint`
 and the canonical writers, with a stubbed pre-push hook on a local origin, so the real push gate is not part of it).
+Under #1328 R9 a Flywheel run on a live repository stops at Step 4b's handoff and never executes Step 6; landing
+belongs to the receiving side (the daily merge plan #1766, merge-cleanup, the operator and the PRs' maintainers).
 
 ### Step 1. Clones and pins
 
@@ -582,6 +608,9 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 
 - **Retirement.** At Normal Completion these clones are audited and retired under Transition 1
   (Run Closeout Checkout Retirement, GH-1729); until then they stay, because resume needs them.
+- **`LANDING_CLONE:` under #1328 R9.** The run clone still carries the `LANDING_CLONE:` header, because it is the
+  Jog primary and `run_record.py validate --require-landing-clone` needs it, but a live-repo run makes no landing,
+  reconcile or sweep `merge_cleanup.py` call there; only Transition 1's retirement-only `--retire-published-pr` uses it.
 - **Primary pin, clone-local.** Pin the run clone once, from inside it, with a clone-local setting (no `--global`; the
   pin lookup reads local or global config):
   `key="$(PYTHONPATH=utils/py python3 -c 'from harness_paths import primary_config_key; print(primary_config_key("."))')"; git config "$key" "$PWD"`
@@ -617,6 +646,11 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
    repository's `bug` label, then rerun queue construction and check its bucket. When scope still needs a
    decision, use `--needs-operator`, `--other-session`, or an `--owner` comment that starts
    `Operator decision` (BQ:171). Do not edit the queue by hand.
+5. **Live-repo runs under #1328 R9: no merge grant, no merge verbs.** Add `--handoff-only` to the step 2
+   command. It strikes the merge grant and the Flywheel per-PR approval line from the Authority block, restates
+   KS-11a/b in their R9 form (report `VIABLE`; no forecast or batch, a still-conflicting PR is `NOT VIABLE AT B`)
+   and words each own-PR queue line as a handoff (Step 4b). A record already built without it gets those lines struck
+   before the grant is recorded; that is the one allowed hand edit. The operator's grant then names no merge class.
 
 ### Step 3. Admit rows, hold rows last, and publish the admission before any wake
 
@@ -651,6 +685,79 @@ development`, then `published primary checkpoint`: both are a normal success). A
 copy (rehearsal R1, R2). Edits made between wakes (`retry`, `bump`, `add`) are committed and pushed first, as in step 3;
 an uncommitted one is refused (rehearsal R2).
 
+### Step 4b. Handback and handoff manifest (#1328 R9, #1768)
+
+A Flywheel run on a live repository delivers viable PRs plus this manifest, then stops. It never lands, never
+builds or computes a merge sequence, and never asks for exact-head approval to land.
+
+**Order, one snapshot.** After the last lane finishes, inside the original deadline: (1) read every row live once
+(head H, base B, time T); (2) append the run-record mirror from that read; (3) publish the Step 5 checkpoint;
+(4) post the handback comment carrying that same snapshot, without a new read; (5) run the Transition 1 checkout
+retirement. The staleness line covers a base move between T and the post; it spends no refresh and no R2 round.
+If the checkpoint cannot publish inside the deadline, post the comment anyway and disclose the unpublished
+checkpoint in it.
+
+**Viable PR, at one observed snapshot (head H, base B, time T).** Every row is read live; all of V1-V6 hold:
+
+- **V1** targets the repo's integration branch; H is a full 40-character SHA; the PR is not a draft unless withheld (V6).
+- **V2** `mergeable` is `MERGEABLE` at B; record `mergeStateStatus` as read. `CLEAN` is viable. `BLOCKED` is viable
+  only when its sole cause is a listed receiver prerequisite (maintainer review, an approval line), never failing
+  checks. `DIRTY`, `CONFLICTING` and `UNKNOWN` (after polling) are not viable. An unknown or inconsistent read is
+  recorded as unverified.
+- **V3** required checks succeeded on exactly H (run URLs), or "no required checks reported" is recorded.
+- **V4** an independent review receipt names H (relay approval by a different model or person than the builder).
+  When H differs from the relay-approved head only by the base merge-up, a cross-model attestation that the
+  merge-only delta on H leaves the lane's own diff unchanged is that receipt; a non-merge repair commit needs its
+  own independent review. Without a receipt naming H the row is `NOT VIABLE AT B (review not on head)`.
+- **V5** the receipts that apply to the delivery path: the preflight contract; a committed Jog receipt bundle for
+  Jog-built lanes (or equivalent review and gate provenance for assisted lanes); a changelog entry where the repo
+  keeps one.
+- **V6** nothing is dropped silently. A withheld item is an open draft PR (opened as a draft; a later conversion
+  needs an R8 write grant) with a `WITHHELD (reason)` row; if it is not a draft, the row records its actual state
+  and asks the receiver for an explicit exclusion. A parked item gets a `PARKED (reason)` row.
+
+**One refresh per PR per run.** At most one merge of the current base into a PR branch (merge, never rebase),
+only when the PR reads `DIRTY` or `CONFLICTING` (not merely `BEHIND`), before final-head CI and review, inside the
+original deadline. Nothing resets it. A PR that is not viable at the read is reported `NOT VIABLE AT B (reason,
+conflicting paths if identified)`; there is no second refresh. A run may close with zero viable PRs and then earns
+no delivery credit.
+
+**Run-level invariants** (not per-PR viability): parent touches and agent repairs disclosed once (R4), or 0 per
+delivered lane; no `--no-verify`, `XYZ_SKIP_PREPUSH`, force-push, or cap or gate weakening; only the granted
+write classes, no deploy or send.
+
+**The manifest** is a section of the existing handback comment on the plan issue; no new file or schema:
+
+```
+### Handoff (Flywheel to merge-sequence system)
+Verified against: <owner>/<repo> <integration-branch>@<full 40-char base SHA B> at <ISO UTC T> (the one live read, step 1 of the order above; per row if rows used different bases)
+| PR | Head H (full SHA) | Status | mergeable / mergeStateStatus at B | Required checks on H (run URLs) | Independent review naming H (who) | Receipt bundle path | Disclosures | Receiver prerequisites |
+Status: VIABLE | NOT VIABLE AT B (reason) | WITHHELD (reason) | PARKED (reason)
+Disclosures: post-review changes (merge-only delta or repair commits and their review), agent-assisted repairs (R4), scope wider than prefill, Jog attempt caps reached.
+Receiver prerequisites known now: e.g. a by-name approval line the repo requires, maintainer review state, a hosted sweep.
+Staleness: states (H, B) at T and promises nothing about a later base. A moved base is not a defect of this deliverable. Re-verify against the live base before landing.
+Not done by the Flywheel: landing, merge-sequence building, any refresh after this comment.
+```
+
+**Run-record mirror** (order step 2), appended before the Step 5 checkpoint so the published record carries the
+same snapshot the comment posts:
+`python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --line "BASELINE: handoff <owner>/<repo> base=<B> T=<ts> VIABLE=#<n>@<H>,... NOT-VIABLE=#<n>@<H> WITHHELD=#<n>@<H>"`.
+Keep parked items in the comment only, and never write the literal words `MERGED`, `DONE`, `PARKED` or `CLOSED`
+in this line or any progress-log line: `kickstart_status.py` counts a line under `## Progress log` that carries
+them as a landing or a finished item (`kickstart_status.py:38-41, 125-134`). `check-amendments` must still exit 0;
+it proves the record is valid, not that the handoff is.
+
+**Terminal rule.** After the handback is posted the run is over. It does not land or reconcile (no landing
+`merge_cleanup.py` run, `--reconcile-pr` or `--record-sweep`, no `jog land`, no merge); merge the base into, rebase, `update-branch` or otherwise push to a handed-off branch;
+ask the operator to re-approve a head because the base moved; hold the window open for the base to quiet;
+resolve changelog or ledger conflicts on handed-off PRs; build a merge sequence or staging fold; or start or
+cancel watches on the PRs. Base movement after the handback spends no R2 round and is not a blocker. The run may
+answer questions about a lane and disclose a mistaken observation against H; a defect found later is the
+receiver's to return as new work. The one write after the post is order step 5, by the original run in the same
+closeout (never by a resume, step 8.6): Transition 1 checkout retirement
+through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
+checks). It touches no PR branch; a checkout that fails a check is preserved with its recorded reason.
+
 ### Step 5. Publish the run record from the checkpoint clone
 
 Run `python3 skills/1-hourly/kickstart/scripts/run_record.py checkpoint --record <run record> --clone <checkpoint clone> --primary <LANDING_CLONE> --branch <branch> --dest <relpath> --push`.
@@ -667,6 +774,9 @@ or finishes a matching active reservation when the clone's current head is alrea
 (RR: `_settle_checkpoint_attempt`). Use the result's `head_sha` and `push_status` to identify the published checkpoint.
 
 ### Step 6. Landing authority (pin, approval and scope, sweep, Jog rows)
+
+> **Scope:** reference for the receiving side and the controlled landing test; a Flywheel run on a live repo
+> does not execute it (#1328 R9). Such a run ends at Step 4b.
 
 1. **Pin.** Every merge-cleanup call passes `--primary <LANDING_CLONE>`, and that path must be the Jog pin from step 1, or
    merge-cleanup exits 2 at startup or, after the first merge, `jog land` halts (MC:3102-3121; JR:1576-1584; MC:1946).
@@ -757,6 +867,9 @@ or finishes a matching active reservation when the clone's current head is alrea
 
 ### Step 8. Resume under the original deadline
 
+Under #1328 R9, run the step 8.6 terminal check first; items 1-5 apply only when it establishes that no handback
+was posted.
+
 1. **One replacement observer, never two.** Re-read the run record, then prove the previous child, builders, locks and sessions
    are stopped before any redispatch (Transition 4 in section 4; `kickstart_status.py --record <run record> --json`, `--skip-prs`
    for a read-only snapshot: `skills/1-hourly/kickstart/scripts/kickstart_status.py:979-998`). Unknown or live ownership holds.
@@ -791,6 +904,19 @@ or finishes a matching active reservation when the clone's current head is alrea
    time, hold. It tries the hold lookup once: `jog: retry-build GH-N not started — hold-check-deferred: ...` (exit 2) means a
    quota or transient failure, with the row untouched; run it again only as a new operator decision, after the printed reset time or, when none is shown, once the cause clears, inside the original budget. Publish the owned ledger delta as in Step 3 before the next checkpoint wake.
 5. **A killed landing** follows the Killed-Landing Self-Recovery Protocol (KS-08, section 4); never retry an unknown outcome.
+6. **After the handback is posted (#1328 R9), a resume only re-reads.** Before any write or dispatch, run
+   `check-amendments` and `kickstart_status.py --record <run record> --skip-prs`, then look for the Step 4b
+   `BASELINE: handoff` mirror and a handback comment on the plan issue that matches it (same base B, same PR heads).
+   - *Mirror and matching comment:* terminal. Stop with zero writes: no amendment write, sweep action, dispatch,
+     refresh, merge-up, retirement or re-approval request, however far the base has moved (Step 4b, terminal rule).
+     Report any checkout retirement the original closeout left pending (order step 5) for a separately owned
+     cleanup. A comment for a different snapshot does not count.
+   - *Mirror, no matching comment:* hold with the plan issue untouched and record the gap for the operator. The
+     mirror lacks the comment's reasons, checks, reviews and parked rows, and a replacement owner neither rebuilds
+     the comment nor re-reads the rows.
+   - *No mirror:* a handback comment for this run on the plan issue (posted while the checkpoint failed to publish,
+     Step 4b order) is terminal: zero writes, as above. An uncertain read or comment identity holds with zero writes.
+     Only when the read establishes that no handback was posted did the run stop short of it; follow items 1-5.
 
 ### Known limitations (do not rely on them; each has an avoidance)
 

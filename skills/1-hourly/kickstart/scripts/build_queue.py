@@ -97,6 +97,43 @@ AUTHORITY = """## Authority granted (one grant, covers the whole run)
   ledger rewrites outside the reconcile, anything owned by another session{other}.
 - Status: NOT YET GRANTED. The parent records the operator's grant here before dispatch."""
 
+# --handoff-only (#1328 R9, #1768): a Flywheel run on a live repository merges nothing. The Authority
+# pairs rewrite only the text above "## Queue", and each must match once or the render fails closed;
+# the queue pairs match only a line's fixed action suffix, so PR and issue titles are never rewritten.
+QUEUE_HEADING = "\n## Queue (execution order)\n"
+HANDOFF_AUTHORITY = [
+    (re.compile(r"^- Merge PRs authored by .*?(?=^- Close issues)", re.M | re.S),
+     "- Merge nothing (#1328 R9, live repository): deliver viable PRs plus the handoff manifest\n"
+     "  (Kickstart section 6, Step 4b), then stop; posting the handback is terminal. Landing,\n"
+     "  batches and merge sequences belong to the receiving side.\n"),
+    (re.compile(r"^- Flywheel per-PR approval: .*?(?=^- Out of scope)", re.M | re.S), ""),
+    (re.compile(r"Round cap \(KS-11a\): land only with"), "Round cap (KS-11a): report VIABLE (Step 4b, V4) only with"),
+    (re.compile(r"^  - Conflict hubs \(KS-11b\): .*?(?=^  - Operator decisions)", re.M | re.S),
+     "  - Conflicts (KS-11b, R9): no forecast and no batch; a PR still DIRTY or CONFLICTING after its one\n"
+     "    refresh is reported NOT VIABLE AT B (Step 4b, V2).\n"),
+    (re.compile(r"A PR landed with accepted"), "A PR handed off with accepted"),
+]
+HANDOFF_QUEUE = [(re.compile(re.escape(old) + "$", re.M), new) for old, new in [
+    (": CLEAN. Wait for review, then merge.", ": CLEAN. Wait for review, then hand off (Step 4b)."),
+    (": CONFLICTING or failing. Merge development in, gate, merge.",
+     ": CONFLICTING or failing. Fix, or merge development in once if DIRTY/CONFLICTING (R9), gate, review, hand off."),
+    ('. Refresh their state, then land them as one merge-cleanup batch from the pinned LANDING_CLONE (--primary '
+     '"$LANDING_CLONE"; the fold/aggregate policy applies to 3+ PRs). Merge-cleanup reconciles after each verified '
+     'merge; run one post-batch sweep at the end.',
+     ". Refresh their state, then hand off each (Step 4b); BEHIND alone needs no merge-up."),
+]]
+
+
+def handoff_only(text: str) -> str:
+    head, sep, queue = text.partition(QUEUE_HEADING)
+    for pat, repl in HANDOFF_AUTHORITY:
+        head, hits = pat.subn(repl, head)
+        if hits != 1 or not sep:
+            sys.exit("build_queue: --handoff-only could not strike the merge grant; the Authority text changed")
+    for pat, repl in HANDOFF_QUEUE:
+        queue = pat.sub(repl, queue)
+    return head + sep + queue
+
 DECISION = re.compile(r"\bdecid(?:e|ing)\b|\bdecision\b", re.I)
 BATCH = re.compile(r"^merge batch|merge inventory|^\S+ sweep \d{4}-\d{2}-\d{2}", re.I)
 REFACTOR = re.compile(r"^refactor\b", re.I)
@@ -429,6 +466,7 @@ def main() -> int:
     ap.add_argument("--daily-goals-json", help="saved gh issue view <N> --json number,title,body,labels,state,comments output (offline replay)")
     ap.add_argument("--save-inputs", help="after a live run, write its inputs here: pr_minder.json, pr_meta.json, issues.json, replay.json, and daily_goals.json plus lookups.json when scoped")
     ap.add_argument("--lookups-json", help="offline replay only: the lookups.json a --save-inputs run wrote, handed back at the step that asked for each")
+    ap.add_argument("--handoff-only", action="store_true", help="#1328 R9 live-repository run: no merge grant, queue lines hand off instead of merging")
     args = ap.parse_args()
     root = Path(args.repo_root).resolve()
     args.other, args.decide = numbers(args.other_session), numbers(args.needs_operator)
@@ -615,6 +653,8 @@ def main() -> int:
             cmd += ["--daily-goals", str(args.daily_goals), "--daily-goals-json", str(capture / "daily_goals.json")]
         if log:
             cmd += ["--lookups-json", str(capture / "lookups.json")]
+        if args.handoff_only:
+            cmd.append("--handoff-only")
         save = {"pr_minder.json": rows, "pr_meta.json": meta_rows, "issues.json": issues,
                 "replay.json": {"as_of": args.as_of, "since_days": args.since_days, "owner": args.owner,
                                 "repo_slug": slug, "other_session": args.other_session,
@@ -643,6 +683,8 @@ def main() -> int:
     if lookups:
         sys.exit(f"build_queue: the lookup log has {len(lookups)} unused entries (--lookups-json)")
     text = render(args, prb, issb, pr_needs + issue_needs, skipped, folded_map)
+    if args.handoff_only:
+        text = handoff_only(text)
     if args.out:
         Path(args.out).write_text(text)
     else:

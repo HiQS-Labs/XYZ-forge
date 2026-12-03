@@ -135,7 +135,10 @@ admission at pickup. A `status:ready-for-pickup` label is neither automatic Jog 
 nor execution approval. Hold missing or stale prerequisites with the preparation owner;
 continue independent eligible work without inventing a second intake queue.
 
-**An approved batch needs one landing owner.** After the outer reviewer has checked
+**An approved batch needs one landing owner.** (Not for a run on a live repository under
+#1328 R9: it requests no merge approval and executes no pins; it ends at the handoff
+manifest, step 6. This paragraph serves the receiving side and the controlled landing
+test.) After the outer reviewer has checked
 each PR's base, exact head, logical scope and current QA/gate evidence, obtain the
 required per-PR merge approval. The operator may give those approvals together as an
 explicit batch list; neither a ready PR nor a `--prs` pin grants approval. Then use
@@ -214,7 +217,8 @@ Handoff in the existing plan/results: objective and mode, scan window and exact 
 clone/revision, claims/lock state, budgets and attempt/repair history, halt/gate evidence
 and next owner. A returning owner reconciles those facts before continuing; a new
 conversation is not a fresh allowance. Use start-task/relay for scoped repairs when
-needed and step 6 for verified ready PRs, preserving per-PR merge approval.
+needed and step 6 for verified ready PRs, preserving per-PR merge approval (on a live
+repository under #1328 R9, step 6's handoff manifest instead of landing).
 
 ## One ordered operating flow
 
@@ -228,8 +232,9 @@ needed and step 6 for verified ready PRs, preserving per-PR merge approval.
    [start-task](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md).
    Reuse its resume reconciliation instead of creating duplicate issues, clones,
    branches or ledger rows. If start-task or existing state already supplies a
-   verified ready PR, go directly to step 6 for approval and landing; do not send
-   that issue back through Jog for another build.
+   verified ready PR, go directly to step 6 for approval and landing (on a live
+   repository under #1328 R9, to step 6's handoff manifest, with no approval to land);
+   do not send that issue back through Jog for another build.
 2. **Choose the existing execution engine.** For an explicitly requested 10days sweep,
    keep 10days as batch owner under the compatibility contract above. Otherwise use
    [jog](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/jog/SKILL.md)
@@ -277,6 +282,12 @@ needed and step 6 for verified ready PRs, preserving per-PR merge approval.
    Record approval waits separately and advance eligible independent work when the
    existing engine supports it. After a landing, select the next eligible item rather
    than waiting for a redundant prompt.
+   **Live repositories (#1328 R9):** a run on a live repository does not take this step,
+   including from step 1's ready-PR shortcut. It delivers viable PRs plus the handoff
+   manifest ([Kickstart section 6, Step 4b](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/kickstart/SKILL.md#step-4b-handback-and-handoff-manifest-1328-r9-1768))
+   and stops; landing belongs to the merge-sequence system and the operator's
+   exact-head approval. This step applies to the receiving side and the controlled
+   landing test.
 7. **Deploy only when explicitly requested.** After the source skill is ready and
    merged, use
    [skills-army-hq](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/3-weekly/skills-army-hq/SKILL.md)
@@ -293,7 +304,9 @@ authority or safety boundary, an exhausted recorded budget, or no eligible real 
 
 Report the capability delivered, actual PR/queue state, verification, repairs and human
 assistance, remaining gaps and one next recommended action. A prepared plan, open PR,
-healthy process or elapsed window is not completion of the work itself.
+healthy process or elapsed window is not completion of the work itself. Under #1328 R9
+(a run on a live repository), the posted handoff manifest with its viable PRs is the
+completed deliverable, and posting it is terminal.
 
 ### Run closeout checkout retirement (GH-1729)
 

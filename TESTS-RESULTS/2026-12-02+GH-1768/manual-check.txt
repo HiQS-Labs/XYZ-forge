@@ -1,0 +1,127 @@
+GH-1768 manual check: launch-and-resume walkthrough under #1328 R9
+Tested commits: ba2cf0a66 (first build), 872168e96 (round-1 fixes), 25cb89d13 (round-2 fixes; A and D re-checked, suites re-run), d86fc3102 (round-3 fixes; D re-walked, docs-only), base origin/development 78d3a3dec. macOS darwin.
+Disposable full clone ~/marathon-clones/xyz-forge-gh1768-handoff. No suite pins these Kickstart steps (GH-831).
+Fixture: a scratch run record built exactly as section 6 step 2 says (v1 headers + build_queue.py output),
+with a "## Progress log" section; fake PR numbers #9001-#9003 and fake SHAs. Nothing remote was written.
+
+A. Launch: build the queue with --handoff-only (section 6, step 2.5)
+  Live run against HiQS-Labs/XYZ-forge with --save-inputs, then two offline replays of that capture.
+  - live --handoff-only output == replay --handoff-only output (cmp exit 0).
+  - replay default output == output of build_queue.py from origin/development on the same capture
+    (cmp exit 0): default behaviour unchanged.
+  - queue-diff.txt: the merge grant becomes "Merge nothing (#1328 R9 ...)", the Flywheel per-PR approval line
+    is gone, KS-11a reads "report VIABLE (Step 4b, V4) only with", KS-11b reads "Conflicts (KS-11b, R9): no
+    forecast and no batch; ... NOT VIABLE AT B", "A PR landed with" reads "A PR handed off with", and the
+    own-PR queue lines read "hand off" (#1765, #1767 CLEAN; #1748 CONFLICTING: "Fix, or merge development in
+    once if DIRTY/CONFLICTING (R9), gate, review, hand off."). The Authority block (lines 3-30) has no
+    remaining land/forecast instruction (round-1 review finding 1; re-checked after the fix).
+  - replay command in replay.json ends with --handoff-only, so an offline replay reproduces the run.
+  Red controls:
+  - build_queue.py from origin/development rejects the flag: "error: unrecognized arguments: --handoff-only" (rc 2).
+  - mutated copy ("- Merge PRs authored by" -> "- Land PRs authored by"): --handoff-only exits 1 with
+    "build_queue: --handoff-only could not strike the merge grant; the Authority text changed", 0 bytes of output.
+    The flag fails closed instead of emitting a record that still grants merges. The same holds for the KS-11a
+    and KS-11b spans: rewording either in a scratch copy exits 1 with the same message (re-checked at 25cb89d13).
+  - Titles are not rewritten (round-2 review finding 4, probe re-run at 25cb89d13): a CLEAN PR titled
+    "Docs: explain CLEAN. Wait for review, then merge." renders
+    "1. #1765 Docs: explain CLEAN. Wait for review, then merge.: CLEAN. Wait for review, then hand off (Step 4b)."
+    Authority rewrites apply only above "## Queue"; queue rewrites match only each line's fixed action suffix.
+    The live-capture handoff output is byte-identical to the 872168e96 output.
+
+B. Handback: Step 4b mirror line
+  run_record.py validate --require-landing-clone -> OK v1, rc 0.
+  run_record.py append --line "BASELINE: handoff HiQS-Labs/XYZ-forge base=78d3a3dec111... T=2026-12-02T21:00Z
+    VIABLE=#9001@aaaa... NOT-VIABLE=#9002@bbbb... WITHHELD=#9003@cccc..." -> rc 0, lands under "## Progress log".
+  run_record.py check-amendments --require-landing-clone -> "OK amendments=0 unresolved=0", rc 0.
+  kickstart_status.py --skip-prs --development-head dddd... (base moved after the handoff) -> status-moved-base.json:
+    final_qa.status=missing, recommended_action=handback-ready-no-landings, later_landings=[], items_done=[].
+    The mirror line is not read as a landing or a finished item.
+  Red control (the "never write MERGED/DONE/PARKED/CLOSED" warning in Step 4b):
+    the same record with "BASELINE: handoff ... MERGED=#9001@aaaa... PARKED=#9004" ->
+    status-red-control-merged-parked.json: items_done=1, latest_landing_sha=aaaa..., recommended_action=run-final-qa.
+    Writing those words would make the tool report a landing and demand a final-QA re-run.
+
+C. Moved base before handback (Child step 5 scoping)
+  Record with GATE: final-QA 78d3a3dec111... green, then development head dddd... ->
+  status-final-qa-then-moved.json: status=stale, rerun-final-qa, reason "development head ... differs from final-QA head".
+  The tool alone would send the child after the moving base. Under R9 the Child step 5 sentence, the matching
+  Transition 1 sentence and the derived-status note all make a drift-only stale (green QA, zero landings by this
+  run) not a re-run trigger and not a Normal Completion blocker; the run proceeds to Step 4b, which records B.
+  A red final-QA verdict or a recorded landing still follows the existing KS-13 rules (unchanged text).
+
+D. Resume after the handback (Step 8.6): zero dispatches, withheld draft untouched
+  Resume reads run in order: check-amendments (rc 0) and kickstart_status.py --skip-prs with a further-moved head
+  eeee... (rc 0). sha256 of the run record before and after both reads: 71d7cb60d878934f == 71d7cb60d878934f;
+  the pinned LANDING_CLONE directory stays empty. Terminal state check, input 1: exactly one "BASELINE: handoff"
+  line. Input 2 (the posted handback comment on the plan issue) is modelled, not observed: the fixture has no
+  plan issue, so both cases are walked.
+  Step 4b order (after round-2 review): one live read (H, B=78d3a3dec111..., T) -> mirror from that read ->
+  Step 5 checkpoint -> comment posts the same snapshot, no new read -> Transition 1 retirement-only closeout.
+  With the fixture's later base dddd... at post time, the comment and the published mirror both carry B=78d3a3dec111...;
+  the staleness line covers the move, and it spends no refresh and no R2 round.
+  Case D1, mirror + matching comment (same B, same heads):
+  - Step 8 lead sentence and Transition 4 lead: the read-only step 8.6 check runs first.
+  - Step 8.6: terminal -> zero writes: no amendment write, sweep action, dispatch or retirement. No step 8.3 wake
+    re-invocation, so `jog run` is never called: zero dispatches, however far the base moved. A checkout retirement
+    the original closeout left pending is reported for a separately owned cleanup, not run (round-3 finding 2).
+    A comment naming a different base or heads does not satisfy D1 and falls to D2.
+  Case D2, mirror without a matching comment (checkpoint published before the post):
+  - Step 8.6: hold with the plan issue untouched and the gap recorded for the operator. The fixture mirror carries
+    only base, time and grouped heads; it cannot yield why #9002 is NOT VIABLE, the checks, reviews or parked rows,
+    so a replacement owner does not rebuild the comment or re-read the rows (round-3 finding 1). An unresolved
+    amendment (check-amendments exit 2) changes nothing: the branch already writes nothing.
+  Case D3, no mirror (round-4 finding, fixed after the review cap and NOT independently reviewed):
+  - posted handback for this run whose checkpoint failed to publish (old record, no mirror) -> terminal, zero writes,
+    zero dispatches, draft #9003 untouched;
+  - uncertain read or comment identity -> hold, zero writes;
+  - read establishes no handback was posted -> items 8.1-8.5 apply as before.
+  Closeout: the only write after the post is order step 5 by the original run in the same closeout: Transition 1
+  retirement through `--retire-published-pr` (preview, then `--execute`, existing checks); it touches no PR branch.
+  In all handed-off cases:
+  - Step 4b terminal rule: no merge-up, rebase, update-branch or push to any handed-off branch, including the
+    WITHHELD draft #9003; no re-approval request; base movement spends no R2 round.
+  - Step 6 banner: the landing steps (6.1-6.4) are reference for the receiving side; the run does not execute them.
+  - Flywheel step 6: a live-repo run does not take it; the step 1 ready-PR shortcut, the 10days handoff line and the "approved batch" paragraph all route a live-repo run to the handoff manifest.
+  - The --handoff-only Authority block grants no merge class, so no later step has merge authority to use.
+  This is instruction-level evidence, not a live unattended run (Kickstart section 5, item 5).
+
+E. Existing coverage
+  bash test/gh280-jog-marathon-adapter.sh (copies build_queue.py into its fixture): 270 pass, 0 fail, rc 0 (ba2cf0a66 and 25cb89d13).
+  utils/pdda/pdda.sh run at 25cb89d13: no errors, 72 warnings, none in the changed files.
+
+F. After merging origin/development@dab9b2069 (#1765, #1767, #1772) into this branch: merge commit 997446bab
+  Ledger: releases.sql/releases.db conflicted (both sides at generation 3247; this branch added GH-1768, development
+  added GH-1757). Resolved by the replay rule: took development's releases.sql/releases.db, replayed GH-1768 with
+  `releases_app.py roadmap pickup ... --rated 80/55/50/80` and `roadmap update --gid <new gid> --accepted-start`,
+  then `bash utils/releases-merge-resolve.sh` (DB rebuilt from the dump, `releases check` clean, 0 failures).
+  Both rows present (GH-1757 and GH-1768, In progress). The GH-1768 row has a new gid (rmi-01M8WQ84XBX50RAJY8BBRRYBY8);
+  the old gid existed only on this branch. LEADERBOARD.md regenerated by the script was restored to development's
+  copy (task branches do not commit routine views). Kickstart SKILL.md and build_queue.py auto-merged.
+  build_queue.py on the merged tree, same offline capture:
+  - default output == queue-default.md and --handoff-only output == queue-handoff-only.md (cmp exit 0): the merge
+    changed neither.
+  - --handoff-only plus two `--decision "<id>: <question>"` (#1765): the only diff against --handoff-only alone is
+    the two `- DECISION <id>: <question> PENDING` lines, placed inside the Authority block after
+    "Status: NOT YET GRANTED"; "Merge nothing", the KS-11b R9 line and the dropped Flywheel per-PR line are intact.
+  - run record built from it (v1 headers + output): `run_record.py validate --require-landing-clone
+    --require-launch-ready` exits 1 and lists the NOT YET GRANTED line and both DECISION ... PENDING lines.
+    After answering both decisions and recording the grant: exit 0. The handoff-only rewrite keeps the exact
+    `## Authority granted (one grant, covers the whole run)` heading that the gate requires.
+  - live run with --save-inputs, --handoff-only and --decision: replay.json's command carries both
+    (`'--decision=OL12: ...' --handoff-only`); live output == replayed output (cmp exit 0).
+  Suites at 997446bab: test/gh280-jog-marathon-adapter.sh 270 pass, 0 fail; utils/pdda/pdda.sh run no errors,
+  72 warnings, none in the changed files.
+  Second merge, origin/development@53b0983f3 (#1775 landed meanwhile): merge commit a6eca0533. Same ledger conflict,
+  same resolution (development's dump, GH-1768 replayed, gid now rmi-01M8WR13Q93WMWFM2TZ0NTSRZ9; merge-resolve;
+  `releases check` clean; development's LEADERBOARD.md kept). #1775 changed releases_app.py, wave_reconcile.py and
+  test/gh703; Kickstart SKILL.md and build_queue.py are identical to 997446bab, so the build_queue and launch-ready
+  checks above still apply. Suites at a6eca0533: gh280 270 pass, 0 fail; PDDA no errors, 72 warnings, none in the
+  changed files.
+  Third merge (last refresh before landing), origin/development@656c30758 (hosted wave-reconcile commit; nothing
+  newer): merge commit 9281e45ad. Only releases.sql/releases.db conflicted; same resolution (development's dump and
+  db, GH-1768 replayed once with gid rmi-01M8WS7HJV7PFNDNFVCCGYSJEG, GH-1757 still present; merge-resolve;
+  development's LEADERBOARD.md kept); `releases_app.py check` clean (0 failures). `git diff 9f7215484 --stat` shows
+  only the ledger files plus six files the reconcile commit brought, each byte-identical to 656c30758; skills/ is
+  unchanged. Smoke: --handoff-only output identical to queue-handoff-only.md; --handoff-only + --decision record:
+  --require-launch-ready exit 1 while pending, exit 0 after grant. PDDA at 9281e45ad: no errors, 73 warnings, none in
+  the changed files. gh280 not re-run: nothing outside the ledger and the reconcile's own docs/evidence changed.
