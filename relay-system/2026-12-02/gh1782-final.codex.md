@@ -166,4 +166,13 @@ Basis: textual only — full artifact and consumer review, F1 reconciliation aga
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T02:36:31Z
+task: RELAY-GH1782-FINAL
+reviewer: codex
+status: Approved
+reviewed-head: 9818e70a10df3ddcd2eef8defce63e121e5e1e97
+added-range: 15466+3545
+added-sha256: f366685905f598d836af09854da74494b9486f087458c945c7bdf7b4e8837079
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
