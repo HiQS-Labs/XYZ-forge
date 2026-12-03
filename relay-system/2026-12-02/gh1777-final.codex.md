@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -87,5 +87,24 @@ ROUND: 1 / 3
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: FAIL
+Basis: Current text and manual receipts are coherent, but the required base/diff review cannot be completed from the supplied packet without violating this turn's no-git restriction. This is an evidence gap, not an observed implementation defect. Exact final clone qualification is explicitly subsequent work, not assumed green.
+swept file: yes
+
+**What this proposes.** Make startup instructions carry bounded repair, authority reuse and handoff rules. Offset the new material with compression under the original byte budget (.relay-artifacts/GH-1777-DURABLE-WORKFLOW.md, “Ordered implementation and verification”, steps 1–3).
+
+**How the existing system works.** ROUTER owns startup and canonical routing; GUIDING-PRINCIPLES owns the adaptive-work principle and Flywheel owns operational accounting. The admitted PRS row points to the active plan, rather than embedding another plan (releases.sql:1112, :4784, :4786).
+
+**What it is not.** Explicit exclusions include new tests/machinery, host edits, merge permission and runtime qualification claims (artifact, “Bet and boundaries”). I infer no general runtime reliability benefit from a textual walkthrough.
+
+- [Pass] Acceptance 1–6: AGENTS.md, “Semi-autonomous work”, replaces the stale pointer with explicit standing-authority reuse, cumulative three-round accounting across resumes, separate tool caps, owner reservations, stop-before-ladder boundaries and lock/dependency-aware independent work. Its opening “Vendoring XYZ does not adopt Forge maintainer policy” and final “Live-repo Flywheel runs under #1328 R9/#1768” retain host freedom and explicitly override older landing prose. Vendor distribution matches that scope: relay-automation/xyz-vendor.sh:451–480 copies named directories, while utils/pdda/templates/AGENTS.target.md, “Installed governance”, preserves host policies.
+- [Pass] Acceptance 7 candidate measurement: command `PYTHONDONTWRITEBYTECODE=1 python3` with `print(len(Path('AGENTS.md').read_bytes()))` exited 0 and printed `28048`; below 28,093. TESTS-RESULTS/2026-12-02+GH-1777/SUMMARY.md, “Instruction budget”, distinguishes observed discovery from the hypothetical populated-global example and avoids a universal fit claim.
+- [Pass] Acceptance 8 manual scope: SUMMARY.md explicitly calls the walkthrough “concrete textual routing observations, not executed factory runs”; checks.json and provenance.jsonl retain the author's red-control and budget claims. The plan status explicitly leaves “Final QA and exact-revision qualification” next. This review does not certify those future gates or merge readiness.
+- [Should] Supply a read-only base comparison packet before approval. Observed input: Setup requires review of `git diff origin/development`; the turn explicitly forbids running git, and the supplied evidence includes only summary assertions that Danger/Promotion are unchanged and compression is lossless. A narrow Python stdlib read of the named base's loose object exited 0 with `BASE COMPARISON UNAVAILABLE: loose object absent`; neither dulwich nor pygit2 is installed. Current AGENTS was swept in full and I found no additional current-text defect, but a whole-diff/no-new-machinery and no-lost-obligation claim cannot be independently established from those summary assertions. Affected scope: the complete changed-path list and all AGENTS compressions against the exact development base. Falsifier: a retained complete diff and baseline AGENTS showing the same operative obligations, no unrelated runtime/test changes and the stated 28,093-byte baseline. Concrete fix: Producer supplies that packet through the allowed artifact/evidence path, including exact base/head identities and full changed-path listing; do not ask the reviewer to run git or weaken the no-git restriction. No new suite is needed.
+
+Handing off to Producer — supply the comparison evidence and disposition this evidence gap; final qualification remains pending as already planned.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
