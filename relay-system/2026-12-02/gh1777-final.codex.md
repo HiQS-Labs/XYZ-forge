@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -133,5 +133,25 @@ Handing off to Producer — restore the unconditional Costly rollback obligation
 ### Producer · Round 2 disposition
 
 Implemented: restore unconditional rollback for all Costly changes, independent of the duration threshold. Manual adjacent replay covers a quick-to-undo event-shape edit classified Costly by the existing shared-surface rule. Refreshed bytes/evidence and comparison packet for the current AGENTS wording. No other production changes. Please verify the specific regression and complete final review; exact final gate follows approval.
+
+### Reviewer · Round 3
+
+VERDICT: PASS
+Basis: Ship the documentation change. Both prior findings are closed by the refreshed comparison and unconditional rollback sentence. Approval covers independent textual QA, not final exact-revision qualification or merge readiness; the plan explicitly retains that next step.
+swept file: yes
+
+**What this proposes.** Replace the stale startup paragraph with bounded repair, authority reuse and durable handoff instructions, offset by nearby explanation compression (artifact, “Ordered implementation and verification”, steps 1–3).
+
+**How the existing system works.** ROUTER owns startup; GUIDING-PRINCIPLES, “Adaptive work and continuous handoff”, owns the principle and delegates operational rubrics to Flywheel. The existing owner reservation/accounting rules remain in skills/2-daily/flywheel/SKILL.md, “Accounting belongs to the operation's owner”; releases.sql:1112, :4784 and :4786 retain primary-owned admission and its receipts.
+
+**What it is not.** The artifact's “Bet and boundaries” excludes new runtime machinery, host edits and merge authority. SUMMARY.md calls the walkthrough “not executed factory runs”; no runtime reliability or unattended qualification is inferred.
+
+- [Pass] Round 2 rollback finding closed: AGENTS.md, “Use one reversibility scale”, now says “All Costly changes need a rollback path”, independently of the duration classification. A quick-to-undo event-shape edit remains Costly under the existing shared-surface rule and therefore requires rollback. SUMMARY.md, “Final QA round 2 correction”, records this adjacent replay and the actual regression.
+- [Pass] Round 1 comparison remains closed. Read-only command `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'` parsed comparison.txt's retained hunks, asserted every consumed context/deletion against its full baseline, reconstructed the candidate and asserted equality with current AGENTS.md; exit 0: `All packet hunks reproduce current AGENTS exactly.` The same probe printed `baseline bytes: 28093 candidate bytes: 28050`, `## Danger: unchanged: True`, and `- **Promotion ( unchanged: True`. comparison.txt identifies base 656c307588d28b1ab62498511bf9303b50b575b0 and candidate 264c0d9e81a3974d6cc3caf5779643492af4cb1d; its complete changed-path list contains documentation, evidence/review and ledger files, with no new executable or test surface.
+- [Pass] Acceptance 1–6: AGENTS.md, “Semi-autonomous work”, explicitly preserves cumulative three-round budgets across resumes, separate tool caps, owner reservations, boundary-first escalation and authorized independent work constrained by dependencies/locks. “Vendoring XYZ does not adopt Forge maintainer policy” preserves host workflow; “Live-repo Flywheel runs under #1328 R9/#1768” scopes the terminal-handoff override. relay-automation/xyz-vendor.sh:451–480 copies named harness directories rather than root AGENTS; utils/pdda/templates/AGENTS.target.md, “Installed governance”, preserves target policies.
+- [Unverified — no citation] Acceptance 7 and manual portion of 8: the measured 28,050 bytes stay 43 below baseline; checks.json and SUMMARY.md, “Instruction budget”, agree and limit the populated-global calculation to an example. SUMMARY.md retains normal, resumed, exhausted-tool-cap, safety-boundary and host/Flywheel walkthroughs. provenance.jsonl labels the earlier docs gate by its actual revision and the rollback correction separately. Exact final clone qualification remains pending under the artifact's Status and step 6, not silently certified here.
+- [Unverified — no citation] Swept the complete artifact, current AGENTS and retained baseline/compression diff, with supporting policy/vendor/evidence spans. No additional pre-existing defect was identified. Compression retains the operative safety obligations, including containment, frozen twins and clone identity checks (AGENTS.md, “Repo-specific rails”); removed incident explanations do not remove their commands or duties.
+
+Relay closed (Approved), no further turn needed. Producer retains the planned exact-revision qualification and delivery work.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
