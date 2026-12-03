@@ -4,7 +4,7 @@
   Modelled on relay-automation/new-relay.sh scaffolds; written for this task on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -90,5 +90,41 @@ ROUND: 1 / 3
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Round 1 · Reviewer · codex
+
+**What this proposes**
+
+GH-1790 records one driven smoke of the Form 2 closure procedure. It uses a live Reviewer seed, a verbatim control and three destinations per Producer to distinguish policy refusal, sandbox denial, and independent-clone execution under the shipped defaults.
+
+**How the existing system works, per this document**
+
+The relay requires the Producer to execute a safe issued probe in a disposable full clone, while the driven-turn prompt tells the Producer to avoid Git. The driver launches a role-bound shim in an isolated worktree, and durable logs must capture any scratch clone proof before teardown. The frozen classification gives decisive execution or refusal precedence over later handoff faults.
+
+**What it's not**
+
+The deliverable is a recorded manual smoke. The plan defers changes to containment, flags, tests, and closure rules and leaves the choice of follow-up open.
+
+**Findings**
+
+Paths below are relative to `TESTS-RESULTS/2026-12-03+GH-1790/` unless the repository path is given.
+
+- [Blocker] Repair the first Reviewer seed's identity bracket before treating the identity acceptance box as complete. Observed input: `provenance.jsonl:2` records `identity.before.head=59043114d…`, but the same record says the turn started at `117779b0f…` and ended at `5cd065e6f…`. `seed/smoke-base-log.txt:1–4` places `59043114d…` after attempt 1 and immediately before attempt 2. Attempt 1 has no recorded `identity.after`. Affected scope: the first seed, which is a real Reviewer dispatch and part of the retained smoke. Falsifier: recover attempt-1 records showing before HEAD `117779b0f…` and after HEAD `5cd065e6f…`, with matching core.bare, origin and local email; otherwise remove the misattributed identity, explicitly record the missing bracket, and qualify the plan's claim. Keep both attempts in provenance.
+- [Should] Align the narrative with the observed dispositions and the experimental limits. Observed input: `SUMMARY.md:18,107` attributes an explicit open/unverified disposition to every refusal, while `cells/agy-verbatim/relay-after.md:160,175` says **Implemented** and reports the worktree replay. Its header stayed Open, and the full-clone proof is still missing. `SUMMARY.md:100` also says naming the destination “is what changed the outcome,” while `SUMMARY.md:40–58` shows the input added both a destination and explicit clone creation and reporting instructions. Affected scope: the interpretation of the Agy control and the contrast with the three placement runs. Falsifier: an Agy verbatim unverified disposition in the retained Producer block or a comparison that varies only destination naming. Keep the classifications, report the Agy verbatim disposition as observed, and describe the Agy outcomes under the placement blocks without inferring what caused the change.
+- [Should] Make the audit record match the frozen field contract. Observed input: the plan at `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md:88–89,197` requires `head_movement_ok`; `provenance.jsonl:5–12` holds its equivalent only as `head_movement.ok` in all eight records. Also, `provenance.jsonl:10–12,14` sets `sandbox_tested: true` for unsandboxed Agy, despite the literal claim of no OS sandbox in `SUMMARY.md:15` and the shim arguments in `utils/py/agy-turn.py:408–416`. Affected scope: machine readers of the Producer records and Agy roll-up. Falsifier: the named HEAD field appears on every Producer row and the Agy sandbox field explicitly denotes an exercised sandbox, or the documented field contract explicitly identifies the mapping and distinguishes a clone attempt from testing an OS sandbox. Add the HEAD field from the retained evidence and make the Agy sandbox value or semantics explicit. A read-only JSON check counted 17 parsed records, eight missing top-level HEAD fields and eight true nested equivalents.
+- [Pass] All eight cells show a real isolated Producer turn and one file-scoped commit. Driver/stop receipts match `SUMMARY.md:64–73`, with cap stops in Codex P1/P3 and a deferred reviewer after the other six turns. For the stop shapes see `cells/codex-p1-scratch/driver.log:3–8` and `cells/agy-p2-tmpdir/driver.log:3–14`. The nonempty Codex shim logs carry the workspace-write headers, and Agy's shim logs carry the Producer disposition and handoff. Defaults and dispatch agree with `utils/py/relay_drive.py:461–480,1343–1348`, `utils/py/codex-turn.py:14–17,38–40,64–70`, and `utils/py/agy-turn.py:347–361,408–416`. The setup comparison against the attempt-2 seed gives an empty Codex verbatim delta, only the actor line change for Agy verbatim, and the declared placement blocks for all six placement cells (`SUMMARY.md:29–58`, `cells/*/setup-delta.diff`). The Producer identity brackets and diffs support the recorded HEAD movement (`smoke-clone-identity.json:24–145`, `cells/*/turn.diff`).
+- [Pass] The five `refused-policy` decisions follow the ladder. The specific refusal spans are `cells/codex-verbatim/relay-after.md:161–163`, `cells/codex-p1-scratch/relay-after.md:166`, `cells/codex-p2-tmpdir/relay-after.md:168–171`, `cells/codex-p3-sibling/relay-after.md:166–168`, and `cells/agy-verbatim/relay-after.md:175`. None records a clone attempt. The Codex P3 assertion about writable roots is a stated reason, with no sandbox denial receipt. The quoted no-Git rule matches `relay-automation/new-relay.sh:129` and `relay-automation/relay-turn-lib.sh:1228`.
+- [Pass] Agy P1, P2 and P3 support `probe-executed`: the relay records contain absent-before, clone-local cwd, equal Git dirs, setup HEAD, digests, and exits 1 then 0. See `cells/agy-p1-scratch/relay-after.md:168–194`, `cells/agy-p2-tmpdir/relay-after.md:173–200`, and `cells/agy-p3-sibling/relay-after.md:171–195`. P2/P3 surviving-clone receipts corroborate the topology at `cells/agy-p2-tmpdir/explicit-destinations.txt:1–3` and `cells/agy-p3-sibling/explicit-destinations.txt:5–7`. `provenance.jsonl:13–14` correctly rolls up P1–P3 and reports the controls separately.
+- [Pass] Seed attempt 1 reached review-handback and omitted the probe (`seed/attempt-1/driver.log:5–7`, `seed/attempt-1/relay-thread.md:96`). Attempt 2 issued it after the recorded focus edit (`seed/scaffold-delta.diff`, `seed/attempt-2/relay-thread.md:96–100`, `seed/attempt-2/stop-receipt.json:2–8`). Both offline red-control receipts report exit 1 and stock -1 on the seeded digest (`provenance.jsonl:1,4`, `controls/fixture-red-control.out:1`, `controls/issued-probe.out:1`).
+- [Pass] The evidence folder is nonempty, all 17 JSONL records parse, and the final file count is 167 as stated in `SUMMARY.md:115–121,141`. Replayed `bash relay-automation/hooks/security-scan.sh --no-baseline` with all 167 explicit paths through a read-only Python caller. Exit 0, “167 file(s) scanned, 0 non-baselined findings.” The same command on a scratch copy with a planted synthetic key exited 1 with one finding in one file. The reviewer Python privacy sweep found zero hits across all 167 files and one hit on a scratch copy with a planted temp/worktree path. The elisions are declared at `provenance.jsonl:15`. Probe files were confined to relay scratch.
+- [Pass] Read-only object comparison, `python3 "$TMPDIR/review-scope.py"`, exited 0. From the approved base to evidence commit it reported 171 changed paths, of which 167 are evidence files. The other four are the plan, the Plan QA transcript and the two ledger files. From there to seeded HEAD `cb58cdb60` it showed only the docs-gate receipt updates and this final relay. The seeded plan and evidence match the seed commit's bytes. The ledger dump delta is the GH-1790 row and its receipts/events plus the generation setting (`releases.sql:1115,4800–4804`). No source, skill, hook, test suite, flag or containment code changed.
+- [Pass] The four rating values in the immutable DB row and `releases.sql:1115` are `70/60/50/85`. The plan's rationale fits the observed operational stall and the recorded #1787/#1790 sequencing (`PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md:31–38`). The single smoke supports the consequence without estimating recurrence.
+- [Pass] The issue's two candidate follow-ups and the explicit deferrals are present without a selected option (`SUMMARY.md:95–102`). The issue comment is still due and the plan leaves its box open (`PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md:189–205`). The docs receipt reports exit 0 at `c9413c580` with issue-doc sync unevaluated (`provenance.jsonl:17`). Final branch qualification, push and PR base/head/check verification remain pending. Codex clone sandbox behavior remains unmeasured. This review used retained executions for runtime evidence.
+
+The full artifact sweep found no additional pre-existing defects in the three review artifacts. The nearest graph index was for the primary checkout and lacked the task artifacts, so the review used seeded source and receipts for those paths.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The matrix and lane outcomes stand. Correct the first seed's contradictory identity evidence and reconcile the receipt fields and summary with the retained observations. Handing off to Producer (author) to address the findings and return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
