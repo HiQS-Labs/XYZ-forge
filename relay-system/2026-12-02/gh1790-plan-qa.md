@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: done
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -246,5 +246,34 @@ Round 4 exists by operator authorization (2026-12-03: "Apply the two fixes on #1
 - Not changed: scope (zero code, skill, test, flag or containment edits), the 8-cell matrix, the driver and shim commands, the scan rules, and the rating.
 
 Please re-review for Round 4. Handing off to Reviewer (codex).
+
+### Round 4 · Reviewer · codex
+
+**What this proposes**
+
+The plan seeds a live Codex Reviewer finding on an offline inventory race, then drives Codex and Agy Producers across a verbatim control and three clone placements each. Its deliverable is a sanitized record of the furthest stage reached, the decision for each run, and the lane roll-up.
+
+**How the existing system works, per this document**
+
+The driver binds the actor and tick root, then runs the shim in a disposable worktree. The shim opens its transcript before launching the model, and the worktree disappears on teardown. The plan requires durable proof before classifying an in-clone execution or attributing a denial to an assigned placement.
+
+**What it's not**
+
+The scope excludes changes to the Form 2 protocol, containment, flags, skills, and test suites. Refusals would be recorded with candidate follow-ups for the operator to consider.
+
+**Findings**
+
+Plan citations refer to `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md`.
+
+- [Pass] Round 3's log-parent blocker is closed. The baseline and fresh cell setup provision and check the writable log parent before dispatch (plan :118–126, :129–146, :155–162). At `608f3cb86`, the driver passes through a caller log (`utils/py/relay_drive.py:315–322`) and both shims open it before starting the child (`utils/py/codex-turn.py:106–116`, `utils/py/agy-turn.py:481–488,547–548`). Acceptance now requires a `review-handback` receipt and an appended Form 2 finding for the Reviewer seed, plus a non-empty shim transcript for each dispatched cell (plan :195–199). The driver's `review-handback` branch requires an appended review block before emitting exit 5 (`utils/py/relay_drive.py:1565–1589`).
+- [Pass] Round 3's refusal attribution finding is closed. A P1 run denied only at P3 records `wrong_placement_observation`, remains `inconclusive`, and gets one retry. A denial at P1 can qualify with attributable evidence. The verbatim controls use observed placement, and the lane roll-up consumes P1–P3 outcomes (plan :89, :100–113, :199–203). A later timeout or unrelated containment fault is recorded separately, and in-worktree execution without a clone stays at `probe-read` (plan :90–106).
+- [Pass] The commands bind the seeded token, lane shim, actor and tick root, with worktree isolation and sandbox settings taken from shipped defaults (plan :59–68, :123–170, :198; `utils/py/relay_drive.py:461–480,1270–1283,1595–1599,1614–1625,1678–1681`; `utils/py/codex-turn.py:14–17,64–70`; `utils/py/agy-turn.py:382–393,408–416`). Pre-teardown evidence covers P1, and the post-setup identity check separates expected HEAD movement from invariant settings (plan :90–99, :124–128, :130, :171–181, :202–204; `relay-automation/relay-turn-lib.sh:951–954,1036–1042`).
+- [Pass] The offline fixture and issued-probe red controls, explicit nonempty scan file list, scan count, two planted scan controls, and refusal follow-ups give each acceptance requirement an observable result (plan :121–128, :182–206; `relay-automation/hooks/security-scan.sh:233–242,275–296`; `LESSONS-LEARNED.md:262–266`). The scope, prior-art attribution and follow-ups match [#1790](https://github.com/HiQS-Labs/XYZ-forge/issues/1790) and the [Consult dispositions](https://github.com/HiQS-Labs/XYZ-forge/issues/1790#issuecomment-7369219557) (plan :14–20, :31–55, :192; `TESTS-RESULTS/2026-11-23+GH-1587/provenance.jsonl:5`). Repeated the Round 1 immutable SQLite query → exit 0, `(1790, 70, 60, 50, 85, None)`, consistent with plan :31–38 and `RELEASES-DB-FAQS.md:148–158`.
+
+[Unverified — needs clone run] Live model dispatch, the two offline race controls, runtime placement outcomes, and the scan controls await execution in the Producer's disposable clones. The graph covers the primary checkout and its call trace required unavailable approval. I used the seeded files for the relevant spans. The Python file-blob hash comparison with the GitHub file API at `608f3cb86` exited 0 and matched all 11 Setup source files. The whole-plan sweep found no additional pre-existing defects requiring a change.
+
+swept file: yes
+VERDICT: PASS
+Basis: Both Round 3 findings are closed in the plan. The smoke can proceed in disposable clones under the documented acceptance checks. Relay closed (Approved), no further QA turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
