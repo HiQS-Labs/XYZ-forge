@@ -57,12 +57,14 @@ The standalone mockup originally depended on preview-only CSS variables and embe
 
 The only new production seam is a small read-only T3 connector in Flightdeck. Rebalance's existing T3 collector intentionally retains per-day/provider rollups, while this view needs individual prompt timestamps, run state, assistant-result evidence and parent lineage. The connector reads the existing T3 projection directly and emits Flightdeck's existing lane shape; it does not persist another copy.
 
+Each prompt lane receives the stable ID `t3:<message_id>`, so multiple prompts in one thread survive aggregation as distinct cards. Each carries prompt text/timestamp, thread/native identity, run state, latest assistant-response evidence, issue/PR references and parent lineage. `FlightdeckAggregator` remains the identity/dedup owner. Its existing 30-lane per-repository cap is retained; the timeline reads the snapshot's `truncated`/coverage fields and displays partial-history wording rather than implying complete history.
+
 Implementation order:
 
-1. Move the mockup into Flightdeck's existing web root and consume its standalone tokens/base styles. -> Safari receives all variables and the page retains Liquid Glass styling.
-2. Add a read-only T3 connector using the established schema guard, bounded reads and existing repo identity aggregation. -> `/flightdeck.json` exposes prompt lanes and spawned lineage without a new store.
-3. Bind the existing timeline UI to the shared snapshot. -> Real prompts replace embedded mock rows; unavailable sources remain visible rather than empty.
-4. Re-run the interaction checks and smoke the existing server on its main timeline route and the existing overview route. -> The new view works without regressing the current dashboard.
+1. Move the mockup into Flightdeck's existing web root and consume its standalone tokens/base styles. Extract the inline style/script into same-origin `timeline.css` and `timeline.js` so the existing CSP remains unchanged. -> Safari receives all variables and the page retains Liquid Glass styling without CSP violations.
+2. Add a read-only T3 connector using the established schema guard, bounded reads and existing repo identity aggregation. Use `t3:<message_id>` prompt identity and explicit per-prompt lineage fields. -> `/flightdeck.json` exposes distinct prompt lanes and spawned lineage without a new store.
+3. Bind the existing timeline UI to the shared snapshot, including its partial/truncated coverage flags. -> Real prompts replace embedded mock rows; unavailable or capped history is visible rather than empty/complete-looking.
+4. Re-run interaction checks plus three targeted controls: unresolved token names fail the CSS check; embedded activity fails the live-data check; inline style/script fail the CSP asset check. Smoke the existing server on its main timeline route and the existing overview route. -> The new view works without regressing the current dashboard.
 
 Outcome text remains labeled as latest assistant-reported evidence, not verified completion. Linked issues/PRs and run state stay separate so synthesis cannot upgrade intent into delivery.
 

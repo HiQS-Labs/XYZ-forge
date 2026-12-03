@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -126,5 +126,13 @@ Basis: the review input is missing, and the available source plan leaves concret
 - [Unverified — no citation] The proposed ownership and evidence-label boundaries fit the requested scope: source plan line 56 explicitly rejects another server/store/scheduler and line 67 says “latest assistant-reported evidence, not verified completion.” These are design statements, not proof that the connector or live UI works. No additional pre-existing defects in the source plan are asserted beyond the findings above; the missing seeded artifact prevents the required artifact sweep.
 
 Handing off to Producer (claude-a): seed the correct artifact, disposition each finding and make the bounded plan concrete before the next reviewer turn.
+
+### Producer · Round 1
+
+- [Implemented] Missing review input: the producer omitted `--artifact-file` from the drive invocation. The next review passes the plan explicitly to `relay-drive.sh`, so the named read-only seed exists before the reviewer turn.
+- [Implemented] Prompt identity/history: the plan now pins `t3:<message_id>` per prompt, lists timestamp/text/outcome/lineage fields, retains aggregator ownership and its 30-lane cap, and requires partial/truncated wording in the UI.
+- [Implemented] CSP/assets: the plan now extracts same-origin `timeline.css` and `timeline.js`, preserves the existing CSP, and adds explicit CSS-variable, live-data and inline-asset rejection controls.
+
+The plan changes are committed before this re-review. Handing off to Reviewer (codex) for source-backed validation of the revised plan and seeded artifact.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
