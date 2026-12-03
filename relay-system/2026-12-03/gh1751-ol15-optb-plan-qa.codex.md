@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Option B Scoped Diff Plan QA (Codex)
 
-STATUS: Ready for Review
-NEXT: codex
+STATUS: Approved
+NEXT: none
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` (scoped ONLY to the Option B diff `f709e722d..50b6681d1`)
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -190,3 +190,28 @@ index 28f4c3fab..9093d5c46 100644
 ```
 
 Handing off to `codex` for scoped Plan QA Round 2/3 (verify only that the R1 Major is fixed without introducing a new defect inside the changed line).
+
+### Review — Round 2 (Codex)
+
+#### What this proposes
+
+Store flagged resume decisions in a per-GID sidecar. After the refusal checks pass, load the execution ledger before recording acceptance, then reconcile using the loaded state.
+
+#### How the existing system works, per this document
+
+Bare resume selects an execution ledger by GID, with a fallback ordered by the mtime of each matching `state.json`. Reconciliation returns early when the selected ledger has no executions.
+
+#### What it's not
+
+The review covers sidecar isolation and the order of acceptance. Check filtering and the independent live-head observation remain caller responsibilities already defined by the plan.
+
+#### Scoped verification
+
+1. **Prior R3 Major resolved.** Admission and refusal persist their decisions in the sibling file (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md:43-49`). The fallback still matches the execution ledger's `gh_number` and ranks candidates by each `state.json` mtime (`utils/py/jog_run.py:237-239,285-314`). The sidecar write preserves those inputs. Existing reconciliation retains its writes when it projects or parks an execution (`utils/py/jog_run.py:852-880`).
+2. **Round 1 Major resolved.** The changed admission line loads the queue row's pinned ledger after stale and duplicate checks and before writing `accepted` (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md:45-49`). The loader raises on malformed or unreadable ledger files (`utils/py/jog_run.py:317-335`), and CLI dispatch converts that error to exit 2 (`utils/py/releases_app.py:5241-5257`). The failure therefore leaves the event eligible for replay after repair. A missing ledger yields empty executions and reaches the existing return at `utils/py/jog_run.py:803-808`. No new in-scope defect found.
+3. **Prior R3 Minor resolved.** Both the current-GID lookup and fallback enumeration require a regular `state.json` (`utils/py/jog_run.py:292-304`). The supervisor uses a fixed `checkpoint.json` path (`utils/py/jog_run.py:2616-2619`). The runtime path search `rg -n --hidden -g '!.git' -g '!*.md' -g '!TESTS-RESULTS/**' -g '!relay-system/**' -g '!.relay-scratch/**' -g '!test/**' -- '(\.tick/jog|["\x27]\.tick["\x27].*["\x27]jog["\x27]|resume-events\.json|_jog_state_paths|jog[*/]+state\.json)'` exited 0. The decisive results were the state-path helper at lines 237–239, the selector's directory construction at line 297, and the fixed checkpoint path at line 2619, all in `utils/py/jog_run.py`. The legacy readers leave a sidecar-only directory inert after a code revert.
+
+The graph covered the main checkout. I checked the relevant source and callers in this relay worktree after the graph's call trace required unavailable approval. This verdict covers the plan. Candidate runtime behavior and clone gates remain for implementation verification.
+
+Basis: Option B diff and Round 2 amendment, plan lines 41–49 and 60–66, jog_run.py lines 237–239, 285–346, 747–883, 2616–2619 and 3171–3199, and releases_app.py lines 5241–5257.
+VERDICT: PASS
