@@ -117,3 +117,11 @@ F. After merging origin/development@dab9b2069 (#1765, #1767, #1772) into this br
   test/gh703; Kickstart SKILL.md and build_queue.py are identical to 997446bab, so the build_queue and launch-ready
   checks above still apply. Suites at a6eca0533: gh280 270 pass, 0 fail; PDDA no errors, 72 warnings, none in the
   changed files.
+  Third merge (last refresh before landing), origin/development@656c30758 (hosted wave-reconcile commit; nothing
+  newer): merge commit 9281e45ad. Only releases.sql/releases.db conflicted; same resolution (development's dump and
+  db, GH-1768 replayed once with gid rmi-01M8WS7HJV7PFNDNFVCCGYSJEG, GH-1757 still present; merge-resolve;
+  development's LEADERBOARD.md kept); `releases_app.py check` clean (0 failures). `git diff 9f7215484 --stat` shows
+  only the ledger files plus six files the reconcile commit brought, each byte-identical to 656c30758; skills/ is
+  unchanged. Smoke: --handoff-only output identical to queue-handoff-only.md; --handoff-only + --decision record:
+  --require-launch-ready exit 1 while pending, exit 0 after grant. PDDA at 9281e45ad: no errors, 73 warnings, none in
+  the changed files. gh280 not re-run: nothing outside the ledger and the reconcile's own docs/evidence changed.
