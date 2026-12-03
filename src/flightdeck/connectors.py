@@ -255,12 +255,7 @@ def _sqlite_rows(conn: sqlite3.Connection, sql: str, params: tuple[Any, ...] = (
     return [dict(row) for row in conn.execute(sql, params).fetchall()]
 
 
-def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
-    caps = ("projects", "issues", "pull_requests", "checks", "next_actions", "commits")
-    batch = empty_batch("rebalance", caps, "unavailable")
-    if not config.rebalance_db:
-        return batch
-    path = safe_path(config.rebalance_db)
+def _open_sqlite_ro(path: Path, deadline: float) -> sqlite3.Connection:
     conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=1)
     try:
         conn.execute("PRAGMA query_only=ON")
@@ -268,6 +263,21 @@ def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
         conn.execute(f"PRAGMA busy_timeout={min(250, remaining)}")
         conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
         deadline_guard(deadline)
+        return conn
+    except Exception:
+        conn.set_progress_handler(None, 0)
+        conn.close()
+        raise
+
+
+def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
+    caps = ("projects", "issues", "pull_requests", "checks", "next_actions", "commits")
+    batch = empty_batch("rebalance", caps, "unavailable")
+    if not config.rebalance_db:
+        return batch
+    path = safe_path(config.rebalance_db)
+    conn = _open_sqlite_ro(path, deadline)
+    try:
         repos: dict[str, dict[str, Any]] = {}
         project_keys: dict[str, list[str]] = {}
         for row in _sqlite_rows(conn, "SELECT name, status, summary, repos_json FROM project_registry LIMIT 100"):
@@ -486,13 +496,8 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
     if not config.t3_db:
         return batch
     path = safe_path(config.t3_db)
-    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=1)
+    conn = _open_sqlite_ro(path, deadline)
     try:
-        conn.execute("PRAGMA query_only=ON")
-        remaining = max(0, int((deadline - time.monotonic()) * 1000))
-        conn.execute(f"PRAGMA busy_timeout={min(250, remaining)}")
-        conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
-        deadline_guard(deadline)
 
         # Schema guard: require thread-projections v2 and probe every required table/column.
         try:
