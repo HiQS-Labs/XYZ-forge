@@ -182,9 +182,9 @@ passes `--primary <LANDING_CLONE>`.
   (`batch_record.py:245-247,567-585`), so a batch that will receive a covering hosted `clean` stays
   pending from exit 4 onward, including before the hosted run is dispatched. Record `verdict: deferred`
   (first line, then a non-empty reason citing the deferred promotion-gate policy) with
-  `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file>` only as a terminal closeout where
-  no covering hosted verdict is planned, and only after confirming the intended batch is the newest QA-pending
-  record, which is the one `--record-sweep` writes to (section 6, step 6.3). Exit `0` from `--record-sweep` records receipt of the
+  `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file> --batch <id>` only as a terminal closeout where
+  no covering hosted verdict is planned, with `<id>` the record name of the batch this run adopted or opened (the exit-4
+  `STATUS:` line prints it; section 6, step 6.3). Exit `0` from `--record-sweep` records receipt of the
   deferred verdict — it is NOT proof of a passing full gate.
 - **Active Hosted `wave-reconcile.yml` Run During Local Reconciliation (Child Exit `8` → Wrapper Exit `2`):**
   `wave_reconcile.py` exits `8` when a hosted `wave-reconcile.yml` run is active, while the
@@ -796,8 +796,8 @@ or finishes a matching active reservation when the clone's current head is alrea
      BR:539-555). When the run requires the hosted sweep, pass `--no-auto-sweep` on the `--execute` so the batch stays
      QA-pending (MC:3092).
    - *Batch of 2+ PRs, full gate:* exit 4, batch pending. **Keep it pending while the hosted run is in flight.** A `deferred`
-     or `findings` verdict covers the landed PRs, ends the QA-pending state and removes the batch from `--record-sweep`'s
-     newest-pending selection (BR:245-247, 567-585; MC:3764-3768), so a later `clean` would have nothing to attach to.
+     or `findings` verdict covers the landed PRs, ends the QA-pending state and makes the batch refuse a later `--record-sweep`
+     (not QA pending; BR:245-247, 567-585), so a later `clean` would have nothing to attach to.
      Instead: (a) the owner dispatches `gh workflow run wave-reconcile.yml --ref development`, takes the run id from
      `gh run list --workflow wave-reconcile.yml --limit 1`, and appends
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind parent-note --id SWEEP-<run id> --text "hosted run <run id> pending for #A #B"`
@@ -807,23 +807,24 @@ or finishes a matching active reservation when the clone's current head is alrea
      `tested_commit` an ancestor of the landed tip, and every commit in `<tested_commit>..origin/development` bot-authored with
      declared paths; (d) checks that the pending batch's landed PRs are this run's (the batch issue URL merge-cleanup prints)
      and leaves any unrelated older pending batch alone; (e) records the disposition (step 8.2), then writes the verdict file
-     (`verdict: clean` first line, then the run id and tested commit) and runs `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file>`.
+     (`verdict: clean` first line, then the run id and tested commit) and runs `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file> --batch <id>`.
    - *Failed, deferred, stale or mismatched hosted run:* never `clean`, and not `findings` while a redispatch is still wanted
      (findings covers the batch exactly as deferred does). Record the failure as
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind gate --target wave-reconcile --sha <tip> --route full --verdict red`
      (RR: `_format_append_line`, gate branch) and as a comment on the batch issue while the owner fixes and redispatches.
      Use `verdict: findings` only as the terminal handoff.
    - *Single-PR queue with no adopted batch:* a fresh run opens no batch (`select_batch` needs 2+ PRs, MC:3667-3689), so
-     `--record-sweep` has nothing to attach to and may surface unrelated older pending debt. Verify the hosted run the same
+     there is no batch of this run's for `--record-sweep --batch <id>` to name, and any QA-pending batch it could name is older, unrelated debt. Verify the hosted run the same
      way and record it as a `GATE:` line. A `--resume` run checks for an unfinished or QA-pending batch before that
      threshold, even for one PR, and writes to the batch it adopts before printing `Resuming merge batch <url>`
      (MC:3673-3686; BR:260-269). Check the adoption before launching, as in the KS-08 resume (section 4): when the batch
      it will adopt is this run's, treat it as the 2+ case above; otherwise hold for the operator without launching.
-   - *Every verdict write:* `--record-sweep` takes no batch id; it writes to the newest QA-pending batch for this primary,
-     origin and integration branch (MC:3764-3767; BR:260-269), which need not be the batch this run adopted or opened.
-     Before every `--record-sweep` (`clean`, `findings` or `deferred`), confirm from the batch records (KS-08) that this
-     run's batch is that newest QA-pending record. If another batch is newer, hold for the operator without recording,
-     so neither batch is consumed.
+   - *Every verdict write:* `--record-sweep <file>` requires `--batch <id>` (GH-1780) and writes only to that batch: no id
+     records nothing and exits 2 listing the QA-pending ids; an unknown or not-QA-pending id also exits 2. Pass the record
+     name of the batch this run adopted or opened (the exit-4 `STATUS:` line prints it for this run's batch; a line saying
+     the batch was not adopted is unrelated debt). Before every `--record-sweep` (`clean`, `findings` or `deferred`), confirm
+     from the batch records (KS-08) that the id is this run's batch and that the verdict covers its landings. If it is not,
+     hold for the operator without recording, so no other batch is consumed.
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
    AGENTS.md:200-202, 324-332). MS:456 says to record `verdict: deferred` until the receipt exists; for a run that must record a covering
    hosted `clean`, this step governs, because a recorded `deferred` ends the QA-pending state (BR:245-247).

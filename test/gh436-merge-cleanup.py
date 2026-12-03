@@ -812,10 +812,14 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         # GH-1140/#1084 Major: a QA-pending batch this run never adopted must surface at final
         # status — here a one-PR queue (select_batch returns None at <2) after a prior landing.
         self._seed_qa_pending_batch()
-        rc, _, _, _, _ = self._drive_phase5(
-            ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
-            prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
+        with mock.patch.object(merge_cleanup, "log") as lg:
+            rc, _, _, _, _ = self._drive_phase5(
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
         self.assertEqual(rc, 4)
+        # GH-1780: the surfaced batch is labelled as not this run's, not offered as its verdict target.
+        status = [c.args[0] for c in lg.call_args_list if c.args and "STATUS: landed, QA pending" in str(c.args[0])]
+        self.assertTrue(status and all("did not adopt" in m for m in status), status)
 
     def test_auto_sweep_clean_records_verdict_and_exits_0(self):
         # GH-1383: Auto-execute the post-merge regression sweep by default on clean run
@@ -910,7 +914,8 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         # GH-1757 review r1: --batch outside the --resume landing path is a usage error, not a no-op.
         for extra in ([], ["--resume", "--record-sweep", "v.txt"], ["--resume", "--reconcile-pr", "7"],
                       ["--resume", "--landing-plan", "group", "--landing-reason", "r"],
-                      ["--resume", "--scan-only"], ["--resume", "--prs-only"], ["--resume", "--teardown-only"]):
+                      ["--resume", "--scan-only"], ["--resume", "--prs-only"], ["--resume", "--teardown-only"],
+                      ["--resume", "--show-merge-policy"], ["--record-sweep", "v.txt", "--show-merge-policy"]):
             with mock.patch.object(sys, "argv", ["merge_cleanup.py", "--primary", str(self.primary),
                                                  "--execute", "--batch", "x"] + extra), \
                  mock.patch.object(merge_cleanup, "record_sweep") as rec, \
@@ -918,6 +923,72 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
                 merge_cleanup.main()
             self.assertEqual(cm.exception.code, 2, extra)
             rec.assert_not_called()
+
+    def _seed_sweep_batches(self):
+        # GH-1780: the newest QA-pending batch by name (#41), an older one (#42) and a finished one (#43, verdict covers it).
+        import batch_record
+        newest = self._seed_qa_pending_batch()
+        rec_dir = Path(newest["path"]).parent
+        def rec(n, verdict):
+            return {"schema": 1, "repo": "", "integration": "development", "created": "t", "issue": n,
+                    "issue_url": f"u{n}", "issue_error": "",
+                    "planned": [{"pos": 1, "pr": n, "title": "t", "files": ["z"], "hard": [], "soft": {}}],
+                    "outcomes": {str(n): {"status": "merged", "merge_oid": "c" * 40, "reconcile": "ok"}},
+                    "landed_order": [n], "sweep_inputs": {}, "verdict": verdict,
+                    "path": str(rec_dir / f"batch-2026101{n - 40}T000000Z-{n}.json")}
+        older, done = rec(42, None), rec(43, {"value": "clean", "covers": [43], "at": "t", "body": "ok"})
+        batch_record.save(older)
+        batch_record.save(done)
+        return newest, older, done
+
+    def _record_sweep(self, *extra):
+        vf = Path(self.primary) / "v.txt"
+        vf.write_text("verdict: clean\nran the Small suite in a throwaway clone\n")
+        argv = ["merge_cleanup.py", "--primary", str(self.primary), "--integration-branch", "development",
+                "--record-sweep", str(vf), *extra]
+        with mock.patch.object(sys, "argv", argv), mock.patch.object(merge_cleanup.batch_record, "update") as upd, \
+             mock.patch.object(merge_cleanup, "log_err") as err, mock.patch.object(merge_cleanup, "log"):
+            rc = merge_cleanup.main()
+        return rc, upd, " ".join(c.args[0] for c in err.call_args_list)
+
+    def test_record_sweep_without_batch_records_nothing_and_lists_candidates(self):
+        # GH-1780: it used to record on the newest QA-pending batch, which may be another run's.
+        newest, older, done = self._seed_sweep_batches()
+        before = {b["path"]: Path(b["path"]).read_text() for b in (newest, older, done)}
+        rc, upd, err = self._record_sweep()
+        self.assertEqual(rc, 2)
+        upd.assert_not_called()
+        self.assertEqual({p: Path(p).read_text() for p in before}, before)
+        self.assertIn("batch-20261017T000000Z-41", err)
+        self.assertIn("batch-20261012T000000Z-42", err)
+        self.assertNotIn("20261013T000000Z-43", err)  # a batch with a covering verdict is not a candidate
+
+    def test_record_sweep_records_on_exactly_the_named_batch(self):
+        import batch_record
+        newest, older, _ = self._seed_sweep_batches()
+        rc, upd, _ = self._record_sweep("--batch", "batch-20261012T000000Z-42")  # not the newest, #41 is
+        self.assertEqual(rc, 0)
+        upd.assert_called_once()
+        self.assertTrue(merge_cleanup.batch_record.is_batch(upd.call_args.args[0], "20261012T000000Z-42"))
+        self.assertFalse(batch_record.qa_pending(json.loads(Path(older["path"]).read_text())))
+        self.assertTrue(batch_record.qa_pending(json.loads(Path(newest["path"]).read_text())))
+
+    def test_qa_pending_line_names_the_batch_and_its_integration_branch(self):
+        # GH-1780 review r2: the rendered command must work as written for a non-default branch.
+        for integration, flag in (("development", ""), ("main", " --integration-branch main")):
+            rec = dict(self._seed_qa_pending_batch(), integration=integration)
+            self.assertIn(f"--primary <path>{flag} --record-sweep <file> --batch batch-20261017T000000Z-41`",
+                          merge_cleanup.batch_record.script_block(rec))
+
+    def test_record_sweep_refuses_a_missing_or_not_qa_pending_batch(self):
+        newest, older, done = self._seed_sweep_batches()
+        before = {b["path"]: Path(b["path"]).read_text() for b in (newest, older, done)}
+        for batch, said in (("batch-20991231T000000Z-9", "no merge batch"), ("batch-20261013T000000Z-43", "not QA pending")):
+            rc, upd, err = self._record_sweep("--batch", batch)
+            self.assertEqual(rc, 2, batch)
+            upd.assert_not_called()
+            self.assertIn(said, err)
+            self.assertEqual({p: Path(p).read_text() for p in before}, before)
 
     def test_no_auto_sweep_flag_defers_and_exits_4(self):
         # GH-1383: --no-auto-sweep skips auto-execution and preserves exit 4

@@ -19,7 +19,7 @@ Strictly adheres to [`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forg
 > 3. **Sequence PRs & pre-gate conflicts (Phases 4–5).** Fetch open PRs into a topological DAG to prevent file collisions; pre-simulate landings and resolve disjoint ledger/doc conflicts.
 > 4. **Merge & reconcile governance (Phase 5).** Merge using the project policy in dependency order, fast-forward primary checkout (`git merge --ff-only`), and execute post-merge reconciliation (`wave_reconcile`, `releases_app check`, `pdda.sh`).
 > 5. **Safe teardown & status confirmation (Phase 6).** Deregister worktrees via canonical git protocol, move clean disposable clones to Trash, prune dangling skill symlinks, and confirm all PRs are landed.
-> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a clean sweep verdict is recorded with `--record-sweep <file>`. You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
+> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a clean sweep verdict is recorded with `--record-sweep <file> --batch <id>` (a batch whose automatic sweep already stored `findings` is not recordable; #1776). You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
 >
 > **Overall Goal:** All ready-to-merge PRs processed, qualifying batches documented and swept for regressions, and local disk clones and git worktree folders safely torn down when appropriate.
 
@@ -455,7 +455,10 @@ never attempted:
    throwaway clone; for the full gate, the printed command is the pre-promotion dispatch —
    record `verdict: deferred` naming it until its receipt exists. Then run the `/debug-mantra` cross-PR
    review over the recorded inputs, write the verdict file, and
-   record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file>`. If it reports that
+   record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>`, where `<id>` is
+   this run's batch record name (the exit-4 `STATUS:` line prints it for this run's batch; a line saying the batch was not adopted is separate QA debt, recorded only with a verdict that covers that batch's own landings; keep the run's `--integration-branch` if it was not `development`).
+   Only a batch still QA pending can be recorded: when the automatic sweep already stored a `findings` verdict that covers the
+   landings, `--record-sweep` refuses it (exit 2, "not QA pending"); replacing that verdict is #1776. If it reports that
    planned PRs remain, continue with `--resume --execute`; if it names a landed PR that is not
    reconciled, recover that PR with `--reconcile-pr N --execute` instead (a successful
    `--reconcile-pr` records the PR as merged and reconciled in its unfinished batch, and exits 4 while
@@ -500,7 +503,7 @@ handoffs and deferrals were worked and re-driven to exit 0), **or** the operator
 for `--teardown-only` / `--scan-only` / `--prs-only`. For a qualifying batch, Done additionally
 requires the regression sweep to have run and its verdict (or an explicit `deferred` verdict with
 its reason) to be recorded in the batch record and issue, either by the automatic sweep or
-with `--record-sweep`;
+with `--record-sweep <file> --batch <id>`;
 exit 4 is the script saying that has not happened, so exit 4 is never Done. When the batch issue
 could not be created or updated (see *Non-blocking*), the verdict still lands in the local batch
 record; name the issue failure in the run summary.
@@ -510,7 +513,7 @@ record; name the issue failure in the run summary.
 | Exit | Meaning | Wrapper action |
 |---|---|---|
 | 0 | done | stop; report the result |
-| 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing) | treat the merges as landed; record the sweep with `--record-sweep` before Done |
+| 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing; also after an automatic sweep that stored `findings`, which `--record-sweep` cannot replace, #1776) | treat the merges as landed; record the sweep with `--record-sweep <file> --batch <id>` (id from the `STATUS:` line; without `--batch` it records nothing and exits 2) before Done, unless the sweep already stored `findings` (see exit 4 above) |
 | 3 | deferred or handed off | work the caller ladder, then re-run with `--resume --execute` (re-run the dry run first to re-pin a moved head; a head this run repaired is re-pinned in the run when its checks pass) |
 | 5 | landing-plan decision needed | decide `--landing-plan`, then re-run |
 | 2 | stopped | diagnose the named gate; re-run only once it is fixed |
@@ -534,7 +537,7 @@ issue's marked block, the outcomes, the sweep **inputs** and the verdict **recor
 test suite. On an executing run it also runs the declared local sweep command at batch end
 and records the verdict, unless `--no-auto-sweep` is passed or the sweep is deferred to a
 hosted promotion run. It sweeps only the batch this run opened or adopted; a QA-pending batch it
-merely finds is reported (exit 4), never swept or recorded (GH-1757); then the caller runs the sweep and records it with `--record-sweep`.
+merely finds is reported (exit 4), never swept or recorded (GH-1757); then the caller runs the sweep and records it with `--record-sweep <file> --batch <id>`.
 
 - **Trigger & threshold.** An executing run whose Phase 4 sequence holds **two or more PRs**, after
   the `--prs` allowlist is applied, gets a batch. A single-PR run opens no batch of its own, but any
@@ -545,8 +548,9 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
   integration branch whose planned PRs overlap the effective queue (after deferrals). A found batch
   keeps its issue. If another unfinished batch exists instead, or the queue is empty, the run
   refuses with exit 2 before any merge and names it; `--resume --batch <record name>` (for example
-  `batch-20261017T000000Z-41`) adopts that batch explicitly. `--batch` is refused with `--record-sweep`, `--reconcile-pr`,
-  `--landing-plan group`, `--scan-only`, `--prs-only` or `--teardown-only`, which do not adopt by id; a group plan always opens its own new batch. With no unfinished batch at all, a 2+
+  `batch-20261017T000000Z-41`) adopts that batch explicitly. `--batch` takes `--resume` or `--record-sweep` (GH-1780), never both,
+  and is refused with `--reconcile-pr`, `--landing-plan group`, `--show-merge-policy`, `--scan-only`, `--prs-only` or `--teardown-only`,
+  which do not use an id; a group plan always opens its own new batch. With no unfinished batch at all, a 2+
   queue opens a new batch, even on `--resume`.
 - **Created before the first merge.** The record lives at
   `<primary>/.tick/merge-cleanup/<owner>-<repo>/batch-<utc>-<pr>.json`. The issue is opened
@@ -576,8 +580,12 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
   verdict covers (or whose automated sweep was deferred, reported findings, or was opted out via `--no-auto-sweep`)
   ends with exit 4. Held or handed-off PRs elsewhere in the batch do not change
   that, and a new landing makes an earlier verdict partial again. Exit 2 and 3 take precedence.
-- **Recording the verdict.** `merge_cleanup.py --primary <path> --record-sweep <file>` runs no scan,
-  merge or teardown. The file's first line is `verdict: clean|findings|deferred`:
+- **Recording the verdict.** `merge_cleanup.py --primary <path> --record-sweep <file> --batch <id>` runs no scan,
+  merge or teardown. `<id>` is the batch's record name (for example `batch-20261017T000000Z-41`, printed on
+  the exit-4 `STATUS:` line and in the batch issue); the verdict is written to that batch only (GH-1780),
+  never to whichever batch is newest. Without `--batch` it records nothing, lists the QA-pending batch ids
+  and exits 2; a `--batch` that names no batch, or one that is not QA pending, also records nothing and
+  exits 2 saying which. The file's first line is `verdict: clean|findings|deferred`:
   - `clean` must name what ran;
   - `findings` needs at least one `- [ ]` item with its evidence;
   - `deferred` needs a reason.

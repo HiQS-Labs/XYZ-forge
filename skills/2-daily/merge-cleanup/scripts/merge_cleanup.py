@@ -3108,10 +3108,10 @@ def main():
     parser.add_argument("--allow-unready-primary", action="store_true", help="Explicitly defer primary-checkout cleanup and proceed even though the primary cannot receive the landing")
     parser.add_argument("--execute", action="store_true", help="Execute mutations (default is safe dry-run)")
     parser.add_argument("--resume", action="store_true", help="Continue a previous run: consult each PR's attempt record and skip one that is already parked (the live refresh stays authoritative — a PR whose repair resolved and now merges cleanly still lands)")
-    parser.add_argument("--batch", metavar="ID", default="", help="With --resume: adopt exactly this unfinished merge batch (its record name, e.g. batch-20261017T000000Z-41). Without it, --resume adopts only a batch that plans one of this run's queued PRs and refuses otherwise (GH-1757)")
+    parser.add_argument("--batch", metavar="ID", default="", help="Names one merge batch by its record name, e.g. batch-20261017T000000Z-41. With --record-sweep (required there): the QA-pending batch to record the verdict on (GH-1780). With --resume: adopt exactly this unfinished merge batch. Without it, --resume adopts only a batch that plans one of this run's queued PRs and refuses otherwise (GH-1757)")
     parser.add_argument("--backup-first", action="store_true", help="Back up and verify candidate clone folders before tearing them down")
     parser.add_argument("--backup-root", help="Directory where standardized clone backups are stored (defaults to <top_level_folder>/_backups)")
-    parser.add_argument("--record-sweep", metavar="FILE", help="Record the post-merge regression-sweep verdict for the newest batch with QA pending (first line `verdict: clean|findings|deferred`), update its issue, and exit; nothing is scanned, merged or torn down (GH-1064)")
+    parser.add_argument("--record-sweep", metavar="FILE", help="Record the post-merge regression-sweep verdict (first line `verdict: clean|findings|deferred`) on the QA-pending batch named by the required --batch ID, update its issue, and exit; nothing is scanned, merged or torn down. Without --batch it records nothing, lists the QA-pending batch ids and exits 2 (GH-1064, GH-1780)")
     parser.add_argument("--no-auto-sweep", action="store_true", help="Do not automatically run the post-merge QA sweep at batch conclusion; halt with exit 4 (QA pending) instead (GH-1383)")
     parser.add_argument("--landing-plan", choices=["direct", "group"], default=None, help="Landing plan decision for queues of 3+ PRs: 'direct' sequential landing or 'group' candidate (GH-1066)")
     parser.add_argument("--landing-reason", default="", help="Non-empty justification for the chosen --landing-plan (GH-1066)")
@@ -3152,13 +3152,14 @@ def main():
             parser.error("published retirement requires a positive PR, absolute --primary and --checkout path(s), without other workflow modes/overrides")
         return retire_published_checkouts(primary_repo, args.checkout, args.retire_published_pr,
                                          args.integration_branch, args.execute)
-    if args.batch and (not args.resume or args.record_sweep or args.reconcile_pr or args.landing_plan == "group"
+    if args.batch and (not (args.resume or args.record_sweep) or (args.resume and args.record_sweep)
+                       or args.reconcile_pr or args.landing_plan == "group" or args.show_merge_policy
                        or args.scan_only or args.prs_only or args.teardown_only):
-        # GH-1757: only the --resume landing path adopts by id; elsewhere it would be silently ignored.
-        parser.error("--batch names the batch --resume adopts; pass it with --resume, and not with "
-                     "--record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only")
+        # GH-1757/GH-1780: only --resume (adopt) and --record-sweep (record) act on an id; elsewhere it would be silently ignored.
+        parser.error("--batch names the batch --resume adopts or --record-sweep records on; pass it with one of "
+                     "them, not both, and not with --reconcile-pr, --landing-plan group, --show-merge-policy, --scan-only, --prs-only or --teardown-only")
     if args.record_sweep:
-        return record_sweep(primary_repo, args.integration_branch, Path(args.record_sweep))
+        return record_sweep(primary_repo, args.integration_branch, Path(args.record_sweep), args.batch)
     if args.standalone and args.reconcile_pr:
         parser.error("--standalone has no post-merge reconcile; --reconcile-pr is a Forge-overlay step")
     args.prs = {n: sha for group in args.prs for n, sha in group}
@@ -3390,7 +3391,7 @@ def main():
                 if batch_record.qa_pending(batch):
                     # A wrapper must not read 0 as Done while the batch still lacks a sweep verdict.
                     log("STATUS: landed, QA pending — record a verdict with --record-sweep <file> "
-                        f"(batch: {batch.get('issue_url') or batch['path']})")
+                        f"--batch {Path(batch['path']).stem} (batch: {batch.get('issue_url') or batch['path']})")
                     return 4
         return finish_preview(0)
 
@@ -3698,7 +3699,13 @@ def main():
                 log_err(f"STATUS: landed, QA sweep reported findings (batch: {where})")
                 return 4
 
-        log(f"STATUS: landed, QA pending — record a verdict with --record-sweep <file> (batch: {where})")
+        if mine:
+            log(f"STATUS: landed, QA pending — record a verdict with --record-sweep <file> "
+                f"--batch {Path(batch['path']).stem} (batch: {where})")
+        else:  # GH-1780: surfaced QA debt is not this run's batch; its id is not this run's verdict target
+            log(f"STATUS: landed, QA pending in a batch this run did not adopt (batch: {where}, "
+                f"id {Path(batch['path']).stem}); a verdict written for it must cover ITS landings: "
+                f"--record-sweep <file> --batch {Path(batch['path']).stem}")
         log(f"  sweep: {cmd or batch_record.NO_SWEEP_COMMAND}")
         return 4
     log("Merge cleanup run complete.")
@@ -3721,7 +3728,7 @@ def select_batch(primary_repo: Path, args, ordered_prs: List[Dict[str, Any]]) ->
         nums = [pr["number"] for pr in ordered_prs]
         if args.batch:
             batch = next((r for r in batch_record.unfinished_batches(primary_repo, origin, args.integration_branch)
-                          if Path(r["path"]).stem in (args.batch, f"batch-{args.batch}")), None)
+                          if batch_record.is_batch(r, args.batch)), None)
             if batch is None:
                 raise BatchRefused(f"REFUSING to resume: no unfinished merge batch '{args.batch}' for this "
                                    f"repository and {args.integration_branch} (GH-1757).")
@@ -3820,13 +3827,29 @@ def run_auto_sweep(primary_repo: Path, batch: Dict[str, Any], command: str,
         return 4
 
 
-def record_sweep(primary_repo: Path, integration: str, verdict_file: Path) -> int:
-    """GH-1064 --record-sweep: store the caller's sweep verdict on the newest QA-pending batch."""
+def record_sweep(primary_repo: Path, integration: str, verdict_file: Path, batch_id: str = "") -> int:
+    """GH-1064 --record-sweep: store the caller's sweep verdict on the QA-pending batch named by
+    --batch. GH-1780: never the newest one by default; that may belong to another run."""
     origin = origin_url(primary_repo) or ""
-    batch = batch_record.find_unfinished(primary_repo, origin, integration, [], need_qa=True)
-    if batch is None:
-        log_err(f"no merge batch with QA pending for {primary_repo} on '{integration}'")
+    pending = [r for r in batch_record.unfinished_batches(primary_repo, origin, integration) if batch_record.qa_pending(r)]
+    listing = "".join(f"\n  {Path(r['path']).stem}  {r.get('issue_url') or '(no issue)'}  "
+                      f"landed {', '.join('#%d' % n for n in batch_record.landed(r))}" for r in pending)
+    if not batch_id:
+        log_err("REFUSING to record: --record-sweep needs --batch <id> naming the batch this verdict covers (GH-1780). "
+                + (f"QA-pending batches for {integration}:{listing}" if pending
+                   else f"No merge batch has QA pending for {primary_repo} on '{integration}'."))
         return 2
+    named = next((r for r in batch_record.all_batches(primary_repo, origin, integration)
+                  if batch_record.is_batch(r, batch_id)), None)
+    if named is None:
+        log_err(f"REFUSING to record: no merge batch '{batch_id}' for {primary_repo} on '{integration}' (GH-1780)."
+                + (f" QA-pending batches:{listing}" if pending else ""))
+        return 2
+    if not batch_record.qa_pending(named):
+        log_err(f"REFUSING to record: merge batch '{batch_id}' is not QA pending (nothing landed in it lacks a "
+                f"recorded verdict) (GH-1780)." + (f" QA-pending batches:{listing}" if pending else ""))
+        return 2
+    batch = named
     try:
         text = verdict_file.read_text()
     except OSError as exc:
