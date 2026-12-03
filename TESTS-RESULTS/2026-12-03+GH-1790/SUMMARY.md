@@ -117,6 +117,7 @@ Deferrals retained as the issue states them: the `:118` versus `:129` protocol c
 - **Scan 2.** A privacy sweep over the same files for the home folder, the workspace parent, the temp roots, turn-worktree names and the local account name: 0 hits. Patterns were built from the real directories and are not written anywhere in this evidence.
 - **Red controls.** On scratch copies, a planted synthetic key made Scan 1 exit 1 and planted temp and worktree paths gave Scan 2 11 hits. The copies were removed after the exit codes were recorded.
 - **Final pass.** After this summary and the two closing records were added, both scans ran again over the complete set: exit 0, 167 of 167 files scanned, 0 findings, 0 privacy hits.
+- **Docs gate.** `bash utils/pdda/pdda.sh run` on the evidence revision `c9413c580`: exit 0, no errors, 85 warnings. Of those, 71 say the issue-doc-sync check was not evaluated because the issue-state cache was absent; the rest are existing governance and marathon-qa warnings, none on this task's files. The log is not retained because it carries local paths.
 - **Redaction.** Personal paths and the local account name are replaced in the retained copies: `<HOME>`, `<WORKSPACE>`, `<TMPDIR>` for temp roots, `rtl-wt.<turn>` and `consult-wt-<turn>` for turn worktrees, `<USER>` for the account name. Nothing else was changed.
 
 ## Deviations from the plan
@@ -137,7 +138,7 @@ Deferrals retained as the issue states them: the `:118` versus `:129` protocol c
 
 | Path | Contents |
 |---|---|
-| `provenance.jsonl` | 16 records (`gh1790-form2-smoke@1`): two controls, two Reviewer-seed attempts, eight Producer runs, two lane roll-ups, the scans and the probe-clone retirement |
+| `provenance.jsonl` | 17 records (`gh1790-form2-smoke@1`): two controls, two Reviewer-seed attempts, eight Producer runs, two lane roll-ups, the scans, the probe-clone retirement and the docs gate |
 | `smoke-clone-identity.json` | identity brackets for the smoke base and all eight cell clones |
 | `controls/` | fixture digest and red control, the issued probe and its red control, `R1_SHA` |
 | `seed/` | Reviewer attempts 1 and 2 (thread, driver and shim logs, stop receipt, token), the scaffold delta and the smoke base log |

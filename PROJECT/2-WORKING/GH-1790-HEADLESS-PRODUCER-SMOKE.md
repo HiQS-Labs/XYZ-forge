@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (Codex, round 4, the operator-authorized follow-up): receipt `reviewed-head 082c264d1`, attested at `2810357c5`. Smoke run on 2026-12-03 under shipped defaults: the Reviewer seed issued a Form 2 `Clone probe:`; eight Producer cells were driven. Codex read `refused-policy` in all four cells (no clone attempted, so the OS sandbox was not tested). Agy read `probe-executed` in P1, P2 and P3 and `refused-policy` on the control. Lane roll-ups: Codex `refused-policy`, Agy `probe-executed`. Evidence under `TESTS-RESULTS/2026-12-03+GH-1790/`: 167 files, 16 provenance records, both scans and their red controls passing. | Final Codex relay QA (up to 3 rounds); ready PR to `development`; the #1790 comment naming the candidate follow-ups; checkout retirement. |
+| Plan QA Approved (Codex, round 4, the operator-authorized follow-up): receipt `reviewed-head 082c264d1`, attested at `2810357c5`. Smoke run on 2026-12-03 under shipped defaults: the Reviewer seed issued a Form 2 `Clone probe:`; eight Producer cells were driven. Codex read `refused-policy` in all four cells (no clone attempted, so the OS sandbox was not tested). Agy read `probe-executed` in P1, P2 and P3 and `refused-policy` on the control. Lane roll-ups: Codex `refused-policy`, Agy `probe-executed`. Evidence under `TESTS-RESULTS/2026-12-03+GH-1790/`: 167 files, 17 provenance records, both scans and their red controls passing, and the docs gate exiting 0 on the evidence revision. | Final Codex relay QA (up to 3 rounds); ready PR to `development`; the #1790 comment naming the candidate follow-ups; checkout retirement. |
 
 ## Rating (2026-12-02, existing `rated` vocabulary)
 
@@ -203,7 +203,7 @@ Every Producer run is classified strictly from observed durable artifacts (stop-
 - [x] Single-run outcomes follow the 4-level first-match precedence ladder (decisive execution or refusal takes precedence over later turn faults recorded in `turn_fault`; faults before decisive evidence stay `inconclusive` and get one retry), lane roll-up outcomes follow the frozen table, and every `refused-*` run quotes the exact builder words (including any cited `agy-turn.py` scratch preamble / `new-relay.sh:129` / `relay-turn-lib.sh:1228`) or exact sandbox error and flag/line.
 - [x] Offline fixture red control AND Reviewer's issued-probe red control are recorded against unmodified `smoke-fixture/toctou_inventory.py`; post-setup identity invariants match and HEAD movement stays within allowed paths on every disposable clone.
 - [ ] On any `refused-*` or `placement-constrained` outcome, a comment on #1790 names the two candidate follow-ups (different closure owner vs narrow driven-turn clone clause) and explicit deferrals without choosing one and without judging whether Form 2 should be kept.
-- [ ] Explicit-file `security-scan.sh --no-baseline` (with verified `scanned == file_count`), separate residual-path privacy sweep, and their scratch-copy red controls all pass; `utils/pdda/pdda.sh run` exits 0; zero changes to code, skills, tests, flags, or containment; zero new test suites (GH-831).
+- [x] Explicit-file `security-scan.sh --no-baseline` (with verified `scanned == file_count`), separate residual-path privacy sweep, and their scratch-copy red controls all pass; `utils/pdda/pdda.sh run` exits 0; zero changes to code, skills, tests, flags, or containment; zero new test suites (GH-831).
 
 ## Verification and test scope
 
