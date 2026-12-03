@@ -401,9 +401,11 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    re-executing. Include the problem/result, issue mapping,
    relevant validation and relay evidence, dependencies and remaining limitations.
    For each tracked issue, write `Closes #N` only when the issue map shows it fully delivered
-   and either proof holds: the Step 8 final review's Approved verdict states the PR covers the
-   whole of #N, or #N has a nonempty `## Acceptance` checklist with every item checked (an empty
-   or missing list is not proof); GitHub acts on the keyword only when the PR merges into the
+   and either proof holds: the Step 8 final review's Approved verdict, from a reviewer on a
+   different model than the author, states the PR covers the whole of #N, or #N has a nonempty
+   `## Acceptance` checklist with every item checked (an empty or missing list is not proof);
+   for an issue #1328 P5 governs (#1340, #1333, #1329) its P5 evidence must also be recorded
+   (#1328 G4/P5/C1); GitHub acts on the keyword only when the PR merges into the
    default branch, so it closes nothing early. Otherwise write `Refs #N` plus one line on what
    stays open and where, never "does not close #N" (GitHub still closes on it; write
    "leaves #N open"). In every form `#N` is the issue's identity from the issue map

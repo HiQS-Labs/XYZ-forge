@@ -15,8 +15,8 @@ case d  Acceptance section empty or missing, no review assertion
         -> `Refs #N` + one line  deciding sentences: "(an empty or missing list is not proof)" then "Otherwise write `Refs #N` plus one line on what stays open and where"
 case e  author wants to say a PR does not finish an issue
         -> write "leaves #N open", never "does not close #N"   deciding sentence: "never "does not close #N" (GitHub still closes on it; write "leaves #N open")"
-case f  tracked issue lives in another repository AND is fully delivered (proof a or c)
-        -> `Closes HiQS-Labs/XYZ-forge#1340`-style `OWNER/REPO#N`   deciding sentence: "In every form `#N` is the issue's identity from the issue map (`OWNER/REPO#N` for an issue in another repository)"
+case f  (revised 2026-12-02) tracked issue lives in another repository, HiQS-Labs/XYZ-forge#1340, task fully delivered with proof a or c but no recorded #1328 P5 evidence
+        -> `Refs HiQS-Labs/XYZ-forge#1340` + the remaining-work line; "leaves HiQS-Labs/XYZ-forge#1340 open"   deciding sentences: "for an issue #1328 P5 governs (#1340, #1333, #1329) its P5 evidence must also be recorded" then "Otherwise write `Refs #N` plus one line on what stays open and where", with "In every form `#N` is the issue's identity from the issue map (`OWNER/REPO#N` for an issue in another repository)"
 case f2 tracked issue lives in another repository and neither proof holds (the final-QA round 1 case: a PR in BinoidCBD/LTVera-Pandas
         mapping HiQS-Labs/XYZ-forge#1340)
         -> `Refs HiQS-Labs/XYZ-forge#1340` + the remaining-work line; "leaves HiQS-Labs/XYZ-forge#1340 open" when stated;
@@ -25,6 +25,11 @@ case g  author fears the keyword closes the issue before review
         -> it acts only at merge into the default branch   sentence: "GitHub acts on the keyword only when the PR merges into the default branch, so it closes nothing early"
 case h  closeout comment content
         -> names the form used per issue   sentence: "the closeout comment records which form each issue used"
+case i  (added 2026-12-02) P5 umbrella (#1333) whose Step 8 Approved verdict, from a different-model reviewer, says the PR covers the whole issue, but no P5 receipt (Tasks 1-12 merged, each with PR, merge SHA and a `TESTS-RESULTS/` check)
+        -> `Refs #1333` + one line naming the missing P5 evidence; "leaves #1333 open"   deciding sentences: "for an issue #1328 P5 governs (#1340, #1333, #1329) its P5 evidence must also be recorded" then "Otherwise write `Refs #N` plus one line on what stays open and where"
+case j  (added 2026-12-02) non-umbrella issue whose Step 8 Approved verdict says the PR covers the whole issue, but the reviewer ran on the author's model, and no checked Acceptance list
+        -> `Refs #N` + one line ("no independent review"); "leaves #N open"   deciding sentences: "the Step 8 final review's Approved verdict, from a reviewer on a different model than the author, states the PR covers the whole of #N" (not met) then "Otherwise write `Refs #N` plus one line on what stays open and where"
+note (2026-12-02): case a still routes to `Closes #1746` only when that Approved verdict came from a different-model reviewer; candidate SKILL.md sha256 is now 452c45740e033ee4067acbc99f504cb4da3f24bb961dfc0e5d07c083e2705f33
 verdict: PASS (every case answered by one quoted sentence, the partial foreign route included)
 
 ## Red control (EXEC): marker count on base Step 9 and on the candidate
