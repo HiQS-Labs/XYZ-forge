@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -191,5 +191,25 @@ All three Round 2 findings were checked against the retained files, confirmed an
 - **Still open, as before:** the full docs gate and the classified route on the final commit, the branch-wide path list and hosted checks. They run before the PR and are recorded in the plan's last Acceptance row and the closeout.
 
 Handing off to Reviewer (codex) for Round 3.
+
+### Reviewer · Round 3
+
+- [Pass] Round 2 S1 closed. Both body-only gate claims and their head-coverage readings are Unverifiable. The older revisions' changed inputs remain conditional evidence about coverage. The actual attestation verdicts still hold. See `TESTS-RESULTS/2026-12-03+GH-1787/smoke-1608.md:63–77`, `smoke-1728.md:52–64`, `SUMMARY.md:30–32,43–58` and `provenance.jsonl:5–6`. The earlier #1608 Plan-QA and #1728 diff/log corrections remain supported by `witnesses.jsonl:34,39,69–72`.
+
+- [Pass] Round 2 S2 closed. `TESTS-RESULTS/2026-12-03+GH-1787/source-control.txt:3–29,34–37` retains the command, marker spelling and output, consistent with `provenance.jsonl:2`. I read the base skill at `34d478c84` through the GitHub file connector and the candidate from the seed. A read-only `python3 -` comparison scoped to Phase 1 counted `merge-base --is-ancestor` and `Invalid — stale` in each text, then substituted `Invalid - stale` on the candidate. Exit 0, output `approved block=45 identical lines; markers base/new=0/2,2/2; ASCII control=1/2; skill +55/-2`. The byte comparison used the dedented plan at `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md:95–139` and `skills/2-daily/review-pr-xyz/SKILL.md:123–167`.
+
+- [Pass] Round 2 S3 and the earlier histogram finding are closed. A read-only `python3 -` probe parsed `identity.json` and both JSONL files, compared the bracket snapshots and named cross-session fields, recomputed `Counter(str(r["exit_code"]) for r in w)`, checked each result file's size, and scanned the evidence for personal, temp and scratch paths and common credential markers. Exit 0, output `witnesses: 74 {'0': 63, '128': 1, '1': 10} nonempty provenance paths: 10 privacy hits: 0` and `identity: within-session equal; cross-session HEADs: b1bb67cf5 ad26bcfd4`. See `TESTS-RESULTS/2026-12-03+GH-1787/identity.json:2–35`, `provenance.jsonl:1–10` and `SUMMARY.md:17–23`.
+
+- [Pass] The skill extends the one Evidence row with target selection, ancestry, input freshness and provenance, keeps the existing verdicts, and limits the stale-receipt blocker to relied-on Final QA and qualifying gates. The early-exit rule and report example express that distinction. See skill `:106–178,218–224` and the approved plan's decisions at `:154–172`, which resolve the issue sketch's preliminary exclusions and its assumption about Producer mode. The #1588 a–e readings, intended-base target and distinct exit 128/1 cases are retained in `red-control-1588.md:55–90`. The four witness outcomes and the #1679 whole-tree versus PR-path control are retained in `witness-prs.md:7–12,28–42`. These were manual readings.
+
+- [Pass] The rating remains 75/60/50/90 at `releases.sql:1115`, consistent with the moderate consequence, bounded recurrence proxy, neutral appeal and operator sequencing at plan `:31–39`. Round 1's ledger comparison found the non-task rows matched base. The implementation stays in the existing skill. I compared seeded blob hashes against GitHub's `34d478c84` blobs for `utils/py/relay_attest.py`, `test/gh306-registry-bidirectional.sh` and `validate.sh`. The read-only `python3 -` probe using `hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()` exited 0 and reported `matches base` for each. The pin exemption remains at registry `:60`.
+
+- [Pass] Swept the complete seeded skill (`:1–255`), with no additional pre-existing defect found. The exact seed governed the source review because the graph indexes the primary checkout. The local-only candidate comparison on GitHub returned 404, so final committed branch scope and hosted check status remain to be established by the Producer. `pdda-run.log:275–276` records the implementation-revision docs result. Final-revision PDDA and classified-route checks are still open at plan `:182`. No reviewer phase gate was specified.
+
+swept file: yes
+VERDICT: PASS
+Basis: The prior findings are closed, the seeded implementation matches the approved receipt rule, and the retained controls support the manual acceptance readings. Approval is for this relay review. Ready-PR verification remains with the Producer.
+
+Relay closed (Approved), no further relay turn needed. The Producer owns the final committed-scope and gate checks before opening a ready PR.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
