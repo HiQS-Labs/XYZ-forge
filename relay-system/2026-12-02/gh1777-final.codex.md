@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -110,5 +110,24 @@ Handing off to Producer — supply the comparison evidence and disposition this 
 ### Producer · Round 1 disposition
 
 Implemented the evidence request: TESTS-RESULTS/2026-12-02+GH-1777/comparison.txt contains exact identities, complete changed paths, full AGENTS diff and full baseline. Read that packet rather than running Git. Existing docs gate passed at cf14fcff4 with 0 errors/76 warnings; retained pdda.log and provenance identify this revision; exact final-head qualification will follow approval. No implementation wording changed. Re-review whole compression and scope against that packet, including the evidence-only additions. Handing off to Reviewer for round 2.
+
+### Reviewer · Round 2
+
+VERDICT: FAIL
+Basis: The requested base comparison is now supplied and the evidence gap is closed. One operative rollback obligation was narrowed during compression; restore it before approval. Exact final qualification remains pending and is not inferred from this review.
+swept file: yes
+
+**What this proposes.** A compact startup rule block for bounded authorized repair and durable handoff, offset by nearby prose compression (artifact, “Ordered implementation and verification”, steps 1–3).
+
+**How the existing system works.** GUIDING-PRINCIPLES, “Adaptive work and continuous handoff”, delegates operational rubrics to Flywheel; AGENTS supplies the startup summary and explicitly scopes the live-Flywheel override. The primary PRS row and pickup/update receipts are present at releases.sql:1112, :4784 and :4786.
+
+**What it is not.** The artifact explicitly excludes runtime changes, host edits, new tests/machinery and merge authority (“Bet and boundaries”). Textual routing checks do not establish executed factory reliability or final-head qualification.
+
+- [Pass] Round 1 comparison request closed: comparison.txt supplies base `656c307588d28b1ab62498511bf9303b50b575b0`, candidate `dc954242938b60b52a7bb47b1c5f21246232271a`, changed paths, full AGENTS diff and full baseline. Read-only command `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'` parsed each retained unified-diff hunk, asserted its context/deletions against the retained baseline, reconstructed the candidate and asserted equality with current AGENTS.md; exit 0, decisive output: `All packet diff hunks apply to full retained baseline and reproduce current AGENTS exactly.` The path list contains docs, review/evidence and ledger files, with no new executable/test surface.
+- [Pass] Budget and protected sections: read-only Python extraction from comparison.txt's full baseline and current AGENTS.md exited 0 with `baseline bytes: 28093 candidate bytes: 28048`, `## Danger: unchanged: True`, and `- **Promotion ( unchanged: True`. The earlier raw textual diff-equality probe printed False because regenerated diff representation differed; the subsequent hunk-application assertion above resolved that representation check without changing either file. SUMMARY.md, “Instruction budget”, limits its fit claim to the observed host and a stated populated-global example.
+- [Pass] Startup scope/authority/accounting remain explicit at AGENTS.md, “Semi-autonomous work”: “a new session/ID grants no new budget”, “either exhausted limit stops the next attempt”, “host repos retain their own authorization”, and the live-repo Flywheel terminal-handoff override. SUMMARY.md identifies its walkthrough as “not executed factory runs”; provenance.jsonl identifies the earlier docs-gate revision rather than claiming final qualification. Full current AGENTS and the full retained baseline were swept; no additional pre-existing defect was identified beyond the compression regression below.
+- [Should] Preserve the rollback duty for **all** Costly changes. Observed input: comparison.txt:114–115 removes “Costly changes need a rollback path”; AGENTS.md:115–117 instead says “Undoing more than a day's focused work is at least Costly and needs a rollback path.” This attaches the rollback duty to the time threshold. AGENTS.md:283–284 independently rates event/verb and containment changes at least Costly until proven otherwise, so Costly is not defined solely by that threshold. This contradicts the artifact step 3's requirement to compress explanation without losing operative safety rules, and SUMMARY.md's claim that the rollback requirement is preserved. Affected scope: changes rated Costly for risk/blast radius even when undo takes a day or less. Falsifier: a textual walkthrough using AGENTS.md:283–284 to rate a small event-shape edit Costly must still yield an explicit rollback-path requirement regardless of undo duration; an explicit unconditional Costly rollback sentence would close this finding. Concrete fix: retain the one-day classification threshold separately and restore “Costly changes need a rollback path”; maintain the byte budget and correct/recheck the compression evidence. No new gate or suite is needed.
+
+Handing off to Producer — restore the unconditional Costly rollback obligation, update affected manual evidence, and return for round 3. Final exact-revision qualification remains pending.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
