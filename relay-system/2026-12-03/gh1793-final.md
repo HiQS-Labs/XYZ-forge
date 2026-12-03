@@ -72,7 +72,7 @@ ROUND: 1 / 3
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the committed implementation of GH-1793 on this branch: `git diff origin/development...HEAD` (run `git fetch` is not needed; `origin/development` is present). Files: `skills/3-weekly/stale-issues/scripts/stale_issues.py:13`, `skills/3-weekly/stale-issues/SKILL.md` (lines 9, 49, 72), `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh` (extended), `TESTS-RESULTS/2026-12-03+GH-1793/` (receipts), `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md` (the approved plan), `releases.db`/`releases.sql` (one rated ledger row, written by the existing CLI).
+- Artifact under review: the committed implementation of GH-1793 on this branch (diff against the development base: git diff origin/development...HEAD). Files: `skills/3-weekly/stale-issues/scripts/stale_issues.py`, `skills/3-weekly/stale-issues/SKILL.md`, `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh` (extended), `TESTS-RESULTS/2026-12-03+GH-1793/SUMMARY.md` (receipts), `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md` (the approved plan), `releases.sql` (one rated ledger row, written by the existing CLI).
 - Reviewer: codex   ·   Producer: claude-a
 - Started: 2026-12-03
 - Definition of Done: issue #1793 is satisfied (merge batch tracker issues are not bucketed as close candidates), the code matches the approved plan, the witness would reject the unfixed script, and nothing beyond a one-regex defect was built. Plan QA was Approved in round 2 (`relay-system/2026-12-03/gh1793-plan.md`).
