@@ -829,6 +829,7 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
                     "parent_thread_id": parent_thread_id,
                     "relationship_to_parent": relationship,
                     "parent_prompt_id": parent_prompt_id,
+                    "unlinked_child": bool(parent_thread_id and not parent_prompt_id),
                     "issues": refs["issues"],
                     "prs": refs["prs"],
                     "issue": next(iter(refs["issues"]), None),
