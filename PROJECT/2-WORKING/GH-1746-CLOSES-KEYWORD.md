@@ -143,3 +143,7 @@ operator override.
 | A fully delivering start-task PR closes its issue on merge | R1/R2 passage in Step 9; this PR's own body uses `Closes #1746` |
 | A partial one leaves it open with the reason stated | R3/R4 passage (`Refs #N` + one line, "leaves #N open") |
 | Verify by reading one PR of each kind; no new test | Two-PR readback of this PR (`Closes #1746`, `Refs #1340` + line) and the #1745 partial example (step 3), plus `TESTS-RESULTS/2026-12-01+GH-1746/manual-checks.log` (four read-through cases) |
+
+## Merge evidence
+
+- commit d0a74c78041a landed 2026-12-02 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

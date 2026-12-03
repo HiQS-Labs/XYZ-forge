@@ -130,3 +130,7 @@ Docs route: `utils/pdda/pdda.sh run`, the two existing suites, then the push, wh
 
 - A sheet read as a go-ahead → the text says "plan, never an approval" and server writes need per-action approval and backups first.
 - The file grows past its size budget → trim existing prose, not the new rows.
+
+## Merge evidence
+
+- commit 036ad9682c36 landed 2026-12-02 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
