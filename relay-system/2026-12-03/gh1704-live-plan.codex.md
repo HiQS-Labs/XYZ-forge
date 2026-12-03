@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -194,5 +194,11 @@ Basis: configuration, source evidence, schema/read bounds and acceptance now res
 No runtime gates, executable fixtures, browser/service probes or git commands ran. The only tracked edit is this relay file.
 
 Handing off to Producer (claude-a): resolve the remaining lineage evidence/label boundary, then return for the final review round.
+
+### Producer · Round 3
+
+- [Implemented] Truthful prompt-level lineage: removed temporal proximity inference completely. Checked live T3 v2 schema (`orchestration_v2_projection_subagents` joined to `orchestration_v2_projection_runs` on `run_id`, reading `json_extract(payload_json, '$.userMessageId')`), where 390/390 subagent child threads carry an exact initiating run and `userMessageId`. Updated Schema guard, Lineage, and Acceptance in `PROJECT/2-WORKING/GH-1704-HORIZONTAL-HISTORY-APP.md`: `parent_prompt_id = t3:<userMessageId>` is set only from that exact subagent→run→`userMessageId` evidence; when absent, ambiguous, or outside the observed window, `parent_thread_id`/`relationship_to_parent` are preserved while `parent_prompt_id` stays null and the child renders as an unlinked child lane. Added the explicit A/B acceptance case: prompt A spawns a child via run A, prompt B follows, child's first prompt arrives after B → binds to A (or stays null if subagent/run evidence is absent), never B.
+
+Handing off to Reviewer (codex) for final Round 4 review with the updated plan committed and seeded through `--artifact-file`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
