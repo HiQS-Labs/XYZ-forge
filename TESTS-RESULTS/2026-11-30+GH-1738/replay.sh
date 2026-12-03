@@ -7,6 +7,7 @@ set -u
 D="$(cd "$(dirname "$0")" && pwd)"; S="$PWD/skills/3-weekly/stale-issues/scripts/stale_issues.py"
 LT="${LT:?set LT to a checkout whose origin is the sample repo}"; : "${RAW:?}"; FIX="$RAW/fix"; mkdir -p "$FIX" "$RAW/bin"
 cp "$D/fake-gh" "$RAW/bin/gh"; chmod +x "$RAW/bin/gh"; export FIX
+unset ILABELS  # GH-1793: only an explicit per-call ILABELS=... may label an issue; never an inherited one
 OID=7d0ecc9c54b15139a1504f5b5c50fe970dcc078f          # synthetic 40-char merge commit for PR 1300
 CITE="app/campaigns/status_label.py:47"               # base-branch line read by hand (SUMMARY.md)
 mk() { # title body [comment] [merge-oid] [pr-body] -> issue.json (OPEN), merged.json (PR 1300 "Closes #1299"), open.json (none)
