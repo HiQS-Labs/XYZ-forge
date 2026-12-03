@@ -2,8 +2,8 @@
 
 Date: 2026-12-03
 Branch: `feat/gh1704-liquid-glass-history`
-Verified source revision: `cbec8755ea3dadc403bae753938cdd5fbdf65836` (baseline R2 failure recorded against `a7e0cb58f`)
-Provenance ledger: `TESTS-RESULTS/2026-12-03+GH-1704/provenance.jsonl` (8 runs with SHA-256 hashes of retained logs)
+Verified source revision: `cbec8755ea3dadc403bae753938cdd5fbdf65836` + R4 follow-up `1a95f966d649c5a37fc2b8b35335013d0ecc8a8f` (baseline R2 failure recorded against `a7e0cb58f`)
+Provenance ledger: `TESTS-RESULTS/2026-12-03+GH-1704/provenance.jsonl` (9 runs with SHA-256 hashes of retained logs)
 
 Artifacts under verification:
 - `src/flightdeck/contract.py` (`ConnectorConfig.t3_db`, `FLIGHTDECK_T3_DB`, `t3_code` enabled by default)
@@ -31,5 +31,7 @@ Artifacts under verification:
    - `/timeline/`, `/flightdeck/timeline/`, and `/flightdeck/timeline` each rendered live 2026-12-03 T3 data (`35 prompts · 3 spawned · 5 unlinked child · 2 repos · 25 evidence-linked`) with `errors=[]`, `badResponses=[]`, `backdropFilter="blur(28px) saturate(1.45)"`, and `overviewHref="/flightdeck/"`.
    - Exercised row lock/unlock (`true -> false -> true`), search (`35 -> 0 -> 35`), and detail dialog (`open=true -> closed=true`) with distinct T3/native identity fields.
    - `/flightdeck/` existing overview rendered all 5 repo cards cleanly with `errors=[]`, `badResponses=[]`.
+
+9. **`r4-unlinked-child-check.log`** (on `1a95f966d`) — AST check + isolated T3 SQLite fixture verifying explicit `unlinked_child` boolean (`t3:m-CU` → `True`, `t3:m-CA` → `False`, `t3:m-A` → `False`) + `manual_harness --check` + `gh777-inventory-ratchet.sh` → exit `0` (**PASS**).
 
 Result: **PASS**.
