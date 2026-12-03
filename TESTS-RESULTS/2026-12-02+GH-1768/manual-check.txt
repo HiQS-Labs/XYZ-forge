@@ -111,3 +111,9 @@ F. After merging origin/development@dab9b2069 (#1765, #1767, #1772) into this br
     (`'--decision=OL12: ...' --handoff-only`); live output == replayed output (cmp exit 0).
   Suites at 997446bab: test/gh280-jog-marathon-adapter.sh 270 pass, 0 fail; utils/pdda/pdda.sh run no errors,
   72 warnings, none in the changed files.
+  Second merge, origin/development@53b0983f3 (#1775 landed meanwhile): merge commit a6eca0533. Same ledger conflict,
+  same resolution (development's dump, GH-1768 replayed, gid now rmi-01M8WR13Q93WMWFM2TZ0NTSRZ9; merge-resolve;
+  `releases check` clean; development's LEADERBOARD.md kept). #1775 changed releases_app.py, wave_reconcile.py and
+  test/gh703; Kickstart SKILL.md and build_queue.py are identical to 997446bab, so the build_queue and launch-ready
+  checks above still apply. Suites at a6eca0533: gh280 270 pass, 0 fail; PDDA no errors, 72 warnings, none in the
+  changed files.
