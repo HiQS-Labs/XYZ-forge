@@ -775,8 +775,8 @@ def _jog_exec_dir(root, gid, record):
         os.path.join(_jog_state_paths(root, gid)[0], record.get("execution_id", "exec"))
 
 
-_RESUME_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
-_RESUME_EVENT_ID_RE = re.compile(r"^check_run:[1-9][0-9]*$")
+_RESUME_SHA_RE = re.compile(r"\A[0-9a-fA-F]{40}\Z")
+_RESUME_EVENT_ID_RE = re.compile(r"\Acheck_run:[1-9][0-9]*\Z")
 _RESUME_ELIGIBLE_STATUSES = ("pending", "running", "parked")
 
 
@@ -795,12 +795,12 @@ def _parse_resume_event_args(args):
         )
     head_sha = raw_head.strip() if isinstance(raw_head, str) else ""
     live_head_sha = raw_live.strip() if isinstance(raw_live, str) else ""
-    event_id = raw_event.strip() if isinstance(raw_event, str) else ""
-    if not _RESUME_SHA_RE.match(head_sha):
+    event_id = raw_event if isinstance(raw_event, str) else ""
+    if not _RESUME_SHA_RE.fullmatch(head_sha):
         raise ContractError(f"invalid --head-sha {raw_head!r}: expected 40-hex commit SHA")
-    if not _RESUME_SHA_RE.match(live_head_sha):
+    if not _RESUME_SHA_RE.fullmatch(live_head_sha):
         raise ContractError(f"invalid --live-head-sha {raw_live!r}: expected 40-hex commit SHA")
-    if not _RESUME_EVENT_ID_RE.match(event_id):
+    if not _RESUME_EVENT_ID_RE.fullmatch(event_id):
         raise ContractError(f"invalid --event-id {raw_event!r}: expected check_run:<positive-int>")
     return (head_sha.lower(), live_head_sha.lower(), event_id)
 
@@ -821,9 +821,9 @@ def _jog_load_resume_events(root, gid):
     for entry in doc["resume_events"]:
         if (not isinstance(entry, dict)
                 or not isinstance(entry.get("event_id"), str)
-                or not _RESUME_EVENT_ID_RE.match(entry["event_id"])
+                or not _RESUME_EVENT_ID_RE.fullmatch(entry["event_id"])
                 or not isinstance(entry.get("head_sha"), str)
-                or not _RESUME_SHA_RE.match(entry["head_sha"])
+                or not _RESUME_SHA_RE.fullmatch(entry["head_sha"])
                 or entry["head_sha"] != entry["head_sha"].lower()
                 or entry.get("decision") not in ("accepted", "refused")
                 or not isinstance(entry.get("reason"), str)
@@ -919,6 +919,9 @@ def _jog_resume_locked(root, gh_num, args=None, _event=None):
                 f"event {event_id} head {head_sha[:12]} live {live_head_sha[:12]}"
             )
             return 3
+        _, state_path = _jog_state_paths(root, gid)
+        if os.path.lexists(state_path) and not os.path.isfile(state_path):
+            raise ContractError(f"invalid execution state at {state_path}; preserve it before recovery")
         state = jog_load_state(root, gid)
         resume_events.append({
             "event_id": event_id,
