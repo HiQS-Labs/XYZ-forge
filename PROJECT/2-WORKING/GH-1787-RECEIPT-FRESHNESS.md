@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA round 1 (Codex): FAIL, 3 Blockers, 1 Should, 2 Nits. All seven accepted and written into the plan text: one verdict per claim after three checks, transcript-only exclusions by default, comparison pinned to `headRefOid`. Base-rate breakdown recomputed; expected readings pinned for four witness PRs. | Codex plan QA round 2 of 3. On approval: `--accepted-start`, implement the Evidence row, record the witnesses and the smoke, final QA, ready PR. |
+| Plan QA round 2 (Codex): FAIL, 1 Blocker (PR-path filter can hide base-merged inputs), 1 Should (select target revision up front for red-on-base), 5 Pass. Both accepted: restored whole-tree freshness diff with explicit transcript-only exclusions and added up-front `<target-sha>` selection. | Codex plan QA round 3 of 3. On approval: `--accepted-start`, implement the Evidence row, record the witnesses and the smoke, final QA, ready PR. |
 
 ## Rating (2026-12-02, existing `rated` vocabulary)
 
@@ -52,7 +52,8 @@ Witnessed controls, reproduced in the task clone at `development@34d478c84`:
 | Red | same, with `9b7a90b53` | exit 1 |
 | Ancestor | `git merge-base --is-ancestor 6d5077815 9b7a90b53` | exit 0 |
 | Missing object | `git merge-base --is-ancestor 0000000000000000000000000000000000000000 9b7a90b53` | exit 128, `fatal: Not a valid commit name` (fails before any diff) |
-| Non-ancestor | `git merge-base --is-ancestor 71b7e83e2 9b7a90b53` (`71b7e83e2` resolves, on another branch) | exit 1 |
+| Non-ancestor | `git merge-base --is-ancestor 2ac998d13 9b7a90b53` (`2ac998d13` is #1588's merge commit on `origin/development`, resolvable publicly) | exit 1 |
+| Red-on-base (intended base) | `git merge-base --is-ancestor 34d478c84 34d478c84` and `git diff --quiet 34d478c84 34d478c84 -- . ':(top,exclude)relay-system'` | exit 0 and exit 0 (fresh against intended base even when the PR head modifies `SKILL.md`) |
 
 ## Recon (what was traced)
 
@@ -80,7 +81,7 @@ Lesson applied (`LESSONS-LEARNED.md`, "Ship a gate's producer in the same change
 
 - **Outcome sought.** A reader of a review-pr-xyz report can tell whether each cited run covers the head, and what the receipt does and does not establish.
 - **Smallest viable bet.** One existing claim row, extended; one verdict marked `Invalid — stale`; one example row. One file.
-- **Alternatives rejected.** (1) Two new rows and a fourth verdict word: needs the Ladder (`:55`) and Early exit rewritten for no gain (consult, Codex and Agy). (2) An include-list diff (`-- <covered paths>`): misses changes outside a guessed scope (consult, both). (3) Blanket exclusions for `PROJECT/`, `TESTS-RESULTS/` and the ledger: unsound when those files are the receipt's inputs (plan QA round 1, Codex). (4) A mechanical check in `candidate_ok()`: not asked for; add it only if reviews show the manual step is skipped. (5) New pins in `gh778`: the suite is EXEMPT and runs nowhere.
+- **Alternatives rejected.** (1) Two new rows and a fourth verdict word: needs the Ladder (`:55`) and Early exit rewritten for no gain (consult, Codex and Agy). (2) An include-list diff (`-- <covered paths>`) or a PR-own-path filter (`origin/<base>...<headRefOid>`): misses tracked inputs outside a guessed scope, including inputs merged from base (consult, both; plan QA round 2, Codex). (3) Blanket exclusions for `PROJECT/`, `TESTS-RESULTS/` and the ledger: unsound when those files are the receipt's inputs (plan QA round 1, Codex). (4) A mechanical check in `candidate_ok()`: not asked for; add it only if reviews show the manual step is skipped. (5) New pins in `gh778`: the suite is EXEMPT and runs nowhere.
 - **Rollback.** `git revert` of the PR. Easy.
 
 ## Plan (smallest bet)
@@ -93,66 +94,81 @@ All edits are in `skills/2-daily/review-pr-xyz/SKILL.md`.
    ```markdown
    **Does a cited receipt support its claim?** A receipt is an attestation block, a `provenance.jsonl`
    line, a gate receipt or a recorded smoke. For each run the PR, its body or its plan cites, give the
-   claim one verdict after all three checks. Compare against `headRefOid` (Phase 0), not a movable `HEAD`.
+   claim one verdict after all three checks.
 
-   1. *Ancestor.* `git merge-base --is-ancestor <receipt-sha> <headRefOid>` exits 0. A missing SHA,
-      an unknown object or a non-ancestor → **Unverifiable**, with that reason. Name the missing field
+   First, pin the claim's **target revision** (`<target-sha>`): for a claim about the PR head, use
+   `headRefOid` (Phase 0), not a movable `HEAD`; for a red-on-base claim (Defect row), use the PR's
+   intended base revision (the pinned SHA of `origin/<base>` at review time, or `<merge>^1` when
+   auditing a merged PR). A Valid red-on-base receipt establishes only that the failure reproduced on
+   base; it never establishes a pass on `headRefOid`.
+
+   1. *Ancestor.* `git merge-base --is-ancestor <receipt-sha> <target-sha>` exits 0. A missing SHA,
+      an unknown object or a non-ancestor → **Unverifiable**, with that reason. Name a missing field
       as a Suggested Fix for the author.
-   2. *Freshness.* List the PR's own paths: `git diff --name-only origin/<base>...<headRefOid>`. Then
-      `git diff --quiet <receipt-sha> <headRefOid> -- <those paths>`. Changes merged in from the base
-      branch are not the PR's; say so instead of counting them. Exit 0 → fresh. Exit 1 → read each
-      changed path. A change to an input the receipt read (the code, the plan for a Plan-QA receipt,
-      `PROJECT/PDDA.md` for a docs gate, the ledger for a releases check) → **`Invalid — stale`**.
-      A record-only change the receipt did not read (a receipt added later, a status table, a
-      regenerated view) → still fresh. List each with its reason. Any other git exit → **Unverifiable**,
-      with the error. Freshness is necessary, not sufficient: it says nothing about flags, untracked
-      inputs, the working tree, dependencies or the environment.
+   2. *Freshness.* Compare the whole tree between `<receipt-sha>` and `<target-sha>`, excluding only
+      `relay-system/` and (when the receipt is a relay attestation outside `relay-system/`) the relay
+      file itself plus any `ESCALATION.md` or `PHASE-INTERRUPTED.md` beside it
+      (`utils/py/relay_attest.py:514–522`):
+      `git diff --quiet <receipt-sha> <target-sha> -- . ':(top,exclude)relay-system'`.
+      Exit 0 → fresh. Exit 1 → list and read the changed paths (whether from PR commits or merged in
+      from the base branch). Any change to an input the receipt read (code, tests, dependencies, the
+      plan for a Plan-QA receipt, `PROJECT/PDDA.md` for a docs gate, the ledger for a releases check)
+      → **`Invalid — stale`**, citing the decisive path(s). If the receipt's input scope cannot be
+      determined → **Unverifiable**. A change stays fresh only if you establish that every changed
+      path is outside the receipt's inputs (a record added later, a status table, a regenerated view,
+      or a base-merge change proven outside the receipt's scope); name each additional excluded path
+      or group with its reason. Any other git exit → **Unverifiable**, with the error. Freshness is
+      necessary, not sufficient: it says nothing about flags, untracked inputs, the working tree,
+      dependencies or the environment.
    3. *Provenance.* Read the receipt's own fields, not its label. A usable receipt names the revision
       it ran at, its stage and scope, who ran it in which role, and the result. Where the claim depends
       on them, it also carries the command, the execution mode and the skip flags, or links evidence
       for those facts. Spellings differ (`reviewed-head`, `reviewed_head`, `candidate_sha`); map them
       by meaning.
 
-   Then the verdict. **Valid**: fresh, and the receipt shows what the label says. **`Invalid — stale`**:
-   fresh failed on an input; the run was real and does not describe the head. **Invalid**: the receipt
-   contradicts the label (it names `claude-a` for a role the label calls driven). **Unverifiable**: the
-   receipt is silent or incomplete on something the claim needs. Report only what the sources
-   establish. An attestation block's `gate-run:` line records what the Reviewer declared; its
-   `driver-gate:` line records a gate the driver ran. Read both before saying whether a gate ran. A
-   receipt that names a narrower scope (`route=docs`) is judged against the coverage that route
-   defines in `utils/ci-route.sh`; a red-on-base receipt against its intended base.
+   Then the verdict. **Valid**: fresh against `<target-sha>`, and the receipt shows what the label
+   says. **`Invalid — stale`**: fresh failed on an input; the run was real and does not describe
+   `<target-sha>`. **Invalid**: the receipt contradicts the label (it names `claude-a` for a role the
+   label calls driven). **Unverifiable**: the receipt is silent or incomplete on something the claim
+   needs. Report only what the sources establish. An attestation block's `gate-run:` line records what
+   the Reviewer declared; its `driver-gate:` line records a gate the driver ran. Read both before
+   saying whether a gate ran. A receipt that names a narrower scope (`route=docs`) is judged against
+   the coverage that route defines in `utils/ci-route.sh`.
    ```
 
-3. **Verdict list (`:118`).** The Invalid line gains: "`Invalid — stale` when the evidence was real but does not cover the head."
+3. **Verdict list (`:118`).** The Invalid line gains: "`Invalid — stale` when the evidence was real but does not cover the claim's target revision."
 4. **Early exit (`:122–126`).** Add: "A stale receipt does not trigger the early exit: a stale supporting claim leaves the core premise to be judged on its own. Continue Phases 2–3 and repeat what can be repeated. A stale Final-QA or qualifying-gate receipt is a `[Blocker]` until repeated or replaced."
 5. **Phase 4 example table.** Add one row: a "Final QA approved at 6d507…" claim read `Invalid — stale`, with the receipt SHA, the compared SHA and the decisive path.
 6. Run `utils/pdda/pdda.sh run`. → zero errors.
 7. Record the witnesses and the smoke under `TESTS-RESULTS/2026-12-02+GH-1787/` with `provenance.jsonl` (see Verification).
 8. Final Codex relay QA; ready PR to `development`.
 
-**Decisions (after plan QA round 1)**
+**Decisions (after plan QA rounds 1–2)**
 
 - *One verdict per claim, after all three checks.* A clean diff is a freshness result, not a verdict. #1588's trailer at `ca92a0c02` supports "Final QA approved" and cannot support "qualifying gate passed".
-- *Transcript-only exclusions by default.* `candidate_ok()`'s literal paths. Every other changed path is read and listed with a reason; the reviewer decides whether the receipt read it as an input.
-- *The PR's own paths only.* 22 of 47 attested PRs since 2026-11-24 merged `development` after the attestation.
+- *Whole-tree freshness diff with transcript-only default exclusions (round 2).* `candidate_ok()`'s literal paths (`relay-system/`, plus the relay file and `ESCALATION.md`/`PHASE-INTERRUPTED.md` beside it when outside `relay-system/`). Every other changed path — whether from PR commits or merged from base — is checked against the receipt's inputs. Filtering to PR-own paths (`origin/<base>...<headRefOid>`) would hide tracked inputs merged from base; PR-own paths may explain authorship or the recurrence proxy, not which inputs a run covered. Any additional exclusion requires a stated reason showing it is outside the receipt's inputs.
+- *Select the claim's target revision before Git checks (round 2).* Head claims compare against `headRefOid`; red-on-base claims compare against the PR's intended base (`origin/<base>` pinned at review time, or `<merge>^1` for a merged PR). A base receipt at the intended base stays fresh when the PR head changes the defect file, and establishes only that the failure reproduced on base (never a head pass).
 - *`Invalid — stale` is not an early-exit trigger.* The claim is true; the fix is to repeat the run. The core premise is judged separately.
 - *A Plan-QA receipt covers the plan.* #1613's plan changed +9/−9 and #1679's +3/−2 after their Plan-QA approvals, and neither branch carries a Final-QA approval. Both read `Invalid — stale` on the plan input and establish nothing about the implementation.
 
-**Expected readings for the witness PRs** (PR's own paths by `git diff --name-only <merge>^1...<head>`, compared with the latest attested revision):
+**Expected readings for the witness PRs** (whole-tree diff excluding `relay-system/`: `git diff --name-only <receipt-sha> <target-sha> -- . ':(top,exclude)relay-system'`, graded against each receipt's actual stage, target and scope):
 
-| PR | Latest receipt | Changed after it, among the PR's own paths | Expected reading |
-|---|---|---|---|
-| #1608 | Final QA (`b139faad5`) | 13 of 15, including 4 code paths under `skills/3-weekly/skills-army-hq/` | `Invalid — stale` |
-| #1613 | Plan QA (`bff4f1ab4`) | 14 of 14, including the plan (+9/−9) | `Invalid — stale` on the plan input |
-| #1679 | Plan QA (`115952ba7`) | 13 of 13, including the plan (+3/−2) | `Invalid — stale` on the plan input |
-| #1728 | Final QA (`c83a1052d`) | 1 of 15: a file under `relay-system/` | `Valid` |
+| Witness | Receipt (stage & SHA) | Target (`<target-sha>`) | Whole-tree non-relay diff | Expected reading |
+|---|---|---|---|---|
+| #1608 | Final QA (`b139faad5`, `gate-run: undeclared`) | `headRefOid` `76c34facb` | 910 paths (base merge + 13 PR paths incl. 4 code files under `skills/3-weekly/skills-army-hq/`, e.g. `scripts/intake.py`, `scripts/sync.py`) | Final QA → `Invalid — stale` (code inputs changed); gate claim from trailer → `Unverifiable` |
+| #1613 | Plan QA (`bff4f1ab4`, `gate-run: undeclared`) | `headRefOid` `515c998b9` | 12 paths (no base merge), incl. plan `PROJECT/2-WORKING/GH-1612-YESTERDAY-TODAY-RUN-SHEET.md` (+9/−9) and `skills/2-daily/yesterday-today/SKILL.md` | Plan QA → `Invalid — stale` on plan input; establishes nothing about Final QA or implementation |
+| #1679 | Plan QA (`115952ba7`, `gate-run: undeclared`) | `headRefOid` `98ecb746f` | 183 paths (base merge incl. `utils/py/jog_run.py` + 13 PR paths incl. plan `PROJECT/2-WORKING/GH-1649-EXPRESS-SKILL-VERIFIER-MAP.md`, +3/−2) | Plan QA → `Invalid — stale` on plan input; establishes nothing about Final QA or implementation |
+| #1728 | Final QA (`c83a1052d`, `gate-run: undeclared`) | `headRefOid` `00a1e1ad3` | 0 paths (1 path under `relay-system/`: `relay-system/2026-11-30/gh1671-final3.codex.md`) | Final QA → `Valid` (transcript-only diff); gate claim from trailer → `Unverifiable` |
+| GH-1787 red-on-base | Red-on-base check at `34d478c84` (unchanged `SKILL.md` lacks freshness criteria) | Intended base `34d478c84` (while PR head modifies `SKILL.md`) | 0 paths against intended base `34d478c84` | Red-on-base → `Valid` on its own evidence (proves base defect; cannot establish a head pass) |
 
 ## Acceptance
 
-- [ ] The Evidence claim row carries the three checks and the four verdict lines. Verdict words are `Valid`, `Invalid`, `Unverifiable`; `Invalid — stale` is Invalid with a reason. No fourth verdict word.
+- [ ] The Evidence claim row carries up-front `<target-sha>` selection, the three checks (whole-tree freshness diff with explicit transcript-only exclusions), and the four verdict lines. Verdict words are `Valid`, `Invalid`, `Unverifiable`; `Invalid — stale` is Invalid with a reason. No fourth verdict word.
 - [ ] Red control on one input: the base text and the new text each read on #1588, as Claim Validation rows, scored against a stated expectation. Base: no stale finding. New: "Final QA approved at `6d507781`" → `Invalid — stale` at `9b7a90b53` with a `[Blocker]`, and `Valid` at `ca92a0c02`; "qualifying gate passed" → `Unverifiable` from that trailer; smoke at `9b7a90b53` → `Invalid — stale`; "driven Producer" → not established (no producer field; transcript names `claude-a`; the driver log is the Reviewer's).
-- [ ] A missing object reads `Unverifiable` with the reason `merge-base` gives (exit 128). A resolvable non-ancestor reads `Unverifiable` with "not an ancestor" (exit 1). Two distinct witnesses.
-- [ ] #1608 → `Invalid — stale`. #1613 → `Invalid — stale` on its plan input. #1679 → `Invalid — stale` on its plan input. #1728 → `Valid`, with the one transcript change listed.
+- [ ] Both target types recorded in the manual reading: `headRefOid` claims (above) and a red-on-base receipt whose SHA equals the intended base (`34d478c84`) while the tested file (`skills/2-daily/review-pr-xyz/SKILL.md`) changes on the PR head → `Valid` as red-on-base, cannot establish a head pass.
+- [ ] Whole-tree base-merge falsifier recorded: a base-merged change to a receipt's tested input (e.g. a gate covering `utils/py/jog_run.py` on #1679's endpoint diff `115952ba7..98ecb746f`) is surfaced by the whole-tree diff and reads `Invalid — stale`, whereas a change proven outside the receipt's input scope stays fresh with a stated reason.
+- [ ] A missing object reads `Unverifiable` with the reason `merge-base` gives (exit 128). A resolvable public non-ancestor (`2ac998d13` vs `9b7a90b53`) reads `Unverifiable` with "not an ancestor" (exit 1). Two distinct witnesses.
+- [ ] #1608 → `Invalid — stale` (Final QA). #1613 → `Invalid — stale` on its plan input (Plan QA). #1679 → `Invalid — stale` on its plan input (Plan QA). #1728 → `Valid` (Final QA), with the one transcript change listed.
 - [ ] `utils/pdda/pdda.sh run` zero errors on the final revision; the classified gate route passes.
 - [ ] No new test file, pin, `validate.sh` entry or gate machinery (GH-831); `relay_attest.py` untouched.
 
@@ -160,9 +176,9 @@ All edits are in `skills/2-daily/review-pr-xyz/SKILL.md`.
 
 No new suites (GH-831). `test/gh778-review-code-skill.sh`, the pin suite for this skill, is EXEMPT, so verification is recorded manual checks under `TESTS-RESULTS/2026-12-02+GH-1787/` with `provenance.jsonl`:
 
-- **Witnesses** (read-only git, run in the task clone; HEAD, `core.bare`, origin and identity compared before and after): the missing-object and non-ancestor cases; the red control on #1588; #1608, #1613, #1679 and #1728. The Phase 4 example row shows the receipt SHA, the compared SHA and the decisive path.
+- **Witnesses** (read-only git, run in the task clone; HEAD, `core.bare`, origin and identity compared before and after): the missing-object and public non-ancestor (`2ac998d13` vs `9b7a90b53`) cases; the red control on #1588; both target types (`headRefOid` witnesses and the GH-1787 intended-base red-on-base control at `34d478c84` with `SKILL.md` modified on the PR head); the whole-tree base-merge input check on #1679 (`utils/py/jog_run.py` surfaced in `115952ba7..98ecb746f`); and #1608, #1613, #1679 and #1728 graded against their actual stage and scope. The Phase 4 example row shows the receipt SHA, the compared SHA and the decisive path.
 - **Smoke (GH-1088), main path:** act as a `/review-pr-xyz` consumer on #1608 with the new text and record the resulting Claim Validation rows.
-- **Smoke, adjacent path:** the same on #1728. → the attestation reads `Valid`.
+- **Smoke, adjacent path:** the same on #1728. → the Final QA attestation reads `Valid` (and a gate claim from its trailer alone reads `Unverifiable`).
 
 ## Checkout manifest
 
