@@ -1,6 +1,6 @@
 -- releases-app canonical dump (GH-32 grammar: GID-keyed rows, natural keys elsewhere,
 -- no integer PKs/FKs as values; rebuild renumbers deterministically)
--- generation: 3247
+-- generation: 3248
 -- table: schema_migrations
 INSERT INTO schema_migrations(version, applied_at) VALUES('1', '2026-08-19T01:32:22Z');
 INSERT INTO schema_migrations(version, applied_at) VALUES('2', '2026-08-19T18:55:40Z');
@@ -13,7 +13,7 @@ INSERT INTO schema_migrations(version, applied_at) VALUES('8', '2026-09-12T16:07
 INSERT INTO schema_migrations(version, applied_at) VALUES('9', '2026-09-23T01:01:18Z');
 -- table: settings
 INSERT INTO settings(key, value, updated_at) VALUES('enforcement', 'lenient', '2026-09-08T05:45:05Z');
-INSERT INTO settings(key, value, updated_at) VALUES('generation', '3247', '2026-12-02T18:25:54Z');
+INSERT INTO settings(key, value, updated_at) VALUES('generation', '3248', '2026-12-03T01:15:46Z');
 INSERT INTO settings(key, value, updated_at) VALUES('repo_slug', 'XYZ-forge', '2026-09-08T05:45:05Z');
 -- table: repos
 INSERT INTO repos(global_id, slug, updated_at) VALUES('repo-01M0BTBRJ0PZF51EK6PCRJ20FS', 'XYZ-forge', '2026-09-08T05:45:05Z');
@@ -4771,6 +4771,7 @@ INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_bef
 INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('work-emit', NULL, '2026-12-02T03:35:31Z', '4c72a68253fe4cdd9f01e64c31319e91', 'default', 'c4a880fe4cc18f28e141c1c16cef7243fcff5b62807336988d2a6560f611c229', 'c4a880fe4cc18f28e141c1c16cef7243fcff5b62807336988d2a6560f611c229');
 INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('roadmap-add', 'rmi-01M8W02RAP8GF2QQ472GYKVKWB', '2026-12-02T18:25:44Z', 'f0e5711fee7947589e1022898605c357', 'default', 'c4a880fe4cc18f28e141c1c16cef7243fcff5b62807336988d2a6560f611c229', '74ced833a30a64f793f2ad0206e0d8d1b74324f708588660b0180d7abb6fa242');
 INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('roadmap-update', 'rmi-01M8W02RAP8GF2QQ472GYKVKWB', '2026-12-02T18:25:54Z', 'aab53ba3a4c74102adc79c4c9cedecce', 'default', '74ced833a30a64f793f2ad0206e0d8d1b74324f708588660b0180d7abb6fa242', '7f466e5f258efc20a2ec13d4ffc81e30aac7a3136e20bda552a0be7b5c7d578d');
+INSERT INTO op_receipts(op, target_gid, at, txn_id, session_id, state_digest_before, state_digest_after) VALUES('work-emit', NULL, '2026-12-03T01:15:46Z', '642a266a2f0246ef8ab696e5869c9002', 'default', '7f466e5f258efc20a2ec13d4ffc81e30aac7a3136e20bda552a0be7b5c7d578d', '7f466e5f258efc20a2ec13d4ffc81e30aac7a3136e20bda552a0be7b5c7d578d');
 -- table: work_events
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M2CBC3C2HSWRSBY81TAZHYY0', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '568', 'df2ee890077d486dbe23311c5dd74d82', 'updated', '{"marker": "\u2705", "section": "Completed"}', '2026-09-13T03:01:02Z');
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M2CGH1A7Z979TG5DQJHN8DX6', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '591', '6d3d7a7619c247b5a85a039ea98756bd', 'parked', '{"section": "Queue / parked intake"}', '2026-09-13T04:31:07Z');
@@ -6715,3 +6716,4 @@ INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, 
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8TD4Q9TZ0Z2QYWVHPCM7MQQ', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1753', '4c72a68253fe4cdd9f01e64c31319e91', 'pr_merged', '{"base": "development", "pr": 1758}', '2026-12-02T03:35:31Z');
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8W02RBXVBREVTN46CAMKWM3', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1757', 'f0e5711fee7947589e1022898605c357', 'parked', '{"section": "Queue / parked intake"}', '2026-12-02T18:25:44Z');
 INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8W032BCPW412ZXWMMBXS1FH', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1757', 'aab53ba3a4c74102adc79c4c9cedecce', 'in_flight', '{"accepted_start": true, "marker": "\ud83d\udea7", "section": "In progress", "source": "roadmap-update", "transition": true}', '2026-12-02T18:25:54Z');
+INSERT INTO work_events(global_id, repo_gid, gh_number, txn_id, event, payload, at) VALUES('wev-01M8WQHJD1Q17F7RFCGBWYHZ0C', 'repo-01M0BTBRJ0PZF51EK6PCRJ20FS', '1762', '642a266a2f0246ef8ab696e5869c9002', 'pr_merged', '{"base": "development", "pr": 1775}', '2026-12-03T01:15:46Z');
