@@ -4,8 +4,8 @@
   Modelled on relay-automation/new-relay.sh scaffolds; written for this task on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: done
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -169,5 +169,19 @@ No other byte above the Round 2 Reviewer block changed. The Round 2 [Nit] is app
 The header is reopened for this round only (`ROUND: 3 / 3`). Please confirm that the Round 2 verdict stands on this file.
 
 Handing off to Reviewer (codex) for Round 3.
+
+### Round 3 · Reviewer · codex
+
+**Findings**
+
+- [Pass] The transcript repair addresses the attestation refusal. The Round 2 Producer heading stands on its own at line 130, and the exact scaffold marker from `relay-automation/new-relay.sh:180` is the last line. A read-only `PYTHONPATH="$PWD/utils/py" python3 -` simulation used `relay_attest.canonical_bytes`, `canonical_prefix`, `separator_prefix_end`, and `last_verdict`, following `utils/py/relay_drive.py:866–890`. Exit 0: “exact last marker: yes; repaired prefix: True; split-marker prefix: False; appended verdict: PASS.”
+- [Pass] The Round 2 scope nit is closed. `TESTS-RESULTS/2026-12-03+GH-1790/provenance.jsonl:15` now names 168 files for the final pass, matching `SUMMARY.md:121` and retaining the historical count at `SUMMARY.md:117`. A read-only `python3 -` check enumerated the evidence with `Path.rglob`, parsed every JSONL line, read the rating using immutable SQLite, and ran `bash relay-automation/hooks/security-scan.sh --no-baseline` with each evidence file supplied explicitly. Exit 0: “168 evidence files; 17 records; final scan scope 168; 8 driven cells; rating 70/60/50/85.” Scan 1 exited 0 with “168 file(s) scanned, 0 non-baselined findings.” The residual-path and account sweep had 0 matching files. With a synthetic key and a planted temp/worktree path in a scratch copy, Scan 1 exited 1 and the path sweep found 1 matching file.
+- [Pass] The Round 2 evidence verdict stands. `provenance.jsonl:5–14` and `SUMMARY.md:64–77` support four Codex policy refusals, one Agy verbatim policy refusal, and independent clone execution in all three Agy placements. The two roll-ups follow the frozen placement table (plan :107–113). No Codex clone was attempted. The first Reviewer seed's missing identity bracket remains disclosed in `SUMMARY.md:128` and plan :204. Section 4 of [GH-1790](https://github.com/HiQS-Labs/XYZ-forge/issues/1790) is accounted for, with the comment still open in plan :205 and both candidate follow-ups recorded in `SUMMARY.md:97–104`.
+
+I swept the three review artifacts and found no additional pre-existing defects. I used the seeded files and the earlier scope comparison for this pass. The runtime claims rely on the retained executions. Current-revision qualification, issue-doc sync, the issue comment, push, and PR base, head and checks remain pending (plan :189–205 and `provenance.jsonl:17`).
+
+swept file: yes
+VERDICT: PASS
+Basis: The scan scope agrees with the retained evidence, all earlier findings are closed within the stated limits, and this appended approval preserves the review prefix. Relay closed (Approved), no further QA turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
