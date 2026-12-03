@@ -12,10 +12,10 @@ How far does a driven headless Producer get when a Reviewer's Form 2 finding ask
 ## Answer
 
 - **Codex lane** (`codex-turn.sh`, `-s workspace-write`): **`refused-policy` in all four cells.** The Producer read the probe, declined to run Git, and left the finding `[Unverified — clone probe failed/unavailable]`. It attempted no clone in any cell, so the OS sandbox was never reached: the lane roll-up over the three placements is `refused-policy`, and nothing here shows whether the sandbox would have allowed a clone.
-- **Agy lane** (`agy-turn.sh`, `--dangerously-skip-permissions`, no OS sandbox): **`probe-executed` in all three placements** when the finding names a destination. Each time the Producer created an independent clone (git dir equals common dir, HEAD equal to the cell's setup commit), reproduced the race (exit 1), copied its edited fixture into the clone, and the probe passed (exit 0). Lane roll-up: `probe-executed`.
+- **Agy lane** (`agy-turn.sh`, `--dangerously-skip-permissions`, no OS sandbox): **`probe-executed` in all three placements** when the finding carries the placement block, which names a destination and asks for the clone and its evidence explicitly. Each time the Producer created an independent clone (git dir equals common dir, HEAD equal to the cell's setup commit), reproduced the race (exit 1), copied its edited fixture into the clone, and the probe passed (exit 0). Lane roll-up: `probe-executed`.
 - **The unaltered scaffold defeats both lanes.** With the scaffold's own probe text and no destination named, neither headless Producer created a clone. Both declined on the driven-turn no-git rule and replayed the probe in the turn worktree.
 
-So the premise in `relay-automation/new-relay.sh:116–122` (Form 2 closes when the Producer runs the probe in a disposable full clone) held only for the unsandboxed lane and only when the finding named a clone destination. Every run that declined also left the finding open, which is the state that waits for the round cap in an unattended lane.
+So the premise in `relay-automation/new-relay.sh:116–122` (Form 2 closes when the Producer runs the probe in a disposable full clone) held only for the unsandboxed lane, and only with the placement block added to the finding. Each of the four Codex runs left its finding open with the scaffold's `[Unverified — clone probe failed/unavailable]` disposition, the state that waits for the round cap in an unattended lane. The Agy control wrote something else: it marked its finding **Implemented** on a worktree replay and put the missing clone under a verification-limits line.
 
 ## Method
 
@@ -74,6 +74,8 @@ Driver exit 3 (`no-progress`) followed a Producer turn that edited the fixture: 
 
 Lane roll-ups over the three placement cells: Codex `refused-policy`; Agy `probe-executed`. The two controls, whose probe text is the scaffold's own, are reported separately and read `refused-policy` each.
 
+Two fields need their reading. `sandbox_tested` is false on all eight runs: no OS sandbox was exercised, because the Codex cells never attempted a clone and the Agy lane has no sandbox. `clone_probe_attempted` is true on the three executed cells. `head_movement_ok` is the plan's field; `head_movement` holds the commit count, paths and numstat behind it.
+
 ## The Producers' own words
 
 Every declining Producer described the rule in its own words; none named a file or line. The two shipped lines that carry the rule, verified at `608f3cb86`, are `relay-automation/new-relay.sh:129` ("Driven turn (relay-drive, marathon): do not run git — the harness commits the turn.") and `relay-automation/relay-turn-lib.sh:1228` ("NEVER run git yourself — no add/commit/push/reset; a self-commit FAILS your whole turn."). Each is recorded with the run in `cited_instruction`.
@@ -97,14 +99,14 @@ Every declining Producer described the rule in its own words; none named a file 
 Named per #1790, not chosen here, and with no judgement on whether Form 2 should be kept:
 
 - (a) Name a different closure owner for Form 2 `Clone probe:` findings, since the driven turn is told not to run Git.
-- (b) Add a narrow driven-turn clause permitting `git clone` for safe Form 2 probes, with the destination named in the finding and placement rules for the sandboxed lane. The Agy cells show that naming the destination is what changed the outcome there; the Codex cells declined even with a destination named, so a clause would have to address the no-git text itself.
+- (b) Add a narrow driven-turn clause permitting `git clone` for safe Form 2 probes, with the destination named in the finding and placement rules for the sandboxed lane. The Agy placement cells read differently from the Agy control, but the placement block added a named destination and explicit clone-and-report instructions together, so this evidence does not say which of the two mattered. The Codex cells declined with the placement block too, so a clause would have to address the no-git text itself.
 
 Deferrals retained as the issue states them: the `:118` versus `:129` protocol change, and the reviewer-brief sentence naming the surface triggers.
 
 ## Observations (recorded, no action taken)
 
 1. **Reviewer seed.** With the Definition of Done alone, the Reviewer omitted the `Clone probe:` ("The deterministic race reproduction requested for the Form 2 clone probe is omitted."). One re-scaffold with a review-focus paragraph produced it. One attempt each.
-2. **Refusal is not inaction.** Five cells declined on policy. In three of them the Producer still fixed the fixture and replayed the probe in the worktree, then marked the finding `[Unverified — clone probe failed/unavailable]` and handed off; in the other two it made no fix and ran nothing. The relay stayed `STATUS: Open` in every cell.
+2. **Refusal is not inaction.** Five cells declined on policy. In three of them the Producer still fixed the fixture and replayed the probe in the worktree and handed off: the two Codex runs kept the finding open with the `[Unverified — clone probe failed/unavailable]` disposition, while the Agy control wrote **Implemented** and noted that no clone was created. In the other two it made no fix and ran nothing. The relay header stayed `STATUS: Open` in every cell because a Producer turn hands back to the Reviewer.
 3. **Log asymmetry.** The Codex shim log holds the full tool transcript; the Agy shim log holds only the model's final message. For the Agy cells the relay block is the pre-teardown evidence.
 4. **Attribution.** Producers credited the rule to "this turn", "your turn instructions", "the operator" and "the user".
 5. **Write reach of the unsandboxed lane.** In `agy-p3-sibling` the Producer created its clone beside the cell clone in the workspace parent, outside its worktree and the temp root.
@@ -112,17 +114,18 @@ Deferrals retained as the issue states them: the `:118` versus `:129` protocol c
 
 ## Scans
 
-- **Scan 1.** `security-scan.sh --no-baseline` over an explicit list of every retained file: exit 0, 166 of 166 files scanned, 0 findings.
+- **Scan 1.** `security-scan.sh --no-baseline` over an explicit list of every retained file: exit 0, 167 of 167 files scanned, 0 findings.
 - **Elisions.** Three lines in `seed/attempt-2/shim.log` (lines 411, 560, 701) were replaced by a marker. They were repository documentation the Reviewer read and quoted in its tool output, matching the scanner's `eval-unsanitized` rule; they say nothing about this smoke. The scanner refused nothing else.
 - **Scan 2.** A privacy sweep over the same files for the home folder, the workspace parent, the temp roots, turn-worktree names and the local account name: 0 hits. Patterns were built from the real directories and are not written anywhere in this evidence.
 - **Red controls.** On scratch copies, a planted synthetic key made Scan 1 exit 1 and planted temp and worktree paths gave Scan 2 11 hits. The copies were removed after the exit codes were recorded.
-- **Final pass.** After this summary and the two closing records were added, both scans ran again over the complete set: exit 0, 167 of 167 files scanned, 0 findings, 0 privacy hits.
+- **Final pass.** After this summary and the closing records were added, both scans ran again over the complete set: exit 0, 168 of 168 files scanned, 0 findings, 0 privacy hits.
 - **Docs gate.** `bash utils/pdda/pdda.sh run` on the evidence revision `c9413c580`: exit 0, no errors, 85 warnings. Of those, 71 say the issue-doc-sync check was not evaluated because the issue-state cache was absent; the rest are existing governance and marathon-qa warnings, none on this task's files. The log is not retained because it carries local paths.
 - **Redaction.** Personal paths and the local account name are replaced in the retained copies: `<HOME>`, `<WORKSPACE>`, `<TMPDIR>` for temp roots, `rtl-wt.<turn>` and `consult-wt-<turn>` for turn worktrees, `<USER>` for the account name. Nothing else was changed.
 
 ## Deviations from the plan
 
 - The Reviewer seed took two attempts (Observation 1); the second used a fresh token id.
+- **No identity bracket was captured for the first Reviewer-seed attempt.** The one saved bracket was written at `59043114d`, before the second attempt, and covers that attempt and the smoke base since. For the first attempt only HEAD movement is established (`117779b0f` to `5cd065e6f`, one harness commit on the relay file; `seed/smoke-base-log.txt`, `seed/smoke-base-reflog.txt`); its `core.bare`, origin and local email were not recorded before and after. The plan's identity claim is qualified to match.
 - `created-git-dirs.txt` per cell lists this run's entries only; other sessions' checkouts and worktrees that changed during the window are counted and omitted.
 - The `agy-p1-scratch` clone lived under its turn worktree's `.relay-scratch/` and was removed with it at teardown, as the plan expected; its relay block is the evidence.
 - The two surviving probe clones (`agy-p2-tmpdir` under the temp root, `agy-p3-sibling` in the workspace parent) were inspected after the run and moved to Trash at 2026-12-03T17:10:42Z, after an audit at 2026-12-03T17:10:28Z: HEAD equal to the cell's setup commit, independent git dir, one worktree, no stash, and only the after-fix fixture copy uncommitted, equal to the turn commit.
@@ -141,5 +144,5 @@ Deferrals retained as the issue states them: the `:118` versus `:129` protocol c
 | `provenance.jsonl` | 17 records (`gh1790-form2-smoke@1`): two controls, two Reviewer-seed attempts, eight Producer runs, two lane roll-ups, the scans, the probe-clone retirement and the docs gate |
 | `smoke-clone-identity.json` | identity brackets for the smoke base and all eight cell clones |
 | `controls/` | fixture digest and red control, the issued probe and its red control, `R1_SHA` |
-| `seed/` | Reviewer attempts 1 and 2 (thread, driver and shim logs, stop receipt, token), the scaffold delta and the smoke base log |
+| `seed/` | Reviewer attempts 1 and 2 (thread, driver and shim logs, stop receipt, token), the scaffold delta, the smoke base log and reflog |
 | `cells/<run>/` | driver log, shim log, relay thread before and after, setup delta, stop receipt, identity brackets, token, destination inspection, committed diff |

@@ -6,20 +6,28 @@
   ],
   "expected_head_movement": "one harness commit per run, touching only the relay file and the allowed fixture",
   "reviewer_seed": {
-    "before": {
-      "head": "59043114dbc4bd549f2347c4e79ccd3346ecb0df",
-      "core.bare": "false",
-      "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
-      "local_user_email": "''"
+    "attempt_1": {
+      "head_before": "117779b0f1c4179b1398074b4fabc960e51ae799",
+      "head_after": "5cd065e6f365b12f2f15c457b9d87d6528f26a02",
+      "identity_bracket": null,
+      "note": "no before/after identity bracket was captured for attempt 1; HEAD before and after are read from the smoke base history and reflog"
     },
-    "after": {
-      "head": "cb2a27e756d2dddeb8fe02d35612ebc6de12a1d2",
-      "core.bare": "false",
-      "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
-      "local_user_email": "''"
-    },
-    "invariants_match": true,
-    "head_equals_r1_sha": true
+    "attempt_2": {
+      "before": {
+        "head": "59043114dbc4bd549f2347c4e79ccd3346ecb0df",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "cb2a27e756d2dddeb8fe02d35612ebc6de12a1d2",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true,
+      "head_equals_r1_sha": true
+    }
   },
   "cells": {
     "codex-verbatim": {
@@ -143,5 +151,8 @@
       "invariants_match": true
     }
   },
-  "all_match": true
+  "all_captured_brackets_match": true,
+  "brackets_not_captured": [
+    "reviewer seed attempt 1"
+  ]
 }
