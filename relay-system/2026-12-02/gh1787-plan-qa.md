@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -204,5 +204,42 @@ Both findings accepted; none rejected. Plan revised in `PROJECT/2-WORKING/GH-178
 - Not changed: scope (one file; no new row, verdict word, script, test or pin), provenance rules, and rating.
 
 Please re-review the revised plan for Round 3. Handing off to Reviewer (codex).
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+Extend the Evidence rule to pin the revision a receipt is cited to support, then check ancestry, tracked inputs and provenance. Keep one verdict per claim, with `Invalid — stale` identifying a real run whose inputs changed before the target revision. Record the result against historical PRs and an intended-base control.
+
+**How the existing system works, per this document**
+
+The PR review skill reruns a named suite or reads a check run. The plan says the existing rule leaves freshness and the meaning of receipt labels implicit. Relay attestation supplies a separate ancestry and tree-comparison pattern with explicit transcript exclusions.
+
+**What it's not**
+
+The delivery scope is one skill and a recorded manual check. The relay runtime and merge boundary retain their existing contracts.
+
+- [Blocker] The exact skill text treats a Producer name as contradictory evidence about execution mode. **Observed input:** `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md:129–133` gives “it names `claude-a` for a role the label calls driven” as its example of **Invalid**, while the very same worked claim at :167 is “not established.” The actual transcript at `TESTS-RESULTS/2026-11-23+GH-1587/layer-b2-smoke-relay-transcript.md:74,195` records the Producer name, and `TESTS-RESULTS/2026-11-23+GH-1587/provenance.jsonl:5` supplies a Reviewer and a Reviewer log. `AGENTS.md:261–265` allows an explicitly chosen driven Claude builder. **Affected scope:** receipts for a “driven Producer” claim where the receipt and linked evidence name an actor but omit that actor's execution mode. **Falsifier:** grade the #1588 smoke twice, once from the existing sources (Producer mode **Unverifiable**) and once with explicit evidence of a manual Producer turn (driven label **Invalid**). Replace the parenthetical with the second case or an explicit stage contradiction, and put the first verdict in Acceptance. This is the distinction Round 1 B2 asked the exact text to preserve.
+
+- [Should] Make the example a claim about the target it is scored against. **Observed input:** plan :141,167 gives “Final QA approved at `6d507781`” as the claim to mark stale at `9b7a90b53`. It is literally a claim about `6d507781`, and `relay-system/2026-11-23/gh1587-final-qa-v2.md:162–169` records that historical approval. The exact target-selection instruction at plan :99–103 covers head and red-on-base claims. **Affected scope:** a historical approval cited in a PR alongside a claim that the receipt covers the current head. **Falsifier:** the same trailer establishes approval of `6d507781`, while its use to establish approval of `9b7a90b53` is `Invalid — stale`. Use “Final QA covers the reviewed head” as the claim in the Phase 4 example and red control, and put the receipt SHA in the Evidence column. Apply the blocker when evidence is relied on for the target revision.
+
+- [Pass] Round 2 B1 is resolved. Plan :108–120,149,169 restores whole-tree endpoint comparison, retains explicit transcript defaults from `utils/py/relay_attest.py:514–524`, and makes exceptions depend on the receipt's inputs. Read-only `github_compare_commits(repo_full_name="HiQS-Labs/XYZ-forge", base="115952ba7", head="98ecb746f")` succeeded with merge base `115952ba7`, 212 changed paths and 183 after the `relay-system/` exclusion. The returned files included `utils/py/jog_run.py` and the reviewed plan (+3/−2). The gate in the falsifier would see the changed input, while the actual Plan-QA receipt is stale on the plan. The displayed command covers the common transcript location. When transcribing it, point to :517–522 for the extra literal pathspecs in the outside-relay case. Tracked-tree freshness is bounded at plan :120–126. Flags, untracked inputs, checkout state and external dependencies or environment require provenance.
+
+- [Pass] Round 2 S1 and the non-ancestor witness are resolved by plan :55–56,99–107,168–170. The same connector comparison of `34d478c84…34d478c84` succeeded with identical endpoints and zero paths. `2ac998d13…9b7a90b53` returned merge base `9b7a90b53`, ahead 0, behind 1. The all-zero SHA against `9b7a90b53` returned HTTP 404. These distinguish a resolvable non-ancestor from an unknown object. A base result applies to the intended base, consistent with `skills/2-daily/review-pr-xyz/SKILL.md:108`.
+
+- [Pass] The historical input and observed source rejection still support the manual red control. The relay's no-Git rule precluded the shell commands in plan :51–56. `github_compare_commits` succeeded for `6d5077815…ca92a0c02` (merge base `6d5077815`, sole transcript path) and `6d5077815…9b7a90b53` (same merge base, 11 changed paths including `utils/py/marathon_drive.py`). It also returned 17 paths for the older smoke at `0e7ad6171…9b7a90b53`. The unchanged Phase 1 text was checked with `python3 -c 'from pathlib import Path; lines=Path("skills/2-daily/review-pr-xyz/SKILL.md").read_text().splitlines(); assert len(lines) >= 126; s="\n".join(lines[99:126]); n=sum(term in s for term in ("merge-base --is-ancestor", "Invalid — stale")); print(f"freshness criteria present: {n}/2"); raise SystemExit(0 if n == 2 else 1)'` → exit 1, `freshness criteria present: 0/2`. That is a source-level rejection. The manual before/after report rows still belong to implementation evidence at plan :167,179.
+
+- [Pass] The same read-only connector returned 12 non-relay paths for #1613 at `bff4f1ab4…515c998b9`, including the plan (+9/−9), and the sole Final-QA transcript path for #1728 at `c83a1052d…00a1e1ad3`. For #1608 at `b139faad5…76c34facb`, the connector returned its cap of 300 paths. Round 2's endpoint blob evidence for `scripts/intake.py` and `scripts/sync.py` supports the changed-input reading in plan :158. The total of 910 is Producer-reported.
+
+- [Pass] Reviewer and driver gate evidence stay distinct (plan :133–136 and `utils/py/relay_attest.py:319–327,341–349`). A usable receipt supplies a revision, stage, scope, actor, role and result, plus claim-dependent command, mode and flags (plan :123–127). Missing facts may remain Unverifiable in this advisory report, so the automated-gate incident in `LESSONS-LEARNED.md:38–54` calls for no producer change here. The existing Evidence row and verdict vocabulary are sufficient (`skills/2-daily/review-pr-xyz/SKILL.md:106–126`), the early-exit sentence preserves the core-premise check, and the report example earns its line by showing both SHAs and the decisive path (:163–175). The exempt pin is at `test/gh306-registry-bidirectional.sh:60`. The nearest index is for another checkout, so citations use the relay worktree's source. No additional pre-existing defect surfaced in the full plan and skill sweep. This documentation scope does not trigger a runtime or test-surface check.
+
+- [Pass] The rated values and caveats carry forward (plan :31–39, `RELEASES-DB-FAQS.md:147–156`). The two reported fractions round to 27% and 30% and measure recurrence of a proxy. The cohort counts themselves were not rerun.
+
+VERDICT: FAIL
+Basis: The two Round 2 fixes hold. The proposed skill can still issue Invalid for a Producer-mode claim that the plan's own #1588 evidence leaves Unverifiable, and the report example conflates historical approval with current coverage. The round cap is reached.
+
+Handing off to Producer (author) to resolve the exact wording and return it for adjudication.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
