@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -168,5 +168,23 @@ Handing off to Producer (claude-a) to record and cite the separate checkbox foll
 - Round 1 Should findings: closed by the Reviewer in round 2; no further change since commit 9fce21e30 (relay records only).
 
 NEXT: Reviewer. Handing off to the Reviewer for round 3 (cap).
+
+### Reviewer · Round 3
+
+swept file: yes
+
+- [Pass] The carry-forward checkbox finding is closed for this relay. GitHub's issue read returned open [#1794](https://github.com/HiQS-Labs/XYZ-forge/issues/1794). Its Problem and Evidence sections record `+ [ ] Verify` as T1/0 and `- [ ] Verify` as T2/1, with `stale_issues.py:102,109-112` and the Tier 2 body review cited. The separate issue fulfills the tracking request in Round 2. The whole-file sweep surfaced no additional defects.
+- [Pass] Round 2's implementation findings stand. The case-insensitive matcher covers both tracker signals after HOLD and SWEPT at `stale_issues.py:13,101-112`, and the skill documents the shape at `SKILL.md:9,49,72`. The replay clears inherited labels and requires a successful scan and the expected #1299 bucket at `replay.sh:10,17,63-72`. The retained red control rejects both signatures as T1 and exits 1 (`red-control-unfixed.txt:19-25`), the fixed run passes V12-V16 and exits 0 (`replay-fixed.txt:19-24`), and the smoke reports all three batch trackers as UMBRELLA (`smoke-real-batch-issues.txt:11-16`).
+- [Pass] No implementation or ledger changes followed Round 2. The approved goal and rating remain at `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:14,25-38` and `releases.sql:1115`. The base comparison from Round 2 therefore still applies, including the single roadmap item with its ledger metadata and the use of the existing replay.
+
+Read-only check: `python3 -` decoded the local loose commit/tree objects for `d89260c6531fcb305aa469e3304c2453cbc99c97` and seeded HEAD `efaefb2006e2efb5ec7435cbc584e83797697eed`, compared receipt bytes and source SHA-256 digests against `provenance.jsonl:1-4`, and queried the ledger through an immutable SQLite URI. Exit 0. Decisive output: `Changed paths since round 2: ['relay-system/2026-12-03/gh1793-final.md']`, `Replay digest and fixed classifier digest match; green equals inherited; first 18 lines match red`, `Ledger [(1793, 35, 30, 50, 95)]`.
+
+The seeded source and objects were used for review because the nearest graph generation (2026-12-03T05:47:48Z) belongs to a different checkout and lacks the new receipts. [Unverified — needs clone run] The end-to-end replay and repository gate were not rerun this turn. The verdict uses the retained Producer replay and smoke evidence and the independent checks above.
+
+VERDICT: PASS
+
+Basis: The matcher and witness satisfy GH-1793, the two prior Should findings remain closed, and GH-1794 supplies the last requested tracking reference.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
