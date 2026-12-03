@@ -453,7 +453,9 @@ never attempted:
    first to re-pin a moved head and dropping already-landed PRs from `--prs`.
 5. **On exit 2**: diagnose before anything else; the diagnostic names the gate. A re-run is only
    valid once the cause is fixed.
-6. **On exit 4** (landed, QA pending): for a Small gate, run the printed sweep command in a
+6. **On exit 4** (landed, QA pending): first check coverage. If a recorded verdict (even an automatic
+   `findings` one) already covers every landing in the batch, there is nothing to sweep or record: go to
+   step 7. Otherwise, for a Small gate, run the printed sweep command in a
    throwaway clone; for the full gate, the printed command is the pre-promotion dispatch —
    record `verdict: deferred` naming it until its receipt exists. Then run the `/review-merged-xyz` (step 7) cross-PR
    review over the recorded inputs, write the verdict file, and

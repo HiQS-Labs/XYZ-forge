@@ -46,9 +46,11 @@ fails the broken variant; an always-NO-GO review fails the control.
 - **Compact verdict:** accepted by `batch_record.record_verdict` (the function `--record-sweep` calls) on a copy of the
   record; four malformed variants rejected. The `--record-sweep ... --batch <id>` CLI form needs the #1780 fix and was
   not exercised.
-- **Unchanged base:** `origin/development`'s `merge-cleanup/SKILL.md` has 0 mentions of the skill; the branch has them at
-  the recital, step 6, step 7, Done rule, exit-code rows 0 and 4, protocol intro, single-PR bullet, auto-sweep bullet,
-  exit-4 bullet and caller-owned bullet; the template string changed in both `SKILL.md` and `scripts/batch_record.py`.
+- **Unchanged base:** `origin/development`'s `merge-cleanup/SKILL.md` has 0 mentions of the skill; the branch names it at
+  the recital, step 6, step 7, the Done rule, a sentence under the exit-code table, the single-PR bullet, the auto-sweep
+  bullet and the caller-owned bullet; the template string changed in both `SKILL.md` and `scripts/batch_record.py`.
+  This is a text-presence check, not a route walk. The route walk (which entry point reaches which action) is
+  `reports/entry-point-walk.md`, read from the merge of this branch with PR #1791.
 - **No copy of review-code-xyz:** 0 occurrences of its lane table, categories, schema or Phase 3 text; `xyz_mini_sync.py`
   does not mention the skill.
 
