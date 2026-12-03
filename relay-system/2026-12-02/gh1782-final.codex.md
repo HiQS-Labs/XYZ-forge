@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -120,5 +120,25 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+Reviewed all five artifact files in full, the approved plan/plan QA receipt, and retained manual evidence, logs, scaffold output and provenance. This is the first full final review, not a restricted fourth. No other pre-existing defect requiring a change was found in the swept files.
+
+- [Should] F1 — Distinguish completed nonapproval from failed dispatch in start-task Step 8. `skills/1-hourly/start-task/SKILL.md:391-393` says “Treat a nonzero driver exit ... as a failed review”; `:388` now says failed reviews stop and cannot qualify for the allowance. This conflicts with the very single-review dispatch the workflow selects.
+  Observed input: Form 1 artifact contradiction: `skills/1-hourly/relay-xyz/SKILL.md:492` explicitly defines exit 5 with `review-handback` as a successful completed changes-requested review; `utils/py/relay_drive.py:1581-1585` writes that receipt and exits 5 after an appended review block. Feeding this documented third-review result through start-task `:388,391-393` classifies it as failure instead of an eligible substantive third verdict under `skills/1-hourly/relay/SKILL.md:45-48`.
+  Affected scope: host-supervised start-task final QA using `--review-once`, with a substantive nonapproval handback during its first three full reviews. An unresolved fourth must still stop.
+  Falsifier: walk a third full review with `VERDICT: FAIL`, `STATUS: Open`, a nonempty review block and stop receipt reason `review-handback`, exit 5. Expected: completed review, eligible for repair plus the single restricted fourth. The same exit with `provider-quota`/`turn-error`, or no review block, must remain a failure; a fourth nonapproval must escalate and stop.
+  Proposed fix: qualify the blanket nonzero-exit sentence using relay-xyz's existing stop-receipt distinction, and call dispatch/provider/containment failures failures rather than completed changes-requested verdicts. Record the above small instruction walkthrough; no new runtime machinery or suite is needed.
+- [Pass] Canonical scope and stop rules are complete: `skills/1-hourly/relay/SKILL.md:39-70` requires three substantive reviews, same-thread consumption, every outstanding finding/disposition/evidence, an immutable candidate, restricted fix/regression review, serious-defect blocking, unresolved fourth escalation and no fifth/reset. `relay-automation/new-relay.sh` emits “That packet overrides the full-sweep and max-round rules for this turn” and “No fifth review or reset”; ordinary whole-file review remains explicit. The manual appendix likewise points to the canonical exception.
+- [Pass] Existing dispatch suffices without another subsystem: `skills/1-hourly/relay-xyz/SKILL.md:499-526` uses the same token and contained shim with `--review-once`, forbids retry/reset and consult stacking, and retains failed consumption. Source inspection at `utils/py/relay_drive.py:231-232,1565-1593` shows one-turn handling returns before convergence/consult at `:1620-1626`. This is textual inspection, not an executed runtime test.
+- [Pass] Evidence is appropriately limited. `TESTS-RESULTS/2026-12-02+GH-1782/MANUAL.md` asserts both scaffold outputs nonempty before six base-missing/candidate-present controls; `scaffold-controls.txt` retains those six and the two sweep assertions. `new-relay.log` reports “17 pass, 0 fail”; `pkg.log` reports “3 pass, 0 fail”; both provenance entries identify candidate a3c71a56d and the identity brackets match. The main/adjacent walkthrough explicitly says “manual protocol decisions, not executed autonomous round-four reviews.” These support instruction delivery and existing regression checks, not LLM obedience, effectiveness or full qualification. F1 is a missed consumer interaction in that walkthrough.
+
+VERDICT: FAIL
+Basis: textual only — full artifact/consumer review and inspection of retained evidence; one concrete instruction contradiction remains. No git commands, suites, executable fixtures, runtime probes or phase gate were run this turn. Full qualification remains pending; no later gate is assumed.
+
+Handing off to Producer (host) — resolve F1 and retain the distinction in the manual walkthrough before requesting re-review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
