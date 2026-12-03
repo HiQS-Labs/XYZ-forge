@@ -11,7 +11,7 @@ effort: 1
 complexity: 1
 risk: 1
 phases: 1
-goal: "stale-issues buckets every merge-cleanup batch tracker issue as UMBRELLA, never as a close candidate."
+goal: "No merge-cleanup batch tracker issue is bucketed as a close candidate; absent an open-PR hold or a prior sweep marker it is UMBRELLA."
 ---
 
 # GH-1793 · stale-issues recognises merge batch trackers
@@ -20,7 +20,7 @@ goal: "stale-issues buckets every merge-cleanup batch tracker issue as UMBRELLA,
 
 | What was just completed | What's next |
 |---|---|
-| Plan written; regex change and red-control receipt pending. | Build, run the red control and the existing gh1738 checks, then plan and final review. |
+| Plan written; round 1 plan QA (FAIL) addressed in this revision. | Build, run the red control and the existing gh1738 checks, then plan and final review. |
 
 ## Rating (2026-12-03, existing `rated` vocabulary)
 
@@ -34,11 +34,13 @@ goal: "stale-issues buckets every merge-cleanup batch tracker issue as UMBRELLA,
 
 1. `stale_issues.py:13`: `merge[- ]sequence` becomes `merge[- ](?:sequence|batch)`. Because `SHAPE` is searched over title and labels together, this one pattern covers both the title and the `merge-batch` label (the issue offered either; the one class covers both signals, no second code path).
 2. `SKILL.md` lines naming the tracker shapes: add "merge batch" beside "merge sequence" so the doc matches the code.
-3. Witness (no new test or suite, GH-831): `TESTS-RESULTS/2026-12-03+GH-1793/` holds a manual check driving the existing `TESTS-RESULTS/2026-11-30+GH-1738/fake-gh` stand-in through `stale_issues.py` for a "Merge batch" title and a `merge-batch` label. Red control: the unfixed script (origin/development) buckets it `T2`; the fixed script buckets it `UMBRELLA`. Adjacent path: the existing "Merge Sequence" title still `UMBRELLA`, and an ordinary issue still `T1`/`T2`.
+3. Witness (no new test file, suite or registry entry, GH-831): extend the existing `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh`, as #1793 asks. `mk` gains an optional `ILABELS` env var (default `[]`, so every existing case is unchanged) and a small `expect NAME BUCKET` helper that runs the real script via the existing fake-gh stand-in (`--only 1299`) and prints `ok` or `FAIL` with the observed bucket; the script exits nonzero if any `expect` failed. New cases, identical input on each revision: batch title only, `merge-batch` label only, existing "Merge Sequence" title, ordinary title (merged PR `Closes #1299`, expect `T1`), and a batch title with an open PR referencing it (expect `HOLD`, precedence unchanged). The sample checkout `LT` is the local LTVera-Pandas clone, used read-only.
+   - Red control: run the extended replay on the unfixed script; the two batch cases must print `FAIL` (bucket `T1`) and the run must exit nonzero. Then run it on the fixed script: all new cases `ok`, exit 0. Receipts (command, exit status, output) go to `TESTS-RESULTS/2026-12-03+GH-1793/` with `provenance.jsonl` and `SUMMARY.md`; the unfixed output is retained as the red control.
+   - Adjacent path: the sequence and ordinary cases, plus the unchanged earlier V-cases still run in the same script.
 
 ## Non-goals
 
-No change to bucket logic, the Tier 2 re-check, `batch_record.py` titles or labels, or any new test file.
+No change to bucket logic or precedence (an open-PR hold and a prior sweep marker still win over the tracker shape), the Tier 2 re-check, `batch_record.py` titles or labels, or any new test file.
 
 ## Alternatives rejected
 

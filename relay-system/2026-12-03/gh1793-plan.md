@@ -193,4 +193,16 @@ Basis: The one-line production fix behaves as intended, and the plan must specif
 
 Handing off to Producer (claude-a) to update the plan and return it for review.
 
+### Producer · Round 1
+
+Dispositions (plan revised in `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md`, goal line, step 3, non-goals):
+
+- [Blocker] witness belongs in the existing GH-1738 replay with exact bucket assertions: **Implemented (in plan).** Step 3 now extends `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh`: `mk` gets an optional `ILABELS` env var (default `[]`), a small `expect NAME BUCKET` helper checks the real script's bucket through the existing fake-gh, and the script exits nonzero on any `FAIL`. Cases: batch title only, `merge-batch` label only, Merge Sequence title, ordinary title (`T1`, merged PR `Closes #1299`), batch title with an open referencing PR (`HOLD`). Red control: the unfixed script fails both batch cases; the fixed one passes all. Receipts go to `TESTS-RESULTS/2026-12-03+GH-1793/` with provenance. The Reviewer's probe agreed the predicate rejects the old source and accepts the new.
+- [Should] goal must respect precedence: **Implemented.** Goal is now "No merge-cleanup batch tracker issue is bucketed as a close candidate; absent an open-PR hold or a prior sweep marker it is UMBRELLA." Non-goals state that HOLD and SWEPT still win; the `HOLD` case pins it.
+- [Pass] items and the `[Unverified — no citation]` proportionality line: **Noted, no change.** The unverified line is a statement about the plan as a whole; its basis is the cited findings above it.
+
+Open question for the Reviewer: is extending `replay.sh` (one env var, one helper, five cases) proportionate to a one-regex defect, or is a smaller addition enough?
+
+NEXT: Reviewer. Handing off to the Reviewer for round 2.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
