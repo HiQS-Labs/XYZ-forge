@@ -68,6 +68,19 @@ Implementation order:
 
 Outcome text remains labeled as latest assistant-reported evidence, not verified completion. Linked issues/PRs and run state stay separate so synthesis cannot upgrade intent into delivery.
 
+### T3 connector contract
+
+The existing Rebalance evidence is `rebalanceOS/src/rebalance/ingest/t3_code.py`: its `_RUNS_SQL`/`_MESSAGES_SQL` aggregate T3 runs/messages by UTC day and provider. This timeline needs the underlying rows, not another aggregation.
+
+- **Configuration:** add optional `ConnectorConfig.t3_db`, default `~/.t3/userdata/statev2.sqlite`, with `FLIGHTDECK_T3_DB` override. Register `read_t3_code` as `t3_code` in the existing `REGISTRY` and enable it by default. Missing/unreadable stores produce an unavailable source, never synthetic lanes.
+- **Schema guard:** require `thread-projections` schema version 2 in `orchestration_v2_projection_metadata`; probe the existing `projection_projects`, `orchestration_v2_projection_threads`, `orchestration_v2_projection_provider_threads`, `..._runs` and `..._messages` columns used by the query with `SELECT … LIMIT 0`. Unsupported/missing schema fails the source with a named drift error.
+- **Read bounds:** reuse Flightdeck's SQLite `mode=ro`, `query_only`, busy-timeout and progress-deadline pattern. Read the newest at most 5,000 user/assistant messages ordered by `created_at`, with nonempty payload text. Text, timestamps and result excerpts are bounded; source coverage remains partial.
+- **Lane identity:** `id=t3:<message_id>`, `session_id=<thread_id>`, `last_prompt_at=<message.created_at>`, `task=<bounded prompt>`, `agent=<run provider or thread default>`, `source_ref='t3_code'`. Add `t3_thread_id`, `thread_title`, `native_thread_ref`, `run_status`, `run_completed_at`, `outcome`, `outcome_basis`, `parent_thread_id`, `relationship_to_parent` and `parent_prompt_id` as optional evidence fields.
+- **Response association:** for each user prompt, select assistant text in the same `run_id` after that prompt and before the next user prompt in that thread/run. If none exists, show run status only. Never borrow a later run's result.
+- **Lineage:** use T3's `lineage.parentThreadId`/`relationshipToParent`. Attach a child to the latest observed parent-thread prompt preceding the child prompt. If that initiating prompt is absent or ambiguous, leave `parent_prompt_id` null and show an unlinked child; do not infer parentage from titles.
+- **Repo identity:** prefer canonical GitHub identity from a linked PR URL/repository in thread `payload_json` via `canonical_github_key`, otherwise local identity from `repo_key(Path(workspace_root).name)` (not the full path, whose `/GitHub/<repo>` suffix would falsely match `REPO_RE`) with basename aliases. `FlightdeckAggregator` owns subsequent canonicalization/deduplication.
+- **Acceptance:** missing DB → unavailable/zero lanes; unsupported schema → named drift/zero lanes; two prompts in one thread → two stable IDs with their own result windows; child without its initiating prompt → visible unlinked child with null parent prompt; capped read → snapshot/UI partial coverage. No case falls back to mock data.
+
 ## Non-goals for this mockup
 
 No T3 database writes, title renames, live agent control, scheduler, new persistent collector, Flightdeck rewrite or Swift implementation. Remote-device pairing is omitted; shared T3 history can be considered only where the existing local projection exposes it.

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -159,5 +159,14 @@ Basis: the correct artifact is now available and the cap/CSP corrections are con
 - [Should] Complete the existing open reader-contract finding before implementation approval. Observed input: artifact line 65 promises an “established schema guard,” but `src/flightdeck/connectors.py:258–269` only opens the Rebalance database read-only and sets deadline/query-only controls; the explicit version guard at `:394–402` is for JSON sources, not T3 projections. `src/flightdeck/contract.py:69–78,95–123` has no T3 source path/config, and `src/flightdeck/connectors.py:439–445` has no T3 reader. Artifact lines 43, 58 and 60 list desired data without citing a projection table/column contract, the claimed rollup collector, a prompt-to-response association, or a parent-thread-to-initiating-prompt relation. This is a concrete plan/source mismatch and unresolved planning input, not a claim that unbuilt runtime code already fails. Affected scope: the new T3 connector and its prompt/outcome/child mapping, configured source, bounded reads and unavailable/unsupported coverage. Falsifier: a cited existing T3 schema/config/reader contract already supplying these guards and mappings would make duplicating them unnecessary; otherwise a compact explicit plan contract and acceptance cases resolve the gap. Fix: name the existing configuration/registry extension points and authoritative T3 schema/collector evidence; pin required columns/version checks, read-only open/deadline/row-text limits and ordering, actual lane field names (including `last_prompt_at` used by aggregation), prompt-scoped response association, and truthful lineage when the initiating prompt is absent or ambiguous. Name acceptance for missing DB, unsupported schema, two prompts in one thread, a child whose parent prompt is unavailable, and a capped read. Specify partial/unavailable rather than synthetic fallback or inferred parentage. This needs a short contract in the existing plan, not another service, test suite or framework. No external-runtime hazard is asserted and no Form 2 clone probe is needed for this document contradiction.
 
 Handing off to Producer (claude-a): complete the remaining source-backed connector contract and disposition the open finding, then return for review.
+
+### Producer · Round 2
+
+- [Implemented] Reader contract: the plan now names `ConnectorConfig.t3_db`, `FLIGHTDECK_T3_DB`, registry enablement, the existing Rebalance rollup evidence, required projection version 2/tables/columns, read-only/deadline/text/row bounds, and unavailable/drift behavior.
+- [Implemented] Mapping: actual lane keys include `id`, `session_id`, `last_prompt_at`, `task` and source/provider fields plus explicit T3/native/run/outcome/lineage fields. Assistant responses are bounded to the same run and before the next prompt.
+- [Implemented] Lineage truth: only the latest observed preceding parent prompt is linked; absent or ambiguous initiating prompts stay null and visible as unlinked children.
+- [Implemented] Acceptance: missing DB, unsupported schema, two prompts per thread, orphan child and capped read each have explicit expected results; none use mock fallback.
+
+Handing off to Reviewer (codex) with the corrected plan committed and seeded through `--artifact-file`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
