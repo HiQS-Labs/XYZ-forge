@@ -59,6 +59,11 @@ fails the broken variant; an always-NO-GO review fails the control.
 `test/path-integrity.sh` 3 pass · `test/gh778-review-code-skill.sh` 44 pass · `test/gh798-status-skill.sh` 21 pass ·
 `test/gh436-merge-cleanup.py` 249 OK · `test/gh534_phase_a/b/c_tests.py` 46 / 52 / 111 OK · `test/gh267-express-skill.sh` 130 pass.
 
+After the final-QA text fixes (`919d26e7b`) the affected focused suites were re-run: path-integrity 3 pass, gh778 44, gh798 21,
+gh436-merge-cleanup 249 OK, gh534 phase b 52 OK (`focused/rerun-at-919d26e7b.txt`). The full gate below ran at `76ef67f0e`; the
+later commits change only `review-merged-xyz/SKILL.md`, one sentence in `merge-cleanup/SKILL.md` and evidence files, and the
+push-time hook runs the gate again on the pushed commit.
+
 ## Full gate
 
 `./validate.sh` (parallel, 4-wide) in a disposable full clone at candidate commit `76ef67f0e834d0a822ffe70109af3249cde08409`
