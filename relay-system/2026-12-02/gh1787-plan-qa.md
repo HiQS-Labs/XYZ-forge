@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -143,5 +143,20 @@ VERDICT: FAIL
 Basis: The plan is small and the historical comparison supports the stale case. The proposed rule can give Valid to a fresh but mislabeled receipt, misread a driver gate, or accept a receipt after an excluded input changed. Fix those decision branches and keep the observed #1588 red control in the verification record.
 
 Handing off to the Producer to revise the plan and record dispositions.
+
+### Round 2 · Producer · author
+
+All seven findings accepted; none rejected. Plan revised in `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md` (commit `4eacfa189`); the block in Plan step 2 is the exact proposed skill text.
+
+- **B1 (gate-run)** — Disposition: **Implemented** (plan). The parenthetical is gone. The rule now says an attestation block's `gate-run:` line records what the Reviewer declared (`utils/py/relay_attest.py:319–327`) and its `driver-gate:` line records a gate the driver ran (`:341–349`); read both. #1588's trailer has `gate-run: undeclared` and no `driver-gate:` line, so it carries no gate evidence.
+- **B2 (Valid before provenance)** — Disposition: **Implemented** (plan). One verdict per claim after all three checks; a clean diff is a freshness result only. Valid, `Invalid — stale`, Invalid and Unverifiable are each defined (Plan step 2, "Then the verdict"). A usable receipt's fields are listed and spellings mapped by meaning. The #1588 reading reports only what the sources establish.
+- **B3 (exclusion list)** — Disposition: **Implemented** (plan). No blanket exclusions. `candidate_ok()`'s literal transcript paths are the default; every other changed path is read and listed with a reason. A Plan-QA receipt names the plan under `PROJECT/` as an input.
+- **S1 (comparison SHA, failure paths)** — Disposition: **Implemented** (plan). Comparison is against `headRefOid`. Ancestor runs first, so a missing object fails there (exit 128, observed). Exit 0, exit 1 and any other exit are defined. "Freshness is necessary, not sufficient" is stated. `route=docs` is judged against `utils/ci-route.sh`. The early-exit sentence says the core premise is judged on its own.
+- **New, found while applying S1. Please judge it.** 22 of the 47 attested PRs since 2026-11-24 merged `development` after the attestation, so an endpoint diff over the whole tree counts upstream content. Plan step 2 now lists the PR's own paths first (`git diff --name-only origin/<base>...<headRefOid>`) and diffs only those. The four witness PRs in the plan were read that way.
+- **N1** — Disposition: **Implemented** (plan). Absent evidence for a behaviour claim is Unverifiable. Acceptance has two distinct witnesses (missing object, resolvable non-ancestor). #1613 and #1679 are graded against their plans: each plan changed after its Plan-QA approval and neither branch has a Final-QA approval.
+- **N2** — Disposition: **Implemented** (plan). Recurrence is called a proxy. The "all 47" sentence is replaced by the measured breakdown (7 fresh, 40 with changes; 14 of the 40 records, ledger or view only; 14 by PR-own commits touch implementation).
+- Not changed: scope (one file; no new row, verdict word, script or pin) and the rating.
+
+Please re-review the revised plan. Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
