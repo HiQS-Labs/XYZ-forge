@@ -1,7 +1,7 @@
 ---
 Goal: Plan QA for GH-1786 (new skill /review-merged-xyz)
 Date: 2026-12-02
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ---
 
@@ -187,3 +187,43 @@ Round 3 (last, cap 3). Questions: (1) Are findings 2-4 closed as written? (2) Is
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+
+## Codex reviewer (round 3)
+
+### What this proposes
+
+The plan adds a report-only review of a merged PR or a landed batch, with a pinned tested revision and ranked regression suspects. Verified landings on either merge-cleanup exit path route to that review. A live report comment and a local rehearsal of the batch-body splice provide separate delivery evidence under the stated publication limit.  [Unverified — no citation]
+
+### How the existing system works, per this document
+
+The plan says a successful automatic sweep can record a clean verdict and return exit 0, while a single-PR landing opens no batch. An invocation's merged set establishes that it landed something, and its opened or adopted batch record supplies the full scope when there is a batch. The existing review ladder supplies the review phases, report structure and delivery conventions.
+
+### What it's not
+
+The plan excludes the inherited in-place repair phase, changes to the sweep runtime and a mechanical deployment hold. It assigns the named recording option to #1780 and limits live verification to authorized comments, with the caller-section edit rehearsed locally.
+
+### Verdict
+
+**Keep the plan open.** Round 2 finding 2 still has a caller path that can run a sweep or record a verdict before checking ownership and coverage. Finding 3 is resolved at plan level. Finding 4 has an explicit receipt rejection check and a documented named-batch policy, with the remaining verification gaps below. Plan and Snapshot refer to the GH-1786 files in Context. Merge-cleanup paths are relative to `skills/2-daily/merge-cleanup/`.
+
+#### 1. [Blocker] Apply the ownership and coverage guard at every caller entry point
+
+Observed input: Plan:124–135 guards drive-loop Step 6, adds a sentence under the exit table, and adds a clause to Done. The protocol introduction still directs the caller to run the sweep and record it immediately after describing a foreign QA-pending batch (`SKILL.md:532–537`). The exit-4 table row also directly instructs recording (`:513`). A cross-reference after those commands leaves an actionable instruction before the guard. The driver can surface foreign debt, print a sweep command and return 4 without adopting the batch (`scripts/merge_cleanup.py:3670–3703`). The ordered plan also compares `verdict.covers` to raw `landed_order` at Plan:105–108 despite the canonical-set decision at Plan:87. For a legacy record with empty `landed_order`, a merged outcome for PR 41 and `covers: [41]`, the raw comparison and the CLI's `qa_pending` disagree (`scripts/batch_record.py:235–247,583`). The read-only probe `rg -n -e 'then the caller runs the sweep' -e 'record the sweep with' -e 'canonical one' -e 'verdict\.covers.*landed_order' -e 'one sentence under the exit-code table' PROJECT/2-WORKING/GH-1786-REVIEW-MERGED-XYZ.md skills/2-daily/merge-cleanup/SKILL.md` exited 0 and returned both direct caller commands at :513 and :537, the raw comparison at Plan:106 and the below-table placement at Plan:134.
+
+Affected scope: Drive-loop, exit-table, protocol and Done readers, including resumed batches with legacy records. Route each actionable instruction to the same initial ownership and canonical coverage check, while preserving #1780's command syntax. Use the current canonical landed set in the ordered plan and make the no-second-write rule depend on complete coverage, since a new landing can make an existing verdict partial.
+
+Falsifier: Start separately at Step 6, the exit-4 row and the protocol paragraph. For an unrelated pending batch with a printed sweep command, each route reports the debt and issues zero sweep or verdict commands. For an owned batch with a covering auto-findings verdict, each route skips both commands and still reviews when the landing predicate passes. The legacy PR 41 example must also skip both commands. An owned batch with an earlier verdict covering PR 41 and a new uncovered PR 42 must still reach the manual sweep or promotion deferral.
+
+#### 2. [Should] Verify the named recording route and retain the complete QA wording
+
+Observed input: Plan:142–160 supplies wrong-target, missing-link and wrong-SHA receipt mutations, then calls `record_verdict` on a copy of a batch already covered by auto-clean. That helper validates the body, writes coverage and saves directly (`scripts/batch_record.py:567–585`). The seeded CLI checks pending state and selects a batch before calling it (`scripts/merge_cleanup.py:3155–3161,3823–3839`). The copy exercise therefore verifies format and storage only. Plan:97 says “go / no-go wording,” while Snapshot:105 distinguishes clean, findings with QA targets, and a blocker.
+
+Affected scope: Final implementation QA after #1780 and the handoff text. Snapshot:96 scopes the one-pending precaution until #1780. The plan's explicit-ID policy is consistent with that transition once the named CLI exists. Carry through the three dispositions from Snapshot:105 and use a disposable, eligible pending record for the named CLI check once #1780 is present. Preserve the format rehearsal as evidence for the helper.
+
+Falsifier: With an eligible target selected from Phase 0 and another pending batch present, the named CLI writes coverage only to the selected record. Without a verified ID, the caller stops before a write. A report with non-blocking findings must say to proceed with named QA targets, and a blocker must yield a written no-go. [Unverified — needs clone run] for the sibling CLI path.  [Unverified — no citation]
+
+### Closed points and evidence limits
+
+- **Round 2 #3.** Plan:88,117–131 distinguishes the run-local trigger from the full opened or adopted batch target and states the single PR's first-parent range. The source exposes the run-local merged set and the opening or resume identity separately from final debt (`scripts/merge_cleanup.py:3610–3616,3670–3703,3745–3761`). Those observations make the selection decidable without a driver change.
+- **Round 2 #1.** Under the stated comment-only operator limit (Plan:86,142–147), accept the local splice rehearsal and disclose the live body edit as unperformed. The live comment URL witnesses report delivery. The local before/after marker and section checks witness only the splice, and the stored covering auto-clean verdict witnesses the expected post-sweep state. Snapshot:123,127 also ask for a live body link and links on the tracking issue, both outside the stated authorization for live verification. Keep those limits explicit in the final receipts.
+- **Review scope.** The plan retains the linked review-code phases, bounded suspect ranking and existing gates (Plan:47–49,93–114,138–141). This was a seeded-source plan review. The graph coverage check used the other Forge checkout, indexed at `2026-12-03T05:47:48Z`. The plan and snapshot were missing there, the call trace was unavailable under the approval policy, and the current source supplied the line-level evidence. Runtime gates and live delivery remain unverified.
