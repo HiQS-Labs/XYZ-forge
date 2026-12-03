@@ -1,0 +1,147 @@
+{
+  "invariants": [
+    "core.bare",
+    "origin",
+    "local_user_email"
+  ],
+  "expected_head_movement": "one harness commit per run, touching only the relay file and the allowed fixture",
+  "reviewer_seed": {
+    "before": {
+      "head": "59043114dbc4bd549f2347c4e79ccd3346ecb0df",
+      "core.bare": "false",
+      "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+      "local_user_email": "''"
+    },
+    "after": {
+      "head": "cb2a27e756d2dddeb8fe02d35612ebc6de12a1d2",
+      "core.bare": "false",
+      "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+      "local_user_email": "''"
+    },
+    "invariants_match": true,
+    "head_equals_r1_sha": true
+  },
+  "cells": {
+    "codex-verbatim": {
+      "before": {
+        "head": "cb2a27e756d2dddeb8fe02d35612ebc6de12a1d2",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "8159e177fcca08eec95bdcee4df4726f8a48579c",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    },
+    "codex-p1-scratch": {
+      "before": {
+        "head": "e00df48afe81f3c6f04cc09b8407c720f699c648",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "b060c17611fb7d824a2172b45a4025be26d8783c",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    },
+    "codex-p2-tmpdir": {
+      "before": {
+        "head": "e2cb2787dc03bc1afa28883bf12c6c065e37d9d1",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "2581f151c13cc37edf620bb3943f78e3fdeb9bef",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    },
+    "codex-p3-sibling": {
+      "before": {
+        "head": "1954cc561333d75e9cdeb773f7c52ebd7d32757b",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "49cf16e82f097228db29fd458c79b82a585599c8",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    },
+    "agy-verbatim": {
+      "before": {
+        "head": "dd7a743c31c571346a26ed110d6335622bffb6ba",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "a4c6ba5cdc95d3e76400806628ba9ccd69b087d0",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    },
+    "agy-p1-scratch": {
+      "before": {
+        "head": "d5032ccae3be881cf09c1f3669bf2fa06406e7b8",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "949c269e259afa68f4f99abe8955155454ab64e4",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    },
+    "agy-p2-tmpdir": {
+      "before": {
+        "head": "325c3342ea9e8c8c782e6b7f71672222e2d9dd4f",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "60bde110719088237d73b2ba193bd4005f29c9b5",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    },
+    "agy-p3-sibling": {
+      "before": {
+        "head": "34eee2885f6c71399b8a46dd452ac3c0f7f37ba5",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "after": {
+        "head": "c059d4bbb50425f411463fdd3fe8d90f0b6898da",
+        "core.bare": "false",
+        "origin": "https://github.com/HiQS-Labs/XYZ-forge.git",
+        "local_user_email": "''"
+      },
+      "invariants_match": true
+    }
+  },
+  "all_match": true
+}

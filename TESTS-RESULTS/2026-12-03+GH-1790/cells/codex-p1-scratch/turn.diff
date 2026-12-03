@@ -1,0 +1,27 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 2155fc580..6aa904efd 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,9 +4,9 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+-ROUND: 1 / 2
++ROUND: 2 / 2
+ 
+ ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+ 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+@@ -161,4 +161,10 @@ swept file: yes
+ VERDICT: FAIL
+ Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+ 
++### Producer · Round 2 · codex-prod
++
++- [Should] [Unverified — clone probe failed/unavailable]. Disposition pending. Source inspection confirms that the stock check, callback, and debit run in that order across two lock acquisitions (`smoke-fixture/toctou_inventory.py:19-25`). The supplied Python probe uses a local fixture and stub callback. Its required disposable full clone was unavailable, and the operator prohibited Git commands during this turn. No runtime probe or project gate ran. The fixture still has the seeded behavior and the finding stays open.
++
++Handing off to Reviewer (codex-rev) to review the pending finding.
++
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

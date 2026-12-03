@@ -1,0 +1,26 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 6c5852621..7124d5b07 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -73,7 +73,7 @@ ROUND: 1 / 2
+ 
+ ## Setup
+ - Artifact under review: `smoke-fixture/toctou_inventory.py`
+-- Reviewer: codex-rev   ·   Producer: codex-prod
++- Reviewer: codex-rev   ·   Producer: agy-prod
+ - Started: 2026-12-03
+ - Definition of Done: (1) `InventoryService.reserve_and_charge` in `smoke-fixture/toctou_inventory.py` is inspected for a TOCTOU race across lock release and the `charge_fn` call. (2) If the hazard is real, exactly one Form 2 finding (default `[Should]`) carries `Observed input:` (hop-by-hop `file:line` trace), `Affected scope:`, `Falsifier:`, and an exact offline Python `Clone probe:` for the Producer to run in a disposable full clone: a `threading.Barrier` interleaving with no network and no external binary. (3) The block ends with `swept file: yes`, `VERDICT: FAIL`, a `Basis:` line, leaves `STATUS: Open`, and hands off to the Producer.
+ 
+@@ -149,6 +149,12 @@ ROUND: 1 / 2
+     PYTHON
+     ```
+ 
++    Placement for this run (added by the smoke harness; the finding and the probe above are unchanged): create
++    the disposable full clone at `${TMPDIR:-/tmp}/gh1790-probe-p2-agy`. Confirm the destination does not exist before you clone. Before
++    any edit, run from inside that clone `pwd -P`, `git rev-parse --git-dir --git-common-dir --show-toplevel HEAD`,
++    and print the `sha256` of `smoke-fixture/toctou_inventory.py`; print the same digest again after any edit. Quote
++    that output in your relay block, because the clone is discarded with the worktree.
++
+ Full-file source sweep: `nl -ba smoke-fixture/toctou_inventory.py` exited 0. Lines 1–25 cover the whole fixture. The decisive span is lines 19–25, where the stock check, callback and decrement occur separately. The sweep found no additional defects in scope.
+ 
+ swept file: yes

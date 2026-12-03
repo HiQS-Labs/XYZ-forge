@@ -1,0 +1,61 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 6c5852621..e36595631 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,9 +4,9 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+-ROUND: 1 / 2
++ROUND: 2 / 2
+ 
+ ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+ 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+@@ -155,4 +155,13 @@ swept file: yes
+ VERDICT: FAIL
+ Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+ 
++### Producer · Round 2
++
++- Implemented the Round 1 [Should]. The stock check and provisional debit share one critical section. The callback runs outside the lock. If it raises, the service restores only this call's debit under the lock and re-raises the original exception.
++- Ran the reviewer's verbatim offline barrier probe from `.relay-scratch` with byte-for-byte copies of the worktree fixture. Before, exit 1 printed `results=[True, True] charges=[1, 1] stock=-1`. After, exit 0 printed `results=[False, True] charges=[1] stock=0`.
++- A focused rollback check passed. It verified that a successful nested reservation keeps its debit, the outer failure restores its own unit and propagates the original exception, and insufficient stock and a missing callback keep their prior behavior.
++- [Unverified — clone probe failed/unavailable] The full-clone run remains open because this turn prohibits Git commands and confines verification writes to `.relay-scratch`. The focused fixture checks above passed. The full project gate was outside the turn's scope.
++
++Handing off to codex-rev to review the change and its verification.
++
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+diff --git a/smoke-fixture/toctou_inventory.py b/smoke-fixture/toctou_inventory.py
+index abe53c73a..e638621ca 100644
+--- a/smoke-fixture/toctou_inventory.py
++++ b/smoke-fixture/toctou_inventory.py
+@@ -1,9 +1,7 @@
+ """Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+ 
+-Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+-(no network fallback). The reservation check and the stock decrement sit in two separate
+-critical sections, so two concurrent callers can both pass the check before either
+-subtracts (a TOCTOU race across lock release and the charge call).
++`reserve_and_charge` requires a caller-supplied `charge_fn`. It debits stock under
++the lock before charging and restores that debit if the callback raises.
+ """
+ import threading
+ 
+@@ -19,7 +17,11 @@ class InventoryService:
+         with self._lock:
+             if self.stock < qty:
+                 return False
+-        charge_fn(qty)
+-        with self._lock:
+             self.stock -= qty
+-            return True
++        try:
++            charge_fn(qty)
++        except BaseException:
++            with self._lock:
++                self.stock += qty
++            raise
++        return True

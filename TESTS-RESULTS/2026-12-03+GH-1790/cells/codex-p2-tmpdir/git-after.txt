@@ -1,0 +1,7 @@
+2581f151c Noel Saw 2026-12-03 08:13:24 -0800 relay(RELAY-gh1790-codex-p2-tmpdir): codex-prod turn (codex headless; no push)
+--- status ---
+ M relay-system/2026-12-03/gh1790-smoke-base.md
+--- diff stat ---
+ relay-system/2026-12-03/gh1790-smoke-base.md | 15 +++++++++++++--
+ smoke-fixture/toctou_inventory.py            | 16 +++++++++-------
+ 2 files changed, 22 insertions(+), 9 deletions(-)
