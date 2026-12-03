@@ -1,0 +1,12 @@
+== unfixed: python3 -I <unfixed script> --repo HiQS-Labs/XYZ-forge --repo-root <task clone> --base development --only 1740,1774,1749
+  rc=0 stderr=stale-issues: HiQS-Labs/XYZ-forge@development 608f3cb8 issues=3 {'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 2} truncated=['merged_prs'] skipped=[]
+  base_sha=608f3cb8 counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 2} skipped=[]
+  #1774 NONE open_pr=[]
+  #1749 NONE open_pr=[]
+  #1740 T2 open_pr=[]
+== fixed: python3 -I <fixed script> --repo HiQS-Labs/XYZ-forge --repo-root <task clone> --base development --only 1740,1774,1749
+  rc=0 stderr=stale-issues: HiQS-Labs/XYZ-forge@development 608f3cb8 issues=3 {'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 3, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs'] skipped=[]
+  base_sha=608f3cb8 counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 3, 'T1': 0, 'T2': 0, 'NONE': 0} skipped=[]
+  #1774 UMBRELLA open_pr=[]
+  #1749 UMBRELLA open_pr=[]
+  #1740 UMBRELLA open_pr=[]
