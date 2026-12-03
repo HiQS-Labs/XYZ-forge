@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Event-Identity Admission Plan QA (Codex)
 
-STATUS: In Progress
-NEXT: codex
+STATUS: Needs Changes
+NEXT: gemini
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -46,3 +46,74 @@ Round: 1 (cap: 3)
 ### Producer — Round 1 (Gemini)
 
 Submitted `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `25459de76` for Plan QA. Handing off to `codex`.
+
+### Review — Round 1 (Codex)
+
+#### What this proposes
+
+An owner can pass CI check metadata to `jog resume`. Jog compares it with the expected app, check, and current head, then uses its per-item state to admit one delivery and record subsequent refusals. The plan leaves the duplicate key undecided and assumes its fallback can establish the current PR head.
+
+#### How the existing system works, per this document
+
+Bare resume reconciles previously saved execution evidence without dispatching Marathon. The CLI and supervisor recovery share that path. Jog saves execution state atomically under its supervisor lock.
+
+#### What it's not
+
+The design has no webhook receiver, scheduler, or separate persistence layer. The woken owner supplies the event and still owns follow-up work.
+
+#### Findings
+
+1. **Major — Define a complete CI event and one canonical duplicate key before implementation.**
+   - Observed input: The trigger in plan lines 34 and 57–58 expects a particular GitHub Actions check. Lines 38 and 41–42 allow `--head-sha H --event-id E` to reach stale/duplicate checks without supplying either app or check name. Supplying an actual check name with no expected name also skips that comparison. Lines 38 and 43 permit a seven-character SHA while exact equality against `git rev-parse HEAD` uses the full value. Both lengths can instead be passed through `--live-head-sha`, leaving plan line 44's proposed tuple susceptible to treating two representations of one head as distinct. The parser seam is `utils/py/releases_app.py:7135-7137`; its `ContractError` mapping to exit 2 already exists at `:5247-5252`.
+   - Affected scope: Event-mode callers and accepted entries read by `utils/py/jog_run.py:317-335`. Make the actual app and check name mandatory, and require the watched check name as the expectation. Default the expected app to `github-actions` once event mode is selected. Define presence separately from truthiness so empty or whitespace-only fields, including an explicitly empty expected app or check, cannot silently skip a comparison. Define the ID source for check-completion events, e.g. the canonical check-run ID, and select a single key and validation rule for both CLI input and persisted records. Full lowercase SHAs on both sides of the equality check keep the comparison simple. If choosing event-ID-only, document its namespace and uniqueness and apply the same rule on write and read.
+   - Falsifier: A head+ID-only call and an actual-check-only pair fail with 2 and leave state untouched. Wrong app and wrong named check each refuse independently. Alternate case of the same full SHA still deduplicates. SHA abbreviations either fail validation or resolve to the same full commit before comparison and persistence. Distinguish a transport replay of one check from a new check run and pin the expected disposition when two different events name one head.
+
+2. **Major — The planned fallback can accept yesterday's head after the watched PR moves. Form 2, pending probe verification.**
+   - Observed input: Kickstart records an exact PR/head watcher at `skills/1-hourly/kickstart/SKILL.md:860-862`. Its wake enters `utils/py/releases_app.py:5241-5257`, then the local coordinator lock at `utils/py/jog_run.py:787-793`. Plan line 43 prioritizes an unbound caller value, then local checkout HEAD, then historical receipt data. The cited publication check at `utils/py/jog_run.py:1275-1279` checks a local checkout against its approved commit for a different purpose. `:750-769` finds a readable historical receipt, and `:830-836` records a head at publication time. None of those hops establishes the current head of a watched PR. With remote H2, a local clone or retired clone's receipt at H1 and a previously unseen H1 event can satisfy the comparison. A local lock also cannot serialize a remote head change.
+   - Affected scope: Event-mode PR wakes when a local checkout or receipt lags the watched PR, or a supplied snapshot came from the event itself. Require a fresh, independently observed head for the exact watched repo and PR, with an explicit snapshot-time guarantee. Define the owner behavior when current head is unavailable. Keep historical receipts for reconciliation.
+   - Falsifier: In the controlled H1→H2 case, keep the recorded execution checkout at H1. An unseen H1 event is refused both without an authoritative snapshot and with a verified H2 snapshot, and the H2 event can pass against the latter. A leg that passes H2 explicitly while also advancing local HEAD would miss the fallback.
+   - Clone probe: Run the following on the candidate in the disposable primary clone with the existing parked H1 execution fixture, before admitting E1. Set `GH` to the local queue issue, `TARGET` to the fixture's execution clone still at H1, `NAME` to the exact watched check, and `E1` to the unseen old check-run ID. The local ref models the trusted head observation without contacting an external service. The authorized testbed proof can repeat the comparison using its separately observed PR head and the real old check ID.
+
+     ```bash
+     set -eu
+     test -d .git
+     : "${GH:?}" "${TARGET:?}" "${NAME:?}" "${E1:?}"
+     test -d "$TARGET/.git"
+     H1=$(git -C "$TARGET" rev-parse HEAD)
+     tree=$(git -C "$TARGET" rev-parse 'HEAD^{tree}')
+     H2=$(printf 'OL-15 head advance fixture\n' |
+       git -c user.name=Fixture -c user.email=fixture@example.invalid commit-tree "$tree" -p "$H1")
+     git update-ref refs/ol15-probe/watched-head "$H2"
+     test "$H1" != "$H2"
+     test "$(git -C "$TARGET" rev-parse HEAD)" = "$H1"
+     for authority in absent verified; do
+       set -- --head-sha "$H1" --event-id "$E1" --event-app github-actions \
+         --check-name "$NAME" --expected-check-name "$NAME"
+       if [ "$authority" = verified ]; then
+         set -- "$@" --live-head-sha "$(git rev-parse refs/ol15-probe/watched-head)"
+       fi
+       rc=0
+       out=$(python3 -B utils/py/releases_app.py --root "$PWD" jog resume "$GH" "$@" 2>&1) || rc=$?
+       printf '%s exit=%s %s\n' "$authority" "$rc" "$out"
+       case "$authority:$rc:$out" in
+         absent:2:*live-head*|absent:3:*unknown_head*|verified:3:*stale_head*) ;;
+         *) exit 1 ;;
+       esac
+     done
+     ```
+
+3. **Major — The fresh queued-item path and acceptance write order are underspecified.**
+   - Observed input: `jog add` inserts a queue row at `utils/py/releases_app.py:4789-4797`. With no state file, `jog_resolve_ledger_gid` at `utils/py/jog_run.py:285-314` returns no ledger when there is no prior history. `_jog_resume_locked` exits 2 at `:798-801` before loading state or reaching the empty-executions branch at `:802-808`. Plan line 47 covers an empty ledger but leaves the fresh row unreachable via the proposed implementation seam. For nonempty ledgers line 47 also schedules the acceptance save *after* reconciliation. Reconciliation already publishes or accounts for a receipt and saves state and queue separately at `:830-860`, or saves and parks at `:861-880`. Publication ultimately books an attempt and pushes at `:1376-1411`. If the final acceptance save fails after these operations, the next delivery has no accepted ID to check. Exit 1 already means a held reconciliation and may have overwritten a parked reason via `utils/py/releases_app.py:5117-5139`. A publication `ContractError` also does not guarantee absence of prior effects.
+   - Affected scope: Bootstrap for the controlled fixture and real queued items, receipt-producing reconciliation, and wake handlers that map an admitted identity to subsequent work. Decide whether a real queue row with no ledger is supported. If so, use its existing GID for event mode and populate the ledger's issue identity so the recovery scan can find it. Define the durable acceptance point and recovery behavior if a run stops between state, queue, and publication operations. Preserve the standalone bare/supervisor repair path and document what exit 1 means to the woken owner. Publish neither success nor a stronger replay guarantee than that sequence can support.
+   - Falsifier: Use a parked row with no state file, then a receipt-bearing row. Check the documented bootstrap result and ensure refusals never change the queue row, execution projection, publication attempts, or deadline. Inject a failure at the acceptance save after a reconciliation side effect in the disposable fixture, replay the same event, and show the documented recovery outcome without repeating that side effect. Cover exit 1 and a raised `ContractError` explicitly.
+
+4. **Minor — Make the proof distinguish publication, admission, and CI availability.** Plan lines 53–54 should name the seeded row and initial execution state. Existing fixtures demonstrate a bare reconcile exiting 0 with projection and a missing-result path exiting 1 (`test/gh280-jog-marathon-adapter.sh:1206-1227`), so repeated bare exit 0 is fixture-dependent. Under plan lines 56–58, replay the actual H1 check ID with changed head authority, and record a missing CodeRabbit or Blacksmith delivery as unobserved on the testbed. Keep the deterministic offline wrong-app inputs for both slugs. Define which check conclusion and observed metadata cause the watcher to hand off, and make the one Step 7 sentence specify what the owner does for exits 0, 1, 2, 3, and lock contention without extending the recorded deadline (`skills/1-hourly/kickstart/SKILL.md:860-862,883-896`). Explicitly give the testbed PR and its wait a bounded path to cleanup on failure as well as success.
+
+#### Verified baseline and rating
+
+The core premise holds for the inspected CLI and supervisor paths. Resume reconciles without invoking Marathon, while still able to book a publication attempt, publish evidence, or park the row. The supervisor's recovery call already executes under the coordinator lock acquired at `utils/py/jog_run.py:3344-3365` and its own target lock at `:3153-3156`. Keep the event read, decision, and persist under the coordinator lock. The Python lock serializes ownership transitions at `utils/py/rtl.py:1279-1342`. A valid refusal is itself a state write by design. Parse invalid inputs before acquiring the lock if the contract promises zero writes and a stable exit 2 even when the lock is busy. The parked row and handoff deadline should be compared to snapshots in the proof.
+
+The PRS score is present in the seeded dump at `releases.sql:1115` and follows `RELEASES-DB-FAQS.md:150-158`. Priority 75 fits the stated scheduling role, severity 60 fits a recoverable gap, neutral appeal 50 is reasonable, and effort 75 remains plausible for a bounded implementation and two proofs. Recurrence counts and private workflow duration are producer-reported. The review used the nearest development graph for symbol discovery, with source reads in the seeded worktree for evidence after the graph trace call was unavailable. Candidate behavior and hosted observations remain unverified in this plan-only turn.
+
+Basis: GH-1751 plan 23–80, jog_run.py 285–359, 750–883, 1197–1411, 1729–1754, 3153–3205, 3344–3365, releases_app.py 4789–4797, 5117–5139, 5241–5257, 7135–7137, rtl.py 1236–1359, Kickstart 851–896, existing Jog suite sources, releases.sql 1115 and PRS rubric 146–161.
+VERDICT: FAIL
