@@ -436,6 +436,413 @@ def read_continuity(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
     return _read_json_source("continuity", config.continuity_json, ("milestones", "handoffs"), deadline)
 
 
+def _chunked_rows(
+    conn: sqlite3.Connection,
+    sql_template: str,
+    values: list[str],
+    deadline: float,
+    chunk_size: int = 200,
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for offset in range(0, len(values), chunk_size):
+        deadline_guard(deadline)
+        chunk = values[offset:offset + chunk_size]
+        placeholders = ",".join("?" for _ in chunk)
+        rows.extend(_sqlite_rows(conn, sql_template.format(placeholders=placeholders), tuple(chunk)))
+    return rows
+
+
+def _json_dict(raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, str) or not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {}
+    except json.JSONDecodeError:
+        return {}
+
+
+def _clean_text(value: Any, limit: int) -> str:
+    return " ".join(str(value or "").split())[:limit]
+
+
+def _format_native_ref(payload: dict[str, Any], session_id: Any) -> str | None:
+    ref = payload.get("nativeThreadRef")
+    if isinstance(ref, dict):
+        native_id = str(ref.get("nativeId") or "").strip()
+        driver = str(ref.get("driver") or "").strip()
+        if native_id:
+            return (f"{driver} · {native_id}" if driver else native_id)[:160]
+    elif isinstance(ref, str) and ref.strip():
+        return ref.strip()[:160]
+    if isinstance(session_id, str) and session_id.strip():
+        return session_id.strip()[:160]
+    return None
+
+
+def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
+    caps = ("agent_intent", "repo_attention", "prompt_history")
+    batch = empty_batch("t3_code", caps, "unavailable")
+    if not config.t3_db:
+        return batch
+    path = safe_path(config.t3_db)
+    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=1)
+    try:
+        conn.execute("PRAGMA query_only=ON")
+        remaining = max(0, int((deadline - time.monotonic()) * 1000))
+        conn.execute(f"PRAGMA busy_timeout={min(250, remaining)}")
+        conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+        deadline_guard(deadline)
+
+        # Schema guard: require thread-projections v2 and probe every required table/column.
+        try:
+            meta = _sqlite_rows(
+                conn,
+                "SELECT schema_version FROM orchestration_v2_projection_metadata WHERE projection_name = ?",
+                ("thread-projections",),
+            )
+            if not meta or int(meta[0]["schema_version"]) != 2:
+                return empty_batch("t3_code", caps, "unavailable", "t3-schema-drift: unsupported thread-projections version")
+            for probe in (
+                "SELECT project_id, title, workspace_root, deleted_at FROM projection_projects LIMIT 0",
+                "SELECT thread_id, project_id, title, default_provider, active_provider_thread_id, created_at, updated_at, deleted_at, payload_json FROM orchestration_v2_projection_threads LIMIT 0",
+                "SELECT provider_thread_id, thread_id, provider, provider_session_id, payload_json FROM orchestration_v2_projection_provider_threads LIMIT 0",
+                "SELECT subagent_id, thread_id, run_id, child_thread_id FROM orchestration_v2_projection_subagents LIMIT 0",
+                "SELECT run_id, thread_id, ordinal, provider, provider_thread_id, status, requested_at, completed_at, payload_json FROM orchestration_v2_projection_runs LIMIT 0",
+                "SELECT message_id, thread_id, run_id, role, streaming, created_at, updated_at, payload_json FROM orchestration_v2_projection_messages LIMIT 0",
+            ):
+                conn.execute(probe)
+        except (sqlite3.Error, ValueError, TypeError):
+            return empty_batch("t3_code", caps, "unavailable", "t3-schema-drift: incompatible projection schema")
+
+        deadline_guard(deadline)
+        msg_rows = _sqlite_rows(
+            conn,
+            """
+            SELECT message_id, thread_id, run_id, role, streaming, created_at, payload_json
+              FROM orchestration_v2_projection_messages
+             WHERE role IN ('user', 'assistant')
+               AND length(trim(COALESCE(json_extract(payload_json, '$.text'), ''))) > 0
+             ORDER BY created_at DESC, message_id DESC
+             LIMIT ?
+            """,
+            (MAX_RECORDS + 1,),
+        )
+        capped = len(msg_rows) > MAX_RECORDS
+        msg_rows = msg_rows[:MAX_RECORDS]
+        if not msg_rows:
+            return _available(batch, None, "partial")
+
+        thread_ids = sorted({str(row["thread_id"]) for row in msg_rows if row.get("thread_id")})
+        projects_by_id = {
+            row["project_id"]: row
+            for row in _sqlite_rows(
+                conn,
+                "SELECT project_id, title, workspace_root FROM projection_projects WHERE deleted_at IS NULL LIMIT 500",
+            )
+        }
+        threads_by_id = {
+            row["thread_id"]: row
+            for row in _chunked_rows(
+                conn,
+                """
+                SELECT thread_id, project_id, title, default_provider, active_provider_thread_id, created_at, updated_at, payload_json
+                  FROM orchestration_v2_projection_threads
+                 WHERE deleted_at IS NULL AND thread_id IN ({placeholders})
+                """,
+                thread_ids,
+                deadline,
+            )
+        }
+        if not threads_by_id:
+            return _available(batch, None, "partial")
+
+        active_thread_ids = sorted(threads_by_id)
+        subagent_rows = _chunked_rows(
+            conn,
+            """
+            SELECT subagent_id, thread_id, run_id, child_thread_id
+              FROM orchestration_v2_projection_subagents
+             WHERE child_thread_id IN ({placeholders})
+            """,
+            active_thread_ids,
+            deadline,
+        )
+        run_rows = _chunked_rows(
+            conn,
+            """
+            SELECT run_id, thread_id, ordinal, provider, provider_thread_id, status, requested_at, completed_at, payload_json
+              FROM orchestration_v2_projection_runs
+             WHERE thread_id IN ({placeholders})
+            """,
+            active_thread_ids,
+            deadline,
+        )
+        extra_run_ids = sorted({
+            str(row["run_id"])
+            for row in subagent_rows
+            if row.get("run_id") and str(row["run_id"]) not in {r["run_id"] for r in run_rows}
+        })
+        if extra_run_ids:
+            run_rows.extend(_chunked_rows(
+                conn,
+                """
+                SELECT run_id, thread_id, ordinal, provider, provider_thread_id, status, requested_at, completed_at, payload_json
+                  FROM orchestration_v2_projection_runs
+                 WHERE run_id IN ({placeholders})
+                """,
+                extra_run_ids,
+                deadline,
+            ))
+
+        provider_thread_rows = _chunked_rows(
+            conn,
+            """
+            SELECT provider_thread_id, thread_id, provider, provider_session_id, payload_json
+              FROM orchestration_v2_projection_provider_threads
+             WHERE thread_id IN ({placeholders})
+            """,
+            active_thread_ids,
+            deadline,
+        )
+
+        runs_by_id: dict[str, dict[str, Any]] = {}
+        run_by_user_msg: dict[str, dict[str, Any]] = {}
+        for row in run_rows:
+            payload = _json_dict(row.get("payload_json"))
+            enriched = {**row, "_payload": payload}
+            runs_by_id[row["run_id"]] = enriched
+            um_id = payload.get("userMessageId")
+            if isinstance(um_id, str) and um_id:
+                run_by_user_msg.setdefault(um_id, enriched)
+
+        pt_by_id: dict[str, dict[str, Any]] = {}
+        pt_by_thread: dict[str, list[dict[str, Any]]] = {}
+        for row in provider_thread_rows:
+            enriched = {**row, "_payload": _json_dict(row.get("payload_json"))}
+            pt_by_id[row["provider_thread_id"]] = enriched
+            if row.get("thread_id"):
+                pt_by_thread.setdefault(row["thread_id"], []).append(enriched)
+
+        subagents_by_child: dict[str, set[tuple[str, str]]] = {}
+        for row in subagent_rows:
+            cid, ptid, rid = row.get("child_thread_id"), row.get("thread_id"), row.get("run_id")
+            if isinstance(cid, str) and isinstance(ptid, str) and isinstance(rid, str) and cid and rid:
+                subagents_by_child.setdefault(cid, set()).add((ptid, rid))
+
+        # Parse thread payloads once and gather per-project canonical GitHub identities from linked PRs
+        # whose repo slug matches the project's workspace basename (cross-repo PRs must not split or hijack a project).
+        thread_meta: dict[str, dict[str, Any]] = {}
+        project_gh_keys: dict[str, set[str]] = {}
+        project_local: dict[str, tuple[str, str, str | None]] = {}
+        for pid, proj in projects_by_id.items():
+            ws = str(proj.get("workspace_root") or "")
+            base = Path(ws).name if ws else ""
+            ptitle = str(proj.get("title") or "")
+            lkey = repo_key(base) if base else repo_key(ptitle)
+            project_local[pid] = (base, ptitle, lkey)
+
+        for tid, row in threads_by_id.items():
+            payload = _json_dict(row.get("payload_json"))
+            prs_raw: list[dict[str, Any]] = []
+            if isinstance(payload.get("linkedPullRequest"), dict):
+                prs_raw.append(payload["linkedPullRequest"])
+            if isinstance(payload.get("pullRequests"), list):
+                prs_raw.extend(item for item in payload["pullRequests"] if isinstance(item, dict))
+            pid = row.get("project_id") or ""
+            _, _, lkey = project_local.get(pid, ("", "", None))
+            local_slug = lkey.rsplit("/", 1)[-1] if lkey else None
+            gh_keys: set[str] = set()
+            pr_links: list[tuple[str | None, int]] = []
+            for pr in prs_raw:
+                gh_key = canonical_github_key(pr.get("repository"), pr.get("url"))
+                if gh_key and gh_key.startswith("github.com/"):
+                    if not local_slug or gh_key.rsplit("/", 1)[-1] == local_slug:
+                        gh_keys.add(gh_key)
+                num = pr.get("number")
+                if type(num) is int and num > 0:
+                    pr_links.append((gh_key, num))
+            if pid and gh_keys:
+                project_gh_keys.setdefault(pid, set()).update(gh_keys)
+            thread_meta[tid] = {
+                "payload": payload,
+                "lineage": payload.get("lineage") if isinstance(payload.get("lineage"), dict) else {},
+                "gh_keys": gh_keys,
+                "pr_links": pr_links,
+            }
+
+        # Group observed messages per thread chronologically for prompt-scoped response windows.
+        by_thread: dict[str, list[dict[str, Any]]] = {}
+        observed_user_ids: set[str] = set()
+        for row in msg_rows:
+            tid = row.get("thread_id")
+            if tid not in threads_by_id:
+                continue
+            occurred = parse_time(row.get("created_at"))
+            if not occurred:
+                continue
+            payload = _json_dict(row.get("payload_json"))
+            text = _clean_text(payload.get("text"), 1200)
+            if not text:
+                continue
+            item = {**row, "_occurred": occurred, "_text": text}
+            by_thread.setdefault(tid, []).append(item)
+            if row["role"] == "user":
+                observed_user_ids.add(row["message_id"])
+
+        repos: dict[str, dict[str, Any]] = {}
+        lanes: list[dict[str, Any]] = []
+        newest: str | None = None
+
+        for tid, messages in by_thread.items():
+            deadline_guard(deadline)
+            thread = threads_by_id[tid]
+            meta = thread_meta[tid]
+            pid = thread.get("project_id") or ""
+            base_name, project_title, local_key = project_local.get(pid, ("", "", None))
+
+            gh_candidates = project_gh_keys.get(pid, set()) or meta["gh_keys"]
+            if len(gh_candidates) == 1:
+                key = next(iter(gh_candidates))
+            elif len(meta["gh_keys"]) == 1:
+                key = next(iter(meta["gh_keys"]))
+            else:
+                key = local_key
+            if not key:
+                continue
+
+            repo_entry = repos.setdefault(key, {
+                "id": key,
+                "name": project_title or repo_name(key),
+                "aliases": [],
+                "source_refs": ["t3_code"],
+            })
+            if base_name and base_name not in repo_entry["aliases"]:
+                base_key = repo_key(base_name)
+                if base_key and base_key.rsplit("/", 1)[-1] == key.rsplit("/", 1)[-1]:
+                    repo_entry["aliases"].append(base_name)
+
+            lineage = meta["lineage"]
+            parent_thread_id = lineage.get("parentThreadId") if isinstance(lineage.get("parentThreadId"), str) and lineage.get("parentThreadId") else None
+            relationship = (lineage.get("relationshipToParent") if isinstance(lineage.get("relationshipToParent"), str) and lineage.get("relationshipToParent") else None)
+            if parent_thread_id and not relationship:
+                relationship = "subagent"
+
+            # Exact initiating-prompt lineage only via subagents -> run -> userMessageId.
+            parent_prompt_id: str | None = None
+            if parent_thread_id:
+                links = subagents_by_child.get(tid, set())
+                matching = {(p_tid, rid) for p_tid, rid in links if p_tid == parent_thread_id}
+                if len(matching) == 1:
+                    _, init_run_id = next(iter(matching))
+                    init_run = runs_by_id.get(init_run_id)
+                    init_msg_id = init_run["_payload"].get("userMessageId") if init_run else None
+                    if isinstance(init_msg_id, str) and init_msg_id in observed_user_ids:
+                        parent_prompt_id = f"t3:{init_msg_id}"
+
+            messages.sort(key=lambda m: (m["_occurred"], m["message_id"]))
+            thread_title = _clean_text(thread.get("title"), 200) or "Untitled thread"
+            thread_pr_nums = [
+                num for pr_key, num in meta["pr_links"]
+                if not pr_key or pr_key == key
+            ]
+
+            for idx, msg in enumerate(messages):
+                if msg["role"] != "user":
+                    continue
+                occurred = msg["_occurred"]
+                newest = max(newest or occurred, occurred)
+                msg_id = msg["message_id"]
+                run = runs_by_id.get(msg["run_id"]) if msg.get("run_id") else run_by_user_msg.get(msg_id)
+                eff_run_id = run["run_id"] if run else msg.get("run_id")
+
+                # Response association: strictly same run_id, after this prompt, before next user prompt.
+                outcome: str | None = None
+                if eff_run_id:
+                    for nxt in messages[idx + 1:]:
+                        if nxt["role"] == "user":
+                            if nxt.get("run_id") == eff_run_id or not nxt.get("run_id"):
+                                break
+                            continue
+                        if nxt.get("run_id") == eff_run_id:
+                            outcome = nxt["_text"][:400]
+
+                # Native thread identity from provider_threads (never mislabel T3 title as native).
+                pt = None
+                if run and run.get("provider_thread_id"):
+                    pt = pt_by_id.get(run["provider_thread_id"])
+                if not pt and thread.get("active_provider_thread_id"):
+                    pt = pt_by_id.get(thread["active_provider_thread_id"])
+                if not pt and len(pt_by_thread.get(tid, [])) == 1:
+                    pt = pt_by_thread[tid][0]
+
+                native_ref = _format_native_ref(pt["_payload"], pt.get("provider_session_id")) if pt else None
+                native_meta = pt["_payload"].get("nativeMetadata") if pt else None
+                raw_native_title = native_meta.get("title") if isinstance(native_meta, dict) else None
+                native_title = _clean_text(raw_native_title, 200) if isinstance(raw_native_title, str) and raw_native_title.strip() else None
+
+                agent = (
+                    (run["_payload"].get("providerInstanceId") if run else None)
+                    or (run.get("provider") if run else None)
+                    or thread.get("default_provider")
+                    or "Agent"
+                )
+                prompt_text = msg["_text"]
+                refs = work_references(prompt_text, key)
+                if outcome:
+                    out_refs = work_references(outcome, key)
+                    for num in out_refs["issues"]:
+                        if num not in refs["issues"]:
+                            refs["issues"].append(num)
+                    for num in out_refs["prs"]:
+                        if num not in refs["prs"]:
+                            refs["prs"].append(num)
+                for num in thread_pr_nums:
+                    if num not in refs["prs"]:
+                        refs["prs"].append(num)
+
+                run_status = str(run["status"]) if run and run.get("status") else None
+                run_completed = parse_time(run.get("completed_at")) if run else None
+
+                lanes.append({
+                    "id": f"t3:{msg_id}",
+                    "repo_id": key,
+                    "session_id": tid,
+                    "t3_thread_id": tid,
+                    "thread_title": thread_title,
+                    "native_title": native_title,
+                    "native_thread_ref": native_ref,
+                    "agent": str(agent)[:80],
+                    "task": prompt_text[:240],
+                    "prompt_text": prompt_text[:800],
+                    "last_prompt_at": occurred,
+                    "last_progress_at": run_completed,
+                    "run_status": run_status,
+                    "run_completed_at": run_completed,
+                    "outcome": outcome,
+                    "outcome_basis": "assistant-reported" if outcome else None,
+                    "parent_thread_id": parent_thread_id,
+                    "relationship_to_parent": relationship,
+                    "parent_prompt_id": parent_prompt_id,
+                    "issues": refs["issues"],
+                    "prs": refs["prs"],
+                    "issue": next(iter(refs["issues"]), None),
+                    "confidence": "observed",
+                    "source_ref": "t3_code",
+                })
+
+        batch["repos"] = list(repos.values())
+        batch["lanes"] = lanes
+        result = _available(batch, newest, "partial")
+        if capped:
+            result["source"]["truncated"] = True
+            result["source"]["error"] = "message-cap"
+        return result
+    finally:
+        conn.set_progress_handler(None, 0)
+        conn.close()
+
+
 REGISTRY: dict[str, Connector] = {
     "xyz_work": read_xyz_work,
     "rebalance": read_rebalance,
@@ -443,6 +850,7 @@ REGISTRY: dict[str, Connector] = {
     "git_pulse": read_git_pulse,
     "topology": read_topology,
     "continuity": read_continuity,
+    "t3_code": read_t3_code,
 }
 
 

@@ -76,6 +76,7 @@ class ConnectorConfig:
     xyz_roots: tuple[Path, ...] = ()
     native_max_age_seconds: int = 7200
     established_issues: tuple[tuple[str, int], ...] = ()
+    t3_db: Path | None = None
 
     @classmethod
     def from_environment(cls) -> "ConnectorConfig":
@@ -100,7 +101,7 @@ class ConnectorConfig:
         enabled = frozenset(
             (item for item in str(enabled_raw).split(",") if item) if isinstance(enabled_raw, str) else
             enabled_raw if isinstance(enabled_raw, list) else
-            ("rebalance", "clio", "git_pulse", "topology", "continuity")
+            ("rebalance", "clio", "git_pulse", "topology", "continuity", "t3_code")
         )
         roots_raw = os.environ.get("FLIGHTDECK_XYZ_ROOTS")
         roots = roots_raw.split(os.pathsep) if roots_raw is not None else configured.get("xyz_roots", [])
@@ -120,6 +121,7 @@ class ConnectorConfig:
             enabled=enabled,
             xyz_roots=tuple(Path(root).expanduser() for root in roots if root),
             native_max_age_seconds=age,
+            t3_db=source("t3_db", "FLIGHTDECK_T3_DB", home / ".t3" / "userdata" / "statev2.sqlite"),
         )
 
 

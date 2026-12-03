@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Flightdeck — Prompt Timeline</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="timeline.css">
+  <script type="module" src="timeline.js"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+  </div>
+  <main class="app">
+    <header class="topbar glass">
+      <div class="brand-row">
+        <div class="app-icon" aria-hidden="true">⌁</div>
+        <div class="brand">
+          <h1>Flightdeck</h1>
+          <p>What moved, prompt by prompt · <a class="nav-link" href="./">Overview</a></p>
+        </div>
+        <div class="snapshot" id="snapshotStatus">
+          <strong id="snapshotDate">Loading snapshot…</strong><br>
+          <span id="snapshotMeta">Connecting to /flightdeck.json</span>
+        </div>
+        <button class="icon-button refresh-button" id="refreshSnapshot" type="button" title="Read latest /flightdeck.json snapshot">↻ Refresh</button>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <span id="repos-label">Repositories</span>
+          <button class="control" id="repoButton" type="button" aria-labelledby="repos-label repoButton" aria-expanded="false">All repositories</button>
+          <div class="repo-menu" id="repoMenu" hidden></div>
+        </div>
+        <div class="field">
+          <span id="date-label">Date</span>
+          <select class="control" id="dateFilter" aria-labelledby="date-label">
+            <option value="today" selected>Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="all">All loaded</option>
+          </select>
+          <span class="select-arrow" aria-hidden="true">⌄</span>
+        </div>
+        <div class="field">
+          <span id="time-label">Time frame</span>
+          <select class="control" id="timeFilter" aria-labelledby="time-label">
+            <option value="3">Last 3 hours</option>
+            <option value="8">Last 8 hours</option>
+            <option value="day" selected>Full day</option>
+          </select>
+          <span class="select-arrow" aria-hidden="true">⌄</span>
+        </div>
+        <div class="field">
+          <span id="search-label">Keyword search</span>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input class="control" id="search" type="search" placeholder="Prompt, outcome, PR, issue, thread…" aria-labelledby="search-label">
+          </div>
+        </div>
+      </div>
+      <div class="meta-row" id="metaRow">
+        <span class="source-pill" id="coveragePill"><i class="source-dot stale"></i>Loading sources…</span>
+        <span class="summary-pill" id="summary">0 prompts · 0 repos</span>
+      </div>
+    </header>
+
+    <section class="timeline glass" aria-labelledby="timeline-title">
+      <div class="timeline-head">
+        <h2 id="timeline-title">Activity timeline</h2>
+        <p id="timelineSubhead">Oldest → latest · click a prompt for evidence</p>
+        <div class="scroll-actions">
+          <button class="icon-button lock-button" id="lockRows" type="button" aria-pressed="true" title="Unlock to scroll each repository independently">🔗 Rows locked</button>
+          <button class="icon-button" id="earlier" type="button" aria-label="Scroll earlier">←</button>
+          <button class="icon-button" id="later" type="button" aria-label="Scroll later">→</button>
+        </div>
+      </div>
+      <div class="timeline-scroll" id="timelineScroll" aria-label="Repository activity timelines">
+        <div class="timeline-content" id="timelineContent"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="footerCoverage">Live local snapshot · outcomes are latest assistant-reported evidence, not automatic proof of completion.</span>
+      <span>Native trackpad swipe · Shift + wheel · arrow keys</span>
+    </footer>
+  </main>
+
+  <dialog id="detailDialog">
+    <div class="detail">
+      <div class="detail-head">
+        <div>
+          <div class="detail-eyebrow" id="detailEyebrow"></div>
+          <h2 id="detailTitle"></h2>
+        </div>
+        <button class="icon-button" id="closeDetail" type="button" aria-label="Close details">×</button>
+      </div>
+      <h3>Thread identity &amp; lineage</h3>
+      <p id="detailIdentity"></p>
+      <h3>Prompt</h3>
+      <p id="detailPrompt"></p>
+      <h3>Outcome / latest assistant-reported evidence</h3>
+      <p id="detailOutcome"></p>
+      <div class="detail-links" id="detailLinks"></div>
+    </div>
+  </dialog>
+</body>
+</html>

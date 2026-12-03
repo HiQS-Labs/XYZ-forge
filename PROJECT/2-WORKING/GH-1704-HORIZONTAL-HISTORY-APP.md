@@ -2,9 +2,9 @@
 gh_issue: 1704
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1704
 title: Standalone horizontal coding-history app
-status: Active (2-WORKING — synthetic mockup)
+status: Active (2-WORKING — live Flightdeck timeline)
 created: 2026-11-29
-updated: 2026-12-02
+updated: 2026-12-03
 owner: operator
 goal: Validate a glanceable cross-repository prompt history before choosing a native app implementation.
 doc_type: feedback
@@ -19,7 +19,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| The mockup includes spawned sessions, T3/native identity, independent repository scrolling, and a lock toggle. Safari exposed missing standalone theme variables and the static data boundary was too limited. | Reuse Flightdeck's server/tokens and review the smallest event-level T3 connector before live integration. |
+| Live horizontal prompt timeline wired at `web/flightdeck/timeline.html` (`timeline.css` + `timeline.js`) reusing Flightdeck's standalone `tokens.css`, loopback server, unchanged CSP and `/flightdeck.json` snapshot, backed by the read-only `t3_code` SQLite connector (`orchestration_v2_projection_*`, schema v2 guard, exact `subagents`→`runs.userMessageId` lineage). Public synthetic mockup preserved at `docs/mockups/flight-dashboard/liquid-glass.html`. | Independent final QA review, pre-push gate, PR publication to `development`, and operator review of the live timeline before any Swift app decision. |
 
 ## Scope
 
