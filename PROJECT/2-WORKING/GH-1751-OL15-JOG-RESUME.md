@@ -2,7 +2,7 @@
 gh_issue: 1751
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1751
 title: "OL-15: Event-identity admission in jog resume"
-status: Active — Plan QA Round 3
+status: Blocked — Plan QA cap reached (3/3 FAIL)
 created: 2026-12-02
 updated: 2026-12-02
 owner: start-task
@@ -20,7 +20,7 @@ goal: "Add durable event-identity admission (head SHA, check_run event id, app/c
 
 | What was just completed | What's next |
 |---|---|
-| Adjudicated Codex Plan QA Round 2 (all 4 findings accepted): pinned single `check_run:<id>` identity, required an eligible unique active queue row before reading history, separated exit codes (`0`/`1`/`2`/`3`/`4`) and closed the `cold-start-paused` partial-write hold gap, and tightened hosted-proof snapshot/conclusion claims. | Complete Codex Plan QA Round 3, admit `--accepted-start`, implement event admission, run offline + testbed proofs (including Form 2 clone probe), run Final QA, qualify, and open PR (`Refs #1751`). |
+| Completed Codex Plan QA Rounds 1–3 (`relay-system/2026-12-02/gh1751-ol15-plan-qa.codex.md`); Round 3 hit the 3-round cap with `VERDICT: FAIL` (F1 `row_gid` vs orphan cross-repo ledger, F2 `jog drop`/`clear` vs `resume` race, F3 restrict bare `cold-start-paused` repair to `pending`/`running`, F4 `sqlite3.Error` mapping + R1 probe `check_run:<id>`). Stopped per cap rule (zero production code written, zero `--accepted-start`, zero gate attempts or testbed runs). | Operator authorizes a fresh Plan QA cycle (and F2 adjudication via `/ponytail` or conditional write), revise the 4 R3 items in this plan, pass Plan QA, then proceed to `--accepted-start`, implementation, offline + testbed proofs, Final QA, and PR (`Refs #1751`). |
 
 ## Rating (2026-12-02)
 
