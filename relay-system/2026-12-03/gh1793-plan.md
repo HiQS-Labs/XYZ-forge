@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -103,5 +103,94 @@ Cite `file:line`. Grade every finding. Write the VERDICT and set STATUS when don
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+Expand the existing tracker pattern to recognize the batch title and label produced by merge-cleanup, and update the skill wording to match. The manual witness is meant to show the old and new buckets through the actual sweep and preserve the adjacent sequence and ordinary-issue behavior.
+
+**How the existing system works, per this document**
+
+The sweep checks issue titles and label names together for tracker wording. Merge-cleanup batch issues carry a title and label whose wording falls outside the current pattern, allowing closed linked work to send an open tracker into T2 and leave it to a later model re-check.
+
+**What it's not**
+
+The plan scopes the change to tracker recognition and preserves the existing close review. I inferred that either signal should independently protect a tracker. This paraphrase uses the whole seeded plan as its sole input, which leaves fixture configurability and the boundaries of ordinary-title matches to source review.
+
+swept file: yes
+
+**Source-backed findings**
+
+- [Blocker] Put the witness in the existing GH-1738 replay as requested by #1793 and make the expected buckets assertive. Observed input: [#1793, Proposed fix](https://github.com/HiQS-Labs/XYZ-forge/issues/1793) asks for a case in the existing replay, while `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:37` describes a separate manual check that only reuses its stand-in. `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh:27-35,52-57` prints diagnostics and has no batch case or assertion that would reject the old script. The narrow probe below shows the expected-bucket predicate rejecting the old source. Affected scope: the delivery witness for a title-only batch, a label-only batch, the existing sequence tracker, and an ordinary issue. Fix: extend the existing replay with both independent batch inputs and exact bucket assertions against the real script. Use nonempty valid JSON, the expected issue row and identical input on each revision. Use a merged PR that says `Refs #1299` for deterministic `T2`, alongside no open PR and no sweep marker. Keep the before/after command, status and output with provenance in the new receipt directory if useful. Falsifier: the existing replay already returns failure on the unfixed source because the two independent batch rows are `T2`, and succeeds on the fixed source with both `UMBRELLA` and the adjacent rows unchanged.
+- [Should] Align the goal's bucket guarantee with the retained precedence. Observed input: the plan at `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:14,41` promises every batch tracker is `UMBRELLA` and preserves bucket logic. `skills/3-weekly/stale-issues/scripts/stale_issues.py:103-112` checks an open PR and a prior sweep marker before shape. The probe returns `HOLD` and `SWEPT` for concrete batch inputs with those signals. Affected scope: the goal text for batch rows with a higher-priority guard. Fix: promise that no batch tracker is a close candidate and that a batch becomes `UMBRELLA` when neither higher-priority guard applies. Falsifier: if the proposed one-line variant returned `UMBRELLA` for the held or swept inputs while preserving the documented precedence, the qualification would be unnecessary.
+- [Pass] The alternation is sufficient at the point where shape is evaluated. `skills/3-weekly/stale-issues/scripts/stale_issues.py:13,101,107-108` compiles with `re.I`, extracts `l["name"]`, then evaluates `SHAPE.search(" ".join([i["title"], *labels]))`. `skills/2-daily/merge-cleanup/scripts/batch_record.py:27,445,449` supplies `LABEL = "merge-batch"`, the `Merge batch {date} — ...` title and both arguments on creation. The source probe below exercises each signal independently, including an uppercase label.
+- [Pass] The substring tradeoff is consistent with the operator's explicitly proposed fix and the report-only outcome at `skills/3-weekly/stale-issues/SKILL.md:49-52,88-90,110`. A title such as `Fix merge batch size validation` moves from `T2` to `UMBRELLA` without the label, as the probe shows. This is the same broad matching policy used for terms such as `roadmap` and `checklist` in `stale_issues.py:13`; some alternatives already have narrower boundaries, for example `\bdaily\b`. The cost here is manual triage of a matching ordinary issue.
+- [Pass] Reuse `TESTS-RESULTS/2026-11-30+GH-1738/fake-gh:5-15`: it reads arbitrary issue JSON from `$FIX/issue.json`, including labels. The replay writer currently hard-codes `labels: []` at `replay.sh:12-18`, so supply the label in the new case's JSON. Use a matching sample checkout/base as `replay.sh:5,8,21` expects, since `stale_issues.py:50-57,75-76` checks origin identity and reads the base locally. `cases.sh:23-42` covers smoke and identity failures and is unnecessary for injecting the new inputs.
+- [Pass] The entire `skills/3-weekly/stale-issues/SKILL.md:1-118` was read. `rg -ni 'merge[- ]sequence|tracker shapes' skills/3-weekly/stale-issues/SKILL.md` exited 0 with lines 9, 49, 72. Those are the frontmatter cue, bucket definition and body-only leave-open rule to update. The protection and reporting rules at lines 88-105 and 110 apply through the bucket name.
+- [Unverified — no citation] The production scope is proportionate per the plan at lines 35-36 and 39-49. The change fits the issue's proposed alternation and existing doc surfaces. The plan-wide sweep found the goal and witness discrepancies above and no additional pre-existing defect in the artifact.
+
+**Probe** (source loaded and changed only in memory, no executable fixture or subprocess invoked). Command:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY'
+import contextlib, io, json, sys
+from pathlib import Path
+p = Path("skills/3-weekly/stale-issues/scripts/stale_issues.py")
+old = p.read_text()
+assert old.count("merge[- ]sequence") == 1
+new = old.replace("merge[- ]sequence", "merge[- ](?:sequence|batch)")
+sys.argv = [str(p), "--base", "development", "--only", "1299"]
+def bucket(src, title, labels=(), open_pr=False, swept=False):
+    ns = {"__name__": "probe"}
+    exec(compile(src, str(p), "exec"), ns)
+    issue = dict(number=1299, title=title, body="- [ ] Verify", state="OPEN",
+                 labels=[dict(name=x) for x in labels], comments=[dict(body=ns["MARK"])] if swept else [])
+    pr = dict(number=1300, title="Work", body="Refs #1299", headRefName="fix/work", mergeCommit=dict(oid="a"*40))
+    gh = {("repo", "view"): dict(nameWithOwner="example/repo", url="https://github.com/example/repo"),
+          ("issue", "view"): issue, ("pr", "merged"): [pr], ("pr", "open"): [pr] if open_pr else []}
+    git = {"remote": "https://github.com/example/repo.git", "rev-parse": "a"*40, "log": ""}
+    def run(cmd, cwd=None):
+        if cmd[0] == "git":
+            return git[cmd[3]]
+        key = ("pr", cmd[4]) if cmd[1] == "pr" else tuple(cmd[1:3])
+        return json.dumps(gh[key])
+    ns["run"] = run
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        ns["main"]()
+    row, = json.loads(out.getvalue())["issues"]
+    assert row["number"] == 1299 and row["evidence"][0]["number"] == 1300
+    return row["bucket"]
+cases = [
+    ("title-only", "Merge batch 2026-12-03 — example/repo — #1300"),
+    ("label-only", "Ship work", ("MERGE-BATCH",)),
+    ("sequence", "Monday Merge Sequence"),
+    ("ordinary", "Ship work"),
+    ("ordinary phrase", "Fix merge batch size validation"),
+    ("held batch", "Merge batch 2026-12-03", (), True),
+    ("swept batch", "Merge batch 2026-12-03", (), False, True),
+]
+for src in (old, new):
+    rows = [bucket(src, *args) for _, *args in cases]
+    print(dict(zip((case[0] for case in cases), rows)), "witness_accepts =", rows[:4] == ["UMBRELLA", "UMBRELLA", "UMBRELLA", "T2"])
+PY
+```
+
+Exit 0. The driver reports the predicate as a Boolean for each revision.
+
+```text
+{'title-only': 'T2', 'label-only': 'T2', 'sequence': 'UMBRELLA', 'ordinary': 'T2', 'ordinary phrase': 'T2', 'held batch': 'HOLD', 'swept batch': 'SWEPT'} witness_accepts = False
+{'title-only': 'UMBRELLA', 'label-only': 'UMBRELLA', 'sequence': 'UMBRELLA', 'ordinary': 'T2', 'ordinary phrase': 'UMBRELLA', 'held batch': 'HOLD', 'swept batch': 'SWEPT'} witness_accepts = True
+```
+
+Verification boundary: the linked checkout has no matching graph project. The nearest Forge index returned no matching symbols for the bounded query, and reported the seeded plan missing from its coverage. Citations come from the worktree's source. The startup router was loaded alongside the relay before the review packet was visible. The paraphrase uses only the plan and was recorded before source validation. [Unverified — needs clone run] The existing replay and any post-change CLI receipt belong to implementation in a disposable full clone.
+
+VERDICT: FAIL
+
+Basis: The one-line production fix behaves as intended, and the plan must specify an assertion in the existing replay that rejects unchanged source. Clarify that the earlier protective buckets take precedence.
+
+Handing off to Producer (claude-a) to update the plan and return it for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
