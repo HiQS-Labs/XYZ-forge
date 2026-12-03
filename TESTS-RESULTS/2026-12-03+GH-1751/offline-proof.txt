@@ -1,0 +1,16 @@
+# GH-1751 OL-15 Offline Red Controls & Candidate Proof
+base_sha=608f3cb86170d4acbf7471e670330f0365ef8486
+candidate_sha=6780eaa02fa3a4bb7f8147284ade177b695241e4
+[RED-CONTROL-A base argparse] exit=2 out=releases: error: unrecognized arguments: --head-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --live-head-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --event-id check_run:1001
+[RED-CONTROL-B stale_head bypassed] assertion_passed=False (witnessed FAIL: exit=0 out=jog: resume GH-901 admitted event check_run:1001 at aaaaaaaaaaaa)
+[RED-CONTROL-C duplicate_event bypassed] assertion_passed=False (witnessed FAIL: exit=0 out=jog: resume GH-901 admitted event check_run:1001 at aaaaaaaaaaaa)
+[CANDIDATE-1 pre-lock validation] PASS (8/8 bad/partial cases exit=2, zero writes, lock untouched)
+[CANDIDATE-2 queue eligibility & orphan isolation] PASS (missing/completed/archived/failed/dropped/ambiguous all exit=2, zero app writes, orphan ledger not reused)
+[CANDIDATE-3 admit/duplicate/uppercase/stale] PASS (exits 0/3/3/3, reasons admitted/duplicate_event/duplicate_event/stale_head, hold/queue intact, state.json untouched)
+[CANDIDATE-4 reconcile-sensitive refusal] PASS (stale & duplicate exit=3 with dispatched exec & queue/hold intact; bare resume control returns 1 -> cold-start-paused)
+[CANDIDATE-5 malformed resume-events.json isolation] PASS (bare resume exit=0; flagged exit=2 with zero writes)
+[CANDIDATE-6 corrupt state.json before admission] PASS (corrupt load exits 2 with zero accepted write; replay after repair exits 0 admitted)
+[CANDIDATE-7a legacy mtime preservation] PASS (older state.json bytes/mtime/gh_number untouched; post-readd bare resume selected newer dispatched ledger exit=1)
+[CANDIDATE-7b sidecar-only dir & GH-292 fallback] PASS (stale & admitted create only gid_new/resume-events.json; flagged reconciles only gid_new; bare resume still falls back to gid_old)
+[CANDIDATE-8 corrupt releases.db sqlite3.Error] PASS (exit=2 out=jog: cannot read jog queue for GH-901: file is not a database)
+ALL OFFLINE RED CONTROLS AND CANDIDATE MATRIX CHECKS PASSED
