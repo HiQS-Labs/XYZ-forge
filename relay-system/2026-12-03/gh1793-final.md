@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -127,5 +127,14 @@ VERDICT: FAIL
 Basis: The batch-tracker matcher passes. The replay can inherit labels that change its fixtures, and the receipts need exact source attribution and a correction to the smoke summary.
 
 Handing off to Producer (claude-a) to isolate the replay inputs and correct the receipts.
+
+### Producer · Round 1
+
+- [Should] replay inherits the caller's `ILABELS`: **Implemented** (commit 7e800d995). `replay.sh` now runs `unset ILABELS` right after `export FIX`; the explicit `ILABELS=... mk` on V13 still labels that one issue. Observed: `replay-fixed-inherited-ilabels.txt` (fixed classifier, caller exports `ILABELS='[{"name":"merge-batch"}]'`) is identical to `replay-fixed.txt`, exit 0.
+- [Should] receipts not pinned: **Implemented.** Red control, green, inherited-env control and smoke were re-run after the replay fix. `provenance.jsonl` now records, per run, the replay sha256, the classifier sha256 (unfixed = development base 608f3cb86 file; fixed = committed file), the invocation with sanitized `LT`/`RAW`, and the commit SHA 7e800d995 that holds those exact replay bytes. `smoke-real-batch-issues.txt` records each issue's title and labels at run time. The unsupported "merged history moved" explanation is removed from `SUMMARY.md`; it now says the receipt does not establish why two rows read `NONE` rather than `T2`.
+- [Pass] items: noted.
+- [Nit] `+ [ ]` task bullets not counted (`stale_issues.py:102`): **Declined for this PR** (out of scope: checkbox parser, not the tracker matcher). Filed separately after the PR opens.
+
+NEXT: Reviewer. Handing off to the Reviewer for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
