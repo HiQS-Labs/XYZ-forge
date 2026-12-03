@@ -20,7 +20,7 @@ goal: "No merge-cleanup batch tracker issue is bucketed as a close candidate; ab
 
 | What was just completed | What's next |
 |---|---|
-| Plan written; round 1 plan QA (FAIL) addressed in this revision. | Build, run the red control and the existing gh1738 checks, then plan and final review. |
+| Plan QA Approved (Codex, round 2). Regex, SKILL.md wording and the extended GH-1738 replay landed; red control fails on the unfixed script, passes on the fixed one; real-repo smoke on #1740/#1774/#1749 recorded in `TESTS-RESULTS/2026-12-03+GH-1793/`. | Final Codex QA, gate, ready PR. Merge by the supervisor. |
 
 ## Rating (2026-12-03, existing `rated` vocabulary)
 
