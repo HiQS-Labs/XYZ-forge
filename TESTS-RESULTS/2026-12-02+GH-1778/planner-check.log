@@ -1,0 +1,7 @@
+batch=0 selected=10 window_hours=24 exit=0 swept=1 skipped=9 proposals=0
+batch=0 selected=10 window_hours=1380 exit=0 swept=10 skipped=0 proposals=0
+batch=1 selected=1 window_hours=24 exit=0 swept=0 skipped=1 proposals=0
+batch=1 selected=1 window_hours=456 exit=0 swept=1 skipped=0 proposals=0
+scope_acceptance(base)=FAIL; expected=FAIL
+scope_acceptance(candidate)=PASS; expected=PASS
+Distinct selected=11; evaluated with calculated windows=11; deferred=0; unselected among project inventory=13 (including caller and one parented row); inherited exclusions remain. This bounded verification is not an all-session apply.
