@@ -171,6 +171,18 @@ Plan QA ended `Escalated` at the 3-round cap (precedent: GH-1729), not `Approved
    f. every finding in the three reports carries `file:line` and the PR or PR pair; unattributable or unreviewed
       scope is under Unknowns; derived QA targets are separate from verbatim carry-overs.
 
+## Final QA dispositions (Codex, `relay-system/2026-12-02/gh1786-final-qa.md`; 3 rounds, cap reached, `Escalated`)
+
+| Round | Finding | Disposition |
+|---|---|---|
+| 1 | [Blocker] manual sweep and verdict need one guarded route; foreign debt guard at every entry point | Accepted in part. Double "record" instruction removed (one write, owned by step 6); coverage-first branch added to step 6; pointers at recital item 7, step 6, under the exit-code table, Done rule, trigger and auto-sweep bullets. **Declined (Out of Scope):** forbidding merge-cleanup's own pre-existing GH-1757 duty for surfaced debt: the issue forbids changing `record_sweep` / `qa_pending` behavior and #1791 already scopes it |
+| 1 | [Blocker] full gate | Accepted; `./validate.sh` exit 0 at `76ef67f0e` (405 suites); the push hook runs the gate again on the final commit |
+| 1 | [Should] provenance, evidence wording, report attribution | Accepted; `provenance.jsonl`, SUMMARY "Limits stated plainly", skill rule that an anchorless observation is not graded |
+| 2 | [Blocker] same guard, unqualified write is pre-#1791 text | Accepted in part: coverage check added; the unqualified `--record-sweep` lines belong to #1791 (merged file and route walk committed for review) |
+| 3 | [Blocker] owned uncovered batch could sweep twice (step 6 and the review skill) | Accepted and fixed after the cap: the review skill never sweeps when invoked from merge-cleanup (reads the suite result); a sentence under the exit-code table states sweep once, review once, write once. The fix is text-only and is covered by the full gate at push |
+
+Not exercised: the named `--batch` CLI (needs #1791), a real `merge_cleanup.py` exit-0 landing, the live issue-body edit.
+
 ## Risks and rollback
 
 - Cost of a five-lane review per landing: bounded by Phase 1 ranking; unreviewed scope goes under Unknowns.

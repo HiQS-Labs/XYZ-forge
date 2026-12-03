@@ -261,9 +261,12 @@ The suite result and the review result are two different facts and stay in two d
   or verdict command: compare the record's `verdict.covers` with its canonical landed set (a new landing
   makes an older verdict partial). If a verdict covers every landing (including an automatic `findings` or
   `deferred` one), write nothing: the report still posts and the suite verdict stays script-owned. If the
-  batch is uncovered (the automatic sweep opted out or was deferred), run `/merge-cleanup`'s printed sweep
-  step as it directs, then write a **compact** verdict file: the first line `verdict: clean|findings|deferred`
-  per its rules, what ran, and one `- [ ]` per finding linking to the report; never the full report.
+  batch is uncovered (the automatic sweep opted out or was deferred), the suite step happens **once, outside
+  this skill**: invoked from `/merge-cleanup` step 6, the printed sweep (or the recorded promotion deferral)
+  has already run before you start, so read its result and do not run it again; standalone, run the record's
+  printed `command` once yourself. Then write a **compact** verdict file: the first line
+  `verdict: clean|findings|deferred` per `merge-cleanup`'s rules, what ran (the suite result you read plus this
+  review), and one `- [ ]` per finding linking to the report; never the full report.
   Record it for the batch you reviewed. **One write only:** when `/merge-cleanup` invoked you from its
   step 6, that step's `--record-sweep` command is this write: hand it the compact file and do not run a second.
   Standalone, run it yourself:

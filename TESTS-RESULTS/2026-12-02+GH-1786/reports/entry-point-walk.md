@@ -20,3 +20,12 @@ reader does next for the three cases that matter. "Review" is `/review-merged-xy
 Residual, stated plainly: this PR does not change merge-cleanup's own pre-existing duty for surfaced QA debt (sweep it and record
 its own landings), and does not stop an operator following that duty. It guarantees only that `/review-merged-xyz` never reviews,
 posts to or records for such a batch, and that the review never adds a second verdict write. The `--batch` flag itself is #1791's.
+
+## Counter walk for the owned, uncovered Small batch (after final QA round 3)
+
+Starting at step 6, the recital, the exit-code table or the Done rule, the actions in order are: (1) step 6 verifies coverage, runs the printed sweep
+**once** (or records the promotion deferral); (2) step 7 chains `/review-merged-xyz`, which reads that suite result and, by its
+"Record a verdict only when ..." bullet, does **not** run the sweep or the write when invoked from merge-cleanup; (3) step 6's single
+`--record-sweep <file> --batch <id>` writes the compact file. Sweep count 1, review count 1, write count 1. A covering verdict:
+step 6 skips (1) and (3), review count 1. A surfaced-only batch: step 7 count 0. The row-4 text of #1791 still says "record"; the
+sentence under the table now says what that file contains and that the review does not sweep or write.
