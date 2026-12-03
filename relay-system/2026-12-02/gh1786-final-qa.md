@@ -1,7 +1,7 @@
 ---
 Goal: Final QA for GH-1786 (new skill /review-merged-xyz)
 Date: 2026-12-02
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ---
 
@@ -35,3 +35,87 @@ Write your verdict in the Log with a heading `## Codex reviewer (final QA)` and 
 # Log
 
 (Reviewer: append your block here.)
+
+## Codex reviewer (final QA)
+
+**Verdict: Changes Requested.** The manual sweep instructions can still send a verdict to a different batch. The required full gate also has no receipt for the candidate. The batch-body link was rehearsed under the operator's comment-only limit.
+
+References below use **Cleanup** for `skills/2-daily/merge-cleanup/SKILL.md`, **Review** for `skills/2-daily/review-merged-xyz/SKILL.md`, and **Evidence** for `TESTS-RESULTS/2026-12-02+GH-1786/`. Driver and record script citations are relative to the merge-cleanup skill.
+
+### Findings
+
+#### 1. [Blocker] Use one guarded manual sweep and one named verdict write
+
+Observed input: Cleanup:454–460 sends an owned uncovered batch through a sweep, invokes Step 7, then tells the caller to submit `--record-sweep <file>` without an ID. Step 7 calls Review, which itself instructs the caller to run the printed sweep and record with `--batch <id>` (Review:258–276). Cleanup:525,549 give independent unqualified record instructions and send only the skipped arm explicitly to Step 7. Cleanup:584–585 directs a deferral write and :591 prints the unqualified command without the ownership-and-coverage precondition. The recital and Done rule (:22,510–518) also describe exit 4 as awaiting a record even when a covering findings verdict was already written. The seeded driver surfaces foreign debt at `scripts/merge_cleanup.py:3670–3703` and records auto findings before returning 4 at :3788,3796,3816–3820. The unqualified CLI dispatch (:3155–3161) selects the newest pending record without a PR filter (:3823–3839 → `scripts/batch_record.py:260–287`) and writes coverage to that selected record (`scripts/batch_record.py:567–585`). An older owned batch and a newer foreign pending batch are enough to misdirect the unqualified write. Even if the named write succeeds first once #1780 lands, the second, unqualified command can choose the other pending record if the sibling keeps a single-pending fallback.
+
+Probe: `PYTHONPATH=skills/2-daily/merge-cleanup/scripts python3 -` (exit 0), importing `batch_record` and calling `find_unfinished(primary, origin, "development", [], need_qa=True)` with only scratch JSON records for older #41 and newer #99, both initially pending. Decisive output: `both pending: batch-20261202T000100Z-99`; after adding `{"value":"findings","covers":[41]}` to #41, `after named batch is covered: batch-20261202T000100Z-99`. That legacy record omits `landed_order`: `legacy covering findings: [41] False`; adding PR 42's merge OID gives `after PR 42 lands: [41, 42] True`. The probe exercises selection and coverage only.
+
+Affected scope: Recital, drive loop, wrapper, Done and protocol readers taking an exit-4 path. Make the ownership and canonical coverage decision one shared route, and direct each caller to it before any sweep or record action. For eligible owned debt, carry the suite outcome into one compact file and use the named form exactly once. Require a verified batch ID before starting the manual path. Keep covered auto findings as the suite result and still run the report for verified landings. Keep the #1780 implementation in its sibling PR.  [Unverified — no citation]
+
+Falsifier: Starting independently at every entry point below, foreign-only debt issues zero sweep or verdict commands. An owned batch with covering auto findings issues zero of either and runs one review if the landing qualifies. An owned batch with new uncovered landings runs one manual sweep or records the promotion deferral, runs one review, and sends one compact verdict to that exact record. No ID means zero writes. With two pending records, one belonging to the invocation, the other record stays byte-identical.
+
+Clone probe: [Unverified — needs clone run] for the named CLI after #1780. In a disposable full clone with the sibling applied, prepare a disposable local primary with two valid pending records, no issue numbers and a local origin. Set `PRIMARY` to that primary, `OWN_RECORD` and `FOREIGN_RECORD` to their JSON paths, and `VERDICT` to a scratch file containing `verdict: clean` and the name of the sweep. From the clone run:
+
+```bash
+foreign_before=$(shasum -a 256 "$FOREIGN_RECORD") || exit 1
+batch_id=$(basename "$OWN_RECORD" .json) || exit 1
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py   --primary "$PRIMARY" --record-sweep "$VERDICT" --batch "$batch_id" || exit 1
+test "$(shasum -a 256 "$FOREIGN_RECORD")" = "$foreign_before" || exit 1
+jq -e '.verdict.value == "clean" and
+  (. as $record | (.verdict.covers | sort) == ($record.landed_order | sort))' "$OWN_RECORD"
+```
+
+Use complete `landed_order` for this CLI case. Replay the caller separately with modeled tool responses and log its planned commands for the three cases above, including the foreign-only case with a printed sweep command. The direct CLI check verifies selection, while the caller replay verifies that the prose invokes it exactly once.
+
+#### 2. [Blocker] Supply the required full-gate result for the candidate
+
+Observed input: The issue snapshot:129 and plan:150–151 require the full gate. Evidence `SUMMARY.md:44–47` lists focused suites only. The full gate mentioned in `reports/live-batch-1103-report.md:28–31` tested the historical batch at `2454a781`. The relay provides no explicit phase-gate command for this turn.
+
+Affected scope: Final acceptance for edits to merge-cleanup. Provide the full gate result pinned to the candidate revision after the caller instructions are fixed.
+
+Falsifier: The full gate must exit 0 in a disposable full clone at the candidate revision. A focused-suite pass, a historical gate receipt, or a gate configured to run later leaves this item open.
+
+Clone probe: [Unverified — needs clone run]. From a disposable full clone checked out at the candidate revision, record the revision and run `bash validate.sh --parallel 4 > "$TMPDIR/gh1786-full-gate.log" 2>&1`. Capture the exit status and retain the nonempty summary with provenance.
+
+#### 3. [Should] Align the retained evidence with the tested claims and report contract
+
+Observed input: `test -s TESTS-RESULTS/2026-12-02+GH-1786/provenance.jsonl` exited 1. Evidence `SUMMARY.md:9–25` and the retained receipt contain two live comment deliveries. The marker edit is a local rehearsal, and the two seeded reviews are local. The historical batch report :28–31 establishes a stored covering clean verdict and a historical gate exit 0, with no originating merge-cleanup exit trace. `SUMMARY.md:23–24` says the control passes everywhere, while `seeded-control-matrix.txt:4` has no B-only lane check, as expected from the seed script :43–70. `unchanged-base-replay.txt:4–16` is a truncated text match, so it allows the conflicting instructions in finding 1. The archived batch report F1 (:59) explicitly lacks a file:line for the ledger observation, and archived PR report S2 and N3 (:77,83) give PR or environment observations without a file:line. Both reports do list unknown scope (batch :98–107, PR :113–122).
+
+Affected scope: Acceptance evidence and report formatting. Retain the required run provenance, narrow the summary to the state and checks the receipts establish, and bind each graded finding to a file:line and a PR or PR pair. Where a GitHub-only or database-only observation has no defensible source anchor, record it as an observation or Unknown instead of counting it as a graded finding.
+
+Falsifier: A control matrix with an absent B-only lane check is described as absent. A pointer-only match does not pass the caller replay. A retained report with a graded item lacking the required attribution fails the report check. Run provenance ties the two comment receipts and local replays to the revisions and commands used.
+
+### Acceptance walk
+
+The snapshot contains eleven checkboxes at :119–129.
+
+| # | Status | Evidence |
+|---|---|---|
+| 1 | Met | Review:22–27,182–223 reuses review-code-xyz Phases 1, 2 and 4, explicitly excludes its Phase 3, and adds intake, suspect ranking and post-merge delivery adjustments. It does not reproduce the lane table, category definitions or base schema. |
+| 2 | Met on retained focused evidence | `ARCHITECTURE.md:99`; Evidence `focused/{gh778-review-code-skill.log,gh798-status-skill.log,path-integrity.log}` and `SUMMARY.md:44–47`. |
+| 3 | Met | Review:99–112 reads stored inputs. Evidence `reports/live-batch-1103-report.md:20–29` identifies the source record and those fields. |
+| 4 | Met | Review:114–138 and Evidence `reports/live-pr-1745-report.md:5–18` pin all three SHAs. |
+| 5 | Met for review of a previously covered batch and the authorized rehearsal | Cleanup:468–476,524,586 establish exit-0 routing in the prose. Evidence `receipt-checks.txt:2–12` and the batch report :28–31 establish delivery and covering clean state. `marker-rehearsal.txt:1–6` establishes the local splice; no live body edit was authorized or performed. No retained live invocation receipt establishes an exit-0 automatic chain. |
+| 6 | Not met on the caller path; named CLI unverifiable here | Review:258–276 gives the intended named syntax and refusal for an unverified ID. The read-back retains the sibling dependency and a legacy fallback. Cleanup still holds competing instructions. Evidence `compact-verdict.txt:1–8` verifies the helper only. Under the stated #1780 contract, multiple pending records need a verified name before any record command. |
+| 7 | Pointers present; actionable routes not met | Cleanup walk below. `skills/3-weekly/merge-cleanup-deep/SKILL.md:202`, `skills/2-daily/review-code-xyz/SKILL.md:24`, `skills/2-daily/review-pr-xyz/SKILL.md:28`, `skills/2-daily/review-xyz/SKILL.md:11` carry the sibling routes. |
+| 8 | Not met in the retained examples | Review:218–221 requires Unknowns and attributed file:line findings. Unknowns are present; finding 3 cites the attribution gaps. |
+| 9 | Partial | Both real comments are listed in Evidence `SUMMARY.md:11–14`; `receipt-checks.txt:2–23` witnesses both deliveries and rejection controls. Run provenance is missing from the seeded evidence directory. |
+| 10 | Met on retained evidence | Evidence `seeded-broken-matrix.txt:2–6` and `reports/seeded-broken-report.md:45–66` show the broken combination and attribute it to #1 × #2. The B-only tree lacks the lane. `seeded-control-matrix.txt:2–6` and `reports/seeded-control-report.md:3,44–55` show the healthy comparison. Always-GO and always-NO-GO each lose one case. |
+| 11 | Unverifiable here | Finding 2 covers the required full gate. The declared changed surface adds no test suite or registry entry, but a complete diff inventory is unavailable to this reviewer. |
+
+### Caller walk
+
+| Independent entry | Result |
+|---|---|
+| Recital item 6 (Cleanup:22) | Points to Step 7 for verified landings. Its exit-4 explanation implies every such exit needs a clean record, including a covering auto-findings exit. |
+| Drive-loop step 6 (Cleanup:454–466) | Foreign and covered arms skip both commands and reach Step 7. The uncovered arm calls Step 7 between the sweep and a second, unqualified write. |
+| Exit table 0 (Cleanup:524) | Reaches Step 7 for verified landings. The covering clean record is preserved by Review:258–261. |
+| Exit table 4 (Cleanup:525) | Has the right leading exclusions, but the owned uncovered arm names an unqualified record command with no explicit Step 7 handoff. |
+| Done (Cleanup:510–518) | Points to Step 7, while explaining all exit 4 as missing recorded coverage. A covering auto-findings verdict disproves that explanation. |
+| Protocol intro (Cleanup:542–550) | Excludes foreign and covered debt, but the owned uncovered path gives a direct sweep and record instruction without directing the reader to Step 7. |
+| Auto-sweep bullet (Cleanup:586) | Explicit Step 7 pointer for passes. The failure path has a recorded findings verdict and relies on the next bullet for the review handoff. |
+| Exit-4 bullet (Cleanup:587–590) | Explicitly preserves a covering findings verdict and still reviews. It gives no corresponding Step 7 direction for owned uncovered debt. The recording bullet at :591 independently shows the unqualified command. |
+
+### Review scope
+
+The seeded script/template view shows the matching template at `scripts/batch_record.py:40` and Cleanup:633–634. The visible review wiring uses the existing runtime, and Evidence `no-copy-check.txt:13` supplies the Forge-only allowlist check. The nearest graph was the main Forge checkout at generation `2026-12-03T05:47:48Z`; it lacks the candidate skill and plan. The findings use direct reads of the seeded revision. No Git commands, executable fixtures, suites or live writes were run this turn. Template-only script changes and the absence of any other changed file still need confirmation against the candidate diff.
