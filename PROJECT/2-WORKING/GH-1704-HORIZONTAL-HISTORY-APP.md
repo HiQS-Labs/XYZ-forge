@@ -19,7 +19,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Flightdeck reuse boundaries and the Liquid Glass prompt/outcome mockup were mapped. | Add compact spawned-session cards and make T3/native thread identity easy to trace. |
+| The mockup now includes spawned sessions, T3/native identity, independent repository scrolling, and a lock toggle that aligns and synchronizes rows. | Run focused interaction checks, independent final QA and the classified publication gate. |
 
 ## Scope
 
@@ -29,7 +29,10 @@ The bounded mockup is `docs/mockups/flight-dashboard/liquid-glass.html`. It uses
 
 - one row per repository and one card per prompt, ordered oldest to latest;
 - prompt summaries paired with reported outcomes and issue/PR evidence;
+- smaller spawned-session cards linked to their initiating prompt through T3 parent lineage;
+- distinct T3 and IDE/native title labels plus provider-native references for thread correlation;
 - repository multi-select, date/time filters, keyword search and horizontal navigation;
+- independent per-repository scrolling when unlocked, synchronized offsets when locked, and active-row alignment on re-lock;
 - explicit live, stale, unavailable, pending and in-progress states;
 - no assumption that a completed agent run proves completed work.
 

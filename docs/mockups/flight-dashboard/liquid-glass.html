@@ -87,13 +87,11 @@
     background: var(--glass-soft); color: var(--foreground);
   }
   .icon-button:hover { background: var(--glass); }
-  .timeline-scroll { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 194px; scrollbar-width: thin; }
-  .timeline-content { min-width: max-content; padding-bottom: 8px; }
-  .axis { display: flex; align-items: center; height: 38px; border-bottom: 1px solid var(--line); }
-  .axis-spacer { flex: 0 0 178px; position: sticky; left: 0; z-index: 6; background: var(--glass-strong); }
-  .axis-track { display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--quiet); font: 10px var(--font-mono); }
-  .axis-track span { min-width: 238px; }
-  .axis-track span:last-child { color: var(--primary); }
+  .lock-button { width: auto; padding: 0 10px; font-size: 10px; white-space: nowrap; }
+  .lock-button[aria-pressed='true'] { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 36%, var(--line)); }
+  .timeline-scroll { overflow: visible; }
+  .timeline-content { width: 100%; padding-bottom: 8px; }
+  .row-scroll { flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 16px; scrollbar-width: thin; }
   .repo-row { display: flex; min-height: 256px; border-bottom: 1px solid var(--line); }
   .repo-row:last-child { border-bottom: 0; }
   .repo-label {
@@ -105,16 +103,31 @@
   .repo-label h3 { font-size: 13px; line-height: 1.3; margin: 11px 0 5px; overflow-wrap: anywhere; }
   .repo-label p { color: var(--quiet); font-size: 10px; line-height: 1.5; margin: 0; }
   .repo-count { display: inline-block; margin-top: 12px; color: var(--primary); font: 10px var(--font-mono); }
-  .track { display: flex; gap: 14px; padding: 16px; }
+  .track { display: flex; align-items: flex-start; gap: 14px; width: max-content; padding: 16px; }
+  .prompt-stack { flex: 0 0 238px; display: flex; flex-direction: column; gap: 9px; scroll-snap-align: start; }
   .prompt-card {
-    position: relative; flex: 0 0 238px; height: 222px; display: flex; flex-direction: column;
+    position: relative; flex: 0 0 auto; width: 238px; height: 238px; display: flex; flex-direction: column;
     padding: 13px; border: 1px solid var(--line); border-radius: calc(var(--radius) - 2px);
-    background: var(--glass-soft); color: var(--foreground); text-align: left; scroll-snap-align: start;
+    background: var(--glass-soft); color: var(--foreground); text-align: left;
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent), 0 8px 24px color-mix(in srgb, var(--background) 24%, transparent);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     transition: transform .18s ease, border-color .18s ease, background .18s ease;
   }
   .prompt-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 42%, var(--line)); background: var(--glass); }
+  .ide-title { color: var(--quiet); font: 9px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: -2px 0 5px; }
+  .spawned-card {
+    position: relative; width: 216px; min-height: 94px; margin-left: 20px; padding: 10px 11px;
+    border: 1px solid var(--line); border-radius: calc(var(--radius) - 5px); background: var(--glass-soft); color: var(--foreground); text-align: left;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 5%, transparent); backdrop-filter: blur(18px);
+  }
+  .spawned-card::before { content: ''; position: absolute; left: -12px; top: -10px; width: 9px; height: 20px; border-left: 1px solid var(--quiet); border-bottom: 1px solid var(--quiet); border-radius: 0 0 0 5px; }
+  .spawned-card:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); background: var(--glass); }
+  .spawned-meta { display: flex; gap: 5px; color: var(--warning); font: 8px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .spawned-meta time { margin-left: auto; color: var(--quiet); }
+  .spawned-t3, .spawned-ide { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spawned-t3 { margin-top: 7px; font-size: 10px; font-weight: 650; }
+  .spawned-ide { margin-top: 4px; color: var(--quiet); font: 8.5px var(--font-mono); }
+  .spawned-ref { display: block; margin-top: 5px; color: var(--info); font: 8px var(--font-mono); }
   .card-topline { display: flex; align-items: center; gap: 7px; color: var(--quiet); font: 9px var(--font-mono); text-transform: uppercase; letter-spacing: .07em; }
   .card-topline time { color: var(--foreground); font-size: 10px; }
   .provider { margin-left: auto; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -156,8 +169,8 @@
     .brand-row { margin-bottom: 12px; }
     .brand { min-width: 0; }
     .filters { grid-template-columns: 1fr; }
-    .timeline-scroll { scroll-padding-left: 144px; }
-    .repo-label, .axis-spacer { flex-basis: 128px; }
+    .row-scroll { scroll-padding-left: 10px; }
+    .repo-label { flex-basis: 128px; }
     .repo-label { padding: 14px 10px; }
     .repo-label h3 { font-size: 12px; }
     .footer { display: block; line-height: 1.6; }
@@ -208,9 +221,9 @@
   <section class="timeline glass" aria-labelledby="timeline-title">
     <div class="timeline-head">
       <h2 id="timeline-title">Activity timeline</h2><p>Oldest → latest · click a prompt for evidence</p>
-      <div class="scroll-actions"><button class="icon-button" id="earlier" aria-label="Scroll earlier">←</button><button class="icon-button" id="later" aria-label="Scroll later">→</button></div>
+      <div class="scroll-actions"><button class="icon-button lock-button" id="lockRows" aria-pressed="true" title="Re-locking aligns every row to the active row">🔗 Rows locked</button><button class="icon-button" id="earlier" aria-label="Scroll earlier">←</button><button class="icon-button" id="later" aria-label="Scroll later">→</button></div>
     </div>
-    <div class="timeline-scroll" id="timelineScroll" tabindex="0" aria-label="Horizontally scrollable repository activity">
+    <div class="timeline-scroll" id="timelineScroll" aria-label="Repository activity timelines">
       <div class="timeline-content" id="timelineContent"></div>
     </div>
   </section>
@@ -219,6 +232,7 @@
 
 <dialog id="detailDialog"><div class="detail">
   <div class="detail-head"><div><div class="detail-eyebrow" id="detailEyebrow"></div><h2 id="detailTitle"></h2></div><button class="icon-button" id="closeDetail" aria-label="Close details">×</button></div>
+  <h3>Thread identity</h3><p id="detailIdentity"></p>
   <h3>Prompt</h3><p id="detailPrompt"></p>
   <h3>Outcome / latest reported result</h3><p id="detailOutcome"></p>
   <div class="detail-links" id="detailLinks"></div>
@@ -242,8 +256,20 @@ const activities = [
   {id:'a12',repo:'Focus-Metrics',full:'Example/Focus-Metrics',at:'2026-12-02T17:07:37.898Z',thread:'Measure sync efficiency',provider:'Antigravity',prompt:'Publish the sync measurements and clarify whether the PR had independent review.',outcome:'Issue #73 updated with the measurements and the remaining review caveat.',kind:'reported',links:[['Issue #73','https://github.com/example/focus-metrics/issues/73'],['PR #80','https://github.com/example/focus-metrics/pull/80']]},
   {id:'a13',repo:'Focus-Metrics',full:'Example/Focus-Metrics',at:'2026-12-02T16:12:48.216Z',thread:'Measure sync efficiency',provider:'Antigravity',prompt:'Check whether the caching changes reduced remote API calls.',outcome:'Reduction confirmed in the sample evidence; data-integrity checks passed.',kind:'answered',links:[['PR #80','https://github.com/example/focus-metrics/pull/80']]}
 ];
+const ideTitles = {
+  a1:'Liquid Glass prompt timeline',a2:'Cross-repo activity scope',a3:'Daily ledger handoff',a4:'Final verification allowance',
+  a5:'Default title-sync scope',a6:'Host-local authorization rules',a7:'Date-stamp all sessions',a8:'Independent checkout review',
+  a9:'Dual isolated task pipelines',a10:'Human review queue',a11:'Consolidated outer-loop guidance',a12:'Sync review evidence',a13:'API call reduction'
+};
+const spawnedSessions = [
+  {id:'s1',parent:'a9',at:'2026-12-03T01:10:31.258Z',provider:'Claude Code',relationship:'subagent',t3Title:'Stage 1 · Plan PR #153 retry handling',ideTitle:'Plan checkout retry recovery',nativeRef:'claude · plan-153',task:'Produce an isolated implementation plan for the retry-handling PR.',outcome:'Plan completed; independent plan QA queued.',kind:'reported'},
+  {id:'s2',parent:'a9',at:'2026-12-03T01:10:31.787Z',provider:'Claude Code',relationship:'subagent',t3Title:'Stage 1 · Plan PR #317 email adapter',ideTitle:'Plan email-style adapter',nativeRef:'claude · plan-317',task:'Produce an isolated implementation plan for the email-adapter PR.',outcome:'Plan completed; independent plan QA queued.',kind:'reported'},
+  {id:'s3',parent:'a8',at:'2026-12-03T01:13:24.544Z',provider:'Kimi Code',relationship:'subagent',t3Title:'Review PR #370 · retry handling',ideTitle:'Review checkout retry PR',nativeRef:'kimi · review-370',task:'Review the retry-handling PR and report actionable findings.',outcome:'Review running; remediation waits for the report.',kind:'running'},
+  {id:'s4',parent:'a6',at:'2026-12-03T01:36:21.561Z',provider:'Codex',relationship:'subagent',t3Title:'Review durable workflow idea',ideTitle:'/root/idea_review',nativeRef:'codex · idea-177',task:'Review the proposed durable host-local workflow rules.',outcome:'Provider review completed; findings returned to the parent thread.',kind:'reported'}
+];
+const childrenFor = id => spawnedSessions.filter(child=>child.parent===id).sort((a,b)=>new Date(a.at)-new Date(b.at));
 
-const state = {repos:new Set(), date:'today', hours:'8', query:''};
+const state = {repos:new Set(), date:'today', hours:'8', query:'', rowsLocked:true, activeRepo:null, rowOffset:0, rowOffsets:new Map()};
 const $ = id => document.getElementById(id);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const repos = [...new Map(activities.map(a => [a.repo,a.full])).entries()];
@@ -266,37 +292,85 @@ function filtered() {
     if (state.date!=='all' && (at<start || at>=end)) return false;
     if (state.date==='all' && state.hours!=='day' && (at<start || at>=end)) return false;
     if (state.repos.size && !state.repos.has(a.repo)) return false;
-    if (needle && ![a.repo,a.full,a.thread,a.prompt,a.outcome,a.provider,...a.links.flat()].join(' ').toLowerCase().includes(needle)) return false;
+    const childText=childrenFor(a.id).flatMap(c=>[c.t3Title,c.ideTitle,c.nativeRef,c.task,c.outcome,c.provider]);
+    if (needle && ![a.repo,a.full,a.thread,ideTitles[a.id] || '',a.prompt,a.outcome,a.provider,...a.links.flat(),...childText].join(' ').toLowerCase().includes(needle)) return false;
     return true;
   }).sort((a,b)=>new Date(a.at)-new Date(b.at));
 }
 const kindLabel = {reported:'Reported outcome',pending:'Pending / next step',running:'In progress',answered:'Answered with evidence'};
 function initials(name) { return name.split(/[-_ ]/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase(); }
+function spawnedCard(child) {
+  return `<button class="spawned-card" data-id="${child.id}" aria-label="Open spawned session: ${esc(child.t3Title)}">
+    <div class="spawned-meta"><span>↳ ${esc(child.relationship)}</span><time datetime="${child.at}">${shortTime(child.at)}</time></div>
+    <strong class="spawned-t3" title="T3 Code title">T3 · ${esc(child.t3Title)}</strong>
+    <span class="spawned-ide" title="IDE / provider-native title">IDE · ${esc(child.ideTitle)}</span>
+    <span class="spawned-ref">${esc(child.nativeRef)}</span>
+  </button>`;
+}
 function card(a) {
   const links=a.links.map(([label])=>`<span class="evidence-chip">${esc(label)}</span>`).join('');
-  return `<button class="prompt-card" data-id="${a.id}" aria-label="Open prompt details: ${esc(a.prompt)}">
+  const children=childrenFor(a.id).map(spawnedCard).join('');
+  return `<div class="prompt-stack"><button class="prompt-card" data-id="${a.id}" aria-label="Open prompt details: ${esc(a.prompt)}">
     <div class="card-topline"><time datetime="${a.at}">${shortTime(a.at)}</time><span>Prompt</span><span class="provider">${esc(a.provider)}</span></div>
-    <div class="thread-title">${esc(a.thread)}</div><p class="prompt-title">${esc(a.prompt)}</p>
+    <div class="thread-title" title="T3 Code title">T3 · ${esc(a.thread)}</div>
+    <div class="ide-title" title="IDE / provider-native title">IDE · ${esc(ideTitles[a.id] || `${a.provider} · title unavailable`)}</div>
+    <p class="prompt-title">${esc(a.prompt)}</p>
     <div class="evidence">${links}</div>
     <div class="outcome"><div class="outcome-label ${a.kind}">● ${kindLabel[a.kind]}</div><p class="outcome-text">${esc(a.outcome)}</p></div>
-  </button>`;
+  </button>${children}</div>`;
 }
 function render() {
   const visible=filtered(), grouped=new Map();
   visible.forEach(a=>{ if(!grouped.has(a.repo)) grouped.set(a.repo,[]); grouped.get(a.repo).push(a); });
-  $('summary').textContent=`${visible.length} prompt${visible.length===1?'':'s'} · ${grouped.size} repo${grouped.size===1?'':'s'} · ${visible.filter(a=>a.links.length).length} evidence-linked`;
+  const spawnedCount=visible.reduce((count,a)=>count+childrenFor(a.id).length,0);
+  $('summary').textContent=`${visible.length} prompt${visible.length===1?'':'s'} · ${spawnedCount} spawned · ${grouped.size} repo${grouped.size===1?'':'s'} · ${visible.filter(a=>a.links.length).length} evidence-linked`;
   if (!visible.length) {
     $('timelineContent').innerHTML='<div class="empty"><strong>No prompts in this view</strong>Try another time range, repository, or search.</div>';
     return;
   }
-  const maxCards=Math.max(...[...grouped.values()].map(items=>items.length));
-  const axis=Array.from({length:maxCards},(_,i)=>`<span>${i===maxCards-1?'Latest →':i===0?'Earlier':''}</span>`).join('');
   const rows=[...grouped.entries()].map(([repo,items])=>{
     const full=items[0].full;
-    return `<div class="repo-row"><div class="repo-label"><div class="repo-mark">${esc(initials(repo))}</div><h3>${esc(repo)}</h3><p>${esc(full)}</p><span class="repo-count">${items.length} prompt${items.length===1?'':'s'}</span></div><div class="track">${items.map(card).join('')}</div></div>`;
+    return `<div class="repo-row"><div class="repo-label"><div class="repo-mark">${esc(initials(repo))}</div><h3>${esc(repo)}</h3><p>${esc(full)}</p><span class="repo-count">${items.length} prompt${items.length===1?'':'s'}</span></div><div class="row-scroll" data-repo="${esc(repo)}" tabindex="0" aria-label="${esc(repo)} activity; horizontal scrolling"><div class="track">${items.map(card).join('')}</div></div></div>`;
   }).join('');
-  $('timelineContent').innerHTML=`<div class="axis"><div class="axis-spacer"></div><div class="axis-track">${axis}</div></div>${rows}`;
-  document.querySelectorAll('.prompt-card').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.id)));
+  $('timelineContent').innerHTML=rows;
+  installRowScrolling();
+  document.querySelectorAll('.prompt-card, .spawned-card').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.id)));
+}
+function rowScrollers() { return [...document.querySelectorAll('.row-scroll')]; }
+function activeRow(rows=rowScrollers()) { return rows.find(row=>row.dataset.repo===state.activeRepo) || rows[0] || null; }
+function alignRows(source) {
+  state.rowOffset=source.scrollLeft;
+  rowScrollers().forEach(row=>{ if(row!==source && row.scrollLeft!==source.scrollLeft) row.scrollLeft=source.scrollLeft; });
+}
+function updateLockButton() {
+  $('lockRows').setAttribute('aria-pressed',String(state.rowsLocked));
+  $('lockRows').textContent=state.rowsLocked?'🔗 Rows locked':'↔ Rows independent';
+  $('lockRows').title=state.rowsLocked?'Unlock to scroll each repository independently':'Re-lock and align every row to the active row';
+}
+function installRowScrolling() {
+  const rows=rowScrollers();
+  if(!state.activeRepo && rows[0]) state.activeRepo=rows[0].dataset.repo;
+  rows.forEach(row=>{
+    const repo=row.dataset.repo;
+    row.scrollLeft=state.rowsLocked?state.rowOffset:(state.rowOffsets.get(repo) || 0);
+    const activate=()=>{state.activeRepo=repo;};
+    row.addEventListener('pointerdown',activate);
+    row.addEventListener('focus',activate);
+    row.addEventListener('scroll',()=>{
+      activate();
+      state.rowOffsets.set(repo,row.scrollLeft);
+      if(state.rowsLocked) alignRows(row);
+    });
+    row.addEventListener('keydown',event=>{
+      if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
+      event.preventDefault();
+      row.scrollBy({left:event.key==='ArrowLeft'?-260:260,behavior:'smooth'});
+    });
+  });
+}
+function scrollRows(delta) {
+  const rows=rowScrollers(), active=activeRow(rows);
+  (state.rowsLocked?rows:active?[active]:[]).forEach(row=>row.scrollBy({left:delta,behavior:'smooth'}));
 }
 function renderRepoMenu() {
   $('repoMenu').innerHTML=`<button class="repo-all" id="selectAll">All repositories</button>${repos.map(([name,full])=>`<label class="repo-option"><input type="checkbox" value="${esc(name)}" ${state.repos.has(name)?'checked':''}><span>${esc(name)}<br><small>${esc(full)}</small></span></label>`).join('')}`;
@@ -308,9 +382,15 @@ function updateRepoButton() {
   $('repoButton').setAttribute('aria-expanded',String(!$('repoMenu').hidden));
 }
 function openDetail(id) {
-  const a=activities.find(item=>item.id===id); if(!a)return;
-  $('detailEyebrow').textContent=`${a.repo} · ${shortTime(a.at)} · ${a.provider}`;
-  $('detailTitle').textContent=a.thread; $('detailPrompt').textContent=a.prompt; $('detailOutcome').textContent=a.outcome;
+  const child=spawnedSessions.find(item=>item.id===id);
+  const parent=child ? activities.find(item=>item.id===child.parent) : activities.find(item=>item.id===id);
+  if(!parent)return;
+  const a=child ? {...child,repo:parent.repo,full:parent.full,thread:child.t3Title,prompt:child.task,links:parent.links} : parent;
+  const ideTitle=child?.ideTitle || ideTitles[a.id] || `${a.provider} · title unavailable`;
+  $('detailEyebrow').textContent=`${a.repo} · ${child ? `${child.relationship} · ` : ''}${shortTime(a.at)} · ${a.provider}`;
+  $('detailTitle').textContent=a.thread;
+  $('detailIdentity').textContent=`T3 Code title: ${a.thread}\nIDE / native title: ${ideTitle}\nNative reference: ${a.nativeRef || 'not supplied'}`;
+  $('detailPrompt').textContent=a.prompt; $('detailOutcome').textContent=a.outcome;
   $('detailLinks').replaceChildren();
   a.links.forEach(([label,url])=>{const link=document.createElement('a');link.textContent=label;link.href=url;link.target='_blank';link.rel='noreferrer';$('detailLinks').append(link);});
   $('detailDialog').showModal();
@@ -319,13 +399,17 @@ $('repoButton').addEventListener('click',()=>{const opening=$('repoMenu').hidden
 $('dateFilter').addEventListener('change',e=>{state.date=e.target.value;render();});
 $('timeFilter').addEventListener('change',e=>{state.hours=e.target.value;render();});
 $('search').addEventListener('input',e=>{state.query=e.target.value;render();});
-$('earlier').addEventListener('click',()=>$('timelineScroll').scrollBy({left:-520,behavior:'smooth'}));
-$('later').addEventListener('click',()=>$('timelineScroll').scrollBy({left:520,behavior:'smooth'}));
-$('timelineScroll').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$('timelineScroll').scrollBy({left:e.key==='ArrowLeft'?-260:260,behavior:'smooth'});}});
+$('lockRows').addEventListener('click',()=>{
+  state.rowsLocked=!state.rowsLocked;
+  if(state.rowsLocked){const active=activeRow();if(active)alignRows(active);}
+  updateLockButton();
+});
+$('earlier').addEventListener('click',()=>scrollRows(-520));
+$('later').addEventListener('click',()=>scrollRows(520));
 $('closeDetail').addEventListener('click',()=>$('detailDialog').close());
 $('detailDialog').addEventListener('click',e=>{if(e.target===$('detailDialog'))$('detailDialog').close();});
 document.addEventListener('click',e=>{if(!e.target.closest('.field')){$('repoMenu').hidden=true;updateRepoButton();}});
-renderRepoMenu(); updateRepoButton(); render();
+renderRepoMenu(); updateRepoButton(); updateLockButton(); render();
 </script>
 </body>
 </html>
