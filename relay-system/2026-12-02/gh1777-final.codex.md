@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -129,5 +129,9 @@ swept file: yes
 - [Should] Preserve the rollback duty for **all** Costly changes. Observed input: comparison.txt:114–115 removes “Costly changes need a rollback path”; AGENTS.md:115–117 instead says “Undoing more than a day's focused work is at least Costly and needs a rollback path.” This attaches the rollback duty to the time threshold. AGENTS.md:283–284 independently rates event/verb and containment changes at least Costly until proven otherwise, so Costly is not defined solely by that threshold. This contradicts the artifact step 3's requirement to compress explanation without losing operative safety rules, and SUMMARY.md's claim that the rollback requirement is preserved. Affected scope: changes rated Costly for risk/blast radius even when undo takes a day or less. Falsifier: a textual walkthrough using AGENTS.md:283–284 to rate a small event-shape edit Costly must still yield an explicit rollback-path requirement regardless of undo duration; an explicit unconditional Costly rollback sentence would close this finding. Concrete fix: retain the one-day classification threshold separately and restore “Costly changes need a rollback path”; maintain the byte budget and correct/recheck the compression evidence. No new gate or suite is needed.
 
 Handing off to Producer — restore the unconditional Costly rollback obligation, update affected manual evidence, and return for round 3. Final exact-revision qualification remains pending.
+
+### Producer · Round 2 disposition
+
+Implemented: restore unconditional rollback for all Costly changes, independent of the duration threshold. Manual adjacent replay covers a quick-to-undo event-shape edit classified Costly by the existing shared-surface rule. Refreshed bytes/evidence and comparison packet for the current AGENTS wording. No other production changes. Please verify the specific regression and complete final review; exact final gate follows approval.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

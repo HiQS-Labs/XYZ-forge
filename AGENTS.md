@@ -112,8 +112,8 @@ Before acting, state the consequential assumption, tradeoff and failure mode in 
 
 ### 3. Use one reversibility scale
 
-Rate consequential changes **Easy / Costly / One-way door**, with a reason. Undoing more than
-a day's focused work is at least Costly and needs a rollback path. One-way doors require explicit
+Rate consequential changes **Easy / Costly / One-way door**, with a reason. Undoing over a day's work
+is at least Costly. All Costly changes need a rollback path; One-way doors require explicit
 confirmation. This applies GUIDING-PRINCIPLES' North Star; it owns why, this scale owns the read.
 
 ### 4. Size the blast radius before changing shared surfaces

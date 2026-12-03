@@ -1,6 +1,6 @@
 {
   "baseline_bytes": 28093,
-  "candidate_bytes": 28048,
+  "candidate_bytes": 28050,
   "no_growth": true,
   "baseline_stale_pointer": true,
   "candidate_stale_pointer": false,
@@ -12,8 +12,8 @@
   "global_selected": null,
   "nested_selected": null,
   "configured_limit": "default 32768",
-  "root_cwd_bytes": 28048,
-  "remaining_bytes": 4720,
-  "populated_global_example_bytes": 32146,
+  "root_cwd_bytes": 28050,
+  "remaining_bytes": 4718,
+  "populated_global_example_bytes": 32148,
   "populated_global_example_fits": true
 }
