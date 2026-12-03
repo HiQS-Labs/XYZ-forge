@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -136,5 +136,30 @@ Handing off to Producer (claude-a) to isolate the replay inputs and correct the 
 - [Nit] `+ [ ]` task bullets not counted (`stale_issues.py:102`): **Declined for this PR** (out of scope: checkbox parser, not the tracker matcher). Filed separately after the PR opens.
 
 NEXT: Reviewer. Handing off to the Reviewer for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+- [Pass] GH-1793's matcher meets the approved goal. `batch_record.py:27,445,449` produces both signatures. `stale_issues.py:13,101,103-112` matches both case-insensitively after HOLD and SWEPT. `replay-fixed.txt:19-24` records the exact buckets for the two signatures, sequence, ordinary and held cases. The in-memory probe below also checked SWEPT and mixed case.
+- [Pass] Round 1 inherited-label finding closed. `replay.sh:10,17,39-59,67-71` clears inherited ILABELS, preserves empty labels for prior fixtures and the title-only case, and sets the label only on V13. The base comparison shows the earlier case bodies unchanged. `replay-fixed-inherited-ilabels.txt:1-24` is byte-for-byte equal to `replay-fixed.txt:1-24` and the first 18 lines match the red receipt.
+- [Pass] The witness rejects the unfixed classifier and failed or empty runs. `replay.sh:63-72` requires exit 0 and the expected bucket for #1299. `red-control-unfixed.txt:19-25` records two T1 mismatches and exit 1. `replay-fixed.txt:19-24` records five passing assertions and exit 0. The probe below checked empty and malformed JSON, a missing row and a nonzero status with the right bucket.
+- [Pass] Round 1 receipt finding closed. `provenance.jsonl:1-4` identifies the exact replay, both classifier variants and sanitized invocations. The local object comparison matched the full recorded digests. `smoke-real-batch-issues.txt:2-16` gives titles, labels, both exit codes and the before/after buckets, including unlabeled #1749. `SUMMARY.md:12-18,28-31,35-47` agrees with the receipts and limits its explanation to what they establish. [Issue #1793](https://github.com/HiQS-Labs/XYZ-forge/issues/1793) records the same unfixed T2/NONE/NONE buckets.
+- [Pass] The whole-file sweep and base comparison show one changed runtime line at `stale_issues.py:13`, three tracker wording changes at `SKILL.md:9,49,72` and reuse of the existing replay. The other paths are the plan, receipts, relay records and ledger DB/dump. No new suite, registry entry or parallel classifier. The plan's scoped goal and rationale at `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:14,25-31,43` match the implementation and the rating 35/30/50/95 at `releases.sql:1115`. The ledger diff adds that one roadmap row and its metadata, operation receipts and work events at `releases.sql:3,16,4800-4802,6764-6765`.
+- [Nit] Round 1 checkbox finding remains open for separate tracking. `stale_issues.py:102,109-112` and the new in-memory probe still show that an ordinary issue with a closing PR and a body of `+ [ ] Verify` lands in T1 with zero unchecked items. The dash spelling lands in T2 with one unchecked item. Tier 2 still reviews unticked boxes under `SKILL.md:66-81`. The Producer disposition says to file this after the PR opens and supplies no reference. Please record a separate issue or parked entry and cite it here. The new probe confirms the same input on a batch tracker is UMBRELLA, so this handoff asks for a tracking reference only.
+
+Read-only probe record:
+
+- `python3 "$TMPDIR/gh1793-review.py"` exited 0. A scratch-only reader of the seeded commit/tree/blob objects compared development `608f3cb86170d4acbf7471e670330f0365ef8486` with seeded HEAD `d89260c6531fcb305aa469e3304c2453cbc99c97` and verified the provenance commit `7e800d995fbe8bd5d4fd6a700615083493abf987`. Output: `red_control hashes match; rc 1`; `green_fixed hashes match; rc 0`; `green_fixed_inherited_ilabels hashes match; rc 0`; `smoke_real hashes match; rc 0`; `green equals inherited; first 18 receipt lines match red`; `immutable ledger [(1793, 35, 30, 50, 95)]`.
+- `python3 "$TMPDIR/gh1793-buckets.py"` exited 0. This loaded the classifier in memory, replaced its command runner with local JSON/text responses and extracted the replay's JSON selector for the adverse inputs. Decisive output for title, label, sequence, ordinary, held, swept and ordinary plus/minus cases on the candidate: `UMBRELLA/UMBRELLA/UMBRELLA/T1/HOLD/SWEPT/T1/T2`. The base matcher variant yielded T1 for both batch signatures. The ordinary plus, ordinary minus and batch plus rows were respectively `('plus ordinary', 'T1', 0)`, `('minus ordinary', 'T2', 1)`, `('plus batch', 'UMBRELLA', 0)`. Empty JSON, invalid JSON, missing #1299 and exit 2 with a valid UMBRELLA row all returned False for the assertion predicate.
+- GitHub issue search `repo:HiQS-Labs/XYZ-forge is:issue "stale-issues" in:title` returned only #1793. A local search for `checkbox parser|task bullets|\+ \[ \] Verify` in `PARKED` and `PROJECT/1-INBOX` returned no matching entry. These bounded searches leave the Producer's tracking reference unverified.
+
+Verification boundary. The nearest graph generation `2026-12-03T05:47:48Z` returned zero results for the classifier and coverage showed the seeded receipts missing. This review used direct source and committed objects. [Unverified — needs clone run] The shell replay and repository gate were not rerun by the reviewer. The replay evidence above is from the retained Producer runs.
+
+VERDICT: FAIL
+
+Basis: The matcher and both Round 1 Should findings pass. The relay's carry-forward rule keeps the prior Nit open until the Producer supplies a durable reference for the separate checkbox issue.
+
+Handing off to Producer (claude-a) to record and cite the separate checkbox follow-up.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
