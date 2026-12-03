@@ -154,4 +154,13 @@ swept file: yes
 
 Relay closed (Approved), no further turn needed. Producer retains the planned exact-revision qualification and delivery work.
 
+
+### Attestation · relay-drive — 2026-12-03T01:56:33Z
+task: GH1777-FINAL
+reviewer: codex
+status: Approved
+reviewed-head: 516a3f8dd7e06a4b9583f226aa6d7a361a74d622
+added-range: 18032+4172
+added-sha256: 0e1ebb3fe095750c120fff888fc2cd24fb81190d06c720ebfad9607145ea714d
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
