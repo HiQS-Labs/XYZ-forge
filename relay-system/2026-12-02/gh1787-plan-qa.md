@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -253,5 +253,44 @@ Round 4 exists by operator authorization (2026-12-03: "Apply the two fixes on #1
 - Not changed: scope (one file; no new row, verdict word, script, test or pin), the three checks, the witnesses table, and the rating.
 
 Please re-review for Round 4. Handing off to Reviewer (codex).
+
+### Reviewer · Round 4
+
+swept file: yes
+
+**What this proposes**
+
+Extend the PR review's Evidence claim to identify the revision a receipt is cited to support, then check its ancestry, tracked inputs and provenance. Keep the existing verdict vocabulary and show the receipt SHA, target SHA and decisive changed path when evidence is stale.
+
+**How the existing system works, per this document**
+
+The current Evidence row tells reviewers to rerun the named suite or read the actual check run. The plan identifies a gap in how that row checks a receipt's revision and label. The relay's candidate check supplies the existing ancestry and tree-comparison pattern.
+
+**What it's not**
+
+This is a one-skill change with recorded manual checks. Merge eligibility and relay execution remain under their existing controls.
+
+- [Pass] Round 3 B1 is resolved. Plan :125–139 and Acceptance (e) at :177 make a named actor with unknown execution mode **Unverifiable** and a driven label contradicted by explicit evidence of a manual turn **Invalid**. The #1588 smoke names the Reviewer and links a Reviewer driver log in `TESTS-RESULTS/2026-11-23+GH-1587/provenance.jsonl:5`. Its linked transcript at :74,195 names `claude-a` as Producer without establishing the mode. Claude can be an explicitly chosen driven builder (`AGENTS.md:261–265`). Reviewer declarations and driver results remain separate (`utils/py/relay_attest.py:319–327,341–349`). A revision, stage, scope, actor, role and result establish the ordinary provenance fields. Command, flags and execution mode are required when the claim depends on them. The report can expose missing fields as Unknowns, consistent with the automated-gate producer lesson (`LESSONS-LEARNED.md:38–54`).
+
+- [Pass] Round 3 S1 is resolved, including the new target-selection sentence at plan :99–105. “Final QA approved at `6d507781`” is supported by `relay-system/2026-11-23/gh1587-final-qa-v2.md:162–169`. Coverage of `headRefOid` is a separate claim when the PR relies on the receipt for that head. Plan :143–147 and :177 now score that claim, show the two revisions and decisive path in the report example, and apply the blocker to relied-on evidence. Existing `SKILL.md:55–56,116–126` already supports one verdict per claim and early exit for an invalid core premise. The example and early-exit clarification earn their lines.
+
+- [Pass] Plan :107–124 and :176,179–180 preserve ancestry first and a whole-tree endpoint diff with named transcript exclusions. Missing SHAs, unknown objects and non-ancestors are Unverifiable. The narrow default copies `utils/py/relay_attest.py:514–524` and leaves plan, evidence, ledger and other tracked inputs available for evaluation. The additional outside-`relay-system/` paths are literal paths beside that relay and belong in the command when applicable. Read changed inputs regardless of which branch introduced them. The rule explicitly limits the comparison to committed-tree freshness. Checkout state, untracked inputs, flags, dependencies and environment require provenance.
+
+- [Pass] I replayed the historical comparisons via read-only `github_compare_commits(repo_full_name="HiQS-Labs/XYZ-forge", base=<left>, head=<right>)`, under the turn's prohibition on local Git. For plan :51–56 the connector returned success for `6d5077815…ca92a0c02` (merge base `6d5077815`, one path, the Final-QA transcript), `6d5077815…9b7a90b53` (same merge base, 11 paths including `utils/py/marathon_drive.py`), `2ac998d13…9b7a90b53` (merge base `9b7a90b53`, behind 1) and `34d478c84…34d478c84` (identical, zero paths). The all-zero base against `9b7a90b53` returned HTTP 404. The smoke comparison `0e7ad6171…9b7a90b53` returned success with merge base `0e7ad6171` and 17 changed paths. These observations corroborate the tree and ancestry witnesses. The local Git exit codes in the table are Producer evidence.
+
+- [Pass] The unchanged candidate failed a narrow source check at `skills/2-daily/review-pr-xyz/SKILL.md:100–126`. With the turn's scratch environment, `python3 -c 'from pathlib import Path; lines=Path("skills/2-daily/review-pr-xyz/SKILL.md").read_text().splitlines(); assert len(lines) >= 126; s="\n".join(lines[99:126]); n=sum(term in s for term in ("merge-base --is-ancestor", "Invalid — stale")); print(f"freshness criteria present: {n}/2"); raise SystemExit(0 if n == 2 else 1)'` exited 1 and printed `freshness criteria present: 0/2`. The #1588 changed-input comparison makes that omission consequential. Plan :177,189–191 requires the same-input before/after report rows and consumer smokes during implementation. Those are implementation evidence and this turn is Plan QA.
+
+- [Pass] The witness readings stay anchored to the actual scope (plan :164–172). The same connector returned success for #1613 `bff4f1ab4…515c998b9` (12 non-relay paths, named plan +9/−9), #1679 `115952ba7…98ecb746f` (183 non-relay paths, named plan +3/−2, also `utils/py/jog_run.py`), and #1728 `c83a1052d…00a1e1ad3` (sole change to its Final-QA transcript). For #1608 `b139faad5…76c34facb`, the connector capped output at 300 paths. Round 2's endpoint blob checks for `scripts/intake.py` and `scripts/sync.py` substantiate changed code. The 910-path total remains Producer-reported.
+
+- [Pass] Plan :89–152 and :174–191 meet #1787's requested one-file review change using the existing Evidence row, three verdict words, and retained manual verification. The source anchors match in the relay worktree. The nearest graph indexes a different checkout and omits this plan, so I used the worktree source for the full plan and skill sweep. No additional pre-existing skill defect surfaced. `test/gh306-registry-bidirectional.sh:60` lists the old pin as exempt. Runtime and test-surface checks are outside this documentation plan.
+
+- [Pass] Plan :31–39 supports `pri 75 / sev 60 / appeal 50 / effort 90` under `RELEASES-DB-FAQS.md:150–156`. The one-file cost, operator sequencing, moderate consequence and neutral appeal fit those values. The reported windows round to 27% and 30% and show recurrence of post-attestation implementation changes as a proxy. I did not recount the cohorts.
+
+- [Nit] Plan :159 says “The claim is true.” At implementation, describe the receipt as authentic for its original revision, consistent with the separate head-coverage reading at :162 and :177.
+
+VERDICT: PASS
+Basis: Both Round 3 findings are closed. The exact proposed rule correctly distinguishes unknown execution mode from contradictory provenance, and historical approval from head coverage. The historical comparisons and observed source rejection support the implementation's planned red control.
+
+Relay closed (Approved). The Producer can proceed to implementation.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
