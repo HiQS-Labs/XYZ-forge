@@ -184,4 +184,13 @@ swept file: yes
 VERDICT: PASS
 Basis: The scan scope agrees with the retained evidence, all earlier findings are closed within the stated limits, and this appended approval preserves the review prefix. Relay closed (Approved), no further QA turn needed.
 
+
+### Attestation · relay-drive — 2026-12-03T17:42:11Z
+task: RELAY-gh1790-final-qa-r3
+reviewer: codex
+status: Approved
+reviewed-head: 6806fdef83c7ee406a76b46464655e2f6f7d02b7
+added-range: 30320+2677
+added-sha256: 8eb69a7b1db9849785ba37c4a19dccfe0921a166eafe37ddadf3dc1ddce81e7b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
