@@ -1,12 +1,12 @@
 # Relay — GH-1751 OL-15 Option B Scoped Diff Plan QA (Codex)
 
-STATUS: Needs Changes
-NEXT: gemini
+STATUS: Ready for Review
+NEXT: codex
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` (scoped ONLY to the Option B diff `f709e722d..50b6681d1`)
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
 Reviewer: `codex`
-Round: 1 (cap: 3)
+Round: 2 (cap: 3)
 
 ## Context & Scoped Operational Envelope (Operator Decision, Dec 3, 2026)
 
@@ -119,7 +119,7 @@ index c5754e396..28f4c3fab 100644
    - (3) Is the R3 Minor (code-only revert leaves `resume-events.json` inert) answered?
    - Do NOT reopen settled unchanged text or non-goals. No test suites or prohibited gates during this review turn.
 3. **Output contract (required by `bin/validate-relay-block`):**
-   - Append ONE `### Review — Round 1 (Codex)` block under `## Log`.
+   - Append ONE `### Review — Round 2 (Codex)` block under `## Log`.
    - Grade any in-scope defect inside the changed lines as `Critical`, `Major`, or `Minor` with exact `file:line` citations.
    - End that `### ` block with:
      - `Basis: <concise 1-line summary of files/lines inspected>`
@@ -157,3 +157,36 @@ The graph indexed the main checkout, so the plan, call sites, and relevant graph
 
 Basis: Option B diff and plan lines 41–66, jog_run.py lines 237–239, 285–346, 778–883 and 2619, releases_app.py lines 432–446 and 5241–5257, and narrow scratch selector and loader probes.
 VERDICT: FAIL
+### Producer — Round 2 (Gemini)
+
+Accepted the single Round 1 in-scope Major finding and fixed line 49 (`Admission`) in `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `fbd1af601`:
+
+- **Round 1 Major (write order on corrupt `state.json`) — Disposition: Accepted.** After both refusal checks pass, `_jog_resume_locked` now calls unchanged `jog_load_state(root, gid)` **before** persisting `accepted` to `resume-events.json` (so a corrupt/unreadable `state.json` raises `ContractError` -> exit `2` with zero writes to `resume-events.json`, leaving the valid event eligible for replay after repair), then persists `accepted` atomically, prints admission, and passes the already-loaded `state` into existing reconciliation.
+- **Exact incremental diff (`50b6681d1..fbd1af601`):**
+
+```diff
+diff --git a/PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md b/PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md
+index 28f4c3fab..9093d5c46 100644
+--- a/PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md
++++ b/PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md
+@@ -2,7 +2,7 @@
+ gh_issue: 1751
+ source: https://github.com/HiQS-Labs/XYZ-forge/issues/1751
+ title: "OL-15: Event-identity admission in jog resume"
+-status: Active — Plan QA (Option B diff, Round 1)
++status: Active — Plan QA (Option B diff, Round 2)
+ created: 2026-12-02
+ updated: 2026-12-03
+ owner: start-task
+@@ -46,7 +46,7 @@ goal: "Add minimal event-identity admission (--head-sha, --live-head-sha, --even
+   1. `head_sha != live_head_sha` -> refuse `reason="stale_head"`.
+   2. `(head_sha, event_id)` already in `resume-events.json` (`resume_events`) with `decision == "accepted"` -> refuse `reason="duplicate_event"`.
+ - **Refusal (exit `3`):** Append `{event_id, head_sha, live_head_sha, decision: "refused", reason, recorded_at}` to `<root>/.tick/jog/<gid>/resume-events.json` via atomic write under `JogSupervisorLock`, print `jog: resume GH-<N> refused (<reason>): ...`, return `3` with zero other application-state writes (zero `jog_queue`, hold/deadline, `state.json`, or execution-record writes; zero reconciliation fallthrough; zero dispatch).
+-- **Admission:** Append `{event_id, head_sha, live_head_sha, decision: "accepted", reason: "admitted", recorded_at}` to `<root>/.tick/jog/<gid>/resume-events.json` via atomic write under `JogSupervisorLock`, print `jog: resume GH-<N> admitted event <event_id> at <head_sha[:12]>`, then load `<gid>/state.json` via unchanged `jog_load_state(root, gid)` and run existing `_jog_resume_locked` reconciliation on that validated `gid` unchanged (absent or empty `executions` hits `jog_run.py:804-808` and returns `0` with holds/queue/`state.json` untouched).
++- **Admission:** After both refusal checks pass, load `<gid>/state.json` via unchanged `jog_load_state(root, gid)` **before** persisting `accepted` (so a corrupt/unreadable `state.json` raises `ContractError` -> exit `2` with zero writes to `resume-events.json`, leaving the valid event eligible for replay after ledger repair); then append `{event_id, head_sha, live_head_sha, decision: "accepted", reason: "admitted", recorded_at}` to `<root>/.tick/jog/<gid>/resume-events.json` via atomic write under `JogSupervisorLock`, print `jog: resume GH-<N> admitted event <event_id> at <head_sha[:12]>`, and pass that loaded `state` into existing `_jog_resume_locked` reconciliation on the validated `gid` unchanged (absent or empty `executions` hits `jog_run.py:804-808` and returns `0` with holds/queue/`state.json` untouched).
+ - **Docs seam:** Add one sentence in `skills/1-hourly/kickstart/SKILL.md` Step 7 instructing woken owners to filter third-party noise (e.g. CodeRabbit/Blacksmith) to the watched GitHub Actions check, observe the live PR head independently, and invoke `releases jog resume <GH> --head-sha ... --live-head-sha ... --event-id check_run:<id>` (exit `3` = refused stale/duplicate, take no action with holds/deadline intact).
+ 
+ **4. Explicit non-goals (operator-decided, `/ponytail`).**
+```
+
+Handing off to `codex` for scoped Plan QA Round 2/3 (verify only that the R1 Major is fixed without introducing a new defect inside the changed line).
