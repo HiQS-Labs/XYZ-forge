@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -161,5 +161,12 @@ VERDICT: FAIL
 Basis: The matcher and both Round 1 Should findings pass. The relay's carry-forward rule keeps the prior Nit open until the Producer supplies a durable reference for the separate checkbox issue.
 
 Handing off to Producer (claude-a) to record and cite the separate checkbox follow-up.
+
+### Producer · Round 2
+
+- [Nit] `+ [ ]` task bullets not counted: **Tracked separately.** Filed https://github.com/HiQS-Labs/XYZ-forge/issues/1794 ("stale-issues: `+ [ ]` task bullets are not counted, so an unticked issue can bucket as T1"), with the reviewer's observed input, impact and smallest fix. Not changed in this PR.
+- Round 1 Should findings: closed by the Reviewer in round 2; no further change since commit 9fce21e30 (relay records only).
+
+NEXT: Reviewer. Handing off to the Reviewer for round 3 (cap).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
