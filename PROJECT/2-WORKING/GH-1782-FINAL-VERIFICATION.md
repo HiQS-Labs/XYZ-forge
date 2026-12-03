@@ -16,7 +16,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Approved; protocol consumers updated | Final Codex QA over committed candidate and evidence |
+| Plan and final Codex QA Approved; focused checks pass | Exact-head gate and PR publication |
 
 ## Quad Concepts
 
@@ -119,3 +119,11 @@ No runtime policy change: existing review-once handles one dispatch; scope remai
 Verification: `TESTS-RESULTS/2026-12-02+GH-1782/MANUAL.md` retains scaffold red/green,
 main/adjacent host walkthroughs and existing suite results (17 + 3 passing). No live fourth-review
 behavior or intervention reduction claimed. Final full gate remains outstanding.
+
+Final QA: round 1 requested F1 (completed nonapproval vs dispatch failure); implemented and
+round 2 Approved, `relay-system/2026-12-02/gh1782-final.codex.md`. Source approval at 9818e70a10df;
+following commits retain review/evidence only. No new source changes after approval.
+
+Lessons writer decision: NO_ENTRY. Protocol/template delivery: no observed effect on intervention
+rate; exit-classification repair: helped the documented third-review walkthrough. This is insufficient
+real workflow evidence for a reusable effectiveness lesson. Exact-head qualification pending.
