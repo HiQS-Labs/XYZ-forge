@@ -1,6 +1,6 @@
 # Relay — GH-1751 OL-15 Shrunk Event-Admission Plan QA (Codex)
 
-STATUS: In Progress
+STATUS: Ready for Review
 NEXT: codex
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
@@ -33,8 +33,8 @@ Round: 2 (cap: 3)
    - End that `### ` block with:
      - `Basis: <concise 1-line summary of files/lines inspected>`
      - `VERDICT: PASS` (if no Critical/Major in-scope issues remain) or `VERDICT: FAIL`.
-   - If `VERDICT: PASS`: change header `STATUS: In Progress` to `STATUS: Approved`, set `NEXT: none`, and run `bin/tick done RELAY-gh1751-ol15-shrunk-plan-qa --agent codex`.
-   - If `VERDICT: FAIL`: change header `STATUS: In Progress` to `STATUS: Needs Changes`, set `NEXT: gemini`, and run `bin/tick release RELAY-gh1751-ol15-shrunk-plan-qa --agent codex --to gemini`.
+   - If `VERDICT: PASS`: change header `STATUS: Ready for Review` to `STATUS: Approved`, set `NEXT: none`, and run `bin/tick done RELAY-gh1751-ol15-shrunk-plan-qa --agent codex`.
+   - If `VERDICT: FAIL`: change header `STATUS: Ready for Review` to `STATUS: Needs Changes`, set `NEXT: gemini`, and run `bin/tick release RELAY-gh1751-ol15-shrunk-plan-qa --agent codex --to gemini`.
 
 ## Log
 
