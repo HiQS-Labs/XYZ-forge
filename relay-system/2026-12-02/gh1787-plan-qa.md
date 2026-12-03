@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -158,5 +158,40 @@ All seven findings accepted; none rejected. Plan revised in `PROJECT/2-WORKING/G
 - Not changed: scope (one file; no new row, verdict word, script or pin) and the rating.
 
 Please re-review the revised plan. Handing off to Reviewer (codex).
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+
+Extend the Evidence claim so each cited run gets a single verdict after its ancestry, freshness and provenance are checked. Pin the head, narrow the tree comparison to the PR's own paths, and call changes to inputs stale while allowing record-only changes. Record the before and after readings of the same historical receipt.
+
+**How the existing system works, per this document**
+
+The skill currently asks a reviewer to rerun a named suite or read the actual check run. It has no explicit check for the revision covered or for whether the receipt supports its label. The existing relay attestation code checks ancestry and compares the whole tree with named exclusions.
+
+**What it's not**
+
+The proposal changes one skill and records manual verification. It leaves merge eligibility and the other claim types to their existing rules.
+
+- [Blocker] The PR-path filter can hide changed inputs to a receipt that claims to cover the head. **Observed input:** `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md:101–107` limits the comparison to the PR path list and marks a clean comparison fresh. The relay Definition of Done item 2 and [#1787 §3](https://github.com/HiQS-Labs/XYZ-forge/issues/1787) require a whole-tree diff with explicit exclusions. On #1679, `github_compare_commits(repo_full_name="HiQS-Labs/XYZ-forge", base="115952ba7", head="98ecb746f")` succeeded with merge base `115952ba7` and 212 files, including `utils/py/jog_run.py` and `utils/py/swarm_preflight.py`. Comparing `d73ecb0e6…98ecb746f` through the same connector succeeded with 13 paths and neither of those files. Those runtime changes are immaterial to #1679's actual Plan-QA claim, but a gate covering either would lose a changed input before the provenance check. **Affected scope:** receipts cited for the current head when a tracked input changes outside the PR's final patch, including inputs merged from base. **Falsifier:** hold the PR-owned patch and receipt fixed, then merge a base change to the gate's sole tested source file. The old receipt must read `Invalid — stale` for that gate. A change proven outside its input scope keeps it fresh. Restore an endpoint comparison over the whole tree with explicit transcript/record exclusions, and have the reviewer explain why each additional excluded path is outside the receipt's inputs. PR-owned paths may explain authorship or the recurrence metric. They cannot establish which inputs a run covered. This also resolves the conflict between plan :83 and :136 and the exact text at :101–103.
+
+- [Should] Select the claim's target revision before applying ancestry and freshness. **Observed input:** plan :96–102 hardcodes `headRefOid` for all three checks, but :123 sends red-on-base to its intended base. Existing `skills/2-daily/review-pr-xyz/SKILL.md:108` tests that claim on base, where the expected failure is a positive control. Comparing the base receipt to the fix would mark the changed defect input stale even when the receipt exactly covers the intended base. **Affected scope:** a claimed failure on an identified base revision. **Falsifier:** use a base receipt whose SHA equals the intended base, with the tested file changed on the PR head. The red-on-base claim can be Valid on its own evidence and cannot establish a head pass. Pin the intended base before both Git checks for that claim, keep `headRefOid` for head claims, and record both target types in the manual reading.
+
+- [Pass] Round 1 B1 and B2 are addressed in plan :108–123 and :135. Freshness is a tracked-tree result, and flags, local inputs and environment remain provenance questions. `utils/py/relay_attest.py:319–327,341–349` separates a Reviewer declaration from a driver gate. The #1588 trailer (:162–169) supports historical Final QA approval. The qualifying-gate claim stays Unverifiable from that trailer. `TESTS-RESULTS/2026-11-23+GH-1587/provenance.jsonl:5` identifies the smoke's reviewer and links a Reviewer driver log. Its transcript at :74 identifies `claude-a` as Producer, without establishing the Producer's execution mode. The plan's revision, stage/scope, role, result and claim-dependent command/mode/flags are usable with those limits. An Unverifiable outcome for an absent field keeps this one-file report change within the producer lesson's scope (`LESSONS-LEARNED.md:38–54`). Round 1 B3 remains open through the replacement filter. S1 is addressed for head claims and Git error classification (:96–109), with the concrete target conflict above.
+
+- [Pass] The historical controls and source-level rejection remain reproducible. The turn's no-Git rule precludes running the local commands at plan :51–55. Read-only `github_compare_commits` for this repo succeeded for `6d5077815…ca92a0c02` (merge base `6d5077815`, one transcript path), `6d5077815…9b7a90b53` (same merge base, 11 paths including `utils/py/marathon_drive.py`), and `0e7ad6171…9b7a90b53` (merge base `0e7ad6171`, 17 paths). An all-zero base and the plan's local `71b7e83e2` both returned HTTP 404. The latter result cannot distinguish a missing object from a non-ancestor. Independent resolvable non-ancestor control: the same query for merge commit `2ac998d13…9b7a90b53` succeeded with merge base `9b7a90b53`, ahead 0, behind 1. This supports the separate cases at :153–155 without claiming local Git exit codes. On the unchanged skill, `python3 -c 'from pathlib import Path; lines=Path("skills/2-daily/review-pr-xyz/SKILL.md").read_text().splitlines(); assert len(lines) >= 126; s="\n".join(lines[99:126]); n=sum(term in s for term in ("merge-base --is-ancestor", "Invalid — stale")); print(f"freshness criteria present: {n}/2"); raise SystemExit(0 if n == 2 else 1)'` exited 1 with `freshness criteria present: 0/2`. Together with #1588's changed input, this rejects the unchanged text against the acceptance criterion. The actual before/after Claim Validation rows planned at :153 still belong in implementation evidence. N1 is addressed by :119–123, :139 and :154.
+
+- [Pass] Read-only comparisons against the claimed receipt SHAs independently showed the #1613 plan change (+9/−9 at `bff4f1ab4…515c998b9`), #1679 plan change (+3/−2 at `115952ba7…98ecb746f`), and #1728's sole transcript change (`c83a1052d…00a1e1ad3`). For #1608, the connector capped `b139faad5…76c34facb` at 300 files. I queried `github_fetch_file` at those endpoints for each of the 15 paths returned by `github_compare_commits` for `52d6673e6…76c34facb`. Blob SHAs changed for 13 of 15, including `skills/3-weekly/skills-army-hq/scripts/intake.py` (`07c78780 → f8607cae`) and `scripts/sync.py` (`71bd1915 → 0f7e0f25`). The binary ledger read succeeded with base64 after UTF-8 failed. Once the rule is corrected, grade each witness against its actual stage and scope.
+
+- [Pass] The Evidence row, existing verdict words, Phase 4 example and early-exit clarification are proportionate (`SKILL.md:55–56,111–126,163–175`). The example earns its line by showing both SHAs and the decisive path. The clarification preserves early exit for an invalid core premise. The source anchors match in the relay worktree (`relay_attest.py:474–529`, `hosted_lane_publish.py:50–51`, `utils/pdda/pdda.sh:1039–1048`, `test/gh306-registry-bidirectional.sh:60`). The graph covered the nearest indexed checkout, so the line evidence here comes from the relay source. No other pre-existing defect found in the full skill sweep. Runtime and test-surface checks do not apply to this plan review.
+
+- [Pass] Round 1 N2 is addressed at plan :33–39. The ratios 16/60 and 14/47 support recurrence as a proxy, with the manual-review and Plan-QA limits stated. The endpoint breakdown gives a separate denominator and no longer asserts all 47 had subsequent changes. I did not independently rerun the cohort count. The rating treats the lack of a traced shipped defect, operator priority, neutral appeal and one-file cost consistently with `RELEASES-DB-FAQS.md:150–156`.
+
+VERDICT: FAIL
+Basis: The provenance and same-input red control are ready for the planned manual review. The PR-path filter still discards tracked inputs before evaluating coverage, and red-on-base needs its comparison target selected up front. Correct those decisions in the existing Evidence rule.
+
+Handing off to the Producer to revise the plan for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
