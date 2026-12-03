@@ -16,7 +16,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Approved; protocol consumers updated | Record controls and smoke, then final Codex QA |
+| Codex plan QA Approved; protocol consumers updated | Final Codex QA over committed candidate and evidence |
 
 ## Quad Concepts
 
@@ -115,3 +115,7 @@ Codex plan relay Approved (driver exit 0), `relay-system/2026-12-02/gh1782-plan.
 No findings; independent paraphrase and source-backed assessment retained.
 Task admitted via owned roadmap row before implementation; manual attempt booked in maintained primary.
 No runtime policy change: existing review-once handles one dispatch; scope remains a host instruction.
+
+Verification: `TESTS-RESULTS/2026-12-02+GH-1782/MANUAL.md` retains scaffold red/green,
+main/adjacent host walkthroughs and existing suite results (17 + 3 passing). No live fourth-review
+behavior or intervention reduction claimed. Final full gate remains outstanding.
