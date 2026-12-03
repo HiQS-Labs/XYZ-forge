@@ -76,8 +76,7 @@ gates, ledger choices and delivery workflow. Apply run-specific policy only when
 - Agent repairs mean agent-assisted, never unattended qualification. Preserve failed attempts
   and candidate/window resets; routine repair cannot redefine acceptance.
 - Live-repo Flywheel runs under #1328 R9/#1768 stop at viable PRs and terminal handoff, without
-  landing, merge sequencing or post-handback refresh. This takes precedence over older Flywheel
-  landing prose pending #1768; controlled landing tests and separate receivers retain their rules.
+  landing, merge sequencing or post-handback refresh. Follow #1768's scope; controlled landing tests and separate receivers retain their own rules.
 
 ## Runtime default
 
