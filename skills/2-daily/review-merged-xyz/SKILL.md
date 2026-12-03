@@ -128,15 +128,26 @@ known, listed under **Unknowns**.
 |---|---|
 | **pre-landing** | `<first landing>^1`: the integration branch just before the range. The **base** for every comparison. |
 | **landed** | each merge commit in the range. |
-| **tested** | the integration-branch commit this review runs against: the last landed commit, unless the branch has moved on, in which case still review the last landed commit and list later commits as **Unknowns**. |
+| **tested** | the integration-branch commit this review runs against: the last landed commit, unless the branch has moved on, in which case still review the last landed commit and list later commits as **Unknowns**. If the batch record or the suite names a different SHA the suite ran at (for example after reconcile-only commits), report that SHA too and say which one the probes used. |
+
+**Per-PR attribution.** Attribute each change to its PR by diffing that PR's merge commit against its
+first parent (`git diff <merge>^1 <merge>`), never from `<pre-landing>..<tested>` alone: that range
+also holds reconcile and bot commits. For the second and later landings in a range, "`<landed>^1..<landed>`"
+is that PR's own merge commit against its own first parent.
 
 Verify `git merge-base --is-ancestor <merge OID> <tested SHA>` for every selected landing and
 `git merge-base --is-ancestor <tested SHA> origin/<integration>` before reviewing.
 
-**Stale-base overlap.** With squash or rebase landings the PR's original fork point is not recoverable
-from history. Check a PR against changes that landed on the base since it branched **only** when the
-PR's base SHA is known from PR metadata (`baseRefOid`) and is an ancestor of the landed commit;
+**Stale-base overlap.** For a true merge commit the fork point is recoverable
+(`git merge-base <merge>^1 <merge>^2`); `baseRefOid` is then just the first parent and proves nothing.
+With a squash or rebase landing the PR's original fork point is not recoverable from history: check
+overlap only when PR metadata supplies a base SHA that is an ancestor of the landed commit, and
 otherwise list the check under **Unknowns**.
+
+**No GitHub target** (an explicit SHA range in a repository with no PR to resolve): skip `gh`, take the
+integration branch from the clone, attribute by merge commit as above, and deliver per Phase 4 as
+`NO GH TARGET — report on-screen only` plus the report file. Claims you cannot read (no PR body, no
+closing issue) are **Unknowns**, not assumed.
 
 **Isolation (required before running anything):** clone the repository fresh into a throwaway
 directory under `$TMPDIR` from the canonical origin and `git checkout --detach <tested SHA>` there.
@@ -183,7 +194,9 @@ Run [`review-code-xyz`](../review-code-xyz/SKILL.md) **Phase 2 — Meticulous Gr
 the disposable clone. A regression is behavior that is correct at the **pre-landing SHA** and wrong at
 the **tested SHA**: reproduce it on both, and mutate to red where a guard is involved (*a check that
 cannot fail is not a check*). A suspect that cannot be reproduced is `[Pass]` only if its negative
-control also ran; otherwise it stays under **Unknowns**.
+control also ran; otherwise it stays under **Unknowns**. Where a landing adds new behavior with no
+base counterpart (a new file or feature), the base side is "absent": use the PR's own commit as its
+baseline, then compare it with the tested SHA.
 
 Mutations are experiments: make them in the disposable clone, record the result, discard them. This
 skill is not a test runner: the batch's suite command and its recorded verdict belong to
@@ -198,8 +211,10 @@ recorded manual check, never a new test file.
 Grade with the [`review-code-xyz`](../review-code-xyz/SKILL.md) **Phase 4** categories
 (`[Blocker]`, `[Should]`, `[Nit]`, `[Pass]`) and report schema, with these changes:
 
-1. **Header.** `**Review Mode:** Post-Merge Regression Review (/recon + /debug-mantra), report-only`,
+1. **Header and verdict line.** `**Review Mode:** Post-Merge Regression Review (/recon + /debug-mantra), report-only`,
    then `**Range:** <range>`, `**PRs:** #…`, and the three pinned SHAs (pre-landing, landed, tested).
+   The verdict is **GO** or **NO-GO** (table below), replacing review-code-xyz's
+   `Approved | Changes Requested | Comment`.
 2. **Suspect Ranking** section directly under the summary table (the Phase 1 table, with each row's
    outcome), and an **Unknowns** section: unreviewed scope, unattributable changes, a stale-base check
    skipped for want of a base SHA.
