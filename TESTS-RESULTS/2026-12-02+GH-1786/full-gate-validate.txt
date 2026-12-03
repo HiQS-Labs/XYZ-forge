@@ -1,0 +1,53 @@
+pre: rev=76ef67f0e834d0a822ffe70109af3249cde08409 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git
+---
+validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
+validate.sh: python3 on PATH failed the toolchain probe; using /Users/noelsaw/.cache/xyz-forge-test-venv/bin/python3 (version 3.12.13) for this run (GH-1627)
+runner-envelope: validate.sh — harness registry at scratch (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T//runner-envelope.bFhmR0/harnesses.db), envelope state captured
+validate.sh: PARALLEL mode 4-wide — auto-detected 10 cores — balanced default cores/2 (floor 2, cap 4; --burst restores full width, GH-35)
+  389 pooled suites + 16 in the sequential driver-lock lane (GH-528)
+  NOT promotion evidence: the qualifying gate is ci-local.sh's sequential run (GH-509).
+[parallel] gh732-l3-gate-summary.sh rc=0
+[parallel] projection-idempotent.sh rc=0
+...
+[parallel] gh-gen4-phase3-fuzz-engine.sh rc=0
+[parallel] relay-self-sufficiency.sh rc=0
+
+===============================
+FAILED in parallel (rc=1): poll-relay.sh — re-running it alone to see if that verdict survives
+===============================
+  ... PASSES when run alone. Counting it as passed (sequential is the source of truth).
+  ... This means a shared resource is contended — see the warning at the end of this run.
+
+===============================================================================
+WARNING (GH-528): 1 suite(s) failed in parallel and passed alone.
+These are CONTENTION, not product failure: each verdict flipped the moment the
+shared resource was free, so the suite is counted as PASSED and named here.
+The contended resource is almost always THIS CLONE's .git/relay-driver.lock
+(GH-42): it is taken by the real relay-drive.sh BEFORE argument parsing, so a
+...
+  + gh273-marathon-root-audit-python-shape.sh
+  + gh197-vendor-tier-split.sh
+  + relay-uncited-findings.sh
+  + wave-reconcile.sh
+  + gh312-vendor-preserves-state.sh
+  + gh132-review-xyz-skill.sh
+  + gh693-lessons-learned-advisory.sh
+  + gh306-registry-bidirectional.sh
+  + gh298-ate-gen4-ci-smoke.sh
+  + gh-gen4-phase2-adaptive-ate.sh
+  + gh496-phase2-reconciliation-views.sh
+  + gh-gen4-phase5-campaign.sh
+  + gh712-jev-triage.sh
+  + gh-gen4-phase4-repro-synth.sh
+  + gh393-deepseek-readiness.sh
+  + gh591-prepush-commit-boundary.sh
+  + gh396-find-harness-roots.sh
+  + gh589-skill-viewer.sh
+  + gh-gen4-phase3-fuzz-engine.sh
+  + relay-self-sufficiency.sh
+  + gh589-consult-no-tick.sh
+  + python:test_python_layer.py
+  + clone-identity-invariant
+  + gamma-poison-staleness-probe
+VALIDATE_EXIT=0
+post: rev=76ef67f0e834d0a822ffe70109af3249cde08409 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git

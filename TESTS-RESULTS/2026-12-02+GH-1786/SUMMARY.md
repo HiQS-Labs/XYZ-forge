@@ -50,7 +50,7 @@ fails the broken variant; an always-NO-GO review fails the control.
   the recital, step 6, step 7, the Done rule, a sentence under the exit-code table, the single-PR bullet, the auto-sweep
   bullet and the caller-owned bullet; the template string changed in both `SKILL.md` and `scripts/batch_record.py`.
   This is a text-presence check, not a route walk. The route walk (which entry point reaches which action) is
-  `reports/entry-point-walk.md`, read from the merge of this branch with PR #1791.
+  `reports/entry-point-walk.md`, read from the merge of this branch with PR #1791 (`reports/merged-with-pr1791-merge-cleanup-SKILL.md`, the merged file; its line numbers are the ones cited).
 - **No copy of review-code-xyz:** 0 occurrences of its lane table, categories, schema or Phase 3 text; `xyz_mini_sync.py`
   does not mention the skill.
 
@@ -58,6 +58,16 @@ fails the broken variant; an always-NO-GO review fails the control.
 
 `test/path-integrity.sh` 3 pass · `test/gh778-review-code-skill.sh` 44 pass · `test/gh798-status-skill.sh` 21 pass ·
 `test/gh436-merge-cleanup.py` 249 OK · `test/gh534_phase_a/b/c_tests.py` 46 / 52 / 111 OK · `test/gh267-express-skill.sh` 130 pass.
+
+## Full gate
+
+`./validate.sh` (parallel, 4-wide) in a disposable full clone at candidate commit `76ef67f0e834d0a822ffe70109af3249cde08409`
+(code and skill text identical to the final PR head; later commits add only evidence and relay-thread files): **exit 0**,
+405 suites, identity bracket (HEAD, `core.bare`, origin) unchanged before and after (`full-gate-validate.txt`). One suite,
+`poll-relay.sh`, failed in parallel under `.git/relay-driver.lock` contention and passed alone (GH-528 contention warning, counted
+as passed by the runner). Not promotion evidence (GH-509). The gate first refused twice for bookkeeping reasons (the rebase moved
+the attempt reservation's start SHA; the gate clone's branch name differed from the reserved branch); both were fixed by
+re-booking `gate_receipt.py attempt-start` and checking out the reserved branch name, with no bypass.
 
 ## Smoke (GH-1088)
 

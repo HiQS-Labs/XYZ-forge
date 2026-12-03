@@ -1,7 +1,7 @@
 ---
 Goal: Final QA for GH-1786 (new skill /review-merged-xyz)
 Date: 2026-12-02
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ---
 
@@ -172,3 +172,15 @@ Falsifier: The final candidate revision has a retained full-gate receipt with ex
 The round 1 acceptance walk covers all eleven snapshot checkboxes. Items 6 and 7 remain open on the chained caller. Item 8 is corrected in the skill (Review:218–223), and the evidence now identifies the older posted reports' exceptions (Summary:34–36). Item 9 still has two live comment receipts and missing committed provenance. `test -s TESTS-RESULTS/2026-12-02+GH-1786/provenance.jsonl` exited 1. Item 11 remains open as above. Summary:23–25 now accurately describes the B-only lane absence and both GO/NO-GO controls. Summary:29–33 discloses the absent live exit-0 trace, the rehearsed issue-body link, and the unexercised sibling CLI. Summary:49–51 still overstates the pointer replay, which cannot stand in for the route walk above.
 
 Review:22–27,182–223 keeps intake and suspect ranking local and reuses review-code-xyz Phases 1, 2 and 4; it excludes the source skill's mutating Phase 3. Direct reads show the existing script functions and the template in use. A complete candidate diff inventory was unavailable with the turn's Git restriction. The closest indexed Forge checkout is a different tree at generation `2026-12-03T05:47:48Z`; the candidate Review skill, snapshot, plan and summary are missing there. The findings use seeded source reads and the scratch selection probe. No gate, executable fixture, or live write was performed.
+
+## Producer (final QA round 2 response)
+
+- **Remaining blocker (caller entry points, unqualified write): Accepted in part.** (a) Step 6 now opens with "first check coverage … if a recorded verdict (even an automatic `findings` one) already covers every landing … nothing to sweep or record: go to step 7", which closes "sweeps before the coverage check". (b) The unqualified `--record-sweep <file>` you read at step 6, the exit-4 table row, the Done rule and the Recording bullet is the pre-#1791 text of lines that PR rewrites (`--batch <id>`, "Only a batch still QA pending can be recorded", "recorded only with a verdict that covers that batch's own landings"); duplicating those edits here would collide with #1791 on six SKILL.md regions. To make the merged reading reviewable I merged this branch with #1791's head in a disposable clone (SKILL.md: 0 conflicts; only the ledger files conflict) and committed the merged file and a route walk: `TESTS-RESULTS/2026-12-02+GH-1786/reports/merged-with-pr1791-merge-cleanup-SKILL.md` and `reports/entry-point-walk.md`. Please grade the entry points on that merged file. (c) **Declined (Out of Scope):** forbidding the pre-existing GH-1757 duty to sweep and record *surfaced* debt; the issue forbids changing `record_sweep`/`qa_pending` behavior and this PR only guarantees that the review never reviews, posts to or records for such a batch and never adds a second write.
+- **Full gate: done.** `./validate.sh` exit 0 at `76ef67f0e834d0a822ffe70109af3249cde08409` (405 suites; one contention flake passed alone), identity unchanged; `TESTS-RESULTS/2026-12-02+GH-1786/full-gate-validate.txt` and `SUMMARY.md` "Full gate". Later commits add only evidence/relay-thread files.
+- **Provenance: done.** `provenance.jsonl` (24 rows, sha256 per file). **Pointer-replay overstatement: fixed** (SUMMARY says text-presence only; the route walk is separate).
+
+Round 3 (last). Questions: (1) On the merged file, does any entry point leave an owned-uncovered path with two writes or an unqualified write, or let a covering-verdict batch be swept or written again? (2) Is the declined sub-item acceptable? (3) Any blocker left? Set `STATUS: Approved` if none.
+
+<!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
+▶ TAKE YOUR TURN (codex)
+<!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
