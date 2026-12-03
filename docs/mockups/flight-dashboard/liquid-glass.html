@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flightdeck — Prompt Timeline</title>
+<style>
+  :root {
+    --glass: color-mix(in srgb, var(--card) 58%, transparent);
+    --glass-strong: color-mix(in srgb, var(--popover) 82%, transparent);
+    --glass-soft: color-mix(in srgb, var(--card) 34%, transparent);
+    --line: color-mix(in srgb, var(--border) 72%, transparent);
+    --quiet: color-mix(in srgb, var(--muted-foreground) 84%, transparent);
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { margin: 0; font-family: var(--font-sans); color: var(--foreground); }
+  button, input, select { font: inherit; }
+  button, select { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, .prompt-card:focus-visible {
+    outline: 2px solid var(--ring); outline-offset: 3px;
+  }
+  .ambient { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .17; }
+  .orb.one { width: 420px; height: 420px; background: var(--chart-1); top: -180px; left: 8%; }
+  .orb.two { width: 360px; height: 360px; background: var(--chart-4); top: 16%; right: -160px; }
+  .orb.three { width: 320px; height: 320px; background: var(--chart-6); bottom: -180px; left: 34%; }
+  .app { position: relative; padding: 0 0 26px; }
+  .glass {
+    background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent), 0 18px 50px color-mix(in srgb, var(--background) 42%, transparent);
+    backdrop-filter: blur(28px) saturate(145%); -webkit-backdrop-filter: blur(28px) saturate(145%);
+  }
+  .topbar { padding: 16px; position: sticky; top: 8px; z-index: 20; }
+  .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .app-icon {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    color: var(--primary-foreground); background: color-mix(in srgb, var(--primary) 78%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 24%, transparent);
+  }
+  .brand { min-width: 190px; }
+  .brand h1 { font-size: 18px; letter-spacing: -.03em; margin: 0; }
+  .brand p { color: var(--quiet); font-size: 12px; margin: 3px 0 0; }
+  .snapshot { margin-left: auto; text-align: right; color: var(--quiet); font-size: 11px; line-height: 1.5; }
+  .snapshot strong { color: var(--foreground); font-weight: 600; }
+  .filters { display: grid; grid-template-columns: minmax(190px, 1.25fr) minmax(130px, .65fr) minmax(150px, .75fr) minmax(210px, 1.5fr); gap: 10px; }
+  .field { position: relative; min-width: 0; }
+  .field > span { display: block; color: var(--quiet); font-size: 10px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 6px 3px; }
+  .control {
+    width: 100%; height: 40px; border: 1px solid var(--line); border-radius: calc(var(--radius) - 4px);
+    background: var(--glass-soft); color: var(--foreground); padding: 0 12px;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 5%, transparent);
+  }
+  select.control { appearance: none; padding-right: 30px; }
+  .select-arrow { position: absolute; right: 11px; bottom: 12px; pointer-events: none; color: var(--quiet); }
+  .search-wrap { position: relative; }
+  .search-wrap .control { padding-left: 34px; }
+  .search-icon { position: absolute; left: 12px; bottom: 12px; color: var(--quiet); }
+  input::placeholder { color: var(--quiet); }
+  .repo-menu {
+    position: absolute; top: calc(100% + 8px); left: 0; min-width: 250px; padding: 8px; z-index: 40;
+    background: var(--glass-strong); border: 1px solid var(--line); border-radius: calc(var(--radius) - 2px);
+    backdrop-filter: blur(32px); box-shadow: 0 20px 50px color-mix(in srgb, var(--background) 65%, transparent);
+  }
+  .repo-menu[hidden] { display: none; }
+  .repo-option { display: flex; align-items: center; gap: 9px; padding: 9px; border-radius: 8px; font-size: 13px; }
+  .repo-option:hover { background: var(--glass-soft); }
+  .repo-option input { accent-color: var(--primary); }
+  .repo-all { width: 100%; text-align: left; border: 0; color: var(--primary); background: transparent; padding: 9px; font-size: 12px; }
+  .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 13px; }
+  .source-pill, .summary-pill {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 25px; padding: 4px 9px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--glass-soft);
+    color: var(--quiet); font-size: 11px;
+  }
+  .source-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .source-dot.stale { background: var(--warning); }
+  .source-dot.unavailable { background: var(--destructive); }
+  .summary-pill { margin-left: auto; color: var(--foreground); }
+  .timeline { margin-top: 12px; overflow: hidden; }
+  .timeline-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  .timeline-head h2 { font-size: 13px; margin: 0; letter-spacing: -.01em; }
+  .timeline-head p { margin: 0; color: var(--quiet); font-size: 11px; }
+  .scroll-actions { margin-left: auto; display: flex; gap: 6px; }
+  .icon-button {
+    width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 9px;
+    background: var(--glass-soft); color: var(--foreground);
+  }
+  .icon-button:hover { background: var(--glass); }
+  .timeline-scroll { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 194px; scrollbar-width: thin; }
+  .timeline-content { min-width: max-content; padding-bottom: 8px; }
+  .axis { display: flex; align-items: center; height: 38px; border-bottom: 1px solid var(--line); }
+  .axis-spacer { flex: 0 0 178px; position: sticky; left: 0; z-index: 6; background: var(--glass-strong); }
+  .axis-track { display: flex; align-items: center; gap: 14px; padding: 0 16px; color: var(--quiet); font: 10px var(--font-mono); }
+  .axis-track span { min-width: 238px; }
+  .axis-track span:last-child { color: var(--primary); }
+  .repo-row { display: flex; min-height: 256px; border-bottom: 1px solid var(--line); }
+  .repo-row:last-child { border-bottom: 0; }
+  .repo-label {
+    flex: 0 0 178px; position: sticky; left: 0; z-index: 5; padding: 18px 14px;
+    background: var(--glass-strong); border-right: 1px solid var(--line);
+    backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+  }
+  .repo-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--glass); border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
+  .repo-label h3 { font-size: 13px; line-height: 1.3; margin: 11px 0 5px; overflow-wrap: anywhere; }
+  .repo-label p { color: var(--quiet); font-size: 10px; line-height: 1.5; margin: 0; }
+  .repo-count { display: inline-block; margin-top: 12px; color: var(--primary); font: 10px var(--font-mono); }
+  .track { display: flex; gap: 14px; padding: 16px; }
+  .prompt-card {
+    position: relative; flex: 0 0 238px; height: 222px; display: flex; flex-direction: column;
+    padding: 13px; border: 1px solid var(--line); border-radius: calc(var(--radius) - 2px);
+    background: var(--glass-soft); color: var(--foreground); text-align: left; scroll-snap-align: start;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent), 0 8px 24px color-mix(in srgb, var(--background) 24%, transparent);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .prompt-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 42%, var(--line)); background: var(--glass); }
+  .card-topline { display: flex; align-items: center; gap: 7px; color: var(--quiet); font: 9px var(--font-mono); text-transform: uppercase; letter-spacing: .07em; }
+  .card-topline time { color: var(--foreground); font-size: 10px; }
+  .provider { margin-left: auto; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thread-title { font-size: 10px; color: var(--primary); margin: 9px 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prompt-title { font-size: 13px; line-height: 1.35; font-weight: 650; letter-spacing: -.01em; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .evidence { display: flex; gap: 5px; flex-wrap: wrap; margin: 9px 0; min-height: 18px; }
+  .evidence-chip { color: var(--info); background: color-mix(in srgb, var(--info) 10%, transparent); border: 1px solid color-mix(in srgb, var(--info) 24%, transparent); border-radius: 5px; padding: 2px 5px; font: 9px var(--font-mono); }
+  .outcome { margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line); }
+  .outcome-label { display: flex; align-items: center; gap: 5px; color: var(--success); font: 9px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .outcome-label.pending, .outcome-label.running { color: var(--warning); }
+  .outcome-label.answered { color: var(--info); }
+  .outcome-text { color: var(--quiet); font-size: 10.5px; line-height: 1.35; margin: 5px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .empty { padding: 56px 20px; text-align: center; color: var(--quiet); }
+  .empty strong { display: block; color: var(--foreground); margin-bottom: 7px; }
+  .footer { display: flex; gap: 10px; color: var(--quiet); font-size: 10px; padding: 12px 4px 0; }
+  .footer span:last-child { margin-left: auto; }
+  dialog {
+    width: min(600px, calc(100% - 32px)); color: var(--foreground); background: var(--glass-strong);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 0;
+    backdrop-filter: blur(36px); box-shadow: 0 30px 90px color-mix(in srgb, var(--background) 80%, transparent);
+  }
+  dialog::backdrop { background: color-mix(in srgb, var(--background) 62%, transparent); backdrop-filter: blur(5px); }
+  .detail { padding: 22px; }
+  .detail-head { display: flex; align-items: flex-start; gap: 12px; }
+  .detail-head h2 { margin: 4px 0 0; font-size: 18px; line-height: 1.3; }
+  .detail-head .icon-button { margin-left: auto; flex: 0 0 auto; }
+  .detail-eyebrow { color: var(--primary); font: 10px var(--font-mono); text-transform: uppercase; }
+  .detail h3 { margin: 22px 0 7px; color: var(--quiet); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  .detail p { font-size: 13px; line-height: 1.6; margin: 0; white-space: pre-wrap; }
+  .detail-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .detail-links a { color: var(--primary); font-size: 12px; text-decoration: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--glass-soft); }
+  @media (max-width: 850px) {
+    .filters { grid-template-columns: 1fr 1fr; }
+    .snapshot { display: none; }
+    .summary-pill { margin-left: 0; }
+  }
+  @media (max-width: 480px) {
+    .topbar { padding: 13px; }
+    .brand-row { margin-bottom: 12px; }
+    .brand { min-width: 0; }
+    .filters { grid-template-columns: 1fr; }
+    .timeline-scroll { scroll-padding-left: 144px; }
+    .repo-label, .axis-spacer { flex-basis: 128px; }
+    .repo-label { padding: 14px 10px; }
+    .repo-label h3 { font-size: 12px; }
+    .footer { display: block; line-height: 1.6; }
+    .footer span:last-child { margin-left: 0; display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) { .prompt-card { transition: none; } }
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div></div>
+<main class="app">
+  <header class="topbar glass">
+    <div class="brand-row">
+      <div class="app-icon" aria-hidden="true">⌁</div>
+      <div class="brand"><h1>Flightdeck</h1><p>What moved, prompt by prompt</p></div>
+      <div class="snapshot"><strong>Wednesday, December 2</strong><br>Synthetic snapshot · 7:36 PM PST</div>
+    </div>
+    <div class="filters">
+      <div class="field">
+        <span id="repos-label">Repositories</span>
+        <button class="control" id="repoButton" aria-labelledby="repos-label repoButton" aria-expanded="false">All repositories</button>
+        <div class="repo-menu" id="repoMenu" hidden></div>
+      </div>
+      <div class="field">
+        <span id="date-label">Date</span>
+        <select class="control" id="dateFilter" aria-labelledby="date-label"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="all">All activity</option></select>
+        <span class="select-arrow">⌄</span>
+      </div>
+      <div class="field">
+        <span id="time-label">Time frame</span>
+        <select class="control" id="timeFilter" aria-labelledby="time-label"><option value="3">Last 3 hours</option><option value="8" selected>Last 8 hours</option><option value="day">Full day</option></select>
+        <span class="select-arrow">⌄</span>
+      </div>
+      <div class="field">
+        <span id="search-label">Keyword search</span>
+        <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="control" id="search" type="search" placeholder="Prompt, outcome, PR, issue…" aria-labelledby="search-label"></div>
+      </div>
+    </div>
+    <div class="meta-row">
+      <span class="source-pill" title="Simulated event-level T3 Code snapshot"><i class="source-dot"></i>T3 Code · simulated</span>
+      <span class="source-pill" title="Synthetic issue and PR evidence links"><i class="source-dot"></i>GitHub evidence · sample</span>
+      <span class="source-pill" title="Demonstrates the stale-source state; no CLIO data is embedded"><i class="source-dot stale"></i>CLIO export · stale sample</span>
+      <span class="source-pill" title="Demonstrates unavailable-source coverage; no GitHub cache is read"><i class="source-dot unavailable"></i>GH cache · unavailable sample</span>
+      <span class="summary-pill" id="summary">0 prompts · 0 repos</span>
+    </div>
+  </header>
+
+  <section class="timeline glass" aria-labelledby="timeline-title">
+    <div class="timeline-head">
+      <h2 id="timeline-title">Activity timeline</h2><p>Oldest → latest · click a prompt for evidence</p>
+      <div class="scroll-actions"><button class="icon-button" id="earlier" aria-label="Scroll earlier">←</button><button class="icon-button" id="later" aria-label="Scroll later">→</button></div>
+    </div>
+    <div class="timeline-scroll" id="timelineScroll" tabindex="0" aria-label="Horizontally scrollable repository activity">
+      <div class="timeline-content" id="timelineContent"></div>
+    </div>
+  </section>
+  <footer class="footer"><span>Synthetic activity · outcomes are reported evidence, not automatic proof of completion.</span><span>Native trackpad swipe · Shift + wheel · arrow keys</span></footer>
+</main>
+
+<dialog id="detailDialog"><div class="detail">
+  <div class="detail-head"><div><div class="detail-eyebrow" id="detailEyebrow"></div><h2 id="detailTitle"></h2></div><button class="icon-button" id="closeDetail" aria-label="Close details">×</button></div>
+  <h3>Prompt</h3><p id="detailPrompt"></p>
+  <h3>Outcome / latest reported result</h3><p id="detailOutcome"></p>
+  <div class="detail-links" id="detailLinks"></div>
+</div></dialog>
+
+<script>
+'use strict';
+const NOW = new Date('2026-12-03T03:36:55.000Z');
+const activities = [
+  {id:'a1',repo:'Atlas-Web',full:'Example/Atlas-Web',at:'2026-12-03T03:35:33.924Z',thread:'Polish the activity timeline',provider:'Kimi Code',prompt:'Use a Liquid Glass timeline with one card per prompt and an outcome footer.',outcome:'In progress — the prompt timeline mockup is being refined.',kind:'running',links:[]},
+  {id:'a2',repo:'Atlas-Web',full:'Example/Atlas-Web',at:'2026-12-03T03:10:24.385Z',thread:'Polish the activity timeline',provider:'Kimi Code',prompt:'Show activity from every repository rather than a single project.',outcome:'Scope clarified as a cross-repository activity view.',kind:'answered',links:[]},
+  {id:'a3',repo:'Orchard-API',full:'Example/Orchard-API',at:'2026-12-03T02:40:34.583Z',thread:'Prepare the daily work ledger',provider:'Antigravity',prompt:'After the final fix lands, file a summary of completed work on today’s ledger.',outcome:'Pending — the ledger update is queued behind the final QA pass.',kind:'pending',links:[['Issue #128','https://github.com/example/orchard-api/issues/128'],['PR #317','https://github.com/example/orchard-api/pull/317']]},
+  {id:'a4',repo:'Atlas-Web',full:'Example/Atlas-Web',at:'2026-12-03T02:24:42.880Z',thread:'Extend review automation',provider:'Codex',prompt:'Allow one final verification-only review after the normal review rounds.',outcome:'PR #184 — final verification allowance implemented; local checks passed, hosted check pending.',kind:'reported',links:[['PR #184','https://github.com/example/atlas-web/pull/184']]},
+  {id:'a5',repo:'Atlas-Web',full:'Example/Atlas-Web',at:'2026-12-03T01:59:44.798Z',thread:'Update all session titles',provider:'Codex',prompt:'Update the title-sync skill through its normal task workflow.',outcome:'Issue #178 — all projects included by default; acceptance checks passed, final QA pending.',kind:'pending',links:[['Issue #178','https://github.com/example/atlas-web/issues/178'],['PR #181','https://github.com/example/atlas-web/pull/181']]},
+  {id:'a6',repo:'Atlas-Web',full:'Example/Atlas-Web',at:'2026-12-03T01:43:04.942Z',thread:'Unify outer-loop rules',provider:'Codex',prompt:'Preserve each host repository’s own authorization and delivery rules.',outcome:'PR #179 — host-local policies retained; independent QA and local checks passed.',kind:'reported',links:[['PR #179','https://github.com/example/atlas-web/pull/179'],['Issue #177','https://github.com/example/atlas-web/issues/177']]},
+  {id:'a7',repo:'Atlas-Web',full:'Example/Atlas-Web',at:'2026-12-03T01:31:25.638Z',thread:'Update all session titles',provider:'Codex',prompt:'Update every session title using its latest actual activity date.',outcome:'17 titles checked; six were already correct and one parent thread was excluded.',kind:'reported',links:[['PR #181','https://github.com/example/atlas-web/pull/181']]},
+  {id:'a8',repo:'Orchard-API',full:'Example/Orchard-API',at:'2026-12-03T01:13:03.033Z',thread:'Merge batch and post-merge QA',provider:'Antigravity',prompt:'Review the checkout retry PR in a sub-session, then address valid findings.',outcome:'Independent review launched; remediation is queued behind its report.',kind:'pending',links:[['PR #370','https://github.com/example/orchard-api/pull/370']]},
+  {id:'a9',repo:'Orchard-API',full:'Example/Orchard-API',at:'2026-12-03T01:08:52.007Z',thread:'Merge batch and post-merge QA',provider:'Antigravity',prompt:'Start two isolated plan-and-build sessions with independent plan and builder QA.',outcome:'Two isolated pipelines launched; both planning stages started in parallel.',kind:'reported',links:[['PR #153','https://github.com/example/orchard-api/pull/153'],['PR #317','https://github.com/example/orchard-api/pull/317']]},
+  {id:'a10',repo:'Orchard-API',full:'Example/Orchard-API',at:'2026-12-03T00:14:30.839Z',thread:'Merge batch and post-merge QA',provider:'Antigravity',prompt:'Request human review where needed and rank tomorrow’s review queue simplest-first.',outcome:'Reviewers requested on five PRs; tomorrow’s ranked queue was recorded.',kind:'reported',links:[['Issue #129','https://github.com/example/orchard-api/issues/129']]},
+  {id:'a11',repo:'Atlas-Web',full:'Example/Atlas-Web',at:'2026-12-02T23:17:12.745Z',thread:'Unify outer-loop rules',provider:'Codex',prompt:'Consolidate all follow-up comments into the issue body and remove contradictions.',outcome:'Issue #138 updated with every follow-up; stable rule identifiers and evidence links retained.',kind:'reported',links:[['Issue #138','https://github.com/example/atlas-web/issues/138']]},
+  {id:'a12',repo:'Focus-Metrics',full:'Example/Focus-Metrics',at:'2026-12-02T17:07:37.898Z',thread:'Measure sync efficiency',provider:'Antigravity',prompt:'Publish the sync measurements and clarify whether the PR had independent review.',outcome:'Issue #73 updated with the measurements and the remaining review caveat.',kind:'reported',links:[['Issue #73','https://github.com/example/focus-metrics/issues/73'],['PR #80','https://github.com/example/focus-metrics/pull/80']]},
+  {id:'a13',repo:'Focus-Metrics',full:'Example/Focus-Metrics',at:'2026-12-02T16:12:48.216Z',thread:'Measure sync efficiency',provider:'Antigravity',prompt:'Check whether the caching changes reduced remote API calls.',outcome:'Reduction confirmed in the sample evidence; data-integrity checks passed.',kind:'answered',links:[['PR #80','https://github.com/example/focus-metrics/pull/80']]}
+];
+
+const state = {repos:new Set(), date:'today', hours:'8', query:''};
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const repos = [...new Map(activities.map(a => [a.repo,a.full])).entries()];
+const timeLabel = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
+const shortTime = value => timeLabel.format(new Date(value));
+function dayStart(date) { const d=new Date(date); d.setHours(0,0,0,0); return d; }
+function addDays(date,count) { const d=new Date(date); d.setDate(d.getDate()+count); return d; }
+function sameDay(a,b) { return dayStart(a).getTime()===dayStart(b).getTime(); }
+function windowBounds() {
+  const selected = state.date==='yesterday' ? addDays(NOW,-1) : NOW;
+  const start = dayStart(selected), end = addDays(start,1);
+  if (state.date==='all' || state.hours==='day') return {start,end};
+  const windowEnd = sameDay(selected,NOW) ? NOW : end;
+  return {start:new Date(windowEnd.getTime()-Number(state.hours)*3600000),end:windowEnd};
+}
+function filtered() {
+  const {start,end}=windowBounds(), needle=state.query.trim().toLowerCase();
+  return activities.filter(a => {
+    const at=new Date(a.at);
+    if (state.date!=='all' && (at<start || at>=end)) return false;
+    if (state.date==='all' && state.hours!=='day' && (at<start || at>=end)) return false;
+    if (state.repos.size && !state.repos.has(a.repo)) return false;
+    if (needle && ![a.repo,a.full,a.thread,a.prompt,a.outcome,a.provider,...a.links.flat()].join(' ').toLowerCase().includes(needle)) return false;
+    return true;
+  }).sort((a,b)=>new Date(a.at)-new Date(b.at));
+}
+const kindLabel = {reported:'Reported outcome',pending:'Pending / next step',running:'In progress',answered:'Answered with evidence'};
+function initials(name) { return name.split(/[-_ ]/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase(); }
+function card(a) {
+  const links=a.links.map(([label])=>`<span class="evidence-chip">${esc(label)}</span>`).join('');
+  return `<button class="prompt-card" data-id="${a.id}" aria-label="Open prompt details: ${esc(a.prompt)}">
+    <div class="card-topline"><time datetime="${a.at}">${shortTime(a.at)}</time><span>Prompt</span><span class="provider">${esc(a.provider)}</span></div>
+    <div class="thread-title">${esc(a.thread)}</div><p class="prompt-title">${esc(a.prompt)}</p>
+    <div class="evidence">${links}</div>
+    <div class="outcome"><div class="outcome-label ${a.kind}">● ${kindLabel[a.kind]}</div><p class="outcome-text">${esc(a.outcome)}</p></div>
+  </button>`;
+}
+function render() {
+  const visible=filtered(), grouped=new Map();
+  visible.forEach(a=>{ if(!grouped.has(a.repo)) grouped.set(a.repo,[]); grouped.get(a.repo).push(a); });
+  $('summary').textContent=`${visible.length} prompt${visible.length===1?'':'s'} · ${grouped.size} repo${grouped.size===1?'':'s'} · ${visible.filter(a=>a.links.length).length} evidence-linked`;
+  if (!visible.length) {
+    $('timelineContent').innerHTML='<div class="empty"><strong>No prompts in this view</strong>Try another time range, repository, or search.</div>';
+    return;
+  }
+  const maxCards=Math.max(...[...grouped.values()].map(items=>items.length));
+  const axis=Array.from({length:maxCards},(_,i)=>`<span>${i===maxCards-1?'Latest →':i===0?'Earlier':''}</span>`).join('');
+  const rows=[...grouped.entries()].map(([repo,items])=>{
+    const full=items[0].full;
+    return `<div class="repo-row"><div class="repo-label"><div class="repo-mark">${esc(initials(repo))}</div><h3>${esc(repo)}</h3><p>${esc(full)}</p><span class="repo-count">${items.length} prompt${items.length===1?'':'s'}</span></div><div class="track">${items.map(card).join('')}</div></div>`;
+  }).join('');
+  $('timelineContent').innerHTML=`<div class="axis"><div class="axis-spacer"></div><div class="axis-track">${axis}</div></div>${rows}`;
+  document.querySelectorAll('.prompt-card').forEach(el=>el.addEventListener('click',()=>openDetail(el.dataset.id)));
+}
+function renderRepoMenu() {
+  $('repoMenu').innerHTML=`<button class="repo-all" id="selectAll">All repositories</button>${repos.map(([name,full])=>`<label class="repo-option"><input type="checkbox" value="${esc(name)}" ${state.repos.has(name)?'checked':''}><span>${esc(name)}<br><small>${esc(full)}</small></span></label>`).join('')}`;
+  $('selectAll').addEventListener('click',()=>{state.repos.clear();renderRepoMenu();updateRepoButton();render();});
+  $('repoMenu').querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{input.checked?state.repos.add(input.value):state.repos.delete(input.value);updateRepoButton();render();}));
+}
+function updateRepoButton() {
+  $('repoButton').textContent=!state.repos.size?'All repositories':state.repos.size===1?[...state.repos][0]:`${state.repos.size} repositories selected`;
+  $('repoButton').setAttribute('aria-expanded',String(!$('repoMenu').hidden));
+}
+function openDetail(id) {
+  const a=activities.find(item=>item.id===id); if(!a)return;
+  $('detailEyebrow').textContent=`${a.repo} · ${shortTime(a.at)} · ${a.provider}`;
+  $('detailTitle').textContent=a.thread; $('detailPrompt').textContent=a.prompt; $('detailOutcome').textContent=a.outcome;
+  $('detailLinks').replaceChildren();
+  a.links.forEach(([label,url])=>{const link=document.createElement('a');link.textContent=label;link.href=url;link.target='_blank';link.rel='noreferrer';$('detailLinks').append(link);});
+  $('detailDialog').showModal();
+}
+$('repoButton').addEventListener('click',()=>{const opening=$('repoMenu').hidden;$('repoMenu').hidden=!opening;$('repoButton').setAttribute('aria-expanded',String(opening));});
+$('dateFilter').addEventListener('change',e=>{state.date=e.target.value;render();});
+$('timeFilter').addEventListener('change',e=>{state.hours=e.target.value;render();});
+$('search').addEventListener('input',e=>{state.query=e.target.value;render();});
+$('earlier').addEventListener('click',()=>$('timelineScroll').scrollBy({left:-520,behavior:'smooth'}));
+$('later').addEventListener('click',()=>$('timelineScroll').scrollBy({left:520,behavior:'smooth'}));
+$('timelineScroll').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$('timelineScroll').scrollBy({left:e.key==='ArrowLeft'?-260:260,behavior:'smooth'});}});
+$('closeDetail').addEventListener('click',()=>$('detailDialog').close());
+$('detailDialog').addEventListener('click',e=>{if(e.target===$('detailDialog'))$('detailDialog').close();});
+document.addEventListener('click',e=>{if(!e.target.closest('.field')){$('repoMenu').hidden=true;updateRepoButton();}});
+renderRepoMenu(); updateRepoButton(); render();
+</script>
+</body>
+</html>
