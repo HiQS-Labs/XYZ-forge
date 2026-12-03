@@ -48,7 +48,7 @@ pointer text and one index row; revert the PR).
   (categories, report schema, delivery). Linked by section, never copied. Phase 3 (edits in place) is never run.
 - Reuse pattern: `review-pr-xyz` (its Phase 0 clone rule, header override, delivery sentence).
 - Inputs already computed by the script and read, not recomputed: batch record `sweep_inputs.range`,
-  `shared_files`, `conflict_sites`; per-PR attempt record `conflict_files` (`attempt_record.py:98`).
+  `shared_files`, `conflict_sites`; per-PR attempt record `conflict_files` (`attempt_record.py:98` initializer, `:166` populated).
 - Verdict recording stays the existing `--record-sweep` (compact file only). The sibling #1780 PR makes it
   require `--batch <id>`; the skill is written to that form.
 
@@ -67,30 +67,77 @@ Checked, and why each cannot carry it:
 Close call, recorded in the issue; operator decided: separate skill. Fallback if reversed:
 `review-pr-xyz --merged` with the same Phase 0 / Phase 1 text.
 
+## Plan QA round 1 dispositions (Codex, `relay-system/2026-12-02/gh1786-plan-qa.md`)
+
+All four findings accepted; the plan below is the revision. Originals keep their severity.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | [Blocker] trigger needs a verified-landing / target-identity predicate; exit 4 and batch membership do not prove the target | Accepted: step 3 defines the predicate; skill Phase 0 refuses on unknown merge OID or a tested SHA that excludes a selected landing |
+| 2 | [Blocker] verdict recording and delivery must be in the ordered steps | Accepted: step 1 records the coverage check, the no-second-write rule, the merged-PR delivery override and the independent marker comparison; #1780 stated as a hard dependency |
+| 3 | [Should] live-run checks must distinguish an unchanged candidate | Accepted: step 6 adds report/link/marker receipts, an unchanged-base replay, A-only / B-only / A+B behavior check and both negative controls |
+| 4 | [Should] more caller text conflicts (Done rule, exit table, exit 0 row, seam table) | Accepted: step 3 adds one-sentence cross-references at those rows, outside the `--record-sweep` spans |
+| - | Citation fixes | `attempt_record.py:166` (populated `conflict_files`), `review-code-xyz` delivery at `:378`, current merge-cleanup anchors adopted |
+
 ## Implementation (ordered, verification inline)
 
 1. `skills/2-daily/review-merged-xyz/SKILL.md`: recital; Phase 0 Intake (batch record or merged PR number /
    SHAs; pins pre-landing, landed and tested SHAs; disposable full clone at the tested SHA; stale-base check
-   only when a base SHA is known, else Unknowns); Phase 1 Suspect ranking (five suspects, in order); Phases 2–3
+   only when a base SHA is known, else Unknowns); Phase 1 Suspect ranking (five suspects, in order); Phases 2-3
    by link to `review-code-xyz` Phase 1 / Phase 2; Phase 4 by link to its Phase 4 with header and delivery
-   overrides; go / no-go wording; "Where the result goes"; operating rules. -> expect no lane table, category
-   list or report schema copy; `grep` for the lane names and `Blocker` definition shows links only.
+   overrides; go / no-go wording; "Where the result goes"; operating rules. Also:
+   - **Target identity (finding 1).** Phase 0 refuses when a selected landing has no recorded merge OID, when
+     the tested SHA does not contain every selected merge OID (`git merge-base --is-ancestor`), or when the PR is
+     not `MERGED`. A batch is reviewed only when named (batch issue number or record id) or when the caller
+     passes this run's landed PRs; a surfaced foreign batch is never reviewed.
+   - **Delivery override (finding 2).** The inherited "post only when the reviewed bytes are the PR head" rule
+     does not apply: the tested SHA differs from the PR head by design. The report posts to the batch issue or
+     the merged PR, and the URL is captured and verified.
+   - **Verdict recording (finding 2).** Only when the batch record shows landings no verdict covers
+     (`verdict.covers` vs `landed_order`); a batch whose auto sweep already recorded any verdict (including
+     `findings`) gets its report and no second write. Compact file, `--batch <id>`, refuse when the batch cannot
+     be named or more than one is pending and none is provably the reviewed one.
+   - **Marker bytes (finding 2).** When the caller fills `## Regression sweep`, compare the script block before
+     and after that edit independently of any script write.
+   -> expect no lane table, category list or report schema copy; `grep` for the lane names and `Blocker`
+   definition shows links only.
 2. `ARCHITECTURE.md` Skills Index row; "which review skill" blurbs in `review-code-xyz`, `review-pr-xyz`,
    `review-xyz`. -> expect `test/gh778-review-code-skill.sh`, `test/gh798-status-skill.sh` pass.
-3. `merge-cleanup/SKILL.md`: recital item 6, drive-loop step 6, a new step 7 (chain on verified landings, exit 0
-   or 4), auto-sweep bullet, caller-owned bullet, issue template; same template string in
-   `scripts/batch_record.py`. Edits kept to the smallest spans so the #1780 PR (which edits the
-   `--record-sweep` wording) merges cleanly. -> expect `test/gh436-merge-cleanup*.sh` and the batch-record suite pass.
+3. `merge-cleanup/SKILL.md` and the template string in `scripts/batch_record.py`, one decision step as the
+   single source and short cross-references elsewhere:
+   - **New drive-loop step 7 (the predicate).** Chain `/review-merged-xyz` only for PRs *this invocation*
+     landed: each reads `MERGED`, has a recorded merge OID, is reconciled under the existing "Evidence before
+     Done" rule, and its OID is contained in the integration tip. Applies after exit 0 and after exit 4. It
+     does **not** fire for a preview or empty queue, a teardown-only run, or an exit 4 that only surfaces a
+     foreign QA-pending batch (report it, do not review or post to it); a verified single landing reviews its
+     merged PR even when the driver also surfaces unrelated debt. Missing or mismatched evidence skips the
+     chain with a stated reason.
+   - Step 6 (exit 4): replace only the clause "run the `/debug-mantra` cross-PR review over the recorded
+     inputs, write the verdict file, and" and leave the `--record-sweep` sentence for #1780.
+   - One-sentence cross-references at: recital item 6, the Done rule, the exit-code table rows 0 and 4 (outside
+     the `--record-sweep` text), the auto-sweep bullet, the caller-owned bullet, the single-PR trigger bullet,
+     the issue template, the caller seam row `batch-regression-sweep`.
+   -> expect the focused merge-cleanup suites (`test/gh436-merge-cleanup.py`, the batch-record suite) pass;
+   a read of the recital, drive loop, exit table and Done rule each as an entry point reaches the same step 7.
 4. `merge-cleanup-deep/SKILL.md` Phase 4: one line under the PR-WORTHY row (lands through `/merge-cleanup`,
    gets the post-merge review there). -> expect `path-integrity.sh` passes.
 5. Verification: existing suites above + `test/path-integrity.sh` + `utils/pdda/pdda.sh run`; full gate in a
    disposable clone (the merge-cleanup `SKILL.md` edit routes there). No new test file.
-6. Live runs, report-only (comment on a batch issue or merged PR at most), provenance committed under
+6. Live runs, report-only (a comment on a batch issue or merged PR at most), provenance committed under
    `TESTS-RESULTS/2026-12-02+GH-1786/`:
-   a. a real landed batch (record has range / shared files / conflict sites; auto sweep `clean`; script block byte-identical);
-   b. a real single-PR landing (three pinned SHAs named);
-   c. seeded regression in a throwaway repo: two commits that each pass alone and break together -> no-go naming both.
-   Red control: run (c) once with the interaction removed (second commit reverted) and show it does not fire a no-go.
+   a. a real landed batch: nonempty report, destination, the posted URL, and the script block byte-identical
+      before/after the caller-section edit (shown on a local copy of the issue body, since the live body is not
+      edited). Unchanged-base replay: the pre-change `merge-cleanup/SKILL.md` at `origin/development` has no
+      exit-0 review route (grep receipt); the revised text does.
+   b. a real single-PR landing: report names pre-landing, landed and tested SHAs, corroborated against
+      `gh pr view` and `git rev-parse`.
+   c. seeded regression in a throwaway repo built by a probe script (own `EXIT` trap, canonical non-empty path):
+      commits A and B; one named behavior check run at A-only, B-only and A+B (status and decisive output);
+      a blind sub-agent follows the skill and must say no-go naming both A and B. Negative control:
+      interaction removed (B' that does not conflict with A) -> go. Always-go fails the first; always-no-go
+      fails the control.
+   d. every finding in the three reports carries `file:line` and the PR or PR pair; unattributable or unreviewed
+      scope is under Unknowns; derived QA targets are separate from verbatim carry-overs.
 
 ## Risks and rollback
 
