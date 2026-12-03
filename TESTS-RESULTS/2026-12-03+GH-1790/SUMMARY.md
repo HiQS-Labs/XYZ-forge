@@ -2,6 +2,7 @@
 
 - Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1790
 - Plan: `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md` (Plan QA Approved, round 4)
+- Final QA: Codex, Approved, round 3 of 3, attested (`relay-system/2026-12-03/gh1790-final-qa.md`; reviewed head `6806fdef8`, attested at `37a17ccb4`)
 - Base: `origin/development@608f3cb86`. This change edits no code, skill, test, flag or containment surface.
 - Evidence: `TESTS-RESULTS/2026-12-03+GH-1790/` (`provenance.jsonl`, per-cell driver logs, shim logs and relay transcripts)
 
@@ -103,6 +104,8 @@ Named per #1790, not chosen here, and with no judgement on whether Form 2 should
 
 Deferrals retained as the issue states them: the `:118` versus `:129` protocol change, and the reviewer-brief sentence naming the surface triggers.
 
+Both candidates and both deferrals were posted on #1790 on 2026-12-03 in the task's closeout comment, before the PR opened.
+
 ## Observations (recorded, no action taken)
 
 1. **Reviewer seed.** With the Definition of Done alone, the Reviewer omitted the `Clone probe:` ("The deterministic race reproduction requested for the Form 2 clone probe is omitted."). One re-scaffold with a review-focus paragraph produced it. One attempt each.
@@ -119,6 +122,7 @@ Deferrals retained as the issue states them: the `:118` versus `:129` protocol c
 - **Scan 2.** A privacy sweep over the same files for the home folder, the workspace parent, the temp roots, turn-worktree names and the local account name: 0 hits. Patterns were built from the real directories and are not written anywhere in this evidence.
 - **Red controls.** On scratch copies, a planted synthetic key made Scan 1 exit 1 and planted temp and worktree paths gave Scan 2 11 hits. The copies were removed after the exit codes were recorded.
 - **Final pass.** After this summary and the closing records were added, both scans ran again over the complete set: exit 0, 168 of 168 files scanned, 0 findings, 0 privacy hits.
+- **Post-review pass.** After the final-QA and closeout records were added (same 168 files), both scans ran again: exit 0, 168 of 168 files scanned, 0 findings, 0 privacy hits.
 - **Docs gate.** `bash utils/pdda/pdda.sh run` on the evidence revision `c9413c580`: exit 0, no errors, 85 warnings. Of those, 71 say the issue-doc-sync check was not evaluated because the issue-state cache was absent; the rest are existing governance and marathon-qa warnings, none on this task's files. The log is not retained because it carries local paths.
 - **Redaction.** Personal paths and the local account name are replaced in the retained copies: `<HOME>`, `<WORKSPACE>`, `<TMPDIR>` for temp roots, `rtl-wt.<turn>` and `consult-wt-<turn>` for turn worktrees, `<USER>` for the account name. Nothing else was changed.
 
@@ -141,7 +145,7 @@ Deferrals retained as the issue states them: the `:118` versus `:129` protocol c
 
 | Path | Contents |
 |---|---|
-| `provenance.jsonl` | 17 records (`gh1790-form2-smoke@1`): two controls, two Reviewer-seed attempts, eight Producer runs, two lane roll-ups, the scans, the probe-clone retirement and the docs gate |
+| `provenance.jsonl` | 19 records (`gh1790-form2-smoke@1`): two controls, two Reviewer-seed attempts, eight Producer runs, two lane roll-ups, the scans, the probe-clone retirement, the docs gate, the final QA and the #1790 closeout comment |
 | `smoke-clone-identity.json` | identity brackets for the smoke base and all eight cell clones |
 | `controls/` | fixture digest and red control, the issued probe and its red control, `R1_SHA` |
 | `seed/` | Reviewer attempts 1 and 2 (thread, driver and shim logs, stop receipt, token), the scaffold delta, the smoke base log and reflog |
