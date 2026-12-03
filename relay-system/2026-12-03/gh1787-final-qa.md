@@ -212,4 +212,13 @@ Basis: The prior findings are closed, the seeded implementation matches the appr
 
 Relay closed (Approved), no further relay turn needed. The Producer owns the final committed-scope and gate checks before opening a ready PR.
 
+
+### Attestation · relay-drive — 2026-12-03T16:46:26Z
+task: RELAY-gh1787-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 1610ba8946fa0f6d224a58740392f26484918da3
+added-range: 31562+4299
+added-sha256: b97f70130974e142e90ddb69a8f165f8c875cf38dae40e81e456d5383cc4720c
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
