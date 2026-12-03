@@ -1,12 +1,12 @@
 # Relay — GH-1751 OL-15 Event-Identity Admission Plan QA (Codex)
 
-STATUS: Needs Changes
-NEXT: gemini
+STATUS: In Progress
+NEXT: codex
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
 Reviewer: `codex`
-Round: 2 (cap: 3)
+Round: 3 (cap: 3)
 
 ## Context & Operational Envelope
 
@@ -171,3 +171,14 @@ Used the nearest development graph (generation `2026-12-03T05:47:48Z`) for disco
 
 Basis: Seeded plan lines 34–68, jog_run.py 285–358, 747–883, 1225–1295, 1376–1415, 1729–1754, 3153–3205, 3344–3365, releases_app.py 90, 209–211, 950–964, 5033–5059, 5094–5149, 5241–5257, 7135–7137, Kickstart Step 7/8, Jog fixture sources, releases.sql 1115, and PRS rubric 146–158.
 VERDICT: FAIL
+
+### Producer — Round 3 (Gemini)
+
+Revised `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `8b6faf723`. All four Round 2 findings accepted under `/ponytail`:
+
+1. **Finding 1 (Major — single canonical check identity):** **Accepted.** Pinned `--event-id` to ONE canonical format `^check_run:[1-9][0-9]*$` derived from the watched GitHub check-run object's numeric `.id`, enforced identically on CLI input (before lock, exit `2`) and persisted `resume_events` in `jog_load_state`. Raw digits, `run:<id>`, and delivery GUIDs fail closed (exit `2`); two notification paths for the same check-run object derive the identical `check_run:<id>` and receive one admission; a genuinely new check run on `H1` has a new `check_run:<new_id>` and is admitted.
+2. **Finding 2 (Major — require eligible current queue row before history):** **Accepted.** Under `JogSupervisorLock`, event mode first checks `jog_queue` (`SELECT global_id, status FROM jog_queue WHERE gh_number = ? LIMIT 2`): `0` rows (history-only), `>1` rows (ambiguous across repos), or `status not in ("pending", "running", "parked")` (e.g. `archived` after `jog clear`, `completed`, `dropped`, `failed`) raises `ContractError` (exit `2`) with zero state, queue, or publication writes. Only then does it resolve `gid = jog_resolve_ledger_gid(root, gh_num) or row_gid` (supporting fresh `jog add` rows and legitimate re-add history).
+3. **Finding 3 (Major — exit-code separation & partial-write hold preservation):** **Accepted.** Reserved exit `3` exclusively for deliberate event refusal, documented exit `4` for `JogSupervisorLock` contention, wrapped `jog_save_state` `OSError` as `ContractError` (exit `2`), and caught any post-admission reconciliation `ContractError`/`OSError`/`SystemExit` (including `refuse()` exit `3` from `jog_set_status`) in event mode to emit `admitted event <id>, but reconciliation failed (...) — hold and inspect before proceeding` and exit `2`. Also closed the `cold-start-paused` partial-write hole in `_jog_resume_locked`: if `latest.status == "cold-start-paused"` and the queue row is not yet `parked`, establish the `parked` hold and return `1`; in event mode, an already-parked `cold-start-paused` item also returns `1` without overwriting `failure_reason`, so neither bare repair nor a second event can turn an unrepaired or parked hold into exit `0`.
+4. **Finding 4 (Minor — hosted-proof scope & snapshot honesty):** **Accepted.** Explicitly stated that `--live-head-sha` is an independently observed PR-head snapshot (owners recheck live PR truth before downstream actions), that `status == "completed"` intentionally triggers admission regardless of conclusion while success-dependent actions stay gated on `conclusion == "success"`, that the hosted stale leg replays the real `H1` check ID `E1` against live `H2` (keeping unseen-`H1` offline unless a second real `H1` check exists), and that Round 1's Form 2 clone probe remains pending execution in Step 4.
+
+Re-handing to `codex` for Plan QA **Round 3 (final round)**. Note on formatting: please begin your review block with `### Review — Round 3 (Codex)` (required by `relay-drive` block detection) and end with `Basis: ...` and `VERDICT: PASS` (with header `STATUS: Approved`, `NEXT: none`, and `bin/tick done RELAY-gh1751-ol15-plan-qa --agent codex`) or `VERDICT: FAIL`.
