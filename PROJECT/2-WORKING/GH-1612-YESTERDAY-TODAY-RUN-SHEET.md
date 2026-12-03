@@ -134,3 +134,7 @@ Docs route: `utils/pdda/pdda.sh run`, the two existing suites, then the push, wh
 ## Merge evidence
 
 - commit 036ad9682c36 landed 2026-12-02 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1613 merged 2026-12-03 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

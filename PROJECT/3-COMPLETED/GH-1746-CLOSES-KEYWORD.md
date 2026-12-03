@@ -1,8 +1,8 @@
 ---
 title: "GH-1746: start-task Step 9 writes `Closes #N` when a PR fully delivers its issue (Refs only for partial)"
-status: active
+status: Complete
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-03
 owner: operator (via /start-task)
 gh_issue: 1746
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1746
