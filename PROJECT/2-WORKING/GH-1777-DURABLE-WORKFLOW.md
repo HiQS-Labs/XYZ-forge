@@ -63,3 +63,7 @@ Task ID GH-1777; live absolute entries kept in private handoff state. Task clone
 ## Lessons Learned
 
 Pending evidence; no runtime benefit claimed by instruction changes alone.
+
+## Integration update
+
+Original final QA Approved round 3 on 516a3f8dd. During hooked publication, #1768 landed as development@79fa052a1. Its skill/generator reconciliation is now present; prior pending statements above describe the original recon. Merged current base and removed the superseded pending clause without changing host-policy scope. Integration-delta QA and final qualification remain.

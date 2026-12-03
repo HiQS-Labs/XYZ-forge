@@ -35,10 +35,14 @@ Read ROUTER startup steps 1-5, then AGENTS Semi-autonomous work, then linked pri
 
 ## Instruction budget
 
-Default effective cap 32,768 bytes; neither project_doc_max_bytes nor fallback names configured. No global AGENTS/override or root override exists on the observed host; at repository-root CWD only root AGENTS is selected: 28,050 bytes, 4,718 headroom. A 4,096-byte populated global plus a two-byte join yields 32,148 (<32,768). This is a stated example, not a claim about every user's global/nested configuration. Fallback names are alternatives per directory, not additional files to sum. Official discovery reference: https://learn.chatgpt.com/docs/agent-configuration/agents-md.
+Default effective cap 32,768 bytes; neither project_doc_max_bytes nor fallback names configured. No global AGENTS/override or root override exists on the observed host; at repository-root CWD only root AGENTS is selected: 28,003 bytes, 4,765 headroom. A 4,096-byte populated global plus a two-byte join yields 32,101 (<32,768). This is a stated example, not a claim about every user's global/nested configuration. Fallback names are alternatives per directory, not additional files to sum. Official discovery reference: https://learn.chatgpt.com/docs/agent-configuration/agents-md.
 
 Edit verdict: startup clarity helped in the above textual walkthrough; runtime productivity/reliability has no observed effect because no factory run was conducted. NO_ENTRY for a general runtime lesson.
 
 ## Final QA round 2 correction
 
 The compression had attached rollback to the one-day threshold. Restored the unconditional All Costly changes requirement. Adjacent walkthrough: a small event-shape edit is Costly by the existing shared-surface rule even if undo is quick; it now explicitly requires a rollback path. This was a real wording regression, corrected before publication.
+
+## Post-approval integration
+
+Development advanced to 79fa052a1 with #1768 implementation after the original final QA approved. Merged that base, preserving both owned ledger rows and all receipts through releases-merge-resolve.sh. Removed only the now-stale pending-policy clause; host scope and all operating rules unchanged. Fresh integration-delta QA follows, separate from the completed three-round original QA; no unresolved finding budget was reset. Current host/selected-Flywheel walkthroughs remain valid against the aligned skill.
