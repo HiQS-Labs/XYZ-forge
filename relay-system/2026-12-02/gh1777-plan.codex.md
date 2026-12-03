@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -87,5 +87,29 @@ ROUND: 1 / 3
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+Ship — plan approved for implementation, not a claim that the startup change or its verification has shipped.
+
+swept file: yes
+
+**What this proposes.** Replace the stale outer-loop paragraph with compact, scoped startup rules for authority, bounded repair, independent continuation and durable handoff. Offset the added bytes by compressing explanation while preserving operative safety requirements, then verify both instruction discovery and concrete startup decisions (.relay-artifacts/GH-1777-DURABLE-WORKFLOW.md:31-42).
+
+**How the existing system works per this document.** GUIDING-PRINCIPLES owns the principles, #1328 the detailed policy, and Flywheel the operational workflow; the PRS row and operation owner preserve admission and repair accounting. The current AGENTS paragraph links a removed section and does not carry the cumulative accounting or boundary-first decision path; #1768 separately owns alignment of stale skill/generator instructions (artifact:21-27).
+
+**What it is not.** Explicit exclusions are executable changes, new tests/gates/schema/config, host edits or deployment, merge authority, historical grants and qualification claims (artifact:31-33,42,65). I infer that the author must still demonstrate the final compact wording and preserved obligations during implementation; plan approval does not establish that compression or downstream headroom already succeeded.
+
+- [Pass] Reviewed the complete 65-line artifact against its eight Acceptance items (44-53), used as the concrete DoD because Setup still has a scaffold placeholder. Steps 1-6 supply a delivery and verification path for each item; no pre-existing defect found in the plan requiring revision. The Easy rollback and startup-consumer blast radius at 31 are proportionate for this scoped documentation change.
+- [Pass] Authority/accounting design matches the current consolidated [#1328](https://github.com/HiQS-Labs/XYZ-forge/issues/1328), fetched read-only this turn: R2 says “counted across sessions and wakes”; R8 puts the data-loss/uncertain-target exception before diagnosis and counts workhorse with embedded consult once; W1 separates tool caps. Artifact:37,40,48-49 cover these obligations without a new accounting mechanism. Existing owner reservation behavior is grounded in skills/2-daily/flywheel/SKILL.md:167-175, including holding repairs when a required reservation is unavailable.
+- [Pass] The scope separation is substantive: artifact:21,33,38,50-51 require policy precedence and leave the sibling implementation separate. Current flywheel step 6 still instructs landing (skills/2-daily/flywheel/SKILL.md:272-279), while #1328 R9 now makes live-repository Flywheel handback terminal. The plan explicitly identifies this discrepancy instead of claiming the sibling is delivered. Ordinary host landing remains governed by host authorization; controlled landing tests and receivers remain separate.
+- [Pass] Host freedom is supported by the distribution seams: relay-automation/xyz-vendor.sh:451,470-484 copies named harness directories (or the ledger allow-list), not root AGENTS.md; utils/pdda/pdda-install.sh:620-634 uses the separate create-only target scaffold. utils/pdda/templates/AGENTS.target.md's Installed governance section tells updates to preserve project startup documents and policies. Artifact:23,38 therefore chooses a startup scope clarification without an unnecessary vendor rewrite.
+- [Pass] Baseline probe `wc -c AGENTS.md` → exit 0, decisive output `28093 AGENTS.md`. The stale pointer is present at AGENTS.md:59-62. Artifact:39-41,52 requires no net growth, preserved obligations and selected-file discovery rather than summing fallback candidates. The [official instruction documentation](https://learn.chatgpt.com/docs/agent-configuration/agents-md), opened this turn, describes one selected file per directory and a default combined 32 KiB limit; the planned effective-limit/global/nested calculation is necessary evidence, not a universal-fit claim. Final compression feasibility remains to be witnessed on the implemented diff.
+- [Pass] Verification is appropriately bounded: artifact:40-42 requires behavioral walkthroughs, baseline red controls, retained provenance, disposable-full-clone gates, independent final QA and hooked publication to development without merging. No gate, suite, fixture or runtime experiment was executed in this reviewer worktree; no later gate is assumed by this verdict.
+
+VERDICT: PASS
+Basis: The full plan covers the issue's requested startup projection and host-policy boundary with existing owners, bounded scope and discriminating verification. No Blocker, Should or Nit findings remain; this approves the plan only.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the approved plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
