@@ -2,7 +2,7 @@
 gh_issue: 1751
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1751
 title: "OL-15: Event-identity admission in jog resume"
-status: Active — Plan QA (shrunk spec, Round 3)
+status: Blocked — Plan QA Cap (shrunk spec, 3/3 FAIL)
 created: 2026-12-02
 updated: 2026-12-03
 owner: start-task
@@ -20,7 +20,7 @@ goal: "Add minimal event-identity admission (--head-sha, --live-head-sha, --even
 
 | What was just completed | What's next |
 |---|---|
-| Updated the shrunk OL-15 spec after Codex Plan QA Round 2: narrowed the `jog_resolve_ledger_gid` exception strictly to event-admission-created state files (`event_only_ledger: true` stamped only when event mode creates a previously absent `state.json`, reusing the exact existing fallback scan while `executions == []`) and added an offline refusal check on a `dispatched` execution without a receipt to prove refusals never fall through to reconciliation. | Pass Codex Plan QA Round 3 (`relay-system/2026-12-03/gh1751-ol15-shrunk-plan-qa.codex.md`), admit `--accepted-start`, implement, run offline + private testbed proofs, run Final QA, qualify, and open PR (`Refs #1751`). |
+| Fresh Plan QA on shrunk spec (`relay-system/2026-12-03/gh1751-ol15-shrunk-plan-qa.codex.md`) hit 3/3 cap (`FAIL`). R1 (4M+1m) and R2 (1M+1m) all resolved; R3 left 1 Major (`jog_save_state` bumps `mtime` on pre-existing `state.json`, which can reorder GH-292 DB-loss/re-add fallback in `jog_resolve_ledger_gid`) + 1 Minor (code-only revert leaves `event_only_ledger` files visible to old selector). Stopped per binding cap; zero code written, zero `--accepted-start`, zero gate attempts booked. | Operator decision to unblock: **(A)** authorize 1 targeted Plan QA approval round keeping `state.json` with mtime-preservation on decision-only writes (no `gh_number` mutation on pre-existing files) + rollback note; or **(B)** relax "no new file" to store `resume_events` in `.tick/jog/<gid>/resume-events.json` so `state.json` and `jog_resolve_ledger_gid` are 100% untouched. |
 
 ## Rating (2026-12-02)
 
