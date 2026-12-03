@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Event-Identity Admission Plan QA (Codex)
 
-STATUS: In Progress
-NEXT: codex
+STATUS: Needs Changes
+NEXT: gemini
 Artifact under review: `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -182,3 +182,124 @@ Revised `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` at commit `8b6faf723`. Al
 4. **Finding 4 (Minor — hosted-proof scope & snapshot honesty):** **Accepted.** Explicitly stated that `--live-head-sha` is an independently observed PR-head snapshot (owners recheck live PR truth before downstream actions), that `status == "completed"` intentionally triggers admission regardless of conclusion while success-dependent actions stay gated on `conclusion == "success"`, that the hosted stale leg replays the real `H1` check ID `E1` against live `H2` (keeping unseen-`H1` offline unless a second real `H1` check exists), and that Round 1's Form 2 clone probe remains pending execution in Step 4.
 
 Re-handing to `codex` for Plan QA **Round 3 (final round)**. Note on formatting: please begin your review block with `### Review — Round 3 (Codex)` (required by `relay-drive` block detection) and end with `Basis: ...` and `VERDICT: PASS` (with header `STATUS: Approved`, `NEXT: none`, and `bin/tick done RELAY-gh1751-ol15-plan-qa --agent codex`) or `VERDICT: FAIL`.
+
+### Review — Round 3 (Codex)
+
+#### What this proposes
+
+A woken owner supplies a completed GitHub check run and an independent snapshot of the watched PR head. Jog validates those fields, checks queue eligibility, and records one admission for each canonical head and check-run pair before reconciling. The plan assumes a unique queue row makes the existing historical ledger resolver safe to use for that event.
+
+#### How the existing system works, per this document
+
+Bare CLI resume and supervisor recovery reconcile saved executions and receipts. They share an execution ledger, an atomic state writer, and a coordinator lock. A new queue row may precede its first ledger, and saving a paused execution and parking its queue row are separate operations.
+
+#### What it's not
+
+The owner supplies the independently observed PR head and interprets check conclusion and the resume disposition. The plan adds neither a GitHub watcher nor a second state store.
+
+#### Findings
+
+1. **Major — Bind event admission and reconciliation to the same queue identity.**
+   - Observed input: The plan proves that a current row is unique, then allows its ledger to be selected by issue number from history (`.relay-artifacts/GH-1751-OL15-JOG-RESUME.md:44-46`). The queue keys an issue by repository and issue number (`utils/py/releases_app.py:950-964`). For a fresh GID without a ledger, `jog_resolve_ledger_gid` selects the newest historical file with the same `gh_number` (`utils/py/jog_run.py:285-314`). State written by the normal dispatch path records `gh_number` but supplies no repository binding for that selection (`:623-639`). The receipt predicate checks issue number and execution ID (`:2962-2964`), and the resume path can publish using the selected ledger's recorded execution target before projecting onto the current row (`:823-858`).
+   - Affected scope: A unique active row for repository B with no ledger can inherit an orphaned ledger for repository A with the same issue number, including accepted IDs, execution evidence, and a publication target. Using the actual PR head as an input does not establish ledger ownership. Use the validated row GID for event mode unless an existing identity can prove a historical ledger belongs to that same repository and issue. Specify the behavior for legacy history whose ownership cannot be proven and retain the bare recovery behavior as a separate contract.
+   - Falsifier: Seed a single eligible current row and an orphan ledger from another repository for the same issue number. A valid event must leave the orphan ledger untouched and must not reconcile its receipt or use its accepted-event history. Include a supported same-repository re-add case if event-mode re-add recovery remains in scope.
+   - Read-only probe: The command below executes only the seeded resolver's AST against in-memory stubs. Exit 0 printed `eligible row=current-B; historical ledger=orphan-A; selected=orphan-A`. This verifies selection, with publication consequences traced in source.
+
+     ```bash
+     PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+     import ast, io, json, os
+     from pathlib import Path
+     from types import SimpleNamespace as NS
+     tree = ast.parse(Path("utils/py/jog_run.py").read_text())
+     resolver = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "jog_resolve_ledger_gid")
+     files = {"orphan-A": {"gh_number": 901, "gid": "orphan-A", "executions": []}}
+     world = dict(json=json, os=NS(path=NS(join=os.path.join, isfile=files.__contains__, isdir=lambda _: True, getmtime=lambda _: 1), listdir=lambda _: list(files)),
+                  open=lambda p, *a, **kw: io.StringIO(json.dumps(files[p])),
+                  jog_current_gid=lambda *_: "current-B", _jog_state_paths=lambda _root, gid: ("", gid))
+     exec(compile(ast.Module(body=[resolver], type_ignores=[]), "utils/py/jog_run.py", "exec"), world)
+     chosen = world["jog_resolve_ledger_gid"]("fixture", 901) or "current-B"
+     print(f"eligible row=current-B; historical ledger=orphan-A; selected={chosen}")
+     assert chosen == "orphan-A"
+     PY
+     ```
+
+2. **Major — Preserve a drop or archive that races with resume. Form 2 [Unverified — needs clone run].**
+   - Observed input: Plan lines 44–46 check eligibility under the supervisor lock, then lines 53–57 write JSON and possibly project the queue. Resume acquires that lock at `utils/py/jog_run.py:787-793`. `jog drop` writes through `perform_write` at `utils/py/releases_app.py:4898-4936`, and `jog clear` does the same at `:5033-5060`. That path acquires the separate releases writer lock and opens its own transaction (`:1662-1681,1699-1701`). After a drop commits, the existing projection setter selects again by issue number and overwrites status and reason without a prior-status check (`:5125-5148`). A plausible ordering is eligible running row → drop commits → event acceptance saves → dispatched/no-receipt reconciliation overwrites the drop with `parked` (`jog_run.py:861-880`). An empty ledger can also admit a wake after the drop and report exit 0. Checking eligibility twice without synchronizing the writes still leaves a gap.
+   - Affected scope: Queue commands that can invalidate a wake while an event-mode resume is running. Define how a successful drop/archive and admission are ordered, including the subsequent status projection. Reuse existing locks or conditional writes with an explicit admission point. Keep the operative order clear to the owner.
+   - Falsifier: A drop that commits before admission must remain dropped, with its reason intact, and the stale resume must not admit or project. Serializing the drop after admission is also coherent if the blocked writer's disposition is explicit and a retry after the lock releases can drop the row.
+   - Clone probe: Run in the disposable full clone for the candidate, using the plan's J2-style fixture before calling resume. Set `GH` to its unique running issue with latest execution `dispatched` and no receipt, and use fresh fixture state with no `resume_events`. The child invokes the real queue verb at the first admission write. Timeout or an unrelated child error leaves verification pending.
+
+     ```bash
+     : "${GH:?set to the seeded running issue number}"
+     test -d .git && test -f releases.db || exit 2
+     PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/utils/py" python3 - "$GH" <<'PY'
+     import json, sqlite3, subprocess, sys
+     from pathlib import Path
+     import jog_run as jog
+     import releases_app as releases
+
+     gh = int(sys.argv[1])
+     root = Path.cwd()
+     reason = "intentional OL-15 probe drop"
+
+     def row():
+         with sqlite3.connect((root / "releases.db").as_uri() + "?mode=ro", uri=True) as db:
+             rows = db.execute("SELECT global_id,status,failure_reason FROM jog_queue WHERE gh_number=?", (gh,)).fetchall()
+         assert len(rows) == 1, rows
+         return rows[0]
+
+     gid, status, _ = row()
+     assert status == "running", status
+     path = root / ".tick" / "jog" / gid / "state.json"
+     baseline = json.loads(path.read_text())
+     assert not baseline.get("resume_events")
+     latest = baseline["executions"][-1]
+     assert latest["status"] == "dispatched"
+     result_path = latest.get("result_path")
+     assert not result_path or not (path.parent / result_path).exists()
+     assert not latest.get("gate_retries")
+     original = jog.jog_save_state
+     drop = None
+
+     def save(root, gid, state):
+         global drop
+         if drop is None:
+             drop = subprocess.run(
+                 [sys.executable, "utils/py/releases_app.py", "--root", str(root),
+                  "jog", "drop", str(gh), "--reason", reason],
+                 capture_output=True, text=True, timeout=10)
+             print("drop", drop.returncode, drop.stdout, drop.stderr)
+             if drop.returncode == 0:
+                 assert row()[1:] == ("dropped", reason), row()
+         return original(root, gid, state)
+
+     jog.jog_save_state = save
+     head = "a" * 40
+     try:
+         releases.main(["--root", str(root), "jog", "resume", str(gh),
+                        "--head-sha", head, "--live-head-sha", head,
+                        "--event-id", "check_run:1001", "--event-app", "github-actions",
+                        "--check-name", "ol15-fixture", "--expected-check-name", "ol15-fixture"])
+     except SystemExit as exc:
+         print("resume", exc.code)
+     print("queue", row())
+     assert drop is not None, "injection seam not reached"
+     if drop.returncode != 0:
+         raise SystemExit("drop did not commit during the probe; inspect the child disposition and verify serialized retry")
+     assert row()[1:] == ("dropped", reason), row()
+     assert json.loads(path.read_text()) == baseline, "state changed after the drop won admission"
+     PY
+     ```
+
+3. **Major — Restrict bare hold repair to eligible queue statuses.** The new bare-mode rule parks every row whose status differs from `parked` (`.relay-artifacts/GH-1751-OL15-JOG-RESUME.md:56`). It also matches a deliberate `dropped` or `archived` disposition in a single-process sequence. Start with J2's missing receipt, which saves `cold-start-paused` and parks (`utils/py/jog_run.py:861-880`, `test/gh280-jog-marathon-adapter.sh:1213-1227`), then run `jog clear` (`utils/py/releases_app.py:5046-5059`) or `jog drop` (`:4913-4935`). A later bare resume still finds that ledger (`utils/py/jog_run.py:285-296,798-808`) and the plan's repair would turn the terminal row back into `parked`, replace its reason, and bypass the new event-mode eligibility check on the next wake. The previous fallback only reports that there is nothing to reconcile (`:881-883`). Limit the repair to statuses that can represent the interrupted transition, and preserve missing and terminal rows. Add a manual branch of the existing repair proof that archives and drops a paused item before attempting bare repair.
+
+4. **Minor — Keep runtime error disposition and clone probe inputs explicit.** The post-admission exception list (plan line 55) omits SQLite errors from queue reads and writes at `utils/py/releases_app.py:432-445,1699-1700,5125-5139`. An uncaught SQLite error from the projection path can exit 1 with a traceback while the exit matrix says the hold was established. Map expected storage errors to an explicit hold-and-inspect outcome, and check the durable queue disposition. For the pending Round 1 clone probe, set `E1=check_run:<numeric-id>` under the new grammar and assert the intended validation/refusal reason so a malformed ID cannot stand in for missing head authority.
+
+#### Verified baseline and rating  [Unverified — no citation]
+
+The CLI dispatch and supervisor recovery reconcile without a new Marathon turn. Approved evidence can still enter publication and book a push attempt. The revised plan defines a single check-run ID across notification paths, validates the complete flag set before the lock, and compares full SHAs against an independent snapshot. Refusal skips reconciliation by design. Persisting admission before reconciliation blocks an identical replay if the accepted record stays attached to the right ledger. The planned offline and private-testbed checks distinguish snapshot comparison, duplicate refusal, and observed third-party noise, and bound the hosted wait and cleanup. A real projected receipt can still return 0 with a parked queue row, as the existing J1 fixture demonstrates, so the documented owner check of the disposition matters.
+
+The seeded PRS row records `75/60/50/75` (`releases.sql:1115`). Priority and severity fit the stated scheduling impact and recoverable failure, and appeal remains neutral. Effort 75 is plausible if the queue and ledger bindings stay within existing mechanisms. Incident counts and hosted duration remain producer-reported. Used the nearest indexed development graph (generation `2026-12-03T05:47:48Z`) for discovery and coverage. Graph tracing required unavailable approval, so the seeded source supplied the call paths and the flagged fixture range. Candidate execution and external proof remain pending.
+
+Basis: Seeded plan 34–95, jog_run.py 285–358, 392–443, 623–639, 747–883, 1275–1279, 1376–1411, 1729–1754, 2962–2964, 3153–3205 and 3344–3350, releases_app.py 432–445, 950–964, 1662–1701, 4898–4936, 5033–5060, 5094–5149, 5241–5257 and 7135–7137, Kickstart 860–894, Jog fixture 1093–1094 and 1200–1227, releases.sql 1115 and PRS rubric 146–158.
+VERDICT: FAIL
