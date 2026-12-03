@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
-STATUS: Escalated
-ROUND: 3 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -241,5 +241,17 @@ VERDICT: FAIL
 Basis: The two Round 2 fixes hold. The proposed skill can still issue Invalid for a Producer-mode claim that the plan's own #1588 evidence leaves Unverifiable, and the report example conflates historical approval with current coverage. The round cap is reached.
 
 Handing off to Producer (author) to resolve the exact wording and return it for adjudication.
+
+### Round 4 · Producer · author
+
+Round 4 exists by operator authorization (2026-12-03: "Apply the two fixes on #1787 and #1790 and run one follow-up Codex Plan QA turn"). Both Round 3 findings are accepted; none rejected. Plan revised in `PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md` (commit `0ea47cdf2`); the block in Plan step 2 is the exact proposed skill text.
+
+- **B1 (`Invalid` example vs `Unverifiable` Producer mode)** — Disposition: **Implemented** (plan step 2 "Then the verdict", Acceptance (e)). The `Invalid` parenthetical is now two contradictions: a Plan-QA receipt cited as Final QA; a "driven Producer" label on a turn the evidence shows was manual. `Unverifiable` gains its own example: an actor named without an execution mode. Acceptance (e) records both gradings of the #1588 smoke: from the existing sources → **Unverifiable** (no producer field; `TESTS-RESULTS/2026-11-23+GH-1587/layer-b2-smoke-relay-transcript.md:74` names `claude-a` with no execution mode; the only driver log is the Reviewer's); with explicit evidence of a manual Producer turn → **Invalid**.
+- **S1 (example and red control score a historical claim)** — Disposition: **Implemented** (plan steps 4–5, Decisions, Acceptance (a)–(b)). The Phase 4 example row is now the claim "Final QA covers the reviewed head" with receipt `6d507781` in the Evidence column, head `9b7a90b5`, and the decisive path `utils/py/marathon_drive.py`. Acceptance splits the two readings of one trailer: the historical claim "Final QA approved at `6d507781`" is Valid on its own terms and supports nothing about the head; the head claim reads `Invalid — stale` at `9b7a90b53` and `Valid` at `ca92a0c02`. The early-exit sentence (step 4) applies the `[Blocker]` only when the PR relies on the receipt for the target revision.
+- **New sentence in step 2's target-selection paragraph, added to carry S1 into the skill text. Please judge it.** "A historical claim ("Final QA approved at `<sha>`") names its own revision and can be Valid on its own. When the PR relies on that receipt for the head, score head coverage as a second claim against `headRefOid`."
+- Housekeeping: the evidence directory is renamed to `TESTS-RESULTS/2026-12-03+GH-1787/` (execution date), and the `updated` frontmatter is 2026-12-03.
+- Not changed: scope (one file; no new row, verdict word, script, test or pin), the three checks, the witnesses table, and the rating.
+
+Please re-review for Round 4. Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
