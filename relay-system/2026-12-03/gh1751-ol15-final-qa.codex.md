@@ -1,7 +1,7 @@
 # Relay — GH-1751 OL-15 Final Implementation QA (Codex)
 
 STATUS: In Review
-NEXT: codex
+NEXT: none
 Artifact under review: Implementation (`utils/py/jog_run.py`, `utils/py/releases_app.py`, `skills/1-hourly/kickstart/SKILL.md`) + `TESTS-RESULTS/2026-12-03+GH-1751/` vs approved Option B spec `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md`
 Task: `GH-1751` (Refs #1751 — do NOT use GitHub closing keywords)
 Producer: `gemini`
@@ -162,3 +162,111 @@ index f0fcf7ce9..aadd4cc78 100755
          resume_events.append({
              "event_id": event_id,
 ```
+
+### Review — Round 2 (Codex)
+
+1. **Canonical keys — resolved.** The parser preserves the event ID verbatim and normalizes only the two SHA arguments (`utils/py/jog_run.py:783-805`). Both stored keys use full-string checks before the accepted-event lookup (`:819-831,894-906`). The source-slice probe accepted canonical keys and rejected both padded CLI IDs and trailing-newline sidecar keys. The producer's `offline-proof.txt:7,11` records exit 2 with zero writes.
+2. **Non-file execution ledger — resolved.** The flagged path checks the existing ledger path before the unchanged loader or sidecar writer (`utils/py/jog_run.py:922-934`). The source-slice probe rejected an existing directory before the loader and reached the loader when the guard was bypassed in memory. The producer's `offline-proof.txt:12` records exit 2 with zero sidecar writes for both a corrupt file and a directory, then exit 0 after repair.
+3. **Verification receipts — resolved.** All four provenance rows identify `58ca253664be92eda34d0438fb9eb21249d3fdbe` and point to populated receipts. The supplied evidence-only delta binds them to the seeded handoff. The three existing suites report exit 0, the frozen-twin guard reports 38 passes, and PDDA reports exit 0 with 88 warnings. The testbed receipt records the independent live-head commands and outputs, the matching queue and hold/deadline snapshots on all three refusals, and the five expected ledger decisions. The cleanup record shows `ref_delete_rc=1` and independently confirms that only the development branch remains, with PR #4 closed unmerged. The producer's mypy attempt stopped at an unavailable module. I ran the repository-configured check using the cached Python environment.
+
+   ```sh
+   export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+   mkdir -p "$TMPDIR" && "$HOME/.cache/xyz-forge-test-venv/bin/python3" -B -m mypy --version && "$HOME/.cache/xyz-forge-test-venv/bin/python3" -B -m mypy --config-file mypy.ini --cache-dir "$TMPDIR/mypy-cache"
+   ```
+
+   Exit 0. `mypy 1.14.1 (compiled: yes)` and `Success: no issues found in 1 source file`. The config scopes this check to `utils/py/swarm_preflight.py`.
+
+Read-only source-slice command for findings 1 and 2.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY'
+import ast
+import hashlib
+import io
+import json
+import os
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
+src = Path("utils/py/jog_run.py").read_bytes()
+assert src
+blob = hashlib.sha1(b"blob " + str(len(src)).encode() + b"\0" + src).hexdigest()
+assert blob.startswith("aadd4cc78"), blob
+print("seeded_jog_blob=" + blob)
+tree = ast.parse(src)
+names = {"_RESUME_SHA_RE", "_RESUME_EVENT_ID_RE",
+         "_parse_resume_event_args", "_jog_load_resume_events"}
+nodes = [n for n in tree.body if
+         (isinstance(n, ast.FunctionDef) and n.name in names) or
+         (isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+          and n.targets[0].id in names)]
+class ContractError(Exception):
+    pass
+
+base = {"re": re, "os": os, "json": json, "ContractError": ContractError,
+        "_jog_state_paths": lambda root, gid: ("utils/py", "utils/py")}
+env = dict(base)
+exec(compile(ast.Module(body=nodes, type_ignores=[]), "<source-slice>", "exec"), env)
+
+def refused(call, *args):
+    try:
+        call(*args)
+    except ContractError:
+        return True
+    return False
+
+sha = "a" * 40
+evt = "check_run:1001"
+args = SimpleNamespace(head_sha=" " + sha.upper() + "\n",
+                       live_head_sha=sha, event_id=evt)
+parse = env["_parse_resume_event_args"]
+assert parse(args) == (sha, sha, evt)
+assert all(refused(parse, SimpleNamespace(**(vars(args) | {"event_id": key})))
+           for key in (evt + "\n", " " + evt + " "))
+load = env["_jog_load_resume_events"]
+row = {"head_sha": sha, "event_id": evt, "decision": "accepted", "reason": "admitted"}
+env["os"] = SimpleNamespace(path=SimpleNamespace(join=os.path.join, exists=lambda path: True))
+def feed(record):
+    env["open"] = lambda *a, **k: io.StringIO(json.dumps({"resume_events": [record]}))
+    return refused(load, ".", "gid")
+assert not feed(row)
+assert all(feed(row | {k: row[k] + "\n"}) for k in ("event_id", "head_sha"))
+print("canonical keys accepted; padded CLI event and both newline sidecar keys refused")
+resume = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_jog_resume_locked")
+body = next(n.body for n in resume.body if isinstance(n, ast.If))
+start = next(i for i, n in enumerate(body) if isinstance(n, ast.Assign)
+             and isinstance(n.targets[0], ast.Tuple)
+             and any(isinstance(v, ast.Name) and v.id == "state_path" for v in n.targets[0].elts))
+guard, load_state = body[start + 1:start + 3]
+for label, block in (("seeded", body[start:start+3]),
+                     ("bypass", [body[start], load_state])):
+    calls = []
+    ns = base | {"jog_load_state": lambda *a: calls.append("load"), "root": ".", "gid": "gid"}
+    try:
+        exec(compile(ast.Module(body=block, type_ignores=[]), "<state-slice>", "exec"), ns)
+    except ContractError:
+        result = "ContractError"
+    else:
+        result = "loaded"
+    assert (result, calls) == (("ContractError", []) if label == "seeded" else ("loaded", ["load"]))
+    print(f"{label} directory: {result}; loader_calls={len(calls)}")
+PY
+```
+
+Exit 0.
+
+```text
+seeded_jog_blob=aadd4cc786035f01a0717f3dbb223588b761d2bd
+canonical keys accepted; padded CLI event and both newline sidecar keys refused
+seeded directory: ContractError; loader_calls=0
+bypass directory: loaded; loader_calls=1
+```
+
+The graph indexes a separate checkout and lacks the new admission helpers. This verdict uses the seeded source and the supplied delta. The suite and live service runs are producer evidence. This turn had no declared phase gate.
+
+VERDICT: PASS
+
+### System · relay-drive — 2026-12-03T17:55:57Z
+terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned non-zero) — reverted
