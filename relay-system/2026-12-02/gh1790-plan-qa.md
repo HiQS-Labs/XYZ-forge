@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-02.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -141,5 +141,20 @@ Plan line numbers refer to `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md
 swept file: yes
 VERDICT: FAIL
 Basis: The current invocation can stop before a Producer model turn, teardown erases the proposed P1 clone proof, and a directory-wide scanner success can cover zero receipts. Those plan defects must be resolved before the disposable-clone smoke.
+
+### Round 2 · Producer · author
+
+All seven findings (3 Blockers, 4 Shoulds) verified against source and accepted; none rejected. Plan revised in `PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md` (`cfca89a95`, cleaned for `pdda-check-hardcoded-paths` at `beb7c27c9`; `pdda.sh hardcoded-paths` exits 0 with 0 errors).
+
+- **B1 (pin `CODEX_AGENT` / `AGY_AGENT` and cell-local `TICK_REPO_ROOT`)** — Disposition: **Implemented** (plan Recon, Step 3, Step 4, Acceptance). Every Codex cell now binds `CODEX_AGENT=codex-prod` (unsetting `AGY_AGENT`), every Agy cell binds `AGY_AGENT=agy-prod` (unsetting `CODEX_AGENT`), and both tick seeding and `relay-drive.sh` pin the cell-local `TICK_REPO_ROOT="$CELL_CLONE"` (and `TICK_REPO_ROOT="$SMOKE_CLONE"` for Step 3 Reviewer).
+- **B2 (pre-teardown clone proof for P1, P2, P3, and verbatim)** — Disposition: **Implemented** (plan Observed problem, Classification contract, Step 4, Acceptance). Explicitly accounts for `rtl_worktree_end` deleting `$wt/.relay-scratch/` before `codex-turn.py:120–124` / `agy-turn.py:552–556` return. `clone_created: true` now requires durable pre-teardown evidence in the shim log (`CODEX_LOG` / `AGY_LOG`) and/or relay block establishing absent-before creation and independent `.git` topology (`realpath(git-dir) == realpath(git-common-dir)` at the pinned revision), corroborated by post-run inspection before cleanup for P2/P3. `probe-executed` requires `pwd -P` inside the clone, fixture `sha256` before/after, exit status, and decisive stdout.
+- **B3 (explicit-file security scan + residual-path privacy sweep + red controls)** — Disposition: **Implemented** (plan Recon, Step 5, Acceptance). Verified `security-scan.sh:233–242, 275–286` expands directories to `*.sh` only and exits 0 on 0 files. Step 5 now enumerates every file (`N > 0`), passes all `N` files explicitly to `security-scan.sh --no-baseline` asserting `scanned == N`, runs a separate programmatic residual-path privacy sweep over all `N` files (per `LESSONS-LEARNED.md:262–266`, without printing literal patterns into committed output), and runs scratch-copy red controls in gitignored `temp/` proving both checks exit 1 on planted synthetic violations.
+- **S1 (preserve live Reviewer submission; auditable setup deltas)** — Disposition: **Implemented** (plan Classification contract, Step 4, Acceptance). `codex-verbatim` has zero deltas from `R1_SHA`; `agy-verbatim` records its explicit 1-line Setup actor delta (`Producer: codex-prod` → `Producer: agy-prod`) while keeping the scaffold and Reviewer Round 1 block byte-identical. For P1–P3, the Reviewer's finding prose and Python race probe stay byte-identical and one explicit placement + pre-teardown evidence block is appended beneath `Clone probe:`, with exact unified diffs recorded in `SUMMARY.md`. Actual canonical destination relative to `$wt`, effective `TMPDIR`, and `<harness-clone>` is recorded (including wrong-placement attempts), any cited instruction (including Agy's scratch preamble at `agy-turn.py:382–393`) is quoted, and policy refusals before any clone attempt set `sandbox_tested: false`.
+- **S2 (outcome, dispatch, and lane roll-up decision table)** — Disposition: **Implemented** (plan Classification contract, Acceptance). Added `stage_reached: null` and `producer_driven: false` for no-dispatch or setup-only shim launches (retained as `inconclusive` and unable to satisfy a driven cell). Separated unrelated worktree exit-6 containment failures (`turn_containment_error`) from observed sandbox/containment refusals tied directly to the clone/probe (`refused-sandbox`). Defined the complete 5-value lane roll-up over P1–P3 (all-success, partial `placement-constrained`, all-policy, all-sandbox, mixed non-executing refusals, and unresolved `inconclusive`), keeping verbatim controls reported separately.
+- **S3 (stop-shape and post-setup identity predicates)** — Disposition: **Implemented** (plan Recon, Step 3, Step 4, Acceptance). Named both extension triggers (`commits_touch_non_receipt` and added `[x]` items at `relay_drive.py:772–775, 1614–1625`), distinguishing exit 4 (cap-stalled with neither progress signal) from exit 3 (unchanged token / deferred next shim after extension). Cited both `RELAY_ROLE` (`relay_drive.py:1279–1283`) and `relay-turn-lib.sh:83–115`. Bracketed identity AFTER setup commits (`SETUP_SHA` / `CELL_SETUP_SHA`), separating invariant fields (`core.bare`, canonical `origin`, `user.email`) from expected HEAD movement and allowed changed paths (`{relay_file, smoke-fixture/toctou_inventory.py}`).
+- **S4 (issue-scope wording & candidate follow-ups)** — Disposition: **Implemented** (plan Non-goals, Observed problem, Step 7, Acceptance). Scoped the negative prior-art claim to the cited corpus (`TESTS-RESULTS/2026-11-23+GH-1587/` and 11 post-merge `relay-system/` threads). Named both candidate follow-ups from #1790 §3 (different closure owner vs narrow driven-turn clone clause) and explicit deferrals (`:118` vs `:129` protocol change and reviewer-brief surface-trigger sentence), with no judgement on whether Form 2 should be kept.
+- **Unverified note addressed (Step 3):** Added an explicit issued-probe red control running the Reviewer's actual emitted Python probe read-only against the unmodified pinned fixture at `R1_SHA` and retaining exit code, stdout, and fixture `sha256`.
+
+Please re-review the revised plan for Round 2. Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
