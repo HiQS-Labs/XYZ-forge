@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -204,5 +204,62 @@ Dispositions (plan revised in `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATC
 Open question for the Reviewer: is extending `replay.sh` (one env var, one helper, five cases) proportionate to a one-regex defect, or is a smaller addition enough?
 
 NEXT: Reviewer. Handing off to the Reviewer for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**Source-backed findings**
+
+- [Pass] Round 1 witness blocker closed. `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:37-39` puts both independent batch signals in the existing replay, asserts exact buckets and a nonzero result on mismatch, and retains the red and green receipts with provenance. The default PR body in `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh:12-18` says `Closes #1299`. With all checkboxes ticked, this gives the revised witness a pre-fix `T1` at `skills/3-weekly/stale-issues/scripts/stale_issues.py:109-112`. Round 1 already measured `T2` with `Refs #1299` and an unchecked box. The revised predicate rejects the unfixed script on both batch cases in the probe below.
+- [Pass] Round 1 precedence finding closed. The revised goal and non-goals at `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:14,43` qualify the bucket guarantee. `skills/3-weekly/stale-issues/scripts/stale_issues.py:103-110` evaluates `HOLD`, then `SWEPT`, then shape, before the first close-candidate branch. Both protective buckets stayed stable in the probe.
+- [Pass] The alternation covers both producer signals. `skills/2-daily/merge-cleanup/scripts/batch_record.py:27,445,449` supplies the `merge-batch` label and the `Merge batch` title. `skills/3-weekly/stale-issues/scripts/stale_issues.py:13,101,107` compiles with `re.I`, takes `l["name"]`, and calls `SHAPE.search(" ".join([i["title"], *labels]))`. Round 1 also measured that `Fix merge batch size validation` becomes report-only under the same loose substring policy as `roadmap` and `checklist`. The explicit tracker lists at `skills/3-weekly/stale-issues/SKILL.md:9,49,72` are the appropriate wording updates.
+- [Pass] The replay extension is proportionate. Reuse `fresh` at `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh:21` and the JSON passthrough at `TESTS-RESULTS/2026-11-30+GH-1738/fake-gh:5-15`. The two independent batch cases supply the red control. The ordinary, sequence and hold assertions cover the nearest branches, and their fixtures can reuse replay patterns at lines 38, 48 and 57. One assertion helper is sufficient. Require a successful CLI exit, valid nonempty JSON and the row for #1299 before comparing the bucket, as in the round 1 finding. The full plan sweep found no additional pre-existing defect. Steps 1–3 at `PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md:35-39` cover the alternation and existing replay requested by [#1793](https://github.com/HiQS-Labs/XYZ-forge/issues/1793).
+
+**Probe** (runs the real classifier in memory with the round 1 subprocess stand-in):
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+from pathlib import Path
+p = Path("relay-system/2026-12-03/gh1793-plan.md")
+old_probe = p.read_text().split("python3 - <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+probe = old_probe.split("cases = [", 1)[0].replace("- [ ] Verify", "- [x] Verify").replace("Refs #1299", "Closes #1299")
+exec(probe)
+cases = [
+    ("Merge batch 2026-12-03 — example/repo — #1300",),
+    ("Ship work", ("merge-batch",)),
+    ("Monday Merge Sequence",),
+    ("Ship work",),
+    ("Merge batch 2026-12-03", (), True),
+    ("Merge batch 2026-12-03", (), False, True),
+]
+expected = ["UMBRELLA", "UMBRELLA", "UMBRELLA", "T1", "HOLD", "SWEPT"]
+for label, source, expected_rc in (("unfixed", old, 1), ("proposed", new, 0)):
+    actual = [bucket(source, *case) for case in cases]
+    rc = int(actual != expected)
+    print(label, " ".join(actual), "predicate status =", rc)
+    assert rc == expected_rc
+    if rc:
+        assert actual == ["T1", "T1", *expected[2:]]
+PY
+rg -ni 'merge[- ]sequence|tracker shapes' skills/3-weekly/stale-issues/SKILL.md
+```
+
+Exit 0. The driver succeeds when it observes both the rejected and accepted predicates. The tracker wording search returned lines 9, 49 and 72.
+
+```text
+unfixed T1 T1 UMBRELLA T1 HOLD SWEPT predicate status = 1
+proposed UMBRELLA UMBRELLA UMBRELLA T1 HOLD SWEPT predicate status = 0
+```
+
+Verification boundary. The worktree has no graph project. The nearest Forge index generation (2026-12-03T05:47:48Z) returned zero results for the bounded symbol search, and coverage reported the seeded plan missing. Citations use direct worktree reads. [Unverified — needs clone run] The planned shell replay and its before/after exit statuses are implementation evidence to collect in a disposable full clone.
+
+VERDICT: PASS
+
+Basis: Both round 1 findings are resolved. The proposed matcher protects each independent batch signal, and the plan puts an assertive red control in the existing replay.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
