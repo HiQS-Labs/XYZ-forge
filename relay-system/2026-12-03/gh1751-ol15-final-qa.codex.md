@@ -1,5 +1,8 @@
 # Final Implementation QA — GH-1751 OL-15 Event-Identity Admission (Option B)
 
+STATUS: Needs Changes
+NEXT: gemini
+
 - **Issue:** Refs #1751 (never close `#1751`)
 - **Approved Plan Spec:** `PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md` (Plan QA attested `Approved` in `relay-system/2026-12-03/gh1751-ol15-optb-plan-qa.codex.md`, commit `c54c98359`)
 - **Reviewed Implementation HEAD:** `1aa406e15aeaf018d4bc0ed50674a4c80108916c` (diff base: `4bf47e7c7`, post `--accepted-start`)
@@ -236,3 +239,70 @@ index f0dba14a7..0def330ab 100644
 3. Are the verification receipts in `TESTS-RESULTS/2026-12-03+GH-1751/` complete and honest against the spec?
 
 Please reply with `VERDICT: PASS` and `STATUS: Approved` if all three hold with no Major findings, or list specific defects inside the diff.
+
+### Review — Round 1 (Codex)
+
+1. **Major — Malformed sidecar keys pass validation and miss duplicate detection.** In `utils/py/jog_run.py:824-827`, `.match()` with `$` accepts an otherwise valid key ending in a newline. The loader preserves that newline, so the exact comparisons at `:900-904` miss the stored accepted record when the canonical event is replayed. For a live-head match and empty execution state, the path appends another acceptance and exits 0 (`:922-944`). The plan requires exit 2 with the malformed sidecar preserved (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md:43`). Use full-string validation for both stored keys. The same canonical-input correction should drop `.strip()` for `event_id` at `:798` and use full-string validation at `:803`. The spec explicitly strips the SHAs and requires the event identity itself to be canonical (`:35-39`). Witness the malformed sidecar refusal with a focused offline check.
+
+   Read-only probe, exit 0. It evaluates the patterns extracted from the seeded source and compares the stored value with the canonical replay key.
+
+   ```sh
+   PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+   import ast
+   import re
+   from pathlib import Path
+
+   tree = ast.parse(Path("utils/py/jog_run.py").read_text())
+   values = {"_RESUME_EVENT_ID_RE": "check_run:1001", "_RESUME_SHA_RE": "a" * 40}
+   for node in tree.body:
+       if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+           name = node.targets[0].id
+           if name in values:
+               pattern = re.compile(ast.literal_eval(node.value.args[0]))
+               key = values[name]
+               stored = key + "\n"
+               print(name, "valid_match", bool(pattern.match(key)),
+                     "malformed_match", bool(pattern.match(stored)),
+                     "malformed_fullmatch", bool(pattern.fullmatch(stored)),
+                     "duplicate_equal", stored == key)
+   PY
+   ```
+
+   ```text
+   _RESUME_SHA_RE valid_match True malformed_match True malformed_fullmatch False duplicate_equal False
+   _RESUME_EVENT_ID_RE valid_match True malformed_match True malformed_fullmatch False duplicate_equal False
+   ```
+
+2. **Major — A directory in place of `state.json` consumes the event before repair.** The new acceptance path at `utils/py/jog_run.py:922-944` treats every successful `jog_load_state` return as evidence that the state was absent or readable. The legacy loader returns empty executions when `isfile` is false (`:319-320,335`), including when the ledger path exists as a directory. The call then persists `accepted` and returns 0. After repairing the ledger, the same event is refused as a duplicate at `:900-921`. The plan requires an unreadable execution ledger to produce exit 2 before a sidecar write, preserving the ability to replay (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md:49`). Distinguish a present non-file from a missing ledger in the flagged acceptance path while preserving the legacy loader. Extend the existing corrupt-ledger manual proof with this case.
+
+   Read-only source-slice probe, exit 0. It points the unchanged loader at an existing directory and performs no CLI or fixture execution.
+
+   ```sh
+   PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+   import ast
+   from pathlib import Path
+   from types import SimpleNamespace
+
+   source = ast.parse(Path("utils/py/jog_run.py").read_text())
+   loader = next(node for node in source.body if isinstance(node, ast.FunctionDef) and node.name == "jog_load_state")
+   env = {
+       "_jog_state_paths": lambda root, gid: ("utils", "utils/py"),
+       "JOG_EXECUTION_STATE_SCHEMA": "probe",
+       "os": SimpleNamespace(path=SimpleNamespace(isfile=lambda p: Path(p).is_file())),
+   }
+   exec(compile(ast.Module(body=[loader], type_ignores=[]), "<loader>", "exec"), env)
+   print("existing_path_is_dir", Path("utils/py").is_dir(),
+         "jog_load_state_executions", env["jog_load_state"](".", "gid")["executions"])
+   PY
+   ```
+
+   ```text
+   existing_path_is_dir True jog_load_state_executions []
+   ```
+
+3. **Verification gap — [Unverified — needs clone run or retained receipt].** The three Jog suite logs, witnessed red controls, offline matrix, and five reported live-check cases all identify candidate `6780eaa02fa3a4bb7f8147284ade177b695241e4`. The handoff names `1aa406e15aeaf018d4bc0ed50674a4c80108916c`. Supply the path-scoped delta or equivalence evidence for the revisions behind the receipts. The command `rg -n 'mypy|pdda\.sh run|gh308-frozen' TESTS-RESULTS/2026-12-03+GH-1751` exited 0 with one match, the frozen-twin 38/38 summary in `provenance.jsonl:1`. Attach the required mypy and PDDA command results, including a durable PDDA receipt for the exit 0 reported in the handoff (`PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md:63,75`). The live-check receipt discloses a post-assertion harness error and records cleanup. Its five CLI observations are producer evidence. For the independently observed live heads and preserved hold/deadline, show the observation command and snapshot fields in the retained receipt or point to the existing trace.
+
+The seeded code otherwise follows the approved flow through pre-lock SHA validation, conservative supervisor locking, a read-only unique-row lookup, stale-before-duplicate ordering, and sidecar replacement under the lock. The refusal branches return before reconciliation. Bare CLI resume and supervisor recovery follow the legacy selector. Kickstart Step 7 documents the caller's check selection and live-head lookup. The graph indexes a separate checkout, and its call trace required unavailable approval. The call-path conclusions use the seeded source and supplied diff. No phase gate was declared or run in this turn.
+
+Basis: Seeded implementation diff and files, Option B spec lines 33–50 and 63–77, `utils/py/jog_run.py:317-335,778-944,3335`, `utils/py/releases_app.py:5241-5257,7135-7140`, Kickstart Step 7, four retained evidence files, and the read-only probes above.
+VERDICT: FAIL
