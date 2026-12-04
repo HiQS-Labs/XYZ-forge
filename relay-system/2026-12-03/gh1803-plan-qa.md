@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -283,5 +283,67 @@ Both blockers reproduced from source and adopted; they narrow claims and widen n
 - Passes: no change. Receipt also shows the first inventory entry exists before v1 initialization.
 
 handing off to Reviewer (codex)
+
+### Reviewer · Round 4
+
+swept file: yes
+
+**Source-backed review**
+
+- [Pass] **1. Placement and scanner boundary.** Plan lines 43–46 anchor the run to the maintained checkout before Kickstart pins its run clone (`skills/1-hourly/kickstart/SKILL.md:598-617`). The named plain folder holds run output, and the clones are siblings of that folder because `scan_directories` examines direct children and returns checkouts (`skills/2-daily/merge-cleanup/scripts/scan_clones.py:1318-1337`). Step 1 now refuses a protected parent before provisioning. This closes the round 3 placement blocker. The probe below uses columns parent exists, parent eligible, default scan includes parent, default scan applies sibling-origin filter, and standalone applies sibling-origin filter. With `PYTHONDONTWRITEBYTECODE=1` and `TMPDIR="$PWD/.relay-scratch/tmp"`, it exited 0:
+
+  ```sh
+  PYTHONPATH="utils/py:skills/2-daily/merge-cleanup/scripts" python3 - <<'PY'
+  from pathlib import Path
+  from scan_clones import default_scan_roots, sibling_root, standalone_scan_roots
+  for label, parent in (('repos', Path.home()/'Documents'/'GH Repos'), ('documents', Path.home()/'Documents'), ('other-default', Path.home()/'marathon-clones')):
+      primary = parent/'XYZ-forge'
+      roots, sibling, _ = default_scan_roots(primary)
+      _, standalone_sibling, _ = standalone_scan_roots(primary)
+      print(label, parent.exists(), sibling_root(primary) is not None, parent in roots, sibling is not None, standalone_sibling is not None)
+  PY
+  ```
+
+  Decisive output: `repos True True True False True`, `documents True False False False False`, `other-default True True True False True`.
+
+- [Nit] **Describe all default roots consistently.** Plan line 44 names only `~/Documents/GH Repos` as a default-root example, then implies all other eligible parents get the extra sibling-origin filter. `~/marathon-clones` is also a default root and the probe above observes that case. In the skill wording, say that the default scan adds an origin-filtered sibling root only when the resolved parent is outside the fixed default roots. Standalone always filters the eligible parent by origin (`skills/2-daily/merge-cleanup/scripts/scan_clones.py:27-32,54-62,72-96`, `skills/2-daily/merge-cleanup/SKILL.md:242-243`). This is a description correction. The placement and closeout predicates already defer to the existing scanner and retirement rules.
+
+- [Pass] **2. Inventory and publication.** Plan lines 46–50 account for provisioned clones, the plain run folder and the named replay capture. Standalone uses the existing plan or batch handoff (`skills/2-daily/flywheel/SKILL.md:121-129`). Kickstart preselects the private record location and writes the inventory beside it from the first creation, before the v1 record is initialized (`skills/1-hourly/kickstart/SKILL.md:598-632`). The supported v1 append stays unchanged (`skills/1-hourly/kickstart/scripts/run_record.py:358-370`), and the checkpoint reads only the record and stages the redacted destination (`:704-714,755-767`). The revision scopes privacy to inventory additions and accounts for the existing non-home pin. This closes the remaining round 3 blocker. With the same environment, the scratch-only probe below exited 0 and printed `True False True True 0 0` (same projection, sentinel absent, pin present, valid v1, zero done and zero landed):
+
+  ```sh
+  PYTHONPATH="utils/py:skills/1-hourly/kickstart/scripts" python3 - <<'PY'
+  from pathlib import Path
+  from tempfile import TemporaryDirectory
+  from run_record import parse_record, write_snapshot
+  from kickstart_status import _extract_progress_summary
+  pin = '/Volumes/Synthetic/GH Repos/forge-flywheel-probe-landing'
+  sentinel = '/Volumes/Synthetic/GH Repos/forge-flywheel-probe-observer'
+  with TemporaryDirectory(dir=None) as scratch:
+      record = Path(scratch)/'run.md'
+      record.write_text(f'RUN-RECORD-VERSION: 1\nLANDING_CLONE: {pin}\n\n## Progress Log\n')
+      before = write_snapshot(record)
+      record.with_suffix('.md.dirs').write_text(f'observer {sentinel}\n')
+      after = write_snapshot(record)
+      parsed = parse_record(after, require_landing_clone=True)
+      counts = _extract_progress_summary(after, parsed)
+      print(before == after, sentinel in after, pin in after, parsed['valid'], len(counts['items_done']), len(counts['merged_landings']))
+  PY
+  ```
+
+- [Pass] **3. Closeout authority.** Plan lines 48–49 route the full inventory through Transition 1 and the original terminal window (`skills/1-hourly/kickstart/SKILL.md:459-471,750-759`). The exact recorded sibling boundary fits the plain run folder. The Step 9 citation supplies the remaining predicate, including preserving on a failed inspection (`skills/1-hourly/start-task/SKILL.md:493-499`). The clone route retains the binding refusal and the operator-primary, peer and held-run protections (`skills/2-daily/flywheel/SKILL.md:313-343`). The named capture is audited with its container, and cited evidence keeps that container in place. Carry the failed-inspection outcome through the final wording.
+
+- [Pass] **4. Acceptance.** `rg -n -F 'Work directory placement (GH-1803)' "$skill"` separately returned exit 1 with no matches for the Flywheel, Jog and Kickstart paths listed at plan lines 43 and 49. This observes rejection on the seeded tree. Plan lines 50 and 70–74 require the pinned-base rejection per file, matching head spans, a first-entry read, the pinned snapshot comparison and the closeout walkthrough. Those checks can distinguish delivery from an unchanged tree and fit GH-831 (`AGENTS.md:126-134,166-171`). The production receipt and final QA remain implementation work.
+
+- [Pass] **5. Handoffs and size.** Plan lines 46–49 cover the named queue and capture paths in both Kickstart preparation entry points (`skills/1-hourly/kickstart/SKILL.md:30-42,622-632`, `skills/1-hourly/kickstart/scripts/build_queue.py:666-682`) and cite the relevant Jog handoff (`skills/2-daily/jog/SKILL.md:111-117`). The private sidecar is a local path list feeding the existing audit. There is no new writer, scanner or cleanup workflow in the plan.
+
+- [Pass] **6. Non-goals.** Plan lines 52–57 keep legacy home entries and the optional home-root audit out of this change. That preserves the operator scope and the protected-root policy (`skills/2-daily/merge-cleanup/SKILL.md:242-243`).
+
+The whole-plan sweep covered frontmatter, recon, steps, non-goals, reversibility and verification. The relevant pre-existing scanner and checkpoint behavior is cited above. I found no additional blocking pre-existing defect within this scope. Graph Verify used the maintained XYZ-forge index at generation `2026-12-03T16:57:20Z`; the seeded plan is absent from the index and graph call traces were unavailable under the approval policy. The findings use exact worktree source and the probes above.
+
+VERDICT: PASS
+
+Basis: Both round 3 blockers are closed. The plan records run-owned paths from setup, reuses the existing closeout with its preservation rules, and specifies an acceptance check that rejects the unchanged skill text.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
