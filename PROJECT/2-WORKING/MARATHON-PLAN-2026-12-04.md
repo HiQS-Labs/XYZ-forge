@@ -120,9 +120,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #492 GH-492 · Nothing reconciles roadmap_items against issues closed outside a merged PR — `already-landed`
 - #1685 GH-1685 · jog retry re-queues a row behind held rows, so held rows use up --max-tasks slots first — `already-closed`
 
-### 🔧 Reconcile — undocumented partial completion
-- #14 GH-14 · appendEvent writes non-atomically, so concurrent readers can observe torn event files — `partial`
-
 ### ⚠️ Not yet sequenceable — rate / add doc / add contract
 - #201 GH-201 · Gen 3.5 follow-ups — remaining ATE hardening arc (tasks 3–8b of #174) — `needs-contract`
 - #5 GH-5 · kernel robustness: node:test unit runner — `needs-contract`
@@ -152,6 +149,8 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1476 GH-1476 · Raw task preparation — `needs-contract`
 - #1612 GH-1612 · yesterday-today: add a deploy-day run sheet to the morning run — `needs-contract`
 - #1777 GH-1777 · Durable semi-autonomous startup rules — `needs-contract`
+- #1751 GH-1751 · OL-15: Event-identity admission in jog resume — `needs-contract`
+- #1803 GH-1803 · Flywheel work directory placement — `needs-contract`
 - #223 GH-223 — pre-push gate push double-applies through ref lock — `needs-contract`
 - #75 GH-75 · single-page HTML dashboard: releases (mid/long term) + roadmap (immediate) in one read-only view — `needs-doc`
 - #61 GH-61 · RELEASES ledger durability hardening (GH-57 follow-up) — `needs-doc`
@@ -213,8 +212,8 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1704 Standalone horizontal coding-history app — `unrated`
 - #1050 marathon memory telemetry: no false low-swap warning on hosts with no swap — `unrated`
 - #544 Local-gate-before-push: retire hosted CI for the private phase, enforce the gate at the push boundary — `unrated`
+- #1806 Wave 1 sweep: stale status tables in three docs and two inherited broken links in relay-automation/README.md — `needs-doc`
 - #1804 Merge batch 2026-12-03 — HiQS-Labs-XYZ-forge — #1779, #1781, #1784 — `needs-doc`
-- #1803 Flywheel work directories pile up in $HOME and nothing retires them (41 entries, 8.4 GB) — `needs-doc`
 - #1799 review-pr-xyz: the relay-system/ exclusion can hide a changed relay record that the receipt read — `needs-doc`
 - #1797 merge-cleanup: plan-only dry run from a fresh clone is refused by the pinned-primary check and stops at the landing-clone hook check — `needs-doc`
 - #1795 Merge plan 2026-12-03 - XYZ-forge — `needs-doc`
@@ -240,7 +239,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1756 Merge all open PRs locally: reviews, remediation, end-of-sequence ledger reconciliation and full regression QA — 2026-12-01 — `needs-doc`
 - #1754 Kickstart §6 Step 2: build_queue.py --repo-root . fails in a vendored target (pr_minder.py path) — `needs-doc`
 - #1752 Flywheel arc — Day 9 — Run F on the LTVera Dec 4 ledger: OL-04 and OL-11 — `needs-doc`
-- #1751 Flywheel arc — Day 8 — OL-15 resume-without-polling on the LTVera Dec 3 ledger — `needs-doc`
 - #1749 Merge batch 2026-12-01 (b) — HiQS-Labs/XYZ-forge — #1745 (landed), #1748 next — `needs-doc`
 - #1740 Merge batch 2026-11-30 — HiQS-Labs/XYZ-forge — #1731, #1730, #1706 — `needs-doc`
 - #1732 Other validate.sh suites still leave rtl-wt.* / claude-turn-shadow.* / marathon-adjudicated.* in the system temp dir — `needs-doc`
@@ -367,7 +365,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1030 Merge record + post-merge code review 2026-10-12 — #1019, #1024 (pending) — `needs-doc`
 - #1029 Gitignore pass: decide which TESTS-RESULTS logs to keep in-repo vs stop committing — `needs-doc`
 - #1028 weekly: preflight exact canonical registration grammar before partial writes (R6 Medium) — `needs-doc`
-- #1027 Approval request: three RELEASES stale-writer regression cases (PR #1024 S8) — `needs-doc`
 
 ## How to fire a lane
 

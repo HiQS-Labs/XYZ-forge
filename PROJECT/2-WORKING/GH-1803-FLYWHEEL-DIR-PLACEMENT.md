@@ -73,3 +73,7 @@ Easy. Text only, three skill files read by agents at run start. A wrong rule wou
 - `utils/pdda/pdda.sh run` (docs route) and the classified gate once on the approved commit.
 - Manual receipt as in plan step 4, with `provenance.jsonl`.
 - Independent review: Codex relay plan QA before the edits, and final QA after. Every SKILL.md edit needs the attested review.
+
+## Merge evidence
+
+- PR #1805 merged 2026-12-04 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
