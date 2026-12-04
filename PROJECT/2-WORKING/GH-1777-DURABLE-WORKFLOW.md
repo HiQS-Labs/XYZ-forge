@@ -67,3 +67,7 @@ NO_ENTRY: textual routing improved; runtime benefit remains unmeasured. Preserve
 ## Integration update
 
 Original final QA Approved round 3 on 516a3f8dd. During hooked publication, #1768 landed as development@79fa052a1. Its skill/generator reconciliation is now present; prior pending statements above describe the original recon. Merged current base and removed the superseded pending clause without changing host-policy scope. Integration-delta QA and final qualification remain.
+
+## Merge evidence
+
+- PR #1779 merged 2026-12-04 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

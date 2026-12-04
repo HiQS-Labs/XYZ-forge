@@ -1,8 +1,8 @@
 ---
 title: "GH-1782: Explicit final verification allowance"
-status: planning
+status: Complete
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 owner: Codex
 goal: Reduce cap interventions with one restricted closure review after three full reviews.
 gh_issue: 1782

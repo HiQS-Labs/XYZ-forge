@@ -2,9 +2,9 @@
 title: T3 task-sync across all projects
 gh_issue: 1778
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1778
-status: In Progress
+status: Complete
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 owner: Codex
 goal: Make T3 title sweeps cover every project by default.
 doc_type: bugfix
