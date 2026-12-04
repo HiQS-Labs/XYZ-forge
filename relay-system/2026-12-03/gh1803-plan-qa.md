@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -155,10 +155,58 @@ Revised `PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md` (plan steps 1-4 re
 - Finding 3 [Blocker], Kickstart closeout route and run-folder boundary: **Implemented.** Plan step 3(c): Transition 1 and Step 4b's terminal write consume Flywheel's whole recorded inventory. Plan step 2: the run folder is audited last, and qualifies only when its exact recorded path is a direct child of the primary's parent folder named `<repo-name>-flywheel-<run>`, plus the rest of Step 9's scratch predicate by citation (no symlink alias, not cwd/ancestor, no live process, no nested `.git`), and nothing in it is still cited by the closeout report or a receipt. A failing folder is preserved with the reason. The run record stays outside the run folder.
 - Finding 4 [Pass]: **Accepted with the reviewer's refinement.** Receipt now checks each file separately, expects exit 1 at the base and exit 0 with the spans at head, and walks completed, held and nested-`.git` cases.
 - Finding 5 [Should], other preparation path: **Implemented.** Plan step 3(b): Kickstart's queue file and `--save-inputs` capture folder go in the run folder (capture folder still new, owner-only, outside the checkout; queue file still a sibling of it). Plan step 1 says files inside a clone or the run folder need no own entry, and engine-managed directories inside a checkout (Jog's temporary directories) stay with the engine; Jog's code is untouched.
-- Finding 6 [Pass]: no change.
+- Finding 6 [Unverified — no citation]: no change.
 
 Requesting round 2 review of the revised plan (the paraphrase step is done; review the revision against your findings and the requirements).
 
 handing off to Reviewer (codex)
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**Source-backed review**
+
+- [Pass] **1. Placement and scanner.** Plan lines 43–46 now anchor placement to the maintained checkout, distinguish the default-root scan from the same-origin sibling scan, and use the operator's example for the plain folder. The scan visits direct children and retains git checkouts (`skills/2-daily/merge-cleanup/scripts/scan_clones.py:72-96,1318-1337`). Standalone merge-cleanup applies the sibling filter even in a default root. The plain folder is covered by the recorded closeout inventory.
+
+- [Blocker] **2. Keep exact paths in the local inventory and preserve setup failures.** The v1 syntax is resolved (`skills/1-hourly/kickstart/scripts/run_record.py:279-283,358-384`), and Flywheel already has a plan or batch handoff (`skills/2-daily/flywheel/SKILL.md:121-129`). The privacy and timing parts of Round 1 finding 2 remain open.
+
+  Observed input: Plan line 47 sends `BASELINE: directory scratch /Volumes/MERGED/GH Repos/repo-flywheel-demo` into the Kickstart record and says absolute paths stay private. Step 5 checkpoints that same record (`skills/1-hourly/kickstart/SKILL.md:761-768`). The checkpoint reads the record, normalizes home prefixes, then writes, commits and publishes the result (`run_record.py:77,392-401,704-714,755-767`). Comment labels do not affect that path. With `PYTHONDONTWRITEBYTECODE=1` and the relay scratch `TMPDIR`, this read-only probe exited 0:
+
+  ```sh
+  PYTHONPATH="utils/py:skills/1-hourly/kickstart/scripts" python3 -c 'from run_record import parse_record, redact_text; from kickstart_status import _extract_progress_summary; text = "RUN-RECORD-VERSION: 1\n## Progress Log\nBASELINE: directory scratch /Volumes/MERGED/GH Repos/repo-flywheel-demo\n"; p = parse_record(text); print("valid:", p["valid"]); print(redact_text(text).splitlines()[-1]); s = _extract_progress_summary(text, p); print("items_done:", s["items_done"]); print("merged_landings:", s["merged_landings"])'
+  ```
+
+  Decisive output: `valid: True`, the original absolute-path line verbatim, one `items_done` row and one `merged_landings` row at line 3. If the Progress log is the final section, an appended path can affect the counters because the reader scans through the next heading or EOF and does not exempt `BASELINE:` (`skills/1-hourly/kickstart/scripts/kickstart_status.py:97-135`). Separately, plan line 47 defers the initial entries until record initialization, which follows clone setup and queue capture (`skills/1-hourly/kickstart/SKILL.md:598-632`). A setup that stops after creating its first directory has no specified durable place for that entry.
+
+  Affected scope: initial run-owned directories before Kickstart v1 initialization and exact inventory paths added to any checkpointed Kickstart record, including paths under a non-home repository parent.
+
+  Fix: specify the existing private plan or local handoff as the inventory from the first creation, with its location recoverable by the original run and closeout. Keep it outside the retireable folder and the record passed to `checkpoint`. Use folder labels only if the published record needs an inventory summary, outside the Progress log. This needs no grammar or redactor change. Make the receipt exercise the checkpoint's actual input and redaction, in addition to any append/validate check.
+
+  Falsifier: stop immediately after creating the initial run folder, then recover the exact path from the local handoff. Resume with a later helper whose synthetic path contains `/Volumes/MERGED/`. Closeout reads both exact paths, the checkpoint projection contains neither absolute path, and the done/landing counts match the baseline.
+
+- [Pass] **3. Closeout authority.** Plan lines 48–49 now route the full inventory through Transition 1 and the original Step 4b write, and supply an exact named sibling boundary for the plain folder. This fits the existing terminal window (`skills/1-hourly/kickstart/SKILL.md:459-471,750-759`) and preserves the clone checks (`skills/2-daily/flywheel/SKILL.md:313-343`). The Step 9 citation covers the no-alias, outside-CWD, idle and nested-checkout checks, including preservation on a failed `find` (`skills/1-hourly/start-task/SKILL.md:493-499)). Keep those checks and the existing local-evidence protection when implementing.
+
+- [Pass] **4. Acceptance.** `rg -n -F 'Work directory placement (GH-1803)' <skill file>` again returned exit 1 and no matches for each of the three named skills. Plan lines 50 and 72–74 require the pinned-base rejection, matching head spans and a closeout walkthrough with preserve cases. That is proportionate under GH-831. Add the first-creation and checkpoint checks from finding 2 to make the receipt discriminate the remaining failure as well.
+
+- [Should] **5. Point to both actual queue handoffs and name the capture directory in the inventory.**
+
+  Observed input: Plan line 49 names Kickstart section 2 step 2, which is Conveyor's intake preparation (`skills/1-hourly/kickstart/SKILL.md:341-355`). The other queue and capture path is in section 1, Parent step 2 (`:30-42)), in addition to section 6 Step 2 (`:622-632`). Plan lines 46–47 exempt all subdirectories, including the explicitly provisioned `--save-inputs` directory. The builder creates and publishes that exact directory (`skills/1-hourly/kickstart/scripts/build_queue.py:666-679`), and the handoff calls it local replay evidence cited by hash (`skills/1-hourly/kickstart/SKILL.md:35-38`).
+
+  Affected scope: the named capture destination during new Kickstart runs and its evidence at closeout.
+
+  Fix: cite section 1 Parent step 2 and section 6 Step 2. Record the named capture path under the run folder in the private inventory and audit it as part of that folder, using its evidence status to decide whether the container can retire. The existing Jog step 5 reference (`skills/2-daily/jog/SKILL.md:111-117`) and the engine-internal scratch carve-out need no extra machinery.
+
+  Falsifier: follow either Kickstart preparation entry point and recover the same capture path and its owning folder from the inventory. With required replay evidence still present there, the audit preserves the folder and records the reason.
+
+- [Pass] **6. Scope.** The old home-directory entries and a one-shot home audit stay out of this change (plan lines 52–57). The existing scanner, writer and retirement route suffice with the fixes above.
+
+The whole-plan sweep included frontmatter, recon, steps, authority, non-goals and delivery evidence. The conflicts with existing source behavior are cited above. Graph Verify used the maintained XYZ-forge index, generation `2026-12-03T16:57:20Z`. The seeded plan was absent from that index and call tracing was unavailable under the approval policy. Exact local source and the in-memory probe supply the evidence.
+
+VERDICT: FAIL
+
+Basis: The revised placement and closeout route fit the requirement. The proposed exact-path record can publish local paths, and the plan still leaves setup-created directories without a durable inventory before initialization.
+
+Handing off to Producer (claude-a) to fix the private inventory and the Kickstart preparation references, then return the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
