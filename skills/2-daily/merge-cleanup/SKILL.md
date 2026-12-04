@@ -290,6 +290,7 @@ Parking preserves work for later review; it never qualifies it for integration o
 - **Gate toolchain probe before a repair slot.** Before reserving a B1 repair slot, an executing run runs the landing clone's `validate.sh --print-mode` (the pre-push gate's own toolchain check, under the PATH the push will inherit, no suites). A blocking toolchain fault (wrong interpreter, missing modules) defers that PR: exit 3, the fault named, **no slot spent**, the queue continues and its hard dependents wait. The gate itself selects the prepared test venv when it passes the same probe, so a fault means that venv is missing or failing too: put the right interpreter first on PATH and re-run. A clone without `validate.sh`, or a probe that cannot answer, skips it, and the pre-push hook stays the enforcing authority. The probe is conservative: a push whose hook route would have skipped `validate.sh` can still be deferred. The dry run warns about the primary's toolchain only (advisory).
 - At final eligibility the live head must equal the dry-run pin. A B1 repair pushes a new head. When that head is the one this run pushed and nothing else moved it, the run waits for its checks (required checks, plus any `wait_for_checks`) on that exact commit. If the pre-repair head reported required checks, "no required checks" on the new head counts as not registered yet and is waited for. When they pass, the run re-checks the head, re-pins it (the selection file and the batch allowlist), and lands it in the same run. Checks that fail, stay pending past the wait or never register, or a head another push moved, defer it as before: re-run the dry run to re-pin, then `--execute` again.
 - A dry run that reaches a B1-repairable ledger conflict logs B1's preview and continues with the next PR, so the whole batch is previewed.
+- For merge-commit landings, preview reports any new commit that uses a closing keyword for an issue absent from the PR's own title and body. Keep the keyword and issue reference on the same line. Execute checks before reserving or pushing a B1 repair, then rechecks the validated head against the refreshed PR text before landing. The local-merge rung also checks the exact candidate before pushing. To proceed after a refusal, state the intended closure in the PR body or reword the commit and preview again to pin the new head. `Refs #N` is an ordinary reference.
 
 ### CI-heavy repositories: plan merge groups before qualification (GH-1066)
 
@@ -370,6 +371,10 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    qualifying command on its required platform; a parallel publication run is not sequential
    promotion evidence. A failed required check stops landing; diagnose before retrying.
 7. **Land through the supported path.** Preserve merge-history policy and PR/issue provenance.
+   Before publishing directly or through an aggregate PR, review every commit message between
+   the frozen integration OID and the final candidate OID. Compare closing keywords with the
+   titles and bodies of the pinned member PRs. Resolve any unmatched closure before publishing,
+   and include intended closures in the aggregate PR's description.
    Never retarget PRs, create a staging branch, alter branch protection/workflows, cancel
    required runs or use a push bypass merely to meet a CI budget. Those changes require
    their own authorization. Historical time-boxed exceptions are not standing permission.
