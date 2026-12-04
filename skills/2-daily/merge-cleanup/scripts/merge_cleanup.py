@@ -1431,6 +1431,26 @@ _CLOSER_RE = re.compile(
 _BACKTICK_RUN_RE = re.compile(r"`+")
 
 
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+
+
+def _strip_code(text: str) -> str:
+    """Replace fenced blocks, then inline code spans within each paragraph (a span never crosses a blank line)."""
+    kept, fence = [], None
+    for line in text.split("\n"):
+        match = _FENCE_RE.match(line)
+        if fence is None and match:
+            fence = match[1]
+            kept.append("\0")
+        elif fence is not None:
+            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence) and not line.strip(" `~"):
+                fence = None
+        else:
+            kept.append(line)
+    paragraphs = re.split(r"\n[ \t]*\n", "\n".join(kept))
+    return "\n\n".join(_strip_code_spans(paragraph) for paragraph in paragraphs)
+
+
 def _strip_code_spans(text: str) -> str:
     """Replace each CommonMark code span (a backtick run closed by a run of equal length) with a placeholder."""
     runs = [m.span() for m in _BACKTICK_RUN_RE.finditer(text)]
@@ -1462,7 +1482,7 @@ def _closing_keywords(text: str, slug: str) -> Set[str]:
     """Read a single message or PR field, with one keyword per reference."""
     refs = set()
     # A non-space placeholder keeps prose on either side of code from forming a new closer.
-    for match in _CLOSER_RE.finditer(_strip_code_spans(text)):
+    for match in _CLOSER_RE.finditer(_strip_code(text)):
         repo = (match["qualified"] or match["url_repo"] or slug).lower()
         number = match["number"].lstrip("0") or "0"
         refs.add(f"{repo}#{number}")
@@ -3501,7 +3521,7 @@ def main():
                 print("  3. Adversarial Verification: Run gate suite and inspect diffs on the combined tip.")
                 print("     Run: merge_cleanup.py --primary <checkout holding the candidate> --check-closers <frozen-integration-oid>..<final-candidate-oid> --prs N@<sha>,...")
                 print("     It lists every closing keyword in that range and exits nonzero on a closure no member PR title or body states;")
-                print("     resolve it (restate an intended closure in the aggregate PR description, or reword the commit) before either publication option.")
+                print("     resolve it (restate an intended closure in a member PR title or body, and repeat it in the aggregate PR description, or reword the commit) before either publication option.")
                 print(f"  4. Single Landing: Open a single integration PR against {args.integration_branch} or merge directly.")
                 print("  5. Closeout: Merge the integration PR and retire individual task worktrees with merge-cleanup.\n")
                 log("Merge cleanup exiting cleanly (Exit 0) without remote merges or checkout teardown.")

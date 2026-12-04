@@ -633,6 +633,16 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(merge_cleanup._closing_keywords(escaped_only, slug), {slug + "#1340"})
         self.assertEqual(merge_cleanup._closing_keywords("Closes #1340", slug), {slug + "#1340"})
 
+    def test_code_spans_stay_within_a_paragraph_and_fences_are_blocks(self):
+        slug = "hiqs-labs/xyz-forge"
+        tick = chr(96)
+        key = {slug + "#1340"}
+        split = "an unmatched " + tick + " here\n\nCloses #1340\n\nand another " + tick + " there"
+        self.assertEqual(merge_cleanup._closing_keywords(split, slug), key)
+        fence = tick * 3
+        self.assertEqual(merge_cleanup._closing_keywords(f"{fence}\nCloses #1340\n\nstill code\n{fence}\nplain", slug), set())
+        self.assertEqual(merge_cleanup._closing_keywords(f"{fence}\ncode\n{fence}\nCloses #1340", slug), key)
+
     def test_check_closers_refuses_to_combine_with_a_writer_or_an_empty_range(self):
         with mock.patch.object(merge_cleanup, "record_sweep") as writer:
             for extra in (("--check-closers", "a..b", "--record-sweep", "verdict.txt"),
