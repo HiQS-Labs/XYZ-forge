@@ -760,10 +760,10 @@ resolve changelog or ledger conflicts on handed-off PRs; build a merge sequence 
 cancel watches on the PRs. Base movement after the handback spends no R2 round and is not a blocker. The run may
 answer questions about a lane and disclose a mistaken observation against H; a defect found later is the
 receiver's to return as new work. The one write after the post is order step 5, by the original run in the same
-closeout (never by a resume, step 8.6): Transition 1 checkout retirement
-through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
-checks), plus the run-folder audit in Flywheel's closeout and, last, the landing clone's verified-Trash path from Transition 1 when this run created it. It touches no PR branch; a checkout or folder that fails a
-check is preserved with its recorded reason.
+closeout (never by a resume, step 8.6): the Transition 1 retirement, by the routes Transition 1 and Flywheel's closeout give
+each recorded path (no reconcile in this window), with the run folder just before the landing clone and the landing clone
+last when this run created it. It touches no PR branch; a checkout or folder that fails a check is preserved with its
+recorded reason.
 
 ### Step 5. Publish the run record from the checkpoint clone
 
