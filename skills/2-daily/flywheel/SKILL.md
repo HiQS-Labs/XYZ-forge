@@ -295,6 +295,30 @@ repository under #1328 R9, step 6's handoff manifest instead of landing).
    discovery checks. Never edit a deployed copy, create an app symlink by hand or point
    an app at a disposable task clone.
 
+## Work directory placement (GH-1803)
+
+Create every directory a run makes beside the maintained primary checkout, in that checkout's parent folder
+(for example `~/Documents/GH Repos/`), never loose in `$HOME`. merge-cleanup scans that folder under its
+existing discovery rules
+([`merge-cleanup/SKILL.md`](../merge-cleanup/SKILL.md), Phase 1), which exclude `$HOME`, `~/Documents` and the
+other protected roots. If the primary's parent folder is one of those, stop before creating anything and report
+the placement conflict; do not fall back to another folder.
+
+- **Clones** (the Jog execution, publication, checkpoint and landing clones, and any lane, observer, control or
+  scratch clone): one direct child of that folder each, named `<repo-name>-flywheel-<run>-<role>`. The scan reads
+  direct children only, so a clone nested in another folder is never seen.
+- **Run folder:** `<repo-name>-flywheel-<run>/`, a plain folder (not a clone) for the run's logs, `.out` files and
+  scratch files and, under Kickstart, its queue file and `--save-inputs` capture folder. Logs and `.out` files go
+  inside it, not next to it, and so does any plain support directory (a `logs/` or `scratch/` folder, say). Keep the run record itself outside the run folder, because closeout still writes to it.
+- **Inventory:** the moment a clone, the run folder, the capture folder or any other directory the run makes on
+  purpose (a `logs/` or `scratch/` folder, say) is created, write its role and absolute path in a private inventory
+  kept outside every directory it lists. Individual files need no entry, and a directory an engine manages inside
+  its own checkout (Jog's temporary directories) stays with that engine. Standalone, the inventory is the run's
+  existing plan/results handoff. Under Kickstart it is a plain file beside the run record, named
+  `<run record file name>.dirs` with one `<role> <absolute path>` line per directory, so choose the run record's
+  path before creating the first directory. The run record's v1 grammar is neither used nor changed. Closeout reads
+  this inventory, and a directory nested in the run folder is audited with it.
+
 ## Completion contract
 
 Do not return with an available, authorized next action merely because a tool exited,
@@ -311,8 +335,10 @@ completed deliverable, and posting it is terminal.
 ### Run closeout checkout retirement (GH-1729)
 
 On a verified completion, before reporting, audit every checkout this run created. This is a
-closeout audit of recorded paths, not a clone sweep: the Jog execution clone, any publication or
-checkpoint clone, and a run-scoped landing clone only when this run created it and it is not pinned
+closeout audit of recorded paths, not a clone sweep: the directories in the run's inventory ([work directory
+placement](#work-directory-placement-gh-1803)), that is the Jog execution clone, any publication or
+checkpoint clone, any other recorded lane, observer, control or scratch clone, the run folder, and a run-scoped
+landing clone only when this run created it and it is not pinned
 as the operator's active primary. Never the operator's primary, a peer session's clone or an
 unrecorded path. A held, blocked or unsafe-stopped run retires nothing; its resumable state needs the clones.
 Run the audit once. Standalone, that is at this skill's terminal boundary. When Kickstart owns the run,
@@ -341,6 +367,13 @@ child's own closeout, because the pinned landing clone must stay usable until KS
   ancestors of freshly fetched `origin/development`, with the same §7 checks; a local-only ref, a live
   session or a failed remote query preserves it with the reason. Retire the landing clone last, and only when no
   pending batch/QA record or hold still needs its `.tick/` state.
+- **Run folder.** Audit it just before the landing clone, which stays last. It qualifies for recoverable Trash only when its exact recorded path is a direct
+  child of the primary's parent folder named `<repo-name>-flywheel-<run>`; it passes the scratch-directory checks in
+  [start-task Step 9](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md)
+  (no symlink alias, not the current directory or an ancestor, no live process, nothing named `.git` inside; a failed
+  inspection preserves it); and nothing in it is still cited by the completion report or a receipt. Kickstart's capture
+  folder is local replay evidence cited by hash, so a run folder holding it is preserved with that reason until the
+  operator releases it. Never `rm -rf`.
 - **Superseded `jog-preserved-*` retry refs.** Jog's execution-clone alignment (`_jog_align_target`)
   renames a diverged local `development` to `jog-preserved-development-<sha>`, and cleanup then reports
   `PRESERVE_UNPUSHED` when the scanner cannot prove its commits landed (a squash merge, for one). In a
@@ -355,7 +388,7 @@ child's own closeout, because the pinned landing clone must stay usable until KS
   the preview. On any mismatch, failed query or doubt, preserve it, naming ref, SHA, reason and next action,
   as also when an owning PR is open or unlanded. Touch no other ref, stash or file.
 - **Report.** Put `Checkouts retired: <paths and deleted refs>` and `Checkouts preserved: <path> (<exact reason +
-  next action>)` for every audited checkout in the completion report and each tracked issue's closeout comment;
+  next action>)` for every audited checkout or directory in the completion report and each tracked issue's closeout comment;
   write `NONE_CREATED` when the run made none. A preserved checkout does not fail completion; a missing audit does.
 
 ## Source and maintenance

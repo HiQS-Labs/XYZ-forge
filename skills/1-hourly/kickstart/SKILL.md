@@ -15,8 +15,8 @@ observer/session-recovery parent session that delegates the actual outer loop to
 exactly one child session. The parent maintains supervision until the operator
 explicitly approves a less-supervised mode based on evidence.
 
-This skill composes existing Forge primitives — [Flywheel](../../2-daily/flywheel/SKILL.md),
-[Conveyor](../conveyor/SKILL.md), and [Jog](../../2-daily/jog/SKILL.md) — alongside
+This skill composes existing Forge primitives — [Flywheel](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md),
+[Conveyor](../conveyor/SKILL.md), and [Jog](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/jog/SKILL.md) — alongside
 native host delegation and completion events. It introduces no new queue, runtime
 scheduler, database schema, daemon, or test suite.
 
@@ -33,7 +33,8 @@ session and the single delegated outer-loop child session. There are never compe
 2. **Queue and Authority:** Builds the queue with
    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --out <queue file> --save-inputs <capture folder>`
    (pass `--other-session` and `--needs-operator` for the holds resolved in step 1). The capture folder is new or
-   empty, under `temp/` or outside the checkout, and holds the run's inputs for an offline replay (`replay.json`
+   empty, inside the run folder ([Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803)),
+   and holds the run's inputs for an offline replay (`replay.json`
    carries the command); it is local evidence, cited by hash, and holds issue and PR bodies and comments, so it is
    written owner-only, inherited access entries cleared, and is not committed unreviewed. `--out` overwrites
    its target and the output carries no v1 headers (`build_queue.py:366-371,638-641`), so a new run
@@ -458,15 +459,16 @@ Every state transition leaves durable, verifiable evidence.
   completion, and presents the deliverable to the operator.
 - **Run Closeout Checkout Retirement (GH-1729):** After the KS-13 gate passes and before the completion
   event (under #1328 R9: after the KS-13 gate or its drift-only exception, as order step 5 of section 6, Step 4b,
-  once the handback is posted), the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
+  once the handback is posted), the child audits every directory in the run's inventory (Flywheel's work directory placement): the recorded `checkpoint`, `publication` and `exec` clones, any other recorded clone and the run folder, and, last, the
   pinned `LANDING_CLONE` when this run created it solely for itself (never an operator-pinned primary, a peer
   clone or an unrecorded path). It follows the
-  [flywheel run closeout contract](../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
+  [flywheel run closeout contract](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
   which owns the retirement route, the `jog-preserved-*` retry-ref disposition and the report. Kickstart adds:
   every `merge_cleanup.py` call keeps `--primary <LANDING_CLONE>` (KS-09) and `--execute` runs in the
   background (KS-07); the landing clone cannot retire itself that way, so it takes the verified-Trash path
-  from outside it, only after the final reconcile and when no batch record, hold or `.tick/merge-cleanup/`
-  attempt record is still needed. Put the `Checkouts retired:` / `Checkouts preserved:` lines in the
+  from outside it, only after the final reconcile where the run landed anything and when no batch record, hold or
+  `.tick/merge-cleanup/` attempt record is still needed. Under #1328 R9 there is no reconcile; the clone is audited in
+  Step 4b's original window with the same checks. Put the `Checkouts retired:` / `Checkouts preserved:` lines in the
   completion event. Preservation does not downgrade Normal Completion; an unaudited run does. Transitions 2
   and 3 retire nothing.
 
@@ -597,7 +599,11 @@ belongs to the receiving side (the daily merge plan #1766, merge-cleanup, the op
 
 ### Step 1. Clones and pins
 
-Use four separate full clones of the same origin, plus nothing else. Never reuse the operator's own checkout.
+Use four separate full clones of the same origin, plus nothing else (a limit on checkouts; the run folder and capture folder are plain folders, not clones). Never reuse the operator's own checkout.
+Create each one as a direct child of the maintained primary's parent folder, named `<repo-name>-flywheel-<run>-<role>`,
+and enter it in the run's directory inventory when it is created, per
+[Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803); choose the
+run record's path before creating the first one.
 
 | Role | What it is | Rule | Cite |
 |---|---|---|---|
@@ -626,7 +632,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 2. **Build the queue once, into a separate file, then compose the run record.**
    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --daily-goals <N> --out <queue file> --save-inputs <capture folder> [--other-session ..] [--needs-operator ..]`
    Pass `--save-inputs` when the queue is built for a new run; a resume reuses the record and builds nothing. The queue
-   file is a sibling of the capture folder, never inside it.
+   file is a sibling of the capture folder, never inside it; both live in the run folder.
    (BQ:412-427, 433-445). `--out` overwrites its target and the output has no v1 headers (BQ:366-371, 638-641), so on a **new** run:
    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
    `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR: `parse_record`).
@@ -754,9 +760,10 @@ resolve changelog or ledger conflicts on handed-off PRs; build a merge sequence 
 cancel watches on the PRs. Base movement after the handback spends no R2 round and is not a blocker. The run may
 answer questions about a lane and disclose a mistaken observation against H; a defect found later is the
 receiver's to return as new work. The one write after the post is order step 5, by the original run in the same
-closeout (never by a resume, step 8.6): Transition 1 checkout retirement
-through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
-checks). It touches no PR branch; a checkout that fails a check is preserved with its recorded reason.
+closeout (never by a resume, step 8.6): the Transition 1 retirement, by the routes Transition 1 and Flywheel's closeout give
+each recorded path (no reconcile in this window), with the run folder just before the landing clone and the landing clone
+last when this run created it. It touches no PR branch; a checkout or folder that fails a check is preserved with its
+recorded reason.
 
 ### Step 5. Publish the run record from the checkpoint clone
 

@@ -112,7 +112,9 @@ queue or invent a JSON import format.
    record unpublished integration as pending instead of claiming dispatch readiness.
    Once landing/publication is authorized, use the normal path and reconcile. Choose one
    exclusive clean published development coordinator plus separate full execution and
-   checkpoint-publication clones. Fetch and normally fast-forward; prove target ledger
+   checkpoint-publication clones, created beside the coordinator in its parent folder per
+   [Flywheel's work directory placement](../flywheel/SKILL.md#work-directory-placement-gh-1803), never loose
+   in `$HOME`. Fetch and normally fast-forward; prove target ledger
    has no delta against its fresh integration tracking ref. Use supported queue admission
    or resume/retry, preserving history. Run actual target-aware `jog run --dry-run` with
    explicit roles/max-tasks and inspect every selected result, not an empty-queue exit0.
