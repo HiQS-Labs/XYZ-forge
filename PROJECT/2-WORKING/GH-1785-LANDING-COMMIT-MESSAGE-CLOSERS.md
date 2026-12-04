@@ -91,6 +91,8 @@ Rollback: revert the commit; the guard only adds refusals and one read-only mode
 
 **Preflight probe limit (disposition of QA findings).** `fix_probes` can only say "not started" (symbol and flag markers absent); a per-line pattern cannot prove refusal wiring and a `command` probe is not evaluated by the marathon planner. The behavioural proof is the existing registered gate (`bash test/gh436-merge-cleanup.sh`) with red-then-green in a disposable full clone and the independent final review; the probes are admission only.
 
+**Status after the continuation (2026-12-04):** the read-only `--check-closers` mode now exists (group path), tested by the #1756 shape in `test/gh534_phase_b_tests.py`; `emit_pr_merged` reads the final eligibility snapshot; the B1 pre-push repair-OID binding is parked in `PARKED/GH-1785-b1-prepush-repair-oid.md`. The contract probes remain admission-only markers.
+
 ## Swarm Preflight Contract
 
 ```json

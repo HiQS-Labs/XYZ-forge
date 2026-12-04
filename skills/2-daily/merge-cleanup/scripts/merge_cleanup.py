@@ -1511,6 +1511,58 @@ def closing_keyword_refusal(repo: Path, base: str, head: str, pr: Dict[str, Any]
             "or reword the commit and pin the new head")
 
 
+def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) -> int:
+    """Read-only group-path check (GH-1785): report the closing keywords in `base..candidate` against the
+    union of the verified member PRs' own title+body. Writes nothing; nonzero on an unintended closer
+    or on any unresolved input, so a group candidate is never published on an unread range."""
+    base_ref, sep, cand_ref = spec.partition("..")
+    if not sep or not base_ref or not cand_ref or ".." in cand_ref or "." in cand_ref[:1]:
+        log_err(f"--check-closers needs <frozen-integration-oid>..<final-candidate-oid>, got {spec!r}")
+        return 2
+    if not pins or any(not sha or not re.fullmatch(r"[0-9a-f]{40}", sha) for sha in pins.values()):
+        log_err("--check-closers needs --prs N@<full-40-char-sha> for every member PR (the verified pins)")
+        return 2
+    oids = []
+    for ref in (base_ref, cand_ref):
+        res = run_git(primary, ["rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"])
+        if res.returncode or not re.fullmatch(r"[0-9a-f]{40}", res.stdout.strip()):
+            log_err(f"unresolved input: {ref!r} is not a commit in {primary}")
+            return 2
+        oids.append(res.stdout.strip())
+    base, cand = oids
+    slug = scan_clones.canonical_github_slug(origin_url(primary) or "") or ""
+    allowed: Set[str] = set()
+    for number, sha in sorted(pins.items()):
+        info = refresh_pr(number, primary)
+        if info.get("error"):
+            log_err(f"unresolved input: member PR #{number}: {info['error']}")
+            return 2
+        if info.get("headRefOid") != sha:
+            log_err(f"unresolved input: member PR #{number} head {str(info.get('headRefOid'))[:10]} is not its pin {sha[:10]}")
+            return 2
+        member_slug = slug
+        if not member_slug:
+            match = _GITHUB_PR_URL_RE.fullmatch(info.get("url") or "")
+            member_slug = match[1] if match else ""
+        allowed |= _closing_keywords(info.get("title") or "", member_slug) | _closing_keywords(info.get("body") or "", member_slug)
+    try:
+        closers = commit_message_closers(primary, base, cand, slug)
+    except ValueError as exc:
+        log_err(f"incomplete closing-keyword scan of {base[:10]}..{cand[:10]}: {exc}")
+        return 2
+    unintended = closers.keys() - allowed
+    log(f"closing keywords in {base[:10]}..{cand[:10]} against {len(pins)} pinned member PR(s):")
+    for issue, commits in sorted(closers.items()):
+        log(f"  {issue} in {', '.join(commits)}: " + ("UNINTENDED (no member PR title or body closes it)" if issue in unintended else "also closed by a member PR"))
+    if not closers:
+        log("  none")
+    if unintended:
+        log_err("unintended closing keyword: state each intended closure in the member PR body and the aggregate PR "
+                "description, or reword the commit, then re-run this check on the new candidate; nothing was published")
+        return 2
+    return 0
+
+
 def linked_issues(pr):
     """Issue numbers a PR closes, from its own body and title.
 
@@ -2995,7 +3047,10 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
             # GH-549/GH-624: report only after the merge, primary fast-forward, and reconcile
             # (including any fast-forward performed by reconciliation) all succeeded. `pr` rather
             # than `info` because the emitter reads the body for `Closes #N`.
-            emit_pr_merged(primary_repo, pr, dry_run=False)
+            # GH-1785: the landing guard accepted the final eligibility snapshot (`live`), so the event reads
+            # that title/body, not the discovery row, which may predate an edit made before landing.
+            emit_pr_merged(primary_repo, dict(pr, title=live.get("title", pr.get("title")),
+                                              body=live.get("body", pr.get("body"))), dry_run=False)
             if not commit_and_push_phase5_writes(p_num, primary_repo, branch, is_intermediate=is_intermediate):
                 log_err(f"PR #{p_num}: post-merge writes were not made durable — stopping before the next PR")
                 return 2
@@ -3206,6 +3261,10 @@ def main():
                         help="Allowlist of PRs to land (required for a merging --execute). The dry run pins their heads and "
                              "prints the same pins as N@sha; --execute lands only these, at those heads (GH-1226)")
     parser.add_argument("--strategy", choices=["squash", "merge", "rebase"], default=None, help="PR merge strategy (default: project policy, otherwise squash)")
+    parser.add_argument("--check-closers", metavar="BASE..CANDIDATE", default="",
+                        help="Read-only group-path check (GH-1785): with --prs N@<full-sha>,... report the closing keywords in the commit "
+                             "messages of the frozen integration OID..final aggregate candidate OID against the member PRs' title and body; "
+                             "nonzero on an unintended closer or an unresolved input; writes nothing")
     parser.add_argument("--show-merge-policy", action="store_true", help="Print the effective project merge policy as JSON and exit without scanning or contacting GitHub")
     parser.add_argument("--scan-only", action="store_true", help="Only audit and list checkouts")
     parser.add_argument("--prs-only", action="store_true", help="Only list and sequence open PRs")
@@ -3272,6 +3331,10 @@ def main():
     if args.standalone and args.reconcile_pr:
         parser.error("--standalone has no post-merge reconcile; --reconcile-pr is a Forge-overlay step")
     args.prs = {n: sha for group in args.prs for n, sha in group}
+    if args.check_closers:
+        if args.execute or args.resume or args.landing_plan or args.reconcile_pr or args.teardown_only:
+            parser.error("--check-closers is read-only; pass it alone with --primary and --prs")
+        return run_check_closers(primary_repo, args.check_closers, args.prs)
     args._pins = None
     _MERGED_THIS_RUN.clear()
     merging = args.execute and not (args.teardown_only or args.scan_only or args.prs_only) and args.reconcile_pr == 0
@@ -3420,8 +3483,9 @@ def main():
                 print(f"  1. Candidate Freeze: Create branch off origin/{args.integration_branch} (e.g. staging/<topic> or group/<topic>).")
                 print("  2. Sequential Fold: Cherry-pick or merge candidate PRs into the group branch, preserving commit history.")
                 print("  3. Adversarial Verification: Run gate suite and inspect diffs on the combined tip.")
-                print("     Review closing keywords in every commit message from the frozen base to the final tip.")
-                print("     Before publication, resolve any closure absent from the pinned member PRs' title or body.")
+                print("     Run: merge_cleanup.py --primary <primary> --check-closers <frozen-integration-oid>..<final-candidate-oid> --prs N@<sha>,...")
+                print("     It lists every closing keyword in that range and exits nonzero on a closure no member PR title or body states;")
+                print("     resolve it (restate an intended closure in the aggregate PR description, or reword the commit) before either publication option.")
                 print(f"  4. Single Landing: Open a single integration PR against {args.integration_branch} or merge directly.")
                 print("  5. Closeout: Merge the integration PR and retire individual task worktrees with merge-cleanup.\n")
                 log("Merge cleanup exiting cleanly (Exit 0) without remote merges or checkout teardown.")

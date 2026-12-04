@@ -371,10 +371,13 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    qualifying command on its required platform; a parallel publication run is not sequential
    promotion evidence. A failed required check stops landing; diagnose before retrying.
 7. **Land through the supported path.** Preserve merge-history policy and PR/issue provenance.
-   Before publishing directly or through an aggregate PR, review every commit message between
-   the frozen integration OID and the final candidate OID. Compare closing keywords with the
-   titles and bodies of the pinned member PRs. Resolve any unmatched closure before publishing,
-   and include intended closures in the aggregate PR's description.
+   Before publishing directly or through an aggregate PR, run the read-only check on the frozen
+   integration OID and the final candidate OID (GH-1785):
+   `merge_cleanup.py --primary <primary> --check-closers <frozen-oid>..<candidate-oid> --prs N@<sha>,...`.
+   It lists every closing keyword in that range and exits nonzero on a closure that no pinned member PR's title
+   or body states, or on any unresolved input (an unknown OID, an unpinned member, a member off its pin);
+   it writes nothing. Resolve each unmatched closure before publishing (restate an intended closure in the
+   member PR body and the aggregate PR's description, or reword the commit) and re-run it on the new candidate.
    Never retarget PRs, create a staging branch, alter branch protection/workflows, cancel
    required runs or use a push bypass merely to meet a CI budget. Those changes require
    their own authorization. Historical time-boxed exceptions are not standing permission.

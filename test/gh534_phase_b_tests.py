@@ -596,6 +596,34 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(merge_cleanup._closing_keywords(f"{tick}Closes #1340{tick}", "hiqs-labs/xyz-forge"), set())
         self.assertEqual(merge_cleanup._closing_keywords("Refs #1340", "hiqs-labs/xyz-forge"), set())
 
+    def test_check_closers_reports_the_group_candidate_range(self):
+        """GH-1785: the group path publishes a folded candidate outside land_prs; the read-only mode replays the
+        recorded #1756 shape (prose `close #1340/#1333/#1329` in a commit, member body `Refs #1340`)."""
+        base = self.origin_dev()
+        head = self.branch("feat/member", 1, lambda r: (r / "one.txt").write_text("one\n"),
+                           message="docs: note\n\nthis one will close #1340/#1333/#1329 without their P5")
+        self.st["prs"]["1"]["body"] = "Refs #1340"
+        self.save()
+        _git(self.primary, "fetch", "-q", "origin", "feat/member")
+        spec = f"{base}..{head}"
+        pin = f"1@{head}"
+        rc = self.run_main(execute=False, extra=("--check-closers", spec, "--prs", pin))
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("unintended closing keyword", self.err)
+        self.assertEqual(self.origin_dev(), base)
+        self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.load()["calls"]))
+        # A member that really closes #1340 clears that finding (GitHub reads only the first reference after the
+        # keyword, which is why #1340 alone was closed in batch #1756).
+        self.st["prs"]["1"]["body"] = "Closes #1340"
+        self.save()
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", pin)), 0, self.err)
+        # Unresolved inputs refuse: an unknown candidate, an unpinned member, a member that moved off its pin.
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", f"{base}..{'0' * 40}", "--prs", pin)), 2)
+        self.assertIn("unresolved input", self.err)
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", "1")), 2)
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", f"1@{'a' * 40}")), 2)
+        self.assertIn("is not its pin", self.err)
+
     def test_unknown_mergeable_stops_before_any_merge(self):
         self.branch("feat/a", 1, lambda r: park(r, 200, "x"))
         self.st["force_mergeable"] = {"1": "UNKNOWN"}
