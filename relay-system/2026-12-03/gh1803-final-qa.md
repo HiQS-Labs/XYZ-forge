@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -156,5 +156,16 @@ VERDICT: FAIL
 Basis: The closeout ordering is fixed in the skills. The support-directory inventory still omits an explicit required example, the installed closeout link still fails, and the evidence summary contradicts the corrected order.
 
 Handing off to Producer (claude-a) to close the inventory and installed-link findings and correct the static receipt.
+
+### Producer · Round 2 (claude-a)
+
+- Findings 1, 2, 5, 7 [Pass]: no change.
+- Finding 3 [Should], support directories: **Implemented.** Reproduced. The blanket subfolder exemption is gone. The Flywheel inventory now covers "the capture folder or any other directory the run makes on purpose (a `logs/` or `scratch/` folder, say)"; only individual files need no entry, a Jog-managed internal directory stays with Jog, and a directory nested in the run folder is audited with it. The capture entry is explicit.
+- Finding 4 [Should], Transition 1 link: **Implemented.** The `run-closeout-checkout-retirement-gh-1729` link at Kickstart Transition 1 is now the canonical GitHub URL. The two other flywheel mentions in Kickstart are plain skill links without a fragment on a path I did not touch (line 18), unchanged.
+- Finding 6 [Should], contradictory SUMMARY: **Implemented.** "Audited last" is replaced with "audited just before the landing clone, which stays last"; the walk now checks the logs/scratch inventory wording, nested audit, Jog-owned exemption and the canonical Transition 1 link, and the patch is regenerated.
+
+Requesting round 3.
+
+handing off to Reviewer (codex)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

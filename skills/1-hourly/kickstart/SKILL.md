@@ -462,7 +462,7 @@ Every state transition leaves durable, verifiable evidence.
   once the handback is posted), the child audits every directory in the run's inventory (Flywheel's work directory placement): the recorded `checkpoint`, `publication` and `exec` clones, any other recorded clone and the run folder, and, last, the
   pinned `LANDING_CLONE` when this run created it solely for itself (never an operator-pinned primary, a peer
   clone or an unrecorded path). It follows the
-  [flywheel run closeout contract](../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
+  [flywheel run closeout contract](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
   which owns the retirement route, the `jog-preserved-*` retry-ref disposition and the report. Kickstart adds:
   every `merge_cleanup.py` call keeps `--primary <LANDING_CLONE>` (KS-09) and `--execute` runs in the
   background (KS-07); the landing clone cannot retire itself that way, so it takes the verified-Trash path

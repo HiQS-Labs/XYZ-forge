@@ -309,15 +309,15 @@ the placement conflict; do not fall back to another folder.
   direct children only, so a clone nested in another folder is never seen.
 - **Run folder:** `<repo-name>-flywheel-<run>/`, a plain folder (not a clone) for the run's logs, `.out` files and
   scratch files and, under Kickstart, its queue file and `--save-inputs` capture folder. Logs and `.out` files go
-  inside it, not next to it. Files and subfolders inside a clone or the run folder (a `logs/` folder, say) need no entry of their own and are
-  audited with their container, and a directory an
-  engine manages inside its own checkout (Jog's temporary directories) stays with that engine. Keep the run record
-  itself outside the run folder, because closeout still writes to it.
-- **Inventory:** the moment a clone, the run folder or the capture folder is created, write its role and absolute
-  path in a private inventory kept outside every directory it lists. Standalone, that is the run's existing
-  plan/results handoff. Under Kickstart it is a plain file beside the run record, named `<run record file name>.dirs`
-  with one `<role> <absolute path>` line per directory, so choose the run record's path before creating the first
-  directory. The run record's v1 grammar is neither used nor changed. Closeout reads this inventory.
+  inside it, not next to it. Keep the run record itself outside the run folder, because closeout still writes to it.
+- **Inventory:** the moment a clone, the run folder, the capture folder or any other directory the run makes on
+  purpose (a `logs/` or `scratch/` folder, say) is created, write its role and absolute path in a private inventory
+  kept outside every directory it lists. Individual files need no entry, and a directory an engine manages inside
+  its own checkout (Jog's temporary directories) stays with that engine. Standalone, the inventory is the run's
+  existing plan/results handoff. Under Kickstart it is a plain file beside the run record, named
+  `<run record file name>.dirs` with one `<role> <absolute path>` line per directory, so choose the run record's
+  path before creating the first directory. The run record's v1 grammar is neither used nor changed. Closeout reads
+  this inventory, and a directory nested in the run folder is audited with it.
 
 ## Completion contract
 

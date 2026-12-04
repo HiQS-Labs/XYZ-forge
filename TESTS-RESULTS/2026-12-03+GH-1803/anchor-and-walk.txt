@@ -1,7 +1,11 @@
 flywheel anchors present: True True
-jog relative link target exists (source and flat install both resolve to ../flywheel): True
-kickstart new links are canonical GitHub URLs (no ../../ form for the new anchor): True
+jog relative link (../flywheel) resolves in source and in the flat installed layout: True
+kickstart: no relative ../../2-daily/flywheel/SKILL.md#fragment links remain (line 18's plain pre-existing skill link is unchanged and has no fragment): True
+kickstart: placement links canonical (x2): True | Transition 1 closeout link canonical: True
 kickstart four-clone limit reads as a checkout limit: True
-flywheel order: landing clone last stated (checked): True | run folder audited just before the landing clone: True
-flywheel: subfolders audited with their container: True
-kickstart Transition 1 order (run folder then landing clone last): True
+flywheel: landing clone last stated (checked): True
+flywheel: run folder audited just before the landing clone: True
+flywheel: inventory names logs/ or scratch/ folders made on purpose: True
+flywheel: nested directories audited with the run folder: True
+flywheel: engine-managed Jog directories stay with the engine: True
+kickstart Transition 1 order (run folder, then landing clone last): True

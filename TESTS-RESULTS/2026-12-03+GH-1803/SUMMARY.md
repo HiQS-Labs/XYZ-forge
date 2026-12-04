@@ -7,9 +7,9 @@ and are audited for retirement by the GH-1729 closeout audit (the audit decides 
   files (red control: the unchanged tree is rejected). The PR head returns exit 0 with the matching spans.
 - `anchor-and-walk.txt`: the new heading and the existing GH-1729 closeout heading resolve as anchors, Jog's relative link
   resolves in source and in the flat installed layout, Kickstart's new links are canonical GitHub URLs, the run folder is
-  audited just before the landing clone (landing clone last, one order in Flywheel and Kickstart), and the changed text is present on the path a Kickstart run reads: Step 1 (clone placement
+  audited just before the landing clone (landing clone last, one order in Flywheel and Kickstart; Kickstart's Transition 1 closeout link is now a canonical URL as well), and the changed text is present on the path a Kickstart run reads: Step 1 (clone placement
   and inventory) -> run folder and capture folder (section 1 Parent step 2, section 6 Step 2) -> Transition 1 (audits the
-  whole inventory) -> Step 4b terminal write -> Flywheel closeout (run folder audited last, preserved while it holds cited
+  whole inventory) -> Step 4b terminal write -> Flywheel closeout (run folder audited just before the landing clone, which stays last, preserved while it holds cited
   evidence, never `rm -rf`).
 - Adjacent path read: a held, blocked or unsafe-stopped run. The unchanged closeout opening still says it retires nothing,
   and the inventory only widens the list of recorded paths a verified completion audits.
