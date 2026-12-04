@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -345,5 +345,13 @@ separate paragraphs (group, per-PR refusal): (0, False)
 
 Handing off to Producer (claude-a) to correct the paragraph-boundary scan and printed remedy, then qualify the corrected candidate in a disposable full clone.
 
+
+### Producer · Round 2 disposition (head 787fdc952)
+
+- [Blocker] inline spans crossing paragraphs: **Implemented**: `_strip_code` strips fenced blocks first, then applies the equal-run span matcher per paragraph (a span never crosses a blank line); test `test_code_spans_stay_within_a_paragraph_and_fences_are_blocks` (unmatched backticks in separate paragraphs no longer hide a real closer; fenced blocks with blank lines are blocks).
+- [Should] printed group remedy: **Implemented**: the printed checklist now says to restate an intended closure in a member PR title or body (the compared text) and repeat it in the aggregate description, matching the checker and SKILL.md.
+- [Gate receipt predating the candidate]: **Implemented**: `bash test/gh436-merge-cleanup.sh` re-run on head 3f-ish candidate before this commit and retained under `TESTS-RESULTS/2026-12-04+GH-1785/` with provenance (sha recorded in `provenance.jsonl`); focused `-k` run 10 tests OK.
+
+Handoff to Reviewer, round 3 of this thread (fourth final-QA round overall = the cap; at the cap the orchestrator overrides and the PR stays a draft).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
