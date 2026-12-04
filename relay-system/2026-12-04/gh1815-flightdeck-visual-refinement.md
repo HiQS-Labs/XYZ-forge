@@ -94,6 +94,7 @@ ROUND: 1 / 3
      - Strict CSP (`default-src 'self'; script-src 'self'; style-src 'self'`) — zero inline `<style>` or `<script>`.
      - Preserve Classic as the default skin (`data-skin="classic"`), Liquid Glass opt-in (`#skinToggle`), Theme switcher (`#themeToggle`), Repo Focus Mode (click `.repo-label` + top-right `.repo-focus-close` `×` + `Esc`), and far-right **Now** button (`#jumpNow`).
      - `python3 -m unittest test.flightdeck.test_flightdeck` + `node --check web/flightdeck/timeline.js` + `python3 -m src.flightdeck.manual_harness --check` green.
+- Turn budget (important): After reading the 4 screenshots and source files, batch any WCAG/CSS measurements into **at most 1–2 shell commands** (do not chain 10+ tiny probes), then immediately append your review block and hand off the tick token so the turn finishes comfortably under 4 minutes.
 
 ## Ground rules
 1. This file is the single source of truth. The agents never share memory — read the whole file.
