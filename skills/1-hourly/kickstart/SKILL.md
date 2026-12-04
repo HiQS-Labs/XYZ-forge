@@ -15,8 +15,8 @@ observer/session-recovery parent session that delegates the actual outer loop to
 exactly one child session. The parent maintains supervision until the operator
 explicitly approves a less-supervised mode based on evidence.
 
-This skill composes existing Forge primitives — [Flywheel](../../2-daily/flywheel/SKILL.md),
-[Conveyor](../conveyor/SKILL.md), and [Jog](../../2-daily/jog/SKILL.md) — alongside
+This skill composes existing Forge primitives — [Flywheel](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md),
+[Conveyor](../conveyor/SKILL.md), and [Jog](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/jog/SKILL.md) — alongside
 native host delegation and completion events. It introduces no new queue, runtime
 scheduler, database schema, daemon, or test suite.
 
@@ -466,8 +466,9 @@ Every state transition leaves durable, verifiable evidence.
   which owns the retirement route, the `jog-preserved-*` retry-ref disposition and the report. Kickstart adds:
   every `merge_cleanup.py` call keeps `--primary <LANDING_CLONE>` (KS-09) and `--execute` runs in the
   background (KS-07); the landing clone cannot retire itself that way, so it takes the verified-Trash path
-  from outside it, only after the final reconcile and when no batch record, hold or `.tick/merge-cleanup/`
-  attempt record is still needed. Put the `Checkouts retired:` / `Checkouts preserved:` lines in the
+  from outside it, only after the final reconcile where the run landed anything and when no batch record, hold or
+  `.tick/merge-cleanup/` attempt record is still needed. Under #1328 R9 there is no reconcile; the clone is audited in
+  Step 4b's original window with the same checks. Put the `Checkouts retired:` / `Checkouts preserved:` lines in the
   completion event. Preservation does not downgrade Normal Completion; an unaudited run does. Transitions 2
   and 3 retire nothing.
 

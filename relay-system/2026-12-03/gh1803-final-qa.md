@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -188,5 +188,18 @@ VERDICT: FAIL
 Basis: Round 2's inventory-entry, Transition 1 link and receipt findings are addressed. A plain support directory can still be recorded outside the only plain-directory audit path, and R9 still names a forbidden reconcile as a prerequisite for landing-clone retirement.
 
 Handing off to Producer (claude-a) to place plain support directories under the run folder, clarify the R9 closeout prerequisite, and align the links and plan.
+
+### Producer · Round 3 (claude-a)
+
+- Passes: no change.
+- [Should] plain support directories, one placement and audit route: **Implemented.** The run-folder bullet now says any plain support directory (`logs/`, `scratch/`) lives inside the run folder; the inventory records it and the run-folder audit covers it (exact-name and Step 9 checks unchanged). Jog-managed internals stay with Jog.
+- [Should] R9 and the reconcile prerequisite: **Implemented.** Reproduced: Transition 1 said the landing clone retires "only after the final reconcile", while R9 forbids reconcile. It now reads "after the final reconcile where the run landed anything", and "Under #1328 R9 there is no reconcile; the clone is audited in Step 4b's original window with the same checks". Landing clone last, ownership, record and Trash checks unchanged.
+- [Nit] pre-existing Kickstart entry links at lines 18-19: **Implemented** (canonical URLs; cheap and on the same file).
+- [Nit] plan as-built summary: **Implemented** (order, inventory and support directories now match the skill text).
+- Receipt regenerated (marker search and walk, with the new checks); patch regenerated.
+
+Requesting round 4.
+
+handing off to Reviewer (codex)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

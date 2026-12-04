@@ -309,7 +309,7 @@ the placement conflict; do not fall back to another folder.
   direct children only, so a clone nested in another folder is never seen.
 - **Run folder:** `<repo-name>-flywheel-<run>/`, a plain folder (not a clone) for the run's logs, `.out` files and
   scratch files and, under Kickstart, its queue file and `--save-inputs` capture folder. Logs and `.out` files go
-  inside it, not next to it. Keep the run record itself outside the run folder, because closeout still writes to it.
+  inside it, not next to it, and so does any plain support directory (a `logs/` or `scratch/` folder, say). Keep the run record itself outside the run folder, because closeout still writes to it.
 - **Inventory:** the moment a clone, the run folder, the capture folder or any other directory the run makes on
   purpose (a `logs/` or `scratch/` folder, say) is created, write its role and absolute path in a private inventory
   kept outside every directory it lists. Individual files need no entry, and a directory an engine manages inside
