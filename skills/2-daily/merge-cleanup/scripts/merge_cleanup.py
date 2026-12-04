@@ -1428,7 +1428,25 @@ _CLOSER_RE = re.compile(
     r"(?P<number>[0-9]+)\b",
     re.IGNORECASE,
 )
-_CLOSER_CODE_RE = re.compile(r"```.*?```|(?P<ticks>`+)[^`\n]+(?P=ticks)", re.DOTALL)
+_BACKTICK_RUN_RE = re.compile(r"`+")
+
+
+def _strip_code_spans(text: str) -> str:
+    """Replace each CommonMark code span (a backtick run closed by a run of equal length) with a placeholder."""
+    runs = [m.span() for m in _BACKTICK_RUN_RE.finditer(text)]
+    out, pos, k = [], 0, 0
+    while k < len(runs):
+        start, end = runs[k]
+        size = end - start
+        closer = next((m for m in range(k + 1, len(runs)) if runs[m][1] - runs[m][0] == size), None)
+        if closer is None:
+            k += 1
+            continue
+        # A non-space placeholder keeps prose on either side of code from forming a new closer.
+        out.extend((text[pos:start], "\0"))
+        pos, k = runs[closer][1], closer + 1
+    out.append(text[pos:])
+    return "".join(out)
 _GITHUB_PR_URL_RE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/[0-9]+/?", re.IGNORECASE)
 
 
@@ -1436,7 +1454,7 @@ def _closing_keywords(text: str, slug: str) -> Set[str]:
     """Read a single message or PR field, with one keyword per reference."""
     refs = set()
     # A non-space placeholder keeps prose on either side of code from forming a new closer.
-    for match in _CLOSER_RE.finditer(_CLOSER_CODE_RE.sub("\0", text)):
+    for match in _CLOSER_RE.finditer(_strip_code_spans(text)):
         repo = (match["qualified"] or match["url_repo"] or slug).lower()
         number = match["number"].lstrip("0") or "0"
         refs.add(f"{repo}#{number}")

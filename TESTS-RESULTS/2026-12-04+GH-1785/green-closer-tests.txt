@@ -3,13 +3,13 @@ merge-cleanup: PR #1: closing keyword for other/repo#42 in aaaaaaaaaa is also in
 merge-cleanup: PR #1: closing keyword for hiqs-labs/xyz-forge#1340 in aaaaaaaaaa is also in the PR
 merge-cleanup: PR #1: closing keyword for other/repo#42 in aaaaaaaaaa is also in the PR
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k3dq5xtv/primary
+merge-cleanup: Operating on primary repo: <tmp>
 
 ================================================================================
 PHASE 0: PRIMARY ON-DISK CHECKOUT
 ================================================================================
 
-Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k3dq5xtv/primary
+Primary checkout: <tmp>
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -19,7 +19,7 @@ Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436
 PHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (0 found)
 ================================================================================
 
-Scanned roots: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k3dq5xtv/no-roots
+Scanned roots: <tmp>
 
 | Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
@@ -33,7 +33,7 @@ PHASE 4: TOPOLOGICAL PR SEQUENCE (1 open PRs)
 | 1 | [#2](https://example.invalid/pr/2) | PR 2 | `feat/b` | `development` | no | PASS | CONFLICTING | 0 |
 
 merge-cleanup: Refreshing remote refs before the first merge, then re-checking the primary...
-Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k3dq5xtv/primary
+Primary checkout: <tmp>
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -44,15 +44,15 @@ PHASE 5: EXECUTING PR MERGES & RECONCILIATION
 ================================================================================
 
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Landing clones retained for inspection under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/merge-cleanup-faiqb4eh
+merge-cleanup: Landing clones retained for inspection under <tmp>
 ..merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k5x4d__d/primary
+merge-cleanup: Operating on primary repo: <tmp>
 
 ================================================================================
 PHASE 0: PRIMARY ON-DISK CHECKOUT
 ================================================================================
 
-Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k5x4d__d/primary
+Primary checkout: <tmp>
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -62,7 +62,7 @@ Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436
 PHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (0 found)
 ================================================================================
 
-Scanned roots: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k5x4d__d/no-roots
+Scanned roots: <tmp>
 
 | Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
@@ -76,7 +76,7 @@ PHASE 4: TOPOLOGICAL PR SEQUENCE (1 open PRs)
 | 1 | [#1](https://example.invalid/pr/1) | PR 1 | `feat/closure` | `development` | no | PASS | MERGEABLE | 0 |
 
 merge-cleanup: Refreshing remote refs before the first merge, then re-checking the primary...
-Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/gh534b.k5x4d__d/primary
+Primary checkout: <tmp>
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -86,7 +86,7 @@ PHASE 5: EXECUTING PR MERGES & RECONCILIATION
 ================================================================================
 
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Landing clones retained for inspection under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-86e5s4h3/merge-cleanup-zt3krfag
+merge-cleanup: Landing clones retained for inspection under <tmp>
 .
 ----------------------------------------------------------------------
 Ran 5 tests in 13.598s

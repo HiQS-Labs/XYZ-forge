@@ -588,6 +588,14 @@ class TestPhase5EndToEnd(LedgerFixture):
                 allowed = dict(pr, body="Closes #1340\nFixes other/repo#42")
                 self.assertEqual(merge_cleanup.closing_keyword_refusal(self.primary, "base", head, allowed), "")
 
+    def test_multi_backtick_code_span_does_not_authorize_a_closer(self):
+        tick = chr(96)
+        body = f"Example: {tick * 2}a {tick} Closes #1340 {tick} b{tick * 2}"
+        self.assertEqual(merge_cleanup._closing_keywords(body, "hiqs-labs/xyz-forge"), set())
+        self.assertEqual(merge_cleanup._closing_keywords("Closes #1340", "hiqs-labs/xyz-forge"), {"hiqs-labs/xyz-forge#1340"})
+        self.assertEqual(merge_cleanup._closing_keywords(f"{tick}Closes #1340{tick}", "hiqs-labs/xyz-forge"), set())
+        self.assertEqual(merge_cleanup._closing_keywords("Refs #1340", "hiqs-labs/xyz-forge"), set())
+
     def test_unknown_mergeable_stops_before_any_merge(self):
         self.branch("feat/a", 1, lambda r: park(r, 200, "x"))
         self.st["force_mergeable"] = {"1": "UNKNOWN"}

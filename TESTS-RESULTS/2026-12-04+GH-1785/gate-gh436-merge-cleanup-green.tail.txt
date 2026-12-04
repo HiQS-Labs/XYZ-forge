@@ -6,15 +6,15 @@ merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decid
 merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decide (4/6)
 merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decide (5/6)
 merge-cleanup: PR #1: mergeable is 'UNKNOWN' — waiting 15s for GitHub to decide (6/6)
-merge-cleanup: Landing clones retained for inspection under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/merge-cleanup-l5cf8261
+merge-cleanup: Landing clones retained for inspection under <tmp>
 ..merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/gh534b.yt7ynjxj/primary
+merge-cleanup: Operating on primary repo: <tmp>
 
 ================================================================================
 PHASE 0: PRIMARY ON-DISK CHECKOUT
 ================================================================================
 
-Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/gh534b.yt7ynjxj/primary
+Primary checkout: <tmp>
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -24,7 +24,7 @@ Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436
 PHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (0 found)
 ================================================================================
 
-Scanned roots: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/gh534b.yt7ynjxj/no-roots
+Scanned roots: <tmp>
 
 | Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
 |---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
@@ -38,7 +38,7 @@ PHASE 4: TOPOLOGICAL PR SEQUENCE (1 open PRs)
 | 1 | [#1](https://example.invalid/pr/1) | PR 1 | `feat/closure` | `development` | no | PASS | MERGEABLE | 0 |
 
 merge-cleanup: Refreshing remote refs before the first merge, then re-checking the primary...
-Primary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/gh534b.yt7ynjxj/primary
+Primary checkout: <tmp>
   branch: development  (integration: development)
   clean: yes
   landing: READY
@@ -48,9 +48,9 @@ PHASE 5: EXECUTING PR MERGES & RECONCILIATION
 ================================================================================
 
 merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)
-merge-cleanup: Landing clones retained for inspection under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/merge-cleanup-_l9ueqg3
-.................merge-cleanup: [DRY RUN] Would remove verified standalone clone: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/gh534.yrjoj7wt/sibling
-.merge-cleanup: ERROR — Safety violation on /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-d3ochy52/gh534.8mjmgq4d/foreign-clone: not a checkout of the primary's repository
+merge-cleanup: Landing clones retained for inspection under <tmp>
+.................merge-cleanup: [DRY RUN] Would remove verified standalone clone: <tmp>
+.merge-cleanup: ERROR — Safety violation on <tmp>: not a checkout of the primary's repository
 .......
 ----------------------------------------------------------------------
 Ran 256 tests in 703.917s
