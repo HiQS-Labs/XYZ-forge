@@ -265,7 +265,12 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    repo principles via `/ponytail`. Reject unneeded machinery with a documented
    disposition (`Disposition: Rejected (Out of Scope / Ponytail)`). Record every
    disposition, revise, and re-review until Approved within the relay's configured
-   cap (default three review rounds for this workflow). Unresolved blockers,
+   cap (default three full review rounds for this workflow), with the relay protocol’s
+   **Final verification allowance**: after addressing the third review, the host may automatically
+   dispatch one restricted fourth review using relay-xyz’s single-review recipe. Record the consumed
+   allowance, frozen candidate, outstanding findings and evidence in the same thread. This applies
+   independently to plan QA and final QA; it is not a fourth general audit. Unresolved blockers
+   after that fourth review,
    unavailable reviewers, containment failures or exhausted caps stop that group's
    implementation; record the exact failure and next action, and post the Step 9
    issue closeout for that group. Do not silently
@@ -376,13 +381,19 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    `STATUS: Approved` until re-run cleanly or escalated/parked when the probe errors,
    is refused, or the runtime is unavailable), apply
    surgical fixes and rerun affected focused checks and review within the bounded
-   loop. Prevent review thrashing: the 3-round cap is a binding budget; do not
-   extend review cycles for speculative edge cases when core acceptance criteria
-   are green. Require Approved and passing applicable gates for the final artifact
+   loop. Use three full review rounds plus at most the canonical relay **Final verification
+   allowance** described in Step 6. The fourth review verifies dispositions and directly fix-induced
+   regressions; serious newly noticed defects still block approval. It cannot trigger a fifth review,
+   another repair/review cycle, a consult fallback, or a new thread/token to reset the budget.
+   Failed reviews and explicit escalations stop rather than qualifying for this allowance.
+   Prevent review thrashing; do not extend cycles for speculative edge cases. Require Approved and passing applicable gates for the final artifact
    revision. Changes after approval must receive appropriate fresh verification/review;
-   do not reuse stale approval for a changed implementation. Treat a nonzero driver
-   exit, empty output or missing verdict as a failed review, even if a transcript
-   sounds positive. Preserve a resumable blocked state when review cannot complete,
+   do not reuse stale approval for a changed implementation. Classify single-review exits using
+   relay-xyz's per-invocation stop receipt: exit 5 with `review-handback` and a substantive verdict
+   is a completed changes-requested review, eligible within the first three rounds. It is never
+   approval, and a fourth nonapproval still escalates and stops. Provider/dispatch errors (including
+   exit 5 with `provider-quota` or `turn-error`), empty output, missing verdicts and other nonzero
+   failures stop the group even if a transcript sounds positive. Preserve a resumable blocked state when review cannot complete,
    and continue independent groups.
 
 9. **Open or update the ready PR and hand off.** Inspect the final diff for scope

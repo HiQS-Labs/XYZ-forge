@@ -78,7 +78,7 @@ ROUND: 1 / $ROUND_CAP
 3. **Do your role's work** on the artifact named in Setup:
    - **Reviewer:** review vs the Definition of Done → graded findings
      (\`[Blocker]\`/\`[Should]\`/\`[Nit]\`/\`[Pass]\`), each with a concrete fix → set a **VERDICT**
-     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268):
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268), except the restricted fourth review under the Final verification allowance in the relay skill:
      a beta test had this loop reach \`Approved\` in two rounds while an independent audit of the same
      branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
      change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
@@ -168,6 +168,15 @@ EOF
 - Definition of Done: _<fill in the acceptance criteria the Reviewer grades against>_
 
 ## Ground rules
+For a host-supervised three-review budget, the canonical **Final verification allowance** in the
+relay skill permits one restricted fourth review. The host first appends a same-thread consumed
+allowance packet pinning the candidate and outstanding findings/dispositions/evidence. That packet
+overrides the full-sweep and max-round rules for this turn: verify those fixes and directly caused
+regressions only; declare \`swept file: no\` with the scope reason. A serious newly noticed defect
+still blocks approval. Third-review changes requested hands back Open for the host decision;
+unresolved fourth sets Escalated and stops. Failures do not qualify or replenish the allowance.
+No fifth review or reset through another thread/token/invocation; do not stack factory extensions.
+
 1. This file is the single source of truth. The agents never share memory — read the whole file.
 2. Take a turn only if \`NEXT\` names your role — otherwise reply "not my turn" and stop.
 3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.

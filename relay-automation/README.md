@@ -374,6 +374,12 @@ Exits: `0` closed Approved/Closed, `3` no-progress, `4` round cap / closed-not-a
 (with `--review-once`) reviewer completed a single non-approval review. Inspect whose-turn mid-drive
 with `tick info <task>` (the verb is `info`, not `status`).
 
+**Host-managed final verification (GH-1782).** A three-review workflow may use one restricted
+fourth closure review under the [canonical relay protocol](../skills/1-hourly/relay/SKILL.md#final-verification-allowance).
+The host records consumption and the pinned findings/candidate in the same thread, then uses
+`--review-once`; do not raise the driver turn cap or stack convergence/consult extensions for it.
+Ordinary multi-turn driver and factory policies below are unchanged.
+
 **Consult tie-break at the round cap (GH-1637, `--consult-at-cap`, passed by `marathon-drive`).** A
 reviewer that still has open findings at the cap no longer ends the lane in a stall: the driver runs one
 `consult.sh` (Codex + agy, pinned to the candidate SHA via `CONSULT_PIN_SHA`) and requires one final

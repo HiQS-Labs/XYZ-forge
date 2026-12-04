@@ -496,6 +496,34 @@ the same repo/worktree state (observed: a stray `git worktree` plus a `tick` tok
   Without `--review-once` a non-approval handback advances the multi-round loop instead (the producer
   takes the next turn); use `--review-once` when you want exactly one review and a clean exit code.
 
+#### Dispatching the final verification allowance
+
+The [relay protocol](../relay/SKILL.md#final-verification-allowance) owns eligibility, the
+same-thread consumed-allowance packet and restricted scope. For start-task's three full review
+rounds, the host may address round-three findings and dispatch exactly one fourth verification
+review without an operator nudge. Read the whole protocol before applying it; an explicit operator
+limit or a failure/escalation is not permission to extend.
+
+Append the packet to the existing thread and commit the final candidate and review inputs first.
+Use the **existing token**, normally handed back to the host: claim it and release to the same
+reviewer once the packet is ready. If it is not in the expected handback state, stop and investigate;
+do not reap/reseed just to obtain another review. Use the same contained reviewer shim as before:
+
+```bash
+ALLOW_PATHS="" relay-automation/relay-drive.sh \
+  --relay-file "$RELAY" --relay-task "$TASK" \
+  --agent-cmd "$RELAY_AGENT_CMD" --reviewer "$RELAY_REVIEWER" --review-once
+```
+
+`--review-once` ends after that one Reviewer turn, before the driver's convergence extensions or
+consult-at-cap logic. Do not replace it with a raised `--round-cap` or add `--consult-at-cap`.
+The driver cap counts individual **turns**, while the protocol budget counts completed **reviews**.
+Exit 0 with attested approval closes the relay. A nonapproval/failure stops the workflow and retains
+unresolved findings and the consumed allowance; inspect the stop receipt (exit 5 can be completed
+review handback or provider failure), never retry it as a fifth review. This is a protocol allowance,
+not new runtime enforcement; ordinary multi-turn convergence and factory consult policies remain
+unchanged and must not be stacked with it. Installed/deployed skills update separately after landing.
+
 - **Review an external / cross-repo artifact (a PR or diff from another repo):** pass
   `--artifact-file <path>` to `relay-drive.sh` to seed it READ-ONLY into the isolated worktree at
   `.relay-artifacts/<basename>` — the reviewer reads it there without it being committed into the
