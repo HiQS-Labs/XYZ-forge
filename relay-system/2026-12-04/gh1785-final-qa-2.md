@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -353,5 +353,87 @@ Handing off to Producer (claude-a) to correct the paragraph-boundary scan and pr
 - [Gate receipt predating the candidate]: **Implemented**: `bash test/gh436-merge-cleanup.sh` re-run on head 3f-ish candidate before this commit and retained under `TESTS-RESULTS/2026-12-04+GH-1785/` with provenance (sha recorded in `provenance.jsonl`); focused `-k` run 10 tests OK.
 
 Handoff to Reviewer, round 3 of this thread (fourth final-QA round overall = the cap; at the cap the orchestrator overrides and the PR stays a draft).
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Reviewed the complete seeded orchestrator and merge-cleanup skill, the parked disposition and the plan. The earlier paragraph, checklist and registered-gate findings have evidence-backed dispositions. The replacement fence parser still allows an unintended closer through both checks. No separate pre-existing runtime defect was established in the sweep. The graph generation `2026-12-03T16:57:20Z` indexes a separate development checkout, so the candidate findings use direct source and read-boundary probes. This is the fourth final QA across the linked review history. Escalate the unresolved blocker to the orchestrator.
+
+- [Blocker] Validate the opening and closing fence suffixes before suppressing commit or PR text.
+  - Observed input: `merge_cleanup.py:1434–1449` treats a tab after a closing run as fence content, accepts the opposite delimiter as closing-line padding, and treats a leading triple-backtick inline span as an opener even though its suffix contains backticks. In the probe below, a valid closing fence followed by a tab hides the subsequent prose `Closes #1340`. A PR fence with a line ending in three backticks plus a tilde exposes the code example `Closes #1340` and authorizes the same commit. A commit beginning with a triple-backtick inline span also loses its subsequent prose closer. The shared scan at `:1481–1488,1511–1515` results in empty refusals at `:1526–1539` and group success at `:1576–1593` for all three fixtures. [CommonMark fenced code blocks](https://spec.commonmark.org/0.31.2/#fenced-code-blocks)
+  - Affected scope: Commit and PR text with a top-level closing fence followed by horizontal whitespace, a same-delimiter run followed by the other delimiter, or a leading backtick run whose suffix contains a backtick.
+  - Falsifier: All three cases below yield group exit 2 and a per-PR refusal naming #1340 and `2b77bfbce1`. The existing valid-fence and separate-paragraph controls remain green. Check only the text after the matched run for spaces or tabs on a closing line, and reject a backtick fence opener with a backtick in its info string. Keep these inputs in the existing coverage.
+
+- [Pass] The separate-paragraph input now reports `hiqs-labs/xyz-forge#1340 in 2b77bfbce1` and refuses both paths (`merge_cleanup.py:1450–1451`, `test/gh534_phase_b_tests.py:637–644`). The prior read-boundary probe was replayed with `PYTHONDONTWRITEBYTECODE=1 python3 -` by extracting the Python between `2>&1` and the `PY` terminator in the Round 2 block above, then executing it with `exec(compile(probe, "<round-2-read-boundary-probe>", "exec"))`. Exit 0. Decisive output: `separate paragraphs (group, per-PR refusal): (2, True)` and `matcher: [[], ['hiqs-labs/xyz-forge#1340'], [], []]`. The equal-length, unmatched-run, `Refs` and same-paragraph multiline controls passed. The escaped-opener control returned `(2, True)` (`merge_cleanup.py:1454–1477`).
+- [Pass] The same replay reported `hiqs-labs/xyz-forge#1340 in 2b77bfbce1: UNINTENDED` on the #1756 input. `incident, unknown, unpinned, moved, unreadable: 2 2 2 2 2`. Canonical and SSH-alias controls both returned 0. CLI results were `[(2, 0, 0, 0), (2, 0, 0, 0)] (0, 0, 1, 0) (2, 0, 0, 1)` in `(rc, writer, scan, policy)` order. The read-only dispatch precedes the primary pin, all landing paths and the selection writer at `merge_cleanup.py:3324–3338,3369–3370,3663–3676`. The actual group scan only resolves commits, reads origin and PR metadata, and reads the commit log (`:1546–1582,1159–1161,687–700,1492–1516`).
+- [Pass] The printed checklist now calls for stating the closure in a pinned member's text and carrying it into the aggregate description (`merge_cleanup.py:3518–3526`, `SKILL.md:373–382`). The scanner compares against the pinned members (`merge_cleanup.py:1564–1579`).
+- [Pass] The B1 repair-OID remains a parked Should under the integration scope in `PARKED/GH-1785-b1-prepush-repair-oid.md:3–11`. The original-head scan precedes repair reservation (`merge_cleanup.py:2669–2681,2726–2739`). The repaired head is pushed to the PR branch at `:2792,1339`, then checked against the live PR snapshot before the integration rungs at `:2988–3020,3044–3047`, with the exact local candidate checked at `:1378–1396`. The emitter uses the final title and body (`:3077–3083`). The plan identifies its fix probes as admission-only (`GH-1785-LANDING-COMMIT-MESSAGE-CLOSERS.md:92–108`).
+- [Pass] The previously missing registered-gate receipt now identifies `02e1b45c55cb4e0cdeddd6d0e30716cfc8c43802`, `bash test/gh436-merge-cleanup.sh`, exit 0 and 261 passing tests (`TESTS-RESULTS/2026-12-04+GH-1785/provenance.jsonl:7–8`, `gate-gh436-merge-cleanup-green-final.tail.txt:55–60`). It covers the recorded SHA. The reviewer ran only the read-boundary probes.
+
+Fence probe command (Git and PR reads stubbed):
+
+~~~sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY' >"$TMPDIR/gh1785-round3.txt" 2>&1
+import sys
+from pathlib import Path
+from subprocess import CompletedProcess
+from unittest.mock import patch
+
+sys.path.insert(0, "skills/2-daily/merge-cleanup/scripts")
+import merge_cleanup as m
+
+root = Path(".")
+slug = "hiqs-labs/xyz-forge"
+base, head, pin = "a"*40, "2b77bfbce1"+"b"*30, "c"*40
+pr = dict(number=1748, headRefOid=pin, body="Refs #1340")
+t = chr(96)
+f = t*3
+
+def group_and_direct(message, body="Refs #1340"):
+    pr["body"] = body
+    def read(_, args):
+        if args[0] == "rev-parse":
+            return CompletedProcess(args, 0, args[-1].removesuffix("^{commit}"), "")
+        assert args[0] == "log", args
+        return CompletedProcess(args, 0, f"{head}\0{message}\0", "")
+    with patch.object(m, "run_git", read), patch.object(m, "refresh_pr", return_value=pr), \
+         patch.object(m, "origin_url", return_value=f"https://github.com/{slug}.git"):
+        rc = m.run_check_closers(root, f"{base}..{head}", {1748: pin})
+        reason = m.closing_keyword_refusal(root, base, head, pr)
+        return rc, "1340 in 2b77bfbce1" in reason
+
+paragraph = group_and_direct(f"first literal {t}\n\nCloses #1340\n\nlast literal {t}")
+clean_fence = group_and_direct(f"{f}\nexample\n{f}\nCloses #1340")
+tab_fence = group_and_direct(f"{f}\nexample\n{f}\t\nCloses #1340")
+mixed_fence = group_and_direct("Closes #1340", f"{f}\nexample\n{f}~\nCloses #1340\n{f}")
+one_line = group_and_direct(f"{f}example{f}\n\nCloses #1340")
+for name, result in (("paragraph", paragraph), ("ordinary fence", clean_fence),
+                     ("tab-terminated fence", tab_fence), ("mixed suffix in PR fence", mixed_fence),
+                     ("initial triple-backtick inline span", one_line)):
+    print(name, result)
+raise SystemExit(int(any(result != (2, True) for result in
+                         (paragraph, clean_fence, tab_fence, mixed_fence, one_line))))
+PY
+rc=$?
+cat "$TMPDIR/gh1785-round3.txt"
+exit "$rc"
+~~~
+
+Exit 1. Decisive output `(group exit, per-PR refusal names closer and commit)`:
+
+~~~text
+paragraph (2, True)
+ordinary fence (2, True)
+tab-terminated fence (0, False)
+mixed suffix in PR fence (0, False)
+initial triple-backtick inline span (0, False)
+~~~
+
+Handing off to Producer (claude-a) for orchestrator disposition of the reproduced fence blocker at the final-QA cap. The candidate remains unapproved.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
