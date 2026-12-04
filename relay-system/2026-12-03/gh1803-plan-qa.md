@@ -346,4 +346,13 @@ Basis: Both round 3 blockers are closed. The plan records run-owned paths from s
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-04T00:16:26Z
+task: RELAY-gh1803-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 055f8beb1ef631e3bc8fef6df741d30793369eb0
+added-range: 41340+7155
+added-sha256: 1cc8b9c820979d66d522f1188f436c58f6206ed76bb3ab129cf8164575e0e768
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
