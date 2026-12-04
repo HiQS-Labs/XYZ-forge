@@ -1,0 +1,3 @@
+{"kind": "manual_check", "command": "rg -F marker per skill file at base 608f3cb86 (git show) and at head", "sha": "3362029b3", "platform": "macOS darwin", "result": "base exit 1 x3 (red control); head exit 0 x3", "log": "marker-search.txt", "identity": "read-only; no clone mutated"}
+{"kind": "manual_check", "command": "anchor, link-target and wording-presence script over the three SKILL.md files", "sha": "3362029b3", "platform": "macOS darwin", "result": "all True", "log": "anchor-and-walk.txt", "identity": "read-only; no clone mutated"}
+{"kind": "docs_gate", "command": "utils/pdda/pdda.sh run", "sha": "3362029b3", "platform": "macOS darwin", "result": "no errors, 87 warnings (pre-existing classes)", "log": "(console)", "identity": "task clone; origin canonical"}
