@@ -13,7 +13,7 @@ goal: Put an accessible evidence-grounded overview before radar technical sectio
 
 | What was just completed | What's next |
 |---|---|
-| Recon traced Step 4 opening and Step 5 Sink A reuse | Editorial update, final independent QA, docs gate and PR |
+| Editorial update implemented; final editorial QA and initial docs gate passed; PR #1814 opened | Address review bookkeeping and independently compare against the base; then qualify updated head and await merge |
 
 ## Scope and recon
 
