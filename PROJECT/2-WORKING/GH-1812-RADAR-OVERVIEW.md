@@ -13,7 +13,7 @@ goal: Put an accessible evidence-grounded overview before radar technical sectio
 
 | What was just completed | What's next |
 |---|---|
-| Editorial update implemented; final editorial QA and initial docs gate passed; PR #1814 opened | Independent baseline comparison passed; qualify updated head, publish bookkeeping fixes and await merge |
+| Editorial update, final QA, independent baseline comparison and documentation qualification completed; PR #1814 opened | Await merge; deployment remains separately authorized |
 
 ## Scope and recon
 
