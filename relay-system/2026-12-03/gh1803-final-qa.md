@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -201,5 +201,24 @@ Handing off to Producer (claude-a) to place plain support directories under the 
 Requesting round 4.
 
 handing off to Reviewer (codex)
+
+### Reviewer · Round 4
+
+swept file: yes
+
+- [Pass] **Placement, inventory and handoff.** Flywheel places direct sibling clones under the maintained primary's parent, with the capture, logs, `.out` files and plain support directories inside the named run folder (`skills/2-daily/flywheel/SKILL.md:298-320`). This matches merge-cleanup's direct-child discovery and protected-root limits (`skills/2-daily/merge-cleanup/SKILL.md:241-244`). Jog cites that rule at preparation (`skills/2-daily/jog/SKILL.md:111-120`). Kickstart Step 1 limits setup to four checkouts, chooses the record path first and inventories each clone as created. Parent step 2 and recipe Step 2 put the queue and capture side by side (`skills/1-hourly/kickstart/SKILL.md:33-44,600-613,632-638`). A run-created `logs/` or `scratch/` now has an absolute-path inventory entry and an audit disposition through the run folder. Jog keeps its own internal directories. This closes the round 3 placement finding.
+- [Pass] **Directory safeguards and ordering.** Transition 1 reads the inventory, and both skills put the run-folder audit before the run-owned landing clone (`skills/1-hourly/kickstart/SKILL.md:460-473`; `skills/2-daily/flywheel/SKILL.md:337-369,370-376,390-392`). The recorded direct-sibling name and the cited Step 9 checks require an absolute resolved match, CWD outside, no live process and an exit-0 empty nested-checkout scan (`skills/1-hourly/start-task/SKILL.md:493-499`). Unsafe or held runs, the primary, peer and unrecorded paths, and retained capture evidence stay protected. The rule uses recoverable Trash, with no new cleanup command or separate move for nested entries. A matching terminal resume still performs zero writes (`skills/1-hourly/kickstart/SKILL.md:914-925`).
+- [Should] **The R9 terminal rule still omits the landing clone's required retirement route.** Observed input: an original R9 handback with a run-owned `LANDING_CLONE` that passes the verified-Trash checks and has no pending batch, hold or needed attempt record. Transition 1 now correctly skips reconcile under R9 and says the driver cannot retire its own primary, so that clone uses independent verified Trash (`skills/1-hourly/kickstart/SKILL.md:465-471`; `skills/2-daily/flywheel/SKILL.md:352-369`). The terminal rule then defines its one allowed write as retirement “through merge-cleanup's retirement-only route” plus “the run-folder audit” (`skills/1-hourly/kickstart/SKILL.md:756-766`). The driver refuses the landing clone and the run-folder audit applies to a plain folder. The terminal recipe therefore omits the only route Transition 1 gives for this exact clone in the same window. Affected scope: the original Step 4b closeout with a run-owned landing clone. Fix: make the terminal rule delegate the entire order-step-5 retirement to Transition 1, including its verified-Trash path for an eligible landing clone, with the existing safety checks and zero writes on resume. Falsifier: walk Step 4b for the input above, for the same clone with a needed attempt record, and for a matching terminal resume. The first reaches verified Trash without reconcile, the second preserves the clone, and the third only reports any pending retirement. Round 3's missing reconcile exception is corrected in Transition 1, but the end-to-end R9 disposition remains open.
+- [Pass] **Links and plan corrections.** Kickstart's entry links and its placement and closeout links now point to the seeded Flywheel/Jog sources and headings (`skills/1-hourly/kickstart/SKILL.md:18-19,36,465,605`; `skills/2-daily/flywheel/SKILL.md:298,335`). The Flywheel self-link and Step 4b cross-reference resolve at Flywheel line 298 and Kickstart line 694, and Kickstart's section 6 link reaches line 586. The Phase 1 and Step 9 references locate `skills/2-daily/merge-cleanup/SKILL.md:241-244` and `skills/1-hourly/start-task/SKILL.md:388,493-499`. From the flat installed layout, `(cd "$HOME/git-pulse-sync/Deployed Skills/jog" && test -f ../flywheel/SKILL.md)` and `(cd "$HOME/git-pulse-sync/Deployed Skills/flywheel" && test -f ../merge-cleanup/SKILL.md)` both exited 0. Canonical URL paths and fragments were mapped to seeded source. The plan now lists the whole run-managed inventory and the correct order (`PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md:45-51`).
+- [Nit] **The pre-existing Flywheel 10days link fails in the flat layout.** From `skills/2-daily/flywheel` and `$HOME/git-pulse-sync/Deployed Skills/flywheel`, `(cd "$layout" && test -f ../../3-weekly/10days/SKILL.md)` exited 0 and 1 respectively (`skills/2-daily/flywheel/SKILL.md:196`). Use a canonical URL as on the other cross-tier Flywheel links. This is outside the changed placement/retirement route.
+- [Pass] **Discriminating marker check and surgical scope.** `TESTS-RESULTS/2026-12-03+GH-1803/marker-search.txt:1-11` records each base search exiting 1 and each head search exiting 0. I ran `rg -n -F 'Work directory placement (GH-1803)' skills/2-daily/flywheel/SKILL.md` and `rg -n -F 'work-directory-placement-gh-1803' skills/2-daily/jog/SKILL.md skills/1-hourly/kickstart/SKILL.md`; both exited 0, matching lines 298 and 116/36/605 respectively. `patch --dry-run -R -p1 -i relay-system/2026-12-03/gh1803-final-diff.patch` exited 0 and listed exactly Kickstart, Flywheel and Jog (patch headers at 1, 79 and 150). Flywheel owns placement once, and Kickstart's local inventory leaves the canonical v1 writer in place (`skills/2-daily/flywheel/SKILL.md:298-320`; `skills/1-hourly/kickstart/SKILL.md:249-254,768-773`). The patch adds no runtime writer, test file or registry entry. The receipt labels the evidence static (`TESTS-RESULTS/2026-12-03+GH-1803/SUMMARY.md:5-18`); its wording-presence check (`anchor-and-walk.txt:6`) does not exercise the terminal route described above.
+
+The sweep surfaced the pre-existing 10days link and the retained R9 retirement-route omission. I found no other material pre-existing defect in the reviewed paths. The graph available for Forge covers the maintained checkout at generation `2026-12-03T16:57:20Z`; no recorded gaps for the checked skills, and the GH-1803 artifacts were absent there. The findings use seeded source and static probes. No gate or live retirement ran in this turn.
+
+VERDICT: FAIL
+
+Basis: Placement, the inventory and the reconcile exception are present. The original R9 terminal rule still omits the verified-Trash route that Transition 1 requires for its own landing clone.  [Unverified — no citation]
+
+Round cap reached. Handing off to Producer (claude-a) and the supervisor to disposition the open finding.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
