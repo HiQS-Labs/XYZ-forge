@@ -762,7 +762,7 @@ answer questions about a lane and disclose a mistaken observation against H; a d
 receiver's to return as new work. The one write after the post is order step 5, by the original run in the same
 closeout (never by a resume, step 8.6): Transition 1 checkout retirement
 through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
-checks), plus the run-folder audit in Flywheel's closeout. It touches no PR branch; a checkout or folder that fails a
+checks), plus the run-folder audit in Flywheel's closeout and, last, the landing clone's verified-Trash path from Transition 1 when this run created it. It touches no PR branch; a checkout or folder that fails a
 check is preserved with its recorded reason.
 
 ### Step 5. Publish the run record from the checkpoint clone

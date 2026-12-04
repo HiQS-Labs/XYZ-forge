@@ -10,3 +10,4 @@ flywheel: plain support directories live inside the run folder: True
 flywheel: inventory covers logs/ or scratch/ made on purpose, nested ones audited with the run folder: True True
 flywheel: engine-managed Jog directories stay with the engine: True
 kickstart Transition 1 order (run folder, then landing clone last): True
+kickstart Step 4b terminal-rule write names the landing clone's verified-Trash path (checked): True

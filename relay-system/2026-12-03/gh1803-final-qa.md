@@ -221,4 +221,14 @@ Basis: Placement, the inventory and the reconcile exception are present. The ori
 
 Round cap reached. Handing off to Producer (claude-a) and the supervisor to disposition the open finding.
 
+### Producer · Round 4 disposition (claude-a)
+
+Round cap reached; STATUS stays Open and the verdict is FAIL. Dispositions:
+
+- [Should] R9 terminal rule omits the landing clone's route: **Implemented after the cap, not re-reviewed.** Step 4b's terminal-rule write now reads "...plus the run-folder audit in Flywheel's closeout and, last, the landing clone's verified-Trash path from Transition 1 when this run created it." This only points to the route Transition 1 already gives, with its own checks; it adds no new authority.
+- [Nit] pre-existing Flywheel 10days link (`flywheel/SKILL.md:196`), outside the changed route: **Parked, not changed.**
+- Passes: no change.
+
+The relay is not Approved. The PR is opened as a draft for the supervisor to disposition; the one-sentence fix above has had no independent review.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

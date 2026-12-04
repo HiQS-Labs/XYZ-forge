@@ -1,5 +1,5 @@
 diff --git a/skills/1-hourly/kickstart/SKILL.md b/skills/1-hourly/kickstart/SKILL.md
-index 6f6ea18a5..98237dd20 100644
+index 6f6ea18a5..af85b195a 100644
 --- a/skills/1-hourly/kickstart/SKILL.md
 +++ b/skills/1-hourly/kickstart/SKILL.md
 @@ -15,8 +15,8 @@ observer/session-recovery parent session that delegates the actual outer loop to
@@ -71,7 +71,7 @@ index 6f6ea18a5..98237dd20 100644
  closeout (never by a resume, step 8.6): Transition 1 checkout retirement
  through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
 -checks). It touches no PR branch; a checkout that fails a check is preserved with its recorded reason.
-+checks), plus the run-folder audit in Flywheel's closeout. It touches no PR branch; a checkout or folder that fails a
++checks), plus the run-folder audit in Flywheel's closeout and, last, the landing clone's verified-Trash path from Transition 1 when this run created it. It touches no PR branch; a checkout or folder that fails a
 +check is preserved with its recorded reason.
  
  ### Step 5. Publish the run record from the checkpoint clone
