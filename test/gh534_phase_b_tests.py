@@ -624,6 +624,25 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", f"1@{'a' * 40}")), 2)
         self.assertIn("is not its pin", self.err)
 
+    def test_escaped_backtick_does_not_open_a_code_span(self):
+        slug = "hiqs-labs/xyz-forge"
+        tick = chr(96)
+        body = "Literal \\" + tick + " then " + tick + "Closes #1340" + tick
+        self.assertEqual(merge_cleanup._closing_keywords(body, slug), set())
+        escaped_only = "Example \\" + tick + "Closes #1340" + tick
+        self.assertEqual(merge_cleanup._closing_keywords(escaped_only, slug), {slug + "#1340"})
+        self.assertEqual(merge_cleanup._closing_keywords("Closes #1340", slug), {slug + "#1340"})
+
+    def test_check_closers_refuses_to_combine_with_a_writer_or_an_empty_range(self):
+        with mock.patch.object(merge_cleanup, "record_sweep") as writer:
+            for extra in (("--check-closers", "a..b", "--record-sweep", "verdict.txt"),
+                          ("--check-closers", "", "--record-sweep", "verdict.txt")):
+                with self.assertRaises(SystemExit) as raised, contextlib.redirect_stderr(io.StringIO()):
+                    self.run_main(execute=False, extra=extra)
+                self.assertEqual(raised.exception.code, 2)
+        writer.assert_not_called()
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", "", "--prs", "1@" + "a" * 40)), 2)
+
     def test_unknown_mergeable_stops_before_any_merge(self):
         self.branch("feat/a", 1, lambda r: park(r, 200, "x"))
         self.st["force_mergeable"] = {"1": "UNKNOWN"}

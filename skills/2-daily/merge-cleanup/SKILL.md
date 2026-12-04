@@ -290,7 +290,7 @@ Parking preserves work for later review; it never qualifies it for integration o
 - **Gate toolchain probe before a repair slot.** Before reserving a B1 repair slot, an executing run runs the landing clone's `validate.sh --print-mode` (the pre-push gate's own toolchain check, under the PATH the push will inherit, no suites). A blocking toolchain fault (wrong interpreter, missing modules) defers that PR: exit 3, the fault named, **no slot spent**, the queue continues and its hard dependents wait. The gate itself selects the prepared test venv when it passes the same probe, so a fault means that venv is missing or failing too: put the right interpreter first on PATH and re-run. A clone without `validate.sh`, or a probe that cannot answer, skips it, and the pre-push hook stays the enforcing authority. The probe is conservative: a push whose hook route would have skipped `validate.sh` can still be deferred. The dry run warns about the primary's toolchain only (advisory).
 - At final eligibility the live head must equal the dry-run pin. A B1 repair pushes a new head. When that head is the one this run pushed and nothing else moved it, the run waits for its checks (required checks, plus any `wait_for_checks`) on that exact commit. If the pre-repair head reported required checks, "no required checks" on the new head counts as not registered yet and is waited for. When they pass, the run re-checks the head, re-pins it (the selection file and the batch allowlist), and lands it in the same run. Checks that fail, stay pending past the wait or never register, or a head another push moved, defer it as before: re-run the dry run to re-pin, then `--execute` again.
 - A dry run that reaches a B1-repairable ledger conflict logs B1's preview and continues with the next PR, so the whole batch is previewed.
-- For merge-commit landings, preview reports any new commit that uses a closing keyword for an issue absent from the PR's own title and body. Keep the keyword and issue reference on the same line. Execute checks before reserving or pushing a B1 repair, then rechecks the validated head against the refreshed PR text before landing. The local-merge rung also checks the exact candidate before pushing. To proceed after a refusal, state the intended closure in the PR body or reword the commit and preview again to pin the new head. `Refs #N` is an ordinary reference.
+- For merge-commit landings, preview reports any new commit that uses a closing keyword for an issue absent from the PR's own title and body. Keep the keyword and issue reference on the same line. Execute checks the original head before reserving a B1 repair and the repaired, validated head against the refreshed PR text before either integration rung publishes; a closer carried only by the repair commit is therefore stopped before integration but not before the PR-branch push (parked: `PARKED/GH-1785-b1-prepush-repair-oid.md`). The local-merge rung also checks the exact candidate before pushing. To proceed after a refusal, state the intended closure in the PR body or reword the commit and preview again to pin the new head. `Refs #N` is an ordinary reference.
 
 ### CI-heavy repositories: plan merge groups before qualification (GH-1066)
 
@@ -373,11 +373,13 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
 7. **Land through the supported path.** Preserve merge-history policy and PR/issue provenance.
    Before publishing directly or through an aggregate PR, run the read-only check on the frozen
    integration OID and the final candidate OID (GH-1785):
-   `merge_cleanup.py --primary <primary> --check-closers <frozen-oid>..<candidate-oid> --prs N@<sha>,...`.
+   `merge_cleanup.py --primary <checkout holding the candidate OID> --check-closers <frozen-oid>..<candidate-oid> --prs N@<sha>,...`
+   (read-only, so `--primary` may be the disposable group clone; it skips the Jog primary pin and ordinary landing still enforces it).
    It lists every closing keyword in that range and exits nonzero on a closure that no pinned member PR's title
    or body states, or on any unresolved input (an unknown OID, an unpinned member, a member off its pin);
    it writes nothing. Resolve each unmatched closure before publishing (restate an intended closure in the
-   member PR body and the aggregate PR's description, or reword the commit) and re-run it on the new candidate.
+   member PR body (the check compares against the member PRs' text, so an aggregate PR description alone does not clear it;
+   also repeat it in the aggregate description), or reword the commit) and re-run it on the new candidate.
    Never retarget PRs, create a staging branch, alter branch protection/workflows, cancel
    required runs or use a push bypass merely to meet a CI budget. Those changes require
    their own authorization. Historical time-boxed exceptions are not standing permission.

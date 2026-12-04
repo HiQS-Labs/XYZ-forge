@@ -1437,7 +1437,15 @@ def _strip_code_spans(text: str) -> str:
     out, pos, k = [], 0, 0
     while k < len(runs):
         start, end = runs[k]
+        # CommonMark: a backslash-escaped backtick is a literal and cannot open a span (an odd run of
+        # backslashes before the run escapes its first backtick); backslashes inside a span stay literal.
+        slashes = len(text[:start]) - len(text[:start].rstrip("\\"))
+        if slashes % 2:
+            start += 1
         size = end - start
+        if size == 0:
+            k += 1
+            continue
         closer = next((m for m in range(k + 1, len(runs)) if runs[m][1] - runs[m][0] == size), None)
         if closer is None:
             k += 1
@@ -1532,6 +1540,7 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
     base, cand = oids
     slug = scan_clones.canonical_github_slug(origin_url(primary) or "") or ""
     allowed: Set[str] = set()
+    members = {}
     for number, sha in sorted(pins.items()):
         info = refresh_pr(number, primary)
         if info.get("error"):
@@ -1540,11 +1549,12 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
         if info.get("headRefOid") != sha:
             log_err(f"unresolved input: member PR #{number} head {str(info.get('headRefOid'))[:10]} is not its pin {sha[:10]}")
             return 2
-        member_slug = slug
-        if not member_slug:
+        members[number] = info
+        if not slug:  # one repository identity for both sides: an SSH alias origin falls back to the member PR URL
             match = _GITHUB_PR_URL_RE.fullmatch(info.get("url") or "")
-            member_slug = match[1] if match else ""
-        allowed |= _closing_keywords(info.get("title") or "", member_slug) | _closing_keywords(info.get("body") or "", member_slug)
+            slug = match[1] if match else ""
+    for info in members.values():
+        allowed |= _closing_keywords(info.get("title") or "", slug) | _closing_keywords(info.get("body") or "", slug)
     try:
         closers = commit_message_closers(primary, base, cand, slug)
     except ValueError as exc:
@@ -3261,7 +3271,7 @@ def main():
                         help="Allowlist of PRs to land (required for a merging --execute). The dry run pins their heads and "
                              "prints the same pins as N@sha; --execute lands only these, at those heads (GH-1226)")
     parser.add_argument("--strategy", choices=["squash", "merge", "rebase"], default=None, help="PR merge strategy (default: project policy, otherwise squash)")
-    parser.add_argument("--check-closers", metavar="BASE..CANDIDATE", default="",
+    parser.add_argument("--check-closers", metavar="BASE..CANDIDATE", default=None,
                         help="Read-only group-path check (GH-1785): with --prs N@<full-sha>,... report the closing keywords in the commit "
                              "messages of the frozen integration OID..final aggregate candidate OID against the member PRs' title and body; "
                              "nonzero on an unintended closer or an unresolved input; writes nothing")
@@ -3291,6 +3301,16 @@ def main():
 
     args = parser.parse_args()
 
+    if args.check_closers is not None:
+        # GH-1785: read-only, so it runs before any pin check or writer dispatch and may point at the disposable
+        # group clone that holds the candidate OID; an empty or combined invocation is refused here, never ignored.
+        if (args.execute or args.resume or args.landing_plan or args.reconcile_pr or args.teardown_only or args.scan_only
+                or args.prs_only or args.record_sweep or args.retire_published_pr is not None or args.checkout
+                or args.batch or args.marker or args.backup_first or args.standalone or args.show_merge_policy
+                or args.strategy or args.prefix or args.exclude):
+            parser.error("--check-closers is read-only; pass it alone with --primary and --prs")
+        return run_check_closers(Path(args.primary).expanduser().resolve(), args.check_closers,
+                                 {n: sha for group in args.prs for n, sha in group})
     try:
         primary_repo = Path(args.primary).expanduser().resolve()
         ledger_merge.TOOL_FALLBACK_ROOT = primary_repo
@@ -3331,10 +3351,6 @@ def main():
     if args.standalone and args.reconcile_pr:
         parser.error("--standalone has no post-merge reconcile; --reconcile-pr is a Forge-overlay step")
     args.prs = {n: sha for group in args.prs for n, sha in group}
-    if args.check_closers:
-        if args.execute or args.resume or args.landing_plan or args.reconcile_pr or args.teardown_only:
-            parser.error("--check-closers is read-only; pass it alone with --primary and --prs")
-        return run_check_closers(primary_repo, args.check_closers, args.prs)
     args._pins = None
     _MERGED_THIS_RUN.clear()
     merging = args.execute and not (args.teardown_only or args.scan_only or args.prs_only) and args.reconcile_pr == 0
@@ -3483,7 +3499,7 @@ def main():
                 print(f"  1. Candidate Freeze: Create branch off origin/{args.integration_branch} (e.g. staging/<topic> or group/<topic>).")
                 print("  2. Sequential Fold: Cherry-pick or merge candidate PRs into the group branch, preserving commit history.")
                 print("  3. Adversarial Verification: Run gate suite and inspect diffs on the combined tip.")
-                print("     Run: merge_cleanup.py --primary <primary> --check-closers <frozen-integration-oid>..<final-candidate-oid> --prs N@<sha>,...")
+                print("     Run: merge_cleanup.py --primary <checkout holding the candidate> --check-closers <frozen-integration-oid>..<final-candidate-oid> --prs N@<sha>,...")
                 print("     It lists every closing keyword in that range and exits nonzero on a closure no member PR title or body states;")
                 print("     resolve it (restate an intended closure in the aggregate PR description, or reword the commit) before either publication option.")
                 print(f"  4. Single Landing: Open a single integration PR against {args.integration_branch} or merge directly.")
