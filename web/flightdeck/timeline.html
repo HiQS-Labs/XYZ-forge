@@ -62,7 +62,7 @@
           <span id="search-label">Keyword search</span>
           <div class="search-wrap">
             <span class="search-icon" aria-hidden="true">⌕</span>
-            <input class="control" id="search" type="search" placeholder="Prompt, outcome, PR, issue, thread…" aria-labelledby="search-label">
+            <input class="control" id="search" type="search" placeholder="Prompt, outcome, PR, issue, thread… (/)" aria-labelledby="search-label">
           </div>
         </div>
       </div>
@@ -77,10 +77,11 @@
         <h2 id="timeline-title">Activity timeline</h2>
         <p id="timelineSubhead">Oldest → latest · click a prompt for evidence</p>
         <div class="scroll-actions">
+          <button class="icon-button exit-focus-button" id="exitFocus" type="button" hidden title="Exit repository focus mode (Esc)">← All repos (Esc)</button>
           <button class="icon-button lock-button" id="lockRows" type="button" aria-pressed="true" title="Unlock to scroll each repository independently">🔗 Rows locked</button>
-          <button class="icon-button" id="earlier" type="button" aria-label="Scroll earlier">←</button>
-          <button class="icon-button" id="later" type="button" aria-label="Scroll later">→</button>
-          <button class="icon-button now-button" id="jumpNow" type="button" aria-label="Jump to latest (now)" title="Jump to current time (furthest right)">Now</button>
+          <button class="icon-button" id="earlier" type="button" aria-label="Scroll earlier" title="Scroll earlier (←)">←</button>
+          <button class="icon-button" id="later" type="button" aria-label="Scroll later" title="Scroll later (→)">→</button>
+          <button class="icon-button now-button" id="jumpNow" type="button" aria-label="Jump to latest (now)" title="Jump to current time (furthest right) [N]">Now</button>
         </div>
       </div>
       <div class="timeline-scroll" id="timelineScroll" aria-label="Repository activity timelines">
@@ -90,26 +91,36 @@
 
     <footer class="footer">
       <span id="footerCoverage">Live local snapshot · outcomes are latest assistant-reported evidence, not automatic proof of completion.</span>
-      <span>Native trackpad swipe · Shift + wheel · arrow keys</span>
+      <span>Trackpad swipe · Shift + wheel · ←/→ scroll · / search · N now</span>
     </footer>
   </main>
 
   <dialog id="detailDialog">
     <div class="detail">
       <div class="detail-head">
-        <div>
+        <div class="detail-head-text">
           <div class="detail-eyebrow" id="detailEyebrow"></div>
           <h2 id="detailTitle"></h2>
         </div>
-        <button class="icon-button" id="closeDetail" type="button" aria-label="Close details">×</button>
+        <button class="icon-button" id="closeDetail" type="button" aria-label="Close details" title="Close (Esc)">×</button>
       </div>
-      <h3>Thread identity &amp; lineage</h3>
-      <p id="detailIdentity"></p>
-      <h3>Prompt</h3>
-      <p id="detailPrompt"></p>
-      <h3>Outcome / latest assistant-reported evidence</h3>
-      <p id="detailOutcome"></p>
-      <div class="detail-links" id="detailLinks"></div>
+      <div class="detail-body">
+        <div class="detail-section-head">
+          <h3>Thread identity &amp; lineage</h3>
+          <button class="icon-button copy-button" id="copyDetailId" type="button" title="Copy thread or reference ID">Copy ID</button>
+        </div>
+        <dl class="detail-grid" id="detailIdentity"></dl>
+        <div class="detail-section-head">
+          <h3>Prompt</h3>
+          <button class="icon-button copy-button" id="copyDetailPrompt" type="button" title="Copy full prompt text">Copy prompt</button>
+        </div>
+        <p class="detail-well" id="detailPrompt"></p>
+        <div class="detail-section-head">
+          <h3>Outcome / latest assistant-reported evidence</h3>
+        </div>
+        <p class="detail-well" id="detailOutcome"></p>
+        <div class="detail-links" id="detailLinks"></div>
+      </div>
     </div>
   </dialog>
 </body>

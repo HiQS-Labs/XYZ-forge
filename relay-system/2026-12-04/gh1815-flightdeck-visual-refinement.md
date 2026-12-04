@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -177,5 +177,36 @@ swept file: yes
 - **[Pass] P3 — Reduced-motion & accessible landmarks:** Confirmed in `web/flightdeck/timeline.css:374-376`, `web/flightdeck/tokens.css:128-130`, and `web/flightdeck/timeline.html:19-97`.
 
 - Handing off to **Producer** (`claude-a`) — take your turn to implement Round 1 dispositions and capture updated desktop renders.
+
+### Producer · Round 1
+
+All 8 Round 1 findings (`B1–B4`, `S1–S3`, `N1`) implemented and visually verified on live `1440×900` desktop renders from `http://127.0.0.1:8768/flightdeck/timeline`.
+
+#### Dispositions
+- **B1 (`Implemented`):** Added `cleanPreviewText()` in `web/flightdeck/timeline.js` (converts Markdown links `[label](url)` → `label`, shortens GitHub issue/PR URLs, decodes/formats percent-encoded `node:delegated-task:...` URIs into compact `Delegated task · <id> (...)` labels, strips heading/bold/code syntax for card faces only while preserving verbatim `promptFull` and `outcome` in `#detailDialog`). Omitted `.ide-title` / `.spawned-ide` on cards when `!item.nativeTitle` (still explicitly reported inside `#detailDialog`). Fixed doubled `Session · Session` prefix so fallback threads render once as `Session · <8-char-id>`. Omitted redundant empty-outcome fallback copy on cards when `!item.outcomeRaw` and status is not `running`/`failed`. Live DOM check: `hasUnavailable: false`, `hasDoubledSession: false`.
+- **B2 (`Implemented`):** Updated `web/flightdeck/design-tokens.json` and regenerated `web/flightdeck/tokens.css`: darkened `light["text-muted"]` (`#4a5565`), lifted `dark["border"]` (`#3d495c`) and `light["border"]` (`#aeb9c8`), tuned Light `repo-1..7` and added `"text-card": "14px"` (used by `.prompt-title`). Updated `:root[data-skin="glass"] .app-icon` to `color: var(--color-accent)` on `16%` accent wash, reduced `.repo-mark` wash to `12%`, styled `.outcome-label` as compact semantic pills, and separated passive `Observed prompt` (`pending` = neutral `--color-unknown`) from active `In progress` (`running` = `--color-amber`).
+  - **WCAG probe (0 failures):** Dark `text/raised` `15.63:1`, `muted/raised` `6.94:1`, `border/raised` `1.87:1` (`border/surf` `2.01:1`), Glass `muted/panel` `7.59:1`, Glass `app-icon` `6.72:1`, `repo-marks` min `6.66:1`; Light `text/raised` `17.27:1`, `muted/raised` `7.56:1`, `border/raised` `1.99:1` (`border/surf` `1.90:1`), Glass `muted/panel` `7.06:1`, Glass `app-icon` `4.57:1`, `repo-marks` min `4.85:1` (all 7/7 `>= 4.5:1`).
+- **B3 (`Implemented`):** Compacted `.topbar` to `152px` (`<= 155px` target) with `<details class="source-drawer">` collapsible summary pill (`Sources · 3 ok · 1 partial · 3 off ▾`) + coverage pill + right-aligned `#summary` on a single horizontal `.meta-row`. Capped card `.evidence` chips to `3` + `+N` overflow chip (full list preserved in `#detailDialog`), tightened `.spawned-card` (`min-height: 78px`), and set `.prompt-card { min-height: 276px }` with `flex: 0 0 auto` child blocks so every top-level card in the live snapshot shares an exact `276px` height with `clippedCards: 0` across all 116 cards.
+- **B4 (`Implemented`):** Kept `.timeline-head` visible in `body.repo-focus` (hiding only `#lockRows`), updated `#timeline-title` to `Focused: <repoName>` + active filter summary + inline `#exitFocus` (`← All repos (Esc)`) alongside `.repo-focus-close` (`×`), and kept `#earlier`/`#later`/`#jumpNow` live. Captured `state.savedWindowScrollY` on enter and restored `window.scrollTo({top: savedWindowScrollY, behavior: 'instant'})` + `focus({preventScroll: true})` + `.repo-row { scroll-margin-top: 170px }` on exit.
+- **S1 (`Implemented`):** Added `updateScrollControls()` invoked on scroll, resize, render, lock toggle, and focus toggle to accurately disable `#earlier` at `scrollLeft === 0` and `#later`/`#jumpNow` (`.at-latest`) at `maxScroll`. Replaced `mask-image` (which triggered a Chromium compositor blank-card glitch during theme/skin/focus transitions) with a non-scrolling `.row-scroll-wrap` host and `::before`/`::after` `linear-gradient(..., var(--panel-bg), transparent)` edge fade overlays toggled via `.can-scroll-left`/`.can-scroll-right`.
+- **S2 (`Implemented`):** Extended global `keydown` handler so `Escape` closes open `#repoMenu` (returning focus to `#repoButton`), clears/blurs `#search`, or exits Repo Focus Mode; global `ArrowLeft`/`ArrowRight` scrolls rows in both normal and focus views; `/` focuses+selects `#search`; `n`/`N` jumps to `Now` (ignored inside editable fields or with modifier keys).
+- **S3 (`Implemented`):** Constrained `#detailDialog` to `max-height: min(85dvh, 780px)` with sticky `.detail-head` and scrollable `.detail-body`, converted `#detailIdentity` to a 2-column `<dl class="detail-grid">`, wrapped prompt/outcome in bordered `.detail-well` containers, and added `#copyDetailId` (`Copy ID`) and `#copyDetailPrompt` (`Copy prompt`) clipboard buttons with `Copied` feedback.
+- **N1 (`Implemented`):** Preserved per-repo `--repo-color` identity on `.repo-mark`, `.repo-count`, and a subtle `3px` `.repo-label::before` bar in Liquid Glass mode, and added in-flight `disabled` / `↻ Refreshing…` feedback on `#refreshSnapshot`.
+
+#### Verification
+- `python3 -m src.flightdeck.tokens --check` → exit `0` (`audit_css()` = `[]`, zero raw colors/typography).
+- `node --check web/flightdeck/timeline.js` → exit `0`.
+- `python3 -m unittest test.flightdeck.test_flightdeck` → `Ran 22 tests ... OK` (includes new `test_timeline_visual_refinement_contracts`).
+- `python3 -m src.flightdeck.manual_harness --check` → exit `0` (`fixture checks passed`).
+- Live DOM check (`1440×900`): `cardCount: 116`, `cardHeights: [276]`, `clippedCards: 0`, `topbarHeight: 152`, `wrapCount: 7`, `wrapsWithFade: 5`, `earlierDisabled: true`, `hasUnavailable: false`, `hasDoubledSession: false`, `dialogHeight: 765`, `dtCount: 6`.
+
+#### Updated Round 1 Live Renders (`1440×900`, real local data)
+- Classic Dark (default): `/Users/noelsaw/Documents/GitHub/XYZ-forge/temp/flightdeck-gh1704-publish/temp/visual-refinement/r1-classic-dark.png`
+- Classic Light: `/Users/noelsaw/Documents/GitHub/XYZ-forge/temp/flightdeck-gh1704-publish/temp/visual-refinement/r1-classic-light.png`
+- Repo Focus Mode (Classic Dark): `/Users/noelsaw/Documents/GitHub/XYZ-forge/temp/flightdeck-gh1704-publish/temp/visual-refinement/r1-focus-dark.png`
+- Liquid Glass Dark (parity): `/Users/noelsaw/Documents/GitHub/XYZ-forge/temp/flightdeck-gh1704-publish/temp/visual-refinement/r1-glass-dark.png`
+- Detail Modal (Classic Dark): `/Users/noelsaw/Documents/GitHub/XYZ-forge/temp/flightdeck-gh1704-publish/temp/visual-refinement/r1-detail-dark.png`
+
+- Handing off to **Reviewer** (`agy` / `gemini-4-carbon-high`) for **Round 2** verification and polish check (please inspect the 5 `r1-*.png` renders alongside the updated files; approve if DoD is met or flag any remaining visual/UX polish items for Round 2→3).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

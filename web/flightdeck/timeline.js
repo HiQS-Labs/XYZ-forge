@@ -27,6 +27,8 @@ function writeStored(key, value) {
 const state = {
   snapshot: null,
   failures: 0,
+  loading: false,
+  sourcesOpen: false,
   repos: new Set(),
   date: 'today',
   hours: 'day',
@@ -34,6 +36,8 @@ const state = {
   rowsLocked: true,
   activeRepo: null,
   focusedRepo: null,
+  savedWindowScrollY: 0,
+  detailItem: null,
   skin: readStored(SKIN_KEY, ['classic', 'glass'], 'classic'),
   theme: readStored(THEME_KEY, ['system', 'dark', 'light'], 'system'),
   rowOffset: 0,
@@ -49,6 +53,33 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined && text !== null) node.textContent = String(text);
   return node;
+}
+
+function cleanPreviewText(raw) {
+  let text = String(raw || '').trim();
+  if (!text) return '';
+  text = text.replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g, '$1');
+  text = text.replace(/https?:\/\/github\.com\/[^/\s]+\/[^/\s]+\/(?:issues|pull)\/(\d+)[^\s)]*/gi, '#$1');
+  text = text.replace(/Delegated task node:delegated-task:[^\s)\]]+/gi, match => {
+    let decoded = match;
+    try {
+      decoded = decodeURIComponent(match);
+    } catch {
+      decoded = match.replace(/%3A/gi, ':');
+    }
+    const slug = decoded.split(':').filter(Boolean).pop();
+    return slug ? `Delegated task · ${slug}` : 'Delegated task';
+  });
+  text = text
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*>\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/[*`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text;
 }
 
 function shortTime(value) {
@@ -126,13 +157,16 @@ function normalizeRecords(snapshot) {
     for (const lane of repo.lanes || []) {
       const at = lane.last_prompt_at;
       if (!at || !Number.isFinite(Date.parse(at))) continue;
+      const hasThreadTitle = Boolean(lane.thread_title);
+      const shortSession = lane.session_id ? String(lane.session_id).slice(0, 8) : null;
       promptRecords.push({
         id: String(lane.id || `${repo.id}:${at}`),
         entryType: 'prompt',
         repoId: repo.id,
         repoName,
         at,
-        thread: lane.thread_title || (lane.session_id ? `Session ${lane.session_id}` : 'Prompt lane'),
+        hasThreadTitle,
+        thread: lane.thread_title || shortSession || 'Prompt lane',
         nativeTitle: lane.native_title || null,
         nativeRef: lane.native_thread_ref || (lane.branch ? `branch · ${lane.branch}` : null),
         t3ThreadId: lane.t3_thread_id || lane.session_id || null,
@@ -374,12 +408,50 @@ function renderSources() {
     return;
   }
 
-  for (const src of snap.sources || []) {
+  const sources = snap.sources || [];
+  let okCount = 0;
+  let partialCount = 0;
+  let failedCount = 0;
+  let offCount = 0;
+  const detailPills = [];
+
+  for (const src of sources) {
     const info = sourceStatus(src, fresh);
+    if (info.tone === 'ok') okCount += 1;
+    else if (info.tone === 'partial' || info.tone === 'stale') partialCount += 1;
+    else if (info.tone === 'failed' || info.tone === 'unavailable') failedCount += 1;
+    else offCount += 1;
+
     const pill = el('span', 'source-pill');
     pill.title = info.help;
     pill.append(el('i', `source-dot ${info.tone}`), document.createTextNode(`${src.id} · ${info.label}`));
-    metaRow.append(pill);
+    detailPills.push(pill);
+  }
+
+  if (detailPills.length) {
+    const drawer = document.createElement('details');
+    drawer.className = 'source-drawer';
+    drawer.open = state.sourcesOpen;
+    drawer.addEventListener('toggle', () => { state.sourcesOpen = drawer.open; });
+
+    const parts = [];
+    if (okCount) parts.push(`${okCount} ok`);
+    if (partialCount) parts.push(`${partialCount} partial`);
+    if (failedCount) parts.push(`${failedCount} failed`);
+    if (offCount) parts.push(`${offCount} off`);
+    const drawerTone = failedCount ? 'failed' : (partialCount ? 'partial' : (okCount ? 'ok' : 'stale'));
+
+    const toggle = el('summary', 'source-pill source-drawer-toggle');
+    toggle.title = 'Click to inspect individual local connector statuses';
+    toggle.append(
+      el('i', `source-dot ${drawerTone}`),
+      document.createTextNode(`Sources · ${parts.join(' · ') || 'none'} ▾`),
+    );
+
+    const list = el('div', 'source-drawer-list');
+    list.append(...detailPills);
+    drawer.append(toggle, list);
+    metaRow.append(drawer);
   }
 
   const coverageText = snap.truncated
@@ -425,13 +497,19 @@ function createSpawnedCard(child) {
   t.dateTime = child.at;
   meta.append(t);
 
-  const t3Title = el('strong', 'spawned-t3', `T3 · ${child.thread}`);
-  t3Title.title = 'T3 Code title';
-  const ideTitle = el('span', 'spawned-ide', child.nativeTitle ? `IDE · ${child.nativeTitle}` : `IDE · ${child.provider} title unavailable`);
-  ideTitle.title = 'IDE / provider-native title';
-  const ref = el('span', 'spawned-ref', child.nativeRef || child.provider);
+  const prefix = child.sourceRef === 't3_code' && child.hasThreadTitle ? 'T3 · ' : 'Session · ';
+  const t3Title = el('strong', 'spawned-t3', `${prefix}${child.thread}`);
+  t3Title.title = 'T3 Code / session title';
+  btn.append(meta, t3Title);
 
-  btn.append(meta, t3Title, ideTitle, ref);
+  if (child.nativeTitle) {
+    const ideTitle = el('span', 'spawned-ide', `IDE · ${child.nativeTitle}`);
+    ideTitle.title = 'IDE / provider-native title';
+    btn.append(ideTitle);
+  }
+
+  const ref = el('span', 'spawned-ref', child.nativeRef || child.provider);
+  btn.append(ref);
   btn.addEventListener('click', () => openDetail(child.id));
   return btn;
 }
@@ -440,13 +518,14 @@ function createPromptStack(item, children) {
   const stack = el('div', 'prompt-stack');
   const isPrompt = item.entryType === 'prompt';
   const isUnlinkedChild = isPrompt && Boolean(item.parentThreadId);
-  const cardClass = !isPrompt
+  const baseClass = !isPrompt
     ? 'prompt-card activity-card'
     : (isUnlinkedChild ? 'prompt-card unlinked-child' : 'prompt-card');
-  const btn = el('button', cardClass);
+  const btn = el('button', `${baseClass} status-${item.kind}`);
   btn.type = 'button';
   btn.dataset.id = item.id;
-  btn.setAttribute('aria-label', `Open ${item.entryType} details: ${item.prompt}`);
+  const previewPrompt = cleanPreviewText(item.prompt) || '(empty)';
+  btn.setAttribute('aria-label', `Open ${item.entryType} details: ${previewPrompt}`);
 
   const topline = el('div', 'card-topline');
   const t = el('time', '', shortTime(item.at));
@@ -458,30 +537,50 @@ function createPromptStack(item, children) {
 
   const titlePrefix = !isPrompt
     ? ''
-    : (item.sourceRef === 't3_code' ? 'T3 · ' : 'Session · ');
+    : (item.sourceRef === 't3_code' && item.hasThreadTitle ? 'T3 · ' : 'Session · ');
   const t3Title = el('div', 'thread-title', `${titlePrefix}${item.thread}`);
   t3Title.title = isPrompt ? 'T3 Code / session title' : 'Local consumer record';
 
-  const ideText = !isPrompt
-    ? (item.nativeTitle || `Consumer · ${item.sourceRef}`)
-    : (item.nativeTitle ? `IDE · ${item.nativeTitle}` : `IDE · ${item.provider} title unavailable`);
-  const ideTitle = el('div', 'ide-title', ideText);
-  ideTitle.title = isPrompt ? 'IDE / provider-native title' : 'Local consumer source';
+  btn.append(topline, t3Title);
 
-  const promptEl = el('p', 'prompt-title', item.prompt || '(empty)');
+  if (!isPrompt && item.nativeTitle) {
+    const ideTitle = el('div', 'ide-title', item.nativeTitle);
+    ideTitle.title = 'Local consumer source';
+    btn.append(ideTitle);
+  } else if (isPrompt && item.nativeTitle) {
+    const ideTitle = el('div', 'ide-title', `IDE · ${item.nativeTitle}`);
+    ideTitle.title = 'IDE / provider-native title';
+    btn.append(ideTitle);
+  }
 
-  const evidence = el('div', 'evidence');
-  for (const [label] of item.links.slice(0, 4)) {
-    evidence.append(el('span', 'evidence-chip', label));
+  const promptEl = el('p', 'prompt-title', previewPrompt);
+  btn.append(promptEl);
+
+  if (item.links.length) {
+    const evidence = el('div', 'evidence');
+    const maxChips = 3;
+    for (const [label] of item.links.slice(0, maxChips)) {
+      evidence.append(el('span', 'evidence-chip', label));
+    }
+    if (item.links.length > maxChips) {
+      const more = el('span', 'evidence-chip more-chip', `+${item.links.length - maxChips}`);
+      more.title = item.links.slice(maxChips).map(([label]) => label).join(', ');
+      evidence.append(more);
+    }
+    btn.append(evidence);
   }
 
   const outcomeWrap = el('div', 'outcome');
-  outcomeWrap.append(
-    el('div', `outcome-label ${item.kind}`, `● ${item.kindText}`),
-    el('p', 'outcome-text', item.outcome),
-  );
+  outcomeWrap.append(el('div', `outcome-label ${item.kind}`, `● ${item.kindText}`));
+  const showOutcomeText = !isPrompt || Boolean(item.outcomeRaw) || item.kind === 'running' || item.kind === 'failed';
+  if (showOutcomeText) {
+    const previewOutcome = cleanPreviewText(item.outcome);
+    if (previewOutcome) {
+      outcomeWrap.append(el('p', 'outcome-text', previewOutcome));
+    }
+  }
 
-  btn.append(topline, t3Title, ideTitle, promptEl, evidence, outcomeWrap);
+  btn.append(outcomeWrap);
   btn.addEventListener('click', () => openDetail(item.id));
   stack.append(btn);
 
@@ -492,6 +591,10 @@ function createPromptStack(item, children) {
 }
 
 function rowScrollers() {
+  if (state.focusedRepo) {
+    const focused = document.querySelector('.repo-row.is-focused .row-scroll');
+    return focused ? [focused] : [];
+  }
   return [...document.querySelectorAll('.row-scroll')];
 }
 
@@ -516,6 +619,40 @@ function alignRows(source) {
   });
 }
 
+function updateScrollControls() {
+  const rows = rowScrollers();
+  let canLeft = false;
+  let canRight = false;
+  const targets = state.rowsLocked || state.focusedRepo ? rows : (activeRow(rows) ? [activeRow(rows)] : []);
+
+  for (const row of rows) {
+    const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+    const leftEdge = row.scrollLeft > 4;
+    const rightEdge = row.scrollLeft < maxScroll - 4;
+    const fadeHost = row.parentElement?.classList.contains('row-scroll-wrap') ? row.parentElement : row;
+    fadeHost.classList.toggle('can-scroll-left', leftEdge);
+    fadeHost.classList.toggle('can-scroll-right', rightEdge);
+  }
+  for (const row of targets) {
+    const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+    if (row.scrollLeft > 2) canLeft = true;
+    if (row.scrollLeft < maxScroll - 2) canRight = true;
+  }
+
+  const earlierBtn = $('earlier');
+  const laterBtn = $('later');
+  const nowBtn = $('jumpNow');
+  if (earlierBtn) earlierBtn.disabled = !canLeft;
+  if (laterBtn) laterBtn.disabled = !canRight;
+  if (nowBtn) {
+    nowBtn.disabled = !canRight;
+    nowBtn.classList.toggle('at-latest', !canRight && rows.length > 0);
+    nowBtn.title = !canRight && rows.length > 0
+      ? 'Already viewing the latest cards'
+      : 'Jump to current time (furthest right) [N]';
+  }
+}
+
 function updateLockButton() {
   $('lockRows').setAttribute('aria-pressed', String(state.rowsLocked));
   $('lockRows').textContent = state.rowsLocked ? '🔗 Rows locked' : '↔ Rows independent';
@@ -525,13 +662,16 @@ function updateLockButton() {
 }
 
 function installRowScrolling() {
-  const rows = rowScrollers();
+  const rows = [...document.querySelectorAll('.row-scroll')];
   if (!state.activeRepo && rows[0]) state.activeRepo = rows[0].dataset.repo;
   rows.forEach(row => {
     const repo = row.dataset.repo;
     const initialOffset = state.rowsLocked ? state.rowOffset : (state.rowOffsets.get(repo) || 0);
     setRowScroll(row, initialOffset);
-    const activate = () => { state.activeRepo = repo; };
+    const activate = () => {
+      state.activeRepo = repo;
+      updateScrollControls();
+    };
     row.addEventListener('pointerdown', activate);
     row.addEventListener('focus', activate);
     row.addEventListener('scroll', () => {
@@ -540,19 +680,22 @@ function installRowScrolling() {
         syncedScrollTargets.delete(row);
         if (Math.abs(row.scrollLeft - expected) <= 1) {
           state.rowOffsets.set(repo, row.scrollLeft);
+          updateScrollControls();
           return;
         }
       }
-      activate();
+      state.activeRepo = repo;
       state.rowOffsets.set(repo, row.scrollLeft);
-      if (state.rowsLocked) alignRows(row);
+      if (state.rowsLocked && !state.focusedRepo) alignRows(row);
+      updateScrollControls();
     });
     row.addEventListener('keydown', event => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
-      row.scrollBy({left: event.key === 'ArrowLeft' ? -260 : 260, behavior: 'smooth'});
+      row.scrollBy({left: event.key === 'ArrowLeft' ? -280 : 280, behavior: 'smooth'});
     });
   });
+  updateScrollControls();
 }
 
 function scrollRows(delta) {
@@ -560,7 +703,7 @@ function scrollRows(delta) {
   const active = activeRow(rows);
   const canMove = row => (delta < 0 ? row.scrollLeft > 0 : row.scrollLeft < row.scrollWidth - row.clientWidth - 1);
   let driver = active;
-  if (state.rowsLocked && (!driver || !canMove(driver))) {
+  if (state.rowsLocked && !state.focusedRepo && (!driver || !canMove(driver))) {
     driver = rows.reduce((best, row) => {
       const span = row.scrollWidth - row.clientWidth;
       const bestSpan = best ? best.scrollWidth - best.clientWidth : -1;
@@ -574,7 +717,7 @@ function jumpToNow() {
   const rows = rowScrollers();
   if (!rows.length) return;
   let driver = activeRow(rows);
-  if (state.rowsLocked) {
+  if (state.rowsLocked && !state.focusedRepo) {
     driver = rows.reduce((best, row) => {
       const span = row.scrollWidth - row.clientWidth;
       const bestSpan = best ? best.scrollWidth - best.clientWidth : -1;
@@ -584,7 +727,8 @@ function jumpToNow() {
   if (!driver) return;
   const maxScroll = Math.max(0, driver.scrollWidth - driver.clientWidth);
   if (Math.abs(driver.scrollLeft - maxScroll) <= 1) {
-    if (state.rowsLocked) alignRows(driver);
+    if (state.rowsLocked && !state.focusedRepo) alignRows(driver);
+    updateScrollControls();
     return;
   }
   driver.scrollTo({left: maxScroll, behavior: 'smooth'});
@@ -708,8 +852,7 @@ function renderTimeline() {
     closeBtn.title = 'Exit repo focus mode (Esc)';
     closeBtn.addEventListener('click', event => {
       event.stopPropagation();
-      setFocusedRepo(null);
-      label.focus();
+      exitFocusedRepo(label);
     });
 
     label.addEventListener('click', event => {
@@ -737,6 +880,7 @@ function renderTimeline() {
       el('span', 'repo-focus-hint', 'Click to focus'),
     );
 
+    const scrollerWrap = el('div', 'row-scroll-wrap');
     const scroller = el('div', 'row-scroll');
     scroller.dataset.repo = repoId;
     scroller.tabIndex = 0;
@@ -747,11 +891,21 @@ function renderTimeline() {
       track.append(createPromptStack(item, childrenByParent.get(item.id) || []));
     }
     scroller.append(track);
-    row.append(label, scroller);
+    scrollerWrap.append(scroller);
+    row.append(label, scrollerWrap);
     content.append(row);
   });
   installRowScrolling();
   syncRepoFocusUI();
+}
+
+function activeFilterSummary() {
+  const dateLabel = $('dateFilter')?.selectedOptions?.[0]?.textContent || state.date;
+  const timeText = $('timeFilter')?.selectedOptions?.[0]?.textContent || state.hours;
+  const parts = [dateLabel, timeText];
+  if (state.query.trim()) parts.push(`search: “${state.query.trim()}”`);
+  parts.push('click a prompt for evidence');
+  return parts.join(' · ');
 }
 
 function syncRepoFocusUI() {
@@ -760,6 +914,7 @@ function syncRepoFocusUI() {
     state.focusedRepo = null;
   }
   document.body.classList.toggle('repo-focus', Boolean(state.focusedRepo));
+  let focusedName = null;
   for (const row of rows) {
     const isFocused = Boolean(state.focusedRepo && row.dataset.repo === state.focusedRepo);
     row.classList.toggle('is-focused', isFocused);
@@ -767,54 +922,132 @@ function syncRepoFocusUI() {
     const closeBtn = row.querySelector('.repo-focus-close');
     if (label) {
       const repoName = label.dataset.repoName || row.dataset.repo || 'repository';
+      if (isFocused) focusedName = repoName;
       label.setAttribute('aria-pressed', String(isFocused));
       label.title = isFocused ? '' : `Click to focus on ${repoName}`;
     }
     if (closeBtn) closeBtn.hidden = !isFocused;
   }
+  const titleEl = $('timeline-title');
+  const subheadEl = $('timelineSubhead');
+  const exitBtn = $('exitFocus');
+  if (titleEl) titleEl.textContent = focusedName ? `Focused: ${focusedName}` : 'Activity timeline';
+  if (subheadEl) subheadEl.textContent = focusedName ? activeFilterSummary() : 'Oldest → latest · click a prompt for evidence';
+  if (exitBtn) exitBtn.hidden = !focusedName;
+  updateScrollControls();
 }
 
 function setFocusedRepo(repoId) {
-  state.focusedRepo = repoId || null;
+  const nextRepo = repoId || null;
+  const wasFocused = Boolean(state.focusedRepo);
+  if (nextRepo && !wasFocused) {
+    state.savedWindowScrollY = window.scrollY || 0;
+  }
+  state.focusedRepo = nextRepo;
   if (state.focusedRepo) {
     state.activeRepo = state.focusedRepo;
     $('repoMenu').hidden = true;
     updateRepoButton();
   }
   syncRepoFocusUI();
+  if (!state.focusedRepo && wasFocused) {
+    try {
+      window.scrollTo({top: state.savedWindowScrollY, behavior: 'instant'});
+    } catch {
+      window.scrollTo(0, state.savedWindowScrollY);
+    }
+  } else if (state.focusedRepo) {
+    window.scrollTo(0, 0);
+  }
+}
+
+function exitFocusedRepo(returnLabel) {
+  const label = returnLabel || document.querySelector('.repo-row.is-focused .repo-label');
+  setFocusedRepo(null);
+  if (label) {
+    try {
+      label.focus({preventScroll: true});
+    } catch {
+      label.focus();
+    }
+  }
+}
+
+function appendIdentityRows(container, rows) {
+  container.replaceChildren();
+  for (const [term, value] of rows) {
+    container.append(el('dt', '', term), el('dd', '', value));
+  }
+}
+
+async function copyTextWithFeedback(button, text, defaultLabel) {
+  if (!text) return;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch {
+    ok = false;
+  }
+  button.textContent = ok ? 'Copied ✓' : 'Copy failed';
+  button.classList.toggle('copied', ok);
+  window.setTimeout(() => {
+    button.textContent = defaultLabel;
+    button.classList.remove('copied');
+  }, 1600);
 }
 
 function openDetail(id) {
   const item = state.itemsById.get(id);
   if (!item) return;
+  state.detailItem = item;
   const isPrompt = item.entryType === 'prompt';
   const rel = item.parentThreadId ? `${item.relationship || 'subagent'} · ` : '';
   $('detailEyebrow').textContent = `${item.repoName} · ${rel}${shortTime(item.at)} · ${item.provider}`;
   $('detailTitle').textContent = item.thread;
 
-  if (isPrompt) {
-    const lineageLine = item.parentThreadId
-      ? `Parent thread: ${item.parentThreadId} (${item.relationship || 'subagent'})\nParent prompt: ${item.parentPromptId || 'unlinked (initiating prompt absent or outside window)'}`
-      : 'Lineage: top-level thread';
+  const copyIdBtn = $('copyDetailId');
+  const copyPromptBtn = $('copyDetailPrompt');
+  if (copyIdBtn) {
+    const idValue = item.t3ThreadId || item.nativeRef || item.id;
+    copyIdBtn.textContent = 'Copy ID';
+    copyIdBtn.classList.remove('copied');
+    copyIdBtn.disabled = !idValue;
+  }
+  if (copyPromptBtn) {
+    copyPromptBtn.textContent = 'Copy prompt';
+    copyPromptBtn.classList.remove('copied');
+    copyPromptBtn.disabled = !item.promptFull;
+  }
 
-    $('detailIdentity').textContent = [
-      `T3 Code / session title: ${item.thread}`,
-      `IDE / native title: ${item.nativeTitle || `${item.provider} · title unavailable (not supplied)`}`,
-      `Native reference: ${item.nativeRef || 'not supplied'}`,
-      `Thread / session ID: ${item.t3ThreadId || 'unavailable'}`,
-      `Local consumer source: ${item.sourceRef}${item.device ? ` · ${item.device}` : ''}`,
-      lineageLine,
-    ].join('\n');
+  if (isPrompt) {
+    const lineageRows = item.parentThreadId
+      ? [
+          ['Parent thread', `${item.parentThreadId} (${item.relationship || 'subagent'})`],
+          ['Parent prompt', item.parentPromptId || 'unlinked (initiating prompt absent or outside window)'],
+        ]
+      : [['Lineage', 'Top-level thread']];
+
+    appendIdentityRows($('detailIdentity'), [
+      ['T3 / session title', item.thread],
+      ['IDE / native title', item.nativeTitle || `${item.provider} · title unavailable (not supplied)`],
+      ['Native reference', item.nativeRef || 'not supplied'],
+      ['Thread / session ID', item.t3ThreadId || 'unavailable'],
+      ['Local source', `${item.sourceRef}${item.device ? ` · ${item.device}` : ''}`],
+      ...lineageRows,
+    ]);
     const basisNote = item.outcomeBasis ? `Basis: ${item.outcomeBasis} (not automatic proof of completion)` : 'Basis: run metadata only';
     const statusNote = item.runStatus ? `Run status: ${item.runStatus}${item.runCompletedAt ? ` · completed ${shortTime(item.runCompletedAt)}` : ''}` : 'Run status: unavailable';
     $('detailOutcome').textContent = `${statusNote}\n${basisNote}\n\n${item.outcome}`;
   } else {
-    $('detailIdentity').textContent = [
-      `Activity type: ${item.kindText}`,
-      `Local consumer source: ${item.sourceRef} (read-only local cache, zero direct GitHub calls)`,
-      `Reference: ${item.nativeRef || item.thread}`,
-      `Observed at: ${item.at}`,
-    ].join('\n');
+    appendIdentityRows($('detailIdentity'), [
+      ['Activity type', item.kindText],
+      ['Local source', `${item.sourceRef} (read-only local cache, zero direct GitHub calls)`],
+      ['Reference', item.nativeRef || item.thread],
+      ['Observed at', item.at],
+    ]);
     $('detailOutcome').textContent = `Basis: ${item.outcomeBasis || 'local consumer cache'}\n\n${item.outcome}`;
   }
 
@@ -838,6 +1071,13 @@ function openDetail(id) {
 }
 
 async function loadSnapshot() {
+  if (state.loading) return;
+  state.loading = true;
+  const refreshBtn = $('refreshSnapshot');
+  if (refreshBtn) {
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = '↻ Refreshing…';
+  }
   try {
     const response = await fetch('/flightdeck.json', {cache: 'no-store'});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -845,6 +1085,12 @@ async function loadSnapshot() {
     state.failures = 0;
   } catch {
     state.failures += 1;
+  } finally {
+    state.loading = false;
+    if (refreshBtn) {
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = '↻ Refresh';
+    }
   }
   renderSnapshotHeader();
   renderSources();
@@ -880,6 +1126,12 @@ function cycleTheme() {
   applyTheme();
 }
 
+function isEditableTarget(target) {
+  if (!target) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target.isContentEditable);
+}
+
 $('skinToggle').addEventListener('click', toggleSkin);
 $('themeToggle').addEventListener('click', cycleTheme);
 $('repoButton').addEventListener('click', () => {
@@ -891,6 +1143,7 @@ $('dateFilter').addEventListener('change', e => { state.date = e.target.value; r
 $('timeFilter').addEventListener('change', e => { state.hours = e.target.value; renderTimeline(); });
 $('search').addEventListener('input', e => { state.query = e.target.value; renderTimeline(); });
 $('refreshSnapshot').addEventListener('click', () => { void loadSnapshot(); });
+$('exitFocus').addEventListener('click', () => exitFocusedRepo());
 $('lockRows').addEventListener('click', () => {
   state.rowsLocked = !state.rowsLocked;
   if (state.rowsLocked) {
@@ -898,10 +1151,21 @@ $('lockRows').addEventListener('click', () => {
     if (active) alignRows(active);
   }
   updateLockButton();
+  updateScrollControls();
 });
-$('earlier').addEventListener('click', () => scrollRows(-520));
-$('later').addEventListener('click', () => scrollRows(520));
+$('earlier').addEventListener('click', () => scrollRows(-560));
+$('later').addEventListener('click', () => scrollRows(560));
 $('jumpNow').addEventListener('click', jumpToNow);
+$('copyDetailId').addEventListener('click', () => {
+  const item = state.detailItem;
+  if (!item) return;
+  void copyTextWithFeedback($('copyDetailId'), item.t3ThreadId || item.nativeRef || item.id, 'Copy ID');
+});
+$('copyDetailPrompt').addEventListener('click', () => {
+  const item = state.detailItem;
+  if (!item) return;
+  void copyTextWithFeedback($('copyDetailPrompt'), item.promptFull || '', 'Copy prompt');
+});
 $('closeDetail').addEventListener('click', () => $('detailDialog').close());
 $('detailDialog').addEventListener('click', e => { if (e.target === $('detailDialog')) $('detailDialog').close(); });
 document.addEventListener('click', e => {
@@ -910,24 +1174,50 @@ document.addEventListener('click', e => {
     updateRepoButton();
   }
 });
+window.addEventListener('resize', updateScrollControls);
 document.addEventListener('keydown', e => {
   if ($('detailDialog').open) return;
-  if (e.key === 'Escape' && !e.repeat && state.focusedRepo) {
+  if (e.key === 'Escape' && !e.repeat) {
+    if (!$('repoMenu').hidden) {
+      e.preventDefault();
+      $('repoMenu').hidden = true;
+      updateRepoButton();
+      $('repoButton').focus();
+      return;
+    }
+    if (e.target === $('search')) {
+      e.preventDefault();
+      if ($('search').value) {
+        $('search').value = '';
+        state.query = '';
+        renderTimeline();
+      } else {
+        $('search').blur();
+      }
+      return;
+    }
+    if (state.focusedRepo) {
+      e.preventDefault();
+      exitFocusedRepo();
+      return;
+    }
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey || isEditableTarget(e.target)) return;
+  if (e.key === '/') {
     e.preventDefault();
-    const focusedLabel = document.querySelector('.repo-row.is-focused .repo-label');
-    setFocusedRepo(null);
-    if (focusedLabel) focusedLabel.focus();
+    $('search').focus();
+    $('search').select();
     return;
   }
-  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && state.focusedRepo) {
-    const tag = e.target?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.key === 'n' || e.key === 'N') && !e.repeat) {
+    e.preventDefault();
+    jumpToNow();
+    return;
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     if (e.target?.classList?.contains('row-scroll')) return;
-    const focusedRow = document.querySelector('.repo-row.is-focused .row-scroll');
-    if (focusedRow) {
-      e.preventDefault();
-      focusedRow.scrollBy({left: e.key === 'ArrowLeft' ? -260 : 260, behavior: 'smooth'});
-    }
+    e.preventDefault();
+    scrollRows(e.key === 'ArrowLeft' ? -280 : 280);
   }
 });
 

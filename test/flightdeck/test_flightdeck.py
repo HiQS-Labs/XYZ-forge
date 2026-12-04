@@ -252,6 +252,22 @@ class TokenTests(unittest.TestCase):
         self.assertIn("setFocusedRepo(null)", js)
         self.assertIn("function jumpToNow()", js)
 
+    def test_timeline_visual_refinement_contracts(self) -> None:
+        html = Path("web/flightdeck/timeline.html").read_text(encoding="utf-8")
+        css = Path("web/flightdeck/timeline.css").read_text(encoding="utf-8")
+        js = Path("web/flightdeck/timeline.js").read_text(encoding="utf-8")
+        self.assertIn('id="exitFocus"', html)
+        self.assertIn('id="copyDetailId"', html)
+        self.assertIn('id="copyDetailPrompt"', html)
+        self.assertIn(".source-drawer", css)
+        self.assertIn(".row-scroll-wrap", css)
+        self.assertNotIn("mask-image:", css)
+        self.assertIn("function cleanPreviewText(", js)
+        self.assertIn("function updateScrollControls()", js)
+        self.assertIn("savedWindowScrollY", js)
+        self.assertIn("source-drawer", js)
+        self.assertIn("row-scroll-wrap", js)
+
 
 class ServerTests(unittest.TestCase):
     def test_loopback_server_serves_app_and_passive_snapshot(self) -> None:
