@@ -1,0 +1,138 @@
+diff --git a/skills/1-hourly/kickstart/SKILL.md b/skills/1-hourly/kickstart/SKILL.md
+index 6f6ea18a5..1c3780635 100644
+--- a/skills/1-hourly/kickstart/SKILL.md
++++ b/skills/1-hourly/kickstart/SKILL.md
+@@ -33,7 +33,8 @@ session and the single delegated outer-loop child session. There are never compe
+ 2. **Queue and Authority:** Builds the queue with
+    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --out <queue file> --save-inputs <capture folder>`
+    (pass `--other-session` and `--needs-operator` for the holds resolved in step 1). The capture folder is new or
+-   empty, under `temp/` or outside the checkout, and holds the run's inputs for an offline replay (`replay.json`
++   empty, inside the run folder ([Flywheel's work directory placement](../../2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803)),
++   and holds the run's inputs for an offline replay (`replay.json`
+    carries the command); it is local evidence, cited by hash, and holds issue and PR bodies and comments, so it is
+    written owner-only, inherited access entries cleared, and is not committed unreviewed. `--out` overwrites
+    its target and the output carries no v1 headers (`build_queue.py:366-371,638-641`), so a new run
+@@ -458,7 +459,7 @@ Every state transition leaves durable, verifiable evidence.
+   completion, and presents the deliverable to the operator.
+ - **Run Closeout Checkout Retirement (GH-1729):** After the KS-13 gate passes and before the completion
+   event (under #1328 R9: after the KS-13 gate or its drift-only exception, as order step 5 of section 6, Step 4b,
+-  once the handback is posted), the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
++  once the handback is posted), the child audits every directory in the run's inventory (Flywheel's work directory placement): the recorded `checkpoint`, `publication` and `exec` clones, any other recorded clone and the run folder, and, last, the
+   pinned `LANDING_CLONE` when this run created it solely for itself (never an operator-pinned primary, a peer
+   clone or an unrecorded path). It follows the
+   [flywheel run closeout contract](../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
+@@ -598,6 +599,10 @@ belongs to the receiving side (the daily merge plan #1766, merge-cleanup, the op
+ ### Step 1. Clones and pins
+ 
+ Use four separate full clones of the same origin, plus nothing else. Never reuse the operator's own checkout.
++Create each one as a direct child of the maintained primary's parent folder, named `<repo-name>-flywheel-<run>-<role>`,
++and enter it in the run's directory inventory when it is created, per
++[Flywheel's work directory placement](../../2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803); choose the
++run record's path before creating the first one.
+ 
+ | Role | What it is | Rule | Cite |
+ |---|---|---|---|
+@@ -626,7 +631,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
+ 2. **Build the queue once, into a separate file, then compose the run record.**
+    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --daily-goals <N> --out <queue file> --save-inputs <capture folder> [--other-session ..] [--needs-operator ..]`
+    Pass `--save-inputs` when the queue is built for a new run; a resume reuses the record and builds nothing. The queue
+-   file is a sibling of the capture folder, never inside it.
++   file is a sibling of the capture folder, never inside it; both live in the run folder.
+    (BQ:412-427, 433-445). `--out` overwrites its target and the output has no v1 headers (BQ:366-371, 638-641), so on a **new** run:
+    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
+    `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR: `parse_record`).
+@@ -756,7 +761,8 @@ answer questions about a lane and disclose a mistaken observation against H; a d
+ receiver's to return as new work. The one write after the post is order step 5, by the original run in the same
+ closeout (never by a resume, step 8.6): Transition 1 checkout retirement
+ through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
+-checks). It touches no PR branch; a checkout that fails a check is preserved with its recorded reason.
++checks), plus the run-folder audit in Flywheel's closeout. It touches no PR branch; a checkout or folder that fails a
++check is preserved with its recorded reason.
+ 
+ ### Step 5. Publish the run record from the checkpoint clone
+ 
+diff --git a/skills/2-daily/flywheel/SKILL.md b/skills/2-daily/flywheel/SKILL.md
+index b8355efc1..2b0ba2e2e 100644
+--- a/skills/2-daily/flywheel/SKILL.md
++++ b/skills/2-daily/flywheel/SKILL.md
+@@ -295,6 +295,29 @@ repository under #1328 R9, step 6's handoff manifest instead of landing).
+    discovery checks. Never edit a deployed copy, create an app symlink by hand or point
+    an app at a disposable task clone.
+ 
++## Work directory placement (GH-1803)
++
++Create every directory a run makes beside the maintained primary checkout, in that checkout's parent folder
++(for example `~/Documents/GH Repos/`), never loose in `$HOME`. merge-cleanup scans that folder under its
++existing discovery rules
++([`merge-cleanup/SKILL.md`](../merge-cleanup/SKILL.md), Phase 1), which exclude `$HOME`, `~/Documents` and the
++other protected roots. If the primary's parent folder is one of those, stop before creating anything and report
++the placement conflict; do not fall back to another folder.
++
++- **Clones** (the Jog execution, publication, checkpoint and landing clones, and any lane, observer, control or
++  scratch clone): one direct child of that folder each, named `<repo-name>-flywheel-<run>-<role>`. The scan reads
++  direct children only, so a clone nested in another folder is never seen.
++- **Run folder:** `<repo-name>-flywheel-<run>/`, a plain folder (not a clone) for the run's logs, `.out` files and
++  scratch files and, under Kickstart, its queue file and `--save-inputs` capture folder. Logs and `.out` files go
++  inside it, not next to it. Files inside a clone or the run folder need no entry of their own, and a directory an
++  engine manages inside its own checkout (Jog's temporary directories) stays with that engine. Keep the run record
++  itself outside the run folder, because closeout still writes to it.
++- **Inventory:** the moment a clone, the run folder or the capture folder is created, write its role and absolute
++  path in a private inventory kept outside every directory it lists. Standalone, that is the run's existing
++  plan/results handoff. Under Kickstart it is a plain file beside the run record, named `<run record file name>.dirs`
++  with one `<role> <absolute path>` line per directory, so choose the run record's path before creating the first
++  directory. The run record's v1 grammar is neither used nor changed. Closeout reads this inventory.
++
+ ## Completion contract
+ 
+ Do not return with an available, authorized next action merely because a tool exited,
+@@ -311,8 +334,10 @@ completed deliverable, and posting it is terminal.
+ ### Run closeout checkout retirement (GH-1729)
+ 
+ On a verified completion, before reporting, audit every checkout this run created. This is a
+-closeout audit of recorded paths, not a clone sweep: the Jog execution clone, any publication or
+-checkpoint clone, and a run-scoped landing clone only when this run created it and it is not pinned
++closeout audit of recorded paths, not a clone sweep: the directories in the run's inventory ([work directory
++placement](#work-directory-placement-gh-1803)), that is the Jog execution clone, any publication or
++checkpoint clone, any other recorded lane, observer, control or scratch clone, the run folder, and a run-scoped
++landing clone only when this run created it and it is not pinned
+ as the operator's active primary. Never the operator's primary, a peer session's clone or an
+ unrecorded path. A held, blocked or unsafe-stopped run retires nothing; its resumable state needs the clones.
+ Run the audit once. Standalone, that is at this skill's terminal boundary. When Kickstart owns the run,
+@@ -341,6 +366,13 @@ child's own closeout, because the pinned landing clone must stay usable until KS
+   ancestors of freshly fetched `origin/development`, with the same §7 checks; a local-only ref, a live
+   session or a failed remote query preserves it with the reason. Retire the landing clone last, and only when no
+   pending batch/QA record or hold still needs its `.tick/` state.
++- **Run folder.** Audit it last. It qualifies for recoverable Trash only when its exact recorded path is a direct
++  child of the primary's parent folder named `<repo-name>-flywheel-<run>`; it passes the scratch-directory checks in
++  [start-task Step 9](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md)
++  (no symlink alias, not the current directory or an ancestor, no live process, nothing named `.git` inside; a failed
++  inspection preserves it); and nothing in it is still cited by the completion report or a receipt. Kickstart's capture
++  folder is local replay evidence cited by hash, so a run folder holding it is preserved with that reason until the
++  operator releases it. Never `rm -rf`.
+ - **Superseded `jog-preserved-*` retry refs.** Jog's execution-clone alignment (`_jog_align_target`)
+   renames a diverged local `development` to `jog-preserved-development-<sha>`, and cleanup then reports
+   `PRESERVE_UNPUSHED` when the scanner cannot prove its commits landed (a squash merge, for one). In a
+@@ -355,7 +387,7 @@ child's own closeout, because the pinned landing clone must stay usable until KS
+   the preview. On any mismatch, failed query or doubt, preserve it, naming ref, SHA, reason and next action,
+   as also when an owning PR is open or unlanded. Touch no other ref, stash or file.
+ - **Report.** Put `Checkouts retired: <paths and deleted refs>` and `Checkouts preserved: <path> (<exact reason +
+-  next action>)` for every audited checkout in the completion report and each tracked issue's closeout comment;
++  next action>)` for every audited checkout or directory in the completion report and each tracked issue's closeout comment;
+   write `NONE_CREATED` when the run made none. A preserved checkout does not fail completion; a missing audit does.
+ 
+ ## Source and maintenance
+diff --git a/skills/2-daily/jog/SKILL.md b/skills/2-daily/jog/SKILL.md
+index 80ca7334e..e74fa7e29 100644
+--- a/skills/2-daily/jog/SKILL.md
++++ b/skills/2-daily/jog/SKILL.md
+@@ -112,7 +112,9 @@ queue or invent a JSON import format.
+    record unpublished integration as pending instead of claiming dispatch readiness.
+    Once landing/publication is authorized, use the normal path and reconcile. Choose one
+    exclusive clean published development coordinator plus separate full execution and
+-   checkpoint-publication clones. Fetch and normally fast-forward; prove target ledger
++   checkpoint-publication clones, created beside the coordinator in its parent folder per
++   [Flywheel's work directory placement](../flywheel/SKILL.md#work-directory-placement-gh-1803), never loose
++   in `$HOME`. Fetch and normally fast-forward; prove target ledger
+    has no delta against its fresh integration tracking ref. Use supported queue admission
+    or resume/retry, preserving history. Run actual target-aware `jog run --dry-run` with
+    explicit roles/max-tasks and inspect every selected result, not an empty-queue exit0.
