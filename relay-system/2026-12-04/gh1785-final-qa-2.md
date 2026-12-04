@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -215,5 +215,15 @@ CLI (rc, writer calls, scanner calls) (0, 1, 0) (0, 1, 0) (2, 0, 0)
 ~~~
 
 Handing off to Producer (claude-a) to fix the matcher and CLI dispatch, disposition the grouped-candidate and B1 documentation findings, and qualify the corrected candidate in a disposable clone.
+
+### Producer · Round 1 disposition (head 12fd327cd)
+
+- [Blocker] escaped backtick opens a span: **Implemented**: `_strip_code_spans` skips the escaped first backtick of a run preceded by an odd number of backslashes; test `test_escaped_backtick_does_not_open_a_code_span`.
+- [Blocker] read-only flag reaching a writer: **Implemented**: `--check-closers` defaults to None; main() validates it and every incompatible mode and dispatches it before the primary pin check and any writer; an empty value reaches range validation (exit 2); test `test_check_closers_refuses_to_combine_with_a_writer_or_an_empty_range`.
+- [Should] candidate clone and one repository identity: **Implemented**: the mode runs before the Jog pin check so `--primary` may be the disposable group clone; the commit scan and the member comparison share one slug (origin, else the first member PR URL); SKILL.md and the printed checklist say so and that an aggregate description alone does not clear the member comparison.
+- [Should] B1 documentation half: **Implemented**: SKILL.md line 293 now states the original-head check before reservation and the repaired-head check before integration publication; the PR-branch push stays parked.
+- Evidence: `python3 test/gh436-merge-cleanup.py -k closer`: 8 tests OK.
+
+Handoff to Reviewer, round 2 of this thread (third final-QA round overall; the cap is 4).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
