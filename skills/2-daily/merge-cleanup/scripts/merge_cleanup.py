@@ -1431,22 +1431,26 @@ _CLOSER_RE = re.compile(
 _BACKTICK_RUN_RE = re.compile(r"`+")
 
 
-_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
 
 
 def _strip_code(text: str) -> str:
     """Replace fenced blocks, then inline code spans within each paragraph (a span never crosses a blank line)."""
     kept, fence = [], None
     for line in text.split("\n"):
-        match = _FENCE_RE.match(line)
-        if fence is None and match:
-            fence = match[1]
-            kept.append("\0")
-        elif fence is not None:
-            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence) and not line.strip(" `~"):
-                fence = None
+        if fence is None:
+            match = _FENCE_RE.match(line)
+            # CommonMark: a backtick fence's info string may not contain a backtick (that is an inline span).
+            if match and not (match[1][0] == "`" and "`" in match[2]):
+                fence = match[1]
+                kept.append("\0")
+            else:
+                kept.append(line)
         else:
-            kept.append(line)
+            match = _FENCE_CLOSE_RE.match(line)
+            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence):
+                fence = None
     paragraphs = re.split(r"\n[ \t]*\n", "\n".join(kept))
     return "\n\n".join(_strip_code_spans(paragraph) for paragraph in paragraphs)
 

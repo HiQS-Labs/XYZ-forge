@@ -643,6 +643,17 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(merge_cleanup._closing_keywords(f"{fence}\nCloses #1340\n\nstill code\n{fence}\nplain", slug), set())
         self.assertEqual(merge_cleanup._closing_keywords(f"{fence}\ncode\n{fence}\nCloses #1340", slug), key)
 
+    def test_fence_suffixes_are_validated(self):
+        slug = "hiqs-labs/xyz-forge"
+        tick, key = chr(96), {"hiqs-labs/xyz-forge#1340"}
+        fence = tick * 3
+        # a closing fence followed by horizontal whitespace still closes the block
+        self.assertEqual(merge_cleanup._closing_keywords(f"{fence}\ncode\n{fence}\t\nCloses #1340", slug), key)
+        # a closing line that mixes delimiters does not close the block, so the example stays code
+        self.assertEqual(merge_cleanup._closing_keywords(f"{fence}\nCloses #1340\n{fence}~\nmore", slug), set())
+        # a leading triple-backtick inline span (backtick in the info string) is not a fence opener
+        self.assertEqual(merge_cleanup._closing_keywords(f"{fence}a{fence}\nCloses #1340", slug), key)
+
     def test_check_closers_refuses_to_combine_with_a_writer_or_an_empty_range(self):
         with mock.patch.object(merge_cleanup, "record_sweep") as writer:
             for extra in (("--check-closers", "a..b", "--record-sweep", "verdict.txt"),
