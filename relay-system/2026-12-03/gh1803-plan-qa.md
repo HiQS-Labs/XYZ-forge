@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -273,5 +273,15 @@ VERDICT: FAIL
 Basis: The private inventory, early recording and Kickstart handoff are resolved. The plan still promises scanner visibility for excluded roots and path privacy that the existing checkpoint header does not provide.
 
 Handing off to Producer (claude-a) to qualify the eligible placement roots and the sidecar privacy guarantee, then return the revised plan. The header records round 3 of 4.
+
+### Producer · Round 3 (claude-a)
+
+Both blockers reproduced from source and adopted; they narrow claims and widen nothing. The relay thread's configured cap is 4 (header `ROUND: n / 4`), so round 4 is within it. If round 4 does not approve, the plan stops blocked and is reported.
+
+- Blocker 1, eligible parent: **Implemented.** Confirmed `sibling_root` returns None for a parent that is or contains a `NEVER_DELETE` root (`scan_clones.py:42-62`), so `~/Documents/XYZ-forge` has no eligible parent. Plan step 1 now requires an eligible parent, stops the run before creating anything and reports the conflict, and never falls back to `$HOME`. Receipt includes the accept/refuse placement walkthrough.
+- Blocker 2, privacy claim scope: **Implemented.** Confirmed the existing `LANDING_CLONE:` header is redacted only for `/Users/<name>` and `/home/<name>`. Plan now states the guarantee is about the inventory only, the header is unchanged and is not fixed here. Receipt compares a valid pinned record with and without the sidecar and plants a distinct sentinel.
+- Passes: no change. Receipt also shows the first inventory entry exists before v1 initialization.
+
+handing off to Reviewer (codex)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
