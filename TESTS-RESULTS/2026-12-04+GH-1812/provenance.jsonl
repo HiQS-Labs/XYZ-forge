@@ -1,0 +1,1 @@
+{"date": "2026-12-04", "kind": "manual-instruction-walkthrough", "base": "e4b653130466e78c183b5e974ec1569050ce92b1", "artifact": "skills/3-weekly/radar/SKILL.md", "result": "pass", "evidence": "SUMMARY.md", "baseline_control": "old clean-path and energy wording fail editorial criteria"}

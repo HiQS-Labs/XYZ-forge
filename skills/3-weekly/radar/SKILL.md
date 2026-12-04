@@ -519,7 +519,7 @@ Treat the in-session reply as an **SDLC Process Coach & Strategic Decision Memo*
 Speak in the voice of an experienced, encouraging Principal Engineer or Agile Process Coach who cares about
 developer momentum, team health, and sustainable delivery velocity.
 
-When no targets and no umbrella observations were found, report only the flow distribution (§3) and the all-clear recommendation; skip the multi-paragraph coaching narrative and retrospective sections. Umbrella observations alone still get the Structured Evidence section and Step 5.
+When no targets and no umbrella observations were found, give a brief version of the overview below, then only the flow distribution (§3) and the all-clear recommendation; skip the longer coaching narrative and retrospective sections. Umbrella observations alone still get the Structured Evidence section and Step 5.
 
 Lead directly with a warm, insightful two-paragraph executive narrative, followed by prioritized coaching recommendations and a clean summary of the evidence. Keep the raw commit tallies, mathematical proofs, and forensic debug traces in the persisted evidence report unless specifically requested.
 
@@ -531,7 +531,9 @@ a merged fix PR is not a completed backfill.
 
 ### 1. The SDLC Process Coach Narrative (The Opening Two Paragraphs)
 
-The first two paragraphs set the human context and direction for the entire report. Avoid dense cybernetic jargon, cold acronyms, or adversarial auditor language.
+Every report, including clean runs and dedicated multi-week arc reports, starts with a concise, minimal-jargon overview before technical sections (after any title/window metadata). Use the opening narrative for this, rather than adding another summary. Explain where the project is heading, what useful capabilities actually landed, what operating and reliability work it takes to sustain them, what that means for users or maintainers, and the recommended focus next. Explain technical terms only when needed to understand the decision.
+
+Ground this overview in the report's cited evidence and distinguish observation, inference and unknowns. Balance delivered value with operating burden; neither commit volume nor commit-category percentages measure time spent, effort, productivity or value. Infer burden from concrete evidence such as repeated repairs, review/merge friction or human intervention, and label that inference. If evidence is missing, say what cannot be concluded. Derive the verdict afresh for each window; examples illustrate tone, never prescribe findings or a stabilization recommendation.
 
 #### Paragraph 1 — High-Level Wins & Velocity (Celebrate Momentum)
 - **Acknowledge and celebrate progress first**: Recap verified progress from merged PRs on trunk;
@@ -541,11 +543,11 @@ The first two paragraphs set the human context and direction for the entire repo
 *Example*: "Over the past three weeks, the team has sustained impressive feature momentum—landing major capabilities including the GitHub Pages documentation portal and the cross-device AgentChorus bridge. Crucially, the team also demonstrated excellent follow-through on quality by knocking out repeat blockers in the telemetry subsystem, turning hard-won operational lessons directly into durable repo policies."
 
 #### Paragraph 2 — SDLC Health, Flow Friction & Potential Regressions (Process Coaching)
-- **Assess process health & the RGT trajectory (The Arc)**: Contextualize where engineering energy is actually going over time. Compare the current Run/Grow/Transform (RGT) mix against predecessor runs or the prior window (see §3 below for the full trajectory numbers), evaluating whether the team is gradually escaping high-maintenance "Run" churn to unlock more "Grow" feature velocity, or if the arc has remained stalled in firefighting across multiple sittings.
+- **Assess process health & the RGT trajectory (The Arc)**: Describe how recorded commit activity is distributed over time, without treating it as time or effort spent. Compare the current Run/Grow/Transform (RGT) mix against predecessor runs or the prior window (see §3 below for the full trajectory numbers), evaluating whether the team is gradually escaping high-maintenance "Run" churn to unlock more "Grow" feature velocity, or if the arc has remained stalled in firefighting across multiple sittings.
 - **Spotlight potential regressions & hot spots**: Explicitly identify any **regressions** (e.g. recently modified files or new features that suffered rapid follow-up hotfixes, broken test guards, or reopened tickets) as well as chronic recurring defects that keep pulling developers away from forward progress.
 - **Provide empathetic coaching**: Explain the real-world impact on team velocity, cognitive load, or release stability, pointing out whether the team needs a focused stabilization sprint, better guard tests, or unblocking on stuck PRs.
 
-*Example*: "At the same time, our delivery rhythm is feeling the strain of reactive maintenance: over 75% of recent non-harness commits were consumed by bug fixes and chores (essentially unchanged from 76.7% in our previous run, showing that our maintenance arc has remained stubbornly flat). More importantly, we're seeing signs of short-cycle regressions in the root resolution logic, where three separate follow-up fixes had to be applied within days of landing. Left unchecked, this churn will continue to siphon bandwidth away from our next milestone; taking a dedicated stabilization pass here will restore smooth sailing."
+*Example*: "At the same time, our delivery rhythm is feeling the strain of reactive maintenance: over 75% of recent non-harness commits were categorized as bug fixes and chores (essentially unchanged from 76.7% in our previous run, showing that our maintenance arc has remained stubbornly flat). More importantly, we're seeing signs of short-cycle regressions in the root resolution logic, where three separate follow-up fixes had to be applied within days of landing. These repeated repairs suggest an operating burden, although commit counts do not tell us how much time it took. A focused stabilization pass is worth considering if those failures are still disrupting delivery."
 
 ### 2. Prioritized Coaching Action Items
 
@@ -658,7 +660,7 @@ a fallback location and say so in the report header.
 
 **Executive Summary Requirement for the Report Document**:
 The written report doc must open with the identical **two-paragraph SDLC Process Coach Executive Summary**
-(Paragraph 1: High-Level Wins & Velocity; Paragraph 2: SDLC Health, Flow Friction & Potential Regressions)
+(following Step 4.1’s plain-language overview requirements)
 immediately below the frontmatter and window metadata header. This guarantees that anyone browsing
 `PROJECT/1-INBOX/` immediately encounters an encouraging, insightful overview of the cycle before diving
 into the technical lens tables, degradation matrix, and forensic commit citations.
