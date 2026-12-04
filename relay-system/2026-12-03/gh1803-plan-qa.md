@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -218,10 +218,60 @@ Revised the plan (steps 1, 2, 3(b), 4). Dispositions:
 - Finding 3 [Pass]: no change; Step 9's predicate stays cited, not restated.
 - Finding 4 [Pass]: receipt extended per finding 2 as requested.
 - Finding 5 [Should]: **Implemented.** Cited section 1 Parent step 2 and section 6 Step 2 (the earlier "section 2 step 2" reference was wrong). The capture folder is entered in the inventory and audited as part of the run folder. It is cited-by-hash local evidence, so a run folder holding it is preserved with that reason until the operator releases the evidence; this change discards no evidence. Trade-off recorded for the operator: a Kickstart run folder will normally be preserved at first closeout.
-- Finding 6 [Pass]: no change.
+- Finding 6 [Unverified — no citation]: no change.
 
 Requesting round 3 (final round of the 3-round cap).
 
 handing off to Reviewer (codex)
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**Source-backed review**
+
+- [Pass] **Placement layout.** Flat sibling clones and a plain run folder fit the operator's example in plan lines 29–31 and 43–46. The scanner walks direct children, then retains checkout results (`skills/2-daily/merge-cleanup/scripts/scan_clones.py:1318-1337`). A nested checkout needs an explicit scan root or primary, and the plain folder belongs in the recorded closeout audit. Standalone discovery applies the origin filter even for a default root (`:72-96,1347-1362`).
+
+- [Blocker] **Qualify which checkout parents the scanner admits.**
+
+  Observed input: Plan line 44 says the maintained checkout's parent is scanned as a sibling root whenever it is outside the named example and prohibits only direct placement in `$HOME`. For a maintained checkout at `~/Documents/XYZ-forge`, its parent is explicitly protected. The merge-cleanup discovery contract (`skills/2-daily/merge-cleanup/SKILL.md:242-243`) and the scanner (`skills/2-daily/merge-cleanup/scripts/scan_clones.py:42-62,72-96`) exclude it. Read-only command, exit 0 and output `True False False` (parent exists, default scan omits it, standalone scan omits it):
+
+  ```sh
+  PYTHONPATH="utils/py:skills/2-daily/merge-cleanup/scripts" python3 -c 'from pathlib import Path; from scan_clones import default_scan_roots, standalone_scan_roots; p = Path.home() / "Documents"; print(p.is_dir(), p in default_scan_roots(p / "XYZ-forge")[0], bool(standalone_scan_roots(p / "XYZ-forge")[0]))'
+  ```
+
+  Affected scope: placement beside a maintained checkout whose resolved parent is protected or contains a protected root. The example repos folder remains eligible.
+
+  Fix: require the maintained checkout to be in an eligible repos folder under the existing discovery rules before provisioning. Report the placement conflict if its parent is excluded. Keep the same-root placement and scanner semantics, and align the closeout boundary with the eligible root.
+
+  Falsifier: the placement walkthrough accepts `~/Documents/GH Repos/XYZ-forge` and shows that `~/Documents/XYZ-forge` cannot be provisioned under the same-parent-and-discoverable contract. In both scan modes, the protected parent stays excluded.
+
+- [Pass] **Directory inventory and setup timing.** Plan lines 46–49 choose the private record path before provisioning and persist the first entry outside every audited directory. That closes the missing pre-initialization record in Round 2 finding 2. Standalone already has a plan or batch handoff (`skills/2-daily/flywheel/SKILL.md:121-129`). Kickstart's sidecar contents are outside the actual checkpoint input: checkpoint reads the record, redacts that text and stages the named destination alone (`skills/1-hourly/kickstart/scripts/run_record.py:704-714,755-761`). A scratch-only comparison of the snapshot before and after creating the sidecar produced identical text, 0 done and 0 landed, with both validators exiting 0. The storage mechanism resolves the earlier free-text and counter issues.
+
+- [Blocker] **Distinguish sidecar privacy from the existing pin in checkpoint output.**
+
+  Observed input: Plan lines 45, 47 and 50 promise that no absolute path is published and that the projection excludes the synthetic non-home path. With a maintained checkout under `/Volumes/MERGED/GH Repos`, Kickstart places the landing clone there and writes its path into the mandatory `LANDING_CLONE:` header before checkpointing that same record (`skills/1-hourly/kickstart/SKILL.md:604,611-613,626-632,761-766`). Checkpoint uses the same redactor as snapshot (`skills/1-hourly/kickstart/scripts/run_record.py:77,392-414,704-714`). The sidecar removes the extra inventory lines but the existing header publishes the absolute path of a clone that is also inventoried. Read-only command, exit 0 and output `True`, then `LANDING_CLONE: /Volumes/MERGED/GH Repos/xyz-flywheel-demo-landing`:
+
+  ```sh
+  PYTHONPATH="utils/py:skills/1-hourly/kickstart/scripts" python3 -c 'from run_record import parse_record, redact_text; t = "RUN-RECORD-VERSION: 1\nLANDING_CLONE: /Volumes/MERGED/GH Repos/xyz-flywheel-demo-landing\n"; print(parse_record(t, require_landing_clone=True)["valid"]); print(redact_text(t).splitlines()[1])'
+  ```
+
+  Affected scope: the existing Kickstart checkpoint header for a landing clone placed beneath a non-home primary parent. No extra path is introduced into the checkpoint text by the sidecar.
+
+  Fix: scope the privacy guarantee to sidecar entries and retain the existing header semantics explicitly. Compare with a valid v1 baseline containing its required pin and plant a distinct sidecar-only path. If the intended guarantee also covers the pre-existing pin, resolve its publication through the existing authority before claiming the guarantee. A sidecar-only fixture cannot establish that broader claim.
+
+  Falsifier: the projection before and after attaching the sidecar is identical with a valid pinned record. The sidecar-only sentinel is absent, counts are unchanged, and the existing non-home pin is accounted for in the stated guarantee.
+
+- [Pass] **Closeout authority and capture.** Plan lines 48–49 send the whole inventory through the existing transition and terminal write (`skills/1-hourly/kickstart/SKILL.md:459-471,750-759`). The run folder has an exact path boundary and cites the complete Step 9 scratch predicate including preservation on failed inspection (`skills/1-hourly/start-task/SKILL.md:493-499`), while clone refusal, primary/peer and held-run protections remain in the existing contract (`skills/2-daily/flywheel/SKILL.md:313-343`). Both queue-building entry points and the owner-only capture are now covered (`skills/1-hourly/kickstart/SKILL.md:30-42,622-632`; `skills/1-hourly/kickstart/scripts/build_queue.py:666-682`). The plan retains cited replay evidence, with a preserved run folder reported as such. This resolves Round 2 finding 5. The Jog handoff belongs at step 5 (`skills/2-daily/jog/SKILL.md:111-117`).
+
+- [Pass] **Acceptance and scope.** `rg -n -F 'Work directory placement (GH-1803)' "$skill"` exited 1 with no matches for each of the three skill files listed in plan lines 43 and 49. The planned per-file base/head marker check plus the walkthrough of actual closeout supplies a small red control under GH-831 (`AGENTS.md:126-134,166-171`; plan lines 50 and 70–74). Include the protected-parent and valid pinned-record cases above and show the first inventory entry still exists before v1 initialization. The old home artifacts and one-shot home scan stay outside this change (plan lines 52–57).
+
+Whole-plan sweep covered frontmatter, recon, steps, safeguards, non-goals and delivery evidence. The pre-existing scanner exclusion and checkpoint projection relevant to this revision are cited above. Graph Verify used the maintained XYZ-forge index, generation `2026-12-03T16:57:20Z`. The seeded plan was absent from that index and graph call traces were unavailable under the approval policy. Findings use the local source and narrow read-only probes. Implementation receipts remain future work.
+
+VERDICT: FAIL
+
+Basis: The private inventory, early recording and Kickstart handoff are resolved. The plan still promises scanner visibility for excluded roots and path privacy that the existing checkpoint header does not provide.
+
+Handing off to Producer (claude-a) to qualify the eligible placement roots and the sidecar privacy guarantee, then return the revised plan. The header records round 3 of 4.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
