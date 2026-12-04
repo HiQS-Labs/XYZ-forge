@@ -20,7 +20,7 @@ goal: "A Flywheel run creates every directory beside the primary checkout and re
 
 | What was just completed | What's next |
 |---|---|
-| Recon, rating and this plan written. | Plan review (Codex relay), then the three skill edits and a manual receipt. |
+| Recon, rating and this plan written. | Round 1 plan review found two blockers and one should-fix, all adopted in this revision. Next: round 2, then the skill edits and a manual receipt. |
 
 ## Rating (2026-12-03, existing `rated` vocabulary)
 
@@ -41,13 +41,13 @@ Flywheel work directories live inside the repos folder, in the same parent as th
 ## Plan (one ordered list)
 
 1. `skills/2-daily/flywheel/SKILL.md`: add one short section, "Work directory placement (GH-1803)", before "Completion contract". It states, once, and the other two skills cite it:
-   - Every directory a run creates sits in the same parent folder as the primary checkout, never directly under `$HOME`.
-   - Each clone (execution, publication, checkpoint, landing, lane, observer, control or scratch clone) is a direct child of that folder, named `<repo-name>-flywheel-<run>-<role>`, so the merge-cleanup scan sees it. (A nested clone would be invisible to the scan; this is why the layout is flat for clones.)
-   - The run folder `<repo-name>-flywheel-<run>/` is a plain folder, not a clone, and holds logs, `.out` files and scratch files. Logs and `.out` files go inside it, not next to it.
-   - The run records the absolute path and role of every directory it creates (the run folder included) when it creates it, in the run's existing record: the plan/results handoff, or Kickstart's run record.
-2. Same file, closeout section: say the recorded observer, lane, control and scratch clones join the audited set, and the run folder follows start-task Step 9's existing scratch-directory rule (cited, not restated). Everything else in the closeout (Trash only, never `rm -rf`, never the primary or a peer's clone, retire nothing on a held or blocked run) stays as it is.
-3. `skills/2-daily/jog/SKILL.md` preparation handoff step 5 and `skills/1-hourly/kickstart/SKILL.md` Step 1: one sentence each, citing step 1's rule, where they name the clones.
-4. Manual receipt under `TESTS-RESULTS/2026-12-03+GH-1803/`: `git grep` witnesses that the rule and both citations exist at the PR head, plus a red control (the same search run against the base commit finds nothing), and one walk of the changed text from Kickstart Step 1 to the closeout audit. No suite, no registry entry (GH-831).
+   - Every directory a run creates sits in the maintained primary checkout's parent folder (`$(dirname <primary>)`, for example `~/Documents/GH Repos/`), never directly under `$HOME`. merge-cleanup scans that folder: as a default root when it is `~/Documents/GH Repos`, otherwise as the primary's parent folder, where only same-origin checkouts are inspected.
+   - Each clone (execution, publication, checkpoint, landing, lane, observer, control or scratch clone) is a direct child of that folder, named `<repo-name>-flywheel-<run>-<role>`. The scan reads direct children only (`scan_clones.py:1318-1337`), so a nested clone would be invisible; this is why clones are flat.
+   - The run folder `<repo-name>-flywheel-<run>/` is a plain folder, not a clone. Logs, `.out` files, scratch files, Kickstart's queue file and its `--save-inputs` capture folder go inside it, not next to it. Files and subfolders inside a clone or the run folder need no entry of their own; a directory an engine manages inside its own checkout (Jog's temporary directories) stays with that engine. The run record itself stays outside the run folder, because closeout still writes to it.
+   - Record: each directory the run creates (every clone and the run folder) is written down with its role and absolute path as it is created. Standalone, in the run's existing plan/results handoff. Under Kickstart, in the run record with the existing writer, as `BASELINE: directory <role> <absolute path>` through `run_record.py append <record> --line ...` (a `BASELINE:` line needs only a non-empty body, `run_record.py:279-281`, and no later resolution, unlike `PARENT_NOTE:`). Directories made before the record exists are appended as soon as it does. Absolute paths stay in the private record; GitHub comments use folder names.
+2. Same file, closeout section: the audited set is every directory the run recorded, so recorded observer, lane, control and scratch clones join the Jog execution, publication, checkpoint and landing clones. The run folder is audited last and qualifies for recoverable Trash only when its exact recorded path is a direct child of the primary's parent folder named `<repo-name>-flywheel-<run>`, and it passes the rest of start-task Step 9's scratch-directory predicate (cited, not restated): no symlink alias, not the current directory or an ancestor, no live process, nothing named `.git` inside, and nothing in it still cited by the closeout report or a receipt. A folder that fails any check is preserved with the reason. Everything else in the closeout stays as GH-1729 wrote it: recoverable Trash only, never `rm -rf`, never the operator's primary or a peer's clone, retire nothing on a held or blocked run.
+3. `skills/1-hourly/kickstart/SKILL.md`: (a) Step 1, one sentence citing step 1's placement rule for the four clones; (b) section 2 step 2 and section 6 step 2, the queue file and capture folder go in the run folder (the capture folder still new, owner-only and outside the checkout; the queue file still a sibling of it, never inside it); (c) Transition 1 and Step 4b's terminal-rule write consume the whole recorded inventory, so the run folder and any recorded extra clone are audited by Flywheel's closeout, not only `checkpoint`, `publication`, `exec` and `LANDING_CLONE`. `skills/2-daily/jog/SKILL.md` preparation handoff step 5: one sentence citing the rule where it names the execution and checkpoint-publication clones.
+4. Manual receipt under `TESTS-RESULTS/2026-12-03+GH-1803/` with `provenance.jsonl`: per-file `git grep` of the marker for the base commit (expected exit 1 in each of the three files) and the PR head (exit 0, with the matching spans), one run of `run_record.py append` with the `BASELINE: directory` line against a throwaway record (accepted, `validate` exits 0), and a read-through of the changed text from Kickstart Step 1 to Transition 1 for a completed run (every recorded entry audited once), a held run (nothing retired), and a run folder with a nested `.git` (preserved). No suite, no registry entry (GH-831).
 
 ## Non-goals
 
@@ -60,7 +60,7 @@ Flywheel work directories live inside the repos folder, in the same parent as th
 
 - Outcome: a future run leaves no directory the scan cannot see or the audit cannot name.
 - Smallest bet: three skill edits. Not built: scanner changes, a new record format, a cleanup tool.
-- Alternative rejected: a wrapper folder holding the clones. The scanner reads direct children only, so nested clones would stay invisible and need a scanner change.
+- Alternative rejected: a wrapper folder holding the clones (round-1 reviewer agreed the flat layout is the smallest reading that works). The scanner reads direct children only, so nested clones would stay invisible and need a scanner change.
 - Rollback: revert the commit. Easy.
 
 ## Reversibility and blast radius

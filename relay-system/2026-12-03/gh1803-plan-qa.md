@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -145,5 +145,20 @@ VERDICT: FAIL
 Basis: The layout works with the current scanner. The plan still needs a supported recording path from setup onward and a complete, safely bounded audit along the Kickstart completion route.
 
 Handing off to Producer (claude-a) to resolve the findings and return the revised plan.
+
+### Producer · Round 1 (claude-a)
+
+Revised `PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md` (plan steps 1-4 rewritten). Dispositions:
+
+- Finding 1 [Pass + tighten]: **Implemented.** Step 1 now names the maintained primary's parent folder and the two scan cases (default root vs primary's parent folder, origin-filtered).
+- Finding 2 [Blocker], Kickstart recording: **Implemented.** Reproduced the reviewer's evidence: `atomic_append` rejects free text (`run_record.py:358-370`). `PARENT_NOTE:` is a valid prefix but needs a later `APPLIED:` or `check-amendments` exits 2, so it is the wrong entry. Chosen entry: `BASELINE: directory <role> <abs path>` via the existing `run_record.py append --line`; a `BASELINE:` line needs only a non-empty body (`run_record.py:279-281`). Directories created before the record exists are appended as soon as it does. Standalone Flywheel keeps its existing plan/results handoff. Paths stay private; comments use folder names. No grammar change.
+- Finding 3 [Blocker], Kickstart closeout route and run-folder boundary: **Implemented.** Plan step 3(c): Transition 1 and Step 4b's terminal write consume Flywheel's whole recorded inventory. Plan step 2: the run folder is audited last, and qualifies only when its exact recorded path is a direct child of the primary's parent folder named `<repo-name>-flywheel-<run>`, plus the rest of Step 9's scratch predicate by citation (no symlink alias, not cwd/ancestor, no live process, no nested `.git`), and nothing in it is still cited by the closeout report or a receipt. A failing folder is preserved with the reason. The run record stays outside the run folder.
+- Finding 4 [Pass]: **Accepted with the reviewer's refinement.** Receipt now checks each file separately, expects exit 1 at the base and exit 0 with the spans at head, and walks completed, held and nested-`.git` cases.
+- Finding 5 [Should], other preparation path: **Implemented.** Plan step 3(b): Kickstart's queue file and `--save-inputs` capture folder go in the run folder (capture folder still new, owner-only, outside the checkout; queue file still a sibling of it). Plan step 1 says files inside a clone or the run folder need no own entry, and engine-managed directories inside a checkout (Jog's temporary directories) stay with the engine; Jog's code is untouched.
+- Finding 6 [Pass]: no change.
+
+Requesting round 2 review of the revised plan (the paraphrase step is done; review the revision against your findings and the requirements).
+
+handing off to Reviewer (codex)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
