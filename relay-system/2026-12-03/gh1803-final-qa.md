@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -136,5 +136,25 @@ Fixes are in commit `7eb104fc3`; the diff patch is regenerated.
 Requesting round 2.
 
 handing off to Reviewer (codex)
+
+### Reviewer · Round 2
+
+swept file: yes
+
+- [Pass] **1. Placement and handoffs.** Flywheel places run-owned clones beside the maintained primary and puts logs and `.out` files inside the named run folder (`skills/2-daily/flywheel/SKILL.md:298-315`). This follows merge-cleanup's direct sibling discovery, origin check and protected-root exclusions (`skills/2-daily/merge-cleanup/SKILL.md:241-244`). Jog refers to that rule at preparation step 5 (`skills/2-daily/jog/SKILL.md:111-119`). Both Kickstart queue entry points put the queue beside the capture inside the run folder, and the Step 1 limit now explicitly applies to checkouts (`skills/1-hourly/kickstart/SKILL.md:33-44,599-612,631-638`). The new rule scopes placement to directories the run creates, leaving historical home entries outside the audit.
+- [Pass] **2. Closeout order and authority.** Round 1 finding 3 is closed. Flywheel audits the run folder just before the landing clone, and Kickstart Transition 1 follows that same order (`skills/2-daily/flywheel/SKILL.md:367-376`; `skills/1-hourly/kickstart/SKILL.md:460-472`). Step 1 records clones from creation, the Flywheel inventory also calls for the run and capture entries, and cited capture evidence preserves its containing folder (`kickstart/SKILL.md:599-605`; `flywheel/SKILL.md:310-320,370-376`). The exact recorded sibling name bounds the plain folder and the cited Step 9 predicate adds the absolute resolved path, outside-CWD, no-live-process and successful empty nested-checkout scan checks (`skills/1-hourly/start-task/SKILL.md:493-499`). Existing clone refusals and the primary, peer and stopped-run protections still govern (`flywheel/SKILL.md:337-369`). Step 4b still limits retirement to the original closeout after handback, and a terminal resume makes zero writes (`kickstart/SKILL.md:698-703,755-765,913-925`). These instructions use the existing retirement window and recoverable Trash checks.
+- [Should] **3. Round 1 finding 4 remains open for separately created support directories.** Observed input: the run itself creates `<run folder>/logs/`. Flywheel expressly exempts that example from an inventory entry at `skills/2-daily/flywheel/SKILL.md:312-314`, although requirement 3 names logs and scratch directories. The blanket subfolder exemption also reads over the explicit capture entry at lines 316–320. Affected scope: plain support directories separately provisioned by Flywheel or Kickstart. Fix: record each such directory with its absolute path and cover it through its container's audit. Keep engine-managed internals with their existing owner and make the capture entry explicit. Falsifier: walk a run with a separately made `logs/` folder, the named capture, and a Jog-owned internal directory. The first two have entries and dispositions through the run-folder audit, and the third follows Jog's existing owner.
+- [Should] **4. Round 1 finding 5 remains open at Kickstart Transition 1.** Observed input: the two new placement links now use the GitHub URL (`skills/1-hourly/kickstart/SKILL.md:36,604`), but Transition 1 still delegates the new directory audit through `../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729` at line 465. From each of `skills/1-hourly/kickstart` and `$HOME/git-pulse-sync/Deployed Skills/kickstart`, `(cd "$layout" && test -f ../../2-daily/flywheel/SKILL.md)` returned exit 0 and exit 1 respectively. The flat layout is documented at `skills/3-weekly/skills-army-hq/SKILL.md:73-74`. Affected scope: the installed Kickstart closeout handoff. Fix: use the canonical Flywheel URL with the existing GH-1729 fragment at line 465. Falsifier: the transition points to the heading at `skills/2-daily/flywheel/SKILL.md:335` from either layout. The seeded placement and Step 4b anchors match their headings (`flywheel/SKILL.md:298`; `kickstart/SKILL.md:693`). The Jog installed probe `(cd "$HOME/git-pulse-sync/Deployed Skills/jog" && test -f ../flywheel/SKILL.md)` exited 0. The Flywheel self-link and Phase 1 reference resolve in source (`flywheel/SKILL.md:303,338-339`; `merge-cleanup/SKILL.md:241`).
+- [Pass] **5. The marker check rejects the unchanged tree.** `TESTS-RESULTS/2026-12-03+GH-1803/marker-search.txt:1-11` records exit 1 for each base file and exit 0 for each head file. The seeded `rg -n -F` marker searches exited 0 and matched Flywheel line 298, Jog line 116, and Kickstart lines 36 and 604. The receipt establishes wording presence. Its static walkthrough does not exercise retirement.
+- [Should] **6. Correct the contradictory walkthrough.** `TESTS-RESULTS/2026-12-03+GH-1803/SUMMARY.md:10-13` reports both “audited just before the landing clone” and “run folder audited last.” The latter contradicts the final text at `skills/2-daily/flywheel/SKILL.md:370` and the order in `anchor-and-walk.txt:5,7`. Replace the stale phrase and include the installed Transition 1 target and separately created directory in the same static walk when those fixes land.
+- [Pass] **7. The skill diff stays surgical.** `patch --dry-run -R -p1 -i relay-system/2026-12-03/gh1803-final-diff.patch` exited 0 and listed only Kickstart, Flywheel and Jog. Patch lines 1, 56 and 127 list the same three files, with no new test, registry entry or runtime writer. Flywheel owns the placement rule at lines 298–320, and Kickstart's sidecar stays outside the v1 writer (`skills/1-hourly/kickstart/SKILL.md:251-254,767-772`).
+
+The sweep found the pre-existing Transition 1 link defect on the changed closeout path above. I found no other material pre-existing defect within this review scope. The nearest graph was the maintained checkout at generation `2026-12-03T16:57:20Z`. Its coverage metadata had no recorded gap for the skills and references, and the new evidence was absent there. Findings come from the seeded source and static probes. No gate or live retirement ran in this turn.
+
+VERDICT: FAIL
+
+Basis: The closeout ordering is fixed in the skills. The support-directory inventory still omits an explicit required example, the installed closeout link still fails, and the evidence summary contradicts the corrected order.
+
+Handing off to Producer (claude-a) to close the inventory and installed-link findings and correct the static receipt.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
