@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -225,5 +225,125 @@ Handing off to Producer (claude-a) to fix the matcher and CLI dispatch, disposit
 - Evidence: `python3 test/gh436-merge-cleanup.py -k closer`: 8 tests OK.
 
 Handoff to Reviewer, round 2 of this thread (third final-QA round overall; the cap is 4).
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Swept the seeded orchestrator, merge-cleanup skill, parked disposition and plan, and checked the relevant existing tests and receipts. The escaped opener, write dispatch, candidate checkout, SSH slug fallback and B1 scope corrections are present. A different delimiter case hides an actual prose closer on both landing paths, the printed group remedy still disagrees with the checker, and the registered gate receipt predates this candidate. No additional pre-existing defect was established. The nearest graph and coverage generation (2026-12-03T16:57:20Z) is for a separate checkout, so findings use the seeded source and read-boundary probes.
+
+- [Blocker] Keep inline backtick matching within the Markdown block. A pair of unmatched runs in separate paragraphs currently hides a real commit closer.
+  - Observed input: The commit at `2b77bfbce1` has three paragraphs, `first literal` followed by a backtick, then `Closes #1340`, then `last literal` followed by a backtick. The member body says `Refs #1340`. At `merge_cleanup.py:1436–1455`, a single document-wide run list pairs the literal backticks across both blank lines. The placeholder removes the prose before `:1465` can match it. The direct scan at `:1494,1508–1516` returns an empty refusal and the group scan at `:1559–1573` prints `none` and exits 0. The probe below exits 1 on this result. CommonMark parses paragraph inlines separately. [CommonMark paragraphs](https://spec.commonmark.org/0.31.2/#paragraphs)
+  - Affected scope: Commit or PR text with equal-length unmatched inline backtick runs in different paragraphs. The demonstrated commit produces false success in direct and group scans.
+  - Falsifier: With this exact fixture, the group exits 2 and both paths name `hiqs-labs/xyz-forge#1340` and `2b77bfbce1`. A genuine multiline code span within one paragraph still suppresses its example. Retain the escaped, equal-run and unmatched-run controls in the existing coverage.
+
+- [Should] Finish the open group-checklist disposition by fixing the printed remedy.
+  - Observed input: `merge_cleanup.py:3502–3504` tells the operator to restate the closure in the aggregate PR description. The checker reads only the pinned member PR text at `:1544–1557` and returns 2 for an unmatched closer at `:1563–1572`. `SKILL.md:374–382` already gives the working remedy. On the incident fixture the aggregate description is outside the checker's inputs, and the observed exit is 2 while the member says `Refs #1340`.
+  - Affected scope: Group operators following the printed checklist after a refusal.
+  - Falsifier: Make the printed checklist require stating the closure in a pinned member's text or rewording the candidate and rerunning the check. For the aggregate-PR route, also state the accepted closure in the aggregate description as required by the subsequent per-PR check.
+
+- [Pass] The group check dispatches before the Jog primary policy and any scan, pins or writer (`merge_cleanup.py:3304–3317,3349–3350,3643–3655`). The combined invocations both exit 2 with zero writer calls. A group checkout reaches the scan with zero primary-policy calls, while ordinary execute with the same checkout and a different pin exits 2 before scanning. The scan itself calls `rev-parse`, the origin read, `gh pr view` and `log` (`:1533–1562,1159–1161,687–700,1478–1484`).
+- [Pass] The #1756-shaped read-boundary probe reports `hiqs-labs/xyz-forge#1340 in 2b77bfbce1` with exit 2. Unknown OID, missing member pin, moved member and a simulated failed log read each exit 2 (`merge_cleanup.py:1530–1551,1558–1573`). The canonical and SSH-alias prose controls both return 0 using the same repo key (`:1541–1559`).
+- [Pass] The earlier escaped-opener input is refused by both paths. The equal-length, unmatched-run, `Refs #1340` and same-paragraph multiline controls match their expected outputs (`merge_cleanup.py:1434–1469`, `test/gh534_phase_b_tests.py:591–597,627–634`).
+- [Pass] The B1 scope disposition is now explicit. The original head is scanned before repair reservation (`merge_cleanup.py:2651–2662,2717–2718`). B1 pushes the repaired commit to the PR branch at `:2772,1339`. The final scan uses the validated/re-pinned head before either integration rung at `:2903–2916,2973–3000,3025–3026`, with another scan of the exact local candidate at `:1384–1386`. The PR-branch check remains a parked Should under the integration-publication scope in `PARKED/GH-1785-b1-prepush-repair-oid.md:3–11` and `SKILL.md:293`.
+- [Pass] The witnessed-merge emitter takes title and body from the final eligibility snapshot (`merge_cleanup.py:2949–2953,2983–2987,3057–3063`) and retains its existing extraction path (`:1576–1589,1616–1617`). The plan labels its markers as admission-only and names the existing behavioral gate (`GH-1785-LANDING-COMMIT-MESSAGE-CLOSERS.md:92–108`).
+- [Unverified — needs clone run] Prior verification remains open. The Producer reports eight focused checks passing at `12fd327cd`. The retained registered gate is for `33ed95aee`, and the later retained focused receipt predates the group continuation (`TESTS-RESULTS/2026-12-04+GH-1785/provenance.jsonl:2–4`). Run the existing `bash test/gh436-merge-cleanup.sh` in a disposable full clone on the corrected candidate and retain its exact SHA and result. No suite or external publication ran this turn.
+
+Probe command (Git and PR reads stubbed, with no writer executed):
+
+~~~sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY' >"$TMPDIR/gh1785-round2-proof.txt" 2>&1
+import sys
+from pathlib import Path
+from subprocess import CompletedProcess
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, "skills/2-daily/merge-cleanup/scripts")
+import merge_cleanup as m
+
+base, head, pin = "a"*40, "2b77bfbce1"+"b"*30, "c"*40
+slug = "hiqs-labs/xyz-forge"
+pr = dict(number=1748, url=f"https://github.com/{slug}/pull/1748", headRefOid=pin, body="Refs #1340")
+spec = f"{base}..{head}"
+message, log_rc = "this one will close #1340/#1333/#1329 without their P5", 0
+
+def read(root, args):
+    if args[0] == "rev-parse":
+        oid = args[-1].removesuffix("^{commit}")
+        return CompletedProcess(args, int(oid not in (base, head)), oid, "unknown commit")
+    assert args[0] == "log", args
+    return CompletedProcess(args, log_rc, f"{head}\0{message}\0" if not log_rc else "", "missing commit object")
+
+with patch.object(m, "run_git", read), patch.object(m, "refresh_pr", return_value=pr), \
+     patch.object(m, "origin_url", return_value=f"https://github.com/{slug}.git") as origin:
+    def group(range_=spec, oid=pin):
+        return m.run_check_closers(Path("."), range_, {1748: oid})
+    def direct():
+        return bool(m.closing_keyword_refusal(Path("."), base, head, pr))
+    red, unknown, unpinned, moved = group(), group(base+".."+"0"*40), group(oid=None), group(oid=base)
+    log_rc = 128
+    unreadable = group()
+    log_rc = 0
+    tick = chr(96)
+    pr["body"] = "Literal " + chr(92) + tick + " then example " + tick + "Closes #1340" + tick
+    escaped = group(), direct()
+    pr["body"] = "Closes #1340"
+    canonical = group()
+    origin.return_value = f"git@github-work:{slug}.git"
+    alias = group()
+    pr["body"] = "Refs #1340"
+    message = f"first literal {tick}\n\nCloses #1340\n\nlast literal {tick}"
+    across = group(), direct()
+
+def cli(primary, argv):
+    with patch.object(sys, "argv", ["merge_cleanup.py", "--primary", primary, *argv]), \
+         patch.object(m.ledger_merge, "harness_paths_module", return_value=SimpleNamespace(primary_root=lambda _: "/pinned-primary")) as policy, \
+         patch.object(m, "record_sweep") as write, patch.object(m, "run_check_closers", return_value=0) as scan:
+        try:
+            rc = m.main()
+        except SystemExit as exc:
+            rc = exc.code
+        return rc, write.call_count, scan.call_count, policy.call_count
+
+combined = [cli(".", ["--check-closers", v, "--record-sweep", "verdict.txt"]) for v in (spec, "")]
+clone = cli("/group-clone", ["--check-closers", spec, "--prs", "1748@"+pin])
+ordinary = cli("/group-clone", ["--execute", "--prs", "1748@"+pin])
+cases = [f"Example {tick*2}a {tick}x{tick} Closes #1340{tick*2}",
+         f"Literal {tick*2} and {tick} then prose Closes #1340", "Refs #1340",
+         f"Text {tick}code\nCloses #1340{tick}"]
+matcher = [sorted(m._closing_keywords(case, slug)) for case in cases]
+print("incident, unknown, unpinned, moved, unreadable:", red, unknown, unpinned, moved, unreadable)
+print("escaped, canonical, alias:", escaped, canonical, alias)
+print("matcher:", matcher)
+print("CLI (rc, writer, scan, policy):", combined, clone, ordinary)
+print("separate paragraphs (group, per-PR refusal):", across)
+assert (red, unknown, unpinned, moved, unreadable, escaped, canonical, alias) == (2, 2, 2, 2, 2, (2, True), 0, 0)
+assert combined == [(2,0,0,0)]*2 and clone == (0,0,1,0) and ordinary == (2,0,0,1)
+assert matcher == [[], [slug+"#1340"], [], []]
+raise SystemExit(int(across != (2, True)))
+PY
+qa_probe_status=$?
+cat "$TMPDIR/gh1785-round2-proof.txt"
+exit "$qa_probe_status"
+~~~
+
+Exit 1. Decisive output:
+
+~~~text
+merge-cleanup:   hiqs-labs/xyz-forge#1340 in 2b77bfbce1: UNINTENDED (no member PR title or body closes it)
+merge-cleanup: ERROR — incomplete closing-keyword scan of aaaaaaaaaa..2b77bfbce1: missing commit object
+incident, unknown, unpinned, moved, unreadable: 2 2 2 2 2
+escaped, canonical, alias: (2, True) 0 0
+matcher: [[], ['hiqs-labs/xyz-forge#1340'], [], []]
+CLI (rc, writer, scan, policy): [(2, 0, 0, 0), (2, 0, 0, 0)] (0, 0, 1, 0) (2, 0, 0, 1)
+separate paragraphs (group, per-PR refusal): (0, False)
+~~~
+
+Handing off to Producer (claude-a) to correct the paragraph-boundary scan and printed remedy, then qualify the corrected candidate in a disposable full clone.
+
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
