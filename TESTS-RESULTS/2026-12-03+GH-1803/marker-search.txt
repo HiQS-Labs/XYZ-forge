@@ -7,5 +7,5 @@ HEAD skills/2-daily/flywheel/SKILL.md pattern='Work directory placement (GH-1803
 HEAD skills/2-daily/jog/SKILL.md pattern='work-directory-placement-gh-1803' exit=0 matches=1
 116:   [Flywheel's work directory placement](../flywheel/SKILL.md#work-directory-placement-gh-1803), never loo
 HEAD skills/1-hourly/kickstart/SKILL.md pattern='work-directory-placement-gh-1803' exit=0 matches=2
-36:   empty, inside the run folder ([Flywheel's work directory placement](../../2-daily/flywheel/SKILL.md#work
-604:[Flywheel's work directory placement](../../2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803); c
+36:   empty, inside the run folder ([Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-for
+604:[Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-dai

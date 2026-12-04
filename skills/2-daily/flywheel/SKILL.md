@@ -309,7 +309,8 @@ the placement conflict; do not fall back to another folder.
   direct children only, so a clone nested in another folder is never seen.
 - **Run folder:** `<repo-name>-flywheel-<run>/`, a plain folder (not a clone) for the run's logs, `.out` files and
   scratch files and, under Kickstart, its queue file and `--save-inputs` capture folder. Logs and `.out` files go
-  inside it, not next to it. Files inside a clone or the run folder need no entry of their own, and a directory an
+  inside it, not next to it. Files and subfolders inside a clone or the run folder (a `logs/` folder, say) need no entry of their own and are
+  audited with their container, and a directory an
   engine manages inside its own checkout (Jog's temporary directories) stays with that engine. Keep the run record
   itself outside the run folder, because closeout still writes to it.
 - **Inventory:** the moment a clone, the run folder or the capture folder is created, write its role and absolute
@@ -366,7 +367,7 @@ child's own closeout, because the pinned landing clone must stay usable until KS
   ancestors of freshly fetched `origin/development`, with the same §7 checks; a local-only ref, a live
   session or a failed remote query preserves it with the reason. Retire the landing clone last, and only when no
   pending batch/QA record or hold still needs its `.tick/` state.
-- **Run folder.** Audit it last. It qualifies for recoverable Trash only when its exact recorded path is a direct
+- **Run folder.** Audit it just before the landing clone, which stays last. It qualifies for recoverable Trash only when its exact recorded path is a direct
   child of the primary's parent folder named `<repo-name>-flywheel-<run>`; it passes the scratch-directory checks in
   [start-task Step 9](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/start-task/SKILL.md)
   (no symlink alias, not the current directory or an ancestor, no live process, nothing named `.git` inside; a failed

@@ -1,13 +1,7 @@
-anchor work-directory-placement-gh-1803 in flywheel headings: True
-anchor run-closeout-checkout-retirement-gh-1729 in flywheel headings: True
-skills/2-daily/jog/SKILL.md -> link target exists: True
-skills/1-hourly/kickstart/SKILL.md -> link target exists: True
-skills/2-daily/flywheel/SKILL.md -> link target exists: True
-kickstart contains: direct child of the maintained primary's parent folder -> True
-kickstart contains: every directory in the run's inventory -> True
-kickstart contains: plus the run-folder audit in Flywheel's closeout -> True
-kickstart contains: inside the run folder -> True
-flywheel contains: the directories in the run's inventory -> True
-flywheel contains: - **Run folder.** Audit it last. -> True
-flywheel contains: If the primary's parent folder is one of those, stop before creating anything -> True
-flywheel contains: Never `rm -rf`. -> True
+flywheel anchors present: True True
+jog relative link target exists (source and flat install both resolve to ../flywheel): True
+kickstart new links are canonical GitHub URLs (no ../../ form for the new anchor): True
+kickstart four-clone limit reads as a checkout limit: True
+flywheel order: landing clone last stated (checked): True | run folder audited just before the landing clone: True
+flywheel: subfolders audited with their container: True
+kickstart Transition 1 order (run folder then landing clone last): True

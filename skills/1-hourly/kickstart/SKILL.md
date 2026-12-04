@@ -33,7 +33,7 @@ session and the single delegated outer-loop child session. There are never compe
 2. **Queue and Authority:** Builds the queue with
    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --out <queue file> --save-inputs <capture folder>`
    (pass `--other-session` and `--needs-operator` for the holds resolved in step 1). The capture folder is new or
-   empty, inside the run folder ([Flywheel's work directory placement](../../2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803)),
+   empty, inside the run folder ([Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803)),
    and holds the run's inputs for an offline replay (`replay.json`
    carries the command); it is local evidence, cited by hash, and holds issue and PR bodies and comments, so it is
    written owner-only, inherited access entries cleared, and is not committed unreviewed. `--out` overwrites
@@ -598,10 +598,10 @@ belongs to the receiving side (the daily merge plan #1766, merge-cleanup, the op
 
 ### Step 1. Clones and pins
 
-Use four separate full clones of the same origin, plus nothing else. Never reuse the operator's own checkout.
+Use four separate full clones of the same origin, plus nothing else (a limit on checkouts; the run folder and capture folder are plain folders, not clones). Never reuse the operator's own checkout.
 Create each one as a direct child of the maintained primary's parent folder, named `<repo-name>-flywheel-<run>-<role>`,
 and enter it in the run's directory inventory when it is created, per
-[Flywheel's work directory placement](../../2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803); choose the
+[Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803); choose the
 run record's path before creating the first one.
 
 | Role | What it is | Rule | Cite |
