@@ -72,7 +72,7 @@ ROUND: 1 / 4
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the diff of `skills/2-daily/yesterday-today/SKILL.md` against `origin/development` (run `git diff origin/development -- skills/2-daily/yesterday-today/SKILL.md`), plus the capture `PROJECT/2-WORKING/GH-1612-YESTERDAY-TODAY-RUN-SHEET.md` section "Follow-up: two wording fixes in step 5a".
+- Artifact under review: `skills/2-daily/yesterday-today/SKILL.md`, its diff against base commit e4b653130 (run `git diff e4b653130 HEAD -- skills/2-daily/yesterday-today/SKILL.md`), plus the capture `PROJECT/2-WORKING/GH-1612-YESTERDAY-TODAY-RUN-SHEET.md` section "Follow-up: two wording fixes in step 5a".
 - Reviewer: codex   ·   Producer: claude-a (the change was built by a codex builder and reviewed by agy inside Marathon)
 - Started: 2026-12-04
 - Operational envelope: prompt-only skill text; commensurate complexity; no tests/scripts (GH-831). Must not widen execution authority.
