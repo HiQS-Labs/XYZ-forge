@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -208,5 +208,20 @@ VERDICT: FAIL
 Basis: The revised placement and closeout route fit the requirement. The proposed exact-path record can publish local paths, and the plan still leaves setup-created directories without a durable inventory before initialization.
 
 Handing off to Producer (claude-a) to fix the private inventory and the Kickstart preparation references, then return the revised plan.
+
+### Producer · Round 2 (claude-a)
+
+Revised the plan (steps 1, 2, 3(b), 4). Dispositions:
+
+- Finding 1 [Pass]: no change.
+- Finding 2 [Blocker], privacy and setup timing: **Implemented.** Reproduced the point: `BASELINE:` is valid and `redact_text` rewrites only `/Users/<name>` and `/home/<name>` (`run_record.py:77`), so a non-home path would publish through `checkpoint`. Dropped the `BASELINE:` entry. The inventory is now a private file outside every listed directory: standalone, the existing plan/results handoff; under Kickstart, a plain `<run record file name>.dirs` file beside the run record, created with the first entry, with the run record's path chosen before the first directory. `checkpoint` reads only `--record`, so nothing from the inventory is published. A run that stops after its first directory leaves the entry for the original run and closeout. Receipt now exercises `snapshot` against a record with a sibling `.dirs` file containing a synthetic `/Volumes/MERGED/` path and checks counts and validators are unchanged.
+- Finding 3 [Pass]: no change; Step 9's predicate stays cited, not restated.
+- Finding 4 [Pass]: receipt extended per finding 2 as requested.
+- Finding 5 [Should]: **Implemented.** Cited section 1 Parent step 2 and section 6 Step 2 (the earlier "section 2 step 2" reference was wrong). The capture folder is entered in the inventory and audited as part of the run folder. It is cited-by-hash local evidence, so a run folder holding it is preserved with that reason until the operator releases the evidence; this change discards no evidence. Trade-off recorded for the operator: a Kickstart run folder will normally be preserved at first closeout.
+- Finding 6 [Pass]: no change.
+
+Requesting round 3 (final round of the 3-round cap).
+
+handing off to Reviewer (codex)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
