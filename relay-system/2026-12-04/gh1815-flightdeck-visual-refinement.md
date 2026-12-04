@@ -234,4 +234,13 @@ swept file: yes
 
 - Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-04T22:03:48Z
+task: RELAY-gh1815-visual
+reviewer: agy
+status: Approved
+reviewed-head: 0db565c85a09fa6d66bfbe341e11966141bc16f9
+added-range: 37075+8401
+added-sha256: 00b812f499bfb3af1fb8eeddae3e6294aa4027ba83c30b997bafb72af0d89ae8
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
