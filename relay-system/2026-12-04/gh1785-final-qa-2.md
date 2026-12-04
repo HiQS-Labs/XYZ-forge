@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -102,5 +102,118 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Reviewed the seeded orchestrator, skill, parked disposition and plan, including the existing landing, reconciliation and teardown paths. The #1756-shaped input produces the required issue/SHA report. An escaped Markdown delimiter can still make a code example authorize a real closer, and the new read-only mode can dispatch to an existing writer. The nearest graph generation (2026-12-03T16:57:20Z) belongs to a separate development checkout and does not contain the continuation symbols, so findings cite the seeded source. No additional pre-existing code defect was established in this sweep. The B1 documentation still needs the scope clarification below.
+
+- [Blocker] A literal escaped backtick before a code example makes the example authorize a real closer. Respect escapes when finding an opening run, while preserving literal backslashes inside an opened span and the equal-run behavior.
+  - Observed input: A PR body containing only the example shown in the probe below, where the backslash escapes the first backtick. At merge_cleanup.py:1436–1447 the escaped character is treated as an opener and paired with the example's actual opener. The closer is exposed to :1457. Both the group comparison at :1547–1556 and the per-PR comparison at :1498–1510 allow #1340. The probe reports group exit 0 and an empty per-PR refusal. This violates the plan's code-span rule. [CommonMark backslash escapes](https://spec.commonmark.org/0.31.2/#backslash-escapes)
+  - Affected scope: PR bodies containing an escaped literal backtick before a real code span with a closing keyword. The same tokenizer scans commit text.
+  - Falsifier: The example produces no PR-side #1340, the group returns 2 and the per-PR refusal names #1340 and the commit. A bare prose closer still authorizes the same commit.
+
+- [Blocker] The read-only flag can invoke a writer and report success. Validate the presence of the flag and incompatible modes before any writer dispatch, then send even an empty supplied value through range validation or reject it at parse time.
+  - Observed input: merge_cleanup.py:3264 defaults the option to an empty string, while :3329–3337 routes --record-sweep before checking the new flag and tests the value's truthiness. Both --check-closers BASE..CANDIDATE --record-sweep verdict.txt and --check-closers "" --record-sweep verdict.txt returned 0 with one call to the mocked writer and zero scans. The real writer records a verdict and updates the batch at :4011–4015. The probe did not perform either write.
+  - Affected scope: Invocations combining the new mode with an earlier mutating dispatch, or carrying an empty supplied range into another mode.
+  - Falsifier: Both commands exit 2 before calling a writer or landing preflight. A standalone check with populated operands reaches the scan.
+
+- [Should] Make the group check usable from the documented disposable candidate clone and use one repository identity for both sides of the comparison.
+  - Observed input: SKILL.md:319,342–348 prepares the candidate in a disposable full clone, but :374–376 and merge_cleanup.py:3486 direct the scan at the primary. When the final OID exists only in the group clone, the primary's :1525–1530 lookup cannot resolve it. Pointing the read-only command at the group clone with an origin-specific primary pin hits :3294–3313 first. The probe returns 2 and zero scans for that path. Separately, on origin git@github-work:HiQS-Labs/XYZ-forge.git the member URL fallback at :1543–1547 authorizes the qualified key while :1549 scans the commit with the empty slug. The prose control returns 2 with a false UNINTENDED #1340. The existing per-PR check already covers this exact alias shape in test/gh534_phase_b_tests.py:580–589.
+  - Affected scope: A candidate built in an independent checkout with the same origin-specific Jog pin, and group checks using an SSH alias with a valid member URL.
+  - Falsifier: With the candidate OID present only in the group clone, its read-only check runs while ordinary landing still enforces the pinned primary. The same expected #1340 key and return code appear on canonical and supported SSH-alias origins. Align both checklists with the actual scan checkout and clarify that changing only the aggregate PR description cannot clear a comparison against member text (:1547,3488).
+
+- [Should] Keep the B1 repair-OID finding parked and finish the documentation half of its disposition.
+  - Observed input: PARKED/GH-1785-b1-prepush-repair-oid.md:3–11 scopes the guarantee to integration publication. SKILL.md:293 still says execute checks before pushing a B1 repair without identifying the range; merge_cleanup.py:2641–2651 scans the original head, :2762 pushes b1["commit"] to the PR branch via :1339, and :2973–2977 scans the final pinned head before either integration rung (:2990,3016).
+  - Affected scope: Successful B1 repairs, specifically a repair commit carrying a closer absent from the original head.
+  - Falsifier: Describe the original-head check before reservation and the repaired-head check before integration publication explicitly. The parked PR-branch protection remains a Should because the final integration scan sees that commit.
+
+- [Pass] The original equal-length delimiter case is covered at test/gh534_phase_b_tests.py:591–597 and the new matcher searches whole runs at merge_cleanup.py:1434–1449. A read-only matcher probe returned an empty set for the prior multi-backtick example and Refs #1340, and returned #1340 for prose after an unmatched double backtick followed by a single one. The escaped variant above remains open.
+- [Pass] With supported operands the scan uses rev-parse, remote get-url, gh pr view and log (merge_cleanup.py:1525–1549,1159–1161,687–700,1470–1476). The #1756-shaped read-boundary probe below reports #1340 and 2b77bfbce1, with exit 2, and the plain PR prose control returns 0. Unknown OID, missing pin and drift each return 2. A nonzero range read raises ValueError at :1475–1476 and returns 2 at :1548–1552. This entry point bypasses normal selection writes at :3337 and :3606–3623 when it reaches the scan.
+- [Pass] The witnessed-merge event now takes title/body from the final eligibility snapshot (merge_cleanup.py:2939,2973–2977,3047–3053) and keeps the existing report parser (:1566–1579,1607–1613).
+- [Pass] The plan labels its markers as admission evidence (GH-1785-LANDING-COMMIT-MESSAGE-CLOSERS.md:92–108), and provenance.jsonl:1–6 now records prior runs and review. [Unverified — needs clone run] The retained registered gate is for 33ed95aee and the focused after-code-span run predates the group continuation (TESTS-RESULTS/2026-12-04+GH-1785/provenance.jsonl:3–4). Run the existing registered gate in a disposable full clone on the corrected candidate and retain its exact SHA and output. No suite was run in this turn.
+
+Probe command (the seeded parser, matcher and report code ran with read boundaries and the write dispatch stubbed):
+
+~~~sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY' >"$TMPDIR/gh1785-review.txt" 2>&1
+import sys
+from pathlib import Path
+from subprocess import CompletedProcess as Proc
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, "skills/2-daily/merge-cleanup/scripts")
+import merge_cleanup as m
+
+base, cand, pin = "a"*40, "2b77bfbce1" + "b"*30, "c"*40
+spec, member = f"{base}..{cand}", f"1748@{pin}"
+repo = "HiQS-Labs/XYZ-forge"
+pr = dict(number=1748, headRefOid=pin, url=f"https://github.com/{repo}/pull/1748")
+msg = "this one will close #1340/#1333/#1329 without their P5"
+
+def git_read(_root, args):
+    if args[0] == "rev-parse":
+        oid = args[-1].removesuffix("^{commit}")
+        return Proc(args, int(oid not in (base, cand)), oid, "unknown commit")
+    assert args[0] == "log", args
+    return Proc(args, 0, f"{cand}\0{msg}\0", "")
+
+with patch.object(m, "run_git", git_read), patch.object(m, "refresh_pr", return_value=pr), \
+     patch.object(m, "origin_url", return_value=f"https://github.com/{repo}.git") as origin:
+    def group(range_=spec, oid=pin):
+        return m.run_check_closers(Path("."), range_, {1748: oid})
+    pr["body"] = "Refs #1340"
+    print("incident", group())
+    print("unknown, unpinned, moved", group(f"{base}..{'0'*40}"), group(oid=None), group(oid=base))
+    pr["body"] = "Literal " + chr(92) + "` then example `Closes #1340`."
+    print("code-only group", group(), "per-PR refusal", repr(m.closing_keyword_refusal(Path("."), base, cand, pr)))
+    pr["body"] = "Closes #1340"
+    print("prose group", group())
+    origin.return_value = f"git@github-work:{repo}.git"
+    print("SSH alias prose group", group())
+
+def cli(path, extra, policy=None):
+    with patch.object(sys, "argv", ["merge_cleanup.py", "--primary", path, *extra]), \
+         patch.object(m.ledger_merge, "harness_paths_module", return_value=policy), \
+         patch.object(m, "record_sweep", return_value=0) as write, \
+         patch.object(m, "run_check_closers", return_value=0) as scan:
+        try:
+            rc = m.main()
+        except SystemExit as exc:
+            rc = exc.code
+        return rc, write.call_count, scan.call_count
+
+combo = cli(".", ["--check-closers", spec, "--record-sweep", "verdict.txt"])
+empty = cli(".", ["--check-closers", "", "--record-sweep", "verdict.txt"])
+clone = cli("/group-clone", ["--check-closers", spec, "--prs", member],
+            SimpleNamespace(primary_root=lambda _: "/pinned-primary"))
+print("CLI (rc, writer calls, scanner calls)", combo, empty, clone)
+raise SystemExit(int((combo, empty, clone) != ((2, 0, 0), (2, 0, 0), (0, 0, 1))))
+PY
+qa_probe_status=$?
+cat "$TMPDIR/gh1785-review.txt"
+exit "$qa_probe_status"
+~~~
+
+Exit 1. Decisive output:
+
+~~~text
+merge-cleanup:   hiqs-labs/xyz-forge#1340 in 2b77bfbce1: UNINTENDED (no member PR title or body closes it)
+incident 2
+unknown, unpinned, moved 2 2 2
+code-only group 0 per-PR refusal ''
+prose group 0
+merge-cleanup:   #1340 in 2b77bfbce1: UNINTENDED (no member PR title or body closes it)
+SSH alias prose group 2
+merge-cleanup: ERROR — cannot resolve the primary path '/group-clone': --primary differs from the pinned Jog primary: /pinned-primary
+CLI (rc, writer calls, scanner calls) (0, 1, 0) (0, 1, 0) (2, 0, 0)
+~~~
+
+Handing off to Producer (claude-a) to fix the matcher and CLI dispatch, disposition the grouped-candidate and B1 documentation findings, and qualify the corrected candidate in a disposable clone.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
