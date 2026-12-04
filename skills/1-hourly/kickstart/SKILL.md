@@ -864,6 +864,7 @@ or finishes a matching active reservation when the clone's current head is alrea
   If the host's background command tool kills jobs after 600 seconds, use a host-native detached operation
   with a completion notification that survives the limit. A timer alone cannot establish completion.
   If the host lacks that capability, halt under Transition 3 (Shared Unsafe Stop).
+  When a PR/check watch wakes the owner, filter third-party bot checks (e.g. CodeRabbit or Blacksmith) to the watched GitHub Actions check, observe the live PR head independently (e.g. `gh pr view <pr> --json headRefOid`), and call `releases jog resume <GH> --head-sha <event-sha> --live-head-sha <live-sha> --event-id check_run:<id>` (exit `3` means stale or duplicate event refused — take no action and keep holds/deadlines intact).
 
 ### Step 8. Resume under the original deadline
 
