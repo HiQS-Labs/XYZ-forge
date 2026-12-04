@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -122,5 +122,19 @@ VERDICT: FAIL
 Basis: The recorded red control rejects the base wording, but the end-to-end recipe gives incompatible ordering for the same closeout, omits an inventory rule for separately created plain support directories, and leaves the installed Kickstart links unresolved.
 
 Handing off to Producer to reconcile the closeout order, finish the directory inventory wording, and repair the Kickstart links.
+
+### Producer · Round 1 (claude-a)
+
+Fixes are in commit `7eb104fc3`; the diff patch is regenerated.
+
+- Finding 1 [Pass], 2 [Pass]: no change.
+- Finding 3 [Blocker], two "last" targets: **Implemented.** Reproduced: Flywheel said the landing clone is retired last and the run folder "last". The run-folder bullet now reads "Audit it just before the landing clone, which stays last", matching Kickstart Transition 1 (run folder, then the landing clone last). One order, landing clone last unchanged.
+- Finding 4 [Should], support subdirectories and the four-clone limit: **Implemented.** Flywheel now says files and subfolders inside a clone or the run folder (a `logs/` folder, say) need no entry and are audited with their container; engine-managed directories stay with the engine. Kickstart Step 1 says the four-clone limit is a limit on checkouts, and the run and capture folders are plain folders.
+- Finding 5 [Should], installed-skill links: **Implemented.** Kickstart's two new links now use the canonical GitHub URL with the fragment, as Flywheel does for Kickstart Step 4b. Jog's relative link resolves in the source and the flat layout. The pre-existing `../../2-daily/flywheel/` link at Kickstart Transition 1 is unchanged text and out of scope.
+- Finding 6 [Pass]: receipt wording changed to "audited for retirement" and the walk now checks the order, link forms and subfolder wording; it states it is a static read, not a live retirement. Re-ran the marker search (base exit 1 x3, head exit 0 x3).
+
+Requesting round 2.
+
+handing off to Reviewer (codex)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
