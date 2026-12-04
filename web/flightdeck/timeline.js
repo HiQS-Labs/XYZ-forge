@@ -3,6 +3,26 @@ import {snapshotFresh, sourceStatus} from './presentation.mjs';
 
 const POLL_MS = 150000;
 const $ = id => document.getElementById(id);
+const ACCENTS = ['accent-1', 'accent-2', 'accent-3', 'accent-4', 'accent-5', 'accent-6', 'accent-7'];
+const SKIN_KEY = 'flightdeck-timeline-skin';
+const THEME_KEY = 'flightdeck-theme';
+
+function readStored(key, allowed, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return allowed.includes(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStored(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* Storage is optional. */
+  }
+}
 
 const state = {
   snapshot: null,
@@ -13,6 +33,9 @@ const state = {
   query: '',
   rowsLocked: true,
   activeRepo: null,
+  focusedRepo: null,
+  skin: readStored(SKIN_KEY, ['classic', 'glass'], 'classic'),
+  theme: readStored(THEME_KEY, ['system', 'dark', 'light'], 'system'),
   rowOffset: 0,
   rowOffsets: new Map(),
   itemsById: new Map(),
@@ -547,6 +570,26 @@ function scrollRows(delta) {
   if (driver) driver.scrollBy({left: delta, behavior: 'smooth'});
 }
 
+function jumpToNow() {
+  const rows = rowScrollers();
+  if (!rows.length) return;
+  let driver = activeRow(rows);
+  if (state.rowsLocked) {
+    driver = rows.reduce((best, row) => {
+      const span = row.scrollWidth - row.clientWidth;
+      const bestSpan = best ? best.scrollWidth - best.clientWidth : -1;
+      return span > bestSpan ? row : best;
+    }, null);
+  }
+  if (!driver) return;
+  const maxScroll = Math.max(0, driver.scrollWidth - driver.clientWidth);
+  if (Math.abs(driver.scrollLeft - maxScroll) <= 1) {
+    if (state.rowsLocked) alignRows(driver);
+    return;
+  }
+  driver.scrollTo({left: maxScroll, behavior: 'smooth'});
+}
+
 function renderRepoMenu() {
   const repos = (state.snapshot?.repos || []).map(r => [r.id, r.name || r.id]);
   const menu = $('repoMenu');
@@ -630,6 +673,8 @@ function renderTimeline() {
     `${promptCount} prompt${promptCount === 1 ? '' : 's'} · ${spawnedCount} spawned${unlinkedNote}${activityNote} · ${orderedRows.length} active repo${orderedRows.length === 1 ? '' : 's'}`;
 
   if (!orderedRows.length) {
+    state.focusedRepo = null;
+    syncRepoFocusUI();
     const empty = el('div', 'empty');
     if (!state.snapshot) {
       empty.append(el('strong', '', 'Snapshot unavailable'), document.createTextNode('Could not read /flightdeck.json. No synthetic rows are shown.'));
@@ -642,22 +687,54 @@ function renderTimeline() {
     return;
   }
 
-  for (const [repoId, items] of orderedRows) {
+  orderedRows.forEach(([repoId, items], rowIndex) => {
     const repoName = items[0].repoName;
     const hasPrompts = promptRepoIds.has(repoId);
     const sources = [...new Set(items.map(i => i.sourceRef))].join(', ');
-    const row = el('div', 'repo-row');
+    const row = el('div', `repo-row ${ACCENTS[rowIndex % ACCENTS.length]}`);
+    row.dataset.repo = repoId;
 
     const label = el('div', 'repo-label');
+    label.tabIndex = 0;
+    label.setAttribute('role', 'button');
+    label.setAttribute('aria-label', `Focus on ${repoName}`);
+    label.setAttribute('aria-pressed', 'false');
+    label.dataset.repoName = repoName;
+
+    const closeBtn = el('button', 'repo-focus-close', '×');
+    closeBtn.type = 'button';
+    closeBtn.hidden = true;
+    closeBtn.setAttribute('aria-label', `Exit ${repoName} focus mode`);
+    closeBtn.title = 'Exit repo focus mode (Esc)';
+    closeBtn.addEventListener('click', event => {
+      event.stopPropagation();
+      setFocusedRepo(null);
+      label.focus();
+    });
+
+    label.addEventListener('click', event => {
+      if (event.target.closest('.repo-focus-close')) return;
+      if (state.focusedRepo !== repoId) setFocusedRepo(repoId);
+    });
+    label.addEventListener('keydown', event => {
+      if (event.target !== label) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (state.focusedRepo !== repoId) setFocusedRepo(repoId);
+      }
+    });
+
     const countSuffix = repoCappedActivity.has(repoId)
       ? ` (latest ${MAX_ACTIVITY_PER_REPO})`
       : (hasPrompts && state.snapshot?.truncated ? ' (capped)' : '');
     label.append(
+      closeBtn,
       el('div', 'repo-mark', initials(repoName)),
       el('h3', '', repoName),
       el('p', '', repoId),
       el('span', 'repo-count', `${items.length} ${hasPrompts ? 'prompt' : 'update'}${items.length === 1 ? '' : 's'}${countSuffix}`),
       el('span', 'repo-sources', sources),
+      el('span', 'repo-focus-hint', 'Click to focus'),
     );
 
     const scroller = el('div', 'row-scroll');
@@ -672,8 +749,39 @@ function renderTimeline() {
     scroller.append(track);
     row.append(label, scroller);
     content.append(row);
-  }
+  });
   installRowScrolling();
+  syncRepoFocusUI();
+}
+
+function syncRepoFocusUI() {
+  const rows = [...document.querySelectorAll('.repo-row')];
+  if (state.focusedRepo && !rows.some(row => row.dataset.repo === state.focusedRepo)) {
+    state.focusedRepo = null;
+  }
+  document.body.classList.toggle('repo-focus', Boolean(state.focusedRepo));
+  for (const row of rows) {
+    const isFocused = Boolean(state.focusedRepo && row.dataset.repo === state.focusedRepo);
+    row.classList.toggle('is-focused', isFocused);
+    const label = row.querySelector('.repo-label');
+    const closeBtn = row.querySelector('.repo-focus-close');
+    if (label) {
+      const repoName = label.dataset.repoName || row.dataset.repo || 'repository';
+      label.setAttribute('aria-pressed', String(isFocused));
+      label.title = isFocused ? '' : `Click to focus on ${repoName}`;
+    }
+    if (closeBtn) closeBtn.hidden = !isFocused;
+  }
+}
+
+function setFocusedRepo(repoId) {
+  state.focusedRepo = repoId || null;
+  if (state.focusedRepo) {
+    state.activeRepo = state.focusedRepo;
+    $('repoMenu').hidden = true;
+    updateRepoButton();
+  }
+  syncRepoFocusUI();
 }
 
 function openDetail(id) {
@@ -745,6 +853,35 @@ async function loadSnapshot() {
   renderTimeline();
 }
 
+function applySkin() {
+  document.documentElement.dataset.skin = state.skin;
+  const btn = $('skinToggle');
+  if (btn) {
+    btn.textContent = state.skin === 'classic' ? 'Skin: Classic' : 'Skin: Liquid Glass';
+    btn.setAttribute('aria-pressed', String(state.skin === 'glass'));
+  }
+}
+
+function toggleSkin() {
+  state.skin = state.skin === 'classic' ? 'glass' : 'classic';
+  writeStored(SKIN_KEY, state.skin);
+  applySkin();
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme === 'system' ? '' : state.theme;
+  const btn = $('themeToggle');
+  if (btn) btn.textContent = `Theme: ${state.theme}`;
+}
+
+function cycleTheme() {
+  state.theme = state.theme === 'system' ? 'dark' : state.theme === 'dark' ? 'light' : 'system';
+  writeStored(THEME_KEY, state.theme);
+  applyTheme();
+}
+
+$('skinToggle').addEventListener('click', toggleSkin);
+$('themeToggle').addEventListener('click', cycleTheme);
 $('repoButton').addEventListener('click', () => {
   const opening = $('repoMenu').hidden;
   $('repoMenu').hidden = !opening;
@@ -764,6 +901,7 @@ $('lockRows').addEventListener('click', () => {
 });
 $('earlier').addEventListener('click', () => scrollRows(-520));
 $('later').addEventListener('click', () => scrollRows(520));
+$('jumpNow').addEventListener('click', jumpToNow);
 $('closeDetail').addEventListener('click', () => $('detailDialog').close());
 $('detailDialog').addEventListener('click', e => { if (e.target === $('detailDialog')) $('detailDialog').close(); });
 document.addEventListener('click', e => {
@@ -772,7 +910,29 @@ document.addEventListener('click', e => {
     updateRepoButton();
   }
 });
+document.addEventListener('keydown', e => {
+  if ($('detailDialog').open) return;
+  if (e.key === 'Escape' && !e.repeat && state.focusedRepo) {
+    e.preventDefault();
+    const focusedLabel = document.querySelector('.repo-row.is-focused .repo-label');
+    setFocusedRepo(null);
+    if (focusedLabel) focusedLabel.focus();
+    return;
+  }
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && state.focusedRepo) {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.target?.classList?.contains('row-scroll')) return;
+    const focusedRow = document.querySelector('.repo-row.is-focused .row-scroll');
+    if (focusedRow) {
+      e.preventDefault();
+      focusedRow.scrollBy({left: e.key === 'ArrowLeft' ? -260 : 260, behavior: 'smooth'});
+    }
+  }
+});
 
+applySkin();
+applyTheme();
 updateLockButton();
 void loadSnapshot();
 window.setInterval(() => { void loadSnapshot(); }, POLL_MS);

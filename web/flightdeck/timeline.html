@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-skin="classic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,7 +28,11 @@
           <strong id="snapshotDate">Loading snapshot…</strong><br>
           <span id="snapshotMeta">Connecting to /flightdeck.json</span>
         </div>
-        <button class="icon-button refresh-button" id="refreshSnapshot" type="button" title="Read latest /flightdeck.json snapshot">↻ Refresh</button>
+        <div class="topbar-actions">
+          <button class="icon-button action-button" id="skinToggle" type="button" aria-pressed="false" aria-label="Switch visual skin" title="Switch between original Flightdeck (Classic) and Liquid Glass styling">Skin: Classic</button>
+          <button class="icon-button action-button" id="themeToggle" type="button" aria-label="Change color theme" title="Cycle color theme: system, dark, light">Theme: system</button>
+          <button class="icon-button refresh-button" id="refreshSnapshot" type="button" title="Read latest /flightdeck.json snapshot">↻ Refresh</button>
+        </div>
       </div>
       <div class="filters">
         <div class="field">
@@ -76,6 +80,7 @@
           <button class="icon-button lock-button" id="lockRows" type="button" aria-pressed="true" title="Unlock to scroll each repository independently">🔗 Rows locked</button>
           <button class="icon-button" id="earlier" type="button" aria-label="Scroll earlier">←</button>
           <button class="icon-button" id="later" type="button" aria-label="Scroll later">→</button>
+          <button class="icon-button now-button" id="jumpNow" type="button" aria-label="Jump to latest (now)" title="Jump to current time (furthest right)">Now</button>
         </div>
       </div>
       <div class="timeline-scroll" id="timelineScroll" aria-label="Repository activity timelines">

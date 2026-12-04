@@ -235,6 +235,23 @@ class TokenTests(unittest.TestCase):
         self.assertIn("raw color literal", audit_css(css + "\n.card { color: #fff; }"))
         self.assertIn("raw typography literal", audit_css(css + "\n.card { font-size: 13px; }"))
 
+    def test_timeline_defaults_to_classic_skin_and_supports_repo_focus(self) -> None:
+        html = Path("web/flightdeck/timeline.html").read_text(encoding="utf-8")
+        css = Path("web/flightdeck/timeline.css").read_text(encoding="utf-8")
+        js = Path("web/flightdeck/timeline.js").read_text(encoding="utf-8")
+        self.assertEqual(audit_css(css), [])
+        self.assertIn('data-skin="classic"', html)
+        self.assertIn('id="skinToggle"', html)
+        self.assertIn('id="themeToggle"', html)
+        self.assertIn('id="jumpNow"', html)
+        self.assertIn(':root[data-skin="glass"]', css)
+        self.assertIn("body.repo-focus .repo-row:not(.is-focused)", css)
+        self.assertIn(".repo-focus-close", css)
+        self.assertIn("readStored(SKIN_KEY, ['classic', 'glass'], 'classic')", js)
+        self.assertIn("repo-focus-close", js)
+        self.assertIn("setFocusedRepo(null)", js)
+        self.assertIn("function jumpToNow()", js)
+
 
 class ServerTests(unittest.TestCase):
     def test_loopback_server_serves_app_and_passive_snapshot(self) -> None:
