@@ -115,4 +115,13 @@ VERDICT: PASS
 
 Basis: The read-only `python3 -` probe used libgit2 `git_revparse_single` for `e4b653130:skills/2-daily/yesterday-today/SKILL.md` and `HEAD:skills/2-daily/yesterday-today/SKILL.md`, compared the latter blob byte-for-byte with the seeded file, and ran `difflib.unified_diff` over the two blobs. It exited 0 with `worktree matches HEAD blob; 138 lines` and the single hunk cited above. The comparison and the walkthrough cover this prompt-only change. No runtime gate was used.
 
+
+### Attestation · relay-drive — 2026-12-04T02:53:55Z
+task: RELAY-gh1612-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 6ac7007997ae9a731a3abe74297a6ed2c6f91785
+added-range: 9939+2472
+added-sha256: d99022be7c114266c71975fbdc58e6b30c27032fb2c5bb1941e56ad189309255
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
