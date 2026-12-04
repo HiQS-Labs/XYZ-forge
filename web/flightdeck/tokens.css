@@ -1,4 +1,4 @@
-/* generated from design-tokens.json sha256:8729b18896a4e998f99cf4ba1649304cb97e4f8d2cfb6a5688051aa4cdd25982; do not edit */
+/* generated from design-tokens.json sha256:3bdae54580d437e2d8a296cdccfd542cd464881258ccf2c1df80f7c296a0f9da; do not edit */
 :root {
   --font-ui: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
@@ -73,7 +73,7 @@
   --color-border: #aeb9c8;
   --color-focus: #244f9d;
   --color-green: #14723c;
-  --color-amber: #9a5c04;
+  --color-amber: #8a5000;
   --color-red: #b4232c;
   --color-unknown: #4f5a6b;
   --color-accent: #365fba;
@@ -98,7 +98,7 @@
   --color-border: #aeb9c8;
   --color-focus: #244f9d;
   --color-green: #14723c;
-  --color-amber: #9a5c04;
+  --color-amber: #8a5000;
   --color-red: #b4232c;
   --color-unknown: #4f5a6b;
   --color-accent: #365fba;

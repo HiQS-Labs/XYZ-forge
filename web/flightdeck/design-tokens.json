@@ -28,7 +28,7 @@
   "light": {
     "canvas": "#e9edf3", "surface": "#f8fafc", "surface-raised": "#ffffff",
     "text": "#171b22", "text-muted": "#4a5565", "border": "#aeb9c8",
-    "focus": "#244f9d", "green": "#14723c", "amber": "#9a5c04", "red": "#b4232c",
+    "focus": "#244f9d", "green": "#14723c", "amber": "#8a5000", "red": "#b4232c",
     "unknown": "#4f5a6b", "accent": "#365fba", "overlay": "rgba(25,31,42,.7)",
     "fade": "#e9edf3", "repo-1": "#9b4d18", "repo-2": "#365fba", "repo-3": "#6844a2",
     "repo-4": "#1e6e3e", "repo-5": "#725b06", "repo-6": "#146675", "repo-7": "#4f5a6b"

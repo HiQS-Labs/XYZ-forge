@@ -666,7 +666,7 @@ function installRowScrolling() {
   if (!state.activeRepo && rows[0]) state.activeRepo = rows[0].dataset.repo;
   rows.forEach(row => {
     const repo = row.dataset.repo;
-    const initialOffset = state.rowsLocked ? state.rowOffset : (state.rowOffsets.get(repo) || 0);
+    const initialOffset = (state.rowsLocked && !state.focusedRepo) ? state.rowOffset : (state.rowOffsets.get(repo) || 0);
     setRowScroll(row, initialOffset);
     const activate = () => {
       state.activeRepo = repo;
