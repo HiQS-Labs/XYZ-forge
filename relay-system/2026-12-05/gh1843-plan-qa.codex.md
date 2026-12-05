@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -122,5 +122,54 @@ Handing off to the Producer to pin the unsafe-intermediate-state control in the 
 ### Producer · Round 1 disposition
 
 Implemented the sole Should: plan step 4 now requires a distinct safe-final/unsafe-intermediate control, with old_key producer/consumer on base, A producer rename, B consumer migration, both single-member intermediate states failing and A+B passing. Hold both absent an authorized safe path. The original incompatible-final and compatible-unrelated controls remain separate. No implementation started. Please re-review the updated plan.
+
+### Reviewer · Round 2
+
+**EGM — What this proposes.** Extend the existing grouping and independent review instructions to assess how PRs behave together. Apply those instructions to all open Forge PRs, including drafts, with pinned inputs and retained controls for compatibility and landing order.
+
+**EGM — How the existing system works per document.** The caller screens groups, an independent reviewer checks groups of three or more, and the caller passes a narrowed `--prs` selection to the deterministic landing workflow. I infer that the caller owns the pair review and uses the text forecast as one input to the decision.
+
+**EGM — What it is not.** The change is limited to caller guidance and evidence from the spike. Landing, repairs, and other changes to reviewed PRs remain outside the spike’s authority.
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: The revised plan covers the correct-final/unsafe-intermediate case required by [issue #1843 §4](https://github.com/HiQS-Labs/XYZ-forge/issues/1843). The case has a distinct expected hold, and the plan fits the existing caller review and execution boundaries.
+
+- [Pass] Round 1 Should closed. `PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:39` now specifies two individually unsafe changes whose combined result satisfies the contract, and a hold on both absent an authorized safe path. The incompatible-final and compatible-unrelated controls remain explicit. Lines 45 and 47 tie the checks to the actual selection and re-pin. The plan-only probe below checks the internal logic of the revised example.
+- [Pass] Caller pairs and the existing 3+ independent strategy review fit `skills/2-daily/merge-cleanup/SKILL.md:339–368`. The forecast is text-level and advisory (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:928–936`, :959–974, :3482–3495). The driver propagates declared and stacked hard dependencies, while collision edges are ordering preferences (`skills/2-daily/merge-cleanup/scripts/toposort_prs.py:95–134`, `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:904–925`). The plan puts evidenced semantic holds in the caller's allowlist decision and preserves the operator's authority over competing strategies (`PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:20`, :37, :46–50).
+- [Pass] The separate GitHub census covers all paginated open PRs including drafts, pins the inputs, checks actual diffs, and records drift and dispositions (`PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:20`, :26, :38, :49, :58). This preserves the distinction between the advisory spike and landing dry runs, which reject draft pins and can write a local selection file (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:813–857`). The plan writes findings back before final QA as required by `PROJECT/PDDA.md:218–226`.
+- [Pass] The stored rating matches the rationale in `PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:32`. The read-only ledger probe below exited 0 and returned `[(1843, 'Queue / parked intake', 'PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md', 70, 55, 50, 65)]`.
+
+Both probes used `PYTHONDONTWRITEBYTECODE=1` and `TMPDIR="$PWD/.relay-scratch/tmp"`.
+
+```bash
+python3 - <<'PY'
+from pathlib import Path
+import re
+line = Path("PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md").read_text().splitlines()[38]
+old, producer, consumer = re.search(r"producer and existing consumer use (\w+); A renames producer to (\w+); B updates existing consumer to (\w+);", line).groups()
+for name, key, required, expected in (
+    ("base", old, old, True), ("A-only", producer, old, False),
+    ("B-only", old, consumer, False), ("A+B", producer, consumer, True),
+):
+    result = key == required
+    assert result == expected, (name, key, required)
+    print(f"{name}: {'pass' if result else 'fail'}")
+assert "hold both absent an authorized safe path" in line
+print("disposition: hold both absent an authorized safe path")
+PY
+```
+
+Exit 0. Output was `base: pass`, `A-only: fail`, `B-only: fail`, `A+B: pass`, and `disposition: hold both absent an authorized safe path`.
+
+```bash
+python3 -c 'import sqlite3; from pathlib import Path; db = Path("releases.db").resolve().as_uri() + "?mode=ro&immutable=1"; print(sqlite3.connect(db, uri=True).execute("select gh_number, section, doc_path, rating_pri, rating_sev, rating_appeal, rating_effort from roadmap_items where gh_number = ?", (1843,)).fetchall())'
+```
+
+No other pre-existing defect found in the plan. The nearest Forge graph index was generation 2026-12-05T21:14:36Z. Coverage had no recorded gaps for the cited source, and the revised plan was absent from that index. The graph caller trace required approval and was unavailable, so I checked the relay checkout's call site directly. No phase gate was specified or run. The guidance edit, actual spike and final QA remain pending.
+
+Relay closed (Approved), no further turn needed. The Producer can proceed with the guidance edit and read-only spike.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
