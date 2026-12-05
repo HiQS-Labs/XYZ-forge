@@ -324,4 +324,13 @@ Basis: Final QA approves candidate 17719dc72fa8edb631c7abc3f84251a6d6311012. I s
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-05T04:42:53Z
+task: RELAY-gh1821-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 53ad44d56bddc31d424bee6bade59274d165482b
+added-range: 30995+4432
+added-sha256: 9f0aa82089909a0c2f65572598fb2eec2a5d0ceac3274dd56544994f242a8905
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
