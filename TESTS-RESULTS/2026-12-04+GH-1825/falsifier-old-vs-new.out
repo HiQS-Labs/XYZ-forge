@@ -5,23 +5,39 @@ PASS  two-commit rebase, same file (the #1825 falsifier)
 PASS  two-commit landing whose patch-ids do not match the PR
       old: SQUASH range tip^1..tip
       new: UNKNOWN (no qualified GO)
-PASS  genuine single-commit squash (1-commit PR)
+PASS  genuine one-commit squash (resolves to tip^1, no UNKNOWN)
       old: SQUASH range tip^1..tip
-      new: SQUASH range tip^1..tip
-PASS  genuine multi-commit squash, base moved (literal changed lines equal)
+      new: ONE-COMMIT range tip^1..tip
+PASS  multi-commit squash, base moved (conservatively UNKNOWN: qualified GO)
       old: SQUASH range tip^1..tip
-      new: SQUASH range tip^1..tip
+      new: UNKNOWN (no qualified GO)
 PASS  genuine merge commit (two parents)
       old: merge-commit range tip^1..tip
       new: merge-commit range tip^1..tip
 PASS  two-commit rebase touching different files (no regression)
       old: rebase-check
       new: REBASE range tip~2..tip (both patches)
-PASS  two-commit rebase whose patch-ids are whitespace-blind equal (Codex Should)
+PASS  two-commit rebase whose patch-ids are whitespace-blind equal (Codex r1 Should)
       old: SQUASH range tip^1..tip
       new: REBASE range tip~2..tip (both patches)
 PASS  two-commit rebase, mode-only first patch, ordered match misses (Codex Blocker r2)
       old: SQUASH range tip^1..tip
       new: UNKNOWN (no qualified GO)
-INFO  batch-first: recorded range starts at tip^1; diff omits +mode=regression: True; new text sends this landing through the single-PR rule (verified above)
+PASS  round-3 binary payload variant (UNKNOWN, never tip^1)
+      old: SQUASH range tip^1..tip
+      new: UNKNOWN (no qualified GO)
+PASS  round-3 ordered match spans prior history, pinned pre-landing A' disagrees (UNKNOWN)
+      old: SQUASH range tip^1..tip
+      new: UNKNOWN (pinned pre-landing disagrees or unconfirmed; no qualified GO)
+      note: no range from before A' (33de93523) is attributed; only the real PR commits count
+PASS  same, pin itself unconfirmed (UNKNOWN)
+      old: -
+      new: UNKNOWN (pinned pre-landing disagrees or unconfirmed; no qualified GO)
+PASS  confirmed two-commit rebase, pin equals tip~2 (REBASE)
+      old: SQUASH range tip^1..tip
+      new: REBASE range tip~2..tip (both patches)
+PASS  round-3 rename-similarity squash (UNKNOWN, qualified GO, acceptable)
+      old: rebase-check
+      new: UNKNOWN (no qualified GO)
+PASS  first landing of a batch: recorded tip^1 range omits patch A; classified tip~2 carries it
 RESULT: all fixtures PASS

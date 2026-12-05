@@ -88,7 +88,7 @@ Select the review target from that, in this order:
 1. A batch the invocation opened or adopted → that batch's **whole** recorded landed set (earlier
    landings included), every merge OID verified in its record.
 2. Otherwise the verified merged PR(s) named → each reviewed over its own landing range (`<start>..<merge OID>`; the start is classified under
-   "A single PR" below, and is `<merge OID>^1` only for a merge commit or a proven squash).
+   "A single PR" below, and is `<merge OID>^1` only for a merge commit or a one-commit PR).
 3. A QA-pending batch that was only *surfaced* (foreign debt) is **never** the target: report it, and
    do not review it, post to its issue or record a verdict for it.
 
@@ -126,32 +126,30 @@ gh pr view <PR#> --json number,title,body,state,mergedAt,mergeCommit,baseRefName
 ```
 
 Classify the landing and use its **start** everywhere below (selection, attribution, the pre-landing SHA and the
-Phase 3 baseline). A true merge commit (two parents) starts at `<landed>^1`. A single-parent tip is classified in
-this order, never from equal file lists (a rebase landing's last patch can touch the same paths as the whole PR):
+Phase 3 baseline), never from equal file lists (a rebase landing's last patch can touch the same paths as the whole PR):
 
-1. **One-commit PR** (`gh pr view <PR#> --json commits`): start `<landed>^1`.
-2. **Rebase:** the PR's N commits sit on the branch as N single-parent commits, so `<landed>^1..<landed>` would keep
-   only the last patch. If the last N commits' `git patch-id --stable` values equal the PR commits' in order
-   (headlines can collide with an adjacent commit, and a rebase drops a patch the base already had, so counts can
-   differ), start `<landed>~N`. A match proves the patches, not the boundary: unless a receipt or the batch record
-   pins the pre-landing OID, list under **Unknowns** that `<landed>~N` is unconfirmed.
-3. **Squash**, only if step 2 fails: the tip's changed lines equal the PR's cumulative changed lines, compared
-   literally: the whole diff text (only `@@` and `index` lines dropped, so mode, rename and binary lines count) of
-   `git diff -U0 <landed>^1 <landed>` and of `git diff -U0 $(git merge-base <landed>^1 <head>) <head>`, with the PR
-   head fetched from `refs/pull/<PR#>/head`. `git patch-id` ignores whitespace, so it cannot prove a squash. Start
-   `<landed>^1`.
+1. **Merge commit or one-commit PR:** a true merge commit (two parents), or a one-commit PR
+   (`gh pr view <PR#> --json commits`) on a one-parent tip, starts at `<landed>^1`.
+2. **Rebase:** a multi-commit PR on a one-parent tip landed as N single-parent commits, so `<landed>^1..<landed>`
+   would keep only the last patch. It is a rebase only when the last N commits' `git patch-id --stable` values equal
+   the PR commits' in order; the start is then `<landed>~N`. If a receipt or the batch record pins the pre-landing
+   OID itself (the batch record's derived range start does not), that OID must equal `<landed>~N`; when it
+   disagrees, or is itself unconfirmed, the start is UNKNOWN.
+3. **Anything else is UNKNOWN**, including a multi-commit PR that landed as one squashed commit. That squash is
+   conservatively UNKNOWN because this repo lands with merge commits (`.merge-cleanup.json`
+   `preserve_commit_history`), so it is rare and the safe failure is a qualified **GO**.
 
-If none can be verified, mark full-range attribution and coverage **unknown** under **Unknowns**; never fall back to
-the one-commit range, and never issue an unqualified **GO** (the verdict line names the unreviewed scope). Report
-the pre-landing SHA as **UNKNOWN** and skip any comparison that needs that base. Repaired conflict files for that PR, if any, are in
-`<primary>/.tick/merge-cleanup/<owner>-<repo>/pr-<N>.json` (`conflict_files`); absent record means none
-known, listed under **Unknowns**.
+For an UNKNOWN start, report the pre-landing SHA as **UNKNOWN**, mark full-range attribution and coverage
+**unknown** under **Unknowns**, skip any comparison that needs that base, never fall back to the one-commit range,
+and never issue an unqualified **GO** (the verdict line names the unreviewed scope). Repaired conflict files for
+that PR, if any, are in `<primary>/.tick/merge-cleanup/<owner>-<repo>/pr-<N>.json` (`conflict_files`); absent
+record means none known, listed under **Unknowns**.
 
 **Pin three SHAs and name them in the report header:**
 
 | SHA | Meaning |
 |---|---|
-| **pre-landing** | the first landing's classified start (`<first landing>^1` only for a merge commit, one-commit PR or proven squash): the integration branch just before the range. The **base** for every comparison. |
+| **pre-landing** | the first landing's classified start (`<first landing>^1` only for a merge commit or one-commit PR; **UNKNOWN** when the start is): the integration branch just before the range. The **base** for every comparison. |
 | **landed** | each merge commit in the range. |
 | **tested** | the integration-branch commit this review runs against: the last landed commit, unless the branch has moved on, in which case still review the last landed commit and list later commits as **Unknowns**. If the batch record or the suite names a different SHA the suite ran at (for example after reconcile-only commits), report that SHA too and say which one the probes used. |
 
