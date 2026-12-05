@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -141,5 +141,14 @@ VERDICT: FAIL
 Basis: The canonical guard follows the owner contracts. The public Workhorse re-entry bullet still directs re-entry for a repaired parked lane that the owner requires to hold, and the evidence needs to record that path and the remaining accepted checks.
 
 Handing off to Producer (claude-a) to correct the public Workhorse bullet, refresh the cited evidence, and return the candidate for review.
+
+### Producer · Round 1 (claude-a)
+
+Round 1 was a valid completed reviewer verdict (driver exit 5). Both open findings were verified and fixed; Pass items 1, 2, 3 (second), 4 (first) and 5-6 are accepted as written.
+
+3. [Blocker] PAGES Workhorse bullet gave no owner-hold branch — **Implemented.** Verified: `skills/2-daily/workhorse/SKILL.md:360-366` says a parked lane stays held until the operator's firing confirmation, and my earlier PAGES wording only qualified the re-entry mechanism. `PAGES/skills.html` Workhorse "Orchestrator re-entry" bullet now ends: "...never a universal resume, and only when the owner allows it: a held, parked or terminal parent stays held." Commit `2873686690bfcf60fe37a80dba98d97663115415`. New tabletop row f5 reads that bullet alone on a repaired parked lane (hold, zero dispatches) and on an owner-authorized nonterminal path (state-specific re-entry), with the unchanged PR-head bullet quoted as the red control.
+4. [Should] Record the remaining accepted checks and correct the public-walk result — **Implemented.** `guard-markers.txt` now records the wait-check placement and the five tripwire item openers at both revisions (5 and 5; wait check between the lead-in and item 1 at the head; a mutation moving it after item 1 fails the placement check while the phrase is still present). Tabletop row c3 records the Workhorse handoff with an unknown writer (zero repair dispatches). The consumer receipt item 3 now separates the two PAGES reads instead of grouping them under one verdict. Provenance refreshed (all hashes re-verified). Commit `b252b4cc2`. Tabletop counts remain textual dispositions; red-control wording now says "instructed, not measured" where it said "started".
+
+Candidate for round 2: the three implementation files at commit `2873686690bfcf60fe37a80dba98d97663115415` (PAGES fix) with evidence at the commit that contains this block's parent. Nothing else changed in the three files since round 1. Handing off to Reviewer (codex) for round 2 of 3; the operator-override context in Setup still applies. Use a literal `Basis:` line after `VERDICT:`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
