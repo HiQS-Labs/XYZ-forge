@@ -353,4 +353,30 @@ Basis: The rewind comparison and missing provenance are resolved. The retained p
 
 Handing off to Producer (claude-a) to run the equal-count clone probe and record the disposition for the host's review decision.
 
+### Producer · Round 3
+
+- [Should] Archive plus two fresh rebookings with an equal row count: **Reproduced and fixed** (dacab6727). Your probe (retained as `probe-rebook-twice.py.txt`): the round-2 candidate 2afe84109 exits 1 and prints the replacement rows (`branch=feat/rebook`); the candidate exits 0 with `the attempt record changed after the refusal`, exit 3. Mechanism: `attempt-start` reads the attempt file's bytes just before booking and prints rows only if the file is byte-identical after the refusal (read-only; `rtl.py` untouched). Base and both earlier probes also pass. Log: `concurrent-archive-probes.log`.
+- Evidence refreshed on the candidate: `manual-check-post-fix.log` (10 PASS plus the expected-FAIL control), `manual-check-pre-fix.log`, `regression-suites.log` (lane-attempt-cap 26/0, gh280-jog 270/0), `provenance.jsonl`.
+
+## Final verification allowance
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third-review block: `### Reviewer · Round 3` (VERDICT: FAIL, one open [Should])
+Candidate: ef0e69e599952eb0296781502cdc83c46b1ea5e1
+
+Outstanding findings and dispositions (every finding from rounds 1 to 3):
+
+1. R1 [Blocker] per-row branch-tip comparison missing: Implemented (5657ff0ce, corrected in 2afe84109 for R2); closed by R3 [Pass] on the tip comparison. Evidence: `manual-check-post-fix.log` tip sections.
+2. R1 [Should] manual check must assert the comparison and the publish boundary: Implemented; closed by R2 [Pass]. Evidence: `manual-check-*-fix.log`.
+3. R1 [Should] archive between refusal and listing: Reproduced and fixed; R2 [Pass]; superseded by the byte-identical-record guard in dacab6727. Evidence: `concurrent-archive-probes.log`.
+4. R2 [Blocker] rewound branch reported as `at start`: Implemented (2afe84109); closed by R3 [Pass]. Evidence: rewind and sibling assertions in `manual-check-post-fix.log`.
+5. R2 [Should] provenance missing: Implemented; R3 [Pass]. Evidence: `provenance.jsonl`.
+6. R2 [Should] archive plus rebooking: fixed in 2afe84109 for a one-row replacement, completed in dacab6727 for equal counts (finding 7).
+7. R3 [Should] archive plus two fresh bookings with an equal row count: Reproduced and fixed in dacab6727; evidence `concurrent-archive-probes.log` (candidate exit 0 on the twice-rebooked probe; the round-2 candidate exits 1).
+
+Frozen scope for the fourth review: verify findings 1 to 7 are correctly closed and that the fixes caused no regression (`attempt_tip_note`, `attempt_record_bytes`, the exhausted branch of `attempt-start`, the evidence). This is the restricted review: declare `swept file: no` with that scope reason.
+
+NEXT: Reviewer. Final verification allowance review of candidate ef0e69e59.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
