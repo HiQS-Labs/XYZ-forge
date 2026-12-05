@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -204,5 +204,36 @@ Basis: The redesign removes the round-1 fingerprint defect but can delete a cell
 - [Should] A1 driver preconditions → **Implemented.** A1's fixture gets canonical origin at an admitted sibling path before the preview (`SKILL.md:145-148`).
 
 Round-3 questions: (1) Do checks (a)–(f) close the round-2 blockers without leaving a path where a cell holding content absent from the PR head is removed? (2) Is anything in the plan beyond what #1840's Acceptance needs?
+
+### Reviewer · Round 3 (codex)
+swept file: yes
+
+**What this proposes**
+Keep each mutated smoke cell as a manifest-listed full clone in task scratch. At Step 9, regenerate the cell's receipt and compare it with the files at the live PR head before moving the cell to Trash.
+
+**How the existing system works, per this document**
+Ordinary helpers go through published-PR retirement or the clean-helper fallback. The scratch audit preserves directories containing a checkout. Inference: the new rule adds a separate route for smoke cells through that scratch audit.
+
+**What it's not**
+The change covers future smoke cells. General manifest-listed helper retirement and the shared driver remain outside this plan.
+
+**Source-backed assessment**
+
+- [Blocker] The capture can match while omitting staged work or merge content. **Observed input:** Plan line 50 promises complete local state but uses `git diff --binary HEAD`, which compares the working tree with HEAD. For an existing tracked path with HEAD bytes `A`, stage bytes `B` and restore only the working file to `A`. The selected diff is empty, the tracked path is absent from `ls-files -o`, and rule (f) has no file containing `B` to compare. The same line promises a patch for every local commit, yet the selected `log -p` omits merge diffs by default, including a resolution recorded only in a merge. These are command-contract contradictions at plan lines 50 and 58. **Affected scope:** Cells with a staged version absent from the working tree, or with a local merge commit containing unique content. **Falsifier:** Start with a matching published receipt, then stage a distinct version of the tracked fixture file while keeping its working bytes unchanged. The cell stays because the index delta is missing. A local merge with an uncaptured resolution also stays. Capture index and working-tree deltas separately for supported states, or preserve when the cell has an unsupported index or history shape. [Git diff](https://git-scm.com/docs/git-diff#_description), [Git log](https://git-scm.com/docs/git-log#_diff_formatting)
+
+- [Blocker] Restrict what goes into a publishable receipt. **Observed input:** Plan lines 49–50 and 58 require capturing and publishing the bytes of every ignored file, with path substitution as the only stated treatment. Forge explicitly ignores skill-local environment files (`.gitignore:113–114`) and relay logs (`:24–27`). An otherwise valid cell with a credential in `skills/4-occasional/browserbase/.env` would require that credential in the PR receipt, in conflict with `SKILL.md:442`. **Affected scope:** Any smoke cell with local or sensitive payloads outside approved evidence. **Falsifier:** Put a dummy secret in that ignored path. Its bytes never enter the receipt and the cell stays with a private reason. A publishable ignored smoke-output file still participates in A2/A3. Define the approved evidence paths and transformations and preserve the cell when remaining material cannot be accounted for safely. Git-ignore status is not a publication decision.
+
+- [Blocker] Keep the independent retirement checks binding. **Observed input:** Plan lines 52–60 allow Trash when (a)–(f) hold. Check (d) substitutes empty `lsof` output for verified idle and the list never independently refuses a peer claim or driver lock. `SKILL.md:470–476,495–503` requires preserving those states. A task-owned cell with an outstanding tick claim can have no held files, and recapturing its unchanged claim files does not clear the claim. The existing inspector refuses a live driver lock, an active claim or an unverifiable claim before its idle check (`scan_clones.py:1227–1259`). Its idle probe also distinguishes errors from zero holders (`:446–482`). Read-only probe `python3` calling `subprocess.run(['lsof', '+D', str(target)], capture_output=True, text=True)` for `$TMPDIR` and its absent child `gh1840-absent-lsof-target` exited 0. Both scans returned 1 with zero stdout lines. Only the absent target emitted stderr. **Affected scope:** Scratch cells carrying a peer claim, driver lock or incomplete handle enumeration, even when their public output matches. **Falsifier:** A matching cell with a recorded outstanding peer claim is preserved without requiring that the peer hold a file open. An incomplete enumeration preserves with the query reason. Reuse the existing safety predicates and state explicitly how the scoped scratch rule fits `WORKTREE-SAFETY.md:291–309` and `SKILL.md:495–503`. Keep the exact manifest path, standalone and dependency checks and recoverable Trash.
+
+- [Should] Make the positive fixture eligible with ordinary clone refs. **Observed input:** Plan lines 49 and 64 clone from the task clone. A normal clone creates baseline `refs/remotes/origin/*`, and may also copy tags. Check (e) at line 57 permits only the cell branch and recorded base. A remote-tracking ref for a second source branch is neither. A2 at line 67 says (e) passes without specifying a clone shape or allowing known inherited refs. **Affected scope:** Normal smoke clones and the A2 fixture. **Falsifier:** Create the fixture from a source with two branches. The expected inherited refs leave A2 eligible, while an unexpected new or changed ref preserves the cell. Pin and compare the expected inherited refs, or prescribe the limited clone shape and exact allowed refs. [Git clone](https://git-scm.com/docs/git-clone#_description)
+
+- [Blocker] The prior red-control finding remains open. **Observed input:** The claimed common fixture at plan line 64 becomes a sibling driven through the unchanged driver in A1 (line 66), and a scratch cell matched to a stand-in head in A2/A3 (lines 67–68). The skill already preserves the same scratch-cell input via its `.git` rule (`SKILL.md:504–510`). A2 says the live-head check passes while line 64 supplies a local stand-in. Those observations cannot establish where the unchanged skill rejects the exact candidate input or whether the new Step 9 rule actually takes its receipt from the verified head. **Affected scope:** A1–A3 and the unchanged-candidate rejection required by `SKILL.md:244–249`. **Falsifier:** Walk the baseline and candidate Step 9 instructions on equivalent manifest scratch cells and the same receipt input. Record baseline preservation at the scratch rule and candidate eligibility only for the matching head. A3 should keep the cell when the local receipt is complete but the checked head omits a file. Label local stand-ins as comparator-only evidence and specify a separate read-only check against a ready PR's verified SHA for the publication boundary. Full fixture execution remains [Unverified — needs clone run].
+
+- [Pass] The round-2 early-deletion path is withdrawn, ignored files are now enumerated, and the manifest and worktree checks identify the exact cell and its dependencies (plan lines 49–58, 68–70). A6 retains the prior `gh615` baseline disposition (plan line 71, `test/gh615-start-task-reinforce.sh:33,41`, `SKILL.md:328`). The issue mapping honestly identifies the narrower smoke scope (plan lines 77–89). Keep that distinction under `SKILL.md:414–426` when deciding the issue link. The issue calls for accounting for smoke output, so restricting eligibility to supported fixtures is proportionate. Requiring every local file to become public evidence goes beyond that acceptance. [Issue #1840](https://github.com/HiQS-Labs/XYZ-forge/issues/1840)
+
+Plan citations refer to `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md`. Reviewed the full plan and target skill, including the previously recorded baseline wording mismatch. The maintained checkout's graph did not contain the seeded plan, so the seeded source supplied the plan citations. No fixture or gate ran in this review.
+
+VERDICT: FAIL
+Basis: Matching receipts still permit uncaptured work and can require publishing local-only data. The scratch path needs the established idle and ownership checks, and the acceptance plan needs a same-input red control. Returning to the Producer for the host's decision under the final verification allowance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
