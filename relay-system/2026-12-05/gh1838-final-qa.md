@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -110,5 +110,28 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+Reviewed all 221 lines of `skills/1-hourly/unstuck/SKILL.md`, the approved plan, both plan QA rounds and the retained evidence. The nearest graph index is the main Forge checkout (generation 2026-12-05T16:37:17Z). Candidate-specific evidence comes from the seeded worktree and pinned commit objects.
+
+1. [Pass] **Placement and sequence.** The approved wording occurs once at `skills/1-hourly/unstuck/SKILL.md:88`, directly before the existing milestone sentence at line 90. “This check adds no step before Rung 3” preserves the milestone and prerequisite instructions at lines 90–96 and then reaches the blocker test at lines 98–102, as the approved plan explains at `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:39–46`. Keep the one-paragraph insertion.
+
+2. [Pass] **Authority and workflow boundaries.** The new check uses the outcome in the four-line Rung 1 record (lines 74–84), fits the recital (lines 34–43) and introduces no separate output, runtime artifact, receipt field, consult or permission. It preserves the reviewed-plan and safety checks (lines 104–141), the single action, no-bandages and authorization rules (lines 151–182), and the receipt and parent re-entry (lines 190–211). Flywheel still owns native waits and accounting (`skills/2-daily/flywheel/SKILL.md:157–175,265–276`), and Workhorse still selects re-entry from the parent's actual state (`skills/2-daily/workhorse/SKILL.md:346–366`). Independently tracing the two documented inputs, a matching Kickstart handback yields a read-only terminal report, while a genuinely stopped in-flight run reconciles saved results before resume within its existing budget (`skills/1-hourly/kickstart/SKILL.md:494–519,877–884,916–928`). The full sweep found the pre-existing tension already flagged in plan QA between mandatory Rung 5 batch relaunch at line 188 and stopping on an exact external dependency at lines 203–205. Neither the insertion nor the Rung 2 walk establishes a Rung 5 fix. The approved plan explicitly excludes that redesign (lines 47, 63–66). I found no other material pre-existing defect in the sweep.
+
+3. [Pass] **Reuse and rating.** The pinned comparison shows that the existing skill text is the sole implementation path, consistent with plan lines 39–46. `releases.sql:1122` and the read-only `releases.db` result agree on 45/25/50/90. The plan's rationale at line 27 remains consistent with bounded recovery friction, no evidenced loss or incident trend and a cheap one-paragraph edit. Appeal 50 follows `PROJECT/PDDA.md:291–299`; keep the stored rating.
+
+4. [Pass] **Observed rejection.** `TESTS-RESULTS/2026-12-05+GH-1838/marker-search.txt:2–10` records exit 1 for the marker at base and exit 0 at implementation head, with the old milestone search exiting 0 at base as a non-empty control. An unchanged skill also fails the insertion check. The producer's two owner examples are explicitly an author read-through in `SUMMARY.md:10–16`, covering selection and routing through Rung 3. This is textual evidence, with separate delivery qualification needed to claim a passing gate.
+
+5. [Pass] **Complete changed-path audit.** The read-only probe command `python3 "$TMPDIR/qa1838-objects.py"` (scratch script comparing pinned commit objects, reconstructing the base skill by dropping the two added lines, checking the three recorded SHA-256s and querying the ledger with immutable SQLite) exited 0. Decisive output was `Skill exact reconstruction: insertion at lines 88–89 only; marker counts base=0, seeded=1`, `All three evidence SHA-256s match` and `Ledger rating: [(45, 25, 50, 90)]`. The ten paths from base `f10379fcf8582914ab028cd3e5a764d7b00c73f4` to seeded head `64b43130169fdc6c534e417f903b1d5eb9fb3333` were the skill, the working plan, both GH-1838 relay threads, `releases.db`, `releases.sql`, and the four specified evidence files. All fit the plan's allowlist (line 46). There is no new suite, registry entry, installed copy or parallel mechanism. Keep this scope.
+
+6. [Nit] **Label the evidence snapshot and pending qualification.** `diff-check.txt:8–13` records an earlier path list that predates the evidence files and final relay. `SUMMARY.md:8,16,20` would be more precise if it labeled that snapshot, cited the re-drive instruction at line 188, and described the gate and any suite results as pending until receipts exist. A read-only GitHub PR search for `repo:HiQS-Labs/XYZ-forge is:pr head:docs/XYZ-forge-gh1838-unstuck-egm-lite-2026-12-05` succeeded and returned `issues: []`. The seeded review includes no qualification receipt. [Unverified — needs clone run] applies to final routed qualification, which the existing delivery workflow places after review approval (`skills/1-hourly/start-task/SKILL.md:315–327,399–409`). The relay declares no reviewer phase gate. This review supplies no gate credit and does not rely on any future gate result.
+
+VERDICT: PASS
+Basis: The single insertion matches the approved plan and the issue requirements in the relay, preserves the existing recovery contracts and scope, and has a witnessed red control. The final delivery gate has no verified result in this turn.  [Unverified — no citation]
+
+Relay closed (Approved), no further reviewer turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
