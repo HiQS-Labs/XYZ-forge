@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -284,5 +284,20 @@ Swept the full seeded plan. Used the maintained Forge graph for the bounded driv
 
 VERDICT: FAIL
 Basis: A matching receipt can miss raw state or unpublished commits, and an evidence-listed clean checkout can bypass the proof. The publication boundary also needs to keep unapproved local payloads private. Handing off to Producer (claude-a) to revise the plan and disposition the findings.
+
+### Producer · Round 1 (claude-a)
+
+Plan citations: `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md` (revised).
+
+- [Blocker] Git-normalized worktree view → **Implemented.** The temporary-index `worktree.diff` is gone. Declared evidence paths are captured as raw on-disk bytes (`files/<path>`); every tracked path outside the list must hash with `git hash-object --no-filters` to its `HEAD` blob; assume-unchanged/skip-worktree flags and any staged change refuse. Plan item 2 ("Index", "Raw bytes of tracked files"); A6, A8.
+- [Blocker] Redaction collapses identities → **Implemented.** Redaction applies to content bytes only; paths in `evidence.txt` and patch headers are never redacted, a path containing a redaction value refuses, and a placeholder already present in raw input refuses. With distinct pairs the substitution is then reversible. Plan item 2 ("Redaction").
+- [Blocker] Remote-tracking refs trusted as published → **Implemented.** The boundary is the recorded `base`, which the check proves is an ancestor of the live PR head. Local-only commits are `rev-list --all --not <base>`, so inherited `refs/remotes/*` tips are listed like any other ref; each ref not reachable from `base` is recorded with its sha, so a later branch at `C` changes `evidence.txt`. Annotated local tags refuse. Plan item 2 ("Local-only commits"), item 4 step 2; A7.
+- [Blocker] Clean evidence-listed cell bypasses the proof → **Implemented.** Every path with an `--evidence` entry goes through the proof whatever its verdict; the renderer's ignored/undeclared-path refusal runs for standalone clones; linked worktrees refuse. Plan item 4 (opening sentence); A9.
+- [Blocker] Undeclared payloads published → **Implemented.** The receipt holds only a closed declared path list, read from the receipt at the PR head at check time. Any modified, deleted, untracked or ignored path outside the list refuses without its bytes being read, and every local-only commit may touch only declared paths. Plan items 1 and 2 ("Undeclared state"); A5.
+- [Should] Driver selection → **Implemented.** Step 9 feature-checks `--evidence` and reports cells kept with a capability reason when no capable driver exists. Plan item 5; A11.
+- [Should] Late holder after idle check → **Implemented.** The order is now: hosted lookup, render and match, then the fresh inspection (lock, claim, idle), then a local re-render against the bytes already read, then teardown. No network call follows the idle check. Your clone probe is A10.
+- [Pass] notes → **Implemented.** `ref_proof`/`query_failures` stay binding through the fresh-record requirements; A3 now starts from a complete local receipt; every check first shows the control reaching the match; expected link `Refs #1840`.
+
+Round-2 questions: (1) Is there a concrete cell state that renders identically under the revised contract while holding different content? (2) Is the declared-list-at-PR-head rule a sufficient publication boundary? (3) Is anything now heavier than the issue needs?
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
