@@ -20,7 +20,7 @@ Preserved byte-identical: Rungs 1-4 bodies including the Rung 2 EGM-lite paragra
 
 - `guard-markers.txt`: marker probes with real exit codes (positive markers rc 1 at the PR head and rc 0 at the head; unique negative markers rc 0 then rc 1; retained text rc 0 at both; baseline sanity probes). Includes the placement check against the diagram's closing fence, the falsifier that moves the paragraph one line across the fence (the check fails and marker presence still passes, and the weaker heading-only order check passes it, which is why the stronger check exists), and the overbroad-wait mutation check.
 - `guard-diff-check.txt`: per-file hunks and exact removed lines against the PR head, byte-identical section comparison, and the changed-path lists.
-- `guard-tabletop.md`: 18 rows (the seven required scenarios with variants, including the unknown-writer Workhorse handoff and the PAGES bullet read alone). Each row has an expected result written first, a quoted unchanged-text line as the red control where behavior changed, and rows labelled preserved where it did not.
+- `guard-tabletop.md`: 19 rows (the seven required scenarios with variants, including the unknown-writer Workhorse handoff and the PAGES bullets read alone). Each row has an expected result written first, a quoted unchanged-text line as the red control where behavior changed, and rows labelled preserved where it did not.
 - `guard-consumer-walk.md`: main and adjacent smoke read-throughs and the remaining-phrase scan.
 - `provenance.jsonl`: file hashes, base, commit, and the manual-check records.
 The earlier `SUMMARY.md`, `marker-search.txt` and `diff-check.txt` cover Part A and are kept.

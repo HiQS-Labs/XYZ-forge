@@ -28,3 +28,6 @@ test/gh778-review-code-skill.sh greps only for the string /unstuck in review-cod
 ## Added after final QA round 1 (what the earlier receipt did not record)
 - Wait-check placement and tripwire items: see the last section of guard-markers.txt. Five tripwire item openers at both revisions; the wait check sits between the lead-in and item 1 at the head; moving it after item 1 fails the placement check while the phrase is still present.
 - Workhorse handoff with an unknown writer: tabletop row c3 (zero repair dispatches, handoff waits for the owner's disposition). Parked marathon lane and posted-handback cases: rows f4 and f5.
+
+## Added after final QA round 2
+- PAGES Unstuck section read alone on the structural-repair input (tabletop row f6): the no-bandages bullet now says structural fixes hand off to /workhorse once the owner check allows it, and the Return-through-the-owner bullet puts the owner check before any handoff to /workhorse; on a matching posted Kickstart handback the page yields a read-only terminal report and zero repair handoffs, and on an owner-authorized nonterminal path the handoff proceeds through Workhorse. The recurrence-tripwire bullet's 'escalate to /workhorse' is covered by the same 'before any handoff to /workhorse' clause. The page's chain diagram and prose describe the relationship between skills and carry no instruction.

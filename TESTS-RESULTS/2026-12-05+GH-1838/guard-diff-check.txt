@@ -1,5 +1,5 @@
 # GH-1838 Part B scoped diff checks against the PR head 6ee5a2279357d839a6186c8c32ef8f895ec578e4
-head = 2873686690bfcf60fe37a80dba98d97663115415
+head = e5a92bb9c3c79ae222f50e837ce1951a84f3c796
 
 ## skills/1-hourly/unstuck/SKILL.md
 numstat: 11	7	skills/1-hourly/unstuck/SKILL.md
@@ -14,12 +14,13 @@ removed lines (verbatim, truncated to 150 chars):
 -**Bi-directional watchdog handshake:** If the stall stemmed from a recurring defect class, architectural flaw, or broad dependency conflict, hand off
 
 ## PAGES/skills.html
-numstat: 18	6	PAGES/skills.html
-hunks:   5
+numstat: 20	7	PAGES/skills.html
+hunks:   6
 removed lines (verbatim, truncated to 150 chars):
 -      as a blocking interrupt instead of narrating.</li>
 -      outcome and re-invokes the parent with <code>--resume</code>.</li>
 -5. Act, verify, re-drive ──► one action, check the milestone itself, re-launch the primary engine (e.g. --resume), emit the receipt</code></pre>
+-      <code>/workhorse</code>.</li>
 -      <li><strong>Re-drive the engine.</strong> For <code>merge-cleanup</code>, <code>jog</code>, or a
 -      marathon, a micro-fix is only the first beat; the interrupt does not exit until the orchestrator
 -      is running again.</li>
