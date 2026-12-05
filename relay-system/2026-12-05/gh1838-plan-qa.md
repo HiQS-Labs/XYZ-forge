@@ -209,4 +209,13 @@ Basis: Both Round 1 findings are resolved in the revised plan. The proposed para
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-05T16:43:27Z
+task: RELAY-gh1838-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 836eeab359792b586a06fa40cc0f7a063919acdf
+added-range: 24049+5301
+added-sha256: 613717c9a82f134075d0e7e344f5f80ac9fd6738b227c9ca637ab70d505fa06c
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
