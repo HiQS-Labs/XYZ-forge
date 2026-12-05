@@ -1,8 +1,8 @@
 ---
 title: Deploy-day run sheet in the /yesterday-today morning run
-status: In Progress
+status: Complete
 created: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-05
 owner: Noel Saw
 branch: docs/XYZ-forge-gh1612-run-sheet-2026-11-25
 gh_issue: 1612
@@ -30,7 +30,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (Codex, round 3). Final QA ran 3 rounds (the cap) and ended Escalated; rounds 1 and 2 found real defects (fixed, re-smoked). Round 3's two open findings (every missing gate field asked; rehearsal matches the timed check) got one line each in step 5a and one smoke run, **not re-reviewed**. | PR stays a DRAFT. The operator decides whether an extra review round is worth it. |
+| Complete. PR #1613 merged 2026-12-03 and the two step 5a wording fixes landed in PR #1808; the operator closed #1612 as completed on 2026-12-04. History: plan QA Approved (Codex, round 3); final QA ran 3 rounds (the cap) and ended Escalated, with round 3's two findings fixed in step 5a and smoked but not re-reviewed (A4 stays unticked below: the operator closed the issue without a further review round). | Nothing. The earlier "PR stays a DRAFT" status is superseded by the merge and the closure. |
 
 ## Requirement (operator brief, 2026-11-25)
 
@@ -138,6 +138,7 @@ Docs route: `utils/pdda/pdda.sh run`, the two existing suites, then the push, wh
 ## Merge evidence
 
 - PR #1613 merged 2026-12-03 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+- PR #1808 merged 2026-12-05 (step 5a wording fixes). Issue #1612 closed as completed by the operator on 2026-12-04, so the doc moved to `PROJECT/3-COMPLETED` in the closeout reconcile; the two "linked issue still OPEN" notes above describe the state at their dates.
 
 ## Follow-up: two wording fixes in step 5a (Flywheel OL-19 run, 2026-12-04)
 
