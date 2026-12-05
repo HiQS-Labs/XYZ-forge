@@ -60,19 +60,24 @@ fails the broken variant; an always-NO-GO review fails the control.
 `test/gh436-merge-cleanup.py` 249 OK · `test/gh534_phase_a/b/c_tests.py` 46 / 52 / 111 OK · `test/gh267-express-skill.sh` 130 pass.
 
 After the final-QA text fixes (`919d26e7b`) the affected focused suites were re-run: path-integrity 3 pass, gh778 44, gh798 21,
-gh436-merge-cleanup 249 OK, gh534 phase b 52 OK (`focused/rerun-at-919d26e7b.txt`). The full gate below ran at `76ef67f0e`; the
-later commits change only `review-merged-xyz/SKILL.md`, one sentence in `merge-cleanup/SKILL.md` and evidence files, and the
-push-time hook runs the gate again on the pushed commit.
+gh436-merge-cleanup 249 OK, gh534 phase b 52 OK (`focused/rerun-at-919d26e7b.txt`). That focused rerun is the evidence for the final skill text
+(`919d26e7b` and the head `3c3a7d873` carry the same skill and script bytes). The full run below is earlier evidence at `76ef67f0e`;
+the skill text at `76ef67f0e` is **not** the final text (`git diff 76ef67f0e 3c3a7d873` changes `review-merged-xyz/SKILL.md` and one sentence in
+`merge-cleanup/SKILL.md`).
 
 ## Full gate
 
-`./validate.sh` (parallel, 4-wide) in a disposable full clone at candidate commit `76ef67f0e834d0a822ffe70109af3249cde08409`
-(code and skill text identical to the final PR head; later commits add only evidence and relay-thread files): **exit 0**,
-405 suites, identity bracket (HEAD, `core.bare`, origin) unchanged before and after (`full-gate-validate.txt`). One suite,
+Three separate pieces of evidence, each tied to its own commit:
+
+1. **Earlier full run at `76ef67f0e834d0a822ffe70109af3249cde08409`** (skill text predates the final text; see above): `./validate.sh`
+(parallel, 4-wide) in a disposable full clone, **exit 0**, 405 suites, identity bracket (HEAD, `core.bare`, origin) unchanged before and after (`full-gate-validate.txt`). One suite,
 `poll-relay.sh`, failed in parallel under `.git/relay-driver.lock` contention and passed alone (GH-528 contention warning, counted
 as passed by the runner). Not promotion evidence (GH-509). The gate first refused twice for bookkeeping reasons (the rebase moved
 the attempt reservation's start SHA; the gate clone's branch name differed from the reserved branch); both were fixed by
 re-booking `gate_receipt.py attempt-start` and checking out the reserved branch name, with no bypass.
+2. **Final-text rerun at `919d26e7b`:** the focused suites listed above (no full gate); the head `3c3a7d873` adds only evidence files.
+3. **Push-time gate on `3c3a7d873`:** the pre-push hook's full gate reported `passed: 408 / 408`. This is **author-reported** (PR body); no
+head-bound full-gate log is committed under this folder, so it is not archived evidence here.
 
 ## Smoke (GH-1088)
 

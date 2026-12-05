@@ -1,0 +1,35 @@
+# GH-1786 fix 2026-12-04 evidence (PR #1792, review comment 7428914419)
+# clone: XYZ-forge-gh1786-fix-1204 at base 3c3a7d873b67; unsandboxed; recorded manual walk, no new test file (GH-831)
+
+## Existing suites (exit codes)
+bash test/path-integrity.sh -> rc=0 ::   path-integrity: 3 pass, 0 fail
+bash test/gh778-review-code-skill.sh -> rc=0 ::   gh778-review-code-skill: 44 pass, 0 fail
+bash test/gh798-status-skill.sh -> rc=0 ::   gh798-status-skill: 21 pass, 0 fail
+bash test/gh589-xyz-mini-sync.sh -> rc=0 :: gh589-xyz-mini-sync: 39 passed, 0 failed
+bash test/gh620-skills-army-mini-sync.sh -> rc=0 :: gh620-skills-army-mini-sync: 28 passed, 0 failed
+
+## Falsifier 1 walk: standalone must not execute the stored command or write batch state (skills/2-daily/review-merged-xyz/SKILL.md)
+$ rg -n "run the record|printed .command. once yourself|run it yourself|CLAUDE_DRIVER|CLEANUP_DRIVER" skills/2-daily/review-merged-xyz/SKILL.md
+rc=1 (1 = no standalone run instruction remains)
+$ rg -n "never execute|never run .--record-sweep|one write|Standalone" skills/2-daily/review-merged-xyz/SKILL.md
+207:`/merge-cleanup`; read that result, never execute the record's stored sweep `command` (it can be the
+276:  report it. That step's `--record-sweep` command is the **one write**; do not run a second.
+277:  **Standalone** (no `/merge-cleanup` caller), never execute the record's stored `command` and never run
+291:   the caller-owned issue section and one compact verdict file; a standalone run never executes the stored
+rc=0
+Reading: a standalone QA-pending batch (stored command = hosted promotion dispatch) and a local Small-gate batch both reach the Standalone sentence: consume recorded verdict if any, else report 'no sweep verdict recorded; batch still QA-pending' under Unknowns, emit report. No command execution and no --record-sweep.
+
+## Chained caller still owns the one write (skills/2-daily/merge-cleanup/SKILL.md, unchanged by this fix)
+22:> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a clean sweep verdict is recorded with `--record-sweep <file>`. You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
+462:   record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file>`. If it reports that
+478:   recorded by this step. When step 6 applies, its one `--record-sweep` command is the only verdict write:
+519:with `--record-sweep`;
+529:| 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing) | treat the merges as landed; record the sweep with `--record-sweep` before Done |
+535:For this run's verified landings, exit 0 and exit 4 both go through drive-loop step 7 (the post-merge review) before the pre-deployment QA hand-off. On exit 4, run the sweep once (step 6), then the review, then one `--record-sweep` write whose file carries the suite result and the review's compact summary; the review does not sweep or write.
+rc=0
+git diff --stat origin/feat..HEAD for merge-cleanup/SKILL.md and batch_record.py:        0 lines (0 = untouched)
+Reading: chained mode text keeps: caller step 6 runs the sweep/deferral, review hands it the compact file, that step's --record-sweep is the one write.
+
+## Falsifier 2 walk: two-commit rebase landing (disposable fixture under mktemp)
+old rule  <landed>^1..<landed> files: second.py   (loses first.py)
+new rule  <landed>~2..<landed> files: first.py second.py   headlines: pr c2 second.py|pr c1 first.py|  (match PR commits' headlines -> verified)

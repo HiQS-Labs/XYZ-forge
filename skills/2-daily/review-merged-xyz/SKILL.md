@@ -117,8 +117,12 @@ with `gh pr view <PR#> --json mergeCommit`. Say so in the report.
 gh pr view <PR#> --json number,title,body,state,mergedAt,mergeCommit,baseRefName,baseRefOid,headRefOid,closingIssuesReferences,files
 ```
 
-The range is `<landed>^1..<landed>` (the first parent of the merge commit; for a squash or rebase
-landing, the landed commit and its parent). Repaired conflict files for that PR, if any, are in
+The range is `<landed>^1..<landed>` for a true merge commit (two parents) and for a squash landing (one
+commit whose files equal the PR's `files`). A rebase landing puts the PR's N commits on the branch as N
+single-parent commits, so `<landed>^1..<landed>` would keep only the last patch: take `commits` from
+`gh pr view <PR#> --json commits` and use `<landed>~N..<landed>` only after verifying that its N commits'
+headlines match the PR's. If neither shape can be verified, mark full-range attribution and coverage
+**unknown** under **Unknowns**; never fall back to the one-commit range. Repaired conflict files for that PR, if any, are in
 `<primary>/.tick/merge-cleanup/<owner>-<repo>/pr-<N>.json` (`conflict_files`); absent record means none
 known, listed under **Unknowns**.
 
@@ -132,8 +136,8 @@ known, listed under **Unknowns**.
 
 **Per-PR attribution.** Attribute each change to its PR by diffing that PR's merge commit against its
 first parent (`git diff <merge>^1 <merge>`), never from `<pre-landing>..<tested>` alone: that range
-also holds reconcile and bot commits. For the second and later landings in a range, "`<landed>^1..<landed>`"
-is that PR's own merge commit against its own first parent.
+also holds reconcile and bot commits. For the second and later landings in a range, the PR's own range from the rule above
+is its own landing against its own pre-landing endpoint.
 
 Verify `git merge-base --is-ancestor <merge OID> <tested SHA>` for every selected landing and
 `git merge-base --is-ancestor <tested SHA> origin/<integration>` before reviewing.
@@ -200,7 +204,8 @@ baseline, then compare it with the tested SHA.
 
 Mutations are experiments: make them in the disposable clone, record the result, discard them. This
 skill is not a test runner: the batch's suite command and its recorded verdict belong to
-`/merge-cleanup`; read that result, and run only the targeted probes the suspects call for. In a repo
+`/merge-cleanup`; read that result, never execute the record's stored sweep `command` (it can be the
+hosted promotion dispatch), and run only the targeted probes the suspects call for. In a repo
 that forbids new tests (XYZ-forge, `AGENTS.md` *No new tests*, GH-831) ask for an existing suite or a
 recorded manual check, never a new test file.
 
@@ -257,30 +262,23 @@ The suite result and the review result are two different facts and stay in two d
   the body first, change nothing between the markers, and confirm the marker block is byte-identical
   before and after that edit (compare the two fetched bodies' marker spans with `cmp`; a script write in
   between is a separate change). Never paste the report into the script block.
-- **Record a verdict only when the batch you reviewed is QA-pending.** Decide this first, before any sweep
-  or verdict command: compare the record's `verdict.covers` with its canonical landed set (a new landing
+- **Only the `/merge-cleanup` caller records a verdict, and only when the batch you reviewed is QA-pending.**
+  Decide this first: compare the record's `verdict.covers` with its canonical landed set (a new landing
   makes an older verdict partial). If a verdict covers every landing (including an automatic `findings` or
   `deferred` one), write nothing: the report still posts and the suite verdict stays script-owned. If the
-  batch is uncovered (the automatic sweep opted out or was deferred), the suite step happens **once, outside
-  this skill**: invoked from `/merge-cleanup` step 6, the printed sweep (or the recorded promotion deferral)
-  has already run before you start, so read its result and do not run it again; standalone, run the record's
-  printed `command` once yourself. Then write a **compact** verdict file: the first line
-  `verdict: clean|findings|deferred` per `merge-cleanup`'s rules, what ran (the suite result you read plus this
-  review), and one `- [ ]` per finding linking to the report; never the full report.
-  Record it for the batch you reviewed. **One write only:** when `/merge-cleanup` invoked you from its
-  step 6, that step's `--record-sweep` command is this write: hand it the compact file and do not run a second.
-  Standalone, run it yourself:
-
-  ```bash
-  python3 "$CLEANUP_DRIVER" --primary "$PRIMARY" --record-sweep <file> --batch <batch record id>
-  ```
-
-  `<batch record id>` is the `batch-<utc>-<pr>` name of the record you read in Phase 0. If you cannot
-  name it from that record, or more than one batch is QA-pending and the reviewed one is not provably
-  named, **do not record**: report it. If `--record-sweep` exits 2 (it lists candidate ids), do not retry
-  with another id. A recorded `findings` clears "QA pending" exactly as `clean` does, so the `[Blocker]`
-  no-go lives in the report. This form needs the `--batch` requirement from the #1780 fix; before it
-  lands, `--record-sweep` picks the newest pending batch, so record only when exactly one batch is pending.
+  batch is uncovered (the automatic sweep opted out or was deferred), the suite step and the one verdict
+  write belong to `/merge-cleanup` step 6, outside this skill: the printed sweep (or the recorded promotion
+  deferral) has already run before you start, so read its result and do not run it again. Hand that step a
+  **compact** verdict file: the first line `verdict: clean|findings|deferred` per `merge-cleanup`'s rules,
+  what ran (the suite result you read plus this review), and one `- [ ]` per finding linking to the report;
+  never the full report. Name the `batch-<utc>-<pr>` record id from Phase 0 in the handoff; if you cannot, or
+  more than one batch is QA-pending and the reviewed one is not provably named, hand off no verdict and
+  report it. That step's `--record-sweep` command is the **one write**; do not run a second.
+  **Standalone** (no `/merge-cleanup` caller), never execute the record's stored `command` and never run
+  `--record-sweep` or any batch writer against the primary: consume the verdict if one is recorded,
+  otherwise report "no sweep verdict recorded; batch still QA-pending" under **Unknowns** and emit the
+  report. A recorded `findings` clears "QA pending" exactly as `clean` does, so the `[Blocker]` no-go lives
+  in the report.
 - **Single PR, no batch:** there is nothing to record. Post the report to the merged PR.
 
 ---
@@ -289,8 +287,9 @@ The suite result and the review result are two different facts and stay in two d
 
 1. **Lead with the verdict.** First sentence: GO / NO-GO, blocker count, range reviewed.
 2. **Report-only.** Never commit, revert, push, force-push, rebase or open a revert PR; never approve,
-   merge or close anything. The only writes are the review comment and, when permitted above, the
-   caller-owned issue section and one compact verdict file.
+   merge or close anything. The only writes are the review comment and, when invoked by `/merge-cleanup`,
+   the caller-owned issue section and one compact verdict file; a standalone run never executes the stored
+   sweep command or writes batch state.
 3. **Disposable clone for everything that runs.** The operator's clones are read-only to this skill
    (GH-564, GH-527 rails).
 4. **Read the suite, do not re-run it.** The suite verdict stays script-owned; a green suite with a red
