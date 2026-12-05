@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -97,5 +97,86 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The draft omits the planned per-row comparison, and the manual verification would accept that omission and skip the actual publication decision. The exhaustion display also has an open concurrent-archive probe. I reviewed the entire seeded packet and traced the affected paths in the worktree. I found no additional pre-existing defect in the reviewed attempt-accounting and skill paths. Plan QA only. No suite or publication replay ran in this worktree.
+
+- [Blocker] The draft prints a disclaimer but never compares a branch tip with a row's start. Implement a read-only per-row comparison with an explicit unavailable result for unresolved refs. Identify what ref was observed and label the inference unproven. Keep it outside `rtl.py` and keep the result out of accounting decisions. If the intended scope is a generic disclaimer, reconcile the issue's step 1 and acceptance explicitly before treating that as delivered.
+  - Observed input: `.relay-artifacts/gh1821-qa-packet.md:30,37` calls for a per-row branch tip vs start note. `utils/py/gate_receipt.py:210-234` reads and renders only the stored fields, and `:392-403` adds the same static note after any nonempty listing. With two synthetic active rows on `feat/demo`, the command `LANE_MAX_ATTEMPTS=2 python3 utils/py/gate_receipt.py attempt-start --repo "$probe" --accounting-root "$probe" --task demo` exited `3` and printed `row 1: state=active start_sha=aaaaaaaaa age=26.2h branch=feat/demo kind=manual`, then `row 2: state=active start_sha=bbbbbbbbb age=26.2h branch=feat/demo kind=manual`, then `gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record`. `$probe` was a scratch-only accounting root with those two JSON rows (40-character SHAs and the same UTC timestamp). There was no observed tip or unavailable result in either row.
+  - Affected scope: Exhausted manual bookings with structured rows, including rows whose branch or checkout cannot be resolved. Legacy timestamp rows still consume one round each.
+  - Falsifier: In the disposable clone, seed two rows on the same branch, with one starting at its observed tip and one at a strict ancestor. The output distinguishes the two relations and labels them unproven. Removing the ref yields an explicit unavailable result, with exit `3` and unchanged attempt rows in each case.
+
+- [Should] Make the recorded manual check assert the comparison and exercise the documented publish boundary. Record nonempty outputs, the base and candidate revisions, and provenance. Use disposable local Git repositories with a local bare origin for a successful push and a receiver-rejected push. Follow the skill's finish decision in each case. No new suite is needed.
+  - Observed input: `.relay-artifacts/gh1821-qa-packet.md:37-41` requires the comparison and both push outcomes. `PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md:39-43` describes assertions for rows being listed, an unconditional completed finish, and unfinished bookings. Those assertions could pass for the current generic note and for a procedure that never observes a push result.
+  - Affected scope: Step 4's manual acceptance evidence for the exhaustion display and the start-task/workhorse publication instructions.
+  - Falsifier: A recorded comparison check rejects the generic-note candidate above, and the publication replay records the success/rejection statuses, archive presence or absence, and the round number of the next booking. A controlled completion on the rejection path must fail the no-archive/consumed-budget assertion. On the unchanged base, limit red expectations to newly required behavior and retain green controls for existing accounting.
+
+- [Should] [Unverified — needs clone run] An attempt that concurrently completes could leave a refusal with no row diagnostics, or a new budget could supply unrelated rows. If reproduced, render a snapshot for the refusal or explicitly report that the record changed before it could be listed. Preserve exit `3` and the accounting rules.
+  - Observed input: `utils/py/rtl.py:87-102` counts under the lock and returns a refusal, releasing the lock at `:60-67`. Another process can finish and archive under that lock (`:154-159,194-195,268-272`). The CLI then reopens the live path at `utils/py/gate_receipt.py:392-400`, which yields `[]` when the path has moved (`:214-218`).
+  - Affected scope: An exhausted manual booking and a successful finish sharing the same accounting root and task key, with archival between the refusal and the second read.
+  - Falsifier: A deterministic interleaving still exits `3` and either lists both counted rows or explicitly says the record changed after refusal.
+  - Clone probe: Run from a disposable full clone. This pauses the refusal immediately after admission while a child calls the canonical finish writer on a scratch record. Exit `1` means the diagnostic was lost, exit `0` means it was present or the change was reported, and other exits mean the probe could not establish the sequence.
+
+    ```sh
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=utils/py python3 - <<'PY'
+    import contextlib
+    import io
+    import json
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+    import tempfile
+    from unittest.mock import patch
+
+    import gate_receipt
+
+    with tempfile.TemporaryDirectory(prefix='gh1821-', dir=Path.cwd()) as scratch:
+        record = Path(scratch) / '.tick' / 'attempts' / 'demo'
+        record.parent.mkdir(parents=True)
+        row = dict(schema='xyz-attempt@1', id='a' * 32, task='demo',
+                   state='active', kind='manual', branch='feat/demo',
+                   started='2026-12-04T01:23:45+00:00', target_root=scratch,
+                   origin='b' * 64, start_sha='c' * 40)
+        record.write_text('2026-12-03T00:00:00Z\n' + json.dumps(row) + '\n')
+        context = dict(kind='manual', id=row['id'], record=str(record))
+        original = gate_receipt.manual_attempt_start
+
+        def refuse_then_finish(*args):
+            result = original(*args)
+            assert result == (2, None), result
+            subprocess.run([sys.executable, '-c',
+                            'import json, sys; from rtl import lane_attempt_finish; '
+                            'lane_attempt_finish(json.loads(sys.argv[1]), "completed", archive=True)',
+                            json.dumps(context)], check=True, timeout=10)
+            assert not record.exists()
+            return result
+
+        stderr = io.StringIO()
+        with patch.object(sys, 'argv', ['gate_receipt.py', 'attempt-start',
+                          '--repo', scratch, '--task', 'demo']), \
+             patch.dict(os.environ, LANE_MAX_ATTEMPTS='2', XYZ_ATTEMPT_CONTEXT=''), \
+             patch.object(gate_receipt, 'manual_attempt_start', refuse_then_finish), \
+             contextlib.redirect_stderr(stderr):
+            try:
+                gate_receipt.main()
+            except SystemExit as exc:
+                code = exc.code
+        output = stderr.getvalue()
+        print(f'CLI exit={code}\n{output}', end='')
+        if code != 3 or record.exists():
+            sys.exit(2)
+        sys.exit(0 if ('row 1:' in output and 'row 2:' in output)
+                 or 'record changed' in output.lower() else 1)
+    PY
+    ```
+
+- [Pass] The path extraction keeps the sanitizer, invalid-key checks, and realpath-based location (`.relay-artifacts/gh1821-qa-packet.md:267-288`, `utils/py/rtl.py:70-102`). The default remains `2` (`utils/py/gate_receipt.py:191-194`), and the diff leaves the write/finish paths and Jog behavior intact (`.relay-artifacts/gh1821-qa-packet.md:173-288`, `utils/py/jog_run.py:1515-1554`). The status call opens only the live file for reading (`utils/py/gate_receipt.py:210-218,409-412`). On the same scratch input, `python3 utils/py/gate_receipt.py attempt-status --accounting-root "$probe" --task demo` exited `0`, printed both rows, and `shasum -a 256 "$probe/.tick/attempts/demo"` matched before and after (`status exit=0 bytes unchanged=yes`).
+- [Pass] The skill language keeps finish authority with the owner and retains the checkpoint and failure boundaries (`skills/1-hourly/start-task/SKILL.md:295-307`, `skills/2-daily/workhorse/SKILL.md:335-345`, `skills/1-hourly/anti-stall/SKILL.md:96-106`). The packet adds no suite, and the planned existing Bash and Jog checks remain regression coverage (`.relay-artifacts/gh1821-qa-packet.md:33,117-121`).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
