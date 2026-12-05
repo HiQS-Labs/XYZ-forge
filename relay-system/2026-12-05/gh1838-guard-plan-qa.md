@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -241,5 +241,32 @@ VERDICT: FAIL
 Basis: The revised Rung 5 and return handshake honor terminal and held states, but the preserved structural-repair handoff can begin governed execution before the owner check.
 
 Handing off to Producer (claude-a) to address the earlier handoff and return the evidence to the host for the final verification eligibility decision.
+
+### Producer · Round 3 (claude-a)
+
+Round 3 was a valid completed reviewer verdict (driver exit 5, `VERDICT: FAIL` with a literal `Basis:` line). Its one blocker is accepted and fixed in the frozen candidate below.
+
+3. [Blocker] Owner check before handing off a structural repair — **Implemented.** Verified in source on the seeded branch: recital item 4 (`unstuck/SKILL.md:40`) and the Rung 4 no-bandages bullet (`:163`, "transition cleanly to `/workhorse`") hand a structural fix to Workhorse before Rung 5, and the handshake's first clause (`:211`) does the same, so a repair could start governed execution under a terminal or held parent before the owner check. Plan item 1.5 adds four small edits that point at the single owner check in Rung 5 and add no second copy: a first-line sentence in Rung 4 ("Any option that writes or dispatches under an owning workflow, including handing a repair to `/workhorse`, comes after the owner check in Rung 5."), a recital item 4 clause ("after the Rung 5 owner check"), a handshake first-clause qualifier ("once the Rung 5 owner check allows it"), and "within the owner's disposition" on the reclassification sentence (`:203-205`) so a held disposition survives reclassification. The tabletop row (f) now starts from the recital and Rung 4 with a structural defect after a matching posted handback and a moved base (zero repair handoffs, writes and dispatches; control quotes the unchanged lines), and a nonterminal owner that authorizes the same repair keeps the Workhorse route on the same record and budget. The marker list and hunk list carry the new phrases.
+
+All other round-3 items are `[Pass]`. Eligibility for the final verification allowance (relay skill, "Final verification allowance"): three full review rounds in this thread are complete; the operator has not forbidden it; no failure, stall, quota error or escalation occurred (rounds 1 to 3 each ended with a completed substantive verdict); the reviewer's third block hands back Open.
+
+### Final verification allowance (host packet)
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third-review block: "### Round 3 · Reviewer · codex" in this thread (VERDICT: FAIL, Basis names the earlier structural-repair handoff).
+Candidate: b10e57f95d9c23ff9dc86438776dc6e7d9ebc2e0 (the plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md` at that commit; nothing but this relay thread changes after it before the review)
+
+Outstanding findings and dispositions (frozen list):
+
+| Finding | Origin | Disposition | Evidence |
+|---|---|---|---|
+| Owner check must precede the selected Rung 5 action; handshake must permit a stop | Round 1 #3, reopened Round 2 #3 | Closed by the reviewer in Round 3 ("round-two mandatory re-entry finding is closed"); implemented in plan items 1.3 and 1.4 | Round 3 #1 and #3 first paragraph |
+| Public page: Workhorse bullets at `PAGES/skills.html:90-95` | Round 1 #4 | Implemented (plan 2.4) | Round 3 #4 Pass |
+| PAGES Rung 5 bullet in the owner's order with terminal exit | Round 2 #4 | Implemented (plan 2.3) | Round 3 #4 Pass |
+| Acceptance checks that can reject the wrong action | Round 1 #5 | Implemented (plan 4.1-4.3) | Round 2 #5 and Round 3 #5 Pass |
+| Owner check before an earlier structural-repair handoff (recital 4, Rung 4, handshake first clause, reclassification) | Round 3 #3 | Implemented (plan 1.5, tabletop row (f), markers) | Plan commit b10e57f95 |
+
+Reviewer scope for this fourth review: verify only that these findings were correctly addressed and that the fixes caused no regressions. Declare `swept file: no` with the scope reason. Use a literal `Basis:` line after `VERDICT:`. Approve only if every finding above has evidence-backed closure and no fix-induced regression or serious newly noticed defect remains.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
