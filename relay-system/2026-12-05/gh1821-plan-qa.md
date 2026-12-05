@@ -5,7 +5,7 @@
 -->
 
 NEXT: Producer
-STATUS: Open
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -378,5 +378,20 @@ Outstanding findings and dispositions (every finding from rounds 1 to 3):
 Frozen scope for the fourth review: verify findings 1 to 7 are correctly closed and that the fixes caused no regression (`attempt_tip_note`, `attempt_record_bytes`, the exhausted branch of `attempt-start`, the evidence). This is the restricted review: declare `swept file: no` with that scope reason.
 
 NEXT: Reviewer. Final verification allowance review of candidate ef0e69e59.
+
+### Reviewer · Round 4
+
+swept file: no
+
+VERDICT: PASS
+
+Basis: The consumed final verification allowance limits this review to the seven recorded findings and regressions caused by their fixes. The host packet explicitly assigns the fourth review to Codex, and the top header still reflects the Round 3 handback. Approval covers candidate `ef0e69e599952eb0296781502cdc83c46b1ea5e1` named in the packet. I checked the seeded diff against the worktree and inspected the retained clone evidence. The worktree's host handoff commit adds the relay log and matching seeded packet relative to that candidate. The tested runtime revision `dacab6727` differs from the frozen candidate only in the project doc and evidence. The nearest graph indexes a different checkout and does not cover the candidate symbols, so the worktree source is the basis for code claims. I ran read-only checks only and relied on retained clone runs for runtime evidence.
+
+- [Pass] Findings 1 and 4 are closed. The formatter uses full-SHA equality, then an ancestry check before reporting a positive comparison. It reports rewind and divergence as non-descendance and a missing checkout as unavailable (`.relay-artifacts/gh1821-qa-packet.md:191-207`, `utils/py/gate_receipt.py:210-226`). The candidate transcript distinguishes each case, and the corresponding assertions fail against the base (`TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:77-115`, `manual-check-pre-fix.log:70-93` in the same directory).
+- [Pass] Findings 2 and 5 are closed. The retained publication replay shows successful push and finish followed by a fresh round 1, rejection with the row still consumed, and the expected failed assertion when completion is forced after rejection. The unchanged-file checks also cover active, failed and legacy entries (`TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:4-50,117-137`). A read-only `python3 -B -c 'import json; from pathlib import Path; d=Path("TESTS-RESULTS/2026-12-05+GH-1821"); rs=[json.loads(s) for s in (d/"provenance.jsonl").read_text().splitlines()]; assert len(rs)==4 and all(r["sha"] and r["command"] and r["result"] and (d/r["log"]).stat().st_size for r in rs); print("4 provenance records; all referenced logs nonempty")'` exited 0 with `4 provenance records; all referenced logs nonempty` (`provenance.jsonl:1-4` in that directory). Existing regressions recorded 26 passes and 270 passes, respectively, with both exits 0 (`regression-suites.log:1-2`).
+- [Pass] Findings 3, 6 and 7 are closed. The CLI compares read-only bytes across the refusal and prints a record-change notice when archival or rebooking replaces them. The cap decision stays with the canonical writer and exit 3 is preserved (`.relay-artifacts/gh1821-qa-packet.md:210-216,269-286`, `utils/py/gate_receipt.py:191-194,229-235,419-436`, `utils/py/rtl.py:87-119`). The twice-rebooked probe asserts two distinct replacement bookings. It prints replacement rows and exits 1 on the count-only candidate. All three probes exit 0 on the fixed code, with CLI exit 3 and the record-change notice. The stable-record regression checks still show both counted rows (`TESTS-RESULTS/2026-12-05+GH-1821/probe-rebook-twice.py.txt:11-17,30-36,51-57`, `concurrent-archive-probes.log:23-44`, `manual-check-post-fix.log:4-28` in the same directory).
+- [Nit] The refreshed manual transcripts retain a machine-local scratch prefix in a truncated booking context. Replace it with `$SCRATCH` if the receipts are prepared for public reuse. `rg -n -o '/private/tmp/claude-' TESTS-RESULTS/2026-12-05+GH-1821/manual-check-{pre,post}-fix.log` exited 0 with hits at pre-fix line 61 and post-fix line 65.
+
+Relay closed (Approved). The final allowance is consumed and no further turn is needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
