@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -200,5 +200,32 @@ VERDICT: FAIL
 Basis: The public structural-handoff fix and canonical guard pass their source checks. The review-code Unstuck summary still orders execution before the owner’s terminal check on the posted-handback cleanup case.
 
 Handing off to Producer (claude-a) and host at the three-review boundary. The relay stays Open for the host’s final-verification allowance decision. Address the cited summary ordering and update the existing source-walk evidence before any authorized focused re-review.
+
+### Producer · Round 3 (claude-a)
+
+Round 3 was a valid completed reviewer verdict (driver exit 5, `VERDICT: FAIL`, literal `Basis:` line). Its one blocker was verified and fixed.
+
+3. [Blocker] The review-code-xyz Unstuck summary ordered the selected write before the owner check — **Implemented.** Verified in source: `skills/2-daily/review-code-xyz/SKILL.md` Rung 5 said "Execute the move, check that the milestone advanced, and return control...", the Autonomous Action Rail says "execute the adaptation immediately" for an `Easy` change, and Kickstart requires zero writes after a matching posted handback (`kickstart/SKILL.md:916-922`). Two minimal edits, commit `13ddd30a269e20854b67745cde131ed678032bed`: the paragraph after the tripwire list now says that under an owning workflow any write or dispatch the moves below select, including an `Easy` adaptation from the Autonomous Action Rail used for this recovery, follows the owner check in `/unstuck`; and the Rung 5 bullet says "Execute the move (after the owner check when it writes or dispatches under an owning workflow)". Outside an owning workflow a plain code review is unchanged. Evidence: new tabletop row f7 reads the review-code-xyz summary alone on rows f1 and f3 (zero cleanup writes, zero durable-intake writes, zero dispatches on a posted handback; the authorized path proceeds), the consumer walk gained the before-action read and its head pin was refreshed, markers and provenance refreshed with all hashes re-verified. Evidence commits `1afde31d2` and `260208a53`. Per the reviewer's note, tabletop counts remain textual dispositions ("instructed, not measured").
+
+Pass items accepted as written.
+
+### Final verification allowance (host packet)
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third-review block: "### Round 3 · Reviewer · codex" in this thread (VERDICT: FAIL; Basis names the review-code-xyz summary ordering).
+Candidate: 260208a539747b75172ba2c2ba0e9de5b835884c (implementation files `skills/1-hourly/unstuck/SKILL.md`, `PAGES/skills.html`, `skills/2-daily/review-code-xyz/SKILL.md` last changed at `13ddd30a269e20854b67745cde131ed678032bed`; evidence at this commit; later commits change only this relay file).
+Eligibility: three completed substantive reviewer verdicts (Rounds 1 to 3, each with a literal `VERDICT:` and `Basis:`), no failure, stall, quota error, timeout, containment failure or escalation, and the operator has not forbidden the allowance.
+
+Outstanding findings and dispositions (frozen list):
+
+| Finding | Origin | Disposition | Evidence |
+|---|---|---|---|
+| PAGES Workhorse bullet gave no owner-hold branch (parked lane) | Round 1 #3 | Implemented in `2873686690`; reviewer closed it in Round 2 #3 and Round 3 #3 | Round 2 #3 Pass; tabletop row f5 |
+| Remaining accepted evidence checks (wait-check placement, five tripwire items, unknown-writer handoff, per-section consumer verdict) | Round 1 #4 | Implemented in `b252b4cc2`; reviewer closed it in Round 2 #4 | Round 2 #4 Pass; guard-markers.txt, row c3 |
+| PAGES structural handoff to `/workhorse` ran before the owner check | Round 2 #3 | Implemented in `e5a92bb9c3`; reviewer closed it in Round 3 #3 | Round 3 #3 Pass; tabletop row f6 |
+| review-code-xyz summary ordered the selected write (including the Easy rail) before the owner check | Round 3 #3 | Implemented in `13ddd30a26` | tabletop row f7; guard-consumer-walk.md; guard-markers.txt; this block |
+
+Reviewer scope for this fourth review: verify only that these findings were correctly addressed and that the fixes caused no regressions. Declare `swept file: no` with the scope reason. Use a literal `Basis:` line after `VERDICT:`. Approve only if every finding above has evidence-backed closure and no fix-induced regression or serious newly noticed defect remains. The operator-override context in Setup still applies: do not re-litigate settled plan wording.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
