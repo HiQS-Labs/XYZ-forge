@@ -17,3 +17,5 @@ Pre-fix red controls: `manual-check-pre-fix.log` runs the same commands against 
 Regression only (not proof of the Python path): `test/lane-attempt-cap.sh` (Bash twins) and `test/gh280-jog-marathon-adapter.sh` (Jog). Publisher suites for the edited skill folders: see the PR body.
 
 Limits: the `tip=` reading is a local-only hint and proves nothing about publication; no change to cap, counting, exit codes, Jog, or existing rows. Wrapper (issue step 3) deferred until a re-measure after two weeks.
+
+Notes on reading the probe log: the five refusal probes (archive-only, archive+rebook, twice-rebooked, booking-before-refusal, empty-start) exercise `attempt-start` exit 3 and its stderr; the promisor probe exercises read-only `attempt-status`. For the base (`ab2fc9bee`) the empty-start and booking-before-refusal probes end as probe errors because the base prints no diagnostics at all (the first traceback lines in the log are that setup error, with local paths redacted); the red control for empty-start is the `6f09755d2` block, which prints the replacement rows and exits 1.

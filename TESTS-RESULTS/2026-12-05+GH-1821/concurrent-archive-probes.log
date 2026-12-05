@@ -17,10 +17,10 @@ gate-attempt: budget exhausted after 2 consumed rounds
 [exit 2]
 == empty-start-double-replacement
 Traceback (most recent call last):
-  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1821-attempt-visibility-2026-12-05/TESTS-RESULTS/2026-12-05+GH-1821/probe-empty-start.py.txt", line 59, in <module>
+  File "$PATH_REDACTED Repos/XYZ-forge-gh1821-attempt-visibility-2026-12-05/TESTS-RESULTS/2026-12-05+GH-1821/probe-empty-start.py.txt", line 59, in <module>
     patch.object(gate_receipt, 'attempt_tip_note', return_value='tip=unavailable'),
     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1510, in __enter__
+  File "$PATH_REDACTED", line 1510, in __enter__
     original, local = self.get_original()
 [exit 1]
 == promisor (offline tip lookup)
