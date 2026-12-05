@@ -111,19 +111,30 @@ If the record is missing or unreadable, read the same fields from the batch issu
 (`<!-- merge-batch:script:start -->`). If `sweep_inputs.range` says `unknown`, resolve each merge commit
 with `gh pr view <PR#> --json mergeCommit`. Say so in the report.
 
+The recorded range starts at the first landing's immediate parent, so for the **first** landing of a batch
+whose PR has more than one commit it is unproven: a rebase landing's earlier patches sit before that start and are
+omitted. Do not accept the recorded range alone for that landing; classify it with the single-PR rule below
+(verify the PR's commit count and the shape of its tip), and list full-range attribution **unknown** if that fails.
+
 **A single PR, or SHAs with no batch record.** Resolve the PR through `gh`, not git alone:
 
 ```bash
 gh pr view <PR#> --json number,title,body,state,mergedAt,mergeCommit,baseRefName,baseRefOid,headRefOid,closingIssuesReferences,files
 ```
 
-The range is `<landed>^1..<landed>` for a true merge commit (two parents) and for a squash landing (one
-commit whose files equal the PR's `files`). A rebase landing puts the PR's N commits on the branch as N
+The range is `<landed>^1..<landed>` for a true merge commit (two parents). For a single-parent tip, do not
+infer a squash from equal file lists: a rebase landing's last patch can touch the same paths as the whole PR.
+Take the PR's commit count from `gh pr view <PR#> --json commits` and treat the tip as a squash only when the
+PR has exactly one commit, or when the tip's changed lines equal the PR's cumulative changed lines. Compare
+content, never the path list: `git patch-id --stable` over `git diff -U0 <landed>^1 <landed>` and over
+`git diff -U0 $(git merge-base <landed>^1 <head>) <head>`, with the PR head fetched from `refs/pull/<PR#>/head`.
+A rebase landing puts the PR's N commits on the branch as N
 single-parent commits, so `<landed>^1..<landed>` would keep only the last patch: take `commits` from
 `gh pr view <PR#> --json commits` and use `<landed>~N..<landed>` only after verifying that its N commits'
 `git patch-id --stable` values equal the PR commits' in order (headlines can collide with an adjacent
 commit, and a rebase drops a patch the base already had, so counts can differ). If neither shape can be verified, mark full-range attribution and coverage
-**unknown** under **Unknowns**; never fall back to the one-commit range. Repaired conflict files for that PR, if any, are in
+**unknown** under **Unknowns**; never fall back to the one-commit range, and never issue an unqualified **GO**
+(a **GO** names the unreviewed patches as unknown). Repaired conflict files for that PR, if any, are in
 `<primary>/.tick/merge-cleanup/<owner>-<repo>/pr-<N>.json` (`conflict_files`); absent record means none
 known, listed under **Unknowns**.
 
