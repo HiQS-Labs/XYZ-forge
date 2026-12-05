@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -203,5 +203,23 @@ Candidate: 03d8290bdf4735cb4122624409fbcdc0ca9b7536
 Outstanding finding: Round 3 Should, pre-execution destination for step 5 metadata. Disposition: Implemented. The step 5 paragraph now explicitly records identities, frozen inputs, groups/order, checkpoints, rollback and finding dispositions in the relay and existing pre-execution review/run summary before execute. It transfers them to the correct caller-owned strategy section when available, retains summary/chat on missing/failed issue publication, preserves existing continuation ownership and forbids unrelated batch/schema writes. Evidence: skills/2-daily/merge-cleanup/SKILL.md step 5 and TESTS-RESULTS/2026-12-05+GH-1843/instruction-walkthrough.txt final line, with updated provenance. All earlier findings were source-backed closed in Round 3; none remain outstanding.
 
 Restricted fourth review only: verify this finding's fix and directly caused regressions, inspecting surrounding instructions as necessary. Do not start another general sweep or reopen settled dispositions without materially new evidence. Declare swept file: no with this restricted reason. A serious newly noticed defect still blocks approval. No fifth review or new repair/review cycle. If unresolved or dispatch fails, STATUS Escalated and stop. Normal containment, verdict/Basis/citations and exact-revision requirements remain. Source candidate frozen; this packet and reviewer receipt are the only expected additional files. No code/suite/fixture execution in the relay worktree. Parent's final exact-revision qualification follows approval.
+
+### Reviewer · Round 4
+
+swept file: no
+
+The host's consumed allowance limits this review to the round-three recording finding and regressions directly caused by its fix.
+
+VERDICT: PASS
+
+Basis: Candidate `03d8290bdf4735cb4122624409fbcdc0ca9b7536` closes the remaining finding. A fresh three-PR selection can finish and record its independent review before execution, then transfer the completed record when the correct issue exists. The fallback and existing continuation have valid destinations. No directly caused regression surfaced in the restricted review.
+
+- [Pass] Step 5 now records both model identities, frozen PR/head/base/candidate SHAs, groups/order, CI checkpoints, rollback boundaries and finding dispositions in the relay and existing pre-execution review/run summary. It transfers them only to the correct caller-owned strategy section once available, retains summary/chat when publication fails or no issue exists, and keeps an existing continuation with its own record (`skills/2-daily/merge-cleanup/SKILL.md:377–388,650–659`). This fits the actual driver timing: preview returns no batch, execute creates one for eligible selections and proceeds into landing, and the issue body starts with a caller-owned strategy placeholder (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3631–3641,3750–3756,3785–3797`, `skills/2-daily/merge-cleanup/scripts/batch_record.py:34–36,452–460`). The fresh-three walkthrough covers creation, missing or failed publication, and continuation (`TESTS-RESULTS/2026-12-05+GH-1843/instruction-walkthrough.txt:10`).
+- [Pass] Recipe 9 still reaches steps 2 and 5 before direct execution. The ordinary pair still has its caller assessment, and step 5 retains independence, the cumulative three-round budget, and affected-review invalidation (`skills/2-daily/merge-cleanup/SKILL.md:352–369,377–401,818–822`, `TESTS-RESULTS/2026-12-05+GH-1843/instruction-walkthrough.txt:4,9–10`). Read-only Python object checks used `zlib.decompress` on the frozen commit and tree objects, then compared seeded blob SHA-1s. Exit 0 printed `03d8290bdf4735cb4122624409fbcdc0ca9b7536 3 seeded files match`. Comparing its tree with parent `002f4838879d6bff182f9ed7edcb66ba0273db85` via the same read-only tree traversal exited 0 and listed only the skill, walkthrough and provenance. The main-checkout graph generation `2026-12-05T21:14:36Z` served as orientation. The cited source and evidence came from the seed.
+- [Pass] From the evidence directory, the following probe exited 0 with `19 nonempty artifacts hash-match; instruction-walkthrough.txt 1d18f09b5de4747c3f08c0249ed39abd32704abf242bf3e34d3e79bcfb40bacd` (`TESTS-RESULTS/2026-12-05+GH-1843/provenance.jsonl:19`).
+  `python3 -c 'import hashlib,json; from pathlib import Path; r=[json.loads(l) for l in Path("provenance.jsonl").read_text().splitlines()]; assert len(r)==19 and all(x["command"].strip() and (v:=Path(Path(x["artifact"]).name).read_bytes()) and hashlib.sha256(v).hexdigest()==x["sha256"] for x in r); x=r[-1]; assert x["exit_code"]==0 and x["artifact"].endswith("/instruction-walkthrough.txt"); print(len(r),"nonempty artifacts hash-match;",Path(x["artifact"]).name,x["sha256"])'`
+- [Unverified — needs clone run] Exact-revision qualification remains with the host in a separate disposable full clone (`PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:41`). This turn used source inspection and read-only evidence checks.
+
+Relay closed (Approved), no further reviewer turn needed. The host owns exact-revision qualification.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
