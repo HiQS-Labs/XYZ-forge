@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -166,5 +166,34 @@ Plan redesigned rather than patched; the round-1 mechanism (fingerprint + direct
 - [Should] gh615 baseline mismatch → **Implemented.** A4 records the base result first and reports any pre-existing failure as such, without fixing or hiding it here.
 
 Round-2 questions: (1) Is the capture set in plan item 1 complete for what a smoke run plausibly leaves in a clone? (2) Is extending the GH-1729 throwaway rule, with deletion by the script only after a checked capture, consistent with `WORKTREE-SAFETY.md` §3 and §7 (`:255-309`)? (3) Are A1–A3 falsifiable as written?
+
+### Reviewer · Round 2 (codex)
+swept file: yes
+
+**What this proposes**
+Create smoke cells that accumulate run output in scratch, collect their Git changes and untracked content in a receipt, and delete the cell from the smoke script's exit trap. The plan keeps cells when capture fails and routes them through the existing scratch audit.
+
+**How the existing system works, per this document**
+Step 7 records smoke clones in the manifest, and Step 9 preserves dirty or unpushed helpers. The synthetic-repro rule already puts generated fixture commits in a script-owned throwaway repo. Inference: the redesign borrows the fixture lifecycle and moves retirement ahead of Step 9.
+
+**What it's not**
+The proposed edit is scoped to the start-task skill. Manifest-listed helper retirement based on a match to published evidence remains open.
+
+**Source-backed assessment**
+
+- [Blocker] Retain the cell when the exact PR head lacks its evidence. **Observed input:** A2 passes with the three artifacts present in a local receipt and the cell gone (plan lines 50–52, 60). Step 7 runs before final QA and publication (`skills/1-hourly/start-task/SKILL.md:363–365,407–413`). Omit the untracked-file artifact from the eventual PR commit and A2 still passes, while [#1840's second Acceptance bullet](https://github.com/HiQS-Labs/XYZ-forge/issues/1840) requires preservation if a cell change is missing from the PR evidence. A3 only injects a local command failure. **Affected scope:** A locally captured cell with a missing, unrelated, altered or stale receipt at the live PR head. **Falsifier:** Leave one artifact out of an otherwise valid candidate head and observe that the cell is preserved with that reason. Publish the matching receipt and observe that the same fixture becomes eligible under the safety checks. Capture at Step 7 and bind retirement to matching evidence at the verified head in Step 9 if retaining that acceptance. If delivering only synthetic-fixture hygiene, record the unmet requirement and use `Refs #1840` (skill lines 414–426).
+
+- [Blocker] Treat ignored changes as evidence or preserve the cell. **Observed input:** Add a new `temp/gh1840-cell.log` holding unique run output to A2's fixture. `.gitignore:13` excludes `/temp/`. The log is neither tracked nor in the plan's `ls-files -o --exclude-standard` output (line 50), and its omission need not fail any command in lines 50–51. Line 80 delegates the decision to whether the smoke needs the file, while lines 14 and 38 promise complete capture. **Affected scope:** New or changed ignored files in an otherwise eligible cell. A branch or tag listing also does not preserve objects beyond the recorded `<base>..HEAD` range, so a ref whose work falls outside the verified capture must remain a refusal. **Falsifier:** Add the ignored log to A2 while withholding it from the receipt. The cell is kept with its path and reason. Account for ignored changes explicitly, and prefer keeping the cell when a file or ref falls outside the known fixture output.
+
+- [Blocker] Apply full-clone safety at teardown. **Observed input:** A cell created exactly as in plan line 49 can have another registered worktree outside the scratch directory. Neither the capture list nor the refusal conditions in lines 50–52 inspect it. `WORKTREE-SAFETY.md:137–153` uses native Git worktree removal in §3, and §7 at lines 274–296 requires a conventional standalone checkout, no dependent worktrees and a proven descendant path. Canonicalization alone cannot establish those facts. The current skill also requires the exact path of every created checkout at lines 120–128, while plan lines 48–53 imply that recording only the scratch parent suffices. **Affected scope:** Every full cell clone at the point of disposal, including a cell with failed worktree enumeration or a dependent checkout. **Falsifier:** A disposable cell with an owned dependent worktree is preserved and both paths remain usable. Reconcile the manifest wording, require the existing ownership, idle, dependency and strict descendant checks at disposal, and use recoverable Trash for full-clone retirement.
+
+- [Should] Make the A1 baseline's driver preconditions explicit. **Observed input:** Plan lines 57–59 specify a clone from the task clone, then expect `PRESERVE_DIRTY`. That clone starts with the local source as origin unless reset. `merge_cleanup.py:3060–3066` refuses a different origin before inspection at line 3084. The skill documents restoring canonical origin at lines 145–148 and treats driver refusals as binding at line 503. **Affected scope:** A1's claimed observed dirty disposition. **Falsifier:** Record an admitted baseline fixture with canonical origin, an eligible sibling location and no earlier refusal, and observe `PRESERVE_DIRTY` with the cell intact. Alternatively define the red control through the existing helper audit's clean-tree requirement with a fixture in its scope. A status that merely leaves the path intact does not identify the claimed reason.
+
+- [Pass] The previous fingerprint and direct override of the driver's refusal are withdrawn (plan lines 39–41, 48–53). A3 has a concrete local failure input and an observable outcome (line 61). A4 now explicitly compares the base and candidate and accounts for the known wording mismatch (line 62, `test/gh615-start-task-reinforce.sh:33,41`, skill line 328). The issue mapping now states the requested helper generalization was excluded (plan line 70). That addresses the prior scope-reporting finding, subject to the publication gap above.
+
+Citations to “plan” refer to `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md`. The graph indexed the maintained checkout, with the seeded plan missing there. Local source supplied the decisive line citations. The driver, smoke fixtures and suites were not run here. A4 execution remains [Unverified — needs clone run].
+
+VERDICT: FAIL  
+Basis: The redesign removes the round-1 fingerprint defect but can delete a cell before there is matching PR evidence, skips a known class of uncaptured files, and does not enforce the full-clone dependency check at disposal. A1 needs explicit admission and A2–A3 need to witness the publication boundary.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
