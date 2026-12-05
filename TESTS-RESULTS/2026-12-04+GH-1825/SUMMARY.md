@@ -61,3 +61,9 @@ tree, links and publisher paths.
 Not landed through `/express`: the driver hard-codes `Closes #N` in the commit message
 (`utils/py/express.py:1148`) and closes the issue (`:1212`), which the operator's Refs-only rule
 forbids. Published as a draft PR instead because the final head is not re-reviewed; see the PR for the head SHA.
+
+## Follow-up 2026-12-05: unpinned patch-id match is UNKNOWN (issue #1825 reopened)
+
+The one post-merge review round on #1831 (https://github.com/HiQS-Labs/XYZ-forge/pull/1831#issuecomment-7433287332) found a silent over-attribution: with no pinned pre-landing OID, a matching ordered patch-id suffix was accepted as a rebase even when integration already held an equivalent of the PR's first patch. `skills/2-daily/review-merged-xyz/SKILL.md:133-138` now requires the pin as well: a match with no pin, or a pin that disagrees or is unconfirmed, is UNKNOWN (qualified GO). Operator approved the fix and one extra gate round on 2026-12-05; no further review round was run (operator instruction).
+
+Existing suites re-run un-sandboxed at the edited wording, all exit 0: gh778 44/44, gh798 21/21, path-integrity 3/3, gh620 28/28, gh589 39/39. The older fixture script `falsifier-old-vs-new.py` still models the round-4 wording (it expects REBASE when no pin is present, lines 268-274); that expectation is superseded by this follow-up and is kept as history.
