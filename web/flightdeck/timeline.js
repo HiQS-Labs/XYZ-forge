@@ -401,12 +401,13 @@ function renderSources() {
   const fresh = snap ? snapshotFresh(snap) && state.failures === 0 : false;
   const metaRow = $('metaRow');
   const summary = $('summary');
+  const storyStatus = $('storyStatus');
   metaRow.replaceChildren();
 
   if (!snap) {
     const pill = el('span', 'source-pill');
     pill.append(el('i', 'source-dot failed'), document.createTextNode('Snapshot unavailable'));
-    metaRow.append(pill, summary);
+    metaRow.append(pill, summary, storyStatus);
     return;
   }
 
@@ -466,7 +467,7 @@ function renderSources() {
     ? 'Snapshot or source hit a bounded cap (max 5,000 messages / 30 lanes per repo). Missing history is not empty history.'
     : 'Snapshot coverage reported by active connectors.';
   covPill.append(el('i', `source-dot ${snap.truncated || snap.coverage !== 'complete' ? 'partial' : 'ok'}`), document.createTextNode(coverageText));
-  metaRow.append(covPill, summary);
+  metaRow.append(covPill, summary, storyStatus);
 }
 
 function renderSnapshotHeader() {
