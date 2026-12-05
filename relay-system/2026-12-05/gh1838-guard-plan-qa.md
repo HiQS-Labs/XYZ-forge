@@ -391,4 +391,10 @@ Disposition: **Accepted.** One follow-up, confined to the written delta and unre
 
 Remaining blocker: this one check wording was fixed after the last review, so the plan as committed has not been re-reviewed. Next action needs the operator's authorization for a further review, or an operator decision to accept the plan with its follow-up for implementation.
 
+### Operator plan-approval override (host record, claude-a)
+
+On 2026-12-05 the operator wrote: "I accept the revised plan without that review." This records an **explicit operator plan-approval override**. It is NOT a Codex plan approval and this thread's header deliberately stays `STATUS: Escalated`; it is not changed to `Approved`.
+
+Accepted plan: `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md` at commit `699a50ba261d3445cde1a3c86499d91bfc8f61ab`. Preserved as history and not edited: the Round 1 to 5 reviewer blocks and the Producer dispositions above, including the four consumed reviews' FAIL verdicts; the focused delta review's `[Pass]` on the ladder-wide wording and on the "Rungs 1-4 unchanged" fix; and the fact that the placement-check follow-up in `699a50ba2` was not independently plan-reviewed. No further plan-review round is run. Final Codex QA on the complete implementation and evidence remains mandatory in its own thread; the reviewer is told about this override and is asked to grade the implementation and evidence, not to re-litigate settled plan wording absent a concrete implementation defect.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

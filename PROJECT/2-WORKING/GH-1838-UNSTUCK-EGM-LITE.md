@@ -20,7 +20,11 @@ goal: "/unstuck names the workflow that owns the next action before the mileston
 
 | What was just completed | What's next |
 |---|---|
-| Part A (Rung 2 owner check) is in PR #1839 with Codex plan and final approval. Part B (guard plus two consumer surfaces) is planned here; the plan now uses one ladder-wide owner check instead of per-rung edits (operator-authorized revision after the four-review budget). | One operator-authorized focused delta review of that written change only; if Approved, edits, evidence, fresh final review, qualify and update PR #1839. |
+| Part A (Rung 2 owner check) is in PR #1839 with Codex plan and final approval. Part B (guard plus two consumer surfaces) is planned here; the plan now uses one ladder-wide owner check instead of per-rung edits (operator-authorized revision after the four-review budget). | Operator plan-approval override recorded below; implement the accepted scope, evidence, fresh final Codex review, qualify and update PR #1839. |
+
+## Plan approval record
+
+This plan is NOT Codex-approved. Its status is an explicit **operator plan-approval override**, not `STATUS: Approved`. On 2026-12-05 the operator said: "I accept the revised plan without that review." The accepted plan is this file at commit `699a50ba261d3445cde1a3c86499d91bfc8f61ab`. History, kept and not rewritten: Part A plan QA was Approved by Codex (thread `gh1838-plan-qa.md`). For Part B, Codex plan review in `gh1838-guard-plan-qa.md` returned FAIL in rounds 1 to 3 and in the restricted fourth review (allowance consumed); the operator then authorized the ladder-wide revision and one focused delta review, whose round 5 passed the ladder-wide wording and the "Rungs 1-4 unchanged" fix and failed only on the placement check. That check was fixed in `699a50ba2`, which no reviewer saw. Final Codex QA on the implementation stays mandatory and is not waived.
 
 ## Rating (existing `rated` vocabulary)
 
