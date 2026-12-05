@@ -188,3 +188,7 @@ Not exercised: the named `--batch` CLI (needs #1791), a real `merge_cleanup.py` 
 - Cost of a five-lane review per landing: bounded by Phase 1 ranking; unreviewed scope goes under Unknowns.
 - Collision with the #1780 PR on `merge-cleanup/SKILL.md`: minimal spans; lands after #1780 (stated in the PR body).
 - Rollback: revert the PR (pointers, index row, `batch_record.py` template string, folder).
+
+## Merge evidence
+
+- PR #1792 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

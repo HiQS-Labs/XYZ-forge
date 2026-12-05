@@ -53,3 +53,7 @@ Reversibility: Easy (revert the commit). Stricter behaviour: a wrapper that call
 ## Merge evidence
 
 - PR #1791 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1792 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
