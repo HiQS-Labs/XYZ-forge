@@ -292,6 +292,18 @@ body:not(.repo-focus) .repo-label:hover .repo-focus-hint,
 body:not(.repo-focus) .repo-label:focus-visible .repo-focus-hint { opacity: 1; }
 body.repo-focus .repo-focus-hint { display: none; }
 .track { display: flex; align-items: flex-start; gap: var(--space-3); width: max-content; padding: var(--space-3); }
+.track.has-stories { display: grid; grid-auto-columns: 280px; grid-auto-flow: column; }
+.track.has-stories > .prompt-stack { grid-row: 2; min-width: 0; }
+.story-block {
+  grid-row: 1; min-width: 0; align-self: stretch; overflow-wrap: anywhere;
+  padding: var(--space-3); border: 1px solid var(--color-accent); border-radius: 12px;
+  background: var(--panel-bg);
+}
+.story-block small, .story-block strong { display: block; }
+.story-block small { color: var(--quiet); margin-bottom: 4px; }
+.story-block p { margin: 4px 0 0; font-size: var(--text-sm); }
+.repo-star { margin-top: var(--space-2); }
+.repo-star[aria-pressed="true"] { color: var(--color-accent); }
 .prompt-stack { flex: 0 0 280px; display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; }
 .prompt-card {
   position: relative; flex: 0 0 auto; width: 280px; min-height: 276px; display: flex; flex-direction: column;

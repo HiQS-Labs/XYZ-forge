@@ -25,6 +25,7 @@ Optional environment variables:
 | `FLIGHTDECK_REBALANCE_DB` | Rebalance SQLite path |
 | `FLIGHTDECK_CLIO_JSONL` | CLIO-compatible prompt JSONL path |
 | `FLIGHTDECK_GIT_PULSE_DIR` | Git Pulse sync root |
+| `FLIGHTDECK_PULSE_DEVICE` | This Mac’s Git Pulse device ID. Enables timeline favorites and stories with an enrolled fleet checkout. |
 | `FLIGHTDECK_TOPOLOGY_JSON` | Existing scanner's versioned topology snapshot |
 | `FLIGHTDECK_CONTINUITY_JSON` | Existing producer's versioned milestone/handoff snapshot |
 | `FLIGHTDECK_T3_DB` | Read-only T3 Code `statev2.sqlite` path; default `~/.t3/userdata/statev2.sqlite` |
@@ -51,6 +52,27 @@ The production app supports overview (A), repository focus (B), issue focus (C),
 spotlight dimming, Escape one-level navigation, swipe/drag, a copyable handoff,
 6 PM wrap-up countdown, and system/dark/light appearance. Reference mockups under
 `docs/mockups/flight-dashboard/` remain unchanged.
+
+## Timeline favorites and stories
+
+Use the private Git Pulse checkout already configured for this Mac, with fleet
+mode enabled. Set `FLIGHTDECK_PULSE_DEVICE` to the device ID in the local
+`~/.config/git-pulse/config.sh`. For example:
+
+```bash
+FLIGHTDECK_PULSE_DEVICE=noels-mac-mini python3 -m src.flightdeck.server
+```
+
+Star a repository in the timeline to see its story blocks. Blocks split at a
+45-minute idle gap or a three-hour span. **Summarize with Haiku** sends bounded
+prompt and reported-outcome excerpts for that block using the signed-in Claude
+Code CLI at high effort. The original prompt cards remain available for evidence.
+
+Flightdeck writes the favorite choices and generated summaries under
+`devices/<device-id>/flightdeck/`. The scheduled fleet collector publishes
+these projections using its existing writer lock. Macs merge favorite changes by
+timestamp and reuse cached summaries when the local prompt evidence matches.
+Raw prompt excerpts stay out of the Git Pulse projection.
 
 ## Manual experimental harness
 

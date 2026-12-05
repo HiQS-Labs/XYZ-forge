@@ -5,6 +5,7 @@ import json
 import logging
 import mimetypes
 import os
+import subprocess
 import sys
 import time
 from http import HTTPStatus
@@ -14,6 +15,7 @@ from urllib.parse import urlsplit
 
 from .aggregate import FlightdeckAggregator
 from .contract import ConnectorConfig
+from .stories import StoryStore, story_blocks
 
 LOG = logging.getLogger("flightdeck")
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,15 +38,20 @@ class FlightdeckHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         started = time.monotonic()
-        host = self.headers.get("Host", "").split(":", 1)[0]
-        if host not in {"127.0.0.1", "localhost", "[::1]"}:
+        host = self.headers.get("Host", "")
+        loopback_names = {"127.0.0.1", "localhost", "[::1]"}
+        if host not in loopback_names | {f"{name}:{self.server.server_port}" for name in loopback_names}:
             self._send_json({"error": "loopback host required"}, HTTPStatus.FORBIDDEN)
             return
         path = urlsplit(self.path).path
-        if path == "/flightdeck.json":
+        if path in {"/flightdeck.json", "/flightdeck/timeline.json"}:
             try:
                 body = self.server.aggregator.snapshot()  # type: ignore[attr-defined]
-                self._send_json(body)
+                if path == "/flightdeck/timeline.json":
+                    stories = self.server.stories.view(body["repos"])  # type: ignore[attr-defined]
+                    self._send_json({"snapshot": body, "stories": stories})
+                else:
+                    self._send_json(body)
                 LOG.info("snapshot id=%s repos=%s duration_ms=%d", body["snapshot_id"], len(body["repos"]), (time.monotonic() - started) * 1000)
             except Exception as exc:  # boundary: return a bounded failure, keep server alive
                 LOG.exception("snapshot failed")
@@ -64,6 +71,55 @@ class FlightdeckHandler(BaseHTTPRequestHandler):
         self._headers(HTTPStatus.OK, mimetypes.guess_type(candidate.name)[0] or "application/octet-stream", len(body))
         self.wfile.write(body)
 
+    def do_POST(self) -> None:  # noqa: N802
+        host = self.headers.get("Host", "")
+        if host not in {f"{name}:{self.server.server_port}" for name in ("localhost", "127.0.0.1", "[::1]")} or (
+            self.headers.get("Origin") != f"http://{host}"
+        ):
+            self._send_json({"error": "same-origin loopback request required"}, HTTPStatus.FORBIDDEN)
+            return
+        if self.path not in {"/flightdeck/favorite", "/flightdeck/story"}:
+            self._send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+            return
+        stories = self.server.stories  # type: ignore[attr-defined]
+        if stories.devices is None:
+            self._send_json({"error": "Git Pulse device is unconfigured"}, HTTPStatus.SERVICE_UNAVAILABLE)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if self.headers.get_content_type() != "application/json" or not 0 < size <= 2048:
+                raise ValueError
+            value = json.loads(self.rfile.read(size))
+            if not isinstance(value, dict) or not isinstance(value.get("repo_id"), str):
+                raise ValueError
+            if self.path.endswith("/favorite") and type(value.get("starred")) is not bool:
+                raise ValueError
+        except (ValueError, UnicodeError):
+            self._send_json({"error": "invalid request"}, HTTPStatus.BAD_REQUEST)
+            return
+
+        try:
+            snapshot = self.server.aggregator.snapshot()  # type: ignore[attr-defined]
+            repo = next((repo for repo in snapshot["repos"] if repo["id"] == value["repo_id"]), None)
+            if repo is None:
+                self._send_json({"error": "repository no longer in snapshot"}, HTTPStatus.NOT_FOUND)
+            elif self.path.endswith("/favorite"):
+                stories.set_favorite(repo["id"], value["starred"])
+                self._send_json(stories.view(snapshot["repos"]))
+            elif repo["id"] not in stories.favorites():
+                self._send_json({"error": "star the repository first"}, HTTPStatus.FORBIDDEN)
+            elif not stories.can_generate:
+                self._send_json({"error": "Haiku needs Claude Code"}, HTTPStatus.SERVICE_UNAVAILABLE)
+            else:
+                for metadata, evidence in story_blocks(repo):
+                    if metadata["key"] == value.get("key"):
+                        self._send_json(stories.generate(metadata, evidence))
+                        return
+                self._send_json({"error": "activity changed, refresh before generating"}, HTTPStatus.CONFLICT)
+        except (OSError, RuntimeError, KeyError, ValueError, subprocess.SubprocessError) as exc:
+            LOG.warning("Flightdeck update failed (%s)", type(exc).__name__)
+            self._send_json({"error": "Flightdeck update failed. Retry after refreshing."}, HTTPStatus.SERVICE_UNAVAILABLE)
+
     def _send_json(self, value: object, status: int = HTTPStatus.OK) -> None:
         body = json.dumps(value, separators=(",", ":")).encode()
         self._headers(status, "application/json; charset=utf-8", len(body))
@@ -79,6 +135,7 @@ class FlightdeckServer(ThreadingHTTPServer):
     def __init__(self, address: tuple[str, int], config: ConnectorConfig):
         super().__init__(address, FlightdeckHandler)
         self.aggregator = FlightdeckAggregator(config)
+        self.stories = StoryStore(config.git_pulse_dir, os.environ.get("FLIGHTDECK_PULSE_DEVICE", ""))
 
 
 def main(argv: list[str] | None = None) -> int:

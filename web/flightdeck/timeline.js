@@ -26,6 +26,8 @@ function writeStored(key, value) {
 
 const state = {
   snapshot: null,
+  stories: null,
+  storyUpdate: false,
   failures: 0,
   loading: false,
   sourcesOpen: false,
@@ -782,6 +784,33 @@ function updateRepoButton() {
   $('repoButton').setAttribute('aria-expanded', String(!$('repoMenu').hidden));
 }
 
+async function updateStory(action, payload) {
+  if (state.storyUpdate) return;
+  state.storyUpdate = true;
+  const status = $('storyStatus');
+  status.textContent = action === 'story' ? 'Generating with Haiku…' : 'Saving favorite…';
+  try {
+    const response = await fetch(`/flightdeck/${action}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    if (action === 'favorite') {
+      state.stories = result;
+    } else {
+      state.stories.blocks = state.stories.blocks.map(block => block.key === result.key ? result : block);
+    }
+    status.textContent = action === 'story' ? 'Story saved for Git Pulse Sync.' : 'Favorite saved for Git Pulse Sync.';
+    renderTimeline();
+  } catch (error) {
+    status.textContent = error.message || 'Flightdeck update failed.';
+  } finally {
+    state.storyUpdate = false;
+  }
+}
+
 function renderTimeline() {
   const content = $('timelineContent');
   content.replaceChildren();
@@ -856,7 +885,7 @@ function renderTimeline() {
     });
 
     label.addEventListener('click', event => {
-      if (event.target.closest('.repo-focus-close')) return;
+      if (event.target.closest('button')) return;
       if (state.focusedRepo !== repoId) setFocusedRepo(repoId);
     });
     label.addEventListener('keydown', event => {
@@ -880,6 +909,17 @@ function renderTimeline() {
       el('span', 'repo-focus-hint', 'Click to focus'),
     );
 
+    if (state.stories?.enabled) {
+      const starred = state.stories.favorites.includes(repoId);
+      const star = el('button', 'icon-button repo-star', starred ? '★' : '☆');
+      star.type = 'button';
+      star.title = `Favorite ${repoName}`;
+      star.setAttribute('aria-label', star.title);
+      star.setAttribute('aria-pressed', String(starred));
+      star.addEventListener('click', () => void updateStory('favorite', {repo_id: repoId, starred: !starred}));
+      label.append(star);
+    }
+
     const scrollerWrap = el('div', 'row-scroll-wrap');
     const scroller = el('div', 'row-scroll');
     scroller.dataset.repo = repoId;
@@ -889,6 +929,30 @@ function renderTimeline() {
     const track = el('div', 'track');
     for (const item of items) {
       track.append(createPromptStack(item, childrenByParent.get(item.id) || []));
+    }
+    const columns = new Map(items.map((item, index) => [item.id, index + 1]));
+    for (const block of state.stories?.blocks || []) {
+      if (block.repo_id !== repoId) continue;
+      const visible = block.prompt_ids.map(id => columns.get(id)).filter(Boolean);
+      if (!visible.length) continue;
+      track.classList.add('has-stories');
+      const story = el('article', 'story-block');
+      story.style.gridColumn = `${Math.min(...visible)} / ${Math.max(...visible) + 1}`;
+      const time = `${shortTime(block.start)}–${shortTime(block.end)} · ${block.prompt_ids.length} prompts`;
+      if (block.summary) {
+        story.append(el('small', '', `AI story · ${block.model} · ${time}`),
+          el('strong', '', block.title), el('p', '', block.summary));
+      } else {
+        const generate = el('button', 'icon-button', 'Summarize with Haiku');
+        generate.type = 'button';
+        generate.disabled = !state.stories.can_generate;
+        generate.title = generate.disabled
+          ? 'Claude Code is required'
+          : 'Send prompt and outcome excerpts for this block to Haiku';
+        generate.addEventListener('click', () => void updateStory('story', {repo_id: repoId, key: block.key}));
+        story.append(el('small', '', time), generate);
+      }
+      track.append(story);
     }
     scroller.append(track);
     scrollerWrap.append(scroller);
@@ -1079,9 +1143,11 @@ async function loadSnapshot() {
     refreshBtn.textContent = '↻ Refreshing…';
   }
   try {
-    const response = await fetch('/flightdeck.json', {cache: 'no-store'});
+    const response = await fetch('/flightdeck/timeline.json', {cache: 'no-store'});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    state.snapshot = await response.json();
+    const data = await response.json();
+    state.snapshot = data.snapshot;
+    if (!state.storyUpdate) state.stories = data.stories;
     state.failures = 0;
   } catch {
     state.failures += 1;
