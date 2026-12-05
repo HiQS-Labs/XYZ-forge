@@ -89,10 +89,12 @@
       in-flight state, not a prompt to ask the operator what next.</li>
       <li><strong>Tripwire to <code>/unstuck</code>.</strong> If a batch loop stops reducing queue
       depth, or tools keep exiting non-zero without a state change, it invokes <code>/unstuck</code>
-      as a blocking interrupt instead of narrating.</li>
+      as a blocking interrupt instead of narrating, unless a verified wait covers it (see the wait
+      check under <a href="#unstuck">Unstuck</a>).</li>
       <li><strong>Orchestrator re-entry.</strong> Called from <code>merge-cleanup</code>,
       <code>jog</code>, a marathon, or <code>/10days</code>, a repair is a checkpoint: it records the
-      outcome and re-invokes the parent with <code>--resume</code>.</li>
+      outcome and re-enters the parent by the mechanism that matches the item's actual state, never a
+      universal resume.</li>
       <li><strong>Fast-track.</strong> Trivial, easy-to-reverse work skips the consult rung with a
       one-line note. Destructive, published, costly, or one-way-door actions never fast-track.</li>
     </ul>
@@ -119,13 +121,18 @@
       <li>Reviewed-plan re-litigation: about to reopen a settled decision in a reviewed plan without new
       contradictory evidence or a changed user requirement.</li>
     </ul>
+    <p>The first three are inactivity signals, so a verified wait is not a stall while it applies: a
+    supported continuation for the exact awaited result, with its owner, watch or job identity, next
+    action and unexpired deadline in the existing handoff, a pending operator decision, or a documented
+    hold. False completion, a required failed check, and a lost, expired or mismatched wait still
+    fire.</p>
     <p>The governing question is <em>what is the smallest action that changes the original goal's
     observable state?</em></p>
 <pre><code>1. Freeze the cogs       ──► stop adding helpers, reviews, plans; record goal / milestone / last real movement
 2. Re-anchor the goal    ──► one sentence naming the nearest observable milestone ("failing test passes", "PR exists")
 3. Test the blocker      ──► "if this were fixed now, could the milestone proceed?" → goal blocker / safety / external / polish / cog
 4. Choose one move       ──► execute the accepted plan, fix one narrow blocker, use an existing seam, or ask one crisp question
-5. Act, verify, re-drive ──► one action, check the milestone itself, re-launch the primary engine (e.g. --resume), emit the receipt</code></pre>
+5. Act, verify, return   ──► one action, check the milestone itself, return control through the owning workflow's own recovery path, emit the receipt</code></pre>
     <ul>
       <li><strong>No bandages.</strong> Never disable tests, silence lint or type errors, weaken
       contracts, or patch a call site when the invariant is broken. Structural fixes hand off to
@@ -133,9 +140,13 @@
       <li><strong>Recurrence tripwire.</strong> The second time the same <em>class</em> of blocker
       appears, a narrow fix is no longer the smallest move — escalate to <code>/workhorse</code>, or
       take the bridge once and label it a bridge.</li>
-      <li><strong>Re-drive the engine.</strong> For <code>merge-cleanup</code>, <code>jog</code>, or a
-      marathon, a micro-fix is only the first beat; the interrupt does not exit until the orchestrator
-      is running again.</li>
+      <li><strong>Return through the owner.</strong> For <code>merge-cleanup</code>, <code>jog</code>,
+      Kickstart or a marathon, a micro-fix is only the first beat, and the owner's check comes before it
+      when it writes or dispatches: a terminal handback ends read-only; live, paused or unknown writers
+      hold; once prior writers are proven stopped, a saved result is adopted before any rebuild;
+      re-entry uses the owner's supported verb for the item's actual state, on the same record and
+      budgets. The interrupt ends when the owner's loop is moving again, or its hold, terminal state
+      or blocker is reported.</li>
       <li><strong>Removes self-created process debt only.</strong> It never grants permission to push,
       publish, delete, spend, or bypass a gate.</li>
     </ul>
