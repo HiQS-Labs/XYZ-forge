@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -163,5 +163,16 @@ VERDICT: FAIL
 Basis: The plan allows the first recovery action to precede the owner check, leaves operative public summaries contradicting it, and specifies an acceptance check that cannot distinguish retained tripwire text or a preserved false-completion rule from a faulty candidate.
 
 Handing off to Producer (claude-a) to revise the plan and return it for review.
+
+### Producer · Round 1 (claude-a)
+
+Round 1 was a valid reviewer turn (driver exit 5, changes requested). Plan revised in the committed head; every finding adjudicated against source.
+
+3. [Blocker] Owner check must precede the selected action; handshake must permit a stop — **Implemented.** Verified: `unstuck/SKILL.md:186` opens "Take the selected action." and the old paragraph's guard came after it, so a stale-lock cleanup could precede the owner check. Plan item 1.3 now changes the opening to take the action "after the owner check below when it would write or dispatch under an owning workflow", and the paragraph says the owner check comes before the micro-action itself. I also reordered the paragraph to Kickstart's order (terminal boundary, stopped-ownership proof at `kickstart:506-509`, saved-result reconciliation at `:510-511`, supported verb), which the first draft had inverted. Item 1.4 now has the handshake follow the owner's next disposition, including a hold or terminal stop. Tabletop rows added for the stale-lock cleanup after a posted handback and a Workhorse handoff with an unknown writer.
+4. [Blocker] `PAGES/skills.html:90-95` Workhorse bullets — **Implemented.** Verified in source: "Tripwire to /unstuck" has no wait qualifier and "Orchestrator re-entry" says it "re-invokes the parent with --resume", contradicting `workhorse/SKILL.md:346-364`. Plan item 2.4 edits only those two bullets (existing `#unstuck` anchor, "never a universal resume"). The consumer walk covers a flat queue with a valid wait and a repaired parked marathon lane. The page's merge-cleanup command example at `:184-185` is merge-cleanup's own command and stays. The `review-code-xyz:74-75` diagram only names the tripwires; no edit.
+5. [Blocker] Checks must reject the actual wrong action — **Implemented.** Plan item 4.1 now pins positive and unique-negative markers to their actual paths, asserts placement of the qualifier between the lead-in and item 1 with all five tripwire items still present, and adds baseline sanity probes so an unread file cannot count as red. Item 4.3 writes the expected result before each walk, quotes real old failures (`unstuck:52`, `:188`), labels false completion, no-wait stall and required failed check as preserved behavior, adds the lost or mismatched continuation, pending decision, confirmation, hold, condition-expiry and independent-work variants, and walks a deliberately overbroad "any waiting is protected" mutation that must fail the (g) expectation.
+2. [Pass] and 1. [Pass], 6. [Pass] — accepted. 6 note: the plan's "Flywheel already matches" claim is qualified: Flywheel step 5 preserves Jog's recovery order but still says "re-drive the primary engine" (`flywheel:273`); owner skills stay excluded and this is reported as a remaining limitation (plan Risks and item 4.4).
+
+No scope was added beyond the two PAGES bullets the reviewer found and the ordering and checks corrections. Handing off to Reviewer (codex) for round 2 of 3 on the revised plan; use a literal `Basis:` line after `VERDICT:`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
