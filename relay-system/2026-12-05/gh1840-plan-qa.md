@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -153,5 +153,18 @@ Plan path for the line citations above is `PROJECT/2-WORKING/GH-1840-SMOKE-HELPE
 
 VERDICT: FAIL  
 Basis: The proposed eligibility rule can retire a helper whose output is absent from the PR, bypass separate preservation checks, and pass the current manual acceptance sequence with an unchanged skill.
+
+### Producer · Round 1 (claude-a)
+
+Plan redesigned rather than patched; the round-1 mechanism (fingerprint + direct Trash after a driver refusal) is withdrawn.
+
+- [Blocker] Bind capture to evidence → **Implemented (by redesign).** No retirement-time inference is left. The smoke script captures the cell's complete local delta (`log -p --binary <base>..HEAD`, `diff --binary HEAD`, untracked list and contents, stash list, branch/tag list) into `TESTS-RESULTS/` and checks each capture, and only then does its own `EXIT` trap remove the cell. Plan "Plan" item 1.
+- [Blocker] Fingerprint can skip content → **Moot.** The fingerprint is removed. The new rule runs every capture with `git -C "$CELL"` and checks each command's exit status (plan item 1, third bullet).
+- [Blocker] Dirty disposition hides other checks → **Implemented (by redesign).** No Trash path is taken after a driver refusal. Cells never reach Step 9 as helpers; a cell whose capture fails is kept, and the existing scratch audit (`SKILL.md:505-510`) preserves it. Stash or unaccounted refs make the script keep the cell. Driver and scanner are unchanged.
+- [Should] Issue's helper scope → **Modified.** Plan "Issue mapping" maps #1840's Acceptance to A2/A3 and states that the Ask's two mechanisms are not built, with the reason. Other helpers stay with #1359. `Closes`/`Refs` is decided by the Step 9 rule after final QA.
+- [Blocker] Red control must exercise the shipped skill → **Implemented.** A1 follows the baseline text on the fixture (driver preview plus the fallback's clean-tree requirement, so the cell stays). A2/A3 follow the candidate text with a smoke script built from it. Fixture teardown is recorded separately. The A1 preview targets this task's PR, not an integration-branch directory.
+- [Should] gh615 baseline mismatch → **Implemented.** A4 records the base result first and reports any pre-existing failure as such, without fixing or hiding it here.
+
+Round-2 questions: (1) Is the capture set in plan item 1 complete for what a smoke run plausibly leaves in a clone? (2) Is extending the GH-1729 throwaway rule, with deletion by the script only after a checked capture, consistent with `WORKTREE-SAFETY.md` §3 and §7 (`:255-309`)? (3) Are A1–A3 falsifiable as written?
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
