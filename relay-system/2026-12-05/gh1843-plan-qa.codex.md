@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -95,5 +95,28 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**EGM — What this proposes.** Edit merge-cleanup's existing grouping and independent review guidance to surface combined behavior before landing. Apply the guidance to every open Forge PR, including drafts at a pinned snapshot, and retain source-backed dispositions plus positive and negative manual controls.
+
+**EGM — How the existing system works per document.** The plan describes a caller grouping screen, an independent review for groups of three or more, explicit PR selection via `--prs`, and deterministic landing controls. I infer that the caller performs the two-PR compatibility review because the independent review threshold remains at three. The document describes the existing forecast as a text-level simulation.
+
+**EGM — What it is not.** The plan bounds implementation to caller guidance and retained spike evidence, with no new analyzer, gate, test suite, or runtime source change. The assessment is advisory and carries no authority to alter or land the sampled PRs.
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The documentation-only approach fits the existing caller workflow and the all-open-PR spike. The verification plan needs to exercise the separate issue requirement for a correct final tree reached through an unsafe intermediate state.
+
+- [Should] Specify a manual control with a safe final state and an unsafe intermediate state. **Observed input:** `PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:39` specifies the clean-text/incompatible producer-consumer control and the compatible unrelated control. Line 45 also requires detection of an unsafe intermediate state. [Issue #1843, §4](https://github.com/HiQS-Labs/XYZ-forge/issues/1843) explicitly requires a **correct final tree** with an unsafe intermediate landing. The issue's key rename plus new old-key consumer (§3.7) leaves the combined tree broken, so passing that control cannot establish sequence-sensitive detection when the combined tree works. **Affected scope:** The manual evidence in steps 4–5 for sequentially landing coupled changes. **Falsifier:** A retained case shows base producer and existing consumer both using `old_key`, PR A renaming the producer to `new_key`, and PR B updating the existing consumer to `new_key`. With A first, the intermediate state fails the contract and A+B satisfies it. The expected disposition is to keep the unsafe sequence out of the proposed `--prs` selection unless an already authorized supported path avoids that state. Spell out this case or an equivalent one in step 4 and capture the disposition in the same manual evidence.
+- [Pass] Source and authority fit. `skills/2-daily/merge-cleanup/SKILL.md:339` already owns grouping by dependency and interaction, and lines 347–368 own candidate freeze, the three-or-more-PR independent review, and invalidation. `skills/2-daily/merge-cleanup/scripts/toposort_prs.py:95`, :111 and :129 distinguish declared and stacked hard dependencies from soft collision preferences. `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:928` and :959–974 show the advisory text-simulation boundary. The plan's :37 and :47–50 preserve the existing review threshold, runtime controls and operator authority while narrowing the actual allowlist and refreshing pins. Source lines :904–916 establish that deterministic deferral only propagates hard dependencies, supporting the plan's explicit caller exclusion of evidenced semantic dependents.
+- [Pass] The spike has a separate read-only GitHub census covering drafts and all paginated open PRs, with head/base pins, actual diffs, per-PR dispositions and a closeout drift check (`PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:20`, :26, :38, :49). This distinction is necessary because `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:813`–826 rejects draft landing pins, and :830–857 may write a local pin file during a dry run. The initial count of 11 remains an estimate until collection. The originating plan requires writing back findings before final QA (:56–58), consistent with `PROJECT/PDDA.md:219`.
+- [Pass] Rating rationale is proportionate for guidance plus real-PR review, with no invented recurrence trend (`PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:30`–32). Probe command: open `releases.db` via Python `sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1', uri=True)` and execute `select gh_number, section, doc_path, rating_pri, rating_sev, rating_appeal, rating_effort from roadmap_items where gh_number = '1843'` in the seeded checkout and task owner clone. Exit 0. Both returned `[(1843, 'Queue / parked intake', 'PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md', 70, 55, 50, 65)]`.
+
+No other pre-existing defect found in the seeded plan. Source review used graph discovery and best-effort coverage from the nearest Forge index (generation 2026-12-05T21:14:36Z), then direct reads from the relay checkout, including the plan absent from that index. The graph caller trace was unavailable under the approval policy, so the call sites were checked directly. No phase gate specified or run. The live spike and implementation evidence are pending.
+
+Handing off to the Producer to pin the unsafe-intermediate-state control in the plan, record the disposition, and return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
