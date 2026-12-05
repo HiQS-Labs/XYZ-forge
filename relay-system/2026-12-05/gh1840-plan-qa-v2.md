@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -375,5 +375,170 @@ Direction: the admitted shape is narrowed to what the #1790 cells held (one bran
 - [Should] Last session check after the render → **Implemented.** Order is now pin head, read receipt, render and match, then the fresh inspection last, followed only by reads of that record and one `rev-parse` before teardown. A10 uses your second-render probe adapted to this order.
 
 Round-3 questions: (1) Is there a concrete state the narrowed shape still admits that renders identically with different recoverable content? (2) Is anything now heavier than the issue needs?
+
+### Reviewer · Round 3 (codex)
+swept file: yes
+
+**What this proposes**
+
+The driver would retire an explicitly listed smoke cell after its declared files and commits match a receipt at the pinned PR head. The revised plan performs the fresh scanner inspection after the match and keeps its safety fields binding. The writer and checker use the same renderer and the manifest supplies private substitution pairs.
+
+**How the existing system works, per this document**
+
+The published-PR mode admits exact paths, inspects the checkout and uses the existing teardown path. The scanner gathers safety and provenance fields before choosing a disposition, so a dirty result can take precedence over later reasons already present in the record. Inference: the exact-path mode is the sole caller of the proposed evidence exception.
+
+**What it's not**
+
+The plan covers future smoke cells and uses the existing Trash move. General manifest-listed helper retirement remains open.
+
+**Source-backed assessment**
+
+Plan = `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md`. Driver and scanner paths are under `skills/2-daily/merge-cleanup/scripts/`. Skill = `skills/1-hourly/start-task/SKILL.md`.
+
+- [Blocker] Literal redaction of a binary patch can publish a private path in recoverable form. **Observed input:** Plan lines 57, 64–75 and 95 admit regular binary files through `--binary` and apply byte substitution to patch bodies. A declared local commit adds a blob containing `result\0/private/smoke/cell\n` with `<WORKSPACE>=/private/smoke/cell`. The Git binary literal represents the original blob as compressed base85, so the private bytes need not occur literally in `commits.patch`. The separate redaction of `files/<path>` leaves the patch leak intact, contrary to `SKILL.md:442`. **Affected scope:** Committed binary evidence when private substitutions are supplied. **Falsifier:** A committed fixture with a NUL and a planted dummy path either refuses before receipt publication, or its published patch cannot decode to the private path and the private reversal still reconstructs the original OID. Refuse this unsupported payload shape up front or apply the reversible representation to decoded payloads. A12 should reconstruct starting from the actual published, redacted receipt with a planted value, and the payload review should cover the encoded representations it admits.
+
+  Probe command `PYTHONDONTWRITEBYTECODE=1 python3 -` with the body below, exit 0. Decisive output `patch_changed: False` and `private_value_recovered_from_receipt: True`. This models a Git binary literal and exercises the specified redaction without invoking Git or running a fixture.
+
+  ```python
+  from pathlib import Path
+  import zlib
+  p = Path('PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md').read_text()
+  assert '--binary --full-index -p' in p and 'patch bodies' in p
+  alphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~"
+  value = b'/private/smoke/cell'
+  blob = b'result\0' + value + b'\n'
+  packed = zlib.compress(blob)
+  pad = (-len(packed)) % 4
+  encoded = bytearray()
+  for i in range(0, len(packed), 4):
+      word = int.from_bytes(packed[i:i+4].ljust(4, b'\0'), 'big')
+      digits = []
+      for _ in range(5):
+          word, digit = divmod(word, 85)
+          digits.append(alphabet[digit])
+      encoded.extend(reversed(digits))
+  line = bytes([65 + len(packed) - 1 if len(packed) <= 26 else 97 + len(packed) - 27]) + encoded
+  patch = b'GIT binary patch\nliteral %d\n%b\n' % (len(blob), line)
+  redacted = patch.replace(value, b'<WORKSPACE>')
+  decoded = bytearray()
+  for i in range(1, len(line), 5):
+      word = 0
+      for digit in line[i:i+5]:
+          word = word * 85 + alphabet.index(digit)
+      decoded.extend(word.to_bytes(4, 'big'))
+  payload = zlib.decompress(decoded[:len(decoded)-pad])
+  print('patch_changed:', redacted != patch)
+  print('private_value_recovered_from_receipt:', value in payload)
+  assert redacted == patch and payload == blob
+  ```
+
+- [Blocker] The fresh scan does not return the PR head the plan requires. **Observed input:** Plan lines 87 and 128 require a full head SHA from the fresh record while ruling out a scanner change. `published_pr_head` returns the full SHA (`scan_clones.py:659–674`), but `classify_local_refs` keeps it as a local variable and exposes only descriptions of local refs reachable from it (`:690–697,750–764,801–802`). `inspect_checkout` copies those descriptions and keep reasons (`:1174–1184`), and its `head_sha` refers to the cell's own abbreviated HEAD (`:1141–1145`). For A1, the cell tip is unpublished and `published_refs` can be empty even with a successful head lookup. Using `FETCH_HEAD` after the scan cannot recover the missing value because the scanner fetches the integration branch after the PR fetch (`:693–702`). **Affected scope:** Every matching receipt whose teardown depends on the fresh head equality check, including A1. **Falsifier:** A1 advances the PR beyond `base`, keeps an unpublished cell tip and proves that the fresh record exposes the exact independently verified PR SHA. Change that SHA during closeout and expect preservation. Plumb the exact SHA through the existing scanner contract for this mode, or explicitly pass a pinned verified head into the scanner while keeping live-head verification binding. The first option requires an explicit amendment to Plan line 128.
+
+- [Blocker] The exact-tag admission rule and the offline writer have incompatible inputs. **Observed input:** Plan lines 62–69 and 77–79 give the renderer a cell, base, paths and redactions, require exact origin proof for each tag, and promise no network or inspection in writer mode. The scanner's proof explicitly runs `ls-remote --refs --tags origin` (`scan_clones.py:728–749`). For a local `refs/tags/smoke-base` at `base`, the writer has no trusted tag advertisement to distinguish an unpublished tag from the same tag on origin. **Affected scope:** Tagged cells at capture and checks that share the same renderer. **Falsifier:** Offline capture of a tagged cell either refuses before writing or has an explicit trusted input that proves the exact advertised tag; a tag fetched later remains subject to the existing scanner proof. The narrow `--no-tags` shape at Plan line 94 can refuse all tags locally, avoiding both a second proof path and a new trusted input.
+
+- [Should] A same-path edit can finish after the render and leave every field in the fresh record eligible. [Unverified — needs clone run] **Observed input:** Plan line 86 compares the declared file bytes. Line 87 then calls `inspect_checkout`/`refresh_for_teardown` (`merge_cleanup.py:2074–2084`). The scanner captures only pathname status at `scan_clones.py:1147–1153,1367–1382`, then spends time in hosted provenance (`:1174–1183,645–649,667,692–702`), then samples open handles at `:1244–1259`. A short-lived process can append to the already dirty `smoke.txt` after the successful match and exit before the idle sample. The listed pathname, cell commit, PR head and other fresh fields remain unchanged. Teardown checks the record and boundary but does not read the receipt bytes again (`merge_cleanup.py:2104–2122,2153–2172`). **Affected scope:** Matching evidence-listed cells where a declared pathname stays dirty while a write completes during fresh inspection. **Falsifier:** The baseline dry run reaches `Would remove`; the same input with a completed append just after the fresh status read is preserved for the changed payload. Keep the snapshot current through the final decision, for example by revalidating the matched local snapshot after the remote calls and keeping the last session check adjacent to the move.
+
+  **Clone probe:** In a disposable full clone of the implementation, run this dry-run probe after the fresh-head contract is available. Its hosted answers are pinned local stand-ins, and actual fetches are restricted to the temporary source checkout. It uses an exiting writer and never calls `--execute`. An assertion in setup is not a falsification.
+
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ALLOW_PROTOCOL=file python3 - <<'PY'
+  import contextlib
+  import io
+  from pathlib import Path
+  import subprocess
+  import sys
+  import tempfile
+  from unittest.mock import patch
+
+  root = Path.cwd().resolve()
+  sys.path.insert(0, str(root / 'skills/2-daily/merge-cleanup/scripts'))
+  import merge_cleanup as driver
+  import scan_clones as scanner
+
+  def git(repo, *args):
+      return subprocess.check_output(['git', '-C', str(repo), '-c', 'user.name=Fixture',
+                                      '-c', 'user.email=fixture@example.invalid', *args],
+                                     text=True, stderr=subprocess.PIPE).strip()
+
+  def invoke(*args):
+      output = io.StringIO()
+      with patch.object(sys, 'argv', ['merge_cleanup.py', *args]), \
+           contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+          code = driver.main()
+      log = output.getvalue()
+      print(log, end='')
+      return code, log
+
+  with tempfile.TemporaryDirectory(prefix='gh1840-after-match-', dir=root) as fixture:
+      temp = Path(fixture)
+      tempfile.tempdir = str(temp)
+      primary, cell = temp / 'primary', temp / 'cell'
+      primary.mkdir()
+      git(primary, 'init', '-b', 'development')
+      (primary / 'base.txt').write_text('base\n')
+      git(primary, 'add', 'base.txt')
+      git(primary, 'commit', '-m', 'base')
+      base = git(primary, 'rev-parse', 'HEAD')
+      git(primary, 'remote', 'add', 'origin', str(primary))
+      git(temp, 'clone', '-q', '--single-branch', '--no-tags', str(primary), str(cell))
+      path = cell / 'smoke.txt'
+      path.write_text('fixture\n')
+      rel = 'TESTS-RESULTS/after-match'
+      with patch.object(driver.ledger_merge, 'harness_paths_module', return_value=None):
+          assert invoke('--primary', str(primary), '--write-evidence', str(cell),
+                        '--evidence-base', base, '--evidence-path', 'smoke.txt',
+                        '--evidence-out', str(primary / rel))[0] == 0
+          git(primary, 'add', rel)
+          git(primary, 'commit', '-m', 'receipt')
+          head = git(primary, 'rev-parse', 'HEAD')
+          def local_pr(repo, *_args, **_kwargs):
+              git(repo, 'fetch', '-q', 'origin', 'refs/heads/development')
+              assert git(repo, 'rev-parse', 'FETCH_HEAD') == head
+              return dict(ok=True, head=head, reason='')
+
+          args = ('--primary', str(primary), '--retire-published-pr', '1',
+                  '--checkout', str(cell), '--evidence', f'{cell}={rel}')
+          with patch.object(scanner, 'published_pr_head', side_effect=local_pr), \
+               patch.object(driver, 'published_pr_head', side_effect=local_pr, create=True):
+              code, log = invoke(*args)
+              assert code == 0 and 'Would remove' in log, (code, log)
+              real_render, real_status = driver.render_cell_evidence, scanner.checkout_status
+              rendered, wrote = [], []
+
+              def mark_render(*a, **kw):
+                  result = real_render(*a, **kw)
+                  rendered.append(True)
+                  return result
+
+              def after_status(repo, *a, **kw):
+                  result = real_status(repo, *a, **kw)
+                  if Path(repo).resolve() == cell and rendered and not wrote:
+                      subprocess.run([sys.executable, '-c',
+                                      "with open('smoke.txt', 'ab') as out: out.write(b'late\\n')"],
+                                     cwd=cell, check=True)
+                      wrote.append(True)
+                  return result
+
+              with patch.object(driver, 'render_cell_evidence', side_effect=mark_render), \
+                   patch.object(scanner, 'checkout_status', side_effect=after_status):
+                  code, log = invoke(*args)
+              assert wrote and path.read_bytes() == b'fixture\nlate\n', (wrote, log)
+              if code == 0 and 'Would remove' in log:
+                  print('REPRODUCED: preview approved after same-path bytes changed')
+                  raise SystemExit(10)
+              assert code != 0 and 'Would remove' not in log and 'smoke.txt' in log, (code, log)
+              print('FALSIFIED: preview preserved the changed declared file')
+  PY
+  ```
+
+- [Pass] At plan level, raw file reads, explicit staged and index-flag refusals, single-parent history, and OID reconstruction cover the earlier CRLF, staged-only, merge, and signed-commit examples (Plan lines 66–75, A6–A8, A12). Ignored untracked files and undeclared paths refuse even for a clean scanner verdict (Plan lines 71–74, 83–88, A5/A9). The binary publication finding above remains open beyond those examples.
+- [Pass] Plan lines 83–90 reuse exact-path admission and teardown, and the allowed scanner verdicts and fresh fields preserve lock, claim, idle, query, stash, dependency, and root refusals (`merge_cleanup.py:3030–3092,2104–2122,2153–2172`; `scan_clones.py:1227–1297`). Moving the renderer before the final handle check addresses the previous second-render holder ordering. A10 still needs a real held-CWD replay, per `LESSONS-LEARNED.md:216–220`; the new same-path late-write case is independent of whether the writer remains active.
+- [Pass] A1 varies the evidence argument for the same cell and PR, A3 names an incomplete receipt at that head, and A11 covers old driver selection (Plan lines 94–112). Excluding remote-tracking refs from the comparison removes the specific round-2 receipt drift for a tracking ref advancing from the base to the pinned head (Plan lines 67,84); prepare the fixture so the evidence arm exercises that advance itself, since the baseline dry run can already update the ref (`scan_clones.py:667`). Runtime outcomes are [Unverified — needs clone run].
+- [Pass] Plan lines 120–130 and `SKILL.md:414–426` leave the issue's broader manifest-helper ask open under `Refs #1840`. The material costs to resolve are the duplicate hosted head lookups and reconstruction during preview (Plan lines 69,84–87; `scan_clones.py:692–702`). A narrow offline tag refusal and a single explicit head contract would reduce moving parts. The pre-existing `gh615` wording mismatch stays documented in A13 (`test/gh615-start-task-reinforce.sh:33,41`; `SKILL.md:328`). [Issue #1840](https://github.com/HiQS-Labs/XYZ-forge/issues/1840)
+
+Swept the full seeded plan and read the earlier reviews and live issue. Forge graph generation `2026-12-05T23:29:20Z` located the code paths. Coverage matched metadata for the driver, scanner and skill, and the seeded plan and relay were absent from the index, so the cited lines come from the seeded source. No phase gate is specified. Only the byte-level probe ran. The disposable-clone probe and implementation acceptance checks remain pending.
+
+VERDICT: FAIL
+Basis: The binary patch can retain a private path, and the approval rule needs a fresh PR head and offline tag proof the proposed inputs cannot supply. Handing off to Producer (claude-a) for the host's final-verification allowance decision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
