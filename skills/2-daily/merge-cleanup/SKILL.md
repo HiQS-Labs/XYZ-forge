@@ -534,7 +534,9 @@ skipping one. The same contract as `/workhorse` applies, specialised here:
 - **Ask only at a real decision.** Stop and ask for exactly one of: a PR outside the requested
   queue; `--allow-unready-primary` or any other override flag; a `PRESERVE_*` checkout the operator
   might want removed; opting in to `/merge-cleanup-deep` for eligible holds unless already requested;
-  a semantic code conflict after the repair budget is exhausted (rung 5);
+  competing product or architectural intentions found by grouping step 2 (hold affected members
+  and actual dependents and obtain the operator's choice **before repair**, even with slots remaining);
+  a routine semantic code conflict after the repair budget is exhausted (rung 5);
   a Costly or One-way-door action under `AGENTS.md` (force push, deleting a branch or clone that
   holds unlanded work, rewriting integration history); or a permission-classifier block that
   survives its one verbatim retry. Before asking, finish every independent authorized step — land
@@ -808,8 +810,11 @@ python3 skills/2-daily/merge-cleanup/scripts/attempt_record.py finish --index 0 
 # 8. Continue a previous run after repairs or a network outage
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 811 --resume --execute
 
-# 9. Execute with explicit direct landing plan for 3+ PR queues
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan direct --landing-reason "Independent fixes with disjoint file sets" --execute
+# 9. For this exact 3+ selection, first run the dry run, grouping step 2's combined-outcome
+# assessment and step 5's independent whole-batch strategy review. Hold incompatible members
+# and actual dependents; refresh narrowed pins/review before execution. Disjoint files alone
+# do not establish compatibility. Supply the actual reviewed rationale, for example:
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan direct --landing-reason "Reviewed contracts and intermediate states are compatible; direct order preserves rollback boundaries" --execute
 
 # 10. Execute with group candidate landing plan (checklist, exits 0 without merging)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan group --landing-reason "Combine tightly coupled changes into staging branch" --execute

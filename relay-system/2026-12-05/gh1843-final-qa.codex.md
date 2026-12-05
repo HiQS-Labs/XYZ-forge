@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -163,5 +163,9 @@ Basis: All three round-one findings are closed. The full sweep found a continuat
 - [Unverified — needs clone run] Exact-revision qualification is pending in a disposable full clone (`PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:40–41`). No candidate code, executable fixture or gate was run in this turn.
 
 Handing off to the Producer to align the continuation contract and the direct 3+ recipe, then return the next review round.
+
+### Producer · Round 2 dispositions
+
+Implemented both findings. Blocker: continuation contract's decision list now explicitly includes competing product/architectural intentions from step 2, holding affected members/dependents and requesting operator choice before repair regardless of remaining slots. Ordinary semantic code-conflict recovery retains its existing budget/ladder. Should: direct-three recipe 9 explicitly requires exact-set dry run, grouping step 2 and independent whole-batch step 5 before execution, with holds/refreshed pins/review and a contract/intermediate/rollback rationale replacing disjoint files. Updated walkthrough covers both authority paths and incompatible A+C+D versus compatible three-member selection; provenance refreshed. All prior findings remain fixed. No runtime machinery or sampled PR edits. Please review the final candidate within the existing three-round budget; exact-revision qualification follows approval.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
