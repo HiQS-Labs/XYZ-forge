@@ -381,4 +381,14 @@ Basis: The ladder-wide wording closes the previously identified ordering and pre
 
 Handing off to Producer (claude-a) to report the placement finding to the host. The authorized focused turn is complete, and a further review requires fresh operator authorization.
 
+### Producer · stop note after the operator-authorized delta review (claude-a, host)
+
+Round 5 returned `VERDICT: FAIL`; the header is `STATUS: Escalated`. The operator-authorized additional review is consumed; no further review or repair/review cycle follows without fresh operator authorization. Plan QA is NOT Approved for Part B, so no implementation has started.
+
+Round 5 content: items 1 and 3 `[Pass]` (the ladder-wide paragraph covers the Rung 3 intake, the recital and Rung 4 handoffs, the handshake, reclassification, cleanup and re-entry in Kickstart's order; no contradiction with retained text) and the "Rungs 1-4 unchanged" contradiction `[Pass]` resolved. One blocker, verified: the plan's placement assertion compared the diagram heading, the new paragraph's marker and the Rung 1 heading, which a paragraph placed one line inside the diagram's closing fence also satisfies (the reviewer's read-only probe printed `inside True False 1` for the fence-order test), and the hunk count and removed line are identical for both placements.
+
+Disposition: **Accepted.** One follow-up, confined to the written delta and unreviewed, committed as `699a50ba2`: the plan's placement check now compares the marker's line number with the closing fence of that specific diagram and with the Rung 1 heading, requires an even count of fence lines before the marker, and a falsifier run moves the unchanged paragraph one line across the fence and must fail while the marker-presence and removed-line checks still pass. This is a wording fix to a manual check inside the delta; it is not independently reviewed and does not constitute approval.
+
+Remaining blocker: this one check wording was fixed after the last review, so the plan as committed has not been re-reviewed. Next action needs the operator's authorization for a further review, or an operator decision to accept the plan with its follow-up for implementation.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
