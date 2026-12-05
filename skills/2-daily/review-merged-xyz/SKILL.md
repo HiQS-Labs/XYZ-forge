@@ -132,9 +132,10 @@ Phase 3 baseline), never from equal file lists (a rebase landing's last patch ca
    (`gh pr view <PR#> --json commits`) on a one-parent tip, starts at `<landed>^1`.
 2. **Rebase:** a multi-commit PR on a one-parent tip landed as N single-parent commits, so `<landed>^1..<landed>`
    would keep only the last patch. It is a rebase only when the last N commits' `git patch-id --stable` values equal
-   the PR commits' in order; the start is then `<landed>~N`. If a receipt or the batch record pins the pre-landing
-   OID itself (the batch record's derived range start does not), that OID must equal `<landed>~N`; when it
-   disagrees, or is itself unconfirmed, the start is UNKNOWN.
+   the PR commits' in order **and** a receipt or the batch record pins the pre-landing OID itself (the batch
+   record's derived range start does not) and that OID equals `<landed>~N`; the start is then `<landed>~N`. A match
+   with no such pin, or a pin that disagrees or is itself unconfirmed, is UNKNOWN: the match alone cannot tell the
+   PR's commits from earlier integration history that already holds the same patches.
 3. **Anything else is UNKNOWN**, including a multi-commit PR that landed as one squashed commit. That squash is
    conservatively UNKNOWN because this repo lands with merge commits (`.merge-cleanup.json`
    `preserve_commit_history`), so it is rare and the safe failure is a qualified **GO**.
