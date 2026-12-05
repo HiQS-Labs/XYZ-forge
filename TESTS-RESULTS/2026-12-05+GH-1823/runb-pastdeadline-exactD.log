@@ -1,0 +1,4 @@
+exact-D past-deadline check start: 2026-12-05T10:46:20Z --supervise-until 1796467554 (D, now expired)
+jog: held: supervision deadline already expired; no work started
+rc=2
+end: 2026-12-05T10:46:20Z
