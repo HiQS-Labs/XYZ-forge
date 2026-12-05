@@ -172,4 +172,13 @@ No other pre-existing defect found in the plan. The nearest Forge graph index wa
 
 Relay closed (Approved), no further turn needed. The Producer can proceed with the guidance edit and read-only spike.
 
+
+### Attestation · relay-drive — 2026-12-05T21:45:19Z
+task: RELAY-gh1843-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: e2b636492b7a50e594ff123c822c3121b1566987
+added-range: 15118+4939
+added-sha256: c05695ab8c35ec13e984bc45176cdfc45fcbe454b3099fdc68584101475ff6ea
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
