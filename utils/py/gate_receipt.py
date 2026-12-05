@@ -226,6 +226,15 @@ def attempt_tip_note(row):
     return f"tip={tip[:9]} {past} commit(s) past start (UNPROVEN)"
 
 
+def attempt_record_bytes(accounting_root, task):
+    """The attempt file's bytes, or None; read-only. Used to tell a refusal's rows from a moved-on record."""
+    try:
+        with open(lane_attempt_path(accounting_root, task), "rb") as f:
+            return f.read()
+    except (OSError, ValueError):
+        return None
+
+
 def attempt_status_lines(accounting_root, task, now=None):
     """Read-only one-line-per-row listing of .tick/attempts/<task> (GH-1821); never writes."""
     path = lane_attempt_path(accounting_root, task)
@@ -408,6 +417,7 @@ def main():
             print(json.dumps(attempt_admission(repo_root, args.sha, args.ref, destination_ref=args.destination_ref)))
             return
         if args.action == "attempt-start":
+            before = attempt_record_bytes(args.accounting_root or repo_root, args.task)
             count, context = manual_attempt_start(repo_root, args.task, args.accounting_root)
             if context is None:
                 print(f"gate-attempt: budget exhausted after {count} consumed rounds", file=sys.stderr)
@@ -415,7 +425,8 @@ def main():
                     rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
                 except Exception:  # Diagnostics only: never change the exit code.
                     rows = []
-                if rows and len(rows) == count:  # a different row count means the record moved on
+                # Rows are shown only if the record is byte-identical to what it was before the refusal.
+                if rows and before is not None and before == attempt_record_bytes(args.accounting_root or repo_root, args.task):
                     print("\n".join(rows), file=sys.stderr)
                     print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
                           "rows stay consumed until a completed finish archives the record", file=sys.stderr)
