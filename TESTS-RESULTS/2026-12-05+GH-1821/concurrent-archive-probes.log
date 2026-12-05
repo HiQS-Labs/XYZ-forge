@@ -1,14 +1,43 @@
-== PRE-fix control: rebook race
+== ab2fc9bee(base) :: probe-race
 CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
 [exit 1]
-== POST-fix (commit 2afe84109): rebook race
+== ab2fc9bee(base) :: rebook-probe
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+[exit 1]
+== ab2fc9bee(base) :: rebook-twice
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+[exit 1]
+== 2afe84109(round-2 candidate, count-only guard) :: probe-race
 CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
 gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
 [exit 0]
-
-== archive-only race, POST-fix
+== 2afe84109(round-2 candidate, count-only guard) :: rebook-probe
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
+== 2afe84109(round-2 candidate, count-only guard) :: rebook-twice
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+  row 1: state=active start_sha=ddddddddd age=0.0h branch=feat/rebook kind=manual tip=unavailable (local ref or checkout not resolvable)
+  row 2: state=active start_sha=ddddddddd age=0.0h branch=feat/rebook kind=manual tip=unavailable (local ref or checkout not resolvable)
+gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
+[exit 1]
+== dacab6727(candidate) :: probe-race
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
+== dacab6727(candidate) :: rebook-probe
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
+== dacab6727(candidate) :: rebook-twice
 CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
 gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
