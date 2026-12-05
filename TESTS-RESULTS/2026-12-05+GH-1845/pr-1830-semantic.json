@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "changed_both": true,
+  "classification": {
+    "disjoint": true,
+    "reasons": [],
+    "ours": {
+      "roadmap_items": {
+        "rmi-01M942CERVTM5QAFVQ9KKDWH1Q": "added",
+        "rmi-01M9499EKEEB0ZA1RD6FH3BJXD": "added",
+        "rmi-01M9499V1YCJF37FH7PYJX0CQ2": "added",
+        "rmi-01M949A4Q26438A9CMEK8KBSRQ": "added",
+        "rmi-01M949AE44SYVEZJY7JA70A0V7": "added"
+      }
+    },
+    "theirs": {
+      "roadmap_items": {
+        "rmi-01M9242QCSG6NGTT7CPY61GGPQ": "added"
+      }
+    },
+    "keep": "ours",
+    "replay": [
+      {
+        "op": "add",
+        "row": {
+          "global_id": "rmi-01M9242QCSG6NGTT7CPY61GGPQ",
+          "repo_gid": "repo-01M0BTBRJ0PZF51EK6PCRJ20FS",
+          "gh_number": "1821",
+          "title": "Gate attempt cap: settle published-but-unfinished bookings so successes stop using up the budget",
+          "section": "In progress",
+          "position": "161",
+          "status_marker": "\ud83d\udea7",
+          "complexity": null,
+          "risk": null,
+          "effort": null,
+          "doc_path": "PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md",
+          "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1821",
+          "raw_text": "- **GH-1821 \u00b7 Gate attempt cap: settle published-but-unfinished bookings so successes stop using up the budget** \ud83c\udd95 \u2014 [GH-1821-ATTEMPT-VISIBILITY.md](PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md) \u00b7 [#1821](https://github.com/HiQS-Labs/XYZ-forge/issues/1821) (rated 60/55/50/80)",
+          "first_seen": "2026-12-05T03:31:04Z",
+          "updated_at": "2026-12-05T04:23:34Z",
+          "rating_pri": "60",
+          "rating_sev": "55",
+          "rating_appeal": "50",
+          "rating_effort": "80",
+          "rating_ovr": null,
+          "status_label": "in-progress"
+        }
+      }
+    ],
+    "gen": [
+      3344,
+      3317
+    ]
+  }
+}
