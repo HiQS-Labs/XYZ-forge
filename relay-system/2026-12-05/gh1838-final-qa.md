@@ -72,7 +72,7 @@ ROUND: 1 / 3
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: `skills/1-hourly/unstuck/SKILL.md` (the committed implementation: one added paragraph at line 88; diff with `git diff f10379fcf..HEAD -- skills/1-hourly/unstuck/SKILL.md`). Plan: `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md`. Plan QA: `relay-system/2026-12-05/gh1838-plan-qa.md` (Approved by codex at reviewed head 836eeab35). Evidence: `TESTS-RESULTS/2026-12-05+GH-1838/` (`SUMMARY.md`, `marker-search.txt`, `diff-check.txt`, `provenance.jsonl`).
+- Artifact under review: `skills/1-hourly/unstuck/SKILL.md` (the committed implementation: one added paragraph at line 88; diff it against base f10379fcf). Also read: the plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md`, the plan QA thread `relay-system/2026-12-05/gh1838-plan-qa.md` (Approved by codex at reviewed head 836eeab35), and the evidence folder `TESTS-RESULTS/2026-12-05+GH-1838/SUMMARY.md`, `TESTS-RESULTS/2026-12-05+GH-1838/marker-search.txt`, `TESTS-RESULTS/2026-12-05+GH-1838/diff-check.txt`, `TESTS-RESULTS/2026-12-05+GH-1838/provenance.jsonl`.
 - Reviewer: codex   ·   Producer: claude-a
 - Started: 2026-12-05
 - Operational envelope: a docs-only change, one added paragraph in one agent skill file in XYZ-forge. No code, no new tests (AGENTS.md "No new tests", GH-831). Grade against the requirements below, commensurate complexity, and the repo's own rules. Reviewer writes only this relay file. Use a literal `Basis:` line after `VERDICT:` (the harness structural check requires it).
