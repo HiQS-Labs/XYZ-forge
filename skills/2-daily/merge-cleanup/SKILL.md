@@ -349,10 +349,14 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    Trace material consumers as needed; this is a bounded interaction review, not an exhaustive
    pairwise repository audit. Unrelated compatible changes may proceed; thematic cohesion alone
    is not a landing requirement. A single-PR queue needs no combined-outcome assessment.
-   Record findings in the existing batch issue's strategy section: affected PRs, source/requirement
-   evidence, a concrete failing scenario, consequence and disposition. For an unknown, name the
-   uncertain contract, evidence needed and affected members; do not call missing evidence clean.
-   Use the existing local batch record and chat summary if issue publication fails.
+   Before execution, keep the original selection/pins, findings and narrowed execution pins in the
+   existing pre-execution review or run summary; a fresh preview has no batch issue/record yet.
+   Each finding names affected PRs, source/requirement evidence, a concrete failing scenario,
+   consequence and disposition. For an unknown, name the uncertain contract, evidence needed and
+   affected members; do not call missing evidence clean. Transfer the completed assessment to the
+   existing batch issue's caller-owned strategy section when the driver creates it. If publication
+   fails or narrowing leaves no qualifying batch, retain it in the existing review/run summary and
+   chat; do not require a new issue or change the script-owned batch schema.
    Resolve routine mechanical matters only within existing authority, repair budgets and gates.
    Competing product or architectural intentions require the operator's choice before repair.
    Hold unsafe members and their actual dependents: remove them from the executing `--prs`, then
@@ -457,6 +461,10 @@ never attempted:
 1. **Dry run first** (Phase 0 + audit + sequence), naming the PRs you mean to land:
    `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$PRIMARY" --prefix <name> --prs 783,811`
    This pins their heads. Vet the sequence; anything else open is only listed, never landed.
+   For every selected queue of **two or more PRs**, follow the existing grouping step 2's
+   combined-outcome assessment before adding `--execute`, including its pre-execution record and
+   actual `--prs` holds. Use the same screen on affected refreshes under steps 4–5's invalidation
+   rules. A narrowed pair can leave one safe member; retain the original assessment in the run summary.
    With 3 or more PRs the same dry run prints the **Landing forecast**: decide `direct`,
    `group`, or `direct in passes` from it now, and run the independent sequence review then, not at `--execute`.
    Fix any **Jog precondition** warning (unpinned Jog primary) before `--execute`. For stacked members named in a
@@ -777,7 +785,11 @@ python3 skills/2-daily/merge-cleanup/scripts/scan_clones.py --prefix XYZ-forge
 # 3. PR Topological Sequencing
 python3 skills/2-daily/merge-cleanup/scripts/toposort_prs.py
 
-# 4. Execute Full Sequence (Merges, Reconciliation, and Teardown) for the PRs pinned in step 1
+# 4. Before executing the pair from step 1, complete grouping step 2's combined-outcome
+# assessment and retain it in the pre-execution review/run summary. Remove held members
+# and actual dependents from --prs, then re-run the dry run to re-pin and refresh affected review.
+# Execute only the reviewed safe selection; an unrelated compatible pair needs no extra relay.
+# Full Sequence (Merges, Reconciliation, and Teardown) for the safe PRs pinned in step 1
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --execute
 
 # 5. Teardown Only with Verified Backup (Safe aggressive deletion)

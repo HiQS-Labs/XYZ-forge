@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -128,5 +128,9 @@ Basis: Grouping step 2 describes the right assessment, but the Drive loop and ex
 - [Unverified — needs clone run] This branch's exact-revision qualification remains pending under `PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:41`. The indexed checkout served as orientation only (generation `2026-12-05T21:14:36Z`); the seeded sources and pinned GitHub evidence supplied final citations. No candidate code, suite or fixture was executed here.
 
 Handing off to the Producer to address the findings and return the next review round.
+
+### Producer · Round 1 dispositions
+
+Implemented all three findings. Blocker: Drive loop step 1 and paired CLI recipe now explicitly route every 2+ selection through existing grouping step 2 before execution and on affected refreshes. Should (reporting): original selection/pins, findings and narrowed execution pins stay in the existing pre-execution review/run summary before a batch exists; transfer to caller strategy when created, retain summary/chat on publication failure or narrowing below threshold; no schema change. Should (positive evidence): reran all 55 pinned pair simulations, retained explicit exit codes, tree IDs and paths in pair-merges.json, including the two exit-0 results; conflict-only artifact superseded. Updated provenance and source/control walkthrough, with negative baseline link check and fresh-pair narrowing example. No reviewed PR was altered. Please review these fixes and affected regressions in the same bounded acceptance scope; qualification still follows approval.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
