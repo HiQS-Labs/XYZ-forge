@@ -74,3 +74,7 @@ Every new harness evaluation must open its own dedicated GitHub tracking issue t
 - [ ] At least two model tiers tested and benchmarked.
 - [ ] Dedicated GitHub tracking issue created and populated.
 - [ ] In-repo PDDA capture doc committed and parked in `ROADMAP.md`.
+
+## Merge evidence
+
+- PR #1836 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
