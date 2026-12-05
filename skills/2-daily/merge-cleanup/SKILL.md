@@ -379,8 +379,13 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    review of the whole grouping, merge strategy and sequence before the first merge, even
    when the batch is divided into smaller groups. Choose an independent reviewer using a
    different actual model family from the plan author; a different CLI alone is not proof.
-   Record both model identities, the frozen PR/head/base/candidate SHAs, proposed groups/order,
-   required CI checkpoints and rollback boundaries in the existing batch record and relay.
+   Before execution, record both model identities, the frozen PR/head/base/candidate SHAs,
+   proposed groups/order, required CI checkpoints, rollback boundaries and finding dispositions
+   in the relay and existing pre-execution review/run summary. Apply step 2's reporting handoff:
+   transfer the completed review to the correct batch issue's caller-owned strategy section when
+   it exists; keep the review/run summary and chat fallback if no issue exists or publication fails.
+   An existing batch may retain its continuation record; do not write to an unrelated older batch
+   or change the script-owned record schema.
    Ask the reviewer to challenge missing dependencies, the combined-outcome assessment from step 2
    (including conflicting intent, contracts across different files and unsafe intermediate landings),
    conflict sites, unsupported gate deferral, duplicate broad runs and recovery after a partial landing.
