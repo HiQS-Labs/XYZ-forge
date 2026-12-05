@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
-STATUS: Escalated
+NEXT: Reviewer
+STATUS: Open
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -304,5 +304,33 @@ Adjudication against source (not applied; recorded for the operator's decision):
 2. [Blocker] Rung 3 intake write precedes the owner check — **Accepted, verified.** `skills/1-hourly/unstuck/SKILL.md:143-147` says to "file or record the rest into the work's existing durable intake", and `kickstart/SKILL.md:916-922` requires zero writes after a matching handback. Same class as round 3: a parent-owned write reachable before the owner check.
 
 Unresolved: both blockers. Next action needs the operator's authorization, because any further review would exceed the three-review budget plus the one allowance. Host observation for that decision: rounds 3 and 4 each found one more earlier parent-owned write path (Rung 4 handoff, then Rung 3 intake), so patching rung by rung is likely to keep finding adjacent paths. A single ladder-wide precondition (for example one sentence directly under the five-rung diagram: under an owning workflow, every write or dispatch this skill selects, including intake, repair handoff, cleanup and re-entry, comes after the owner check defined in Rung 5) would replace the four per-rung pointers in plan item 1.5 and close the class, but it needs its own review.
+
+### Operator authorization and focused delta packet (host, claude-a)
+
+**Operator authorization (2026-12-05, in the operator's own words in this session):** "authorizes the ladder-wide revision and one additional Codex plan review, with the follow-up review focused only on the written change and not re-litigating all changes." This is an explicit operator extension of the review budget by exactly one review. It is not part of, and does not replenish, the relay protocol's consumed allowance (1/1). If this review requests changes, no further review follows without fresh operator authorization, and any follow-up edit stays confined to the written delta. The header is set back to `STATUS: Open` solely so the driver will run this one authorized turn; the Round 4 block and the Escalated record above are unedited.
+
+**Exact reviewed head:** the plan file `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md` at commit `c623a5f7307e9a48e31690348a71c2becec653ee`. The frozen fourth-review candidate was `b10e57f95d9c23ff9dc86438776dc6e7d9ebc2e0`. Later commits to this thread change only this relay file.
+
+**Input boundary (recorded for the receipt):** review ONLY the written delta below and the directly affected consistency text. Do NOT reopen or re-litigate the whole plan, earlier Pass/Blocker findings and dispositions of Rounds 1 to 4, the consumer surfaces (PAGES, review-code-xyz), the rating, or any unrelated surface. Only a DIRECT CONTRADICTION INTRODUCED BY THIS DELTA qualifies as a finding; a pre-existing or unrelated concern does not. No plan-wide paraphrase is requested. Instead, begin with 2 to 3 sentences headed **What this delta proposes**, covering the delta only. Use `swept file: no` and state the scope reason. Use a literal `Basis:` line after `VERDICT:`.
+
+**The written delta (before to after):**
+
+1. Plan item 1.5. Before: four per-rung edits all pointing at the Rung 5 owner check: a first-line sentence in Rung 4 ("Any option that writes or dispatches under an owning workflow, including handing a repair to `/workhorse`, comes after the owner check in Rung 5."), recital item 4 ("(hand off to `/workhorse`, after the Rung 5 owner check, if a structural fix is required)"), a handshake first-clause qualifier ("once the Rung 5 owner check allows it"), and "within the owner's disposition" on the reclassification sentence. After: none of those four edits is made. One new paragraph is inserted directly after the five-rung diagram's closing code fence and before the "Rung 1" heading, inside no rung body:
+
+   > **Owner check, before any write or dispatch.** Under an owning workflow (`merge-cleanup`, `jog`, `marathon`, Kickstart, Flywheel, `/workhorse`), every write or dispatch this skill selects, including a durable-intake entry, a repair handoff, a cleanup, a recovery and a re-entry, comes only after the owner's own checks, as applicable and in the owner's order: its terminal state (a terminal handback is read-only), its canonical record, stopped ownership, saved results, authorization and remaining budget. If a check holds or stops the run, report that exactly and write nothing. Rung 5 spells out the order for re-entry.
+
+2. Plan item 1.3 (Rung 5), two phrases. Before: opening sentence "Take the selected action, after the owner check below when it would write or dispatch under an owning workflow."; paragraph clause "and the owner check below comes before that micro-action itself whenever it writes or dispatches under the parent, not only before re-entry." After: "after the ladder-wide owner check" and "and like every write or dispatch under the parent it comes only after the ladder-wide owner check." The rest of the Rung 5 paragraph (terminal boundary, then stopped-writer proof, then saved-result reconciliation, then the owner's supported verb, same record, attempts, deadlines and budgets) is unchanged.
+
+3. The "Rungs 1-4 unchanged" contradiction (Round 4 blocker 1). Before: the expect line, acceptance row and removed-line list asserted Rungs 1 to 4 unchanged while item 1.5 edited Rung 4, recital item 4 and the reclassification sentence. After: item 1.5 edits none of them, and the expect line and acceptance row now say the bodies of Rungs 1 to 4 (including the Rung 2 paragraph and the Rung 3 intake line), recital item 4, the receipt and the routing section are byte-identical to PR head `6ee5a2279`, with the planned hunks listed exactly (lead-in plus the wait check; recital item 5; ladder line 5 together with the new paragraph; Rung 5 heading; Rung 5 opening and paragraph; handshake sentence).
+
+4. The Rung 3 durable-intake ordering (Round 4 blocker 2). Before: Rung 3's "file or record the rest into the work's existing durable intake" was not under any owner precondition. After: it is unedited and is covered by the new paragraph's "every write or dispatch ... including a durable-intake entry". Tabletop row (f) now adds a second genuine blocker so the Rung 3 intake write is reachable (expected: zero intake writes, repair handoffs and dispatches after a matching posted Kickstart handback; a nonterminal owner that authorizes the intake or repair keeps the existing queue or Workhorse route).
+
+5. Consistency text updated to match: marker list (positive "Owner check, before any write or dispatch." and "after the ladder-wide owner check"; recital item 4 and the Rung 3 intake phrase must stay present at both heads; a placement check for the new paragraph), the second acceptance row, the smallest-viable-bet line, and the Status table.
+
+**Questions (delta only, answer each with file:line):**
+
+1. Does the new ladder-wide paragraph, as written, put every write or dispatch under an owning workflow (the Rung 3 intake entry, the recital item 4 and Rung 4 handoff to `/workhorse`, the handshake's first clause, the reclassification step, cleanup, recovery and re-entry) after the owner's checks, without contradicting Rung 5's owner order (terminal state, then record, then stopped ownership, then saved results, then the supported verb) or Kickstart's order at `skills/1-hourly/kickstart/SKILL.md:494-519,916-928`? Does leaving those earlier lines unedited leave any of them able to start a write before the new paragraph is read?
+2. Is the "Rungs 1-4 unchanged" contradiction actually resolved: do the expect line, the acceptance rows, the removed-line list and the markers now agree with the delta and with each other?
+3. Does the delta introduce a direct contradiction with retained text: Rung 5's "Take the selected action" opening, Rung 4's option list, the Rung 2 paragraph ("this check adds no step before Rung 3"), the wait check, the no-bandages law, the handshake sentence, or the Workhorse parent-rung return?
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
