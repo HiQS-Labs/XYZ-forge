@@ -276,3 +276,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: skills
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1742
 - **date**: 2026-11-30
+
+## Evidence rollups are recomputed from their record file at every amendment
+- **cue**: amending a committed evidence set after a review finding (adding records, splitting rows) and updating its provenance rollup by hand
+- **lesson**: regenerate every aggregate in a provenance record (counts, exit-code histograms) from the record file instead of editing the numbers, spell each verdict label exactly as the rule defines it, and before review check every cited id, count and label against its source with one script; a typed rollup and a re-typed marker each cost a review round
+- **evidence**: `relay-system/2026-12-03/gh1787-final-qa.md` (round 1 Blocker: the rollup said 55 exit-0 records against 57 in `TESTS-RESULTS/2026-12-03+GH-1787/witnesses.jsonl`; round 2 Should: the red-control record named an ASCII-hyphen marker while the skill spells `Invalid — stale` with an em dash); `TESTS-RESULTS/2026-12-03+GH-1787/provenance.jsonl` records 9 and 10
+- **confidence**: high for the two named errors (each reproduced by the reviewer's command and closed by regenerating from source); medium for the general practice. Edit verdicts: the hand-edited rollup `hurt`; the cross-check script (cited ids resolve, stated counts equal witness outputs) `helped` from round 2 on (round 3 found no new record error); the new skill text `helped` (the reviewer used its verdict definitions to correct two gate rows)
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1787
+- **date**: 2026-12-03
