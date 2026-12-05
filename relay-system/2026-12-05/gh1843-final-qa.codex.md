@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -95,5 +95,38 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**Proposal and current system.** An authorized multi-PR landing should establish that the selected changes work together at the pinned base and at every exposed intermediate state. The existing grouping step owns that assessment, and the existing strategy relay challenges it for three or more PRs within the same cumulative cap. The current topological sort models hard prerequisites and soft file overlaps, and the forecast runs textual merges. The caller uses findings to narrow the actual execution pins, resolve routine issues within authority, and escalate competing product intent. The change is reversible guidance and a read-only 11-PR dogfood. Its boundaries include deterministic gates and per-PR QA, plus no analyzer, new stage, test suite, deployment, or edits to the sampled PRs. See `PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:18–28,34–50` and [#1843](https://github.com/HiQS-Labs/XYZ-forge/issues/1843).
+
+VERDICT: FAIL
+
+Basis: Grouping step 2 describes the right assessment, but the Drive loop and executable pair example omit it from the normal path. The findings also need a reporting destination that works before the driver creates a batch, plus positive receipts for the two reported clean branch-head pair simulations.
+
+- [Blocker] Route the normal two-PR execution path through the existing grouping assessment. Add a cross-reference in Drive loop step 1 or its execute handoff and in the paired CLI recipe. Use the same step 2 for affected refreshes, with the current whole-batch threshold for step 5.
+  - Observed input: The documented `--prs 783,811` pair at `skills/2-daily/merge-cleanup/SKILL.md:457–471` goes from “Vet the sequence” through the primary check to “add `--execute`.” It only links strategy review for 3+, and the copyable pair at lines 771–781 makes the same jump. At lines 343–365, the new assessment is mandatory for that exact pair-shaped path. The pair gets no forecast or landing-plan refusal to interrupt it (`merge_cleanup.py:3482–3496,3625–3629`). This contradicts the claimed Drive loop smoke at `TESTS-RESULTS/2026-12-05+GH-1843/SUMMARY.md:75`.
+  - Affected scope: An authorized pair traveling through the documented Drive loop or CLI example, including an affected execution after pins or base coverage change.
+  - Falsifier: Walk the documented pair path with the retained A+B input (`manual-controls.log:1`). Before any execution command it must reach step 2, identify both unsafe single-member states, and hold both absent an authorized safe path. The unrelated pair at line 3 must reach the same caller screen and proceed without a new mandatory relay.
+
+- [Should] Make the assessment available when the new selection has no batch record yet. Keep the findings with the existing pre-execution review or run summary, then transfer them to the caller-owned strategy section when the driver creates an issue. Use existing reporting if the issue fails or there is no qualifying execution batch. Preserve the script-owned record and its existing schema.
+  - Observed input: In a new two-PR queue where step 2 excludes one member, `SKILL.md:352–359` directs the caller to record findings in the existing issue and use the local batch record if publication fails. A preview has neither (`merge_cleanup.py:3750–3756`). With one selected PR, the execute path also has no new batch (`merge_cleanup.py:3785–3794`; `SKILL.md:584–587`). Even a fresh two-member executing batch starts with an empty strategy section, and the driver enters landing immediately after batch selection (`batch_record.py:34–36,452–460`; `merge_cleanup.py:3631–3641`).
+  - Affected scope: Fresh selections before `--execute`, especially selections narrowed below the batch threshold by a supported compatibility hold.
+  - Falsifier: Walk a fresh authorized pair with one member held and one safe independent member remaining. The caller can retain the original selection, finding and narrowed execution pins before running, without requiring either a nonexistent batch or permission to create an issue. An unchanged fresh pair can transfer its completed assessment to the existing caller section when the issue exists.
+
+- [Should] Retain the two asserted clean pair outcomes or qualify those assertions in the report. Use the existing manual evidence and provenance.
+  - Observed input: `TESTS-RESULTS/2026-12-05+GH-1843/SUMMARY.md:59` names #1829+#1830 and #1829+#1839 as observed clean. The conflict-only JSON and its provenance row at line 5 supply no explicit zero exit or tree for either. From the evidence directory, `python3 -c 'import itertools,json; p=json.load(open("pair-conflicts.json")); s=json.load(open("selection.json"))["prs"]; a={tuple(sorted((x["a"],x["b"]))) for x in p}; e=set(itertools.combinations(sorted(x["number"] for x in s),2)); print(len(e),len(a),sorted(e-a)); raise SystemExit(a!=e)'` exited 1, printing `55 53 [(1829, 1830), (1829, 1839)]`. The 53 retained entries all have conflict paths. A missing row alone cannot distinguish a clean simulation from a skipped run.
+  - Affected scope: The two positive claims about the frozen branch-head pair simulations. The eight individually conflicting members and 53 recorded pair conflicts remain supported.
+  - Falsifier: Retained exit-0 results with nonempty merge-tree results for exactly those two pinned pairs, or a report that identifies them as absent from the conflict artifact and limits its claim to the retained outcomes.
+
+- [Pass] The seeded skill differs from the pinned integration-base skill only in grouping step 2 and the independent brief's step 5 (`SKILL.md:343–365,380–382`, compared with `81667da66747a830a2cecae231a21dc67c9ca61d`). The text covers conflicting intent, disjoint-file contracts, duplicate/superseded behavior, migrations, intermediate states and rollback. It retains operator choice, real `--prs` narrowing, re-pinning, existing invalidation, the independent 3+ threshold and the three-round budget (`SKILL.md:356–392`). Hard prerequisites and text forecasts remain the script's distinct mechanisms (`toposort_prs.py:85–148`; `merge_cleanup.py:919–977`). No new analyzer, gate, flag or test suite is part of the reviewed change.
+- [Pass] The snapshot and report agree on 11 PRs and 11 requirements (`selection.json:2–4`, `SUMMARY.md:19–31`). GitHub open-PR search returned the same 11 members and individual read-only PR lookups returned the same pinned heads, all open and API non-draft. I inspected the returned product patches at those heads in the report's bounded seams. For #1802, read-only comparisons from `715a0978250d`, `8057b8b92` and `0db565c85a09` to `87523e39d3d0` substantiate the changed input scopes (`SUMMARY.md:35–41`). #1809's capped QA, #1824's missing final pass and #1829's policy checkpoint retain the stated readiness limits (`SUMMARY.md:43–53`). The report treats mechanical conflicts as mechanical and keeps reviewed PRs outside the execution scope (`SUMMARY.md:55–67`). No remote write was made in this turn.
+- [Pass] Retained manual input and output show both unsafe intermediates, a failed final disjoint-file consumer and an unrelated passing pair (`manual-controls.py.txt:19–38`; `manual-controls.log:1–5`). I checked all 18 provenance rows with Python by resolving each artifact, requiring nonempty command text and file bytes, and comparing `hashlib.sha256(data).hexdigest()` to the recorded hash. Exit 0 printed `18 nonempty artifacts hash-match`. This validates retained bytes; the fixtures were read only.
+- **Pre-existing sweep:** The ignored-file safeguard is explicit in `scan_clones.py:1275–1279`, while the general Phase 6 summary at `SKILL.md:438–444` omits it. The sweep prose at lines 22 and 480–495 also takes different treatment of a covering findings verdict. These are the documented #1824 overlap (`SUMMARY.md:28,47–49` and the pinned #1824 skill patch), retained for its separate disposition. No additional pre-existing defect found in the bounded sweep.
+- [Unverified — needs clone run] This branch's exact-revision qualification remains pending under `PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:41`. The indexed checkout served as orientation only (generation `2026-12-05T21:14:36Z`); the seeded sources and pinned GitHub evidence supplied final citations. No candidate code, suite or fixture was executed here.
+
+Handing off to the Producer to address the findings and return the next review round.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
