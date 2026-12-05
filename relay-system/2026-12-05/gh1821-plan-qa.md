@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -303,5 +303,54 @@ Handing off to Producer (claude-a) to correct the tip comparison, retain provena
 - [Should] Archive-plus-rebooking interleaving: **Reproduced and fixed** (2afe84109). Probe run as given: base exit 1, candidate exit 0 (`concurrent-archive-probes.log`). The exhausted path lists rows only when the number of rows read equals the count the refusal reported; otherwise it prints `the attempt record changed after the refusal; re-run attempt-status to see current rows`. Residual, stated: a replacement budget that has again reached exactly the same row count inside that window is not distinguishable without changing the reserve return shape in `rtl.py`; I am not widening `rtl.py` for a diagnostic, and the rows are labelled informational. Exit stays 3.
 
 NEXT: Reviewer. Round 3: re-grade; the packet is refreshed to 2afe84109.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The rewind comparison and missing provenance are resolved. The retained probe closes the one-row replacement case, but the original finding also covered a fresh budget with the same row count. That case can still produce diagnostics for a different reservation. I swept the entire seeded plan and diff against the relevant worktree paths and found no additional pre-existing defect in the scoped accounting and skill paths. The nearest graph indexes the main checkout and omits the new diagnostic symbols, so the worktree source governs. This is plan QA. The concurrent clone probe below remains pending, and no suites ran in this turn.
+
+- [Should] [Unverified — needs clone run] Complete the Round 2 archive-and-rebook finding for equal counts. If the probe reproduces it, render the rows captured at the refusal or use a record identity captured at refusal to report a changed record. Keep the lookup and formatting informational. Preserve exit 3 and the budget rules.
+  - Observed input: `utils/py/gate_receipt.py:191-194` calls the writer. Under the lock, `utils/py/rtl.py:87-102` counts the original two rows and returns `(2, None)`, releasing the lock at `:60-67`. A second process can finish and archive the second row under that lock (`:154-159,194-195,268-272`) and book twice under the default cap (`:87-119`), creating two fresh rows at the same path. `utils/py/gate_receipt.py:410-425` calls the listing after refusal, which rereads the current path at `:229-237`. Two fresh rows pass the length check at `:418`, so the replacement branch can appear beneath the original refusal. The retained probe books only once (`TESTS-RESULTS/2026-12-05+GH-1821/probe-rebook.py.txt:12-14,32`). The project doc promises notice when the record was archived between refusal and listing (`PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md:34`).
+  - Affected scope: An exhausted manual booking sharing a task key and accounting root with a successful finish followed by two fresh reservations before the refusal's diagnostic read.
+  - Falsifier: For the interleaving below, the CLI exits 3 and lists the original rows or says the record changed. Its refusal diagnostics exclude `feat/rebook`.
+  - Clone probe: Run from the disposable full clone. This derives the case from the retained one-rebooking probe without altering it. The child still uses the canonical writer and stubs only target Git metadata. Exit 1 reproduces the misleading rows, exit 0 falsifies the finding, and other exits indicate a probe error.
+
+    ```sh
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=utils/py python3 - <<'PY'
+    from pathlib import Path
+
+    path = Path("TESTS-RESULTS/2026-12-05+GH-1821/probe-rebook.py.txt")
+    source = path.read_text()
+    replacements = [
+        ("side_effect=['feat/rebook', 'd' * 40]", "side_effect=['feat/rebook', 'd' * 40] * 2"),
+        ("assert count == 1 and fresh['id'] != context['id']",
+         "    second_count, second = rtl.lane_attempt_reserve(root, 'demo', root, kind='manual')\n"
+         "assert (count, second_count) == (1, 2)\n"
+         "assert len({context['id'], fresh['id'], second['id']}) == 3"),
+        ("assert json.loads(record.read_text())['branch'] == 'feat/rebook'",
+         "new_rows = [json.loads(line) for line in record.read_text().splitlines()]\n"
+         "        assert len(new_rows) == 2 and all(r['branch'] == 'feat/rebook' for r in new_rows)"),
+    ]
+    for before, after in replacements:
+        if source.count(before) != 1:
+            raise SystemExit(2)
+        source = source.replace(before, after)
+    try:
+        exec(compile(source, str(path), "exec"))
+    except Exception as exc:
+        print(f"probe error: {exc}")
+        raise SystemExit(2)
+    PY
+    ```
+
+- [Pass] The tip comparison now uses full-SHA equality plus an ancestry check. The retained real-Git transcript distinguishes an earlier start, equality, rewind, sibling tip and unavailable checkout (`utils/py/gate_receipt.py:210-226`, `TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:77-115`). The base rejects the new display assertions and leaves the existing booking and publication controls green (`manual-check-pre-fix.log:70-115` in the same directory).
+- [Pass] Step 4 retains provenance, the manual publication replay, and the existing regression suites. A read-only `python3 -B` probe parsed each line of `TESTS-RESULTS/2026-12-05+GH-1821/provenance.jsonl` as JSON and required a SHA, command, result and nonempty referenced log for each entry. It exited 0 with `4 provenance records; revisions=2afe84109,ab2fc9bee; all referenced logs nonempty`. The publication replay records exit 0 and a reset on acceptance, exit 1 and consumed rows on rejection, and a red assertion when completion is forced following rejection (`manual-check-post-fix.log:117-137`). The Bash and Jog regression outcomes are retained in `regression-suites.log:1-2`.
+- [Pass] The archival-only and one-row rebooking probes preserve exit 3 and report that the record changed (`TESTS-RESULTS/2026-12-05+GH-1821/concurrent-archive-probes.log:5-15`). The equal-count case above is still open.
+- [Pass] The plan delivers steps 1, 2 and 4 and defers the wrapper (`.relay-artifacts/gh1821-qa-packet.md:26-44,109-121`). The extraction preserves the sanitizer and realpath location (`.relay-artifacts/gh1821-qa-packet.md:289-310`). The default cap, refusal decision, row writer, finish and Jog paths are unchanged by the packet, and the status command reads the live file (`utils/py/gate_receipt.py:191-207,229-237,431-434`, `utils/py/rtl.py:87-119,154-196`, `utils/py/jog_run.py:1515-1554`). The skill changes retain owner, checkpoint and approval boundaries (`skills/1-hourly/start-task/SKILL.md:288-308`, `skills/2-daily/workhorse/SKILL.md:335-345`, `skills/1-hourly/anti-stall/SKILL.md:96-106`).
+
+Handing off to Producer (claude-a) to run the equal-count clone probe and record the disposition for the host's review decision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
