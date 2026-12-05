@@ -1,6 +1,6 @@
 # GH-1821 QA packet (issue plan + the change under review)
 
-Read-only packet. Base: origin/development ab2fc9bee. Change under review: 5657ff0ce (round 2 adds the per-row tip comparison and the record-changed message; evidence is under TESTS-RESULTS/2026-12-05+GH-1821/).
+Read-only packet. Base: origin/development ab2fc9bee. Change under review: 2afe84109 (round 3: full-SHA equality in the tip note, a record-changed message when the row count differs from the refusal's count; evidence and provenance under TESTS-RESULTS/2026-12-05+GH-1821/).
 
 ## Issue #1821 (title: Gate attempt cap: settle published-but-unfinished bookings so successes stop using up the budget)
 
@@ -67,12 +67,12 @@ Agreed by both: diagnosis is right (an unfinished `active` row counts forever; o
 
 Not adjudicated by the advisors: neither ran the suites; both read the source only. The measurement in section 1 was taken by the author from the live `.tick/attempts` files.
 
-## Change under review: git diff ab2fc9bee..5657ff0ce -- utils skills PROJECT/2-WORKING
+## Change under review: git diff ab2fc9bee..2afe84109 -- utils skills PROJECT/2-WORKING
 
 ~~~~diff
 diff --git a/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md b/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md
 new file mode 100644
-index 000000000..fddf3122e
+index 000000000..0717b9224
 --- /dev/null
 +++ b/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md
 @@ -0,0 +1,45 @@
@@ -109,7 +109,7 @@ index 000000000..fddf3122e
 +The plan is the "Final plan (consult-reconciled)" section of issue #1821; this doc does not copy it. Scope delivered here is steps 1, 2 and 4 of that plan:
 +
 +- `utils/py/rtl.py`: `lane_attempt_path` is the one place that turns a task name into its `.tick/attempts/<task>` path (extracted from `lane_attempt_reserve`, same behaviour). Counting, reserve and finish are unchanged; no network I/O.
-+- `utils/py/gate_receipt.py`: new read-only `attempt-status --task T [--accounting-root R]`; on exhaustion `attempt-start` prints the same per-row lines to stderr after its existing line, with a note that a branch tip past `start_sha` is informational and unproven. Exit codes unchanged (3 for exhausted).
++- `utils/py/gate_receipt.py`: new read-only `attempt-status --task T [--accounting-root R]`; on exhaustion `attempt-start` prints the same per-row lines to stderr after its existing line. Each structured row carries a local-only `tip=` reading (the row's branch tip in its recorded checkout compared with `start_sha`: at start, N commits past, or unavailable) labelled UNPROVEN, plus a closing note that a branch tip past `start_sha` is informational. If the record was archived between the refusal and the listing, it says the record changed. Exit codes unchanged (3 for exhausted).
 +- Skill text (no new authority): start-task and workhorse make `attempt-finish --outcome completed` the explicit last step right after the final intended push succeeds; anti-stall row d says an approved extra round that finishes `completed` archives the whole record.
 +
 +Non-goals (from the issue): no auto-settle at booking, no change to the default cap of 2 or to counting, no approval rows in the attempt file, no edit of existing rows, no change to Jog's `GH-<n>-jog-publish` key, no wrapper yet (step 3 waits for data).
@@ -117,7 +117,7 @@ index 000000000..fddf3122e
 +## Verification
 +
 +- Existing suites as regression checks only: `test/lane-attempt-cap.sh` (Bash twins) and `test/gh280-jog-marathon-adapter.sh` (Jog).
-+- `TESTS-RESULTS/2026-12-05+GH-1821/`: one recorded manual check on copies of attempt files in a throwaway accounting root, with pre-fix red controls (the same commands against `origin/development`): two active rows refused with exit 3 and the rows listed; `[active, failed]` still refused; after `attempt-finish completed` the next booking is round 1; unfinished bookings stay consumed; `attempt-status` leaves the file hash unchanged; legacy timestamp rows do not crash.
++- `TESTS-RESULTS/2026-12-05+GH-1821/`: one recorded manual check on copies of attempt files in a throwaway accounting root, with pre-fix red controls (the same commands against `origin/development`): two active rows refused with exit 3 and the rows listed; `[active, failed]` still refused; after `attempt-finish completed` the next booking is round 1; unfinished bookings stay consumed; `attempt-status` leaves the file hash unchanged; legacy timestamp rows do not crash; tip comparison distinguishes at-start from past-start and reports unavailable for a retired checkout; the publish boundary against a local bare origin (accepted push then finish gives round 1, rejected push then no finish stays consumed, with a control showing the assertion trips if a rejected push is finished); and a clone probe for the archive race.
 +- Skill edits get independent Codex plan QA and final QA; the published skill folders also run the gh620 and gh589 publisher suites.
 +
 +Reversibility: Easy (revert the commit). Refs #1734.
@@ -171,7 +171,7 @@ index 3e743c517..a4ef4886e 100644
  is not a build fire. Missing/exhausted context stops qualification and points to the existing
  booking command; it does not authorize a new identity, silent reset or bypass.
 diff --git a/utils/py/gate_receipt.py b/utils/py/gate_receipt.py
-index dc08dfea9..a0de37035 100755
+index dc08dfea9..b40ea39b8 100755
 --- a/utils/py/gate_receipt.py
 +++ b/utils/py/gate_receipt.py
 @@ -21,7 +21,8 @@ import subprocess
@@ -184,18 +184,27 @@ index dc08dfea9..a0de37035 100755
  
  
  ADMIN_BRANCHES = {"main", "development", "master"}
-@@ -206,6 +207,43 @@ def manual_attempt_finish(repo_root, context, outcome):
+@@ -206,6 +207,52 @@ def manual_attempt_finish(repo_root, context, outcome):
      return {"id": row["id"], "state": row["state"], "context": json.loads(os.environ[ATTEMPT_CONTEXT_ENV])}
  
  
 +def attempt_tip_note(row):
 +    """Informational, local-only 'branch tip vs start_sha' reading for one row; proves nothing."""
 +    try:
-+        tip = attempt_git(row["target_root"], "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
-+        past = int(attempt_git(row["target_root"], "rev-list", "--count", f"{row['start_sha']}..{tip}"))
++        root, start = row["target_root"], row["start_sha"]
++        tip = attempt_git(root, "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
++        if tip == start:
++            return f"tip={tip[:9]} at start (UNPROVEN)"
++        try:
++            attempt_git(root, "merge-base", "--is-ancestor", start, tip)
++        except subprocess.CalledProcessError as exc:
++            if exc.returncode != 1:
++                raise
++            return f"tip={tip[:9]} is not a descendant of start (rewound or rewritten) (UNPROVEN)"
++        past = int(attempt_git(root, "rev-list", "--count", f"{start}..{tip}"))
 +    except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
 +        return "tip=unavailable (local ref or checkout not resolvable)"
-+    return f"tip={tip[:9]} " + ("at start" if past == 0 else f"{past} commit(s) past start") + " (UNPROVEN)"
++    return f"tip={tip[:9]} {past} commit(s) past start (UNPROVEN)"
 +
 +
 +def attempt_status_lines(accounting_root, task, now=None):
@@ -204,7 +213,7 @@ index dc08dfea9..a0de37035 100755
 +    now = now or datetime.datetime.now(datetime.timezone.utc)
 +    try:
 +        with open(path) as f:
-+            rows = f.read().splitlines()
++            rows = [line.rstrip("\n") for line in f.readlines()]  # same line unit the reserve counts
 +    except FileNotFoundError:
 +        return []
 +    lines = []
@@ -228,7 +237,7 @@ index dc08dfea9..a0de37035 100755
  def get_receipt_dir(repo_root):
      return os.path.join(repo_root, ".xyz", "receipts")
  
-@@ -344,12 +382,15 @@ def main():
+@@ -344,12 +391,15 @@ def main():
      start_p.add_argument("--task", required=True)
      start_p.add_argument("--accounting-root", help="maintained coordinator root; survives task checkout retirement")
      start_p.add_argument("--env", action="store_true")
@@ -245,7 +254,7 @@ index dc08dfea9..a0de37035 100755
  
      try:
          if args.action == "write" and args.exit_code == 0:
-@@ -361,12 +402,27 @@ def main():
+@@ -361,12 +411,27 @@ def main():
              count, context = manual_attempt_start(repo_root, args.task, args.accounting_root)
              if context is None:
                  print(f"gate-attempt: budget exhausted after {count} consumed rounds", file=sys.stderr)
@@ -253,7 +262,7 @@ index dc08dfea9..a0de37035 100755
 +                    rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
 +                except Exception:  # Diagnostics only: never change the exit code.
 +                    rows = []
-+                if rows:
++                if rows and len(rows) == count:  # a different row count means the record moved on
 +                    print("\n".join(rows), file=sys.stderr)
 +                    print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
 +                          "rows stay consumed until a completed finish archives the record", file=sys.stderr)

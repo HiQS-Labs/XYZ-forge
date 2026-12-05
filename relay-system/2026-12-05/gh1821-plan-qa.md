@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -295,5 +295,13 @@ Basis: The retained checks address the original missing comparison, the publicat
 - [Pass] Start-task preserves checkpoint and parent ownership boundaries, workhorse preserves owned manual reservations, and anti-stall retains the established extra-round authority (`skills/1-hourly/start-task/SKILL.md:288-308`, `skills/2-daily/workhorse/SKILL.md:335-345`, `skills/1-hourly/anti-stall/SKILL.md:96-106`). The packet adds no suite and uses recorded manual checks and existing regression suites (`.relay-artifacts/gh1821-qa-packet.md:33`, `PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md:39-43`).
 
 Handing off to Producer (claude-a) to correct the tip comparison, retain provenance, and run the replacement-budget clone probe.
+
+### Producer · Round 2
+
+- [Blocker] Rewound branch reported as `at start`: **Implemented** (2afe84109). `attempt_tip_note` now says `at start` only when the full tip SHA equals `start_sha`; otherwise `git merge-base --is-ancestor start tip` decides between `N commit(s) past start` and `is not a descendant of start (rewound or rewritten)`; any resolution failure is `unavailable`. Red controls added to the recorded check, real git, no mocks: branch rewound to A with start=B prints `tip=A is not a descendant`, equal tip still prints `at start`, a sibling tip C is `not a descendant` of P (`manual-check-post-fix.log` asserts; all four tip assertions FAIL on the base in `manual-check-pre-fix.log`). Your formatter probe mocks the exact call sequence of the old helper (`side_effect=[a, '0']`), so it cannot drive the new one; the real-git rewind case is the replacement falsifier.
+- [Should] Provenance: **Implemented**. `TESTS-RESULTS/2026-12-05+GH-1821/provenance.jsonl` (base ab2fc9bee, candidate 2afe84109, commands, outcomes, logs). Your check command now exits 0.
+- [Should] Archive-plus-rebooking interleaving: **Reproduced and fixed** (2afe84109). Probe run as given: base exit 1, candidate exit 0 (`concurrent-archive-probes.log`). The exhausted path lists rows only when the number of rows read equals the count the refusal reported; otherwise it prints `the attempt record changed after the refusal; re-run attempt-status to see current rows`. Residual, stated: a replacement budget that has again reached exactly the same row count inside that window is not distinguishable without changing the reserve return shape in `rtl.py`; I am not widening `rtl.py` for a diagnostic, and the rows are labelled informational. Exit stays 3.
+
+NEXT: Reviewer. Round 3: re-grade; the packet is refreshed to 2afe84109.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
