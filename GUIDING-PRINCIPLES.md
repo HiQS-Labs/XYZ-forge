@@ -30,8 +30,10 @@ building both.
 an end in itself. Choose controls proportionate to the demonstrated risk, the task's scope and
 the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
 and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
-or remove a rule when its burden outweighs its benefit. Explain the tradeoff so the operator can
-choose; honor an explicit choice without quietly recreating the rejected restriction elsewhere.
+or remove a rule when its burden outweighs its benefit. A control that looks like ceremony gets a
+consult verdict before it is simplified; the orchestrating agent breaks ties. Explain the tradeoff so
+the operator can choose; honor an explicit choice without quietly recreating the rejected restriction
+elsewhere.
 Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
 bookkeeping milestone need not repeat every quality gate: distinguish recording an outcome from
 certifying its quality. This principle calls for deliberate changes to specific controls, not a
@@ -49,7 +51,11 @@ capture → rate → plan → preflight → execute → gate → land → record
 local claims through an event log and exclusive locks; its relay and Marathon tooling drive bounded
 build and review work. Containment controls reduce accidental writes but do not guarantee safety
 outside their enforced boundaries; linked worktrees share Git state. The product prioritizes
-coordination, recoverability and verifiable outcomes. The operator remains the decision authority.
+coordination, recoverability and verifiable outcomes. The operator remains the decision authority
+for data integrity and system reliability, and for the other boundaries R3 lists in
+[#1328](https://github.com/HiQS-Labs/XYZ-forge/issues/1328). Agents are empowered to make all other
+decisions that align with these principles, the SOP, other operating policies (`AGENTS.md`) and
+operator-issued project or task overrides, and record each one as their own in the run record.
 
 XYZ is not enterprise application lifecycle management or an agent marketplace. It currently
 assumes specified work rather than providing a structured spec/PRD-generation pipeline of its own;
@@ -71,7 +77,7 @@ Fail a pillar, and the turn, feature, or relay review isn't done.
 
 For semi-autonomous work, choose the operating mode before execution: formal unattended work or setup/repair work. Judge proposed work by meaningful capability gain, a discriminating real-world test, and decision value for its cost. These are work-selection and continuation rules, not a reason to halt for every routine problem.
 
-Bounded autonomous repair is normal operation. Recover through an existing supported path, make the smallest authorized repair and verify it, keep independent eligible work moving, and escalate only genuine authority, safety, spending, access, destructive-action or control-bypass boundaries. Record repairs, changed running versions and human assistance without reopening routine authorization in each session.
+Bounded autonomous repair is normal operation. Recover through an existing supported path, make the smallest authorized repair and verify it, keep independent eligible work moving, and escalate only the operator-reserved decisions above, and safety, spending, access, destructive-action or control-bypass boundaries. Record repairs, changed running versions and human assistance without reopening routine authorization in each session.
 
 A handoff preserves the current objective, selected mode, observed baseline, budgets, repair history, evidence and next owner. The operational rubrics and standing authorization ladder live in [flywheel](skills/2-daily/flywheel/SKILL.md); this section owns the product principle and does not duplicate that workflow.
 

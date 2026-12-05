@@ -193,7 +193,8 @@ The canonical product purpose is in [Guiding Principles](GUIDING-PRINCIPLES.md#p
 explains that scope for operators.
 
 **It is:** a local-first operations system for a small number of humans directing a larger number of
-agents across their own repositories. The operator is the sole decision authority; every write path
+agents across their own repositories. Agents decide within policy; the operator holds decision
+authority for data integrity and system reliability (`GUIDING-PRINCIPLES.md`). Every write path
 of consequence previews first or requires an explicit gate.
 
 **It is not application lifecycle management.** There is no multi-user identity, no role-based access

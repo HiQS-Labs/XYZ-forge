@@ -65,16 +65,19 @@ gates, ledger choices and delivery workflow. Apply run-specific policy only when
   authority; bundle foreseeable missing grants/decisions into one live-checked launch ask.
 - Repair routine reversible defects within scope without re-asking. Keep at most three
   diagnosis/repair/verification rounds per unresolved blocker across heads, wakes and resumes;
-  tool caps remain separate, and either exhausted limit stops the next attempt. Use the owner's
-  reservation and record; a new session/ID grants no new budget. R8 owns the workhorse/consult ladder.
+  tool caps remain separate, and either exhausted limit stops the next attempt unless the launch
+  ask's Authority block records a higher ceiling for it. Use the owner's reservation and record; a new
+  session/ID grants no new budget. R8 owns the workhorse/consult ladder.
 - Check data-loss/corruption and uncertain target/ownership first: stop affected writes/retries,
   capture evidence read-only and escalate before the ladder. Screen other R3 authority/safety/
   acceptance-contract boundaries before repair; escalate before crossing them.
 - On exhaustion, file/update the blocker and keep it visible. Continue only authorized independent
   queue work permitted by dependencies and locks; otherwise remain blocked. Preserve objective,
   mode, exact revisions, evidence, repair history, remaining budgets and next owner on handoff.
-- Agent repairs mean agent-assisted, never unattended qualification. Preserve failed attempts
-  and candidate/window resets; routine repair cannot redefine acceptance.
+- Routine supervisor recovery inside the tested contract is unattended, reported as
+  supervisor-repaired. A harness change mid-run or human help is agent-assisted or human-assisted,
+  never unattended, and re-qualifies the affected claims. Preserve failed attempts and
+  candidate/window resets; routine repair cannot redefine acceptance.
 - Live-repo Flywheel runs under #1328 R9/#1768 stop at viable PRs and terminal handoff, without
   landing, merge sequencing or post-handback refresh. Follow #1768's scope; controlled landing tests and separate receivers retain their own rules.
 
