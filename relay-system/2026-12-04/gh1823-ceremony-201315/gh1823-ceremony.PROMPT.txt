@@ -1,0 +1,76 @@
+# Question: which of these nine controls are load-bearing, and which are ceremony?
+
+## Context
+
+XYZ Forge is building a supervisor "outer loop" (a run-owner AI session that drives work semi-autonomously).
+The operator just wrote five standing principles. Rule text lives in `AGENTS.md`, `GUIDING-PRINCIPLES.md`,
+`skills/1-hourly/anti-stall/SKILL.md`, and the merge-cleanup skill (`skills/2-daily/merge-cleanup/`).
+Some rules below come from issue #1328 (not in the tree) and are quoted inline. This checkout is slightly
+behind `development`; judge the rules as quoted.
+
+## The operator's five principles (verbatim)
+
+0. "I want the software factory to be built around a supervisor outer loop that can make and is empowered
+   to make decisions that do not cause data corruption or system integrity issues."
+1. "I want to cut down on unnecessary ceremony. Anything that seems like ceremony should be reviewed and a
+   consult to get a verdict. Orchestrating agent breaks a tie."
+2. "I prefer the optimal balance of speed, and durability, safety. I lean towards reliability and repeatability
+   over speed when it matters."
+3. "If a task needs more rounds of approval but has no real damage blast radius, then there should be an
+   automatic grant built-in or the supervisor outer loop AI agent can make the decision for me."
+4. "I prefer PR merges and full CI suite to be run locally on disk for speed and then push up to origin."
+
+Terms: a "disposable target" is a private test repository that nobody depends on (deleting it is the rollback).
+A "real target" is a repository with other people's work, a real ledger, or real users.
+"B1" is merge-cleanup's automatic repair of a ledger-only merge conflict; it pushes a new head to the PR branch.
+
+## The nine suspects
+
+For each: say whether it is LOAD-BEARING (prevents data loss/corruption, history rewrite, misattributed
+authority, or a weakened gate, or preserves the truthfulness of evidence) or CEREMONY (cost without that
+protection). A split verdict is allowed and encouraged: "keep on real targets, delegate or drop on disposable
+targets".
+
+1. **Operator-only exact-head approval for every landing.** Today the operator approves each PR head before
+   merge-cleanup lands it, even for a disposable test repository. Suspect: on a disposable target this is an
+   approval round with no damage blast radius.
+2. **Fresh approval after the tool's own in-run B1 repair.** An in-run B1 repair pushes a new head, so the
+   landed head differs from the approved one. Today that needs fresh approval. Suspect: ceremony when the
+   repair is restricted to ledger paths and validated. (See `merge_cleanup.py` around "routing to B1".)
+3. **Extra gate rounds need the operator's recorded word.** The lane cap is 2 attempts per task name
+   (`utils/py/gate_receipt.py`, `LANE_MAX_ATTEMPTS` default 2). #1328 W1: "Never bypass exhaustion with
+   `--force`, raised caps, erased counters or new identities without operator approval." anti-stall row d:
+   ask the operator once for a bounded retry budget. Suspect: for no-blast-radius work this should be an
+   automatic grant.
+4. **Deadline extensions need the operator.** anti-stall row a: "ask the operator for an explicit extension
+   ... never reset or extend it yourself." Suspect for disposable-target runs: the deadline bounds spend, not
+   corruption.
+5. **"Agent repairs mean agent-assisted, never unattended qualification"** (#1328 R4, also in AGENTS.md
+   "Semi-autonomous work"). A run where the supervisor makes a routine in-scope repair is reported as a weaker
+   result. Suspect: this penalizes exactly the supervisor behavior principle 0 asks for.
+6. **Independent sequence review by a different model family for every batch of 3+ PRs** (GH-1066,
+   `--landing-plan` / `--landing-reason` in merge-cleanup). Suspect for batches of tiny fixture PRs on a
+   disposable target.
+7. **The operator personally signs a per-limit disposition table** so that credited milestones can drop their
+   "with limits" caveat (33 rows across 8 items in issue #1400). Suspect: the supervisor could draft it and
+   the operator make one accept/reject decision.
+8. **Hosted-only promotion evidence.** AGENTS.md: "A green local run is self-reported and cannot qualify
+   promotion"; promotion needs a hosted `wave-reconcile` run. Suspect under principle 4 (run the full suite
+   locally, then push).
+9. **The local pre-push gate and attempt reservation on every fixture-branch push**, including pushes of
+   throwaway fixture branches to a disposable test repository.
+
+## What a good answer looks like
+
+- A table, one row per suspect: verdict, the concrete failure it prevents (or "none identified"), the
+  smallest safe replacement, your confidence.
+- Then: which single item is the most dangerous to cut, and why.
+- Then: is there a bigger piece of ceremony that is not on this list? One item maximum.
+- Cite `file:line` for any claim you checked in the repo. Mark anything you did not check as unverified.
+- 500 words or less. Do not propose rewriting the documents; give verdicts and minimal replacements.
+
+## Non-goals
+
+- Rewriting `AGENTS.md` or `GUIDING-PRINCIPLES.md`.
+- Questioning containment, sandboxing, credential boundaries, or the ban on destructive git commands.
+- Designing new tooling.
