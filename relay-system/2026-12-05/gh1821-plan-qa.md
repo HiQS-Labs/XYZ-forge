@@ -394,4 +394,13 @@ Basis: The consumed final verification allowance limits this review to the seven
 
 Relay closed (Approved). The final allowance is consumed and no further turn is needed.
 
+
+### Attestation · relay-drive — 2026-12-05T04:15:51Z
+task: RELAY-gh1821-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: ef91d2a33633d09ccb8a6799353d6616a51e006e
+added-range: 40372+3757
+added-sha256: 8946bdce4d71959319ecec9d3384146d467248bf7610f380521428f76e8a7319
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
