@@ -20,7 +20,7 @@ goal: "The published-PR retirement driver retires a smoke cell clone whose dirty
 
 | What was just completed | What's next |
 |---|---|
-| v2 round 1 FAIL (Codex, `relay-system/2026-12-05/gh1840-plan-qa-v2.md`): git-normalized working-tree capture, path-collapsing redaction, remote-tracking refs trusted as published, clean evidence-listed cells skipping the proof, and non-ignored private payloads published. Revised: a closed evidence-path list read from the receipt at the PR head, raw on-disk bytes for every path, content-only injective redaction, a published base commit as the boundary, evidence required for every listed cell, and session checks re-run after the match. v1 (skill prose) failed three rounds in `gh1840-plan-qa.md`; the operator chose this driver re-plan. | Codex plan QA v2 round 2. |
+| v2 round 2 FAIL (Codex): unproven lightweight tags and reflog-only commits, the PR lookup's fetch moving refs the receipt captured, declared ignored paths and root commits, and signed commits a patch cannot rebuild. Revised for round 3: the admitted shape is narrowed to one branch of plain single-parent commits on a published base; tags must pass the scanner's exact-tag rule; remote-tracking refs are excluded from the receipt and proven by ancestry; ignored files refuse even when declared; a reconstruction witness rebuilds each commit's OID; the fresh inspection runs last before teardown. Round 1 FAIL and v1 history are in `relay-system/2026-12-05/gh1840-plan-qa-v2.md` and `gh1840-plan-qa.md`. | Codex plan QA v2 round 3 (last in cap). |
 
 ## Rating (2026-12-05, existing `rated` vocabulary)
 
@@ -48,68 +48,74 @@ goal: "The published-PR retirement driver retires a smoke cell clone whose dirty
 
 ## Plan
 
+The admitted cell shape is deliberately narrow: it is what the #1790 cells held (one branch, a few plain local commits on top of the base, a few changed files). Anything else is refused and the cell is kept with a named reason. The rule throughout is "prove it or refuse".
+
 ### 1. Receipt contract
 
 A receipt is a directory under `TESTS-RESULTS/` holding exactly:
-- `evidence.txt`: sorted lines `base <sha>`, `path <repo-relative path>` (the declared evidence list), `ref <refname> <sha>`, `commit <sha>`, `file <path> <mode> present|absent`, `redact <PLACEHOLDER>` (placeholder names only; the private values never enter the receipt).
-- `commits.patch`: `git log --reverse --no-color --format=fuller --binary --full-index -p` for the listed commits, oldest first, redacted.
+- `evidence.txt`: sorted lines `base <sha>`, `branch <refname> <sha>`, `path <repo-relative path>` (the declared evidence list), `commit <sha>`, `file <path> <mode> present|absent`, `redact <PLACEHOLDER>` (names only; private values never enter the receipt).
+- `commits.patch`: `git log --reverse --no-color --format=raw --binary --full-index -p <base>..<branch>`, content redacted.
 - `files/<path>`: the redacted raw on-disk bytes of each declared path that is present.
 
-`base` is the commit the cell was cloned at (the task branch head at smoke time). The declared list is closed: it is written by the smoke script, committed with the receipt and reviewed in final QA. At check time the driver reads the list from the receipt **at the PR head**, never from the cell or the command line.
+`base` is the task branch head the cell was cloned at. The declared list is closed, written by the smoke script and committed with the receipt. Before the task is pushed, final QA reads `commits.patch` and `files/` as public payload (Step 7). At check time the driver reads `base` and the list from the receipt **at the PR head**, never from the cell or the command line.
 
 ### 2. Renderer (`render_cell_evidence(cell, base, paths, redactions)`)
 
-Every git call uses `GIT_OPTIONAL_LOCKS=0`, `-c core.fsmonitor=false -c core.untrackedCache=false`, checks its exit status and treats non-empty stderr as failure. Returns the receipt bytes or a named refusal. Refusals:
-- **Shape:** `.git` is not a directory; `git worktree list --porcelain` names another path; `git stash list` non-empty; `git rev-list --merges --all --not <base>` non-empty; any annotated local tag (`for-each-ref --format=%(objecttype) refs/tags` shows `tag`); any ref outside `refs/heads/`, `refs/tags/`, `refs/remotes/`, plus `HEAD`.
-- **Index:** any index entry differs from `HEAD` (`git diff --cached --quiet HEAD` exits non-zero), or `git ls-files -v` shows an assume-unchanged (lowercase) or skip-worktree (`S`) flag. Smoke cells do not need staged state; refusing it removes the index from the proof.
-- **Undeclared state:** `git status --porcelain=v1 -z --untracked-files=all --ignored` lists any path outside the declared list (modified, deleted, untracked **or ignored**). Its bytes are never read.
-- **Raw bytes of tracked files:** every tracked path outside the declared list must hash, with `git hash-object --no-filters --stdin-paths` on the on-disk file, to its `HEAD` blob id (`git ls-files -s`), with the same mode. This catches content Git's attributes or stat cache would normalize or hide. A repo whose checkout filters change bytes fails this and keeps the cell (safe failure).
-- **Declared paths:** each present declared path must be a regular file (no symlink, no directory) under the cell; its mode is recorded.
-- **Local-only commits:** `git rev-list --topo-order --reverse --all --not <base>` lists every commit reachable from any ref (including `refs/remotes/*` and `HEAD`) and not from `base`. Each listed commit's changed paths (`git diff-tree --no-commit-id -r --name-only`) must be within the declared list. Each ref whose tip is not reachable from `base` is listed with its sha. Remote-tracking refs are not trusted as published; they are treated like any other local ref.
-- **Redaction:** each `--redact <PLACEHOLDER>=<absolute path>` pair (placeholder matching `<[A-Z_]+>`, distinct placeholders, distinct paths) applies to **content bytes only** (`files/*` and the bodies of `commits.patch`), longest path first. Paths in `evidence.txt` and in patch headers are never redacted; a declared or committed path containing a redaction value is refused. If any placeholder token already occurs in a raw input, the renderer refuses (ambiguity). With no pre-existing placeholders and distinct pairs, the substitution is reversible, so two different raw inputs cannot render the same receipt.
+Every git call uses `GIT_OPTIONAL_LOCKS=0`, `-c core.fsmonitor=false -c core.untrackedCache=false`, checks its exit status and treats non-empty stderr as failure. Returns the receipt bytes or a named refusal.
+
+- **Shape:** `.git` is a directory; `git worktree list --porcelain` names only the cell; `git stash list` is empty; no `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `BISECT_LOG`, `rebase-merge/` or `rebase-apply/` in the git dir; `ORIG_HEAD`, if present, is an ancestor of the branch.
+- **Refs:** `HEAD` is a symbolic ref to exactly one local branch, and that is the only `refs/heads/*` ref. No ref outside `refs/heads/`, `refs/tags/`, `refs/remotes/`. Every tag must be proven by the scanner's exact-tag rule (name and unpeeled object on origin, `scan_clones.py:728-749`); any other tag, lightweight or annotated, refuses. Every `refs/remotes/*` tip must be an ancestor of `base` at capture time (the smoke clones with `--single-branch --no-tags`, so an inherited unpublished tip such as `origin/wip` at `C` refuses). Remote-tracking refs are excluded from the receipt, so later fetches that move them cannot change it; at check time each tip must be an ancestor of `base`, the pinned PR head or the fetched integration tip.
+- **History:** `base` is an ancestor of the branch tip. Local-only commits are `git rev-list --reverse <base>..<branch>`. Each must have exactly one parent (no merges, no roots), and its raw object (`git cat-file commit`) may hold only `tree`, `parent`, `author` and `committer` headers (a `gpgsig`, `mergetag`, `encoding` or other header refuses). Each commit's changed paths (`git diff-tree -r --root --name-only`) must be declared, non-ignored paths. `git rev-list --reflog --not --branches --remotes --tags <base>` must be empty, so no reflog-only commit exists.
+- **Reconstruction witness:** before redaction, the writer rebuilds each local commit from `base` in a temporary index (`git apply --cached` of that commit's patch, `git write-tree`, `git commit-tree` with the author and committer lines from the raw header) and requires the resulting OID to equal the original. A mismatch refuses. This proves the unredacted receipt recovers every accepted commit byte-for-byte.
+- **Index:** `git diff --cached --quiet HEAD` succeeds and `git ls-files -v` shows no assume-unchanged or skip-worktree flag.
+- **Ignored files:** `git ls-files -z --others --ignored --exclude-standard` is empty, declared or not. Ignored bytes are never read. A declared path that matches an ignore rule (`git check-ignore`) refuses.
+- **Undeclared state:** `git status --porcelain=v1 -z --untracked-files=all` lists no path outside the declared list.
+- **Raw bytes of tracked files:** every tracked path outside the declared list hashes, with `git hash-object --no-filters --stdin-paths` on disk, to its `HEAD` blob id with the same mode.
+- **Declared paths:** each present declared path is a regular file under the cell.
+- **Redaction:** `--redact <PLACEHOLDER>=<absolute path>` pairs (placeholder `<[A-Z_]+>`, distinct placeholders and paths) apply to content bytes only (`files/*` and patch bodies), longest path first. Paths and headers are never redacted; a path containing a redaction value refuses; a placeholder token already present in a raw input refuses. The substitution is then reversible given the same private pairs, which the manifest keeps.
 
 ### 3. Writer (`--write-evidence CELL --evidence-base SHA --evidence-path P [...] --evidence-out DIR [--redact ...]`)
 
-Renders and writes the receipt into an empty or absent `DIR`. A refusal prints the reason and exits 2 without writing, so the smoke run learns at capture time that its cell will be kept. No network, no inspection, no removal. `--primary` stays required by the parser and is unused by this mode.
+Renders and writes the receipt into an empty or absent `DIR`. A refusal prints the reason and exits 2 without writing. No network, no inspection, no removal. `--primary` stays required by the parser and is unused by this mode.
 
 ### 4. Check inside published retirement (`--evidence CELL=RECEIPT_DIR`, repeatable, plus `--redact`)
 
-In `retire_published_checkouts`, for every admitted path that has an `--evidence` entry (an entry naming no admitted path fails the run), whatever its verdict:
-1. **Live head and receipt:** resolve the PR head once with the existing `published_pr_head` on the cell. `git ls-tree -r -z <head> -- <RECEIPT_DIR>/` must list only `evidence.txt`, `commits.patch` and `files/*`, all mode 100644. Read the receipt blobs with `git cat-file blob`. Read `base` and the declared list from that `evidence.txt`.
-2. **Published base:** `git merge-base --is-ancestor <base> <head>` must succeed, so everything reachable from `base` is in the PR.
-3. **Match:** render the cell with that base, that list and the given `--redact` pairs; compare every file byte-for-byte with the receipt blobs, with no file missing on either side. A refusal or the first differing file keeps the cell, named.
-4. **Fresh inspection:** only now run `inspect_checkout` and `refresh_for_teardown` (no network beyond what they already do). The verdict must be `SAFE_REMOVE_CLONE`, `PRESERVE_DIRTY` or `PRESERVE_UNPUSHED`; every other verdict (lock, claim, idle, unverified, query failure, unsafe root) is binding. Then require from the same fresh record: `query_failures` empty, `stash_count == 0`, `checkout_type == "standalone_clone"`, `linked_worktrees` empty, `safe_deletable` true.
-5. **Re-render locally:** render again (no network) and compare to the receipt bytes already read. This closes the gap between the match and the fresh session checks; the remaining window from here to the Trash move is the one the driver already has.
-6. On success set `disposition = "SAFE_REMOVE_CLONE"`, `disposition_reason = "evidence matched PR #N head <sha12> at <RECEIPT_DIR>"`, keep `scan_disposition`, and call the existing `teardown_checkout`. Dry run prints the same verdict and the existing `[DRY RUN] Would remove` line.
+For every admitted path with an `--evidence` entry (an entry naming no admitted path fails the run), whatever its verdict:
+1. **Pin the head:** call `published_pr_head` once. Its fetch uses the configured refmap and so may move `refs/remotes/*`; the receipt excludes those refs, and the ancestry rule above covers them. Record the head SHA.
+2. **Read the receipt at the head:** `git ls-tree -r -z <head> -- <RECEIPT_DIR>/` lists only `evidence.txt`, `commits.patch` and `files/*`, all mode 100644; read blobs with `git cat-file blob`. `git merge-base --is-ancestor <base> <head>` must succeed.
+3. **Match:** render the cell with that base, list and the given pairs (the reconstruction witness included) and compare every file byte-for-byte with the receipt blobs, none missing on either side. A refusal or the first differing file keeps the cell, named.
+4. **Fresh inspection last:** run `inspect_checkout` and `refresh_for_teardown`. The verdict must be `SAFE_REMOVE_CLONE`, `PRESERVE_DIRTY` or `PRESERVE_UNPUSHED`; every other verdict is binding. From the same fresh record require: `query_failures` empty, `stash_count == 0`, standalone, no linked worktrees, `safe_deletable`, every `dirty_files` entry a declared path, and every `unpushed_branches` entry the receipt's `branch` (tags never). The PR head that inspection resolved must equal the pinned head. These are reads of the fresh record plus one local `rev-parse`, so the idle check is the last expensive step before teardown.
+5. On success set `disposition = "SAFE_REMOVE_CLONE"`, `disposition_reason = "evidence matched PR #N head <sha12> at <RECEIPT_DIR>"`, keep `scan_disposition`, and call the existing `teardown_checkout` immediately. Dry run prints the same verdict and the existing `[DRY RUN] Would remove` line. The remaining window between inspection and the Trash move is the driver's existing one.
 
 Paths without an `--evidence` entry follow today's code unchanged.
 
 ### 5. start-task skill (`skills/1-hourly/start-task/SKILL.md`)
 
-- Naming (`:145-150`): a smoke cell is `<folder>-smoke-<cell>`, same location and canonical-origin rule as `-gate`/`-verify`; the resume scan ignores it like other helpers.
-- Step 7 (`:336`): a smoke cell whose run leaves output in its checkout declares its evidence paths and ends its run with `--write-evidence`; the receipt is committed to the task branch. A writer refusal is reported in the smoke result and the cell is listed as kept. The manifest records cell path, receipt dir and redaction pairs (private handoff state).
-- Step 9 (`:477-489`): when any manifest cell has a receipt, select `$CLEANUP_DRIVER` as the first candidate whose `--help` lists both `--retire-published-pr` and `--evidence`; if none does, retire other helpers with the first `--retire-published-pr` driver as today and report each cell kept with reason "no evidence-capable driver". Pass `--checkout <cell> --evidence <cell>=<receipt dir>` and the recorded `--redact` pairs in the same preview and execute. A refusal is binding.
+- Naming (`:145-150`): a smoke cell is `<folder>-smoke-<cell>`, cloned from the task clone with `--single-branch --no-tags` and canonical origin set; the resume scan ignores it like other helpers.
+- Step 7 (`:336`): a smoke cell whose run leaves output in its checkout declares its evidence paths and ends its run with `--write-evidence`; the receipt is committed to the task branch, and final QA reads its `commits.patch` and `files/` as public payload before the push. A writer refusal is reported and the cell is listed as kept. The manifest records cell path, receipt dir and redaction pairs (private handoff state).
+- Step 9 (`:477-489`): when any manifest cell has a receipt, select the first driver whose `--help` lists both `--retire-published-pr` and `--evidence`; if none does, retire other helpers as today and report each cell kept with reason "no evidence-capable driver". Pass `--checkout <cell> --evidence <cell>=<receipt dir>` and the recorded `--redact` pairs in the same preview and execute. A refusal is binding.
 
 ## Acceptance checks
 
-Fixture: a sibling cell `<this task folder>-smoke-fixture`, cloned from this task clone (so it inherits `refs/remotes/origin/*` from the task clone's local branches) with canonical origin set, base = the task branch head. Declared paths: one tracked file and one new file. It gets one local-only commit touching a declared path, one unstaged edit to the tracked declared file and the new untracked declared file. Its receipt is written with `--write-evidence` and committed to this task's branch; the checks run against the live head of this task's open, non-draft PR. A second receipt dir with `files/<new file>` removed is committed for A3. Every check first shows the candidate control reaching the match on an unmutated cell, then applies one mutation. Observations go under `TESTS-RESULTS/2026-12-05+GH-1840/` with `provenance.jsonl`.
+Fixture: a sibling cell `<this task folder>-smoke-fixture`, cloned from this task clone with `--single-branch --no-tags`, canonical origin set, base = the task branch head, default refmap left in place. Declared paths: one tracked file and one new file. One local-only commit touching a declared path, one unstaged edit to the tracked declared file, the new untracked declared file. The receipt is written with `--write-evidence` and committed to this task's branch, so the PR head advances past `base` with a commit touching `TESTS-RESULTS/` only. Checks run against the live head of this task's open, non-draft PR. A second receipt dir with `files/<new file>` removed is committed for A3. Each mutation check first shows the control reaching the match on an unmutated cell. Observations go under `TESTS-RESULTS/2026-12-05+GH-1840/` with `provenance.jsonl`.
 
-- **A1 (same-input red control):** the same cell and PR without `--evidence`: `PRESERVE_DIRTY`, kept. With `--evidence`: `SAFE_REMOVE_CLONE` with the evidence reason.
-- **A2 (retires on a match):** `--execute` moves the cell to `~/.Trash`; the receipt at the head holds the commit, the edit and the new file.
-- **A3 (receipt incomplete at the head):** the complete receipt exists locally; the check against the second dir keeps the cell, naming the missing file.
-- **A4 (change after capture):** append one byte to the new file: kept, naming `files/<new file>`.
-- **A5 (undeclared payload):** add untracked `smoke.env` with a dummy secret, and separately an ignored `temp/local.txt`: writer refuses and check keeps the cell, naming each path; the dummy value is in no receipt.
-- **A6 (normalization):** commit `.gitattributes` with `result.txt text eol=lf` as part of the fixture base, then replace a declared `result.txt` `LF` with `CRLF` after capture: kept (raw bytes differ). Mark an undeclared tracked file assume-unchanged and edit it: kept, naming the index flag.
-- **A7 (inherited ref):** the task clone gets a local unpublished commit `C` before cloning, so the cell inherits `origin/<branch>` at `C`: the writer lists `C` and the ref; a path outside the list in `C` refuses. Adding a local branch at `C` after capture keeps the cell, naming `evidence.txt`.
-- **A8 (staged-only):** stage a new version of the tracked declared file and restore the working bytes: kept, naming the index.
-- **A9 (clean listed cell):** a cell with no local state beyond an ignored file, listed with `--evidence`: kept, naming the ignored path (no clean bypass). A linked worktree listed with `--evidence`: kept, naming the shape.
-- **A10 (live process after the match):** the clone probe from the round-1 review block, a `sleep` holder started during rendering: kept as `ACTIVE_PROCESS`.
-- **A11 (old driver first):** with a driver lacking `--evidence` first in the Step 9 order, the walkthrough selects the capable one, or reports the cell kept with the capability reason.
-- **A12 (no regressions):** in a disposable full clone, baseline then candidate for `test/gh436-merge-cleanup.py`, `test/gh534_phase_a_tests.py`, `test/gh534_phase_b_tests.py`, `test/gh534_phase_c_tests.py`, `test/gh645-merge-cleanup-xyz-tools.sh`, `test/gh674-merge-cleanup-hosted-lookup.sh`, `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh` (report the known pre-existing failure at `:33,41` vs `SKILL.md:328`), `test/gh616-start-task-commensurate-envelope.sh`; then PDDA (`utils/pdda/pdda.sh run`) and the classified final gate.
+- **A1 (same-input red control):** same cell, same PR, without `--evidence`: `PRESERVE_DIRTY`, kept. With `--evidence`: `SAFE_REMOVE_CLONE` with the evidence reason, after the lookup has moved `refs/remotes/origin/<task branch>` to the head.
+- **A2 (retires on a match):** `--execute` moves the cell to `~/.Trash`.
+- **A3 (incomplete receipt at the head):** kept, naming the missing file.
+- **A4 (change after capture):** one byte appended to the new file: kept, naming it.
+- **A5 (undeclared or ignored payload):** untracked `smoke.env` with a dummy secret; separately, a declared path under ignored `temp/`: writer refuses, check keeps, dummy value in no receipt.
+- **A6 (normalization):** CRLF replacement of an LF declared file under `text eol=lf`; an assume-unchanged undeclared file edited: each kept, named.
+- **A7 (refs and history):** a lightweight tag at `base` added after capture; a cell cloned without `--single-branch` that inherits an unpublished `origin/wip`; a commit made then reset away (reflog-only); a signed local commit; an orphan root commit: each refused or kept, named.
+- **A8 (staged-only):** a staged new version with working bytes restored: kept, naming the index.
+- **A9 (clean listed cell; linked worktree):** kept, named; no clean bypass.
+- **A10 (late holder):** the round-2 second-render probe, adapted to the final order (holder entering before the fresh inspection): kept as `ACTIVE_PROCESS`.
+- **A11 (old driver first):** the capable driver is selected, or the cell is reported kept with the capability reason.
+- **A12 (reconstruction):** from `base`, the unredacted receipt and the private pairs, rebuild the fixture commit and match its OID.
+- **A13 (no regressions):** in a disposable full clone, baseline then candidate for `test/gh436-merge-cleanup.py`, `test/gh534_phase_a_tests.py`, `test/gh534_phase_b_tests.py`, `test/gh534_phase_c_tests.py`, `test/gh645-merge-cleanup-xyz-tools.sh`, `test/gh674-merge-cleanup-hosted-lookup.sh`, `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh` (known pre-existing failure at `:33,41` vs `SKILL.md:328`), `test/gh616-start-task-commensurate-envelope.sh`; then PDDA (`utils/pdda/pdda.sh run`) and the classified final gate.
 
 ## Test scope
 
-No new suites or registry entries (GH-831). A1-A11 are a manual smoke against the real PR head; fixtures left after the observations are removed by hand and recorded as fixture teardown, separately from the observations.
+No new suites or registry entries (GH-831). A1-A12 are a manual smoke against the real PR head; fixtures left after the observations are removed by hand and recorded as fixture teardown, separately from the observations.
 
 ## Issue mapping
 

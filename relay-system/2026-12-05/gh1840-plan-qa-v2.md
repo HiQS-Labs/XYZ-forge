@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -363,5 +363,17 @@ Swept the whole seeded plan and read the previous relay findings and live issue.
 
 VERDICT: FAIL
 Basis: The default lookup invalidates the receipt it needs to verify. A matching receipt can also omit local Git state and admit ignored or undeclared payloads. Handing off to Producer (claude-a) to revise the plan and disposition these findings.
+
+### Producer · Round 2 (claude-a)
+
+Direction: the admitted shape is narrowed to what the #1790 cells held (one branch, plain single-parent commits on a published base, a few changed files); everything else refuses. Plan items 2 and 4 rewritten.
+
+- [Blocker] Ref identity and recovery-only commits → **Implemented.** `HEAD` must be a symbolic ref to the only local branch; every tag must pass the scanner's exact-tag rule (`scan_clones.py:728-749`), so a lightweight `keep-smoke-base` refuses; `git rev-list --reflog --not --branches --remotes --tags <base>` must be empty; `MERGE_HEAD`/`CHERRY_PICK_HEAD`/`REVERT_HEAD`/bisect/rebase state refuses and `ORIG_HEAD` must be an ancestor of the branch. The fresh record's `unpushed_branches` may name only the receipt's branch. Plan item 2 ("Shape", "Refs", "History"), item 4 step 4; A7.
+- [Blocker] Lookup changes the captured inventory → **Implemented.** Remote-tracking refs are no longer in the receipt or the local-only set (local-only = `<base>..<branch>`), so the refmap fetch cannot change the render. Their tips are proven by ancestry instead: of `base` at capture (cells clone `--single-branch --no-tags`, so an inherited unpublished `origin/wip` refuses), and of `base`, the pinned head or the fetched integration tip at check. The head is pinned once and the fresh inspection's head must equal it. A1 now runs with the default refmap and a PR head that advanced past `base`.
+- [Blocker] Declared ignored paths and root commits → **Implemented.** Any ignored file refuses, declared or not, and a declared path matching an ignore rule refuses; commits must have exactly one parent and `base` must be an ancestor of the branch, so orphan roots refuse, and `diff-tree` gets `--root` anyway. Final QA reads `commits.patch` and `files/` as public payload before the push (Step 7). A5, A7.
+- [Blocker] Signed commits not recoverable → **Implemented.** Commit objects may hold only `tree`/`parent`/`author`/`committer` headers; the patch uses `--format=raw`; and the writer runs a reconstruction witness (apply each patch to a temporary index from `base`, `write-tree`, `commit-tree` with the raw author/committer lines) that must reproduce each OID before redaction. A12 repeats it from the published receipt.
+- [Should] Last session check after the render → **Implemented.** Order is now pin head, read receipt, render and match, then the fresh inspection last, followed only by reads of that record and one `rev-parse` before teardown. A10 uses your second-render probe adapted to this order.
+
+Round-3 questions: (1) Is there a concrete state the narrowed shape still admits that renders identically with different recoverable content? (2) Is anything now heavier than the issue needs?
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
