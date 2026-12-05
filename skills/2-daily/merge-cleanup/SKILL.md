@@ -529,7 +529,7 @@ record; name the issue failure in the run summary. Verified landings also get th
 
 | Exit | Meaning | Wrapper action |
 |---|---|---|
-| 0 | done | stop; report the result |
+| 0 | done (every landing has a covering verdict; a `findings` verdict's items may still be open on the batch issue) | stop; report the result, and name any open `findings` items |
 | 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing; also after an automatic sweep that stored `findings`, which `--record-sweep` cannot replace, #1776) | treat the merges as landed; record the sweep with `--record-sweep <file> --batch <id>` (id from the `STATUS:` line; without `--batch` it records nothing and exits 2) before Done, unless the sweep already stored `findings` (see exit 4 above) |
 | 3 | deferred or handed off | work the caller ladder, then re-run with `--resume --execute` (re-run the dry run first to re-pin a moved head; a head this run repaired is re-pinned in the run when its checks pass) |
 | 5 | landing-plan decision needed | decide `--landing-plan`, then re-run |
