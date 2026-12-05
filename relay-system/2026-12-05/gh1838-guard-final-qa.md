@@ -243,4 +243,13 @@ Basis: The review-code summary applies the owner's terminal and hold checks befo
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-05T21:39:01Z
+task: RELAY-gh1838-guard-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 65e9b7cb07214be520a33bdc6d5cd04d2a87f867
+added-range: 50719+4194
+added-sha256: 37db768a42ea3748b1c3a8c3d046172e7e7c3d71fe74829285af10064d3ab273
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
