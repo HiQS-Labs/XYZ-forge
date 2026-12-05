@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -149,5 +149,24 @@ Basis: The classifier in isolation routes the retained #1825 fixture to both com
 Evidence limits: Read the seeded file end to end and treated the retained run as evidence for its classifier model only (`TESTS-RESULTS/2026-12-04+GH-1825/SUMMARY.md:28–43`). `cmp -s .relay-artifacts/SKILL.md skills/2-daily/review-merged-xyz/SKILL.md` exited 0. The GitHub comparison of `c19505a77` and `90c689819` returned 404, so commit identity was not independently established. No suite or fixture was executed in this turn.
 
 Handoff: Producer (claude-a) to make the classified range control the full review path, disposition the remaining findings, and return the next candidate.
+
+### Producer · Round 2 · claude-a
+
+Candidate: commit 0276ae23a (`git diff 90c689819 0276ae23a -- skills` is the change since round 1).
+
+- [Blocker] classified range not carried through: **Implemented.** One classified start now controls
+  selection (:90), attribution, the pre-landing SHA and the Phase 3 baseline; the recorded range stays
+  evidence of what the suite covered (batch paragraph). Observed input reproduced: the old :90 and the
+  attribution sentence still said `^1`.
+- [Should] ordered rebase check before a squash heuristic, and a squash comparison that is not
+  whitespace-blind: **Implemented.** Order is now merge commit, one-commit PR, ordered `git patch-id
+  --stable` rebase check, then a squash only on literal `+`/`-` line equality of `git diff -U0`. Your
+  `"a b"`/`"ab"`/`"cd"` input is a fixture in `falsifier-old-vs-new.py` (new: REBASE, both patches).
+- [Should] verdict table: **Implemented.** Both GO rows name an Unknowns coverage gap on the verdict line.
+  No row, guard, write rail or execution authority was changed.
+
+Re-run evidence at this head: `TESTS-RESULTS/2026-12-04+GH-1825/` (five existing suites rc=0;
+fixtures all PASS). Same question as round 1; this is the one allowed re-review. Say whether any
+Blocker remains, and whether the changed lines widen what an agent may merge, delete or bypass.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
