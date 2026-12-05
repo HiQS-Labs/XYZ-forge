@@ -1,5 +1,5 @@
 # GH-1838 Part B scoped diff checks against the PR head 6ee5a2279357d839a6186c8c32ef8f895ec578e4
-head = e5a92bb9c3c79ae222f50e837ce1951a84f3c796
+head = 13ddd30a269e20854b67745cde131ed678032bed
 
 ## skills/1-hourly/unstuck/SKILL.md
 numstat: 11	7	skills/1-hourly/unstuck/SKILL.md
@@ -26,7 +26,7 @@ removed lines (verbatim, truncated to 150 chars):
 -      is running again.</li>
 
 ## skills/2-daily/review-code-xyz/SKILL.md
-numstat: 6	2	skills/2-daily/review-code-xyz/SKILL.md
+numstat: 8	2	skills/2-daily/review-code-xyz/SKILL.md
 hunks:   2
 removed lines (verbatim, truncated to 150 chars):
 -  advanced, and resume.

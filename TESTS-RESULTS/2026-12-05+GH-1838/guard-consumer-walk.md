@@ -1,6 +1,6 @@
 # GH-1838 Part B smoke walk (author's read-through of the changed instruction text; not independent review, not an execution)
 
-Head: 09a596622843df187dc072b6c058a179aad3471b. Unchanged reference: PR head 6ee5a2279.
+Head: 13ddd30a269e20854b67745cde131ed678032bed. Unchanged reference: PR head 6ee5a2279.
 
 ## Main path: /unstuck loaded as a stalled session would load it
 Reading order in `skills/1-hourly/unstuck/SKILL.md` at head (line numbers read from the file now):
@@ -31,3 +31,6 @@ test/gh778-review-code-skill.sh greps only for the string /unstuck in review-cod
 
 ## Added after final QA round 2
 - PAGES Unstuck section read alone on the structural-repair input (tabletop row f6): the no-bandages bullet now says structural fixes hand off to /workhorse once the owner check allows it, and the Return-through-the-owner bullet puts the owner check before any handoff to /workhorse; on a matching posted Kickstart handback the page yields a read-only terminal report and zero repair handoffs, and on an owner-authorized nonterminal path the handoff proceeds through Workhorse. The recurrence-tripwire bullet's 'escalate to /workhorse' is covered by the same 'before any handoff to /workhorse' clause. The page's chain diagram and prose describe the relationship between skills and carry no instruction.
+
+## Added after final QA round 3
+- review-code-xyz Unstuck summary read alone on the f1 and f3 inputs (tabletop row f7): the paragraph after the tripwire list now says that under an owning workflow any write or dispatch the moves below select, including an Easy adaptation from the Autonomous Action Rail used for this recovery, follows the owner check in /unstuck, and the Rung 5 bullet says "Execute the move (after the owner check when it writes or dispatches under an owning workflow)". On a matching posted handback the summary yields a read-only terminal report with zero cleanup writes, zero durable-intake writes and zero dispatches (Kickstart: stop with zero writes); on an owner-authorized nonterminal path the Easy adaptation and the state-specific return proceed. Outside an owning workflow nothing changes for a plain code review.
