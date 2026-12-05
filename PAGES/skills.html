@@ -94,7 +94,8 @@
       <li><strong>Orchestrator re-entry.</strong> Called from <code>merge-cleanup</code>,
       <code>jog</code>, a marathon, or <code>/10days</code>, a repair is a checkpoint: it records the
       outcome and re-enters the parent by the mechanism that matches the item's actual state, never a
-      universal resume.</li>
+      universal resume, and only when the owner allows it: a held, parked or terminal parent stays
+      held.</li>
       <li><strong>Fast-track.</strong> Trivial, easy-to-reverse work skips the consult rung with a
       one-line note. Destructive, published, costly, or one-way-door actions never fast-track.</li>
     </ul>
