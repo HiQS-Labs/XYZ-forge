@@ -222,4 +222,13 @@ Basis: Candidate `03d8290bdf4735cb4122624409fbcdc0ca9b7536` closes the remaining
 
 Relay closed (Approved), no further reviewer turn needed. The host owns exact-revision qualification.
 
+
+### Attestation · relay-drive — 2026-12-05T22:04:25Z
+task: RELAY-gh1843-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: a0ba58da99d64936203aaa969e6e6958f23acbe6
+added-range: 38255+3548
+added-sha256: 97a2b2111db8144312804443bbf0b717b731f9bc19ca98d674cb07e2cd4e69e2
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
