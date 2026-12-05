@@ -2,9 +2,9 @@
 gh_issue: 1780
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1780
 title: "merge-cleanup --record-sweep without --batch can record on another run's newest QA-pending batch"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-05
 owner: start-task
 doc_type: bugfix
 effort: 1
@@ -20,7 +20,7 @@ goal: "merge-cleanup --record-sweep writes a verdict only to the batch the opera
 
 | What was just completed | What's next |
 |---|---|
-| `--record-sweep <file>` now needs `--batch <id>` (the #1767 record-name id); without it, with an unknown id, or with a batch that is not QA pending it records nothing and exits 2, saying which and listing the QA-pending ids; SKILL.md and the rendered "QA pending" line show the new form; regression cases added to `test/gh436-merge-cleanup.py`. | Plan QA, final QA, ready PR. |
+| `--record-sweep <file>` now needs `--batch <id>` (the #1767 record-name id); without it, with an unknown id, or with a batch that is not QA pending it records nothing and exits 2, saying which and listing the QA-pending ids; SKILL.md and the rendered "QA pending" line show the new form; regression cases added to `test/gh436-merge-cleanup.py`. | Nothing. Delivered in PR #1791 (merged 2026-12-05); the operator closed #1780 as completed on 2026-12-04. |
 
 ## Rating (2026-12-02, existing `rated` vocabulary)
 
@@ -53,3 +53,8 @@ Reversibility: Easy (revert the commit). Stricter behaviour: a wrapper that call
 ## Merge evidence
 
 - PR #1791 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1792 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+- Issue #1780 closed as completed by the operator on 2026-12-04, so the doc moved to `PROJECT/3-COMPLETED` in the closeout reconcile; the "linked issue still OPEN" notes above describe the state at their dates.
