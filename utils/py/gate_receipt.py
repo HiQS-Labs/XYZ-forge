@@ -210,11 +210,20 @@ def manual_attempt_finish(repo_root, context, outcome):
 def attempt_tip_note(row):
     """Informational, local-only 'branch tip vs start_sha' reading for one row; proves nothing."""
     try:
-        tip = attempt_git(row["target_root"], "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
-        past = int(attempt_git(row["target_root"], "rev-list", "--count", f"{row['start_sha']}..{tip}"))
+        root, start = row["target_root"], row["start_sha"]
+        tip = attempt_git(root, "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
+        if tip == start:
+            return f"tip={tip[:9]} at start (UNPROVEN)"
+        try:
+            attempt_git(root, "merge-base", "--is-ancestor", start, tip)
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode != 1:
+                raise
+            return f"tip={tip[:9]} is not a descendant of start (rewound or rewritten) (UNPROVEN)"
+        past = int(attempt_git(root, "rev-list", "--count", f"{start}..{tip}"))
     except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
         return "tip=unavailable (local ref or checkout not resolvable)"
-    return f"tip={tip[:9]} " + ("at start" if past == 0 else f"{past} commit(s) past start") + " (UNPROVEN)"
+    return f"tip={tip[:9]} {past} commit(s) past start (UNPROVEN)"
 
 
 def attempt_status_lines(accounting_root, task, now=None):
@@ -223,7 +232,7 @@ def attempt_status_lines(accounting_root, task, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     try:
         with open(path) as f:
-            rows = f.read().splitlines()
+            rows = [line.rstrip("\n") for line in f.readlines()]  # same line unit the reserve counts
     except FileNotFoundError:
         return []
     lines = []
@@ -406,7 +415,7 @@ def main():
                     rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
                 except Exception:  # Diagnostics only: never change the exit code.
                     rows = []
-                if rows:
+                if rows and len(rows) == count:  # a different row count means the record moved on
                     print("\n".join(rows), file=sys.stderr)
                     print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
                           "rows stay consumed until a completed finish archives the record", file=sys.stderr)
