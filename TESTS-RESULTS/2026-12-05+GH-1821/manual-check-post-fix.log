@@ -62,7 +62,7 @@ $ gate_receipt.py attempt-finish --repo $TARGET --outcome completed
 {"id": "f3635a9d42eb471db512871b588cc7f8", "state": "completed", "context": {"kind": "manual", "record": "$SCRATCH/acct-POST/.tick/attempt-history/demo-finish-a1goqana/attempts", "id": "f3635a9d42eb471db512871b588cc7f8", "archived": true}}
 [exit 0]
 attempt file after completed finish: ls: $SCRATCH/acct-POST/.tick/attempts/demo-finish: No such file or directory; archive: demo-finish-a1goqana 
-booking after finish rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "/private/tmp/claude-501/-Users-noelsaw-Documents-GH-Repos-XYZ-forge/d9c14ab9-cfe5-415b-8a0a-1e4ddb8299bf/scratchp
+booking after finish rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "$SCRATCH
 rows now:        1  (1 = fresh budget, round 1)
 
 ----- rejected/failed push: no finish, rows stay consumed
