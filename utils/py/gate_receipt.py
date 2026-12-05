@@ -21,7 +21,8 @@ import subprocess
 from pathlib import Path
 
 from rtl import (ATTEMPT_CONTEXT_ENV, attempt_git, attempt_origin, attempt_origin_url, archive_lane_attempts,
-                 lane_attempt_archives, lane_attempt_row, lane_attempt_reserve, lane_attempt_finish)
+                 lane_attempt_archives, lane_attempt_path, lane_attempt_row, lane_attempt_reserve,
+                 lane_attempt_finish)
 
 
 ADMIN_BRANCHES = {"main", "development", "master"}
@@ -206,6 +207,33 @@ def manual_attempt_finish(repo_root, context, outcome):
     return {"id": row["id"], "state": row["state"], "context": json.loads(os.environ[ATTEMPT_CONTEXT_ENV])}
 
 
+def attempt_status_lines(accounting_root, task, now=None):
+    """Read-only one-line-per-row listing of .tick/attempts/<task> (GH-1821); never writes."""
+    path = lane_attempt_path(accounting_root, task)
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    try:
+        with open(path) as f:
+            rows = f.read().splitlines()
+    except FileNotFoundError:
+        return []
+    lines = []
+    for n, text in enumerate(rows, 1):
+        try:
+            row = json.loads(text)
+        except ValueError:
+            row = None
+        if not isinstance(row, dict):
+            lines.append(f"  row {n}: legacy (timestamp row, no state)  {text.strip()[:40]}")
+            continue
+        try:
+            age = f"{(now - datetime.datetime.fromisoformat(row['started'])).total_seconds() / 3600:.1f}h"
+        except (KeyError, TypeError, ValueError):
+            age = "?"
+        lines.append(f"  row {n}: state={row.get('state', '?')} start_sha={str(row.get('start_sha', '?'))[:9]}"
+                     f" age={age} branch={row.get('branch') or '?'} kind={row.get('kind', '?')}")
+    return lines
+
+
 def get_receipt_dir(repo_root):
     return os.path.join(repo_root, ".xyz", "receipts")
 
@@ -344,12 +372,15 @@ def main():
     start_p.add_argument("--task", required=True)
     start_p.add_argument("--accounting-root", help="maintained coordinator root; survives task checkout retirement")
     start_p.add_argument("--env", action="store_true")
+    status_p = subparsers.add_parser("attempt-status", help="list a task's attempt rows (read-only)")
+    status_p.add_argument("--task", required=True)
+    status_p.add_argument("--accounting-root", default=".")
     finish_p = subparsers.add_parser("attempt-finish", help="finish the current manual reservation")
     finish_p.add_argument("--repo", default=".")
     finish_p.add_argument("--outcome", choices=("completed", "failed"), required=True)
 
     args = parser.parse_args()
-    repo_root = os.path.abspath(args.repo)
+    repo_root = os.path.abspath(getattr(args, "repo", "."))  # attempt-status takes no --repo
 
     try:
         if args.action == "write" and args.exit_code == 0:
@@ -361,11 +392,23 @@ def main():
             count, context = manual_attempt_start(repo_root, args.task, args.accounting_root)
             if context is None:
                 print(f"gate-attempt: budget exhausted after {count} consumed rounds", file=sys.stderr)
+                try:
+                    rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
+                except Exception:  # Diagnostics only: never change the exit code.
+                    rows = []
+                if rows:
+                    print("\n".join(rows), file=sys.stderr)
+                    print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
+                          "rows stay consumed until a completed finish archives the record", file=sys.stderr)
                 sys.exit(3)
             if args.env:
                 print("export " + ATTEMPT_CONTEXT_ENV + "=" + shlex.quote(json.dumps(context)))
             else:
                 print(json.dumps(context))
+            return
+        if args.action == "attempt-status":
+            rows = attempt_status_lines(args.accounting_root, args.task)
+            print("\n".join(rows) if rows else f"gate-attempt: no attempt rows for {args.task}")
             return
         if args.action == "attempt-finish":
             context = json.loads(os.environ.get(ATTEMPT_CONTEXT_ENV, ""))

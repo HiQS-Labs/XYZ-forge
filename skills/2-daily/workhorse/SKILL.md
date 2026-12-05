@@ -338,7 +338,8 @@ PRIMARY --task GH-N-workhorse --env` command and retain the returned context. Re
 from the run's maintained checkout, not the disposable gate clone. Pass the same reference to
 full verification clones; do not copy/reset counters. A parent-supplied lane or
 `MERGE_CLEANUP_RECORD` reservation is reused and validated, never double-booked. Finish only
-an owned manual reservation after intended publication (`attempt-finish --outcome completed`),
+an owned manual reservation as the explicit last step right after the final intended push
+succeeds (`attempt-finish --outcome completed`; a rejected or failed push stays consumed),
 or mark a stopped failed episode failed without clearing its budget. Diagnosis/review alone
 is not a build fire. Missing/exhausted context stops qualification and points to the existing
 booking command; it does not authorize a new identity, silent reset or bypass.
