@@ -215,6 +215,9 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1704 Standalone horizontal coding-history app — `unrated`
 - #1050 marathon memory telemetry: no false low-swap warning on hosts with no swap — `unrated`
 - #544 Local-gate-before-push: retire hosted CI for the private phase, enforce the gate at the push boundary — `unrated`
+- #1828 Decision authority by blast radius: realign GUIDING-PRINCIPLES.md and AGENTS.md with the supervisor-empowerment principles — `needs-doc`
+- #1826 merge-cleanup exit-4 footer tells the caller to re-sweep and re-record after a covered automatic failure — `needs-doc`
+- #1825 review-merged-xyz: a two-commit rebase can pass the squash check and lose its first patch — `needs-doc`
 - #1823 Flywheel arc — Day 10 — retire the credit limits on OL-15 and OL-16 toward an unqualified 20/20 (handoff plan) — `needs-doc`
 - #1822 docs(merge-cleanup): SKILL.md says things the code does not — ignored-file teardown, exit 4 coverage, override recording, duplicate Phase 5 heading — `needs-doc`
 - #1821 Gate attempt cap: settle published-but-unfinished bookings so successes stop using up the budget — `needs-doc`
@@ -231,7 +234,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1806 Wave 1 sweep: stale status tables in three docs and two inherited broken links in relay-automation/README.md — `needs-doc`
 - #1804 Merge batch 2026-12-03 — HiQS-Labs-XYZ-forge — #1779, #1781, #1784 — `needs-doc`
 - #1799 review-pr-xyz: the relay-system/ exclusion can hide a changed relay record that the receipt read — `needs-doc`
-- #1797 merge-cleanup: plan-only dry run from a fresh clone is refused by the pinned-primary check and stops at the landing-clone hook check — `needs-doc`
 - #1795 Merge plan 2026-12-03 - XYZ-forge — `needs-doc`
 - #1794 stale-issues: `+ [ ]` task bullets are not counted, so an unticked issue can bucket as T1 — `needs-doc`
 - #1793 stale-issues: "Merge batch" issues are not recognised as trackers and can be bucketed as close candidates — `needs-doc`
@@ -368,8 +370,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1076 Establish one safe selective-CI and batch-qualification policy — `needs-doc`
 - #1073 Medium: merge-batch resume retains stale repaired-PR files and omits sweep overlap — `needs-doc`
 - #1071 Low: deferred documentation and historical-provenance follow-ups from GH1063 — `needs-doc`
-- #1070 cleanup QA: trace unexplained ignored-query replay and preserve receipt attribution — `needs-doc`
-- #1063 Merge batch 2026-10-15 — XYZ Forge 1054 → 1065 → 1058 → 1061 → 1067 — `needs-doc`
 
 ## How to fire a lane
 
