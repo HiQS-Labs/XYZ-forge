@@ -1,0 +1,46 @@
+Wake 1 start: 2026-12-05T10:00:54Z --supervise-until 1796467554
+jog: execution clone aligned at 7a3e344f3883db9baa4c35a0ad5dea7e2e066a78; other branches and untracked files retained
+jog: GH-11 not started: hold: issue body HELD: marker; parking item.
+jog: reached max-tasks limit (1); pausing queue.
+jog: GH-11 parked: hold: issue body HELD: marker
+jog: GH-269 failed: drive failed (exit 7)
+jog: GH-310 parked: preflight-refused (exit 6):   Remediation: promote issue #310 to a GH-310 capture doc with a preflight contract first.
+jog: GH-529 failed: marathon escalated: timeout-no-artifact (exit 7) [gh529-exec1; result: gh529-exec1/preflight/marathon-result.json]
+jog: GH-533 failed: marathon escalated: review-body-rewritten (exit 4) [gh533-exec1; result: gh533-exec1/preflight/marathon-result.json]
+jog: GH-670 parked: marathon parked: lane parked at the attempt cap (exit 8) [gh670-exec3; result: <HOME>/Documents/GitHub Repos/XYZ-forge/.tick/jog/jog-01M6HZQVTAHCDSWC41GK2VVAEW/gh670-exec3/preflight/marathon-result.json]
+jog: GH-1171 failed: marathon escalated: relay-failed-before-gate (exit 5) [gh1171-exec1; result: <HOME>/Documents/GitHub/XYZ-forge/.tick/jog/jog-01M74KY87SPPBKHNJ361G2Q0AH/gh1171-exec1/preflight/marathon-result.json]
+jog: GH-1206 parked: cold-start: dispatched Marathon execution has no valid result receipt — inspect manually before any refire
+jog: GH-1243 failed: marathon escalated: cap-stalled (exit 4) [gh1243-exec1; result: <HOME>/Documents/GitHub/XYZ-forge/.tick/jog/jog-01M71X87KCHVWGEZYRTZ1TKYNZ/gh1243-exec1/preflight/marathon-result.json]
+jog: GH-1263 parked: awaiting-landing (no PR yet — open one from the receipt's branches: head=marathon/gh-1263-hq-park-rating-grammar-2026-11-03; base=development; pr-publication-failed: closeout exited 3; the phase stays green and its commits are on 'marathon/gh-1263-hq-park-rating-grammar-2026-11-03' — open the PR by hand: gh pr create --base development --head marathon/gh-1263-hq-park-rating-grammar-2026-11-03)
+jog: GH-1264 parked: approved receipt not published: git push origin HEAD:refs/heads/marathon/gh-1264-hq-park-goal-passthrough-2026-11-03 failed: pre-push: full validation RED (exit 1) after 756s — push REFUSED.
+
+  The failing checks are named in the output above.
+
+  Hosted CI may run after the push, but this local boundary is the earliest full signal and the
+  Ubuntu pull-request lane is advisory. Do not use downstream CI as a reason to ignore this red.
+
+  To push anyway (and you may have a good reason — a WIP branch, a known-red baseline):
+    git push --no-verify
+error: failed to push some refs to 'https://github.com/HiQS-Labs/XYZ-forge.git'
+jog: GH-1265 parked: approved receipt not published: git push origin HEAD:refs/heads/marathon/gh-1265-consult-installed-kimi-cmd-2026-11-03 failed: fatal: unable to access 'https://github.com/HiQS-Labs/XYZ-forge.git/': Could not resolve host: github.com
+jog: GH-1266 failed: marathon escalated: pre-advance-failed (exit 5) [gh1266-exec1; result: <HOME>/Documents/GitHub Repos/XYZ-forge/.tick/jog/jog-01M6HZQX9AHF44608QFRA58B6W/gh1266-exec1/preflight/marathon-result.json]
+jog: GH-1267 failed: marathon escalated: cap-stalled (exit 4) [gh1267-exec1; result: <HOME>/Documents/GitHub Repos/XYZ-forge/.tick/jog/jog-01M6HZQW3ECZXB0JVCHYGG13S9/gh1267-exec1/preflight/marathon-result.json]
+jog: GH-1315 parked: Day 2 (#1610): exhausted 3 attempts, last gh1315-exec3 marathon escalated cap-stalled (exit 4) on 2026-11-26; parked so no supervisor re-selects it (#1610 rule). Re-pend only by operator decision.
+jog: GH-1344 parked: GH1358: exhausted prior retry budget preserved; no new attempt
+jog: GH-1345 parked: GH1358: delivered item excluded from build workload
+jog: GH-1480 parked: hold: capture body HELD: marker
+jog: GH-1671 parked: approved receipt not published: git push origin HEAD:refs/heads/marathon/gh-1671-jog-supervisor-lock-2026-11-29 failed: pre-push: full validation RED (exit 1) after 885s — push REFUSED.
+
+  The failing checks are named in the output above.
+
+  Hosted CI may run after the push, but this local boundary is the earliest full signal and the
+  Ubuntu pull-request lane is advisory. Do not use downstream CI as a reason to ignore this red.
+
+  To push anyway (and you may have a good reason — a WIP branch, a known-red baseline):
+    git push --no-verify
+error: failed to push some refs to 'https://github.com/HiQS-Labs/XYZ-forge.git'
+jog: GH-1673 parked: stale-evidence: cited paths changed since prepared_commit b25702038663 (target.ref development at d1185f650a47) in PROJECT/1-INBOX/GH-1673-CHECKPOINT-PUSH-RESERVATION.md: skills/1-hourly/kickstart/SKILL.md
+jog: GH-1684 failed: marathon escalated: pre-advance-failed (exit 5) [gh1684-exec2; result: <HOME>/flywheel-runC-landing/.tick/jog/jog-01M8JZ5WE7QF2NB88M9V3DY7WM/gh1684-exec2/preflight/marathon-result.json]
+jog: GH-1692 failed: execution changed clone releases artifacts; preserve clone for inspection
+Wake 1 rc=0
+Wake 1 end: 2026-12-05T10:00:57Z
