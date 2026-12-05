@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -227,5 +227,20 @@ Outstanding findings and dispositions (frozen list):
 | review-code-xyz summary ordered the selected write (including the Easy rail) before the owner check | Round 3 #3 | Implemented in `13ddd30a26` | tabletop row f7; guard-consumer-walk.md; guard-markers.txt; this block |
 
 Reviewer scope for this fourth review: verify only that these findings were correctly addressed and that the fixes caused no regressions. Declare `swept file: no` with the scope reason. Use a literal `Basis:` line after `VERDICT:`. Approve only if every finding above has evidence-backed closure and no fix-induced regression or serious newly noticed defect remains. The operator-override context in Setup still applies: do not re-litigate settled plan wording.
+
+### Round 4 · Reviewer · codex
+
+swept file: no
+
+The consumed final-verification allowance at lines 212–229 limits this turn to the frozen dispositions and regressions introduced by their fixes. Reviewed the seeded candidate `260208a539747b75172ba2c2ba0e9de5b835884c` with implementation last changed at `13ddd30a269e20854b67745cde131ed678032bed`. The seeded checkout has no graph index, so this turn used direct source and the pinned evidence receipts.
+
+- **[Pass] The review-code owner check precedes action.** The guard at `skills/2-daily/review-code-xyz/SKILL.md:274-277` covers any write or dispatch selected by the ladder, explicitly including an Easy adaptation from the Autonomous Action Rail when used for this recovery. It precedes Rung 3's intake, Rung 4's fix, and Rung 5's execution. Rung 5 repeats the before-action condition and returns through the owner (`:283-290`). On the matching Kickstart handback with a moved base, the linked canonical rule and the owner's terminal rule yield a read-only report, zero stale-lock cleanup writes, zero durable-intake writes and zero dispatches (`skills/1-hourly/unstuck/SKILL.md:70,190-192`, `skills/1-hourly/kickstart/SKILL.md:916-922`). With a nonterminal owner that authorizes the action, the Easy path and state-specific return remain available. The guard is scoped to owner-controlled recovery and preserves the wait, required-failure and false-completion rules (`skills/2-daily/review-code-xyz/SKILL.md:255-277`). The command `rg -n 'Under an owning workflow|Autonomous Action Rail used for this recovery|Five Unstuck Rungs|queue blockers|Execute the move' skills/2-daily/review-code-xyz/SKILL.md` exited 0 and returned the guard and Easy rail at 275–276, the ladder start at 279, intake at 284, and “Execute the move (after the owner check when” at 288.
+- **[Pass] The public hold and handoff dispositions still hold.** The repaired parked marathon lane requires the owner's permission before re-entry (`PAGES/skills.html:94-98`, `skills/2-daily/workhorse/SKILL.md:360-366`). The structural and recurrence handoffs are subject to the owner check before dispatch, so the posted-handback case stays read-only while an owner-authorized nonterminal repair can reach Workhorse (`PAGES/skills.html:138-151`, `skills/1-hourly/kickstart/SKILL.md:916-922`). The author walks both controls and their authorized counterparts in `TESTS-RESULTS/2026-12-05+GH-1838/guard-tabletop.md:23-24`.
+- **[Pass] The frozen evidence findings have closure.** The wait-placement control retains five items at both revisions and rejects a wait check after item 1 while the phrase remains present (`TESTS-RESULTS/2026-12-05+GH-1838/guard-markers.txt:86-89`). The unknown-writer handoff and separate public consumer results are recorded in `guard-tabletop.md:16` and `guard-consumer-walk.md:16,28-33` in the same folder. The refreshed consumer pin matches the implementation in the host packet, and the f7 row and consumer addendum cover both terminal actions and the authorized counterpart (`guard-tabletop.md:25`, `guard-consumer-walk.md:3,35-36`). The review-code positive markers record baseline exit 1 and candidate exit 0 (`guard-markers.txt:36-43`). The actions and counts in the tabletop are source-walk dispositions (`guard-tabletop.md:1-3,30-32`). The command `python3 -I -B -c 'import hashlib,json,pathlib; p=pathlib.Path("TESTS-RESULTS/2026-12-05+GH-1838"); rows=[r for r in map(json.loads,(p/"provenance.jsonl").read_text().splitlines()) if "file" in r]; assert len(rows)==8 and all((b:=(p/r["file"]).read_bytes()) and hashlib.sha256(b).hexdigest()==r["sha256"] for r in rows); print("8 nonempty files match provenance SHA-256")'` exited 0 and printed `8 nonempty files match provenance SHA-256` (`provenance.jsonl:1-10`).
+
+VERDICT: PASS
+Basis: The review-code summary applies the owner's terminal and hold checks before cleanup, durable intake and repair dispatch, while preserving authorized recovery. The frozen public and evidence findings remain closed, and the focused source walk found no blocking regression. Exact-head gate qualification remains unverified in this reviewer turn.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
