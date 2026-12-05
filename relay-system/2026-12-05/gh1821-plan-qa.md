@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -178,5 +178,13 @@ Basis: The draft omits the planned per-row comparison, and the manual verificati
 
 - [Pass] The path extraction keeps the sanitizer, invalid-key checks, and realpath-based location (`.relay-artifacts/gh1821-qa-packet.md:267-288`, `utils/py/rtl.py:70-102`). The default remains `2` (`utils/py/gate_receipt.py:191-194`), and the diff leaves the write/finish paths and Jog behavior intact (`.relay-artifacts/gh1821-qa-packet.md:173-288`, `utils/py/jog_run.py:1515-1554`). The status call opens only the live file for reading (`utils/py/gate_receipt.py:210-218,409-412`). On the same scratch input, `python3 utils/py/gate_receipt.py attempt-status --accounting-root "$probe" --task demo` exited `0`, printed both rows, and `shasum -a 256 "$probe/.tick/attempts/demo"` matched before and after (`status exit=0 bytes unchanged=yes`).
 - [Pass] The skill language keeps finish authority with the owner and retains the checkpoint and failure boundaries (`skills/1-hourly/start-task/SKILL.md:295-307`, `skills/2-daily/workhorse/SKILL.md:335-345`, `skills/1-hourly/anti-stall/SKILL.md:96-106`). The packet adds no suite, and the planned existing Bash and Jog checks remain regression coverage (`.relay-artifacts/gh1821-qa-packet.md:33,117-121`).
+
+### Producer · Round 1
+
+- [Blocker] Per-row branch-tip comparison: **Implemented** (5657ff0ce). `attempt_tip_note` in `utils/py/gate_receipt.py` reads each row's branch tip in its recorded `target_root` (local refs only, no network, not in `rtl.py`) and prints `tip=<sha> at start`, `tip=<sha> N commit(s) past start (UNPROVEN)` or `tip=unavailable (...)`; it never feeds the count. Evidence: `TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log` ("tip comparison" section: row 1 `1 commit(s) past start`, row 2 `at start`, retired checkout `tip=unavailable`, exit 3 each; real live-file copy: `12 commit(s) past start` / `at start`). Pre-fix red control: the same assertions FAIL against origin/development in `manual-check-pre-fix.log`.
+- [Should] Manual check asserts the comparison and exercises the publish boundary: **Implemented**. Same logs, "publish boundary" sections, using a local bare origin: accepted push then `attempt-finish completed` gives an archive and the next booking is round 1; receiver-rejected push (pre-receive hook, rc 1) then no finish leaves the row active, next booking is round 2, third is refused exit 3; control: finishing `completed` after the rejected push trips the no-archive assertion (`ASSERT FAIL ... EXPECTED FAIL in this control`). Existing-accounting assertions pass on both the base and the fix (green controls); only the new tip assertions are red on the base.
+- [Should] Concurrent archive between refusal and listing: **Reproduced and fixed** (5657ff0ce). Clone probe run as given: base exit 1 (diagnostic lost), fixed exit 0; the exhausted path now prints `the attempt record changed after the refusal; re-run attempt-status to see current rows` when the listing is empty. Exit stays 3. Log: `concurrent-archive-probe.log`.
+
+NEXT: Reviewer. Round 2: re-grade the plan and change against the Definition of Done; the packet is refreshed to 5657ff0ce.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -1,0 +1,104 @@
+===== MODE=PRE code=archive-of-origin/development
+fixtures are COPIES of live files (read-only cp); [active,failed] is a copy with row 2 flipped to failed
+
+----- fixture two-active (states: ['active', 'active'])
+sha256 before: dea69388af509a83
+
+$ gate_receipt.py attempt-start --repo $TARGET --accounting-root $ACCT --task two-active --env
+gate-attempt: budget exhausted after 2 consumed rounds
+[exit 3]
+
+$ gate_receipt.py attempt-status --task two-active --accounting-root $ACCT
+usage: gate_receipt.py [-h]
+                       {write,check,admit,attempt-start,attempt-finish} ...
+gate_receipt.py: error: argument action: invalid choice: 'attempt-status' (choose from 'write', 'check', 'admit', 'attempt-start', 'attempt-finish')
+[exit 2]
+sha256 after:  dea69388af509a83
+
+----- fixture active-failed (states: ['active', 'failed'])
+sha256 before: 94b7b7a35630bfe3
+
+$ gate_receipt.py attempt-start --repo $TARGET --accounting-root $ACCT --task active-failed --env
+gate-attempt: budget exhausted after 2 consumed rounds
+[exit 3]
+
+$ gate_receipt.py attempt-status --task active-failed --accounting-root $ACCT
+usage: gate_receipt.py [-h]
+                       {write,check,admit,attempt-start,attempt-finish} ...
+gate_receipt.py: error: argument action: invalid choice: 'attempt-status' (choose from 'write', 'check', 'admit', 'attempt-start', 'attempt-finish')
+[exit 2]
+sha256 after:  94b7b7a35630bfe3
+
+----- fixture legacy-two (states: ['legacy', 'legacy'])
+sha256 before: 0d83231dbedb5c00
+
+$ gate_receipt.py attempt-start --repo $TARGET --accounting-root $ACCT --task legacy-two --env
+gate-attempt: budget exhausted after 2 consumed rounds
+[exit 3]
+
+$ gate_receipt.py attempt-status --task legacy-two --accounting-root $ACCT
+usage: gate_receipt.py [-h]
+                       {write,check,admit,attempt-start,attempt-finish} ...
+gate_receipt.py: error: argument action: invalid choice: 'attempt-status' (choose from 'write', 'check', 'admit', 'attempt-start', 'attempt-finish')
+[exit 2]
+sha256 after:  0d83231dbedb5c00
+
+----- attempt-status on a task with no file
+
+$ gate_receipt.py attempt-status --task never-booked --accounting-root $ACCT
+usage: gate_receipt.py [-h]
+                       {write,check,admit,attempt-start,attempt-finish} ...
+gate_receipt.py: error: argument action: invalid choice: 'attempt-status' (choose from 'write', 'check', 'admit', 'attempt-start', 'attempt-finish')
+[exit 2]
+
+----- finish cycle: round 1, push succeeds, attempt-finish completed, next booking is round 1
+booking #1 rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "$SCRATCH/acct-PR
+
+$ gate_receipt.py attempt-finish --repo $TARGET --outcome completed
+{"id": "b73ae71a0a54442faf4d210fe89bb2b3", "state": "completed", "context": {"kind": "manual", "record": "$SCRATCH/acct-PRE/.tick/attempt-history/demo-finish-b_ox32i_/attempts", "id": "b73ae71a0a54442faf4d210fe89bb2b3", "archived": true}}
+[exit 0]
+attempt file after completed finish: ls: $SCRATCH/acct-PRE/.tick/attempts/demo-finish: No such file or directory; archive: demo-finish-b_ox32i_ 
+booking after finish rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "/private/tmp/claude-501/-Users-noelsaw-Documents-GH-Repos-XYZ-forge/d9c14ab9-cfe5-415b-8a0a-1e4ddb8299bf/scratchp
+rows now:        1  (1 = fresh budget, round 1)
+
+----- rejected/failed push: no finish, rows stay consumed
+booking #1 rc=0 rows=       1
+booking #2 rc=0 rows=       2
+booking #3 rc=3 rows=       2
+gate-attempt: budget exhausted after 2 consumed rounds
+
+----- tip comparison: row1 starts at the old tip (1 commit past), row2 starts at the current tip
+booking #1 rc=0 start=e9f283675
+booking #2 rc=0 start=d15dd7094
+booking #3 rc=3
+gate-attempt: budget exhausted after 2 consumed rounds
+ASSERT FAIL: tip comparison distinguishes 'past start' from 'at start'
+---- real data: copy of a live file; its original checkout still exists, so tips resolve
+rc=3
+gate-attempt: budget exhausted after 2 consumed rounds
+---- unresolvable ref: same copy with target_root pointed at a retired (missing) checkout
+rc=3
+gate-attempt: budget exhausted after 2 consumed rounds
+ASSERT FAIL: unresolvable ref reports an explicit 'unavailable' and still exits 3
+
+----- publish boundary 1: push SUCCEEDS, then attempt-finish completed -> next booking is round 1
+booking rc=0 rows=1
+push rc=0
+finish rc=0
+ASSERT PASS: archive exists after successful push + finish
+next booking rc=0 rows=1
+ASSERT PASS: next booking is round 1 of a fresh budget
+
+----- publish boundary 2: remote REJECTS the push -> no finish, row stays consumed
+booking rc=0 rows=1
+push rc=1 (nonzero = rejected)
+ASSERT PASS: no archive after a rejected push
+ASSERT PASS: row still counts (1 row, state active)
+next booking rc=0 rows=2  (round 2)
+third booking rc=3
+ASSERT PASS: third booking refused exit 3 with rows listed
+
+----- assertion control: finishing completed on the rejected path DOES trip the no-archive assertion
+push rc=1 (rejected)
+(control) wrongly finished completed
+ASSERT FAIL: no archive after a rejected push (EXPECTED FAIL in this control)

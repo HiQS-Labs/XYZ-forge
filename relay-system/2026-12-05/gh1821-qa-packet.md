@@ -1,6 +1,6 @@
 # GH-1821 QA packet (issue plan + the change under review)
 
-Read-only packet. Base: origin/development ab2fc9bee. Change commit: 4ff08689c.
+Read-only packet. Base: origin/development ab2fc9bee. Change under review: 5657ff0ce (round 2 adds the per-row tip comparison and the record-changed message; evidence is under TESTS-RESULTS/2026-12-05+GH-1821/).
 
 ## Issue #1821 (title: Gate attempt cap: settle published-but-unfinished bookings so successes stop using up the budget)
 
@@ -67,7 +67,7 @@ Agreed by both: diagnosis is right (an unfinished `active` row counts forever; o
 
 Not adjudicated by the advisors: neither ran the suites; both read the source only. The measurement in section 1 was taken by the author from the live `.tick/attempts` files.
 
-## Change under review: git diff ab2fc9bee..4ff08689c -- utils skills PROJECT/2-WORKING
+## Change under review: git diff ab2fc9bee..5657ff0ce -- utils skills PROJECT/2-WORKING
 
 ~~~~diff
 diff --git a/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md b/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md
@@ -171,7 +171,7 @@ index 3e743c517..a4ef4886e 100644
  is not a build fire. Missing/exhausted context stops qualification and points to the existing
  booking command; it does not authorize a new identity, silent reset or bypass.
 diff --git a/utils/py/gate_receipt.py b/utils/py/gate_receipt.py
-index dc08dfea9..417a286d4 100755
+index dc08dfea9..a0de37035 100755
 --- a/utils/py/gate_receipt.py
 +++ b/utils/py/gate_receipt.py
 @@ -21,7 +21,8 @@ import subprocess
@@ -184,10 +184,20 @@ index dc08dfea9..417a286d4 100755
  
  
  ADMIN_BRANCHES = {"main", "development", "master"}
-@@ -206,6 +207,33 @@ def manual_attempt_finish(repo_root, context, outcome):
+@@ -206,6 +207,43 @@ def manual_attempt_finish(repo_root, context, outcome):
      return {"id": row["id"], "state": row["state"], "context": json.loads(os.environ[ATTEMPT_CONTEXT_ENV])}
  
  
++def attempt_tip_note(row):
++    """Informational, local-only 'branch tip vs start_sha' reading for one row; proves nothing."""
++    try:
++        tip = attempt_git(row["target_root"], "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
++        past = int(attempt_git(row["target_root"], "rev-list", "--count", f"{row['start_sha']}..{tip}"))
++    except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
++        return "tip=unavailable (local ref or checkout not resolvable)"
++    return f"tip={tip[:9]} " + ("at start" if past == 0 else f"{past} commit(s) past start") + " (UNPROVEN)"
++
++
 +def attempt_status_lines(accounting_root, task, now=None):
 +    """Read-only one-line-per-row listing of .tick/attempts/<task> (GH-1821); never writes."""
 +    path = lane_attempt_path(accounting_root, task)
@@ -211,14 +221,14 @@ index dc08dfea9..417a286d4 100755
 +        except (KeyError, TypeError, ValueError):
 +            age = "?"
 +        lines.append(f"  row {n}: state={row.get('state', '?')} start_sha={str(row.get('start_sha', '?'))[:9]}"
-+                     f" age={age} branch={row.get('branch') or '?'} kind={row.get('kind', '?')}")
++                     f" age={age} branch={row.get('branch') or '?'} kind={row.get('kind', '?')} {attempt_tip_note(row)}")
 +    return lines
 +
 +
  def get_receipt_dir(repo_root):
      return os.path.join(repo_root, ".xyz", "receipts")
  
-@@ -344,12 +372,15 @@ def main():
+@@ -344,12 +382,15 @@ def main():
      start_p.add_argument("--task", required=True)
      start_p.add_argument("--accounting-root", help="maintained coordinator root; survives task checkout retirement")
      start_p.add_argument("--env", action="store_true")
@@ -235,7 +245,7 @@ index dc08dfea9..417a286d4 100755
  
      try:
          if args.action == "write" and args.exit_code == 0:
-@@ -361,12 +392,24 @@ def main():
+@@ -361,12 +402,27 @@ def main():
              count, context = manual_attempt_start(repo_root, args.task, args.accounting_root)
              if context is None:
                  print(f"gate-attempt: budget exhausted after {count} consumed rounds", file=sys.stderr)
@@ -247,6 +257,9 @@ index dc08dfea9..417a286d4 100755
 +                    print("\n".join(rows), file=sys.stderr)
 +                    print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
 +                          "rows stay consumed until a completed finish archives the record", file=sys.stderr)
++                else:
++                    print("gate-attempt: the attempt record changed after the refusal; "
++                          "re-run attempt-status to see current rows", file=sys.stderr)
                  sys.exit(3)
              if args.env:
                  print("export " + ATTEMPT_CONTEXT_ENV + "=" + shlex.quote(json.dumps(context)))

@@ -1,0 +1,9 @@
+== PRE-fix control (origin/development gate_receipt.py)
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+[exit 1]
+== POST-fix (commit 5657ff0ce)
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
