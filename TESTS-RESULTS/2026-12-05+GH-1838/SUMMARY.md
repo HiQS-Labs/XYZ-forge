@@ -2,6 +2,8 @@
 
 Refs #1838. Change: one paragraph added to Rung 2 of `skills/1-hourly/unstuck/SKILL.md`, directly above "State the nearest observable milestone in one sentence." Base `f10379fcf`. No new suite, no gate machinery (AGENTS.md GH-831).
 
+Scope addition (2026-12-05): Part B, the shared wait check and owner-controlled return plus the PAGES and review-code-xyz summaries, is recorded in `SUMMARY-guard.md` with its own evidence files. This file and the two Part A check files below cover Part A only.
+
 ## Checks run (manual, recorded here)
 
 1. `marker-search.txt`: the new paragraph is absent at the base (`git grep` exit 1, the red control) and present at the head (exit 0). A control search for the existing milestone sentence at the base exits 0, so the search reads the right file. Order at the head: Rung 2 heading (line 86), new paragraph (88), milestone sentence (90), Rung 3 heading (98).

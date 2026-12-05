@@ -1,0 +1,61 @@
+# GH-1838 Part B scoped diff checks against the PR head 6ee5a2279357d839a6186c8c32ef8f895ec578e4
+head = 09a596622843df187dc072b6c058a179aad3471b
+
+## skills/1-hourly/unstuck/SKILL.md
+numstat: 11	7	skills/1-hourly/unstuck/SKILL.md
+hunks:   8
+removed lines (verbatim, truncated to 150 chars):
+-> 5. **Act once, verify movement & exit (Rung 5).** Execute the single move, check whether the milestone itself changed, emit the structured UNSTUCK 
+-Models must self-invoke `/unstuck` as an immediate blocking interrupt when any of these tripwires fire — **do NOT wait for the operator to intervene*
+-5. Act, verify, re-drive ──► One action, one movement check, re-launch primary engine, explicit next state
+-### Rung 5 — Act once, verify movement, re-drive the engine, exit
+-Take the selected action. Then check the milestone itself, not the machinery around it.
+-**Re-drive the primary execution engine:** For batch runners or orchestrators (`merge-cleanup`, `jog`, `marathon`), taking a micro-action (resolving 
+-**Bi-directional watchdog handshake:** If the stall stemmed from a recurring defect class, architectural flaw, or broad dependency conflict, hand off
+
+## PAGES/skills.html
+numstat: 17	6	PAGES/skills.html
+hunks:   5
+removed lines (verbatim, truncated to 150 chars):
+-      as a blocking interrupt instead of narrating.</li>
+-      outcome and re-invokes the parent with <code>--resume</code>.</li>
+-5. Act, verify, re-drive ──► one action, check the milestone itself, re-launch the primary engine (e.g. --resume), emit the receipt</code></pre>
+-      <li><strong>Re-drive the engine.</strong> For <code>merge-cleanup</code>, <code>jog</code>, or a
+-      marathon, a micro-fix is only the first beat; the interrupt does not exit until the orchestrator
+-      is running again.</li>
+
+## skills/2-daily/review-code-xyz/SKILL.md
+numstat: 6	2	skills/2-daily/review-code-xyz/SKILL.md
+hunks:   2
+removed lines (verbatim, truncated to 150 chars):
+-  advanced, and resume.
+
+## Byte-identical sections in skills/1-hourly/unstuck/SKILL.md (base vs head): Rungs 1-4 bodies, recital item 4, receipt block, routing section
+IDENTICAL  Rungs 1-4 bodies (### Rung 1 .. ### Rung 5)
+IDENTICAL  recital item 4
+IDENTICAL  UNSTUCK receipt block
+IDENTICAL  routing section
+IDENTICAL  front matter
+
+## Changed-path list (PR head..head) and whole PR vs origin/development
+PAGES/skills.html
+PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md
+relay-system/2026-12-05/gh1838-guard-plan-qa.md
+releases.db
+releases.sql
+skills/1-hourly/unstuck/SKILL.md
+skills/2-daily/review-code-xyz/SKILL.md
+-- whole PR vs the merge-base with origin/development (three-dot):
+PAGES/skills.html
+PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md
+TESTS-RESULTS/2026-12-05+GH-1838/SUMMARY.md
+TESTS-RESULTS/2026-12-05+GH-1838/diff-check.txt
+TESTS-RESULTS/2026-12-05+GH-1838/marker-search.txt
+TESTS-RESULTS/2026-12-05+GH-1838/provenance.jsonl
+relay-system/2026-12-05/gh1838-final-qa.md
+relay-system/2026-12-05/gh1838-guard-plan-qa.md
+relay-system/2026-12-05/gh1838-plan-qa.md
+releases.db
+releases.sql
+skills/1-hourly/unstuck/SKILL.md
+skills/2-daily/review-code-xyz/SKILL.md
