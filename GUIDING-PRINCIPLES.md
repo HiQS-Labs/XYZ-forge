@@ -55,7 +55,8 @@ coordination, recoverability and verifiable outcomes. The operator remains the d
 for data integrity and system reliability, and for the other boundaries R3 lists in
 [#1328](https://github.com/HiQS-Labs/XYZ-forge/issues/1328). Agents are empowered to make all other
 decisions that align with these principles, the SOP, other operating policies (`AGENTS.md`) and
-operator-issued project or task overrides, and record each one as their own in the run record.
+operator-issued project or task overrides, and record each consequential decision as their own in
+the owning run, plan or batch record; routine reversible choices need no entry.
 
 XYZ is not enterprise application lifecycle management or an agent marketplace. It currently
 assumes specified work rather than providing a structured spec/PRD-generation pipeline of its own;
