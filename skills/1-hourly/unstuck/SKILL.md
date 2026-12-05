@@ -85,6 +85,8 @@ decision stays settled unless new evidence contradicts it.
 
 ### Rung 2 — Re-anchor the finish line
 
+Before naming the milestone, use Rung 1 and current evidence to briefly restate the latest authorized outcome and identify the workflow that owns the next action, its existing record, and its supported recovery path, where applicable. Choose the milestone within that owner's scope, gates, and remaining budget; this check adds no step before Rung 3.
+
 State the nearest observable milestone in one sentence. It must describe changed task state, such
 as “the accepted plan is launched,” “the failing test passes,” “the PR exists,” or “the operator has
 chosen between A and B.” “Improve the helper,” “make the review cleaner,” and “investigate further”
