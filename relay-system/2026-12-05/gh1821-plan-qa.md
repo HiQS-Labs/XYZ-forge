@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -186,5 +186,114 @@ Basis: The draft omits the planned per-row comparison, and the manual verificati
 - [Should] Concurrent archive between refusal and listing: **Reproduced and fixed** (5657ff0ce). Clone probe run as given: base exit 1 (diagnostic lost), fixed exit 0; the exhausted path now prints `the attempt record changed after the refusal; re-run attempt-status to see current rows` when the listing is empty. Exit stays 3. Log: `concurrent-archive-probe.log`.
 
 NEXT: Reviewer. Round 2: re-grade the plan and change against the Definition of Done; the packet is refreshed to 5657ff0ce.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The retained checks address the original missing comparison, the publication boundary, and the archive-only interleaving. The candidate still misreports a rewound branch, the retained runs lack provenance, and the archive-plus-rebooking interleaving remains open. I swept the whole seeded packet, checked the current source and retained logs, and found no additional pre-existing defect in the scoped accounting and skill paths. The nearest graph was for the main checkout and lacked the candidate symbols, so the worktree source governs these findings. No suites, Git commands, or publication replays ran in this turn.
+
+- [Blocker] Use full-SHA equality for `at start`. Reserve `past start` for established ancestry or label the actual range count without implying ancestry. Add a rewind red control to the recorded manual check and include divergence if keeping the ancestry wording.
+  - Observed input: `.relay-artifacts/gh1821-qa-packet.md:30,37` requires a tip vs start comparison. `utils/py/gate_receipt.py:210-217` treats zero commits in `start..tip` as equality. In the graph `A <- B`, tip A and start B produce an empty `B..A` even though the SHAs differ. The formatter probe below substitutes only Git's two responses. It exited 1 and printed `tip=aaaaaaaaa at start (UNPROVEN)` followed by `AssertionError: different SHAs reported equal`.
+  - Affected scope: Both diagnostic entry points when a local branch ref exists but has been rewound or rewritten since booking.
+  - Falsifier: Tip A and start B produce a behind or non-equal result, tip B and start B still produce `at start`, and a sibling tip C cannot be reported as descended from B. Exit 3 and the recorded bytes stay intact.
+
+    ```sh
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=utils/py python3 - <<'PY'
+    from unittest.mock import patch
+    from gate_receipt import attempt_tip_note
+    a, b = 'a' * 40, 'b' * 40
+    row = dict(start_sha=b, target_root='/scratch-only', branch='feat/demo')
+    with patch('gate_receipt.attempt_git', side_effect=[a, '0']) as fake_git:
+        note = attempt_tip_note(row)
+        print('graph: A <- B; tip=A; booked start=B')
+        print('helper argv:', [call.args[1:] for call in fake_git.call_args_list])
+        print(note)
+        assert 'at start' not in note, 'different SHAs reported equal'
+    PY
+    ```
+
+- [Should] Commit the provenance required by step 4. Pin the tested base and candidate and record the reproducible commands and outcomes for the retained runs.
+  - Observed input: `.relay-artifacts/gh1821-qa-packet.md:33` requires provenance. The check below exited 1 and printed `evidence files: concurrent-archive-probe.log, manual-check-post-fix.log, manual-check-pre-fix.log` and `nonempty provenance: False`.
+  - Affected scope: The three retained GH-1821 verification logs cited in the round dispositions.
+  - Falsifier: The command succeeds and the nonempty JSONL records identify the actual revisions, commands, and outcomes for the cited runs.
+
+    ```sh
+    python3 -B -c 'from pathlib import Path; d=Path("TESTS-RESULTS/2026-12-05+GH-1821"); print("evidence files:", ", ".join(sorted(x.name for x in d.iterdir()))); p=d/"provenance.jsonl"; print("nonempty provenance:", p.is_file() and p.stat().st_size > 0); raise SystemExit(int(not (p.is_file() and p.stat().st_size > 0)))'
+    ```
+
+- [Should] [Unverified — needs clone run] The archive-only case now reports the change. Check the sibling interleaving from Round 1 where a new reservation appears before the diagnostic read. If reproduced, render the counted rows or explicitly report the record change while preserving exit 3. Comparing counts alone would permit a replacement budget with the same number of rows.
+  - Observed input: `utils/py/rtl.py:87-102` counts and refuses under the lock at `:60-67`. A second process can finish and archive the record (`:154-159,194-195,268-272`) and reserve a fresh row at the same path (`:87-114`). The CLI then opens the live path at `utils/py/gate_receipt.py:402-415,220-228` and renders any nonempty result. The retained probe stops after archival, before rebooking (`TESTS-RESULTS/2026-12-05+GH-1821/concurrent-archive-probe.log:5-9`).
+  - Affected scope: Exhausted manual booking followed by another process finishing and rebooking the same key before the listing.
+  - Falsifier: The CLI exits 3 and either lists both original rows or explicitly says the record changed. The output excludes the new booking's branch.
+  - Clone probe: Run in a disposable full clone. The child uses the canonical accounting writer, with only target Git metadata stubbed. Exit 1 reproduces the misleading diagnostic, exit 0 falsifies it, and other exits indicate an errored probe.
+
+    ```sh
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=utils/py python3 - <<'PY'
+    import contextlib, io, json, os, subprocess, sys, tempfile
+    from pathlib import Path
+    from unittest.mock import patch
+    import gate_receipt
+
+    child = """
+    import json, sys
+    from unittest.mock import patch
+    import rtl
+    context, root = json.loads(sys.argv[1]), sys.argv[2]
+    rtl.lane_attempt_finish(context, 'completed', archive=True)
+    with patch.object(rtl, 'attempt_origin', return_value='e' * 64), patch.object(
+            rtl, 'attempt_git', side_effect=['feat/rebook', 'd' * 40]):
+        count, fresh = rtl.lane_attempt_reserve(root, 'demo', root, kind='manual')
+    assert count == 1 and fresh['id'] != context['id']
+    """
+
+    with tempfile.TemporaryDirectory(prefix='gh1821-rebook-', dir=Path.cwd()) as root:
+        record = Path(root) / '.tick' / 'attempts' / 'demo'
+        record.parent.mkdir(parents=True)
+        row = dict(schema='xyz-attempt@1', id='a' * 32, task='demo', state='active',
+                   kind='manual', branch='feat/original', started='2026-12-04T01:23:45+00:00',
+                   target_root=root, origin='b' * 64, start_sha='c' * 40)
+        record.write_text('2026-12-03T00:00:00Z\n' + json.dumps(row) + '\n')
+        context = dict(kind='manual', id=row['id'], record=str(record))
+        original = gate_receipt.manual_attempt_start
+
+        def refuse_then_rebook(*args):
+            result = original(*args)
+            assert result[0] == 2 and result[1] is None, result
+            subprocess.run([sys.executable, '-c', child, json.dumps(context), root],
+                           check=True, timeout=10)
+            assert json.loads(record.read_text())['branch'] == 'feat/rebook'
+            return result
+
+        stderr = io.StringIO()
+        argv = ['gate_receipt.py', 'attempt-start', '--repo', root, '--task', 'demo']
+        with (patch.object(sys, 'argv', argv),
+              patch.dict(os.environ, LANE_MAX_ATTEMPTS='2', XYZ_ATTEMPT_CONTEXT=''),
+              patch.object(gate_receipt, 'manual_attempt_start', refuse_then_rebook),
+              patch.object(gate_receipt, 'attempt_git', side_effect=FileNotFoundError),
+              contextlib.redirect_stderr(stderr)):
+            code = None
+            try:
+                gate_receipt.main()
+            except SystemExit as exc:
+                code = exc.code
+        output = stderr.getvalue()
+        print(f'CLI exit={code}\n{output}', end='')
+        if code != 3 or 'budget exhausted after 2' not in output:
+            sys.exit(2)
+        original_rows = 'row 1: legacy' in output and 'row 2:' in output and 'feat/original' in output
+        sys.exit(0 if 'feat/rebook' not in output and
+                 (original_rows or 'record changed' in output.lower()) else 1)
+    PY
+    ```
+
+- [Pass] The retained publication replay observes accepted and rejected pushes, the archive and next round on success, and the rejection assertion going red when completion is forced (`TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:100-120`). The pre-fix comparison assertions fail while the existing accounting controls stay green (`TESTS-RESULTS/2026-12-05+GH-1821/manual-check-pre-fix.log:70-104`). This closes the original verification-design concern. Provenance remains outstanding.
+- [Pass] The archive-without-rebooking replay preserves exit 3 and explains the missing record (`TESTS-RESULTS/2026-12-05+GH-1821/concurrent-archive-probe.log:1-9`).
+- [Pass] The extraction preserves the sanitizer and realpath location (`.relay-artifacts/gh1821-qa-packet.md:284-298`, `utils/py/rtl.py:70-102`). Default cap, counting, and finish remain on their established paths (`utils/py/gate_receipt.py:191-207,401-428`, `utils/py/rtl.py:87-119,154-196`). Jog still owns its key and publishing path (`utils/py/jog_run.py:1515-1554`). Status reads the live accounting file, and the retained checks have matching hashes (`utils/py/gate_receipt.py:220-228`, `TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:4-50`).
+- [Pass] Start-task preserves checkpoint and parent ownership boundaries, workhorse preserves owned manual reservations, and anti-stall retains the established extra-round authority (`skills/1-hourly/start-task/SKILL.md:288-308`, `skills/2-daily/workhorse/SKILL.md:335-345`, `skills/1-hourly/anti-stall/SKILL.md:96-106`). The packet adds no suite and uses recorded manual checks and existing regression suites (`.relay-artifacts/gh1821-qa-packet.md:33`, `PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md:39-43`).
+
+Handing off to Producer (claude-a) to correct the tip comparison, retain provenance, and run the replacement-budget clone probe.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
