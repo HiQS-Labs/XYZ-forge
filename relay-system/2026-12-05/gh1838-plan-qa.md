@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -122,5 +122,47 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes.** The plan inserts a brief ownership check immediately before the existing Rung 2 milestone instruction. It reuses the recorded outcome and current evidence to identify the workflow, its existing record and its recovery path where applicable, then constrains the milestone to that workflow’s authority and remaining budget. A before-and-after marker check, diff inspection and one terminal-handback scenario would supply delivery evidence.
+
+**How the existing system works, per this document.** Rung 1 records the outcome, milestone, last movement and time sink. Rung 2 currently asks for the nearest observable milestone and its prerequisites. Later rungs protect settled decisions and authorization boundaries, re-drive the primary engine where appropriate and return control to a parent ladder.
+
+**What it’s not.** The Non-goals section excludes a separate paraphrase procedure, receipt changes, Rung 5 redesign and downstream installation. The Plan and Risks sections imply that the ownership check stays in the canonical skill and reaches XYZ-mini through normal downstream publishing.
+
+**Source-backed validation**
+
+swept file: yes
+
+Swept the entire plan and all of the current canonical skill, including the recital, tripwires, five rungs, receipt and routing. The nearest graph project was the main Forge checkout (generation 2026-12-05T16:37:17Z), which lacked the seeded plan. Findings use the relay worktree’s source. One pre-existing instruction conflict is material to the plan’s example below.
+
+1. [Pass] **Scope and sequence.** The single insertion at plan lines 39–46 fits `skills/1-hourly/unstuck/SKILL.md:86–96`. “Adds no step before Rung 3” keeps the existing milestone sentence and prerequisite list in sequence, then reaches the blocker test. The insertion introduces no new output format, authority, consult or tracked state. Keep this single insertion and the existing recital and receipt (`SKILL.md:34–43,188–199`).
+
+2. [Pass] **Owner constraints at milestone selection.** The proposed scope, gates and remaining budget language fits the Rung 1 cap/extension rule (`SKILL.md:81–84`), Rung 3 correctness and safety (`SKILL.md:98–118,134–139`), Rung 4 foundational action and authorization (`SKILL.md:149–180`), and Rung 5 parent re-entry (`SKILL.md:201–209`). Flywheel retains native result continuations and one watcher per wait, and keeps repair accounting in the owner’s existing record (`skills/2-daily/flywheel/SKILL.md:157–175,265–276`). Workhorse re-enters through the parent’s attempt record and state-specific verb, within its retry limits (`skills/2-daily/workhorse/SKILL.md:346–366`). Kickstart reads its run record, checks terminal state, refuses replacement while ownership is live or unknown, reconciles saved results first and preserves counters (`skills/1-hourly/kickstart/SKILL.md:494–519,865–875`). Keep those contracts by reference. The Rung 2 paragraph itself gives no dispatch instruction.
+
+   [Should] **Correct the terminal-handback example and bound what it proves.**  
+   Observed input: `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:47,70` uses a “merge-cleanup run that already returned a terminal handback” to support avoiding a repeated handback, but the cited terminal handback belongs to the #1328 R9 Kickstart/Flywheel run before landing. `skills/1-hourly/kickstart/SKILL.md:756–765,877–884` ends recovery for a matching posted handback and expressly rules out a landing merge-cleanup run. For a stalled batch that does enter the action path, existing `skills/1-hourly/unstuck/SKILL.md:186` says the action MUST relaunch its engine. Ending a walkthrough at Rung 3 cannot establish that a later action respects a terminal stop.  
+   Affected scope: the plan’s manual example and its claims for a matching terminal #1328 R9 handback, plus the distinction from a genuinely in-flight batch with an authorized recovery action.  
+   Falsifier: for a run record with a matching posted handback and no newly authorized receiver work, an owner-first read-through stops on the read-only terminal result, picks no relaunch milestone and reaches no dispatch. In an open batch with a supported next action, it selects the owner’s bounded milestone and proceeds through Rung 3.  
+   Fix the plan by naming the actual owner and expected stop. Use the existing handback as the negative control in the same read-through, or use an in-flight run for the Rung 3 walkthrough and identify terminal recovery as a separate pre-existing Rung 5 boundary. Limit the proof to Rung 2 routing and the existing owner stop. Keep Rung 5 and the separate duplicate-writer work outside this diff.
+
+3. [Pass] **Use of Rung 1 and the recital.** The authorized outcome is already the first of four recorded lines (`SKILL.md:74–79`). Plan lines 41–45 reuse it as input to milestone selection, which is compatible with the short recital at `SKILL.md:38` and the ladder summary at `SKILL.md:62`. Dropping “to yourself” is acceptable because the existing record can supply the brief restatement and no new output is specified. The plan’s explanation that “to yourself” invites printing is unsupported by its literal wording. Keep the intended reuse of the existing context and avoid treating the restatement as a second deliverable.
+
+4. [Pass] **A falsifiable check.** The observed rejection is on the seeded pre-edit skill. Command: `rg -nF -- 'Before naming the milestone, use Rung 1 and current evidence' skills/1-hourly/unstuck/SKILL.md` → exit 1, no match. The companion command `rg -nF -- 'State the nearest observable milestone in one sentence.' skills/1-hourly/unstuck/SKILL.md` → exit 0, output `88:State the nearest observable milestone in one sentence. It must describe changed task state, such`. This confirms the search read the existing target. The plan’s implementation check still needs the recorded base-commit rejection and the candidate’s matching span immediately above the milestone (`plan:47,54–59`). Exact patch inspection and the corrected manual read-through are proportionate under `AGENTS.md:129–141,172–177`. I did not run a clone gate or examine an implementation commit.
+
+   [Should] **Scope the one-file check to the skill.**  
+   Observed input: plan line 46 uses unfiltered `git diff origin/development --stat` to expect one file with additions only. Plan lines 47 and 81 also put retained evidence and the working document in the delivery; `--stat` alone cannot check placement or hunk count. Those acceptance descriptions conflict when the expected delivery files are present.  
+   Affected scope: the structural acceptance check on an implementation branch with normal plan, relay and evidence changes.  
+   Falsifier: an otherwise correct change with the skill insertion plus those allowed paths passes the skill-level hunk check and the overall allowed-path check. Moving the insertion below the milestone, deleting a skill line or touching a second skill fails.  
+   Scope the patch inspection to the skill path against the pinned baseline and review the full changed-path list separately against the allowed intake and evidence paths. This is a manual check using the existing diff, with no new runner.
+
+5. [Pass] **Consumer scope.** `PAGES/skills.html:124–128` summarizes the existing nearest-milestone instruction and `skills/2-daily/review-code-xyz/SKILL.md:274–283` illustrates it for review. Both remain accurate as summaries. The publisher manifest maps the canonical directory to managed `skills/unstuck` (`utils/py/xyz_mini_sync.py:16–18,67,123–128`), so a normal later publication carries the edit (`mini/ORIGIN.md:3–13`). Keep Pages, review guidance, the manifest and child checkout out of the PR. Plan line 77’s “after merge” describes this task’s scope choice. The publisher itself also supports separately sanctioned feature-branch publishing (`utils/py/xyz_mini_sync.py:9–14`).
+
+6. [Pass] **Rating.** Plan line 27 supports 25 severity with recovery friction and no documented loss, 90 cheapness with one paragraph, and 50 appeal with no operator value (`PROJECT/PDDA.md:291–299`). Priority 45 is a reasonable scheduling judgment for a bounded improvement with no counted recurrence. It is not an incident-derived metric (`RELEASES-DB-FAQS.md:148–156`). Keep the rationale and do not infer an incident trend or a verified ledger write from the prose.
+
+VERDICT: FAIL
+
+**Basis.** The one-paragraph design fits the requirements. The plan still needs an owner-correct terminal-handback example and a one-file check that can pass on a branch carrying the required evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
