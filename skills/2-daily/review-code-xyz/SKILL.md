@@ -272,8 +272,9 @@ four autonomous tripwires:
    skipped, unmutated, or unverified. *Reject completion until evidence is collected.*
 
 Tripwires 1-3 fire only when no valid wait covers the affected work; a required failed check or false
-completion still fires during a wait. The canonical wait check in
-[`/unstuck`](../../1-hourly/unstuck/SKILL.md) governs.
+completion still fires during a wait. Under an owning workflow, any write or dispatch the moves below
+select, including an `Easy` adaptation from the Autonomous Action Rail used for this recovery, follows
+the owner check in [`/unstuck`](../../1-hourly/unstuck/SKILL.md). The canonical wait check there governs.
 
 **The Five Unstuck Rungs during Review:**
 - *Rung 1: Freeze the cogs.* Do not invent new review frameworks, extra wrappers, or meta-analysis.
@@ -284,8 +285,9 @@ completion still fires during a wait. The canonical wait check in
 - *Rung 4: Choose one foundational action.* Apply the **No Bandages / No Painkillers Law**: do not
   silence type checks (`@ts-ignore`, `# noqa`), suppress asserts, or bypass gates. Apply the cleanest
   foundational fix.
-- *Rung 5: Act once, verify movement, and return control.* Execute the move, check that the milestone
-  advanced, and return control through the owning workflow's own recovery path (see `/unstuck` Rung 5).
+- *Rung 5: Act once, verify movement, and return control.* Execute the move (after the owner check when
+  it writes or dispatches under an owning workflow), check that the milestone advanced, and return
+  control through the owning workflow's own recovery path (see `/unstuck` Rung 5).
 
 ### 3. The Workhorse Defect Resolution Ladder ([`/workhorse`](../workhorse/SKILL.md))
 
