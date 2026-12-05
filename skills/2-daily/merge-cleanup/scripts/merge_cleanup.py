@@ -977,7 +977,7 @@ def build_landing_forecast(primary_repo: Path, integration: str, ordered: List[D
         return ledger_merge.landing_forecast(Path(tempfile.gettempdir()), "", nums, heads, {n: why for n in nums}, {}, **sa)
 
 
-def format_landing_forecast(fc: Dict[str, Any], integration: str) -> str:
+def format_landing_forecast(fc: Dict[str, Any], integration: str, inline_pins: bool = False) -> str:
     """The Landing forecast block printed by the dry run: one row per PR, then pair overlaps, the
     deferral count, the recommendation and the stated blind spots."""
     base = (fc.get("base_sha") or "unknown")[:10]
@@ -1030,7 +1030,12 @@ def format_landing_forecast(fc: Dict[str, Any], integration: str) -> str:
     out.append(f"Recommendation: {fc.get('recommendation') or 'none'}{' in passes' if passes else ''} — {fc.get('reason', '')}")
     if passes:
         csv = lambda ns: ",".join(str(n) for n in ns)
-        out.append(f"  pass 1: --prs {csv(passes[0])}   (the clean set; `direct`, using the pins from this dry run)")
+        if inline_pins:  # GH-1797: an off-pin plan saved no snapshot, so pass 1 carries its heads inline
+            heads = {int(n): (e or {}).get("head") for n, e in (fc.get("prs") or {}).items()}
+            pins = ",".join(f"{n}@{heads[int(n)]}" if heads.get(int(n)) else str(n) for n in passes[0])
+            out.append(f"  pass 1: --prs {pins}   (the clean set; `direct`, with this dry run's heads inline)")
+        else:
+            out.append(f"  pass 1: --prs {csv(passes[0])}   (the clean set; `direct`, using the pins from this dry run)")
         out.append(f"  pass 2: --prs {csv(passes[1])}   (after pass 1 has landed: dry run again to re-pin and re-forecast; "
                    f"each hub expects one B1 repair, a new head, fresh checks and a re-pin)")
     out += [f"Blind spot: {a}" for a in fc.get("assumptions") or []]
@@ -3548,7 +3553,7 @@ def main():
             print("=" * 80 + "\n")
             dry_forecast = getattr(args, "_forecast", None)
             if dry_forecast:  # GH-1452: planning-time evidence; the decision and its reason stay the operator's
-                print(format_landing_forecast(dry_forecast, args.integration_branch) + "\n")
+                print(format_landing_forecast(dry_forecast, args.integration_branch, inline_pins=off_pin) + "\n")
                 if dry_forecast.get("passes"):  # GH-1470: `direct` run once per pass, each with its own --prs
                     print("Forecast advice, not a decision. To act on it, run --execute once per pass with that pass's\n"
                           "--prs list. A pass of 3 or more PRs needs your own reason:\n"

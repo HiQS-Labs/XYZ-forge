@@ -1785,6 +1785,15 @@ class TestPinnedPrimaryOnlyGuardsWrites(unittest.TestCase):
             self.assertEqual(rc, 2, extra)
             self.assertIn("--primary differs from the pinned Jog primary: /elsewhere/real-primary", errors)
 
+    def test_off_pin_split_forecast_prints_pass_one_with_inline_heads(self):
+        # Round-4 blocker: a bare `--prs 7,8,9` would verify against whatever snapshot the pinned primary holds.
+        fc = {"recommendation": "direct", "reason": "t", "passes": [[7, 8, 9], [10, 11]],
+              "prs": {str(n): {"head": c * 40} for n, c in zip((7, 8, 9, 10, 11), "abcde")}}
+        out = merge_cleanup.format_landing_forecast(fc, "development", inline_pins=True)
+        self.assertIn(f"pass 1: --prs 7@{'a' * 40},8@{'b' * 40},9@{'c' * 40}   ", out)
+        self.assertIn("pass 2: --prs 10,11   ", out)  # pass 2 still re-pins in a fresh dry run
+        self.assertIn("pass 1: --prs 7,8,9   ", merge_cleanup.format_landing_forecast(fc, "development"))
+
     def test_off_pin_selection_writes_no_snapshot(self):
         open_prs = [{"number": 42, "headRefOid": "a" * 40}]
         with mock.patch.object(merge_cleanup, "origin_url", return_value="https://github.com/o/r"), \
