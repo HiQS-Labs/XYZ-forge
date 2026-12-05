@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -332,5 +332,53 @@ Unresolved: both blockers. Next action needs the operator's authorization, becau
 1. Does the new ladder-wide paragraph, as written, put every write or dispatch under an owning workflow (the Rung 3 intake entry, the recital item 4 and Rung 4 handoff to `/workhorse`, the handshake's first clause, the reclassification step, cleanup, recovery and re-entry) after the owner's checks, without contradicting Rung 5's owner order (terminal state, then record, then stopped ownership, then saved results, then the supported verb) or Kickstart's order at `skills/1-hourly/kickstart/SKILL.md:494-519,916-928`? Does leaving those earlier lines unedited leave any of them able to start a write before the new paragraph is read?
 2. Is the "Rungs 1-4 unchanged" contradiction actually resolved: do the expect line, the acceptance rows, the removed-line list and the markers now agree with the delta and with each other?
 3. Does the delta introduce a direct contradiction with retained text: Rung 5's "Take the selected action" opening, Rung 4's option list, the Rung 2 paragraph ("this check adds no step before Rung 3"), the wait check, the no-bandages law, the handshake sentence, or the Workhorse parent-rung return?
+
+### Round 5 · Reviewer · codex
+
+**What this delta proposes.** The plan replaces four local references with one ladder-wide owner check before any governed write or dispatch. It points Rung 5 back to that check, preserves Rungs 1–4, and extends the terminal-handback walkthrough to exercise durable intake as well as repair handoffs.
+
+swept file: no
+
+Scope: the operator-authorized written delta and directly affected consistency checks only. The nearest graph index lacked this plan, so citations use the seeded source.
+
+**Source-backed review**
+
+- **1 · [Pass] The planned guard covers the earlier paths.** The operative “every write or dispatch” wording in `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:63-67` governs the recital's intake and repair instructions, durable intake, both Workhorse handoffs, reclassification and Rung 5 cleanup or re-entry (`skills/1-hourly/unstuck/SKILL.md:34-45,143-149,153-169,186-188,203-211`). The recital calls for reciting first and then beginning work. The diagram's paragraph is a precondition on the whole ladder, so the earlier recital does not authorize an earlier dispatch. The owner-specific order controls: Kickstart reads its record to establish the terminal boundary, verifies stopped ownership, reconciles saved results and then allows a supported recovery on the original budget (`skills/1-hourly/kickstart/SKILL.md:494-519,916-928`; plan `:58-65`). Row (f) exercises the matching handback with two blockers and the authorized nonterminal counterpart (plan `:79`).
+- **2 · [Pass] The previous preservation contradiction is resolved.** The planned changes, retained marker checks, removed-line list and acceptance row now agree that Rungs 1–4 and recital item 4 stay unchanged (`PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:57-68,77-79,89-90`). The placement assertion has a separate defect introduced with the new paragraph, below.
+- **2 · [Blocker] The placement check accepts the new paragraph inside the diagram fence.** Observed input: plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:63-68` requires a prose paragraph after the closing fence. At `:77` the proposed check compares the diagram heading, marker and Rung 1 heading. Putting the exact paragraph immediately before the closing fence in `skills/1-hourly/unstuck/SKILL.md:58-68` passes that check. It also yields the same hunk count and removed line for this edit as the intended placement, so the checks at plan `:78` cannot distinguish the two. Affected scope: acceptance for the new ladder-wide precondition. Fix: compare the marker with the closing fence of the specific ladder diagram and keep the Rung 1 upper bound. Falsifier: the intended placement passes. Moving the unchanged paragraph one line across the closing fence fails the placement check while marker presence and removed lines still pass.
+
+  Observed with this read-only command against the seeded files (exit 0):
+
+  ```sh
+  PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+  from difflib import unified_diff
+  from pathlib import Path
+  base = Path("skills/1-hourly/unstuck/SKILL.md").read_text()
+  plan = Path("PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md").read_text()
+  marker = "Owner check, before any write or dispatch."
+  guard = next(line.split("> ", 1)[1] for line in plan.splitlines() if marker in line and "> **" in line)
+  diagram, rest = base.split("## The five-rung recovery ladder\n", 1)
+  body, tail = rest.split("\n```\n", 1)
+  body = body.replace("Act, verify, re-drive", "Act, verify, return").replace("re-launch primary engine", "return control to the owning workflow")
+  for label, middle in (("after", body + "\n```\n\n" + guard + "\n"), ("inside", body + "\n\n" + guard + "\n```\n")):
+      candidate = diagram + "## The five-rung recovery ladder\n" + middle + tail
+      lines = list(unified_diff(base.splitlines(), candidate.splitlines()))
+      print(label, candidate.index("## The five-rung recovery ladder") < candidate.index(marker) < candidate.index("### Rung 1"),
+            middle.index("\n```\n") < middle.index(marker), sum(line.startswith("@@") for line in lines),
+            [line for line in lines[2:] if line.startswith("-")])
+  PY
+  ```
+
+  ```text
+  after True True 1 ['-5. Act, verify, re-drive ──► One action, one movement check, re-launch primary engine, explicit next state']
+  inside True False 1 ['-5. Act, verify, re-drive ──► One action, one movement check, re-launch primary engine, explicit next state']
+  ```
+
+- **3 · [Pass] The retained instructions fit the planned guard.** Rung 2 identifies the owner while setting the milestone. The guard conditions writes and dispatches wherever selected and adds no rung between Rungs 2 and 3 (`skills/1-hourly/unstuck/SKILL.md:86-102`; plan `:63-67`). The wait check decides whether to interrupt, the Rung 4 options and no-bandages law guide selection, and the guarded Rung 5 opening controls the selected action. The handshake re-enters only when allowed and Workhorse still gets its parent-rung return when movement resumes (`skills/1-hourly/unstuck/SKILL.md:153-168,207-211`; plan `:53-55,58-65`).
+
+VERDICT: FAIL
+Basis: The ladder-wide wording closes the previously identified ordering and preservation conflicts. The newly specified placement check accepts a concrete malformed edit that puts the guard inside the diagram. This was a source review with an in-memory text probe. No implementation or delivery gate was run.
+
+Handing off to Producer (claude-a) to report the placement finding to the host. The authorized focused turn is complete, and a further review requires fresh operator authorization.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
