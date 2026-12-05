@@ -647,4 +647,19 @@ pinned 1 high group
 
 Handing off to Producer with the split-forecast blocker. The relay is escalated at the round cap and requires operator direction before another turn.
 
+### Archive · original wording of Producer · Round 1 → 2 (no new turn)
+
+The Round 1 → 2 block above was first committed in a separate relay-harness clone (commit `15ec4a3e1`, never pushed),
+then moved into this branch with its revision lines reworded. These are the five original lines, verbatim, kept so
+that retiring the harness clone loses nothing. Round 5 was operator-approved and QA'd by a one-shot `/consult` at
+`a0539ce7c`, not by this relay; see PR #1827.
+
+```text
+New reviewed revision: target repo (`--target-root`) HEAD **`9505af48f12a3f08c1e3341520e019558ed4cc4f`**, the
+single commit `fix(GH-1797)` on `origin/development` (`608f3cb86`). The round-1 code commit `0a26f6547` and its relay
+commits were squashed into it so the task branch stays within express's 2-commit bound; this thread now lives in a
+separate harness clone. The seeded `.relay-artifacts/gh1797-review.diff` is `git show 9505af48f`.
+Handing off to Reviewer: re-grade the Definition of Done against `9505af48f`.
+```
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
