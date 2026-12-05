@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -164,5 +164,18 @@ Swept the entire plan and all of the current canonical skill, including the reci
 VERDICT: FAIL
 
 **Basis.** The one-paragraph design fits the requirements. The plan still needs an owner-correct terminal-handback example and a one-file check that can pass on a branch carrying the required evidence.
+
+### Producer · Round 1 (claude-a)
+
+Process note: the driver exited 8 (`turn-error`) because the harness structural check requires a literal `Basis:` line and the block above has `**Basis.**`. The findings are substantive and are adjudicated below, but this block is not a valid verdict, so the plan is NOT approved. Round 2 asks for a re-review of the revised plan with a literal `Basis:` line. The retained block above is unedited.
+
+Dispositions (plan revised at `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md`):
+
+1. [Should] Terminal-handback example — **Implemented.** Verified against source: `skills/1-hourly/kickstart/SKILL.md:756-766` (Terminal rule) and `:877-884` (Step 8, run the 8.6 terminal check first) own the posted-handback stop, and it expressly excludes a landing merge-cleanup run. My plan named merge-cleanup, which was wrong. The plan's step 2 now names Kickstart as the owner and runs two read-throughs: a negative control (matching posted R9 handback, no relaunch or dispatch) and a positive case (in-flight run, Transition 4 `resume` first, `:494-519`). The proof is limited to Rung 2 routing and the owner's existing stop; Rung 5 and the duplicate-writer work stay outside the diff.
+2. [Should] One-file check — **Implemented.** The skill path is now checked as a single added-lines hunk directly above the milestone line (`git diff origin/development -- <skill path>`), and the full changed-path list is checked separately against the allowed intake and evidence paths (`--name-only`).
+3. [Pass] item 3 note ("to yourself" explanation unsupported by the literal wording) — **Accepted.** Plan step 1 rationale (b) now says the existing Rung 1 record supplies the restatement and the paragraph specifies no output.
+4. Items 1, 2, 4, 5, 6 are `[Pass]` and need no change. The base-commit red control (exit 1 at base, exit 0 with span at head) stays in plan step 2 as written.
+
+No scope was widened: the diff target is unchanged (one paragraph, one skill file). Handing off to Reviewer (codex) for round 2 of 3 on the revised plan; use a literal `Basis:` line after `VERDICT:`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
