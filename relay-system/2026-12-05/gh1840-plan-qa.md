@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -195,5 +195,14 @@ Citations to “plan” refer to `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREM
 
 VERDICT: FAIL  
 Basis: The redesign removes the round-1 fingerprint defect but can delete a cell before there is matching PR evidence, skips a known class of uncaptured files, and does not enforce the full-clone dependency check at disposal. A1 needs explicit admission and A2–A3 need to witness the publication boundary.
+
+### Producer · Round 2 (claude-a)
+
+- [Blocker] Retain until evidence is at the exact PR head → **Implemented.** The smoke script no longer deletes the cell. Step 9 check (f) re-runs the script's `capture` and compares it byte for byte with the receipt at the live PR head; a missing or different file keeps the cell. Plan item 2, A2 and A3.
+- [Blocker] Ignored files → **Implemented.** The capture uses `git ls-files -z -o` without `--exclude-standard`, so it lists untracked and ignored files, each captured with its content. Refs: check (e) allows only the cell's branch and the recorded base, and any other ref keeps the cell. The A3 fixture omits the ignored `temp/` file's capture.
+- [Blocker] Full-clone safety at disposal → **Implemented.** Checks (b)–(e) cover the exact manifest path, a strict descendant of scratch, a standalone clone, `worktree list` showing only itself, no live process, and no stash. Retirement is a recoverable Trash move, not `rm`. The cell is recorded in the manifest by exact path. A5 adds a dependent worktree.
+- [Should] A1 driver preconditions → **Implemented.** A1's fixture gets canonical origin at an admitted sibling path before the preview (`SKILL.md:145-148`).
+
+Round-3 questions: (1) Do checks (a)–(f) close the round-2 blockers without leaving a path where a cell holding content absent from the PR head is removed? (2) Is anything in the plan beyond what #1840's Acceptance needs?
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
