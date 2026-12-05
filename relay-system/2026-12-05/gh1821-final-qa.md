@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -306,5 +306,22 @@ Basis: I swept the full refreshed packet for eeb7adaaf and checked the delivered
 - Evidence refreshed at 11467910e: manual check (10 PASS + the expected-FAIL control, 6 FAIL on the base), lane-attempt-cap 26/0, gh280 270/0, gh620 28/0, gh589 39/0, 6/0, 8/0.
 
 NEXT: Reviewer. Round 3: re-grade candidate 17719dc72 (packet refreshed).
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Final QA approves candidate 17719dc72fa8edb631c7abc3f84251a6d6311012. I swept the full seeded packet, checked the worktree source, ledger and retained clone evidence, and closed all findings from earlier rounds. I found no additional pre-existing defect in the scoped accounting and skill paths. The nearest graph indexes the separate development checkout, so candidate claims use the seeded diff and worktree source. This turn used read-only inspection and relied on the retained disposable-clone runs for runtime results.
+
+- [Pass] The Round 2 empty-start finding is closed. The old prefix guard prints two replacement rows and probe exit 1. The tested guard prints the changed-record notice, no replacement rows, and CLI exit 3 with probe exit 0. The other refusal schedules retain exit 3, including the booking that lands before refusal and lists both rows. The promisor control still reports the missing object as unavailable without fetching (TESTS-RESULTS/2026-12-05+GH-1821/concurrent-archive-probes.log:96–101,125–169, probe-promisor.sh.txt:30–36 in the same directory, and utils/py/gate_receipt.py:210–231,425–446).
+- [Pass] The manual check shows both active and mixed active/failed records refused at exit 3 with rows listed, matching before/after status hashes, and legacy timestamp rows readable. A successful push followed by completed finish gives round 1. A rejected push remains consumed, and forced completion on that path trips the assertion. The base omits per-row output and rejects the new status command (TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:4–50,117–137 and manual-check-pre-fix.log:4–44 in the same directory).
+- [Pass] The evidence applies to the delivered source and skills. Read-only `python3 -` compared stored commit trees for 11467910e and 17719dc72 and hashed the 20 candidate paths listed in the packet. It exited 0: only six files under the GH-1821 evidence directory differ from the tested revision, and the worktree matches the candidate for all 20 nonempty files. Provenance records the base, tested revision, commands, existing suite outcomes and controls (TESTS-RESULTS/2026-12-05+GH-1821/provenance.jsonl:1–5, regression-suites.log:1–6 in the same directory). The file list is scoped to implementation, skills, governance and evidence and adds no suite or gate (.relay-artifacts/gh1821-final-packet.md:26–49).
+- [Pass] Reservation decisions, default cap 2, finish and exit codes stay with the existing paths. The shared path extraction keeps the same sanitizer and root resolution. The local diagnostic Git helper lives in gate_receipt.py, with no new network I/O in rtl.py or changes to Jog (utils/py/gate_receipt.py:191–231,425–462, utils/py/rtl.py:70–119,154–196, .relay-artifacts/gh1821-final-packet.md:291–316). The three short skill edits preserve standalone ownership, keep checkpoint pushes open, carry failure consumption forward, and preserve operator override authority (skills/1-hourly/start-task/SKILL.md:288–308, skills/2-daily/workhorse/SKILL.md:335–345, skills/1-hourly/anti-stall/SKILL.md:96–106).
+- [Pass] The Round 1 ledger correction holds. The owned row links the active work doc and retains neutral appeal 50 and the accepted-start receipt (releases.sql:1122,4850–4852,6841–6843, PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md:23–27). Read-only `python3 -` with `sqlite3.connect('file:releases.db?mode=ro&immutable=1', uri=True)`, `PRAGMA quick_check`, and SELECTs for the GH-1821 row and work events exited 0. The integrity assertion passed and the DB reported `In progress`, `🚧`, `in-progress`, appeal `50`, events `parked, rated, in_flight` and `accepted_start: True`.
+- [Nit] Replace the machine-local traceback paths with placeholders and clarify which probes exercise CLI exit 3. `rg -l '(/Users/|/private/|/var/folders/|/tmp/|/opt/homebrew/)' TESTS-RESULTS/2026-12-05+GH-1821` exited 0 and named only `concurrent-archive-probes.log` (lines 19–24). Those lines are a base setup error, so use the observed 6f09755d2 replacement output at lines 125–131 as the empty-start red control. The five refusal cases exercise CLI exit 3, while the sixth exercises read-only status (lines 137–169). Clarify that distinction in the summary and provenance when refreshing the receipts.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
