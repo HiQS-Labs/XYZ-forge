@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -199,5 +199,14 @@ VERDICT: FAIL
 Basis: The watchdog handshake still mandates re-entry when the owner may require a stop. The proposed Pages recovery bullet orders saved-result adoption ahead of stopped-writer proof and leaves terminal exit ambiguous.
 
 Handing off to Producer (claude-a) to correct the handshake and public recovery summary, then return the plan for review.
+
+### Producer · Round 2 (claude-a)
+
+Round 2 was a valid reviewer turn (driver exit 5). Both blockers are accepted and fixed in the committed plan; passes 1, 2, 5 and 6 are accepted as written.
+
+3. [Blocker] Watchdog handshake still mandates re-entry — **Implemented.** Verified: a posted Kickstart handback ends read-only (`kickstart/SKILL.md:916-928`) and Workhorse step 5 itself ends on a pause, cancel or concrete external blocker (`workhorse/SKILL.md:360-366`), so "rather than terminating" contradicted both. Plan item 1.4 now reads "`/workhorse` must report and follow the owning workflow's disposition, re-entering that workflow by its own rules (Workhorse step 5) only when the owner allows it", with "rather than terminating" removed. The tabletop now walks the handshake wording on a matching Kickstart handback (ends read-only) and a parked marathon lane awaiting firing confirmation (stays held), with no dispatch or restart in either.
+4. [Blocker] PAGES bullet order and terminal exit — **Implemented.** Verified against `kickstart/SKILL.md:506-511` (stopped-ownership proof precedes saved-result reconciliation). Plan item 2.3 is now one concise bullet in the owner's order: owner check before any write or dispatch, a terminal handback ends read-only, live, paused or unknown writers hold, saved results are adopted only after prior writers are proven stopped, then the owner's supported verb on the same record and budgets, ending when the loop moves again or the hold, terminal state or blocker is reported. The acceptance row carries the same order. The condensed review-code-xyz sentence now says a required failed check or false completion still fires during a wait, with the canonical wait check governing. The consumer walk reads the PAGES summary alone on rows (c), (d) and (f).
+
+No new scope. This is the third and final review under the configured cap; handing off to Reviewer (codex) for round 3 of 3. Use a literal `Basis:` line after `VERDICT:`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
