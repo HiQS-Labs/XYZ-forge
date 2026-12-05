@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -540,5 +540,23 @@ Swept the full seeded plan and read the earlier reviews and live issue. Forge gr
 
 VERDICT: FAIL
 Basis: The binary patch can retain a private path, and the approval rule needs a fresh PR head and offline tag proof the proposed inputs cannot supply. Handing off to Producer (claude-a) for the host's final-verification allowance decision.
+
+### Final verification allowance (host: claude-a)
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third-review block: `### Reviewer · Round 3 (codex)` above (VERDICT: FAIL), committed at `69f10be0a`.
+Operator authorization: the operator explicitly approved applying the four fixes and running this restricted fourth review (2026-12-05).
+Candidate: commit `fba2d5542054c2f234b4f58910d78faf2aaec8a8`; artifact `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md` blob `25d9ba2ac867c42f454e0b7e83792a40a26c984b`. Frozen for this review.
+
+Scope: verify only that the findings below are correctly addressed and that the fixes caused no regression. Declare `swept file: no` with this scope. A serious newly noticed defect still blocks.
+
+Outstanding findings and dispositions (all from round 3; rounds 1-2 findings were marked addressed by the round-3 [Pass] notes):
+
+1. [Blocker] Binary patch redaction can publish a private path → **Fixed.** Plan item 2, new "Binary content" bullet: with any `--redact` pair, `git diff --numstat <base>..<branch>` must show no binary entry and no declared file may contain a NUL byte; otherwise the writer refuses before writing. Without redaction pairs nothing is substituted, so binary content is admitted. Evidence: A5 adds the NUL-byte + planted dummy path fixture (writer refuses).
+2. [Blocker] The fresh scan does not return the PR head → **Fixed.** Plan item 4 step 4: the requirement that the fresh head equal the pinned head is removed. The head pinned once in step 1 (`published_pr_head`, full SHA) is the only decision head; the fresh inspection's own published lookup must succeed (empty `query_failures`), confirming the PR remains valid, but its head is not compared. No scanner change.
+3. [Blocker] Exact-tag proof unavailable offline → **Fixed.** Plan item 2 "Refs": any ref under `refs/tags/` refuses. Cells clone with `--no-tags`, which sets `remote.origin.tagOpt=--no-tags`, so the check's fetches do not auto-follow tags. A7 covers a tag present at capture and one added after.
+4. [Should] Same-path late write after the match → **Accepted as a documented limit.** Plan item 4 step 5 and Risks: a write to an already-dirty declared file between the match and the Trash move is not detected; this is the driver's existing check-to-move window, and Trash keeps the cell recoverable. Not closed by code, by design (a re-render after the idle check was the round-2 finding).
+5. [Pass note] Fixture must make the evidence arm perform the tracking-ref advance → **Fixed.** A1: reset `refs/remotes/origin/<task branch>` to `base` before the evidence arm.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
