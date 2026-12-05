@@ -873,6 +873,7 @@ or finishes a matching active reservation when the clone's current head is alrea
   with a completion notification that survives the limit. A timer alone cannot establish completion.
   If the host lacks that capability, halt under Transition 3 (Shared Unsafe Stop).
   When a PR/check watch wakes the owner, filter third-party bot checks (e.g. CodeRabbit or Blacksmith) to the watched GitHub Actions check, observe the live PR head independently (e.g. `gh pr view <pr> --json headRefOid`), and call `releases jog resume <GH> --head-sha <event-sha> --live-head-sha <live-sha> --event-id check_run:<id>` (exit `3` means stale or duplicate event refused — take no action and keep holds/deadlines intact).
+- If reconciliation after an admitted event fails, the event is still saved as accepted before reconciliation runs, so replaying it is refused as `duplicate_event` (exit `3`), and the recovery is the unchanged bare `releases jog resume <GH>`, which reconciles durable state and spends no build turn.
 
 ### Step 8. Resume under the original deadline
 
