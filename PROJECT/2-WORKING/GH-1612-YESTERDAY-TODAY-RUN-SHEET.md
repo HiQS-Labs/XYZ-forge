@@ -138,3 +138,46 @@ Docs route: `utils/pdda/pdda.sh run`, the two existing suites, then the push, wh
 ## Merge evidence
 
 - PR #1613 merged 2026-12-03 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Follow-up: two wording fixes in step 5a (Flywheel OL-19 run, 2026-12-04)
+
+Source: issue #1612 comment of 2026-12-03T02:04Z (PR #1613 re-test, supervisor QA, Dec 2), recon at base `1ae2f36d45c2b1ff8c2ece6e8cec4feb9350109e`. Prompt-only wording in `skills/2-daily/yesterday-today/SKILL.md`; no behaviour beyond what step 5a already describes, and no widening of execution authority (the sheet stays "a plan, never an approval").
+
+1. **Line 68 (moderate).** After "plans a deploy today" add "and today's ledger has not cancelled or moved it to another day", so a deploy planned in yesterday's ledger or a linked checklist but cancelled today cannot yield a stale sheet.
+2. **Lines 69-70 (minor).** In the recompute sentence say "recomputed on a redraft, dropping any prior sheet if no deploy is planned today".
+
+Not in scope: the step 7 "Changed: ... redraft, check again, or stop" wording the same comment calls pre-existing and out of the two asks; park it, do not edit it here.
+
+### Acceptance (follow-up)
+
+- [ ] F1 Line 68 states that a deploy cancelled or moved by today's ledger yields no sheet.
+- [ ] F2 The recompute sentence drops any prior sheet when no deploy is planned today.
+- [ ] F3 Only those two sentences change in `SKILL.md`; the file stays at or under 140 lines; no new file, script or test (GH-831); no approval or execution wording added.
+- [ ] F4 An independent Codex relay review attested on the final head approves the SKILL.md edit.
+
+## Swarm Preflight Contract
+
+```json
+{
+  "target": { "repo": ".", "ref": "development" },
+  "gate": "bash utils/pdda/pdda.sh run",
+  "prepared_commit": "1ae2f36d45c2b1ff8c2ece6e8cec4feb9350109e",
+  "fix_probes": [
+    { "type": "grep_absent", "path": "skills/2-daily/yesterday-today/SKILL.md", "pattern": "has not cancelled or moved it" },
+    { "type": "grep_absent", "path": "skills/2-daily/yesterday-today/SKILL.md", "pattern": "dropping any prior sheet" }
+  ],
+  "artifacts": [
+    "skills/2-daily/yesterday-today/SKILL.md"
+  ],
+  "remediation": {
+    "source": "issue#1612",
+    "criteria": "skills/2-daily/yesterday-today/SKILL.md step 5a line 68 says a deploy planned by yesterday's ledger or a linked checklist counts only if today's ledger has not cancelled or moved it to another day, and its recompute sentence says a redraft drops any prior sheet if no deploy is planned today; nothing else in the file changes, the file stays at or under 140 lines, and no approval or execution authority wording is added."
+  },
+  "lanes": {
+    "agy_safe": [],
+    "orchestrator_only": [
+      "skills/2-daily/yesterday-today/SKILL.md"
+    ]
+  }
+}
+```
