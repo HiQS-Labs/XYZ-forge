@@ -207,6 +207,16 @@ def manual_attempt_finish(repo_root, context, outcome):
     return {"id": row["id"], "state": row["state"], "context": json.loads(os.environ[ATTEMPT_CONTEXT_ENV])}
 
 
+def attempt_tip_note(row):
+    """Informational, local-only 'branch tip vs start_sha' reading for one row; proves nothing."""
+    try:
+        tip = attempt_git(row["target_root"], "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
+        past = int(attempt_git(row["target_root"], "rev-list", "--count", f"{row['start_sha']}..{tip}"))
+    except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
+        return "tip=unavailable (local ref or checkout not resolvable)"
+    return f"tip={tip[:9]} " + ("at start" if past == 0 else f"{past} commit(s) past start") + " (UNPROVEN)"
+
+
 def attempt_status_lines(accounting_root, task, now=None):
     """Read-only one-line-per-row listing of .tick/attempts/<task> (GH-1821); never writes."""
     path = lane_attempt_path(accounting_root, task)
@@ -230,7 +240,7 @@ def attempt_status_lines(accounting_root, task, now=None):
         except (KeyError, TypeError, ValueError):
             age = "?"
         lines.append(f"  row {n}: state={row.get('state', '?')} start_sha={str(row.get('start_sha', '?'))[:9]}"
-                     f" age={age} branch={row.get('branch') or '?'} kind={row.get('kind', '?')}")
+                     f" age={age} branch={row.get('branch') or '?'} kind={row.get('kind', '?')} {attempt_tip_note(row)}")
     return lines
 
 
@@ -400,6 +410,9 @@ def main():
                     print("\n".join(rows), file=sys.stderr)
                     print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
                           "rows stay consumed until a completed finish archives the record", file=sys.stderr)
+                else:
+                    print("gate-attempt: the attempt record changed after the refusal; "
+                          "re-run attempt-status to see current rows", file=sys.stderr)
                 sys.exit(3)
             if args.env:
                 print("export " + ATTEMPT_CONTEXT_ENV + "=" + shlex.quote(json.dumps(context)))
