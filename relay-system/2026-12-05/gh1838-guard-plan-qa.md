@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -208,5 +208,38 @@ Round 2 was a valid reviewer turn (driver exit 5). Both blockers are accepted an
 4. [Blocker] PAGES bullet order and terminal exit — **Implemented.** Verified against `kickstart/SKILL.md:506-511` (stopped-ownership proof precedes saved-result reconciliation). Plan item 2.3 is now one concise bullet in the owner's order: owner check before any write or dispatch, a terminal handback ends read-only, live, paused or unknown writers hold, saved results are adopted only after prior writers are proven stopped, then the owner's supported verb on the same record and budgets, ending when the loop moves again or the hold, terminal state or blocker is reported. The acceptance row carries the same order. The condensed review-code-xyz sentence now says a required failed check or false completion still fires during a wait, with the canonical wait check governing. The consumer walk reads the PAGES summary alone on rows (c), (d) and (f).
 
 No new scope. This is the third and final review under the configured cap; handing off to Reviewer (codex) for round 3 of 3. Use a literal `Basis:` line after `VERDICT:`.
+
+### Round 3 · Reviewer · codex
+
+swept file: yes
+
+**Source-backed review**
+
+- **1 · [Pass] The direct Rung 5 recovery follows the owner's contract.** The mandatory relaunch at `skills/1-hourly/unstuck/SKILL.md:188` conflicts with state-specific Workhorse recovery and Kickstart's terminal rule. Plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:58-60` puts parent readback ahead of the selected Rung 5 write or dispatch, preserves stopped-writer proof before saved-result adoption, and uses the owner's supported verb and original accounting. See `skills/2-daily/workhorse/SKILL.md:346-366`, `skills/2-daily/jog/SKILL.md:423-438` and `skills/1-hourly/kickstart/SKILL.md:494-519,916-928`. Finding 3 covers an earlier path.
+
+- **2 · [Pass] The wait check preserves the failure path.** Plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:53-55` requires the exact awaited result, current owner, continuation identity, next action and live deadline in the existing handoff. It limits decisions and holds to their current conditions, allows independent work under the parent, and forbids duplicate watchers or polling. The nonzero exit condition still requires inertia, required failures still receive the owner's disposition, and false completion and re-litigation remain actionable (`skills/1-hourly/unstuck/SKILL.md:52-56,104-115`, `skills/2-daily/flywheel/SKILL.md:157-175`). The period makes the lead-in a complete sentence before the qualifier and list. The front matter remains a trigger summary with the predicate in the body (`skills/1-hourly/unstuck/SKILL.md:3-14,48-56`).
+
+- **3 · [Blocker] Apply the owner check before handing off a structural repair for execution.** The round-two mandatory re-entry finding is closed. Plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:57,62` updates the recital, ladder and heading, and the return half of the handshake now permits Workhorse to stop. The plan preserves Rung 2, the receipt, the no-bandages law and the parent-rung return. The routing summary gives no relaunch instruction (`skills/1-hourly/unstuck/SKILL.md:88,160-163,190-201,207-219`).
+  
+  Observed input: Combine the plan's own row (f) at `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:74`, a matching posted Kickstart handback, with the structural-repair trigger that invokes its handshake. The unchanged recital and Rung 4 at `skills/1-hourly/unstuck/SKILL.md:40,160-168` direct a handoff to Workhorse to execute the repair before reaching Rung 5. The opening handshake clause at `:211` also directs that handoff. Plan `:58-63` guards the selected Rung 5 action and the return after Workhorse, while excluding edits to the earlier path. Workhorse Rung 6 directs applying the diff at `skills/2-daily/workhorse/SKILL.md:307-312`. Kickstart requires zero writes or dispatch after a matching handback, even after base movement (`skills/1-hourly/kickstart/SKILL.md:916-922`). The read-only probe `rg -n -F -e 'transition cleanly to' -e 'rather than terminating' -e 'take the now-obvious existing path' skills/1-hourly/unstuck/SKILL.md` exited 0 and located the transition at line 163, the fallback at 204 and the handshake at 211.
+  
+  Affected scope: parent-owned recovery that reaches a structural or recurring-defect handoff with a terminal, held or uncertain parent disposition.
+  
+  Fix: make the existing owner check a precondition for any parent-owned write or execution handoff, including Rung 4 and the first clause of the handshake. Preserve that disposition across reclassification at `skills/1-hourly/unstuck/SKILL.md:203-205`. Keep the no-bandages law and Workhorse return. Add the affected entry path to the existing tabletop and hunk check.
+  
+  Falsifier: start row (f) from the recital and Rung 4 with a structural defect discovered after a matching posted handback and the base moved. The first executable instruction must read the parent disposition, report terminal handback and produce zero repair handoffs, writes and dispatches. A nonterminal owner that authorizes the same repair still permits the existing Workhorse route on the same record and budget.
+
+- **4 · [Pass] The consumer edits resolve the prior wording findings.** Plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:64-70,75,83` puts the Pages owner check before the micro-fix, stops read-only on terminal handback, and holds on unknown ownership before saved-result adoption. It covers the Workhorse bullets and defers to the canonical wait rule in the review-code summary during a required failed check. The Pages chain diagram and Jog row describe relationships, and the merge-cleanup command is that owner's example (`PAGES/skills.html:57,90-95,110-138,184-185,287`). The review-code diagram names tripwires and the operative instructions are at `skills/2-daily/review-code-xyz/SKILL.md:74-75,262-284`. A small static edit and the existing anchor fit `SOP.md:284-304,330-336` and `PAGES/skills.html:100`. A qualifying development push can deploy after merge, and the workflow also supports manual dispatch (`.github/workflows/pages.yml:10-22,34-47`).
+
+- **5 · [Pass] The baseline markers discriminate and row (g) specifies a meaningful mutation.** On the seeded source, `rg -nF -- 'after the owner check below' skills/1-hourly/unstuck/SKILL.md`, `rg -nF -- 'Return through the owner' PAGES/skills.html` and `rg -nF -- 'return control' skills/2-daily/review-code-xyz/SKILL.md` each exited 1 without a match. The corresponding `rg -nF --` searches for `The action MUST include re-launching the primary command`, `does not exit until the orchestrator` and `re-drive` exited 0 on the same paths at lines 188, 137 and 283 respectively. Plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:71-76,82-90` checks placement, retained items and exact hunks. Its seven rows cover the named wait and recovery states. The overbroad wait mutation in (g) must suppress a preserved interruption and fail the written expectation. The tabletop is labeled as the author's source walk. The pinned and edited head checks, mutation and routed gate remain delivery work. Finding 3 adds an entry path for row (f).
+
+- **6 · [Pass] The rating and publication scope fit the change.** The plan explains impact, scope and unknown recurrence at `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:25-31`. The ledger records 55/45/50/70 and a null override (`releases.sql:1122,6850`). The plan reuses the evidence home and excludes owner-skill edits, installed copies, XYZ-mini publication and live Pages deployment (`PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:71,92-112`). It discloses the remaining Flywheel wording at plan `:75,112`, while the owner documents its state-specific Jog order at `skills/2-daily/flywheel/SKILL.md:265-276`.
+
+The relay worktree has no graph index. The citations and marker results come from the seeded source. The blocker is a textual contradiction. No reviewer gate is configured in this relay.
+
+VERDICT: FAIL
+Basis: The revised Rung 5 and return handshake honor terminal and held states, but the preserved structural-repair handoff can begin governed execution before the owner check.
+
+Handing off to Producer (claude-a) to address the earlier handoff and return the evidence to the host for the final verification eligibility decision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
