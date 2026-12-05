@@ -1,5 +1,5 @@
 # GH-1838 Part B marker probes (real exit codes: 0 = found, 1 = absent)
-base (PR head) = 6ee5a2279357d839a6186c8c32ef8f895ec578e4; head = 09a596622843df187dc072b6c058a179aad3471b
+base (PR head) = 6ee5a2279357d839a6186c8c32ef8f895ec578e4; head = 2873686690bfcf60fe37a80dba98d97663115415
 
 ## Baseline sanity at base: each file is read (phrase must exist, rc 0)
 OK        6ee5a2279 rc=0 expect=0  sanity-unstuck  [skills/1-hourly/unstuck/SKILL.md] "State the nearest observable milestone in one sentence."
@@ -8,63 +8,65 @@ OK        6ee5a2279 rc=0 expect=0  sanity-review  [skills/2-daily/review-code-xy
 
 ## Positive markers: absent at base (red control, rc 1), present at head (rc 0)
 OK        6ee5a2279 rc=1 expect=1  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Wait check for Tripwires 1"
-OK        09a596622 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Wait check for Tripwires 1"
+OK        287368669 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Wait check for Tripwires 1"
 OK        6ee5a2279 rc=1 expect=1  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Owner check, before any write or dispatch."
-OK        09a596622 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Owner check, before any write or dispatch."
+OK        287368669 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Owner check, before any write or dispatch."
 OK        6ee5a2279 rc=1 expect=1  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Return control through the owning workflow."
-OK        09a596622 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Return control through the owning workflow."
+OK        287368669 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Return control through the owning workflow."
 OK        6ee5a2279 rc=1 expect=1  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "after the ladder-wide owner check"
-OK        09a596622 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "after the ladder-wide owner check"
+OK        287368669 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "after the ladder-wide owner check"
 OK        6ee5a2279 rc=1 expect=1  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Act, verify, return"
-OK        09a596622 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Act, verify, return"
+OK        287368669 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Act, verify, return"
 OK        6ee5a2279 rc=1 expect=1  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "only when the owner allows it"
-OK        09a596622 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "only when the owner allows it"
+OK        287368669 rc=0 expect=0  pos-unstuck  [skills/1-hourly/unstuck/SKILL.md] "only when the owner allows it"
 OK        6ee5a2279 rc=1 expect=1  pos-pages  [PAGES/skills.html] "Return through the owner."
-OK        09a596622 rc=0 expect=0  pos-pages  [PAGES/skills.html] "Return through the owner."
+OK        287368669 rc=0 expect=0  pos-pages  [PAGES/skills.html] "Return through the owner."
 OK        6ee5a2279 rc=1 expect=1  pos-pages  [PAGES/skills.html] "universal resume"
-OK        09a596622 rc=0 expect=0  pos-pages  [PAGES/skills.html] "universal resume"
+OK        287368669 rc=0 expect=0  pos-pages  [PAGES/skills.html] "universal resume"
+OK        6ee5a2279 rc=1 expect=1  pos-pages  [PAGES/skills.html] "a held, parked or terminal parent"
+OK        287368669 rc=0 expect=0  pos-pages  [PAGES/skills.html] "a held, parked or terminal parent"
 OK        6ee5a2279 rc=1 expect=1  pos-pages  [PAGES/skills.html] "unless a verified wait covers it"
-OK        09a596622 rc=0 expect=0  pos-pages  [PAGES/skills.html] "unless a verified wait covers it"
+OK        287368669 rc=0 expect=0  pos-pages  [PAGES/skills.html] "unless a verified wait covers it"
 OK        6ee5a2279 rc=1 expect=1  pos-pages  [PAGES/skills.html] "The first three are inactivity signals"
-OK        09a596622 rc=0 expect=0  pos-pages  [PAGES/skills.html] "The first three are inactivity signals"
+OK        287368669 rc=0 expect=0  pos-pages  [PAGES/skills.html] "The first three are inactivity signals"
 OK        6ee5a2279 rc=1 expect=1  pos-review  [skills/2-daily/review-code-xyz/SKILL.md] "wait check in"
-OK        09a596622 rc=0 expect=0  pos-review  [skills/2-daily/review-code-xyz/SKILL.md] "wait check in"
+OK        287368669 rc=0 expect=0  pos-review  [skills/2-daily/review-code-xyz/SKILL.md] "wait check in"
 OK        6ee5a2279 rc=1 expect=1  pos-review  [skills/2-daily/review-code-xyz/SKILL.md] "return control through the owning workflow"
-OK        09a596622 rc=0 expect=0  pos-review  [skills/2-daily/review-code-xyz/SKILL.md] "return control through the owning workflow"
+OK        287368669 rc=0 expect=0  pos-review  [skills/2-daily/review-code-xyz/SKILL.md] "return control through the owning workflow"
 
 ## Unique negative markers: present at base (rc 0), absent at head (rc 1)
 OK        6ee5a2279 rc=0 expect=0  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "The action MUST include re-launching the primary command"
-OK        09a596622 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "The action MUST include re-launching the primary command"
+OK        287368669 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "The action MUST include re-launching the primary command"
 OK        6ee5a2279 rc=0 expect=0  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "re-launch primary engine"
-OK        09a596622 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "re-launch primary engine"
+OK        287368669 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "re-launch primary engine"
 OK        6ee5a2279 rc=0 expect=0  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "re-entering the outer driver loop"
-OK        09a596622 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "re-entering the outer driver loop"
+OK        287368669 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "re-entering the outer driver loop"
 OK        6ee5a2279 rc=0 expect=0  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "rather than terminating"
-OK        09a596622 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "rather than terminating"
+OK        287368669 rc=1 expect=1  neg-unstuck  [skills/1-hourly/unstuck/SKILL.md] "rather than terminating"
 OK        6ee5a2279 rc=0 expect=0  neg-pages  [PAGES/skills.html] "re-launch the primary engine (e.g. --resume)"
-OK        09a596622 rc=1 expect=1  neg-pages  [PAGES/skills.html] "re-launch the primary engine (e.g. --resume)"
+OK        287368669 rc=1 expect=1  neg-pages  [PAGES/skills.html] "re-launch the primary engine (e.g. --resume)"
 OK        6ee5a2279 rc=0 expect=0  neg-pages  [PAGES/skills.html] "does not exit until the orchestrator"
-OK        09a596622 rc=1 expect=1  neg-pages  [PAGES/skills.html] "does not exit until the orchestrator"
+OK        287368669 rc=1 expect=1  neg-pages  [PAGES/skills.html] "does not exit until the orchestrator"
 OK        6ee5a2279 rc=0 expect=0  neg-pages  [PAGES/skills.html] "re-invokes the parent with"
-OK        09a596622 rc=1 expect=1  neg-pages  [PAGES/skills.html] "re-invokes the parent with"
+OK        287368669 rc=1 expect=1  neg-pages  [PAGES/skills.html] "re-invokes the parent with"
 OK        6ee5a2279 rc=0 expect=0  neg-review  [skills/2-daily/review-code-xyz/SKILL.md] "and re-drive."
-OK        09a596622 rc=1 expect=1  neg-review  [skills/2-daily/review-code-xyz/SKILL.md] "and re-drive."
+OK        287368669 rc=1 expect=1  neg-review  [skills/2-daily/review-code-xyz/SKILL.md] "and re-drive."
 
 ## Retained text must stay present at both revisions (rc 0): covered by the ladder-wide paragraph, not edited
 OK        6ee5a2279 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Before naming the milestone, use Rung 1 and current evidence"
-OK        09a596622 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Before naming the milestone, use Rung 1 and current evidence"
+OK        287368669 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Before naming the milestone, use Rung 1 and current evidence"
 OK        6ee5a2279 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "hand off to `/workhorse` if a structural fix is required"
-OK        09a596622 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "hand off to `/workhorse` if a structural fix is required"
+OK        287368669 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "hand off to `/workhorse` if a structural fix is required"
 OK        6ee5a2279 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "file or record the rest into the work's existing durable intake"
-OK        09a596622 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "file or record the rest into the work's existing durable intake"
+OK        287368669 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "file or record the rest into the work's existing durable intake"
 OK        6ee5a2279 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "**False Completion Detection:**"
-OK        09a596622 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "**False Completion Detection:**"
+OK        287368669 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "**False Completion Detection:**"
 OK        6ee5a2279 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "**Reviewed-Plan Re-litigation:**"
-OK        09a596622 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "**Reviewed-Plan Re-litigation:**"
+OK        287368669 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "**Reviewed-Plan Re-litigation:**"
 OK        6ee5a2279 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "No Bandages / No Painkillers Law"
-OK        09a596622 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "No Bandages / No Painkillers Law"
+OK        287368669 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "No Bandages / No Painkillers Law"
 OK        6ee5a2279 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Return this receipt:"
-OK        09a596622 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Return this receipt:"
+OK        287368669 rc=0 expect=0  keep-unstuck  [skills/1-hourly/unstuck/SKILL.md] "Return this receipt:"
 
 ## Placement of the owner-check paragraph (marker must be after the diagram's closing fence, before Rung 1, even fence count)
 base : ('absent', None) (expected absent)
@@ -72,6 +74,11 @@ head : ('PASS', {'close': 68, 'marker': 70, 'rung1': 72, 'fences_before': 2}) (e
 mutated (paragraph moved inside the fence): ('FAIL', {'close': 69, 'marker': 68, 'rung1': 72, 'fences_before': 1}) (expected FAIL)
   marker presence still passes on mutated text: True
   a heading-only order check (the Round 5 weak check) on mutated text: True (True shows the weak check could not reject it)
+
+## Wait-check placement and retained tripwire items (plan item 4.1)
+6ee5a2279: five item openers = 5 (expected 5); wait check line = None; first item line = 52; wait check between lead-in and item 1: None (expected None, absent at base)
+287368669: five item openers = 5 (expected 5); wait check line = 52; first item line = 54; wait check between lead-in and item 1: True (expected True at head)
+mutated (wait check moved after item 1): between lead-in and item 1 = False (expected False); phrase still present = True (expected True)
 
 ## Wait-check text carries the exclusions the (g) rows depend on: True
 overbroad mutation drops the exclusions (g oracle must reject): True

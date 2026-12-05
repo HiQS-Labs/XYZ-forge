@@ -1,5 +1,5 @@
 # GH-1838 Part B scoped diff checks against the PR head 6ee5a2279357d839a6186c8c32ef8f895ec578e4
-head = 09a596622843df187dc072b6c058a179aad3471b
+head = 2873686690bfcf60fe37a80dba98d97663115415
 
 ## skills/1-hourly/unstuck/SKILL.md
 numstat: 11	7	skills/1-hourly/unstuck/SKILL.md
@@ -14,7 +14,7 @@ removed lines (verbatim, truncated to 150 chars):
 -**Bi-directional watchdog handshake:** If the stall stemmed from a recurring defect class, architectural flaw, or broad dependency conflict, hand off
 
 ## PAGES/skills.html
-numstat: 17	6	PAGES/skills.html
+numstat: 18	6	PAGES/skills.html
 hunks:   5
 removed lines (verbatim, truncated to 150 chars):
 -      as a blocking interrupt instead of narrating.</li>
@@ -40,6 +40,14 @@ IDENTICAL  front matter
 ## Changed-path list (PR head..head) and whole PR vs origin/development
 PAGES/skills.html
 PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md
+TESTS-RESULTS/2026-12-05+GH-1838/SUMMARY-guard.md
+TESTS-RESULTS/2026-12-05+GH-1838/SUMMARY.md
+TESTS-RESULTS/2026-12-05+GH-1838/guard-consumer-walk.md
+TESTS-RESULTS/2026-12-05+GH-1838/guard-diff-check.txt
+TESTS-RESULTS/2026-12-05+GH-1838/guard-markers.txt
+TESTS-RESULTS/2026-12-05+GH-1838/guard-tabletop.md
+TESTS-RESULTS/2026-12-05+GH-1838/provenance.jsonl
+relay-system/2026-12-05/gh1838-guard-final-qa.md
 relay-system/2026-12-05/gh1838-guard-plan-qa.md
 releases.db
 releases.sql
@@ -48,11 +56,17 @@ skills/2-daily/review-code-xyz/SKILL.md
 -- whole PR vs the merge-base with origin/development (three-dot):
 PAGES/skills.html
 PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md
+TESTS-RESULTS/2026-12-05+GH-1838/SUMMARY-guard.md
 TESTS-RESULTS/2026-12-05+GH-1838/SUMMARY.md
 TESTS-RESULTS/2026-12-05+GH-1838/diff-check.txt
+TESTS-RESULTS/2026-12-05+GH-1838/guard-consumer-walk.md
+TESTS-RESULTS/2026-12-05+GH-1838/guard-diff-check.txt
+TESTS-RESULTS/2026-12-05+GH-1838/guard-markers.txt
+TESTS-RESULTS/2026-12-05+GH-1838/guard-tabletop.md
 TESTS-RESULTS/2026-12-05+GH-1838/marker-search.txt
 TESTS-RESULTS/2026-12-05+GH-1838/provenance.jsonl
 relay-system/2026-12-05/gh1838-final-qa.md
+relay-system/2026-12-05/gh1838-guard-final-qa.md
 relay-system/2026-12-05/gh1838-guard-plan-qa.md
 relay-system/2026-12-05/gh1838-plan-qa.md
 releases.db
