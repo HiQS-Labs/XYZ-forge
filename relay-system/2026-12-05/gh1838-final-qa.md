@@ -134,4 +134,13 @@ Basis: The single insertion matches the approved plan and the issue requirements
 
 Relay closed (Approved), no further reviewer turn needed.
 
+
+### Attestation · relay-drive — 2026-12-05T16:48:54Z
+task: RELAY-gh1838-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 64b43130169fdc6c534e417f903b1d5eb9fb3333
+added-range: 11992+5301
+added-sha256: 459727e9909eceb7ac4d7ef4d4f391300397512d27123480cdf09e153ff45197
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
