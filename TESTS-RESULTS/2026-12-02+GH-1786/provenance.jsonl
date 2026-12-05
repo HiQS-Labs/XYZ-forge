@@ -1,4 +1,4 @@
-{"file": "SUMMARY.md", "sha256": "1049fae4685eb0a3d3f628faf226eb7fd1933878ba825bffb6ac016b0a8c7c59", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-02"}
+{"file": "SUMMARY.md", "sha256": "129799758544f7e17cbbaab49aea0c884769743d14b80eeee1d228efbd8a3333", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-04"}
 {"file": "compact-verdict.txt", "sha256": "b47a4ed8bfe9f3680e06267981c9deebc45d9c988aad8ab40c10d178159755dd", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-02"}
 {"file": "focused/gh267-express-skill.tail.txt", "sha256": "9c2e62f7f3ab18f8a8d62c4466bb23ffea8fc8dd8dfcb4c24079d11e9a8b3abb", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-02"}
 {"file": "focused/gh436-merge-cleanup.tail.txt", "sha256": "b2ace7ceefc6223e2e22f12695fd4d09a0513adfdc2ee2fdd0c1a0f110d81d50", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-02"}
@@ -24,3 +24,4 @@
 {"file": "seeded-broken-matrix.txt", "sha256": "7dabbb5a7aee10c87907ba5620b24b145b8008a5fb9cb62f59232b34ed8a6220", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-02"}
 {"file": "seeded-control-matrix.txt", "sha256": "dc06302a4cb3a11289fac358a7777a819caffb8462a4ca89c4506d276d543ced", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-02"}
 {"file": "unchanged-base-replay.txt", "sha256": "8b3df97aae6a2a70948327fdaa60c2635470acebe26613de724d880566bc03ec", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-02"}
+{"file": "fix-1204-evidence.txt", "sha256": "040783966cc1af7ca926f06c58bcda75fb5788210f0872b44365e44259230309", "base": "608f3cb86170d4acbf7471e670330f0365ef8486", "platform": "macOS, Python 3, git, gh", "recorded": "2026-12-04"}

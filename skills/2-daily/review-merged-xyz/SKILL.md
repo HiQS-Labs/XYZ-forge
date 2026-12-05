@@ -121,7 +121,8 @@ The range is `<landed>^1..<landed>` for a true merge commit (two parents) and fo
 commit whose files equal the PR's `files`). A rebase landing puts the PR's N commits on the branch as N
 single-parent commits, so `<landed>^1..<landed>` would keep only the last patch: take `commits` from
 `gh pr view <PR#> --json commits` and use `<landed>~N..<landed>` only after verifying that its N commits'
-headlines match the PR's. If neither shape can be verified, mark full-range attribution and coverage
+`git patch-id --stable` values equal the PR commits' in order (headlines can collide with an adjacent
+commit, and a rebase drops a patch the base already had, so counts can differ). If neither shape can be verified, mark full-range attribution and coverage
 **unknown** under **Unknowns**; never fall back to the one-commit range. Repaired conflict files for that PR, if any, are in
 `<primary>/.tick/merge-cleanup/<owner>-<repo>/pr-<N>.json` (`conflict_files`); absent record means none
 known, listed under **Unknowns**.

@@ -33,3 +33,12 @@ Reading: chained mode text keeps: caller step 6 runs the sweep/deferral, review 
 ## Falsifier 2 walk: two-commit rebase landing (disposable fixture under mktemp)
 old rule  <landed>^1..<landed> files: second.py   (loses first.py)
 new rule  <landed>~2..<landed> files: first.py second.py   headlines: pr c2 second.py|pr c1 first.py|  (match PR commits' headlines -> verified)
+
+== Round 2 (2026-12-04): Codex Sol delta review of 3abb5a411 -> NO BLOCKERS, 1 Should, 1 Nit ==
+Should: the rebase-range headline check can match an adjacent unrelated commit with the same headline.
+Fix: SKILL.md rebase-range sentence now verifies `git patch-id --stable` values in order, not headlines.
+Manual fixture (throwaway repo, git patch-id --stable):
+  CASE1 PR = [A "Update parser", B "Add validation"]; base already has A; an unrelated commit U also titled "Update parser"; rebase skips A.
+        landed~2..landed = [U, B]; patch ids differ from [A, B] -> MISMATCH -> mark unknown (correct)
+  CASE2 clean 2-commit rebase onto a moved base: landed~2..landed patch ids equal [A, B] -> MATCH -> verified (correct)
+Nit: provenance.jsonl SUMMARY.md hash refreshed and fix-1204-evidence.txt added.
