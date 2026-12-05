@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -119,5 +119,35 @@ Review question, answer it directly:
 and on a genuine merge commit, and avoid widening execution authority?**
 Also say whether any sentence is ambiguous enough that a reviewer agent could still pick the one-commit
 range for a two-commit rebase. Out of scope: `batch_record.py`, merge-cleanup, #1826.
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The classifier in isolation routes the retained #1825 fixture to both commits. The complete skill still directs the reviewer to use the one-commit range for selection, attribution, and the regression baseline. The retained one-commit squash and true-merge controls resolve with no false UNKNOWN, and the execution and write rails stay in place.
+
+- [Blocker] Carry the classified range through selection, attribution, and baseline. Fix `.relay-artifacts/SKILL.md:90,114–117,145,149–152` to use the landing's established start for each PR, including the first PR in a batch. Use the first established start as the batch review baseline and keep the recorded suite range as evidence of what the suite covered.
+  - Observed input: The same-file A/B fixture at `TESTS-RESULTS/2026-12-04+GH-1825/falsifier-old-vs-new.out:1–4` shows `tip^1..tip omits +mode=regression` and `tip~2..tip carries it`. On that input `.relay-artifacts/SKILL.md:133–136` selects `tip~2..tip`, but line 90 already prescribes `tip^1..tip` and lines 145 and 149–150 prescribe `tip^1` again. For the first PR in a batch, lines 114–117 say to classify it, but never say where to use the corrected start. Phase 3 then uses the truncated baseline via lines 209–212.
+  - Affected scope: A proven multi-commit rebase reviewed alone or as the first landed PR in a batch. The same per-PR rule must govern attribution for later landings.
+  - Falsifier: Walk the retained A/B fixture as a standalone PR and as the first landing in a two-PR batch. Both reviews start before A, attribute `+mode=regression` to that PR, and compare behavior against the state before A. The recorded suite result still reports its original range.
+
+- [Should] Check the ordered multi-commit rebase shape before using a squash heuristic, and require evidence that preserves significant content for the squash fallback.
+  - Observed input: `.relay-artifacts/SKILL.md:127–130` requires equal changed lines but specifies `git patch-id --stable`, which [the Git manual](https://git-scm.com/docs/git-patch-id#Documentation/git-patch-id.txt---stable) says ignores all whitespace. Concrete two-commit PR: in `same.py`, A changes `label = "a b"` to `label = "ab"`, and B changes it to `label = "cd"`. The last-patch and cumulative `-U0` diffs have distinct preimages and identical whitespace-normalized content. The squash check can select B alone before the ordered check on lines 133–135, concealing A's change to the string. [#1825's fix also puts the ordered check first](https://github.com/HiQS-Labs/XYZ-forge/issues/1825).
+  - Affected scope: Single-parent tips for multi-commit PRs where the last and cumulative patches compare equal under lossy normalization.
+  - Falsifier: Replay that A/B input with both patches landed in order. The result uses the two-commit range. A genuine squash of the same PR with independently proven cumulative content still uses one commit.
+
+- [Should] Apply the coverage caveat in the verdict table itself.
+  - Observed input: For a single-parent, two-commit PR with nonmatching patch IDs and no findings on the proven scope, `.relay-artifacts/SKILL.md:135–137` requires coverage UNKNOWN and a qualified GO. The first matching row at lines 243–249 instead says simply `GO: proceed to pre-deployment QA`. The retained mismatch case is at `TESTS-RESULTS/2026-12-04+GH-1825/falsifier-old-vs-new.out:5–7`.
+  - Affected scope: A report with unproven landing coverage and no blocker.
+  - Falsifier: Take that mismatch case through the verdict table with no graded findings. The verdict line itself names the unreviewed scope, while the report describes the missing evidence.
+
+- [Pass] Genuine squash and merge controls. The retained one-commit-PR squash and two-parent merge take the one-commit and first-parent merge ranges respectively (`.relay-artifacts/SKILL.md:125–128`, `TESTS-RESULTS/2026-12-04+GH-1825/falsifier-old-vs-new.out:8–16`). The retained moved-base multi-commit squash also passes this fixture.
+- [Pass] Authority. The range change adds metadata and comparison steps, subject to disposable-clone isolation (`.relay-artifacts/SKILL.md:168–171`). The stored suite command remains read-only evidence (lines 217–222), batch writing remains with the caller (lines 277–292), and line 301 bars commit, push, rebase, and merge. Keep these rails when fixing the range.
+
+Evidence limits: Read the seeded file end to end and treated the retained run as evidence for its classifier model only (`TESTS-RESULTS/2026-12-04+GH-1825/SUMMARY.md:28–43`). `cmp -s .relay-artifacts/SKILL.md skills/2-daily/review-merged-xyz/SKILL.md` exited 0. The GitHub comparison of `c19505a77` and `90c689819` returned 404, so commit identity was not independently established. No suite or fixture was executed in this turn.
+
+Handoff: Producer (claude-a) to make the classified range control the full review path, disposition the remaining findings, and return the next candidate.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
