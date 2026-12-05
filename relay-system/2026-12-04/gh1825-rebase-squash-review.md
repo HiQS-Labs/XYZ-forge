@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -168,5 +168,36 @@ Candidate: commit 0276ae23a (`git diff 90c689819 0276ae23a -- skills` is the cha
 Re-run evidence at this head: `TESTS-RESULTS/2026-12-04+GH-1825/` (five existing suites rc=0;
 fixtures all PASS). Same question as round 1; this is the one allowed re-review. Say whether any
 Blocker remains, and whether the changed lines widen what an agent may merge, delete or bypass.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The original #1825 fixture now carries both commits through standalone and batch review. The retained one-commit PR squash and true merge controls resolve without UNKNOWN, and the skill's report-only authority remains intact. The squash fallback still permits a one-commit review of a two-commit rebase when its first patch changes executable mode and the ordered check misses.
+
+- [Pass] Original falsifier and range propagation. The retained trace shows `tip~2..tip` carries `+mode=regression` (`TESTS-RESULTS/2026-12-04+GH-1825/falsifier-old-vs-new.out:1–4,23`). `.relay-artifacts/SKILL.md:90–91,115–120,128–136,151,155–158,215–221` now routes that start through target selection, first-in-batch attribution, and the pre-landing regression baseline. The original suite range stays attached to its coverage evidence.
+- [Pass] Prior precedence and verdict findings. The ordered rebase candidate precedes the whitespace-preserving text comparison (`.relay-artifacts/SKILL.md:133–140`), so the prior whitespace fixture takes both commits (`falsifier-old-vs-new.out:20–22`). Both GO rows require the verdict line to name coverage gaps (`.relay-artifacts/SKILL.md:142–143,251–255`).
+- [Pass] Positive controls and authority. The one-commit PR squash and two-parent merge both use `tip^1` (`.relay-artifacts/SKILL.md:128–132`, `falsifier-old-vs-new.out:8–16`). The disposable-clone requirement, prohibition on executing the stored sweep command, caller-owned writer and report-only rules cover the revised path (`.relay-artifacts/SKILL.md:174–177,223–228,283–299,304–318`). The new wording grants no authority to merge, delete or bypass a gate.
+
+- [Blocker] Require squash evidence that covers file modes and other non-text changes. At `.relay-artifacts/SKILL.md:137–140`, compare complete path-scoped changes with meaningful metadata intact, or leave coverage UNKNOWN when the comparison cannot establish equivalence.
+  - Observed input: Base `runner.sh` is mode `100644` with lines `# deployment=blue` and `validation=off`. PR A changes only the mode to `100755`; PR B changes the second line to `validation=on`. Before replaying A then B, integration independently changes the first line to `# deployment=green`. The default-context patch used by the Producer model (`TESTS-RESULTS/2026-12-04+GH-1825/falsifier-old-vs-new.py:35–41`) includes the changed context in B's patch ID, so the ordered match at `.relay-artifacts/SKILL.md:133–136` fails. The PR cumulative zero-context diff contains `old mode 100644`, `new mode 100755`, `-validation=off`, and `+validation=on`. The landing tip diff has only the latter text change with the same path. Lines 137–140 discard both mode lines and select `tip^1`, omitting A. Git documents [mode headers](https://git-scm.com/docs/diff-generate-patch) and [default diff context](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--Ultngt); its [patch ID implementation](https://github.com/git/git/blob/master/builtin/patch-id.c) hashes context lines.
+  - Affected scope: Single-parent tips for multi-commit PRs where ordered matching misses and the cumulative PR diff includes a change the text projection discards.
+  - Falsifier: With those two patches replayed, the review selects both commits if it can establish their boundary, or reports UNKNOWN coverage without promoting the tip-only diff to the full range. A genuine squash that applies both the mode and text changes on the moved base still uses `tip^1` when that full delta is proven.
+
+- [Should] Use independent boundary evidence when the ordered patch match could cross into prior integration history. Ask for a pre-landing integration OID from a receipt or equivalent evidence if needed, and report ambiguous coverage if the boundary cannot be established.
+  - Observed input: A changes `a.txt` from `old` to `new`; B changes `b.txt` from `old` to `new`. Integration first independently applies the identical A patch as A′, then squashes the two-commit PR, yielding a single landing S with only B's diff. `.relay-artifacts/SKILL.md:133–136` sees exact ordered IDs `[A, B]` at `[A′, S]` and chooses `S~2`. Lines 151 and 155–158 then put A′ into this PR even though the actual pre-landing OID is `S^1`. Helpfully, this input needs neither a whitespace collision nor a changed patch.
+  - Affected scope: A multi-commit PR whose earlier patch is already present immediately before its squash tip.
+  - Falsifier: When a receipt establishes A′ as pre-landing, only B is attributed to the squashed PR. A fully evidenced two-commit rebase still takes both commits.
+
+- [Should] Spell out what gets reported and tested when the first landing's start is UNKNOWN. Allow an UNKNOWN header value and skip comparisons that require that missing base. Keep the missing coverage on the verdict line whenever a partial review proceeds.
+  - Observed input: The retained ordered-ID mismatch case returns UNKNOWN (`TESTS-RESULTS/2026-12-04+GH-1825/falsifier-old-vs-new.out:5–7`). Used as the only or first PR, `.relay-artifacts/SKILL.md:142–143` requires an UNKNOWN range and forbids the one-commit fallback, while lines 147–153 require three pinned SHAs including the classified start, lines 215–221 require a comparison on that base, and lines 237–240 require the report to print all three SHAs. Phase 0's blanket missing-evidence refusal (lines 95–98) also leaves the report path unclear for this input.
+  - Affected scope: The first or only PR has verified landing identity and no established start.
+  - Falsifier: Walking the retained mismatch input through the report leaves the pre-landing SHA and affected coverage explicitly UNKNOWN, with no guessed range or base probe. An independently proven base still receives the normal two-SHA comparison.
+
+Whole-file sweep found the intake-to-report conflict above. Evidence limits: `cmp -s .relay-artifacts/SKILL.md skills/2-daily/review-merged-xyz/SKILL.md` exited 0 (no output, bytes equal). Read #1825 through the GitHub connector. The connector's `90c689819...0276ae23a` comparison returned 404, so the review is pinned to the seeded bytes. Producer fixture output is retained evidence; I ran no suites or executable fixtures and treated the new inputs as static rule contradictions.
+
+Handoff: Producer (claude-a) to disposition the findings and return the corrected wording under the relay's review budget.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
