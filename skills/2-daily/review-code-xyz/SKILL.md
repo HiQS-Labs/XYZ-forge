@@ -348,6 +348,11 @@ Every `/review-code-xyz` report follows this structure:
   - Consumer Hop: Active reader/poller verified at `src/worker.py:110` (no orphaned state).
   - Retry Hop: Next-cycle recovery verified at `src/scheduler.py:75` (no infinite stuck retry loop).
   - Parameter Role: Verified argument acts as constraint (no entity duplication).
+- **Surface Checks Triggered:**
+
+  | Triggering path or seam | Check (`file:line` in Phase 1 or 2) | Evidence, or why unverified |
+  |:---|:---|:---|
+  | `test/gh123_regression.py` (existing test modified) | `skills/2-daily/review-code-xyz/SKILL.md:199` | Assertion at `:40` weakened; the issue authorizes it (#123) |
 
 ---
 
@@ -374,6 +379,15 @@ Every `/review-code-xyz` report follows this structure:
 #### ✅ Verified Passes
 - `src/core.py:88` — Thread-safe atomic update verified with concurrent worker test. `[Pass]`
 ```
+
+**Surface Checks Triggered** records which surface-triggered checks the diff set off, so a reader can tell
+"checked" from "never looked". It defines no checks and lists no classes: the triggers live in Phase 1
+(Lanes A–E, Step N+1) and Phase 2.
+- One row per triggered check: the triggering path or seam, the check (a `file:line` anchor in Phase 1 or 2),
+  and the evidence, or why it stays unverified.
+- When nothing triggers, print one line instead of the table: `Surface checks triggered: none`.
+- When Phase 1 ended the review early (`review-pr-xyz`), print `Surface checks: not run, review ended at Phase 1`
+  instead of the section.
 
 ### 3. Verdict Delivery: Post to GitHub AND Render On-Screen (mandatory — both, every run)
 

@@ -148,7 +148,8 @@ in the disposable clone:
   fix is mutated (*a check that cannot fail is not a check*); the fix sits where the invariant
   breaks, not where it was noticed.
 - **Features:** run the entry points directly; falsify the acceptance criteria (*an empty input
-  passes every check*); negative controls, idempotency, and concurrency where relevant.
+  passes every check*); negative controls, idempotency, and the checks the report's Surface Checks
+  Triggered section records.
 
 Mutations are experiments: make them in the disposable clone, record the result, discard them.
 None of them is committed or pushed.
