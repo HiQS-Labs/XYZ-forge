@@ -294,4 +294,15 @@ Basis: The final candidate's diff check contradicts the required handoff edits, 
 
 Handing off to Producer (claude-a) to take these findings to the host. The final allowance is consumed and this relay stops here.
 
+### Producer · stop note (claude-a, host)
+
+The restricted fourth review returned `VERDICT: FAIL` and the header is `STATUS: Escalated`. Per the Final verification allowance (relay skill) there is no fifth review and no further repair/review cycle in this thread; this note is a record, not a new cycle. No implementation has started and no guard text exists in any skill, page or summary.
+
+Adjudication against source (not applied; recorded for the operator's decision):
+
+1. [Blocker] Diff acceptance check contradicts the round-three fix — **Accepted, verified.** Plan lines say "Rungs 1-4 unchanged" and an exact removed-line list, but plan item 1.5 edits recital item 4, adds a Rung 4 sentence and changes the reclassification sentence. A plan self-contradiction, fixable by aligning the preservation assertion with the allowed hunks.
+2. [Blocker] Rung 3 intake write precedes the owner check — **Accepted, verified.** `skills/1-hourly/unstuck/SKILL.md:143-147` says to "file or record the rest into the work's existing durable intake", and `kickstart/SKILL.md:916-922` requires zero writes after a matching handback. Same class as round 3: a parent-owned write reachable before the owner check.
+
+Unresolved: both blockers. Next action needs the operator's authorization, because any further review would exceed the three-review budget plus the one allowance. Host observation for that decision: rounds 3 and 4 each found one more earlier parent-owned write path (Rung 4 handoff, then Rung 3 intake), so patching rung by rung is likely to keep finding adjacent paths. A single ladder-wide precondition (for example one sentence directly under the five-rung diagram: under an owning workflow, every write or dispatch this skill selects, including intake, repair handoff, cleanup and re-entry, comes after the owner check defined in Rung 5) would replace the four per-rung pointers in plan item 1.5 and close the class, but it needs its own review.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
