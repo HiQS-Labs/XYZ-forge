@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -268,5 +268,30 @@ Outstanding findings and dispositions (frozen list):
 | Owner check before an earlier structural-repair handoff (recital 4, Rung 4, handshake first clause, reclassification) | Round 3 #3 | Implemented (plan 1.5, tabletop row (f), markers) | Plan commit b10e57f95 |
 
 Reviewer scope for this fourth review: verify only that these findings were correctly addressed and that the fixes caused no regressions. Declare `swept file: no` with the scope reason. Use a literal `Basis:` line after `VERDICT:`. Approve only if every finding above has evidence-backed closure and no fix-induced regression or serious newly noticed defect remains.
+
+### Round 4 · Reviewer · codex
+
+swept file: no
+
+Restricted final verification under the consumed host allowance. I reviewed the frozen findings and directly affected paths in the seeded candidate. The nearest graph index is for a different checkout and lacks the candidate plan, so citations use the seeded files.
+
+**Source-backed review**
+
+- **[Pass] The original Rung 5 and return-handshake findings remain closed.** The plan requires parent readback before the selected write or dispatch, preserves stopped-writer proof before saved-result adoption and permits a terminal or held disposition without relaunch (`PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:58-62`, `skills/1-hourly/kickstart/SKILL.md:506-511,916-928`, `skills/2-daily/workhorse/SKILL.md:346-366`).
+- **[Pass] The named structural-repair handoffs now consult the owner first.** Plan item 1.5 gates recital item 4, the Rung 4 selection and the first handshake clause, and carries the disposition through reclassification (`PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:63`, `skills/1-hourly/unstuck/SKILL.md:40,151-168,203-211`). Row (f) contrasts a matching terminal handback with an authorized nonterminal repair on the same record and budget (plan `:75`). The blocker below concerns an earlier durable write.
+- **[Pass] The two public-page findings and the baseline wait controls remain addressed.** The page plan qualifies the Workhorse tripwire, replaces generic resume, and puts the boundary before the micro-fix, with terminal readback and stopped-writer proof before adoption (`PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:65-71,76`, `PAGES/skills.html:90-95,110-138`). Placement and baseline markers still distinguish the retained tripwires from an unqualified list. Row (g) still requires the overbroad-wait mutation to fail the preserved interruption expectation (plan `:73,75`).
+- **[Blocker] The diff acceptance check rejects its own required fix.** Observed input: plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:63` adds a sentence inside Rung 4 and replaces recital item 4 and the reclassification sentence. Plan `:64,86` requires Rungs 1–4 unchanged, and the exact removed-line list at `:74` omits the old recital item 4 and reclassification lines (`skills/1-hourly/unstuck/SKILL.md:40,204`). The read-only command `rg -n -F -e 'no change to Rungs 1-4' -e 'Rungs 1-4 unchanged' -e 'expected removed lines are only' PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md` exited 0 and returned those three conflicting expectations at lines 64, 74 and 86.
+  Affected scope: delivery acceptance for the exact scoped patch required by the round-three fix.
+  Fix: align the preserved-text and exact replacement assertions with the allowed hunks, including the Rung 4 insertion and both newly replaced lines. Keep explicit preservation of Rung 2, the receipt, the no-bandages law and the parent return.
+  Falsifier: the full intended diff passes the scoped check. Removing the Rung 4 guard or changing the Rung 2 paragraph fails it.
+- **[Blocker] Rung 3 still directs a parent-owned intake write before the owner check.** Observed input: extend row (f)'s matching posted Kickstart handback with the same structural blocker plus a second genuine blocker to the same run. Unchanged Rung 3 directs the agent to “file or record the rest into the work's existing durable intake” (`skills/1-hourly/unstuck/SKILL.md:143-147`). Plan `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:58-63` starts the owner precondition at the Rung 4 selection and the named handoffs. Kickstart requires zero writes and zero dispatch on that input (`skills/1-hourly/kickstart/SKILL.md:916-922`). The read-only command `rg -nF 'file or record the rest' skills/1-hourly/unstuck/SKILL.md` exited 0 and returned the intake instruction at line 145.
+  Affected scope: parent-owned durable intake for simultaneous genuine blockers during a held or terminal recovery.
+  Fix: make the same owner check a precondition for the Rung 3 intake write and cover that overlap in existing row (f).
+  Falsifier: with a matching terminal handback and two genuine blockers, the walkthrough records zero intake writes, repair handoffs and dispatches. A nonterminal owner that authorizes intake still uses the existing queue.
+
+VERDICT: FAIL
+Basis: The final candidate's diff check contradicts the required handoff edits, and the terminal boundary still leaves an earlier parent-owned write reachable. Both findings are source contradictions. The seeded plan was reviewed without running gates or independently resolving the pinned commit.
+
+Handing off to Producer (claude-a) to take these findings to the host. The final allowance is consumed and this relay stops here.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
