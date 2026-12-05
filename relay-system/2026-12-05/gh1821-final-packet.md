@@ -1,6 +1,6 @@
 # GH-1821 final QA packet
 
-Read-only. PR candidate: eeb7adaaf07ee939f7d25e889fc92cddd78557da on branch feat/XYZ-forge-gh1821-attempt-visibility-2026-12-05, base origin/development ab2fc9bee. Plan QA (Codex, 4 rounds incl. the final verification allowance) closed Approved and attested; thread: relay-system/2026-12-05/gh1821-plan-qa.md. Final QA round 1 findings and this round's dispositions are in relay-system/2026-12-05/gh1821-final-qa.md.
+Read-only. PR candidate: 17719dc72fa8edb631c7abc3f84251a6d6311012 on branch feat/XYZ-forge-gh1821-attempt-visibility-2026-12-05, base origin/development ab2fc9bee. Plan QA (Codex, 4 rounds incl. the final verification allowance) closed Approved and attested; thread: relay-system/2026-12-05/gh1821-plan-qa.md. Final QA round 1 findings and this round's dispositions are in relay-system/2026-12-05/gh1821-final-qa.md.
 
 ## Issue #1821 acceptance and non-goals
 
@@ -26,34 +26,35 @@ Scope exactly: (1) read-only `attempt-status`, per-row lines on exhaustion with 
 ## Files changed (git diff --stat, excluding relay-system)
 
 ~~~
- PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md    |  45 +++++++
+ PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md    |  45 ++++++
  TESTS-RESULTS/2026-12-05+GH-1821/SUMMARY.md        |  19 +++
- .../concurrent-archive-probes.log                  | 109 ++++++++++++++++
- .../2026-12-05+GH-1821/manual-check-post-fix.log   | 137 +++++++++++++++++++++
- .../2026-12-05+GH-1821/manual-check-pre-fix.log    | 115 +++++++++++++++++
- .../2026-12-05+GH-1821/probe-archive-only.py.txt   |  49 ++++++++
- .../probe-concurrent-booking.py.txt                |  25 ++++
- .../2026-12-05+GH-1821/probe-promisor.sh.txt       |  36 ++++++
- .../2026-12-05+GH-1821/probe-rebook-twice.py.txt   |  57 +++++++++
- .../2026-12-05+GH-1821/probe-rebook.py.txt         |  54 ++++++++
+ .../concurrent-archive-probes.log                  | 169 +++++++++++++++++++++
+ .../2026-12-05+GH-1821/manual-check-post-fix.log   | 137 +++++++++++++++++
+ .../2026-12-05+GH-1821/manual-check-pre-fix.log    | 115 ++++++++++++++
+ .../2026-12-05+GH-1821/probe-archive-only.py.txt   |  49 ++++++
+ .../probe-concurrent-booking.py.txt                |  25 +++
+ .../2026-12-05+GH-1821/probe-empty-start.py.txt    |  71 +++++++++
+ .../2026-12-05+GH-1821/probe-promisor.sh.txt       |  36 +++++
+ .../2026-12-05+GH-1821/probe-rebook-twice.py.txt   |  57 +++++++
+ .../2026-12-05+GH-1821/probe-rebook.py.txt         |  54 +++++++
  TESTS-RESULTS/2026-12-05+GH-1821/provenance.jsonl  |   5 +
- .../2026-12-05+GH-1821/regression-suites.log       |   8 ++
+ .../2026-12-05+GH-1821/regression-suites.log       |   6 +
  releases.db                                        | Bin 2236416 -> 2240512 bytes
  releases.sql                                       |  11 +-
  skills/1-hourly/anti-stall/SKILL.md                |   4 +-
  skills/1-hourly/start-task/SKILL.md                |   8 +-
  skills/2-daily/workhorse/SKILL.md                  |   3 +-
- utils/py/gate_receipt.py                           |  89 ++++++++++++-
+ utils/py/gate_receipt.py                           |  90 ++++++++++-
  utils/py/rtl.py                                    |  12 +-
- 19 files changed, 774 insertions(+), 12 deletions(-)
+ 20 files changed, 904 insertions(+), 12 deletions(-)
 ~~~
 
-## Diff: code, skills, plan doc (git diff ab2fc9bee..eeb7adaaf -- utils skills PROJECT)
+## Diff: code, skills, plan doc (git diff ab2fc9bee..17719dc72 -- utils skills PROJECT)
 
 ~~~~diff
 diff --git a/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md b/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md
 new file mode 100644
-index 000000000..ba831ee59
+index 000000000..04195ff27
 --- /dev/null
 +++ b/PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md
 @@ -0,0 +1,45 @@
@@ -90,7 +91,7 @@ index 000000000..ba831ee59
 +The plan is the "Final plan (consult-reconciled)" section of issue #1821; this doc does not copy it. Scope delivered here is steps 1, 2 and 4 of that plan:
 +
 +- `utils/py/rtl.py`: `lane_attempt_path` is the one place that turns a task name into its `.tick/attempts/<task>` path (extracted from `lane_attempt_reserve`, same behaviour). Counting, reserve and finish are unchanged; no network I/O.
-+- `utils/py/gate_receipt.py`: new read-only `attempt-status --task T [--accounting-root R]`; on exhaustion `attempt-start` prints the same per-row lines to stderr after its existing line. Each structured row carries a local-only `tip=` reading (the row's branch tip in its recorded checkout compared with `start_sha`: at start, N commits past, or unavailable) labelled UNPROVEN, plus a closing note that a branch tip past `start_sha` is informational. The rows are printed only if they are the ones the refusal counted (the file as it was before the call is a byte prefix of the listing and the row count equals the refusal's count); if another process archived or replaced the record in between, the output says the record changed instead. Diagnostics read local Git only (`GIT_NO_LAZY_FETCH=1`), so a partial clone is never fetched into. Exit codes unchanged (3 for exhausted).
++- `utils/py/gate_receipt.py`: new read-only `attempt-status --task T [--accounting-root R]`; on exhaustion `attempt-start` prints the same per-row lines to stderr after its existing line. Each structured row carries a local-only `tip=` reading (the row's branch tip in its recorded checkout compared with `start_sha`: at start, N commits past, or unavailable) labelled UNPROVEN, plus a closing note that a branch tip past `start_sha` is informational. The rows are printed only if they are the ones the refusal counted (a record that existed before the call is a byte prefix of the listing and the row count equals the refusal's count; with no record to anchor on, nothing is listed); if another process archived or replaced the record in between, the output says the record changed instead. Diagnostics read local Git only (`GIT_NO_LAZY_FETCH=1`), so a partial clone is never fetched into. Exit codes unchanged (3 for exhausted).
 +- Skill text (no new authority): start-task and workhorse make `attempt-finish --outcome completed` the explicit last step right after the final intended push succeeds; anti-stall row d says an approved extra round that finishes `completed` archives the whole record.
 +
 +Non-goals (from the issue): no auto-settle at booking, no change to the default cap of 2 or to counting, no approval rows in the attempt file, no edit of existing rows, no change to Jog's `GH-<n>-jog-publish` key, no wrapper yet (step 3 waits for data).
@@ -152,7 +153,7 @@ index 3e743c517..a4ef4886e 100644
  is not a build fire. Missing/exhausted context stops qualification and points to the existing
  booking command; it does not authorize a new identity, silent reset or bypass.
 diff --git a/utils/py/gate_receipt.py b/utils/py/gate_receipt.py
-index dc08dfea9..8e536fc4d 100755
+index dc08dfea9..fbef51773 100755
 --- a/utils/py/gate_receipt.py
 +++ b/utils/py/gate_receipt.py
 @@ -21,7 +21,8 @@ import subprocess
@@ -250,7 +251,7 @@ index dc08dfea9..8e536fc4d 100755
  
      try:
          if args.action == "write" and args.exit_code == 0:
-@@ -358,15 +423,35 @@ def main():
+@@ -358,15 +423,36 @@ def main():
              print(json.dumps(attempt_admission(repo_root, args.sha, args.ref, destination_ref=args.destination_ref)))
              return
          if args.action == "attempt-start":
@@ -262,11 +263,12 @@ index dc08dfea9..8e536fc4d 100755
 +                    rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
 +                except Exception:  # Diagnostics only: never change the exit code.
 +                    rows = []
-+                # Rows are shown only if they are the ones the refusal counted: the file as it stood before the
++                # Rows are shown only if they are the ones the refusal counted: a record that existed before the
 +                # call is a byte prefix of what is listed now (a booking that landed first is fine) and the row
-+                # count is the refusal's count. An archived or replaced record fails the prefix test.
++                # count is the refusal's count. An archived or replaced record fails the prefix test; with no
++                # record to anchor on (absent or empty before the call) identity cannot be shown, so omit.
 +                after = attempt_record_bytes(args.accounting_root or repo_root, args.task)
-+                if rows and after is not None and after.startswith(before or b"") and len(rows) == count:
++                if rows and before and after is not None and after.startswith(before) and len(rows) == count:
 +                    print("\n".join(rows), file=sys.stderr)
 +                    print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
 +                          "rows stay consumed until a completed finish archives the record", file=sys.stderr)
@@ -381,7 +383,7 @@ What was checked, against copies of live `.tick/attempts` files in a throwaway a
 - `attempt-status` never writes: sha256 of the file is printed before and after each run (equal).
 - Tip reading: at start, N commits past, rewound branch and sibling tip both "not a descendant", retired checkout "unavailable".
 - Publish boundary against a local bare origin: accepted push then `attempt-finish completed` archives the record and the next booking is round 1; a receiver-rejected push with no finish leaves the row active, the next booking is round 2 and the third is refused (exit 3); control: finishing `completed` after the rejected push trips the no-archive assertion.
-- Clone probes (reviewer-supplied, kept as `probe-*.txt`): archive-only, archive plus one rebooking, archive plus two rebookings, a booking that lands before the refusal's lock, and a partial (promisor) clone whose start commit is missing locally. The log runs each against the base, the two earlier candidate designs and the candidate: the base prints nothing useful or has no `attempt-status`; each earlier design fails exactly the probe it was built after (count-only guard exits 1 on the twice-rebooked probe; snapshot-before guard exits 1 on the concurrent-booking probe and still fetched into the promisor clone); the candidate exits 0 on all five, exit code of the CLI stays 3, and a moved-on record is reported as "the attempt record changed after the refusal".
+- Clone probes (reviewer-supplied, kept as `probe-*.txt`): archive-only, archive plus one rebooking, archive plus two rebookings, a booking that lands before the refusal's lock, an absent record at the preliminary read with a double replacement, and a partial (promisor) clone whose start commit is missing locally. The log runs each against the base, the two earlier candidate designs and the candidate: the base prints nothing useful or has no `attempt-status`; each earlier design fails exactly the probe it was built after (count-only guard exits 1 on the twice-rebooked probe; snapshot-before guard exits 1 on the concurrent-booking probe and still fetched into the promisor clone; the prefix guard without an anchor exits 1 on the empty-start probe); the candidate exits 0 on all six, exit code of the CLI stays 3, and a moved-on record is reported as "the attempt record changed after the refusal".
 
 Pre-fix red controls: `manual-check-pre-fix.log` runs the same commands against `git archive origin/development utils/py`. The new behaviors fail there (`attempt-status` is an invalid choice, no rows listed, tip assertions FAIL); the existing accounting controls (refusal exit 3, finish then round 1, rejected push stays consumed) pass on both.
 
@@ -394,10 +396,10 @@ Limits: the `tip=` reading is a local-only hint and proves nothing about publica
 
 ~~~
 {"kind": "manual_check_red_control", "command": "manual-check driver (every command is echoed in the log) run against `git archive origin/development utils/py`, the unchanged base", "sha": "ab2fc9bee", "platform": "macOS darwin", "result": "red on newly required behavior: attempt-status is an invalid choice (exit 2), exhaustion prints no row lines, all tip-comparison assertions FAIL; green controls: exit 3 refusal, finish completed archives and next booking is round 1, rejected push stays consumed, forced-completion control assertion trips", "log": "manual-check-pre-fix.log", "identity": "throwaway accounting root; fixtures are copies of live .tick/attempts files (read-only cp); live .tick/attempts never written; local bare origin, no network"}
-{"kind": "manual_check", "command": "same driver against the candidate utils/py", "sha": "6f09755d2", "platform": "macOS darwin", "result": "10 ASSERT PASS plus 1 expected-FAIL control: two active rows and [active,failed] refused exit 3 with rows listed; attempt-status sha256 before==after per fixture; legacy rows listed without crash; tip at start / N past / not a descendant (rewind, sibling) / unavailable; accepted push then finish completed gives archive and next booking round 1; rejected push leaves row active, round 2, third refused exit 3; finishing after a rejected push trips the no-archive assertion", "log": "manual-check-post-fix.log", "identity": "same throwaway root and local bare origin; no network"}
-{"kind": "clone_probe", "command": "reviewer-supplied probes (probe-archive-only.py.txt, probe-rebook.py.txt, probe-rebook-twice.py.txt, probe-concurrent-booking.py.txt, probe-promisor.sh.txt), PYTHONPATH=utils/py, run against the base, 2afe84109 (count-only guard), cce3188ae (snapshot-before guard) and the candidate", "sha": "6f09755d2", "platform": "macOS darwin", "result": "base: exit 1/2 or no attempt-status; 2afe84109 fails the twice-rebooked probe (exit 1) and the promisor probe (fetch); cce3188ae fails the concurrent-booking probe (exit 1) and the promisor probe (fetch); candidate exit 0 on all five with CLI exit 3", "log": "concurrent-archive-probes.log", "identity": "scratch temp dirs inside the working directory; no network"}
-{"kind": "regression_suite", "command": "bash test/lane-attempt-cap.sh; bash test/gh280-jog-marathon-adapter.sh (un-sandboxed, disposable verify clone at the candidate)", "sha": "6f09755d2", "platform": "macOS darwin", "result": "lane-attempt-cap 26 pass 0 fail (rc 0); gh280-jog-marathon-adapter 270 pass 0 fail (rc 0)", "log": "regression-suites.log", "identity": "regression only: Bash twins and Jog, not proof of the new Python path"}
-{"kind": "regression_suite", "command": "bash test/gh620-skills-army-mini-sync.sh; test/gh589-xyz-mini-sync.sh; test/gh589-consult-no-tick.sh; test/gh589-skill-viewer.sh (un-sandboxed, disposable verify clone)", "sha": "6f09755d2", "platform": "macOS darwin", "result": "gh620 28/0; gh589-xyz-mini-sync 39/0; gh589-consult-no-tick 6/0; gh589-skill-viewer 8/0 (all rc 0)", "log": "regression-suites.log", "identity": "publisher suites required for edited published skill folders; code unchanged since dacab6727"}
+{"kind": "manual_check", "command": "same driver against the candidate utils/py", "sha": "11467910e", "platform": "macOS darwin", "result": "10 ASSERT PASS plus 1 expected-FAIL control: two active rows and [active,failed] refused exit 3 with rows listed; attempt-status sha256 before==after per fixture; legacy rows listed without crash; tip at start / N past / not a descendant (rewind, sibling) / unavailable; accepted push then finish completed gives archive and next booking round 1; rejected push leaves row active, round 2, third refused exit 3; finishing after a rejected push trips the no-archive assertion", "log": "manual-check-post-fix.log", "identity": "same throwaway root and local bare origin; no network"}
+{"kind": "clone_probe", "command": "reviewer-supplied probes (probe-archive-only.py.txt, probe-rebook.py.txt, probe-rebook-twice.py.txt, probe-concurrent-booking.py.txt, probe-empty-start.py.txt, probe-promisor.sh.txt), PYTHONPATH=utils/py, run against the base, 2afe84109 (count-only guard), cce3188ae (snapshot-before guard), 6f09755d2 (prefix guard without anchor) and the candidate", "sha": "11467910e", "platform": "macOS darwin", "result": "each earlier design fails exactly the probe it was built after (2afe84109: twice-rebooked, promisor; cce3188ae: concurrent-booking, promisor; 6f09755d2: empty-start); candidate exit 0 on all six with CLI exit 3", "log": "concurrent-archive-probes.log", "identity": "scratch temp dirs inside the working directory; no network"}
+{"kind": "regression_suite", "command": "bash test/lane-attempt-cap.sh; bash test/gh280-jog-marathon-adapter.sh (un-sandboxed, disposable verify clone at the candidate)", "sha": "11467910e", "platform": "macOS darwin", "result": "lane-attempt-cap 26 pass 0 fail (rc 0); gh280-jog-marathon-adapter 270 pass 0 fail (rc 0)", "log": "regression-suites.log", "identity": "regression only: Bash twins and Jog, not proof of the new Python path"}
+{"kind": "regression_suite", "command": "bash test/gh620-skills-army-mini-sync.sh; test/gh589-xyz-mini-sync.sh; test/gh589-consult-no-tick.sh; test/gh589-skill-viewer.sh (un-sandboxed, disposable verify clone)", "sha": "11467910e", "platform": "macOS darwin", "result": "gh620 28/0; gh589-xyz-mini-sync 39/0; gh589-consult-no-tick 6/0; gh589-skill-viewer 8/0 (all rc 0)", "log": "regression-suites.log", "identity": "publisher suites required for edited published skill folders; code unchanged since dacab6727"}
 ~~~
 
 ### regression-suites.log
@@ -405,8 +407,6 @@ Limits: the `tip=` reading is a local-only hint and proves nothing about publica
 ~~~
 lane-attempt-cap rc=0   lane-attempt-cap: 26 pass, 0 fail
 gh280-jog-marathon-adapter rc=0   gh280-jog-marathon-adapter: 270 pass, 0 fail
-
-# publisher suites for the edited published skill folders, un-sandboxed, disposable verify clone at 6f09755d2
 gh620-skills-army-mini-sync rc=0 gh620-skills-army-mini-sync: 28 passed, 0 failed
 gh589-xyz-mini-sync rc=0 gh589-xyz-mini-sync: 39 passed, 0 failed
 gh589-consult-no-tick rc=0 gh589-consult-no-tick: 6 passed, 0 failed

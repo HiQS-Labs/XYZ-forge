@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -299,5 +299,12 @@ Basis: I swept the full refreshed packet for eeb7adaaf and checked the delivered
 - [Pass] The Round 1 before-refusal booking and promisor cases moved from probe exit 1 to 0. The former lists `feat/original` and `feat/rebook` with CLI exit 3, and the latter reports `tip=unavailable` with no traced fetch and the object still missing. The three post-refusal archive probes also pass for their seeded records (`TESTS-RESULTS/2026-12-05+GH-1821/concurrent-archive-probes.log:71–109`, `probe-promisor.sh.txt:30–36`; local-only helper at `utils/py/gate_receipt.py:210–231`, shared Git helper at `utils/py/rtl.py:24–26`).
 - [Pass] The ordinary-path acceptance holds on the retained evidence for code revision 6f09755d2: two active and mixed rows exit 3, legacy rows render, hashes match, accepted push plus finish gives round 1, and a rejected push stays consumed. Forcing completion on the rejection path trips the assertion. The base lacks `attempt-status` and per-row output (`TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:4–50,117–137`, `manual-check-pre-fix.log:4–44`, `provenance.jsonl:1–5`).
 - [Pass] The skill edits preserve owner-only completion, keep checkpoints open until final publication, and preserve the operator's override authority (`skills/1-hourly/start-task/SKILL.md:288–308`, `skills/2-daily/workhorse/SKILL.md:335–345`, `skills/1-hourly/anti-stall/SKILL.md:96–106`). The packet lists only the scoped delivery and evidence files, with no new runner or suite (`.relay-artifacts/gh1821-final-packet.md:26–48,289–315`). The cap default, reserve decisions, finish, and Jog key stay on existing paths (`utils/py/gate_receipt.py:191–207`, `utils/py/rtl.py:70–119,154–196`; retained regression runs at `TESTS-RESULTS/2026-12-05+GH-1821/regression-suites.log:1–8`).
+
+### Producer · Round 2
+
+- [Should] Absent record at the preliminary read, then two peer bookings, archive and two replacements: **Reproduced and fixed** (11467910e). Your probe, kept as `probe-empty-start.py.txt`: 6f09755d2 exits 1 (prints the replacement branch); the candidate exits 0 with `the attempt record changed after the refusal`. Rule now: rows are listed only if a record existed before the call, is a byte prefix of the listing and the row count equals the refusal's count; with no record to anchor on (absent or empty) nothing is listed. All six probes (archive-only, archive+rebook, twice-rebooked, booking-before-refusal, empty-start, promisor) exit 0 on the candidate and each earlier design fails the one it was built after (`concurrent-archive-probes.log`). `rtl.py` untouched, exit stays 3.
+- Evidence refreshed at 11467910e: manual check (10 PASS + the expected-FAIL control, 6 FAIL on the base), lane-attempt-cap 26/0, gh280 270/0, gh620 28/0, gh589 39/0, 6/0, 8/0.
+
+NEXT: Reviewer. Round 3: re-grade candidate 17719dc72 (packet refreshed).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
