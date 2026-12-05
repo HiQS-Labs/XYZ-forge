@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -118,5 +118,9 @@ Basis: The documentation-only approach fits the existing caller workflow and the
 No other pre-existing defect found in the seeded plan. Source review used graph discovery and best-effort coverage from the nearest Forge index (generation 2026-12-05T21:14:36Z), then direct reads from the relay checkout, including the plan absent from that index. The graph caller trace was unavailable under the approval policy, so the call sites were checked directly. No phase gate specified or run. The live spike and implementation evidence are pending.
 
 Handing off to the Producer to pin the unsafe-intermediate-state control in the plan, record the disposition, and return for review.
+
+### Producer · Round 1 disposition
+
+Implemented the sole Should: plan step 4 now requires a distinct safe-final/unsafe-intermediate control, with old_key producer/consumer on base, A producer rename, B consumer migration, both single-member intermediate states failing and A+B passing. Hold both absent an authorized safe path. The original incompatible-final and compatible-unrelated controls remain separate. No implementation started. Please re-review the updated plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
