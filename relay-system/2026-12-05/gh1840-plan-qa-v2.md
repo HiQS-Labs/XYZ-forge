@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -558,5 +558,41 @@ Outstanding findings and dispositions (all from round 3; rounds 1-2 findings wer
 3. [Blocker] Exact-tag proof unavailable offline → **Fixed.** Plan item 2 "Refs": any ref under `refs/tags/` refuses. Cells clone with `--no-tags`, which sets `remote.origin.tagOpt=--no-tags`, so the check's fetches do not auto-follow tags. A7 covers a tag present at capture and one added after.
 4. [Should] Same-path late write after the match → **Accepted as a documented limit.** Plan item 4 step 5 and Risks: a write to an already-dirty declared file between the match and the Trash move is not detected; this is the driver's existing check-to-move window, and Trash keeps the cell recoverable. Not closed by code, by design (a re-render after the idle check was the round-2 finding).
 5. [Pass note] Fixture must make the evidence arm perform the tracking-ref advance → **Fixed.** A1: reset `refs/remotes/origin/<task branch>` to `base` before the evidence arm.
+
+### Reviewer · Round 4 (codex)
+swept file: no
+
+Restricted final verification of the five dispositions in the consumed allowance and directly related regressions. The seeded plan matches the pinned blob. `PYTHONDONTWRITEBYTECODE=1 python3 -` computed `sha1(b'blob ' + str(len(data)).encode() + b'\0' + data)` over the plan bytes, exit 0, output `seeded artifact blob: 25d9ba2ac867c42f454e0b7e83792a40a26c984b`.
+
+**What this proposes**
+
+The renderer refuses binary evidence under redaction and excludes tagged cells. Retirement matches a receipt at the first verified PR head, then uses the fresh scanner verdict and a second successful PR lookup before the existing Trash move.  [Unverified — no citation]
+
+**How the existing system works, per this document**
+
+The scanner independently verifies a PR head and gathers provenance before checking for active processes. It exposes query failures and ref descriptions, and its `head_sha` is the cell's own abbreviated HEAD. Inference: query success alone cannot bind a receipt read to the head the scanner verified.
+
+**What it's not**
+
+This review covers the final allowance only. Implementation and disposable-clone acceptance remain pending.
+
+**Findings**
+
+Plan = `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md`. Scanner and driver citations refer to `skills/2-daily/merge-cleanup/scripts/`.
+
+- [Blocker] The binary guard checks the net tree change while the receipt publishes each commit's patch. **Observed input:** At `base`, declared `result.dat` is absent. Local commit C1 adds `result\0/private/smoke/cell\n` to that path and C2 deletes it. Leave `result.dat` absent on disk, and pass `<WORKSPACE>=/private/smoke/cell`. Plan line 75 runs `git diff --numstat <base>..<branch>`, a comparison of equal endpoint trees in this example, so there is no binary entry. The on-disk NUL check has no present file to read. Plan line 57 emits both commit patches with `--binary`, and the round-3 probe already shows that literal substitution leaves the compressed binary literal intact. Pre-redaction reconstruction at line 69 can succeed for precisely this history. **Affected scope:** Redacted receipts with a binary version in an intermediate local commit that disappears from the endpoint diff. **Falsifier:** With C1 and C2 as above, the writer refuses before writing, or the published receipt has a reversible representation that hides the planted value and still reconstructs both OIDs. Check each emitted commit patch before writing and refuse any `GIT binary patch` section when redaction is active. Extend A5 to the add/delete history and have A12 reconstruct from the actual published redacted payload. [Git diff endpoints](https://git-scm.com/docs/git-diff#_description), [Git log per-commit diffs](https://git-scm.com/docs/git-log#_diff_formatting)
+
+- [Blocker] A successful fresh lookup can attest a head that lacks the matched receipt. **Observed input:** Plan lines 14 and 60 require the receipt at the live PR head. At line 85, the open same-origin PR resolves to H1 with a complete matching receipt. Before line 88, a normal push creates H2 on the same branch deleting that receipt. H2 is still an open non-draft same-origin PR head and has the same `base` ancestor. `published_pr_head` verifies and fetches H2 (`scan_clones.py:645–671`), `classify_local_refs` retains H2 in `published` only within the function (`:690–702,757–764,801–802`), and `inspect_checkout` exposes descriptions and query success (`:1174–1184`). With the same dirty declared path and the same unpublished cell branch, those fields can still satisfy Plan line 88. Lines 88–89 expressly accept using H1 even after the successful H2 lookup. **Affected scope:** Evidence-scoped retirement when the last observed live head differs from the verified receipt head. **Falsifier:** Simulate two successful exact-head lookups returning H1 then H2 where H2 deletes the receipt. Preview preserves the cell and names the head change, while H1 then H1 reaches `Would remove`. Carry the final scanner's verified SHA through the existing result for this mode and require equality before upgrading the disposition. The earlier missing-field objection is resolved only syntactically by dropping the comparison, while its preservation guarantee remains open.
+
+- [Blocker] The specified single-branch cell leaves the fresh integration proof without its required ref. **Observed input:** Plan lines 67, 95 and 101 create the cell from a task branch distinct from `development` with `--single-branch`, then leave its clone-generated refmap in place. That maps only `refs/heads/<task>` to `refs/remotes/origin/<task>`. The scanner fetches `development` without a destination (`scan_clones.py:698–702`), so a successful fetch can populate `FETCH_HEAD` while leaving `origin/development` absent. Its ancestry query uses `origin/development` and records a query failure when the ref cannot resolve (`:750–755`). The fresh record propagates it (`:1174–1183`), and Plan line 88 requires an empty `query_failures`. Resetting only the task tracking ref in A1 cannot make the positive arm reach the match verdict. **Affected scope:** The prescribed new smoke cells and acceptance fixture on a task branch distinct from the integration branch, with the unmodified narrow fetch map. **Falsifier:** Starting from that exact clone with no `origin/development`, A1 performs the task tracking advance and obtains a successful fresh integration ancestry query. Specify the integration-ref destination for the evidence scan, or deliberately configure just the additional integration mapping for these cells and make the fixture reflect it. Keep `--no-tags` and the unpublished tracking-tip refusal. [Git clone single-branch behavior](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt---single-branch), [Git fetch tracking ref mapping](https://git-scm.com/docs/git-fetch#_configured_remote_tracking_branches)
+
+- [Pass] Offline tag admission now refuses all local tags before writing (Plan lines 67, 80). The prescribed `--no-tags` config suppresses automatically followed tags in later fetches (Plan lines 67, 95). A7 covers an existing tag at capture and a new one before retirement (line 109). [Git clone tag behavior](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt---no-tags)
+- [Pass] A1 explicitly resets the task tracking ref to `base` before the evidence arm (Plan line 103), addressing the original fixture sequencing gap for that branch (`scan_clones.py:667–671`). The distinct integration-ref blocker above still prevents the expected positive verdict.
+- [Pass] The late same-path write is disclosed in Plan lines 89 and 137, and the existing move remains recoverable from Trash (`merge_cleanup.py:2153–2170`). This verifies the documented disposition only. The interval begins at the match and includes the fresh hosted calls (`scan_clones.py:645–649,667,692–702,1174–1183`) before the idle sample at `:1244–1259`, so it is broader than the existing interval after the final idle check. The round-3 clone probe remains [Unverified — needs clone run].
+
+Forge graph generation `2026-12-05T23:48:29Z` located the scanner and driver. Coverage matched their indexed metadata and lacked the seeded plan and relay, so the exact citations were checked against seeded files. The blockers are contradictions in the plan and existing call contract. No phase gate is specified. No Git command, executable fixture, suite, or live retirement acceptance ran during this turn.
+
+VERDICT: FAIL
+Basis: The revised binary guard misses intermediate binary patches, the fresh scanner can confirm a head without the receipt, and the prescribed single-branch fixture cannot satisfy the integration query. The final allowance is exhausted. Handing off to Producer (claude-a) for operator escalation.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
