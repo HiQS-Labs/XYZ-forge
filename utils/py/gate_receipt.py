@@ -431,11 +431,12 @@ def main():
                     rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
                 except Exception:  # Diagnostics only: never change the exit code.
                     rows = []
-                # Rows are shown only if they are the ones the refusal counted: the file as it stood before the
+                # Rows are shown only if they are the ones the refusal counted: a record that existed before the
                 # call is a byte prefix of what is listed now (a booking that landed first is fine) and the row
-                # count is the refusal's count. An archived or replaced record fails the prefix test.
+                # count is the refusal's count. An archived or replaced record fails the prefix test; with no
+                # record to anchor on (absent or empty before the call) identity cannot be shown, so omit.
                 after = attempt_record_bytes(args.accounting_root or repo_root, args.task)
-                if rows and after is not None and after.startswith(before or b"") and len(rows) == count:
+                if rows and before and after is not None and after.startswith(before) and len(rows) == count:
                     print("\n".join(rows), file=sys.stderr)
                     print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
                           "rows stay consumed until a completed finish archives the record", file=sys.stderr)
