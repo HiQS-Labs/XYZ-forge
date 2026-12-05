@@ -1,5 +1,5 @@
 == test: gh798-status-skill ==
-  workdir: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh798-status-skill.XXXXXX.qaiZZKku78
+  workdir: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh798-status-skill.XXXXXX.GWU3rRueju
 == test: gh798-status-skill ==
   PASS: skills/2-daily/where-are-we-at/SKILL.md exists
   PASS: skills/2-daily/where-are-we-at/install.sh exists

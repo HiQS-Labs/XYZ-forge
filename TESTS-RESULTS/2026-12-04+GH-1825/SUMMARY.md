@@ -38,19 +38,20 @@ tree, links and publisher paths.
    | genuine merge commit | merge range | merge range (unchanged) |
    | two-commit rebase touching different files | rebase check | REBASE |
    | two-commit rebase whose patch ids are equal only because patch-id ignores whitespace (Codex round 1) | SQUASH | REBASE |
+   | two-commit rebase, mode-only first patch, ordered patch-id misses on moved context (Codex round 2) | SQUASH | UNKNOWN (no unqualified GO) |
 
    The harness models the rule text; it is not an executable form of it. A first version compared
    full-context diffs and returned a false UNKNOWN for the multi-commit squash with a moved base, so
    the wording compares changed lines (`-U0`). Codex round 1 (FAIL, see `codex-review.md`) found that the
    classified start was not carried through selection, attribution, the pre-landing SHA and the verdict
-   table, and that a patch-id squash check is whitespace-blind; round 2 fixes both.
+   table, and that a patch-id squash check is whitespace-blind; round 2 fixes both. Codex round 2 (FAIL) then found the squash comparison dropped file-mode lines, and two Shoulds (boundary, UNKNOWN start reporting); the final wording addresses all three.
 
 ## Independent review
 
-`codex-review.md` (added after the review round) records the Codex verdict on the final head.
+`codex-review.md`: Codex FAIL in round 1 and round 2; the final head carries fixes for round 2 and was **not re-reviewed** (review budget of one round plus one re-review). One more Codex round is required before landing.
 
 ## Landing
 
 Not landed through `/express`: the driver hard-codes `Closes #N` in the commit message
 (`utils/py/express.py:1148`) and closes the issue (`:1212`), which the operator's Refs-only rule
-forbids. Published as a PR instead; see the PR for the head SHA.
+forbids. Published as a draft PR instead because the final head is not re-reviewed; see the PR for the head SHA.

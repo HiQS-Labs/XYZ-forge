@@ -4,7 +4,7 @@ Not a suite. Builds disposable repos under a scratch temp dir, applies the rule 
 skills/2-daily/review-merged-xyz/SKILL.md mechanically, prints one line per fixture.
 OLD: single-parent tip whose changed files equal the PR's files => squash (range tip^1..tip).
 NEW: merge commit; else one-commit PR; else ordered patch-id check of the last N commits against the PR
-     commits (rebase); else squash only if the +/- lines of git diff -U0 tip^1 tip equal those of
+     commits (rebase); else squash only if the whole git diff -U0 text (minus @@ and index lines) tip^1 tip equal those of
      git diff -U0 merge-base(tip^1,head) head; else UNKNOWN (never an unqualified GO).
 """
 import os
@@ -49,8 +49,7 @@ def old_rule(git, tip, pr_files):
 
 
 def changed(diff_text):
-    return [l for l in diff_text.splitlines()
-            if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+    return [l for l in diff_text.splitlines() if not l.startswith(("@@", "index "))]
 
 
 def new_rule(git, tip, pr_commits, pr_base, pr_head):
@@ -201,6 +200,26 @@ def main():
         check("two-commit rebase whose patch-ids are whitespace-blind equal (Codex Should)",
               old_rule(g, tip, ["same.py"]), new_rule(g, tip, [a, b], base, b),
               "SQUASH", "REBASE")
+
+        # 5c. Codex round-2 Blocker: A is a mode-only change, B a text change; integration changed the
+        # context line first so the ordered patch-id of B misses; a +/- only squash check drops the mode
+        root = Path(tmp) / "rebase-mode"
+        root.mkdir()
+        g = mk(root)
+        g("init", "-qb", "development")
+        base = commit(g, root, "base", "runner.sh", "# deployment=blue\nx=1\ny=2\nvalidation=off\n")
+        g("switch", "-qc", "proposed")
+        g("update-index", "--chmod=+x", "runner.sh")
+        g("commit", "-qm", "A mode")
+        a = g("rev-parse", "HEAD")
+        b = commit(g, root, "B", "runner.sh", "# deployment=blue\nx=1\ny=2\nvalidation=on\n")
+        g("switch", "-q", "development")
+        commit(g, root, "advance", "runner.sh", "# deployment=green\nx=1\ny=2\nvalidation=off\n")
+        g("cherry-pick", a, b)
+        tip = g("rev-parse", "HEAD")
+        check("two-commit rebase, mode-only first patch, ordered match misses (Codex Blocker r2)",
+              old_rule(g, tip, ["runner.sh"]), new_rule(g, tip, [a, b], base, b),
+              "SQUASH", "UNKNOWN")
 
         # 6. first PR of a batch: recorded start is tip^1 (batch_record.py:530-533)
         git, tip, prc, pb, ph, files = fixture_rebase(tmp, "batch-first", True)

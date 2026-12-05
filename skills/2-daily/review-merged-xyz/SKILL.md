@@ -133,14 +133,17 @@ this order, never from equal file lists (a rebase landing's last patch can touch
 2. **Rebase:** the PR's N commits sit on the branch as N single-parent commits, so `<landed>^1..<landed>` would keep
    only the last patch. If the last N commits' `git patch-id --stable` values equal the PR commits' in order
    (headlines can collide with an adjacent commit, and a rebase drops a patch the base already had, so counts can
-   differ), start `<landed>~N`.
+   differ), start `<landed>~N`. A match proves the patches, not the boundary: unless a receipt or the batch record
+   pins the pre-landing OID, list under **Unknowns** that `<landed>~N` is unconfirmed.
 3. **Squash**, only if step 2 fails: the tip's changed lines equal the PR's cumulative changed lines, compared
-   literally: the `+`/`-` lines (hunk headers dropped) of `git diff -U0 <landed>^1 <landed>` and of
-   `git diff -U0 $(git merge-base <landed>^1 <head>) <head>`, with the PR head fetched from `refs/pull/<PR#>/head`.
-   `git patch-id` ignores whitespace, so it cannot prove a squash. Start `<landed>^1`.
+   literally: the whole diff text (only `@@` and `index` lines dropped, so mode, rename and binary lines count) of
+   `git diff -U0 <landed>^1 <landed>` and of `git diff -U0 $(git merge-base <landed>^1 <head>) <head>`, with the PR
+   head fetched from `refs/pull/<PR#>/head`. `git patch-id` ignores whitespace, so it cannot prove a squash. Start
+   `<landed>^1`.
 
 If none can be verified, mark full-range attribution and coverage **unknown** under **Unknowns**; never fall back to
-the one-commit range, and never issue an unqualified **GO** (the verdict line names the unreviewed scope). Repaired conflict files for that PR, if any, are in
+the one-commit range, and never issue an unqualified **GO** (the verdict line names the unreviewed scope). Report
+the pre-landing SHA as **UNKNOWN** and skip any comparison that needs that base. Repaired conflict files for that PR, if any, are in
 `<primary>/.tick/merge-cleanup/<owner>-<repo>/pr-<N>.json` (`conflict_files`); absent record means none
 known, listed under **Unknowns**.
 

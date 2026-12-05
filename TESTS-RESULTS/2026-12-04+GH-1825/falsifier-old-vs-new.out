@@ -20,5 +20,8 @@ PASS  two-commit rebase touching different files (no regression)
 PASS  two-commit rebase whose patch-ids are whitespace-blind equal (Codex Should)
       old: SQUASH range tip^1..tip
       new: REBASE range tip~2..tip (both patches)
+PASS  two-commit rebase, mode-only first patch, ordered match misses (Codex Blocker r2)
+      old: SQUASH range tip^1..tip
+      new: UNKNOWN (no qualified GO)
 INFO  batch-first: recorded range starts at tip^1; diff omits +mode=regression: True; new text sends this landing through the single-PR rule (verified above)
 RESULT: all fixtures PASS
