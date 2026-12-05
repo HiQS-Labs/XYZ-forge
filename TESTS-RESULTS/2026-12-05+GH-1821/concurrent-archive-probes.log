@@ -15,6 +15,14 @@ gate-attempt: budget exhausted after 2 consumed rounds
 CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
 [exit 2]
+== empty-start-double-replacement
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1821-attempt-visibility-2026-12-05/TESTS-RESULTS/2026-12-05+GH-1821/probe-empty-start.py.txt", line 59, in <module>
+    patch.object(gate_receipt, 'attempt_tip_note', return_value='tip=unavailable'),
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 1510, in __enter__
+    original, local = self.get_original()
+[exit 1]
 == promisor (offline tip lookup)
 warning: This repository uses promisor remotes. Some objects may not be loaded.
 usage: gate_receipt.py [-h]
@@ -42,15 +50,22 @@ gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows st
 == concurrent-booking-before-refusal
 CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=ccccccccc age=27.0h branch=feat/original kind=manual tip=unavailable (local ref or checkout not resolvable)
+  row 1: state=active start_sha=ccccccccc age=27.2h branch=feat/original kind=manual tip=unavailable (local ref or checkout not resolvable)
   row 2: state=active start_sha=ddddddddd age=0.0h branch=feat/rebook kind=manual tip=unavailable (local ref or checkout not resolvable)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 [exit 0]
+== empty-start-double-replacement
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+  row 1: state=active start_sha=bbbbbbbbb age=0.0h branch=feat/replacement kind=manual tip=unavailable
+  row 2: state=active start_sha=bbbbbbbbb age=0.0h branch=feat/replacement kind=manual tip=unavailable
+gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
+[exit 1]
 == promisor (offline tip lookup)
 warning: This repository uses promisor remotes. Some objects may not be loaded.
-  row 1: state=active start_sha=b28fa56e0 age=27.4h branch=main kind=manual tip=8af9eccf3 is not a descendant of start (rewound or rewritten) (UNPROVEN)
+  row 1: state=active start_sha=2a246bfaa age=27.6h branch=main kind=manual tip=78effedc7 is not a descendant of start (rewound or rewritten) (UNPROVEN)
 warning: This repository uses promisor remotes. Some objects may not be loaded.
-20:24:20.067254 run-command.c:673       trace: run_command: git -c fetch.negotiationAlgorithm=noop fetch origin --no-tags --no-write-fetch-head --recurse-submodules=no --filter=blob:none --stdin
+20:34:19.319261 run-command.c:673       trace: run_command: git -c fetch.negotiationAlgorithm=noop fetch origin --no-tags --no-write-fetch-head --recurse-submodules=no --filter=blob:none --stdin
 [exit 1]
 ######## code cce3188ae(snapshot-before guard)
 == archive-only
@@ -73,13 +88,18 @@ CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
 gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
 [exit 1]
+== empty-start-double-replacement
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
 == promisor (offline tip lookup)
 warning: This repository uses promisor remotes. Some objects may not be loaded.
-  row 1: state=active start_sha=d3ef6f2eb age=27.4h branch=main kind=manual tip=221e2aca3 is not a descendant of start (rewound or rewritten) (UNPROVEN)
+  row 1: state=active start_sha=4b50db347 age=27.6h branch=main kind=manual tip=68b4018fb is not a descendant of start (rewound or rewritten) (UNPROVEN)
 warning: This repository uses promisor remotes. Some objects may not be loaded.
-20:24:21.575285 run-command.c:673       trace: run_command: git -c fetch.negotiationAlgorithm=noop fetch origin --no-tags --no-write-fetch-head --recurse-submodules=no --filter=blob:none --stdin
+20:34:21.630197 run-command.c:673       trace: run_command: git -c fetch.negotiationAlgorithm=noop fetch origin --no-tags --no-write-fetch-head --recurse-submodules=no --filter=blob:none --stdin
 [exit 1]
-######## code 6f09755d2(candidate)
+######## code 6f09755d2(prefix guard without anchor)
 == archive-only
 CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
@@ -98,12 +118,52 @@ gate-attempt: the attempt record changed after the refusal; re-run attempt-statu
 == concurrent-booking-before-refusal
 CLI exit=3
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=ccccccccc age=27.0h branch=feat/original kind=manual tip=unavailable (local ref or checkout not resolvable)
+  row 1: state=active start_sha=ccccccccc age=27.2h branch=feat/original kind=manual tip=unavailable (local ref or checkout not resolvable)
   row 2: state=active start_sha=ddddddddd age=0.0h branch=feat/rebook kind=manual tip=unavailable (local ref or checkout not resolvable)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 [exit 0]
+== empty-start-double-replacement
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+  row 1: state=active start_sha=bbbbbbbbb age=0.0h branch=feat/replacement kind=manual tip=unavailable
+  row 2: state=active start_sha=bbbbbbbbb age=0.0h branch=feat/replacement kind=manual tip=unavailable
+gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
+[exit 1]
 == promisor (offline tip lookup)
 warning: This repository uses promisor remotes. Some objects may not be loaded.
-  row 1: state=active start_sha=5f904c618 age=27.4h branch=main kind=manual tip=unavailable (local ref or checkout not resolvable)
+  row 1: state=active start_sha=56464784a age=27.6h branch=main kind=manual tip=unavailable (local ref or checkout not resolvable)
+warning: This repository uses promisor remotes. Some objects may not be loaded.
+[exit 0]
+######## code 11467910e(candidate)
+== archive-only
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
+== archive+rebook
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
+== archive+rebook-twice
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
+== concurrent-booking-before-refusal
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+  row 1: state=active start_sha=ccccccccc age=27.2h branch=feat/original kind=manual tip=unavailable (local ref or checkout not resolvable)
+  row 2: state=active start_sha=ddddddddd age=0.0h branch=feat/rebook kind=manual tip=unavailable (local ref or checkout not resolvable)
+gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
+[exit 0]
+== empty-start-double-replacement
+CLI exit=3
+gate-attempt: budget exhausted after 2 consumed rounds
+gate-attempt: the attempt record changed after the refusal; re-run attempt-status to see current rows
+[exit 0]
+== promisor (offline tip lookup)
+warning: This repository uses promisor remotes. Some objects may not be loaded.
+  row 1: state=active start_sha=99af0f910 age=27.6h branch=main kind=manual tip=unavailable (local ref or checkout not resolvable)
 warning: This repository uses promisor remotes. Some objects may not be loaded.
 [exit 0]

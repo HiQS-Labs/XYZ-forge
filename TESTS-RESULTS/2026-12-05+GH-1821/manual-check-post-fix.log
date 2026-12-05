@@ -1,4 +1,4 @@
-===== MODE=POST code=6f09755d2
+===== MODE=POST code=11467910e
 fixtures are COPIES of live files (read-only cp); [active,failed] is a copy with row 2 flipped to failed
 
 ----- fixture two-active (states: ['active', 'active'])
@@ -6,14 +6,14 @@ sha256 before: dea69388af509a83
 
 $ gate_receipt.py attempt-start --repo $TARGET --accounting-root $ACCT --task two-active --env
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=db1a1ff9f age=25.1h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
-  row 2: state=active start_sha=b61669247 age=23.6h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
+  row 1: state=active start_sha=db1a1ff9f age=25.3h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
+  row 2: state=active start_sha=b61669247 age=23.8h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 [exit 3]
 
 $ gate_receipt.py attempt-status --task two-active --accounting-root $ACCT
-  row 1: state=active start_sha=db1a1ff9f age=25.1h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
-  row 2: state=active start_sha=b61669247 age=23.6h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
+  row 1: state=active start_sha=db1a1ff9f age=25.3h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
+  row 2: state=active start_sha=b61669247 age=23.8h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
 [exit 0]
 sha256 after:  dea69388af509a83
 
@@ -22,14 +22,14 @@ sha256 before: 94b7b7a35630bfe3
 
 $ gate_receipt.py attempt-start --repo $TARGET --accounting-root $ACCT --task active-failed --env
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=db1a1ff9f age=25.1h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
-  row 2: state=failed start_sha=b61669247 age=23.6h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
+  row 1: state=active start_sha=db1a1ff9f age=25.3h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
+  row 2: state=failed start_sha=b61669247 age=23.8h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 [exit 3]
 
 $ gate_receipt.py attempt-status --task active-failed --accounting-root $ACCT
-  row 1: state=active start_sha=db1a1ff9f age=25.1h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
-  row 2: state=failed start_sha=b61669247 age=23.6h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
+  row 1: state=active start_sha=db1a1ff9f age=25.3h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
+  row 2: state=failed start_sha=b61669247 age=23.8h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
 [exit 0]
 sha256 after:  94b7b7a35630bfe3
 
@@ -59,9 +59,9 @@ gate-attempt: no attempt rows for never-booked
 booking #1 rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "$SCRATCH/acct-PO
 
 $ gate_receipt.py attempt-finish --repo $TARGET --outcome completed
-{"id": "a7e4902230f6419ca84eca7a37fae3d1", "state": "completed", "context": {"kind": "manual", "record": "$SCRATCH/acct-POST/.tick/attempt-history/demo-finish-4w65udoa/attempts", "id": "a7e4902230f6419ca84eca7a37fae3d1", "archived": true}}
+{"id": "927498740d764439ac31a35a35cdec9d", "state": "completed", "context": {"kind": "manual", "record": "$SCRATCH/acct-POST/.tick/attempt-history/demo-finish-k589la8g/attempts", "id": "927498740d764439ac31a35a35cdec9d", "archived": true}}
 [exit 0]
-attempt file after completed finish: ls: $SCRATCH/acct-POST/.tick/attempts/demo-finish: No such file or directory; archive: demo-finish-4w65udoa 
+attempt file after completed finish: ls: $SCRATCH/acct-POST/.tick/attempts/demo-finish: No such file or directory; archive: demo-finish-k589la8g 
 booking after finish rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "$SCRATCH
 rows now:        1  (1 = fresh budget, round 1)
 
@@ -70,47 +70,47 @@ booking #1 rc=0 rows=       1
 booking #2 rc=0 rows=       2
 booking #3 rc=3 rows=       2
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=8cc9a943b age=0.0h branch=scratch-booking kind=manual tip=8cc9a943b at start (UNPROVEN)
-  row 2: state=active start_sha=8cc9a943b age=0.0h branch=scratch-booking kind=manual tip=8cc9a943b at start (UNPROVEN)
+  row 1: state=active start_sha=afe60ac1a age=0.0h branch=scratch-booking kind=manual tip=afe60ac1a at start (UNPROVEN)
+  row 2: state=active start_sha=afe60ac1a age=0.0h branch=scratch-booking kind=manual tip=afe60ac1a at start (UNPROVEN)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 
 ----- tip comparison: row1 starts at the old tip (1 commit past), row2 starts at the current tip
-booking #1 rc=0 start=8cc9a943b
-booking #2 rc=0 start=d1573c65a
+booking #1 rc=0 start=afe60ac1a
+booking #2 rc=0 start=816afd3fb
 booking #3 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=8cc9a943b age=0.0h branch=scratch-booking kind=manual tip=d1573c65a 1 commit(s) past start (UNPROVEN)
-  row 2: state=active start_sha=d1573c65a age=0.0h branch=scratch-booking kind=manual tip=d1573c65a at start (UNPROVEN)
+  row 1: state=active start_sha=afe60ac1a age=0.0h branch=scratch-booking kind=manual tip=816afd3fb 1 commit(s) past start (UNPROVEN)
+  row 2: state=active start_sha=816afd3fb age=0.0h branch=scratch-booking kind=manual tip=816afd3fb at start (UNPROVEN)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 ASSERT PASS: tip comparison distinguishes 'past start' from 'at start'
 ---- rewind / sibling red controls: the branch ref no longer descends from a row's start_sha
-booking #1 start=f6fa45d88
-booking #2 start=d1573c65a
+booking #1 start=796e69392
+booking #2 start=816afd3fb
 booking #3 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=f6fa45d88 age=0.0h branch=scratch-booking kind=manual tip=d1573c65a is not a descendant of start (rewound or rewritten) (UNPROVEN)
-  row 2: state=active start_sha=d1573c65a age=0.0h branch=scratch-booking kind=manual tip=d1573c65a at start (UNPROVEN)
+  row 1: state=active start_sha=796e69392 age=0.0h branch=scratch-booking kind=manual tip=816afd3fb is not a descendant of start (rewound or rewritten) (UNPROVEN)
+  row 2: state=active start_sha=816afd3fb age=0.0h branch=scratch-booking kind=manual tip=816afd3fb at start (UNPROVEN)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 ASSERT PASS: rewound tip (A <- B, tip=A, start=B) is NOT reported as 'at start' and says not a descendant
 ASSERT PASS: tip equal to start is still 'at start'
-booking #1 start=f6fa45d88
+booking #1 start=796e69392
 booking #3 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=f6fa45d88 age=0.0h branch=scratch-booking kind=manual tip=06646689f is not a descendant of start (rewound or rewritten) (UNPROVEN)
-  row 2: state=active start_sha=06646689f age=0.0h branch=scratch-booking kind=manual tip=06646689f at start (UNPROVEN)
+  row 1: state=active start_sha=796e69392 age=0.0h branch=scratch-booking kind=manual tip=7c3dfb6af is not a descendant of start (rewound or rewritten) (UNPROVEN)
+  row 2: state=active start_sha=7c3dfb6af age=0.0h branch=scratch-booking kind=manual tip=7c3dfb6af at start (UNPROVEN)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 ASSERT PASS: sibling tip C cannot be reported as descended from P
 ---- real data: copy of a live file; its original checkout still exists, so tips resolve
 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=db1a1ff9f age=25.1h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
-  row 2: state=active start_sha=b61669247 age=23.6h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
+  row 1: state=active start_sha=db1a1ff9f age=25.3h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 12 commit(s) past start (UNPROVEN)
+  row 2: state=active start_sha=b61669247 age=23.8h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=b61669247 at start (UNPROVEN)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 ---- unresolvable ref: same copy with target_root pointed at a retired (missing) checkout
 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
-  row 1: state=active start_sha=db1a1ff9f age=25.1h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=unavailable (local ref or checkout not resolvable)
-  row 2: state=active start_sha=b61669247 age=23.6h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=unavailable (local ref or checkout not resolvable)
+  row 1: state=active start_sha=db1a1ff9f age=25.3h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=unavailable (local ref or checkout not resolvable)
+  row 2: state=active start_sha=b61669247 age=23.8h branch=fix/XYZ-forge-gh1785-commit-closers-2026-12-04 kind=manual tip=unavailable (local ref or checkout not resolvable)
 gate-attempt: a branch tip past start_sha is informational and UNPROVEN; rows stay consumed until a completed finish archives the record
 ASSERT PASS: unresolvable ref reports an explicit 'unavailable' and still exits 3
 
