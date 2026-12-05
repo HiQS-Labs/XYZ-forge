@@ -7,79 +7,113 @@ created: 2026-12-05
 updated: 2026-12-05
 owner: start-task
 doc_type: docs
-effort: 1
-complexity: 1
-risk: 1
-phases: 1
-goal: "Rung 2 of /unstuck names the workflow that owns the next action, its record and its recovery path before the milestone is chosen, so the recovery move does not duplicate or bypass the owner."
+effort: 2
+complexity: 2
+risk: 2
+phases: 2
+goal: "/unstuck names the workflow that owns the next action before the milestone is chosen (Part A, shipped in PR #1839), and qualifies its inactivity tripwires and Rung 5 re-drive so a stall interrupt never starts a second writer or acts on a held run (Part B)."
 ---
 
-# GH-1838 · unstuck Rung 2 owner check
+# GH-1838 · unstuck owner check and shared wait/re-entry guard
 
 ## Status
 
 | What was just completed | What's next |
 |---|---|
-| Issue filed, fresh clone provisioned, recon and plan written. | Codex plan review, then the one-paragraph edit, gate, final review, ready PR. |
+| Part A (Rung 2 owner check) is in PR #1839 with Codex plan and final approval. Part B scope (guard plus two consumer surfaces) is planned here on a fresh clone from the live PR head. | Fresh Codex plan review of Part B, then edits, evidence, fresh final review, qualify and update PR #1839. |
 
-## Rating (2026-12-05, existing `rated` vocabulary)
+## Rating (existing `rated` vocabulary)
 
-`pri 45 / sev 25 / appeal 50 / effort 90`. Consequence: wasted or duplicated recovery steps when a stalled session picks a milestone without first naming the workflow that already owns the action. No data loss or corruption, hence severity 25. Appeal is the neutral 50 (the operator gave no desirability value). Effort 90: one paragraph in one skill file. Recurrence: one advisory review and no counted incidents, so the trend is unknown. The rating is stored in the RELEASES ledger by `roadmap pickup`; this paragraph is only its rationale.
+2026-12-05, Part A: `45/25/50/90`. 2026-12-05, reassessed for the expanded scope and written with `roadmap rate --force` (retained: no operator `ovr` existed, appeal neutral): **`pri 55 / sev 45 / appeal 50 / effort 70`**, read back from the ledger.
 
-## Observed problem (recon, base `f10379fcf`)
+- Severity 45 (was 25): the Rung 5 text instructs relaunching with a generic `--resume` and not exiting until the engine is moving. Source says that is wrong when the owner holds the run (terminal handback, live or unknown writer, unknown outcome). Wrong action means a second writer, a mutation after a terminal handback, or an attempt or deadline reset. Recoverable and not yet observed as an incident, so it stays below the high band.
+- Priority 55 (was 45): the contradiction is source-verified and sits in a skill that Flywheel and Workhorse tell agents to invoke at exactly the moment a run stalls. Recurrence trend: unknown (no counted incidents).
+- Appeal 50: neutral, no operator value given. Effort 70 (was 90): one skill edit in five places plus two short consumer edits and seven tabletop checks.
 
-1. `skills/1-hourly/unstuck/SKILL.md` Rung 1 records the latest authorized outcome, the milestone, the last real movement and the time sink (`:74-79`). Rung 2 then says "State the nearest observable milestone in one sentence" and "List only what must be true for that milestone" (`:88-94`). Nothing between them asks which workflow already owns the next action, where it records state, or how it recovers.
-2. Rung 3 protects settled decisions and real failures (`:96-139`). Rung 4 keeps authorization boundaries (`:173-180`). Rung 5 re-drives the primary engine and returns to a parent ladder (`:182-209`). None of them is the owner check, and the issue does not ask to change any of them.
-3. Prior art: `prior_art_recon.py` and `gh` searches find no open PR, merged PR or issue for this ask (the one "possible existing fix", #2, is an unrelated closed issue). The shared wait/duplicate-writer guard for Rung 5 is evaluated separately and stays out of this diff.
-4. Consumers of the text: the skill is loaded by name. Its Rung 2 summary line (`:38`) is a short recital and is deliberately unchanged. `test/gh589-xyz-mini-sync.sh:62` lists `unstuck` as a published skill name and reads no Rung text. No suite pins Rung 2 wording; `AGENTS.md` *No new tests* (GH-831) forbids adding one.
-5. Input evidence: the Codex-only advisory `/consult` of 2026-12-05 (Agy returned quota 429) answered "yes, in a smaller inline form". It is advisory, not cross-model consensus; its suggested wording is a bounded recommendation that this plan adjusts after live source review (next section).
+## Observed problem (recon)
+
+Part A (shipped): see the earlier plan text in the PR history; Rung 2 had no owner/record/recovery check before the milestone. Base `f10379fcf`, PR head `6ee5a2279`.
+
+Part B, source-verified on PR head `6ee5a2279` (owner text also read at `origin/development` `81667da66`):
+
+1. `skills/1-hourly/unstuck/SKILL.md` Rung 5 says the action MUST re-launch the primary command (for example `--resume`) and the interrupt "must not exit until the autonomous execution loop is actively moving again" (`:188`). The recital and ladder repeat it (`:41`, `:65`, heading `:184`), and the watchdog handshake says Workhorse must "re-enter the outer driver loop" (`:211`).
+2. The owners say the opposite where they hold the run:
+   - Workhorse step 5: re-enter the parent "by the mechanism that matches the item's actual state, never a universal resume" (`skills/2-daily/workhorse/SKILL.md:346-364`); for Jog `resume` only reconciles, `retry-gate` and `retry-build` differ; marathon has no resume or re-fire verb.
+   - Kickstart: after a matching posted handback "a resume only re-reads", zero writes (`skills/1-hourly/kickstart/SKILL.md:916-928`, Terminal rule `:756-766`); Transition 4 requires stopped-ownership proof, saved-result reconciliation, then `resume` first on the same budgets, "never retry an unknown outcome" (`:494-519`); a bare `releases jog resume <GH>` reconciles durable state and spends no build turn (the sentence added to development after the PR base, at `kickstart/SKILL.md:876` there).
+   - Flywheel: wait on an exact-head native continuation with awaited identity, next action, hard deadline and job identity in the existing handoff; no duplicate watchers or polling; accounting belongs to the operation's owner (`skills/2-daily/flywheel/SKILL.md:157-175`); its step 5 already says to preserve Jog's recovery order and never reset counters (`:265-276`).
+3. Inactivity Tripwires 1 to 3 (`unstuck/SKILL.md:52-54`) fire on missing movement, a non-zero exit, or waiting phrases with no exception for a verified native wait, so a correct wait can trigger an interrupt that then arms a second watcher or polls.
+4. Two user-facing consumers restate the old behavior and are changed here because they would describe superseded behavior once the canonical text lands (operator steer, repo instruction sweep): `PAGES/skills.html:110-138` (five tripwires with no wait qualifier; ladder line "re-launch the primary engine (e.g. --resume)"; bullet "the interrupt does not exit until the orchestrator is running again") and `skills/2-daily/review-code-xyz/SKILL.md:262-284` (three inactivity tripwires with no qualifier; Rung 5 "re-drive ... resume"). `PAGES/` is static and hand-edited (`SOP.md` "The project website"), served as committed, and deployed by `.github/workflows/pages.yml` when a merge to `development` touches `PAGES/**`. This change does not deploy; the merge step does. Pins: `test/gh778-review-code-skill.sh:29` greps only `/unstuck` in the review skill; no suite reads `PAGES/skills.html` or the Rung 5 wording; `gh589` and `gh620` check published skill names and paths.
+5. Input evidence: the Codex-only consult verdict (Agy quota 429, replacement declined) says yes, but not the slogan alone. It is advisory, not cross-model consensus; its wording is a bounded recommendation adjusted below after live source review.
 
 ## Plan (one ordered list)
 
-Existing subsystem and writer: the `/unstuck` skill text, extended in place. No new file, artifact, receipt field or runtime path.
+Existing subsystem and writer: the `/unstuck` skill text, extended in place, plus the two existing summaries that repeat it. No owner-skill edit, new file, queue, record, receipt field, watcher, consult or review loop, and no automatic deadline or budget extension.
 
-1. `skills/1-hourly/unstuck/SKILL.md`, Rung 2: insert one paragraph immediately before "State the nearest observable milestone in one sentence." and leave every other line unchanged. Wording:
+1. `skills/1-hourly/unstuck/SKILL.md` (Part B, canonical). Keep the Rung 2 paragraph (Part A), the UNSTUCK receipt, no-bandages law and the Workhorse parent-rung return untouched.
+   1. Tripwire lead-in (`:50`): end it with a period instead of a colon and add one "Wait check for Tripwires 1-3" paragraph before item 1. Wording:
 
-   > Before naming the milestone, use Rung 1 and current evidence to briefly restate the latest authorized outcome and identify the workflow that owns the next action, its existing record, and its supported recovery path, where applicable. Choose the milestone within that owner's scope, gates, and remaining budget; this check adds no step before Rung 3.
+      > **Wait check for Tripwires 1–3.** These three detect inactivity, so check the affected work before acting on them. Missing movement or waiting language is not a stall while a supported continuation is currently verified for the exact awaited result, with its current owner, watch or job identity, next action and unexpired deadline recorded in the existing handoff. Honor a pending operator decision, a required confirmation or a documented hold only while its condition applies, and let independent work follow the parent's rules. A lost, expired or mismatched continuation, a required failed check, or an authorized next step left unattended is not a protected wait; apply the owner's existing disposition. Do not arm another watcher or poll to manufacture verification. This check never excuses Tripwire 4 or 5.
 
-   Adjustments from the advisory wording, from live source review: (a) "Before naming the milestone" gives the paragraph its antecedent, because it sits above the sentence that names the milestone; (b) "to yourself" is dropped because Rung 1's first recorded line already holds the authorized outcome and the paragraph specifies no output, so the existing record supplies the restatement; (c) "continue directly to the blocker test" becomes "adds no step before Rung 3", because Rung 2's own milestone sentence and prerequisite list still follow the paragraph, and sending the reader straight to Rung 3 would skip them.
-   -> expect: `git diff origin/development -- skills/1-hourly/unstuck/SKILL.md` is one hunk of added lines only, directly above the "State the nearest observable milestone" line, with no line of Rungs 1, 3, 4 or 5, the recital, the UNSTUCK receipt or the routing section changed. Separately, `git diff origin/development --name-only` lists only that skill, this working doc, the relay thread and receipts, `TESTS-RESULTS/2026-12-05+GH-1838/`, and the ledger files `releases.db` and `releases.sql`.
-2. Manual evidence `TESTS-RESULTS/2026-12-05+GH-1838/` (no suite, no registry entry, GH-831): marker search for the new paragraph at the base commit (red control, exit 1) and at the head (exit 0 with span); an added-lines-only diff check; and a read-through from `/unstuck` entry through Rung 1 and Rung 2 into Rung 3 on two stalls, both owned by Kickstart (the owner of record named at `skills/1-hourly/kickstart/SKILL.md:494-519,756-766,877-884`). Negative control: a run record with a matching posted #1328 R9 handback and no newly authorized receiver work. The owner-first check finds the terminal result, so the milestone is "the terminal result is reported" and it picks no relaunch, redispatch or landing. Positive case: an in-flight run with a supported next action (Transition 4's `resume` first, within remaining budgets). The milestone stays inside that recovery ladder and the read-through proceeds to Rung 3. The proof is limited to Rung 2 routing and the owner's existing stop; Rung 5's relaunch rule and the separate duplicate-writer guard stay outside this diff. `provenance.jsonl` retained.
-3. Run the final gate selected by the existing classifier on the approved commit (see Verification).
+   2. Recital item 5 (`:41`): "immediately resume execution (or return to parent `/workhorse` ladder)" becomes "return control to the owning workflow under its own rules (or to the parent `/workhorse` ladder)". Ladder line 5 (`:65`): "Act, verify, re-drive ... re-launch primary engine" becomes "Act, verify, return ... return control to the owning workflow". Rung 5 heading (`:184`): "re-drive the engine" becomes "return control".
+   3. Rung 5 (`:188`): replace the "Re-drive the primary execution engine" paragraph with:
+
+      > **Return control through the owning workflow.** For batch runners or orchestrators (`merge-cleanup`, `jog`, `marathon`, Kickstart, Flywheel), a micro-action such as resolving one conflict, granting a permission or deleting a stale lock is only the first beat of the recovery. Before any recovery write or dispatch, re-read the parent's existing record and apply its terminal boundary: a terminal handback is read-only, and uncertain terminal or prior-outcome state holds. Reconcile any saved result before a rebuild. Before replacing a writer, prove the prior writer and its associated writers stopped under the owner's rules; live, paused or unknown ownership holds, and diagnosing it does not transfer it. Re-enter only through the owner's supported verb for the item's actual state (Workhorse step 5, Jog's recovery order), on the same record, attempt history, absolute deadlines and remaining budgets, never creating a second writer, a fresh allowance or an extended deadline. The recovery is complete when the owner's loop is moving again under its own rules, or its hold, terminal state or exact blocker is reported.
+
+   4. Watchdog handshake (`:211`): "`/workhorse` must return by re-entering the outer driver loop rather than terminating" becomes "`/workhorse` must return by re-entering the owning workflow under that owner's rules (Workhorse step 5) rather than terminating". The front-matter description's tripwire list is a trigger summary and stays unchanged; the body qualifier governs.
+   -> expect: `git diff <PR head 6ee5a2279> -- skills/1-hourly/unstuck/SKILL.md` shows exactly these hunks (lead-in plus qualifier, recital 5, ladder 5, Rung 5 heading, Rung 5 paragraph, handshake) and no change to Rungs 1-4, the Rung 2 paragraph, the receipt or the routing section.
+2. `PAGES/skills.html` (smallest consistency edit; static page, hand edit, relative links only, no new files):
+   1. After the tripwire `<ul>` add one `<p>`: the first three are inactivity signals; a supported continuation for the exact awaited result with owner, watch or job identity, next action and unexpired deadline in the existing handoff, a pending operator decision or a documented hold is not a stall while it applies; false completion, a required failed check and a lost, expired or mismatched wait still fire.
+   2. Ladder line 5: "5. Act, verify, return ──► one action, check the milestone itself, return control through the owning workflow's own recovery path, emit the receipt".
+   3. Replace the "Re-drive the engine." bullet with "Return through the owner.": a micro-fix is only the first beat; re-entry follows the owner's rules (terminal handback read-only, saved results first, prior writers proven stopped, the owner's supported verb on the same record and budgets); the interrupt ends when the owner's loop is moving again or its hold or blocker is reported.
+   Do not fix the page's unrelated stale `skills/unstuck/SKILL.md` source link or any other legacy item.
+3. `skills/2-daily/review-code-xyz/SKILL.md` (shortened summary, no copy of the new paragraphs): after the tripwire list add one sentence that Tripwires 1-3 fire only when no valid wait covers the affected work and that the canonical wait check in `/unstuck` governs (link `../../1-hourly/unstuck/SKILL.md`); change the Rung 5 bullet to "Act once, verify movement, and return control" with "return control through the owning workflow's own recovery path (see `/unstuck` Rung 5)". Keep the `/unstuck` reference that `gh778` greps.
+4. Manual evidence in the existing home `TESTS-RESULTS/2026-12-05+GH-1838/` (no suite, no registry entry, GH-831), with `provenance.jsonl` rows appended and the earlier `SUMMARY.md` given a pointer to the scope addition:
+   1. `guard-markers.txt`: `git grep` of each new clause marker at the PR head `6ee5a2279` (red control, exit 1) and at the new head (exit 0), plus controls that the old Rung 5 phrases ("MUST include re-launching", "re-launch primary engine", "outer driver loop", the unqualified tripwires) are present at `6ee5a2279` and absent at the new head in all three files.
+   2. `guard-diff-check.txt`: per-file hunk counts and the exact removed lines against `6ee5a2279`, and the full changed-path list against the allowed set.
+   3. `guard-tabletop.md`: seven scenarios, each comparing the unchanged text with the new text on action taken, writes and dispatches, attempt and deadline effect, and parent state, citing the owner source lines. Red controls are quoted lines of the unchanged text that mandate the wrong action: (a) valid exact-head native wait across two quiet turns; (b) a genuine no-wait stall, and an expired wait following the owner's expiry rule without extending its deadline; (c) live, paused or unknown writer; (d) verified-stopped writer with a saved result matching target and head; (e) unknown prior outcome; (f) Kickstart terminal handback with a moved base, and a mirror without its matching comment; (g) false completion or a required red gate alongside a valid wait. This is the author's source walk, labelled as such; it is not independent review and not an execution.
+   4. `guard-consumer-walk.md` (smoke): main path, load `/unstuck` and walk tripwire, wait check, Rungs 1-5 once; adjacent consumer paths, read the changed review-code-xyz summary and PAGES passages and Workhorse step 5 and Flywheel step 5 against the new Rung 5, and confirm no contradiction and no remaining "re-launch ... --resume" or "does not exit until" wording in the three edited files.
+5. Process: fresh Codex plan relay on this expanded plan (paraphrase first), then `roadmap update --accepted-start` and attempt booking with `--accounting-root` set to the verified maintained primary, then edits, final Codex relay on the complete expanded diff, qualify the exact approved head with `utils/ci-route.sh` on the actual paths, push from a separate disposable full clone, update PR #1839, issue and closeout.
 
 ## Acceptance map
 
-| Issue acceptance item | Observed by | Falsifier |
+| Requirement | Observed by | Falsifier |
 |---|---|---|
-| One paragraph in Rung 2 before the milestone sentence; nothing else behavioral changes | `git diff` shows one inserted paragraph at the Rung 2 heading and no other hunk | A second hunk, or a deleted or changed line, fails it |
-| Safety, native-wait, parent-reentry, no-bandages and budget semantics unchanged | Unchanged text of Rungs 3-5 plus the paragraph naming the owner's gates and budget, and read-through result | A diff hunk in Rungs 3-5, or the read-through choosing an action outside the owner's recovery path |
-| Independent Codex plan and final review approve | Relay receipts under `relay-system/2026-12-05/` | `STATUS: Approved` absent, nonzero driver exit or empty verdict |
-| Routed gate passes on the approved commit | Gate output and receipt | Nonzero exit |
+| Tripwires 1-3 are qualified by a bounded wait check that cannot excuse Tripwire 4 or 5 or a lost, expired or mismatched wait | `guard-markers.txt`; tabletop (a), (b), (g) | Marker absent at the head; or (g) shows the wait suppressing a false-completion or red-gate finding |
+| Rung 5 returns control through the owner: terminal boundary, saved results first, stopped-writer proof, supported verb, same record, attempts, deadlines and budgets | `guard-markers.txt`; tabletop (c)-(f) | Old "MUST include re-launching ... `--resume`" still present; or a scenario shows a dispatch, write or budget reset under the new text |
+| Recital, ladder, watchdog handshake consistent | `guard-markers.txt` old-phrase absence in `unstuck` | A remaining unconditional re-launch or resume phrase |
+| Rung 2 paragraph, receipt, no-bandages law, parent return preserved | `guard-diff-check.txt` (hunks confined; Rungs 1-4 unchanged) | A hunk outside the planned set |
+| PAGES and review-code-xyz match the canonical behavior, minimally | marker and old-phrase checks; consumer walk | Old wording remains, a new full paragraph is copied in, or an unrelated link is changed |
+| No owner-skill edit, new queue, record, artifact, review loop, watcher, deadline extension, test or registry entry | changed-path list | A path outside the allowed set |
+| Fresh Codex plan and final approval; routed gate passes on the exact head | relay receipts, gate output | `STATUS: Approved` absent for the new scope, nonzero driver exit, or gate failure |
 
-Red control for the marker search: the same command at base `f10379fcf` must exit 1.
+Red control for the markers: every new-clause search must exit 1 at `6ee5a2279`.
 
 ## Non-goals
 
-- A mandatory 2-3 sentence paraphrase, a separate non-goals list, a new artifact, receipt field or checklist state, a routine external consult, a new permission, or any delay to the single goal-moving action.
-- A Rung 5 redesign. The shared wait/duplicate-writer guard is evaluated separately.
-- Editing the recital line at `SKILL.md:38`, installing or deploying the skill, or touching `~/.agents` or any installed copy.
+- Editing Flywheel, Workhorse, Kickstart, Jog or merge-cleanup; a universal `--resume`; a new queue, record, artifact or review loop; duplicate watchers or polling; automatic budget or deadline extension; treating a dead local client as proof of a remote mutation's outcome.
+- Treating every quiet session as protected: the wait check applies to Tripwires 1-3 only and names what stays a stall.
+- Copying the new paragraphs into PAGES or review-code-xyz, fixing the PAGES page's unrelated legacy links, or touching other pages.
+- Installing or deploying the skill, running the Pages deploy, or touching `~/.agents` or any installed copy. Merge and the resulting Pages deploy stay a separate step.
 - A new test, suite or registry entry.
 
 ## Preflight bet check
 
-- **Outcome sought:** a stalled session picks its recovery milestone from the workflow that owns the next action, so the move does not duplicate that workflow's record or redo a terminal handback.
-- **Smallest viable bet:** one added paragraph in Rung 2. Not built: the three-question paraphrase ceremony, any artifact or field.
-- **Alternatives rejected:** the full three-question reset duplicates Rungs 1-4 (adjudicated against the source in the advisory review). Folding the check into Rung 1's four lines would change the recorded fields and the recital. Doing nothing leaves the gap between Rung 1 and the milestone choice.
-- **Rollback / containment:** one paragraph in one file; revert the single commit. Reversibility: Easy.
+- **Outcome sought:** when `/unstuck` fires over a live Kickstart, Flywheel, Jog or merge-cleanup run, it neither interrupts a verified wait nor starts a second writer, writes after a terminal handback, or resets a budget; and the public summaries say the same.
+- **Smallest viable bet:** a bounded qualifier for Tripwires 1-3 and one owner-controlled Rung 5 paragraph, with the three restating spots in the same file and one-sentence consumer edits. Not built: new records, verbs, watchers, tests, or a rewrite of any owner skill.
+- **Alternatives rejected:** the slogan-only sentence leaves Rung 5's mandatory `--resume` contradicting Workhorse and Kickstart (source at `:188` vs `workhorse:346-364`, `kickstart:916-928`). Treating every quiet session as a wait would excuse false completion and lost continuations. Leaving PAGES and review-code-xyz as parked drift leaves user-facing instructions describing superseded behavior.
+- **Rollback / containment:** text only in three files; revert the Part B commit. Reversibility: Easy. PAGES goes live only through the later merge-triggered Pages deploy.
 
 ## Risks and blast radius
 
-The skill is also published to the XYZ-mini child (`gh589` lists `unstuck`), so the paragraph reaches that child only through the downstream publisher after merge and is not part of this PR. A skill is loaded as instruction text: a poor paragraph could make an agent over-narrate Rung 2. The wording limits this by calling it a brief check with no new step or artifact.
+- The skill is loaded at the moment a run is stalled. Over-broad wait protection could suppress a real stall interrupt; the qualifier requires all of: exact awaited result, owner, watch or job identity, next action, unexpired deadline, in the existing handoff, and names what is not protected.
+- Over-conservative Rung 5 could stop a recovery that the owner allows; the paragraph defers to the owner's supported verb for the item's actual state instead of naming one.
+- The XYZ-mini child and the live site receive the text only through the later downstream publication and Pages deploy, which are not part of this PR.
+- Consumers still outside this diff: none known beyond `PAGES/skills.html` and `review-code-xyz`. Flywheel step 5 (`:270-276`) already matches.
 
 ## Verification
 
-Focused: marker search and diff check above. Final gate: selected from the actual changed paths against `origin/development` with the existing classifier (`utils/ci-route.sh`); this skill path and the working doc are expected to route as docs, and the result is recorded, not assumed.
+Focused: the marker, diff and tabletop evidence above, run while iterating. Final gate: the existing classifier (`utils/ci-route.sh`) on the actual changed paths against `origin/development`, recorded and not assumed; the published-skill suites `gh589` and `gh620` and `pdda.sh run` run in the disposable gate clone, and `gh778` is the suite that reads `review-code-xyz`.
 
 ## Lessons Learned
 
-None yet.
+Evaluated at handoff: edits are one confounded documentation change with no execution evidence, so the expected outcome is `NO_ENTRY`.
