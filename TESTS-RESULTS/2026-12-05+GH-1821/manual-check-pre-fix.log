@@ -55,9 +55,9 @@ gate_receipt.py: error: argument action: invalid choice: 'attempt-status' (choos
 booking #1 rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "$SCRATCH/acct-PR
 
 $ gate_receipt.py attempt-finish --repo $TARGET --outcome completed
-{"id": "41c31a02ad164ec8a3aaef2b9977db56", "state": "completed", "context": {"kind": "manual", "record": "$SCRATCH/acct-PRE/.tick/attempt-history/demo-finish-pohyi9un/attempts", "id": "41c31a02ad164ec8a3aaef2b9977db56", "archived": true}}
+{"id": "ddda63e683d7419fa273c5d99d0da421", "state": "completed", "context": {"kind": "manual", "record": "$SCRATCH/acct-PRE/.tick/attempt-history/demo-finish-ydzm4gci/attempts", "id": "ddda63e683d7419fa273c5d99d0da421", "archived": true}}
 [exit 0]
-attempt file after completed finish: ls: $SCRATCH/acct-PRE/.tick/attempts/demo-finish: No such file or directory; archive: demo-finish-pohyi9un 
+attempt file after completed finish: ls: $SCRATCH/acct-PRE/.tick/attempts/demo-finish: No such file or directory; archive: demo-finish-ydzm4gci 
 booking after finish rc=0 -> export XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "$SCRATCH
 rows now:        1  (1 = fresh budget, round 1)
 
@@ -68,19 +68,19 @@ booking #3 rc=3 rows=       2
 gate-attempt: budget exhausted after 2 consumed rounds
 
 ----- tip comparison: row1 starts at the old tip (1 commit past), row2 starts at the current tip
-booking #1 rc=0 start=686c75ab2
-booking #2 rc=0 start=564fb8254
+booking #1 rc=0 start=2c7625780
+booking #2 rc=0 start=522f80696
 booking #3 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
 ASSERT FAIL: tip comparison distinguishes 'past start' from 'at start'
 ---- rewind / sibling red controls: the branch ref no longer descends from a row's start_sha
-booking #1 start=c2465297c
-booking #2 start=564fb8254
+booking #1 start=b26ee7dce
+booking #2 start=522f80696
 booking #3 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
 ASSERT FAIL: rewound tip (A <- B, tip=A, start=B) is NOT reported as 'at start' and says not a descendant
 ASSERT FAIL: tip equal to start is still 'at start'
-booking #1 start=c2465297c
+booking #1 start=b26ee7dce
 booking #3 rc=3
 gate-attempt: budget exhausted after 2 consumed rounds
 ASSERT FAIL: sibling tip C cannot be reported as descended from P
