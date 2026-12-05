@@ -7,91 +7,123 @@ created: 2026-12-05
 updated: 2026-12-05
 owner: start-task
 doc_type: bugfix
-effort: 1
-complexity: 2
-risk: 2
+effort: 2
+complexity: 3
+risk: 3
 phases: 1
-goal: "A /start-task smoke cell that its run mutates is retired at Step 9 once a re-run of its capture matches the receipt at the live PR head; any cell with content missing from that receipt, a change after capture, or a dependency is kept and named with its reason."
+goal: "The published-PR retirement driver retires a smoke cell clone whose dirty files and local-only commits are reproduced byte-for-byte by an evidence receipt at the live PR head, after every existing scanner safety check passes; any other cell is kept with a named reason."
 ---
 
-# GH-1840 · start-task retires captured smoke cells against the PR head
+# GH-1840 · Published-PR retirement accepts smoke cells whose evidence is at the PR head
 
 ## Status
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA round 2 FAIL (Codex): the cell was deleted before its evidence was at the PR head, ignored files were not captured, no full-clone checks ran at disposal, and A1 lacked driver admission. Redesigned: the cell is kept until Step 9 and retired only when a re-run capture matches the receipt at the live PR head, after full-clone checks. Round 1 FAIL (fingerprint without content binding) was withdrawn earlier. | Codex plan QA round 3 (last in cap). |
+| Plan v1 (skill-prose capture and Step 9 checks) failed Codex plan QA three rounds running (thread `relay-system/2026-12-05/gh1840-plan-qa.md`, round 3 FAIL). Each round moved more of the scanner's safety predicates into prose. The operator chose to re-plan as an evidence mode inside the cleanup driver (2026-12-05). | Fresh Codex plan QA on this v2 plan (new thread, round 1/3). |
 
 ## Rating (2026-12-05, existing `rated` vocabulary)
 
-`pri 40 / sev 35 / appeal 50 / effort 80`. Consequence: disk is consumed and never reclaimed (the #1790 run left six 352 MB clones, about 2.1 GB, on a machine already low on space), and an operator or later session must hand-verify each clone before deleting it. No work is lost; the failure mode is safe but costly. Recurrence: one observed run (#1790, 2026-12-03) in the last 14 days; zero in the 14 before, but multi-cell smokes are new with the GH-1088 smoke rule and Form 2 clone probes, so the trend is unknown rather than flat. Same class as the open umbrella #1359. Appeal neutral (no operator value given).
+`pri 40 / sev 35 / appeal 50 / effort 80` (unchanged from v1; effort grows from a skill edit to a driver change but stays in the same band). Consequence: disk is consumed and never reclaimed (the #1790 run left six 352 MB clones, about 2.1 GB, on a machine already low on space), and an operator must hand-verify each clone before deleting it. No work is lost. Recurrence: one observed run in 14 days; multi-cell smokes are new, so the trend is unknown. Same class as umbrella #1359.
 
 ## Observed problem
 
-1. Step 7 (`skills/1-hourly/start-task/SKILL.md:336`) tells the agent to record smoke clones in the Checkout Manifest, which makes every smoke cell a sibling helper that Step 9 must retire.
-2. A smoke cell whose run leaves output in its checkout (the #1790 cells: an edited relay file plus harness commits on a local-only branch) can never pass Step 9. The published-PR driver returns `PRESERVE_DIRTY` (observed on the #1790 `codex-verbatim` cell); `scan_clones.py:1262-1267` returns on a dirty tree before its stash, query, unpushed and linked-worktree checks, so no driver-side exception is small. The fallback for helpers outside the driver's scope (`SKILL.md:495-503`) requires a clean tree and no unpushed commits.
-3. The Step 7 paragraph already puts synthetic repro commits in a script-created throwaway repo, with the evidence committed under `TESTS-RESULTS/` (GH-1729, `SKILL.md:336-340`), and Step 9 already audits task scratch directories (`SKILL.md:505-510`). Neither covers a smoke cell the run mutates.
-4. On 2026-12-05 the six #1790 cells were checked by hand against PR #1800's `TESTS-RESULTS/2026-12-03+GH-1790/cells/` and deleted; only absolute paths replaced by `<TMPDIR>`/`<WORKSPACE>` differed (issue #1840 body). That hand comparison is the procedure this plan writes down.
+1. `/start-task` Step 7 records smoke clones in the Checkout Manifest (`skills/1-hourly/start-task/SKILL.md:336`), so Step 9 must retire them.
+2. A smoke cell whose run leaves output in its checkout (the #1790 cells: an edited relay file plus local-only commits) cannot be retired. `inspect_checkout` returns `PRESERVE_DIRTY` (`skills/2-daily/merge-cleanup/scripts/scan_clones.py:1262-1267`); a clean tree would still be `PRESERVE_UNPUSHED` (`:1285-1288`). The skill's fallback for out-of-scope helpers requires a clean tree (`SKILL.md:495-503`).
+3. On 2026-12-05 the six #1790 cells were checked by hand against PR #1800's receipts and deleted; only absolute paths replaced by `<TMPDIR>`/`<WORKSPACE>` differed (issue #1840 body). This plan turns that hand comparison into driver code.
+
+## Recon (what the driver already does)
+
+- `retire_published_checkouts` (`merge_cleanup.py:3030-3098`) admits each `--checkout` path (absolute, no symlink, not the primary or CWD or their ancestors, has `.git`, inside `primary_safe_roots`, distinct, canonical origin), then runs `inspect_checkout` and `refresh_for_teardown`, and calls `teardown_checkout`, which acts only on `SAFE_REMOVE_*` (`:2108`) and moves a standalone clone to `~/.Trash` (`:2153-2172`).
+- `inspect_checkout` runs every query **before** the disposition chain: `.git` type (`scan_clones.py:1121-1131`), safe-root boundary (`:1135-1139`), full porcelain status with untracked files (`:1149-1152`, `checkout_status` at `:1367`), stash list (`:1165-1171`), ref provenance including the live published PR head (`:1174-1183`, `published_pr_head` at `:636-674`, `classify_local_refs` at `:677`), linked-worktree listing (`:1186-1196`), driver lock (`:1199`). Failures go to `query_failures`. The chain then returns, in order: lock, tick claim, unverified claim, open handles, unverified idle (`:1227-1259`), then **dirty** (`:1262`), then query failures, ignored files (linked worktrees only), stash, unpushed, parent clone, unsafe root (`:1269-1297`).
+- So a `PRESERVE_DIRTY` or `PRESERVE_UNPUSHED` verdict already means the lock, claim and idle checks passed. What the dirty early return skips is evaluation of fields that were already computed: `query_failures`, `stash_count`, `linked_worktrees`, `safe_deletable`.
 
 ## Preflight bet check
 
-- **Outcome sought:** a smoke run stops leaving clones on disk, with each cell's run output preserved in the PR and nothing removed that the PR does not hold.
-- **Smallest viable bet:** a mutated smoke cell lives under the task's scratch directory and its smoke script has a re-runnable `capture` function. Step 9 re-runs the capture and moves the cell to Trash only when the result is byte-identical to the receipt at the live PR head and the full-clone checks pass. Anything else keeps the cell, with its reason.
-- **Not built:** no change to `merge_cleanup.py`, `scan_clones.py` or any disposition; no fingerprint; no new helper suffix; no new script, suite, registry entry or fixture (GH-831); no change to `-gate`/`-verify` rules.
-- **Alternatives rejected:** (a) round 1's fingerprint plus a direct Trash move after a driver refusal (no content binding; skips the scanner's later checks); (b) round 2's deletion in the smoke script's `EXIT` trap (removes the cell before its evidence is at the PR head); (c) a driver `--evidence` mode (needs an exception ahead of the scanner's dirty return at `scan_clones.py:1262`, threaded through `refresh_for_teardown`, in a protected shared tool); (d) keep hand verification, which is the current failure.
-- **Rollback / containment:** documentation-only change to one skill file; revert the commit. Retirement is a move to recoverable Trash after the checks; any failure keeps the cell.
+- **Outcome sought:** a smoke run stops leaving clones on disk; each cell's output is in the PR; nothing is removed that the PR does not hold.
+- **Smallest viable bet:** one evidence writer and one evidence check in `merge_cleanup.py`, sharing one function that renders a cell's local-only state into four canonical files. The smoke script writes the receipt with the writer; Step 9 passes the receipt path to the existing published-PR retirement. The check runs on the fresh inspection, re-applies the scanner checks the dirty return skipped, compares the regenerated files byte-for-byte with the receipt at the live PR head, and only then turns the verdict into `SAFE_REMOVE_CLONE` for the existing teardown.
+- **Not built:** no change to `scan_clones.py` or its disposition order; no new removal path; no support for linked worktrees, merge commits, stashes, ignored files or extra ref namespaces (each keeps the cell); no new suite or registry entry (GH-831).
+- **Alternatives rejected:** v1 skill-prose capture and checks (three FAIL rounds; re-derived scanner predicates in weaker form); an exception inside `inspect_checkout` ahead of the dirty return (changes every scan caller); hand verification (the current failure).
+- **Rollback / containment:** the mode runs only when `--evidence` is passed; without it the driver is byte-for-byte today's behaviour. Revert the commit to remove it. Removal is still the existing Trash move.
 
 ## Plan
 
-All edits are in `skills/1-hourly/start-task/SKILL.md`: the Step 7 helper sentence at `:335-340` and the Step 9 scratch audit at `:505-510`. Existing subsystem and writer: the start-task Checkout Manifest and Step 9 retirement audit; the agent following the skill is the only writer. Driver and scanner unchanged.
+### 1. Evidence renderer (`merge_cleanup.py`, new function `render_cell_evidence(path, redactions)`)
 
-1. **Step 7: a mutated smoke cell is a scratch fixture with a re-runnable capture.** Replace "Record gate, verify and smoke clones in the Checkout Manifest" with: record gate and verify clones, and any smoke clone the run does not modify, as helpers. A smoke cell whose run leaves output in its checkout (edited files, commits on a local-only branch, new untracked or ignored files) is instead:
-   - created by the smoke script as a standalone full clone (not `--shared`, not a linked worktree) at its own exact path under the task's recorded scratch directory, on a canonicalized, non-empty path (`WORKTREE-SAFETY.md` §3). The manifest records the cell by exact path, with its base commit and its receipt directory under `TESTS-RESULTS/`;
-   - captured by a `capture` function in the smoke script. The function writes the cell's complete local state deterministically, with the receipt's path redaction applied from variables (the committed script holds no literal private path). It captures: every local-only commit with its patch (`git -C "$CELL" log --reverse -p --binary <base>..HEAD`); uncommitted tracked changes (`git -C "$CELL" diff --binary HEAD`); every non-tracked file, untracked **and ignored**, with its content (`git -C "$CELL" ls-files -z -o`, then each file); `git -C "$CELL" stash list`; and every local ref with its object (`git -C "$CELL" for-each-ref`). Each command's exit status is checked, and a failed command fails the capture;
-   - left in place. The smoke script does not delete it.
-2. **Step 9: retire a captured cell only against the live PR head.** Add to the scratch audit, before its "`.git` inside means leave the directory" rule: a manifest smoke cell moves to recoverable Trash only when all of the following hold. Check them in this order, before changing anything:
-   - (a) the PR head is the live, same-origin, non-draft head already verified for the other checkouts;
-   - (b) the cell's exact path matches its manifest entry, resolves without a symlink to a strict descendant of the scratch root, and is neither the current directory nor its ancestor;
-   - (c) it is a standalone clone (`.git` is a directory), and `git worktree list --porcelain` lists only the cell;
-   - (d) no live process holds it (`lsof +D` prints nothing);
-   - (e) `stash list` is empty, and no local ref exists other than the cell's branch and the recorded base;
-   - (f) re-running the smoke script's `capture` into a fresh temporary directory produces files byte-identical (`cmp`) to the receipt at the live PR head (`git show <PR head>:<receipt path>`), with no file missing on either side.
-   
-   Any failed check, mismatch or failed command keeps the cell and records the reason and the next action. After a cell moves, the scratch audit continues as written.
+Returns either four named byte strings or a refusal reason. Every git call runs with `GIT_OPTIONAL_LOCKS=0`, checks its exit status and treats non-empty stderr as failure (same fail-closed rule as `checkout_status`).
+
+Refusals (cell is kept, reason named):
+- not a standalone clone (`.git` is not a directory), or `git worktree list --porcelain` lists any path besides the cell;
+- `git stash list` is non-empty;
+- any ignored file exists (`git ls-files -z --others --ignored --exclude-standard` non-empty). Ignored files are never rendered or published, so a credential in an ignored path cannot reach a receipt; the cell is kept with the ignored paths listed;
+- a local ref outside `refs/heads/`, `refs/tags/` and `refs/remotes/` exists;
+- a local-only commit (below) is a merge commit (`git rev-list --merges` non-empty), since a merge resolution has no faithful single-patch form.
+
+Files (sorted, deterministic, then redacted):
+- `refs.txt`: every `refs/heads/*` and `refs/tags/*` ref, plus a detached `HEAD`, whose tip is not reachable from any `refs/remotes/*` ref (`git rev-list --count <tip> --not --remotes` > 0), as `<refname> <sha>` lines, and `HEAD <symbolic ref or sha>`. Refs whose tips are reachable from a remote-tracking ref (inherited clone refs) are not listed; they are recoverable from the remote.
+- `commits.patch`: `git log --reverse --no-color --format=fuller --binary --full-index -p <local-only tips> --not --remotes`. Commit SHAs in `refs.txt` bind the full commit objects; the patch carries their content into the PR.
+- `index.diff`: `git diff --cached --binary --full-index --no-color HEAD` (index vs HEAD; covers staged-only changes).
+- `worktree.diff`: copy `.git/index` to a temporary file, run `git add -A` against that copy (`GIT_INDEX_FILE`), then `git diff --cached --binary --full-index --no-color HEAD` against it. This is HEAD vs the full working tree including untracked, non-ignored files. The real index is never written.
+
+Redaction: each `--redact <PLACEHOLDER>=<absolute path>` pair replaces every literal occurrence of the path with the placeholder in all four files, longest path first. Placeholders must match `<[A-Z_]+>`. Redaction drops only the named path strings; the receipt is otherwise the cell's exact bytes.
+
+### 2. Evidence writer (`--write-evidence CHECKOUT --evidence-out DIR [--redact P=V ...]`)
+
+Runs the renderer on one checkout and writes the four files into `DIR` (created; must be empty or absent). A refusal prints the reason and exits 2 without writing, so the smoke run learns at capture time that its cell will be kept. No network, no inspection, no removal. `--primary` stays required by the parser and is unused by this mode.
+
+### 3. Evidence check in published retirement (`--evidence CHECKOUT=RECEIPT_DIR`, repeatable, with `--retire-published-pr`)
+
+In `retire_published_checkouts`, after `refresh_for_teardown`, for a candidate that has an `--evidence` entry (matched by resolved path; an entry naming no admitted candidate is an error that fails the run):
+1. Keep the fresh verdict unless it is `PRESERVE_DIRTY` or `PRESERVE_UNPUSHED` (a `SAFE_REMOVE_CLONE` verdict needs no evidence and goes on as today). Every earlier verdict in the chain (lock, claim, idle, unverified) stays binding.
+2. Re-apply the checks the dirty return skipped, from the same fresh record: `query_failures` empty, `stash_count == 0`, `checkout_type == "standalone_clone"`, `linked_worktrees` empty, `safe_deletable` true. Any failure keeps the cell, naming the field.
+3. Resolve the live PR head with the existing `published_pr_head` on the cell (non-draft, same origin, exact fetched SHA). Failure keeps the cell.
+4. List the receipt at that head: `git ls-tree -z <head> -- <RECEIPT_DIR>/`. It must contain exactly the four regular files (mode 100644) and nothing else.
+5. Render the cell with the same `--redact` pairs and compare each file byte-for-byte with `git cat-file blob <head>:<RECEIPT_DIR>/<name>`. Any difference or missing file keeps the cell, naming the first differing file.
+6. On a match, set `disposition = "SAFE_REMOVE_CLONE"` and `disposition_reason = "evidence matched PR #N head <sha12> at <RECEIPT_DIR>"`, keep `scan_disposition`, and pass the record to the existing `teardown_checkout`, which repeats its own path, root and origin checks.
+
+Dry run (no `--execute`) prints the same verdict and the existing `[DRY RUN] Would remove` line.
+
+### 4. start-task skill (`skills/1-hourly/start-task/SKILL.md`)
+
+- Naming (`:145-150`): a smoke cell is `<folder>-smoke-<cell>`, same location and canonical-origin rule as `-gate`/`-verify`; the resume scan ignores it like other helpers.
+- Step 7 (`:336`): a smoke cell whose run leaves output in its checkout ends its run with `merge_cleanup.py --write-evidence <cell> --evidence-out <receipt dir under TESTS-RESULTS/> --redact ...`, and the receipt is committed to the task branch. The manifest records the cell path, receipt dir and redaction pairs (private handoff state).
+- Step 9 (`:489`): pass `--checkout <cell> --evidence <cell>=<receipt dir>` and the recorded `--redact` pairs in the same driver preview and execute. A refusal is binding; the cell is reported kept with the driver's reason.
 
 ## Acceptance checks
 
-Same fixture throughout: a cell built per item 1 from this task clone at a recorded base, then given one local-only commit, one uncommitted tracked edit, one untracked file and one new ignored file under `temp/` (`.gitignore:13`). Receipt commits on a disposable copy of the task branch stand in for the PR head and are labelled as stand-ins. The live-head check (a) is the existing Step 9 verification.
+Fixture: one sibling cell `<this task folder>-smoke-fixture`, cloned from this task clone with canonical origin set, given one local-only commit, one staged change, one unstaged tracked edit and one untracked file. Its receipt is written with `--write-evidence` and committed to this task's branch; the checks run after the task PR is open and non-draft, against its live head. A second receipt dir with one file removed is committed alongside for A3. All observations recorded under `TESTS-RESULTS/2026-12-05+GH-1840/` with `provenance.jsonl`.
 
-- **A1 (baseline keeps the cell; red control):** a baseline-style sibling helper, given canonical origin (`git remote set-url origin <canonical>`, `SKILL.md:145-148`) at an admitted sibling path. The driver preview `--retire-published-pr <PR> --checkout <cell>` returns `PRESERVE_DIRTY` and leaves the cell intact. The baseline text gives it no other path: the fallback requires a clean tree (`SKILL.md:497`).
-- **A2 (retires on a matching head):** the stand-in head holds every capture file and checks (a)–(f) pass. Expected: the cell is in Trash, and the receipt holds the commit patch, the tracked edit, the untracked file and the ignored `temp/` file.
-- **A3 (keeps the cell when evidence is missing):** the same fixture against a stand-in head that omits the ignored file's capture. Expected: check (f) names the missing file and the cell stays.
-- **A4 (keeps the cell after a change since capture):** the same fixture, matching head, then one byte appended to the untracked file. Expected: check (f) mismatches and the cell stays.
-- **A5 (keeps the cell with a dependent worktree):** the same fixture with a linked worktree added to the cell. Expected: check (c) refuses, and both paths stay usable.
-- **A6 (no regressions):** the existing suites, run in a disposable full clone: `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh`, `test/gh616-start-task-commensurate-envelope.sh`. Record base results first. Report a pre-existing `gh615` wording failure (`test/gh615-start-task-reinforce.sh:33,41` vs `SKILL.md:328`) without fixing it here. Also run PDDA (`utils/pdda/pdda.sh run`) and the classified final gate.
+- **A1 (same-input red control):** the same fixture cell, same PR, without `--evidence`: the preview prints `PRESERVE_DIRTY` and the cell stays. With `--evidence` and a matching receipt: the preview prints `SAFE_REMOVE_CLONE` with the evidence reason.
+- **A2 (retires on a match):** `--execute` with `--evidence` moves the cell to `~/.Trash`; the receipt at the PR head holds the commit, the staged change, the unstaged edit and the untracked file.
+- **A3 (receipt missing a file at the head):** a fresh fixture checked against the second receipt dir: kept, naming the missing file.
+- **A4 (change after capture):** append one byte to the untracked file after the receipt is pushed: kept, naming `worktree.diff`.
+- **A5 (staged-only change):** stage a new version of a tracked file and restore its working copy to the captured bytes: kept, naming `index.diff`.
+- **A6 (ignored file):** create a file under `temp/` (`.gitignore:13`) with a dummy secret: the writer refuses without writing it, and the check keeps the cell, naming the ignored path. The dummy value appears in no receipt.
+- **A7 (live process):** a `sleep` with its working directory inside a matching cell: kept as `ACTIVE_PROCESS` from the existing chain; the evidence step does not run.
+- **A8 (linked worktree):** a linked worktree added to a matching cell: kept, naming `linked_worktrees`; both paths stay usable.
+- **A9 (no regressions):** in a disposable full clone, record baseline then candidate results for `test/gh436-merge-cleanup.py`, `test/gh534_phase_a_tests.py`, `test/gh534_phase_b_tests.py`, `test/gh534_phase_c_tests.py`, `test/gh645-merge-cleanup-xyz-tools.sh`, `test/gh674-merge-cleanup-hosted-lookup.sh`, `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh` (report the known pre-existing wording failure at `:33,41` vs `SKILL.md:328` without fixing it), `test/gh616-start-task-commensurate-envelope.sh`; then PDDA (`utils/pdda/pdda.sh run`) and the classified final gate.
 
 ## Test scope
 
-No new tests, suites or registry entries (GH-831). A1–A5 are a manual smoke recorded under `TESTS-RESULTS/2026-12-05+GH-1840/` with `provenance.jsonl`: the fixture script, its output and exit statuses, the capture files, and the state of each cell path after each check. The A1 driver preview runs against this task's PR once it exists, or against #1800's head if run earlier. Fixtures left after the observations are removed by hand and recorded as fixture teardown, separately from the observations.
+No new suites or registry entries (GH-831). A1-A8 are a manual smoke against the real PR head; fixtures left after the observations are removed by hand and recorded as fixture teardown, separately from the observations. The second receipt dir and fixture receipts stay in `TESTS-RESULTS/` as evidence.
 
 ## Issue mapping
 
-#1840's Acceptance has two items:
-- "A smoke run like #1790's leaves no cell clones after its PR is ready, or names each one it kept with a reason that is not 'dirty by design'" → A2, where the cell is retired at Step 9 once its evidence is at the PR head, plus A3–A5, which name each kept cell and why.
-- "A cell clone with a change not present in the PR's evidence is still preserved" → A3 and A4.
-
-#1840's Ask proposed two mechanisms: manifest-listed `<folder>-<suffix>` helpers, and a driver that matches evidence. This plan builds the evidence match in the skill's Step 9 instead of the driver, and limits it to smoke cells. Other helpers stay with #1359. Step 9's rule decides `Closes #1840` versus `Refs #1840` after final QA.
+- "A smoke run like #1790's leaves no cell clones after its PR is ready, or names each one it kept with a reason that is not 'dirty by design'" → A1, A2 (retired) and A3-A8 (kept with a named reason).
+- "A cell clone with a change not present in the PR's evidence is still preserved" → A3, A4, A5, A6.
+- The Ask's evidence-matching driver is built (with placeholder redaction). Its broader "accept any `<folder>-<suffix>` helper" item is narrowed to `-smoke-<cell>`; other helpers stay with #1359. Step 9's rule decides `Closes` versus `Refs #1840` after final QA.
 
 ## Non-goals
 
-- Changing `merge_cleanup.py`, `scan_clones.py` or any driver disposition.
-- Cells left by runs before this change (they were cleaned by hand for #1790).
-- Other skills' helpers (kickstart, flywheel, conveyor); #1359 tracks those.
+- Changing `scan_clones.py`, its disposition order or any other driver mode.
+- Cells left by runs before this change.
+- Other skills' helpers (kickstart, flywheel, conveyor): #1359.
 
 ## Risks
 
-- A `capture` function that is not deterministic (timestamps, unordered listings) fails check (f) and keeps the cell: safe failure, visible in the audit.
-- A smoke author writes a `capture` that omits something. Containment: the rule names the capture set, and plan and final QA read the smoke script.
+- A non-deterministic renderer output fails the match and keeps the cell: safe, visible.
+- Remote-tracking refs pruned or moved between capture and check can change which commits count as local-only: the match fails and the cell is kept.
+- TOCTOU between the check and the Trash move is the same window the driver has today; Trash keeps it recoverable.
 
 ## Checkout Manifest
 
