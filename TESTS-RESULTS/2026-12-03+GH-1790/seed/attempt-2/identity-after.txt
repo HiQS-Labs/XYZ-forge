@@ -1,0 +1,4 @@
+head=cb2a27e756d2dddeb8fe02d35612ebc6de12a1d2
+core.bare=false
+origin=https://github.com/HiQS-Labs/XYZ-forge.git
+local_user_email=''

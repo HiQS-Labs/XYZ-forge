@@ -285,3 +285,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: gate
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1787
 - **date**: 2026-12-03
+
+## A hand-written relay block goes above the whole next-turn marker, and a closed relay reopens under a fresh task id
+- **cue**: adding a producer block to a relay file by hand between reviewer rounds, or re-driving a round after the reviewer wrote `STATUS: Approved` and the driver refused the attestation
+- **lesson**: anchor a hand-written block on the complete next-turn marker line so the block lands directly above it; a block inserted inside the marker leaves the pre-turn bytes unstrippable, and `relay-drive` refuses with `review-body-rewritten` even when the reviewer's text is a PASS. A reviewer turn that closes the relay also spends the relay-task token: the next `tick claim` and `tick release` on that id are refused and the drive launches no turn. Seed, claim and release a fresh id and drive it with `--review-once`; the attestation then names the fresh id and the reviewed head. The spent-token remedy was observed once; the driver's own message states it.
+- **evidence**: `relay-system/2026-12-03/gh1790-final-qa.md` (round 2 read PASS and was refused, round 3 attested under `RELAY-gh1790-final-qa-r3`); `TESTS-RESULTS/2026-12-03+GH-1790/provenance.jsonl` record 18 (the round-2 drive exited 4 with `review-body-rewritten`; a drive on the spent id exited 4 with `token-state` before any turn ran; the round-3 drive attested reviewed head `6806fdef8` with exit 0)
+- **confidence**: high for the marker rule. Edit verdicts: the block anchored on a fragment of the marker `hurt`; restoring the exact marker `helped`, with the review text unchanged and the next round attested; driving on the spent id `no observed effect`, because no turn ran; the fresh id `helped` on one run
+- **area**: relay
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1790
+- **date**: 2026-12-03

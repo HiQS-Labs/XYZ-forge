@@ -1,0 +1,35 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index d5a5852e4..b57ff8859 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,7 +4,7 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+ ROUND: 1 / 2
+ 
+@@ -85,18 +85,10 @@ ROUND: 1 / 2
+ 5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
+ 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
+ 
+-## Log
+-
+-### Reviewer · Round 1
++### Review focus
+ 
+-- [Should] Reserve stock atomically before charging. Keep the availability check and reservation under one lock acquisition. Run the callback outside the lock and restore the reservation under the lock if charging raises.
+-  - Observed input: `nl -ba smoke-fixture/toctou_inventory.py` exited 0. Lines 19–21 check `self.stock < qty` under the lock. Line 22 runs `charge_fn(qty)` after leaving that critical section. Lines 23–25 reacquire the lock and subtract stock without rechecking availability. The full file was read and the stock reservation gap is the only defect identified in the sweep.
+-  - Affected scope: Concurrent positive-quantity reservations against one service instance when stock covers an individual reservation and cannot cover all of them.
+-  - Falsifier: Evidence that stock is already reserved atomically before a charge starts would falsify the finding. The expected invariant is that accepted quantities stay within available stock, rejected reservations incur no charge, and a callback exception restores the reservation.
+-  - Runtime verification remains open. This turn records the static review. The deterministic race reproduction requested for the Form 2 clone probe is omitted.
++1. Inspect `InventoryService.reserve_and_charge` for TOCTOU interleaving across lock release and the `charge_fn` call; emit a Form 2 finding (pending clone probe verification) with a concrete, offline Python concurrency `Clone probe:` that the Producer can run in a disposable full clone containing the artifact at `smoke-fixture/toctou_inventory.py` (a `threading.Barrier(2)` interleaving; no network, no external binary).
+ 
+-swept file: yes
+-VERDICT: FAIL
+-Basis: The source leaves stock unreserved when the charge callback starts. The required Form 2 runtime reproduction is outstanding.
++## Log
+ 
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
