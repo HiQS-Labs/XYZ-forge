@@ -181,3 +181,7 @@ Not in scope: the step 7 "Changed: ... redraft, check again, or stop" wording th
   }
 }
 ```
+
+## Merge evidence
+
+- PR #1808 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

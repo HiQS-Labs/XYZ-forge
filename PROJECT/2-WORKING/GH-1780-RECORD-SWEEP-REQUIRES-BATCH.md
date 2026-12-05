@@ -49,3 +49,7 @@ Reversibility: Easy (revert the commit). Stricter behaviour: a wrapper that call
 
 - `test/gh436-merge-cleanup.py` (existing suite, no new file, GH-831): bare `--record-sweep` records nothing and lists candidates (finished batch excluded); a named older batch is recorded while the newest stays pending; unknown id and not-QA-pending id each exit 2 with their own message and leave every record untouched.
 - `TESTS-RESULTS/2026-12-02+GH-1780/`: red control (new cases fail on the unfixed script), the registered `bash test/gh436-merge-cleanup.sh` run, and a smoke of the main and an adjacent path.
+
+## Merge evidence
+
+- PR #1791 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
