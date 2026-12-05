@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -192,5 +192,16 @@ Basis: Both round-two fixes and all round-one fixes hold. The fresh three-PR pat
 - [Unverified — needs clone run] This branch's exact-revision qualification remains pending (`PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:40–41`). No candidate code, fixture or suite was run and no remote writes were made in this review.
 
 Handing off to the Producer for the host's final-verification decision. Round 3 is complete and the relay remains Open under the ground rules.
+
+### Final verification allowance · Host
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third-review block: Reviewer · Round 3 above (VERDICT FAIL).
+Candidate: 03d8290bdf4735cb4122624409fbcdc0ca9b7536
+
+Outstanding finding: Round 3 Should, pre-execution destination for step 5 metadata. Disposition: Implemented. The step 5 paragraph now explicitly records identities, frozen inputs, groups/order, checkpoints, rollback and finding dispositions in the relay and existing pre-execution review/run summary before execute. It transfers them to the correct caller-owned strategy section when available, retains summary/chat on missing/failed issue publication, preserves existing continuation ownership and forbids unrelated batch/schema writes. Evidence: skills/2-daily/merge-cleanup/SKILL.md step 5 and TESTS-RESULTS/2026-12-05+GH-1843/instruction-walkthrough.txt final line, with updated provenance. All earlier findings were source-backed closed in Round 3; none remain outstanding.
+
+Restricted fourth review only: verify this finding's fix and directly caused regressions, inspecting surrounding instructions as necessary. Do not start another general sweep or reopen settled dispositions without materially new evidence. Declare swept file: no with this restricted reason. A serious newly noticed defect still blocks approval. No fifth review or new repair/review cycle. If unresolved or dispatch fails, STATUS Escalated and stop. Normal containment, verdict/Basis/citations and exact-revision requirements remain. Source candidate frozen; this packet and reviewer receipt are the only expected additional files. No code/suite/fixture execution in the relay worktree. Parent's final exact-revision qualification follows approval.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
