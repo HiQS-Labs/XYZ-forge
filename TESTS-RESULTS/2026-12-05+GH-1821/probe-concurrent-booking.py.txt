@@ -1,0 +1,25 @@
+from pathlib import Path
+
+path = Path("TESTS-RESULTS/2026-12-05+GH-1821/probe-rebook.py.txt")
+source = path.read_text()
+source = source[:source.index("    original_rows =")]
+source = source.replace("rtl.lane_attempt_finish(context, 'completed', archive=True)\n", "")
+source = source.replace("assert count == 1 and fresh", "assert count == 2 and fresh")
+source = source.replace("record.write_text('2026-12-03T00:00:00Z\\n' + json.dumps(row) + '\\n')",
+                        "record.write_text(json.dumps(row) + '\\n')")
+start = source.index("        result = original(*args)")
+end = source.index("        return result", start)
+source = source[:start] + (
+    "        subprocess.run([sys.executable, '-c', child, json.dumps(context), root], "
+    "check=True, timeout=10)\n"
+    "        assert [json.loads(line)['branch'] for line in record.read_text().splitlines()] == "
+    "['feat/original', 'feat/rebook']\n"
+    "        result = original(*args)\n"
+    "        assert result == (2, None), result\n"
+) + source[end:]
+source += (
+    "    listed = all(token in output for token in "
+    "('row 1:', 'feat/original', 'row 2:', 'feat/rebook'))\n"
+    "    sys.exit(0 if listed else 1 if 'record changed after the refusal' in output else 2)\n"
+)
+exec(compile(source, str(path), "exec"))

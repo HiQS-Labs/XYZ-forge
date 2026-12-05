@@ -207,20 +207,26 @@ def manual_attempt_finish(repo_root, context, outcome):
     return {"id": row["id"], "state": row["state"], "context": json.loads(os.environ[ATTEMPT_CONTEXT_ENV])}
 
 
+def _tip_git(root, *args):
+    """Local-only git for diagnostics: never lazily fetch missing objects from a promisor remote."""
+    return subprocess.check_output(["git", "-C", os.fspath(root), *args], text=True, stderr=subprocess.PIPE,
+                                   env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")).strip()
+
+
 def attempt_tip_note(row):
     """Informational, local-only 'branch tip vs start_sha' reading for one row; proves nothing."""
     try:
         root, start = row["target_root"], row["start_sha"]
-        tip = attempt_git(root, "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
+        tip = _tip_git(root, "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
         if tip == start:
             return f"tip={tip[:9]} at start (UNPROVEN)"
         try:
-            attempt_git(root, "merge-base", "--is-ancestor", start, tip)
+            _tip_git(root, "merge-base", "--is-ancestor", start, tip)
         except subprocess.CalledProcessError as exc:
             if exc.returncode != 1:
                 raise
             return f"tip={tip[:9]} is not a descendant of start (rewound or rewritten) (UNPROVEN)"
-        past = int(attempt_git(root, "rev-list", "--count", f"{start}..{tip}"))
+        past = int(_tip_git(root, "rev-list", "--count", f"{start}..{tip}"))
     except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
         return "tip=unavailable (local ref or checkout not resolvable)"
     return f"tip={tip[:9]} {past} commit(s) past start (UNPROVEN)"
@@ -425,8 +431,11 @@ def main():
                     rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
                 except Exception:  # Diagnostics only: never change the exit code.
                     rows = []
-                # Rows are shown only if the record is byte-identical to what it was before the refusal.
-                if rows and before is not None and before == attempt_record_bytes(args.accounting_root or repo_root, args.task):
+                # Rows are shown only if they are the ones the refusal counted: the file as it stood before the
+                # call is a byte prefix of what is listed now (a booking that landed first is fine) and the row
+                # count is the refusal's count. An archived or replaced record fails the prefix test.
+                after = attempt_record_bytes(args.accounting_root or repo_root, args.task)
+                if rows and after is not None and after.startswith(before or b"") and len(rows) == count:
                     print("\n".join(rows), file=sys.stderr)
                     print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
                           "rows stay consumed until a completed finish archives the record", file=sys.stderr)
