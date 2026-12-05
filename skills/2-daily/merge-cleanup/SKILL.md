@@ -21,6 +21,8 @@ Strictly adheres to [`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forg
 > 5. **Safe teardown & status confirmation (Phase 6).** Deregister worktrees via canonical git protocol, move clean disposable clones to Trash, prune dangling skill symlinks, and confirm all PRs are landed.
 > 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a clean sweep verdict is recorded with `--record-sweep <file> --batch <id>` (a batch whose automatic sweep already stored `findings` is not recordable; #1776). You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
 >
+> 7. **Chain the post-merge review.** After verified landings (exit 0 or 4), run the report-only regression review [`/review-merged-xyz`](../review-merged-xyz/SKILL.md) (drive-loop step 7) before pre-deployment QA.
+>
 > **Overall Goal:** All ready-to-merge PRs processed, qualifying batches documented and swept for regressions, and local disk clones and git worktree folders safely torn down when appropriate.
 
 Then begin work.
@@ -451,9 +453,11 @@ never attempted:
    first to re-pin a moved head and dropping already-landed PRs from `--prs`.
 5. **On exit 2**: diagnose before anything else; the diagnostic names the gate. A re-run is only
    valid once the cause is fixed.
-6. **On exit 4** (landed, QA pending): for a Small gate, run the printed sweep command in a
+6. **On exit 4** (landed, QA pending): first check coverage. If a recorded verdict (even an automatic
+   `findings` one) already covers every landing in the batch, there is nothing to sweep or record: go to
+   step 7. Otherwise, for a Small gate, run the printed sweep command in a
    throwaway clone; for the full gate, the printed command is the pre-promotion dispatch —
-   record `verdict: deferred` naming it until its receipt exists. Then run the `/debug-mantra` cross-PR
+   record `verdict: deferred` naming it until its receipt exists. Then run the `/review-merged-xyz` (step 7) cross-PR
    review over the recorded inputs, write the verdict file, and
    record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>`, where `<id>` is
    this run's batch record name (the exit-4 `STATUS:` line prints it for this run's batch; a line saying the batch was not adopted is separate QA debt, recorded only with a verdict that covers that batch's own landings; keep the run's `--integration-branch` if it was not `development`).
@@ -465,6 +469,18 @@ never attempted:
    that batch still lacks a covering sweep verdict). A `--resume` run
    with nothing left to land must name the batch with `--batch <record name>` (GH-1757), and still
    reports 4 until a verdict covers every landing.
+
+7. **After a verified landing (exit 0 or exit 4), chain [`/review-merged-xyz`](../review-merged-xyz/SKILL.md).**
+   It is report-only and separate from the suite verdict: a passing sweep exits 0 and still gets the
+   review. Run it only for landings this invocation made: each PR reads `MERGED`, has a recorded merge OID,
+   is reconciled ("Evidence before Done"), and its OID is contained in the integration tip. If the run
+   opened or adopted a batch, review that batch's whole recorded landed set; otherwise review the
+   verified single PR from its merged PR. Skip it, naming the reason, for a preview or empty queue, a
+   `--teardown-only` run, or missing or mismatched merge evidence. A batch that was only surfaced as QA
+   debt (GH-1757) keeps its existing sweep-and-record handling above and is never reviewed, posted to or
+   recorded by this step. When step 6 applies, its one `--record-sweep` command is the only verdict write:
+   the review supplies the compact file for it and does not record a second time. A `[Blocker]` is a written no-go in its report and in your chat summary; it does not change the
+   exit code or hold the batch.
 
 ### Continuation contract — do not hand back reversible steps
 
@@ -506,7 +522,7 @@ its reason) to be recorded in the batch record and issue, either by the automati
 with `--record-sweep <file> --batch <id>`;
 exit 4 is the script saying that has not happened, so exit 4 is never Done. When the batch issue
 could not be created or updated (see *Non-blocking*), the verdict still lands in the local batch
-record; name the issue failure in the run summary.
+record; name the issue failure in the run summary. Verified landings also get the post-merge review (step 7); report its go / no-go with the result.
 
 **Exit codes for wrapper scripts.** One table; treat anything else as 2.
 
@@ -518,6 +534,8 @@ record; name the issue failure in the run summary.
 | 5 | landing-plan decision needed | decide `--landing-plan`, then re-run |
 | 2 | stopped | diagnose the named gate; re-run only once it is fixed |
 | 1 | `--retire-published-pr` could not retire a checkout | read the printed reason; the checkout is preserved |
+
+For this run's verified landings, exit 0 and exit 4 both go through drive-loop step 7 (the post-merge review) before the pre-deployment QA hand-off. On exit 4, run the sweep once (step 6), then the review, then one `--record-sweep` write whose file carries the suite result and the review's compact summary; the review does not sweep or write.
 
 A landing loop that completes cleanly with no kept clone (no handoff, stop or kept B1 result) and no
 deferred sync removes its own `merge-cleanup-*` landing workdir; otherwise it is kept for inspection. When the only reason to keep it is a deferred PR (exit 3), the clones of PRs that landed in the run are released and the deferred PRs' clones stay. At the end of every landing loop, older retained `merge-cleanup-*` and `merge-check-*` folders under the temp root are pruned: per prefix the newest `MERGE_CLEANUP_KEEP_WORKDIRS` (default 3) and anything touched in the last hour are kept, and an older folder is removed only when its name and contents are the tool's own shape. Every removal (clean run, exit-3 release, pruning) keeps a folder that `lsof` cannot verify as idle, or whose clones hold untracked files, a stash, a linked worktree, or tracked changes outside an in-progress merge. A re-pinned B1 repair also defers when the integration branch moved during its check wait. Pruning is skipped while another `merge_cleanup.py` may be running.
@@ -540,7 +558,7 @@ hosted promotion run. It sweeps only the batch this run opened or adopted; a QA-
 merely finds is reported (exit 4), never swept or recorded (GH-1757); then the caller runs the sweep and records it with `--record-sweep <file> --batch <id>`.
 
 - **Trigger & threshold.** An executing run whose Phase 4 sequence holds **two or more PRs**, after
-  the `--prs` allowlist is applied, gets a batch. A single-PR run opens no batch of its own, but any
+  the `--prs` allowlist is applied, gets a batch. A single-PR run opens no batch of its own, and its landing still gets the post-merge review from its merged PR (drive-loop step 7), but any
   `--execute` run (with or without `--resume`) exits 4 when it attaches to, or finds, a batch for this
   repo and integration branch whose QA is still pending.
 - **`--resume` continues only this run's batch (GH-1757).** A resume looks for an unfinished batch
@@ -575,7 +593,7 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
     for the full gate, the pre-promotion `gh workflow run wave-reconcile.yml` dispatch.
     A full sweep is never rerun locally: record `verdict: deferred` naming the promotion dispatch, or
     `clean` naming the hosted run that covered the batch tip.
-- **Automated QA regression sweep:** In `--execute` mode, when a non-deferred local sweep command is declared (e.g. small canary suite in a throwaway clone), `merge_cleanup.py` automatically executes it upon batch landing completion. If the sweep passes, it records `verdict: clean`, updates the batch issue, and exits 0. If the sweep fails, times out (900 s) or cannot be launched, it records `verdict: findings` with the error output and exits 4. To disable automatic execution and retain the manual exit 4 flow, pass `--no-auto-sweep`.
+- **Automated QA regression sweep:** In `--execute` mode, when a non-deferred local sweep command is declared (e.g. small canary suite in a throwaway clone), `merge_cleanup.py` automatically executes it upon batch landing completion. If the sweep passes, it records `verdict: clean`, updates the batch issue, and exits 0. If the sweep fails, times out (900 s) or cannot be launched, it records `verdict: findings` with the error output and exits 4. To disable automatic execution and retain the manual exit 4 flow, pass `--no-auto-sweep`. A passing sweep is the suite result only: the post-merge review (drive-loop step 7) still runs on the verified landings, and an automatic `findings` verdict that covers every landing needs no second verdict write before it.
 - **Exit 4 = landed, QA pending.** After a normal Phase 6, a batch with landings that no recorded
   verdict covers (or whose automated sweep was deferred, reported findings, or was opted out via `--no-auto-sweep`)
   ends with exit 4. Held or handed-off PRs elsewhere in the batch do not change
@@ -594,10 +612,10 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
   `<!-- merge-batch:script:start -->` and `<!-- merge-batch:script:end -->`. If the body cannot be
   read, or the markers are gone, it does not edit and records why. Everything outside the markers is
   the caller's.
-- **Caller-owned:** Strategy and sequence review, Problems, Ad-hoc fixes & pivots, Findings, the `/debug-mantra` sweep analysis
-  (cross-PR interactions, repaired conflict sites as regression suspects, the Small suite run in a
+- **Caller-owned:** Strategy and sequence review, Problems, Ad-hoc fixes & pivots, Findings, the post-merge review
+  ([`/review-merged-xyz`](../review-merged-xyz/SKILL.md): cross-PR interactions and repaired conflict sites as regression suspects, posted as a comment and linked from `## Regression sweep` outside the markers; never pasted into the script block) with the Small suite run in a
   disposable full clone, never the primary, or the full sweep deferred to the promotion
-  dispatch), and the carry-overs below.
+  dispatch, and the carry-overs below.
 - **Non-blocking.** Issue create, read or edit failures are recorded in the batch record and
   printed as warnings; the landing proceeds. The record is the source of truth either way.
 - **Post-deployment carry-overs (dual sink).** Scan each merged PR body and its closing-linked
@@ -627,7 +645,7 @@ Integration branch: `<development>`
 ## Ad-hoc fixes & pivots
 ## Findings
 ## Regression sweep (debug-mantra)
-- [ ] <!-- analysis with evidence -->
+- [ ] <!-- post-merge review (/review-merged-xyz): summary and link to its report comment; a clean sweep records what ran -->
 ## Post-deployment carry-overs
 - [ ] <!-- verbatim items, attributed to #PR / #issue -->
 ```
