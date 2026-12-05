@@ -3,9 +3,9 @@
 Not a suite. Builds disposable repos under a scratch temp dir, applies the rule text of
 skills/2-daily/review-merged-xyz/SKILL.md mechanically, prints one line per fixture.
 OLD: single-parent tip whose changed files equal the PR's files => squash (range tip^1..tip).
-NEW: single-parent tip is a squash only if the PR has 1 commit or patch-id(git diff -U0 tip^1 tip) ==
-     patch-id(git diff -U0 merge-base(tip^1,head) head); else ordered patch-id check of the last N commits against the
-     PR commits; else UNKNOWN (never an unqualified GO).
+NEW: merge commit; else one-commit PR; else ordered patch-id check of the last N commits against the PR
+     commits (rebase); else squash only if the +/- lines of git diff -U0 tip^1 tip equal those of
+     git diff -U0 merge-base(tip^1,head) head; else UNKNOWN (never an unqualified GO).
 """
 import os
 import subprocess
@@ -48,21 +48,27 @@ def old_rule(git, tip, pr_files):
     return "SQUASH range tip^1..tip" if tip_files == sorted(pr_files) else "rebase-check"
 
 
+def changed(diff_text):
+    return [l for l in diff_text.splitlines()
+            if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+
+
 def new_rule(git, tip, pr_commits, pr_base, pr_head):
+    """Order: merge commit; one-commit PR; ordered rebase patch-id; literal squash; else UNKNOWN."""
     if len(git("rev-list", "--parents", "-n1", tip).split()) == 3:
         return "merge-commit range tip^1..tip"
     n = len(pr_commits)
     if n == 1:
         return "SQUASH range tip^1..tip"
-    if pid(git, git("diff", "-U0", f"{tip}^1", tip)) == pid(
-            git, git("diff", "-U0", git("merge-base", f"{tip}^1", pr_head), pr_head)):
-        return "SQUASH range tip^1..tip"
     try:
         landed = git("rev-list", "--reverse", f"{tip}~{n}..{tip}").splitlines()
     except subprocess.CalledProcessError:
-        return "UNKNOWN (no qualified GO)"
+        landed = []
     if len(landed) == n and commit_ids(git, landed) == commit_ids(git, pr_commits):
         return f"REBASE range tip~{n}..tip (both patches)"
+    if changed(git("diff", "-U0", f"{tip}^1", tip)) == changed(
+            git("diff", "-U0", git("merge-base", f"{tip}^1", pr_head), pr_head)):
+        return "SQUASH range tip^1..tip"
     return "UNKNOWN (no qualified GO)"
 
 
@@ -151,7 +157,7 @@ def main():
         g("merge", "--squash", "proposed")
         g("commit", "-qm", "squash")
         tip = g("rev-parse", "HEAD")
-        check("genuine multi-commit squash, base moved (diff equal by patch-id)",
+        check("genuine multi-commit squash, base moved (literal changed lines equal)",
               old_rule(g, tip, ["same.txt"]), new_rule(g, tip, [a, b], base, b),
               "SQUASH", "SQUASH")
 
@@ -177,6 +183,24 @@ def main():
         check("two-commit rebase touching different files (no regression)",
               old_rule(git, tip, files), new_rule(git, tip, prc, pb, ph),
               "rebase-check", "REBASE")
+
+        # 5b. Codex round-1 Should: whitespace-only patch A then B; the last-patch and cumulative
+        # -U0 diffs are equal under patch-id (whitespace-blind) but not literally
+        root = Path(tmp) / "rebase-whitespace"
+        root.mkdir()
+        g = mk(root)
+        g("init", "-qb", "development")
+        base = commit(g, root, "base", "same.py", 'label = "a b"\n')
+        g("switch", "-qc", "proposed")
+        a = commit(g, root, "A", "same.py", 'label = "ab"\n')
+        b = commit(g, root, "B", "same.py", 'label = "cd"\n')
+        g("switch", "-q", "development")
+        commit(g, root, "advance", "adv.txt", "x\n")
+        g("cherry-pick", a, b)
+        tip = g("rev-parse", "HEAD")
+        check("two-commit rebase whose patch-ids are whitespace-blind equal (Codex Should)",
+              old_rule(g, tip, ["same.py"]), new_rule(g, tip, [a, b], base, b),
+              "SQUASH", "REBASE")
 
         # 6. first PR of a batch: recorded start is tip^1 (batch_record.py:530-533)
         git, tip, prc, pb, ph, files = fixture_rebase(tmp, "batch-first", True)

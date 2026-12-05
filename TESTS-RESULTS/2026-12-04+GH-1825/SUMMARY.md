@@ -1,7 +1,7 @@
 # GH-1825 — review-merged-xyz: rebase landing must not pass the squash test
 
 Refs #1825 (post-merge sweep of #1792, #1811 comment 7431365888, finding 1).
-Change: wording only, `skills/2-daily/review-merged-xyz/SKILL.md` (commit 90c689819 on base c19505a77).
+Change: wording only, `skills/2-daily/review-merged-xyz/SKILL.md` (round 1: commit 90c689819 on base c19505a77; round 2 after Codex review: see the PR head).
 No new suite, no gate machinery (AGENTS.md GH-831).
 
 ## What was wrong
@@ -26,8 +26,8 @@ tree, links and publisher paths.
    say `same.txt`, the `^1` range omits `+mode=regression`, and `finalize_sweep_inputs` starts at
    first landing `^1`. It tests git facts, not the skill wording, so it cannot pass or fail the NEW text.
 2. `falsifier-old-vs-new.py` / `.out`: throwaway fixtures that apply the OLD rule (files-equal means
-   squash) and the NEW rule (one-commit PR, or equal changed lines by `git patch-id --stable` over
-   `git diff -U0`; else the ordered patch-id check; else UNKNOWN). Results:
+   squash) and the NEW rule (merge commit; one-commit PR; ordered `git patch-id --stable` rebase check;
+   squash only if the literal `+`/`-` lines of `git diff -U0` equal the PR's; else UNKNOWN). Results:
 
    | Fixture | OLD | NEW |
    |---|---|---|
@@ -37,10 +37,13 @@ tree, links and publisher paths.
    | genuine multi-commit squash, base moved | SQUASH | SQUASH (no false unknown) |
    | genuine merge commit | merge range | merge range (unchanged) |
    | two-commit rebase touching different files | rebase check | REBASE |
+   | two-commit rebase whose patch ids are equal only because patch-id ignores whitespace (Codex round 1) | SQUASH | REBASE |
 
    The harness models the rule text; it is not an executable form of it. A first version compared
    full-context diffs and returned a false UNKNOWN for the multi-commit squash with a moved base, so
-   the wording now compares changed lines (`-U0`).
+   the wording compares changed lines (`-U0`). Codex round 1 (FAIL, see `codex-review.md`) found that the
+   classified start was not carried through selection, attribution, the pre-landing SHA and the verdict
+   table, and that a patch-id squash check is whitespace-blind; round 2 fixes both.
 
 ## Independent review
 

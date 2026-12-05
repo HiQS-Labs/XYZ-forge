@@ -8,7 +8,7 @@ PASS  two-commit landing whose patch-ids do not match the PR
 PASS  genuine single-commit squash (1-commit PR)
       old: SQUASH range tip^1..tip
       new: SQUASH range tip^1..tip
-PASS  genuine multi-commit squash, base moved (diff equal by patch-id)
+PASS  genuine multi-commit squash, base moved (literal changed lines equal)
       old: SQUASH range tip^1..tip
       new: SQUASH range tip^1..tip
 PASS  genuine merge commit (two parents)
@@ -16,6 +16,9 @@ PASS  genuine merge commit (two parents)
       new: merge-commit range tip^1..tip
 PASS  two-commit rebase touching different files (no regression)
       old: rebase-check
+      new: REBASE range tip~2..tip (both patches)
+PASS  two-commit rebase whose patch-ids are whitespace-blind equal (Codex Should)
+      old: SQUASH range tip^1..tip
       new: REBASE range tip~2..tip (both patches)
 INFO  batch-first: recorded range starts at tip^1; diff omits +mode=regression: True; new text sends this landing through the single-PR rule (verified above)
 RESULT: all fixtures PASS
