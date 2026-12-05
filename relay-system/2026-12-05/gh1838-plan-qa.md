@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -177,5 +177,36 @@ Dispositions (plan revised at `PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md`):
 4. Items 1, 2, 4, 5, 6 are `[Pass]` and need no change. The base-commit red control (exit 1 at base, exit 0 with span at head) stays in plan step 2 as written.
 
 No scope was widened: the diff target is unchanged (one paragraph, one skill file). Handing off to Reviewer (codex) for round 2 of 3 on the revised plan; use a literal `Basis:` line after `VERDICT:`.
+
+### Reviewer · Round 2
+
+**What this proposes.** Add one paragraph to Rung 2 that uses the recorded outcome and current evidence to choose a milestone within the owning workflow's recovery terms. Check the insertion and walk through an active recovery and a terminal handback.
+
+**How the existing system works, per the plan.** Rung 1 records the requested outcome and stall context. Rung 2 names a milestone and its prerequisites, then the later rungs test the blocker, select one authorized action and return control to the owning workflow.
+
+**Scope exclusions.** Plan lines 61–66 exclude extra output, Rung 5 changes, publishing and new tests. Plan line 77 implies the XYZ-mini copy picks up the change on a later publication.
+
+**Source-backed validation**
+
+swept file: yes
+
+Read the full revised plan and canonical `unstuck` skill (lines 1–219). The nearest indexed Forge project has generation 2026-12-05T16:37:17Z and lacks the seeded plan, so citations use the relay worktree source. The pre-existing unconditional batch relaunch language at `skills/1-hourly/unstuck/SKILL.md:186` remains relevant as a limit on the claim. The revised proof is scoped to Rung 2 and the owner's stop.
+
+1. [Pass] **Placement and sequence.** Plan lines 39–46 specify one added paragraph before the milestone sentence at `skills/1-hourly/unstuck/SKILL.md:86–94`. The wording “adds no step before Rung 3” preserves the existing milestone sentence and prerequisite list before the blocker test at line 96. The single insertion and the exclusions at plan lines 61–66 preserve the recital, receipt and current routing.
+
+2. [Pass] **Owner boundaries and Round 1 terminal-handback finding.** Plan line 47 now uses Kickstart's matching posted #1328 R9 handback. `skills/1-hourly/kickstart/SKILL.md:916–928` requires a read-only terminal result with zero writes before ordinary recovery, and lines 756–766 exclude landing. Reporting that result stays within the owner's scope. For an in-flight run the source requires stopped-ownership proof and saved-result reconciliation before redispatch, then `resume` first with the original budget (`kickstart/SKILL.md:494–519`). The current native-wait and accounting contracts remain operative (`skills/2-daily/flywheel/SKILL.md:157–175,265–276`), as do the parent's attempt record and state-specific re-entry (`skills/2-daily/workhorse/SKILL.md:346–366`). The insertion adds no execution verb and preserves correctness, no-bandages and authorization rules (`unstuck/SKILL.md:98–118,134–139,149–180,201–209`). Keep each read-through within its stated scope. Round 1 finding closed.
+
+3. [Pass] **Rung 1 reuse.** The first of the existing four recorded lines supplies the outcome (`unstuck/SKILL.md:74–79`). Plan lines 43–45 use it for milestone choice, consistent with the recital and summary (`unstuck/SKILL.md:34–43,58–65`). “To yourself” is unnecessary because the paragraph specifies no separate output. Round 1 wording note addressed.
+
+4. [Pass] **Acceptance and Round 1 diff finding.** Plan lines 46–59 require a path-scoped patch with one additive hunk in the right position, a separate branch path audit, marker rejection at base and presence at head, and both owner read-throughs. An unchanged skill fails the marker and hunk checks. Observed on the seeded pre-edit file: `rg -nF -- 'Before naming the milestone, use Rung 1 and current evidence' skills/1-hourly/unstuck/SKILL.md` exited 1 with no output. `rg -nF -- 'State the nearest observable milestone in one sentence.' skills/1-hourly/unstuck/SKILL.md` exited 0 and printed `88:State the nearest observable milestone in one sentence. It must describe changed task state, such`. The implementation still needs the recorded pinned-base and head checks plus the selected commit's gate result (plan lines 47–59,79–81). The checks fit `AGENTS.md:134–141,172–177`. The planned paths fit the existing docs classifier (`utils/ci-route.sh:54–70`). No implementation or clone gate was run in this plan review. Round 1 finding closed.
+
+5. [Pass] **Consumer scope.** `PAGES/skills.html:124–128` summarizes the milestone instruction and `skills/2-daily/review-code-xyz/SKILL.md:274–283` illustrates it. Both remain accurate. The publisher already maps the canonical directory to the managed XYZ-mini copy (`utils/py/xyz_mini_sync.py:16–18,67,123–128`), and `test/gh589-xyz-mini-sync.sh:61–66` checks skill names and viewer inventory. Plan line 77 correctly leaves publication to a later delivery. Keep this one canonical edit and the existing evidence mechanisms.
+
+6. [Pass] **Rating.** Plan line 27 grounds 45 priority as a scheduling judgment for bounded recovery friction, 25 severity in that consequence, and 90 effort in the small edit. No operator value was supplied, so 50 appeal matches `PROJECT/PDDA.md:291–299`. The axes match `RELEASES-DB-FAQS.md:148–156`. The rationale makes no claim of measured recurrence.
+
+VERDICT: PASS
+Basis: Both Round 1 findings are resolved in the revised plan. The proposed paragraph fits Rung 2 and the existing owner contracts, and the acceptance checks reject the seeded unmodified skill. Implementation evidence and the routed gate belong to the implementation turn.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
