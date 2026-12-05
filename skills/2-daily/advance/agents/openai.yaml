@@ -1,0 +1,4 @@
+interface:
+  display_name: "Advance"
+  short_description: "Carry the campaign through its next few steps"
+  default_prompt: "Use $advance to execute and verify the next three logical steps of the current campaign without routine confirmation."
