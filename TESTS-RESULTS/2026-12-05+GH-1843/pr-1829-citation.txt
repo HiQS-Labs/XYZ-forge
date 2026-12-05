@@ -1,0 +1,33 @@
+PR #1829 GUIDING-PRINCIPLES.md
+29: **Rigor must earn its cost.** Strong technical rigor supports useful, reliable work; it is not
+30: an end in itself. Choose controls proportionate to the demonstrated risk, the task's scope and
+31: the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
+32: and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
+33: or remove a rule when its burden outweighs its benefit. A control that looks like ceremony gets a
+34: consult verdict before it is simplified; the orchestrating agent breaks ties. Explain the tradeoff so
+35: the operator can choose; honor an explicit choice without quietly recreating the rejected restriction
+36: elsewhere.
+37: Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
+38: bookkeeping milestone need not repeat every quality gate: distinguish recording an outcome from
+39: certifying its quality. This principle calls for deliberate changes to specific controls, not a
+40: blanket bypass of containment, verification or protection against data loss.
+41: 
+42: This section is canonical. `AGENTS.md` owns how it is applied to a given change — the reversibility
+43: scale (§3) and blast-radius sizing (§4) — and principles 6, 7, and 10 below are the build-time and
+44: done-time expressions of it. Where another doc restates this, that doc is the copy and this is the
+45: original.
+46: 
+47: ## Purpose
+48: 
+49: XYZ Forge is a local-first operations system for humans directing agents across their repositories:
+50: capture → rate → plan → preflight → execute → gate → land → record. Its `tick` kernel coordinates
+51: local claims through an event log and exclusive locks; its relay and Marathon tooling drive bounded
+52: build and review work. Containment controls reduce accidental writes but do not guarantee safety
+53: outside their enforced boundaries; linked worktrees share Git state. The product prioritizes
+54: coordination, recoverability and verifiable outcomes. The operator remains the decision authority
+55: for data integrity and system reliability, and for the other boundaries R3 lists in
+56: [#1328](https://github.com/HiQS-Labs/XYZ-forge/issues/1328). Agents are empowered to make all other
+57: decisions that align with these principles, the SOP, other operating policies (`AGENTS.md`) and
+58: operator-issued project or task overrides, and record each consequential decision as their own in
+59: the owning run, plan or batch record; routine reversible choices need no entry.
+60: 

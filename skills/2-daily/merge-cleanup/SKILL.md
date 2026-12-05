@@ -340,6 +340,29 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    changes sharing runtime/contracts or repeated conflict sites. Shared ledger/CHANGELOG
    files alone do not prove semantic coupling. Separate unrelated work and risky migrations,
    security or containment changes that need independent rollback and qualification.
+   For an authorized queue of **two or more PRs**, assess the combined outcome before the first
+   landing: briefly paraphrase each member's intended outcome from its originating requirements
+   and actual diff, then screen the pinned heads against the integration base for contradictory
+   policies, incompatible producer/consumer contracts (including across different files), duplicate
+   or superseded solutions, incomplete migrations/default transitions, and combined rollback hazards.
+   Assess intermediate landings too: a correct final tree can still pass through a broken state.
+   Trace material consumers as needed; this is a bounded interaction review, not an exhaustive
+   pairwise repository audit. Unrelated compatible changes may proceed; thematic cohesion alone
+   is not a landing requirement. A single-PR queue needs no combined-outcome assessment.
+   Record findings in the existing batch issue's strategy section: affected PRs, source/requirement
+   evidence, a concrete failing scenario, consequence and disposition. For an unknown, name the
+   uncertain contract, evidence needed and affected members; do not call missing evidence clean.
+   Use the existing local batch record and chat summary if issue publication fails.
+   Resolve routine mechanical matters only within existing authority, repair budgets and gates.
+   Competing product or architectural intentions require the operator's choice before repair.
+   Hold unsafe members and their actual dependents: remove them from the executing `--prs`, then
+   re-run the dry run to re-pin and refresh affected review before continuing independently safe
+   authorized work. A prose hold alone does not constrain the script. For coupled transitions,
+   use an already authorized supported landing path or hold the coupled members; grouping advice
+   grants no staging, retargeting or other additional authority. Reopen affected assessment under
+   the existing candidate-freeze and strategy-review invalidation rules (steps 4–5 below).
+   Ordinary two-PR queues use this caller assessment without an extra mandatory relay; three-or-more
+   queues retain step 5's independent review and cumulative budget, even when split into smaller groups.
 3. **Prepare before expensive runs.** Resolve the group's known conflicts and combined
    interactions in a disposable full clone, complete independent review, and run the existing
    focused checks as repairs are made. Publish complete reviewed checkpoints rather than
@@ -354,8 +377,9 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    different actual model family from the plan author; a different CLI alone is not proof.
    Record both model identities, the frozen PR/head/base/candidate SHAs, proposed groups/order,
    required CI checkpoints and rollback boundaries in the existing batch record and relay.
-   Ask the reviewer to challenge missing dependencies, semantic interactions, conflict sites,
-   unsupported gate deferral, duplicate broad runs and recovery after a partial landing.
+   Ask the reviewer to challenge missing dependencies, the combined-outcome assessment from step 2
+   (including conflicting intent, contracts across different files and unsafe intermediate landings),
+   conflict sites, unsupported gate deferral, duplicate broad runs and recovery after a partial landing.
    Disposition supported findings before proceeding; advice cannot waive deterministic gates
    or operator authority. Use at most three cumulative review rounds per batch, including
    resumes; do not repeat this strategy review per PR or replace required per-PR QA.

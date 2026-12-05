@@ -13,7 +13,7 @@ goal: "Make the existing pre-landing review assess combined behavior and dogfood
 
 | What was just completed | What's next |
 |---|---|
-| Issue #1843 EGM design review; canonical clone and rating provisioned | Codex plan relay, guidance edit, read-only all-open-PR spike |
+| Codex plan relay Approved round 2; guidance and 11-PR spike/control evidence complete | Final Codex relay QA and exact-revision qualification |
 
 ## Objective and solution-fit bet
 
@@ -55,8 +55,10 @@ Task ID GH-1843. Live absolute paths and helper status reside in private task ha
 
 ## Spike findings
 
-Pending implementation and snapshot analysis. Findings must be written here before final QA, with detailed evidence under TESTS-RESULTS/2026-12-05+GH-1843/.
+Screen completed on 11 pinned open PRs at base 81667da66. Findings and per-PR intent/dispositions: [spike report](../../TESTS-RESULTS/2026-12-05+GH-1843/SUMMARY.md). #1802 historical QA/gate scope changed afterward, including inputs beyond the later visual review; #1809 is API non-draft but author-declared unapproved with open capped QA and code conflicts; #1824 discloses no independent final-fix pass and local-only consult receipts. Hold their readiness pending owner evidence; missing review is not a graded code defect. #1829 is a policy checkpoint, not a demonstrated contradiction. #1783/#1830/#1839 ownership and lifecycle guidance are complementary in inspected seams. 8/11 base merges and 53/55 pair merges conflict mechanically, predominantly ledger; no B1 disjointness certified. No reviewed PR was changed or executed.
+
+Three manual controls observed clean text merges with incompatible final behavior, safe-final/unsafe-intermediate behavior, and compatible unrelated additions. Source, outputs, metadata and provenance retained with report. These checks demonstrate the caller distinctions, not measured future model compliance. No live landing sequence or all-PR runtime qualification was performed.
 
 ## QA receipts
 
-Plan and final receipts: relay-system/2026-12-05/gh1843-plan-qa.codex.md and gh1843-final-qa.codex.md. Pending.
+Plan and final receipts: relay-system/2026-12-05/gh1843-plan-qa.codex.md and gh1843-final-qa.codex.md. Plan Approved round 2; final pending.
