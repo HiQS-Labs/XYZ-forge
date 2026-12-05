@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-04.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -204,5 +204,100 @@ Basis: I swept the full seeded packet for cce3188ae, checked the affected accoun
 - Evidence refreshed at the candidate: all five probes run against base, 2afe84109, cce3188ae and the candidate in `concurrent-archive-probes.log`; manual check 10 PASS + the expected-FAIL control, 6 FAIL on the base; lane-attempt-cap 26/0, gh280 270/0, gh620 28/0, gh589 39/0, 6/0, 8/0 (`regression-suites.log`, `provenance.jsonl`).
 
 NEXT: Reviewer. Round 2: re-grade candidate eeb7adaaf (packet refreshed).
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: I swept the full refreshed packet for eeb7adaaf and checked the delivered source and retained evidence. The ledger correction and both Round 1 runtime reproductions are closed for the schedules they exercised. A combined schedule with an initially absent record still needs clone verification. I found no additional pre-existing defect in the scoped accounting and skill paths. The available graph indexes a different checkout, so the seeded diff and worktree source govern. I ran only read-only ledger checks here and rely on the retained disposable-clone logs for runtime evidence.
+
+- [Should] An initially absent attempt record leaves the refusal diagnostic unable to distinguish the exhausted budget from a later replacement. Use the rows witnessed by the locked refusal or omit a listing whose identity cannot be established. Preserve the refusal count, exit 3, and existing reservation and completion behavior. Pending clone verification.
+  - Observed input: `utils/py/gate_receipt.py:235–241,425–427` reads a missing record as `None`. A peer can book twice via `utils/py/rtl.py:87–119` before this invocation acquires the lock. The invocation consumes no new round and returns `(2, None)` at `rtl.py:87–102`. The peer can then complete and archive that budget via `rtl.py:154–195,252–272` and book two replacements via `rtl.py:105–119`. The refusal renders the replacement via `gate_receipt.py:244–268,430–431`; at `gate_receipt.py:437–439` any replacement bytes start with `before or b""` and the two replacement rows match the refusal's count. This contradicts the row-identity guarantee at `PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md:34`. The retained twice-rebooked probe seeds a record before the call (`TESTS-RESULTS/2026-12-05+GH-1821/probe-rebook-twice.py.txt:20–34`), and the retained before-refusal probe has no archive or rebook after refusal (`probe-concurrent-booking.py.txt:5–19`).
+  - Affected scope: A missing attempt file at the preliminary read, two bookings before the refusing lock, and archive plus two replacement bookings before diagnostics. The risk is misleading output about which rows caused exit 3.
+  - Falsifier: With those operations ordered and the original and replacement reservation IDs proven disjoint, stderr lists the original two rows or reports that the record changed, contains no replacement branch, and the CLI exits 3. The existing one-before-refusal probe still lists both rows.
+  - Clone probe: Run from a disposable full clone. The children use the actual reserve/finish writers with only Git metadata stubbed. Exit 1 reproduces, exit 0 falsifies, and any other exit or traceback means the probe needs repair.
+
+    ```bash
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/utils/py" python3 - <<'PROBE'
+    import contextlib
+    import io
+    import json
+    import os
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path
+    from unittest.mock import patch
+
+    import gate_receipt
+
+    child = """
+    import json, sys
+    from unittest.mock import patch
+    import rtl
+
+    root, branch, previous = sys.argv[1:]
+    if previous:
+        rtl.lane_attempt_finish(json.loads(previous), 'completed', archive=True)
+    sha = ('a' if not previous else 'b') * 40
+    with patch.object(rtl, 'attempt_origin', return_value='c' * 64), patch.object(
+        rtl, 'attempt_git', side_effect=[branch, sha] * 2
+    ):
+        first, first_ctx = rtl.lane_attempt_reserve(root, 'demo', root, kind='manual')
+        second, second_ctx = rtl.lane_attempt_reserve(root, 'demo', root, kind='manual')
+    assert (first, second) == (1, 2)
+    print(json.dumps([first_ctx, second_ctx]))
+    """
+
+    with tempfile.TemporaryDirectory(prefix='gh1821-empty-', dir=Path.cwd()) as root:
+        record = Path(root) / '.tick' / 'attempts' / 'demo'
+        reserve = gate_receipt.manual_attempt_start
+
+        def book_pair(branch, previous=''):
+            return json.loads(subprocess.check_output(
+                [sys.executable, '-c', child, root, branch, previous],
+                text=True, timeout=10, cwd=root,
+            ))
+
+        def interleave(*args):
+            assert not record.exists()
+            original = book_pair('feat/original')
+            result = reserve(*args)
+            assert result[:2] == (2, None), result
+            replacement = book_pair('feat/replacement', json.dumps(original[-1]))
+            assert len({item['id'] for item in original + replacement}) == 4
+            assert [json.loads(line)['id'] for line in record.read_text().splitlines()] == [
+                item['id'] for item in replacement
+            ]
+            return result
+
+        stderr = io.StringIO()
+        code = None
+        argv = ['gate_receipt.py', 'attempt-start', '--repo', root, '--task', 'demo']
+        with (patch.object(sys, 'argv', argv),
+              patch.dict(os.environ, LANE_MAX_ATTEMPTS='2', XYZ_ATTEMPT_CONTEXT=''),
+              patch.object(gate_receipt, 'manual_attempt_start', interleave),
+              patch.object(gate_receipt, 'attempt_tip_note', return_value='tip=unavailable'),
+              contextlib.redirect_stderr(stderr)):
+            try:
+                gate_receipt.main()
+            except SystemExit as exc:
+                code = exc.code
+        output = stderr.getvalue()
+        print(f'CLI exit={code}\n{output}', end='')
+        if code != 3 or 'exhausted after 2' not in output:
+            sys.exit(2)
+        if 'branch=feat/replacement' in output:
+            sys.exit(1)
+        sys.exit(0 if output.count('branch=feat/original') == 2 or 'record changed' in output else 2)
+    PROBE
+    ```
+
+- [Pass] Round 1 ledger blocker closed. `releases.sql:1122,4850–4852,6841–6843` and `PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md:23–27` agree. Read-only `python3 -` using `sqlite3.connect('file:releases.db?mode=ro&immutable=1', uri=True)`, `PRAGMA quick_check` and a comparison against the four issue-1821 `roadmap_items`/`work_events` inserts loaded in memory exited 0 with `ok`, `('In progress', '🚧', 'in-progress', 50, 'PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md')`, and `['parked', 'rated', 'in_flight']` with `accepted_start: True`.
+- [Pass] The Round 1 before-refusal booking and promisor cases moved from probe exit 1 to 0. The former lists `feat/original` and `feat/rebook` with CLI exit 3, and the latter reports `tip=unavailable` with no traced fetch and the object still missing. The three post-refusal archive probes also pass for their seeded records (`TESTS-RESULTS/2026-12-05+GH-1821/concurrent-archive-probes.log:71–109`, `probe-promisor.sh.txt:30–36`; local-only helper at `utils/py/gate_receipt.py:210–231`, shared Git helper at `utils/py/rtl.py:24–26`).
+- [Pass] The ordinary-path acceptance holds on the retained evidence for code revision 6f09755d2: two active and mixed rows exit 3, legacy rows render, hashes match, accepted push plus finish gives round 1, and a rejected push stays consumed. Forcing completion on the rejection path trips the assertion. The base lacks `attempt-status` and per-row output (`TESTS-RESULTS/2026-12-05+GH-1821/manual-check-post-fix.log:4–50,117–137`, `manual-check-pre-fix.log:4–44`, `provenance.jsonl:1–5`).
+- [Pass] The skill edits preserve owner-only completion, keep checkpoints open until final publication, and preserve the operator's override authority (`skills/1-hourly/start-task/SKILL.md:288–308`, `skills/2-daily/workhorse/SKILL.md:335–345`, `skills/1-hourly/anti-stall/SKILL.md:96–106`). The packet lists only the scoped delivery and evidence files, with no new runner or suite (`.relay-artifacts/gh1821-final-packet.md:26–48,289–315`). The cap default, reserve decisions, finish, and Jog key stay on existing paths (`utils/py/gate_receipt.py:191–207`, `utils/py/rtl.py:70–119,154–196`; retained regression runs at `TESTS-RESULTS/2026-12-05+GH-1821/regression-suites.log:1–8`).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
