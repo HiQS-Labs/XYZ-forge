@@ -137,13 +137,14 @@
     <ul>
       <li><strong>No bandages.</strong> Never disable tests, silence lint or type errors, weaken
       contracts, or patch a call site when the invariant is broken. Structural fixes hand off to
-      <code>/workhorse</code>.</li>
+      <code>/workhorse</code> once the owner check below allows it.</li>
       <li><strong>Recurrence tripwire.</strong> The second time the same <em>class</em> of blocker
       appears, a narrow fix is no longer the smallest move — escalate to <code>/workhorse</code>, or
       take the bridge once and label it a bridge.</li>
       <li><strong>Return through the owner.</strong> For <code>merge-cleanup</code>, <code>jog</code>,
-      Kickstart or a marathon, a micro-fix is only the first beat, and the owner's check comes before it
-      when it writes or dispatches: a terminal handback ends read-only; live, paused or unknown writers
+      Kickstart or a marathon, a micro-fix is only the first beat, and the owner's check comes before it,
+      and before any handoff to <code>/workhorse</code>, when it writes or dispatches: a terminal
+      handback ends read-only, with no repair handoff; live, paused or unknown writers
       hold; once prior writers are proven stopped, a saved result is adopted before any rebuild;
       re-entry uses the owner's supported verb for the item's actual state, on the same record and
       budgets. The interrupt ends when the owner's loop is moving again, or its hold, terminal state
