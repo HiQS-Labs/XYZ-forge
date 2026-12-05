@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -299,5 +299,69 @@ Plan citations: `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md` (revised)
 - [Pass] notes → **Implemented.** `ref_proof`/`query_failures` stay binding through the fresh-record requirements; A3 now starts from a complete local receipt; every check first shows the control reaching the match; expected link `Refs #1840`.
 
 Round-2 questions: (1) Is there a concrete cell state that renders identically under the revised contract while holding different content? (2) Is the declared-list-at-PR-head rule a sufficient publication boundary? (3) Is anything now heavier than the issue needs?
+
+### Reviewer · Round 2 (codex)
+swept file: yes
+
+**What this proposes**
+
+The cleanup driver writes a receipt from a declared file list and a recorded base, then compares it against the live PR before retiring the cell. It refuses staged changes and unsupported clone shapes. The existing Trash move applies only when local changes are recoverable and the fresh scanner permits retirement.
+
+**How the existing system works, per this document**
+
+The published-PR driver admits exact checkout paths, checks the canonical origin and safe roots, then asks the scanner for a fresh disposition. The scanner checks locks, claims and idle status before the dirty disposition, so the exception must reapply later safety predicates hidden by that early return.
+
+**What it's not**
+
+The plan limits the workflow to future smoke cells. Inference: ordinary helper retirement still uses the current driver path with no receipt arguments.
+
+**Source-backed assessment**
+
+Plan = `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md`. Driver and scanner paths are under `skills/2-daily/merge-cleanup/scripts/`. Skill = `skills/1-hourly/start-task/SKILL.md`.
+
+- [Blocker] Published ancestry omits local ref identity and recovery-only commits. **Observed input:** After capturing a matching dirty cell, add an unpublished lightweight tag with `git tag keep-smoke-base <base>`. Plan lines 63 and 68 accept it and exclude its name and tip from the receipt. The scanner lists it as unlanded when origin lacks the exact tag (`scan_clones.py:728–749`), yet Plan lines 81–83 upgrade the dirty or unpushed verdict. Separately, make a new commit and return the branch, index and files to their captured state. The abandoned commit remains reachable only through a reflog or pseudoref, outside `rev-list --all`. `WORKTREE-SAFETY.md:49–56` identifies a reflog-only recovery object as potentially unique. **Affected scope:** Evidence-listed cells with unpublished ref identities or unique commits outside current ref tips. **Falsifier:** Adding the base-pointing tag or leaving a reflog-only local commit after capture preserves the previously matching cell. Retain the scanner's exact tag rule and account for or refuse unsupported local recovery state.
+
+- [Blocker] The lookup changes the very ref inventory the writer captured. **Observed input:** In the fixture at Plan line 95, clone the task branch `task` at base `B` with the normal `+refs/heads/*:refs/remotes/origin/*` mapping. Publish the receipt in child commit `H`, modifying `TESTS-RESULTS/…` outside the two declared fixture paths. Plan line 78 calls `published_pr_head` on the cell. The fetch at `scan_clones.py:667–670` updates `refs/remotes/origin/task` to `H` and sets `FETCH_HEAD`. Plan line 68 now treats `H` as local work and refuses its paths, or changes the receipt if those paths are allowed. The fresh inspection repeats the PR lookup and fetches integration too (`merge_cleanup.py:2074–2079`, `scan_clones.py:692–702,1174–1183`). **Affected scope:** Ordinary smoke clones whose PR branch advances after capture to publish the receipt, and other captured refs that verification fetches modify. **Falsifier:** A1/A2 match after publishing the receipt with the normal refmap configured, while A7 still detects the inherited unpublished tip. Keep all verification fetches from changing captured state, and pin the same proven PR head through teardown. Preserve the existing no-evidence behavior. [Git fetch ref mapping](https://git-scm.com/docs/git-fetch#_configured_remote_tracking_branches)
+
+- [Blocker] The path list still admits ignored payloads and can miss paths in a local root commit. **Observed input:** Declare `temp/local.txt` and place a dummy secret there. Plan lines 65 and 67 refuse ignored files only outside the list, then read the declared file into `files/` (line 56), contrary to the Definition of Done and Skill line 442. Also, a local orphan root commit containing undeclared `smoke.env` has no parent diff in the `diff-tree` invocation at Plan line 68, which omits `--root`; `log -p` at line 55 can still emit the root's contents. A5 covers undeclared working-tree files only. **Affected scope:** Declared ignored paths and local history with an unrelated root. **Falsifier:** The writer refuses both cases before including either dummy payload, while a declared, non-ignored smoke output still renders. Refuse ignored files regardless of declaration, check all historical paths before formatting the patch or refuse disconnected history, and make public-payload review a prepublication condition. The PR-head list controls the later comparison. [Git diff-tree root handling](https://git-scm.com/docs/git-diff-tree#Documentation/git-diff-tree.txt---root)
+
+- [Blocker] The proposed patch cannot recover every accepted local commit byte-for-byte. **Observed input:** A local OpenPGP-signed commit changing only a declared file passes Plan lines 63 and 68. `log --format=fuller -p` at Plan line 55 omits the stored `gpgsig` header. The SHA in `evidence.txt` identifies the object without furnishing its missing bytes. **Affected scope:** Local-only commits with raw object data omitted or reformatted by the chosen patch format. **Falsifier:** Reconstruct the exact signed fixture commit from the published base, receipt and recorded redaction inputs and check its OID, or show that the writer refuses the unsupported commit. Use a recoverable representation for supported commits or narrow the admitted shape and witness reconstruction. [Git log formats](https://git-scm.com/docs/git-log#_pretty_formats)
+
+- [Should] The final idle check precedes an additional full render, and A10 references obsolete writer arguments. [Unverified — needs clone run] **Observed input:** Plan line 106 points to a round-1 probe whose writer invocation omits the required base and path (line 71). Plan lines 81–83 run `inspect_checkout` → `inspect_open_handles` (`scan_clones.py:1244–1259`) → full re-render → `teardown_checkout` (`merge_cleanup.py:2104–2122,2153–2172`), which does not recheck handles. A holder entering during the second render can leave all receipt bytes unchanged. **Affected scope:** Matching cells that gain a holder during the post-inspection render. **Falsifier:** The idle control reaches dry-run approval, then the same fixture with a real holder entering on the second render stays with the process finding. Put the last local session check after the expensive render and update A10.
+  
+  **Clone probe:** From the implemented candidate's disposable full clone, with this relay present, run the following offline dry run. Exit 10 with `REPRODUCED` confirms the gap. Exit 0 with `FALSIFIED` closes it. An assertion before the late case means setup failed.
+
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ALLOW_PROTOCOL=file python3 - <<'PYPROBE'
+  from pathlib import Path
+
+  relay = Path("relay-system/2026-12-05/gh1840-plan-qa-v2.md").read_text()
+  script = relay.split("GIT_ALLOW_PROTOCOL=file python3 - <<'PY'\n", 1)[1]
+  script = script.split("\n  PY\n", 1)[0]
+  script = "\n".join(line[2:] if line.startswith("  ") else line for line in script.splitlines())
+  changes = (
+      ('"--evidence-out", str(primary / rel)', '"--evidence-base", git(cell, "rev-parse", "HEAD"),\n'
+       '                      "--evidence-path", "smoke.txt", "--evidence-out", str(primary / rel)'),
+      ('git(cell, "fetch", "-q", "--no-tags", "origin", "development")',
+       'git(cell, "fetch", "-q", "--no-tags", "--refmap=", "origin", "development")'),
+      ('holders = []', 'holders = []\n        renders = []'),
+      ('if not holders:', 'renders.append(True)\n            if len(renders) == 2:'),
+  )
+  for old, new in changes:
+      assert script.count(old) == 1, old
+      script = script.replace(old, new, 1)
+  exec(compile(script, "<gh1840-second-render-probe>", "exec"))
+  PYPROBE
+  ```
+
+- [Pass] Plan lines 63–69 and A6/A8 address the earlier merge, staged-state, raw tracked-byte and redacted-path examples through refusal, raw reads and keeping identity fields outside substitution. The redaction argument assumes the same private mapping at capture and verification (Plan lines 90–91).
+- [Pass] Plan lines 77–83 and A9 close the clean evidence bypass. The allowed dispositions keep the scanner's lock, claim and idle checks binding (`scan_clones.py:1227–1259`). The fresh record explicitly checks the post-dirty query, stash, dependency and boundary fields (`:1262–1297`). The scanner's incomplete provenance signal is separate (`:1174–1183,766–795`); superseding it still requires a positive account of those refs.
+- [Pass] Plan lines 89–91 and A11 resolve driver selection structurally. A1 varies the evidence option for the same cell and PR, and A3 uses an incomplete receipt at the same published head (lines 95–107). Runtime outcomes remain [Unverified — needs clone run]. The default fetch currently defeats the positive control as specified.
+- [Pass] The plan reuses exact-path admission, the scanner and the Trash path (`merge_cleanup.py:3030–3092,2104–2122,2153–2172`), so the old scratch-route finding is inapplicable. Plan lines 114–124 and Skill lines 414–426 correctly leave general manifest-listed helpers open under `Refs #1840`. The extra hosted lookup and repeated full rendering are the cost to trim once the fetch and final-session order are corrected. [Issue #1840](https://github.com/HiQS-Labs/XYZ-forge/issues/1840)
+
+Swept the whole seeded plan and read the previous relay findings and live issue. The maintained Forge graph generation `2026-12-05T23:29:20Z` located the driver and scanner symbols. The call-trace tool required unavailable approval and the seeded plan and relay were absent from the index, so the seeded files supplied the call paths and citations. No phase gate is specified. No fixture or suite ran here.
+
+VERDICT: FAIL
+Basis: The default lookup invalidates the receipt it needs to verify. A matching receipt can also omit local Git state and admit ignored or undeclared payloads. Handing off to Producer (claude-a) to revise the plan and disposition these findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
