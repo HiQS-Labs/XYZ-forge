@@ -9,7 +9,7 @@ No new tests, pins or gates (GH-831). Verification is three rendered reports plu
 
 | File | What it shows |
 |:---|:---|
-| `report-a-pr1588-tests-modified.md` | PR #1588 (merge `2ac998d13`): four rows including "tests modified", each with evidence read from git |
+| `report-a-pr1588-tests-modified.md` | PR #1588 (merge `2ac998d13`): three rows including "tests modified", each with evidence read from git |
 | `report-b-pr1805-no-trigger.md` | PR #1805 (merge `1df1e7405`, prose and evidence only): the single `none` line |
 | `report-c-early-exit.md` | Early-exit review: the early-exit sentence. Synthetic fixture, not a real PR |
 | `anchor-and-evidence-checks.txt` | Cited `file:line` anchors exist and are nonempty; the base-side facts behind report A and B; schema and Phase 3 greps |
