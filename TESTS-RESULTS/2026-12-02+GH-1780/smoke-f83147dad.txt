@@ -1,0 +1,12 @@
+# smoke: real merge_cleanup.py CLI at f83147dad against a throwaway primary the probe creates and removes (cmd: python3 smoke_gh1780.py <clone>/skills/2-daily/merge-cleanup/scripts)
+MAIN PATH 1: bare --record-sweep
+ rc 2 ['merge-cleanup: ERROR — REFUSING to record: --record-sweep needs --batch <id> naming the batch this verdict covers (GH-1780). QA-pending batches for development:', '  batch-20261102T000000Z-9  (no issue)  landed #9', '  batch-20261101T000000Z-8  (no issue)  landed #8']
+MAIN PATH 2: --batch names the operator's (older) batch
+ rc 0 ['merge-cleanup: verdict clean recorded for #8']
+ADJACENT 1: re-record the same batch (now covered)
+ rc 2 ["merge-cleanup: ERROR — REFUSING to record: merge batch '20261101T000000Z-8' is not QA pending (nothing landed in it lacks a recorded verdict) (GH-1780). QA-pending batches:", '  batch-20261102T000000Z-9  (no issue)  landed #9']
+ADJACENT 2: unknown id
+ rc 2 ["merge-cleanup: ERROR — REFUSING to record: no merge batch 'batch-20990101T000000Z-1' for <scratch>/primary on 'development' (GH-1780). QA-pending batches:", '  batch-20261102T000000Z-9  (no issue)  landed #9']
+ADJACENT 3: id without the batch- prefix names the newest batch
+ rc 0 ['merge-cleanup: verdict clean recorded for #9']
+SMOKE OK

@@ -1,0 +1,208 @@
+# red control: new/changed cases vs the UNFIXED scripts (base 34d478c84); test file from ff42d5ead
+# cmd: python3 test/gh436-merge-cleanup.py -k record_sweep -k batch_is_refused -k qa_pending_line
+usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+Fmerge-cleanup: Merge policy: preserve_commit_history=False; strategy=squash; source=legacy default (no .merge-cleanup.json)
+.Fusage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+Eusage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
+                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]
+                        [--strategy {squash,merge,rebase}]
+                        [--show-merge-policy] [--scan-only] [--prs-only]
+                        [--teardown-only]
+                        [--retire-published-pr RETIRE_PUBLISHED_PR]
+                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]
+                        [--integration-branch INTEGRATION_BRANCH] [--marker]
+                        [--allow-unready-primary] [--execute] [--resume]
+                        [--batch ID] [--backup-first]
+                        [--backup-root BACKUP_ROOT] [--record-sweep FILE]
+                        [--no-auto-sweep] [--landing-plan {direct,group}]
+                        [--landing-reason LANDING_REASON] [--standalone]
+merge_cleanup.py: error: --batch names the batch --resume adopts; pass it with --resume, and not with --record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only
+EF
+======================================================================
+ERROR: test_record_sweep_records_on_exactly_the_named_batch (__main__.TestMergeCleanupOrchestration.test_record_sweep_records_on_exactly_the_named_batch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/test/gh436-merge-cleanup.py", line 965, in test_record_sweep_records_on_exactly_the_named_batch
+    rc, upd, _ = self._record_sweep("--batch", "batch-20261012T000000Z-42")  # not the newest, #41 is
+                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/test/gh436-merge-cleanup.py", line 947, in _record_sweep
+    rc = merge_cleanup.main()
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py", line 3158, in main
+    parser.error("--batch names the batch --resume adopts; pass it with --resume, and not with "
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 "--record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2785, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2772, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_record_sweep_refuses_a_missing_or_not_qa_pending_batch (__main__.TestMergeCleanupOrchestration.test_record_sweep_refuses_a_missing_or_not_qa_pending_batch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/test/gh436-merge-cleanup.py", line 983, in test_record_sweep_refuses_a_missing_or_not_qa_pending_batch
+    rc, upd, err = self._record_sweep("--batch", batch)
+                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/test/gh436-merge-cleanup.py", line 947, in _record_sweep
+    rc = merge_cleanup.main()
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py", line 3158, in main
+    parser.error("--batch names the batch --resume adopts; pass it with --resume, and not with "
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 "--record-sweep, --reconcile-pr, --landing-plan group, --scan-only, --prs-only or --teardown-only")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2785, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2772, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+FAIL: test_batch_is_refused_where_it_would_be_ignored (__main__.TestMergeCleanupOrchestration.test_batch_is_refused_where_it_would_be_ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/test/gh436-merge-cleanup.py", line 918, in test_batch_is_refused_where_it_would_be_ignored
+    self.assertRaises(SystemExit) as cm:
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+======================================================================
+FAIL: test_qa_pending_line_names_the_batch_and_its_integration_branch (__main__.TestMergeCleanupOrchestration.test_qa_pending_line_names_the_batch_and_its_integration_branch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/test/gh436-merge-cleanup.py", line 976, in test_qa_pending_line_names_the_batch_and_its_integration_branch
+    self.assertIn(f"--primary <path>{flag} --record-sweep <file> --batch batch-20261017T000000Z-41`",
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                  merge_cleanup.batch_record.script_block(rec))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '--primary <path> --record-sweep <file> --batch batch-20261017T000000Z-41`' not found in '<!-- merge-batch:script:start -->\n## Merge sequence\n_Planned order from Phase 4. This block is maintained by merge-cleanup; edits inside it are replaced._\n\n| # | PR | depends on | file overlap with | status | merge commit | reconcile |\n|---|----|------------|-------------------|--------|--------------|-----------|\n| 1 | #41 old | — | — | merged | cccccccccc | — |\n\n## Sweep inputs\n- No landings yet.\n\n## Sweep verdict\n- **QA pending** — record one with `merge_cleanup.py --primary <path> --record-sweep <file>`.\n<!-- merge-batch:script:end -->\n'
+
+======================================================================
+FAIL: test_record_sweep_without_batch_records_nothing_and_lists_candidates (__main__.TestMergeCleanupOrchestration.test_record_sweep_without_batch_records_nothing_and_lists_candidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1780-record-sweep-batch-2026-12-02-gate/test/gh436-merge-cleanup.py", line 955, in test_record_sweep_without_batch_records_nothing_and_lists_candidates
+    self.assertEqual(rc, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.424s
+
+FAILED (failures=3, errors=2)
+exit 1
