@@ -12,7 +12,7 @@ gh_issue: 1848
 
 | What was just completed | What's next |
 |---|---|
-| Created, reviewed and locally installed advance under explicit exception | Await scoped third-attempt approval, then push and open PR |
+| Baseline source published in #1850; preserved in replacement #1854 | Verify self-contained #1854; close #1850 as superseded |
 
 ## Scope and decision
 
@@ -43,3 +43,12 @@ Format validator passed. Independent Codex scenario review approved the instruct
 
 Local Small gate passed on `0630ef295`; clone identity remained unchanged.
 Evidence is in `TESTS-RESULTS/2026-12-05+GH-1848/small-gate.log`.
+
+## Replacement handoff
+
+The operator authorized PR #1854 to supersede #1850. Its branch retains the
+original source commits and merges current development, so it delivers the baseline
+skill plus the GH-1852 completion/check-in refinements in one PR to development.
+Close #1850 only after combined-diff verification; preserve feat/gh1848-advance
+until the replacement lands. This changes delivery routing, not historical test
+or deployment receipts. No merge or further deployment is authorized here.
