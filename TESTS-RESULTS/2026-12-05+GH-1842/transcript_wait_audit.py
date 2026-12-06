@@ -15,7 +15,7 @@ Anything the rules cannot place goes to `unclassified`, never to a bucket by def
 Counts come from text matches on recorded command input: treat them as approximate.
 
 Usage:
-  python3 utils/py/transcript_wait_audit.py [--since 2026-12-02] [--db PATH] [--json]
+  python3 TESTS-RESULTS/2026-12-05+GH-1842/transcript_wait_audit.py [--since 2026-12-02] [--db PATH] [--json]
 """
 import argparse
 import collections
