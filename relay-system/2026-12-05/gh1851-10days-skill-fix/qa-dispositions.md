@@ -1,4 +1,6 @@
-# Dispositions: the two review rounds on the 10days skill fix
+# Dispositions: three review rounds on the 10days skill fix
+
+**State: not approved after three rounds, and not published.** Each round asked for changes. The findings of the last round are applied and have no independent review.
 
 Issue #1851. One file changed, `skills/3-weekly/10days/SKILL.md`. The author session runs GLM; both reviewers were Codex on `gpt-6.2-astra`, a different model family. The branch was rebuilt on `development` after round 2, so the commit names in the two receipts are local and are not in this history. The text they reviewed is the starting point of the diff in `5a4062b6b`.
 
@@ -26,6 +28,17 @@ Round 1's findings 1, 3, 4, 5, 6 and 7 were confirmed resolved.
 | A reviewer transcript in a local commit held a per-user temporary path and a session ID. | note | Addressed by rebuilding the branch. No transcript is in this history. The receipts hold each reviewer's final message only. |
 
 Round 2 ran at medium effort, not the light effort the operator asked for. The author dropped the explicit effort flag after round 1. Round 3 states it.
+
+## Round 3, low effort: request changes
+
+Findings 1 to 7 of the earlier rounds were confirmed resolved.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| Step 6 now names the capture and the tree, but Step 5's planner still plans the clone it lives in. With a separate harness clone it would rank that clone's ledger and write the plan there before Step 6 runs. | should fix | Addressed. Step 5 passes `QUEUE_PLAN_ROOT="$MARATHON_CLONE"`, which the planner honours. The planner's own dry-run cannot be bound that way; the skill says to run the swept clone's own copy of the planner, and the harness limitation is parked. |
+| The old sentence still said the issue text reaches no downstream reader and nobody can compare it. | note | Addressed. The builder and the reviewer take the block from the doc; preflight alone compares it with the issue. |
+| A commit mismatch was called "an older tree", which is wrong when the local branch is ahead. | note | Addressed. It now says the dry-run did not read the remote's tree. |
+| The locator's order omitted `XYZ_REPO_ROOT`. | note | Addressed. |
 
 ## What the reviews did not change
 
