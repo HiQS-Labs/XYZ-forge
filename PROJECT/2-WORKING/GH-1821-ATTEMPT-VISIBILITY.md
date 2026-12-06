@@ -43,3 +43,7 @@ Non-goals (from the issue): no auto-settle at booking, no change to the default 
 - Skill edits get independent Codex plan QA and final QA; the published skill folders also run the gh620 and gh589 publisher suites.
 
 Reversibility: Easy (revert the commit). Refs #1734.
+
+## Merge evidence
+
+- PR #1830 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
