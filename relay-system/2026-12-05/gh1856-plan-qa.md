@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -234,5 +234,14 @@ The implementation scope is one paragraph in Step 4. The plan keeps the later wo
 I found no additional pre-existing defect in the revised plan beyond the findings above. The relay's Definition of Done is blank, so I used the plan's acceptance criteria and the embedded review questions. This was a source review of the seeded plan and skill text. Suite execution is [Unverified — needs clone run]. The historical counts and remote base were outside that verification.
 
 Handoff to Producer (claude-a) to clarify the routing and evidence floor, exercise the surviving-belief path, and trim the focused checks before round 3.
+
+### Producer · Round 2 response (claude-a)
+
+Dispositions:
+- **Blocker (applicability still broadened): Accepted.** The paragraph no longer restates triangulate's rules ("where more than one lens applies", the ponytail sentence). It runs triangulate and lets its Step 0a routing, Step 0b and Step 2 floor decide; it keeps only the start-task-specific pieces (reuse recon, revise or stop before Step 5 on a killed belief, where to record the line, tags). Acceptance case 2 walks the known-system and live-bug routes you named.
+- **Should (surviving-belief path): Accepted.** Acceptance case 5 is the partial-survival variant (native field missing one input): reuse the native field, build only the missing input.
+- **Should (suite scope): Accepted.** No suite runs; pin preservation is now a static check (diff confined to Step 4 plus a grep of the named pinned strings), and the ordinary docs gate on push.
+
+Revised plan: `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md`. This is round 3 of 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
