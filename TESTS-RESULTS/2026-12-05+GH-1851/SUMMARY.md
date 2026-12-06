@@ -176,7 +176,9 @@ Open PR #1824 also edits the merge-cleanup `SKILL.md`, which #1776 and #1803 tou
 - Ledger: `releases_app.py check` is clean. The 11 warnings were all present at baseline.
 - Document checks: `frontmatter`, `status-table`, `hardcoded-paths` and `roadmap-coverage` each report
   `errors=0`. The full document gate, `pdda.sh run`, reports no errors.
-- Clone identity: the same before and after (`identity-before.txt`, `identity-after.txt`).
+- Clone identity: the same before and after (`identity-before.txt`, `identity-after.txt`), and re-read at the
+  final head with the same recipe (`identity-at-head.txt`): the same setting as in the operator's
+  checkout, and one author and committer identity on all six commits.
 - Red controls: sixteen, in `red-controls.txt`. RC6 to RC10 cover the first revision, RC11 to RC13 the
   second, RC14 and RC15 the third. RC14 runs twenty-seven probe and gate cases: each fails on the
   base and passes on a patched throwaway copy, and the counterexamples the reviewers described are each

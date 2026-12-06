@@ -1,0 +1,9 @@
+HEAD ee4ce281acd97cc6d1ec53d3bb8832da9f51654d, the commit before the one that adds this file
+core.bare false
+remote https://github.com/HiQS-Labs/XYZ-forge.git
+user.name and user.email: set here; equal in the operator's checkout and the harness clone: yes
+setting read from: file gitconfig; local user.* keys in this clone: 0
+commits after origin/development: 6; distinct author and committer identities among them: 1
+email_hash 8d4445b13cbe
+email_hash recipe: SHA-1 of the effective user.email as git config prints it (with its trailing newline), first 12 hex characters.
+  identity-before.txt and identity-after.txt carry the same value, so the setting is the same at the start of the run, after the third commit and here.
