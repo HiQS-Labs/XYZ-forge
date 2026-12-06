@@ -1,6 +1,6 @@
-# Dispositions: three review rounds on the 10days skill fix
+# Dispositions: three review rounds and a one-shot consult on the 10days skill fix
 
-**State: not approved after three rounds, and not published.** Each round asked for changes. The findings of the last round are applied and have no independent review.
+**State: published as a draft, PR #1866. Not approved, and not merged.** Three review rounds each asked for changes, and their findings are applied. A one-shot consult on the changes then split: one advisor asked for changes and one approved after partial checking. Its findings are applied in `24bee6610`, and they have no independent review. Acceptance waits on the operator.
 
 **How to read the commit names.** The branch was rebased onto `development` before publication, so the commit names inside the three receipts and below are from before the rebase. They map one to one, in order, and the content of each is unchanged:
 
@@ -14,6 +14,8 @@
 | `fc38be6d9` | `5970509df` |
 
 The names `e67f76778`, `c5bc79cd0`, `d6d24f68b`, `996a176e5` and `64b432a89` were on a local branch that no longer exists.
+
+Two commits came after the rebase and have no earlier name: `df2aad498`, the evidence retaken on the rebased branch, and `24bee6610`, the one-shot consult applied. The evidence taken after it is in `bc900996e` and names `24bee6610`.
 
 Issue #1851. One file changed, `skills/3-weekly/10days/SKILL.md`. The author session runs GLM; both reviewers were Codex on `gpt-6.2-astra`, a different model family. The branch was rebuilt on `development` after round 2, so the commit names in the two receipts are local and are not in this history. The text they reviewed is the starting point of the diff in `5a4062b6b`.
 
@@ -53,6 +55,22 @@ Findings 1 to 7 of the earlier rounds were confirmed resolved.
 | A commit mismatch was called "an older tree", which is wrong when the local branch is ahead. | note | Addressed. It now says the dry-run did not read the remote's tree. |
 | The locator's order omitted `XYZ_REPO_ROOT`. | note | Addressed. |
 
+## One-shot consult, 2026-12-06: split
+
+The operator asked for one consult on the changes only, with Codex on `gpt-6.2-sol` and Claude on `claude-sonnet-5-5`, both at low effort. It reviewed `df2aad498`. Codex asked for changes. Claude approved and states that it checked three places. Each of Codex's five findings was read in the source, and each reproduces. The synthesis, the blind verdict and both answers are in `relay-system/2026-12-06/gh1851-10days-skill-fix/`.
+
+| Finding | Reviewer | Severity | Disposition |
+|---|---|---|---|
+| Step 5's planner can rank the swept clone's ledger while its dry-run reads the harness clone. | Codex | should fix | Addressed in `24bee6610`, in part. The clause that said a foreign planner would rank its own ledger was wrong under the override, and is removed. The text now says to drop `--deep` when the swept clone has no planner of its own. Binding the delegated call itself is a harness change. It stays parked. |
+| Step 5 treats its dry-run as final, yet the runner cannot check which commit it read. A local branch ahead of the remote is not covered. | Codex | should fix | Addressed. A held item is rechecked with the explicit dry-run before it is dropped. A branch whose commit still differs after levelling is left alone, and the item is held. |
+| Prepare-only mode still directs `roadmap pickup` and the rating write. The inbox capture has no named status. | Codex | should fix | Status named, from `PROJECT/PDDA.md`. The pickup policy is not changed: the skill's `remediate` mode lists a parent-owned pickup, and the #1851 run wrote 18 ledger rows. Deferring it is the operator's choice, and the question is put to them. |
+| With `env` first, preflight checks only `env`, not the script behind it. | Codex, and Claude as a note | should fix | Addressed. One sentence says so and tells the runner to confirm the script exists in the swept tree. Both advisors found this on their own. |
+| `grep_present` on a missing file reads blocked. `grep_absent` matches a regular expression. Without an `## Acceptance` section, every checkbox in the doc is inlined. | Codex | note | Addressed. |
+| `roadmap list` may belong to another subparser. | Claude | note | Not taken. Claude states it did not confirm this. The command runs and returns its rows. |
+| Edit 5 is long. | Claude | note | Not taken. |
+
+The author's own read found two imprecisions before the answers arrived: the Step 5 clause, which Codex also raised, and the dry-run paragraph's "this clone", which names no tree and which Codex did not raise. Following the code found a third: the live run of Step 6 reads the same local branch as a dry-run, and the paragraph spoke only of dry-runs. All three are corrected in the same commit.
+
 ## What the reviews did not change
 
-Auto-fire, gates, approvals, landing authority, and what a lane may write are as they were. Both reviewers checked.
+Auto-fire, gates, approvals, landing authority, and what a lane may write are as they were. The two reviewers of the rounds checked, and so did Codex in the one-shot consult.
