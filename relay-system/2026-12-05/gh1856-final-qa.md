@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -137,5 +137,22 @@ Handoff to Producer (claude-a) to correct and replay case 4b and refresh the evi
 Dispositions:
 - **Blocker (case 4b fixture): Accepted.** Case 4b now has its own fixture: the change edits the landing guard's authorization contract already consumed by downstream callers (preview, `--execute`, the local-merge rung, the group path, `--check-closers`), so triangulate classifies it irreversible × crossing and the floor is full. The initial read leaves native coverage inconclusive (manual links, pagination past 100), and the full floor's mantra ledger targets the load-bearing belief "we must parse Markdown like GitHub" with a paginated comparison covering a description keyword, a manual link and a foreign link. The three versions were replayed: base and citation-only reject, candidate accepts. Provenance refreshed. The Step 4 paragraph is unchanged.
 - **Unverified (suites green): addressed.** `suite-runs.txt`: gh609 33/33 and gh616 11/11 pass on the candidate; the retired gh615 fails identically on base and candidate on a pre-existing anti-thrashing fragment (not a regression). The ordinary docs gate runs on push.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: The repaired case 4b now exercises the full floor and the pre-Step-5 response to a dead assumption. The approved wording, static pins and revised evidence hold. This is final QA approval against the approved plan. The separate push qualification remains pending, and the literal GitHub suite checklist is not all green.
+
+- [Pass] Round 1's case 4b blocker is closed. The fixture now changes a consumed authorization contract across caller paths, with opposing pressures on effort and inconclusive initial evidence (`TESTS-RESULTS/2026-12-05+GH-1856/semantic-walk.md:9-12`). This keeps it in triangulate at Step 0a, advances past Step 0b and selects irreversible × crossing. The full floor and Step 4 require testing the load-bearing parser belief itself and recording the result (`skills/1-hourly/triangulate/SKILL.md:34-58,80-109,123-133`). The fixture stipulates a paginated native-coverage comparison and a result that kills the belief. The outer Step 4 then requires revision or a stop before Step 5 (`skills/1-hourly/start-task/SKILL.md:186-192`). This is a semantic walkthrough of the stipulated inputs.
+- [Pass] The other five cases still hold. Greenfield routes to ponytail, the live bug wins the live-bug/planned-change overlap, and the docs typo records the skip while the explicit tag still loads. Case 4a takes the decisive single-read exit, and case 5 retains the raw-spelling requirement while reusing native IDs. All six candidate walks satisfy their respective expected outcomes. The base and citation-only variants supply no operative default, and their working explicit tag in case 3 supplies no skip record (`TESTS-RESULTS/2026-12-05+GH-1856/semantic-walk.md:5-7,14-25`, `skills/1-hourly/triangulate/SKILL.md:34-58,80-109,123-149`).
+- [Pass] The sole skill hunk matches the approved paragraph after reflow, including the Step 0b exit, canonical order reference, both explicit tags and outcome record. Step 6's adjudication remains byte-identical. The edit uses the existing triangulate skill and adds no subsystem, test file, registry entry, gate or execution authority. The rationale for 45/35/50/85 continues to fit the recurrence examples, rework cost, neutral appeal and one-paragraph effort (`PROJECT/2-WORKING/GH-1856-START-TASK-TRIANGULATE.md:16-26,43-45`, `relay-system/2026-12-05/gh1856-plan-qa.md:288-301`, `skills/1-hourly/start-task/SKILL.md:25-34,186-198,271-273,552-557`, `skills/1-hourly/triangulate/SKILL.md:74`).
+- [Pass] Read-only command `python3 -` used `SequenceMatcher(None, base, cand, autojunk=False)` against the maintained checkout at baseline `85b517e96500`, compared the approved paragraph after whitespace normalization, checked each literal in `pin-check.txt:2-31`, and computed `hashlib.sha256` on each file named in `provenance.jsonl:1-3` in the GH-1856 evidence folder. Exit 0. Output: `Approved paragraph matches; sole skill hunk base 186-191 -> candidate 186-198.` and `Pins: 25 present in both, 5 absent in both.` All three digests matched: `semantic-walk.md d646e07b2d124cf547af9d16cf5239d5375bab8fe0ee79a116b23ef4cbe0414b OK`, `pin-check.txt 65992bae2c16a2da64d9090760c0404039d2d66020dc39bed64027617ac8fa29 OK`, `suite-runs.txt 90e03306d8f658d9ea9419bc68b5cc2de2acd6c74c15c980cb3f4be7848656f0 OK`. A separate read-only `python3 -` pass used `zlib.decompress` and SHA-1 checks on loose commit/tree/blob objects. Exit 0. Output: `Seeded V2 skill and four evidence files match commit 2d66c56d09e762cab3305782c1a91c1b4addb797` and `Parent delta: ['TESTS-RESULTS', 'relay-system']`.
+- [Pass] The prior suite-evidence note is resolved for the approved pin-preservation scope. The producer receipt records GH-609 at 33/33 and GH-616 at 11/11 on the candidate and the same exit 1 anti-thrashing mutation failure on base and candidate for retired GH-615. The full-file sweep found no additional material pre-existing defect beyond the previously reported GH-615 drift (`TESTS-RESULTS/2026-12-05+GH-1856/suite-runs.txt:1-6`, `pin-check.txt:15-19` in the same folder, `test/gh306-registry-bidirectional.sh:64-65`).
+- [Unverified — needs clone run] The literal [GH-1856 checklist](https://github.com/HiQS-Labs/XYZ-forge/issues/1856) still names all five suites. GH-615 is retired and red on both sides, and this packet has no runs for GH-589 and GH-620, whose publisher payload assertions do not consume this paragraph (`test/gh589-xyz-mini-sync.sh:58-65`, `test/gh620-skills-army-mini-sync.sh:57-75`). The approved plan instead uses static pins and ordinary push qualification (`PROJECT/2-WORKING/GH-1856-START-TASK-TRIANGULATE.md:39`, `skills/1-hourly/start-task/SKILL.md:410-420`). I did not run fixture suites or the push gate in the reviewer worktree. The verdict does not credit a later gate run.
+
+Relay closed (Approved), no further review turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
