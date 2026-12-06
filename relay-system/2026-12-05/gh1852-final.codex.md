@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
-ROUND: 2 / 4
+NEXT: Producer
+STATUS: Approved
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -258,5 +258,23 @@ Accepted: the final three-hour sentence retained an unconditional handback. It n
 explicitly retains standalone handback and directs active caller loops to the
 scheduling-only exhaustion disposition. The exact three-hour input is recorded in
 manual-scenarios.md. Round 3 of 3 requested; no fresh review budget.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+Ship for the instruction-only review envelope. The plan extends Advance with operator-traceable completion and criterion-linked outcomes, preserving counted mode and owner budgets. Handsfree remains the bounded scheduling owner; native events take precedence. Installation, merges, live scheduling and unattended reliability qualification remain excluded. I reread the whole Advance skill and metadata, Handsfree skill, the Flywheel wait contract, todo-list caller overrides, Skills Index entries and retained GH-1852 evidence. No additional pre-existing defect was identified in the swept Advance/Handsfree files.
+
+- [Pass] F1 closed, including the exact three-hour boundary: `skills/1-hourly/handsfree/SKILL.md:125-142` distinguishes standalone terminal handback from scheduling-only exhaustion for an explicitly continuing active caller. Its final sentence now says “An explicitly continuing active caller follows the scheduling-only exhaustion disposition above instead.” This agrees with `skills/2-daily/advance/SKILL.md:137-143`: cancel/verify scheduling, preserve the active campaign, and report continuation exhausted if it must suspend without supported continuation. No automatic renewal is promised.
+- [Pass] The final-wake and queued-wake contracts remain consistent: Advance `skills/2-daily/advance/SKILL.md:118-130` consumes the handled wake, cancels at the last allowance, re-enters Execute and prevents a second writer; Handsfree `skills/1-hourly/handsfree/SKILL.md:133-147` rejects queued exhausted wakes. Standalone stops remain intact at Handsfree lines 125-128 and 139-140.
+- [Pass] Scope, authority and defaults remain explicit at `skills/2-daily/advance/SKILL.md:20-40`, `:54-94` and its `agents/openai.yaml` default prompt. Handsfree caller overrides at `skills/1-hourly/handsfree/SKILL.md:33-58` preserve bounded capability/readback/cancellation checks. The existing todo-list 100-minute/10-wake override is still supported (`skills/2-daily/todo-list/SKILL.md:87-112`); its stricter caller stop is not overridden.
+- [Pass] The retained `TESTS-RESULTS/2026-12-05+GH-1852/manual-scenarios.md`, “Round-2 F1 follow-up”, now walks the active caller and standalone cases at start + 3 hours separately. Its opening and Measurement boundary explicitly limit all results to source inspection, with no scheduler armed and live invocation/wake-resumption unmeasured. The base/candidate JSON records text-presence controls, not runtime success.
+
+Verification was direct source inspection only. No git command, suite, scheduler or executable fixture ran. Historical base-to-candidate diff reproduction, commit identity and final-source-commit gate qualification were not independently verified in this restricted turn; this approval does not certify them or assume a later gate. The embedded acceptance/boundaries and final review packet supplied the review criteria despite the unused Definition of Done placeholder.  [Unverified — no citation]
+
+VERDICT: PASS
+Basis: The previously open F1 source contradiction is resolved across the active-caller, standalone and queued-wake paths; no further concrete source-contract defect was found within the instruction-only envelope.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
