@@ -45,6 +45,15 @@ origin sync verification, and robust multi-lane execution containment.
 
 - **Sandbox off for `gh` and `git fetch`/`git push`** — every `gh` call and preflight
   run here fails under the Bash sandbox (TLS/keychain). Run with the sandbox disabled.
+- **Running from a clone other than the operator's primary checkout?** The harness locator
+  tries, in order: `XYZ_HARNESS`, a vendored harness, the repository it is run from, its own
+  location, then a canonical clone. Run from elsewhere it can land on the primary checkout.
+  Set `XYZ_HARNESS` to the harness clone you intend (the run's own clone when it is a harness
+  clone). In every preflight call name both the capture and the tree: an absolute
+  `--project-doc` (a relative path resolves against the harness, not the swept repository) and
+  `--target-root "$MARATHON_CLONE"` (without it preflight checks the tree of the clone the tool
+  runs from). Do not use `--gh-issue` there: it looks the capture up in that clone's own
+  `2-WORKING`, where the same number can mean another issue, and it does not see `1-INBOX`.
 - **Auto-fire is intentional here, and only here.** `GUIDING-PRINCIPLES.md` §8 and the
   `start-marathon` skill both say never auto-fire a marathon —
   that default stands everywhere else in this repo. `/10days` was authorized by the
@@ -224,22 +233,27 @@ For every issue number from Step 1:
    ```
    - `bucket: "3-COMPLETED"` → reconcile the current open issue against delivery evidence in Step 3; never exclude on folder location alone.
    - `bucket: "2-WORKING"` with `has_contract: true` → preflight contract exists; route through Step 3 for freshness check.
+   - `bucket: "1-INBOX"` with `has_contract: true` → a capture that carries a contract and has not started; route it through the Step 3 freshness check and reuse it if it is current, instead of writing a second one.
    - `bucket: null` or `has_contract: false` → needs full Step 3 check and contract authoring in Step 4.
 
 2. **PRS Ratings Extraction & Validation (GH-108):**
    Query the canonical ledger for existing ratings; capture frontmatter is a read-back display, not a competing rating source:
    ```bash
-   python3 "$HARNESS/utils/py/releases_app.py" roadmap show <N> 2>/dev/null || true
+   python3 "$HARNESS/utils/py/releases_app.py" roadmap list --json   # once; match rows by issue_url
    ```
+   There is no `roadmap show` subcommand. Run the listing once, then look each issue up by its full `issue_url` (or by `repo_slug` with `gh_number`). The listing spans every repository the ledger tracks, so a number alone can pick another repository's row. An issue with no row has no stored rating.
    - **Validate & Recompute Stored Ratings**:
      - Verify each axis (`rating_pri`, `rating_sev`, `rating_appeal`, `rating_effort`) is an integer in range `[1, 100]`.
      - Always recompute `calc = rating_pri + rating_sev + rating_appeal + rating_effort` (range `[4, 400]`) rather than trusting stored sums.
      - If `rating_ovr` (`ovr`) is present: verify it is an integer in range `[4, 400]`. If malformed or out of range, preserve its value and mark the item HELD for the operator; never clear it automatically.
 
-**Gotcha to carry into Step 3:** `swarm-preflight.sh` fix-probes detect the *bug*, not
-the *fix* (`grep_present` = bug still there, `grep_absent` = fix landed). Read a stale
-doc's own probe definitions before trusting its verdict — don't assume "has a contract"
-means "verdict is current."
+**Gotcha to carry into Step 3:** a `grep_present` probe is a *bug marker*. It reads fixed
+when the defective text is gone, however the repair is written. A `grep_absent` probe is
+*wording*: it reads fixed only when chosen words appear, so it rejects a correct repair
+worded differently. Write a bug marker, or a probe that runs the behavior, and declare the
+witness receipt the lane must leave. Use `grep_absent` only where the issue itself defines
+those words. Read a stale doc's own probe definitions before trusting its verdict — don't
+assume "has a contract" means "verdict is current."
 
 ### 3. Validity / reproducibility / completion / PRS evaluation fan-out (subagents)
 
@@ -247,6 +261,7 @@ For every issue that survives Step 2, spawn subagents (batch in groups of ~5-6 c
 
 - `gh issue view <N> --json title,body,comments,state,labels,url` — read the actual ask, comments, and any operator-posted scores.
 - **Requirement & Blocker Validity Filter:** Apply [`sanity-check`](../../1-hourly/sanity-check/SKILL.md). EXCLUDE requires affirmative evidence of delivery, duplication, supersession or not being a work item. Low risk alone is not exclusion. Unknown reproduction, access, requirements or ownership means HELD with reason and next owner. Apply risk deferral only when explicitly requested for this batch; retain deferred items in Held.
+- **Policy forks are held here, not after research.** When an issue offers alternative routes and does not choose one, return `HELD` with the choice and who makes it. Researching it first spends a research child on an item no contract can be written for. An ordinary implementation choice is not a policy fork; it stays with the builder.
 - **Ledger & PRS cross-check:** read existing ratings and operator overrides by full issue identity. Follow [start-task's rating policy](../../1-hourly/start-task/SKILL.md#task-rating-policy): four 1–100 axes, appeal 50 unless explicitly set by the operator, higher effort score means cheaper. Preserve existing operator values; do not infer appeal from clarity or change scores to improve rank.
 - **Provisional assessment only:** for missing or incomplete ratings return a justified proposal, uncertainty and recurrence evidence/coverage limits. Do not write the ledger, force a rescore or clear an override. Malformed overrides stay HELD for the operator. These Step 3 children do cheap validity triage, not the full medium research checklist for every scanned issue. Only the parent writes a selected item's rating after its real capture exists in Step 4.
 - `git log --all --oneline -i --grep="#<N>\b" --grep="GH-<N>\b"` — commit evidence.
@@ -305,11 +320,23 @@ Step 3 `HAS-PR`, `HELD`, and `EXCLUDE` items do **not** enter execution. For the
      - **Narrow single-harness exception:** when and only when the operator explicitly selects `10days` `serial` single-harness mode (for example, a Claude-Code-only machine where cross-model review is explicitly deferred to PR review), that operator selection takes precedence over `start-task` Step 6/8's unavailable-reviewer stop rule (`skills/1-hourly/start-task/SKILL.md:235`) **for that run only**, without modifying `start-task` globally. Target-repository mandatory deterministic tests/gates remain non-negotiable. Every PR and issue closeout comment **must** carry `start-task`'s verbatim disclosure (**Independent review did not run.** plus one factual line stating cross-model review is deferred to PR review), must never claim cross-model approval, must never silently substitute headless Claude as a multi-harness builder, and must never auto-merge.
 3. **`marathon` (default — parallel waves):** run Steps 4 → 5 → 6 → 6.5 → 7 as below, strictly over exit-0 preflighted items.
 
+**A dry-run reads the local base branch as committed, not the working tree and not the remote.**
+`swarm-preflight.sh --dry-run` evaluates each probe in a temporary worktree at the contract's
+`target.ref`, as that ref resolves in this clone. After a long sweep the local `development` can
+be behind the remote, and the dry-run then describes an older tree without saying so in its
+verdict. A dry-run evaluates the branch the contract's `target.ref` names, which need not be
+`$BASE_BRANCH`. Before a dry-run that a claim rests on, fetch, then bring that local branch
+level with the remote: `git merge --ff-only "origin/<branch>"` from the branch itself, or
+`git fetch origin "<branch>":"<branch>"` from any other branch. Run the dry-run with
+`--format json` and require `freshness.evaluated_ref_commit` to equal
+`git rev-parse "origin/<branch>"`. If it differs, the dry-run read an older tree: stop and
+redo it. Cite that commit.
+
 ### 4. Research selected work, then prepare its capture and contract
 
 The parent commits a bounded candidate set from Step 3 in its selection/recon note
 before research. Shortlisting is not committed selection; selection is not admission.
-For each selected unprepared item, consume [Conveyor's research-depth policy](../../1-hourly/conveyor/SKILL.md#research-depth-and-raw-intake): one read-only medium research child by default, deeper investigation on concrete risk/effort evidence, explicit deferral only on request. Record the numeric deadline and remaining authorized budget before dispatch; exhausted budgets forbid launch. Reuse applicable full preparation through the existing `2-WORKING` / `has_contract` freshness route and Steps 5–6. Do not repeat adequate research merely because this is a new sweep.
+For each selected unprepared item, consume [Conveyor's research-depth policy](../../1-hourly/conveyor/SKILL.md#research-depth-and-raw-intake): one read-only medium research child by default, deeper investigation on concrete risk/effort evidence, explicit deferral only on request. Record the numeric deadline and remaining authorized budget before dispatch; exhausted budgets forbid launch. Reuse applicable full preparation through the existing `1-INBOX` / `2-WORKING` `has_contract` freshness route and Steps 5–6. Do not repeat adequate research merely because this is a new sweep.
 
 Research children must not run Conveyor Steps 3–6, write captures or ledger rows,
 publish, or execute. The parent alone synthesizes the capture after research and
@@ -320,7 +347,7 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 
 > **The acceptance criteria are COPIED, never restated (GH-400).** Everything downstream —
 > preflight, the packet, the relay file, the builder, the reviewer — reads this doc; the issue
-> text reaches none of them. So the moment you summarise the acceptance block, your summary *is*
+> text itself reaches none of them. So the moment you summarise the acceptance block, your summary *is*
 > the contract and no role left in the pipeline can compare it to anything. Measured case:
 > `rebalance-OS` #202 required a malformed row be *"proven to be either reconciled or surfaced,
 > never silently dropped"*; the capture doc this step wrote asked instead to assert *"the actual
@@ -330,13 +357,18 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 > columns is fine — nothing else is). `swarm-preflight` now re-fetches the issue and refuses to
 > emit a packet on unexplained divergence, so a restatement here does not merely risk a wrong
 > build, it hard-fails the lane at Step 6.
+>
+> Only this checklist is inlined into the builder packet, less the dropped items. A constraint
+> written anywhere else in the doc never reaches the builder as a criterion. To add one, put it in this block
+> itself and declare it as an `[added]` entry with its reason: preflight checks each declaration
+> against the block and refuses one that does not match.
 
 For each selected item whose research supports preparation:
 
-- **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` through the target repo’s supported lifecycle/repoint procedure if needed. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
+- **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` (not in `remediate` mode, where nothing starts) through the target repo’s supported lifecycle/repoint procedure if needed. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
   Refresh displayed frontmatter ratings and override fields from the ledger after pickup below; never write proposed scores as authoritative.
   **If it has no `## Acceptance` section and the issue does, add one — copied verbatim.**
-- **No doc exists**: author `PROJECT/2-WORKING/GH-<N>-<slug>.md` using this repo's
+- **No doc exists**: author `PROJECT/1-INBOX/GH-<N>-<slug>.md` in `remediate` mode (it is prepared, not started, and PDDA keeps a prepared capture in `1-INBOX`) or `PROJECT/2-WORKING/GH-<N>-<slug>.md` otherwise, using this repo's
   standard capture-doc frontmatter (`gh_issue`, `source`, `title`, `status`, `created`,
   `updated`, `owner`, `doc_type`, `rating` (GH-108: `"pri/sev/appeal/effort <pri>/<sev>/<appeal>/<effort> · calc <calc>"`), `rating_ovr` (nullable integer `4–400`), `is_manual_override` (`true|false`), `ratings_provisional: true`, `goal`), where **`source` is the full tracking-issue URL** so a
   reader can diff the doc against the issue it claims to implement in one step. Give it an `## Acceptance` section copied
@@ -372,9 +404,15 @@ For each selected item whose research supports preparation:
   remains context rather than a new linted schema: it preserves the cross-repo provenance while
   keeping the gate's tracking-issue check deterministic.
 
-  For a `runtime:bash`-labeled issue, set the gate to `"XYZ_PYTHON=0 bash validate.sh"` so the
+  For a `runtime:bash`-labeled issue, set the gate to `"env XYZ_PYTHON=0 bash validate.sh"` so the
   lane verifies against the Bash path the bug actually lives on, not the Python default (again, a
   no-op outside `xyz-3-agents-swarm`, where the label is absent).
+
+  **A gate is a program, optionally followed by a script.** Preflight takes the first word as the
+  program: `bash` or `sh` with a script path, a path to an executable, or a program on `PATH`.
+  For `bash` or `sh` it takes the first word after the options as a script that must exist, so
+  `bash -c` with command text, and a leading assignment, are both refused with exit 5. Prefix
+  the assignment with `env`.
 
   Mark it explicitly in the doc body: *"Contract auto-drafted by /10days from the issue and research receipt — artifacts/lanes not yet operator-verified."* Link the receipt and retain its unknowns; the report in Step 8 must surface every auto-drafted contract by name. Research grounding does not replace preflight, overlap checks or independent review.
 
@@ -437,8 +475,8 @@ filter its waves down to this run's candidate set and order by effective PRS sco
 ### 6. Preflight the fire list — one issue per invocation
 
 ```bash
-for N in <surviving issue numbers>; do
-  "$HARNESS/utils/swarm-preflight.sh" --gh-issue "$N"
+for DOC in <absolute paths of the surviving issues' capture docs>; do
+  "$HARNESS/utils/swarm-preflight.sh" --project-doc "$DOC" --target-root "$MARATHON_CLONE"
 done
 ```
 
