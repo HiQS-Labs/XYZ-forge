@@ -12,7 +12,7 @@ gh_issue: 1848
 
 | What was just completed | What's next |
 |---|---|
-| Created, reviewed and locally installed advance under explicit exception | Publish checked source as PR to development |
+| Created, reviewed and locally installed advance under explicit exception | Await scoped third-attempt approval, then push and open PR |
 
 ## Scope and decision
 
