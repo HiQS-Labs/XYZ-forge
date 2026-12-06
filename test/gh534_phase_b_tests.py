@@ -1198,6 +1198,28 @@ class TestGh1656NonLedgerConflict(LedgerFixture):
         publish.assert_not_called()
         self.assertEqual(self.origin_dev(), base)
 
+    def test_local_rung_rechecks_body_links_after_prepublication_setup(self):
+        base = self.origin_dev()
+        head = self.conflicting_pr()
+        info = merge_cleanup.refresh_pr(1, self.primary)
+        prep = merge_cleanup.prepare_landing_clone(info, self.primary, "development", self.tmp)
+        self.assertEqual(prep["merge_rc"], 0, prep)
+        # No head change: only the body changes during the last local push setup.
+        def edit(_clone):
+            self.load()["prs"]["1"]["body"] = 'Example "this does not close #12"'
+            self.save()
+            return ""
+        out = io.StringIO()
+        with mock.patch.object(merge_cleanup, "gate_unwired_reason", side_effect=edit), \
+             mock.patch.object(merge_cleanup, "_net_git") as publish, contextlib.redirect_stdout(out):
+            outcome, candidate, why = merge_cleanup.land_via_local_merge(
+                info, prep["clone"], self.primary, "development", head, confirmed="none")
+        self.assertEqual((outcome, candidate), ("refused", ""), why)
+        self.assertIn("closure confirmation required", why)
+        self.assertIn("Landing will close: example/repo#12", out.getvalue())
+        publish.assert_not_called()
+        self.assertEqual(self.origin_dev(), base)
+
     def test_rung_label_survives_recovery(self):
         import batch_record
         rec = {"planned": [{"pos": 1, "pr": 1, "title": "t", "hard": [], "soft": {}}], "outcomes": {}}
