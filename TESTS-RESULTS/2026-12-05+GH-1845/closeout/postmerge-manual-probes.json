@@ -1,0 +1,29 @@
+[
+  {
+    "check": "seven exact merge parents and ancestry",
+    "pass": true
+  },
+  {
+    "check": "LESSONS exact additive union; dropping incoming addition is red",
+    "pass": true,
+    "red_control": true
+  },
+  {
+    "check": "test registry/suites/routing unchanged",
+    "pass": true
+  },
+  {
+    "check": "merge-batch title recognized; old regex red; unrelated negative title excluded",
+    "pass": true
+  },
+  {
+    "check": "attempt-status reads active/legacy rows without mutation; invalid task red exit 2",
+    "pass": true,
+    "output": "  row 1: state=active start_sha=81667da66 age=1.2h branch=development kind=manual tip=bd5c9781e 182 commit(s) past start (UNPROVEN)\n  row 2: legacy (timestamp row, no state)  legacy-row\n",
+    "invalid_exit": 2
+  },
+  {
+    "check": "canonical releases check",
+    "pass": true
+  }
+]

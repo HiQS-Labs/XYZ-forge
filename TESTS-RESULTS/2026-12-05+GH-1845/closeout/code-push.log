@@ -1,0 +1,3 @@
+pre-push: reusing the passing full-gate receipt for bd5c9781 (validate.sh, scope full) — the full gate already ran on this exact commit.
+To https://github.com/HiQS-Labs/XYZ-forge.git
+   81667da66..bd5c9781e  bd5c9781ecdc709b68f4c577d66d67b162632250 -> development

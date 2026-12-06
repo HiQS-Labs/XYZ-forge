@@ -1,0 +1,53 @@
+[development 48ceaa58b] chore: reconcile grouped landing PR #1844 [skip ci]
+ 2 files changed, 396 insertions(+)
+ create mode 100644 PROJECT/2-WORKING/MARATHON-PLAN-2026-12-06.md
+merge-cleanup: Running post-merge reconciliation for PR #1844 in /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1845-primary-2026-12-05...
+merge-cleanup: ✅ local wave_reconcile for PR #1844 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: Intermediate PR #1844 in batch: deferring pdda issue-doc-sync to batch finalization
+PR 1844: reconciled and committed locally; push deferred to final metadata publication
+[development e6a04229c] chore: reconcile grouped landing PR #1796 [skip ci]
+ 5 files changed, 12 insertions(+), 8 deletions(-)
+ rename PROJECT/{2-WORKING => 3-COMPLETED}/GH-1793-STALE-ISSUES-MERGE-BATCH.md (98%)
+merge-cleanup: Running post-merge reconciliation for PR #1796 in /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1845-primary-2026-12-05...
+merge-cleanup: ✅ local wave_reconcile for PR #1796 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: Intermediate PR #1796 in batch: deferring pdda issue-doc-sync to batch finalization
+PR 1796: reconciled and committed locally; push deferred to final metadata publication
+[development 22db48c67] chore: reconcile grouped landing PR #1798 [skip ci]
+ 5 files changed, 12 insertions(+), 8 deletions(-)
+ rename PROJECT/{2-WORKING => 3-COMPLETED}/GH-1787-RECEIPT-FRESHNESS.md (99%)
+merge-cleanup: Running post-merge reconciliation for PR #1798 in /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1845-primary-2026-12-05...
+merge-cleanup: ✅ local wave_reconcile for PR #1798 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: Intermediate PR #1798 in batch: deferring pdda issue-doc-sync to batch finalization
+PR 1798: reconciled and committed locally; push deferred to final metadata publication
+[development de186fda2] chore: reconcile grouped landing PR #1800 [skip ci]
+ 5 files changed, 12 insertions(+), 8 deletions(-)
+ rename PROJECT/{2-WORKING => 3-COMPLETED}/GH-1790-HEADLESS-PRODUCER-SMOKE.md (99%)
+merge-cleanup: Running post-merge reconciliation for PR #1800 in /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1845-primary-2026-12-05...
+merge-cleanup: ✅ local wave_reconcile for PR #1800 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: Intermediate PR #1800 in batch: deferring pdda issue-doc-sync to batch finalization
+PR 1800: reconciled and committed locally; push deferred to final metadata publication
+[development b086fb1b7] chore: reconcile grouped landing PR #1814 [skip ci]
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+merge-cleanup: Running post-merge reconciliation for PR #1814 in /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1845-primary-2026-12-05...
+merge-cleanup: ✅ local wave_reconcile for PR #1814 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: Intermediate PR #1814 in batch: deferring pdda issue-doc-sync to batch finalization
+PR 1814: reconciled and committed locally; push deferred to final metadata publication
+[development b3c78d700] chore: reconcile grouped landing PR #1830 [skip ci]
+ 1 file changed, 4 insertions(+)
+merge-cleanup: Running post-merge reconciliation for PR #1830 in /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1845-primary-2026-12-05...
+merge-cleanup: ✅ local wave_reconcile for PR #1830 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: Intermediate PR #1830 in batch: deferring pdda issue-doc-sync to batch finalization
+PR 1830: reconciled and committed locally; push deferred to final metadata publication
+[development 62f9d84de] chore: reconcile grouped landing PR #1839
+ 1 file changed, 4 insertions(+)
+merge-cleanup: Running post-merge reconciliation for PR #1839 in /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1845-primary-2026-12-05...
+merge-cleanup: ✅ local wave_reconcile for PR #1839 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: ✅ pdda issue-doc-sync clean
+PR 1839: reconciled and committed locally; push deferred to final metadata publication
