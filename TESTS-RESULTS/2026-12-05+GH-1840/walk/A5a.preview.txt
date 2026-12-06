@@ -1,0 +1,5 @@
+| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
+| `XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture2` | standalone_clone | `fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05` | ❌ (2) | 🔥 Active (10864 in 10m) | 0 | 1 (incomplete proof) | — | **ACTIVE_PROCESS** | Open file handles inside the checkout: PID 82966 (sleep) (Active writing: 10864 file(s) in last 10m) |
+merge-cleanup: Skipping XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture2: disposition is ACTIVE_PROCESS (Open file handles inside the checkout: PID 82966 (sleep) (Active writing: 10864 file(s) in last 10m))
+rc=1
