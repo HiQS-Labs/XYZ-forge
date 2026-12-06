@@ -1420,116 +1420,47 @@ def land_via_local_merge(info: Dict[str, Any], clone: Path, primary_repo: Path, 
 
 CLOSES_RE = re.compile(r"\b(?:closes|fixes|resolves)\s+#(\d+)", re.I)
 
-# The landing guard checks actual closing keywords. The merge report and wave reconciliation
-# have their own linkage rules, including Forge's issue-number conventions.
+# The landing guard (GH-1785) refuses every closing keyword a commit adds that the PR has not linked for closure.
+# The merge report and wave reconciliation keep their own linkage rules (CLOSES_RE above).
 _CLOSER_RE = re.compile(
     r"\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?[ \t]+"
     r"(?:(?P<qualified>[\w.-]+/[\w.-]+)?#|https://github\.com/(?P<url_repo>[\w.-]+/[\w.-]+)/issues/)"
     r"(?P<number>[0-9]+)\b",
     re.IGNORECASE,
 )
-_BACKTICK_RUN_RE = re.compile(r"`+")
+_CLOSING_REFS_QUERY = (
+    "query($owner:String!,$repo:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$repo)"
+    "{nameWithOwner pullRequest(number:$number){closingIssuesReferences(first:100,after:$endCursor)"
+    "{nodes{number repository{nameWithOwner}} pageInfo{hasNextPage endCursor}}}}}")
 
 
-_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
-_FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
-
-
-_INDENTED_CODE_RE = re.compile(r"^(?: {4}|\t)")
-# A line that starts its own block (ATX heading, list item, block quote, thematic break) ends the block before it.
-_BLOCK_START_RE = re.compile(r"^ {0,3}(?:#{1,6}(?:[ \t]|$)|[-+*][ \t]|[0-9]{1,9}[.)][ \t]|>|(?:[-*_][ \t]*){3,}$)")
-_HEADING_RE = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
-
-
-def _strip_code(text: str, indented: bool = False) -> str:
-    """Replace fenced blocks (and, with ``indented``, indented code blocks), then inline code spans within each
-    block: a span never crosses a blank line, a code block, a heading, or the start of a list item, block quote
-    or thematic break. Line endings are normalized first, so LF and CRLF text read the same."""
-    blocks: List[str] = []
-    block: List[str] = []
-    fence, prose = None, False
-
-    def flush() -> None:
-        if block:
-            blocks.append(_strip_code_spans("\n".join(block)))
-            block.clear()
-
-    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        if fence is not None:
-            match = _FENCE_CLOSE_RE.match(line)
-            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence):
-                fence = None
-            continue
-        match = _FENCE_RE.match(line)
-        # CommonMark: a backtick fence's info string may not contain a backtick (that is an inline span).
-        if match and not (match[1][0] == "`" and "`" in match[2]):
-            flush()
-            fence, prose = match[1], False
-            blocks.append("\0")
-            continue
-        if not line.strip():
-            flush()
-            prose = False
-            continue
-        # CommonMark: an indented code block cannot interrupt a paragraph.
-        if indented and not prose and _INDENTED_CODE_RE.match(line):
-            flush()
-            blocks.append("\0")
-            continue
-        if _BLOCK_START_RE.match(line):
-            flush()
-        block.append(line)
-        prose = True
-        if _HEADING_RE.match(line):
-            flush()
-            prose = False
-    flush()
-    return "\n\n".join(blocks)
-
-
-def _strip_code_spans(text: str) -> str:
-    """Replace each CommonMark code span (a backtick run closed by a run of equal length) with a placeholder."""
-    runs = [m.span() for m in _BACKTICK_RUN_RE.finditer(text)]
-    out, pos, k = [], 0, 0
-    while k < len(runs):
-        start, end = runs[k]
-        # CommonMark: a backslash-escaped backtick is a literal and cannot open a span (an odd run of
-        # backslashes before the run escapes its first backtick); backslashes inside a span stay literal.
-        slashes = len(text[:start]) - len(text[:start].rstrip("\\"))
-        if slashes % 2:
-            start += 1
-        size = end - start
-        if size == 0:
-            k += 1
-            continue
-        closer = next((m for m in range(k + 1, len(runs)) if runs[m][1] - runs[m][0] == size), None)
-        if closer is None:
-            k += 1
-            continue
-        # A non-space placeholder keeps prose on either side of code from forming a new closer.
-        out.extend((text[pos:start], "\0"))
-        pos, k = runs[closer][1], closer + 1
-    out.append(text[pos:])
-    return "".join(out)
-_GITHUB_PR_URL_RE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/[0-9]+/?", re.IGNORECASE)
-
-
-def _closing_keywords(text: str, slug: str, authorize: bool = False) -> Set[str]:
-    """Read a single message or PR field, with one keyword per reference. ``authorize`` reads PR text, where an
-    indented code block (GitHub does not link it) cannot authorize; a commit message keeps such a line, because
-    refusing a doubtful closer is the safe direction."""
-    refs = set()
-    # A non-space placeholder keeps prose on either side of code from forming a new closer.
-    for match in _CLOSER_RE.finditer(_strip_code(text, indented=authorize)):
-        repo = (match["qualified"] or match["url_repo"] or slug).lower()
-        number = match["number"].lstrip("0") or "0"
-        refs.add(f"{repo}#{number}")
-    return refs
+def pr_closing_refs(number: int, repo: Path) -> Tuple[str, Set[str]]:
+    """This repository's owner/repo and the issues in it that PR #number links for closure (GitHub's paginated
+    closingIssuesReferences: description keywords and manual links; a title keyword does not link). Raises
+    ValueError on a failed or malformed lookup, so every caller refuses."""
+    res = _gh(["api", "graphql", "--paginate", "-F", "owner={owner}", "-F", "repo={repo}",
+               "-F", f"number={number}", "-f", f"query={_CLOSING_REFS_QUERY}"], repo)
+    if res.returncode:
+        raise ValueError(f"gh api graphql failed: {res.stderr.strip() or 'no diagnostic'}")
+    slug, linked, text, pos = "", set(), res.stdout, 0
+    try:
+        while text[pos:].strip():  # --paginate prints one JSON document per page
+            page, pos = json.JSONDecoder().raw_decode(text, len(text) - len(text[pos:].lstrip()))
+            node = page["data"]["repository"]
+            slug = node["nameWithOwner"].lower()
+            linked |= {f"{i['repository']['nameWithOwner'].lower()}#{int(i['number'])}"
+                       for i in node["pullRequest"]["closingIssuesReferences"]["nodes"]}
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"malformed closingIssuesReferences response ({exc})") from exc
+    if not slug:
+        raise ValueError("empty closingIssuesReferences response")
+    return slug, {ref for ref in linked if ref.startswith(slug + "#")}
 
 
 def commit_message_closers(repo: Path, base: str, head: str, slug: str,
                            preview_parent: Optional[str] = None) -> Dict[str, List[str]]:
-    """Map issue references to commits newly reachable from head. Raise on an incomplete scan."""
+    """Map every closing keyword (no code stripping) to the commits newly reachable from head. Raise on an
+    incomplete scan."""
     revisions = [f"{base}..{head}"]
     if preview_parent:
         revisions.append(f"^{preview_parent}")
@@ -1549,20 +1480,20 @@ def commit_message_closers(repo: Path, base: str, head: str, slug: str,
     for oid, message in zip(fields[0:-1:2], fields[1::2]):
         if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid):
             raise ValueError("git log returned an invalid commit ID")
-        for issue in _closing_keywords(message, slug):
-            closers.setdefault(issue, []).append(oid[:10])
+        for m in _CLOSER_RE.finditer(message):
+            issue = f"{(m['qualified'] or m['url_repo'] or slug).lower()}#{int(m['number'])}"
+            if oid[:10] not in closers.setdefault(issue, []):
+                closers[issue].append(oid[:10])
     return closers
 
 
 def closing_keyword_refusal(repo: Path, base: str, head: str, pr: Dict[str, Any],
                             preview_parent: Optional[str] = None) -> str:
-    slug = scan_clones.canonical_github_slug(origin_url(repo) or "") or ""
-    if not slug:
-        match = _GITHUB_PR_URL_RE.fullmatch(pr.get("url") or "")
-        if match:
-            slug = match[1]
-    allowed = (_closing_keywords(pr.get("title") or "", slug, authorize=True)
-               | _closing_keywords(pr.get("body") or "", slug, authorize=True))
+    try:
+        slug, allowed = pr_closing_refs(int(pr["number"]), repo)
+    except ValueError as exc:
+        return (f"closing-issue lookup for PR #{pr['number']} failed: {exc}. Refusing, because the closures the PR "
+                "authorizes are unknown; re-run once GitHub answers (links can lag a PR body edit by a few seconds)")
     try:
         closers = commit_message_closers(repo, base, head, slug, preview_parent)
     except ValueError as exc:
@@ -1574,7 +1505,7 @@ def closing_keyword_refusal(repo: Path, base: str, head: str, pr: Dict[str, Any]
     if not unintended:
         return ""
     details = "; ".join(f"{issue} in {', '.join(closers[issue])}" for issue in sorted(unintended))
-    return (f"unintended closing keyword: {details}. State the closure in the PR body if intended, "
+    return (f"unintended closing keyword: {details}. Link the issue for closure in the PR description if intended, "
             "or reword the commit and pin the new head")
 
 
@@ -1597,9 +1528,7 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
             return 2
         oids.append(res.stdout.strip())
     base, cand = oids
-    slug = scan_clones.canonical_github_slug(origin_url(primary) or "") or ""
-    allowed: Set[str] = set()
-    members = {}
+    slug, allowed = "", set()
     for number, sha in sorted(pins.items()):
         info = refresh_pr(number, primary)
         if info.get("error"):
@@ -1608,13 +1537,13 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
         if info.get("headRefOid") != sha:
             log_err(f"unresolved input: member PR #{number} head {str(info.get('headRefOid'))[:10]} is not its pin {sha[:10]}")
             return 2
-        members[number] = info
-        if not slug:  # one repository identity for both sides: an SSH alias origin falls back to the member PR URL
-            match = _GITHUB_PR_URL_RE.fullmatch(info.get("url") or "")
-            slug = match[1] if match else ""
-    for info in members.values():
-        allowed |= (_closing_keywords(info.get("title") or "", slug, authorize=True)
-                    | _closing_keywords(info.get("body") or "", slug, authorize=True))
+        try:
+            slug, linked = pr_closing_refs(number, primary)
+        except ValueError as exc:
+            log_err(f"unresolved input: member PR #{number} closing-issue lookup failed: {exc} "
+                    "(links can lag a PR body edit by a few seconds)")
+            return 2
+        allowed |= linked
     try:
         closers = commit_message_closers(primary, base, cand, slug)
     except ValueError as exc:
@@ -1623,12 +1552,12 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
     unintended = closers.keys() - allowed
     log(f"closing keywords in {base[:10]}..{cand[:10]} against {len(pins)} pinned member PR(s):")
     for issue, commits in sorted(closers.items()):
-        log(f"  {issue} in {', '.join(commits)}: " + ("UNINTENDED (no member PR title or body closes it)" if issue in unintended else "also closed by a member PR"))
+        log(f"  {issue} in {', '.join(commits)}: " + ("UNINTENDED (no member PR links it for closure)" if issue in unintended else "also closed by a member PR"))
     if not closers:
         log("  none")
     if unintended:
-        log_err("unintended closing keyword: state each intended closure in the member PR body and the aggregate PR "
-                "description, or reword the commit, then re-run this check on the new candidate; nothing was published")
+        log_err("unintended closing keyword: link each intended closure in a member PR description, or reword the "
+                "commit, then re-run this check on the new candidate; nothing was published")
         return 2
     return 0
 
@@ -3541,6 +3470,16 @@ def main():
                     log_warn("landing forecast stale: " + "; ".join(args._forecast_cmp["stale_reasons"]))
 
             if args.landing_plan == "group":
+                # GH-1785: check what the aggregate adds (each pinned member's commits over the integration tip)
+                # before recording the group decision; a refusal records and publishes nothing.
+                fetched = run_git(primary_repo, ["fetch", "--no-write-fetch-head", "-q", "origin"])
+                for p in early_ordered:
+                    refusal = (f"could not fetch origin: {fetched.stderr.strip()}" if fetched.returncode else
+                               closing_keyword_refusal(primary_repo, f"refs/remotes/origin/{args.integration_branch}",
+                                                       args._pins[int(p["number"])], p))
+                    if refusal:
+                        log_err(f"REFUSING the group plan: PR #{p['number']}: {refusal}; nothing was recorded")
+                        return 2
                 print("\n" + "=" * 80)
                 print("GH-1066 GROUP LANDING CHECKLIST")
                 print("=" * 80 + "\n")
@@ -3560,8 +3499,8 @@ def main():
                 print("  2. Sequential Fold: Cherry-pick or merge candidate PRs into the group branch, preserving commit history.")
                 print("  3. Adversarial Verification: Run gate suite and inspect diffs on the combined tip.")
                 print("     Run: merge_cleanup.py --primary <checkout holding the candidate> --check-closers <frozen-integration-oid>..<final-candidate-oid> --prs N@<sha>,...")
-                print("     It lists every closing keyword in that range and exits nonzero on a closure no member PR title or body states;")
-                print("     resolve it (restate an intended closure in a member PR title or body, and repeat it in the aggregate PR description, or reword the commit) before either publication option.")
+                print("     The member commits were checked above; this re-check covers commits the fold adds. It exits nonzero on a")
+                print("     closure no member PR links; link it in a member PR description or reword the commit before either publication option.")
                 print(f"  4. Single Landing: Open a single integration PR against {args.integration_branch} or merge directly.")
                 print("  5. Closeout: Merge the integration PR and retire individual task worktrees with merge-cleanup.\n")
                 log("Merge cleanup exiting cleanly (Exit 0) without remote merges or checkout teardown.")
