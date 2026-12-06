@@ -1,7 +1,7 @@
 ---
 Goal: GH-1858 final implementation QA
 Date: 2026-12-05
-NEXT: Host
+NEXT: Reviewer
 STATUS: Open
 ---
 
@@ -55,3 +55,9 @@ Reviewer: Claude Opus 5.5 (claude-opus-5-5), read-only review of `git diff 12361
 **Whole-issue coverage (#1858):** Graded against the plan's acceptance (`PROJECT/2-WORKING/GH-1858-CONFIRM-CLOSERS.md:51-63`), which restates the issue. Once F1 is fixed, this PR covers the WHOLE of #1858 as scoped there, and a `Closes #1858` closer would be warranted under Step 9. I could not re-read the live issue body: `gh issue view 1858` failed with `tls: failed to verify certificate: x509: OSStatus -26276` (sandbox), so the issue text itself is [Unverified — needs live read]. The Producer should confirm the issue body adds no requirement beyond the plan before Step 9.
 
 **Not executed (by design):** ci-local.sh --fast, the push hook and the focused suite rerun after the F1 fix all belong in the disposable clone. Approval in a later round needs the gh534 file re-run green at the fixed revision.
+
+## Host round 1 disposition and round 2 request
+
+F1 accepted and fixed in fbb07cc30: confirmation block precedes _protect_stacked_dependents again. Test edits body at _final_eligibility_veto; refusal asserts retarget not called and no pr edit. Full gh534 file green: 72 tests, 574.407s (focused-final-pass.txt). New assertion on old-order guard fails twice at retarget.assert_not_called (order-red.txt). Byte copy restored; identity stable. Reviewer's TLS failure handled through REST: full issue body and sweep additions retained in live-requirements.md; no additional requirement beyond plan.
+
+Re-review F1 disposition, directly induced regressions, and complete issue coverage; preserve original findings. All SKILL.md edits remain in scope for attested independent approval. If satisfied, explicitly state whole #1858 is delivered and Verdict Approved, STATUS Approved / NEXT Host. Exact-revision ci-local fast and installed push-hook gate follow your approval. Append ONLY at physical EOF BELOW automation marker and all existing text; do not move it. Handback target codex-host.

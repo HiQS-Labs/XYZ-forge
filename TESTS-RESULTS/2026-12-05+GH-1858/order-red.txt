@@ -1,0 +1,29 @@
+
+======================================================================
+FAIL: test_squash_and_rebase_confirm_body_links_and_final_body_edits (gh534_phase_b_tests.TestPhase5EndToEnd.test_squash_and_rebase_confirm_body_links_and_final_body_edits) (strategy='squash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 542, in test_squash_and_rebase_confirm_body_links_and_final_body_edits
+    retarget.assert_not_called()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 947, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected '_protect_stacked_dependents' to not have been called. Called 1 times.
+Calls: [call({'number': 1, 'state': 'OPEN', 'headRefName': 'feat/squash', 'baseRefName': 'development', 'isDraft': False, 'labels': [], 'headRefOid': 'c0a58de158309d69c2a649e076754af3c3d647e2', 'mergeCommit': None, 'url': 'https://example.invalid/pr/1', 'title': 'PR 1', 'body': 'Closes #12', 'files': [], 'createdAt': '2026-09-01T01:00:00Z', 'statusCheckRollup': [], 'mergeable': 'MERGEABLE'}, [{'number': 1, 'state': 'OPEN', 'headRefName': 'feat/squash', 'baseRefName': 'development', 'isDraft': False, 'labels': [], 'headRefOid': 'c0a58de158309d69c2a649e076754af3c3d647e2', 'mergeCommit': None, 'url': 'https://example.invalid/pr/1', 'title': 'PR 1', 'body': 'Closes #12', 'files': [], 'createdAt': '2026-09-01T01:00:00Z', 'statusCheckRollup': [], 'mergeable': 'MERGEABLE', '_hard_deps': [], '_soft_deps': [], '_soft_reasons': {}, '_deps': []}], PosixPath('<verify-clone>/temp/fixtures/gh534b.1etugom5/primary'), 'development')].
+
+======================================================================
+FAIL: test_squash_and_rebase_confirm_body_links_and_final_body_edits (gh534_phase_b_tests.TestPhase5EndToEnd.test_squash_and_rebase_confirm_body_links_and_final_body_edits) (strategy='rebase')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 542, in test_squash_and_rebase_confirm_body_links_and_final_body_edits
+    retarget.assert_not_called()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/mock.py", line 947, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected '_protect_stacked_dependents' to not have been called. Called 1 times.
+Calls: [call({'number': 2, 'state': 'OPEN', 'headRefName': 'feat/rebase', 'baseRefName': 'development', 'isDraft': False, 'labels': [], 'headRefOid': 'a3c760e5067842b0957d1b4d4f5045244476abd7', 'mergeCommit': None, 'url': 'https://example.invalid/pr/2', 'title': 'PR 2', 'body': 'Closes #12', 'files': [], 'createdAt': '2026-09-01T02:00:00Z', 'statusCheckRollup': [], 'mergeable': 'MERGEABLE'}, [{'number': 2, 'state': 'OPEN', 'headRefName': 'feat/rebase', 'baseRefName': 'development', 'isDraft': False, 'labels': [], 'headRefOid': 'a3c760e5067842b0957d1b4d4f5045244476abd7', 'mergeCommit': None, 'url': 'https://example.invalid/pr/2', 'title': 'PR 2', 'body': 'Closes #12', 'files': [], 'createdAt': '2026-09-01T02:00:00Z', 'statusCheckRollup': [], 'mergeable': 'MERGEABLE', '_hard_deps': [], '_soft_deps': [], '_soft_reasons': {}, '_deps': []}], PosixPath('<verify-clone>/temp/fixtures/gh534b.1etugom5/primary'), 'development')].
+
+----------------------------------------------------------------------
+Ran 1 test in 7.460s
+
+FAILED (failures=2)
