@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 3 (final verification allowance)
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -286,5 +286,20 @@ Dispositions:
 ### Host · Final verification allowance (consumed)
 
 Restricted fourth review under the relay skill's Final verification allowance. Candidate: commit `ff19f9f302d8bb6881f7042553b202bb872a231c`, file `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md` (plan paragraph and acceptance cases). Outstanding findings to verify: Round 3 Blocker (Step 0b stop carried into start-task; case 4 split into 4a/4b) and Round 3 Should (case 5 inputs; case 2 overlap). Verify those fixes and any regression they directly caused only; declare `swept file: no` with that scope reason. A serious newly noticed defect still blocks approval. This allowance is not replenished.
+
+### Reviewer · Round 4 (codex)
+
+swept file: no
+Scope: The host consumed the final verification allowance for the two Round 3 findings and any regressions their fixes introduced.
+VERDICT: PASS
+Basis: Textual only — the pinned plan resolves both findings. This approves the plan for implementation. The implementation walkthrough and push gate are pending.
+
+- [Pass] The Round 3 Blocker is closed. The plan now explicitly requires revision or a stop before outer Step 5 when either Step 0b rules out the mechanism or formal disproof kills the belief (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:24`). Case 4a supplies one current-session read-only result and expects the parser to be dropped at the necessity check. Case 4b starts with inconclusive evidence, reaches a disproof floor and uses a later grounded comparison to kill the belief (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:35-36`, `skills/1-hourly/triangulate/SKILL.md:48-58,123-133`). The base Step 4 has only the explicit tag hooks and the citation-only control adds no operative instruction, so neither requires the corresponding stop or revision before Step 5 (`skills/1-hourly/start-task/SKILL.md:183-193`, `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:30`).
+- [Pass] The Round 3 Should is closed. Case 2 satisfies both the live-bug and known-system planned-change rows, so the explicit precedence routes it to debug-mantra alone (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:33`, `skills/1-hourly/triangulate/SKILL.md:34-39`). Case 5 supplies opposing effort pressures and a crossing decision on a consumed contract, which reaches the irreversible × crossing full floor. The linked IDs alone cannot satisfy the named spelling requirement. The recorded disproof result and reuse of the IDs with only the missing spelling added exercise the shrink decision after disproof (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:37`, `skills/1-hourly/triangulate/SKILL.md:45-46,80-87,92-109,137-149`).
+- [Nit] When recording cases 4a and 4b, name their shared requirement as resolving linked issue IDs and give the opposing effort pressures and classification of that fixture. This makes the Step 0a and floor premises in the walk easier to reproduce (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:35-36`).
+
+Verification: Source walkthrough of the seeded non-executable plan and the cited skill rules. No blocking regression found in the restricted scope. The read-only `python3 -` probe traversed the host-pinned loose commit and tree objects with `zlib.decompress`, checked their SHA-1 identities and compared the referenced plan blob byte-for-byte with the seeded file. Exit 0. Output: `candidate ff19f9f302d8bb6881f7042553b202bb872a231c plan blob b1185e88503566d8837585a67d050a5fefb58029 matches seeded bytes`. Suite execution is [Unverified — needs clone run].
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
