@@ -302,4 +302,13 @@ Verification: Source walkthrough of the seeded non-executable plan and the cited
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-06T03:29:47Z
+task: RELAY-gh1856-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 2d6bf021cc1a6a23f08885f52473403b483e01bd
+added-range: 37306+2912
+added-sha256: b9ce67602da4305609db051900c6138750b8fccb6a42069c6051ab0ca635e4cc
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
