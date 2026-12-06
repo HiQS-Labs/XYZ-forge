@@ -74,11 +74,12 @@ When `/workhorse` is invoked on a large or ambiguous problem, intake typically a
 2. **Severity/Priority Ranking:** Order the items (P0 critical / blockers → P1 core fixes → P2 polish / optimizations).
 3. **Queue Segmentation:**
    - **Run Checklist (durable active queue, GH-911):** Immediately after the recital on direct invocation,
-     create or reopen the run checklist before diagnosis or other task work. In Codex anchor it at the original task repository root
-     (`git rev-parse --show-toplevel`). In Claude use the Stop hook’s project root
-     (`CLAUDE_PROJECT_DIR` when available, otherwise the current Git root) for
-     `<repo-root>/.workhorse/${CLAUDE_SESSION_ID}.md`. In Codex use
-     `<repo-root>/.workhorse/${CODEX_THREAD_ID}.md` when the runtime supplies a UUID.
+     create or reopen the run checklist before diagnosis or other task work. In Claude use
+     `<repo-root>/.workhorse/${CLAUDE_SESSION_ID}.md`, where `<repo-root>` is a root the Stop hook
+     checks: the Git root of the session's working directory (never a task clone you `cd` into),
+     or `CLAUDE_PROJECT_DIR` when it is set. In Codex use the original task repository root
+     (`git rev-parse --show-toplevel`) and `<repo-root>/.workhorse/${CODEX_THREAD_ID}.md` when the
+     runtime supplies a UUID.
      Otherwise use a UTC timestamp slug and record the exact path in the durable task handoff.
      From the chosen root, add `.workhorse/` to the exclude file located by
      `git rev-parse --git-path info/exclude` (repo-local; never committed).

@@ -1,1 +1,3 @@
 Claude Code independently approved implementation 583aff7f4 after reading both runtime transcripts, queue files, fingerprints, counts and diff. The base included trailing newlines, and the candidate wrote the literal tokens. The local experiment runner originally omitted the restored-write command; the committed summary includes that invocation. The qualification follow-up updates the plan status table. No behavior change.
+
+**Superseded in part (2026-12-05):** this approval covers 583aff7f4 only. 795fd3afc later changed Claude's checklist placement, which is a behavior change. That delta was reviewed separately by Claude: https://github.com/HiQS-Labs/XYZ-forge/pull/1783#issuecomment-7450398176
