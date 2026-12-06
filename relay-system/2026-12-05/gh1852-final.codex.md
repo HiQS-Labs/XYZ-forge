@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -235,5 +235,22 @@ exhaustion. Advance's wake prompt cancels at final wake consumption, retains act
 and rejects queued wakes on scheduling-exhausted state. Deadline crossing has the same disposition.
 The exact cap-1/deadline/standalone walk is retained in the manual scenario evidence. No runtime
 or new test was added. Review round 2 requested on the committed candidate; budget is 2 of 3.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+The proposal preserves counted Advance and operator authority, adds criterion-linked completion, and delegates bounded fallback scheduling to Handsfree. Installation, runtime qualification and merges remain excluded. I reread the full Advance skill, metadata and Handsfree skill, caller overrides, Flywheel wait contract, index entries and retained evidence. No git, test suite, scheduler or fixture was run; the historical diff and final-source-commit qualification remain independently unverified here.
+
+- [Should] F1 remains open at the three-hour boundary. **Observed input:** Form 1 source contradiction: `skills/1-hourly/handsfree/SKILL.md:128-132` now permits the already-active caller loop after cap/deadline exhaustion, but lines 139-141 still unconditionally command: “At the 3-hour limit, hand back the current evidence and remaining next step”. `skills/2-daily/advance/SKILL.md:137-140` instead keeps eligible active work running and campaign state nonterminal. Concrete input: Advance until-complete with default three-hour scheduling window, an active loop crossing start+3h, and two authorized criterion-linked actions remaining. One instruction returns control to the active loop; the later instruction hands back to the operator. **Affected scope:** already-active caller loops explicitly permitted to continue beyond the three-hour scheduling deadline; standalone Handsfree should retain its current stop. **Falsifier:** walk that exact three-hour input through both skills and obtain one explicit disposition continuing eligible active work while cancelling scheduling; independently walk standalone Handsfree at three hours and obtain terminal handback. **Fix:** qualify the final three-hour handback sentence as standalone/non-overridden behavior, or refer it explicitly to the caller distinction above. Extend the retained manual walk to name the three-hour case. This is the existing F1 consistency fix, not a request for new runtime machinery.
+- [Pass] The cap-1 part of F1 is addressed: Advance's supplied wake instruction says “If that consumes the last allowed wake, record scheduling exhausted and cancel/verify the job now, without marking the active campaign terminal”; Handsfree lines 128-137 now preserve the caller loop and reject queued exhausted wakes.
+- [Pass] Evidence still disclaims runtime measurement: `TESTS-RESULTS/2026-12-05+GH-1852/manual-scenarios.md`, “Final review F1”, calls the cap/deadline check “a manual instruction walk, not an executed scheduler result.” This does not qualify scheduler execution.
+
+No additional pre-existing defect was identified in the swept Advance/Handsfree source. The remaining conflict is observed in source, not an asserted runtime failure. No later gate is assumed.
+
+VERDICT: FAIL
+Basis: F1 is substantially repaired, but its unconditional three-hour handback sentence still contradicts the active-caller exception at that exact deadline.
+
+Handing off to Producer (claude-a) to scope the remaining three-hour sentence and update the manual walk.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
