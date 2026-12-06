@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 title: "GH-1861: sanity-check gets a Reframe mode — say what the work is for, in plain words, before any handback"
 status: In progress — plan drafted, awaiting plan QA
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 owner: operator (via /start-task)
 doc_type: feature
 effort: 1
@@ -85,6 +85,12 @@ Line numbers are at the base revision, before this change.
   `unstuck` (its tripwires fire on stalls, and this failure is not a stall); widening Plan mode to
   cover the live session (its cut-list verdict does not fit a handback, and it would blur two
   triggers through one procedure).
+- **Skills checked against the mode-before-skill rule** (`skills/README.md:25`): `unstuck` (stall
+  tripwires only), `anti-stall` (a manual router with no row for this), `five` and `feynman`
+  (explain an artifact or subject, no assumption test), `debug-mantra` and `triangulate` (test
+  technical claims, not what the operator wants), and this skill's own Plan mode (a written plan
+  is its object). The trigger "what is this work for" and the unit "the live session" fit none of
+  them, and they do fit `sanity-check`, which already holds the tests.
 - **Rollback:** revert the commit. Documentation only, one skill file and one index line.
 
 ## Requirements
@@ -130,7 +136,7 @@ One phase. Verification is inline (`-> expect`).
 4. **Index row.** Update the one-line `sanity-check` row in the Skills Index
    (`ARCHITECTURE.md:69`) to name the three modes.
    -> expect: row still links to the skill; no other row changes.
-5. **Evidence.** Record under `TESTS-RESULTS/2026-12-05+GH-1861/`: `desc-length.log`,
+5. **Evidence.** Record under `TESTS-RESULTS/2026-12-06+GH-1861/`: `desc-length.log`,
    `overlap-sweep.md`, `smoke-main.md`, `smoke-adjacent.md`, `red-control.log`, `gates.md`,
    `provenance.jsonl`.
    -> expect: each file nonempty; each verdict traceable to a recorded command and exit code.
