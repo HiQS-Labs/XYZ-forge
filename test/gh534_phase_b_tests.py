@@ -509,8 +509,8 @@ class TestPhase5EndToEnd(LedgerFixture):
                 with contextlib.redirect_stdout(out):
                     self.run_main(execute=False, extra=options, closes=confirmed)
                     rc = self.run_main(extra=options, closes=confirmed)
-                self.assertEqual(rc, 2, self.err)
                 self.assertIn("closure confirmation required", out.getvalue() + self.err)
+                self.assertEqual(rc, 2, self.err)
                 self.assertIn("Landing will close: example/repo#12,example/repo#1340", out.getvalue())
                 self.assertEqual(self.origin_dev(), base)
                 self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.load()["calls"]))
@@ -626,7 +626,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.save()
         preview = io.StringIO()
         with contextlib.redirect_stdout(preview):
-            self.assertEqual(self.run_main(execute=False, extra=("--strategy", "merge", "--prs", "1,2")),
+            self.assertEqual(self.run_main(execute=False, extra=("--strategy", "merge", "--prs", "1,2"), closes="1340"),
                              0, self.err)
         out = preview.getvalue()
         self.assertIn(f"closing keyword for example/repo#1340 in {parent[:10]} is also in the PR", out)
