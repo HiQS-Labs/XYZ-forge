@@ -146,8 +146,9 @@ in Step 1. Apply it during clone provisioning, final verification and every push
      gate or verification clone for the task is `<folder>-gate` / `<folder>-verify`,
      in the same location. A helper keeps the canonical origin (clone the task clone,
      then `git remote set-url origin <origin URL>`), or Step 9 retirement preserves it (GH-1493).
+     A smoke cell clone is `<folder>-smoke-<cell>`, in the same location, with the same canonical origin (GH-1840).
    - Before creating anything, list `<repo-name>-gh<issue>-*` siblings, ignoring
-     `-gate`/`-verify` helpers (never resume implementation in a helper). Exactly
+     `-gate`/`-verify`/`-smoke-*` helpers (never resume implementation in a helper). Exactly
      one task clone → this is a resume (below). Two or more task clones, or only
      helpers → inspect each (branch, remote branch, PR, HEAD), reconcile, and ask
      the operator if it stays ambiguous; never pick one arbitrarily. Never create a
@@ -337,7 +338,13 @@ in Step 1. Apply it during clone provisioning, final verification and every push
      approved commit in the same clone you will push from so its hook can reuse the
      exact-commit receipt (`utils/py/gate_receipt.py`).
    In XYZ Forge, use a **separate disposable full clone** whenever a direct gate or
-   a push will run mutation-heavy suites. Record gate, verify and smoke clones in the Checkout Manifest. Build synthetic repro commits in a
+   a push will run mutation-heavy suites. Record gate, verify and smoke clones in the Checkout Manifest.
+   For each smoke cell also record its base commit, its `TESTS-RESULTS/` receipt directory, its
+   placeholder substitutions (private values stay in handoff state), and a typed **receipt map**
+   pairing each output the run leaves in the cell with the receipt file that holds it: `snapshot`
+   (a full copy of a file's working bytes) or `patch` (a local commit's
+   `git show --format= --binary --no-textconv --no-ext-diff <commit>` output). For example: relay
+   file → `relay-after.md` (snapshot), turn commit → `turn.diff` (patch). Step 9 uses it (GH-1840). Build synthetic repro commits in a
    throwaway repo that the probe script creates and tears down in its own `EXIT` trap on a
    canonicalized, non-empty path (`WORKTREE-SAFETY.md` §3), not on a helper clone's tracked branch,
    and commit the command, output and verdict as the durable evidence under `TESTS-RESULTS/`
@@ -449,7 +456,7 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    **Checkout Retirement Audit (every exit).** Reconcile every manifest path before final
    handoff and before posting the final closeout comment. On any early exit (for example, existing fix
    confirmed in Step 1, blocked plan QA, draft PR or operator pivot), retire verified-clean
-   disposable helpers and preserve WIP with the reason and next resume or retirement action.
+   disposable helpers (manifest smoke cells only under the smoke-cell rule below) and preserve WIP with the reason and next resume or retirement action.
    For a ready PR, defer retirement only while hosted checks run or fixes are in flight.
    Record `Checkouts preserved: <paths> (awaiting hosted CI)` in the interim handoff and name the next action. If checks finish red and repair stops, audit as blocked.
    On PR-watch or resume, including after a later CI-fix push, verify green checks on the
@@ -474,7 +481,8 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    - Limit retirement to task-owned checkouts in the manifest.
      Resolve the protected primary separately as an absolute path; never infer it from a disposable clone.
      Preserve remaining local-only evidence, stashes, unrelated refs, peer claims/processes,
-     dependent worktrees and unknown safety state. Do not sweep other task folders.
+     dependent worktrees and unknown safety state, except a manifest smoke cell the operator
+     approves under the smoke-cell rule below. Do not sweep other task folders.
    - Release only this workflow's completed claims and stop its own finished processes.
      Leave peer sessions untouched. Change the execution directory to the maintained
      primary or another directory outside every retiring checkout.
@@ -496,6 +504,58 @@ in Step 1. Apply it during clone provisioning, final verification and every push
 
      Add `--integration-branch <branch>` when the target's integration branch is not `development`.
 
+   - **Manifest smoke cells (GH-1840).** Never pass a manifest smoke cell to the `--execute`
+     batch, the early-exit retirement or the out-of-scope fallback below. Give it a driver
+     **preview only**, then this rule; it is an operator decision on a valued clone
+     (`WORKTREE-SAFETY.md`, "Safety model"). Every kept cell goes in the closeout with its receipt path and
+     the exact reason. The GitHub comment uses the task-relative cell label with labels and counts
+     only; the exact path, comparison, content identities, approval and Trash path go in the
+     private handoff. Any failed command, unexpected output or doubt below keeps the cell.
+     1. **Live head, every pass.** `gh pr view <N> --json state,isDraft,isCrossRepository,headRefName,headRefOid`
+        shows an open, non-draft, same-origin PR, and `git ls-remote <canonical origin> refs/heads/<headRefName>`
+        prints the same full SHA `H`. Fetch `H` into the task clone (`git -C <task clone> fetch <canonical origin> <H>`;
+        `git -C <task clone> cat-file -e <H>^{commit}`). Read receipts only as `git -C <task clone> show <H>:<receipt path>`.
+        A failure keeps every smoke cell.
+     2. **Preview.** The single-cell preview prints exactly one scan row and exits 1 (deliberate
+        preserve) or 0 (`SAFE_REMOVE_CLONE`). A `PRESERVED <path>:` admission line, a missing or extra
+        row, or another exit is binding. The disposition must be `SAFE_REMOVE_CLONE`, `PRESERVE_DIRTY`
+        or `PRESERVE_UNPUSHED`, and "Refs to preserve" must be a number: `unknown` or
+        `(incomplete proof)` means the cell's own provenance query failed, which a dirty verdict masks.
+     3. **Read-only.** Run every Git command against the cell as
+        `GIT_OPTIONAL_LOCKS=0 git -c core.fsmonitor=false -C <cell> ...`; never fetch in, write objects
+        to, or refresh the index of the cell. Patches always use `--no-textconv --no-ext-diff`.
+     4. **Hidden state** (binding on failure): `.git` is a directory; `worktree list --porcelain`
+        lists only the cell; `stash list` is empty; every status entry is a regular file.
+     5. **Ref inventory.** List every `for-each-ref --format='%(refname) %(objectname) %(objecttype)' refs/`
+        line, plus a detached `HEAD`. Related refs are only: the checked-out branch;
+        `refs/remotes/origin/<X>` when `git -C <task clone> ls-remote --refs <canonical origin> refs/heads/<X>`
+        advertises `R`, `R` and the ref's object are in the task clone, and
+        `git -C <task clone> merge-base --is-ancestor <object> <R>` exits 0 (`origin/HEAD` is checked as
+        its target); a tag whose exact name and unpeeled object ID origin advertises
+        (`ls-remote --refs --tags`). Any other ref (unadvertised tag even at `<base>`, `refs/notes/*`,
+        another branch, `refs/stash`, anything else) keeps the cell, with the ref named.
+     6. **Comparison** (decision support, not proof). Show `H`;
+        `status --porcelain=v2 --untracked-files=all --ignored`, every entry; every commit in
+        `log --format='%H %s' HEAD --not <base>`. A local-only merge commit
+        (`rev-list --merges HEAD --not <base>` non-empty) is binding. For each item: a `snapshot`
+        is compared with the working bytes, and a differing staged blob (`show :<path>`) is reported
+        separately; a `patch` is compared with `show --format= --binary --no-textconv --no-ext-diff <commit>`.
+        Compare byte-for-byte after applying only the recorded placeholder substitutions to the cell
+        side. Labels: `identical`, `differs`, `differs (mode)` (working mode differs from index or
+        `HEAD`, per the v2 `mH`/`mI`/`mW` fields), `missing at H` (`git -C <task clone> cat-file -e <H>:<path>`
+        exits non-zero with no other error), `not in receipt` (no map entry). Summarise nothing away.
+     7. **Approval record.** For every item shown, record its identity: a working or untracked
+        file's `hash-object --no-filters -- <path>` (no `-w`) plus working mode (`100644`/`100755`);
+        a staged entry's `ls-files -s -- <path>` mode and blob; a commit's full SHA; each ref's name
+        and object ID. With `H` and the disposition, this is the approval record.
+     8. **Per-cell yes.** Show the comparison and the exact path; ask yes or no for that cell.
+        Silence, a general approval or an earlier approval is a no: keep it as
+        "kept: awaiting operator review".
+     9. **Recheck, then Trash.** On yes, repeat steps 1-7 at once. Move the cell to recoverable Trash
+        only when the disposition, `H`, the items, their labels and every identity equal the approval
+        record, the CWD is outside the cell, and the path matches the manifest. Any change keeps the
+        cell and re-presents the refreshed comparison for a new answer.
+
    - For a disposable helper outside the published-PR mode's scope (another repo's smoke
      clone or a probe/repro outside `primary_safe_roots`), independently
      verify ownership, CWD outside it, no live processes, a clean tree (including untracked
@@ -504,7 +564,8 @@ in Step 1. Apply it during clone provisioning, final verification and every push
      worktrees. Preserve linked worktrees with ignored files. Only after verifying all
      checks and the exact task-owned path, move a full clone to recoverable Trash or run
      plain `git worktree remove` for a linked worktree. Preserve on any uncertainty;
-     a driver safety refusal is binding.
+     a driver safety refusal is binding, except `PRESERVE_DIRTY`/`PRESERVE_UNPUSHED` on a
+     manifest smoke cell the operator approves under the smoke-cell rule.
    - **Scratch directories and verified-synthetic repro refs (GH-1729).** Audit every manifest
      scratch directory in the same pass. Move one to recoverable Trash only when its exact recorded
      path resolves (no symlink alias) to an absolute directory under the task's scratch root that
@@ -528,7 +589,8 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    - Full clones go to recoverable Trash; linked worktrees use native `git worktree remove`
      (which updates the parent's worktree metadata). Report the actual retired paths
      or the exact preservation reason and next action. An older driver, failed query,
-     live session or local-only evidence means preserve; never fall back to a manual
+     live session or local-only evidence means preserve (except a manifest smoke cell the operator
+     approves under the smoke-cell rule); never fall back to a manual
      recursive remover, force flag or a fabricated safe disposition. Retrying later
      must repeat live publication and safety checks. Merge/reconciliation remain a
      separate handoff when requested; a missing local clone does not mean shipped.
