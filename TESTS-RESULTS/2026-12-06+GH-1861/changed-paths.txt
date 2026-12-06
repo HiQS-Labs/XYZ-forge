@@ -4,14 +4,16 @@
 # the list is taken.
 # The final-QA turns added nothing but their own thread file, which is listed: a reviewer turn is path-allowlisted to its
 # relay file.
+# Added after the list was first taken: origin/development moved 13 commits while this branch was in review, and was
+# merged into it as a ledger union (releases-merge-resolve.sh rebuilt the database and verified it clean). The merge changed
+# no path of this task's change except the ledger pair, which it unioned, and LEADERBOARD.md, a routine view the resolver
+# regenerated. LEADERBOARD.md is the one line added to the list; against development's tip the pull request shows 25 paths.
+
 M	ARCHITECTURE.md
+M	LEADERBOARD.md
 M	LESSONS-LEARNED.md
 A	PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
-A	relay-system/2026-12-06/gh1861-final-qa.md
-A	relay-system/2026-12-06/gh1861-plan-qa.md
-M	releases.db
-M	releases.sql
-M	skills/1-hourly/sanity-check/SKILL.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/changed-paths.txt
 A	TESTS-RESULTS/2026-12-06+GH-1861/desc-append-only.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/desc-length.log
@@ -25,11 +27,16 @@ A	TESTS-RESULTS/2026-12-06+GH-1861/reader-input-main.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-old-file.md
-A	TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/triggers-current.txt
 A	TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-control.md
+A	relay-system/2026-12-06/gh1861-final-qa.md
+A	relay-system/2026-12-06/gh1861-plan-qa.md
+M	releases.db
+M	releases.sql
+M	skills/1-hourly/sanity-check/SKILL.md
+
 # rule from the plan: the list holds the skill file, the index line, the plan doc, the ledger pair, the evidence folder and
 # the relay receipts, and no file under test/, utils/, relay-automation/ or githooks/.
-paths listed: 24
+paths listed: 25
 under test/, utils/, relay-automation/, githooks/: 0
 product files: 2 of 2
