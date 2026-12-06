@@ -1,0 +1,194 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T02:09:43Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1789-relay-surfaces-touched-qa"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1789-RELAY-SURFACES-TOUCHED-QA.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "suggested_branch": "marathon/gh-1789-relay-surfaces-touched-qa-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash test/new-relay.sh && bash test/relay-pkg-freshness.sh",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "grep_absent",
+        "path": "relay-automation/new-relay.sh",
+        "pattern": "Surfaces touched"
+      },
+      {
+        "type": "grep_absent",
+        "path": "skills/1-hourly/relay-xyz/SKILL.md",
+        "pattern": "(?i)surface[- ]triggered"
+      }
+    ],
+    "artifacts": [
+      "relay-automation/new-relay.sh",
+      "skills/1-hourly/relay-xyz/SKILL.md",
+      "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+    ],
+    "artifacts_new": [],
+    "remediation": {
+      "source": "issue#1789",
+      "criteria": "A scaffolded thread carries a Surfaces-touched line beside - Definition of Done:; relay-xyz's concrete-questions element asks for surface-triggered questions with one in the example; relay-pkg.tar.gz fresh and test/new-relay.sh passing"
+    },
+    "lanes": {
+      "agy_safe": [],
+      "orchestrator_only": [
+        "relay-automation/new-relay.sh",
+        "skills/1-hourly/relay-xyz/SKILL.md",
+        "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+      ]
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "checkout_matches_ref": true,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "grep_absent",
+        "path": "relay-automation/new-relay.sh",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "skills/1-hourly/relay-xyz/SKILL.md",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1789 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1789 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1789",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1789 has no '## Acceptance' section, so the capture doc's criteria are unverified against it"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1789 (https://github.com/HiQS-Labs/XYZ-forge/issues/1789)",
+      "issue": "1789",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1789",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 6,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [
+      "relay-automation/new-relay.sh",
+      "skills/1-hourly/relay-xyz/SKILL.md",
+      "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+    ],
+    "codex_lane": [
+      "test/find-harness.sh",
+      "test/gh268-relay-cue-and-target-checks.sh",
+      "test/gh278-turn-timeout-parity.sh",
+      "test/gh346-gateway-allowlists.sh",
+      "test/gh505-relay-attest.sh",
+      "test/gh617-relay-xyz-commensurate-review.sh",
+      "test/gh681-reviewer-probe-rules.sh",
+      "test/new-relay.sh",
+      "test/path-integrity.sh",
+      "test/relay-pkg-freshness.sh",
+      "test/skill-extract.sh",
+      "test/_setup.sh"
+    ],
+    "agy_lane": [],
+    "effective_artifacts": [
+      "relay-automation/new-relay.sh",
+      "skills/1-hourly/relay-xyz/SKILL.md",
+      "skills/1-hourly/relay-automation/relay-pkg.tar.gz",
+      "test/find-harness.sh",
+      "test/gh268-relay-cue-and-target-checks.sh",
+      "test/gh278-turn-timeout-parity.sh",
+      "test/gh346-gateway-allowlists.sh",
+      "test/gh505-relay-attest.sh",
+      "test/gh617-relay-xyz-commensurate-review.sh",
+      "test/gh681-reviewer-probe-rules.sh",
+      "test/new-relay.sh",
+      "test/path-integrity.sh",
+      "test/relay-pkg-freshness.sh",
+      "test/skill-extract.sh",
+      "test/_setup.sh"
+    ],
+    "inferred_test_artifacts": [
+      "test/find-harness.sh",
+      "test/gh268-relay-cue-and-target-checks.sh",
+      "test/gh278-turn-timeout-parity.sh",
+      "test/gh346-gateway-allowlists.sh",
+      "test/gh505-relay-attest.sh",
+      "test/gh617-relay-xyz-commensurate-review.sh",
+      "test/gh681-reviewer-probe-rules.sh",
+      "test/new-relay.sh",
+      "test/path-integrity.sh",
+      "test/relay-pkg-freshness.sh",
+      "test/skill-extract.sh"
+    ],
+    "inferred_test_helpers": [
+      "test/_setup.sh"
+    ],
+    "fs_touching_tests": [
+      "test/find-harness.sh",
+      "test/gh268-relay-cue-and-target-checks.sh",
+      "test/gh278-turn-timeout-parity.sh",
+      "test/gh346-gateway-allowlists.sh",
+      "test/gh505-relay-attest.sh",
+      "test/gh617-relay-xyz-commensurate-review.sh",
+      "test/gh681-reviewer-probe-rules.sh",
+      "test/new-relay.sh",
+      "test/path-integrity.sh",
+      "test/relay-pkg-freshness.sh",
+      "test/skill-extract.sh",
+      "test/_setup.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

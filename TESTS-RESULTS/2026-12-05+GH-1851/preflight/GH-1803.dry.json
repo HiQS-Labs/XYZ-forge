@@ -1,0 +1,178 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T02:11:35Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1803-flywheel-dir-placement"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "suggested_branch": "marathon/gh-1803-flywheel-dir-placement-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": true
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash test/gh436-merge-cleanup.sh",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "grep_absent",
+        "path": "skills/2-daily/merge-cleanup/SKILL.md",
+        "pattern": "[Ff]lywheel"
+      },
+      {
+        "type": "grep_absent",
+        "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+        "pattern": "[Ff]lywheel"
+      },
+      {
+        "type": "grep_absent",
+        "path": "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+        "pattern": "[Ff]lywheel"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+      }
+    ],
+    "artifacts": [
+      "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+      "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+      "skills/2-daily/merge-cleanup/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+    ],
+    "remediation": {
+      "source": "issue#1803",
+      "criteria": "merge-cleanup accepts a one-shot, opt-in `--root ~/` audit that classifies each `~/flywheel-*` entry by the clean/published/Trash rules with per-entry checks (clean tree, refs published or landed, no live process), retires only to Trash, never `rm -rf`, and never requires moving entries out of `$HOME`."
+    },
+    "lanes": {
+      "agy_safe": [
+        "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+        "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+        "skills/2-daily/merge-cleanup/SKILL.md"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "checkout_matches_ref": true,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "grep_absent",
+        "path": "skills/2-daily/merge-cleanup/SKILL.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1803 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1803 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1803",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1803 has no '## Acceptance' section, so the capture doc's criteria are unverified against it",
+      "capture doc <SWEEP>/PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md has no '## Acceptance' section; the packet's checklist is read from the whole document"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1803 (https://github.com/HiQS-Labs/XYZ-forge/issues/1803)",
+      "issue": "1803",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1803",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 9,
+      "scope": "whole-document",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [
+      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+      "test/gh267-express-skill.sh",
+      "test/gh549-work-events.sh"
+    ],
+    "agy_lane": [
+      "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+      "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+      "skills/2-daily/merge-cleanup/SKILL.md"
+    ],
+    "effective_artifacts": [
+      "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+      "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+      "skills/2-daily/merge-cleanup/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+      "test/gh267-express-skill.sh",
+      "test/gh549-work-events.sh"
+    ],
+    "inferred_test_artifacts": [
+      "test/gh267-express-skill.sh",
+      "test/gh549-work-events.sh"
+    ],
+    "inferred_test_helpers": [],
+    "fs_touching_tests": [
+      "test/gh267-express-skill.sh",
+      "test/gh549-work-events.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

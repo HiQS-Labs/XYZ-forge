@@ -1,0 +1,137 @@
+---
+gh_issue: 1834
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1834
+title: "docs: map the complete factory workflow in README"
+status: "Proposed (1-INBOX — not yet active)"
+created: 2026-12-05
+updated: 2026-12-05
+owner: maintainer / docs owner (README front door)
+doc_type: documentation
+effort: 2
+complexity: 2
+risk: 1
+phases: 1
+ratings_provisional: true
+goal: "Rewrite the README Flywheel - Beta section as a linked projection of the owning skills covering intake through evaluation, including the R9 viable-PR handoff and receiving-side landing, without duplicating a runbook or claiming unattended operation."
+rating: "pri/sev/appeal/effort 55/35/50/85 · calc 225"
+rating_ovr:
+is_manual_override: false
+---
+
+# GH-1834 · README Flywheel section
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Research receipt and proposed spec written; README Flywheel section gap verified at prepared_commit with present/absent probes; all prospective link targets confirmed to exist. | Parent authors the capture; builder rewrites README.md lines 169-188 per the issue scope; PDDA doc gate plus plan QA and Codex relay QA run on the final commit. |
+
+## Recon Map
+
+Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024` by a `/10days` prepare-only
+sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1834.md`.
+
+### Current behavior and boundaries
+
+README.md `## Flywheel - Beta` (lines 169-188) links only flywheel, conveyor, idea, close-the-loop and todo-list. L171-172 folds "landing" into Flywheel itself: `Flywheel connects task intake, queued execution, independent review, landing, and continuation...`. L176-177 compresses execution/review/landing into one unlinked clause: `using Jog, relay review, and merge-cleanup within their existing authority.` Confirmed absent at baseline (grep, 0 matches each): kickstart link, jog link, relay-xyz SKILL link, workhorse/anti-stall/unstuck links, radar link, `viable PR`, `receiving-side|receiver`, `#1400|#1833`, `conveyor refresh`. The Beta limitation lives at L185-188: `**Beta limitation:** two useful tasks advancing end to end without intervention remain unproven.` All link targets a fix needs exist at HEAD: skills/1-hourly/{idea,conveyor,kickstart,relay-xyz,anti-stall,unstuck}/SKILL.md, skills/2-daily/{flywheel,jog,workhorse,close-the-loop,todo-list,merge-cleanup}/SKILL.md, skills/3-weekly/radar/SKILL.md. No open PR touches this section.
+
+## Acceptance
+
+- [ ] README distinguishes preparation, supervision, execution, recovery, viable-PR handoff, receiving-side landing, and evaluation.
+- [ ] README links the owning skills and does not become a duplicate runbook.
+- [ ] Planned lookahead is not described as shipped behavior and no unattended-operation claim is added.
+- [ ] Existing PDDA documentation checks pass on the final commit.
+- [ ] Plan QA and final Codex relay QA approve the scoped diff.
+
+## PRS
+
+Ledger selection `rmi-01M94HTNB6M3Y809XWG9FT1SGC` · rated **55/35/50/85** · no override.
+Read back from the ledger after pickup. `ratings_provisional: true` keeps this row out of automatic selection until the rating is confirmed.
+
+## Swarm Preflight Contract
+
+```json
+{
+  "target": {
+    "repo": ".",
+    "ref": "development"
+  },
+  "prepared_commit": "85b517e965002bab422dd7e95579fedb06564024",
+  "gate": "bash utils/pdda/pdda.sh run",
+  "fix_probes": [
+    {
+      "type": "grep_present",
+      "path": "README.md",
+      "pattern": "Flywheel connects task intake, queued execution, independent review, landing, and"
+    },
+    {
+      "type": "grep_present",
+      "path": "README.md",
+      "pattern": "using Jog, relay review, and merge-cleanup within their existing authority"
+    },
+    {
+      "type": "grep_absent",
+      "path": "README.md",
+      "pattern": "skills/1-hourly/kickstart/SKILL\\.md"
+    },
+    {
+      "type": "grep_absent",
+      "path": "README.md",
+      "pattern": "skills/2-daily/jog/SKILL\\.md"
+    },
+    {
+      "type": "grep_absent",
+      "path": "README.md",
+      "pattern": "/(workhorse|anti-stall|unstuck)/SKILL\\.md"
+    },
+    {
+      "type": "grep_absent",
+      "path": "README.md",
+      "pattern": "viable PRs?"
+    },
+    {
+      "type": "grep_absent",
+      "path": "README.md",
+      "pattern": "(receiving\\.side|receiver)"
+    },
+    {
+      "type": "grep_absent",
+      "path": "README.md",
+      "pattern": "skills/3-weekly/radar/SKILL\\.md"
+    },
+    {
+      "type": "grep_absent",
+      "path": "README.md",
+      "pattern": "#1400|#1833"
+    }
+  ],
+  "artifacts": [
+    "README.md"
+  ],
+  "remediation": {
+    "source": "issue#1834",
+    "criteria": "README Flywheel section distinguishes preparation, supervision, execution, recovery, viable-PR handoff, receiving-side landing and evaluation as links to the owning skills, with lookahead framed as planned and the Beta limitation preserved."
+  },
+  "lanes": {
+    "agy_safe": [
+      "README.md"
+    ],
+    "orchestrator_only": []
+  }
+}
+```
+
+Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
+are not yet operator-verified.
+
+## Phase 1
+
+- [ ] Re-read issue #1834 scope bullets and acceptance block; touch README.md only.
+- [ ] Rewrite README.md '## Flywheel - Beta' (lines 169-188) as a linked projection distinguishing preparation (idea, conveyor), supervision (kickstart, flywheel), execution (jog), independent review (relay-xyz), recovery/routing support (workhorse, anti-stall, unstuck), continuation (todo-list, close-the-loop), and evaluation (closeout, radar).
+- [ ] Link each workflow to its owning skills/<tier>/<name>/SKILL.md; verify all 12 link targets resolve at HEAD (1-hourly idea/conveyor/kickstart/relay-xyz/anti-stall/unstuck; 2-daily flywheel/jog/workhorse/close-the-loop/todo-list/merge-cleanup; 3-weekly radar).
+- [ ] State that Conveyor's ready signal is not execution admission and Conveyor refresh handles stale preparation without resetting Jog attempts.
+- [ ] Describe the live-repository Flywheel stop at viable PRs plus terminal handoff under #1328 R9, with receiving-side landing owned by a separately authorized receiver via merge-cleanup and exact-head approval.
+- [ ] Mark the two-transition lookahead as explicitly planned direction, pointing to #1400/#1833; do not claim shipped behavior and add no unattended-operation claim.
+- [ ] Preserve the Beta limitation (two useful tasks advancing end to end without intervention remain unproven).
+- [ ] Keep the section a projection of the owning skills, not a duplicate runbook; stay within README.md.
+- [ ] Run the gate `bash utils/pdda/pdda.sh run` on the final commit; then plan QA and final Codex relay QA per the acceptance block; disclose any skipped verification.

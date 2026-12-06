@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-forge/issues/1803
 title: "Flywheel work directories pile up in $HOME and nothing retires them (41 entries, 8.4 GB)"
 status: "Active (2-WORKING)"
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-05
 owner: start-task
 doc_type: docs
 effort: 1
@@ -20,7 +20,7 @@ goal: "A Flywheel run creates every directory beside the primary checkout and re
 
 | What was just completed | What's next |
 |---|---|
-| Plan approved (relay round 4); skill text written in three files; manual receipt next. | Final Codex QA, gate once, open the ready PR with the handoff manifest. |
+| PR #1805 merged 2026-12-04: the placement rule, the run-directory inventory and the closeout audit. A contract for the remaining scope was added 2026-12-05 by a `/10days` prepare-only sweep. | The remaining scope, the opt-in `--root` audit, is prepared below and waits on the operator. The backlog it targeted had 41 entries on 2026-12-03 and none on 2026-12-05, so the operator decides whether it is still wanted. |
 
 ## Rating (2026-12-03, existing `rated` vocabulary)
 
@@ -77,3 +77,75 @@ Easy. Text only, three skill files read by agents at run start. A wrong rule wou
 ## Merge evidence
 
 - PR #1805 merged 2026-12-04 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Swarm Preflight Contract
+
+This contract covers the REMAINING scope only: the opt-in `--root` audit. The placement rule, the
+inventory and the closeout audit above are delivered. Contract auto-drafted by /10days from the issue
+and the research receipt (`TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1803.md`). Artifacts and lanes
+are not yet operator-verified. Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024`.
+
+```json
+{
+  "target": {
+    "repo": ".",
+    "ref": "development"
+  },
+  "prepared_commit": "85b517e965002bab422dd7e95579fedb06564024",
+  "gate": "bash test/gh436-merge-cleanup.sh",
+  "fix_probes": [
+    {
+      "type": "grep_absent",
+      "path": "skills/2-daily/merge-cleanup/SKILL.md",
+      "pattern": "[Ff]lywheel"
+    },
+    {
+      "type": "grep_absent",
+      "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+      "pattern": "[Ff]lywheel"
+    },
+    {
+      "type": "grep_absent",
+      "path": "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+      "pattern": "[Ff]lywheel"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+    }
+  ],
+  "artifacts": [
+    "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+    "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+    "skills/2-daily/merge-cleanup/SKILL.md",
+    "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+  ],
+  "remediation": {
+    "source": "issue#1803",
+    "criteria": "merge-cleanup accepts a one-shot, opt-in `--root ~/` audit that classifies each `~/flywheel-*` entry by the clean/published/Trash rules with per-entry checks (clean tree, refs published or landed, no live process), retires only to Trash, never `rm -rf`, and never requires moving entries out of `$HOME`."
+  },
+  "lanes": {
+    "agy_safe": [
+      "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
+      "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+      "skills/2-daily/merge-cleanup/SKILL.md"
+    ],
+    "orchestrator_only": []
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+  ]
+}
+```
+
+## Phase 1 (remaining scope)
+
+- [ ] Read the issue and the Non-goals of PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md (the audit was explicitly deferred to a later task; the capture doc itself is the parent's to reuse).
+- [ ] Design the opt-in one-shot: one explicit flag so `--root ~` (or a dedicated audit flag) lifts the NEVER_DELETE refusal ONLY for flywheel-prefixed entries, classification plus explicit-confirm Trash retirement; default Phase 1 scan unchanged.
+- [ ] Implement classification by reusing inspect_checkout dispositions (clean / published / Trash) in merge_cleanup.py (and scan_clones.py helpers); per-entry checks per the issue: clean tree, refs published or landed, no live process; classify loose `.log`/`.out` files too.
+- [ ] Report-first: the run prints a per-entry classification table and retires only to Trash after explicit confirmation; never `rm -rf`; moving entries out of `$HOME` is never required (issue wording).
+- [ ] Document the one-shot audit in skills/2-daily/merge-cleanup/SKILL.md near Phase 1; keep SAFE_ROOTS, NEVER_DELETE defaults and the gh436 parity pin (WORKTREE-SAFETY.md §16.1) untouched.
+- [ ] Manual receipt under TESTS-RESULTS/2026-12-05+GH-1803/ with provenance.jsonl: red control at base (opt-in flag absent, exit nonzero), dry-run classification witnessed on a disposable fixture in temp/ (never on real entries), Trash route witnessed; no new suite (GH-831).
+- [ ] Gate: `bash test/gh436-merge-cleanup.sh` in a separate disposable full clone (GH-564) plus the docs route `utils/pdda/pdda.sh run` for the SKILL.md edit.
+- [ ] Independent Codex QA via relay before sign-off (GH-784); the Trash route wording gets the same scrutiny PR #1805's unfixed round-4 finding demanded.
+- [ ] No new ledger row: the issue's existing row (pri 60/sev 40/appeal 50/effort 85) is preserved.

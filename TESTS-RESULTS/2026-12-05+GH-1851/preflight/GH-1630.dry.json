@@ -1,0 +1,191 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T02:15:15Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1630-supervised-deadline-follow-ups"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1630-SUPERVISED-DEADLINE-FOLLOW-UPS.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "suggested_branch": "marathon/gh-1630-supervised-deadline-follow-ups-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash test/gh280-jog-marathon-adapter.sh",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "command",
+        "cmd": "python3 -I -c \"import re,sys;src=open('utils/py/jog_run.py').read();h=src.find('held = None if simulate else (hold_refusal(target, gh_num)');l=src.find('jog_acquire_lease(root, gh_num, os.getpid(),');assert h>=0 and l>h,'anchors moved';sys.exit(0 if not re.search(r'monotonic\\(\\)\\s*>=\\s*deadline',src[h:l]) else 1)\""
+      },
+      {
+        "type": "grep_absent",
+        "path": "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
+        "pattern": "porcelain|dirty"
+      },
+      {
+        "type": "command",
+        "cmd": "python3 -I -c \"import sys;lines=open('PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md').read().splitlines();i=[k for k,l in enumerate(lines) if l.strip()=='## Status'];assert len(i)==1,'heading moved';b=[l for l in lines[i[0]+1:] if l.strip()][:3];c=lambda s:len(s.split('|'))-2;sys.exit(0 if c(b[0])!=c(b[2]) else 1)\""
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+      }
+    ],
+    "artifacts": [
+      "utils/py/jog_run.py",
+      "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
+      "PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md",
+      "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+    ],
+    "remediation": {
+      "source": "issue#1630",
+      "criteria": "A supervised run whose deadline passes during the hold lookups stops before the lease (red on PR #1628 code, green after, real path with the worker stubbed); items 2 and 3 by inspection; existing suites only (GH-831)."
+    },
+    "lanes": {
+      "agy_safe": [
+        "utils/py/jog_run.py",
+        "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
+        "PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md",
+        "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
+        "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "checkout_matches_ref": true,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "command",
+        "path": null,
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "command",
+        "path": null,
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1630 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1630 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1630",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1630 has no '## Acceptance' section, so the capture doc's criteria are unverified against it"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1630 (https://github.com/HiQS-Labs/XYZ-forge/issues/1630)",
+      "issue": "1630",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1630",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 3,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [
+      "test/gh280-jog-marathon-adapter.sh",
+      "test/_setup.sh"
+    ],
+    "agy_lane": [
+      "utils/py/jog_run.py",
+      "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
+      "PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md",
+      "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+    ],
+    "effective_artifacts": [
+      "utils/py/jog_run.py",
+      "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
+      "PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md",
+      "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl",
+      "test/gh280-jog-marathon-adapter.sh",
+      "test/_setup.sh"
+    ],
+    "inferred_test_artifacts": [
+      "test/gh280-jog-marathon-adapter.sh"
+    ],
+    "inferred_test_helpers": [
+      "test/_setup.sh"
+    ],
+    "fs_touching_tests": [
+      "test/gh280-jog-marathon-adapter.sh",
+      "test/_setup.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

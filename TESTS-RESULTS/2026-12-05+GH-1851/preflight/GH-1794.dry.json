@@ -1,0 +1,169 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T02:12:30Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1794-plus-bracket-checkbox-gap"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1794-PLUS-BRACKET-CHECKBOX-GAP.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "suggested_branch": "marathon/gh-1794-plus-bracket-checkbox-gap-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": true
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "python3 -c \"import sys;s=open('skills/3-weekly/stale-issues/scripts/stale_issues.py').read();n=s.count('[-*+]');print('plus-bracket checkbox classes:',n);sys.exit(0 if n==2 else 1)\"",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/stale-issues/scripts/stale_issues.py",
+        "pattern": "\\[-\\*\\]\\\\s\\*\\\\\\[ \\\\\\]"
+      },
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/stale-issues/scripts/stale_issues.py",
+        "pattern": "\\[-\\*\\]\\\\s\\*\\\\\\[\\["
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl"
+      }
+    ],
+    "artifacts": [
+      "skills/3-weekly/stale-issues/scripts/stale_issues.py",
+      "TESTS-RESULTS/2026-11-30+GH-1738/replay.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl"
+    ],
+    "remediation": {
+      "source": "issue#1794",
+      "criteria": "Add `+` to the bullet class in the two checkbox regexes at line 102; an issue whose body is `+ [ ] Verify` and which a merged PR closes must then bucket T2 with one unchecked item, not T1 with unchecked=0. The gate checks both checkbox classes gained the plus sign; the replay script stays the manual witness, kept with its receipts."
+    },
+    "lanes": {
+      "agy_safe": [
+        "skills/3-weekly/stale-issues/scripts/stale_issues.py"
+      ],
+      "orchestrator_only": [
+        "TESTS-RESULTS/2026-11-30+GH-1738/replay.sh",
+        "TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl"
+      ]
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "checkout_matches_ref": true,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/stale-issues/scripts/stale_issues.py",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/stale-issues/scripts/stale_issues.py",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1794 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1794 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1794",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1794 has no '## Acceptance' section, so the capture doc's criteria are unverified against it"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1794 (https://github.com/HiQS-Labs/XYZ-forge/issues/1794)",
+      "issue": "1794",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1794",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 5,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [
+      "TESTS-RESULTS/2026-11-30+GH-1738/replay.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl"
+    ],
+    "codex_lane": [],
+    "agy_lane": [
+      "skills/3-weekly/stale-issues/scripts/stale_issues.py"
+    ],
+    "effective_artifacts": [
+      "skills/3-weekly/stale-issues/scripts/stale_issues.py",
+      "TESTS-RESULTS/2026-11-30+GH-1738/replay.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl"
+    ],
+    "inferred_test_artifacts": [],
+    "inferred_test_helpers": [],
+    "fs_touching_tests": [],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": false,
+    "single_lane_only": true
+  }
+}

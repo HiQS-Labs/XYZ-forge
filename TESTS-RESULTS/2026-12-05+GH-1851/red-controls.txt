@@ -1,0 +1,28 @@
+# Red controls for the gates this run added (2026-12-05, macOS darwin, base 85b517e965002bab422dd7e95579fedb06564024)
+
+## RC1. The spec audit must refuse an inverted probe
+Control: the real fix-marker probe of GH-1818 (grep_absent, marker absent today) with its type flipped to grep_present. An absent string read as grep_present means 'landed'.
+flipped probe: {"type": "grep_present", "path": "skills/2-daily/merge-cleanup/scripts/batch_record.py", "pattern": "shlex\\.quote\\([^)]*integration"}
+audit #1818: REFUSE
+  probe grep_present  skills/2-daily/merge-cleanup/scripts/batch_record.py         landed
+  PROBLEM: probe is not 'bug present' on the baseline: grep_present skills/2-daily/merge-cleanup/scripts/batch_record.py -> landed
+exit code: 1 (non-zero expected)
+Note: a first attempt at this control was mis-built. Its hand-escaped pattern matched nothing, so it read as a legitimately absent marker and passed. The control above flips a real probe instead.
+
+## RC2. The spec audit must refuse a gate that starts with prose
+audit #1818: REFUSE
+  PROBLEM: gate does not start with a command on PATH: 'manual'
+
+## RC3. Preflight must refuse a gate it cannot read (seen live on first drafts, not staged)
+GH-1754 first draft: gate began with the word 'manual' -> preflight exit 5, next_action: command 'manual' not found in PATH
+GH-1732 first draft: gate began with bash -c -> preflight exit 5, next_action: gate script not found under target_root
+Both captures were regenerated with script-shaped gates and then passed (exit 0).
+
+## RC4. The acceptance self-check must detect an altered criterion
+criteria before: 3 | after the edit: 3 | identical: False
+result: change detected, so the generator's assertion would fail
+
+## RC5. Preflight must refuse a rewritten acceptance criterion
+altered criterion 2 of the capture on disk
+preflight exit on the altered capture: 5 (exit 5 expected)
+fidelity: diverged | detail: 1 issue criterion(a) missing from the doc with no declared deviation; 1 doc criterion(a) absent from the issue with no declared deviation

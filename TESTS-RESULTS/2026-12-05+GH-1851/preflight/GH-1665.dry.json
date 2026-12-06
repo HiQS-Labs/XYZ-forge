@@ -1,0 +1,171 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T01:48:41Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1665-preflight-deviation-delimiter"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1665-PREFLIGHT-DEVIATION-DELIMITER.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "development",
+    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "suggested_branch": "marathon/gh-1665-preflight-deviation-delimiter-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash test/gh400-acceptance-fidelity.sh",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "command",
+        "cmd": "env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=utils/py python3 -c 'from unittest.mock import mock_open, patch\nfrom swarm_preflight import check_acceptance_fidelity\nwith patch('\"'\"'builtins.open'\"'\"', mock_open(read_data='\"'\"'## Acceptance\\n\\n## Acceptance \u2014 deviations from the issue\\n- [dropped] Render \u2014 reason: help \u2014 reason: follow-up\\n'\"'\"')):\n    result = check_acceptance_fidelity('\"'\"'capture.md'\"'\"', 1665, '\"'\"'.'\"'\"', issue_details={'\"'\"'body'\"'\"': '\"'\"'## Acceptance\\n- [ ] Render \u2014 reason: help\\n'\"'\"'})\nraise SystemExit(0 if result['\"'\"'status'\"'\"'] == '\"'\"'match'\"'\"' and result['\"'\"'declared'\"'\"'] == 1 else 1)\n'",
+        "expect_nonzero": true
+      }
+    ],
+    "artifacts": [
+      "utils/py/swarm_preflight.py",
+      "test/gh400-acceptance-fidelity.sh"
+    ],
+    "artifacts_new": [],
+    "remediation": {
+      "source": "https://github.com/HiQS-Labs/XYZ-forge/issues/1665",
+      "criteria": "The exact checkbox/declaration pair in issue #1665 produces match with one declared deviation and no unresolved differences. A declaration without a reason still diverges. Witness red before the fix and green in the existing acceptance-fidelity suite."
+    },
+    "lanes": {}
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": "origin/development",
+    "ahead": 0,
+    "behind": 0,
+    "dirty": false,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "checkout_matches_ref": true,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "command",
+        "path": null,
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1665 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "match",
+      "cause": null,
+      "detail": "3/3 criteria copied verbatim from issue #1665",
+      "issue": "1665",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1665 (https://github.com/HiQS-Labs/XYZ-forge/issues/1665)",
+      "issue": "1665",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1665",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 3,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [
+      "utils/py/swarm_preflight.py",
+      "test/gh400-acceptance-fidelity.sh",
+      "test/gh280-jog-marathon-adapter.sh",
+      "test/gh343-gate-program-target-root.sh",
+      "test/gh386-turn-budget-honesty.sh",
+      "test/gh399-packet-acceptance-continuation.sh",
+      "test/gh400-source-url.sh",
+      "test/gh418-issue-state-frozen.sh",
+      "test/gh422-backfill-source-url.sh",
+      "test/gh425-source-url-slug.sh",
+      "test/gh557-unknown-blocks-manifest.sh",
+      "test/gh642-consumer-fruit.sh",
+      "test/test_python_layer.py",
+      "test/_setup.sh"
+    ],
+    "agy_lane": [],
+    "effective_artifacts": [
+      "utils/py/swarm_preflight.py",
+      "test/gh400-acceptance-fidelity.sh",
+      "test/gh280-jog-marathon-adapter.sh",
+      "test/gh343-gate-program-target-root.sh",
+      "test/gh386-turn-budget-honesty.sh",
+      "test/gh399-packet-acceptance-continuation.sh",
+      "test/gh400-source-url.sh",
+      "test/gh418-issue-state-frozen.sh",
+      "test/gh422-backfill-source-url.sh",
+      "test/gh425-source-url-slug.sh",
+      "test/gh557-unknown-blocks-manifest.sh",
+      "test/gh642-consumer-fruit.sh",
+      "test/test_python_layer.py",
+      "test/_setup.sh"
+    ],
+    "inferred_test_artifacts": [
+      "test/gh280-jog-marathon-adapter.sh",
+      "test/gh343-gate-program-target-root.sh",
+      "test/gh386-turn-budget-honesty.sh",
+      "test/gh399-packet-acceptance-continuation.sh",
+      "test/gh400-source-url.sh",
+      "test/gh418-issue-state-frozen.sh",
+      "test/gh422-backfill-source-url.sh",
+      "test/gh425-source-url-slug.sh",
+      "test/gh557-unknown-blocks-manifest.sh",
+      "test/gh642-consumer-fruit.sh",
+      "test/test_python_layer.py"
+    ],
+    "inferred_test_helpers": [
+      "test/_setup.sh"
+    ],
+    "fs_touching_tests": [
+      "test/gh400-acceptance-fidelity.sh",
+      "test/gh280-jog-marathon-adapter.sh",
+      "test/gh343-gate-program-target-root.sh",
+      "test/gh386-turn-budget-honesty.sh",
+      "test/gh399-packet-acceptance-continuation.sh",
+      "test/gh400-source-url.sh",
+      "test/gh418-issue-state-frozen.sh",
+      "test/gh422-backfill-source-url.sh",
+      "test/gh425-source-url-slug.sh",
+      "test/gh557-unknown-blocks-manifest.sh",
+      "test/gh642-consumer-fruit.sh",
+      "test/_setup.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

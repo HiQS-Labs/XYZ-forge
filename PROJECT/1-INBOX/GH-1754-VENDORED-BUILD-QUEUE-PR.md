@@ -1,0 +1,101 @@
+---
+gh_issue: 1754
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1754
+title: "GH-1754: build_queue.py resolves pr_minder.py from --repo-root so vendored Kickstart §6 Step 2 exits 1"
+status: "Proposed (1-INBOX — not yet active)"
+created: 2026-12-05
+updated: 2026-12-05
+owner: Kickstart harness owner (skills/1-hourly/kickstart)
+doc_type: bugfix
+effort: 1
+complexity: 2
+risk: 2
+phases: 1
+ratings_provisional: true
+goal: "Resolve the pr-minder script relative to the harness root in build_queue.py so the section 6 Step 2 queue build works in a vendored target with --repo-root .."
+rating: "pri/sev/appeal/effort 50/45/50/90 · calc 235"
+rating_ovr:
+is_manual_override: false
+---
+
+# GH-1754 · Vendored build_queue pr-minder path
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Verified the defect at the prepared commit (build_queue.py:526; the issue's line 483 predates the recon commit), confirmed the issue has no acceptance section and zero comments (no operator choice between the code and doc fix), confirmed no open PR touches the files, found the in-repo fix idiom (pr_minder.py:27-35 _bundle), and proposed the code-fix spec with two-layout manual verification per GH-831. | Parent authors the capture; a builder derives the harness root from __file__ in build_queue.py (keeping --repo-root str(root) as pr_minder's target argument), runs the vendored and plain-layout manual checks with a red control, retains evidence under TESTS-RESULTS/2026-12-05+GH-1754/ with provenance.jsonl; the §6 vendored-form sentence remains an operator-optional complement. |
+
+## Recon Map
+
+Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024` by a `/10days` prepare-only
+sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1754.md`.
+
+### Current behavior and boundaries
+
+`skills/1-hourly/kickstart/scripts/build_queue.py:452` defaults `--repo-root` to `.`; `:471` sets `root = Path(args.repo_root).resolve()` (the target repo root); `:526` builds the pr-minder script path as `minder = root / "skills/2-daily/pr-minder/scripts/pr_minder.py"`; `:527` runs it with `--repo-root str(root)`. In a vendored target (harness under `.xyz/`), `<target>/skills/2-daily/pr-minder/scripts/pr_minder.py` does not exist, so the subprocess fails with `can't open file` and Step 2 exits 1. Kickstart SKILL.md:633 documents only the `--repo-root .` form and `:588-590` promises the recipe works "from this section alone" with "Paths are relative to the Forge checkout", never mentioning `.xyz/`. `build_queue.py` contains no `__file__`-based path (grep count 0); the harness copy of `pr_minder.py` exists (`skills/2-daily/pr-minder/scripts/pr_minder.py`), and `pr_minder.py:27-35` (`_bundle`) is the in-repo idiom for locating a sibling skill from the script's own location. Probes on the baseline: the line-526 pattern matches (bug present) and `__file__` is absent (bug present).
+
+## Acceptance
+
+The issue has no acceptance section. These criteria are derived from its ask by the sweep and need confirmation before execution.
+
+- [ ] Resolve the pr-minder script relative to the harness root in build_queue.py (the issue's named fix).
+- [ ] In a vendored target, build_queue.py --repo-root . no longer exits 1 with `can't open file …/skills/2-daily/pr-minder/scripts/pr_minder.py`.
+- [ ] The section 6 Step 2 command in SKILL.md succeeds in a vendored target without substituting --repo-root .xyz, closing the OL-17 'from §6 alone' gap the issue names.
+- [ ] pr_minder.py still receives the target repo root (--repo-root str(root)), so PR state still comes from the target repo.
+- [ ] In a Forge-checkout target the section 6 Step 2 command behaves as before.
+
+## PRS
+
+Ledger selection `rmi-01M94HQHQA1N3ZNDWQCYGADA83` · rated **50/45/50/90** · no override.
+Read back from the ledger after pickup. `ratings_provisional: true` keeps this row out of automatic selection until the rating is confirmed.
+
+## Swarm Preflight Contract
+
+```json
+{
+  "target": {
+    "repo": ".",
+    "ref": "development"
+  },
+  "prepared_commit": "85b517e965002bab422dd7e95579fedb06564024",
+  "gate": "bash test/gh280-jog-marathon-adapter.sh",
+  "fix_probes": [
+    {
+      "type": "grep_present",
+      "path": "skills/1-hourly/kickstart/scripts/build_queue.py",
+      "pattern": "minder = root / \"skills/2-daily/pr-minder/scripts/pr_minder\\.py\""
+    },
+    {
+      "type": "grep_absent",
+      "path": "skills/1-hourly/kickstart/scripts/build_queue.py",
+      "pattern": "__file__"
+    }
+  ],
+  "artifacts": [
+    "skills/1-hourly/kickstart/scripts/build_queue.py"
+  ],
+  "remediation": {
+    "source": "issue#1754",
+    "criteria": "Kickstart section 6 Step 2's documented build_queue command succeeds in a vendored target without substituting --repo-root .xyz. The registered gate only stages this file; the real proof is the vendored-target run kept as a manual check under TESTS-RESULTS with its provenance."
+  },
+  "lanes": {
+    "agy_safe": [
+      "skills/1-hourly/kickstart/scripts/build_queue.py"
+    ],
+    "orchestrator_only": []
+  }
+}
+```
+
+Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
+are not yet operator-verified.
+
+## Phase 1
+
+- [ ] In skills/1-hourly/kickstart/scripts/build_queue.py, derive the harness root from the script's own location (the _bundle idiom of pr_minder.py:27-35) and resolve `minder` from it; keep line 527 passing `--repo-root str(root)` so pr_minder still reads the target -> expect line 526 to no longer concatenate `root /` and grep for `__file__` to match
+- [ ] Keep the edit line-count-neutral, or update the BQ line cites that follow the edit site: SKILL.md:40 (366-371, 638-641), :636 (412-427, 433-445, 366-371, 638-641), :642 (488, 518-519, 532-541) -> expect every BQ cite to still point at the described lines
+- [ ] Red control (already on record): #1750's Day 7 pre-flight exit 1 in a vendored target, issue body quote plus TESTS-RESULTS/2026-12-02+GH-1750-run-e/ control and provenance.jsonl -> expect the manual check to be able to fail
+- [ ] Manual check, vendored layout: in a target with the harness at .xyz/, run the section 6 documented form `python3 .xyz/skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --repo-slug <owner>/<repo> --daily-goals <N> --out <queue file> --save-inputs <capture folder>` -> expect exit 0 and no `can't open file` (not just the --repo-root .xyz workaround)
+- [ ] Manual check, plain Forge layout: the same command with the unprefixed script path -> expect exit 0 and unchanged behavior
+- [ ] Retain both runs under TESTS-RESULTS/2026-12-05+GH-1754/ with provenance.jsonl; no new test suite (GH-831); cite the actual commands and exit codes

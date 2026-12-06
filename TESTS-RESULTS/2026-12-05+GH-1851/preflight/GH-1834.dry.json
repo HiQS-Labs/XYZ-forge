@@ -1,0 +1,285 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T02:09:49Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1834-readme-flywheel-section"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1834-README-FLYWHEEL-SECTION.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "suggested_branch": "marathon/gh-1834-readme-flywheel-section-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": true
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash utils/pdda/pdda.sh run",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "grep_present",
+        "path": "README.md",
+        "pattern": "Flywheel connects task intake, queued execution, independent review, landing, and"
+      },
+      {
+        "type": "grep_present",
+        "path": "README.md",
+        "pattern": "using Jog, relay review, and merge-cleanup within their existing authority"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "pattern": "skills/1-hourly/kickstart/SKILL\\.md"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "pattern": "skills/2-daily/jog/SKILL\\.md"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "pattern": "/(workhorse|anti-stall|unstuck)/SKILL\\.md"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "pattern": "viable PRs?"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "pattern": "(receiving\\.side|receiver)"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "pattern": "skills/3-weekly/radar/SKILL\\.md"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "pattern": "#1400|#1833"
+      }
+    ],
+    "artifacts": [
+      "README.md"
+    ],
+    "artifacts_new": [],
+    "remediation": {
+      "source": "issue#1834",
+      "criteria": "README Flywheel section distinguishes preparation, supervision, execution, recovery, viable-PR handoff, receiving-side landing and evaluation as links to the owning skills, with lookahead framed as planned and the Beta limitation preserved."
+    },
+    "lanes": {
+      "agy_safe": [
+        "README.md"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "checkout_matches_ref": true,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "grep_present",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_absent",
+        "path": "README.md",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1834 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "match",
+      "cause": null,
+      "detail": "5/5 criteria copied verbatim from issue #1834",
+      "issue": "1834",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1834 (https://github.com/HiQS-Labs/XYZ-forge/issues/1834)",
+      "issue": "1834",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1834",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 5,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [
+      "test/gh267-express-skill.sh",
+      "test/gh293-vendored-guard-drift.sh",
+      "test/gh308-frozen-twin-guard.sh",
+      "test/gh35-test-tiers.sh",
+      "test/gh378-gate-requires-green-suite.sh",
+      "test/gh379-claude-builder-diagnosis.sh",
+      "test/gh384-crash-recovery.sh",
+      "test/gh544-pre-push-gate.sh",
+      "test/gh589-xyz-mini-sync.sh",
+      "test/gh620-skills-army-mini-sync.sh",
+      "test/meter-release.sh",
+      "test/path-integrity.sh",
+      "test/pdda-install-startup-docs.sh",
+      "test/relay-self-sufficiency.sh",
+      "test/relay-turn-timeout.sh",
+      "test/runner-loop.sh",
+      "test/skill-extract.sh",
+      "test/swe-diagram.sh",
+      "test/test_deploy_skills.py",
+      "test/_setup.sh"
+    ],
+    "agy_lane": [
+      "README.md"
+    ],
+    "effective_artifacts": [
+      "README.md",
+      "test/gh267-express-skill.sh",
+      "test/gh293-vendored-guard-drift.sh",
+      "test/gh308-frozen-twin-guard.sh",
+      "test/gh35-test-tiers.sh",
+      "test/gh378-gate-requires-green-suite.sh",
+      "test/gh379-claude-builder-diagnosis.sh",
+      "test/gh384-crash-recovery.sh",
+      "test/gh544-pre-push-gate.sh",
+      "test/gh589-xyz-mini-sync.sh",
+      "test/gh620-skills-army-mini-sync.sh",
+      "test/meter-release.sh",
+      "test/path-integrity.sh",
+      "test/pdda-install-startup-docs.sh",
+      "test/relay-self-sufficiency.sh",
+      "test/relay-turn-timeout.sh",
+      "test/runner-loop.sh",
+      "test/skill-extract.sh",
+      "test/swe-diagram.sh",
+      "test/test_deploy_skills.py",
+      "test/_setup.sh"
+    ],
+    "inferred_test_artifacts": [
+      "test/gh267-express-skill.sh",
+      "test/gh293-vendored-guard-drift.sh",
+      "test/gh308-frozen-twin-guard.sh",
+      "test/gh35-test-tiers.sh",
+      "test/gh378-gate-requires-green-suite.sh",
+      "test/gh379-claude-builder-diagnosis.sh",
+      "test/gh384-crash-recovery.sh",
+      "test/gh544-pre-push-gate.sh",
+      "test/gh589-xyz-mini-sync.sh",
+      "test/gh620-skills-army-mini-sync.sh",
+      "test/meter-release.sh",
+      "test/path-integrity.sh",
+      "test/pdda-install-startup-docs.sh",
+      "test/relay-self-sufficiency.sh",
+      "test/relay-turn-timeout.sh",
+      "test/runner-loop.sh",
+      "test/skill-extract.sh",
+      "test/swe-diagram.sh",
+      "test/test_deploy_skills.py"
+    ],
+    "inferred_test_helpers": [
+      "test/_setup.sh"
+    ],
+    "fs_touching_tests": [
+      "test/gh267-express-skill.sh",
+      "test/gh293-vendored-guard-drift.sh",
+      "test/gh308-frozen-twin-guard.sh",
+      "test/gh35-test-tiers.sh",
+      "test/gh378-gate-requires-green-suite.sh",
+      "test/gh379-claude-builder-diagnosis.sh",
+      "test/gh384-crash-recovery.sh",
+      "test/gh544-pre-push-gate.sh",
+      "test/gh589-xyz-mini-sync.sh",
+      "test/gh620-skills-army-mini-sync.sh",
+      "test/meter-release.sh",
+      "test/path-integrity.sh",
+      "test/pdda-install-startup-docs.sh",
+      "test/relay-self-sufficiency.sh",
+      "test/relay-turn-timeout.sh",
+      "test/runner-loop.sh",
+      "test/skill-extract.sh",
+      "test/swe-diagram.sh",
+      "test/_setup.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

@@ -1,0 +1,111 @@
+---
+gh_issue: 1771
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1771
+title: "GH-1771: disposable-repo test of CHANGELOG.md merge=union; record the result; rule change awaits maintainer"
+status: "Proposed (1-INBOX — not yet active)"
+created: 2026-12-05
+updated: 2026-12-05
+owner: merge-cleanup owner
+doc_type: documentation
+effort: 3
+complexity: 2
+risk: 2
+phases: 1
+ratings_provisional: true
+goal: "Produce a recorded disposable-repo test result for CHANGELOG.md merge=union covering the red control, the local merge path, B1's interaction and the GitHub PR path, without changing the rule."
+rating: "pri/sev/appeal/effort 40/40/50/70 · calc 200"
+rating_ovr:
+is_manual_override: false
+---
+
+# GH-1771 · union-merge test
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Research only: verified .gitattributes carries no CHANGELOG merge rule (only releases.db and harnesses.db attributes), extracted the PDDA newest-first append-only contract and B1's non-empty-unmerged-set precondition, grounded union-driver semantics in gitattributes(5) (built-in driver, arbitrary added-line order), found in-repo prior art on union's silent-wrongness (GH-54 / 2026-08-19 boundary review), and scoped a contract for the recorded test only; the experiment was not run. | A lane runs the disposable-repo experiment (red control, local and B1 legs offline; GitHub leg needs explicit per-run network permission), records SUMMARY.md and provenance.jsonl under TESTS-RESULTS/2026-12-05+GH-1771/ committed in the same PR; adoption of the .gitattributes rule then waits on the LTVera maintainers' decision (acceptance item 2; a person's call, excluded from this contract). |
+
+## Recon Map
+
+Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024` by a `/10days` prepare-only
+sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1771.md`.
+
+### Current behavior and boundaries
+
+**No CHANGELOG merge rule exists.** `.gitattributes` ends with exactly two rules: `releases.db -diff linguist-generated=true` and `harnesses.db -diff linguist-generated=true`; no `CHANGELOG.md` line. Its comment block (GH-32/#53) already rejected `merge=ours` for `releases.db` after measuring that `ours` is a merge strategy, not a built-in driver, and that auto-resolving derived files is the wrong outcome ("the conflict is a feature"). **The contract the hypothesis collides with:** `PROJECT/PDDA.md` line 1063 calls `CHANGELOG.md` "the canonical, newest-first running log"; line 1075 requires "newest-first, dated sections"; lines 1084-1089 make it append-only. Enforcement is "a nudge, not a gate" (line 1101) — entry ordering is not machine-checked, so a mis-ordered union result would be silent. Under `CHANGELOG_WRITES=branch` (legacy opt-in; express uses it per GH-1530) PR branches author entries, producing exactly the Run E conflicts. **Conflict shape:** new entries prepend at the very top of `CHANGELOG.md` (newest one-line entries sit above the `# Changelog` heading), so two branches appending at the same anchor conflict on the identical anchor. **Union semantics:** gitattributes(5) documents `union` as a built-in merge driver that takes lines from both versions but warns added lines land "in random order" — unlike `ours` it needs no `.git/config`, so the hypothesis is locally plausible, but its output order is merge-direction order, not date order. **B1 interaction:** `skills/2-daily/merge-cleanup/SKILL.md` line 429 fires B1 only when the unmerged set (`git diff --diff-filter=U` + `git ls-files -u`, "required non-empty") is within `{releases.db, releases.sql, LEADERBOARD.md, RELEASES-PREVIEW.html, LEADERBOARD.html, CHANGELOG.md}`; with `union` active the conflict never materializes, `git ls-files -u` is empty, B1 never classifies, and union's hunk-order output replaces B1's deterministic per-key resolution. **Prior art:** the 2026-08-19 boundary review (`relay-system/2026-08-19/releases-merge-boundary-review.md`, lines 97-103 and 157) records that union's clean-looking merges are exactly what makes it dangerous (GH-54 burned it on `releases.sql`). **Both acceptance items open at baseline:** no recorded test result exists (`TESTS-RESULTS/` has no `2026-12-05+GH-1771/`) and the issue has no comments recording a maintainer decision.
+
+## Acceptance
+
+- [ ] A recorded test result (works / does not work / partially) in a disposable repo with two PRs appending different CHANGELOG entries.
+
+## Acceptance — deviations from the issue
+
+- [dropped] A decision on whether LTVera's maintainers want the rule in their repo (their call; this issue does not touch LTVera). — reason: This is the LTVera maintainers' decision, not something a lane can deliver. This contract prepares the recorded test only. The operator asks for the decision separately once the test result exists.
+
+## PRS
+
+Ledger selection `rmi-01M94J6S70NX24K1X7J5JWA5NT` · rated **40/40/50/70** · no override.
+Read back from the ledger after pickup. `ratings_provisional: true` keeps this row out of automatic selection until the rating is confirmed.
+
+## Swarm Preflight Contract
+
+```json
+{
+  "target": {
+    "repo": ".",
+    "ref": "development"
+  },
+  "prepared_commit": "85b517e965002bab422dd7e95579fedb06564024",
+  "gate": "bash utils/pdda/pdda.sh run",
+  "fix_probes": [
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+    }
+  ],
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+    "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+    "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+  ],
+  "remediation": {
+    "source": "issue#1771",
+    "criteria": "A recorded disposable-repo test result (works / does not work / partially) for CHANGELOG.md merge=union with two PRs appending different entries; the .gitattributes rule change itself stays decision-gated on the LTVera maintainers."
+  },
+  "lanes": {
+    "agy_safe": [
+      "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+      "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+    ],
+    "orchestrator_only": []
+  },
+  "artifacts": [
+    "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+    "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+    "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+  ]
+}
+```
+
+Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
+are not yet operator-verified. The rule change itself (`.gitattributes`, `CHANGELOG.md`) is not in
+this contract's artifact list and waits on the maintainers' decision.
+
+## Phase 1
+
+- [ ] Red control (offline, in an external disposable repo, never a valued clone): init a repo with a CHANGELOG.md, create two branches from one base each prepending a different dated entry at the very top, merge branch 2 into 1 with NO merge attribute -> expect a conflict (reproduces the Run E shape); record commit SHAs and raw output.
+- [ ] Local leg (offline): repeat with `CHANGELOG.md merge=union` committed on the base branch (attributes are read from the checked-out tree, so the rule must be on the base before merging); record that `git merge` completes, `git ls-files -u` is empty, both entries are present, and the resulting entry ORDER vs entry dates (newest-first kept or violated).
+- [ ] B1 leg (offline): in the same with-attribute setup, run B1's precondition extraction (`git diff --diff-filter=U` plus `git ls-files -u`) and record that it is empty so classification never fires; note union's order against what B1's three-way per-key resolution would produce.
+- [ ] GitHub leg (needs explicit per-run network permission per the AGENTS.md rail): push the disposable repo to a fresh remote, open two PRs appending different entries at the same anchor, merge PR 1, then record whether PR 2 is reported mergeable without the conflict editor and whether the merge button completes; capture the resulting CHANGELOG.md on the base.
+- [ ] Write TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md with a per-leg verdict (works / does not work / partially), dates, disposable-repo SHAs and the entry-order observation; write a nonempty provenance.jsonl citing the run; commit both in the same PR (GH-831 manual-check path, GH-430).
+- [ ] Guard: confirm .gitattributes still contains no CHANGELOG.md merge rule; do not edit it or CHANGELOG.md — the rule change is decision-gated on the LTVera maintainers and any XYZ-forge change is a separate maintainer call.
