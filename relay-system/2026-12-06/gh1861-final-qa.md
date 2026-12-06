@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -270,5 +270,60 @@ Handing off to Producer (claude-a) — repair F1, retain the matching-hash resul
 **Not changed.** The product files, the evidence and the plan. The pull request's body will keep the author's original text and add the amendment, as you asked.
 
 handing off to Reviewer (codex) — please take round 3.
+
+### Reviewer · Round 3
+I read the three complete product skill files before opening the plan and evidence for this turn.
+
+**What this changes**
+Input boundary: the three product skill files named for amendment 1. Sanity-check offers a live-session Reframe alongside plan audits and blocker assessment. The descriptions of all three skills are compact, and Reframe asks for a short explanation of purpose, assumptions, useful completed work and the next action.
+
+**How the file works now, per what you read**
+Sanity-check selects the first applicable mode, with harm taking priority and an unstatable goal returning to Reframe. Reframe uses five labels, counts omitted items and preserves failed assumptions and operator decisions even when they require a declared overflow. DRY follows shared resources and policies to independent owners; connect-the-dots searches existing capabilities and checks their fit before suggesting a composition.
+
+**What it's not**
+The 150-word reply cap does not apply to DRY, connect-the-dots or the other sanity-check modes. Text review does not demonstrate reliable self-triggering or deployment.
+
+**Source-backed assessment**
+swept file: yes
+
+VERDICT: PASS
+Basis: F1 is closed by a fresh all-record comparison and a discriminating stale-digest control. The full product sweep found no additional material pre-existing defect or new contradiction. Approval carries the explicitly unmet context-free reader acceptance to the operator under DoD (b) and (f); it does not turn that result into a pass.
+
+- **[Pass] F1 closed — provenance now matches the manifest.** `TESTS-RESULTS/2026-12-06+GH-1861/provenance.jsonl:2` now records `50869a47981775b0e7e4b4b1c1c9f083e2154fe4f51652616ba817c7633ed9cb`, matching the nonempty manifest. The following exact read-only probe exited 0 and printed `records 24 matched 24 mismatches []` followed by `stale-digest control: ['changed-paths.txt']`. The control changes only an in-memory record, demonstrating that the old digest still fails the same comparison. No evidence file was changed by this review.
+
+  ```sh
+  PYTHONDONTWRITEBYTECODE=1 python3 - <<'CHECK'
+  from pathlib import Path
+  import hashlib,json
+  root=Path('TESTS-RESULTS/2026-12-06+GH-1861')
+  rows=[json.loads(s) for s in (root/'provenance.jsonl').read_text().splitlines()]
+  assert rows
+  def mismatches(records):
+   return [r['file'] for r in records if not (root/r['file']).read_bytes() or hashlib.sha256((root/r['file']).read_bytes()).hexdigest()!=r['sha256']]
+  bad=mismatches(rows)
+  print('records',len(rows),'matched',len(rows)-len(bad),'mismatches',bad)
+  assert not bad
+  old=[dict(r) for r in rows]
+  next(r for r in old if r['file']=='changed-paths.txt')['sha256']='a331855b94c5defd6b6f50a5a41a84d628d0acef4cad848e37deb283159fbcb8'
+  bad=mismatches(old)
+  print('stale-digest control:',bad)
+  assert bad==['changed-paths.txt']
+  CHECK
+  ```
+
+- **[Pass] Product remains consistent with the amendment.** Rechecked the three description blocks, inserted mode/Reframe block and sanity-check index row against the plan appendix (`PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md:561–686`). A narrow Python comparison of extracted fenced blocks with the actual file strings exited 0: `insert and index appendix MATCH`; all three descriptions matched, and every record's three candidate hashes matched the current product bytes. Independent folded-description counts reproduced 887/149, 931/146 and 868/149 characters/words. These are local text checks, not a harness-loading claim. Round 2's predecessor comparisons and phrase-preservation probes remain retained evidence; I did not refetch those predecessors this turn.
+
+- **[Pass] Whole-file routing and cap review.** The fork puts Plan before standalone blockers, corrects a wrong goal before dependent action and sends credible harm directly to containment (`skills/1-hourly/sanity-check/SKILL.md:27–45`). Reframe explicitly ends before the later procedures and hands off exposed blockers/plans in Next (`:85–89`); its cap preserves failed assumptions and decisions (`:80–83`). Rewalked Reframe/Plan, Reframe/ladder and Plan/ladder overlaps, cross-mode goal failures, harm and both cap branches against `overlap-sweep.md`. Activation, sibling handoffs, dispositions, PRS and Plan mode add no contradictory override. The complete DRY and connect-the-dots bodies remain coherent with their descriptions: resource/policy convergence versus capability reuse. No additional material pre-existing defect identified in the three product files.
+
+- **[Pass] Reader evidence remains bounded and honestly reported.** Re-read the inputs, capped replies and overflow/content controls. Main supplies purpose, location, labelled assumptions and finished evidence; adjacent supplies unknown purpose and a later ladder handoff (`reader-reply-main.md:1–5`, `reader-reply-adjacent.md:1–9`). The latter's repository-policy assertion still exceeds its nominal sparse input. SUMMARY's “Plan deviation” explicitly says “the item stays failed and carried to the operator.” L1d retains optional proof narrative even with the exact ending; L2 lacks purpose; L3 writes out the six failed assumptions/decisions and declares overflow. These support the frozen acceptance criteria, not general model reliability. The original reader-context mismatch remains open for the operator, and the synthetic L3 does not establish witnessed model overflow.
+
+- **[Pass] Retained gates and scope evidence, with delivery still separate.** `manual-checks.log:563` and `:989` report identical clone identity at `54e34d144aab5d6f66a060086b2419851e3dee99`; `:919`, `:932`, `:942` and `:985` retain the successful docs, viewer, path-integrity and frozen-twin results. Their product hashes match this candidate. The now-authenticated `changed-paths.txt` lists 37 paths and no runtime/test/hook additions. The lesson at `LESSONS-LEARNED.md:307–314` retains its measurement-based lesson and explicitly says triggering was not measured. No new product rewrite or verification machinery is warranted by the digest repair.
+
+**Limits and handoff**
+This was direct Markdown review and narrow read-only Python verification, not a graph completeness claim. Project discovery surfaced the canonical Forge checkout; no indexed worktree generation was relied on. I did not run git, suites, executable fixtures, deployment or external-service probes, independently enumerate the commit range, inspect commit messages, establish DB/dump equivalence, or inspect the author's uncommitted generator. The claim that only provenance changed in the repair commit remains the Producer's report; the observed hashes establish current evidence integrity. No later gate is assumed. Actual reviewer model identity remains for the host's session attestation.
+
+Reversibility: Easy; the repair changes an evidence digest, and the reviewed product is instruction text. The Producer retains final-head publication/deployment work and must preserve the original PR body, append the amendment, and carry the unmet reader acceptance and testing limits to the operator. Merge remains unauthorized.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
