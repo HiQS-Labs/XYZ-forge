@@ -62,3 +62,7 @@ Pending: PR to be linked on opening.
 ## Lessons Learned (For Future Agents)
 
 A reviewer reading an older snapshot cited line numbers that had already moved; every finding was re-verified against current `origin/development` before editing. Two safety consults caught real overclaims (scope of the ignored-file rule) that the first author pass missed.
+
+## Merge evidence
+
+- PR #1824 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
