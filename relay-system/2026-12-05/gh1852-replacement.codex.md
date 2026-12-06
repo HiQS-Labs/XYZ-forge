@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -306,5 +306,58 @@ retained evidence and the R2 status-table correction; no skill/runtime source ch
 read-only git diff/show/merge-base commands ARE permitted if useful; network not required.
 R2 accepted: near-top table now names the self-contained replacement and predecessor closure.
 Review round 2 of 3 requested on this committed source/evidence, preserving prior findings.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+Scope: self-contained GH-1848 baseline plus GH-1852 completion/check-in instructions,
+integrated against development, with ledger replay and retained source evidence.
+No merge, deployment or live scheduler qualification. Read the embedded plan first,
+then the full Advance, metadata, Handsfree, architecture, both task docs, manual
+controls/scenarios and combined patch. No additional pre-existing source defect found.
+
+- [Pass] R1 closed. TESTS-RESULTS/2026-12-05+GH-1852/supersede-combined-inventory.json:2–5
+  pins base 85b517e965002bab422dd7e95579fedb06564024 and candidate
+  e83a6fa351e4609086ae484ca73114d71e9edd1d; lines 6–34 enumerate the complete
+  24-path patch and both successful ancestry receipts. The nonempty retained patch
+  contains only the two skills/metadata, index, task/review/evidence records and ledger.
+  Its releases.sql hunks (supersede-combined.diff:4725–4783) remove only generation
+  metadata, adding the two task rows and writer receipts/events, rather than replacing
+  unrelated development rows. No unrelated runtime source change appears.
+  Independent read-only Python assertions on the patch/inventory and mode=ro SQLite
+  query exited 0: "PASS: 24 paths; 441517 bytes; new skill/metadata match patch; SQL
+  removes only generation metadata; both database rows retain ratings and in-progress
+  status". The initial assertion probe exited 1 because its filter wrongly excluded
+  the removed SQL comment beginning "--- generation"; inspection identified this
+  probe error and the corrected filter excludes only "--- a/" file headers.
+  Ancestry and prior four-path equality remain retained producer receipts, not fresh
+  git measurements; no git was run in this turn.
+- [Pass] R2 closed: PROJECT/2-WORKING/GH-1852-ADVANCE-COMPLETION.md:15 now says
+  "Verify self-contained replacement #1854, then close superseded #1850".
+  The later Replacement integration section explicitly supersedes historical stacking.
+- [Pass] Original #1848 source acceptance is covered without a separate #1850 merge:
+  skills/2-daily/advance/SKILL.md:19–20 preserves three/positive counts; Execute
+  requires "Count only verified outcomes" and "execute the next eligible one".
+  Authority and budgets preserves existing permissions and owner limits.
+  agents/openai.yaml:4 directs execution and verification of three meaningful steps.
+- [Unverified — no citation] Source-only #1852 acceptance is covered: Advance's Mode and scope requires
+  operator-derived criteria and rejects agent records as authority; Waiting and
+  requested check-ins forbids duplicate event-covered timers and supplies bounded
+  loop re-entry. Checkpoint and terminal control requires terminal-before-cancel.
+  Handsfree SKILL.md:125–142 distinguishes scheduling exhaustion from active caller
+  completion and rejects late queued work; its Start overrides preserve the 3-hour
+  ceiling and capability/readback checks. These agree with the owning workflow's
+  fallback-only timer rule (skills/2-daily/flywheel/SKILL.md:157–167).
+  The retained manual-scenarios.md explicitly labels these instruction walkthroughs,
+  with live invocation and wake-resumed behavior unmeasured.
+
+VERDICT: PASS
+Basis: R1 and R2 resolved; combined replacement covers original #1848 and source-only
+#1852 acceptance. Approval is source/integration QA, not publication qualification,
+live PR routing verification, deployment or unattended reliability. No phase gate was
+configured or run here, and no later gate is assumed.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
