@@ -1,21 +1,17 @@
 ---
 name: connect-the-dots
 description: >-
-  Given a problem or a new feature, find the modules this codebase already has
-  that cover parts of it, before anything new is designed. Restates the problem
-  as the capabilities it needs, searches the repo's own maps and any installed
-  code graph, index or code RAG before grepping, reads the candidates, and
-  returns a cited fit table plus the remainder that is new. Trigger on
-  /connect-the-dots, and on "what do we already have for this", "what can we
-  reuse for X", "are we reinventing something", "what existing pieces solve
-  this", "I keep getting stuck on X, what am I missing in our own code", or
-  when a design for a new subsystem has stalled across sessions. Strategic and
-  read-only: it names candidates and stops. Do NOT fire when the module to
-  change is already named (that is /recon), to audit paths that already
-  duplicate each other (that is /dry), to shrink a solution already chosen
-  (that is /ponytail), to choose between options already on the table (that is
-  /better-options), or to decide whether the problem is worth solving (that is
-  /sanity-check or /worth-it).
+  Find the existing modules that cover parts of a problem or new feature, before
+  designing anything new. Trigger on /connect-the-dots, and on "what do we already
+  have for this", "what can we reuse for X", "are we reinventing something", "what
+  existing pieces solve this", "I keep getting stuck on X, what am I missing in our
+  own code", or when a design stalls across sessions. Restates the problem as the
+  capabilities it needs, searches the repo's maps and any code graph, index or RAG
+  before grepping, reads the candidates, and returns a cited fit table plus what
+  is new. Do NOT fire to change a module already named (that is /recon), to audit
+  duplicate paths (that is /dry), to shrink a chosen solution (that is /ponytail),
+  to choose between options on the table (that is /better-options), or to decide
+  whether it is worth solving (that is /sanity-check or /worth-it).
 argument-hint: "<the problem or feature, in the operator's own words>"
 ---
 

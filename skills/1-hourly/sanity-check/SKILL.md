@@ -1,17 +1,18 @@
 ---
 name: sanity-check
 description: >-
-  Three modes; pick by what is in doubt. Reframe (what you are doing at all): run before you hand
-  work back or ask for approval, after a compaction or resume, when you are explaining evidence and
-  cannot say what it is for, and when the operator is frustrated, says they still do not understand
-  what you are doing, is pulling information out of you, counts too many turns or approvals, or
-  asks what something is for again or in plain words. Ladder (is a claimed problem or blocker real,
-  consequential, and worth fixing now): at the first failure that blocks a task, when investigation
-  stops producing evidence, or when asked whether a feature, CI test, or other machinery is
-  necessary. Plan mode (audit a whole plan for ceremony, labelling each step progress, proof, safety
-  or ceremony): "no ceremony", "is this meaningful progress", "are we just building machinery",
-  "audit this plan for ceremony", or when a plan's verification sections outgrow its delivery
-  sections.
+  Three modes; pick by what is in doubt. Reframe (what you are doing at all):
+  run before any handback or approval ask, after a compaction or resume, when
+  you explain evidence and cannot say what it is for, and when the operator is
+  frustrated, says they still do not understand what you are doing, is pulling
+  information out of you, counts too many turns or approvals, or asks what
+  something is for again or in plain words. Ladder (is a claimed problem or
+  blocker real, consequential, and worth fixing now): at the first failure
+  that blocks a task, when investigation stops producing evidence, or asked
+  whether a feature, CI test, or other machinery is necessary. Plan mode
+  (audit a whole plan for ceremony): "no ceremony", "is this meaningful
+  progress", "are we just building machinery", "audit this plan for ceremony",
+  or when a plan's verification sections outgrow its delivery sections.
 ---
 
 # Sanity-check
@@ -69,13 +70,18 @@ cannot answer is itself the finding; write "unknown".
 If the operator names a rubric or issue, add one question: what would it say about the current
 exercise?
 
-Then send only this, in plain words:
+Then send only this, in plain words, 150 words in all:
 
 - **This is:** <what it is, where it lives, what it's for>
 - **I assumed:** <each one, tagged>
 - **Done that matters:** <finished progress and proof, or none>
 - **Process only:** <remaining steps labelled ceremony, or none; safety steps stay>
 - **Next:** <one action, and whether it needs you>
+
+**The 150 words cover the whole reply, labels and counts included.** Cut optional
+detail first; what still does not fit is counted, not dropped ("and 2 more"). Never
+cut a failed assumption or anything the operator must decide. If they still do not
+fit, keep them and end with "over 150 words"; nothing else goes over.
 
 A failed assumption is corrected before you speak, and a remaining step labelled ceremony does not
 go to the operator for approval. Reframe ends there: nothing else in this file applies in this
