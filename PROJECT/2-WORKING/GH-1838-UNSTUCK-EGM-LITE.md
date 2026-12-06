@@ -127,3 +127,7 @@ Focused: the marker, diff and tabletop evidence above, run while iterating. Fina
 ## Lessons Learned
 
 Evaluated at handoff: edits are one confounded documentation change with no execution evidence, so the expected outcome is `NO_ENTRY`.
+
+## Merge evidence
+
+- PR #1839 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
