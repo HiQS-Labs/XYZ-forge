@@ -12,7 +12,7 @@ gh_issue: 1852
 
 | What was just completed | What's next |
 |---|---|
-| Attested plan QA approved; skill edits and manual controls pass | Final QA and publication qualification |
+| Attested plan and final QA approved; source/manual checks pass | Finish documentation qualification and publish separate stack |
 
 ## Recon and bet
 
@@ -85,3 +85,9 @@ consumed budget; no production edits preceded successful plan QA.
 Existing quick_validate.py passed for both skills. Four base-red/candidate-present source
 controls and the manual scenario matrix are retained under TESTS-RESULTS/2026-12-05+GH-1852/.
 Live model invocation and wake-resumed behavior remain unmeasured.
+
+Final QA: attested Approved on round 3, reviewed source 704f0b5d4a2d52035f2960eb654f78b27b420c8a;
+receipt relay-system/2026-12-05/gh1852-final.codex.md. The one concrete source contradiction
+was repaired in place: scheduling exhaustion versus terminal campaign handback, including
+the final three-hour sentence. Manual cap-1, deadline, standalone and queued-wake walks
+record the before/after distinction. No runtime behavior is inferred from that source review.
