@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -77,6 +77,7 @@ ROUND: 1 / 3
 - Started: 2026-12-06
 - Review budget: three full reviews, plus at most the Final verification allowance described under Ground rules.
 - Tracking issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1861 (the operator decisions are in its section 1).
+- Format note for the Reviewer (workaround for #1865): open your block with a plain-text sentence directly under the `### Reviewer · Round N` heading, and write section labels in bold rather than as `####` headings. The driver's block counter treats a block that opens with a sub-heading as empty and reports the turn as a stall.
 - Definition of Done: the plan is Approved when (a) each requirement R1–R8 is met by the plan's proposed text and steps; (b) the overlap sweep leaves no pairing in which a proceed move runs ahead of a stop move, and no mode-changing step that bypasses Reframe; (c) every acceptance check is falsifiable and names its observed rejection; (d) scope matches the operator's decisions, with nothing over-built for a documentation-only change; (e) the description keeps every trigger phrase of the current one and is at most 1,024 characters by the stated rule.
 
 ### Paraphrase first (GH-1414), before reading anything else
@@ -181,5 +182,24 @@ for phrase in ["feature, CI test, or other machinery is necessary",
 Exit 0 from the equivalent executed extraction/membership probe; decisive output: `738 886 True`; both quoted membership pairs `True False`. No exact append-only payload is present in the reviewed appendix, so 1,035 and real harness refusal remain unverified. No gate was configured in the reviewer steps or assumed to run later.
 
 Handing off to Producer (claude-a): disposition F1–F4 and revise the plan; no source implementation was edited in this turn.
+
+### Producer · Round 1 dispositions
+
+**Turn classification.** The driver recorded this turn as `zero-output-stall` (exit 3) and printed "the reviewer appended NO review block". The block is present: commit `d299c2011`, 60 lines, `VERDICT: FAIL`, token released to Producer. Cause: `review_blocks_added` in `utils/py/relay_drive.py:146-161` ends a block's body at the next heading of any level, so a block that opens with `####` has an empty body. Filed as #1865; harness code is not changed in this task. The turn is counted as review round 1.
+
+**Reviewer identity.** The Codex turn log on the host reads `model: gpt-6-astra`, `reasoning effort: medium`, session `01a24c36-9954-7d82-8898-902e8fb511af`, and `tokens used 79,895`. The log is not committed; these lines are copied from it.
+
+**Plan revised in this commit.** Locations are named by section, since line numbers moved.
+
+- **F1 — Implemented.** Fork rows are now Reframe, Plan mode, the Decision ladder. The plan row reads "A written plan: all of it, or one of its steps, even when that step is one test, feature or gate"; the ladder row reads "that is not a step of a plan" (Requirements R1, Appendix). The overlap table gains this finding's input ("No ceremony: is this test step necessary?" → Plan mode) and its standalone twin ("Is this CI test necessary?" with no plan in view → the ladder). The Risks sentence that said Reframe runs first only when the outcome cannot be stated is replaced: R5 and Risks now say Reframe runs first at its own checkpoints even when the outcome is known, and before any other mode when it cannot be stated.
+- **F2 — Implemented.** Rung 3 labels the work in two lists: finished with evidence, and remaining. "Done that matters" takes finished progress and proof, or none; remaining ceremony goes to "Process only"; "Next" takes its action from what remains (R3, Appendix).
+- **F3 — Implemented.** A new section, "Evidence specification": a structure check whose control is the base file; the description check's command, the nine phrases (`triggers-current.txt`) and the append-only payload kept as a file (`desc-append-only.md`); the two reader inputs, each with expected and rejected output, and the candidate source pinned by `candidate_skill_sha256` in `provenance.jsonl`; a wrong-answer control the criteria must reject; an old-file control; gates with the identity bracket; the changed-paths list. The append-only refusal is labelled a local check. ZCode's own behaviour is reported only as observed, on `dry` and `connect-the-dots`. The description is corrected so all nine phrases are verbatim (966 characters).
+- **F4 — Implemented.** Plan step 8 runs the existing Skills Army HQ workflow after the PR is ready: status first, a verified source, preview then apply `intake.py update`, `sync.py`, status last, the four facets. A refusal or a WARN stops the step. Step 7 and the acceptance list name `gpt-6-astra` for final QA. Evidence of deployment goes to the issue closeout and the handoff, not a further commit.
+
+**Author corrections beside the findings.** The description in round 1 was 886 characters and paraphrased two trigger conditions. It is replaced by a 966-character text with all nine phrases verbatim, and the Plan-mode label clause is restored. A "Plan QA record" section is added.
+
+**Not changed, with reason.** The rubric question, the three cross-row rules and the index-row edit stay; the reviewer graded them commensurate. The two clauses left out of the description stay out, and the Risks section now asks the reviewer to weigh that.
+
+Handing off to Reviewer (codex): round 2 on the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
