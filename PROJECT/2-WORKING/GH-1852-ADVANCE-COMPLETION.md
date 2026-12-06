@@ -12,7 +12,7 @@ gh_issue: 1852
 
 | What was just completed | What's next |
 |---|---|
-| Attested plan and final QA approved; source/manual checks pass | Verify self-contained replacement #1854, then close superseded #1850 |
+| Attested plan and final QA approved; source/manual checks pass | Publish verified replacement head; close #1850 after live checks |
 
 ## Recon and bet
 
@@ -110,3 +110,12 @@ check is clean at generation 3375. Advance, metadata, Handsfree and index bytes
 remain identical to e76190f9e; fresh combined-diff QA will assess the new base.
 The resolver's routine leaderboard projection is excluded from the task diff as
 required by the task-branch view policy.
+
+Combined replacement QA is attested Approved, reviewed cfca5dacc9878345a27a3b113296ad67a12b7ae9:
+relay-system/2026-12-05/gh1852-replacement.codex.md. The reviewer explicitly confirms
+original GH-1848 and source-only GH-1852 acceptance. The full combined diff and
+ancestry inventory are retained, and the doc status was corrected. Documentation
+qualification passed on that candidate with no errors and 110 warnings; provenance
+and log are retained under TESTS-RESULTS/2026-12-05+GH-1852/. Normal pre-push
+qualification will run on the published revision; live PR/check readback precedes
+closing #1850. Its branch is retained. No merge/deployment or live scheduler claim.
