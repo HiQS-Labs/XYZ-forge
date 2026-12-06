@@ -1,8 +1,8 @@
 ---
 title: "GH-1848: Bounded campaign continuation with advance"
-status: in-progress
+status: Complete
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 owner: Codex
 goal: "Execute the next few logical campaign steps without repeated operator nudges."
 gh_issue: 1848
