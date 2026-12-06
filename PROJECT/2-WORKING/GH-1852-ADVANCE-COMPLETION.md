@@ -12,7 +12,7 @@ gh_issue: 1852
 
 | What was just completed | What's next |
 |---|---|
-| Reconciled GLM review and isolated a new stack above PR #1850 | Plan QA, instruction edits, manual checks and final QA |
+| Attested plan QA approved; skill edits and manual controls pass | Final QA and publication qualification |
 
 ## Recon and bet
 
@@ -75,3 +75,13 @@ for the missing decision, never silently falls back to three steps.
 
 Rating: 60/45/65/80 (priority/severity/appeal/effort): operator-requested workflow improvement,
 moderate instruction ambiguity, useful daily, small document-only implementation.
+
+## Verification status
+
+Plan QA: attested Approved on invocation 3. Invocations 1 and 2 were invalidated
+(host evidence write during relay, then review insertion above historical system text).
+Their PASS text is not used as approval. Same-thread history retains both failures and
+consumed budget; no production edits preceded successful plan QA.
+Existing quick_validate.py passed for both skills. Four base-red/candidate-present source
+controls and the manual scenario matrix are retained under TESTS-RESULTS/2026-12-05+GH-1852/.
+Live model invocation and wake-resumed behavior remain unmeasured.

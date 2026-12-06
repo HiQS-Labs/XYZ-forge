@@ -25,32 +25,43 @@ when an external result leaves nothing actionable in the current turn.
 2. Record the start time and a hard deadline no later than 3 hours later. Use
    one unique, non-overwriting `temp/handsfree-YYYY-MM-DD-<session-token>.md`
    file in the current repo (`temp/` is ignored here). Include the goal and
-   canonical source, 10-minute cadence, start/deadline with time zone, awaited artifact and SHA,
+   canonical source, recorded cadence (default 10 minutes), start/deadline with time zone, awaited artifact and SHA,
    current observation, next action, scheduler/job identity and cancellation
    method, and last wake result. Keep this short. It is a local resume note,
    never a replacement for the issue, project plan, CI result, or user message.
    Do not put credentials in it.
    - **Caller subroutine overrides:** A delegating skill (such as
      [`todo-list`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md))
-     may pass a tighter deadline and iteration cap (for example `10 x 10 minutes`
+     may pass a positive cadence (for example five minutes), a tighter deadline and finite iteration cap (for example `10 x 10 minutes`
      = 100 minutes / 10 wakes max), a caller-named note path
      (`temp/todo-list-YYYY-MM-DD-<session-token>.md`), and a numbered checklist
-     payload to advance on each wake. When no caller override is supplied, the
+     payload or caller-supplied wake prompt to advance on each wake. A caller prompt may
+     re-enter its owning loop rather than stop after one action, and may request a
+     report on every handled wake; otherwise material-only reporting remains the default.
+     The cadence must meet the host's documented minimum, the deadline stays no later
+     than three hours, and the requested finite cap must be enforceable. Record all
+     overrides in the one resume note. Count only handled resumed wakes; ticks while busy
+     coalesce into at most one handled wake and never start a second writer. If the host
+     cannot support these bounds, leave the job unarmed and explain why.
+     When no caller override is supplied, the
      standalone 3-hour (18-wake) default and `temp/handsfree-...md` path apply.
      All scheduler capability, readback, no-duplicate, and cancellation checks
      below remain mandatory under any caller override.
 3. Inspect the **current harness's** native scheduling tools or UI. Arm exactly
-   one recurring 10-minute job only if it can return to this conversation,
+   one recurring job at the recorded cadence (10 minutes by default) only if it can return to this conversation,
    read the note in this workspace, cancel or disable the job from this
    conversation, and show a creation receipt plus an active-job readback.
-   Record the job ID and stop method in the note.
+   Record the job ID and stop method in the note. Prefer an exact native completion
+   event for an awaited result. Do not arm a timer for a wait already covered by a
+   suitable event continuation; stricter host/owner rules take precedence. Explicit
+   timer requests do not create a heartbeat exemption from those rules.
    Do not claim a wake is armed until those checks succeed.
 
    - In ChatGPT/Codex **app** chats, request a scheduled task *inside this chat*
-     at a 10-minute interval. A standalone scheduled task starts separate runs;
+     at the recorded interval (10 minutes by default). A standalone scheduled task starts separate runs;
      it is not equivalent. Do not assume that the app's scheduler exists in
      Codex CLI or the IDE extension.
-   - In Claude Code, use a session-scoped `/loop 10m` with the wake instruction
+   - In Claude Code, use a session-scoped `/loop 10m` (or the recorded caller cadence) with the wake instruction
      below; keep the session running. Its cron tools can list and delete the
      job. A closed session cannot be promised a live wake.
    - In Antigravity, inspect `/schedule` or the Schedule UI and verify whether
@@ -76,14 +87,17 @@ when an external result leaves nothing actionable in the current turn.
    Do not substitute a shell `sleep`, OS cron, a new headless agent, or an unverified background task
    and call it the current agent waking.
 
-Use this as the scheduled prompt, substituting the note path and the job's own
+Use this as the default scheduled prompt (a caller may supply the bounded loop
+continuation described above), substituting the note path and the job's own
 identity when known:
 
 > Resume the authorized task in `temp/handsfree-...md` in this conversation.
-> Check the hard deadline first. Read the original task and its live source of
+> Check terminal state and the hard deadline first. A terminal note permits no
+> further campaign work; cancel the remaining job and verify it inactive. Read the original task and its live source of
 > truth, including the exact CI/test run and commit SHA. If complete, blocked,
 > awaiting user input, stopped by the user, or at the deadline, cancel **this**
-> scheduled job and verify it is inactive; report the result. Otherwise take
+> scheduled job after marking the note terminal, verify it is inactive and report
+> the result. Otherwise consume one handled wake and take
 > the smallest authorized action that advances the next milestone, update the
 > note with observed evidence and next action, then return. Never infer a pass
 > from a pending, empty, stale, or unrelated result.
@@ -91,7 +105,8 @@ identity when known:
 ## At each wake: observe → act → record → decide
 
 1. Read the note, current user steering, and canonical task state. Check the
-   wall clock against the deadline **before** starting another action.
+   wall clock against the deadline and remaining handled-wake cap **before** starting
+   another action. The standalone cap is 18 wakes; caller caps replace it.
 2. Query the specific awaited artifact and verify its identity: run/PR ID,
    target SHA, terminal state, and actual result. Compare with the prior wake.
    An empty response, missing run, or pending state is unknown or pending, not
@@ -108,14 +123,19 @@ identity when known:
    only when there is material progress, a blocker, or a terminal result; the
    note carries routine no-change ticks.
 5. Stop on verified completion, required user decision/approval, a hard blocker,
-   a user stop request, or the deadline. Cancel this job in the same conversation
-   and confirm the scheduler reports it inactive or absent. If cancellation or
+   a user stop request, the handled-wake cap, or the deadline. Cancel this job in the same conversation
+   after marking the resume note terminal, and confirm the scheduler reports it
+   inactive or absent. Caller terminal states (including a reached step cap or
+   exhausted repair budget) stop it too. Keep a job only across a nonterminal
+   suspension that still expects permitted continuation. A late queued wake reads
+   the terminal mark and does no task work, even if cancellation failed. If cancellation or
    its readback fails, report that the job may still be active and give the
    exact manual stop action; never report it as stopped. At the 3-hour limit,
    hand back the current evidence and remaining next step without renewing the
    schedule automatically.
 
-The deadline is the limit even if delayed wakes mean fewer than 18 runs. A
+The deadline is the limit even if delayed wakes mean fewer than the recorded cap
+(default 18 runs). A
 native scheduler may queue a wake while the agent is busy; never overlap a
 second work loop or create another job for the same note.
 
