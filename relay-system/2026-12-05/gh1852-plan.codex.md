@@ -247,4 +247,13 @@ No pre-existing defect requiring correction was found in the whole embedded plan
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-06T02:09:08Z
+task: RELAY-gh1852-plan-recovery3
+reviewer: codex
+status: Approved
+reviewed-head: afc5410ce5658fd7565fcd348bca3091e90131a8
+added-range: 20866+3470
+added-sha256: 8df89f5e387e6bdb675087fe831e1691645122d61446cc26cf47e8569ea780a6
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
