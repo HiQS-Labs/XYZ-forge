@@ -1435,24 +1435,56 @@ _FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
 
 
-def _strip_code(text: str) -> str:
-    """Replace fenced blocks, then inline code spans within each paragraph (a span never crosses a blank line)."""
-    kept, fence = [], None
-    for line in text.split("\n"):
-        if fence is None:
-            match = _FENCE_RE.match(line)
-            # CommonMark: a backtick fence's info string may not contain a backtick (that is an inline span).
-            if match and not (match[1][0] == "`" and "`" in match[2]):
-                fence = match[1]
-                kept.append("\0")
-            else:
-                kept.append(line)
-        else:
+_INDENTED_CODE_RE = re.compile(r"^(?: {4}|\t)")
+# A line that starts its own block (ATX heading, list item, block quote, thematic break) ends the block before it.
+_BLOCK_START_RE = re.compile(r"^ {0,3}(?:#{1,6}(?:[ \t]|$)|[-+*][ \t]|[0-9]{1,9}[.)][ \t]|>|(?:[-*_][ \t]*){3,}$)")
+_HEADING_RE = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
+
+
+def _strip_code(text: str, indented: bool = False) -> str:
+    """Replace fenced blocks (and, with ``indented``, indented code blocks), then inline code spans within each
+    block: a span never crosses a blank line, a code block, a heading, or the start of a list item, block quote
+    or thematic break. Line endings are normalized first, so LF and CRLF text read the same."""
+    blocks: List[str] = []
+    block: List[str] = []
+    fence, prose = None, False
+
+    def flush() -> None:
+        if block:
+            blocks.append(_strip_code_spans("\n".join(block)))
+            block.clear()
+
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        if fence is not None:
             match = _FENCE_CLOSE_RE.match(line)
             if match and match[1][0] == fence[0] and len(match[1]) >= len(fence):
                 fence = None
-    paragraphs = re.split(r"\n[ \t]*\n", "\n".join(kept))
-    return "\n\n".join(_strip_code_spans(paragraph) for paragraph in paragraphs)
+            continue
+        match = _FENCE_RE.match(line)
+        # CommonMark: a backtick fence's info string may not contain a backtick (that is an inline span).
+        if match and not (match[1][0] == "`" and "`" in match[2]):
+            flush()
+            fence, prose = match[1], False
+            blocks.append("\0")
+            continue
+        if not line.strip():
+            flush()
+            prose = False
+            continue
+        # CommonMark: an indented code block cannot interrupt a paragraph.
+        if indented and not prose and _INDENTED_CODE_RE.match(line):
+            flush()
+            blocks.append("\0")
+            continue
+        if _BLOCK_START_RE.match(line):
+            flush()
+        block.append(line)
+        prose = True
+        if _HEADING_RE.match(line):
+            flush()
+            prose = False
+    flush()
+    return "\n\n".join(blocks)
 
 
 def _strip_code_spans(text: str) -> str:
@@ -1482,11 +1514,13 @@ def _strip_code_spans(text: str) -> str:
 _GITHUB_PR_URL_RE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/[0-9]+/?", re.IGNORECASE)
 
 
-def _closing_keywords(text: str, slug: str) -> Set[str]:
-    """Read a single message or PR field, with one keyword per reference."""
+def _closing_keywords(text: str, slug: str, authorize: bool = False) -> Set[str]:
+    """Read a single message or PR field, with one keyword per reference. ``authorize`` reads PR text, where an
+    indented code block (GitHub does not link it) cannot authorize; a commit message keeps such a line, because
+    refusing a doubtful closer is the safe direction."""
     refs = set()
     # A non-space placeholder keeps prose on either side of code from forming a new closer.
-    for match in _CLOSER_RE.finditer(_strip_code(text)):
+    for match in _CLOSER_RE.finditer(_strip_code(text, indented=authorize)):
         repo = (match["qualified"] or match["url_repo"] or slug).lower()
         number = match["number"].lstrip("0") or "0"
         refs.add(f"{repo}#{number}")
@@ -1527,7 +1561,8 @@ def closing_keyword_refusal(repo: Path, base: str, head: str, pr: Dict[str, Any]
         match = _GITHUB_PR_URL_RE.fullmatch(pr.get("url") or "")
         if match:
             slug = match[1]
-    allowed = _closing_keywords(pr.get("title") or "", slug) | _closing_keywords(pr.get("body") or "", slug)
+    allowed = (_closing_keywords(pr.get("title") or "", slug, authorize=True)
+               | _closing_keywords(pr.get("body") or "", slug, authorize=True))
     try:
         closers = commit_message_closers(repo, base, head, slug, preview_parent)
     except ValueError as exc:
@@ -1578,7 +1613,8 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
             match = _GITHUB_PR_URL_RE.fullmatch(info.get("url") or "")
             slug = match[1] if match else ""
     for info in members.values():
-        allowed |= _closing_keywords(info.get("title") or "", slug) | _closing_keywords(info.get("body") or "", slug)
+        allowed |= (_closing_keywords(info.get("title") or "", slug, authorize=True)
+                    | _closing_keywords(info.get("body") or "", slug, authorize=True))
     try:
         closers = commit_message_closers(primary, base, cand, slug)
     except ValueError as exc:

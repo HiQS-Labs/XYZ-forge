@@ -654,6 +654,60 @@ class TestPhase5EndToEnd(LedgerFixture):
         # a leading triple-backtick inline span (backtick in the info string) is not a fence opener
         self.assertEqual(merge_cleanup._closing_keywords(f"{fence}a{fence}\nCloses #1340", slug), key)
 
+    def _refused_before_publication(self, message, body):
+        self.branch("feat/closure", 1, lambda r: (r / "change.txt").write_text("change\n"), message=message)
+        self.st["prs"]["1"]["body"] = body
+        self.save()
+        base = self.origin_dev()
+        options = ("--strategy", "merge", "--prs", "1")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.run_main(execute=False, extra=options), 0, self.err)
+        self.assertEqual(self.run_main(extra=options), 2, self.err)
+        self.assertIn("unintended closing keyword: #1340", self.err)
+        self.assertEqual(self.origin_dev(), base)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+        self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.st["calls"]))
+
+    def test_indented_code_in_the_pr_body_does_not_authorize_a_closer(self):
+        """GH-1785 round 5 B1: a four-space PR-body line after a blank line is an indented code block, which
+        GitHub does not link, so it cannot authorize the commit's real closer."""
+        self._refused_before_publication("Closes #1340", "Example:\n\n    Closes #1340\n")
+        slug = "hiqs-labs/xyz-forge"
+        self.assertEqual(merge_cleanup._closing_keywords("    Closes #1340", slug, authorize=True), set())
+        # a commit message keeps an indented closer: refusing a doubtful closer is the safe direction
+        self.assertEqual(merge_cleanup._closing_keywords("    Closes #1340", slug), {slug + "#1340"})
+        # an indented line that continues a paragraph is paragraph text, not code
+        self.assertEqual(merge_cleanup._closing_keywords("Notes\n    Closes #1340", slug, authorize=True),
+                         {slug + "#1340"})
+
+    def test_a_code_span_cannot_cross_a_heading_boundary(self):
+        """GH-1785 round 5 B2: unmatched backticks in separate blocks are literal; the heading's closer is real."""
+        tick = chr(96)
+        message = "unmatched " + tick + "\n# Closes #1340\ntrailing " + tick
+        self._refused_before_publication(message, "Refs #1340")
+        slug = "hiqs-labs/xyz-forge"
+        self.assertEqual(merge_cleanup._closing_keywords(message, slug), {slug + "#1340"})
+        listed = "- a " + tick + "\n- Closes #1340\n- b " + tick
+        self.assertEqual(merge_cleanup._closing_keywords(listed, slug), {slug + "#1340"})
+
+    def test_crlf_and_lf_bodies_read_the_same(self):
+        """GH-1785 round 5 S1: a CRLF body closes its fence like an LF body, so a stated closer still allows."""
+        slug = "hiqs-labs/xyz-forge"
+        fence = chr(96) * 3
+        lf = f"{fence}\ncode\n{fence}\nCloses #1340"
+        crlf = lf.replace("\n", "\r\n")
+        self.assertEqual(merge_cleanup._closing_keywords(crlf, slug, authorize=True), {slug + "#1340"})
+        for text in (lf, f"{fence}\nCloses #1340\n{fence}\nplain", "Example:\n\n    Closes #1340"):
+            for authorize in (False, True):
+                self.assertEqual(merge_cleanup._closing_keywords(text.replace("\n", "\r\n"), slug, authorize=authorize),
+                                 merge_cleanup._closing_keywords(text, slug, authorize=authorize))
+        head = "a" * 40
+        pr = {"number": 1, "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1", "body": crlf}
+        with mock.patch.object(merge_cleanup, "origin_url", return_value="https://github.com/HiQS-Labs/XYZ-forge.git"), \
+             mock.patch.object(merge_cleanup, "run_git") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, f"{head}\0Closes #1340\0", "")
+            self.assertEqual(merge_cleanup.closing_keyword_refusal(self.primary, "base", head, pr), "")
+
     def test_check_closers_refuses_to_combine_with_a_writer_or_an_empty_range(self):
         with mock.patch.object(merge_cleanup, "record_sweep") as writer:
             for extra in (("--check-closers", "a..b", "--record-sweep", "verdict.txt"),
