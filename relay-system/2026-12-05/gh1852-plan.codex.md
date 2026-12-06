@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -97,7 +97,7 @@ gh_issue: 1852
 ## Recon and bet
 
 Base: PR #1850 at 6fb8edff162024a62e469cb37c865c3a4cfaa868, branch feat/gh1848-advance.
-This is the verified Forge-owned source of the deployed Advance skill; do not edit that PR.
+This is the verified Forge-owned source of the deployed Advance skill; do not edit that PR.  [Unverified — no citation]
 Follow-up issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1852.
 Review: https://github.com/HiQS-Labs/XYZ-forge/issues/1848#issuecomment-7449579982.
 Advance owns the instruction loop. Handsfree owns bounded same-conversation native scheduling,
@@ -108,7 +108,7 @@ The completion-mode proposal therefore needs an explicit cadence/wake-prompt ove
 Easy to revert: instruction-only source changes. Ripples: Advance users and Handsfree callers
 (including todo-list); retain the latter's standalone defaults and strict host/owner wait rules.
 Bet: explicit instruction contracts reduce repeated operator nudges without broadening authority.
-Baseline: repeated Next handbacks in #1848; metric is operator nudges per verified campaign outcome.
+Baseline: repeated Next handbacks in #1848; metric is operator nudges per verified campaign outcome.  [Unverified — no citation]
 No before/after numeric or unattended reliability claim without measured real invocations.
 
 ## Ordered implementation and verification
@@ -186,9 +186,26 @@ swept file: yes
 - [Pass] Scope and reuse: lines 103–106 assign the instruction loop to Advance and scheduling to Handsfree; lines 121–124 extend caller overrides while preserving standalone defaults and event-first waiting. This matches the existing Handsfree “Caller subroutine overrides” contract and `skills/2-daily/flywheel/SKILL.md`'s “only when no suitable event continuation exists” rule. No parallel scheduler is proposed.
 - [Pass] Authority and termination: lines 116–130 tie criteria to operator authority, preserve default/count behavior, bound wakes and wall time, coalesce busy ticks, and prohibit campaign work on late terminal wakes. Lines 153–154 explicitly require clarification rather than silently converting an undefined completion request to three steps. Existing Advance authority and repair-budget rules are retained by the stated “removes only step cap” constraint (line 117).
 - [Pass] Caller compatibility: lines 108–109 and 121–123 preserve standalone defaults and existing caller constraints; `skills/2-daily/todo-list/SKILL.md` section 2 already supplies its own 100-minute/10-wake cap, shared note and wake prompt. The proposed override extension fits that existing interface.
-- [Pass] Verification and delivery boundaries: lines 131–146 require retained base/candidate manual checks with provenance, independent final QA and final-source qualification in a disposable full clone, while explicitly excluding scheduler qualification, installation and merge authority. Lines 134–135 keep the predecessor branch untouched and define the stacked-PR destination and ancestry check.
+- [Unverified — no citation] Verification and delivery boundaries: lines 131–146 require retained base/candidate manual checks with provenance, independent final QA and final-source qualification in a disposable full clone, while explicitly excluding scheduler qualification, installation and merge authority. Lines 134–135 keep the predecessor branch untouched and define the stacked-PR destination and ancestry check.
 
 No pre-existing defect requiring correction was found in the embedded plan during the whole-file sweep. No executable gates, fixtures or runtime scheduler probes were run; this is source-level plan QA. Implementation evidence remains outstanding as the plan states. No approval relies on a later relay gate.
+
+Relay closed (Approved), no further turn needed.
+
+### Reviewer · Round 1 · Recovery invocation 2
+
+VERDICT: PASS
+Basis: Approve the embedded plan against its ordered implementation steps and Acceptance and boundaries, not implemented behavior. Re-read the whole embedded artifact and current source seams; the earlier invalidated turn supplies no successful-turn evidence. Setup's unfilled Definition of Done is not an additional acceptance criterion.
+swept file: yes
+
+Comprehension: add an explicit completion mode to Advance while retaining ordinary counted execution, operator-owned criteria and existing authority/repair limits. Reuse Handsfree for bounded fallback continuation, preserving event-first waits and standalone/caller compatibility. Deliver source changes and a stacked PR, with deployment and runtime qualification separate.
+
+- [Pass] Reuse and compatibility: embedded plan “explicit cadence/wake-prompt override, not a second loop” and step 2 preserve one job and standalone defaults. `skills/1-hourly/handsfree/SKILL.md`, “Caller subroutine overrides”, already supports tighter deadlines/caps, shared notes and caller payloads; its scheduled prompt ends “then return”. The proposed cadence and re-entry extensions address those concrete seams. `skills/2-daily/todo-list/SKILL.md`, section 2, retains its explicit 100-minute/10-wake caller contract under the plan's preservation requirement.
+- [Pass] Authority and wait ownership: embedded steps 1–3 trace criteria to operator text, retain stricter execution-owner rules and reject timers for event-covered waits. These preserve `skills/2-daily/advance/SKILL.md`, “Authority and scope” (recommendations are candidate evidence; owner budgets persist), and `skills/2-daily/flywheel/SKILL.md`, “Wait on the result that can unlock work” (“only when no suitable event continuation exists”). No new authority or parallel waiting mechanism is required.
+- [Unverified — no citation] Intended rejection and evidence limits: embedded Acceptance and boundaries explicitly requires observing parent omissions before candidate checks, covers late/busy ticks and cancellation, and states “Source-only review does not establish runtime behavior.” Steps 3–4 require terminal state before cancellation, finite continuation, provenance, final independent QA and final-source qualification. Those are implementation obligations, not results claimed by this approval.
+- [Unverified — no citation] Delivery scope: embedded step 5 targets the predecessor branch while open and development only after verifying ancestry; Acceptance excludes deployment, installation and live merge. The plan's “Easy to revert: instruction-only source changes” is proportionate to this source-only scope.
+
+No pre-existing defect requiring correction was found in the embedded plan during the whole-file sweep. Read-only source inspection only; no executable gate, fixture, scheduler or runtime probe ran, and no approval relies on a later gate. No source or artifact was edited in this turn; only this relay record changed.
 
 Relay closed (Approved), no further turn needed.
 
