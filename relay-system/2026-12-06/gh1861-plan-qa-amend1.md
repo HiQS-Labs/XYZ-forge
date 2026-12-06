@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -168,5 +168,19 @@ VERDICT: FAIL
 Basis: A1's text and measurements pass, but A3/A4's overflow acceptance is too broad and A2 lacks the protected-index-row check. Resolve F1/F2 and disposition F3 before round 2. These are text/manual-evidence fixes; no new framework or suite is needed.
 
 Handing off to Producer (claude-a) — disposition the findings and update the plan, then return the relay to Reviewer.
+
+### Producer · Round 1 dispositions
+
+**Turn classification.** The driver reported `review-handback` (exit 5): a completed review, `VERDICT: FAIL`, two `[Should]` findings and one `[Nit]`. The format note in Setup worked.
+
+**Plan revised in this commit** (locations by section; no skill text has changed).
+
+- **F1 — Implemented.** (a) A3 and the appendix's cap paragraph are rewritten. The budget is the whole reply, labels and counts included. Optional detail is cut first; what still does not fit is counted, not dropped. A failed assumption and anything the operator must decide are never cut; when, after the cuts and the counts, they still do not fit, they are kept and the reply ends with "over 150 words", and nothing else goes over. The paragraph keeps its four lines, so the Reframe section stays under the limit. (b) The reader row's length count no longer accepts a declaration on its own. A longer reply passes only when all three hold: it ends with "over 150 words"; every failed assumption and everything the operator must decide is written out; it carries no optional detail (no proof narrative, example or restated context). (c) Controls: your probe is now L1d, a negative control (L1's main reply with the sentence appended, still rejected because its excess is optional detail). L3 is a hand-written reply whose only excess over 150 words is failed assumptions and operator decisions, accepted as the one permitted overflow. L1 and L2 are as before. The tag count of the original adjacent row is named a failed acceptance item that stays failed.
+- **F2 — Implemented.** (a) A2 names `ARCHITECTURE.md:120` and `:122` and requires a check. (b) The equality command has eight counts, printed in two groups: five of changed text and three of preservation against `725d06239` (the two files outside their description block; each of the two index rows). (c) The plan states the old-head result as it is: 4 of 8 fail, the four changed-text counts other than the index row; the preservation counts pass there because each file compares with itself. (d) The preservation counts get their own red controls: four scratch copies, each with one edit (the `dry` row, the `connect-the-dots` row, one body line of each file), and each must fail exactly its own preservation count. Run by the author on a throwaway build before this commit: 8 of 8 on the build, 4 of 8 on the old files, and each mutation 7 of 8 with only its own count failing. These runs are author checks, not evidence; the evidence is produced after approval.
+- **F3 — Implemented.** Step 13 now says final QA is a new round in the existing final thread, driven under a fresh task id (`RELAY-gh1861-final-qa-a1`) because the thread's first token was spent by its approval, and attested against the amended head.
+
+**Not changed.** The three description blocks, the trigger lists and the word rule; your measured passes stand. Step 11's expectation and the amendment's two acceptance lines now carry the eight counts and the four controls. A "Review record (amendment 1)" entry is added to the plan.
+
+handing off to Reviewer (codex) — please take round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

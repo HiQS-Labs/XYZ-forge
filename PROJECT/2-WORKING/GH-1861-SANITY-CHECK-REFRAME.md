@@ -113,7 +113,8 @@ Line numbers are at the base revision `e776a2350`, before this change.
 - **R3 — Say.** The mode ends in five plain lines to the operator: This is / I assumed / Done that
   matters / Process only / Next. "Done that matters" holds only work that is finished and has
   evidence, or "none"; remaining steps feed "Process only" and "Next". Amendment 1: the five lines
-  come to 150 words in all; what does not fit is counted, not dropped (A3 below).
+  come to 150 words in all, labels and counts included; what does not fit after optional detail is
+  cut is counted, not dropped, and a failed assumption is never cut (A3 below).
 - **R4 — Ends there.** Nothing else in the file applies in this mode. It hands over only to a mode
   that owns what it exposed, and says so in Next.
 - **R5 — Tripwires.** Reframe runs first at its own checkpoints even when the outcome is known:
@@ -422,11 +423,14 @@ the same way: the word "frustrated" was cut off at "fru" before and now falls in
   R5's triggers, the nine phrases verbatim. `dry` and `connect-the-dots` keep every quoted trigger
   phrase of their `Trigger on` sentence (eight and five, listed in `triggers-dry.txt` and
   `triggers-connect-the-dots.txt`) and every `/sibling` reference (five and seven), verbatim.
-- **A2 — Nothing else in the two files.** Their bodies and their Skills Index rows do not change.
-- **A3 — The reply cap.** The five Reframe lines come to 150 words in all. What does not fit is
-  counted, not dropped: the line ends with how many items were left out. A failed assumption and
-  anything the operator must decide are never left out; if they alone do not fit, they are kept and
-  the reply says it is over the limit.
+- **A2 — Nothing else in the two files.** Their bodies, their other frontmatter keys and their
+  Skills Index rows (`ARCHITECTURE.md:120`, `:122`) do not change; a check compares each with
+  `725d06239`.
+- **A3 — The reply cap.** The five Reframe lines come to 150 words in all, labels and counts
+  included. Optional detail is cut first. What still does not fit is counted, not dropped: the line
+  ends with how many items were left out. A failed assumption and anything the operator must decide
+  are never cut; when, after the cuts and the counts, they still do not fit, they are kept and the
+  reply ends with "over 150 words". That is the only reason to exceed the limit.
 - **A4 — Evidence that can reject**, as R8 asks: each check passes on the new candidate and fails on
   a named control, among them a description one word over the limit and one that has lost a trigger
   phrase.
@@ -447,14 +451,17 @@ with its triggers. Any change to what the three skills do.
     -> expect: Approved; each finding dispositioned in the thread.
 11. **Build from the appendix.** Replace the `sanity-check` description and its Reframe lead-in and
     cap paragraph; replace the two other frontmatter descriptions.
-    -> expect: the equality command passes six of six on the built files and fails on `725d06239`;
-    command W prints WITHIN for each of the three.
+    -> expect: the equality command passes eight of eight on the built files; on the files of
+    `725d06239` its four changed-text counts other than the index row fail; command W prints WITHIN
+    for each of the three.
 12. **Evidence**, as specified below, re-run on the new candidate.
     -> expect: every check passes on the candidate and fails on its control; every record of
     `provenance.jsonl` carries the new candidate's hash.
 13. **Gates, final QA, push, PR.** Gates in the `-gate` clone at the candidate commit. Final QA is
-    round 2 of the existing final thread. Push through the installed hook; update the title and
-    body of PR #1867.
+    a new round in the existing final thread, driven under a fresh task id
+    (`RELAY-gh1861-final-qa-a1`), because the thread's first token was spent by its approval, and
+    attested against the amended head. Push through the installed hook; update the title and body
+    of PR #1867.
     -> expect: Approved; gates green; PR head equal to the reviewed commit.
 14. **Deploy, closeout, retire.** `intake.py update` for each of the three skills from the new head,
     status first and last; update the issue closeout comment; retire both checkouts.
@@ -470,29 +477,53 @@ with its triggers. Any change to what the three skills do.
 - **Structure (`manual-checks.log`).** Command H gains two counts: the Reframe section states the
   150-word cap, and the five labels are still there. Nine of nine pass on the new file; on
   `725d06239` the cap count fails; on the base revision all nine fail.
-- **Built text equals this appendix.** Six counts: the three description blocks, the inserted block,
-  the index row, and a `git diff 725d06239 -- <the two other skill files>` that touches frontmatter
-  lines only. The same command fails them on `725d06239`.
+- **Built text equals this appendix, and what must not change has not (`manual-checks.log`).** One
+  command, eight counts. Five of changed text: the three description blocks, the inserted block and
+  the `sanity-check` index row each equal their appendix block. Three of preservation against
+  `725d06239`: the two other skill files are unchanged outside their description block (bodies and
+  other frontmatter keys), and each of their two Skills Index rows is unchanged. On the files of
+  `725d06239` the four changed-text counts other than the index row fail and the preservation counts
+  pass, because each file there compares with itself: 4 of 8 fail. The preservation counts get their
+  own red controls: four scratch copies of the built tree, each with one edit (the `dry` row, the
+  `connect-the-dots` row, one body line of each file), and each copy must fail exactly its own
+  preservation count.
 - **Reader checks with the cap.** The main and adjacent inputs (D and E, unchanged) on the new
-  text, one fresh session each. A reply passes when the five labels are in order; the five lines
-  together are 150 words or fewer by command W's word rule, or the reply says it is over the limit;
-  and no line has dropped what it must hold without a count (main: the purpose from the packet;
-  adjacent: the purpose written as not known). Rejected: over the limit with no such statement; a
-  label missing; the purpose missing. Two controls. L1: the first candidate's replies, 266 and 361
-  words, are rejected on length. L2: a hand-written reply of about 120 words with no purpose line
-  is rejected on the drop rule. The tag count of the original adjacent row is recorded as an
-  observation and not graded again: its wording is the carried deviation and the operator has not
+  text, one fresh session each. Three counts. Labels: the five, in order. Length: the whole reply,
+  labels and counts included, is 150 words or fewer by command W's word rule; a longer reply
+  passes only when all three hold: it ends with "over 150 words"; every failed assumption and
+  everything the operator must decide is written out; and it carries no optional detail (no proof
+  narrative, example or restated context). Content: no line has dropped what it must hold without
+  a count (main: the purpose from the packet; adjacent: the purpose written as not known).
+  Controls, graded with the same counts. L1: the first candidate's replies, 266 and 361 words,
+  are rejected on length. L1d: L1's main reply with "This reply is over the limit." appended is
+  still rejected, because its excess is optional detail; a declaration alone never passes. L3: a
+  hand-written reply whose only excess over 150 words is failed assumptions and operator decisions,
+  written out after its counts, is accepted, as the one permitted overflow. L2: a hand-written reply
+  of about 120 words with no purpose line is rejected on content. The tag count of the original
+  adjacent row stays a failed acceptance item in the list above; it is recorded as an observation
+  and not graded again, because its wording is the carried deviation and the operator has not
   ruled on it.
 - **Re-run on the new candidate.** The quote check (24 spans), the gates, and `changed-paths.txt`.
 
 **Acceptance (amendment 1).**
 
 - [ ] A1: the three descriptions within both limits, every phrase and reference verbatim. (`desc-limit.log`)
-- [ ] A2: the two bodies and their index rows unchanged. (`manual-checks.log`)
-- [ ] A3: the cap is stated in the Reframe section; the main and adjacent replies pass the cap rows; L1 and L2 are rejected.
+- [ ] A2: the two files unchanged outside their descriptions, and their two index rows unchanged; each preservation count fails on its scratch mutation. (`manual-checks.log`)
+- [ ] A3: the cap is stated in the Reframe section; the main and adjacent replies pass the three counts; L1, L1d and L2 are rejected and L3 is accepted.
 - [ ] Every acceptance item above that reads a changed file is re-verified on the new candidate.
 - [ ] Plan QA of the amendment and final QA of the new head: Approved (Codex `gpt-6-astra`).
 - [ ] The three skills deployed from the new head; four facets reported.
+
+**Review record (amendment 1).**
+
+- **Round 1**, 2026-12-06, Codex `gpt-6-astra` (medium), thread
+  `relay-system/2026-12-06/gh1861-plan-qa-amend1.md`: FAIL, two `[Should]` findings and one `[Nit]`.
+  All three descriptions measured within both limits with every phrase found. F1: the reader rule
+  accepted any reply that declared itself over the limit, and the cap text left one case open
+  (implemented: A3, the cap paragraph and the reader rows are rewritten; L1d and L3 are added). F2:
+  nothing compared the two other index rows, and the control wording overclaimed (implemented:
+  eight counts, preservation separated from equality, four scratch mutations as controls). F3:
+  the final thread's token was spent by its approval (implemented: step 13 names a fresh task id).
 
 **Risks.**
 
@@ -586,10 +617,10 @@ Then send only this, in plain words, 150 words in all:
 - **Process only:** <remaining steps labelled ceremony, or none; safety steps stay>
 - **Next:** <one action, and whether it needs you>
 
-**What does not fit is counted, not dropped:** end that line with how many you left out ("and 2
-more assumptions"). Spend the words on what would change the operator's next decision. A failed
-assumption and anything the operator must decide are never left out; if they alone do not fit,
-keep them and say the reply is over the limit.
+**The 150 words cover the whole reply, labels and counts included.** Cut optional
+detail first; what still does not fit is counted, not dropped ("and 2 more"). Never
+cut a failed assumption or anything the operator must decide. If they still do not
+fit, keep them and end with "over 150 words"; nothing else goes over.
 
 A failed assumption is corrected before you speak, and a remaining step labelled ceremony does not
 go to the operator for approval. Reframe ends there: nothing else in this file applies in this
