@@ -1,0 +1,34 @@
+pin-check: literal strings asserted by the start-task validators, base origin/development vs candidate
+OK  base=True cand=True test/gh609-sdlc-agent-gaps.sh: Resume Reconciliation Protocol:
+OK  base=True cand=True test/gh609-sdlc-agent-gaps.sh: gh pr list --head <branch>
+OK  base=True cand=True test/gh609-sdlc-agent-gaps.sh: live HEAD commit
+OK  base=True cand=True test/gh609-sdlc-agent-gaps.sh: ascertain remote execution state before re-dispatching
+OK  base=True cand=True test/gh609-sdlc-agent-gaps.sh: query `gh pr list --head <branch>` to verify whether the PR was registered
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: bounded test scope
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: test non-scope: no speculative test frameworks
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: test footprint must scale to implementation
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: repo principles via `/ponytail`. Reject unneeded machinery
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: Disposition: Rejected (Out of Scope / Ponytail)
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: Apply tiered verification discipline
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: run ONLY the focused target test suite
+OK  base=True cand=True test/gh615-start-task-reinforce.sh: Do NOT re-run full qualifying test gates between
+OK  base=False cand=False test/gh615-start-task-reinforce.sh: run `ci-local.sh --fast` on the final approved commit
+OK  base=False cand=False test/gh615-start-task-reinforce.sh: that is the one full-gate run (GH-1518)
+OK  base=False cand=False test/gh615-start-task-reinforce.sh: the 3-round cap is a binding budget; do not
+OK  base=False cand=False test/gh615-start-task-reinforce.sh: extend review cycles for speculative edge cases when core acceptance criteria
+OK  base=False cand=False test/gh615-start-task-reinforce.sh: are green
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: Commensurate Complexity Mantra
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: Machinery, defensive handling, and test
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: An 80-line sync script or local utility must not become entangled
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: operational envelope in the review packet
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: repository's own stated threat model
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: Frame the final review packet with the same commensurate operational envelope
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: Surface-triggered QA questions
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: Clone probe:
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: network, credentials, or paths outside the disposable clone
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: Declined — falsified by clone probe
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: [Unverified — clone probe failed/unavailable]
+OK  base=True cand=True test/gh616-start-task-commensurate-envelope.sh: until re-run cleanly or escalated/parked
+pins compared: 30; unchanged presence: 30
+diff hunks: ['@@ -186,6 +186,13 @@ in Step 1. Apply it during clone provisioning, final verification and every push']
+files changed vs HEAD: ['skills/1-hourly/start-task/SKILL.md']

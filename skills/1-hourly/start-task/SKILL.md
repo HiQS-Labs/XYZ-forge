@@ -184,12 +184,19 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    Record observations, file/symbol references, base SHA, relevant probes, and
    what the findings change in the canonical project plan. For documentation-only
    work, trace the instruction/consumer path; do not manufacture runtime recon.
-   Honor explicit `/debug-mantra` and `/ponytail` tags by loading those skills
-   (an installation may name the latter `ponytail-refined`). Use debug-mantra's
-   plan pivot when available for acceptance criteria. If an explicitly requested
-   skill cannot be located, report that dependency instead of claiming it ran.
-   `workhorse` is available for deeper diagnosis/design; invoking this lifecycle
-   does not require its entire consult ladder on every routine task.
+   Before Step 5, run [`triangulate`](../triangulate/SKILL.md) on the plan, reusing
+   the recon above. Its routing (Step 0a) decides whether and which lenses apply,
+   its Step 0b decides whether the mechanism needs to exist at all, and its evidence
+   floor (Step 2) decides how much proof to buy. If its Step 0b rules the mechanism
+   out, or its disproof kills the plan's load-bearing belief, revise the plan or stop
+   before Step 5. Record its routing line or outcome in the plan (for a simple change
+   with no written plan, in the task notes). Explicit `/debug-mantra` and `/ponytail`
+   tags still load those skills (an installation may name the latter
+   `ponytail-refined`); use debug-mantra's plan pivot when available for acceptance
+   criteria. If an explicitly requested skill cannot be located, report that
+   dependency instead of claiming it ran. `workhorse` is available for deeper
+   diagnosis/design; invoking this lifecycle does not require its entire consult
+   ladder on every routine task.
 
 5. **Write a surgical plan for anything beyond a simple change.** A simple change
    is obvious, local, reversible, and requires no design decision or uncertain
