@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -122,5 +122,64 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+#### What this proposes
+Input boundary: the plan only, before reading any other source. This adds Reframe as a third mode at the top of sanity-check, so a live session explains its purpose, assumptions and next action before a handback or approval request. It rewrites the description to preserve existing triggers within the harness limit, and proposes manual evidence and two Codex QA passes before a development PR.
+
+#### How the existing system works, per this document
+The document says the existing skill offers a Decision ladder for one claimed problem and Plan mode for a written plan. It says those modes already contain the goal, assumption and step-classification tests that Reframe will reference. Named callers currently seek necessity judgments, while the description is the pre-load discovery boundary.
+
+#### What it's not
+The frontmatter excludes a new skill, edits to other skills' procedures, new scripts or suites, merging, and repair of two unrelated oversized descriptions. Self-triggering on a long run is explicitly deferred and unproven (Risks); deployment is not described in the executable plan, so its boundary is missing rather than inferred as excluded.
+
+#### Source-backed assessment
+swept file: yes
+
+Reviewed the entire plan and existing 322-line skill, plus the named callers, mode-before-skill precedent and overlap lesson. This is documentation review with source fallback, not structural code discovery: graph project listing identified the canonical Forge checkout, not evidence for this worktree's markdown. No graph completeness claim, executable fixture, suite, docs gate or fresh-reader experiment is claimed. No additional pre-existing defect was identified in the existing skill. Runtime model identity was not independently attested from a session log.
+
+VERDICT: FAIL
+Basis: the proposed first-match routing contradicts its own sweep; the Say recipe conflates remaining and completed work; evidence acceptance is not yet discriminating enough; and the authorized deployment step is absent. These are small plan/text fixes, not reasons to add machinery.
+
+- **[Should] F1 — Resolve the ladder/Plan overlap in the actual fork.** Observed input: the plan's concrete row at `PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md:157`, “Is this step necessary?” about a written-plan step, promises Plan mode. At :211 and :217–218, first-match instead selects the ladder if that step is one test, feature or gate. Existing Plan mode explicitly accepts an operator request and “no ceremony” (`skills/1-hourly/sanity-check/SKILL.md:250–253`), but the new table does not preserve that choice for overlapping inputs. Affected scope: a stated-outcome plan audit concerning one mechanism, including “no ceremony: is this test step necessary?” Falsifier: walk that exact input against the revised fork; it must reach the intended Plan audit without an earlier row consuming it, while a standalone blocker still reaches the ladder. Fix: put the plan-object/explicit-Plan precedence in the fork (or revise the intended route explicitly), then record that overlap. Also correct :181–182: “Reframe runs first only when the outcome cannot be stated” contradicts the explicit handback/frustration triggers even when the outcome is known.
+
+- **[Should] F2 — Separate completed evidence from remaining steps in Say.** Observed input: :246 says to classify “what remains”; :257 then renders “Done that matters: <progress and proof>” with no instruction to collect completed work. Thus the recipe's only classified progress/proof can be unfinished. For example, context “implementation not started; remaining: implement the handback text and check its length” supplies progress/proof but nothing done. Affected scope: Reframe before completion, especially resumes and approval asks. Falsifier: that input yields “Done that matters: none” and places the pending action in Next, never under Done. Fix: explicitly populate Done from completed, evidenced work (or none/unknown), keeping the remaining-step classification for Process only/Next. A one-line clarification suffices.
+
+- **[Should] F3 — Make the planned evidence reject a bad candidate, and make the description assertions reproducible.** Observed input: :170 accepts two recorded reader outputs without naming the inputs or required/rejected behavior; :142 only requires nonempty files and command exits. Issue #1861 §5 specifies a handback after long work and a frustrated operator with a claimed blocker. An output that merely hands back a PR link could satisfy the plan's current “outputs recorded” wording while reproducing its observed problem. Also :128–130 promises nine literal phrases and a 1,035-character append variant, but neither the nine-string list nor the append payload/measurement command is supplied. Two current spans are absent literally in the proposed value: “feature, CI test, or other machinery is necessary” and “verification sections outgrow its delivery sections” (current skill :6–7, :13 versus appendix :200–203). Their meaning survives; the promised literal check does not. Affected scope: R6/R8 and Definition of Done (c), especially reporting an unchanged/unbuilt candidate as delivered. Falsifier: checks read the built skill at the recorded candidate, reject the old skill for missing the fork/Reframe and required handback output, reject the exact over-limit value using the stated limit check, and distinguish a wrong fresh-reader answer from a correct one. Fix: name the two short inputs, expected/rejected outputs and candidate source; list the preserved phrases or explicitly define semantic normalization; include the exact append payload and measurement/rejection command. Keep this manual, using the already planned files; no new suite. An arithmetic length above 1,024 is a valid red input to a length assertion, but is not by itself observed ZCode refusal. Label a local limit check as such unless the harness was actually exercised.
+
+- **[Should] F4 — Restore the operator's delivery boundary.** Observed input: issue #1861 §1 decision 5 says “After the PR is ready, deploy through Skills Army HQ to Git Pulse Sync. Merge is a separate action.” The complete executable plan ends at the PR (:145–147), with no deployment or delivery verification. Affected scope: completion of this authorized skill change after the ready PR, without merging. Falsifier: the revised plan ends with the existing Skills Army HQ deployment workflow and its read-back evidence, while merge stays excluded. Fix: add that one post-PR step and acceptance evidence; do not invent a deployment mechanism. Explicitly retain `gpt-6-astra` for final QA as well as plan QA (issue §1 decision 4; final-QA step currently only says Codex).
+
+- **[Pass] Description size and section size.** Read-only probe below exited 0: `current_length=738 proposed_length=886 within_limit=True reframe_lines=36`. Source: appendix :193–203 and :229–264. The new description retains the old trigger meanings (first blocking failure, stalled investigation, machinery necessity, four quoted Plan cues, verification outweighing delivery) and adds the requested frustration/checkpoint cues. Literal preservation needs F3. Omitting sibling-reuse and deferral/retirement clauses reduces the pre-load capability summary and could change selection for a model seeking those capabilities; it does not remove their authority once loaded (existing skill :25–61). No observed trigger-loss failure is claimed.
+
+- **[Pass] Cross-row harm exception and bounded reuse.** Appendix :220–227 explicitly makes harm an across-row exception and sends it straight to existing rung 2 (:79–87); leaving Reframe makes its tool prohibition inapplicable. It therefore has a reachable containment path without adding a fourth mode. For non-harm cases, :262–264 makes the later Report/PRS/investigation sections inapplicable while in Reframe. References to the existing goal/label tests are proportionate reuse, consistent with `skills/README.md:25–28` and GH-1299's Why section. The three cross-row rules, index edit, operator-named rubric question and two fresh-reader checks are commensurate; no parallel subsystem is proposed.
+
+#### Independent overlap and transition walk
+- Reframe + ladder: frustration or a handback selects Reframe even with a known goal; its Next names the blocker and the ladder owns the eventual disposition (:231–236, :263). `unstuck:126` must still obtain that disposition before treating its call as resolved. `anti-stall:82` and `start-task:224–228` similarly may receive a preliminary Reframe, not a substitute necessity judgment. This is acceptable as a prerequisite, not as completion of the caller.
+- Reframe + Plan: a frustrated plan author or a plan handback takes Reframe first; exposed ceremony then goes to Plan (:264). A known-goal, non-frustrated whole-plan audit goes to Plan. Plan requests about one mechanism expose F1.
+- Ladder + Plan: F1 is the concrete contradiction. With all three matching, Reframe precedes either analysis; the remaining ladder/Plan choice still needs F1.
+- Ladder rung 1 or Plan Step 1 discovering a wrong/unknown goal must stop for Reframe (:226–227). On return, an unresolved goal remains unknown; it must not become permission to fix or ask approval (:222–223, :238–239).
+- Harm known at entry or exposed in any mode takes rung 2 immediately (:224–225). Reframe's normal no-tools/ends-there wording does not supersede the stated cross-row exception. Later approval/handback checkpoints require Reframe by :231–232. No additional proceed-before-stop route was identified beyond the routing disagreement above.
+
+#### Acceptance disposition and intended rejections
+Description, fork and Reframe structural checks should reject the unchanged skill (738 characters, no third mode/fork), malformed or over-limit description, missing trigger, wrong ordering and missing output field. Overlap review should reject F1's route mismatch and any containment delay. Reader checks should reject a PR-link-only handback and a fix/approval request preceding purpose/assumption correction on the frustrated-blocker input. The old-file control should witness missing Reframe behavior; the exact append control must witness a failing length check, with harness refusal claimed only if observed. Docs checks reject actual doc errors; diff review rejects a new suite/script/registry entry; QA rejects open findings or evidence for a different candidate. The plan already says “built file” and pins the docs gate/PR to the candidate (:143–147, :169–170), but F3 must supply the missing behavioral rejection criteria. R1/R7 need F1, R3 needs F2, R6/R8 need F3; R2/R4/R5 are represented by the appendix. F4 restores the missing operator decision.
+
+#### Probe receipt
+Command (read-only; `PYTHONDONTWRITEBYTECODE=1`, `TMPDIR="$PWD/.relay-scratch/tmp"`):
+```python
+from pathlib import Path
+import re, yaml
+p = Path("PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md").read_text()
+old = yaml.safe_load(Path("skills/1-hourly/sanity-check/SKILL.md").read_text().split("---")[1])["description"].strip()
+new = yaml.safe_load(re.search(r"```yaml\n(.*?)\n```", p, re.S).group(1))["description"].strip()
+assert old and new
+print(len(old), len(new), len(new) <= 1024)
+for phrase in ["feature, CI test, or other machinery is necessary",
+               "verification sections outgrow its delivery sections"]:
+    print(repr(phrase), phrase in old, phrase in new)
+```
+Exit 0 from the equivalent executed extraction/membership probe; decisive output: `738 886 True`; both quoted membership pairs `True False`. No exact append-only payload is present in the reviewed appendix, so 1,035 and real harness refusal remain unverified. No gate was configured in the reviewer steps or assumed to run later.
+
+Handing off to Producer (claude-a): disposition F1–F4 and revise the plan; no source implementation was edited in this turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
