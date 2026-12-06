@@ -1366,7 +1366,7 @@ LOCAL_MERGE_RUNG = "local-merge"
 
 
 def land_via_local_merge(info: Dict[str, Any], clone: Path, primary_repo: Path, branch: str,
-                         pin: str) -> Tuple[str, str, str]:
+                         pin: str, confirmed: Optional[str] = None, members=None) -> Tuple[str, str, str]:
     """GH-1656: GitHub reads CONFLICTING, but the landing clone's merge of the pinned head onto
     origin/<branch> was clean and passed the ledger gate. Publish exactly that merge as a merge
     commit through the clone's pre-push gate, leased on the gated base, then wait for GitHub to
@@ -1401,9 +1401,6 @@ def land_via_local_merge(info: Dict[str, Any], clone: Path, primary_repo: Path, 
     if got != (base, pin, tree):
         return "refused", "", (f"the base-first merge is not what was gated (parents {got[0][:10]}/{got[1][:10]}, "
                                f"tree {got[2][:10]}; gated {base[:10]}/{pin[:10]}, tree {tree[:10]}) — nothing pushed")
-    refusal = closing_keyword_refusal(clone, base, cand, info)
-    if refusal:
-        return "refused", "", refusal
     # Publish from the local integration branch, as commit_and_push_phase5_writes does from the primary:
     # the pre-push gate admits a commit on an administrative branch, never a detached task head.
     if git("checkout", "--quiet", "-B", branch, cand).returncode or git("rev-parse", "HEAD").stdout.strip() != cand:
@@ -1412,6 +1409,9 @@ def land_via_local_merge(info: Dict[str, Any], clone: Path, primary_repo: Path, 
     if unwired:
         return "refused", "", f"push refused before pushing: {unwired}"
     env = {k: v for k, v in os.environ.items() if k != "XYZ_SKIP_PREPUSH"}  # the hook is the gate; never bypassed
+    refusal = closing_keyword_refusal(clone, base, cand, info, confirmed=confirmed, members=members)
+    if refusal:
+        return "refused", "", refusal
     push = _net_git(clone, ["push", f"--force-with-lease=refs/heads/{branch}:{base}", "origin",
                             f"refs/heads/{branch}:refs/heads/{branch}"], timeout=PUSH_GATE_TIMEOUT_S, env=env)
     if push.returncode:
@@ -1467,14 +1467,20 @@ def pr_closing_refs(number: int, repo: Path) -> Tuple[str, Set[str]]:
         while text[pos:].strip():  # --paginate prints one JSON document per page
             page, pos = json.JSONDecoder().raw_decode(text, len(text) - len(text[pos:].lstrip()))
             node = page["data"]["repository"]
-            slug = node["nameWithOwner"].lower()
+            current = node["nameWithOwner"].lower()
+            if (page.get("errors") or not re.fullmatch(r"[\w.-]+/[\w.-]+", current)
+                    or (slug and slug != current)):
+                raise ValueError("invalid or inconsistent repository identity")
+            slug = current
             linked |= {f"{i['repository']['nameWithOwner'].lower()}#{int(i['number'])}"
                        for i in node["pullRequest"]["closingIssuesReferences"]["nodes"]}
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"malformed closingIssuesReferences response ({exc})") from exc
     if not slug:
         raise ValueError("empty closingIssuesReferences response")
-    return slug, {ref for ref in linked if ref.startswith(slug + "#")}
+    if any(not re.fullmatch(r"[\w.-]+/[\w.-]+#[1-9][0-9]*", ref) for ref in linked):
+        raise ValueError("malformed closing issue identity")
+    return slug, linked
 
 
 def commit_message_closers(repo: Path, base: str, head: str, slug: str,
@@ -1507,31 +1513,69 @@ def commit_message_closers(repo: Path, base: str, head: str, slug: str,
     return closers
 
 
+def closure_confirmation_refusal(slug: str, linked: Set[str], confirmed: Optional[str]) -> str:
+    """GH-1858: links are effects, not operator authorization. Compare the exact set."""
+    display = ",".join(sorted(linked)) or "none"
+    log(f"Landing will close: {display}")
+    expected: Set[str] = set()
+    if confirmed is not None and confirmed.lower() != "none":
+        for item in confirmed.split(","):
+            item = item.strip().lower()
+            if re.fullmatch(r"[1-9][0-9]*", item):
+                item = f"{slug}#{item}"
+            if not re.fullmatch(r"[\w.-]+/[\w.-]+#[1-9][0-9]*", item):
+                return f"invalid --closes identity {item!r}; expected {display}"
+            expected.add(item)
+    if confirmed is None or expected != linked:
+        return f"closure confirmation required: --closes {display} must equal the full landing set (received {confirmed!r})"
+    return ""
+
+
+def landing_closing_refs(repo: Path, numbers) -> Tuple[str, Dict[int, Set[str]]]:
+    """Fresh read of every selected member; never cache links by PR head SHA."""
+    slug, members = "", {}
+    for number in sorted(set(numbers)):
+        try:
+            current, refs = pr_closing_refs(number, repo)
+            if slug and slug != current:
+                raise ValueError("inconsistent repository identity between members")
+            slug, members[number] = current, refs
+        except ValueError as exc:
+            raise ValueError(f"closing-issue lookup for PR #{number} failed: {exc} "
+                             "(links can lag a PR body edit by a few seconds)") from exc
+    if not members:
+        raise ValueError("no selected PRs for closure confirmation")
+    return slug, members
+
+
 def closing_keyword_refusal(repo: Path, base: str, head: str, pr: Dict[str, Any],
-                            preview_parent: Optional[str] = None) -> str:
+                            preview_parent: Optional[str] = None, confirmed: Optional[str] = None,
+                            members=None, scan_commits: bool = True) -> str:
     try:
-        slug, allowed = pr_closing_refs(int(pr["number"]), repo)
+        slug, refs = landing_closing_refs(repo, members or [int(pr["number"])])
     except ValueError as exc:
-        return (f"closing-issue lookup for PR #{pr['number']} failed: {exc}. Refusing, because the closures the PR "
-                "authorizes are unknown; re-run once GitHub answers (links can lag a PR body edit by a few seconds)")
+        return str(exc)
+    linked = set().union(*refs.values())
+    confirmation = closure_confirmation_refusal(slug, linked, confirmed)
+    allowed = {ref for ref in refs[int(pr["number"])] if ref.startswith(slug + "#")}
     try:
-        closers = commit_message_closers(repo, base, head, slug, preview_parent)
+        closers = commit_message_closers(repo, base, head, slug, preview_parent) if scan_commits else {}
     except ValueError as exc:
         return f"incomplete closing-keyword scan of {base}..{head}: {exc}"
     unintended = closers.keys() - allowed
     for issue, commits in sorted(closers.items()):
         if issue not in unintended:
             log(f"PR #{pr['number']}: closing keyword for {issue} in {', '.join(commits)} is also in the PR")
-    if not unintended:
-        return ""
-    details = "; ".join(f"{issue} in {', '.join(closers[issue])}" for issue in sorted(unintended))
-    return (f"unintended closing keyword: {details}. Link the issue for closure in the PR description if intended, "
-            "or reword the commit and pin the new head")
+    if unintended:
+        details = "; ".join(f"{issue} in {', '.join(closers[issue])}" for issue in sorted(unintended))
+        return (f"unintended closing keyword: {details}. Link the issue for closure in the PR description if intended, "
+                "or reword the commit and pin the new head")
+    return confirmation
 
 
-def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) -> int:
+def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]], confirmed: Optional[str] = None) -> int:
     """Read-only group-path check (GH-1785): report the closing keywords in `base..candidate` against the
-    union of the verified member PRs' own title+body. Writes nothing; nonzero on an unintended closer
+    union of the verified member PRs' closing links and explicit confirmation. Writes nothing; nonzero on an unintended closer
     or on any unresolved input, so a group candidate is never published on an unread range."""
     base_ref, sep, cand_ref = spec.partition("..")
     if not sep or not base_ref or not cand_ref or ".." in cand_ref or "." in cand_ref[:1]:
@@ -1548,7 +1592,7 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
             return 2
         oids.append(res.stdout.strip())
     base, cand = oids
-    slug, allowed = "", set()
+    slug, allowed, linked_all = "", set(), set()
     for number, sha in sorted(pins.items()):
         info = refresh_pr(number, primary)
         if info.get("error"):
@@ -1558,12 +1602,17 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
             log_err(f"unresolved input: member PR #{number} head {str(info.get('headRefOid'))[:10]} is not its pin {sha[:10]}")
             return 2
         try:
-            slug, linked = pr_closing_refs(number, primary)
+            current, linked = pr_closing_refs(number, primary)
+            if slug and slug != current:
+                raise ValueError("inconsistent repository identity between members")
+            slug = current
         except ValueError as exc:
             log_err(f"unresolved input: member PR #{number} closing-issue lookup failed: {exc} "
                     "(links can lag a PR body edit by a few seconds)")
             return 2
-        allowed |= linked
+        linked_all |= linked
+        allowed |= {ref for ref in linked if ref.startswith(slug + "#")}
+    confirmation = closure_confirmation_refusal(slug, linked_all, confirmed)
     try:
         closers = commit_message_closers(primary, base, cand, slug)
     except ValueError as exc:
@@ -1578,6 +1627,9 @@ def run_check_closers(primary: Path, spec: str, pins: Dict[int, Optional[str]]) 
     if unintended:
         log_err("unintended closing keyword: link each intended closure in a member PR description, or reword the "
                 "commit, then re-run this check on the new candidate; nothing was published")
+        return 2
+    if confirmation:
+        log_err(confirmation)
         return 2
     return 0
 
@@ -2657,17 +2709,18 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 return 2
             clone = prep["clone"]
 
-            if strategy == "merge":
-                preview_parent = landing_heads.get(info.get("baseRefName") or "") if dry_run else None
-                refusal = closing_keyword_refusal(clone, f"refs/remotes/origin/{branch}", info["headRefOid"], info,
-                                                  preview_parent)
-                if refusal:
-                    if dry_run:
-                        log(f"[DRY RUN] PR #{p_num}: --execute would refuse to land — {refusal}")
-                        dry_unlanded[p_num] = refusal
-                        continue
-                    log_err(f"PR #{p_num}: refusing to land — {refusal}")
-                    return 2
+            preview_parent = landing_heads.get(info.get("baseRefName") or "") if dry_run else None
+            refusal = closing_keyword_refusal(clone, f"refs/remotes/origin/{branch}", info["headRefOid"], info,
+                                              preview_parent, confirmed=getattr(args, "closes", None),
+                                              members=[int(p["number"]) for p in ordered_prs],
+                                              scan_commits=strategy == "merge")
+            if refusal:
+                if dry_run:
+                    log(f"[DRY RUN] PR #{p_num}: --execute would refuse to land — {refusal}")
+                    dry_unlanded[p_num] = refusal
+                    continue
+                log_err(f"PR #{p_num}: refusing to land — {refusal}")
+                return 2
 
             if prep["merge_rc"] != 0 and standalone:
                 # GH-1662: B1 repairs the Forge ledger and changelog; a repository without them has no
@@ -2989,11 +3042,6 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 log_err(f"PR #{p_num}: at final eligibility the PR is {live.get('state')} targeting "
                         f"'{live.get('baseRefName')}', not an open PR into '{branch}' — not merged")
                 return 2
-            if strategy == "merge":
-                refusal = closing_keyword_refusal(clone, f"refs/remotes/origin/{branch}", pinned, live)
-                if refusal:
-                    log_err(f"PR #{p_num}: refusing to land — {refusal}")
-                    return 2
             # GH-1656: GitHub refuses `gh pr merge` on a PR it reads CONFLICTING, even when the gated
             # local merge was clean. Never send it there: land it locally (merge strategy) or stop now.
             conflicting = live.get("mergeable") == "CONFLICTING"
@@ -3004,9 +3052,18 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 return 2
             open_prs = getattr(args, "_open_prs_for_stacks", ordered_prs)
             _protect_stacked_dependents(info, open_prs, primary_repo, branch)
+            refusal = closing_keyword_refusal(clone, f"refs/remotes/origin/{branch}", pinned, live,
+                                              confirmed=getattr(args, "closes", None),
+                                              members=[int(p["number"]) for p in ordered_prs],
+                                              scan_commits=strategy == "merge")
+            if refusal:
+                log_err(f"PR #{p_num}: refusing to land — {refusal}")
+                return 2
             rung = None
             if conflicting:
-                outcome, cand, why = land_via_local_merge(live, clone, primary_repo, branch, pinned)
+                outcome, cand, why = land_via_local_merge(live, clone, primary_repo, branch, pinned,
+                                                          confirmed=getattr(args, "closes", None),
+                                                          members=[int(p["number"]) for p in ordered_prs])
                 if outcome != "merged":
                     if batch is not None and cand:
                         batch_record.set_outcome(batch, p_num, rung=LOCAL_MERGE_RUNG, rung_oid=cand)
@@ -3280,6 +3337,8 @@ def main():
                         help="Allowlist of PRs to land (required for a merging --execute). The dry run pins their heads and "
                              "prints the same pins as N@sha; --execute lands only these, at those heads (GH-1226)")
     parser.add_argument("--strategy", choices=["squash", "merge", "rebase"], default=None, help="PR merge strategy (default: project policy, otherwise squash)")
+    parser.add_argument("--closes", metavar="N,M|none", default=None,
+                        help="Required exact confirmation of ALL selected PR closing links; accepts numbers or owner/repo#N")
     parser.add_argument("--check-closers", metavar="BASE..CANDIDATE", default=None,
                         help="Read-only group-path check (GH-1785): with --prs N@<full-sha>,... report the closing keywords in the commit "
                              "messages of the frozen integration OID..final aggregate candidate OID against the member PRs' title and body; "
@@ -3321,7 +3380,7 @@ def main():
                 or args.strategy or args.prefix or args.exclude):
             parser.error("--check-closers is read-only; pass it alone with --primary and --prs")
         return run_check_closers(Path(args.primary).expanduser().resolve(), args.check_closers,
-                                 {n: sha for group in args.prs for n, sha in group})
+                                 {n: sha for group in args.prs for n, sha in group}, args.closes)
     try:
         primary_repo = Path(args.primary).expanduser().resolve()
         ledger_merge.TOOL_FALLBACK_ROOT = primary_repo
@@ -3507,7 +3566,8 @@ def main():
                 for p in early_ordered:
                     refusal = (f"could not fetch origin: {fetched.stderr.strip()}" if fetched.returncode else
                                closing_keyword_refusal(primary_repo, f"refs/remotes/origin/{args.integration_branch}",
-                                                       args._pins[int(p["number"])], p))
+                                                       args._pins[int(p["number"])], p, confirmed=args.closes,
+                                                       members=[int(m["number"]) for m in early_ordered]))
                     if refusal:
                         log_err(f"REFUSING the group plan: PR #{p['number']}: {refusal}; nothing was recorded")
                         return 2
@@ -3529,7 +3589,7 @@ def main():
                 print(f"  1. Candidate Freeze: Create branch off origin/{args.integration_branch} (e.g. staging/<topic> or group/<topic>).")
                 print("  2. Sequential Fold: Cherry-pick or merge candidate PRs into the group branch, preserving commit history.")
                 print("  3. Adversarial Verification: Run gate suite and inspect diffs on the combined tip.")
-                print("     Run: merge_cleanup.py --primary <checkout holding the candidate> --check-closers <frozen-integration-oid>..<final-candidate-oid> --prs N@<sha>,...")
+                print("     Run: merge_cleanup.py --primary <checkout holding the candidate> --check-closers <frozen-integration-oid>..<final-candidate-oid> --prs N@<sha>,... --closes <confirmed-set|none>")
                 print("     The member commits were checked above; this re-check covers commits the fold adds. It exits nonzero on a")
                 print("     closure no member PR links; link it in a member PR description or reword the commit before either publication option.")
                 print(f"  4. Single Landing: Open a single integration PR against {args.integration_branch} or merge directly.")

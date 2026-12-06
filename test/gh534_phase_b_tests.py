@@ -296,8 +296,10 @@ class LedgerFixture(unittest.TestCase):
         self.assertEqual(json.loads(path.read_text())["prs"][str(n)], pr["headRefOid"],
                          "the published selection must pin the repaired head that merged")
 
-    def run_main(self, execute=True, extra=()):
+    def run_main(self, execute=True, extra=(), closes="none"):
         extra = list(extra)
+        if closes is not None and "--closes" not in extra:
+            extra += ["--closes", closes]
         self.load()
         if (execute and "--prs" not in extra and not {"--teardown-only", "--scan-only", "--prs-only"} & set(extra)):
             nums = self.pin()
@@ -492,6 +494,72 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(_git(self.probe, "ls-remote", str(self.origin)).stdout, before, "dry run changed the origin")
         self.assertEqual({p["state"] for p in self.load()["prs"].values()}, {"OPEN"})
 
+    def test_quoted_body_closures_require_explicit_exact_confirmation(self):
+        # #1809 shape: GitHub interprets both quoted and negated examples as closing links,
+        # even though the landing commits contain no closing keywords.
+        head = self.branch("feat/quoted", 1, lambda r: (r / "quoted.txt").write_text("example\n"),
+                           message="chore: demonstrate guard")
+        self.st["prs"]["1"]["body"] = 'Examples: "close #1340" and "this does not close #12".'
+        self.save()
+        base = self.origin_dev()
+        options = ("--prs", "1", "--strategy", "merge")
+        for confirmed in (None, "none", "12", "12,1340,99", "other/repo#12,1340"):
+            with self.subTest(confirmed=confirmed):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.run_main(execute=False, extra=options, closes=confirmed)
+                    rc = self.run_main(extra=options, closes=confirmed)
+                self.assertEqual(rc, 2, self.err)
+                self.assertIn("closure confirmation required", out.getvalue() + self.err)
+                self.assertIn("Landing will close: example/repo#12,example/repo#1340", out.getvalue())
+                self.assertEqual(self.origin_dev(), base)
+                self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.load()["calls"]))
+        self.assertIn(self.run_main(extra=options, closes="EXAMPLE/REPO#12,1340"), (0, 4), self.err)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "MERGED")
+
+    def test_squash_and_rebase_confirm_body_links_and_final_body_edits(self):
+        for strategy in ("squash", "rebase"):
+            with self.subTest(strategy=strategy):
+                self.load()["prs"].clear()
+                self.save()
+                self.branch(f"feat/{strategy}", 1, lambda r: (r / f"{strategy}.txt").write_text("x"))
+                self.st["prs"]["1"]["body"] = "Closes #12"
+                self.save()
+                options = ("--prs", "1", "--strategy", strategy)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(self.run_main(extra=options), 2, self.err)
+                self.assertIn("closure confirmation required", self.err)
+                # Simulate a body-only edit after the initial guard, just before publication.
+                def edit(*a):
+                    self.load()["prs"]["1"]["body"] = "Closes #12; closes #1340"
+                    self.save()
+                with mock.patch.object(merge_cleanup, "_protect_stacked_dependents", side_effect=edit):
+                    self.assertEqual(self.run_main(extra=options, closes="12"), 2, self.err)
+                self.assertIn("closure confirmation required", self.err)
+                self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+                self.assertIn(self.run_main(extra=options, closes="12,1340"), (0, 4), self.err)
+
+    def test_group_confirmation_uses_member_union_and_rechecks_body_without_head_change(self):
+        rc, out = self._group_plan([("chore: one", 'Example "close #12"'),
+                                   ("chore: two", "Closes #1340"), ("chore: three", "")], closes="12,1340")
+        self.assertEqual(rc, 0, self.err)
+        self.assertIn("Landing will close: example/repo#12,example/repo#1340", out)
+        st = self.load()
+        pin = st["prs"]["1"]["headRefOid"]
+        _git(self.primary, "fetch", "-q", "origin", "feat/g1")
+        base = self.origin_dev()
+        options = ("--check-closers", f"{base}..{pin}", "--prs", f"1@{pin}")
+        self.assertEqual(self.run_main(execute=False, extra=options, closes="12"), 0, self.err)
+        self.load()["prs"]["1"].update(closing=["example/repo#12", "other/repo#12"])
+        self.save()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(self.run_main(execute=False, extra=options, closes="12"), 2, self.err)
+        self.assertIn("closure confirmation required", self.err)
+        self.assertIn("Landing will close: example/repo#12,other/repo#12", out.getvalue())
+        self.assertEqual(self.run_main(execute=False, extra=options, closes="12,OTHER/REPO#12"), 0, self.err)
+        self.assertEqual(self.load()["prs"]["1"]["headRefOid"], pin)
+
     def test_unintended_commit_closer_previews_and_refuses_before_publication(self):
         head = self.branch("feat/closure", 1, lambda r: (r / "change.txt").write_text("change\n"),
                            message="Describe the effect\n\nThis would close #1340/#1333 without the follow-up. "
@@ -587,7 +655,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.st["prs"]["1"]["body"] = "Closes #1340"
         self.branch("feat/reference", 2, lambda r: (r / "two.txt").write_text("second\n"),
                     message="chore: verify the fix\n\n#1340 stays open; Refs #1340")
-        self.assertEqual(self.run_main(extra=("--strategy", "merge")), 4, self.err)
+        self.assertEqual(self.run_main(extra=("--strategy", "merge"), closes="1340"), 4, self.err)
         self.assertEqual({p["state"] for p in self.load()["prs"].values()}, {"MERGED"})
 
     def test_closer_urls_use_canonical_issue_keys(self):
@@ -633,7 +701,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.branch("feat/linked", 1, lambda r: (r / "linked.txt").write_text("linked\n"), message="Closes #1340")
         self.st["prs"]["1"].update(body="Tracks the fix; Refs #1340", closing=["example/repo#1340"])
         self.save()
-        self.assertIn(self.run_main(extra=("--strategy", "merge")), (0, 4), self.err)
+        self.assertIn(self.run_main(extra=("--strategy", "merge"), closes="1340"), (0, 4), self.err)
         self.assertEqual(self.load()["prs"]["1"]["state"], "MERGED")
 
     def test_a_same_number_issue_in_another_repo_cannot_authorize(self):
@@ -660,7 +728,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertIn("malformed closingIssuesReferences response", self.err)
         self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
 
-    def _group_plan(self, members, st_extra=None):
+    def _group_plan(self, members, st_extra=None, closes="none"):
         for n, (message, body) in enumerate(members, 1):
             self.branch(f"feat/g{n}", n, lambda r, n=n: (r / f"g{n}.txt").write_text(f"{n}\n"), message=message)
             self.st["prs"][str(n)]["body"] = body
@@ -668,10 +736,10 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.save()
         options = ("--strategy", "merge", "--prs", "1,2,3")
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(self.run_main(execute=False, extra=options), 0, self.err)
+            self.assertEqual(self.run_main(execute=False, extra=options, closes=closes), 0, self.err)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = self.run_main(extra=options + ("--landing-plan", "group", "--landing-reason", "one candidate"))
+            rc = self.run_main(extra=options + ("--landing-plan", "group", "--landing-reason", "one candidate"), closes=closes)
         return rc, out.getvalue()
 
     def test_group_plan_runs_the_closer_check_before_recording(self):
@@ -699,7 +767,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertFalse(self.load().get("issues"))
 
     def test_group_plan_records_when_every_closure_is_linked(self):
-        rc, out = self._group_plan([("Closes #1340", "Closes #1340"), ("fix(GH-1340): tidy", ""), ("chore: three", "")])
+        rc, out = self._group_plan([("Closes #1340", "Closes #1340"), ("fix(GH-1340): tidy", ""), ("chore: three", "")], closes="1340")
         self.assertEqual(rc, 0, self.err)
         self.assertIn("GH-1066 GROUP LANDING CHECKLIST", out)
         self.assertTrue(self.load().get("issues"))
@@ -724,7 +792,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         # keyword, which is why #1340 alone was closed in batch #1756).
         self.st["prs"]["1"]["body"] = "Closes #1340"
         self.save()
-        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", pin)), 0, self.err)
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", pin), closes="1340"), 0, self.err)
         # Unresolved inputs refuse: an unknown candidate, an unpinned member, a member that moved off its pin.
         self.assertEqual(self.run_main(execute=False, extra=("--check-closers", f"{base}..{'0' * 40}", "--prs", pin)), 2)
         self.assertIn("unresolved input", self.err)
