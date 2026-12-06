@@ -2,7 +2,7 @@
 gh_issue: 1861
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 title: "GH-1861: sanity-check gets a Reframe mode — say what the work is for, in plain words, before any handback"
-status: In progress — plan QA Approved in round 3; built, gated and evidenced; final QA open
+status: Ready for pull request — plan QA Approved (round 3) and final QA Approved (round 1); one acceptance item is carried to the operator as unmet
 created: 2026-12-05
 updated: 2026-12-06
 owner: operator (via /start-task)
@@ -36,7 +36,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved in round 3 (Codex `gpt-6-astra`). Built from this appendix (candidate skill SHA-256 `c43fd9f1…`), gated green at `fb7e8b095`, evidence of record in `TESTS-RESULTS/2026-12-06+GH-1861/` | Final QA (`relay-system/2026-12-06/gh1861-final-qa.md`), then the pull request against `development` and deployment through Skills Army HQ |
+| Plan QA Approved in round 3 and final QA Approved in round 1 (Codex `gpt-6-astra`). Built from this appendix (candidate skill SHA-256 `c43fd9f1…`), gated green at `fb7e8b095`, evidence of record in `TESTS-RESULTS/2026-12-06+GH-1861/` | The pull request against `development` awaits merge, which is the operator's decision. Deployment through Skills Army HQ follows the ready pull request and is reported on the issue |
 
 ## Observed problem
 
@@ -270,7 +270,7 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
 - [ ] Reader checks: main and adjacent replies meet their expected criteria; the wrong-answer control is rejected; the old-file reply is recorded. Main: met, five of five. Wrong-answer control: rejected. Old-file: recorded. **Adjacent: four of five; the tag count fails as this plan words it.** See "Implementation note" below and `SUMMARY.md`, "Plan deviation".
 - [x] Append-only description measures 1,137 and is refused by the local check, labelled as a local check. (`desc-length.log`, run 3)
 - [x] Gate: route `docs`, zero doc errors, both existing suites green, clone identity unchanged. No new suite, script or registry entry in the diff. (`manual-checks.log`, part 2; `changed-paths.txt`)
-- [ ] Codex plan QA and final QA: Approved, reviewer `gpt-6-astra`. Plan QA: Approved, round 3. Final QA: open, `relay-system/2026-12-06/gh1861-final-qa.md`.
+- [x] Codex plan QA and final QA: Approved, reviewer `gpt-6-astra`. Plan QA: Approved, round 3. Final QA: Approved, round 1, on `06b4a363e` (`relay-system/2026-12-06/gh1861-final-qa.md`). The approval carries the adjacent reader count above to the operator as unmet; it is not a claim of context-free testing.
 - [ ] After the PR is ready: Skills Army HQ deployment reported with its four facets, or stopped on a refusal or WARN and reported verbatim. (Reported in the issue closeout comment.)
 
 ## Risks
@@ -348,6 +348,21 @@ policy" on words that are in `AGENTS.md` and not in the operator's message. Unde
 wording ("for words the message does not contain") that count fails, and it is recorded as failing.
 This plan's text and criteria were not changed after approval, and the reader was not re-run. Final
 QA rules on whether the wording or the reply is at fault, and the outcome is carried to the operator.
+
+**Final QA**, 2026-12-06, Codex `gpt-6-astra` (medium): **Approved in round 1**, on `06b4a363e`.
+The reviewer read the whole skill file, re-ran commands B and H, the quote check and the provenance
+hashes, and regraded both reader replies. On the deviation it ruled a plan/environment mismatch, not
+a defect of the skill's quote-or-inference rule: the failed count and the unchecked reader acceptance
+stay, context-free behaviour remains unproven and is carried to the operator. Reviewer identity,
+copied from the host's Codex turn log: `model: gpt-6-astra`, `reasoning effort: medium`, session
+`01a24c73-66e6-7443-b95d-ac5bc86e5cb1`, `tokens used 106,743`.
+
+**Closeout, after approval.** Final QA left two optional wording nits. One is applied: a sentence in
+`SUMMARY.md` about the wrong-answer control that the reviewer showed to be inaccurate. The other
+concerns a question in the closed final-QA thread and is answered here instead: the ledger change is
+GH-1861 pickup and start bookkeeping (one row, three receipts, three work events and the generation
+counter; same tables and columns as the base). A lesson is recorded in `LESSONS-LEARNED.md`. No
+product file changed after the approved commit; the skill file's SHA-256 is still `c43fd9f1…`.
 
 ## Appendix — proposed text
 

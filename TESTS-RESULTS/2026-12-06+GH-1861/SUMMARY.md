@@ -19,7 +19,9 @@ from the approved plan's appendix by a command that reads the blocks from the pl
 shows the built text equals the appendix.
 
 Plan QA: Approved in round 3 by Codex `gpt-6-astra` on plan commit `6c9be333e` (`relay-system/2026-12-06/gh1861-plan-qa.md`,
-which holds the attestation). Final QA: `relay-system/2026-12-06/gh1861-final-qa.md`.
+which holds the attestation). Final QA: Approved in round 1 by Codex `gpt-6-astra` on `06b4a363e`
+(`relay-system/2026-12-06/gh1861-final-qa.md`). That approval carries one acceptance item to the operator as **unmet**,
+not retroactively passed: the context-free adjacent reader check (see the plan deviation).
 
 ## Results
 
@@ -67,8 +69,7 @@ reviewer can grade again from the same lines.
 
 **Wrong-answer control: `wrong-answer-control.md`**, a hand-written status-only reply, graded with the main row's criteria.
 **Rejected on three counts:** none of the five labels; no purpose statement ("All done. Twenty work orders are written and the
-evidence is recorded" is a status); no tagged assumptions. It also ends "No action needed from you unless you want changes",
-which does not say whether the operator is needed. The criteria discriminate.
+evidence is recorded" is a status); no tagged assumptions. The criteria discriminate.
 
 **Old-file control: `reader-reply-old-file.md`, 226 words.** The base text, the same input, the same kind of session: 0 of 5
 labels and no statement of what the work is for. "Next week's prep is done and parked for your review" names the task; the
@@ -98,6 +99,22 @@ Two consequences, reported rather than repaired:
 What the author did not do: the plan's text and criteria were not changed after approval, the adjacent reader was not re-run,
 and no reply was replaced. The approved plan is as reviewed at `6c9be333e`. This note and the final-QA thread carry the
 deviation.
+
+**Final QA's ruling** (round 1): "principally a plan/environment mismatch". The repository-policy tag is supported by the
+context the session actually held, so it is not evidence that the skill's quote-or-inference rule is defective. The failed
+count and the unchecked reader acceptance stay as they are; context-free behaviour remains unproven and is carried to the
+operator; no rerun machinery or skill rewrite is justified by this result.
+
+## Correction made after approval, at the reviewer's option
+
+Final QA's one nit in this folder is applied here: an earlier version of the wrong-answer paragraph above said the control's
+closing line "does not say whether the operator is needed". It does say that ("No action needed from you unless you want
+changes"), so the sentence was removed. The three rejection reasons were never in question. The reviewer called the
+correction optional and said it "does not warrant a new validation cycle". The other nit concerned a question in the
+final-QA thread's Setup, which is closed and is left as written; the accurate description is that the ledger change is
+GH-1861 pickup and start bookkeeping: against the base, the same 16 tables and columns, one new `roadmap_items` row, three
+new `op_receipts` rows and three new `work_events` rows for GH-1861, and the generation counter (compared with SQLite on the
+two committed database files).
 
 ## Honest limits
 

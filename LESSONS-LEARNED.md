@@ -294,3 +294,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: relay
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1790
 - **date**: 2026-12-03
+
+## A reader session is not context-free: probe what it holds before an evidence recipe assumes otherwise
+- **cue**: writing an evidence recipe that relies on a fresh model session having only what you gave it (a subagent that reads one file, a one-input smoke), or handing a reader a file under a path that names the work
+- **lesson**: before the recipe goes into a plan, ask a probe session of the same kind what its context holds, with no tool use, and write the answer into the plan's Reader checks. In this harness every subagent is given the workspace's standing context (the primary checkout as working directory, the repository's `AGENTS.md` in full, the skill list) and none of the author's conversation. Two consequences: a criterion worded against "the message" cannot be the only support for a source tag, because the session can also quote its standing instructions; and the path of a file handed to a reader is part of the input, so hand over a byte-identical copy in a fresh neutral directory and record its digest. An approved plan that says "a subagent that starts with an empty context" produces a check that cannot be met as worded, and the mismatch surfaces only at delivery.
+- **evidence**: `TESTS-RESULTS/2026-12-06+GH-1861/manual-checks.log` section 5a (the probe's reply: working directory, `AGENTS.md`, the pull-request target, a quoted gate rule); `TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md` under "Plan deviation" (the adjacent reply fails one count as worded); `PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md` under "Validation before round 3" (a reply took "what the PR is" from the scratch file's path).
+- **confidence**: high for this harness on 2026-12-06 (one probe, corroborated by the adjacent reply's own words); medium for other harnesses. Edit verdicts: the probe `helped` (it turned an inference into a stated fact and is what the reported deviation rests on); the neutral-path copy `helped` for the path leak (seen once before it, not after) and `confounded` as evidence about source tags, because the standing context remained; the plan's "empty context" premise `hurt` (a criterion was approved that no reader here could satisfy by construction).
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
+- **date**: 2026-12-06

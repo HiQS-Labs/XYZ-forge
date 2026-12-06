@@ -1,10 +1,11 @@
 # GH-1861 — every path changed against the base, as <status><TAB><path>.
-# Base: e776a235047cf3d5e0a0ac920e60fce6afbae363 (origin/development when the task branch was cut). Recorded 2026-12-06, in the task
-# checkout, before the commit that adds this file. This file and provenance.jsonl are listed although both are written
-# after the list is taken.
-# The final-QA reviewer turn adds nothing but its own thread file, which is already listed: its turn is path-allowlisted to
-# relay-system/2026-12-06/gh1861-final-qa.md.
+# Base: e776a235047cf3d5e0a0ac920e60fce6afbae363 (origin/development when the task branch was cut). Recorded 2026-12-06 in the task
+# checkout and refreshed in the closeout commit after final QA; provenance.jsonl is listed although it is written after
+# the list is taken.
+# The final-QA turns added nothing but their own thread file, which is listed: a reviewer turn is path-allowlisted to its
+# relay file.
 M	ARCHITECTURE.md
+M	LESSONS-LEARNED.md
 A	PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
 A	relay-system/2026-12-06/gh1861-final-qa.md
 A	relay-system/2026-12-06/gh1861-plan-qa.md
@@ -29,6 +30,6 @@ A	TESTS-RESULTS/2026-12-06+GH-1861/triggers-current.txt
 A	TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-control.md
 # rule from the plan: the list holds the skill file, the index line, the plan doc, the ledger pair, the evidence folder and
 # the relay receipts, and no file under test/, utils/, relay-automation/ or githooks/.
-paths listed: 23
+paths listed: 24
 under test/, utils/, relay-automation/, githooks/: 0
 product files: 2 of 2
