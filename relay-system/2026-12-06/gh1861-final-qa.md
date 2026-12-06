@@ -326,4 +326,13 @@ Reversibility: Easy; the repair changes an evidence digest, and the reviewed pro
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-06T19:39:30Z
+task: RELAY-gh1861-final-qa-a1
+reviewer: codex
+status: Approved
+reviewed-head: e32e3132e8e54dff28a9321398be1369005b4d72
+added-range: 42592+7186
+added-sha256: c665037d80753df7ae4b93501062ebbd9aec350d6420e25e36078e4e9d69c2fa
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
