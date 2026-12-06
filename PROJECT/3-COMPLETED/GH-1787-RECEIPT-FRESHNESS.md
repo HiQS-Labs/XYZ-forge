@@ -2,9 +2,9 @@
 gh_issue: 1787
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1787
 title: "review-pr-xyz: check that cited receipts cover the reviewed head (freshness and provenance under the Evidence claim)"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-06
 owner: start-task
 doc_type: bugfix
 effort: 1

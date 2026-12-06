@@ -115,7 +115,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1736 GH-1736 · test/jog-queue.sh: 'Broken pipe' flake in has() helper under gate load (pipefail + grep -q) — `already-closed`
 - #1738 GH-1738 · stale-issues skill: deterministic to Haiku to Sonnet/Opus funnel for closing already-landed issues — `already-closed`
 - #1757 GH-1757 · merge-cleanup adopts and sweeps only this run's merge batch — `already-closed`
-- #1787 GH-1787 · fix(qa): review-pr-xyz — check that cited receipts cover the reviewed head (freshness and provenance under the Evidence claim) — `already-closed`
 - #1790 GH-1790 · fix(qa): verify the Form 2 closure premise — headless Producer Clone probe smoke — `already-closed`
 - #275 GH-275 · medium-level write-ops logging of agent disk-write commands — `already-landed`
 - #423 GH-423 · releases roadmap render: emit the DB as ledger markdown — the missing verb GH-418 actually depends on — `already-landed`
