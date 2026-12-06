@@ -2,7 +2,7 @@
 gh_issue: 1861
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 title: "GH-1861: sanity-check gets a Reframe mode — say what the work is for, in plain words, before any handback"
-status: Ready for pull request — amendment 1 (2026-12-06, operator decision) is plan QA Approved (round 2); the first scope is plan QA Approved (round 3) and final QA Approved (round 1), and one acceptance item is carried to the operator as unmet
+status: Ready for pull request — amendment 1 (2026-12-06, operator decision) is plan QA Approved (round 2) and final QA Approved (round 3); the first scope is plan QA Approved (round 3) and final QA Approved (round 1), and one acceptance item is carried to the operator as unmet
 created: 2026-12-05
 updated: 2026-12-06
 owner: operator (via /start-task)
@@ -37,7 +37,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| First scope: plan QA Approved in round 3, final QA Approved in round 1 (Codex `gpt-6-astra`), built, pushed and deployed as head `725d06239` of PR #1867. Amendment 1 (below): plan QA Approved in round 2 on `8d09c03b8` | Build, evidence, gates, final QA, push and redeploy of three skills for amendment 1. The pull request against `development` awaits merge, which is the operator's decision |
+| First scope: plan QA Approved in round 3, final QA Approved in round 1 (Codex `gpt-6-astra`), built, pushed and deployed as head `725d06239` of PR #1867. Amendment 1 (below): plan QA Approved in round 2 on `8d09c03b8`; built, evidenced, gated green at `54e34d144`, final QA Approved in round 3 on `e32e3132e` | Push, redeploy of three skills and the issue closeout. The pull request against `development` awaits merge, which is the operator's decision The pull request against `development` awaits merge, which is the operator's decision |
 
 ## Observed problem
 
@@ -511,7 +511,7 @@ with its triggers. Any change to what the three skills do.
 - [x] A2: the two files unchanged outside their descriptions, and their two index rows unchanged; each preservation count fails on its scratch mutation. (`TESTS-RESULTS/2026-12-06+GH-1861/manual-checks.log`, part 1, section 1: 8 of 8, control 4 of 8, four mutations each 7 of 8)
 - [x] A3: the cap is stated in the Reframe section; the main and adjacent replies pass the three counts, at 136 and 142 words; L1, L1d and L2 are rejected and L3 is accepted. (`manual-checks.log`, part 1, section 4 and 5; graded in `SUMMARY.md`)
 - [x] Every acceptance item above that reads a changed file is re-verified on the new candidate. (`desc-length.log`, run 4; `manual-checks.log`, sections 1, 2a and 2b; `quote-check.log`, 29 quotes; `overlap-sweep.md`, rows 11 and 12)
-- [ ] Plan QA of the amendment and final QA of the new head: Approved (Codex `gpt-6-astra`).
+- [x] Plan QA of the amendment and final QA of the new head: Approved (Codex `gpt-6-astra`). Plan QA in round 2 on `8d09c03b8`; final QA in round 3 on `e32e3132e`, round 2 having asked for one repair to a provenance record (`relay-system/2026-12-06/gh1861-final-qa.md`, which holds the attestation). The approval carries the adjacent reader tag count to the operator as unmet.
 - [ ] The three skills deployed from the new head; four facets reported.
 
 **Review record (amendment 1).**
@@ -540,6 +540,14 @@ first candidate's replies on the same inputs were 251 and 350. The adjacent repl
 assumption `repository policy` on words of `AGENTS.md` that its message does not contain, so the
 carried acceptance item stays failed. The round-2 nit is adopted: the declared-overflow control is
 graded with the reviewer's sentence and with the exact ending, and is rejected in both forms.
+
+**Final QA of the amendment**, 2026-12-06, Codex `gpt-6-astra` (medium): **Approved in round 3**, on `e32e3132e`.
+Round 2 passed the product files, the descriptions, the cap, the reader evidence and the lesson, and asked for one
+repair: the provenance record of the changed-path list held the hash of an earlier draft, because the author's
+generator hashed that file before rewriting it. The generator now writes the list first; the reviewer's check
+prints 24 of 24 records matched. Reviewer identity, copied from the host's Codex turn log: `model: gpt-6-astra`,
+`reasoning effort: medium`, session `01a24cc4-235f-7c13-93da-a2f4f31bf38a`. No product file and no other evidence
+file changed after the approved commit.
 
 **Risks.**
 
