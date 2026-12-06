@@ -62,18 +62,18 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "bash utils/pdda/pdda.sh run",
   "fix_probes": [
     {
-      "type": "grep_absent",
-      "path": "skills/1-hourly/kickstart/SKILL.md",
-      "pattern": "live-check|live check"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt"
     },
     {
-      "type": "grep_absent",
-      "path": "skills/1-hourly/kickstart/SKILL.md",
-      "pattern": "planned remote write|reconciles the plan"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
     }
   ],
   "artifacts": [
-    "skills/1-hourly/kickstart/SKILL.md"
+    "skills/1-hourly/kickstart/SKILL.md",
+    "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1763",
@@ -81,10 +81,16 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   },
   "lanes": {
     "agy_safe": [
-      "skills/1-hourly/kickstart/SKILL.md"
+      "skills/1-hourly/kickstart/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
+  ]
 }
 ```
 
@@ -97,7 +103,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 | Lane | Paths |
 |---|---|
-| Declared, agy_safe | `skills/1-hourly/kickstart/SKILL.md` |
+| Declared, agy_safe | `skills/1-hourly/kickstart/SKILL.md` `TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt` `TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl` |
 | Declared, orchestrator_only | none |
 | Declared, builder lane | none |
 | Added by preflight, not approved | none |
@@ -108,6 +114,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Keep the existing --decision / --require-launch-ready wiring and its #1328 R8 / #1763 citations intact; text-only edit, no change to build_queue.py or run_record.py (issue out-of-scope: "New tooling, a planner module"; PR #1765 deliberately skipped scraping plan prose).
 - [ ] Do not touch /workhorse or /consult (explicit issue out-of-scope) and do not touch the code scripts.
 - [ ] Run bash utils/pdda/pdda.sh run (the documentation gate the pre-push hook runs for a docs-only push) -> expect exit 0; if it requires a CHANGELOG entry, add that line via the orchestrator (CHANGELOG.md is orchestrator_only).
-- [ ] Manual check per GH-831 (no new suite): read section 6 Step 2 back and confirm the live-check, planned-remote-write reconcile, one-ask and Authority-block wording are present with citations retained; record the receipt under TESTS-RESULTS/ with provenance.jsonl, following the precedent TESTS-RESULTS/2026-12-02+GH-1764/manual-check.txt.
+- [ ] Manual check per GH-831 (no new suite): read section 6 Step 2 back and confirm the live-check, planned-remote-write reconcile, one-ask and Authority-block wording are present with citations retained; record the receipt as TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt with provenance.jsonl, following the precedent TESTS-RESULTS/2026-12-02+GH-1764/manual-check.txt.
 - [ ] Re-run both fix-probe greps on the edited file -> expect both to match (bug gone): 'live-check|live check' and 'planned remote write|reconciles the plan'.
 - [ ] Sequence with the Day-10 Kickstart PR planned under #1823 (which also carries open PR #1829's deferred SKILL.md:742 R4 rider) so the skill file is not reviewed twice; if #1829 has landed, check the new AGENTS.md/GUIDING-PRINCIPLES.md decision-authority wording for contradictions.
+- [ ] The contract has no wording probe. The instruction is the deliverable and its wording is flexible, so a probe for chosen words proved little. The manual check above is the required proof: manual-check.txt ends with RESULT: PASS, and plan QA and the final QA review Step 2 itself.

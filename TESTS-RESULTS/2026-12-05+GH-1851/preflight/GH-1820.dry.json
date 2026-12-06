@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:51:58Z",
+  "generated_at": "2026-12-06T03:40:01Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1820-gh436-fixture-path-safety"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1820-gh436-fixture-path-safety-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -31,22 +31,25 @@
         "pattern": "> \\{pid_file\\}; wait"
       },
       {
-        "type": "grep_absent",
-        "path": "test/gh436-merge-cleanup.py",
-        "pattern": "GIT_CEILING_DIRECTORIES"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
       }
     ],
     "artifacts": [
-      "test/gh436-merge-cleanup.py"
+      "test/gh436-merge-cleanup.py",
+      "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
+    ],
     "remediation": {
       "source": "issue#1820",
       "criteria": "The two gh436 fixtures stop depending on the temp path: the PID redirect is quoted and Git discovery is barred from the fake .git, so the suite neither writes outside the fixture nor reads the enclosing checkout when TMPDIR sits inside a path containing a space."
     },
     "lanes": {
       "agy_safe": [
-        "test/gh436-merge-cleanup.py"
+        "test/gh436-merge-cleanup.py",
+        "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
       ],
       "orchestrator_only": []
     }
@@ -72,8 +75,8 @@
         "verdict": "unfixed"
       },
       {
-        "type": "grep_absent",
-        "path": "test/gh436-merge-cleanup.py",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt",
         "verdict": "unfixed"
       }
     ]
@@ -118,17 +121,19 @@
     "orchestrator_owned": [],
     "codex_lane": [],
     "agy_lane": [
-      "test/gh436-merge-cleanup.py"
+      "test/gh436-merge-cleanup.py",
+      "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
     ],
     "effective_artifacts": [
-      "test/gh436-merge-cleanup.py"
+      "test/gh436-merge-cleanup.py",
+      "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
     ],
     "inferred_test_artifacts": [],
     "inferred_test_helpers": [],
     "fs_touching_tests": [],
     "agy_review_default": true,
     "coupling_warning": null,
-    "parallelizable": false,
-    "single_lane_only": true
+    "parallelizable": true,
+    "single_lane_only": false
   }
 }

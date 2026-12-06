@@ -71,12 +71,22 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "type": "grep_absent",
       "path": "skills/1-hourly/relay-xyz/SKILL.md",
       "pattern": "(?i)surface[- ]triggered"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
     }
   ],
   "artifacts": [
     "relay-automation/new-relay.sh",
     "skills/1-hourly/relay-xyz/SKILL.md",
-    "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+    "skills/1-hourly/relay-automation/relay-pkg.tar.gz",
+    "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1789",
@@ -87,9 +97,15 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     "orchestrator_only": [
       "relay-automation/new-relay.sh",
       "skills/1-hourly/relay-xyz/SKILL.md",
-      "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+      "skills/1-hourly/relay-automation/relay-pkg.tar.gz",
+      "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
     ]
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
+  ]
 }
 ```
 
@@ -103,7 +119,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 | Lane | Paths |
 |---|---|
 | Declared, agy_safe | none |
-| Declared, orchestrator_only | `relay-automation/new-relay.sh` `skills/1-hourly/relay-xyz/SKILL.md` `skills/1-hourly/relay-automation/relay-pkg.tar.gz` |
+| Declared, orchestrator_only | `relay-automation/new-relay.sh` `skills/1-hourly/relay-xyz/SKILL.md` `skills/1-hourly/relay-automation/relay-pkg.tar.gz` `TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt` `TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl` |
 | Declared, builder lane | none |
 | Added by preflight, not approved | `test/find-harness.sh` `test/gh268-relay-cue-and-target-checks.sh` `test/gh278-turn-timeout-parity.sh` `test/gh346-gateway-allowlists.sh` `test/gh505-relay-attest.sh` `test/gh617-relay-xyz-commensurate-review.sh` `test/gh681-reviewer-probe-rules.sh` `test/new-relay.sh` `test/path-integrity.sh` `test/relay-pkg-freshness.sh` `test/skill-extract.sh` `test/_setup.sh` |
 
@@ -114,5 +130,6 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Edit skills/1-hourly/relay-xyz/SKILL.md QA template: inside the EXISTING element 3 (concrete questions), ask for the surface-triggered questions per the start-task Step 6 trigger list, and add one such question to the existing example; keep the example a manual-thread example; do not add a fifth required element
 - [ ] Do NOT edit relay-automation/relay-turn-lib.sh, skills/1-hourly/relay/SKILL.md, or skills/1-hourly/start-task/SKILL.md; no new test file, pin or validate.sh entry (GH-831)
 - [ ] Run the gate in a disposable full clone: bash test/new-relay.sh && bash test/relay-pkg-freshness.sh -> both pass
-- [ ] Live smoke: scaffold one QA thread with new-relay.sh and drive one Reviewer turn; record under TESTS-RESULTS/<date>+GH-<n>/ with provenance.jsonl
+- [ ] Live smoke: scaffold one QA thread with new-relay.sh and drive one Reviewer turn; record under TESTS-RESULTS/2026-12-05+GH-1789/ as smoke.txt with provenance.jsonl (orchestrator-run: it drives a model turn). smoke.txt ends with RESULT: PASS
 - [ ] After merge, measure the next 10 QA threads and record the count; below 7 filled, open a follow-up naming the receipt (option b or the reviewer-brief sentence)
+- [ ] The two wording probes name a label and a token the issue itself defines, so they stay. They show presence only, not placement: the live smoke and plan QA judge where the section sits.

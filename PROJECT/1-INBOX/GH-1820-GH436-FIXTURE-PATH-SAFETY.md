@@ -70,13 +70,13 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "pattern": "> \\{pid_file\\}; wait"
     },
     {
-      "type": "grep_absent",
-      "path": "test/gh436-merge-cleanup.py",
-      "pattern": "GIT_CEILING_DIRECTORIES"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
     }
   ],
   "artifacts": [
-    "test/gh436-merge-cleanup.py"
+    "test/gh436-merge-cleanup.py",
+    "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
   ],
   "remediation": {
     "source": "issue#1820",
@@ -84,10 +84,14 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   },
   "lanes": {
     "agy_safe": [
-      "test/gh436-merge-cleanup.py"
+      "test/gh436-merge-cleanup.py",
+      "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt"
+  ]
 }
 ```
 
@@ -100,7 +104,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 | Lane | Paths |
 |---|---|
-| Declared, agy_safe | `test/gh436-merge-cleanup.py` |
+| Declared, agy_safe | `test/gh436-merge-cleanup.py` `TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt` |
 | Declared, orchestrator_only | none |
 | Declared, builder lane | none |
 | Added by preflight, not approved | none |
@@ -112,3 +116,4 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Edit the fixture at test/gh436-merge-cleanup.py:1548-1563 to stop Git discovery from the fake .git: set GIT_CEILING_DIRECTORIES (via mock.patch.dict on os.environ — run_git inherits it) at or below the fixture repo path, so `git -C <fixture-repo> log` can never resolve the enclosing checkout -> expect inspect_completion_confidence to return qa_attestation=False regardless of the enclosing checkout's history
 - [ ] Gate: `TMPDIR=<clone>/temp python3 test/gh436-merge-cleanup.py` green under the spaced condition, then the default-temp-dir run green (no regression, 253 tests); full validate.sh registry per repo policy only in a disposable full clone -> expect no test writes outside the fixture temp dir
 - [ ] Commit only test/gh436-merge-cleanup.py (git diff --stat must show no runtime edits to skills/2-daily/merge-cleanup/scripts/) and PR to development; no new test files or machinery (GH-831)
+- [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1820/fixture-isolation.txt records that the gh436 fixture repository resolves independently of the enclosing checkout. How the barrier is built is the builder's choice: the issue names GIT_CEILING_DIRECTORIES as an example. The contract keeps the one bug marker and has no wording probe. The gate runs the suite under a path containing a space; it does not by itself show the fixture stops discovering an enclosing checkout. fixture-isolation.txt ends with RESULT: PASS.

@@ -1,46 +1,436 @@
-[
- {
-  "a": "GH-1686",
-  "b": "GH-1732",
-  "shared": [
-   "test/marathon-closeout.sh"
-  ]
- },
- {
-  "a": "GH-1754",
-  "b": "GH-1763",
-  "shared": [
-   "skills/1-hourly/kickstart/SKILL.md"
-  ]
- },
- {
-  "a": "GH-1776",
-  "b": "GH-1803",
-  "shared": [
-   "skills/2-daily/merge-cleanup/SKILL.md",
-   "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
-  ]
- },
- {
-  "a": "GH-1776",
-  "b": "GH-1818",
-  "shared": [
-   "skills/2-daily/merge-cleanup/scripts/batch_record.py",
-   "test/gh436-merge-cleanup.py"
-  ]
- },
- {
-  "a": "GH-1776",
-  "b": "GH-1820",
-  "shared": [
-   "test/gh436-merge-cleanup.py"
-  ]
- },
- {
-  "a": "GH-1818",
-  "b": "GH-1820",
-  "shared": [
-   "test/gh436-merge-cleanup.py"
-  ]
- }
-]
+{
+ "declared": [
+  {
+   "a": "GH-1686",
+   "b": "GH-1732",
+   "shared": [
+    "test/marathon-closeout.sh"
+   ]
+  },
+  {
+   "a": "GH-1776",
+   "b": "GH-1803",
+   "shared": [
+    "skills/2-daily/merge-cleanup/SKILL.md",
+    "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
+   ]
+  },
+  {
+   "a": "GH-1776",
+   "b": "GH-1818",
+   "shared": [
+    "skills/2-daily/merge-cleanup/scripts/batch_record.py",
+    "test/gh436-merge-cleanup.py"
+   ]
+  },
+  {
+   "a": "GH-1776",
+   "b": "GH-1820",
+   "shared": [
+    "test/gh436-merge-cleanup.py"
+   ]
+  },
+  {
+   "a": "GH-1818",
+   "b": "GH-1820",
+   "shared": [
+    "test/gh436-merge-cleanup.py"
+   ]
+  }
+ ],
+ "only_through_inferred_paths": [
+  {
+   "a": "GH-1623",
+   "b": "GH-1630",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1631",
+   "shared": [
+    "test/_setup.sh",
+    "test/ci-route.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1665",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1723",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1732",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1754",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1789",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1623",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1631",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1665",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh280-jog-marathon-adapter.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1723",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh280-jog-marathon-adapter.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1732",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1754",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh280-jog-marathon-adapter.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1789",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1630",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1665",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1686",
+   "shared": [
+    "test/gh544-pre-push-gate.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1723",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh267-express-skill.sh",
+    "test/meter-release.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1732",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1754",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1776",
+   "shared": [
+    "test/gh267-express-skill.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1789",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh268-relay-cue-and-target-checks.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1803",
+   "shared": [
+    "test/gh267-express-skill.sh"
+   ]
+  },
+  {
+   "a": "GH-1631",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh267-express-skill.sh",
+    "test/gh35-test-tiers.sh",
+    "test/gh378-gate-requires-green-suite.sh",
+    "test/gh379-claude-builder-diagnosis.sh",
+    "test/gh544-pre-push-gate.sh",
+    "test/meter-release.sh",
+    "test/relay-self-sufficiency.sh"
+   ]
+  },
+  {
+   "a": "GH-1665",
+   "b": "GH-1723",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh280-jog-marathon-adapter.sh"
+   ]
+  },
+  {
+   "a": "GH-1665",
+   "b": "GH-1732",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1665",
+   "b": "GH-1754",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh280-jog-marathon-adapter.sh"
+   ]
+  },
+  {
+   "a": "GH-1665",
+   "b": "GH-1789",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1665",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1665",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1686",
+   "b": "GH-1834",
+   "shared": [
+    "test/gh544-pre-push-gate.sh"
+   ]
+  },
+  {
+   "a": "GH-1723",
+   "b": "GH-1732",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1723",
+   "b": "GH-1754",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh280-jog-marathon-adapter.sh"
+   ]
+  },
+  {
+   "a": "GH-1723",
+   "b": "GH-1776",
+   "shared": [
+    "test/gh267-express-skill.sh"
+   ]
+  },
+  {
+   "a": "GH-1723",
+   "b": "GH-1789",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1723",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1723",
+   "b": "GH-1803",
+   "shared": [
+    "test/gh267-express-skill.sh"
+   ]
+  },
+  {
+   "a": "GH-1723",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh",
+    "test/gh267-express-skill.sh",
+    "test/meter-release.sh"
+   ]
+  },
+  {
+   "a": "GH-1732",
+   "b": "GH-1754",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1732",
+   "b": "GH-1789",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1732",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1732",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh",
+    "test/relay-turn-timeout.sh"
+   ]
+  },
+  {
+   "a": "GH-1754",
+   "b": "GH-1789",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1754",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1754",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1776",
+   "b": "GH-1834",
+   "shared": [
+    "test/gh267-express-skill.sh"
+   ]
+  },
+  {
+   "a": "GH-1789",
+   "b": "GH-1799",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1789",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh",
+    "test/path-integrity.sh",
+    "test/skill-extract.sh"
+   ]
+  },
+  {
+   "a": "GH-1799",
+   "b": "GH-1834",
+   "shared": [
+    "test/_setup.sh"
+   ]
+  },
+  {
+   "a": "GH-1803",
+   "b": "GH-1834",
+   "shared": [
+    "test/gh267-express-skill.sh"
+   ]
+  }
+ ]
+}

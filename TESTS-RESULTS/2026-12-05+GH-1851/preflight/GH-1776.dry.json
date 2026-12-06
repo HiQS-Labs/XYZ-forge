@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:48:29Z",
+  "generated_at": "2026-12-06T03:38:35Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1776-sweep-timeout-supersede"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1776-sweep-timeout-supersede-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -42,6 +42,10 @@
       {
         "type": "path_absent",
         "path": "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
       }
     ],
     "artifacts": [
@@ -50,15 +54,17 @@
       "skills/2-daily/merge-cleanup/SKILL.md",
       "test/gh436-merge-cleanup.py",
       "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
-      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
     ],
     "artifacts_new": [
       "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
-      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
     ],
     "remediation": {
       "source": "issue#1776",
-      "criteria": "A sweep exceeding the cap is labeled timeout, not findings, and --record-sweep supersedes a findings verdict covering the same landings with history kept; a fake over-cap sweep leaves a re-recordable state that records clean on that batch only."
+      "criteria": "A sweep exceeding the cap is labeled timeout, not findings, and --record-sweep supersedes a findings verdict covering the same landings with history kept; a fake over-cap sweep leaves a re-recordable state that records clean on that batch only. This contract carries the supersession route; the issue's batch-target route needs a refreshed contract. The gate pins shapes; the two witness receipts are the proof."
     },
     "lanes": {
       "agy_safe": [
@@ -67,7 +73,8 @@
         "skills/2-daily/merge-cleanup/SKILL.md",
         "test/gh436-merge-cleanup.py",
         "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
-        "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+        "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
       ],
       "orchestrator_only": []
     }
@@ -105,6 +112,11 @@
       {
         "type": "path_absent",
         "path": "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl",
         "verdict": "unfixed"
       }
     ]
@@ -157,7 +169,8 @@
       "skills/2-daily/merge-cleanup/SKILL.md",
       "test/gh436-merge-cleanup.py",
       "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
-      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
     ],
     "effective_artifacts": [
       "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
@@ -166,6 +179,7 @@
       "test/gh436-merge-cleanup.py",
       "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
       "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl",
       "test/gh267-express-skill.sh",
       "test/gh549-work-events.sh"
     ],

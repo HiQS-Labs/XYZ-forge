@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:48:06Z",
+  "generated_at": "2026-12-06T03:38:09Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1754-vendored-build-queue-pr"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1754-vendored-build-queue-pr-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -42,8 +42,7 @@
     "artifacts": [
       "skills/1-hourly/kickstart/scripts/build_queue.py",
       "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
-      "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
-      "skills/1-hourly/kickstart/SKILL.md"
+      "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl"
     ],
     "artifacts_new": [
       "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
@@ -51,14 +50,13 @@
     ],
     "remediation": {
       "source": "issue#1754",
-      "criteria": "Kickstart section 6 Step 2's documented build_queue command succeeds in a vendored target without substituting --repo-root .xyz. The registered gate only stages this file; the real proof is the vendored-target run kept as a manual check under TESTS-RESULTS with its provenance."
+      "criteria": "Kickstart section 6 Step 2's documented build_queue command succeeds in a vendored target with --repo-root ., because build_queue.py resolves pr_minder.py from the harness root. This contract carries the code change; the issue's alternative, documenting the vendored form, needs a refreshed contract. The registered gate only stages this file. The proof is the vendored-target run, kept as the required witness."
     },
     "lanes": {
       "agy_safe": [
         "skills/1-hourly/kickstart/scripts/build_queue.py",
         "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
-        "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
-        "skills/1-hourly/kickstart/SKILL.md"
+        "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl"
       ],
       "orchestrator_only": []
     }
@@ -140,14 +138,12 @@
     "agy_lane": [
       "skills/1-hourly/kickstart/scripts/build_queue.py",
       "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
-      "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
-      "skills/1-hourly/kickstart/SKILL.md"
+      "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl"
     ],
     "effective_artifacts": [
       "skills/1-hourly/kickstart/scripts/build_queue.py",
       "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
       "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
-      "skills/1-hourly/kickstart/SKILL.md",
       "test/gh280-jog-marathon-adapter.sh",
       "test/_setup.sh"
     ],

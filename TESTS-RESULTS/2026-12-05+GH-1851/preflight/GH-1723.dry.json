@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:50:51Z",
+  "generated_at": "2026-12-06T03:37:57Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1723-metadata-only-newer-owner"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1723-metadata-only-newer-owner-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -31,17 +31,19 @@
         "pattern": "reconciled_issues\\.update\\(set\\(linked_issues\\) - confirmed_missing_issues\\)"
       },
       {
-        "type": "grep_absent",
-        "path": "test/gh421-auto-wave-reconcile.sh",
-        "pattern": "[Mm]etadata[-_ ]only|GH-1723"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
       }
     ],
     "artifacts": [
       "utils/py/wave_reconcile.py",
       "test/gh421-auto-wave-reconcile.sh",
-      "CHANGELOG.md"
+      "CHANGELOG.md",
+      "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
+    ],
     "remediation": {
       "source": "issue#1723",
       "criteria": "An issue is added to reconciled_issues only when the current run owns/processes it; a metadata-only newer owner cannot leave a skipped missing issue in reconciled_issues; a GH-421 regression covers a metadata-only newer owner (existing suite only, GH-831)."
@@ -52,7 +54,8 @@
         "test/gh421-auto-wave-reconcile.sh"
       ],
       "orchestrator_only": [
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
       ]
     }
   },
@@ -77,8 +80,8 @@
         "verdict": "unfixed"
       },
       {
-        "type": "grep_absent",
-        "path": "test/gh421-auto-wave-reconcile.sh",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl",
         "verdict": "unfixed"
       }
     ]
@@ -121,7 +124,8 @@
   },
   "lane_plan": {
     "orchestrator_owned": [
-      "CHANGELOG.md"
+      "CHANGELOG.md",
+      "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
     ],
     "codex_lane": [
       "test/gh168-wave-reconcile-scope.sh",
@@ -151,6 +155,7 @@
       "utils/py/wave_reconcile.py",
       "test/gh421-auto-wave-reconcile.sh",
       "CHANGELOG.md",
+      "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl",
       "test/gh168-wave-reconcile-scope.sh",
       "test/gh202-wave-reconcile-issue-state.sh",
       "test/gh232-wave-reconcile-multiphase.sh",

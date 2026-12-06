@@ -12,7 +12,7 @@ complexity: 2
 risk: 2
 phases: 1
 ratings_provisional: true
-goal: "Produce a recorded disposable-repo test result for CHANGELOG.md merge=union covering the red control, the local merge path, B1's interaction and the GitHub PR path, without changing the rule."
+goal: "Produce a recorded disposable-repo test result for CHANGELOG.md merge=union covering the red control, the local merge path and B1's interaction, without changing the rule. The hosted GitHub leg is not authorized by this capture."
 rating: "pri/sev/appeal/effort 40/40/50/70 · calc 200"
 rating_ovr:
 is_manual_override: false
@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Research only: verified .gitattributes carries no CHANGELOG merge rule (only releases.db and harnesses.db attributes), extracted the PDDA newest-first append-only contract and B1's non-empty-unmerged-set precondition, grounded union-driver semantics in gitattributes(5) (built-in driver, arbitrary added-line order), found in-repo prior art on union's silent-wrongness (GH-54 / 2026-08-19 boundary review), and scoped a contract for the recorded test only; the experiment was not run. | A lane runs the disposable-repo experiment (red control, local and B1 legs offline; GitHub leg needs explicit per-run network permission), records SUMMARY.md and provenance.jsonl under TESTS-RESULTS/2026-12-05+GH-1771/ committed in the same PR; adoption of the .gitattributes rule then waits on the LTVera maintainers' decision (acceptance item 2; a person's call, excluded from this contract). |
+| Research only: verified .gitattributes carries no CHANGELOG merge rule (only releases.db and harnesses.db attributes), extracted the PDDA newest-first append-only contract and B1's non-empty-unmerged-set precondition, grounded union-driver semantics in gitattributes(5) (built-in driver, arbitrary added-line order), found in-repo prior art on union's silent-wrongness (GH-54 / 2026-08-19 boundary review), and scoped a contract for the recorded test only; the experiment was not run. | A lane runs the offline legs of the disposable-repo experiment (red control, local merge, B1) and records SUMMARY.md and provenance.jsonl under TESTS-RESULTS/2026-12-05+GH-1771/ in the same PR. The hosted GitHub leg is not authorized: no push, PR or merge on any remote without the operator's explicit per-run authorization naming that remote. Done only with a witnessed hosted result or the operator's recorded acceptance of the local-only result. Adoption of the .gitattributes rule waits on the LTVera maintainers' decision (acceptance item 2; a person's call, excluded from this contract). |
 
 ## Recon Map
 
@@ -38,10 +38,12 @@ sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1771.md`.
 ## Acceptance
 
 - [ ] A recorded test result (works / does not work / partially) in a disposable repo with two PRs appending different CHANGELOG entries.
+- [ ] The hosted GitHub leg is not run by this lane. No push, PR or merge on any remote without the operator's explicit per-run authorization naming that remote. The lane runs the offline legs, records the hosted leg as pending, and stops. The item is done only with a witnessed hosted result or the operator's recorded acceptance of the local-only result.
 
 ## Acceptance — deviations from the issue
 
 - [dropped] A decision on whether LTVera's maintainers want the rule in their repo (their call; this issue does not touch LTVera). — reason: This is the LTVera maintainers' decision, not something a lane can deliver. This contract prepares the recorded test only. The operator asks for the decision separately once the test result exists.
+- [added]   The hosted GitHub leg is not run by this lane. No push, PR or merge on any remote without the operator's explicit per-run authorization naming that remote. The lane runs the offline legs, records the hosted leg as pending, and stops. The item is done only with a witnessed hosted result or the operator's recorded acceptance of the local-only result. — reason: the issue's test includes a hosted PR path. This capture does not authorize network access, a push, a PR or a merge, and the builder reads the acceptance list, not the Phase 1 plan.
 
 ## PRS
 
@@ -79,7 +81,7 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   ],
   "remediation": {
     "source": "issue#1771",
-    "criteria": "A recorded disposable-repo test result (works / does not work / partially) for CHANGELOG.md merge=union with two PRs appending different entries; the .gitattributes rule change itself stays decision-gated on the LTVera maintainers."
+    "criteria": "A recorded disposable-repo test result (works / does not work / partially) for CHANGELOG.md merge=union: the red control, the local merge and B1's interaction are run offline. The hosted GitHub leg is NOT authorized: a lane does not push, open PRs or merge on any remote without the operator's explicit per-run authorization naming that remote. The lane records the hosted leg as pending. The item is done only with a witnessed hosted result or the operator's recorded acceptance of the local-only result. The .gitattributes rule change stays decision-gated on the LTVera maintainers."
   },
   "lanes": {
     "agy_safe": [

@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:51:04Z",
+  "generated_at": "2026-12-06T03:38:21Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1763-one-pre-launch-ask"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1763-one-pre-launch-ask-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -26,27 +26,32 @@
     "round_cap": null,
     "fix_probes": [
       {
-        "type": "grep_absent",
-        "path": "skills/1-hourly/kickstart/SKILL.md",
-        "pattern": "live-check|live check"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt"
       },
       {
-        "type": "grep_absent",
-        "path": "skills/1-hourly/kickstart/SKILL.md",
-        "pattern": "planned remote write|reconciles the plan"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
       }
     ],
     "artifacts": [
-      "skills/1-hourly/kickstart/SKILL.md"
+      "skills/1-hourly/kickstart/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
+    ],
     "remediation": {
       "source": "issue#1763",
       "criteria": "Before any Step 3 write, Kickstart section 6 Step 2 requires one consolidated operator ask that live-checks prerequisites and reconciles the plan's open decisions and every planned remote write (setup, lane, checkpoint, run-record, merge) against grants already given, with the answer recorded in the Authority block."
     },
     "lanes": {
       "agy_safe": [
-        "skills/1-hourly/kickstart/SKILL.md"
+        "skills/1-hourly/kickstart/SKILL.md",
+        "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
       ],
       "orchestrator_only": []
     }
@@ -67,13 +72,13 @@
     "candidate_state": "ready",
     "probes": [
       {
-        "type": "grep_absent",
-        "path": "skills/1-hourly/kickstart/SKILL.md",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
         "verdict": "unfixed"
       },
       {
-        "type": "grep_absent",
-        "path": "skills/1-hourly/kickstart/SKILL.md",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl",
         "verdict": "unfixed"
       }
     ]
@@ -118,17 +123,21 @@
     "orchestrator_owned": [],
     "codex_lane": [],
     "agy_lane": [
-      "skills/1-hourly/kickstart/SKILL.md"
+      "skills/1-hourly/kickstart/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
     ],
     "effective_artifacts": [
-      "skills/1-hourly/kickstart/SKILL.md"
+      "skills/1-hourly/kickstart/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1763/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1763/provenance.jsonl"
     ],
     "inferred_test_artifacts": [],
     "inferred_test_helpers": [],
     "fs_touching_tests": [],
     "agy_review_default": true,
     "coupling_warning": null,
-    "parallelizable": false,
-    "single_lane_only": true
+    "parallelizable": true,
+    "single_lane_only": false
   }
 }

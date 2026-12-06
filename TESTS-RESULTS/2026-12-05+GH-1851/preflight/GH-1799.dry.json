@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:51:31Z",
+  "generated_at": "2026-12-06T03:39:25Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1799-relay-record-freshness-exclusion"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1799-relay-record-freshness-exclusion-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -26,22 +26,32 @@
     "round_cap": null,
     "fix_probes": [
       {
-        "type": "grep_absent",
-        "path": "skills/2-daily/review-pr-xyz/SKILL.md",
-        "pattern": "file it read|Setup or source list"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
       }
     ],
     "artifacts": [
-      "skills/2-daily/review-pr-xyz/SKILL.md"
+      "skills/2-daily/review-pr-xyz/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
+    ],
     "remediation": {
       "source": "issue#1799",
       "criteria": "Step 2 of 'Does a cited receipt support its claim?' states the relay-system/ exclusion covers transcript output only and requires comparing any relay-system/ file the receipt's Setup or source list names it read between receipt and target revisions, treating a change there as a changed input \u2014 one skill file, no new claim row, verdict word, suite, gate or script."
     },
     "lanes": {
       "agy_safe": [
-        "skills/2-daily/review-pr-xyz/SKILL.md"
+        "skills/2-daily/review-pr-xyz/SKILL.md",
+        "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
       ],
       "orchestrator_only": []
     }
@@ -62,8 +72,13 @@
     "candidate_state": "ready",
     "probes": [
       {
-        "type": "grep_absent",
-        "path": "skills/2-daily/review-pr-xyz/SKILL.md",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl",
         "verdict": "unfixed"
       }
     ]
@@ -111,10 +126,14 @@
       "test/_setup.sh"
     ],
     "agy_lane": [
-      "skills/2-daily/review-pr-xyz/SKILL.md"
+      "skills/2-daily/review-pr-xyz/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
     ],
     "effective_artifacts": [
       "skills/2-daily/review-pr-xyz/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl",
       "test/gh778-review-code-skill.sh",
       "test/_setup.sh"
     ],

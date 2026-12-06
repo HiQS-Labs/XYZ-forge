@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:51:17Z",
+  "generated_at": "2026-12-06T03:39:00Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1789-relay-surfaces-touched-qa"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1789-relay-surfaces-touched-qa-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -34,14 +34,27 @@
         "type": "grep_absent",
         "path": "skills/1-hourly/relay-xyz/SKILL.md",
         "pattern": "(?i)surface[- ]triggered"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
       }
     ],
     "artifacts": [
       "relay-automation/new-relay.sh",
       "skills/1-hourly/relay-xyz/SKILL.md",
-      "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+      "skills/1-hourly/relay-automation/relay-pkg.tar.gz",
+      "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
+    ],
     "remediation": {
       "source": "issue#1789",
       "criteria": "A scaffolded thread carries a Surfaces-touched line beside - Definition of Done:; relay-xyz's concrete-questions element asks for surface-triggered questions with one in the example; relay-pkg.tar.gz fresh and test/new-relay.sh passing"
@@ -51,7 +64,9 @@
       "orchestrator_only": [
         "relay-automation/new-relay.sh",
         "skills/1-hourly/relay-xyz/SKILL.md",
-        "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+        "skills/1-hourly/relay-automation/relay-pkg.tar.gz",
+        "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
       ]
     }
   },
@@ -78,6 +93,16 @@
       {
         "type": "grep_absent",
         "path": "skills/1-hourly/relay-xyz/SKILL.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl",
         "verdict": "unfixed"
       }
     ]
@@ -122,7 +147,9 @@
     "orchestrator_owned": [
       "relay-automation/new-relay.sh",
       "skills/1-hourly/relay-xyz/SKILL.md",
-      "skills/1-hourly/relay-automation/relay-pkg.tar.gz"
+      "skills/1-hourly/relay-automation/relay-pkg.tar.gz",
+      "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl"
     ],
     "codex_lane": [
       "test/find-harness.sh",
@@ -143,6 +170,8 @@
       "relay-automation/new-relay.sh",
       "skills/1-hourly/relay-xyz/SKILL.md",
       "skills/1-hourly/relay-automation/relay-pkg.tar.gz",
+      "TESTS-RESULTS/2026-12-05+GH-1789/smoke.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1789/provenance.jsonl",
       "test/find-harness.sh",
       "test/gh268-relay-cue-and-target-checks.sh",
       "test/gh278-turn-timeout-parity.sh",

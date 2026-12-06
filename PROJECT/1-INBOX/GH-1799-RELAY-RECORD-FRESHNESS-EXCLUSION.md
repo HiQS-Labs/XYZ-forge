@@ -61,13 +61,18 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "utils/pdda/pdda.sh run",
   "fix_probes": [
     {
-      "type": "grep_absent",
-      "path": "skills/2-daily/review-pr-xyz/SKILL.md",
-      "pattern": "file it read|Setup or source list"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
     }
   ],
   "artifacts": [
-    "skills/2-daily/review-pr-xyz/SKILL.md"
+    "skills/2-daily/review-pr-xyz/SKILL.md",
+    "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1799",
@@ -75,10 +80,16 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   },
   "lanes": {
     "agy_safe": [
-      "skills/2-daily/review-pr-xyz/SKILL.md"
+      "skills/2-daily/review-pr-xyz/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl"
+  ]
 }
 ```
 
@@ -91,7 +102,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 | Lane | Paths |
 |---|---|
-| Declared, agy_safe | `skills/2-daily/review-pr-xyz/SKILL.md` |
+| Declared, agy_safe | `skills/2-daily/review-pr-xyz/SKILL.md` `TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt` `TESTS-RESULTS/2026-12-05+GH-1799/provenance.jsonl` |
 | Declared, orchestrator_only | none |
 | Declared, builder lane | none |
 | Added by preflight, not approved | `test/gh778-review-code-skill.sh` `test/_setup.sh` |
@@ -102,5 +113,6 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Edit only skills/2-daily/review-pr-xyz/SKILL.md, inserting the sentence into step 2 of 'Does a cited receipt support its claim?'; no new claim row, verdict word, suite, gate or script (GH-831).
 - [ ] -> expect the new sentence inside step 2 and the exclusion command (line ~143) unchanged: transcript handling stays exactly as the GH-1787 plan QA round 1 accepted.
 - [ ] In plan QA, decide whether candidate_ok() (utils/py/relay_attest.py:514-522) changes too; issue default is one skill file and no mechanical change.
-- [ ] Record a manual check under TESTS-RESULTS/<date>+GH-1799/ with provenance.jsonl: replay both witness controls (exit 0 excluded / exit 1 named) and walk the red control — a receipt whose source list names a relay-system/ record changed between revisions must now route to Invalid — stale; use 945f52664→8f4c65fd8 as the true-negative control.
+- [ ] Record the manual check as TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt with provenance.jsonl: replay both witness controls (exit 0 excluded / exit 1 named) and walk the red control — a receipt whose source list names a relay-system/ record changed between revisions must now route to Invalid — stale; use 945f52664→8f4c65fd8 as the true-negative control.
 - [ ] Run the doc-hygiene gate utils/pdda/pdda.sh run; -> expect pass; commit the skill edit with the retained manual check.
+- [ ] The contract has no wording probe: the issue leaves the wording to its own plan QA, so a probe for chosen words contradicted it. The stale-input walkthrough above is the required proof. manual-check.txt ends with RESULT: PASS.

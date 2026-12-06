@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:49:40Z",
+  "generated_at": "2026-12-06T03:40:25Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1846-t3-target-limit-15"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1846-t3-target-limit-15-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -33,11 +33,11 @@
       {
         "type": "grep_present",
         "path": "skills/3-weekly/task-sync/SKILL.md",
-        "pattern": "ten-target budget|at most ten|ten explicit target"
+        "pattern": "batches of at most ten|and at most ten explicit target|Within the ten-target budget prioritize"
       },
       {
         "type": "command",
-        "cmd": "python3 -I -B -c 'import sys\nfrom datetime import datetime, timezone, timedelta\nsys.path.insert(0, \"skills/3-weekly/task-sync/scripts\")\nimport core\nfrom adapters.t3 import normalize_snapshot\nnow = datetime.now(timezone.utc)\nat = (now - timedelta(hours=1)).isoformat()\ndef snap(n):\n    ids = [\"t%d\" % i for i in range(n)]\n    rows, reads = [], {}\n    for i, tid in enumerate(ids):\n        row = dict(threadId=tid, projectId=\"project\", title=\"Review task %d\" % i, latestRunId=\"run%d\" % i,\n                   parentThreadId=None, relationshipToParent=None, status=\"completed\")\n        rows.append(row)\n        detail = dict(row, runCount=1, archived=False, activeRunId=None, titleRegeneration=None)\n        run = dict(runId=\"run%d\" % i, ordinal=5, requestedAt=at, startedAt=at, completedAt=at)\n        item = dict(position=0, type=\"user_message\", visibility=\"local\", sourceThreadId=tid, updatedAt=at)\n        reads[tid] = [dict(request=dict(environmentId=\"environment\", threadId=tid, view=\"messages\", limit=100,\n                                        maxCharsPerItem=1, runLimit=5),\n                           response=dict(thread=detail, recentRuns=[run], items=[item], nextPosition=0, hasMore=False))]\n    return dict(captured_at=now.timestamp(), environment_id=\"environment\", selected_thread_ids=ids,\n                list_pages=[dict(request=dict(environmentId=\"environment\", includeSubagents=False, cursor=0, projectId=\"project\"),\n                                 response=dict(projectId=\"project\", currentThreadId=\"self\", total=n, threads=rows, nextCursor=None))],\n                reads=reads)\ndef ok(n):\n    try:\n        normalize_snapshot(snap(n), \"self\")\n        return True\n    except Exception:\n        return False\na, b = ok(15), ok(16)\nprint(\"15 accepted:\", a, \"16 accepted:\", b)\nsys.exit(0 if (a and not b) else 1)'",
+        "cmd": "python3 -I -B -c 'import sys\nfrom datetime import datetime, timezone, timedelta\nsys.path.insert(0, \"skills/3-weekly/task-sync/scripts\")\nimport core\nfrom adapters.t3 import normalize_snapshot\nnow = datetime.now(timezone.utc)\nat = (now - timedelta(hours=1)).isoformat()\ndef snap(n):\n    ids = [\"t%d\" % i for i in range(n)]\n    rows, reads = [], {}\n    for i, tid in enumerate(ids):\n        row = dict(threadId=tid, projectId=\"project\", title=\"Review task %d\" % i, latestRunId=\"run%d\" % i,\n                   parentThreadId=None, relationshipToParent=None, status=\"completed\")\n        rows.append(row)\n        detail = dict(row, runCount=1, archived=False, activeRunId=None, titleRegeneration=None)\n        run = dict(runId=\"run%d\" % i, ordinal=5, requestedAt=at, startedAt=at, completedAt=at)\n        item = dict(position=0, type=\"user_message\", visibility=\"local\", sourceThreadId=tid, updatedAt=at)\n        reads[tid] = [dict(request=dict(environmentId=\"environment\", threadId=tid, view=\"messages\", limit=100,\n                                        maxCharsPerItem=1, runLimit=5),\n                           response=dict(thread=detail, recentRuns=[run], items=[item], nextPosition=0, hasMore=False))]\n    return dict(captured_at=now.timestamp(), environment_id=\"environment\", selected_thread_ids=ids,\n                list_pages=[dict(request=dict(environmentId=\"environment\", includeSubagents=False, cursor=0, projectId=\"project\"),\n                                 response=dict(projectId=\"project\", currentThreadId=\"self\", total=n, threads=rows, nextCursor=None))],\n                reads=reads)\ndef ok(n):\n    try:\n        normalize_snapshot(snap(n), \"self\")\n        return True\n    except core.AdapterError:\n        # the refusal of an invalid snapshot by the adapter (it wraps the ValueError of the limit check);\n        # anything else is a real fault and must surface\n        return False\na, b = ok(15), ok(16)\nprint(\"15 accepted:\", a, \"16 accepted:\", b)\nsys.exit(0 if (a and not b) else 1)'",
         "expect_nonzero": true
       },
       {

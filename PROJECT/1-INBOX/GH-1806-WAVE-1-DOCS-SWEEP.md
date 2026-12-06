@@ -24,12 +24,12 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Verified all five issue-named defects plus both evaluator addenda at the sweep baseline: three stale status tables (GH-1777 line 17, GH-1778 line 17, GH-1782 line 19), two inherited broken links (relay-automation/README.md lines 5 and 26, both targets absent), the invalid ledger row citations in the GH-1751 doc (lines 27/74; 0 hits in releases.sql, live row rmi-01M8ZC3EN4N3PMGWMA61E260V0) and the stale GH-1751 status table/front-matter (PR #1801 merged 2026-12-04). Probe patterns confirmed to hit on the baseline; artifact list limited to the five named files. | Builder edits the five docs: update each status table to the recorded merge facts (PRs #1779, #1781, #1784, #1801 all merged), remove or repoint the two dead README links, and correct the GH-1751 row ID and front-matter status. Then run the PDDA docs gate and record a manual link-target existence check under TESTS-RESULTS/2026-12-05+GH-1806/ with provenance.jsonl (GH-831: no new suite). |
+| Verified all five issue-named defects plus both evaluator addenda at the sweep baseline: three stale status tables (GH-1777 line 17, GH-1778 line 17, GH-1782 line 19), two inherited broken links (relay-automation/README.md lines 5 and 26, both targets absent), the invalid ledger row citations in the GH-1751 doc (lines 27/74; 0 hits in releases.sql, live row rmi-01M8ZC3EN4N3PMGWMA61E260V0) and the stale GH-1751 status table/front-matter (PR #1801 merged 2026-12-04). Probe patterns confirmed to hit on the baseline; artifact list limited to the five named files. | Builder edits the five docs: update each status table to the recorded merge facts (PRs #1779, #1781, #1784, #1801 all merged), remove or repoint the two dead README links, and replace the GH-1751 doc's literal ledger row ID with the issue number and a lookup at use time, and refresh its front-matter status. Then run the PDDA docs gate and record a manual link-target existence check under TESTS-RESULTS/2026-12-05+GH-1806/ with provenance.jsonl (GH-831: no new suite). |
 
 ## Recon Map
 
 Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024` by a `/10days` prepare-only
-sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1806/research/GH-1806.md`.
+sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1806.md`.
 
 ### Current behavior and boundaries
 
@@ -65,6 +65,11 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "utils/pdda/pdda.sh run",
   "fix_probes": [
     {
+      "type": "command",
+      "cmd": "python3 -I -B -c 'import os, re, sys\nt = open(\"relay-automation/README.md\").read()\nbad = []\nfor x in re.findall(r\"\\]\\(([^)\\s]+)\", t) + re.findall(r\"^\\s*\\[[^\\]]+\\]:\\s*(\\S+)\", t, re.M):\n    x = re.sub(r\"#.*$\", \"\", x).strip(\"<>\")\n    if not x or re.match(r\"[a-z]+://|^mailto:\", x):\n        continue\n    if not os.path.exists(os.path.normpath(os.path.join(\"relay-automation\", x))):\n        bad.append(x)\nprint(\"broken repo-relative links in relay-automation/README.md:\", len(bad))\nsys.exit(1 if bad else 0)'",
+      "expect_nonzero": true
+    },
+    {
       "type": "grep_present",
       "path": "PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md",
       "pattern": "awaiting merge afterward"
@@ -78,16 +83,6 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "type": "grep_present",
       "path": "PROJECT/3-COMPLETED/GH-1782-FINAL-VERIFICATION.md",
       "pattern": "Exact-head gate and PR publication"
-    },
-    {
-      "type": "grep_present",
-      "path": "relay-automation/README.md",
-      "pattern": "PROPOSAL-AUTOMATION\\.md\\]\\("
-    },
-    {
-      "type": "grep_present",
-      "path": "relay-automation/README.md",
-      "pattern": "decisions/2026-06-15-unattended-agent-containment\\.md"
     },
     {
       "type": "grep_present",
@@ -164,7 +159,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Verify only, no edit: GH-1612 line 33 and GH-1780 line 23 (both now in PROJECT/3-COMPLETED) carry merged status rows at the prepared commit, and PROJECT/2-WORKING/MARATHON-PLAN-2026-12-05.md no longer classifies #1780.
 - [ ] Verify only: the status table of PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md already reflects PR #1805 merged.
 - [ ] Not in this contract: GH-1777 line 27 cites a dead ledger row ID. The issue scopes that doc to its status table, so that line is not edited here and needs its own approval.
-- [ ] Not in this contract: the issue's suggested one-line note for merge-cleanup's landing-record wording. Its target is the merge-cleanup skill text, which #1776, #1803 and open PR #1824 are editing; where the note belongs is an operator call.
+- [ ] Not in this contract: the two landing-record wording notes, the one in the issue body and item 3 of its second addendum (the #1791 Kickstart file). Their target is the merge-cleanup skill text, which #1776, #1803 and open PR #1824 are editing. Both are deferred; where the notes belong is an operator call.
 - [ ] Gate: run utils/pdda/pdda.sh run (targeted: utils/pdda/pdda.sh status-table) on the edited docs; all must pass.
-- [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl cites a check that greps relay-automation/README.md for the two dead link targets and tests every remaining repo-relative markdown link target in the five edited files. Baseline reading: two dead links. Done means the gate passes and the receipt exists with a final line RESULT: PASS (GH-430).
+- [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl cites the contract's link probe, which resolves every repo-relative link in relay-automation/README.md against the file tree. Baseline reading: 2 broken. Repointing a link or removing it both read fixed; keeping a link whose target is missing does not. Done means the gate passes and the receipt exists; its last line is a JSON record whose "result" is "PASS" (GH-430).
 - [ ] No CHANGELOG entry (principle 8: trivial reversible docs work); docs only, 'None affects behavior' per the issue.

@@ -66,15 +66,15 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "pattern": "reconciled_issues\\.update\\(set\\(linked_issues\\) - confirmed_missing_issues\\)"
     },
     {
-      "type": "grep_absent",
-      "path": "test/gh421-auto-wave-reconcile.sh",
-      "pattern": "[Mm]etadata[-_ ]only|GH-1723"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
     }
   ],
   "artifacts": [
     "utils/py/wave_reconcile.py",
     "test/gh421-auto-wave-reconcile.sh",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1723",
@@ -86,9 +86,13 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "test/gh421-auto-wave-reconcile.sh"
     ],
     "orchestrator_only": [
-      "CHANGELOG.md"
+      "CHANGELOG.md",
+      "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
     ]
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl"
+  ]
 }
 ```
 
@@ -102,7 +106,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 | Lane | Paths |
 |---|---|
 | Declared, agy_safe | `utils/py/wave_reconcile.py` `test/gh421-auto-wave-reconcile.sh` |
-| Declared, orchestrator_only | `CHANGELOG.md` |
+| Declared, orchestrator_only | `CHANGELOG.md` `TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl` |
 | Declared, builder lane | none |
 | Added by preflight, not approved | `test/gh168-wave-reconcile-scope.sh` `test/gh202-wave-reconcile-issue-state.sh` `test/gh232-wave-reconcile-multiphase.sh` `test/gh267-express-skill.sh` `test/gh280-jog-marathon-adapter.sh` `test/gh358-wave-reconcile-vendored-paths.sh` `test/gh429-wave-reconcile-vendored-observe.sh` `test/gh496-phase2-reconciliation-views.sh` `test/gh567-roadmap-dashboard-retired.sh` `test/gh568-releases-md-retired.sh` `test/gh693-lessons-learned-advisory.sh` `test/marathon-plan.sh` `test/meter-release.sh` `test/pdda-changelog.sh` `test/wave-reconcile.sh` `test/baselines/gh678-pulse2/baseline-gh425.log` `test/_setup.sh` `test/lib/fixture-guard.sh` |
 
@@ -111,8 +115,9 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] In utils/py/wave_reconcile.py, gate the reconciled_issues.update at line 2963 on ownership: exclude issues whose issue_owners entry names a landing other than the one being processed, so only issues the current run owns or processes enter reconciled_issues; behavior must be byte-identical when issue_owners is empty (plain --pr runs)
 - [ ] Keep the owner guard's 'retaining this landing's qualification' log, single-lookup count, and confirmed_missing behavior for owned landings unchanged — test_older_catch_up_closer_cannot_restore_confirmed_missing_issue (test/gh421-auto-wave-reconcile.sh:479) must stay green
 - [ ] Add a regression to the EXISTING test/gh421-auto-wave-reconcile.sh (not a new file, GH-831), modeled on the line-479 test but with the newer owner PR metadata-only: discover returns ['4002'] only, argv without --pr 4004, planner finding names #3003; expect the planner reconciled set to exclude #3003, reconciliation kept, no rollback
-- [ ] Witness a red control for the new regression against the pre-fix wave_reconcile.py (exit 6 with #3003 attributed) and retain it under TESTS-RESULTS/<date>+GH-1723/ with provenance.jsonl
+- [ ] Witness a red control for the new regression against the pre-fix wave_reconcile.py (exit 6 with #3003 attributed) and retain it as TESTS-RESULTS/2026-12-05+GH-1723/provenance.jsonl (orchestrator-owned; it records a suite run)
 - [ ] Keep test/gh168-wave-reconcile-scope.sh green: planner drift attributable to this run stays fatal (exit 6), pre-existing unrelated drift stays non-fatal (negative control, lines 134-139)
 - [ ] Verify the --force-promote mention path (action_issues, wave_reconcile.py:2966-2971) is not silently narrowed by the fix
 - [ ] No new test files or gates (GH-831); wave_reconcile.py is not a frozen twin (no trailer needed); run gates only in a disposable full clone (GH-564), never sandboxed
 - [ ] Record the bet in CHANGELOG.md per PROJECT/PDDA.md: catch-up reconciliation exit-6 attribution behavior changes
+- [ ] The wording probe that asked for the words metadata-only is gone: a case named for the regression could satisfy it without exercising the defect. The gate test/gh421-auto-wave-reconcile.sh and the retained red control are the proof. Plan QA and the final QA judge the case names the doc and test carry.

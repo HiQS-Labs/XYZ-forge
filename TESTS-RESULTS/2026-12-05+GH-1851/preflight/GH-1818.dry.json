@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:51:46Z",
+  "generated_at": "2026-12-06T03:39:49Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1818-branch-quoting-in-qa"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1818-branch-quoting-in-qa-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": true
@@ -31,22 +31,24 @@
         "pattern": "--integration-branch \\{rec\\['integration'\\]\\}"
       },
       {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/scripts/batch_record.py",
-        "pattern": "shlex\\.quote\\([^)]*integration"
-      },
-      {
         "type": "grep_present",
         "path": "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
         "pattern": "Not run: the full gate"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
       }
     ],
     "artifacts": [
       "skills/2-daily/merge-cleanup/scripts/batch_record.py",
       "test/gh436-merge-cleanup.py",
-      "TESTS-RESULTS/2026-12-02+GH-1780/README.md"
+      "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
+      "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
+    ],
     "remediation": {
       "source": "issue#1818",
       "criteria": "The generated QA-pending command delivers a metacharacter branch name as one shell argument with both sweep flags on one command, and the GH-1780 README is labeled pre-squash evidence pointing to the exact-head receipt."
@@ -55,7 +57,8 @@
       "agy_safe": [
         "skills/2-daily/merge-cleanup/scripts/batch_record.py",
         "test/gh436-merge-cleanup.py",
-        "TESTS-RESULTS/2026-12-02+GH-1780/README.md"
+        "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
+        "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
       ],
       "orchestrator_only": []
     }
@@ -81,13 +84,13 @@
         "verdict": "unfixed"
       },
       {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/scripts/batch_record.py",
+        "type": "grep_present",
+        "path": "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
         "verdict": "unfixed"
       },
       {
-        "type": "grep_present",
-        "path": "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt",
         "verdict": "unfixed"
       }
     ]
@@ -134,12 +137,14 @@
     "agy_lane": [
       "skills/2-daily/merge-cleanup/scripts/batch_record.py",
       "test/gh436-merge-cleanup.py",
-      "TESTS-RESULTS/2026-12-02+GH-1780/README.md"
+      "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
+      "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
     ],
     "effective_artifacts": [
       "skills/2-daily/merge-cleanup/scripts/batch_record.py",
       "test/gh436-merge-cleanup.py",
-      "TESTS-RESULTS/2026-12-02+GH-1780/README.md"
+      "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
+      "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
     ],
     "inferred_test_artifacts": [],
     "inferred_test_helpers": [],

@@ -29,7 +29,7 @@ is_manual_override: false
 ## Recon Map
 
 Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024` by a `/10days` prepare-only
-sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1630/research/GH-1630.md`.
+sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1630.md`.
 
 ### Current behavior and boundaries
 
@@ -66,17 +66,14 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "bash test/gh280-jog-marathon-adapter.sh",
   "fix_probes": [
     {
-      "type": "command",
-      "cmd": "python3 -I -c \"import re,sys;src=open('utils/py/jog_run.py').read();h=src.find('held = None if simulate else (hold_refusal(target, gh_num)');l=src.find('jog_acquire_lease(root, gh_num, os.getpid(),');assert h>=0 and l>h,'anchors moved';sys.exit(0 if not re.search(r'monotonic\\(\\)\\s*>=\\s*deadline',src[h:l]) else 1)\""
-    },
-    {
-      "type": "grep_absent",
-      "path": "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
-      "pattern": "porcelain|dirty"
+      "type": "grep_present",
+      "path": "utils/py/jog_run.py",
+      "pattern": "monotonic\\(\\)\\s*>=\\s*deadline"
     },
     {
       "type": "command",
-      "cmd": "python3 -I -c \"import sys;lines=open('PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md').read().splitlines();i=[k for k,l in enumerate(lines) if l.strip()=='## Status'];assert len(i)==1,'heading moved';b=[l for l in lines[i[0]+1:] if l.strip()][:3];c=lambda s:len(s.split('|'))-2;sys.exit(0 if c(b[0])!=c(b[2]) else 1)\""
+      "expect_nonzero": false,
+      "cmd": "python3 -I -c 'import sys\nlines = open(\"PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md\").read().splitlines()\ni = [k for k, l in enumerate(lines) if l.strip() == \"## Status\"]\nb = [l for l in lines[i[0] + 1:] if l.strip()][:3] if len(i) == 1 else []\ncells = lambda s: len(s.split(\"|\")) - 2\n# read fixed only when the table is found and its header and first row have the same cell count\nsys.exit(1 if len(b) == 3 and cells(b[0]) == cells(b[2]) else 0)'"
     },
     {
       "type": "path_absent",
@@ -85,6 +82,10 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     {
       "type": "path_absent",
       "path": "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1630/tree-check.txt"
     }
   ],
   "artifacts": [
@@ -92,7 +93,8 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
     "PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md",
     "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
-    "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+    "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl",
+    "TESTS-RESULTS/2026-12-05+GH-1630/tree-check.txt"
   ],
   "remediation": {
     "source": "issue#1630",
@@ -104,13 +106,15 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh",
       "PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md",
       "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
-      "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+      "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1630/tree-check.txt"
     ],
     "orchestrator_only": []
   },
   "artifacts_new": [
     "TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh",
-    "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl"
+    "TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl",
+    "TESTS-RESULTS/2026-12-05+GH-1630/tree-check.txt"
   ]
 }
 ```
@@ -124,7 +128,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 | Lane | Paths |
 |---|---|
-| Declared, agy_safe | `utils/py/jog_run.py` `TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh` `PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md` `TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh` `TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl` |
+| Declared, agy_safe | `utils/py/jog_run.py` `TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh` `PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md` `TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh` `TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl` `TESTS-RESULTS/2026-12-05+GH-1630/tree-check.txt` |
 | Declared, orchestrator_only | none |
 | Declared, builder lane | none |
 | Added by preflight, not approved | `test/gh280-jog-marathon-adapter.sh` `test/_setup.sh` |
@@ -133,7 +137,8 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 - [ ] Cut a disposable full clone of development at the prepared commit (GH-564); compare pre/post HEAD, core.bare, remotes and user.email before trusting any run.
 - [ ] Red control (acceptance 1): drive the real `jog run --supervise-until` path with a stubbed `gh` on PATH that sleeps past the deadline inside the hold lookup and stubbed codex/agy worker bins (gh280 fixture pattern), one pending row with no contract capture. -> expect on prepared_commit the row is leased past the deadline (jog_queue.status = running): bug witnessed on the real path.
-- [ ] Insert the deadline recheck in utils/py/jog_run.py between the hold check (3578-3579) and jog_acquire_lease (3594), stopping the wake before the lease. -> expect probe 1 exits 1 and the same control shows the row still pending with no execution record (green).
-- [ ] Add the dirty-clone refusal at the top of TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh before any suite runs or results are attributed. -> expect probe 2 matches and the script exits nonzero on a dirty clone, zero on a clean one.
-- [ ] Reflow the ## Status row at PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md:26 to 2 cells. -> expect probe 3 exits 1 and the 3-column tables at 56-73 and 451-458 are unchanged.
+- [ ] Insert the deadline recheck in utils/py/jog_run.py between the hold check (3578-3579) and jog_acquire_lease (3594), stopping the wake before the lease. -> expect the deadline bug marker to read fixed and the same control shows the row still pending with no execution record (green).
+- [ ] Add the dirty-clone refusal at the top of TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh before any suite runs or results are attributed. -> expect the script to exit nonzero on a dirty clone and zero on a clean one, recorded in tree-check.txt.
+- [ ] Reflow the ## Status row at PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md:26 to 2 cells. -> expect the status-table probe to read fixed and the 3-column tables at 56-73 and 451-458 are unchanged.
 - [ ] Record the red-then-green control and receipts under TESTS-RESULTS/2026-12-05+GH-1630/ with provenance.jsonl (GH-430/GH-831; no new test/ suite), and run `bash test/gh280-jog-marathon-adapter.sh` in the disposable clone as the regression gate for the supervised path.
+- [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1630/tree-check.txt records run-suites.sh on a clean clone (exit 0) and on a clone with one modified tracked file (nonzero, nothing attributed). The contract has no probe for the dirty-clone refusal, so the receipt is its proof. It ends with RESULT: PASS.

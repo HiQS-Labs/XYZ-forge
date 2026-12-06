@@ -65,20 +65,20 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "pattern": "--integration-branch \\{rec\\['integration'\\]\\}"
     },
     {
-      "type": "grep_absent",
-      "path": "skills/2-daily/merge-cleanup/scripts/batch_record.py",
-      "pattern": "shlex\\.quote\\([^)]*integration"
-    },
-    {
       "type": "grep_present",
       "path": "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
       "pattern": "Not run: the full gate"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
     }
   ],
   "artifacts": [
     "skills/2-daily/merge-cleanup/scripts/batch_record.py",
     "test/gh436-merge-cleanup.py",
-    "TESTS-RESULTS/2026-12-02+GH-1780/README.md"
+    "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
+    "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
   ],
   "remediation": {
     "source": "issue#1818",
@@ -88,10 +88,14 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     "agy_safe": [
       "skills/2-daily/merge-cleanup/scripts/batch_record.py",
       "test/gh436-merge-cleanup.py",
-      "TESTS-RESULTS/2026-12-02+GH-1780/README.md"
+      "TESTS-RESULTS/2026-12-02+GH-1780/README.md",
+      "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt"
+  ]
 }
 ```
 
@@ -104,7 +108,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 | Lane | Paths |
 |---|---|
-| Declared, agy_safe | `skills/2-daily/merge-cleanup/scripts/batch_record.py` `test/gh436-merge-cleanup.py` `TESTS-RESULTS/2026-12-02+GH-1780/README.md` |
+| Declared, agy_safe | `skills/2-daily/merge-cleanup/scripts/batch_record.py` `test/gh436-merge-cleanup.py` `TESTS-RESULTS/2026-12-02+GH-1780/README.md` `TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt` |
 | Declared, orchestrator_only | none |
 | Declared, builder lane | none |
 | Added by preflight, not approved | none |
@@ -116,3 +120,4 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Verify with the review's falsifier: render script_block for a rec with integration release;true and confirm a shell delivers release;true as one argument followed by both sweep flags in a single command.
 - [ ] Edit TESTS-RESULTS/2026-12-02+GH-1780/README.md line 7: label the receipts as pre-squash evidence and point to the exact-head receipt (validate.sh pass on 42abeb7ef reported in the #1791 PR description).
 - [ ] Run the gate: bash test/gh436-merge-cleanup.sh in a disposable full clone, unsandboxed (GH-564/GH-177 rails).
+- [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1818/render-check.txt records the QA-pending command rendered for a branch named release;true and a shell delivering release;true as one argument followed by both sweep flags. How the branch is quoted is the builder's choice; the issue names shlex.quote. The contract keeps the two bug markers and has no wording probe. render-check.txt ends with RESULT: PASS.

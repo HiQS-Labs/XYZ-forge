@@ -29,7 +29,7 @@ is_manual_override: false
 ## Recon Map
 
 Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024` by a `/10days` prepare-only
-sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1776/research/GH-1776.md`.
+sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1776.md`.
 
 ### Current behavior and boundaries
 
@@ -37,11 +37,11 @@ sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1776/research/GH-1776.md`.
 
 ## Acceptance
 
-The issue has no acceptance section. These criteria are derived from its ask by the sweep and need confirmation before execution.
+The issue has no acceptance section. These criteria are derived from its ask by the sweep and need confirmation before execution. Scope: for part 2 the issue allows two routes, superseding a verdict that covers the same landings, or an explicit --batch ID target. This contract carries the supersession route only. If the operator chooses the batch target, the contract is refreshed first.
 
 - [ ] The auto-sweep timeout covers the sequential Small suite (take it from the policy or the gate tier, or raise the default with margin).
 - [ ] A timeout is labeled as `timeout`, not as `findings`.
-- [ ] --record-sweep can supersede a `findings` verdict that covers the same landings, keeping the history in the record, or it gains an explicit --batch ID target for it matching the GH-1757 binding. The issue offers either.
+- [ ] --record-sweep can supersede a `findings` verdict that covers the same landings, keeping the history in the record.
 - [ ] A fake sweep that exceeds the cap leaves a re-recordable state; --record-sweep then records `clean` on that batch only.
 
 ## PRS
@@ -77,6 +77,10 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     {
       "type": "path_absent",
       "path": "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
     }
   ],
   "artifacts": [
@@ -85,11 +89,12 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     "skills/2-daily/merge-cleanup/SKILL.md",
     "test/gh436-merge-cleanup.py",
     "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
-    "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+    "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1776",
-    "criteria": "A sweep exceeding the cap is labeled timeout, not findings, and --record-sweep supersedes a findings verdict covering the same landings with history kept; a fake over-cap sweep leaves a re-recordable state that records clean on that batch only."
+    "criteria": "A sweep exceeding the cap is labeled timeout, not findings, and --record-sweep supersedes a findings verdict covering the same landings with history kept; a fake over-cap sweep leaves a re-recordable state that records clean on that batch only. This contract carries the supersession route; the issue's batch-target route needs a refreshed contract. The gate pins shapes; the two witness receipts are the proof."
   },
   "lanes": {
     "agy_safe": [
@@ -98,13 +103,15 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "skills/2-daily/merge-cleanup/SKILL.md",
       "test/gh436-merge-cleanup.py",
       "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
-      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
     ],
     "orchestrator_only": []
   },
   "artifacts_new": [
     "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
-    "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+    "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl"
   ]
 }
 ```
@@ -118,7 +125,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 | Lane | Paths |
 |---|---|
-| Declared, agy_safe | `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` `skills/2-daily/merge-cleanup/scripts/batch_record.py` `skills/2-daily/merge-cleanup/SKILL.md` `test/gh436-merge-cleanup.py` `TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt` `TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt` |
+| Declared, agy_safe | `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` `skills/2-daily/merge-cleanup/scripts/batch_record.py` `skills/2-daily/merge-cleanup/SKILL.md` `test/gh436-merge-cleanup.py` `TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt` `TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt` `TESTS-RESULTS/2026-12-05+GH-1776/provenance.jsonl` |
 | Declared, orchestrator_only | none |
 | Declared, builder lane | none |
 | Added by preflight, not approved | `test/gh267-express-skill.sh` `test/gh549-work-events.sh` |
@@ -133,4 +140,4 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Update SKILL.md lines 22, 100, 493-502, 571, 577 in the same PR; coordinate with open PR #1824 which also edits SKILL.md.
 - [ ] Run the gate unsandboxed in a disposable full clone: bash test/gh436-merge-cleanup.sh -> expect pass.
 - [ ] test/gh436-merge-cleanup.py is in the artifact list and belongs to the builder lane; it pins the old timeout behavior near line 1083.
-- [ ] Witness receipts (required): TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt records a sweep driven past its cap and the verdict the batch record then holds (timeout, with its evidence tail). supersede-replay.txt records the issue's regression test: a fake sweep that exceeds the cap leaves a re-recordable state and --record-sweep then records clean on that batch only, with the earlier verdict kept as history. The gate bash test/gh436-merge-cleanup.sh pins shapes; it does not by itself show the supersede path on the same batch, so done means the gate passes and both receipts exist, each ending with RESULT: PASS.
+- [ ] Witness receipts (required): TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt records a sweep driven past its cap and the verdict the batch record then holds (timeout, with its evidence tail). supersede-replay.txt records the issue's regression test: a fake sweep that exceeds the cap leaves a re-recordable state and --record-sweep then records clean on that batch only, with the earlier verdict kept as history. The gate bash test/gh436-merge-cleanup.sh pins shapes; it does not by itself show the supersede path on the same batch, provenance.jsonl cites the commands (GH-430). Done means the gate passes and both text receipts exist, each ending with RESULT: PASS.

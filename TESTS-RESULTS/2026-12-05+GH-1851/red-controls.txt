@@ -65,3 +65,38 @@ PROBLEM: fix-shape probe pins the fix's wording (grep_absent): VERDICTS = .*"tim
 PROBLEM: fix-shape probe pins the fix's wording (grep_absent): verdict: timeout
 PROBLEM: fix-shape probe pins the fix's wording (grep_absent): (?i)supersede
 exit code: 1 (non-zero expected); no final spec written
+
+# After the round-2 review (2026-12-05 PST). Each control was executed by evidence_r3.py; output as produced.
+
+## RC11. The round-3 probes and gate, each both ways
+Control: record/tooling/test_r3_probes.py runs every probe on the base and against a patched throwaway copy of
+its target. The clone is not modified.
+ok  want=1                          got=1  1623 base (prints SKIPPED, exits 0)  | 
+ok  want=0                          got=0  1623 patched copy (skip branch exits 1)  | 
+ok  want=0                          got=0  1623 healthy interpreter through the shim (pytest runs and passes)  | 
+ok  want=1                          got=1  1834 base README  | named skills not linked from the Flywheel section by a resolving link: 8
+ok  want=0                          got=0  1834 fixture: ./ links and a reference definition inside the section  | named skills not linked from the Flywheel section by a resolving link: 0
+ok  want=1                          got=1  1834 fixture: ../ links from the root README (broken)  | named skills not linked from the Flywheel section by a resolving link: 11
+ok  want=1                          got=1  1834 fixture: valid links outside the Flywheel section  | named skills not linked from the Flywheel section by a resolving link: 11
+ok  want=1                          got=1  1806 base README (2 broken links)  | broken repo-relative links in relay-automation/README.md: 2
+ok  want=0                          got=0  1806 fixture repointed  | broken repo-relative links in relay-automation/README.md: 0
+ok  want=1                          got=1  1806 fixture two still broken  | broken repo-relative links in relay-automation/README.md: 2
+ok  want=1                          got=1  1794 gate on base  | plus unchecked: False plus ticked: False dash and star still counted: True non-task counted: False
+ok  want=0                          got=0  1794 gate on a patched copy (patched, double-quoted, one line)  | plus unchecked: True plus ticked: True dash and star still counted: True non-task counted: False
+ok  want=0                          got=0  1794 gate on a patched copy (patched, single-quoted and wrapped)  | plus unchecked: True plus ticked: True dash and star still counted: True non-task counted: False
+ok  want=1                          got=1  1846 base (limit 10)  | 15 accepted: False 16 accepted: False
+ok  want=0                          got=0  1846 patched copy (limit 15)  | 15 accepted: True 16 accepted: False
+ok  want=1                          got=1  1846 patched copy, snapshot missing a field (the adapter refuses it: reads red, not fixed)  | 15 accepted: False 16 accepted: False
+ok  want=nonzero-with-traceback     got=1  1846 patched copy, an unrelated exception (must surface, not read as fixed)  | RuntimeError: unrelated
+cases: 17 unexpected: 0
+
+## RC12. The GH-1630 status-table probe reads fixed only when it has positively verified the table
+Control: the command probe on the base doc (header and first row differ in cell count), on a copy with the row reflowed to
+two cells, and on a doc with no Status heading. The earlier form raised on a moved heading, and a raise read as fixed.
+base (mismatch): exit 0 (zero expected: unfixed)
+reflowed copy: exit 1 (non-zero expected: landed)
+no Status heading: exit 0 (zero expected: cannot verify, so not fixed)
+
+## RC13. The spec audit refuses the wording probe GH-1818 carried before this round
+PROBLEM: fix-shape probe pins the fix's wording (grep_absent): shlex\.quote\([^)]*integration
+exit code: 1 (non-zero expected); no final spec written

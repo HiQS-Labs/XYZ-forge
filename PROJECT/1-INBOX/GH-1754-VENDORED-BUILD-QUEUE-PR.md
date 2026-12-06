@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Verified the defect at the prepared commit (build_queue.py:526; the issue's line 483 predates the recon commit), confirmed the issue has no acceptance section and zero comments (no operator choice between the code and doc fix), confirmed no open PR touches the files, found the in-repo fix idiom (pr_minder.py:27-35 _bundle), and proposed the code-fix spec with two-layout manual verification per GH-831. | Parent authors the capture; a builder derives the harness root from __file__ in build_queue.py (keeping --repo-root str(root) as pr_minder's target argument), runs the vendored and plain-layout manual checks with a red control, retains evidence under TESTS-RESULTS/2026-12-05+GH-1754/ with provenance.jsonl; the §6 vendored-form sentence remains an operator-optional complement. |
+| Verified the defect at the prepared commit (build_queue.py:526; the issue's line 483 predates the recon commit), confirmed the issue has no acceptance section and zero comments (no operator choice between the code and doc fix), confirmed no open PR touches the files, found the in-repo fix idiom (pr_minder.py:27-35 _bundle), and proposed the code-fix spec with two-layout manual verification per GH-831. | A builder resolves the pr-minder script from the harness root in build_queue.py (keeping --repo-root str(root) as pr_minder's target argument) with a line-count-neutral edit, runs the vendored and plain-layout checks, and retains both as required receipts under TESTS-RESULTS/2026-12-05+GH-1754/. This contract carries the code change; the issue's documentation route needs a refreshed contract. |
 
 ## Recon Map
 
@@ -37,13 +37,13 @@ sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1754.md`.
 
 ## Acceptance
 
-The issue has no acceptance section. These criteria are derived from its ask by the sweep and need confirmation before execution.
+The issue has no acceptance section. These criteria are derived from its ask by the sweep and need confirmation before execution. Scope: the issue allows two routes, a code change in build_queue.py or a documented vendored form in Kickstart section 6. This contract carries the code change only. If the operator chooses the documentation route, the contract is refreshed first.
 
-- [ ] Resolve the pr-minder script relative to the harness root in build_queue.py, OR document the vendored form in Kickstart section 6 Step 2 citing the real command line. The issue offers both; the operator's choice is recorded in the PR before execution. This contract's bug-marker probe reads fixed only by the code change, so if the documentation option is chosen the contract is refreshed first.
-- [ ] In a vendored target, build_queue.py --repo-root . no longer exits 1 with `can't open file …/skills/2-daily/pr-minder/scripts/pr_minder.py`.
-- [ ] The section 6 Step 2 command in SKILL.md succeeds in a vendored target without substituting --repo-root .xyz, closing the OL-17 'from §6 alone' gap the issue names.
+- [ ] build_queue.py resolves the pr-minder script relative to the harness root, so the section 6 Step 2 command runs as written in a vendored target (--repo-root .) with no `can't open file` for pr_minder.py.
+- [ ] In a plain Forge checkout the section 6 Step 2 command behaves as before.
 - [ ] pr_minder.py still receives the target repo root (--repo-root str(root)), so PR state still comes from the target repo.
-- [ ] In a Forge-checkout target the section 6 Step 2 command behaves as before.
+- [ ] The change is line-count-neutral in build_queue.py, so the BQ line cites in the Kickstart skill still point at the described lines. That file is not in the artifact list.
+- [ ] Verification uses the two required witness receipts under TESTS-RESULTS/2026-12-05+GH-1754/; no new test suite (GH-831).
 
 ## PRS
 
@@ -78,19 +78,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "artifacts": [
     "skills/1-hourly/kickstart/scripts/build_queue.py",
     "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
-    "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
-    "skills/1-hourly/kickstart/SKILL.md"
+    "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1754",
-    "criteria": "Kickstart section 6 Step 2's documented build_queue command succeeds in a vendored target without substituting --repo-root .xyz. The registered gate only stages this file; the real proof is the vendored-target run kept as a manual check under TESTS-RESULTS with its provenance."
+    "criteria": "Kickstart section 6 Step 2's documented build_queue command succeeds in a vendored target with --repo-root ., because build_queue.py resolves pr_minder.py from the harness root. This contract carries the code change; the issue's alternative, documenting the vendored form, needs a refreshed contract. The registered gate only stages this file. The proof is the vendored-target run, kept as the required witness."
   },
   "lanes": {
     "agy_safe": [
       "skills/1-hourly/kickstart/scripts/build_queue.py",
       "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
-      "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
-      "skills/1-hourly/kickstart/SKILL.md"
+      "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl"
     ],
     "orchestrator_only": []
   },
@@ -110,7 +108,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 | Lane | Paths |
 |---|---|
-| Declared, agy_safe | `skills/1-hourly/kickstart/scripts/build_queue.py` `TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt` `TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl` `skills/1-hourly/kickstart/SKILL.md` |
+| Declared, agy_safe | `skills/1-hourly/kickstart/scripts/build_queue.py` `TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt` `TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl` |
 | Declared, orchestrator_only | none |
 | Declared, builder lane | none |
 | Added by preflight, not approved | `test/gh280-jog-marathon-adapter.sh` `test/_setup.sh` |
@@ -118,7 +116,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 ## Phase 1
 
 - [ ] In skills/1-hourly/kickstart/scripts/build_queue.py, derive the harness root from the script's own location (the _bundle idiom of pr_minder.py:27-35) and resolve `minder` from it; keep line 527 passing `--repo-root str(root)` so pr_minder still reads the target -> expect line 526 to no longer concatenate `root /` ; how the harness root is found is the builder's choice
-- [ ] Keep the edit line-count-neutral, or update the BQ line cites that follow the edit site: SKILL.md:40 (366-371, 638-641), :636 (412-427, 433-445, 366-371, 638-641), :642 (488, 518-519, 532-541) -> expect every BQ cite to still point at the described lines
+- [ ] Keep the edit line-count-neutral. SKILL.md is not in the artifact list: if the edit cannot be line-count-neutral, the lane stops for a contract refresh rather than editing it.
 - [ ] Red control (already on record): #1750's Day 7 pre-flight exit 1 in a vendored target, issue body quote plus TESTS-RESULTS/2026-12-02+GH-1750-run-e/ control and provenance.jsonl -> expect the manual check to be able to fail
 - [ ] Manual check, vendored layout: in a target with the harness at .xyz/, run the section 6 documented form `python3 .xyz/skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --repo-slug <owner>/<repo> --daily-goals <N> --out <queue file> --save-inputs <capture folder>` -> expect exit 0 and no `can't open file` (not just the --repo-root .xyz workaround)
 - [ ] Manual check, plain Forge layout: the same command with the unprefixed script path -> expect exit 0 and unchanged behavior

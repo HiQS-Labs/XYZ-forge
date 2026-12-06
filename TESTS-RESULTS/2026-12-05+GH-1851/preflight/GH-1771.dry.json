@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T03:04:10Z",
+  "generated_at": "2026-12-06T03:37:00Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1771-changelog-union-merge-test"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
+    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
     "suggested_branch": "marathon/gh-1771-changelog-union-merge-test-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -50,7 +50,7 @@
     ],
     "remediation": {
       "source": "issue#1771",
-      "criteria": "A recorded disposable-repo test result (works / does not work / partially) for CHANGELOG.md merge=union with two PRs appending different entries; the .gitattributes rule change itself stays decision-gated on the LTVera maintainers."
+      "criteria": "A recorded disposable-repo test result (works / does not work / partially) for CHANGELOG.md merge=union: the red control, the local merge and B1's interaction are run offline. The hosted GitHub leg is NOT authorized: a lane does not push, open PRs or merge on any remote without the operator's explicit per-run authorization naming that remote. The lane records the hosted leg as pending. The item is done only with a witnessed hosted result or the operator's recorded acceptance of the local-only result. The .gitattributes rule change stays decision-gated on the LTVera maintainers."
     },
     "lanes": {
       "agy_safe": [
@@ -106,11 +106,11 @@
     "acceptance_fidelity": {
       "status": "match",
       "cause": null,
-      "detail": "2 issue criteria reconciled: 1 deviation(s) declared and accounted for",
+      "detail": "2 issue criteria reconciled: 2 deviation(s) declared and accounted for",
       "issue": "1771",
       "dropped": [],
       "added": [],
-      "declared": 1
+      "declared": 2
     },
     "gaps": [],
     "source_url": {
@@ -121,7 +121,7 @@
       "slug": "HiQS-Labs/XYZ-forge"
     },
     "acceptance_inline": {
-      "criteria": 1,
+      "criteria": 2,
       "scope": "acceptance-section",
       "over_cap": 0,
       "lossless": true
