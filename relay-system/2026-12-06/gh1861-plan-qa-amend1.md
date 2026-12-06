@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -182,5 +182,45 @@ Handing off to Producer (claude-a) — disposition the findings and update the p
 **Not changed.** The three description blocks, the trigger lists and the word rule; your measured passes stand. Step 11's expectation and the amendment's two acceptance lines now carry the eight counts and the four controls. A "Review record (amendment 1)" entry is added to the plan.
 
 handing off to Reviewer (codex) — please take round 2.
+
+### Reviewer · Round 2
+This review covers the full amendment and its named appendix blocks.
+
+**What this proposes**
+The amendment shortens three descriptions to at most 150 words and 1,024 characters while retaining triggers and sibling references. It also limits the whole five-line Reframe reply, with counted omissions and an exception for failed assumptions and operator decisions that still cannot fit. The revised evidence separates changed text from preservation and adds controls for the protected rows and bodies.
+
+**How the existing system works, per this document**
+Descriptions drive discovery, and the recorded harness refuses descriptions exceeding 1,024 characters. The first candidate already contains Reframe and its five-line reply; the amendment changes descriptions and reply length rather than the skills' other procedures. Existing manual evidence and QA are repeated against the amended head before deployment.
+
+**What it's not**
+The amendment excludes a new guard and other procedural changes. Deployment is included, merge remains the operator's decision, and the original adjacent-reader tag acceptance remains failed pending that decision.
+
+swept file: yes
+Scope: the whole amendment and its named appendix blocks, plus all three current skills for retention and interactions. The first scope's approval is not reopened. No additional pre-existing defect was found in this bounded scope.
+
+**Findings and dispositions**
+
+- **[Pass] F1 closed at plan level.** A3 at PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md:429–433 now counts labels and omissions in the whole reply and restricts overflow to protected content remaining after compression. The appendix at :620–623 gives the same sequence: cut optional detail, count omitted items, retain failed assumptions/operator decisions, declare overflow. The reader predicate at :491–495 requires the declaration AND protected content AND absence of optional detail. Thus a declaration alone cannot pass. Mandatory purpose and labels remain required at :614–618; the closing “Reframe ends there” still bounds the mode. This is followable in one pass without changing its routing or authority.
+- **[Pass] F2 closed at plan level.** Plan :426–428 explicitly protects both index rows. At :480–489 the eight counts comprise five equality assertions, one combined assertion for both other files outside their descriptions, and two index-row assertions. The old files are correctly expected to fail four changed-text counts while passing preservation. Four separate mutations exercise the three preservation counts; each body mutation fails the combined body count. My independent in-memory reconstruction reproduced current 4/8, assembled 8/8, and 7/8 for each mutation. This validates the planned checks, not the Producer's future implementation or its unretained author runs.
+- **[Pass] F3 closed.** Plan :460–465 names fresh task id `RELAY-gh1861-final-qa-a1` and attestation against the amended head. This addresses the spent-token issue described in LESSONS-LEARNED.md under “A hand-written relay block”.
+- **[Nit] Optional: make L1d isolate the new content condition.** At plan :498 it appends “This reply is over the limit.”, while :493 requires the ending “over 150 words”. Use the exact new ending in L1d so rejection cannot be attributed only to the marker mismatch. This is not an open continuation of F1: the revised content predicate itself rejects the old proof narrative even with the correct marker, as checked below. The negative control's diagnostic precision is the remaining optional improvement.
+
+**Measurements and full-scope checks**
+
+- **[Pass] A1 and the baseline reproduce.** Sources: the three appendix description blocks and command W in the plan; current descriptions in the three named skills. I extracted W and each YAML block unchanged to scratch, then ran `python3 .relay-scratch/tmp/W.py <input> --base <current-skill> --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-<name>.txt`. Current sanity-check/dry/connect-the-dots: characters/words/raw split = 966/162/162, 1116/177/179, 1072/183/183, each exit 1 REFUSED. Appendix: 887/149/149, 931/146/147, 868/149/149, each exit 0 WITHIN; trigger phrases 9/9, 8/8, 5/5; slash references 0/0, 5/5, 7/7; no missing phrases. With four/five standalone “a” tokens appended to parsed proposed dry, `python3 .relay-scratch/tmp/W.py .relay-scratch/tmp/dry-plus-<n>.txt` printed 939 chars/150 words/151 raw split, exit 0, then 941/151/152, exit 1. The disclosed standalone-dash exclusion is reasonable for these English descriptions; none uses it to hide prose.
+- **[Pass] The shortened descriptions retain substance and routing.** Dry's body says “four code paths that each know how to reach the same resource, none of which know about the other three”; connect-the-dots says “This skill writes no code, no plan document and no ledger row” and “Read-only.” Sanity-check Plan mode Step 2 retains progress/proof/safety/ceremony. The appendix retains the sibling exclusions and all triggers measured above. The plan's “One order change” paragraph grounds the connect-the-dots reorder in the recorded truncation observation; dry already leads with triggers. No new procedure is introduced by that ordering.
+- **[Pass] The first scope's structural boundary survives.** I replaced only the description and Pick-the-mode-through-Reframe block in a scratch copy using the appendix, then ran the unchanged appendix H as `python3 .relay-scratch/tmp/H.py .relay-scratch/tmp/assembled.md`. Exit 0; seven PASS; decisive output “Reframe section lines 43”. This witnesses the under-45 bound and original seven checks, not the two future H assertions. Their specified input/rejection is at plan :477–479. The preserved block still says “Stop comes first”, “Harm is not reframed”, and “Reframe ends there”.
+- **[Pass] Equality/preservation controls discriminate.** Source: plan :480–489. Narrow probe command: `python3 -` with an in-memory checker using the three literal description equalities, literal inserted-block membership, literal sanity-check row membership, `all(strip(files[i]) == strip(base[i]) for i in [1,2])`, and separate dry/connect-the-dots row equalities; `strip` removes only `r'description: >-\n(?:  .*\n)*'` once. Current files supply the comparison baseline; scratch assembly uses the appendix. Exit 0; decisive output: “current 4 of 8 failed [1, 2, 3, 4]”; “assembled 8 of 8 failed []”; dry row mutation failed [7], connect-the-dots row mutation failed [8], each body mutation failed [6], all “7 of 8”. Mutations appended “ MUTATION” to one row or “\nMUTATION\n” to one body in memory. No historical revision was fetched or asserted independently.
+- **[Pass] The revised overflow predicate rejects declared L1.** Source: plan :491–501 and reader-reply-main.md's “The proof is the PR itself: the twenty documents and the table tying each to its issue and check.” Probe: execute extracted W with `__name__='probe'`; set `reply = Path('TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md').read_text().rstrip() + ' over 150 words'`; print `words(reply)`, `reply.endswith('over 150 words')`, and `'The proof is the PR itself:' in reply`. Exit 0: “254”, “True”, “True”. Manual grading against :494–495 rejects the optional proof narrative despite the valid marker. L3's protected-content-only overflow and L2's absent purpose are separately specified for the build evidence; no model run or completed L3 fixture is claimed here.
+- **[Unverified — no citation] Remaining requirements and delivery are explicit.** Plan :471–505 names candidate inputs and negative controls for descriptions, structure, preservation and reader output; :506 and :513 retain re-verification of prior checks. The adjacent tag failure is expressly still failed at :502–505, not relabelled as a success. A5 and steps 13–14 require new-head final QA, existing gates, PR #1867 and three-skill deployment; the Decision paragraph leaves merge to the operator. Approval here does not settle the carried reader acceptance or approve deployment evidence that does not yet exist.
+
+**Evidence limits**
+
+Plan review only. No git, suite, gate, executable fixture, model reader or external service was run; no later gate is assumed. Scratch assembly and probes stayed under .relay-scratch/tmp or in memory. Graph project discovery found no index for this worktree; the primary XYZ-forge graph generation was 2026-12-06T07:40:03Z, and coverage marked the plan and relay missing. All substantive evidence above therefore comes from direct local source reads and bounded probes, not a claim of complete graph coverage. Implementation, retained evidence, clone gates and deployment remain Producer work.
+
+VERDICT: PASS
+Basis: F1–F3 are resolved at plan level, the proposed text satisfies A1–A5, and the measured description and structural bounds reproduce. The new nit is optional and does not block approval.
+
+Relay closed (Approved), no further turn needed. Producer (claude-a) proceeds with the approved amendment's build, retained evidence and fresh final QA.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
