@@ -20,7 +20,7 @@ goal: "At Step 9, every smoke cell clone the cleanup driver keeps for dirty or u
 
 | What was just completed | What's next |
 |---|---|
-| Two automatic designs failed review: v1 (skill-prose proof, 3 FAIL rounds, `relay-system/2026-12-05/gh1840-plan-qa.md`) and v2 (driver evidence mode, 3 FAIL rounds plus a failed restricted fourth review, `gh1840-plan-qa-v2.md`). Each round found new Git states a machine proof of "nothing unique remains" could miss. A sanity check (2026-12-05) found the bare "name the kept cell with its receipt path" rule adds almost nothing over today's `PRESERVE_DIRTY` report. The operator chose this v3: the agent prepares the comparison, the operator decides. | Codex plan QA v3 (fresh thread, round 1/3). |
+| Two automatic designs failed review: v1 (skill-prose proof, 3 FAIL rounds, `relay-system/2026-12-05/gh1840-plan-qa.md`) and v2 (driver evidence mode, 3 FAIL rounds plus a failed restricted fourth review, `gh1840-plan-qa-v2.md`). Each round found new Git states a machine proof of "nothing unique remains" could miss. A sanity check (2026-12-05) found the bare "name the kept cell with its receipt path" rule adds almost nothing over today's `PRESERVE_DIRTY` report. The operator chose this v3: the agent prepares the comparison, the operator decides. | v3 round 1 FAIL (Codex): first-match verdicts hide binding reasons, clean smoke cells could go through the ordinary execute batch, the yes was not bound to what was shown, and the receipt mapping was implicit. Revised: smoke cells leave the ordinary batch, hidden-state checks, exact re-check before the move, explicit receipt map, all local branches compared. Next: Codex round 2. |
 
 ## Rating (2026-12-05, existing `rated` vocabulary)
 
@@ -49,35 +49,38 @@ goal: "At Step 9, every smoke cell clone the cleanup driver keeps for dirty or u
 All edits in `skills/1-hourly/start-task/SKILL.md`.
 
 1. **Naming (`:145-152`).** Add: a smoke cell clone is `<folder>-smoke-<cell>`, in the same location as `-gate`/`-verify`, with the canonical origin. The resume scan ignores it like the other helpers.
-2. **Step 7 (`:336`).** Replace "Record gate, verify and smoke clones in the Checkout Manifest" with: record gate, verify and smoke clones in the Checkout Manifest; for each smoke cell also record its base commit and the `TESTS-RESULTS/` receipt directory holding that cell's output in the PR.
-3. **Step 9, new bullet after the driver bullet (`:477-492`).** For a manifest smoke cell that the driver preview keeps **only** as `PRESERVE_DIRTY` or `PRESERVE_UNPUSHED`:
-   - Every other verdict (active lock, claim or process, unverified session or query, stash, ignored files, dependent worktree, unsafe root, admission refusal) stays binding: report it and do not offer retirement.
-   - Prepare a comparison from outside the cell, read-only: the PR head (the live head already verified for the task's other checkouts); `git -C <cell> status --porcelain=v1 --untracked-files=all --ignored`; `git -C <cell> stash list`; `git -C <cell> for-each-ref`; `git -C <cell> log --oneline <base>..HEAD`; and, for each dirty file and each local-only commit, `diff` against the matching file in the receipt at the PR head (`git show <PR head>:<receipt path>`), labelled `identical`, `differs only in <placeholder> paths`, `differs` or `not in receipt`. Anything the receipt does not hold is listed, never summarised away.
-   - Show the operator the comparison and the exact path, and ask a yes or no for that cell. Silence, a general approval or an earlier approval is a no.
-   - On yes: re-run the driver preview for that cell; if the verdict is still only `PRESERVE_DIRTY`/`PRESERVE_UNPUSHED`, the CWD is outside the cell and the exact path still matches the manifest, move the cell to recoverable Trash. Record the comparison, the approval and the Trash path in the closeout.
-   - On no or no answer: keep the cell and list it in the closeout with its path, receipt path and the reason "kept: awaiting operator review".
-   This is an operator decision on a valued clone (`WORKTREE-SAFETY.md:53-55`), not an exception to "a driver safety refusal is binding" (`SKILL.md:503`): that sentence gains "except a manifest smoke cell the operator approves under the smoke-cell bullet".
+2. **Step 7 (`:336`).** Replace "Record gate, verify and smoke clones in the Checkout Manifest" with: record gate, verify and smoke clones in the Checkout Manifest; for each smoke cell also record its base commit, its `TESTS-RESULTS/` receipt directory, and an explicit **receipt map**: each output the run leaves in the cell (a dirty path, a local commit by subject) paired with the receipt file that holds it (for #1790: relay file → `relay-after.md`, turn commit → `turn.diff`, setup commit → `setup-delta.diff`).
+3. **Step 9: manifest smoke cells leave the ordinary batch.** Manifest smoke cells are never passed to the driver's `--execute` batch, to the early helper retirement at `:445-448`, or to the out-of-scope fallback at `:495-503`. They get a driver **preview only**, then this rule:
+   - **Eligible verdicts:** `SAFE_REMOVE_CLONE`, `PRESERVE_DIRTY` or `PRESERVE_UNPUSHED`. Any other verdict (lock, claim, process, unverified session or query, stash, ignored worktree files, dependent worktree, unsafe root, admission refusal) is binding: report it and offer nothing.
+   - **Checks the first-match verdict can hide** (the scanner returns `PRESERVE_DIRTY` before query, stash, unpushed and dependent-worktree reasons, `scan_clones.py:1262-1294`), run read-only from outside the cell; any failure is binding and offers nothing: `.git` is a directory; `git -C <cell> worktree list --porcelain` lists only the cell; `git -C <cell> stash list` is empty; every command below exits 0. The PR head used is the live head the driver verified for the task's own checkout in this same Step 9 pass (a failed verification there stops all retirement, as today).
+   - **Comparison** (decision support, not proof), from outside the cell: the PR head SHA; `git -C <cell> status --porcelain=v1 --untracked-files=all --ignored`, every entry listed; every local-only commit, `git -C <cell> log --oneline --branches --tags HEAD --not <base>` (all local branches and tags, not only HEAD), with the ref names that reach it; for each staged change (`git diff --cached`), each unstaged change (`git diff`), each untracked or ignored file and each local-only commit, the receipt-map entry diffed against `git show <PR head>:<receipt path>`, labelled `identical`, `differs only in <placeholder> paths`, `differs` or `not in receipt`. An item with no receipt-map entry is `not in receipt`. Nothing is summarised away.
+   - **Per-cell yes:** show the comparison and the exact path, and ask yes or no for that cell. Silence, a general approval or an earlier approval is a no.
+   - **Bound to what was shown:** on yes, immediately re-run the preview, the hidden-state checks and the comparison. Move the cell to recoverable Trash only when the verdict is exactly the one shown, the PR head SHA is unchanged and the comparison output is byte-identical to the one approved, the CWD is outside the cell and the path matches the manifest. Any change keeps the cell and re-presents the refreshed comparison for a new answer. Record the comparison, the approval and the Trash path in the closeout.
+   - **No yes:** keep the cell and list it in the closeout with its path, receipt path and "kept: awaiting operator review".
+   This is an operator decision on a valued clone (`WORKTREE-SAFETY.md:53-55`). The sentence "a driver safety refusal is binding" (`SKILL.md:503`) gains "except `PRESERVE_DIRTY`/`PRESERVE_UNPUSHED` on a manifest smoke cell the operator approves under the smoke-cell rule".
 
 ## Acceptance checks
 
-A walk of the edited Step 9 text against concrete cells, recorded under `TESTS-RESULTS/2026-12-05+GH-1840/` with `provenance.jsonl`. Fixture: a sibling `<this task folder>-smoke-fixture` cloned from this task clone with canonical origin, given one local-only commit and one dirty tracked file, whose receipt is committed to this task's branch; checks run against this task's open, non-draft PR.
+A walk of the edited Step 9 text against concrete cells, recorded under `TESTS-RESULTS/2026-12-05+GH-1840/` with `provenance.jsonl`. Fixture: a sibling `<this task folder>-smoke-fixture` cloned from this task clone with canonical origin, given one local-only commit and one dirty tracked file, whose receipt (with a receipt map) is committed to this task's branch; checks run against this task's open, non-draft PR, with the PR head pinned across A1 and A2 and A1 recorded before any move.
 
-- **A1 (red control, same input):** the unedited Step 9 text on the fixture: the driver preview prints `PRESERVE_DIRTY`, the text offers no path, the cell is kept with no receipt pointer.
-- **A2 (comparison and approval):** the edited text on the same fixture: the comparison shows both items `identical` against the receipt at the PR head; with the operator's explicit yes, the re-run preview is still `PRESERVE_DIRTY` and the cell moves to `~/.Trash`.
-- **A3 (missing evidence is shown):** a second fixture with an extra untracked file not in the receipt: the comparison lists it as `not in receipt`.
-- **A4 (no answer keeps):** without a yes, the cell is kept and named with its receipt path and reason.
-- **A5 (binding verdict):** a fixture with a `sleep` holding its CWD: the preview prints `ACTIVE_PROCESS`; no comparison or approval is offered.
-- **A6 (no regressions):** in a disposable full clone, baseline then candidate for `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh` (known pre-existing failure at `:33,41` vs `SKILL.md:328`), `test/gh616-start-task-commensurate-envelope.sh`; then PDDA (`utils/pdda/pdda.sh run`) and the classified final gate.
+- **A1 (red control, same input):** the unedited Step 9 text on the fixture: preview `PRESERVE_DIRTY`; the text offers no path; kept with no receipt pointer.
+- **A2 (comparison and approval):** the edited text on the same fixture: both items `identical`; with the operator's explicit yes, the re-run matches and the cell moves to `~/.Trash`.
+- **A3 (missing evidence shown):** an extra untracked file and an extra commit on a second local branch, neither in the receipt map: both listed `not in receipt`.
+- **A4 (no answer keeps):** kept and named with receipt path and reason.
+- **A5 (binding verdicts):** a `sleep` holding the CWD: `ACTIVE_PROCESS`, nothing offered. A dirty cell with a registered linked worktree (preview still `PRESERVE_DIRTY`): the hidden-state check refuses, nothing offered.
+- **A6 (clean smoke cell):** a clean cell with no local state, preview `SAFE_REMOVE_CLONE`: not in the execute batch; kept until a yes.
+- **A7 (changed after yes):** after the comparison is shown, remove the dirty file (verdict becomes `PRESERVE_UNPUSHED`): the yes expires, the cell is kept and re-presented.
+- **A8 (no regressions):** in a disposable full clone, baseline then candidate for `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh` (known pre-existing failure at `:33,41` vs `SKILL.md:328`), `test/gh616-start-task-commensurate-envelope.sh`; then PDDA (`utils/pdda/pdda.sh run`) and the classified final gate.
 
 ## Test scope
 
-No new suites or registry entries (GH-831). A1-A5 are a manual walk with real driver previews; A2 needs the operator's actual yes for the fixture cell, requested at that point. Fixtures left afterwards are removed and recorded as fixture teardown.
+No new suites or registry entries (GH-831). A1-A7 are a manual walk with real driver previews; A2 needs the operator's actual yes for the fixture cell, requested at that point. Fixtures left afterwards are removed and recorded as fixture teardown.
 
 ## Issue mapping
 
-- "Leaves no cell clones after its PR is ready, or names each one it kept with a reason that is not 'dirty by design'" → A2 (retired on approval), A4 (kept: awaiting operator review, with receipt path), A5 (binding verdict named).
-- "A cell clone with a change not present in the PR's evidence is still preserved" → A3 (shown as `not in receipt` before any decision) and A4. Preservation is the default; deletion needs an informed yes.
-- The Ask's automatic evidence-matching retirement is not built (two failed designs, linked above). Expected link: `Refs #1840`, recording that automatic retirement stays open.
+- "Leaves no cell clones after its PR is ready, or names each one it kept with a reason that is not 'dirty by design'" → A2 (retired on approval), A4 (kept: awaiting operator review, with receipt path), A5 (binding verdict named), A6 (clean cell kept until a yes).
+- "A cell clone with a change not present in the PR's evidence is still preserved" → A4 (preserved by default) and A7 (a change after approval keeps the cell); A3 shows unmatched evidence is disclosed before any decision. Deletion needs an informed yes bound to the comparison shown.
+- The Ask's automatic evidence-matching retirement is not built (two failed designs, linked above). Expected link: `Refs #1840`; the closeout records that automatic evidence-matching retirement and other helper suffixes remain open.
 
 ## Non-goals
 
