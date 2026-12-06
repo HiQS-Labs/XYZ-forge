@@ -66,14 +66,9 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "bash test/gh280-jog-marathon-adapter.sh",
   "fix_probes": [
     {
-      "type": "grep_present",
-      "path": "utils/py/jog_run.py",
-      "pattern": "monotonic\\(\\)\\s*>=\\s*deadline"
-    },
-    {
       "type": "command",
-      "expect_nonzero": false,
-      "cmd": "python3 -I -c 'import sys\nlines = open(\"PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md\").read().splitlines()\ni = [k for k, l in enumerate(lines) if l.strip() == \"## Status\"]\nb = [l for l in lines[i[0] + 1:] if l.strip()][:3] if len(i) == 1 else []\ncells = lambda s: len(s.split(\"|\")) - 2\n# read fixed only when the table is found and its header and first row have the same cell count\nsys.exit(1 if len(b) == 3 and cells(b[0]) == cells(b[2]) else 0)'"
+      "cmd": "python3 -I -B -c 'import sys\ntry:\n    lines = open(\"PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md\").read().splitlines()\nexcept OSError:\n    print(\"the GH-1476 doc cannot be read\")\n    sys.exit(1)\ni = [k for k, l in enumerate(lines) if l.strip() == \"## Status\"]\nb = [l for l in lines[i[0] + 1:] if l.strip()][:3] if len(i) == 1 else []\ncells = lambda s: len(s.split(\"|\")) - 2\n# landed only after positively verifying a two-row table with equal cell counts; anything else is not fixed\nverified = len(b) == 3 and all(l.strip().startswith(\"|\") for l in b) and cells(b[0]) == cells(b[2]) > 0\nprint(\"status table verified:\", verified)\nsys.exit(0 if verified else 1)'",
+      "expect_nonzero": true
     },
     {
       "type": "path_absent",
@@ -137,7 +132,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 
 - [ ] Cut a disposable full clone of development at the prepared commit (GH-564); compare pre/post HEAD, core.bare, remotes and user.email before trusting any run.
 - [ ] Red control (acceptance 1): drive the real `jog run --supervise-until` path with a stubbed `gh` on PATH that sleeps past the deadline inside the hold lookup and stubbed codex/agy worker bins (gh280 fixture pattern), one pending row with no contract capture. -> expect on prepared_commit the row is leased past the deadline (jog_queue.status = running): bug witnessed on the real path.
-- [ ] Insert the deadline recheck in utils/py/jog_run.py between the hold check (3578-3579) and jog_acquire_lease (3594), stopping the wake before the lease. -> expect the deadline bug marker to read fixed and the same control shows the row still pending with no execution record (green).
+- [ ] Insert the deadline recheck in utils/py/jog_run.py between the hold check (3578-3579) and jog_acquire_lease (3594), stopping the wake before the lease. -> expect the same control to show the row still pending with no execution record (green). The contract has no probe for this item: the defect is an omission, and the same comparison legitimately exists at the loop top. The red-then-green control in the receipts is its proof.
 - [ ] Add the dirty-clone refusal at the top of TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh before any suite runs or results are attributed. -> expect the script to exit nonzero on a dirty clone and zero on a clean one, recorded in tree-check.txt.
 - [ ] Reflow the ## Status row at PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md:26 to 2 cells. -> expect the status-table probe to read fixed and the 3-column tables at 56-73 and 451-458 are unchanged.
 - [ ] Record the red-then-green control and receipts under TESTS-RESULTS/2026-12-05+GH-1630/ with provenance.jsonl (GH-430/GH-831; no new test/ suite), and run `bash test/gh280-jog-marathon-adapter.sh` in the disposable clone as the regression gate for the supervised path.

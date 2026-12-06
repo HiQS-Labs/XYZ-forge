@@ -29,7 +29,7 @@ is_manual_override: false
 ## Recon Map
 
 Prepared against `origin/development` at `85b517e965002bab422dd7e95579fedb06564024` by a `/10days` prepare-only
-sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1732/research/GH-1732.md`.
+sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1732.md`.
 
 ### Current behavior and boundaries
 

@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T03:38:21Z",
+  "generated_at": "2026-12-06T04:09:31Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1763-one-pre-launch-ask"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
+    "commit": "0b3b0c62ba7a952ff98fcddd2f7fa2244797759c",
     "suggested_branch": "marathon/gh-1763-one-pre-launch-ask-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false

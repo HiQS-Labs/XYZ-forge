@@ -100,3 +100,42 @@ no Status heading: exit 0 (zero expected: cannot verify, so not fixed)
 ## RC13. The spec audit refuses the wording probe GH-1818 carried before this round
 PROBLEM: fix-shape probe pins the fix's wording (grep_absent): shlex\.quote\([^)]*integration
 exit code: 1 (non-zero expected); no final spec written
+
+# After the round-3 review (2026-12-05 PST). Each control was executed by evidence_r3.py; output as produced.
+
+## RC14. The round-4 probes and gate, each both ways
+Control: record/tooling/test_r4_probes.py runs every probe and the gate on the base and against patched
+throwaway copies of its target, including the counterexamples the round-3 review described. The clone is
+not modified.
+ok  want=1                          got=1  1834 base README  | named skills not linked from the Flywheel section by a resolving link: 8
+ok  want=0                          got=0  1834 fixture: ./ links, and references defined at the bottom of the document  | named skills not linked from the Flywheel section by a resolving link: 0
+ok  want=1                          got=1  1834 fixture: reference definitions that point outside the repository  | named skills not linked from the Flywheel section by a resolving link: 5
+ok  want=1                          got=1  1834 fixture: valid links outside the section, unused definitions inside  | named skills not linked from the Flywheel section by a resolving link: 11
+ok  want=1                          got=1  1834 fixture: no Flywheel heading  | no Flywheel heading in README.md
+ok  want=1                          got=1  1806 base README (2 missing destinations)  | links the issue names whose destination is missing: 2
+ok  want=0                          got=0  1806 fixture: both repointed  | links the issue names whose destination is missing: 0
+ok  want=1                          got=1  1806 fixture: one still missing  | links the issue names whose destination is missing: 1
+ok  want=0                          got=0  1806 fixture: repointed, with an unrelated broken link added  | links the issue names whose destination is missing: 0
+ok  want=1                          got=1  1806 fixture: destination written on the next line, still missing  | links the issue names whose destination is missing: 2
+ok  want=0                          got=0  1806 fixture: both links removed  | links the issue names whose destination is missing: 0
+ok  want=1                          got=1  1794 gate on base  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [False, False, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched, double-quoted, one line  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched, single-quoted and wrapped  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched with the equivalent tick class [Xx]  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=1                          got=1  1794 gate on a copy: corrected literals added but unused, the live regexes unchanged  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [False, False, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched with the pattern split into summed literals  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=1                          got=1  1846 base (limit 10)  | same fixture without its sixteenth target accepted: False | with the sixteenth target rejected: False
+ok  want=0                          got=0  1846 patched copy (limit 15)  | same fixture without its sixteenth target accepted: True | with the sixteenth target rejected: False
+ok  want=1                          got=1  1846 patched copy, the smaller snapshot missing a field (refused: red, not fixed)  | same fixture without its sixteenth target accepted: False | with the sixteenth target rejected: False
+ok  want=nonzero-with-traceback     got=1  1846 patched copy, an unrelated exception (must surface)  | RuntimeError: unrelated
+ok  want=1                          got=1  1630 status table on the base doc  | status table verified: False
+ok  want=0                          got=0  1630 status table: reflowed to two cells  | status table verified: True
+ok  want=1                          got=1  1630 status table: no Status heading  | status table verified: False
+ok  want=1                          got=1  1630 status table: three prose lines under the heading  | status table verified: False
+ok  want=0                          got=0  1630 status table: a three-column table  | status table verified: True
+ok  want=1                          got=1  1630 status table: doc missing  | the GH-1476 doc cannot be read
+cases: 27 unexpected: 0
+
+## RC15. The spec audit refuses the wording probe GH-1818 carried before round 2
+PROBLEM: fix-shape probe pins the fix's wording (grep_absent): shlex\.quote\([^)]*integration
+exit code: 1 (non-zero expected); no final spec written

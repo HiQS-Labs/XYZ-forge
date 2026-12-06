@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T03:37:21Z",
+  "generated_at": "2026-12-06T04:08:39Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1623-skills-army-hq-wrapper"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
+    "commit": "0b3b0c62ba7a952ff98fcddd2f7fa2244797759c",
     "suggested_branch": "marathon/gh-1623-skills-army-hq-wrapper-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -25,11 +25,6 @@
     "gate": "bash test/skills-army-hq.sh",
     "round_cap": null,
     "fix_probes": [
-      {
-        "type": "command",
-        "cmd": "python3 -I -B -c 'import os, subprocess, sys, tempfile\n# pytest is made unavailable: every python3 on PATH exits 1, and HOME has no gate venv.\nwith tempfile.TemporaryDirectory() as d:\n    shim = os.path.join(d, \"python3\")\n    with open(shim, \"w\") as f:\n        f.write(\"#!/bin/sh\\nexit 1\\n\")\n    os.chmod(shim, 0o755)\n    env = dict(os.environ, PATH=d + os.pathsep + os.environ.get(\"PATH\", \"\"), HOME=d)\n    r = subprocess.run([\"bash\", \"test/skills-army-hq.sh\"], env=env, capture_output=True, text=True)\nout = r.stdout + r.stderr\nran = \" passed\" in out and \"SKIPPED\" not in out\n# The defect is success without pytest having run. A nonzero exit is fail-closed. A run that\n# found another healthy interpreter and passed is also acceptable.\nsys.exit(1 if (r.returncode == 0 and not ran) else 0)'",
-        "expect_nonzero": true
-      },
       {
         "type": "path_absent",
         "path": "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
@@ -69,11 +64,6 @@
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
-      {
-        "type": "command",
-        "path": null,
-        "verdict": "unfixed"
-      },
       {
         "type": "path_absent",
         "path": "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl",

@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T03:37:33Z",
+  "generated_at": "2026-12-06T04:08:51Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1630-supervised-deadline-follow-ups"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
+    "commit": "0b3b0c62ba7a952ff98fcddd2f7fa2244797759c",
     "suggested_branch": "marathon/gh-1630-supervised-deadline-follow-ups-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -26,14 +26,9 @@
     "round_cap": null,
     "fix_probes": [
       {
-        "type": "grep_present",
-        "path": "utils/py/jog_run.py",
-        "pattern": "monotonic\\(\\)\\s*>=\\s*deadline"
-      },
-      {
         "type": "command",
-        "expect_nonzero": false,
-        "cmd": "python3 -I -c 'import sys\nlines = open(\"PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md\").read().splitlines()\ni = [k for k, l in enumerate(lines) if l.strip() == \"## Status\"]\nb = [l for l in lines[i[0] + 1:] if l.strip()][:3] if len(i) == 1 else []\ncells = lambda s: len(s.split(\"|\")) - 2\n# read fixed only when the table is found and its header and first row have the same cell count\nsys.exit(1 if len(b) == 3 and cells(b[0]) == cells(b[2]) else 0)'"
+        "cmd": "python3 -I -B -c 'import sys\ntry:\n    lines = open(\"PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md\").read().splitlines()\nexcept OSError:\n    print(\"the GH-1476 doc cannot be read\")\n    sys.exit(1)\ni = [k for k, l in enumerate(lines) if l.strip() == \"## Status\"]\nb = [l for l in lines[i[0] + 1:] if l.strip()][:3] if len(i) == 1 else []\ncells = lambda s: len(s.split(\"|\")) - 2\n# landed only after positively verifying a two-row table with equal cell counts; anything else is not fixed\nverified = len(b) == 3 and all(l.strip().startswith(\"|\") for l in b) and cells(b[0]) == cells(b[2]) > 0\nprint(\"status table verified:\", verified)\nsys.exit(0 if verified else 1)'",
+        "expect_nonzero": true
       },
       {
         "type": "path_absent",
@@ -92,11 +87,6 @@
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
-      {
-        "type": "grep_present",
-        "path": "utils/py/jog_run.py",
-        "verdict": "unfixed"
-      },
       {
         "type": "command",
         "path": null,

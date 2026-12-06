@@ -56,6 +56,36 @@ Two attempts on `39cb64383`, both without a verdict (`gh1851-prepare-review.clau
 1. **The builder's writable scope.** Not fixed. Needs an operator decision before any lane fires.
 2. **GH-1665 and GH-1803** are not shielded from automatic pickup.
 
-## Round 3
+## Round 3: Codex and Agy on `0b3b0c62b`
 
-To be written after the review returns.
+- Reviewers: Codex (OpenAI family) and Agy (Google family), both through `consult.sh`, 03:55:39Z to
+  04:02:25Z. Receipts:
+  `gh1851-prepare-review-r3.codex.md`, `gh1851-prepare-review-r3.agy.md`.
+- Verdicts: request changes, both.
+- Both confirmed: every round-2 blocker is resolved; all 34 declared receipts are in `artifacts`,
+  `artifacts_new` and a `path_absent` probe, with one owner; no capture asks for a plain-text line
+  inside a JSONL file; no kernel or shared-ledger path is in an `agy_safe` list; the three open items
+  in `SUMMARY.md` are stated accurately.
+- Three review rounds is the cap. The findings below are applied in the fourth commit and verified by
+  preflight and by RC14. **That commit was not re-reviewed.**
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| GH-1630: the deadline marker added in round 3 matches a loop-top check that any correct fix keeps | blocker, both | Addressed. The marker is removed. The defect is an omission; the red-then-green control in the receipts is its proof. |
+| GH-1630: the status-table probe read any failure as fixed | should fix, both | Addressed. It reads fixed only after verifying the table (RC14). |
+| GH-1771: the status row and two plan lines still pointed at a PR and let authorization alone count as done | blocker (Codex), note (Agy) | Addressed. The lane commits on its own branch and stops. The plan repeats the completion rule. |
+| GH-1794: the gate could pass on an unused literal and reject a fix written `[Xx]` | blocker (Codex), acceptable as-is (Agy) | Addressed. Only regexes handed to `re.findall`, selected by behaviour, four samples and a negative (RC14). |
+| GH-1623: the probe inferred a pytest run from loose output | should fix (Codex), sound (Agy) | Addressed by removal. The receipt and the gate carry the proof. |
+| GH-1806, GH-1834: the link probes could answer wrongly | should fix | Addressed (RC14). |
+| GH-1846: an unrelated refusal could read as the limit | should fix (Codex), sound (Agy) | Addressed. One sixteen-target snapshot and the same snapshot without its sixteenth target (RC14). |
+| GH-1754: the acceptance promised the literal documented command | should fix | Addressed. The invocation is stated consistently. |
+| GH-1776: a marker on the timeout constant would reject one route the issue allows | note | Addressed. The marker is removed; the witness covers it. |
+| Stale plan lines in GH-1763 and GH-1820 | should fix, both | Addressed. |
+| GH-1732: research pointer still wrong; round 2's disposition said four were fixed and three were | should fix | Addressed. No capture cites a receipt under the wrong folder. |
+| A parked note said 71 declared paths; the count is 81 | note | Addressed. |
+
+## Still open after round 3
+
+1. **The builder's writable scope.** Not fixed. Needs an operator decision before any lane fires.
+2. **GH-1665 and GH-1803** are not shielded from automatic pickup.
+3. **The fourth commit has no independent review.** Preflight and RC14 verify it; a reviewer has not read it.

@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T03:38:35Z",
+  "generated_at": "2026-12-06T04:10:06Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1776-sweep-timeout-supersede"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
+    "commit": "0b3b0c62ba7a952ff98fcddd2f7fa2244797759c",
     "suggested_branch": "marathon/gh-1776-sweep-timeout-supersede-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -25,11 +25,6 @@
     "gate": "bash test/gh436-merge-cleanup.sh",
     "round_cap": null,
     "fix_probes": [
-      {
-        "type": "grep_present",
-        "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
-        "pattern": "DEFAULT_SWEEP_TIMEOUT_S = 900"
-      },
       {
         "type": "grep_present",
         "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
@@ -94,11 +89,6 @@
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
-      {
-        "type": "grep_present",
-        "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
-        "verdict": "unfixed"
-      },
       {
         "type": "grep_present",
         "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",

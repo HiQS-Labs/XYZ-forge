@@ -14,7 +14,7 @@ preparation, then stop before execution. The run's own log is the comment thread
 | Prepared and passing a preflight dry-run | 20: 18 new captures in `PROJECT/1-INBOX`, one contract refreshed in the existing GH-1803 doc, one existing capture (GH-1665) rechecked and reused |
 | Held for an operator decision | 3: #1697, #1687, #1760 |
 | Ledger | 18 new rows in `Queue / parked intake`, every one `ratings_provisional: true`. Rows 612 to 630. No existing rating changed. |
-| Independent review | Round 1 (Codex): request changes, 8 findings. Round 2 (Codex and Agy, both a different model family from the author): request changes again. Every finding of both rounds is addressed in this change, and one is recorded open for a decision. Per-finding dispositions: `relay-system/2026-12-05/gh1851-10days-prepare/qa-dispositions.md`. |
+| Independent review | Three rounds, each request changes. Round 1: Codex. Rounds 2 and 3: Codex and Agy, both a different model family from the author. Round 3 confirmed every round-2 blocker resolved. Its further findings are applied in the fourth commit, **which was not re-reviewed**: three rounds is the cap. Per-finding dispositions: `relay-system/2026-12-05/gh1851-10days-prepare/qa-dispositions.md`. |
 | Builder lanes run | 0. No marathon fired. No issue closed. Nothing pushed to `development`. |
 
 No capture was written to `2-WORKING`. PDDA reserves that folder for work that has started, and this
@@ -24,8 +24,8 @@ run starts nothing. `/10days` Step 4 says `2-WORKING`; the run followed PDDA and
 
 | Issue | Ledger selection | Rated (pri/sev/appeal/effort) | Acceptance | Fix probes read on the base | Paths preflight adds to the builder lane | Preflight |
 |---|---|---|---|---|---|---|
-| #1623 | `rmi-01M94HG51PFJA15GMGJ8J3JAP1` | 50/55/50/85 | derived (5) | 1 behavioral probe, 1 required receipt | 2 | exit 0 |
-| #1630 | `rmi-01M94J4KZTV0AR05DKD2QXBSJE` | 45/35/50/80 | derived (3) | 1 behavioral probe, 1 bug marker, 3 required receipts | 2 | exit 0 |
+| #1623 | `rmi-01M94HG51PFJA15GMGJ8J3JAP1` | 50/55/50/85 | derived (5) | 1 required receipt | 2 | exit 0 |
+| #1630 | `rmi-01M94J4KZTV0AR05DKD2QXBSJE` | 45/35/50/80 | derived (3) | 1 behavioral probe, 3 required receipts | 2 | exit 0 |
 | #1631 | `rmi-01M94HTTEAGT95DB7HSX117GRA` | 45/50/50/75 | derived (4) | 2 required receipts | 54 | exit 0 |
 | #1665 | existing row | 68/62/50/94 | copied (3) | 1 behavioral probe | 12 | reused; one section added |
 | #1686 | `rmi-01M94J7TF6REP1H8N86J6TVYT8` | 40/45/50/70 | copied (3) | 2 required receipts | 2 | exit 0 |
@@ -34,7 +34,7 @@ run starts nothing. `/10days` Step 4 says `2-WORKING`; the run followed PDDA and
 | #1754 | `rmi-01M94HQHQA1N3ZNDWQCYGADA83` | 50/45/50/90 | derived (5) | 1 bug marker, 2 required receipts | 2 | exit 0 |
 | #1763 | `rmi-01M94HZDKQ1WQ82TGWND749SPT` | 50/40/50/90 | derived (5) | 2 required receipts | 0 | exit 0 |
 | #1771 | `rmi-01M94J6S70NX24K1X7J5JWA5NT` | 40/40/50/70 | copied (1 carried, 1 added, 1 declared dropped) | 3 required receipts | 0 | exit 0 |
-| #1776 | `rmi-01M94H0KNN2775N7DNRCY1RNR3` | 65/60/50/80 | derived (4) | 2 bug markers, 3 required receipts | 2 | exit 0 |
+| #1776 | `rmi-01M94H0KNN2775N7DNRCY1RNR3` | 65/60/50/80 | derived (4) | 1 bug marker, 3 required receipts | 2 | exit 0 |
 | #1789 | `rmi-01M94HTFGS3EG0QHZ827A520VV` | 45/40/50/75 | derived (6) | 2 wordings, 2 required receipts | 12 | exit 0 |
 | #1794 | `rmi-01M94HZJR43K4NPA83GE1A8JPM` | 30/30/50/95 | derived (5) | 2 bug markers, 2 required receipts | 0 | exit 0 |
 | #1799 | `rmi-01M94H3QEQ9E48BEWT4HQ3FB7V` | 50/55/50/90 | derived (4) | 2 required receipts | 2 | exit 0 |
@@ -106,6 +106,23 @@ live text of the issues. What each round found, and what changed:
 | The new probes had weaknesses: GH-1623 failed a fix that found another interpreter, GH-1834 accepted a broken `../` link, GH-1846 swallowed unrelated errors, GH-1806's link probes matched labels | should fix | Each rewritten. GH-1806 and GH-1630 resolve links and a status table instead of matching text. |
 | GH-1665 and GH-1803 are not marked `ratings_provisional` | note | Flagged below. Not changed. |
 
+**Round 3 (Codex and Agy), on the third commit.** Both confirmed that every round-2 blocker is
+resolved, that all 34 declared receipts have one owner, and that no capture puts a plain-text line
+inside a JSONL file. Both still asked for changes:
+
+| Finding | Severity | What changed in the fourth commit |
+|---|---|---|
+| GH-1630: a deadline marker I added matches a loop-top check that any correct fix keeps, so it could never read as done | blocker, both | Removed. The defect is an omission; the red-then-green control in the receipts is its proof. |
+| GH-1630: the status-table probe read any failure as fixed | should fix | It reads fixed only after verifying a two-row table with equal cell counts. A missing file, a moved heading or prose all read as not fixed. |
+| GH-1771: the status row and two plan lines still said "in the same PR" and let authorization alone count as done | blocker | Rewritten. The lane commits the receipts on its own branch and stops. The plan repeats the completion rule: a witnessed hosted result or your recorded acceptance of the local-only result. |
+| GH-1794: the gate could pass on an unused literal and reject a fix written `[Xx]` | blocker | It now reads only the regexes the code hands to `re.findall`, selects them by behaviour, and tries four samples plus a negative. |
+| GH-1623: the probe inferred a pytest run from loose output text | should fix | Removed. The receipt and the gate carry the proof. |
+| GH-1806, GH-1834: the link probes could answer wrongly | should fix | GH-1806 follows the two links the issue names. GH-1834 counts only links used in the Flywheel section and resolves reference definitions document-wide. |
+| GH-1846: an unrelated refusal could read as the limit | should fix | One sixteen-target snapshot, and the same snapshot without its sixteenth target. |
+| GH-1754: the acceptance promised the literal documented command | should fix | The invocation is stated consistently: run from where the harness is installed, with `--repo-root .` the behavior under test. |
+| GH-1776: a marker on the timeout constant would reject a fix that takes the timeout from policy | note | Removed. The witness covers it. |
+| Stale plan lines in GH-1763 and GH-1820; a research pointer still wrong in GH-1732 | should fix | Corrected. No capture cites a receipt under the wrong folder now. |
+
 The Claude reviewer gave no verdict in round 1, twice. The first attempt was killed at the consult's
 idle threshold. The second, with that limit off, stopped at `error_max_budget_usd`: 0.61 USD against
 the 0.50 cap the consult passes from `CLAUDE_MAX_BUDGET` (`utils/py/consult.py`). The cap is a spend
@@ -155,11 +172,10 @@ Open PR #1824 also edits the merge-cleanup `SKILL.md`, which #1776 and #1803 tou
 - Document checks: `frontmatter`, `status-table`, `hardcoded-paths` and `roadmap-coverage` each report
   `errors=0`. The full document gate, `pdda.sh run`, reports no errors.
 - Clone identity: the same before and after (`identity-before.txt`, `identity-after.txt`).
-- Red controls: thirteen, in `red-controls.txt`. RC6 to RC10 cover the first revision; RC11 to RC13 the
-  second. RC11 runs seventeen probe cases: each probe fails on the base and passes on a patched
-  throwaway copy, broken inputs stay red, and an unrelated exception surfaces instead of reading as
-  fixed. RC12 shows a probe that reads fixed only when it has verified what it checks. RC13 shows the
-  audit refusing a wording probe.
+- Red controls: fifteen, in `red-controls.txt`. RC6 to RC10 cover the first revision, RC11 to RC13 the
+  second, RC14 and RC15 the third. RC14 runs twenty-seven probe and gate cases: each fails on the base
+  and passes on a patched throwaway copy, and the counterexamples the reviewers described are each
+  answered. RC15 shows the audit refusing a wording probe.
 - Scans: no home path or account identifier in the files this change adds. The ledger SQL carries six
   old strings that predate the run. No closing-keyword phrase originates in this change: the four
   quoted in the verdict file were paraphrased, and the three in the round-1 review receipt are the
@@ -182,12 +198,15 @@ Open PR #1824 also edits the merge-cleanup `SKILL.md`, which #1776 and #1803 tou
   lane fires, and they were not changed here.
 - A required receipt shows that a file exists, not that the witness passed. Closeout has to read it.
   Each capture says what a passing receipt looks like.
-- GH-1630, GH-1631, GH-1686, GH-1723, GH-1732, GH-1754, GH-1763, GH-1776, GH-1799, GH-1818 and GH-1820
-  have no probe that runs the behavior. Their proof is the gate plus the required receipt.
+- **The fourth commit was not re-reviewed.** Round 3's findings are applied and verified by preflight
+  and by RC14, but no independent reviewer has read that commit. Three review rounds is the cap.
+- Most contracts have no probe that runs the behavior. Five carry one (GH-1630, GH-1665, GH-1806,
+  GH-1834, GH-1846) and GH-1794 has a gate that tries the regexes. For the other fourteen the proof is
+  the gate plus the required receipt.
 - One contract keeps a wording probe: #1789. Its issue defines that label and token. The probe shows
   presence only, not placement.
-- The behavioral probes and the GH-1794 gate were seen to fail on the base and pass on a patched
-  throwaway copy. They have not been seen against a real lane's fix. The GH-1794 gate does not run the
+- The behavioral probes and the GH-1794 gate were seen to fail on the base and pass on patched
+  throwaway copies. They have not been seen against a real lane's fix. The GH-1794 gate does not run the
   classifier; the replay does, and it is that item's required witness.
 - GH-1771's hosted leg is pending the operator's authorization and is not part of what a lane may do.
 - #1803's remaining scope is an audit for a backlog that had 41 entries on 2026-12-03 and none on
@@ -209,6 +228,6 @@ queue failure reasons from 2026-11-04. They were there before this run and are u
 - `effective-scope.tsv`: per capture, the declared writable paths and the ones preflight adds.
 - `overlaps.json`: pairs that share a declared artifact, and pairs that collide only through inferred paths.
 - `prepare/GH-*.pickup.txt`: the ledger pickup outputs.
-- `red-controls.txt`: the thirteen controls.
-- `relay-system/2026-12-05/gh1851-10days-prepare/`: both review rounds and their dispositions.
+- `red-controls.txt`: the fifteen controls.
+- `relay-system/2026-12-05/gh1851-10days-prepare/`: the three review rounds and their dispositions.
 - `PARKED/2026-12-05-gh1851-prepare-sweep.md`: findings outside this run, parked for triage.

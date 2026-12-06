@@ -6,7 +6,7 @@ raised by the independent review of that change.
 
 1. **Preflight hands inferred covering tests and helpers to the builder lane as writable paths.**
    - Evidence: `expand_effective_artifacts` in `utils/py/swarm_preflight.py`; 131 inferred paths
-     added to 71 declared across 20 contracts, listed per capture in
+     added to 81 declared across 20 contracts, listed per capture in
      `TESTS-RESULTS/2026-12-05+GH-1851/effective-scope.tsv` (GH-1631: 54, GH-1834: 20, GH-1723: 18).
    - Why outside scope: existing harness behavior (GH-55, GH-137), and changing it is a code change
      with its own blast radius.

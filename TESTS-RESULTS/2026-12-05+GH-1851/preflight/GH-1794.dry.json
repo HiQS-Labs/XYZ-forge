@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T03:39:13Z",
+  "generated_at": "2026-12-06T04:12:27Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1794-plus-bracket-checkbox-gap"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
+    "commit": "0b3b0c62ba7a952ff98fcddd2f7fa2244797759c",
     "suggested_branch": "marathon/gh-1794-plus-bracket-checkbox-gap-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": true
@@ -22,7 +22,7 @@
       "repo": ".",
       "ref": "development"
     },
-    "gate": "python3 -I -c 'import ast, re, sys;src = open(\"skills/3-weekly/stale-issues/scripts/stale_issues.py\").read();strs = [n.value for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Constant) and isinstance(n.value, str)];open_pats = [s for s in strs if \"\\\\[ \\\\]\" in s and \"^\" in s];tick_pats = [s for s in strs if \"[xX]\" in s and \"^\" in s];c = lambda pats, text: any(re.findall(p, text, re.M) for p in pats);plus_open = c(open_pats, \"+ [ ] Verify\");plus_tick = c(tick_pats, \"+ [x] Verify\");still_counts = all(c(open_pats, b + \" [ ] Verify\") for b in (\"-\", \"*\")) and c(tick_pats, \"- [x] Verify\");negative = c(open_pats, \"text [ ] not a task\");print(\"plus unchecked:\", plus_open, \"plus ticked:\", plus_tick, \"dash and star still counted:\", still_counts, \"non-task counted:\", negative);sys.exit(0 if (plus_open and plus_tick and still_counts and not negative) else 1)'",
+    "gate": "python3 -I -c 'import ast, re, sys\nsrc = open(\"skills/3-weekly/stale-issues/scripts/stale_issues.py\").read()\ntree = ast.parse(src)\ndef fold(n):\n    # a string literal, or a sum of string literals\n    if isinstance(n, ast.Constant) and isinstance(n.value, str):\n        return n.value\n    if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):\n        a, b = fold(n.left), fold(n.right)\n        return a + b if a is not None and b is not None else None\n    return None\n# only patterns the code actually hands to re.findall: an unused literal proves nothing\nused = [fold(n.args[0]) for n in ast.walk(tree)\n        if isinstance(n, ast.Call) and n.args and isinstance(n.func, ast.Attribute) and n.func.attr == \"findall\"\n        and isinstance(n.func.value, ast.Name) and n.func.value.id == \"re\"]\nrx = []\nfor p in used:\n    if p:\n        try:\n            rx.append(re.compile(p, re.M))\n        except re.error:\n            pass\n# selected by behaviour, not by spelling: an open-box pattern counts \"- [ ] Verify\"\nopen_pats = [q for q in rx if q.search(\"- [ ] Verify\")]\ntick_pats = [q for q in rx if q.search(\"- [x] Verify\")]\nchecks = [any(q.search(\"+ [ ] Verify\") for q in open_pats), any(q.search(\"+ [x] Verify\") for q in tick_pats),\n          any(q.search(\"* [ ] Verify\") for q in open_pats), any(q.search(\"* [x] Verify\") for q in tick_pats),\n          not any(q.search(\"text [ ] not a task\") for q in open_pats)]\nprint(\"plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded:\", checks)\nsys.exit(0 if all(checks) else 1)'",
     "round_cap": null,
     "fix_probes": [
       {

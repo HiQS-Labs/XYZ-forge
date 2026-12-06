@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T03:39:37Z",
+  "generated_at": "2026-12-06T04:10:41Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1806-wave-1-docs-sweep"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "073355235b030674f70975ff59855c6dc58f3f14",
+    "commit": "0b3b0c62ba7a952ff98fcddd2f7fa2244797759c",
     "suggested_branch": "marathon/gh-1806-wave-1-docs-sweep-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": true
@@ -27,7 +27,7 @@
     "fix_probes": [
       {
         "type": "command",
-        "cmd": "python3 -I -B -c 'import os, re, sys\nt = open(\"relay-automation/README.md\").read()\nbad = []\nfor x in re.findall(r\"\\]\\(([^)\\s]+)\", t) + re.findall(r\"^\\s*\\[[^\\]]+\\]:\\s*(\\S+)\", t, re.M):\n    x = re.sub(r\"#.*$\", \"\", x).strip(\"<>\")\n    if not x or re.match(r\"[a-z]+://|^mailto:\", x):\n        continue\n    if not os.path.exists(os.path.normpath(os.path.join(\"relay-automation\", x))):\n        bad.append(x)\nprint(\"broken repo-relative links in relay-automation/README.md:\", len(bad))\nsys.exit(1 if bad else 0)'",
+        "cmd": "python3 -I -B -c 'import os, re, sys\nt = open(\"relay-automation/README.md\").read()\nlabels = [\"PROPOSAL-AUTOMATION.md\", \"decisions/2026-06-15-unattended-agent-containment.md\"]\n# the two links the issue names, by their label, wherever a destination is written for them\nbad = 0\nfor label in labels:\n    for dest in re.findall(r\"\\[\" + re.escape(label) + r\"\\]\\(\\s*([^)]+?)\\s*\\)\", t):\n        dest = re.sub(r\"#.*$\", \"\", dest).strip(\"<>\")\n        if not os.path.exists(os.path.normpath(os.path.join(\"relay-automation\", dest))):\n            bad += 1\nprint(\"links the issue names whose destination is missing:\", bad)\nsys.exit(1 if bad else 0)'",
         "expect_nonzero": true
       },
       {
