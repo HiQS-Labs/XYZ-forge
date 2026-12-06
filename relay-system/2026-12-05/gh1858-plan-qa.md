@@ -2,7 +2,7 @@
 Goal: GH-1858 plan QA
 Date: 2026-12-05
 NEXT: Host
-STATUS: Approved
+STATUS: Open
 ---
 
 # Independent plan QA — round 1
@@ -79,3 +79,5 @@ Verdict: Approved
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (claude-reviewer)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+
+Host disposition: reviewer verdict preserved above; terminal approval rejected by relay-drive, review-body-rewritten exit 4. This thread has no accepted independent approval. Implementation blocked. See TESTS-RESULTS/2026-12-05+GH-1858/plan-stop.json.

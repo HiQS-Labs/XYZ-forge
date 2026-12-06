@@ -19,7 +19,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Sanity-check verified false closures and traced the existing guard. | Independent plan QA, then implementation. |
+| Sanity-check verified false closures and traced the existing guard. | Blocked: reviewer approval rejected by driver; resume at plan QA. |
 
 ## Outcome and bet
 
@@ -65,3 +65,7 @@ Blast extension: new required flag blocks old landing commands until confirmed; 
 ## Review budget
 
 Plan and final: three full rounds each plus only the documented restricted fourth allowance. Provider errors stop at gate; no self-review fallback. At most three repair attempts across the same accounting identity. Every SKILL.md edit requires driver-attested independent approval.
+
+## Plan QA handoff
+
+One Claude Sonnet 4.6 review returned Approved; driver rejected attestation (review-body-rewritten, exit 4). No accepted approval; stop per start-task Step 8 nonzero-failure rule. No production edits or build reservation. Evidence: TESTS-RESULTS/2026-12-05+GH-1858/; task and verify clones preserved for unpublished plan commits. NO_ENTRY.
