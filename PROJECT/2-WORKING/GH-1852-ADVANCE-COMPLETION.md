@@ -1,0 +1,77 @@
+---
+title: "GH-1852: Advance completion and check-in handoff"
+status: in-progress
+created: 2026-12-05
+updated: 2026-12-05
+owner: Codex
+goal: "Continue an authorized campaign to traceable completion with bounded native continuation."
+gh_issue: 1852
+---
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Reconciled GLM review and isolated a new stack above PR #1850 | Plan QA, instruction edits, manual checks and final QA |
+
+## Recon and bet
+
+Base: PR #1850 at 6fb8edff162024a62e469cb37c865c3a4cfaa868, branch feat/gh1848-advance.
+This is the verified Forge-owned source of the deployed Advance skill; do not edit that PR.
+Follow-up issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1852.
+Review: https://github.com/HiQS-Labs/XYZ-forge/issues/1848#issuecomment-7449579982.
+Advance owns the instruction loop. Handsfree owns bounded same-conversation native scheduling,
+with existing caller overrides. Flywheel permits fallback timers only without native event coverage.
+Handsfree currently fixes the cadence at ten minutes and its wake returns after one action.
+The completion-mode proposal therefore needs an explicit cadence/wake-prompt override, not a second loop.
+
+Easy to revert: instruction-only source changes. Ripples: Advance users and Handsfree callers
+(including todo-list); retain the latter's standalone defaults and strict host/owner wait rules.
+Bet: explicit instruction contracts reduce repeated operator nudges without broadening authority.
+Baseline: repeated Next handbacks in #1848; metric is operator nudges per verified campaign outcome.
+No before/after numeric or unattended reliability claim without measured real invocations.
+
+## Ordered implementation and verification
+
+1. Update Advance grammar, frontmatter and UI metadata: default/count stay unchanged; explicit
+   completion mode removes only step cap. One short goal/criteria/mode anchor, with armed deadline
+   and wake budget. Criteria trace to operator text/approval; ordinary clear requests suffice,
+   agent/reviewer records do not create authority. Missing/conflicting criteria ask only for the gap.
+   Every completion-mode action advances a named criterion; latest steering wins.
+2. Extend existing Handsfree caller overrides for requested positive cadence (at least host minimum),
+   finite wake cap and caller wake prompt. Preserve standalone 10m/3h defaults, one recurring job,
+   capability/readback/cancel checks, and stricter execution-owner rules. No heartbeat carve-out:
+   an event-covered wait has no timer; requested periodic reporting limitation is disclosed.
+3. Advance supplies the wake prompt that re-enters its loop with remaining state. Budget counts
+   handled wakes, coalescing busy ticks; deadline is wall time. Terminal note precedes cancellation
+   on every terminal handback; runtime suspension keeps only an existing permitted continuation.
+   A late terminal wake does no campaign work. Active work can continue after wake cap, but no
+   automatic resumption is promised once continuation is exhausted. Default reports remain material-only;
+   explicit every-wake reports are a caller prompt override.
+4. Update the Skills Index. Retain manual base/candidate scenario checks with provenance,
+   independent final QA and required qualification on the final source commit in a disposable full clone.
+   Static/manual instruction review is not a live scheduler or unattended qualification.
+5. Open a separate stacked PR targeting feat/gh1848-advance while #1850 remains open; if it merges
+   first, use development after verifying ancestry. Never push the predecessor branch or merge.
+
+## Acceptance and boundaries
+
+Default 3, positive counts, zero/negative/ambiguous input, natural-language completion request;
+criteria missing/stale/conflicting/operator-only; branch waiting, budget exhausted, native event
+coverage, cadence override, caller wake re-entry, late/overlapping/busy ticks, and cancellation.
+Red control: parent instructions cannot satisfy the new completion syntax/cadence/terminal-state
+checks; record observed omissions before edits, then inspect candidate paths for those contracts.
+Use existing skill validation and required repo gates; no new suite/gate/runtime machinery.
+Deploy after landing as a separate action. No live PR merge, skill install or scheduler qualification
+is authorized here. Source-only review does not establish runtime behavior.
+
+## Review dispositions
+
+Accept GLM 1-9: source correction, separate tracking/stack, explicit cadence and prompt overrides,
+material-only reporting default, no duplicate per-wait timer, full terminal/cancel and consumption
+contract, traceable criteria, grammar/metadata and honest measurements. Choose fallback-only timers
+rather than a cross-workflow heartbeat carve-out. A no-criteria explicit completion request asks
+for the missing decision, never silently falls back to three steps.
+
+Rating: 60/45/65/80 (priority/severity/appeal/effort): operator-requested workflow improvement,
+moderate instruction ambiguity, useful daily, small document-only implementation.
