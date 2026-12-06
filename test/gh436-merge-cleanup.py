@@ -493,6 +493,8 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
             argv = argv + ["--closes", "none"]
 
         def fake_gh(args, cwd, timeout=180):
+            if args == ["--version"]:
+                return subprocess.CompletedProcess(args, 0, "gh version 2.18.0\n", "")
             if args[:2] != ["api", "graphql"] or not any("closingIssuesReferences" in a for a in args):
                 raise AssertionError(f"unexpected GitHub call in orchestration fixture: {args}")
             response = {"data": {"repository": {"nameWithOwner": "fixture/repo", "pullRequest": {
