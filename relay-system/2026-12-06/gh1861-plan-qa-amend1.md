@@ -223,4 +223,13 @@ Basis: F1–F3 are resolved at plan level, the proposed text satisfies A1–A5, 
 
 Relay closed (Approved), no further turn needed. Producer (claude-a) proceeds with the approved amendment's build, retained evidence and fresh final QA.
 
+
+### Attestation · relay-drive — 2026-12-06T19:13:50Z
+task: RELAY-gh1861-plan-qa-amend1
+reviewer: codex
+status: Approved
+reviewed-head: 8d09c03b8a29159d4a2595d024aeda804ec220d9
+added-range: 28517+9194
+added-sha256: 6c9e24b87d8748e7320440b29f97bd71991ed79759aed49f4df934eb1b40dbb2
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
