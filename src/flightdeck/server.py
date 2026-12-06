@@ -36,11 +36,16 @@ class FlightdeckHandler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
 
+    def _loopback_host(self, host: str, *, require_port: bool = False) -> bool:
+        names = {"127.0.0.1", "localhost", "[::1]"}
+        return host in {f"{name}:{self.server.server_port}" for name in names} or (
+            not require_port and host in names
+        )
+
     def do_GET(self) -> None:  # noqa: N802
         started = time.monotonic()
         host = self.headers.get("Host", "")
-        loopback_names = {"127.0.0.1", "localhost", "[::1]"}
-        if host not in loopback_names | {f"{name}:{self.server.server_port}" for name in loopback_names}:
+        if not self._loopback_host(host):
             self._send_json({"error": "loopback host required"}, HTTPStatus.FORBIDDEN)
             return
         path = urlsplit(self.path).path
@@ -73,9 +78,7 @@ class FlightdeckHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         host = self.headers.get("Host", "")
-        if host not in {f"{name}:{self.server.server_port}" for name in ("localhost", "127.0.0.1", "[::1]")} or (
-            self.headers.get("Origin") != f"http://{host}"
-        ):
+        if not self._loopback_host(host, require_port=True) or self.headers.get("Origin") != f"http://{host}":
             self._send_json({"error": "same-origin loopback request required"}, HTTPStatus.FORBIDDEN)
             return
         if self.path not in {"/flightdeck/favorite", "/flightdeck/story"}:

@@ -72,7 +72,11 @@ Flightdeck writes the favorite choices and generated summaries under
 `devices/<device-id>/flightdeck/`. The scheduled fleet collector publishes
 these projections using its existing writer lock. Macs merge favorite changes by
 timestamp and reuse cached summaries when the local prompt evidence matches.
-Raw prompt excerpts stay out of the Git Pulse projection.
+New story JSON files carry the repo ID, arc start and end, generation time,
+prompt IDs, and available source, IDE, and agent labels. They can be read
+directly without a Flightdeck snapshot. T3 Code arcs identify their IDE.
+CLIO supplies source and agent labels. Older cache files still load when
+their matching activity is available. Raw prompt excerpts stay out of Pulse.
 
 ## Manual experimental harness
 

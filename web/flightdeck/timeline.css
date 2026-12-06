@@ -209,6 +209,7 @@ input::placeholder { color: var(--quiet); }
 }
 .row-scroll {
   flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
+  container-type: inline-size;
   scroll-snap-type: x proximity; scroll-padding-left: var(--space-3); scrollbar-width: thin;
 }
 .repo-row { display: flex; min-height: 300px; border-bottom: var(--border) solid var(--line); --repo-color: var(--color-repo-1); scroll-margin-top: 170px; }
@@ -299,9 +300,14 @@ body.repo-focus .repo-focus-hint { display: none; }
   padding: var(--space-3); border: 1px solid var(--color-accent); border-radius: 12px;
   background: var(--panel-bg);
 }
+.story-content {
+  position: sticky; inset-inline-start: var(--space-3); z-index: 5;
+  inline-size: min(100%, 65ch, calc(100cqi - 2 * var(--space-3)));
+}
 .story-block small, .story-block strong { display: block; }
 .story-block small { color: var(--quiet); margin-bottom: 4px; }
 .story-block p { margin: 4px 0 0; font-size: var(--text-sm); }
+.story-speech { margin-top: var(--space-2); }
 .repo-star { margin-top: var(--space-2); }
 .repo-star[aria-pressed="true"] { color: var(--color-accent); }
 .prompt-stack { flex: 0 0 280px; display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; }

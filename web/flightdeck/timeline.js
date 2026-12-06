@@ -812,6 +812,59 @@ async function updateStory(action, payload) {
   }
 }
 
+const nativeSpeech = window.webkit?.messageHandlers?.storySpeech;
+let activeSpeech;
+
+function updateSpeechButtons() {
+  for (const button of document.querySelectorAll('.story-speech')) {
+    const playing = button.dataset.story === activeSpeech?.key;
+    button.textContent = playing ? 'Stop reading' : 'Play summary';
+  }
+}
+
+function toggleStorySpeech(block) {
+  const wasPlaying = activeSpeech?.key === block.key;
+  activeSpeech = null;
+  if (nativeSpeech) {
+    if (wasPlaying) {
+      nativeSpeech.postMessage(null).catch(() => {});
+      updateSpeechButtons();
+      return;
+    }
+  } else {
+    window.speechSynthesis.cancel();
+    if (wasPlaying) {
+      updateSpeechButtons();
+      return;
+    }
+  }
+
+  const playback = {key: block.key};
+  activeSpeech = playback;
+  const finish = (error) => {
+    if (activeSpeech !== playback) return;
+    activeSpeech = null;
+    updateSpeechButtons();
+    if (error) $('storyStatus').textContent = error;
+  };
+  if (nativeSpeech) {
+    nativeSpeech.postMessage(block.summary).then(() => finish(), () => finish('Could not play the summary.'));
+  } else {
+    const voices = window.speechSynthesis.getVoices().filter(voice => voice.localService);
+    const voice = voices.find(voice => voice.lang.startsWith('en')) || voices[0];
+    if (!voice) {
+      finish('No local speech voice is available in this browser.');
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(block.summary);
+    utterance.voice = voice;
+    utterance.onend = () => finish();
+    utterance.onerror = () => finish('Could not play the summary.');
+    window.speechSynthesis.speak(utterance);
+  }
+  updateSpeechButtons();
+}
+
 function renderTimeline() {
   const content = $('timelineContent');
   content.replaceChildren();
@@ -939,10 +992,19 @@ function renderTimeline() {
       track.classList.add('has-stories');
       const story = el('article', 'story-block');
       story.style.gridColumn = `${Math.min(...visible)} / ${Math.max(...visible) + 1}`;
+      const storyContent = el('div', 'story-content');
       const time = `${shortTime(block.start)}–${shortTime(block.end)} · ${block.prompt_ids.length} prompts`;
       if (block.summary) {
-        story.append(el('small', '', `AI story · ${block.model} · ${time}`),
+        storyContent.append(el('small', '', `AI story · ${block.model} · ${time}`),
           el('strong', '', block.title), el('p', '', block.summary));
+        if (nativeSpeech || window.speechSynthesis) {
+          const play = el('button', 'icon-button story-speech',
+            activeSpeech?.key === block.key ? 'Stop reading' : 'Play summary');
+          play.type = 'button';
+          play.dataset.story = block.key;
+          play.addEventListener('click', () => toggleStorySpeech(block));
+          storyContent.append(play);
+        }
       } else {
         const generate = el('button', 'icon-button', 'Summarize with Haiku');
         generate.type = 'button';
@@ -951,8 +1013,9 @@ function renderTimeline() {
           ? 'Claude Code is required'
           : 'Send prompt and outcome excerpts for this block to Haiku';
         generate.addEventListener('click', () => void updateStory('story', {repo_id: repoId, key: block.key}));
-        story.append(el('small', '', time), generate);
+        storyContent.append(el('small', '', time), generate);
       }
+      story.append(storyContent);
       track.append(story);
     }
     scroller.append(track);
@@ -1148,7 +1211,10 @@ async function loadSnapshot() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     state.snapshot = data.snapshot;
-    if (!state.storyUpdate) state.stories = data.stories;
+    if (!state.storyUpdate) {
+      state.stories = data.stories;
+      if (!state.stories.enabled) $('storyStatus').textContent = 'Git Pulse fleet enrollment is required to save favorites and stories.';
+    }
     state.failures = 0;
   } catch {
     state.failures += 1;
