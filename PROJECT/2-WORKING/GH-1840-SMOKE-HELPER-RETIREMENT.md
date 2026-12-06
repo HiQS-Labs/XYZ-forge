@@ -114,3 +114,7 @@ Kept in private handoff state outside the checkouts, keyed by task ID GH-1840.
 ## Lessons Learned
 
 (filled at handoff)
+
+## Merge evidence
+
+- PR #1855 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
