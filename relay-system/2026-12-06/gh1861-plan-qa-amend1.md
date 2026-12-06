@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -127,5 +127,46 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+This review covers Amendment 1 and its named appendix blocks.
+
+**What this proposes**
+The amendment trims three skill descriptions to at most 150 words and 1,024 characters while retaining their triggers and sibling references. It caps the five-line Reframe reply, counts omitted items, and keeps failed assumptions and operator decisions even when that requires declaring an over-limit reply. Steps 9–14 rebuild, recheck, review and deploy the new PR head; merge remains the operator's decision.
+
+**How the existing system works, per this document**
+Agents discover these skills from descriptions, and the recorded harness rejects descriptions above 1,024 characters. The first candidate already implements three sanity-check modes; the amendment changes its description and Reframe reply length, while the other two skill bodies stay unchanged. Existing manual evidence, reader samples and final QA are reused, with the original adjacent-reader context mismatch retained as unresolved rather than claimed fixed.
+
+**What it's not**
+The amendment excludes a new description guard, changes to the three skills' procedures beyond the stated reply cap, and reordering dry. Deployment from an unmerged PR is included; merge is later operator action. The adjacent-reader tag acceptance remains unresolved pending the operator's ruling.
+
+swept file: yes
+Scope: the full amendment and its named appendix blocks, with all three current skill files read for retention and interactions. The first scope's approval is not reopened. No additional pre-existing defect was found within this review scope.
+
+**Findings**
+
+- **[Should] F1 — The reader's over-limit escape is broader than A3; the cap also leaves a required-content edge ambiguous.** **Observed input:** PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md:426–429 permits overflow when failed assumptions/operator decisions cannot fit, but :477–480 accepts any reply declaring itself over the limit. The concrete L1 main reply in TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md passes that length predicate merely by appending “This reply is over the limit.” Its long description and proof narrative do not establish that protected content cannot fit. Probe command: execute appendix W with __name__='probe', then t=Path('TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md').read_text().rstrip()+' This reply is over the limit.'; print(words(t)); print(words(t)<=150 or 'over the limit' in t). Exit 0; decisive output: 257, True. This measures the stated predicate, not a model run. Also :581–592 preserves five mandatory lines but says “if they alone do not fit”: it does not settle the case where protected decisions fit alone but exceed 150 once labels, purpose and other mandatory content are included. **Affected scope:** Reframe compression and declared exceptions. **Fix:** define the budget as the whole five-line reply, including labels/counts; give one instruction when mandatory content cannot fit after optional detail is compressed; accept a declared exception only for that reason. Reuse declared L1 as a negative manual control and a justified overflow example as a positive control. **Falsifier:** declared L1 still fails; a concise 150-word reply passes; mandatory content that genuinely cannot fit is preserved with declared overflow. If unrestricted declared overflow is intended instead, A3 must explicitly say so.
+
+- **[Should] F2 — A2's index preservation has no stated check, and the equality control overclaims what fails.** **Observed input:** plan :425 requires the two other index rows unchanged; the six checks at :473–475 compare three descriptions, the inserted block, the sanity-check index row and the other two skill files' frontmatter-only diff. None compares ARCHITECTURE.md:120 or :122. Changed paths cannot detect edits to those rows because ARCHITECTURE.md is already allowed. Further, “fails them on 725d06239” is false for the unchanged sanity-check row (appendix :603, already present) and a preservation-only diff against itself: no body change is a passing preservation result. **Affected scope:** evidence for unchanged bodies/index rows and per-count controls. **Fix:** explicitly compare both other index rows against 725d06239; distinguish changed-text equality from preservation assertions; state the actual old-head count results; use scratch body/row mutations as preservation red controls within the existing manual check. **Falsifier:** changing only either protected row or either skill body fails A2; the old head passes preservation but fails changed-description/inserted-text assertions; the candidate passes both.
+
+- **[Nit] F3 — Name a fresh final-QA task token in step 13.** Plan :455–456 calls for round 2 of the existing final thread; relay-system/2026-12-06/gh1861-final-qa.md:8 already says “STATUS: Approved”. LESSONS-LEARNED.md:289–292 records that approval spends the token and requires a fresh task ID. Keeping the thread's history is fine; specify a fresh task ID/attestation pinned to the amended head so the Producer does not drive the spent token. This is a delivery-plan clarification, not a request for harness changes.
+
+**Measured passes**
+
+- **[Pass] Descriptions and boundaries.** Appendix descriptions were extracted unchanged into scratch; W was extracted unchanged from the appendix. Command for each: python3 .relay-scratch/tmp/W.py <input> --base <current-skill> --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-<name>.txt. Current files: sanity-check chars/words/raw_split = 966/162/162; dry 1116/177/179; connect-the-dots 1072/183/183; all exit 1 REFUSED. Appendix descriptions (plan sections “Description”, “dry description”, “connect-the-dots description”): 887/149/149, 931/146/147, 868/149/149 respectively; all exit 0 WITHIN, phrases 9/9, 8/8, 5/5 and slash references 0/0, 5/5, 7/7, no misses. Adding four then five standalone “a” tokens to proposed dry: 939 chars/150 words/151 raw_split, exit 0; 941/151/152, exit 1. Excluding a standalone dash is reasonable for these English descriptions; none relies on packed words to evade 150. Raw split is disclosed.
+
+- **[Pass] Trimmed substance remains in the bodies.** Dry's removed illustration is at skills/3-weekly/dry/SKILL.md:24–27 (“four code paths … none … know about the other three”). Connect-the-dots retains “This skill writes no code, no plan document and no ledger row” at :126 and “Read-only” at :146. Its shortened stalled-design trigger agrees with “Work on one problem has stalled across sessions” at :31. Sanity-check's labels remain in Plan mode Step 2. All sibling exclusions remain in the appendix. The plan's “One order change” paragraph justifies moving connect-the-dots triggers earlier by the recorded 245-character truncation observation; inspection of parsed first-245 strings shows its first three quoted triggers and sanity-check's “frustrated” now visible. Dry already leads with triggers. No added procedure is indicated.
+
+- **[Unverified — no citation] Structure survives.** Assembled only a scratch skill from the proposed description/inserted block and current remainder. Command: python3 - .relay-scratch/tmp/assembled.md < appendix-block-H. Exit 0; all seven counts PASS; decisive output “Reframe section lines 43”. This remains under 45. The inserted block's stop/harm/handoff rules are unchanged; “Reframe ends there” at plan :595 still prevents later sections extending the reply. F1 concerns the cap exception, not that handoff boundary.
+
+- **[Pass] Delivery and the carried reader limitation remain explicit.** Plan :433–436 and :455–460 require new-head QA and three-skill deployment with refusal/WARN not bypassed; the Decision paragraph reserves merge to the operator. At :483–485 the adjacent tag ruling remains unresolved. Preserve the original failed acceptance in the new rollup; “observation” must not turn it into a pass. Other original reader criteria remain applicable through “Every acceptance item above that reads a changed file is re-verified.” L1/L2 reject their specified bad outputs; F1 is necessary to discriminate declared overflow.
+
+**Evidence limits**
+This is plan QA, not implementation/deployment approval. No git command, suite, gate, model reader or external service was run, and no later gate is assumed. Direct source is the evidence: the checked primary XYZ-forge graph, generation 2026-12-06T07:40:03Z, is not this worktree; coverage metadata lacked the plan and relay/evidence paths, which were read directly. Probe files stayed under .relay-scratch/tmp/.
+
+VERDICT: FAIL
+Basis: A1's text and measurements pass, but A3/A4's overflow acceptance is too broad and A2 lacks the protected-index-row check. Resolve F1/F2 and disposition F3 before round 2. These are text/manual-evidence fixes; no new framework or suite is needed.
+
+Handing off to Producer (claude-a) — disposition the findings and update the plan, then return the relay to Reviewer.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
