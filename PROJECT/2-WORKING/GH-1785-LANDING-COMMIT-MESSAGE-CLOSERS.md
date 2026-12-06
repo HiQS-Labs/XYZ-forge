@@ -136,3 +136,7 @@ Rollback: revert the commit; the guard only adds refusals and one read-only mode
 - [ ] A PR that states `Closes #X` in its body, and a commit that says `Refs #X`, are not refused.
 - [ ] Red-then-green evidence on the real `land_prs` path in the existing test file; no new file, flag or suite.
 - [ ] PR body uses `Refs #1785` only.
+
+## Merge evidence
+
+- PR #1809 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
