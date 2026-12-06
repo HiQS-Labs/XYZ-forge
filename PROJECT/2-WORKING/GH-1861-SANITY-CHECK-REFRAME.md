@@ -645,9 +645,9 @@ accepted only when its bytes equal the block plus one final newline. Commands B 
 word for word inside `desc-length.log` and `manual-checks.log`. G is file D unchanged.
 
 Amendment 1 adds `triggers-dry.txt` and `triggers-connect-the-dots.txt` (the quoted phrases of each
-skill's `Trigger on` sentence at `development`, one per line); command W, the measuring command of
-the amendment, recorded word for word in `desc-limit.log`; and the two description blocks above,
-which the build copies byte for byte.
+skill's `Trigger on` sentence at `development`, one per line); block W, the measuring command of the
+amendment, recorded word for word in `desc-limit.log`; and the two description blocks above, which
+the build copies byte for byte.
 
 **A. `triggers-current.txt`** — the nine phrases of the base description, one per line.
 
@@ -790,4 +790,84 @@ for name, ok in checks:
     print("PASS" if ok else "FAIL", name)
 print("fork line", fork, "| Decision ladder line", ladder, "| Plan mode line", plan_mode, "| Reframe line", reframe, "| Reframe section lines", n)
 sys.exit(0 if all(ok for _, ok in checks) else 1)
+```
+
+**W. The measuring command of amendment 1** — run as `python3 - <file> [--base <file>] [--phrases <file>]`
+with this text on standard input. It exits 0 only when the description is within 150 words and
+1,024 characters and every listed phrase and slash reference is found.
+
+```python
+#!/usr/bin/env python3
+"""Command W (GH-1861 amendment 1): two limits on a skill description, and phrase retention.
+
+Usage:
+  python3 measure.py <SKILL.md | description text file> [--base <SKILL.md>] [--phrases <file>]
+
+- chars: the harness rule (parse the frontmatter, trim, remove one pair of surrounding quotes).
+- words: whitespace-separated tokens that contain a letter or digit (a lone dash is not a word).
+  The raw split count is printed beside it.
+- Verdict WITHIN only when chars <= 1024 and words <= 150; anything else is REFUSED, exit 1.
+- --base: every /slash reference in the BASE description must appear verbatim in the candidate; each
+  miss is printed and exits 1.
+- --phrases: a file of one phrase per line that must each appear verbatim (exit 1 on a miss). Trigger
+  phrases are listed explicitly, not taken from the quotes in the base: an illustrative quote there is
+  not a trigger and may be cut when the body already holds it.
+A missing or empty description is refused, never counted as zero.
+"""
+import re
+import sys
+
+import yaml
+
+CHAR_LIMIT, WORD_LIMIT = 1024, 150
+
+
+def load(path):
+    text = open(path, encoding="utf-8").read()
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if m:  # a whole SKILL.md: its frontmatter block
+        d = (yaml.safe_load(m.group(1)) or {}).get("description", "")
+    elif text.startswith("description:"):  # a bare description block, as in the plan's appendix
+        d = (yaml.safe_load(text) or {}).get("description", "")
+    else:  # a description on its own
+        d = text
+    d = str(d).strip()
+    if len(d) >= 2 and d[0] == d[-1] and d[0] in "\"'":
+        d = d[1:-1].strip()
+    return d
+
+
+def words(d):
+    return sum(1 for t in d.split() if re.search(r"[A-Za-z0-9]", t))
+
+
+def main(argv):
+    if len(argv) < 2:
+        print("usage: measure.py <file> [--base <file>] [--phrases <file>]")
+        return 2
+    d = load(argv[1])
+    if not d:
+        print(f"{argv[1]}: EMPTY description -> REFUSED")
+        return 1
+    chars, w, raw = len(d), words(d), len(d.split())
+    verdict = "WITHIN" if chars <= CHAR_LIMIT and w <= WORD_LIMIT else "REFUSED"
+    missing = []
+    if "--base" in argv:
+        b = load(argv[argv.index("--base") + 1])
+        slash = sorted(set(re.findall(r"(?<![\w/])/\w[\w-]*", b)))
+        missing = [q for q in slash if q not in d]
+        print(f"slash references from base: found {len(slash) - len(missing)} of {len(slash)}")
+    if "--phrases" in argv:
+        wanted = [l.rstrip("\n") for l in open(argv[argv.index("--phrases") + 1], encoding="utf-8") if l.strip()]
+        found = [p for p in wanted if p in d]
+        missing += [p for p in wanted if p not in d]
+        print(f"phrases listed: found {len(found)} of {len(wanted)}")
+    for q in missing:
+        print(f"  MISSING: {q}")
+    print(f"{argv[1]}: chars={chars} words={w} raw_split={raw} phrases_missing={len(missing)} -> {verdict if not missing else 'MISSING'}")
+    return 0 if verdict == "WITHIN" and not missing else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
 ```
