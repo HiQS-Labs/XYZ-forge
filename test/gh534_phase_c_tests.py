@@ -279,7 +279,7 @@ class TestCScript(LedgerFixture):
         self.st["prs"]["2"]["body"] = "Closes #201"
         self.save()
 
-        rc = self.run_main()
+        rc = self.run_main(closes="200,201")
         self.assert_repinned(2)  # GH-1475 (P2.1): PR 2's repaired head is re-pinned in the same run
 
         self.assertEqual(rc, 4, self.err)  # GH-1064: landed, QA pending
@@ -304,7 +304,7 @@ class TestCScript(LedgerFixture):
         with mock.patch.object(
                 merge_cleanup, "run_local_wave_reconcile",
                 wraps=merge_cleanup.run_local_wave_reconcile) as local_reconcile:
-            rc = self.run_main()
+            rc = self.run_main(closes="200")
 
         self.assertEqual(rc, 0, self.err)
         local_reconcile.assert_not_called()
