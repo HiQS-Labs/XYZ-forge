@@ -334,8 +334,8 @@ clone, then bring that local branch level with the remote: `git merge --ff-only
 other branch. Run the dry-run with `--format json` and require
 `freshness.evaluated_ref_commit` to equal `git rev-parse "origin/<branch>"`; the live run
 writes the same field to `freshness.json`. If they differ, the run did not read the remote's
-tree: stop and redo it. If they still differ, that local branch has commits the remote does
-not: leave it alone and hold the item for the operator. Cite that commit.
+tree: stop and redo it. If they still differ, leave that branch alone and hold the item for the
+operator, naming both commits. Otherwise cite the commit you checked.
 
 ### 4. Research selected work, then prepare its capture and contract
 
@@ -366,10 +366,10 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 >
 > Only this checklist is inlined into the builder packet, less the dropped items. While the doc
 > has an `## Acceptance` section, a checkbox written anywhere else in it never reaches the
-> builder as a criterion. Without that section preflight inlines every checkbox in the doc. To
-> add a criterion, put it in this block itself and declare it as an `[added]` entry with its
-> reason: preflight checks each declaration against the block and refuses one that does not
-> match.
+> builder as a criterion. Without that section preflight inlines up to 25 checkboxes from the
+> whole doc. To add a criterion, put it in this block itself and declare it as an `[added]`
+> entry with its reason: preflight checks each declaration against the block and refuses one
+> that does not match.
 
 For each selected item whose research supports preparation:
 
