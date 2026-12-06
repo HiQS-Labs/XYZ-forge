@@ -2,7 +2,7 @@
 gh_issue: 1856
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1856
 title: "start-task: Step 4 runs the triangulate order (recon, falsify, shrink) by default"
-status: Proposed (1-INBOX — not yet active)
+status: active
 created: 2026-12-05
 doc_type: feedback
 effort: 1
