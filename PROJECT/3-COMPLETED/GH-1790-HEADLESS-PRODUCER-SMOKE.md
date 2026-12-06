@@ -2,9 +2,9 @@
 gh_issue: 1790
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1790
 title: "fix(qa): verify the Form 2 closure premise — one driven smoke with a headless Producer running a Clone probe"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-06
 owner: start-task
 doc_type: investigation
 effort: 1
