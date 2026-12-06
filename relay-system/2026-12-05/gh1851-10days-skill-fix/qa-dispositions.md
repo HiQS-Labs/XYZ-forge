@@ -2,6 +2,19 @@
 
 **State: not approved after three rounds, and not published.** Each round asked for changes. The findings of the last round are applied and have no independent review.
 
+**How to read the commit names.** The branch was rebased onto `development` before publication, so the commit names inside the three receipts and below are from before the rebase. They map one to one, in order, and the content of each is unchanged:
+
+| Before the rebase | On the published branch |
+|---|---|
+| `5a4062b6b` | `ac77ec142` |
+| `c652353a3` | `5522e9030` |
+| `bd6670e4e` | `0fb8259e5` |
+| `7fe35573b` | `1e0acd6d1` |
+| `d2eae37bb` | `0d471b6b9` |
+| `fc38be6d9` | `5970509df` |
+
+The names `e67f76778`, `c5bc79cd0`, `d6d24f68b`, `996a176e5` and `64b432a89` were on a local branch that no longer exists.
+
 Issue #1851. One file changed, `skills/3-weekly/10days/SKILL.md`. The author session runs GLM; both reviewers were Codex on `gpt-6.2-astra`, a different model family. The branch was rebuilt on `development` after round 2, so the commit names in the two receipts are local and are not in this history. The text they reviewed is the starting point of the diff in `5a4062b6b`.
 
 ## Round 1, low effort: request changes
