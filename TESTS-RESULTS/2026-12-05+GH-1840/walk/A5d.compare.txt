@@ -1,0 +1,9 @@
+H 52d0b66ea93bbd7380a5b86a7ff81b0eaf9713a5
+REFS
+  refs/heads/fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05 ddbf6b16736a6a56e4d2cee90b9db7206b53cd51 commit :: checked-out branch
+  refs/remotes/origin/HEAD 52d0b66ea93bbd7380a5b86a7ff81b0eaf9713a5 commit :: origin recovers (fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05)
+  refs/remotes/origin/development 85b517e965002bab422dd7e95579fedb06564024 commit :: origin recovers (development)
+  refs/remotes/origin/fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05 52d0b66ea93bbd7380a5b86a7ff81b0eaf9713a5 commit :: origin recovers (fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05)
+  refs/tags/0.9.0 a076b1b117a68252dc3d9d1c4901b0c31fcb4db3 commit :: origin-advertised tag
+  refs/tags/private-base 5b47beeccb9846d36e218185ac0c30917682f197 tag :: no
+BINDING: unrelated ref refs/tags/private-base 5b47beeccb9846d36e218185ac0c30917682f197

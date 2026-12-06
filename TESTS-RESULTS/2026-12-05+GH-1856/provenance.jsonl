@@ -1,0 +1,3 @@
+{"file": "semantic-walk.md", "sha256": "d646e07b2d124cf547af9d16cf5239d5375bab8fe0ee79a116b23ef4cbe0414b", "base": "85b517e96", "platform": "macOS, Python 3, git", "recorded": "2026-12-05", "kind": "manual_check"}
+{"file": "pin-check.txt", "sha256": "65992bae2c16a2da64d9090760c0404039d2d66020dc39bed64027617ac8fa29", "base": "85b517e96", "platform": "macOS, Python 3, git", "recorded": "2026-12-05", "kind": "manual_check"}
+{"file": "suite-runs.txt", "sha256": "90e03306d8f658d9ea9419bc68b5cc2de2acd6c74c15c980cb3f4be7848656f0", "base": "85b517e96", "platform": "macOS, Python 3, git", "recorded": "2026-12-05", "kind": "manual_check"}

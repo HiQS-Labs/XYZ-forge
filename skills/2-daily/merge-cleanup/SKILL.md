@@ -19,7 +19,7 @@ Strictly adheres to [`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forg
 > 3. **Sequence PRs & pre-gate conflicts (Phases 4–5).** Fetch open PRs into a topological DAG to prevent file collisions; pre-simulate landings and resolve disjoint ledger/doc conflicts.
 > 4. **Merge & reconcile governance (Phase 5).** Merge using the project policy in dependency order, fast-forward primary checkout (`git merge --ff-only`), and execute post-merge reconciliation (`wave_reconcile`, `releases_app check`, `pdda.sh`).
 > 5. **Safe teardown & status confirmation (Phase 6).** Deregister worktrees via canonical git protocol, move clean disposable clones to Trash, prune dangling skill symlinks, and confirm all PRs are landed.
-> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a clean sweep verdict is recorded with `--record-sweep <file> --batch <id>` (a batch whose automatic sweep already stored `findings` is not recordable; #1776). You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
+> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a sweep verdict covering those landings is recorded (the automatic sweep stores one, or use `--record-sweep <file> --batch <id>`; a batch whose automatic sweep already stored `findings` is not recordable, #1776). You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
 >
 > 7. **Chain the post-merge review.** After verified landings (exit 0 or 4), run the report-only regression review [`/review-merged-xyz`](../review-merged-xyz/SKILL.md) (drive-loop step 7) before pre-deployment QA.
 >
@@ -173,7 +173,7 @@ about everyone else's work and nothing about their own.
   Read the entire Phase 0 verdict. Save the full dry-run output and never pipe it through head/tail.
   Report all blockers and one combined remediation in one message. The footer repeats the verdict.
   Stashes and behind-only counts are advisory for landing; the audit counts refs separately.
-  `--allow-unready-primary` overrides the refusal deliberately and records the blockers.
+  `--allow-unready-primary` overrides the refusal deliberately; the blockers are only printed (Phase 0 report, dry-run footer, pre-merge recheck); no batch or attempt record stores them.
 - The verdict is **re-established against the live remote** immediately before the first merge, so
   a stale cached `origin/*` cannot certify a tree that has since diverged. A refresh that *fails*
   is itself a refusal — re-checking against the cache the fetch could not update would certify
@@ -286,7 +286,7 @@ Parking preserves work for later review; it never qualifies it for integration o
   - After Phase 5 the script asserts merged ⊆ `--prs` (exit 2 otherwise). The batch issue renders the pinned list.
   - A dry run without `--prs` previews every open PR and pins nothing.
 
-### Phase 5: required checks and pinned heads
+### Required checks and pinned heads (Phase 5 gate)
 - Before each merge the script reads `gh pr checks <n> --required --json name,bucket`. `pass`/`skipping` proceed, and so does gh's "no required checks reported". Failing or cancelled checks mean the PR is not merged (exit 3).
 - While required checks are pending, the script re-reads them every `MERGE_CLEANUP_CHECKS_POLL_S` (default 30 s) for up to `MERGE_CLEANUP_CHECKS_WAIT_S` (default 1800 s). Still pending after that defers the PR (exit 3), and so does an unreadable answer. It never merges on a guess. A dry run only reports the check state; it does not change its exit code.
 - **Gate toolchain probe before a repair slot.** Before reserving a B1 repair slot, an executing run runs the landing clone's `validate.sh --print-mode` (the pre-push gate's own toolchain check, under the PATH the push will inherit, no suites). A blocking toolchain fault (wrong interpreter, missing modules) defers that PR: exit 3, the fault named, **no slot spent**, the queue continues and its hard dependents wait. The gate itself selects the prepared test venv when it passes the same probe, so a fault means that venv is missing or failing too: put the right interpreter first on PATH and re-run. A clone without `validate.sh`, or a probe that cannot answer, skips it, and the pre-push hook stays the enforcing authority. The probe is conservative: a push whose hook route would have skipped `validate.sh` can still be deferred. The dry run warns about the primary's toolchain only (advisory).
@@ -458,6 +458,7 @@ recovery window when warranted. Never skip qualification or claim unmeasured sav
 - **Checkout scope:** see [Landing without unrelated checkout teardown](#landing-without-unrelated-checkout-teardown).
 - **Linked Worktrees:** Always removed via `git worktree remove <path>` from parent clone, followed by `git worktree prune` and `git worktree repair`. **Zero `rm -rf` on linked worktrees!**
 - **Fresh inspection first (A.5):** the Phase 1–3 table is display. Before any removal, **every** non-exempt checkout (all `PRESERVE_*` and `SAFE_REMOVE_*` alike; only `PRIMARY_CHECKOUT`, `PRESERVED_USER_EXCLUDE`, `PRESERVE_WIKI` are exempt) is re-inspected after a fresh fetch, and only that verdict is acted on. A `PRESERVE_UNPUSHED` clone whose PR landed in Phase 5 becomes eligible here; anything that became dirty, claimed, or grew a local ref since the scan is preserved. `teardown_checkout()` refuses a record that is not a fresh Phase 6 inspection.
+- **Ignored files:** a linked worktree holding any ignored file (`PRESERVE_IGNORED`), or whose ignored-file enumeration fails (`PRESERVE_UNVERIFIED_QUERY`), is never removed: native `git worktree remove` deletes ignored content that Git cannot recover (`WORKTREE-SAFETY.md`; `scan_clones.py`).
 - **Standalone Clones:** Only removed if verified 100% clean across Phase 2 & 3, and only by moving to Trash (`~/.Trash`). If Trash is unavailable the removal is **refused** — `rmtree` is not a removal path.
 - **Backup Before Teardown (`--backup-first`):** When `--backup-first` is passed, candidate checkouts are backed up and verified via `backup_clones.py` before teardown. Standalone full clones are archived into `<backup-root>/<repo>/<timestamp>/zips/<clone>.zip` and verified with `testzip()` CRC and SHA256 before removal. Linked worktrees (external Git storage) cannot produce self-contained archives and are refused for backup; unverified or failed backup candidates are preserved from teardown, their names logged, and Phase 6 exits with code 2.
 - **Symlink Cleanup:** Prunes dangling skill symlinks in `~/.claude/skills/` and `~/.gemini/**/skills/`.
@@ -577,11 +578,11 @@ record; name the issue failure in the run summary. Verified landings also get th
 
 | Exit | Meaning | Wrapper action |
 |---|---|---|
-| 0 | done | stop; report the result |
+| 0 | done: for a completed executing run, no batch QA is pending (a single-PR run opens no batch, and any covering verdict clears exit 4 even while a `findings` verdict's items stay open on the batch issue). A read-only `--check-closers` also exits 0 when its closure check passed; that certifies nothing about landing or QA | stop; report the result (if this run's batch holds a `findings` verdict, name its open items from the batch record or issue) |
 | 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing; also after an automatic sweep that stored `findings`, which `--record-sweep` cannot replace, #1776) | treat the merges as landed; record the sweep with `--record-sweep <file> --batch <id>` (id from the `STATUS:` line; without `--batch` it records nothing and exits 2) before Done, unless the sweep already stored `findings` (see exit 4 above) |
 | 3 | deferred or handed off | work the caller ladder, then re-run with `--resume --execute` (re-run the dry run first to re-pin a moved head; a head this run repaired is re-pinned in the run when its checks pass) |
 | 5 | landing-plan decision needed | decide `--landing-plan`, then re-run |
-| 2 | stopped | diagnose the named gate; re-run only once it is fixed |
+| 2 | stopped (includes a closing-keyword refusal: a commit message closes an issue no pinned member PR states, or a `--check-closers` input cannot be resolved; `--allow-unready-primary` does not bypass it) | diagnose the named gate; re-run only once it is fixed |
 | 1 | `--retire-published-pr` could not retire a checkout | read the printed reason; the checkout is preserved |
 
 For this run's verified landings, exit 0 and exit 4 both go through drive-loop step 7 (the post-merge review) before the pre-deployment QA hand-off. On exit 4, check coverage first as step 6 says: when a recorded verdict (even an automatic `findings` one) already covers every landing, skip the sweep and the write and go straight to the review, then work its findings; otherwise run the sweep once, then the review, then one `--record-sweep` write whose file carries the suite result and the review's compact summary. The review does not sweep or write.
@@ -646,7 +647,7 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
 - **Exit 4 = landed, QA pending.** After a normal Phase 6, a batch with landings that no recorded
   verdict covers (or whose automated sweep was deferred, reported findings, or was opted out via `--no-auto-sweep`)
   ends with exit 4. Held or handed-off PRs elsewhere in the batch do not change
-  that, and a new landing makes an earlier verdict partial again. Exit 2 and 3 take precedence.
+  that, and a new landing makes an earlier verdict partial again. Any recorded verdict (`clean`, `findings` or `deferred`) clears exit 4 for the PRs it covers, so a later run can exit 0 while a `findings` verdict's items are still unchecked; the batch issue stays open until they are resolved. Exit 2 and 3 take precedence.
 - **Recording the verdict.** `merge_cleanup.py --primary <path> --record-sweep <file> --batch <id>` runs no scan,
   merge or teardown. `<id>` is the batch's record name (for example `batch-20261017T000000Z-41`, printed on
   the exit-4 `STATUS:` line and in the batch issue); the verdict is written to that batch only (GH-1780),
@@ -839,7 +840,7 @@ python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/D
 
 ## Safety Guarantees
 
-1. **Zero Data Loss:** Any dirty working tree, unpopped stash, or unlanded commit automatically stops deletion and marks the checkout `PRESERVE_*`, naming the files or refs. The primary checkout is inspected first and by identity, so it can never be skipped by a scan filter. Anything the scanner cannot prove is preserved, naming the failed query.
+1. **Zero Data Loss:** Any dirty working tree, unpopped stash, ignored file in a linked worktree (`PRESERVE_IGNORED`), or unlanded commit automatically stops deletion and marks the checkout `PRESERVE_*`, naming the files or refs. The primary checkout is inspected first and by identity, so it can never be skipped by a scan filter. Anything the scanner cannot prove is preserved, naming the failed query.
 2. **No Silent Primary Deferral:** every executing run refuses before merge, teardown, or symlink mutation while the primary is unready; only the operator can defer primary cleanup with `--allow-unready-primary`.
 3. **Zero Process Interference:** Clones with active driver locks, active tick claims (from the event fold), or open file handles are detected and preserved; an unverifiable session is preserved too.
 4. **Canonical Worktree Protocol:** Linked worktrees are always cleanly deregistered from git metadata.
@@ -883,7 +884,7 @@ Issue tags were moved out of the headings and rule text above (GH-1690); this ta
 | Phase 2: Active Process & Session Inspection | GH-534 (A.4), GH-1226, GH-1597 |
 | Phase 3: Git Safety & Worktree Verification | GH-534 (A.3), GH-728 |
 | Phase 4: PR Matrix & Topological Sorting | GH-623, GH-1226, GH-1662 |
-| Phase 5: required checks and pinned heads | GH-1226, GH-1475, GH-1606, GH-1627 |
+| Required checks and pinned heads (Phase 5 gate) | GH-1226, GH-1475, GH-1606, GH-1627 |
 | CI-heavy repositories: plan merge groups before qualification (GH-1066) | GH-1066 |
 | Required Landing Decision Checkpoint | GH-1066, GH-1158 |
 | Planning-time landing forecast | GH-1158, GH-1452, GH-1470 |

@@ -1,0 +1,21 @@
+since 2026-12-02  total wait-type commands: 342
+bucket | calls | hours (upper bound)
+native_existed | 250 | 9.4
+child_should_end | 63 | 0.1
+unclassified | 17 | 0.6
+no_alternative | 12 | 0.0
+
+bucket | wait_type | thread_kind | calls | in thread that used a native tool
+child_should_end | pr_ci | child | 63 | 32
+native_existed | local_process | child | 115 | 109
+native_existed | local_process | launch | 40 | 40
+native_existed | local_process | top | 14 | 9
+native_existed | other_loop | child | 18 | 18
+native_existed | other_loop | top | 9 | 6
+native_existed | pr_ci | launch | 2 | 2
+native_existed | pr_ci | top | 52 | 33
+no_alternative | lock | child | 2 | 2
+no_alternative | settle | child | 9 | 6
+no_alternative | settle | top | 1 | 1
+unclassified | other_sleep | child | 16 | 15
+unclassified | other_sleep | top | 1 | 1
