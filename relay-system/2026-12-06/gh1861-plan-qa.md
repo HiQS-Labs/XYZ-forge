@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -279,5 +279,76 @@ Handing off to Producer (claude-a): finish F3 and correct the two reader-input c
 **Not changed, with reason.** The fork, the three cross-row rules, the Say block, the overlap table and the index row are as reviewed in round 2. None of the exploratory replies is evidence or is committed.
 
 Handing off to Reviewer (codex): round 3 on the revised plan.
+
+### Reviewer · Round 3
+Reviewing the full revised plan before implementation.
+
+**What this proposes**
+Input boundary: the plan only, read before other source files this turn. This adds Reframe to sanity-check, with a first-match mode fork and five-line handback that states purpose, assumptions, completed work and the next action. It also supplies exact evidence inputs and schedules final QA, a development PR and deployment through Skills Army HQ.
+
+**How the existing system works, per this document**
+The existing skill has a Decision ladder for a claimed blocker and Plan mode for written plans. Its description is the discovery boundary, and existing callers seek necessity judgments. Reframe reuses the existing goal, source and step-classification rules instead of adding another skill.
+
+**What it's not**
+The frontmatter excludes new scripts, suites, caller-procedure edits, merging and unrelated description/harness fixes. Automatic self-triggering remains unproven until a later long run; deployment of the reviewed PR head is included, with refusal or WARN reported as a stop.
+
+**Source-backed assessment**
+swept file: yes
+
+Reviewed the whole plan and the existing 322-line skill, the named caller spans (including SOP), the mode-before-skill precedent, the overlap lesson, issue #1861 and the Skills Army HQ deployment rules. This is a bounded Markdown review using direct source reads. Graph project listing returned the canonical Forge checkout but no index for this worktree; no graph completeness claim is made. No additional pre-existing defect was identified in the existing skill. Runtime model identity was not independently attested from a session log this turn.
+
+VERDICT: PASS
+Basis: F3 and F5 are now closed at plan level; F1, F2 and F4 remain closed. R1–R8 and all five operator decisions are represented. The manual commands have discriminating controls, the reader inputs are available and grade unknowns honestly, and the mode transitions preserve stop-before-proceed. Approval is for the plan, not delivery or a claim that the fresh-reader checks, clone gates, final QA or deployment have run.
+
+- **[Pass] F3 closed — exact inputs and observed local rejection.** Appendix blocks A–C supply the nine strings, parsing command and exact append payload (plan :429–485). Running B on the base, scratch proposal and C produced respectively `738 WITHIN`/exit 0, `966 WITHIN`/exit 0 and `1137 REFUSED`/exit 1, all with `phrases found 9 of 9 missing []`. Block H produced seven FAIL/exit 1 on the base and seven PASS/exit 0 on the scratch proposal, with Reframe 38 lines. The proposal preserves every current trigger phrase and condition; the omitted sibling-reuse and retirement/deferral summary clauses still live in the skill body (:36–61). They reduce pre-load capability detail but do not remove a current trigger. This is local limit-check evidence, not an observed ZCode run.
+- **[Pass] F5 closed — usable reader input and truthful context.** D and E explicitly say “Read ONLY this one file” followed by “Do not read anything else and do not run any other tool.” D supplies the repository, purpose in the operator's words, repository rule and finished work. E deliberately leaves purpose unknown, and its reader-table row accepts a plain statement of that unknown and rejects unsupported source tags. “Whatever you cannot quote is your own inference” (plan :394) closes the exploratory attribution gap without requiring an extra lookup. Neutral paths and recorded copy hashes avoid the disclosed path-context leak. These are adequate planned criteria; the exploratory replies are not credited as acceptance evidence.
+- **[Pass] Earlier fixes retained.** The fork's “A written plan: all of it, or one of its steps” precedes the standalone-blocker row (Appendix, Pick the mode), retaining F1. The two lists and “finished progress and proof, or none” (:395–407) retain F2. Steps 7–8 retain final `gpt-6-astra` QA, a development PR, verified PR-head deployment through Skills Army HQ and reporting of refusals/WARNs, with merging excluded (F4; issue #1861 §1 decisions 4–5). The operator's requested PR-ready deployment governs the skill's merged-source default; it is not permission to bypass a refusal.
+
+**Independent overlap and transition sweep**
+
+- Reframe + ladder: a frustrated operator, handback or approval checkpoint runs Reframe first even with a known goal (plan :379–384), then names the blocker and owning ladder in Next (:413–414). The caller still needs the disposition: a five-line preliminary response does not satisfy `unstuck:126`, anti-stall row f or start-task Step 5 by itself.
+- Reframe + Plan: a frustrated plan author, unknown purpose or plan handback runs Reframe before the plan audit; exposed ceremony goes to Plan in Next. Otherwise a written-plan audit reaches Plan directly. Its existing operator-request/no-ceremony entry and one/two-obvious-step skip remain (existing skill :250–253).
+- Plan + ladder: “No ceremony: is this test step necessary?” about a written-plan step reaches Plan; “Is this CI test necessary?” without a plan reaches the ladder. With all three fitting, Reframe precedes the plan-object choice. The explicit plan-step precedence resolves the overlap rather than letting the lone-test wording consume it.
+- Wrong or unstatable goals found at Plan Step 1 or ladder rung 1 stop for Reframe (plan :374–375). Unknowns remain findings (:386–387), not permission to proceed. A later handback or approval ask is a new checkpoint.
+- Harm known on entry or exposed in any mode goes straight to ladder rung 2 under “Harm is not reframed” (:372–373); its authorized-containment rules remain at existing skill :78–86. That across-row exception exits Reframe, so “no tool calls” cannot hold containment back.
+- Reframe's “nothing else in this file applies in this mode” and explicit handoff (:411–414) prevent Report, PRS or investigation-loop instructions from extending the five lines. No additional proceed-before-stop conflict was identified in this sweep.
+
+**Acceptance and proportionality**
+
+The intended rejections are now concrete: B rejects missing phrases/over-limit values; H and the appendix-equality check reject an unchanged or wrongly built file; the overlap walk rejects a wrong route even when all quoted words exist; reader criteria reject status/link-only output, invented purpose, unsupported assumption tags, unfinished work called done and premature gate diagnosis. The hand-written F control fails the main row because it lacks the five labels, purpose and tagged assumptions. The old-file reader is an observational comparison, not claimed guaranteed model failure; the deterministic base-file H rejection supplies the missing-entry red control. Gates reject actual doc/path failures, changed-path review rejects forbidden new machinery, final QA rejects open findings or a different candidate, and deployment checks reject byte mismatch or truthfully report refusal. The evidence specification pins the candidate skill hash and requires verbatim replies for independent regrading.
+
+R1/R7 are covered by the fork and cross-row rules; R2–R5 by the four rungs, five lines, ends-there boundary and tripwires; R6 by the measured description; R8 by the specified inputs, controls and candidate identity. The three cross-row rules, rubric question, index edit and two reader exercises remain proportionate to a documentation change. Existing goal/label definitions are referenced, not replaced by a parallel system (`skills/README.md:25–28`; existing skill :255–305). Self-triggering remains explicitly unproven under Risks; no claim of automatic long-run reliability follows from this approval.
+
+**Probe receipt**
+
+Command below ran with `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"`; overall exit **0**. It only read repository files and used disposable scratch files. B/H are the exact appendix commands, executed as narrow text probes, not suites or executable fixtures. No gate is configured in the reviewer steps or assumed to run later.
+
+```python
+from pathlib import Path
+import re, subprocess, sys, tempfile, hashlib
+p=Path('PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md').read_text()
+old=Path('skills/1-hourly/sanity-check/SKILL.md').read_text()
+blocks=re.findall(r'^```(\w+)\n(.*?)^```',p,re.M|re.S)
+desc,insert,index,phrases,b,control,d,e,f,h=[v for k,v in blocks]
+assert all([desc,insert,phrases,b,control,h])
+new=re.sub(r'description: >-\n.*?(?=\n---)',desc.rstrip(),old,count=1,flags=re.S)
+new=new.replace('## Activation and authority',insert.rstrip()+'\n\n## Activation and authority',1)
+with tempfile.TemporaryDirectory() as td:
+    root=Path(td)
+    (root/'phrases').write_text(phrases)
+    for name,content in [('base',old),('proposal',new),('append',control)]:
+        path=root/name
+        path.write_text(content)
+        out=subprocess.run([sys.executable,'-',str(path),str(root/'phrases')],input=b,text=True,capture_output=True)
+        print('B',name,'exit',out.returncode,out.stdout.strip(),out.stderr.strip())
+        if name!='append':
+            out=subprocess.run([sys.executable,'-',str(path)],input=h,text=True,capture_output=True)
+            print('H',name,'exit',out.returncode,out.stdout.strip(),out.stderr.strip())
+print('base_sha256',hashlib.sha256(old.encode()).hexdigest())
+```
+
+Decisive output: B base `738 WITHIN phrases found 9 of 9 missing []` (0); proposal `966 WITHIN phrases found 9 of 9 missing []` (0); append `1137 REFUSED phrases found 9 of 9 missing []` (1). H base seven FAIL (1); proposal seven PASS (0), `Reframe section lines 38`. Base SHA-256 matches block G: `666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d`.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with implementation and the plan's separate verification/delivery steps; only this relay file was changed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
