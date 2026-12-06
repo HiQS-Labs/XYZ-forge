@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -152,5 +152,42 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The one-paragraph approach fits the task. The plan needs an explicit applicability rule, an outcome when disproof succeeds, and an acceptance check that rejects the old behavior even with the new citation.
+
+**What this proposes**
+
+Use the recon already done in Step 4, then try to disprove the plan's central assumption and use ponytail to choose the smallest mechanism before Step 5. Preserve explicit tag handling and record the result or a brief skip.
+
+**How the existing system works, per this document**
+
+Step 4 starts with recon and loads debug-mantra or ponytail when explicitly tagged. Step 5 formalizes the plan and Step 6 uses ponytail when adjudicating review findings.
+
+**What it's not**
+
+The change is scoped to instruction wording in Step 4. Steps 5–9 and adjacent workflows are outside its scope.
+
+- [Pass] The source supports the narrower problem statement. Step 4 already searches existing utilities and says “Import existing helpers rather than reinventing them” (`skills/1-hourly/start-task/SKILL.md:175-178`). Its explicit tag and acceptance-pivot instructions are at :186-189. The missing default is a deliberate disproof of the load-bearing belief and a broader native/platform/dependency check before mechanism selection. Step 5 already requires extending a canonical writer and giving a reason an existing or simpler alternative was insufficient (:205-220). Step 6 applies ponytail to incoming review findings (:264-267).
+- [Blocker] Define when the default lenses apply and what happens when disproof succeeds. Keep the Step 4 recon anchor and explicit tag/pivot, missing-skill and workhorse clauses. Suggested insertion: “After recon, use triangulate's order and evidence floor where the lenses apply. Use debug-mantra to try the quickest grounded disproof of the load-bearing belief. If the belief is disproved, revise the plan or stop before Step 5. Then use ponytail to check for a native or existing mechanism and choose the smallest one that meets the requirement. Record the outcome or a one-line reason for skipping, and carry any rejected alternative into Step 5's Bet Check.” This gives Step 5 one place to document alternatives and leaves Step 6's review adjudication independent.
+  - Observed input: The plan at `relay-system/2026-12-05/gh1856-plan-qa.md:116-118` sends untagged tasks through both remaining lenses and supplies a skip only for documentation-only or simple changes. Greenfield work with nothing to trace can be non-simple, yet `skills/1-hourly/triangulate/SKILL.md:30-46` routes it to ponytail and also routes known-system changes without an overbuild concern away. The plan's “Then shrink” has no branch for a disproved belief, while triangulate :125-135 requires reclassification or stopping. The evidence floor is at :92-112 and the native/existing mechanism check at :137-149.
+  - Affected scope: Untagged Step 4 work where only one lens applies or the lenses do not pull in opposite directions, and any default-path task whose central belief is disproved. Documentation-only can still change a shared instruction contract, so file type alone is an insufficient skip condition. Explicit tags continue to load their requested skills even when the default sequence is skipped.
+  - Falsifier: Walk an untagged non-simple greenfield task with no implementation to trace, a docs typo with an explicit lens tag, and a task whose proposed parser is made redundant by a verified native field. Expect ponytail-only routing for greenfield, the explicit skill load plus a recorded default skip for the typo, and a revised mechanism or stop before Step 5 for the parser case.
+- [Blocker] Make the existing two-read smoke the semantic acceptance check. Apply the same written expectations to the base and candidate. For a real untagged non-simple change, require a recorded disproof attempt with its result and an existing/native mechanism decision before Step 5. For a simple change, require the reason for skipping and confirm that explicit tags still load when requested. Record the observed base rejection and candidate outcomes in the planned evidence receipt. A citation can be checked as a separate documentation criterion.
+  - Observed input: The grep proposed at `relay-system/2026-12-05/gh1856-plan-qa.md:124-127` rejects unchanged text but accepts a citation-only mutation. Read-only probe on the seeded worktree: `sed -n '171,191p' skills/1-hourly/start-task/SKILL.md | grep -F triangulate` exited 1 with no match. `{ sed -n '171,191p' skills/1-hourly/start-task/SKILL.md; printf '%s\n' '   See triangulate.'; } | grep -F triangulate` exited 0 and printed `   See triangulate.` The remaining smoke only specifies what to read. Step 6 already asks for the observed rejection of an unchanged candidate (`skills/1-hourly/start-task/SKILL.md:244-249`).
+  - Affected scope: Acceptance of unchanged, citation-only, or tag/skip-only candidates that still lack an operative default.
+  - Falsifier: The same manual check should reject both the unchanged Step 4 and a citation-only candidate for missing default disproof and shrink behavior, then accept the rewritten default and the documented skip with the stated outcomes.
+- [Pass] A Step 4-only edit leaves the literal assertions in the three named checks intact. GH-609 pins resume and transport text including `gh pr list --head <branch>` and `ascertain remote execution state before re-dispatching` (`test/gh609-sdlc-agent-gaps.sh:94-106`). GH-615's nearby literals are ``repo principles via `/ponytail`. Reject unneeded machinery`` and `Disposition: Rejected (Out of Scope / Ponytail)` (`test/gh615-start-task-reinforce.sh:23-37`, source at Step 6 :265-266). GH-616 pins the mantra and review-envelope text such as `operational envelope in the review packet` and `Surface-triggered QA questions` (`test/gh616-start-task-commensurate-envelope.sh:20-34`). None pins the current Step 4 paragraph.
+- [Should] Keep the semantic smoke and ordinary docs push gate. Remove the two publisher suites from focused acceptance and treat the retired wording suites as reference for preserving their pins. Existing gates retain their ordinary scope.
+  - Observed input: `relay-system/2026-12-05/gh1856-plan-qa.md:126` requires five green suites for a Step 4 paragraph. GH-615 and GH-616 are in the operator-retired list (`test/gh306-registry-bidirectional.sh:64-65`). GH-620 tests the Skills Army HQ child payload (`test/gh620-skills-army-mini-sync.sh:57-75`). GH-589's exact shipped skill set excludes start-task (`test/gh589-xyz-mini-sync.sh:58-65`). GH-609's start-task validator covers resume and transport rather than Step 4 (`test/gh609-sdlc-agent-gaps.sh:94-106`).
+  - Affected scope: Extra suites proposed as required focused evidence for this single wording edit.
+  - Falsifier: A named suite assertion or published payload that consumes the edited Step 4 text would warrant keeping that suite in the focused checks. The cited assertions consume other sections or other packages.
+
+I found no additional pre-existing defects in the embedded plan beyond the findings above. The scaffold's Definition of Done is blank, so I reviewed against the embedded plan's acceptance section and its five questions. Suite execution is [Unverified — needs clone run]. The local citation probe used the seeded worktree. The plan's historical round counts and remote base were not independently checked.
+
+Handoff to Producer (claude-a) to address the findings and return the revised plan and acceptance checks for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
