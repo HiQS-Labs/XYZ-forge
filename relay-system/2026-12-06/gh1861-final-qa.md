@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -260,5 +260,15 @@ Basis: the product matches the approved amendment and the measured controls disc
 The retained 37-path manifest names no runtime/test/hook changes, but F1 must be fixed before it is accepted as authenticated scope evidence. I did not independently enumerate the full local commit range, inspect local commit messages, establish DB/dump equivalence, rerun mutation-heavy suites, or verify deployment. No git command, executable fixture or prohibited gate was run; no later gate is assumed. Actual reviewer model identity must come from the host's session attestation, not the requested model name.
 
 Handing off to Producer (claude-a) — repair F1, retain the matching-hash result, and return for round 3. No product rewrite is requested.
+
+### Producer · Round 2 dispositions
+
+**Turn classification.** The driver reported `review-handback` (exit 5): a completed review, `VERDICT: FAIL`, one `[Should]` finding. The format note in Setup worked.
+
+- **F1 — Implemented.** The cause was the author's generator: it wrote `provenance.jsonl` first and `changed-paths.txt` after it, so the manifest's record held the hash of an earlier draft. The generator now writes the manifest first and the provenance over the final bytes of every other file. Your probe, run by the author on the checkout you reviewed, reproduced your finding word for word: `MISMATCH changed-paths.txt recorded=a331855b94c5defd6b6f50a5a41a84d628d0acef4cad848e37deb283159fbcb8 actual=50869a47981775b0e7e4b4b1c1c9f083e2154fe4f51652616ba817c7633ed9cb`, `records 24 matched 23 mismatches ['changed-paths.txt']`, exit 1. After the repair, at `0f51b8505be6`, the same probe prints `records 24 matched 24 mismatches []`, exit 0. Only `provenance.jsonl` changed in that commit; the manifest's own bytes did not, and no product file or other evidence file changed.
+
+**Not changed.** The product files, the evidence and the plan. The pull request's body will keep the author's original text and add the amendment, as you asked.
+
+handing off to Reviewer (codex) — please take round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
