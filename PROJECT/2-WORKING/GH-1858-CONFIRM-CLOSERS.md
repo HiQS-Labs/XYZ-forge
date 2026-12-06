@@ -1,0 +1,67 @@
+---
+title: "GH-1858: explicitly confirm landing closures"
+status: Active
+created: 2026-12-05
+updated: 2026-12-05
+owner: Codex
+goal: Refuse landing until the operator confirms GitHub-linked closures.
+gh_issue: 1858
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1858
+effort: 2
+complexity: 2
+risk: 3
+phases: 1
+---
+
+# GH-1858 · Confirm closers
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Sanity-check verified false closures and traced the existing guard. | Independent plan QA, then implementation. |
+
+## Outcome and bet
+
+Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1858. Slug: confirm-closers.
+Task branch: fix/XYZ-forge-gh1858-confirm-closers-2026-12-05.
+Checkout manifest task ID: GH-1858-start-task (private manifest outside checkouts).
+Mode: implement to ready PR; no merge, server changes or primary working-tree edits.
+Assumption: explicit confirmation makes accidental GitHub links visible; it cannot infer operator intent or make GitHub reads and publication atomic.
+Costly: publication control and CLI contract; rollback by reverting the change before another landing. Stop on guard ambiguity or missing independent review.
+
+## Recon map and breadcrumbs
+
+Base: 1236155ed723850c6cb9b6b31dc1369f559f9ffc.
+Graph project Users-noelsaw-Documents-GH-Repos-XYZ-forge, generation 2026-12-06T04:47:34Z; graph closer query returned no symbols; checked coverage for script, skill and existing test. Exact current source read instead (index predates current development).
+Source: skills/2-daily/merge-cleanup/scripts/merge_cleanup.py.
+- pr_closing_refs (1457) paginates GitHub links, normalizes repository case, filters foreign links; it is the link reader.
+- commit_message_closers (1480) scans base..head raw commit text; closing_keyword_refusal (1510) rejects only commit closers outside links. Empty commit scan lets body links pass without printing them.
+- land_prs initial preview/execute guard (2662), final eligibility (2993), land_via_local_merge pre-push (1404), group decision (3509), run_check_closers final candidate (1532) are the boundary consumers. Direct publication executes gh pr merge; local rung executes git push. Group fold publication is caller-owned, so the final read-only check must be run immediately before its push.
+- Existing test/gh534_phase_b_tests.py stubs closingIssuesReferences, drives main and local rung, and records publication calls. No new suite.
+- SKILL.md is the operator instruction consumer; it must receive attested independent review.
+Failure path: GitHub links quoted/negated body prose; guard treats that as authorization; merge closes undelivered issues. #1809 events and #1859 manual workaround verified live. Root cause is missing operator confirmation; external GitHub semantics cannot be repaired here.
+Current-state radius: merge-cleanup users publishing direct, B1, local-rung and grouped landings; issue state and downstream reconciliation.
+Unknown: GitHub can change links after the last read; this check cannot lock PR bodies. No broader guarantee.
+
+## Rating
+
+PRS 88/82/50/75. Recoverable false completion, repeated class (#1756 Dec 3, #1809 Dec 6), manual intervention required. Appeal neutral; bounded extension. Window Nov 22–Dec 6: two known incidents; prior Nov 8–21 unknown, no exhaustive trend claim.
+
+## Smallest viable change
+
+Extend the existing guard with --closes N,M|none (also canonical owner/repo#N identities). Unqualified numbers resolve to the current canonical repository. Print full canonical linked set, including foreign/manual/body links when commits are empty. Compare exact sets, fail closed on malformed/missing confirmation or lookup. Preserve separate rejection of unauthorized commit closers; confirmation does not authorize otherwise forbidden commits.
+For a multi-PR invocation confirmation is the union of the selected PR links. Re-read selected PR links at each boundary, rather than cache by head SHA; a body edit does not change the pin. Reject malformed or inconsistent repository identities. Keep per-PR commit authorization same-repository; grouped candidate keeps its member union. Carry confirmation through preview, execute (direct/B1), local rung, group decision and final --check-closers.
+Blast extension: new required flag blocks old landing commands until confirmed; no stored schema/writer changes. Printed canonical set helps operators correct body links and retry. Last safe point is before publication. Warnings, convention and post-landing reopen do not enforce intent before closure. No Markdown parsing, new subsystem, CI registry changes, model-driven intent classifier or unrelated cleanup.
+
+## Ordered plan and acceptance
+
+1. Run independent Claude/agy plan QA with paraphrase-first input and source-backed assessment -> expect attested Approved before production edits. Book accepted-start and attempt context only then.
+2. Extend existing CLI/guard and thread confirmation through its consumers -> missing/mismatched confirmation refuses; exact set passes; unauthorized commit closer still refuses. Re-read directly before gh merge/local push and final group check. Batch union must work without demanding each member equal the whole union.
+3. Update existing gh534 coverage and skill wording -> #1809-shaped quoted/negated PR links with nonclosing commit refuse for none/missing and pass for exact confirmed set; canonical case/foreign same-number, lookup failures, multi-member union, final body-only drift, local rung and group final check observed. Adapt prior success fixtures to explicit confirmations without weakening old rejection assertions.
+4. Run focused existing suite in disposable full verify clone with pre/post HEAD, core.bare, origin and local email checks -> expect pass; replay new regression against base -> expect red. Smoke actual --check-closers against #1809 historical range: none refuses and 12,1340 succeeds without publication. Retain nonempty receipts and provenance in TESTS-RESULTS/2026-12-05+GH-1858/. No new tests/suites/runners; only extend existing file, manual evidence for additional cases as needed.
+5. Final independent different-family relay QA including SKILL.md and whole #1858 coverage -> expect attested Approved; then exact-revision classification, ci-local.sh --fast and installed pre-push gate in separate disposable full push clone with attempt context -> expect pass, unchanged identity and verified remote head. Open ready PR against development, no merge; closers only under Step 9 proof; audit and retire published task/helpers, closeout issue comment. NO_ENTRY unless evidence warrants a lesson.
+
+## Review budget
+
+Plan and final: three full rounds each plus only the documented restricted fourth allowance. Provider errors stop at gate; no self-review fallback. At most three repair attempts across the same accounting identity. Every SKILL.md edit requires driver-attested independent approval.
