@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -97,7 +97,7 @@ gh_issue: 1852
 ## Recon and bet
 
 Base: PR #1850 at 6fb8edff162024a62e469cb37c865c3a4cfaa868, branch feat/gh1848-advance.
-This is the verified Forge-owned source of the deployed Advance skill; do not edit that PR.
+This is the verified Forge-owned source of the deployed Advance skill; do not edit that PR.  [Unverified — no citation]
 Follow-up issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1852.
 Review: https://github.com/HiQS-Labs/XYZ-forge/issues/1848#issuecomment-7449579982.
 Advance owns the instruction loop. Handsfree owns bounded same-conversation native scheduling,
@@ -108,7 +108,7 @@ The completion-mode proposal therefore needs an explicit cadence/wake-prompt ove
 Easy to revert: instruction-only source changes. Ripples: Advance users and Handsfree callers
 (including todo-list); retain the latter's standalone defaults and strict host/owner wait rules.
 Bet: explicit instruction contracts reduce repeated operator nudges without broadening authority.
-Baseline: repeated Next handbacks in #1848; metric is operator nudges per verified campaign outcome.
+Baseline: repeated Next handbacks in #1848; metric is operator nudges per verified campaign outcome.  [Unverified — no citation]
 No before/after numeric or unattended reliability claim without measured real invocations.
 
 ## Ordered implementation and verification
@@ -225,7 +225,7 @@ Read combined diff and source: skills/2-daily/advance/{SKILL.md,agents/openai.ya
 skills/1-hourly/handsfree/SKILL.md, ARCHITECTURE.md; retained GH-1848 and GH-1852 manual/source
 checks, ledger resolution/parity evidence, and both active task docs.
 Review original #1848 acceptance too: execute in-scope authorized next steps (not planning/status),
-count meaningful verified transitions, preserve permissions and budgets, native wait checkpoint,
+count meaningful verified transitions, preserve permissions and budgets, native wait checkpoint,  [Unverified — no citation]
 truthful source/deployment/runtime limits. Completion mode's extra scope is explicitly operator-approved.
 Questions:
 1. Does the combined replacement cover the original #1848 baseline and GH-1852 follow-up, with
@@ -240,5 +240,59 @@ Give whole-file source QA verdict and explicitly whether original #1848 and sour
 acceptance are covered. Live model/scheduler behavior is unmeasured and not required to claim it.
 No validate/test suites in review worktree. Append only your new review block above final marker,
 preserving all history. Host will not write in this clone while you review. This stage budget 3.
+
+### Reviewer · Round 1
+
+swept file: yes
+
+Scope understood: deliver the original counted Advance skill and the operator-approved
+completion/check-in extension together against development; reuse Handsfree and the
+owning workflows. No merge, deployment, new runtime machinery or live scheduler
+qualification is included. Read the embedded plan before source inspection, both active
+plans, the full Advance/Handsfree/metadata/index files and retained manual/integration evidence.
+No additional pre-existing source defect was found in that sweep.
+
+- [Unverified — no citation] Original #1848 source acceptance is covered: Advance's Mode and scope preserves
+  default three and positive counts; Execute steps 2–4 require lookahead, verified outcomes  [Unverified — no citation]
+  and immediate eligible execution. Its Authority and budgets section preserves permission
+  and repair limits; Checkpoint and terminal control preserves native continuation.
+  Metadata says “execute and verify the next three meaningful steps”. These source files
+  deliver the baseline without requiring a separate #1850 merge.
+- [Unverified — no citation] Source-only #1852 acceptance is covered: Advance's Mode and scope traces criteria
+  to operator authority; lines 98–113 forbid duplicate event-covered timers; lines 118–143
+  preserve handled-wake budgets and distinguish scheduling exhaustion from active work;
+  lines 154–166 require terminal-before-cancel and disclaim unattended reliability.
+  Handsfree lines 125–147 agree with that exhaustion contract. ARCHITECTURE.md:61,82
+  describe those interfaces. No model/scheduler execution is inferred.
+- [Pass] Retained semantic replay is consistent with current ledger content:
+  supersede-ledger-result.json:6–16 records keeping generation 3365 and replaying both
+  rows through the writer; releases.sql:3,1129–1130 shows generation 3375, both in-progress
+  rows and ratings 80/60/80/90 and 60/45/65/80. This is source/receipt inspection,
+  not a fresh ledger integrity gate or proof of unchanged unrelated rows.
+- [Should] R1 — Combined integration scope remains unverified. The parity receipt
+  (TESTS-RESULTS/2026-12-05+GH-1852/supersede-source-parity.json:2–10) asserts equality
+  for four paths and original-head ancestry, but supplies neither the complete combined
+  diff nor evidence sufficient to inspect unrelated changes against the new base.
+  Required packet question 2 therefore cannot yet be answered for the whole replacement.
+  Probe: `gh pr diff 1854 --repo HiQS-Labs/XYZ-forge --color never > "$TMPDIR/combined.diff"`
+  → gh exit 1, “error connecting to api.github.com”; output file 0 bytes. Empty output
+  was rejected, not treated as an empty diff. Fix: seed a retained combined diff/change
+  inventory against 85b517e965002bab422dd7e95579fedb06564024, pinned to the candidate,
+  with ancestry and four-path parity commands/results, for the next source review.
+  This requests review evidence, not a behavior change or a new gate. Do not rerun
+  runtime suites just to satisfy this finding.
+- [Nit] R2 — Refresh the live status table: PROJECT/2-WORKING/GH-1852-ADVANCE-COMPLETION.md:15
+  still says “Publish separate stacked PR”, while lines 103–106 explicitly supersede
+  that order with the replacement to development. Update the near-top next action to
+  the replacement handoff; retain the historical plan and receipts.
+
+VERDICT: FAIL
+Basis: Both source acceptance sets pass instruction review, but whole combined-diff
+integration approval is pending R1 evidence; R2 is a concrete current-state contradiction.
+No gate was run or assumed to run later. Publication checks and live PR routing remain
+outside this verified source result.  [Unverified — no citation]
+
+Handing off to Producer (claude-a) — seed the pinned combined-diff evidence and refresh
+the current status table, then return for integration verification.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
