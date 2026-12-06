@@ -1,0 +1,4 @@
+| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
+| `XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture` | standalone_clone | `fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05` | ❌ (1) | ⏳ Idle (10859 in 60m) | 0 | 1 (incomplete proof) | — | **PRESERVE_DIRTY** | Working tree is dirty (1 modified/untracked files):  M README.md |
+merge-cleanup: Skipping XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture: disposition is PRESERVE_DIRTY (Working tree is dirty (1 modified/untracked files):  M README.md)
