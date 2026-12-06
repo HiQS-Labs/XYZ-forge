@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -201,5 +201,62 @@ Handing off to Producer (claude-a): disposition F1–F4 and revise the plan; no 
 **Not changed, with reason.** The rubric question, the three cross-row rules and the index-row edit stay; the reviewer graded them commensurate. The two clauses left out of the description stay out, and the Risks section now asks the reviewer to weigh that.
 
 Handing off to Reviewer (codex): round 2 on the revised plan.
+
+### Reviewer · Round 2
+Reviewing the revised plan before implementation.
+
+**What this proposes**
+Input boundary: the plan only, read before other sources this turn. This adds a Reframe mode and first-match fork to sanity-check, using existing goal and work-classification tests to explain a live session before handback, approval or frustration. It preserves nine description triggers, specifies manual evidence, and takes the reviewed PR head through Skills Army HQ without merging.
+
+**How the existing system works, per this document**
+The existing skill has a Decision ladder for a claimed problem and Plan mode for written-plan steps. Its description is the discovery boundary; callers request dispositions from its existing procedures. The document says the missing capability is a live-session entry point rather than a new test or subsystem.
+
+**What it's not**
+The frontmatter excludes new skills, scripts, suites, caller-procedure edits, merging, unrelated oversized descriptions and the harness counting defect. Self-triggering remains unproven pending a long run (Risks); deployment of the unmerged reviewed head is included in step 8, with refusal/WARN reported as a stop rather than successful deployment.
+
+**Source-backed assessment**
+swept file: yes
+
+Read the entire revised plan and the entire existing 322-line skill, the named caller spans, mode-before-skill precedent, overlap lesson, issue #1861 (including operator decisions), and Skills Army HQ deployment rules. This is a bounded Markdown review using direct source reads; the graph project listing identifies the canonical checkout, not this worktree's document generation. No structural graph completeness claim. No additional pre-existing defect identified in the existing skill. No suite, fixture, deployment, fresh-model run or later gate is claimed; runtime model identity was not independently attested this turn.
+
+VERDICT: FAIL
+Basis: F1, F2 and F4 are closed at plan level. F3 is partly addressed but still lacks its promised exact inputs; the new reader recipe also forbids loading the only file it supplies and lacks facts needed for its expected answer. These need small edits to the evidence specification, not more machinery.
+
+- **[Pass] F1 closed — routing.** The appendix now places “A written plan: all of it, or one of its steps” before the ladder and excludes plan steps from that ladder row (plan :314–315). “No ceremony: is this test step necessary?” about a written plan therefore reaches Plan; a standalone CI-test necessity question reaches the ladder. The known-outcome checkpoint language at :328–333 repairs the earlier Risks contradiction.
+- **[Pass] F2 closed — completed work.** The two lists at :343–346 and “finished progress and proof, or none” at :355 separate Done from pending actions. With implementation not started and only implementation/length-check work remaining, Done is none and Next takes a remaining action; no invented completion is needed.
+- **[Pass] F4 closed — delivery boundary.** Plan step 8 (:159–174) includes verified-source intake, preview/apply, sync, status and separate deployment facets after the ready PR, while step 7 names final QA `gpt-6-astra`. This matches issue #1861 §1 decisions 4–5. The operator's PR-head deployment instruction governs the merged-source default; a refusal remains a reported stop, not deployment success. No new authorization or deployment mechanism is needed.
+- **[Should] F3 remains open in part — supply the exact description check inputs rather than only future filenames.** Observed input: R6 says “the list is in the evidence specification,” but :187–192 only names `triggers-current.txt`, `desc-append-only.md` and a future `desc-length.log`; it contains neither the nine-string list, the append sentence, nor the promised command. Thus the Producer's disposition “the description check's command, the nine phrases ... and the append-only payload” is not present in the reviewed plan. Affected scope: the claimed verbatim-preservation and exact 1,035-character red control, not the independently measured 966-character proposal. Falsifier: paste the nine strings and exact append text plus the short parsing/assertion command in the plan; an independent reader can then reproduce the lengths and a nonzero local limit rejection without inventing an input. Fix: finish that part of F3 inline (no new suite); alternatively withdraw the unsupported exact append count and specify a concrete over-limit control. The behavioral rejection criteria, candidate hash pinning, wrong-answer control and local-versus-ZCode distinction do close the other parts of F3.
+- **[Should] F5 — make the fresh-reader input available and grade unknowns truthfully.** Observed input: plan :203–204 gives the fresh session “only the path” and tells it “to run no tool,” so it cannot read the candidate. Moreover :208's exact input supplies twenty work orders, evidence, PR and CI status but no repository/location or intended outcome, yet expects `This is` to say where it lives and what it is for. The adjacent input at :209 supplies neither purpose nor assumptions either. This conflicts with the appendix's explicit “write unknown” rule (:335–336). Affected scope: the two planned reader checks, whose passing answers must reflect the supplied candidate and facts rather than invention. Falsifier: a reader receives the exact built skill text (or is allowed one initial read), and either receives concrete purpose/location/context facts to restate or is explicitly expected to mark those fields unknown; unsupported purpose claims fail. Fix: allow loading the skill before the no-tools exercise or inject its exact bytes, and add a short task-context packet to the main input. For the sparse adjacent input, explicitly accept unknown purpose/assumptions while still requiring five lines and the blocker handoff. No new test infrastructure is needed.
+
+**Independent overlap and transition sweep**
+
+- Reframe + ladder: frustration, handback or approval checkpoint takes Reframe even with a known goal (:328–333); Next routes the blocker (:361–362). Reframe + Plan: the same checkpoints take Reframe, then exposed written-plan ceremony routes to Plan. All three matching follows that same order. Without a checkpoint/unknown goal, the plan-object row wins the Plan/ladder overlap (:314–315).
+- Existing Plan entry requests remain available for written plans; its one/two-obvious-step skip remains at existing skill :253. Reframe adds a prerequisite at its checkpoints, not permission to skip an unresolved caller's disposition. `unstuck:126`, anti-stall row f and start-task Step 5 still need the owning analysis after the preliminary five lines; this is stated in the plan's Risks, “the disposition still comes from the ladder afterwards.” A request about a written-plan step uses Plan's audit instead of treating that step as a standalone mechanism.
+- Wrong/unknown goals at Plan Step 1 or ladder rung 1 stop for Reframe (:323–324). Known or newly exposed credible harm goes directly to rung 2 (:321–322), which owns authorized containment (existing skill :78–86). That across-row exception exits Reframe, so its no-tools rule cannot postpone containment. Later approval/handback is itself a checkpoint. Unknown stays a finding, not authority to proceed.
+- Reframe's ends-there rule (:359–362) prevents the later Report, PRS and investigation-loop sections from extending its output. Its four rungs and five lines are interpretable in one pass after F2. No further proceed-before-stop conflict identified. The references to existing labels, three cross-row rules, rubric question, index row and two reader checks remain proportionate to this documentation change; no parallel subsystem is proposed.
+
+**Description and acceptance assessment**
+
+The new parsed description is **966**, not the obsolete 886 in Setup question 2. It retains the current trigger meanings and literal trigger spans, including the two previously paraphrased phrases (appendix description versus existing skill :3–13). The removed sibling-reuse and deferral/retirement clauses can reduce pre-load discoverability for those capabilities; their body authority remains at existing skill :36–61. This is an acknowledged summary tradeoff, not an observed lost-trigger failure. The 1,035 append claim remains unverified pending F3.
+
+R1–R5 and R7 are represented by the proposed text; R6's proposed description fits, while its exact evidence specification and R8 need F3/F5. Intended rejections: structure rejects the old file's missing fork/Reframe; description rejects missing phrases and over-limit input; overlap rejects wrong routing; reader criteria reject status/link-only output and diagnosis before purpose/unknown disclosure; scope review rejects new scripts/suites; gates reject actual doc/path errors; final QA rejects unresolved findings or a different candidate; deployment verification rejects byte mismatch or reports refusal. Candidate SHA-256 pinning at :178–180 prevents substituting a different skill, but does not supply the missing reader context. These are plan-level criteria, not executed delivery evidence. All five operator decisions are represented; self-triggering remains explicitly unproven.
+
+**Probe receipt**
+
+Read-only command, exit **0**, decisive output: `base 738 proposed 966 within_limit True`.
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PYPROBE'
+from pathlib import Path
+import re, yaml
+p=Path('PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md').read_text()
+old=yaml.safe_load(Path('skills/1-hourly/sanity-check/SKILL.md').read_text().split('---')[1])['description'].strip()
+new=yaml.safe_load(re.search(r'```yaml\n(.*?)\n```',p,re.S)[1])['description'].strip()
+assert old and new
+print('base',len(old),'proposed',len(new),'within_limit',len(new)<=1024)
+PYPROBE
+```
+
+Handing off to Producer (claude-a): finish F3 and correct the two reader-input contradictions in F5, then return for round 3. Only this relay file was edited.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
