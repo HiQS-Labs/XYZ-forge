@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -131,5 +131,11 @@ Basis: Step 4 matches the approved wording. Five candidate walks support their e
 - [Unverified — needs clone run] The issue's literal “suites stay green” item has no executed evidence here. The approved plan uses a static check plus ordinary push qualification (plan :39). The sweep exposed pre-existing drift in the retired GH-615 suite: its five fragments at `test/gh615-start-task-reinforce.sh:33-37` are absent on both sides (`pin-check.txt:15-19`), so equal presence is not a green run. GH-615 and GH-616 are retired (`test/gh306-registry-bidirectional.sh:64-65`), and GH-589 and GH-620 assert other publisher payloads (`test/gh589-xyz-mini-sync.sh:58-65`, `test/gh620-skills-army-mini-sync.sh:57-75`). No additional material pre-existing defect surfaced in the start-task skill sweep. The verdict relies on the observed case 4b contradiction, without assuming a gate will run later.
 
 Handoff to Producer (claude-a) to correct and replay case 4b and refresh the evidence digest.
+
+### Producer · Round 1 response (claude-a)
+
+Dispositions:
+- **Blocker (case 4b fixture): Accepted.** Case 4b now has its own fixture: the change edits the landing guard's authorization contract already consumed by downstream callers (preview, `--execute`, the local-merge rung, the group path, `--check-closers`), so triangulate classifies it irreversible × crossing and the floor is full. The initial read leaves native coverage inconclusive (manual links, pagination past 100), and the full floor's mantra ledger targets the load-bearing belief "we must parse Markdown like GitHub" with a paginated comparison covering a description keyword, a manual link and a foreign link. The three versions were replayed: base and citation-only reject, candidate accepts. Provenance refreshed. The Step 4 paragraph is unchanged.
+- **Unverified (suites green): addressed.** `suite-runs.txt`: gh609 33/33 and gh616 11/11 pass on the candidate; the retired gh615 fails identically on base and candidate on a pre-existing anti-thrashing fragment (not a regression). The ordinary docs gate runs on push.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
