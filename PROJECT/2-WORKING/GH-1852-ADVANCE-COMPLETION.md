@@ -12,7 +12,7 @@ gh_issue: 1852
 
 | What was just completed | What's next |
 |---|---|
-| Attested plan and final QA approved; source/manual checks pass | Finish documentation qualification and publish separate stack |
+| Attested plan and final QA approved; source/manual checks pass | Publish separate stacked PR; merge and deployment remain separate |
 
 ## Recon and bet
 
@@ -91,3 +91,9 @@ receipt relay-system/2026-12-05/gh1852-final.codex.md. The one concrete source c
 was repaired in place: scheduling exhaustion versus terminal campaign handback, including
 the final three-hour sentence. Manual cap-1, deadline, standalone and queued-wake walks
 record the before/after distinction. No runtime behavior is inferred from that source review.
+
+Documentation qualification on reviewed source 704f0b5d4: PDDA passed with no errors and
+110 warnings in existing issue-state coverage, governance and marathon checks. Retained log
+and provenance are in TESTS-RESULTS/2026-12-05+GH-1852/. The classifier selects docs/tier 1.
+Runtime suites are not required for this document-only route; no runtime suite result is claimed.
+Normal pre-push qualification will also run on the exact published head, without bypass.
