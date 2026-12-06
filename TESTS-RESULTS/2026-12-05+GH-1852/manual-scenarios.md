@@ -42,3 +42,9 @@ Deadline crossing inside an active loop has the same scheduling-only disposition
 A later queued wake sees scheduling exhausted and performs no campaign work.
 Standalone Handsfree retains terminal stop-at-cap/deadline behavior.
 This is a manual instruction walk, not an executed scheduler result.
+
+Round-2 F1 follow-up: at start + 3 hours, an active completion-mode caller with
+two eligible actions marks scheduling exhausted, cancels/verifies the job, and
+continues those actions before its actual terminal handback. Standalone Handsfree
+at that same three-hour boundary marks terminal and hands back. The final
+three-hour sentence now expressly distinguishes those cases; neither renews a job.

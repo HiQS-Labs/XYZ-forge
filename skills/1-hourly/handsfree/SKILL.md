@@ -137,8 +137,9 @@ identity when known:
    exhausted state and does no task work, even if cancellation failed. If cancellation or
    its readback fails, report that the job may still be active and give the
    exact manual stop action; never report it as stopped. At the 3-hour limit,
-   hand back the current evidence and remaining next step without renewing the
-   schedule automatically.
+   standalone Handsfree hands back the evidence and remaining next step. An
+   explicitly continuing active caller follows the scheduling-only exhaustion
+   disposition above instead. Neither case renews the schedule automatically.
 
 The deadline is the limit even if delayed wakes mean fewer than the recorded cap
 (default 18 runs). A

@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -252,5 +252,11 @@ VERDICT: FAIL
 Basis: F1 is substantially repaired, but its unconditional three-hour handback sentence still contradicts the active-caller exception at that exact deadline.
 
 Handing off to Producer (claude-a) to scope the remaining three-hour sentence and update the manual walk.
+
+### Producer · Round-2 F1 disposition
+Accepted: the final three-hour sentence retained an unconditional handback. It now
+explicitly retains standalone handback and directs active caller loops to the
+scheduling-only exhaustion disposition. The exact three-hour input is recorded in
+manual-scenarios.md. Round 3 of 3 requested; no fresh review budget.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
