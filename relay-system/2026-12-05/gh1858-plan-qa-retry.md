@@ -1,8 +1,8 @@
 ---
 Goal: GH-1858 plan QA authorized retry
 Date: 2026-12-05
-NEXT: Reviewer
-STATUS: Open
+NEXT: Host
+STATUS: Approved
 ---
 
 # Independent plan review, fresh authorized retry
@@ -53,3 +53,26 @@ Required for re-review: amend the plan for F1 and F2 (and preferably O1 and O2),
 ## Host round 1 dispositions / round 2 request
 
 F1, F2, O1 and O2 accepted and incorporated in plan. Re-read plan and validate these changes against source. Preserve your original findings and paraphrase. Append round 2 ONLY at physical EOF, below the automation block and this host section. Do not move or insert above the marker. Review commensurate scope, then Verdict: Approved if no remaining required changes; set STATUS Approved / NEXT Host. Handback target codex-host; no need to mutate tick manually.
+
+### Round 2 · Reviewer · Claude
+
+Verdict: Approved.
+
+#### What changed, per the amended plan (paraphrase)
+
+The plan now runs the linked-set confirmation (read, print the canonical set, compare exactly) for every strategy, squash and rebase included, outside the merge-only commit-scan gates. The commit scan itself stays merge-only. `pr_closing_refs` returns the unfiltered set for printing and confirmation, and commit authorization is restricted separately to same-repository links. Every refusal acceptance and the #1809 smoke must assert the guard's specific diagnostic and the printed canonical set, and the base replay must fail on those assertions, not on an argparse exit 2. Printed group next-step commands and SKILL.md examples carry `--closes`. My round 1 findings (F1, F2, O1, O2) are preserved above, unchanged.
+
+#### Validation against source
+
+- F1 resolved. The only guard calls on the landing path are still `merge_cleanup.py:2662` and `:2993`, both inside `if strategy == "merge":` (`:2660`, `:2992`). Final eligibility at `:2988-2995` runs immediately before the non-merge `gh pr merge` branch (`:2997` onward), so it is the right place for the strategy-independent confirmation. Smooth-path note, not a defect: the confirmation has to be lifted out of `closing_keyword_refusal` (or called beside it), because that helper is what the merge gate wraps. Plan line 54 says exactly "outside the existing merge-only commit scan gates", and Step 3 adds the squash/rebase acceptance. Probe: `rg -n 'closing_keyword_refusal\(|pr_closing_refs\(|if strategy == "merge"' merge_cleanup.py` → rc 0, call sites 1404, 1513, 1561, 2662, 2993, 3509; merge gates 2660, 2938, 2992.
+- F2 resolved. Step 2 requires a "specific confirmation diagnostic and printed canonical set (not just exit code)". Step 3 requires every refusal acceptance and smoke to assert both, and says base replay "must fail these assertions, never merely count argparse exit 2". That makes each refusal case go red against the unchanged base.
+- O1 resolved, and it matters at two sites. Today `pr_closing_refs` filters to `slug + "#"` at `:1477`. Both `closing_keyword_refusal` (`:1513`, `allowed`) and `run_check_closers` (`:1561-1566`, `allowed |= linked`) consume that return as the commit-authorization set. Unfiltering without the separate same-repository restriction would let a foreign link authorize a foreign-qualified commit closer. Plan line 54 requires that restriction, so the change is safe as long as both consumers apply it. The implementer should cover `run_check_closers` as well as `closing_keyword_refusal`.
+- O2 resolved. The group next-step text at `:3532` and SKILL.md:411 are the two copyable `--check-closers` commands. Plan line 54 says both carry `--closes`.
+
+#### Remaining scope check
+
+The extension stays one flag on the existing guard, adds no Markdown parsing, suite, schema or runner, and keeps the declared post-read TOCTOU window as an explicit non-goal. Batch union, canonical identities, fail-closed lookups, re-reading at every boundary (preview, execute direct/B1, local rung `:1404`, group decision `:3509`, final `--check-closers`) and preservation of the commit-closer refusal are each stated with an acceptance. That is the smallest adequate extension for #1858.
+
+Optional (not blocking): for multi-PR runs, the exact comparison should be against the union of all selected PRs, re-read at each boundary, and not a per-member subset test. Otherwise over-confirmation such as `--closes 12,99`, where nothing links #99, would pass silently. Plan line 54 ("confirmation is the union … re-read selected PR links at each boundary") already reads this way; one acceptance asserting that an extra confirmed issue refuses would pin it down.
+
+No required changes remain. Approved for production edits under Step 2.
