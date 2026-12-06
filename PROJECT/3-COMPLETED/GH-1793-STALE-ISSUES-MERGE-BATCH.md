@@ -2,9 +2,9 @@
 gh_issue: 1793
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1793
 title: "stale-issues: \"Merge batch\" issues are not recognised as trackers and can be bucketed as close candidates"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-06
 owner: start-task
 doc_type: bugfix
 effort: 1
