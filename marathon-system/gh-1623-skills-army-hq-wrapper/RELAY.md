@@ -1,6 +1,6 @@
 # Marathon Phase gh-1623-skills-army-hq-wrapper
 STATUS: Open
-NEXT: codex (Builder)
+NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1623-SKILLS-ARMY-HQ-WRAPPER-TURN builder=codex reviewer=agy round-cap=9 -->
 
@@ -122,3 +122,12 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
    codex, take your turn" when requesting changes, or "relay closed, no further turn needed" when
    approving. The beta report singled this out: the Reviewer turn did not tell the user to go back to the
    Producer, so the relay looked stalled when it was simply waiting. Do this EVERY round.
+
+### Round 1 · Builder · codex
+
+- `test/skills-army-hq.sh` reports an environment fault on stderr and exits 3 when its PATH-selected `python3` cannot import pytest. The diagnostic names the interpreter and gives the dependency install command. The gate already makes its GH-1627 interpreter selection through PATH. A healthy interpreter still executes the dedicated pytest file.
+- `TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl` retains the manual decision probes. The extracted baseline guard returned 0 without dispatching pytest under a `python3 -I -S` shim. The candidate returned 3 under the same conditions. A stub that accepted the import confirmed dispatch to `-m pytest test/test_deploy_skills.py` and propagation of both zero and nonzero statuses. `bash -n test/skills-army-hq.sh` passed.
+- Applied the acceptance criteria in the launched relay brief, using the explicit fail-closed option.
+
+unverified: whole-wrapper run in a disposable clone and real pytest suite execution — the relay reserves `bash test/skills-army-hq.sh` for the harness gate.
+unverified: `bash test/gh251-validate-pytest-skip.sh` — the relay scope prohibits running that suite.
