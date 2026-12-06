@@ -277,4 +277,13 @@ Basis: The previously open F1 source contradiction is resolved across the active
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-06T02:14:58Z
+task: RELAY-gh1852-final
+reviewer: codex
+status: Approved
+reviewed-head: 704f0b5d4a2d52035f2960eb654f78b27b420c8a
+added-range: 23976+3289
+added-sha256: 103733816249b58bafa204ab06501974516faa0d136809e16c8c8cc55a374ba0
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
