@@ -2,9 +2,9 @@
 gh_issue: 1812
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1812
 title: Radar plain-language overview
-status: active
+status: Complete
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-06
 owner: Codex
 goal: Put an accessible evidence-grounded overview before radar technical sections
 ---

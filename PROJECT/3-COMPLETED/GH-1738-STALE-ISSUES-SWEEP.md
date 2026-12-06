@@ -1,8 +1,8 @@
 ---
 title: "GH-1738: stale-issues skill, a funnel for closing already-landed issues"
-status: "Working"
+status: Complete
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-06
 owner: Claude
 gh_issue: 1738
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1738

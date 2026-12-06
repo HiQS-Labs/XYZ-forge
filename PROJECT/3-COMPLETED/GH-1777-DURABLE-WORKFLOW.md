@@ -2,9 +2,9 @@
 title: Durable semi-autonomous startup rules
 gh_issue: 1777
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1777
-status: In progress
+status: Complete
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-06
 owner: Codex
 doc_type: feedback
 goal: Make factory continuation predictable without burdening vendored hosts or growing startup instructions.

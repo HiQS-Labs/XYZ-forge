@@ -1,8 +1,8 @@
 ---
 title: "GH-1786: new skill /review-merged-xyz — post-merge regression review before pre-deployment QA"
-status: in-progress
+status: Complete
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-06
 owner: operator (via /start-task, implementation sub-agent)
 gh_issue: 1786
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1786

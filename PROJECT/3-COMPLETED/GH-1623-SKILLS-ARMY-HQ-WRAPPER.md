@@ -2,7 +2,7 @@
 gh_issue: 1623
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1623
 title: "test/skills-army-hq.sh passes without running anything when python3 cannot import pytest"
-status: Active
+status: Complete
 created: 2026-12-05
 updated: 2026-12-06
 owner: test-gate owner (validate.sh/githooks)

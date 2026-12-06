@@ -2,9 +2,9 @@
 gh_issue: 1838
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1838
 title: "unstuck: Rung 2 should name the owning workflow, its record and recovery path before choosing the milestone"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 owner: start-task
 doc_type: docs
 effort: 2

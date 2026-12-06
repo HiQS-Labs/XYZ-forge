@@ -2,9 +2,9 @@
 gh_issue: 1736
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1736
 title: jog-queue has() Broken pipe flake under gate load
-status: In progress
+status: Complete
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-06
 owner: Claude
 goal: Remove the pipe-into-quiet-grep shape from the has() helper in two suites.
 doc_type: project

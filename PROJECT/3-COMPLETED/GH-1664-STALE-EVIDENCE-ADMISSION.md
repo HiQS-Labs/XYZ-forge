@@ -2,9 +2,9 @@
 gh_issue: 1664
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1664
 title: "GH-1664: Jog refuses a prepared packet whose cited evidence changed (OL-10 stale-evidence admission)"
-status: "In progress (final QA approved; PR pending)"
+status: Complete
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-06
 doc_type: bug
 owner: Claude
 goal: At Jog admission, before the lease, refuse a prepared packet whose cited files changed since it was prepared; a Conveyor refresh re-admits the same row.
