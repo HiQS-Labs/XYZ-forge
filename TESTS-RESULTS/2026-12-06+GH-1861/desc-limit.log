@@ -1,0 +1,197 @@
+# GH-1861 — amendment 1: two limits on three descriptions, and phrase retention. Command W of the plan.
+# Recorded 2026-12-06 on macOS, Python 3, PyYAML, in the task checkout at 54e34d144aab.
+# Each run is:  python3 - <args>   with block W on standard input, exactly as the plan appendix has it.
+# Word rule: a whitespace-separated token that holds a letter or digit. Limit: 150 words and 1,024 characters.
+# What this does not show: a run of the harness on these files. That is observed at deployment and reported
+# only as observed (desc-length.log).
+
+== command W, in full (block W of PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md) ==
+```python
+#!/usr/bin/env python3
+"""Command W (GH-1861 amendment 1): two limits on a skill description, and phrase retention.
+
+Usage:
+  python3 measure.py <SKILL.md | description text file> [--base <SKILL.md>] [--phrases <file>]
+
+- chars: the harness rule (parse the frontmatter, trim, remove one pair of surrounding quotes).
+- words: whitespace-separated tokens that contain a letter or digit (a lone dash is not a word).
+  The raw split count is printed beside it.
+- Verdict WITHIN only when chars <= 1024 and words <= 150; anything else is REFUSED, exit 1.
+- --base: every /slash reference in the BASE description must appear verbatim in the candidate; each
+  miss is printed and exits 1.
+- --phrases: a file of one phrase per line that must each appear verbatim (exit 1 on a miss). Trigger
+  phrases are listed explicitly, not taken from the quotes in the base: an illustrative quote there is
+  not a trigger and may be cut when the body already holds it.
+A missing or empty description is refused, never counted as zero.
+"""
+import re
+import sys
+
+import yaml
+
+CHAR_LIMIT, WORD_LIMIT = 1024, 150
+
+
+def load(path):
+    text = open(path, encoding="utf-8").read()
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if m:  # a whole SKILL.md: its frontmatter block
+        d = (yaml.safe_load(m.group(1)) or {}).get("description", "")
+    elif text.startswith("description:"):  # a bare description block, as in the plan's appendix
+        d = (yaml.safe_load(text) or {}).get("description", "")
+    else:  # a description on its own
+        d = text
+    d = str(d).strip()
+    if len(d) >= 2 and d[0] == d[-1] and d[0] in "\"'":
+        d = d[1:-1].strip()
+    return d
+
+
+def words(d):
+    return sum(1 for t in d.split() if re.search(r"[A-Za-z0-9]", t))
+
+
+def main(argv):
+    if len(argv) < 2:
+        print("usage: measure.py <file> [--base <file>] [--phrases <file>]")
+        return 2
+    d = load(argv[1])
+    if not d:
+        print(f"{argv[1]}: EMPTY description -> REFUSED")
+        return 1
+    chars, w, raw = len(d), words(d), len(d.split())
+    verdict = "WITHIN" if chars <= CHAR_LIMIT and w <= WORD_LIMIT else "REFUSED"
+    missing = []
+    if "--base" in argv:
+        b = load(argv[argv.index("--base") + 1])
+        slash = sorted(set(re.findall(r"(?<![\w/])/\w[\w-]*", b)))
+        missing = [q for q in slash if q not in d]
+        print(f"slash references from base: found {len(slash) - len(missing)} of {len(slash)}")
+    if "--phrases" in argv:
+        wanted = [l.rstrip("\n") for l in open(argv[argv.index("--phrases") + 1], encoding="utf-8") if l.strip()]
+        found = [p for p in wanted if p in d]
+        missing += [p for p in wanted if p not in d]
+        print(f"phrases listed: found {len(found)} of {len(wanted)}")
+    for q in missing:
+        print(f"  MISSING: {q}")
+    print(f"{argv[1]}: chars={chars} words={w} raw_split={raw} phrases_missing={len(missing)} -> {verdict if not missing else 'MISSING'}")
+    return 0 if verdict == "WITHIN" and not missing else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+```
+
+== 1. The three replaced files, read at 725d06239 through git show (each must be REFUSED, exit 1) ==
+$ python3 - '<tmp>/skills__1-hourly__sanity-check__SKILL.md.at-725d06239' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-current.txt
+# sanity-check as it stood before the amendment — expect REFUSED
+phrases listed: found 9 of 9
+<tmp>/skills__1-hourly__sanity-check__SKILL.md.at-725d06239: chars=966 words=162 raw_split=162 phrases_missing=0 -> REFUSED
+exit=1
+
+$ python3 - '<tmp>/skills__3-weekly__dry__SKILL.md.at-725d06239' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-dry.txt
+# dry as it stood before the amendment — expect REFUSED
+phrases listed: found 8 of 8
+<tmp>/skills__3-weekly__dry__SKILL.md.at-725d06239: chars=1116 words=177 raw_split=179 phrases_missing=0 -> REFUSED
+exit=1
+
+$ python3 - '<tmp>/skills__3-weekly__connect-the-dots__SKILL.md.at-725d06239' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-connect-the-dots.txt
+# connect-the-dots as it stood before the amendment — expect REFUSED
+phrases listed: found 5 of 5
+<tmp>/skills__3-weekly__connect-the-dots__SKILL.md.at-725d06239: chars=1072 words=183 raw_split=183 phrases_missing=0 -> REFUSED
+exit=1
+
+== 2. The three built files (each must be WITHIN with every phrase and reference found, exit 0) ==
+$ python3 - skills/1-hourly/sanity-check/SKILL.md --base '<tmp>/skills__1-hourly__sanity-check__SKILL.md.at-725d06239' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-current.txt
+# sanity-check, built — expect WITHIN
+slash references from base: found 0 of 0
+phrases listed: found 9 of 9
+skills/1-hourly/sanity-check/SKILL.md: chars=887 words=149 raw_split=149 phrases_missing=0 -> WITHIN
+exit=0
+
+$ python3 - skills/3-weekly/dry/SKILL.md --base '<tmp>/skills__3-weekly__dry__SKILL.md.at-725d06239' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-dry.txt
+# dry, built — expect WITHIN
+slash references from base: found 5 of 5
+phrases listed: found 8 of 8
+skills/3-weekly/dry/SKILL.md: chars=931 words=146 raw_split=147 phrases_missing=0 -> WITHIN
+exit=0
+
+$ python3 - skills/3-weekly/connect-the-dots/SKILL.md --base '<tmp>/skills__3-weekly__connect-the-dots__SKILL.md.at-725d06239' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-connect-the-dots.txt
+# connect-the-dots, built — expect WITHIN
+slash references from base: found 7 of 7
+phrases listed: found 5 of 5
+skills/3-weekly/connect-the-dots/SKILL.md: chars=868 words=149 raw_split=149 phrases_missing=0 -> WITHIN
+exit=0
+
+== 3. Boundary controls: the built dry description plus filler words ==
+$ python3 - '<tmp>/dry-plus-4-words.txt' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-dry.txt
+# built dry + 4 filler words ("Also scan locks carefully.") — expect WITHIN at 150 words
+phrases listed: found 8 of 8
+<tmp>/dry-plus-4-words.txt: chars=958 words=150 raw_split=151 phrases_missing=0 -> WITHIN
+exit=0
+
+$ python3 - '<tmp>/dry-plus-5-words.txt' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-dry.txt
+# built dry + 5 filler words ("Also scan locks carefully today.") — expect REFUSED at 151 words
+phrases listed: found 8 of 8
+<tmp>/dry-plus-5-words.txt: chars=964 words=151 raw_split=152 phrases_missing=0 -> REFUSED
+exit=1
+
+== 4. Phrase-loss control: the built dry description with one trigger phrase altered ==
+$ python3 - '<tmp>/dry-lost-phrase.txt' --base '<tmp>/skills__3-weekly__dry__SKILL.md.at-725d06239' --phrases TESTS-RESULTS/2026-12-06+GH-1861/triggers-dry.txt
+# built dry with "DRY audit" replaced by "DRY reviews" — expect MISSING, exit 1
+slash references from base: found 5 of 5
+phrases listed: found 7 of 8
+  MISSING: DRY audit
+<tmp>/dry-lost-phrase.txt: chars=933 words=146 raw_split=147 phrases_missing=1 -> MISSING
+exit=1
+
+== 5. Empty control ==
+$ python3 - '<tmp>/empty.txt'
+# an empty file — expect REFUSED, exit 1
+<tmp>/empty.txt: EMPTY description -> REFUSED
+exit=1
+
+== 6. The words each trim removed or replaced (725d06239 -> built) ==
+-- skills/1-hourly/sanity-check/SKILL.md: 162 -> 149 tokens
+   [replace] - "you hand work back"  + "any handback"
+   [replace] - "ask for approval,"  + "approval ask,"
+   [replace] - "are explaining"  + "explain"
+   [delete] - "when"
+   [delete] - "ceremony, labelling each step progress, proof, safety or"
+-- skills/3-weekly/dry/SKILL.md: 179 -> 147 tokens
+   [replace] - "answers — the "we built four of these and none of them know about each other" failure that stays invisible until the bug count spikes."  + "answers."
+   [replace] - "/connect-the-dots; /dry consolidates paths that already duplicate each other)."  + "/connect-the-dots)."
+-- skills/3-weekly/connect-the-dots/SKILL.md: 183 -> 149 tokens
+   [replace] - "Given a problem or a new feature, find"  + "Find"
+   [insert] - ""  + "existing"
+   [delete] - "this codebase already has"
+   [replace] - "it,"  + "a problem or new feature,"
+   [insert] - ""  + "designing"
+   [delete] - "new is designed. Restates the problem as the capabilities it needs, searches the repo's own maps and any installed code graph, index or code RAG before grepping, reads the candidates, and returns a cited fit table plus the remainder that is"
+   [replace] - "for a new subsystem has stalled"  + "stalls"
+   [replace] - "Strategic"  + "Restates the problem as the capabilities it needs, searches the repo's maps"
+   [replace] - "read-only: it names candidates"  + "any code graph, index or RAG before grepping, reads the candidates,"
+   [replace] - "stops."  + "returns a cited fit table plus what is new."
+   [delete] - "when the module"
+   [replace] - "is"  + "a module"
+   [insert] - ""  + "duplicate"
+   [delete] - "that already duplicate each other"
+   [insert] - ""  + "chosen"
+   [delete] - "already chosen"
+   [delete] - "already"
+   [replace] - "the problem"  + "it"
+== 7. Observation, not graded: what the first 245 characters of each description hold ==
+# The skill list of the harness that ran this amendment shows about the first 245 characters of a
+# description, then an ellipsis. Printed as the harness would show it.
+sanity-check      before: Three modes; pick by what is in doubt. Reframe (what you are doing at all): run before you hand work back or ask for approval, after a compaction or resume, when you are explaining evidence and cannot say what it is for, and when the operator is...
+                           quoted trigger phrases inside the window: 0 of 4; own /command inside: no; 'frustrated' inside: no
+sanity-check      built : Three modes; pick by what is in doubt. Reframe (what you are doing at all): run before any handback or approval ask, after a compaction or resume, when you explain evidence and cannot say what it is for, and when the operator is frustrated, says...
+                           quoted trigger phrases inside the window: 0 of 4; own /command inside: no; 'frustrated' inside: yes
+dry               before: Find the subsystems that should be one subsystem. Trigger on /dry, and on "do we have duplicate subsystems", "why are there four of these", "these should go through one place", "find the near-duplicates", "is this already implemented somewhere",...
+                           quoted trigger phrases inside the window: 5 of 9; own /command inside: yes; 'frustrated' inside: no
+dry               built : Find the subsystems that should be one subsystem. Trigger on /dry, and on "do we have duplicate subsystems", "why are there four of these", "these should go through one place", "find the near-duplicates", "is this already implemented somewhere",...
+                           quoted trigger phrases inside the window: 5 of 8; own /command inside: yes; 'frustrated' inside: no
+connect-the-dots  before: Given a problem or a new feature, find the modules this codebase already has that cover parts of it, before anything new is designed. Restates the problem as the capabilities it needs, searches the repo's own maps and any installed code graph, i...
+                           quoted trigger phrases inside the window: 0 of 5; own /command inside: no; 'frustrated' inside: no
+connect-the-dots  built : Find the existing modules that cover parts of a problem or new feature, before designing anything new. Trigger on /connect-the-dots, and on "what do we already have for this", "what can we reuse for X", "are we reinventing something", "what exis...
+                           quoted trigger phrases inside the window: 3 of 5; own /command inside: yes; 'frustrated' inside: no

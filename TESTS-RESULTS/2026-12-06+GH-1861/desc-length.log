@@ -1,4 +1,4 @@
-# GH-1861 — description length by the harness rule: command B of the plan, three runs.
+# GH-1861 — description length by the harness rule: command B of the plan, three runs, and a fourth for amendment 1.
 # Recorded 2026-12-06 on macOS, Python 3, PyYAML, in the task checkout.
 # Each run is:  python3 - <skill file> <phrases file>   with command B on standard input.
 # What this shows: a local check that implements the rule as read in the harness code (parse the
@@ -24,7 +24,7 @@ sys.exit(0 if len(v) <= LIMIT and not missing else 1)
 738 WITHIN phrases found 9 of 9 missing []
 exit=0
 
-== run 2 — the built skill, the candidate (SHA-256 c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a) ==
+== run 2 — the built skill, the first candidate (SHA-256 c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a) ==
 # expect 966, nine found, exit 0
 966 WITHIN phrases found 9 of 9 missing []
 exit=0
@@ -55,3 +55,9 @@ exit=1
 #   993 WITHIN 10days
 #   955 WITHIN debug-mantra
 # 78 folders less the 2 named above leave 76 others; the longest of them measures 1,019.
+
+== run 4 — amendment 1: the built skill, the candidate (SHA-256 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a) ==
+# expect 887, nine found, exit 0. The description was trimmed from 966 characters and 162 words to 887 and 149.
+# The word limit and the two other skills are measured by command W, in desc-limit.log.
+887 WITHIN phrases found 9 of 9 missing []
+exit=0

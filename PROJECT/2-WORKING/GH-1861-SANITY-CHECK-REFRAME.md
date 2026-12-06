@@ -507,10 +507,10 @@ with its triggers. Any change to what the three skills do.
 
 **Acceptance (amendment 1).**
 
-- [ ] A1: the three descriptions within both limits, every phrase and reference verbatim. (`desc-limit.log`)
-- [ ] A2: the two files unchanged outside their descriptions, and their two index rows unchanged; each preservation count fails on its scratch mutation. (`manual-checks.log`)
-- [ ] A3: the cap is stated in the Reframe section; the main and adjacent replies pass the three counts; L1, L1d and L2 are rejected and L3 is accepted.
-- [ ] Every acceptance item above that reads a changed file is re-verified on the new candidate.
+- [x] A1: the three descriptions within both limits, every phrase and reference verbatim: 887 characters and 149 words, 931 and 146, 868 and 149. (`TESTS-RESULTS/2026-12-06+GH-1861/desc-limit.log`)
+- [x] A2: the two files unchanged outside their descriptions, and their two index rows unchanged; each preservation count fails on its scratch mutation. (`TESTS-RESULTS/2026-12-06+GH-1861/manual-checks.log`, part 1, section 1: 8 of 8, control 4 of 8, four mutations each 7 of 8)
+- [x] A3: the cap is stated in the Reframe section; the main and adjacent replies pass the three counts, at 136 and 142 words; L1, L1d and L2 are rejected and L3 is accepted. (`manual-checks.log`, part 1, section 4 and 5; graded in `SUMMARY.md`)
+- [x] Every acceptance item above that reads a changed file is re-verified on the new candidate. (`desc-length.log`, run 4; `manual-checks.log`, sections 1, 2a and 2b; `quote-check.log`, 29 quotes; `overlap-sweep.md`, rows 11 and 12)
 - [ ] Plan QA of the amendment and final QA of the new head: Approved (Codex `gpt-6-astra`).
 - [ ] The three skills deployed from the new head; four facets reported.
 
@@ -531,6 +531,15 @@ with its triggers. Any change to what the three skills do.
   attestation is in the thread. One optional `[Nit]`: the declared-overflow control should use the exact
   ending so its rejection cannot be put down to the wording. It is adopted when the evidence is made:
   that control is graded in both forms.
+
+**Implementation note (amendment 1, 2026-12-06).** Built from this appendix at `54e34d144`: three files,
+36 lines added and 37 removed, all inside the three descriptions and Reframe's reply text. The equality
+command passes 8 of 8; command H with its two new counts passes 9 of 9; command W prints WITHIN for
+each description. Two fresh reader sessions, one tool call each, replied in 136 and 142 words, where the
+first candidate's replies on the same inputs were 251 and 350. The adjacent reply again tags one
+assumption `repository policy` on words of `AGENTS.md` that its message does not contain, so the
+carried acceptance item stays failed. The round-2 nit is adopted: the declared-overflow control is
+graded with the reviewer's sentence and with the exact ending, and is rejected in both forms.
 
 **Risks.**
 

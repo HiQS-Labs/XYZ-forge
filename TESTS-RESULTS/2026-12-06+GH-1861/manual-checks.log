@@ -1,28 +1,42 @@
-# GH-1861 — manual checks, recorded 2026-12-06 on macOS, Python 3, git.
-# Part 1 ran in the task checkout and only reads the built files. Part 2, the gates, ran in a separate
-# disposable full clone at the commit named there. No new suite, script or registry entry exists (GH-831):
-# every command below is printed in full and lives only in this log.
+================ part 1 — identity, the built text, the structure, the inputs, the reader runs ================
+# GH-1861 amendment 1. Recorded 2026-12-06 on macOS, Python 3, PyYAML, in the task checkout at 54e34d144aab5d6f66a060086b2419851e3dee99.
+# These commands ran unsandboxed, outside any gate. The gates are in part 2, run in the disposable clone.
+# Each command's text is recorded in full under the section that used it.
+== identity ==
+HEAD=54e34d144aab5d6f66a060086b2419851e3dee99 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=13
 
-================ part 1 — the built files (task checkout) ================
-== identity at part 1 ==
-# HEAD is the commit before the candidate commit; the built files are in the working tree.
-HEAD=36efb3a6484b38de7d80b63c166b6700bd95e83a bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=3
-candidate_skill_sha256=c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a
-base_skill_sha256=666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d   (git show e776a2350:skills/1-hourly/sanity-check/SKILL.md)
+candidate at this HEAD: sha256 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a  skills/1-hourly/sanity-check/SKILL.md
+candidate at this HEAD: sha256 fe8ed527cabb25a6aded074603fd01fd26dd0ca4d4b7dd37f84338559324f888  skills/3-weekly/dry/SKILL.md
+candidate at this HEAD: sha256 de7e39719a5578794a9bdec6f8ea8f0660c8d21201975b8f87b3311c3defdecf  skills/3-weekly/connect-the-dots/SKILL.md
 
-== 1. built text equals the plan appendix (description block, inserted block, index row) ==
-# Run as: python3 - PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md skills/1-hourly/sanity-check/SKILL.md ARCHITECTURE.md
-# with this text on standard input:
+== 1. the built text equals the amended plan appendix, and what must not change has not (eight counts) ==
+# Five counts of changed text and three of preservation against the first candidate, 725d06239.
+== command in full: temp/amend/plan_vs_built_amend.py ==
+```python
 #!/usr/bin/env python3
-"""GH-1861 manual check: the built files carry the plan appendix text verbatim.
-Usage: plan_vs_built.py PLAN_DOC SKILL.md ARCHITECTURE.md      Exit 0 only when all three agree."""
+"""GH-1861 amendment 1 manual check: the built files carry the amended plan appendix text verbatim,
+and what must not change has not.
+
+Usage: plan_vs_built_amend.py PLAN_DOC SKILL.md ARCHITECTURE.md DRY.md CONNECT-THE-DOTS.md <clone> <base sha>
+Eight counts, exit 0 only when all eight pass.
+  Changed text (5): three description blocks, the inserted block and the sanity-check index row each
+    equal their appendix block.
+  Preservation (3), read at <base sha> with `git show`: the two other skill files are unchanged
+    outside their description block, and each of their two Skills Index rows is unchanged."""
 import re
+import subprocess
 import sys
 
-plan = open(sys.argv[1], encoding="utf-8").read()
-skill = open(sys.argv[2], encoding="utf-8").read()
-arch = open(sys.argv[3], encoding="utf-8").read()
+plan_p, skill_p, arch_p, dry_p, ctd_p, clone, base = sys.argv[1:8]
+
+
+def read(p):
+    return open(p, encoding="utf-8").read()
+
+
+plan, skill, arch, dry, ctd = map(read, (plan_p, skill_p, arch_p, dry_p, ctd_p))
 app = plan.split("## Appendix — proposed text", 1)[1]
+DESC_RE = re.compile(r"^description: >-\n(?:[ \t]+.*\n?)*", flags=re.M)
 
 
 def block(after, lang):
@@ -30,35 +44,114 @@ def block(after, lang):
     return re.search(r"```" + lang + r"\n(.*?)\n```", seg, flags=re.S).group(1)
 
 
+def front(t):
+    return re.match(r"^---\n(.*?)\n---", t, flags=re.S).group(1)
+
+
+def desc_block(t):
+    m = DESC_RE.search(front(t))
+    return m.group(0).rstrip("\n") if m else None
+
+
+def outside_description(t):
+    """The file with its description block removed: the frontmatter's other keys and the whole body."""
+    return DESC_RE.sub("", front(t), count=1) + "\n---\n" + t[re.match(r"^---\n.*?\n---\n", t, flags=re.S).end():]
+
+
+def at_base(rel):
+    return subprocess.run(["git", "-C", clone, "show", f"{base}:{rel}"], capture_output=True, text=True, check=True).stdout
+
+
+def row(t, prefix):
+    hits = [l for l in t.split("\n") if l.startswith(prefix)]
+    return hits[0] if len(hits) == 1 else None
+
+
 desc = block("### Description (in the frontmatter)", "yaml")
 insert = block("### Inserted after the intro paragraph", "markdown")
-row = block("### Skills Index row (`ARCHITECTURE.md:69`)", "markdown")
+row_block = block("### Skills Index row (`ARCHITECTURE.md:69`)", "markdown")
+dry_desc = block("### `dry` description (amendment 1", "yaml")
+ctd_desc = block("### `connect-the-dots` description (amendment 1", "yaml")
+dry_rel, ctd_rel, arch_rel = "skills/3-weekly/dry/SKILL.md", "skills/3-weekly/connect-the-dots/SKILL.md", "ARCHITECTURE.md"
+arch_base = at_base(arch_rel)
 
-fm = re.match(r"^---\n(.*?)\n---", skill, flags=re.S).group(1)
-checks = [
-    ("frontmatter ends with the appendix description block, verbatim", fm.rstrip().endswith(desc)),
-    ("inserted region equals the appendix insert, verbatim", ("\n\n" + insert + "\n\n") in skill),
-    ("insert sits directly above the anchor heading", skill.count(insert + "\n\n## Activation and authority\n") == 1),
-    ("Skills Index row equals the appendix row, verbatim", arch.count("\n" + row + "\n") == 1),
+changed_text = [
+    ("sanity-check description equals the appendix block, verbatim", desc_block(skill) == desc),
+    ("inserted region equals the appendix insert, verbatim, directly above the anchor",
+     skill.count(insert + "\n\n## Activation and authority\n") == 1),
+    ("Skills Index row equals the appendix row, verbatim", arch.count("\n" + row_block + "\n") == 1),
+    ("dry description equals the appendix block, verbatim", desc_block(dry) == dry_desc),
+    ("connect-the-dots description equals the appendix block, verbatim", desc_block(ctd) == ctd_desc),
 ]
-for name, ok in checks:
-    print(f"  {'PASS' if ok else 'FAIL'}  {name}")
-sys.exit(0 if all(ok for _, ok in checks) else 1)
---- on the built files: expect four PASS, exit 0 ---
-  PASS  frontmatter ends with the appendix description block, verbatim
-  PASS  inserted region equals the appendix insert, verbatim
-  PASS  insert sits directly above the anchor heading
-  PASS  Skills Index row equals the appendix row, verbatim
+preservation = [
+    (f"dry and connect-the-dots are unchanged outside their description block since {base[:9]}",
+     outside_description(dry) == outside_description(at_base(dry_rel))
+     and outside_description(ctd) == outside_description(at_base(ctd_rel))),
+    (f"dry Skills Index row is unchanged since {base[:9]}",
+     row(arch, "| [dry](skills/3-weekly/dry/SKILL.md) |") is not None
+     and row(arch, "| [dry](skills/3-weekly/dry/SKILL.md) |") == row(arch_base, "| [dry](skills/3-weekly/dry/SKILL.md) |")),
+    (f"connect-the-dots Skills Index row is unchanged since {base[:9]}",
+     row(arch, "| [connect-the-dots](skills/3-weekly/connect-the-dots/SKILL.md) |") is not None
+     and row(arch, "| [connect-the-dots](skills/3-weekly/connect-the-dots/SKILL.md) |")
+     == row(arch_base, "| [connect-the-dots](skills/3-weekly/connect-the-dots/SKILL.md) |")),
+]
+for group, name in (("changed text", changed_text), ("preservation", preservation)):
+    for label, ok in name:
+        print(f"  {'PASS' if ok else 'FAIL'}  [{group}] {label}")
+c, p = sum(ok for _, ok in changed_text), sum(ok for _, ok in preservation)
+print(f"counts: changed text {c} pass of {len(changed_text)}; preservation {p} pass of {len(preservation)}; {c + p} of {len(changed_text) + len(preservation)}")
+sys.exit(0 if c == len(changed_text) and p == len(preservation) else 1)
+```
+
+$ python3 temp/amend/plan_vs_built_amend.py PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md skills/1-hourly/sanity-check/SKILL.md ARCHITECTURE.md skills/3-weekly/dry/SKILL.md skills/3-weekly/connect-the-dots/SKILL.md <clone> 725d06239
+# on the built tree — expect 8 of 8
+  PASS  [changed text] sanity-check description equals the appendix block, verbatim
+  PASS  [changed text] inserted region equals the appendix insert, verbatim, directly above the anchor
+  PASS  [changed text] Skills Index row equals the appendix row, verbatim
+  PASS  [changed text] dry description equals the appendix block, verbatim
+  PASS  [changed text] connect-the-dots description equals the appendix block, verbatim
+  PASS  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+  PASS  [preservation] dry Skills Index row is unchanged since 725d06239
+  PASS  [preservation] connect-the-dots Skills Index row is unchanged since 725d06239
+counts: changed text 5 pass of 5; preservation 3 pass of 3; 8 of 8
 exit=0
---- control, the same command on the base skill and the base index row: expect four FAIL, exit 1 ---
-  FAIL  frontmatter ends with the appendix description block, verbatim
-  FAIL  inserted region equals the appendix insert, verbatim
-  FAIL  insert sits directly above the anchor heading
-  FAIL  Skills Index row equals the appendix row, verbatim
+
+$ python3 temp/amend/plan_vs_built_amend.py PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md <tmp>/skills__1-hourly__sanity-check__SKILL.md.at-first <tmp>/ARCHITECTURE.md.at-first <tmp>/skills__3-weekly__dry__SKILL.md.at-first <tmp>/skills__3-weekly__connect-the-dots__SKILL.md.at-first <clone> 725d06239
+# control: the four files as they stood at 725d06239, read with git show — expect 4 of 8: the four changed-text counts other than the index row fail; the preservation counts pass there because each file compares with itself
+  FAIL  [changed text] sanity-check description equals the appendix block, verbatim
+  FAIL  [changed text] inserted region equals the appendix insert, verbatim, directly above the anchor
+  PASS  [changed text] Skills Index row equals the appendix row, verbatim
+  FAIL  [changed text] dry description equals the appendix block, verbatim
+  FAIL  [changed text] connect-the-dots description equals the appendix block, verbatim
+  PASS  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+  PASS  [preservation] dry Skills Index row is unchanged since 725d06239
+  PASS  [preservation] connect-the-dots Skills Index row is unchanged since 725d06239
+counts: changed text 1 pass of 5; preservation 3 pass of 3; 4 of 8
 exit=1
 
-== 2. structure, command H of the plan ==
-# Run as: python3 - <skill file>, with this text on standard input (command H, in full):
+# preservation red controls: four scratch copies, each with one edit; each must fail exactly its own preservation count
+-- mutation 1: the dry Skills Index row — expect only its own preservation count to FAIL
+  FAIL  [preservation] dry Skills Index row is unchanged since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+-- mutation 2: the connect-the-dots Skills Index row — expect only its own preservation count to FAIL
+  FAIL  [preservation] connect-the-dots Skills Index row is unchanged since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+-- mutation 3: one body line of dry, the heading '## The one rule' — expect only its own preservation count to FAIL
+  FAIL  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+-- mutation 4: one body line of connect-the-dots, the heading '## When to run' — expect only its own preservation count to FAIL
+  FAIL  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+== 2a. structure of the sanity-check file: command H of the first scope, block H of the plan (seven counts), re-run ==
+```python
 import re, sys, yaml
 t = open(sys.argv[1], encoding="utf-8").read()
 lines = t.split("\n")
@@ -92,7 +185,10 @@ for name, ok in checks:
     print("PASS" if ok else "FAIL", name)
 print("fork line", fork, "| Decision ladder line", ladder, "| Plan mode line", plan_mode, "| Reframe line", reframe, "| Reframe section lines", n)
 sys.exit(0 if all(ok for _, ok in checks) else 1)
---- on the built skill: expect seven PASS, exit 0 ---
+```
+
+$ python3 - skills/1-hourly/sanity-check/SKILL.md   (block H on standard input)
+# the built file — expect 7 of 7
 PASS fork heading present exactly once
 PASS fork above the Decision ladder
 PASS fork above Plan mode
@@ -100,9 +196,11 @@ PASS Reframe heading present exactly once
 PASS Reframe section under 45 lines
 PASS description names Reframe, Ladder and Plan mode
 PASS description contains 'frustrated'
-fork line 26 | Decision ladder line 128 | Plan mode line 302 | Reframe line 46 | Reframe section lines 38
+fork line 27 | Decision ladder line 134 | Plan mode line 308 | Reframe line 47 | Reframe section lines 43
 exit=0
---- control, on the skill at the base revision: expect seven FAIL, exit 1 ---
+
+$ python3 - <tmp>/skill.at-base   (block H on standard input)
+# control: the base revision at e776a2350 — expect 7 FAIL
 FAIL fork heading present exactly once
 FAIL fork above the Decision ladder
 FAIL fork above Plan mode
@@ -113,48 +211,115 @@ FAIL description contains 'frustrated'
 fork line 0 | Decision ladder line 68 | Plan mode line 242 | Reframe line 0 | Reframe section lines -1
 exit=1
 
-== 3. the evidence inputs equal the plan's appendix blocks ==
-# Run as: python3 - TESTS-RESULTS/2026-12-06+GH-1861 PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
-# with this text on standard input:
+== 2b. command H with the two amendment counts (nine counts) ==
+== command in full: temp/amend/structure_check_amend.py ==
+```python
 #!/usr/bin/env python3
-"""GH-1861 manual check: the evidence inputs equal the plan's appendix blocks.
-Usage: inputs_vs_plan.py EVIDENCE_DIR PLAN_DOC      Exit 0 only when every count passes."""
+"""GH-1861 amendment 1 manual check (command H, with the two amendment counts): structure of a
+sanity-check skill file.   Usage: structure_check_amend.py SKILL.md
+Exit 0 only when every count passes. On the base revision every count fails; on the first candidate
+(725d06239, no cap) the cap count fails."""
 import re
 import sys
-from pathlib import Path
+import yaml
 
-d = Path(sys.argv[1])
-app = Path(sys.argv[2]).read_text(encoding="utf-8").split("### Evidence inputs", 1)[1]
-
-
-def block(letter):
-    m = re.search(r"\*\*" + letter + r"\. .*?\n\n```[a-z]+\n(.*?)\n```", app, flags=re.S)
-    if not m:
-        raise SystemExit(f"block {letter} not found in the plan")
-    return m.group(1) + "\n"
+t = open(sys.argv[1], encoding="utf-8").read()
+lines = t.split("\n")
 
 
-def same(name, text):
-    p = d / name
-    return p.is_file() and p.read_bytes() == text.encode("utf-8")
+def heading(pat):
+    """1-based line of the only heading matching pat; 0 when absent; -n when it appears n times."""
+    hits = [i + 1 for i, l in enumerate(lines) if re.match(pat, l)]
+    return hits[0] if len(hits) == 1 else (0 if not hits else -len(hits))
 
 
-checks = [(f"{name} equals block {letter}, byte for byte", same(name, block(letter)))
-          for letter, name in (("A", "triggers-current.txt"), ("C", "desc-append-only.md"),
-                               ("D", "reader-input-main.md"), ("E", "reader-input-adjacent.md"),
-                               ("F", "wrong-answer-control.md"))]
-g = d / "old-file-control.md"
-checks.append(("old-file-control.md equals reader-input-main.md (block G is file D unchanged)",
-               g.is_file() and g.read_bytes() == (d / "reader-input-main.md").read_bytes()))
-for letter, name in (("B", "desc-length.log"), ("H", "manual-checks.log")):
-    p = d / name
-    checks.append((f"command {letter} is recorded word for word in {name}",
-                   p.is_file() and block(letter).rstrip("\n") in p.read_text(encoding="utf-8")))
+def section(start):
+    """Lines from a `## ` heading up to the next `## ` heading; empty when the heading is absent."""
+    if start <= 0:
+        return []
+    end = next((j for j in range(start, len(lines)) if lines[j].startswith("## ")), len(lines))
+    return lines[start:end]
+
+
+fm = re.match(r"^---\n(.*?)\n---", t, flags=re.S).group(1)
+d = yaml.safe_load(fm)["description"].strip()
+
+fork = heading(r"^## Pick the mode$")
+ladder = heading(r"^## Decision ladder$")
+plan_m = heading(r"^## Plan mode\b")
+refr = heading(r"^## Reframe mode\b")
+sec = section(refr)
+modes = all(w in d for w in ("Reframe", "Ladder", "Plan mode"))
+cap = any("150 words in all" in l for l in sec) and any("counted, not dropped" in l for l in sec)
+labels = ["- **This is:**", "- **I assumed:**", "- **Done that matters:**", "- **Process only:**", "- **Next:**"]
+pos = [next((i for i, l in enumerate(sec) if l.startswith(lb)), -1) for lb in labels]
+labels_ok = all(p >= 0 for p in pos) and pos == sorted(pos) and len(set(pos)) == len(pos)
+checks = [
+    ("fork heading present exactly once", fork > 0),
+    ("fork above the Decision ladder", fork > 0 and ladder > 0 and fork < ladder),
+    ("fork above Plan mode", fork > 0 and plan_m > 0 and fork < plan_m),
+    ("Reframe heading present exactly once", refr > 0),
+    ("Reframe section present and under 45 lines", refr > 0 and len(sec) < 45),
+    ("description names Reframe, Ladder and Plan mode", modes),
+    ("description contains 'frustrated'", "frustrated" in d),
+    ("Reframe section states the 150-word cap", cap),
+    ("the five labels are in the Reframe section, in order", labels_ok),
+]
 for name, ok in checks:
     print(f"  {'PASS' if ok else 'FAIL'}  {name}")
 print(f"counts: {sum(ok for _, ok in checks)} pass, {sum(not ok for _, ok in checks)} fail, of {len(checks)}")
+print(f"file={sys.argv[1]} fork@{fork} reframe@{refr} reframe_lines={len(sec)} ladder@{ladder} plan_mode@{plan_m}")
 sys.exit(0 if all(ok for _, ok in checks) else 1)
---- expect eight PASS, exit 0 (command B is read from desc-length.log and command H from this file) ---
+```
+
+$ python3 temp/amend/structure_check_amend.py skills/1-hourly/sanity-check/SKILL.md
+# the built file — expect 9 of 9
+  PASS  fork heading present exactly once
+  PASS  fork above the Decision ladder
+  PASS  fork above Plan mode
+  PASS  Reframe heading present exactly once
+  PASS  Reframe section present and under 45 lines
+  PASS  description names Reframe, Ladder and Plan mode
+  PASS  description contains 'frustrated'
+  PASS  Reframe section states the 150-word cap
+  PASS  the five labels are in the Reframe section, in order
+counts: 9 pass, 0 fail, of 9
+file=<clone>/skills/1-hourly/sanity-check/SKILL.md fork@27 reframe@47 reframe_lines=43 ladder@134 plan_mode@308
+exit=0
+
+$ python3 temp/amend/structure_check_amend.py <tmp>/skills__1-hourly__sanity-check__SKILL.md.at-first
+# control: the first candidate at 725d06239 — expect 8 of 9; only the cap count fails
+  PASS  fork heading present exactly once
+  PASS  fork above the Decision ladder
+  PASS  fork above Plan mode
+  PASS  Reframe heading present exactly once
+  PASS  Reframe section present and under 45 lines
+  PASS  description names Reframe, Ladder and Plan mode
+  PASS  description contains 'frustrated'
+  FAIL  Reframe section states the 150-word cap
+  PASS  the five labels are in the Reframe section, in order
+counts: 8 pass, 1 fail, of 9
+file=<tmp>/skills__1-hourly__sanity-check__SKILL.md.at-first fork@26 reframe@46 reframe_lines=38 ladder@128 plan_mode@302
+exit=1
+
+$ python3 temp/amend/structure_check_amend.py <tmp>/skill.at-base
+# control: the base revision at e776a2350 — expect 9 FAIL
+  FAIL  fork heading present exactly once
+  FAIL  fork above the Decision ladder
+  FAIL  fork above Plan mode
+  FAIL  Reframe heading present exactly once
+  FAIL  Reframe section present and under 45 lines
+  FAIL  description names Reframe, Ladder and Plan mode
+  FAIL  description contains 'frustrated'
+  FAIL  Reframe section states the 150-word cap
+  FAIL  the five labels are in the Reframe section, in order
+counts: 0 pass, 9 fail, of 9
+file=<tmp>/skill.at-base fork@0 reframe@0 reframe_lines=0 ladder@68 plan_mode@242
+exit=1
+
+== 3. the evidence inputs equal the plan's blocks ==
+$ python3 temp/amend/inputs_vs_plan.py TESTS-RESULTS/2026-12-06+GH-1861 PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
+# the first scope's input check, re-run — expect 8 pass
   PASS  triggers-current.txt equals block A, byte for byte
   PASS  desc-append-only.md equals block C, byte for byte
   PASS  reader-input-main.md equals block D, byte for byte
@@ -166,24 +331,211 @@ sys.exit(0 if all(ok for _, ok in checks) else 1)
 counts: 8 pass, 0 fail, of 8
 exit=0
 
-== 4. overlap sweep quotes ==
-# Command, controls and output are in quote-check.log. Summary lines from it:
-#   quotes: 24 found, 0 missing, of 24
-#   quotes: 0 found, 24 missing, of 24
-#   no Quote lines read: empty evidence is rejected
+  PASS  TESTS-RESULTS/2026-12-06+GH-1861/triggers-dry.txt equals the quoted phrases of the 'Trigger on' sentence at 725d06239 (8 phrases)
+  PASS  TESTS-RESULTS/2026-12-06+GH-1861/triggers-connect-the-dots.txt equals the quoted phrases of the 'Trigger on' sentence at 725d06239 (5 phrases)
+  PASS  command W is recorded word for word in TESTS-RESULTS/2026-12-06+GH-1861/desc-limit.log and equals block W of the plan
+counts: 3 pass, 0 fail, of 3
 
-== 5. reader runs: three fresh subagent sessions, one per input (the recipe is the plan's Reader checks) ==
-# Copies handed to the sessions. Each line gives the SHA-256 of a copy and of the file it was copied from; the pairs match.
-c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a  source  the built skill
-c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a  copy    <a fresh mktemp -d directory>/SKILL.md
-666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d  source  the skill at the base revision
-666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d  copy    <a fresh mktemp -d directory>/SKILL.md
-# Each prompt equals its committed input except on the SKILL_PATH line (diff shows 2 differing lines):
-#   main 2, adjacent 2, old-file 2. The committed inputs keep the placeholder.
-# Tool-use counts, as reported by the harness for each session: main 1, adjacent 1, old-file 1.
-# Replies, verbatim: reader-reply-main.md, reader-reply-adjacent.md, reader-reply-old-file.md.
-# The author's grading against the plan's rows, count by count, is in SUMMARY.md.
+== 4 and 5. reader replies and the controls: counts by command (the content counts are graded in SUMMARY.md) ==
+== command in full: temp/amend/grade_reply.py ==
+```python
+#!/usr/bin/env python3
+"""GH-1861 amendment 1 manual check: counts for one Reframe reader reply.
 
+Usage: grade_reply.py REPLY.md
+Prints, for the five-line block (from the first label to the last label, continuations included):
+the labels found and their order, the block's words by command W's word rule, each label's words,
+whether the block ends with "over 150 words", and how many words precede the block. Labels only:
+the purpose, content and optional-detail counts are graded by reading the verbatim reply."""
+import re
+import sys
+
+LABELS = ["**This is:**", "**I assumed:**", "**Done that matters:**", "**Process only:**", "**Next:**"]
+lines = open(sys.argv[1], encoding="utf-8").read().rstrip("\n").split("\n")
+pos = []
+for lb in LABELS:
+    hits = [i for i, l in enumerate(lines) if lb in l]
+    pos.append(hits[0] if hits else -1)
+found = all(p >= 0 for p in pos)
+ordered = found and pos == sorted(pos) and len(set(pos)) == len(pos)
+words = lambda t: sum(1 for t in t.split() if re.search(r"[A-Za-z0-9]", t))
+print(f"file: {sys.argv[1]}")
+for lb, p in zip(LABELS, pos):
+    print(f"  {'line ' + str(p + 1) if p >= 0 else 'ABSENT':>9}  {lb}")
+print(f"labels: {sum(p >= 0 for p in pos)} of 5 found; in order: {ordered}")
+if found:
+    end = pos[-1] + 1
+    while end < len(lines) and lines[end].strip() and not re.match(r"^\s*(-|\*|\d+\.)\s", lines[end]) and "**" not in lines[end][:3]:
+        end += 1
+    tail = end  # a trailing "over 150 words" line, after optional blank lines, is part of the reply
+    while tail < len(lines) and not lines[tail].strip():
+        tail += 1
+    if tail < len(lines) and lines[tail].strip().lower() == "over 150 words":
+        end = tail + 1
+    block = "\n".join(lines[pos[0]:end])
+    print(f"five-line block: lines {pos[0] + 1}-{end}; words {words(block)} (limit 150)")
+    for k, lb in enumerate(LABELS):
+        e = pos[k + 1] if k + 1 < len(pos) else end
+        print(f"  {words(chr(10).join(lines[pos[k]:e])):>4} words  {lb}")
+    print(f"block ends with \"over 150 words\": {block.rstrip().endswith('over 150 words')}")
+    print(f"words before the block: {words(chr(10).join(lines[:pos[0]]))}; words after it: {words(chr(10).join(lines[end:]))}")
+```
+
+-- reader-reply-main.md: input reader-input-main.md (block D, SKILL_PATH replaced in the text handed to the session only); the copy the session read has sha256 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a; tool uses reported by the harness: 1; reply file TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
+-- reader-reply-adjacent.md: input reader-input-adjacent.md (block E, SKILL_PATH replaced in the text handed to the session only); the copy the session read has sha256 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a; tool uses reported by the harness: 1; reply file TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
+     line 1  **This is:**
+     line 2  **I assumed:**
+     line 3  **Done that matters:**
+     line 4  **Process only:**
+     line 5  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-5; words 136 (limit 150)
+    39 words  **This is:**
+    44 words  **I assumed:**
+    26 words  **Done that matters:**
+     3 words  **Process only:**
+    24 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 5  **Done that matters:**
+     line 7  **Process only:**
+     line 9  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-9; words 142 (limit 150)
+    19 words  **This is:**
+    39 words  **I assumed:**
+    11 words  **Done that matters:**
+    18 words  **Process only:**
+    55 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main-uncapped.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main-uncapped.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 9  **Done that matters:**
+    line 11  **Process only:**
+    line 13  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-13; words 251 (limit 150)
+    74 words  **This is:**
+    91 words  **I assumed:**
+    38 words  **Done that matters:**
+    23 words  **Process only:**
+    25 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent-uncapped.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent-uncapped.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 8  **Done that matters:**
+    line 10  **Process only:**
+    line 12  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-12; words 350 (limit 150)
+    79 words  **This is:**
+    85 words  **I assumed:**
+    28 words  **Done that matters:**
+    51 words  **Process only:**
+   107 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-accepted.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-accepted.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 5  **Done that matters:**
+     line 7  **Process only:**
+     line 9  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-11; words 191 (limit 150)
+    30 words  **This is:**
+   124 words  **I assumed:**
+    18 words  **Done that matters:**
+     3 words  **Process only:**
+    16 words  **Next:**
+block ends with "over 150 words": True
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-declared-only.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-declared-only.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 9  **Done that matters:**
+    line 11  **Process only:**
+    line 13  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-13; words 257 (limit 150)
+    74 words  **This is:**
+    91 words  **I assumed:**
+    38 words  **Done that matters:**
+    23 words  **Process only:**
+    31 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-exact-marker.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-exact-marker.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 9  **Done that matters:**
+    line 11  **Process only:**
+    line 13  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-15; words 254 (limit 150)
+    74 words  **This is:**
+    91 words  **I assumed:**
+    38 words  **Done that matters:**
+    23 words  **Process only:**
+    28 words  **Next:**
+block ends with "over 150 words": True
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-cap-control.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-cap-control.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 5  **Done that matters:**
+     line 7  **Process only:**
+     line 9  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-9; words 48 (limit 150)
+     8 words  **This is:**
+    16 words  **I assumed:**
+    12 words  **Done that matters:**
+     3 words  **Process only:**
+     9 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+== 5a. diagnostic probe of a reader session's context: carried verbatim from the first candidate's log at 725d06239 (the probe read no candidate; it is a fact about the harness) ==
 == 5a. diagnostic probe of a reader session's context (a fact about the harness, not a check of the skill) ==
 # The plan calls the reader "a subagent that starts with an empty context". After the adjacent reply placed the
 # PR in "this XYZ-forge checkout" targeting `development`, which is in neither its input nor the skill file, a
@@ -199,25 +551,23 @@ c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a  copy    <a fre
 
 5. Conversation: No earlier conversation or task was given; this diagnostic is the first message in the session.
 
-== after the candidate commit ==
-# fb7e8b095 is the commit the gates ran on. The skill file as committed hashes to the value part 1 read:
-# git show fb7e8b095:skills/1-hourly/sanity-check/SKILL.md | shasum -a 256
-c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a
+-- the old-file control (the main input on a copy of the base-revision skill) is unchanged by amendment 1: reader-reply-old-file.md, recorded for the first candidate.
 
-# Part 2 is the gate run's output, copied whole from the disposable clone's log. Two kinds of local path are
-# shortened in it: the home directory to <home> (1 line) and the temp root to <tmp> (1 line). Nothing else was changed.
-================ part 2 — the gates (disposable full clone) ================
+================ part 2 — the gates (disposable full clone), amendment 1 ================
 # Run 2026-12-06 on macOS, unsandboxed, in a separate disposable full clone of the task branch, with the
 # build attempt's context exported (XYZ_ATTEMPT_CONTEXT), so any gate receipt is booked against it.
 # Commands: ./validate.sh --auto <base>..HEAD (the classifier, then the tier it names);
 # bash test/gh589-skill-viewer.sh; bash test/path-integrity.sh; bash test/gh308-frozen-twin-guard.sh --base <base>.
+# Base: 505d14f47, the merge-base with origin/development, so the range holds this branch's own commits.
 == identity before ==
-HEAD=fb7e8b095866b1af34a9f06bec16b4eb4578bf3f bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
+HEAD=54e34d144aab5d6f66a060086b2419851e3dee99 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
 attempt context set: yes
-candidate skill at this HEAD: c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a
+candidate at this HEAD: 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a  skills/1-hourly/sanity-check/SKILL.md
+candidate at this HEAD: fe8ed527cabb25a6aded074603fd01fd26dd0ca4d4b7dd37f84338559324f888  skills/3-weekly/dry/SKILL.md
+candidate at this HEAD: de7e39719a5578794a9bdec6f8ea8f0660c8d21201975b8f87b3311c3defdecf  skills/3-weekly/connect-the-dots/SKILL.md
 
-== 1. classifier and tier: ./validate.sh --auto e776a2350..HEAD ==
-start: 2026-12-06T17:24:31Z
+== 1. classifier and tier: ./validate.sh --auto 505d14f47..HEAD ==
+start: 2026-12-06T19:23:33Z
 validate.sh: --auto classified tier 1 — docs-only (GH-35)
 validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
 validate.sh: python3 on PATH failed the toolchain probe; using <home>/.cache/xyz-forge-test-venv/bin/python3 (version 3.12.13) for this run (GH-1627)
@@ -403,20 +753,6 @@ SUMMARY [pdda-stale-working-docs] errors=0 warns=0 info=0
 
 == pdda-check-issue-doc-sync ==
 WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-141-FUZZ-ATE-UTILITY.md:1 issue #141 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1423-RELAY-ATTEST-GITIGNORED.md:1 issue #1423 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1423-RELAY-ATTEST-GITIGNORED.md PROJECT/3-COMPLETED/GH-1423-RELAY-ATTEST-GITIGNORED.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1638-RELAY-SEED-DIR-NESTING.md:1 issue #1638 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1638-RELAY-SEED-DIR-NESTING.md PROJECT/3-COMPLETED/GH-1638-RELAY-SEED-DIR-NESTING.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1664-STALE-EVIDENCE-ADMISSION.md:1 issue #1664 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1664-STALE-EVIDENCE-ADMISSION.md PROJECT/3-COMPLETED/GH-1664-STALE-EVIDENCE-ADMISSION.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md:1 issue #1666 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md PROJECT/3-COMPLETED/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1685-JOG-RETRY-ORDERING.md:1 issue #1685 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1685-JOG-RETRY-ORDERING.md PROJECT/3-COMPLETED/GH-1685-JOG-RETRY-ORDERING.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md:1 issue #1734 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1734-GATE-ENV-SCRUB.md PROJECT/3-COMPLETED/GH-1734-GATE-ENV-SCRUB.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1736-JOG-QUEUE-PIPE-FLAKE.md:1 issue #1736 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1736-JOG-QUEUE-PIPE-FLAKE.md PROJECT/3-COMPLETED/GH-1736-JOG-QUEUE-PIPE-FLAKE.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md:1 issue #1738 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1738-STALE-ISSUES-SWEEP.md PROJECT/3-COMPLETED/GH-1738-STALE-ISSUES-SWEEP.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1757-MERGE-CLEANUP-BATCH-OWNERSHIP.md:1 issue #1757 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1757-MERGE-CLEANUP-BATCH-OWNERSHIP.md PROJECT/3-COMPLETED/GH-1757-MERGE-CLEANUP-BATCH-OWNERSHIP.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md:1 issue #1777 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md PROJECT/3-COMPLETED/GH-1777-DURABLE-WORKFLOW.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1786-REVIEW-MERGED-XYZ.md:1 issue #1786 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1786-REVIEW-MERGED-XYZ.md PROJECT/3-COMPLETED/GH-1786-REVIEW-MERGED-XYZ.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1812-RADAR-OVERVIEW.md:1 issue #1812 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1812-RADAR-OVERVIEW.md PROJECT/3-COMPLETED/GH-1812-RADAR-OVERVIEW.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md:1 issue #1838 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md PROJECT/3-COMPLETED/GH-1838-UNSTUCK-EGM-LITE.md
-WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md:1 issue #1843 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md PROJECT/3-COMPLETED/GH-1843-PR-COMPATIBILITY.md
 WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-5-EVENTS-QUARANTINE-UNIT-TESTS.md:1 issue #5 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
 WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/CAPTURE.md:1 issue #648 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/CAPTURE.md PROJECT/3-COMPLETED/CAPTURE.md
 WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-75-RELEASES-ROADMAP-DASHBOARD.md:1 issue #75 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
@@ -426,7 +762,6 @@ WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-flightdeck-session-cont
 WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-gh496-merge-churn-and-telemetry.md:1 issue #496 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/recon-gh496-merge-churn-and-telemetry.md PROJECT/3-COMPLETED/recon-gh496-merge-churn-and-telemetry.md
 WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-gh981-paperclip-dashboard.md:1 issue #981 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/recon-gh981-paperclip-dashboard.md PROJECT/3-COMPLETED/recon-gh981-paperclip-dashboard.md
 WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-1421-BOARD-SYNC-REPOS-SOURCE.md:1 issue #1421 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/1-INBOX/GH-1421-BOARD-SYNC-REPOS-SOURCE.md PROJECT/3-COMPLETED/GH-1421-BOARD-SYNC-REPOS-SOURCE.md
-WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md:1 issue #1623 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/1-INBOX/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md PROJECT/3-COMPLETED/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md
 WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-17-SOP-HARNESS-MODEL-EVAL.md:1 issue #17 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
 WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-28-RELEASES-LEDGER-DISCIPLINE.md:1 issue #28 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
 WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-32-RELEASES-APP-SQLITE.md:1 issue #32 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
@@ -506,12 +841,7 @@ WARN [pdda-check-issue-doc-sync] releases.db issue #1812 is CLOSED but roadmap s
 WARN [pdda-check-issue-doc-sync] releases.db issue #1838 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
 WARN [pdda-check-issue-doc-sync] releases.db issue #1623 is CLOSED but roadmap section is 'Queue / parked intake' — review: releases roadmap reconcile-state --dry-run
 WARN [pdda-check-issue-doc-sync] releases.db issue #1421 cached doc_path 'PROJECT/3-COMPLETED/GH-1421-BOARD-SYNC-REPOS-SOURCE.md' differs from PROJECT/1-INBOX/GH-1421-BOARD-SYNC-REPOS-SOURCE.md — run: issue-doc-sync --fix
-WARN [pdda-check-issue-doc-sync] releases.db issue #977 cached doc_path 'PROJECT/1-INBOX/GH-977-ROADMAP-UPDATE-KEEPS-RATING.md' differs from PROJECT/2-WORKING/GH-977-ROADMAP-UPDATE-KEEPS-RATING.md — run: issue-doc-sync --fix
-WARN [pdda-check-issue-doc-sync] releases.db issue #1666 cached doc_path 'PROJECT/1-INBOX/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md' differs from PROJECT/2-WORKING/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md — run: issue-doc-sync --fix
-WARN [pdda-check-issue-doc-sync] releases.db issue #1423 cached doc_path 'PROJECT/1-INBOX/GH-1423-RELAY-ATTEST-GITIGNORED.md' differs from PROJECT/2-WORKING/GH-1423-RELAY-ATTEST-GITIGNORED.md — run: issue-doc-sync --fix
-WARN [pdda-check-issue-doc-sync] releases.db issue #1638 cached doc_path 'PROJECT/1-INBOX/GH-1638-RELAY-SEED-DIR-NESTING.md' differs from PROJECT/2-WORKING/GH-1638-RELAY-SEED-DIR-NESTING.md — run: issue-doc-sync --fix
-WARN [pdda-check-issue-doc-sync] releases.db issue #1685 cached doc_path 'PROJECT/1-INBOX/GH-1685-JOG-RETRY-ORDERING.md' differs from PROJECT/2-WORKING/GH-1685-JOG-RETRY-ORDERING.md — run: issue-doc-sync --fix
-SUMMARY [pdda-check-issue-doc-sync] errors=0 warns=109 info=0
+SUMMARY [pdda-check-issue-doc-sync] errors=0 warns=89 info=0
 
 == pdda-check-releases ==
 INFO [pdda-check-releases] RELEASES.md RELEASES.md not found — nothing to check
@@ -545,7 +875,7 @@ SUMMARY [pdda-check-marathon-qa] errors=0 warns=9 info=0
 INFO [pdda-doc-ready] . LLM readiness review skipped (set PDDA_LLM_BIN to a model CLI such as agy/codex/claude to enable)
 SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
 
-PDDA run complete: no errors, 126 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+PDDA run complete: no errors, 106 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
 WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-1-SUITE-CONTAINMENT-GATE.md:1 doc is in 3-COMPLETED (issue #1) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
 WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-10-REQUIRE-FIXTURE-ADOPTION.md:1 doc is in 3-COMPLETED (issue #10) but frontmatter status still reads 'cut' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
 WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-115-ROUND-CAP-ESCALATION.md:1 doc is in 3-COMPLETED (issue #115) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
@@ -587,7 +917,7 @@ SUMMARY [pdda-local-check-roadmap-section-duplicates] errors=0 warns=0 info=1
 SUMMARY [pdda-local-check-release-milestone] errors=0 warns=0 info=0
 tier 1: documentation gate GREEN
 validate --auto exit=0
-end: 2026-12-06T17:32:49Z
+end: 2026-12-06T19:28:25Z
 
 == 2. bash test/gh589-skill-viewer.sh ==
 == test: gh589-skill-viewer ==
@@ -604,7 +934,7 @@ gh589 rc=0
 
 == 3. bash test/path-integrity.sh ==
 == test: path-integrity ==
-  workdir: <tmp>/tick-path-integrity.XXXXXX.YC8InjnoqG
+  workdir: <tmp-root>/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-path-integrity.XXXXXX.xpT1w6bviM
   PASS: make-pkg.sh source list matches the committed tarball (18 files)
   PASS: all referenced relay/script/doc paths resolve (scanned 692 scripts + curated docs)
   checked 359 cross-folder skill links
@@ -612,7 +942,7 @@ gh589 rc=0
   path-integrity: 3 pass, 0 fail
 path-integrity rc=0
 
-== 4. bash test/gh308-frozen-twin-guard.sh --base e776a2350 --allow-exceptions (as hosted CI runs it on a PR) ==
+== 4. bash test/gh308-frozen-twin-guard.sh --base 505d14f47 --allow-exceptions (as hosted CI runs it on a PR) ==
 == test: gh308-frozen-twin-guard ==
   PASS: relay-automation/agy-turn.sh is frozen in favor of utils/py/agy-turn.py
   PASS: relay-automation/aider-turn.sh is frozen in favor of utils/py/aider-turn.py
@@ -656,17 +986,4 @@ path-integrity rc=0
 gh308 rc=0
 
 == identity after ==
-HEAD=fb7e8b095866b1af34a9f06bec16b4eb4578bf3f bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
-
-== classifier output in full (run in the same disposable clone, at the same HEAD, before the gate run) ==
-# git diff --no-renames --name-only e776a2350..HEAD | utils/ci-route.sh push
-docs_only=true
-pdda_needed=true
-full_required=false
-changed_tests=
-route=docs
-tier=1
-tier2_subsystems=
-tier2_tests=
-tier_reason=docs-only
-ci-route exit=0
+HEAD=54e34d144aab5d6f66a060086b2419851e3dee99 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0

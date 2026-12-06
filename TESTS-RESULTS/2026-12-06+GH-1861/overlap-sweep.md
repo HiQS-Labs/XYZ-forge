@@ -84,3 +84,30 @@ session (row 10 with its context, and row 3 without one).
 The plan's first commit (`31f5a7233`) listed the ladder row before the plan row, while its sweep table said this
 input reached Plan mode. Plan QA round 1 (F1) found the contradiction. `quote-check.log` prints the two rows
 from that commit beside the built order, so the change is visible in the branch's own history.
+
+## Amendment 1 — the reply cap, and where the substance cut from the descriptions lives
+
+Rows 11 and 12 are for the cap on the five-line reply (amendment 1, requirement A3). The rule: nothing the
+operator must see is dropped to fit; what does not fit is counted; only a failed assumption or an operator
+decision may take the reply over the limit, and the reply then says so.
+
+## Row 11 — the five lines do not fit in 150 words, and no failed assumption or operator decision is among what is left out
+- Route: cut optional detail; count what still does not fit; stay within 150 words.
+- Quote: `**The 150 words cover the whole reply, labels and counts included.** Cut optional`
+- Quote: `detail first; what still does not fit is counted, not dropped ("and 2 more"). Never`
+
+## Row 12 — a failed assumption or an operator decision cannot fit, after the cuts and the counts
+- Route: keep it, end with "over 150 words"; nothing else goes over.
+- Quote: `cut a failed assumption or anything the operator must decide. If they still do not`
+- Quote: `fit, keep them and end with "over 150 words"; nothing else goes over.`
+
+## Where the substance cut from the three descriptions already is (amendment 1, requirement A1)
+Each quote is part of one line of the named built file. These lines are not changed by the amendment
+(the preservation counts in `manual-checks.log`); the quotes show the plan's citations are true.
+- `sanity-check`, Plan mode's labels:
+- Quote: `3. **Kept:** each progress, proof and safety step, with the one-line reason.`
+- `dry`, the picture of four paths that do not know each other:
+- Quote (dry): `paths that each know how to reach the same resource, none of which know about the other three.`
+- `connect-the-dots`, it stops at naming candidates:
+- Quote (connect-the-dots): `## Hand off, do not build`
+- Quote (connect-the-dots): `- Read-only.`
