@@ -309,4 +309,8 @@ Allowance consumed; STATUS stays Escalated. The operator authorized, before r4, 
 - [Blocker] Text conversion in patch rendering → **Implemented and reproduced.** Plan uses `show --format= --binary --no-textconv --no-ext-diff` at receipt capture and comparison. Probe in a scratch repo with `diff.receipt.textconv=cat`, `cachetextconv=true`: plain `git show --format= --binary HEAD` created `refs/notes/textconv/receipt`; the `--no-textconv --no-ext-diff` form printed `GIT binary patch` and created no ref. A7c now covers this configuration and compares the full ref inventory.
 - [Should] FSMonitor daemon start → **Implemented (unreproduced, cheap guard).** Cell reads add `-c core.fsmonitor=false`; A7c checks the daemon stays stopped where supported.
 
+### Host closeout (claude-a) — final QA by consult, operator-recorded deviation
+
+Final plan QA ran as a one-shot consult (Codex `gpt-6-astra`, Kimi `kimi-code/k3.1-pro`), per the operator's direction, in place of a fifth review: `relay-system/2026-12-05/gh1840-final-qa-182624/SYNTHESIS.md`. All four findings were applied to the plan. The operator counts this as QA approved; the deviation is recorded in the plan's "Plan QA record". This thread stays Escalated and closed to further turns.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

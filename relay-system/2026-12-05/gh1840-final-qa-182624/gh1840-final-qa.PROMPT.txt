@@ -1,0 +1,19 @@
+# Final plan QA: GH-1840 v3 (advisory, one shot)
+
+You are doing the final quality check on a plan before it is implemented. Do not edit files.
+
+Read in full:
+- `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md` (the plan under review)
+- `relay-system/2026-12-05/gh1840-plan-qa-v3.md` (three Codex review rounds, the producer's fixes, and a restricted fourth review)
+- The code and docs the plan cites: `skills/1-hourly/start-task/SKILL.md` (Step 7 near :336, Step 9 near :440-530), `skills/2-daily/merge-cleanup/scripts/scan_clones.py` (`classify_local_refs` ~677-760, `inspect_checkout` ~1073-1300, `checkout_status` ~1367, table output ~1640-1720), `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` (`retire_published_checkouts` ~3030-3100, `teardown_checkout` ~2087-2175), `WORKTREE-SAFETY.md:53-55`.
+- Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1840 (or the plan's summary of it if you cannot fetch).
+
+Context: smoke-test clones left by /start-task stay on disk because the cleanup driver keeps them as dirty or unpushed. The plan does not change any code. It edits SKILL.md so Step 9 compares each kept smoke clone with the receipt files saved in the PR, shows the comparison, and moves the clone to Trash only on the operator's explicit yes for that clone, after an exact recheck.
+
+Question: is this plan safe and implementable as written? Specifically:
+1. Can any path move a clone to Trash that holds work not shown to the operator, or after the shown state changed? Check the content-identity binding, the ref inventory, the hidden-state checks, and the live-head check.
+2. Are any of the Git commands in the plan wrong for what they claim (flags, exit codes, read-only behaviour)? Cite `file:line` or a command you ran.
+3. Do acceptance checks A1-A8 actually exercise the claims, and can each one be run as described?
+4. Is anything in the plan contradicted by the cited code?
+
+Good output: a verdict (APPROVE or CHANGES NEEDED), then findings each marked Blocker / Should / Nit, each with a `file:line` citation or a reproducible command, and a one-line fix. Do not restate the plan. Do not raise items the plan lists as non-goals (driver changes, automatic retirement, other helper types) or the fact that the operator chose operator approval over automatic proof.
