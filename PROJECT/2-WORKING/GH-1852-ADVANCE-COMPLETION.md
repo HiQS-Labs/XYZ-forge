@@ -97,3 +97,16 @@ Documentation qualification on reviewed source 704f0b5d4: PDDA passed with no er
 and provenance are in TESTS-RESULTS/2026-12-05+GH-1852/. The classifier selects docs/tier 1.
 Runtime suites are not required for this document-only route; no runtime suite result is claimed.
 Normal pre-push qualification will also run on the exact published head, without bypass.
+
+## Replacement integration (operator directive)
+
+The operator authorized items 1-4: retarget PR #1854 to development, reconcile the
+combined delivery, refresh evidence/description/references, then close #1850 as
+superseded while retaining its branch. This supersedes the earlier stacked landing
+order; no merge or deployment is authorized. Integration base 85b517e96500 is
+merged into this branch. Only ledger dump/database conflicted; the existing semantic
+resolver kept development and replayed both issue rows through the writer. Ledger
+check is clean at generation 3375. Advance, metadata, Handsfree and index bytes
+remain identical to e76190f9e; fresh combined-diff QA will assess the new base.
+The resolver's routine leaderboard projection is excluded from the task diff as
+required by the task-branch view policy.
