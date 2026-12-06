@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Producer
-STATUS: Approved
-ROUND: 1 / 3
+NEXT: Reviewer
+STATUS: Open
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -82,6 +82,13 @@ ROUND: 1 / 3
 - Plan QA: Approved in round 3 on plan commit `6c9be333e` (`relay-system/2026-12-06/gh1861-plan-qa.md`, which holds the attestation).
 - **Author-reported plan deviation, for the Reviewer to rule on.** The plan calls each reader session "a subagent that starts with an empty context". A probe shows that every subagent here is given the workspace's standing context: the primary checkout as working directory, the repository's `AGENTS.md` in full, and the skill list. The adjacent reader reply therefore tags one assumption "partially repository policy" on words that are in `AGENTS.md` and not in the operator's message. Under the plan's wording that count fails, and it is recorded as failing. Details are in `TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md` under "Plan deviation"; the probe's reply is in `manual-checks.log`, section 5a. The plan's text and criteria were not changed after approval, and the reader was not re-run.
 - Definition of Done: the change is Approved when (a) the two product files equal the approved plan's appendix text, and nothing else in the diff is a product change; (b) every acceptance item of the plan is met with evidence that can reject, or is reported unmet with its reason and carried to the operator; (c) the evidence is truthful: inputs and replies are verbatim, each control fails where the plan says, the candidate hashed in `provenance.jsonl` is the file every check read, and nothing is claimed that was not run; (d) scope matches the operator's decisions in issue #1861 section 1, with nothing over-built for a documentation-only change; (e) the whole skill file was read, not only the diff, and any pre-existing defect in it is named or explicitly absent; (f) the reported plan deviation is resolved, or explicitly carried to the operator as an open item.
+
+- **Round 2 (amendment 1), opened 2026-12-06.** The first token of this thread was spent by the round-1 approval, so this round is driven
+  under a fresh task id, `RELAY-gh1861-final-qa-a1`. The artifact for this round is the amended candidate at `4d26b83bfd91`: three
+  product files, `skills/1-hourly/sanity-check/SKILL.md`, `skills/3-weekly/dry/SKILL.md` and
+  `skills/3-weekly/connect-the-dots/SKILL.md`; `ARCHITECTURE.md` is unchanged since round 1. The bullets above describe round 1
+  and stand for it. The Producer block for round 2, at the end of the Log, says what changed, where the evidence is, and what to
+  grade. For the paraphrase in this round, read the three product files and the plan's section "Amendment 1".
 
 ### Paraphrase first (GH-1414), before reading anything else
 Your first act, before opening any other file: read only the two product files named above, and write, in your review block, 2–5 sentences under each of **What this changes** and **How the file works now, per what you read**, plus a short **What it's not** where a consequential expectation could be mistaken. State the input boundary you used (the skill file and the index row only). Then, and only then, read the plan, the evidence and the sources below, and label that second assessment source-backed.
@@ -168,4 +175,32 @@ reviewed-head: 06b4a363e3f5787b28821c65b135a6bab1e774e1
 added-range: 17210+8716
 added-sha256: 47e88ad56cb55985c7e4526575fc5374ff98efa63b090542bc0f8935d4480ac9
 gate-run: undeclared
+### Producer · Round 2 request (amendment 1)
+
+**Why there is a second round.** After the round-1 approval, the operator asked in the working session: "Yes, fix descriptions for all 3 to be 150 words", and chose to cap the five Reframe lines too, to fold the change into this pull request, and to keep the process. The plan gained an amendment section; its plan QA is Approved in round 2 on `8d09c03b8` (`relay-system/2026-12-06/gh1861-plan-qa-amend1.md`, which holds the attestation). Nothing of the round-1 approval is reused for the new head.
+
+**What changed in product files since the head you approved (`06b4a363e`, now at `725d06239` on the remote).** Built at `54e34d144` from the plan's appendix; 36 lines added and 37 removed, all inside the three files named above.
+- `sanity-check`: the description is trimmed to 887 characters and 149 words (nine trigger phrases verbatim). In Reframe mode, the lead-in says "150 words in all" and one paragraph follows the five lines: the words cover the whole reply, labels and counts included; optional detail is cut first; what still does not fit is counted, not dropped; a failed assumption and anything the operator must decide are never cut; if they still do not fit, keep them and end with "over 150 words"; nothing else goes over.
+- `dry`: the description only, trimmed to 931 characters and 146 words; eight trigger phrases and five `/sibling` references verbatim.
+- `connect-the-dots`: the description only, trimmed to 868 characters and 149 words; five trigger phrases and seven references verbatim; its `Trigger on` sentence now follows its purpose sentence.
+
+**Evidence, at `4d26b83bfd91`.** `TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md` is rewritten for the amended candidate; read it first. `desc-limit.log` is new (command W, block W of the plan). `manual-checks.log` is regenerated: part 1 sections 1 (eight counts, the control at 4 of 8, four scratch mutations), 2a (command H, 7 of 7), 2b (command H with two amendment counts, 9 of 9; the first candidate 8 of 9; the base 9 FAIL), 3 (inputs), 4 and 5 (reader replies and controls, counts by command), 5a (the context probe, carried); part 2 is the gates at `54e34d144`. `desc-length.log` gains run 4. `quote-check.log` is regenerated (29 quotes, 3 in the two other files). `overlap-sweep.md` gains rows 11 and 12 and the citations for where the cut substance lives. The first candidate's two reader replies are kept with the suffix `-uncapped`; four control files are added. `changed-paths.txt` lists 37 paths; `provenance.jsonl` has 24 records. `LESSONS-LEARNED.md` gains one entry.
+
+**Author's grading.** Main reply 136 words and adjacent reply 142 words, five labels in order, the purpose present. L1 (251 and 350 words), L1d (257 words with the reviewer's sentence, 254 with the exact ending) and L2 (48 words, no purpose) are rejected; L3 (191 words) is accepted as the one permitted overflow. On the first scope's adjacent row the reply again tags one assumption `repository policy` on words of `AGENTS.md`: that count fails as worded and stays a failed acceptance item, carried to the operator.
+
+**Your round-2 nit of the plan review is adopted:** the declared-overflow control is graded in both forms.
+
+handing off to Reviewer (codex) — please take round 2, under this questions list:
+
+1. Do the three product files equal the plan's appendix blocks (three descriptions; the inserted block with the cap)? Is anything else in the diff since `725d06239` a product change?
+2. Run command W yourself on the replaced files and on the built ones. Do the figures reproduce? Is any trigger or sibling reference lost in `dry` or `connect-the-dots`, and is the plan right that everything cut is wording or a picture the body already holds?
+3. Read the whole `sanity-check` file. Can the cap paragraph be followed in one pass? Does it leave a case open, or collide with anything later in the file?
+4. For each evidence check of the amendment: can it reject, and does each control fail where `SUMMARY.md` says? Re-run any printed command you doubt.
+5. Regrade `reader-reply-main.md` and `reader-reply-adjacent.md` against the three counts and the first scope's rows, and regrade the four controls. Is the author's grading right?
+6. The adjacent tag count is "recorded as an observation and not graded again". Is that honest, or does any wording in the evidence, the plan or a commit message turn that failed item into a pass?
+7. Scope: anything beyond the operator's decision (three descriptions at 150 words, the reply cap, folded into this pull request, deployed when it is ready)? Is the `connect-the-dots` reorder justified by what the plan records?
+8. The `LESSONS-LEARNED.md` entry: does it meet the file's admission rules (nonempty cue, lesson and evidence; edit verdicts; not resting only on confounded rows)?
+9. Delivery: the plan says this round runs under a fresh task id and the three skills are deployed from the new head through Skills Army HQ. Is anything missing or untrue before the push?
+10. Is anything claimed in the evidence, the plan or the commit messages that was not actually run, or that the files do not show?
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
