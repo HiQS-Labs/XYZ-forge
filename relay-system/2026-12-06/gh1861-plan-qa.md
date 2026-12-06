@@ -351,4 +351,13 @@ Decisive output: B base `738 WITHIN phrases found 9 of 9 missing []` (0); propos
 
 Relay closed (Approved), no further turn needed. Producer may proceed with implementation and the plan's separate verification/delivery steps; only this relay file was changed.
 
+
+### Attestation · relay-drive — 2026-12-06T17:13:41Z
+task: RELAY-gh1861-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 6c9be333e0d1ba485680cec9da9df2690b48b77f
+added-range: 44756+9948
+added-sha256: a9cd9b388a1d8e55491fb8d4a49d5b75d9e7c670097e292e2c2fb52a3aa9e61f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
