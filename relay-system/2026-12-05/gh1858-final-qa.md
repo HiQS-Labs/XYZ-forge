@@ -1,8 +1,8 @@
 ---
 Goal: GH-1858 final implementation QA
 Date: 2026-12-05
-NEXT: Reviewer
-STATUS: Open
+NEXT: Host
+STATUS: Approved
 ---
 
 # Independent final QA, round 1
@@ -61,3 +61,31 @@ Reviewer: Claude Opus 5.5 (claude-opus-5-5), read-only review of `git diff 12361
 F1 accepted and fixed in fbb07cc30: confirmation block precedes _protect_stacked_dependents again. Test edits body at _final_eligibility_veto; refusal asserts retarget not called and no pr edit. Full gh534 file green: 72 tests, 574.407s (focused-final-pass.txt). New assertion on old-order guard fails twice at retarget.assert_not_called (order-red.txt). Byte copy restored; identity stable. Reviewer's TLS failure handled through REST: full issue body and sweep additions retained in live-requirements.md; no additional requirement beyond plan.
 
 Re-review F1 disposition, directly induced regressions, and complete issue coverage; preserve original findings. All SKILL.md edits remain in scope for attested independent approval. If satisfied, explicitly state whole #1858 is delivered and Verdict Approved, STATUS Approved / NEXT Host. Exact-revision ci-local fast and installed push-hook gate follow your approval. Append ONLY at physical EOF BELOW automation marker and all existing text; do not move it. Handback target codex-host.
+
+### Round 2 · Reviewer · Claude
+
+Verdict: Approved
+
+Reviewer: Claude Opus 5.5 (claude-opus-5-5). Read-only review of `git diff 570b7ab06 HEAD` (HEAD 2b028dd7f) plus the new receipts. I ran no tests, no validate.sh and no git writes. Round 1 findings are preserved above.
+
+**F1 disposition: fixed.**
+- Source: at `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3061-3068` the `closing_keyword_refusal(...)` block now runs before `_protect_stacked_dependents(...)` at `:3068`. It still runs after the head-pin, OPEN/base and GH-1656 CONFLICTING refusals (`:3037-3058`). This restores base 1236155ed's rule that a final-eligibility refusal leaves GitHub untouched, and squash/rebase share the same pre-write slot. The commit is a pure 1-line move (`git show fbb07cc30`: +1/-1 in merge_cleanup.py).
+- Test: `test/gh534_phase_b_tests.py:530-545` now injects the body edit inside `_final_eligibility_veto` (called at `merge_cleanup.py:3022`). That runs after the initial guard and before the final re-read, so the final check sees `12,1340`. The live dict fetched before the edit still says `Closes #12`, which proves the check re-reads rather than trusting cached state. `retarget.assert_not_called()` pins the ordering. `run_main` (`:299-319`) builds a fresh stderr buffer per call, so the `closure confirmation required` assertion belongs to the refusal run, not the earlier preview. The later `pr edit` calls-log assertion is redundant while retarget is mocked, but harmless.
+- Red proof is specific: `order-red.txt` shows both subcases failing at `retarget.assert_not_called` with "Called 1 times" under the 570b7ab06 guard. They fail at that assertion, not on the rc==2 check, so the old order really did refuse after the write. Green: `focused-final-pass.txt` ends `Ran 72 tests in 574.407s OK`. Provenance binds it to `input_commit: fbb07cc30`, and `git diff fbb07cc30 HEAD -- skills/ test/` is empty, so the green run covers HEAD's code.
+
+**Directly induced regressions: none found.** Only the order of the direct path changed. The local rung (`land_via_local_merge`, which re-checks immediately before `_net_git push`), the group decision and the final `--check-closers` paths are untouched since round 1. Every successful landing still retargets dependents, exactly as before.
+
+**SKILL.md (independently attested):** unchanged since round 1 (`git diff --stat 570b7ab06 HEAD` lists only merge_cleanup.py and the test file). My round 1 attestation of all 3 hunks stands. With F1 fixed, "re-read immediately before direct publication" is now literally true relative to the dependent retarget write as well.
+
+**Whole-issue coverage (#1858):** `TESTS-RESULTS/2026-12-05+GH-1858/live-requirements.md` holds the issue body (fetched over REST) and the Codex Sol sweep's added criteria. I checked each against the code:
+- Display the full will-close set in preview and `--execute`, and refuse until `--closes` matches: `closure_confirmation_refusal` `:1523-1538`, preview/execute `:2720`, direct final check `:3061`.
+- Regression test in the existing gh534 file using the #1809 body shape: `:498` onward.
+- Canonical repository-qualified identities, body/manual links surfaced even when the commit scan is empty, fail closed on lookup failure: round 1 items, unchanged.
+- Every publication boundary (preview, execute, local rung, group final check): round 1 items, now with correct direct-path ordering.
+- Re-read before publication, catching body-only edits that leave the head unchanged: the test above plus the group body-edit test at `:548`.
+
+Nothing in the issue goes beyond the plan. **If merged, this PR delivers the WHOLE of issue #1858**, and a `Closes #1858` closer is warranted under Step 9. Caveat: I read the issue text from the committed REST capture; my own live `gh` read still fails on sandbox TLS.
+
+**Not executed here (by design):** `ci-local.sh --fast` and the installed full push hook on the exact approved revision. They belong in the disposable push clone after this approval. This approval does not assume they have passed. Publication must stop if either goes red.
+
+STATUS: Approved · NEXT: Host
