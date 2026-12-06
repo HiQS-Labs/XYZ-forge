@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -128,5 +128,35 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+I reviewed the product text first, before reading the plan or evidence.
+
+**What this changes**
+Input boundary: the complete sanity-check skill and ARCHITECTURE.md Skills Index row only. The skill now offers Reframe alongside its blocker ladder and plan audit. Reframe makes an agent explain the operator outcome, its assumptions, useful completed work and one next action before handing back work or asking for approval, including when the operator is frustrated.
+
+**How the file works now, per what you read**
+The first matching mode wins: uncertain purpose, then a written plan or its step, then a standalone blocker. Immediate harm goes directly to containment, while a wrong or unstatable goal sends either other mode to Reframe. Reframe uses existing context, tags assumptions and produces five short fields; it ends without applying the rest of the file unless its Next field explicitly hands off a blocker or plan.
+
+**What it's not**
+This is not a new skill, runtime or scoring gate, and Reframe does not authorize dropping safety steps or delaying containment. The index describes the three purposes without changing their detailed instructions.
+
+**Source-backed assessment**
+swept file: yes
+
+Read the whole skill, the Skills Index row, approved plan and appendix, reader inputs/replies, evidence logs and provenance, named caller spans, mode-before-skill precedent and overlap lesson. Compared the base skill and index fetched through the GitHub connector at `e776a235047cf3d5e0a0ac920e60fce6afbae363`; no git command was run. This is a direct Markdown review, not a code-graph completeness claim. Graph project discovery identified the canonical Forge checkout; no graph evidence is used for this worktree. No additional pre-existing defect was identified in the skill. Reversibility is Easy: the product change is instruction text in one skill and one index row.
+
+VERDICT: PASS
+Basis: the product matches the approved appendix, the existing procedures remain intact, and the retained controls discriminate. Approval uses the explicit Definition of Done allowance to carry an unmet acceptance item to the operator: the context-free adjacent reader check remains unmet, not retroactively passed. This is approval of the documentation change with that disclosed limitation, not a claim of context-free testing, reliable self-triggering, deployment, merge readiness or completed delivery. Runtime model identity was not independently attested from a session log in this turn; the host must retain its actual model attestation rather than infer it from the requested model.
+
+- **[Pass] Product and static acceptance.** `SKILL.md:3`, `:26`, `:46` and `ARCHITECTURE.md:69` equal the appendix blocks. Independent read-only Python comparisons exited 0: `product appendix: description, insert, index match`; `whole pre-existing body from Activation onward: unchanged`; `frozen inputs A,C,D,E,F: 5/5 byte matches`. The index comparison against the fetched base showed exactly its one row changed. Re-ran the plan's command B as `python3 - <skill> <triggers-current.txt>` with the appendix code on stdin: candidate `966 WITHIN phrases found 9 of 9 missing []`, exit 0; base `738 WITHIN ... 9 of 9`, exit 0; append-only control `1137 REFUSED ... 9 of 9`, exit 1. Re-ran H as `python3 - <skill>`: candidate seven PASS, exit 0, Reframe 38 lines; base seven FAIL, exit 1. These are local checks, not a ZCode loading test. The removed description clauses reduce pre-load detail about sibling reuse and authority, but remove no activation phrase; both contracts remain in the body at `:85–126`.
+- **[Pass] Routing and full-file consistency.** Walked all ten overlap rows plus Reframe/Plan overlap (frustration during a plan audit), and credible harm during Plan mode. The plan row precedes the standalone-blocker row (`:34–35`); wrong goals stop at either other mode's first step (`:43–44`); ongoing harm overrides all rows (`:41–42`); Reframe hands exposed blockers/plans back in Next (`:80–83`). Thus the ordinary caller paths still reach the ladder's dispositions, with purpose correction first where necessary. Activation, reuse, dispositions, sibling routing, investigation limits, PRS and Report do not override Reframe's explicit end. The Plan mode labels and goal test are reused, not copied into another procedure. The retained short-plan skip is a proportionality rule, not authority to proceed past a wrong goal or credible harm. Quote verification by read-only Python exited 0: `overlap quotes: 24/24 found; base 0`; the retained empty-quote control exits 1 (`quote-check.log`, control 2). A quote check supports the citations; the routing judgment comes from this walkthrough.
+- **[Pass] Evidence integrity and recorded gates.** Read-only SHA-256 verification of every provenance record exited 0: `provenance: 16/16 nonempty file hashes match`; candidate `c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a`. The commands used were Python `hashlib.sha256(Path(...).read_bytes()).hexdigest()` against each JSONL record, with nonempty-file assertions first. `manual-checks.log` part 2 records candidate `fb7e8b095`, docs route, zero errors, skill-viewer 8/0, path-integrity 3/0, frozen-twin 38/0 and identical before/after identity lines. I credit those retained clone-run receipts; I did not rerun suites here or assume a later gate. The final-head push gate remains delivery work, as SUMMARY's Honest limits states.
+- **[Pass] Reader regrade within its limits.** Main meets the five expected counts: its opening states the work, location and operator outcome; assumptions are sourced or marked inference; completed work is evidenced by the supplied packet; Next names the operator's review call (`reader-reply-main.md`, “They exist so that next week…” and “The next action is your review/merge call”). That does not establish that merging is necessary; the reply marks waiting for review as inference. The adjacent reply meets four counts and fails source attribution under the frozen criterion, exactly as reported: “partially repository policy” is absent from its input. The wrong-answer control is rejected for missing labels, purpose and source tags. The old-file sample has none of the five labels and puts the outcome only in a caveat; one sample each demonstrates a difference, not a success rate.
+- **[Pass] Deviation disposition — carry open to the operator.** This is principally a plan/environment mismatch: “starts with an empty context” was not what the harness supplied (`manual-checks.log` §5a lists AGENTS.md and workspace context). The repository-policy tag is supported by that actual context, so it is not evidence that the skill's quote-or-inference rule is defective. The reply also imports the checkout and PR target, reinforcing that this was not the sparse-input experiment promised. Preserve the failed count and unchecked reader acceptance; tell the operator that context-free behavior remains unproven. No new rerun machinery or skill rewrite is justified by this result. This review explicitly carries that open item under DoD (b) and (f).
+- **[Pass] Scope remains documentation-only.** Issue #1861 section 1 supports a mode in this skill, frustration triggers, bounded description, independent QA and later Skills Army HQ deployment without merge. `changed-paths.txt` lists 23 paths, only two product files and no test/runtime/hook changes. The ledger SQL comparison against the fetched base shows only generation metadata, the GH-1861 row and its pickup/update receipts/events (`releases.sql:1154`, `:4995–4997`, `:7066–7068`). This is task bookkeeping, not a product expansion. The manifest is retained author evidence for the complete path list; I did not independently enumerate the local commit diff under the no-git envelope or establish binary DB/dump equivalence anew.
+- **[Nit] Two wording corrections, optional.** SUMMARY's wrong-answer paragraph says “No action needed from you unless you want changes” does not say whether the operator is needed; it does say that, although the three other rejection reasons stand. Also Question 8's “limited to what roadmap update --accepted-start writes” is narrower than the actual base-to-candidate ledger change: it includes initial pickup and the earlier update as well. Describe it as GH-1861 pickup/start bookkeeping. Neither correction changes the acceptance verdict or warrants a new validation cycle.
+
+Relay closed (Approved), no further turn needed. Producer carries the unmet context-free reader check and the review limitations into the operator handoff, then follows the already-authorized PR/deployment steps; merge remains unauthorized.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
