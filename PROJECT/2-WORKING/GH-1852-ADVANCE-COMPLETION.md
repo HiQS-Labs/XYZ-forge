@@ -12,7 +12,7 @@ gh_issue: 1852
 
 | What was just completed | What's next |
 |---|---|
-| Attested plan and final QA approved; source/manual checks pass | Publish separate stacked PR; merge and deployment remain separate |
+| Attested plan and final QA approved; source/manual checks pass | Verify self-contained replacement #1854, then close superseded #1850 |
 
 ## Recon and bet
 

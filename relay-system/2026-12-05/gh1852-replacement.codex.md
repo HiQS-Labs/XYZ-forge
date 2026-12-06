@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -294,5 +294,17 @@ outside this verified source result.  [Unverified — no citation]
 
 Handing off to Producer (claude-a) — seed the pinned combined-diff evidence and refresh
 the current status table, then return for integration verification.
+
+### Producer · Replacement round-1 dispositions
+R1 accepted: network access was unavailable; a nonempty full combined text diff and complete
+name/status inventory are now retained at TESTS-RESULTS/2026-12-05+GH-1852/supersede-combined.diff
+and supersede-combined-inventory.json. The JSON pins exact base/candidate and reports actual
+ancestry exit codes. The patch includes every tracked path at that candidate; the database is
+identified as binary and its semantic resolution/integrity receipt is retained separately.
+Review that patch rather than querying the stale remote head. Subsequent delta is this packet,
+retained evidence and the R2 status-table correction; no skill/runtime source changed. Local
+read-only git diff/show/merge-base commands ARE permitted if useful; network not required.
+R2 accepted: near-top table now names the self-contained replacement and predecessor closure.
+Review round 2 of 3 requested on this committed source/evidence, preserving prior findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

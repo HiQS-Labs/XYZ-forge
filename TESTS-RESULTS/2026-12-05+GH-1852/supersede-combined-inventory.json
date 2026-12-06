@@ -1,0 +1,37 @@
+{
+  "base": "85b517e965002bab422dd7e95579fedb06564024",
+  "candidate": "e83a6fa351e4609086ae484ca73114d71e9edd1d",
+  "command": "git diff --no-ext-diff --no-renames BASE CANDIDATE",
+  "nonempty_diff_bytes": 441517,
+  "paths": [
+    "M\tARCHITECTURE.md",
+    "A\tPROJECT/2-WORKING/GH-1848-ADVANCE-SKILL.md",
+    "A\tPROJECT/2-WORKING/GH-1852-ADVANCE-COMPLETION.md",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1848/deployment.md",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1848/manual-review.md",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1848/provenance.jsonl",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1848/small-gate.log",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/base-controls.json",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/candidate-controls.json",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/manual-scenarios.md",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/pdda-source.log",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/provenance.jsonl",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/supersede-ledger-preview.json",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/supersede-ledger-result.json",
+    "A\tTESTS-RESULTS/2026-12-05+GH-1852/supersede-source-parity.json",
+    "A\trelay-system/2026-12-05/gh1848-advance.codex.md",
+    "A\trelay-system/2026-12-05/gh1852-final.codex.md",
+    "A\trelay-system/2026-12-05/gh1852-plan.codex.md",
+    "A\trelay-system/2026-12-05/gh1852-replacement.codex.md",
+    "M\treleases.db",
+    "M\treleases.sql",
+    "M\tskills/1-hourly/handsfree/SKILL.md",
+    "A\tskills/2-daily/advance/SKILL.md",
+    "A\tskills/2-daily/advance/agents/openai.yaml"
+  ],
+  "ancestor_exit_codes": {
+    "85b517e965002bab422dd7e95579fedb06564024": 0,
+    "6fb8edff162024a62e469cb37c865c3a4cfaa868": 0
+  },
+  "scope_note": "This pins the full candidate before this evidence-only commit; later producer disposition/status/evidence changes do not alter skill or runtime source. Reviewer may run local read-only git diff to inspect that delta; network not required."
+}
