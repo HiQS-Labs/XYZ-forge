@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 python3 -B - <<'PYTHON'
 import runpy
 import threading
