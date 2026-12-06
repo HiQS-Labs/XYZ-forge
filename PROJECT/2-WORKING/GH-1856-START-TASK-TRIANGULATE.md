@@ -2,14 +2,23 @@
 gh_issue: 1856
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1856
 title: "start-task: Step 4 runs the triangulate order (recon, falsify, shrink) by default"
-status: active
+status: in-progress
 created: 2026-12-05
+updated: 2026-12-05
+owner: operator (via /start-task)
+goal: "start-task Step 4 runs triangulate (routing, Step 0b, evidence floor) before Step 5 by default, not only on tags"
 doc_type: feedback
 effort: 1
 complexity: 1
 risk: 1
 phases: 1
 ---
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Plan QA approved on the final verification round (`relay-system/2026-12-05/gh1856-plan-qa.md`); Step 4 paragraph landed in `skills/1-hourly/start-task/SKILL.md`; semantic walk, pin check and validator runs under `TESTS-RESULTS/2026-12-05+GH-1856/`; final QA approved in round 2 (`relay-system/2026-12-05/gh1856-final-qa.md`). | Docs gate on push, ready PR against `development`, merge by the operator; #1856 stays open until then. |
 
 ## Problem
 
