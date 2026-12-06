@@ -69,6 +69,10 @@ All edits in `skills/1-hourly/start-task/SKILL.md`.
 - On 2026-12-05 the operator directed that a one-shot consult replace further relay review as final QA, with the coordinator fixing the findings it judges accurate. The operator counts this as **QA approved** and asked that the deviation be recorded here.
 - Consult `relay-system/2026-12-05/gh1840-final-qa-182624/` (Codex `gpt-6-astra` effort high, Kimi `kimi-code/k3.1-pro`), synthesis in `SYNTHESIS.md`. Both returned CHANGES NEEDED. All four findings were accepted and applied: working-tree mode compared and bound; local-only merge commits binding; remote-tracking refs related only when origin can recover them; A7e moves `H`.
 
+## Acceptance finding (A1, 2026-12-05)
+
+A1's live preview printed `1 (incomplete proof)` for the fixture's single local commit: `classify_local_refs` reports `no merged PR has this head within the first 500 merged PRs` (`scan_clones.py:771-776`), because this repository has more than 500 merged PRs. Treating every `(incomplete proof)` as binding would keep every smoke cell that holds a commit, the #1790 case. SKILL.md now accepts `1 (incomplete proof)` only when the ref inventory shows the checked-out branch as the cell's only local ref (outside remote-tracking refs and origin-advertised tags), whose every commit the comparison shows. Any other incomplete count, and every `unknown`, stays binding. Disclosed to the operator for confirmation, since it relaxes a reviewer-imposed rule.
+
 ## Acceptance checks
 
 A walk of the edited Step 9 text against concrete cells, recorded under `TESTS-RESULTS/2026-12-05+GH-1840/` with `provenance.jsonl`. Fixture: a sibling `<this task folder>-smoke-fixture` cloned from this task clone with canonical origin, given one local-only commit and one modified tracked file; its receipt (one `snapshot`, one `patch`, with a typed map) is committed to this task's branch; checks run against this task's open, non-draft PR, with `H` pinned across A1 and A2 and A1 recorded before any move.

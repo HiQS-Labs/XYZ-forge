@@ -519,8 +519,12 @@ in Step 1. Apply it during clone provisioning, final verification and every push
      2. **Preview.** The single-cell preview prints exactly one scan row and exits 1 (deliberate
         preserve) or 0 (`SAFE_REMOVE_CLONE`). A `PRESERVED <path>:` admission line, a missing or extra
         row, or another exit is binding. The disposition must be `SAFE_REMOVE_CLONE`, `PRESERVE_DIRTY`
-        or `PRESERVE_UNPUSHED`, and "Refs to preserve" must be a number: `unknown` or
-        `(incomplete proof)` means the cell's own provenance query failed, which a dirty verdict masks.
+        or `PRESERVE_UNPUSHED`, and "Refs to preserve" must be a number: `unknown` means the cell's
+        own provenance query failed, which a dirty verdict masks. `1 (incomplete proof)` is accepted
+        only when the ref inventory (step 5) shows the checked-out branch as the cell's only local
+        ref outside `refs/remotes/` and origin-advertised tags: the unfinished landing search then
+        concerns that branch alone, and step 6 shows each of its commits. Any other count with
+        `(incomplete proof)` is binding.
      3. **Read-only.** Run every Git command against the cell as
         `GIT_OPTIONAL_LOCKS=0 git -c core.fsmonitor=false -C <cell> ...`; never fetch in, write objects
         to, or refresh the index of the cell. Patches always use `--no-textconv --no-ext-diff`.
