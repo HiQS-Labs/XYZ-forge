@@ -38,3 +38,7 @@ Outcome: a reader understands direction and practical significance before techni
 ## Lessons Learned
 
 NO_ENTRY: editorial walkthrough alone cannot establish downstream report quality.
+
+## Merge evidence
+
+- PR #1814 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
