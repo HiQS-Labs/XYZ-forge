@@ -578,11 +578,11 @@ record; name the issue failure in the run summary. Verified landings also get th
 
 | Exit | Meaning | Wrapper action |
 |---|---|---|
-| 0 | done (no batch QA is pending: a single-PR run opens no batch, and any covering verdict clears exit 4 even while a `findings` verdict's items stay open on the batch issue) | stop; report the result (if this run's batch holds a `findings` verdict, name its open items from the batch record or issue) |
+| 0 | done: for a completed executing run, no batch QA is pending (a single-PR run opens no batch, and any covering verdict clears exit 4 even while a `findings` verdict's items stay open on the batch issue). A read-only `--check-closers` also exits 0 when its closure check passed; that certifies nothing about landing or QA | stop; report the result (if this run's batch holds a `findings` verdict, name its open items from the batch record or issue) |
 | 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing; also after an automatic sweep that stored `findings`, which `--record-sweep` cannot replace, #1776) | treat the merges as landed; record the sweep with `--record-sweep <file> --batch <id>` (id from the `STATUS:` line; without `--batch` it records nothing and exits 2) before Done, unless the sweep already stored `findings` (see exit 4 above) |
 | 3 | deferred or handed off | work the caller ladder, then re-run with `--resume --execute` (re-run the dry run first to re-pin a moved head; a head this run repaired is re-pinned in the run when its checks pass) |
 | 5 | landing-plan decision needed | decide `--landing-plan`, then re-run |
-| 2 | stopped | diagnose the named gate; re-run only once it is fixed |
+| 2 | stopped (includes a closing-keyword refusal: a commit message closes an issue no pinned member PR states, or a `--check-closers` input cannot be resolved; `--allow-unready-primary` does not bypass it) | diagnose the named gate; re-run only once it is fixed |
 | 1 | `--retire-published-pr` could not retire a checkout | read the printed reason; the checkout is preserved |
 
 For this run's verified landings, exit 0 and exit 4 both go through drive-loop step 7 (the post-merge review) before the pre-deployment QA hand-off. On exit 4, check coverage first as step 6 says: when a recorded verdict (even an automatic `findings` one) already covers every landing, skip the sweep and the write and go straight to the review, then work its findings; otherwise run the sweep once, then the review, then one `--record-sweep` write whose file carries the suite result and the review's compact summary. The review does not sweep or write.
