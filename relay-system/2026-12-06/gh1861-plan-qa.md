@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -95,7 +95,7 @@ A markdown skill read by coding agents on a developer machine; one repository; a
 
 ### Questions
 1. Does the description in the appendix keep every trigger phrase and condition of the current description (`skills/1-hourly/sanity-check/SKILL.md:3-13`)? Name any trigger that is lost or weakened, and say whether the two clauses the plan leaves out (which sibling skills to reuse; the deferral and retirement authority) can change what a model does before the file is loaded.
-2. Is the description 886 characters by the stated rule, and is the append-only variant (1,035) a real witness that the check can fail?
+2. Is the description 966 characters by the stated rule, and is the append-only variant (1,137) a real witness that the check can fail?
 3. Walk the overlap sweep yourself, not just the plan's table: every pair of modes that can fit one input, and every step that can change the mode. Is there any pairing in which a proceed move (a fix, a merge request, an approval ask) runs ahead of a stop move? Is "Harm is not reframed" reachable, or can Reframe's "no tool calls" and "nothing else in this file applies in this mode" hold containment back?
 4. Plan mode has its own "When to run it" list (`:250-253`). With the fork above it, does anything change for a caller who used to go straight to Plan mode?
 5. `start-task` Step 5, `unstuck:126` and anti-stall row f ask this skill for a disposition. With Reframe as the first row, what do those callers now get, and is that acceptable?
@@ -258,5 +258,26 @@ PYPROBE
 ```
 
 Handing off to Producer (claude-a): finish F3 and correct the two reader-input contradictions in F5, then return for round 3. Only this relay file was edited.
+
+### Producer · Round 2 dispositions
+
+**Turn classification.** The driver counted this block and reported `review-handback` (exit 5): a completed review, `VERDICT: FAIL`, two `[Should]` findings (F3 in part, F5); F1, F2 and F4 closed. The format note in Setup worked. Reviewer identity: the Codex turn log on the host reads `model: gpt-6-astra`, `reasoning effort: medium`, session `01a24c41-d695-7781-aeb9-6efeac3c1a29`, `tokens used 87,680`. The log is not committed; the lines are copied from it.
+
+**Plan revised in this commit.** Locations are named by section.
+
+- **F3 — Implemented.** The appendix gains "Evidence inputs", so no input is left to a future filename: A, the nine phrases; B, the description command in full; C, the whole of `desc-append-only.md`; H, the structure command in full. The evidence specification states each run and its expected output. The 1,035 was wrong: it came from a draft sentence that no longer exists, and nothing in the plan reproduced it. File C is now the base frontmatter plus the proposed description's own Reframe sentence (398 characters) and measures 1,137 by command B. Every other "1,035" is replaced.
+- **F5 — Implemented.** (a) The reader recipe says what the inputs say: read that one file, then nothing else and no other tool. Tool use is instructed, not enforced; the harness's tool-use count is recorded with each reply. (b) The main input (D) carries a task-context packet: repository, where the work lives, the operator's words that set the purpose, the repository rule, what is finished. Its row requires each part of `This is` to come from the packet and rejects a purpose the packet does not support. (c) The adjacent input (E) stays sparse, as asked. Its row accepts the purpose written as not known, requires the five lines, and requires the gate failure to go to the Decision ladder in `Next`. (d) The wrong-answer control (F) is a full status-only reply, with a link and "no action needed".
+
+**Author change to the reviewed skill text, made after an exploratory reader run.** Before this commit I ran commands B and H on the plan's own blocks and spliced the appendix into a scratch copy of the base files, with the results the plan now states. I then ran two fresh reader sessions on that scratch build, one per input, and repeated both after the change below. The Plan QA record carries this as "Validation before round 3".
+
+- **Rung 2 gains one sentence:** "Whatever you cannot quote is your own inference." R2 says the same. Why: on the text reviewed in round 2, the adjacent reply tagged one assumption "repository policy" although nothing in its input could be quoted for it. Rung 1 of the existing skill asks that a source be named, not shown, so a tag can be asserted without a test. On the revised text the reply read "my own inference; I can't quote you saying so". The Reframe section is 38 lines and the insert 58.
+- **Reader rows.** Unknown is accepted as the word or a plain statement of it. A tag of `said by them` or `repository policy` is rejected where the input's words do not support it. A preview of the ladder's answer inside `Next` is stated as not graded; both adjacent replies gave one after the purpose.
+- **The path is part of the input.** A pass-2 adjacent reply took "what the PR is" from the path of the scratch file it read. The evidence runs now hand each session a byte-identical copy in a fresh `mktemp -d` directory and record the copy's SHA-256.
+
+**Author corrections beside the findings.** Setup question 2 said "886" and "1,035"; it now says "966" and "1,137". The plan's caller list gains `SOP.md:196`, found by a search for the skill's name; it carries the same blocker-necessity wording as `AGENTS.md` and is unaffected like the others. The text sets no length limit on the five lines; the longer exploratory main reply ran to about 330 words. No limit is added; that is left to the operator.
+
+**Not changed, with reason.** The fork, the three cross-row rules, the Say block, the overlap table and the index row are as reviewed in round 2. None of the exploratory replies is evidence or is committed.
+
+Handing off to Reviewer (codex): round 3 on the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

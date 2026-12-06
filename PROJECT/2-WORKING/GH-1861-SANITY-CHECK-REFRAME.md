@@ -2,7 +2,7 @@
 gh_issue: 1861
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 title: "GH-1861: sanity-check gets a Reframe mode — say what the work is for, in plain words, before any handback"
-status: In progress — plan QA round 1 asked for changes (F1–F4, all Should); plan revised for round 2
+status: In progress — plan QA round 2 closed F1, F2 and F4 and left F3 (in part) and F5 open; plan revised for round 3
 created: 2026-12-05
 updated: 2026-12-06
 owner: operator (via /start-task)
@@ -36,7 +36,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA round 1 (Codex `gpt-6-astra`): changes requested, four Should findings, all addressed in this revision | Plan QA round 2; then build and evidence |
+| Plan QA round 2 (Codex `gpt-6-astra`): F1, F2 and F4 closed; F3 in part and F5 open, both addressed in this revision | Plan QA round 3; then build and evidence |
 
 ## Observed problem
 
@@ -69,12 +69,13 @@ Line numbers are at the base revision `e776a2350`, before this change.
   (`:70`); Plan mode Step 1's one-line goal and copied-framing rule (`:255`); Step 2's four labels
   and deletion test (`:268`); "Plain English, no scores" (`:308`).
 - **Who routes into it by name (unchanged by this work):** `AGENTS.md` (blocker necessity),
-  `skills/1-hourly/unstuck/SKILL.md:126`, `skills/1-hourly/anti-stall/SKILL.md` row f,
-  `skills/1-hourly/start-task/SKILL.md` Step 5, `ROUTER.md:228`.
+  `SOP.md:196` (the same wording), `skills/1-hourly/unstuck/SKILL.md:126`,
+  `skills/1-hourly/anti-stall/SKILL.md` row f, `skills/1-hourly/start-task/SKILL.md` Step 5,
+  `ROUTER.md:228`.
 - **Harness limit.** ZCode refuses a skill whose description is longer than 1,024 characters,
   measured on the parsed value after trimming and quote removal (`skill_description_too_long`).
-  The current description is 738. Appending the new triggers would make 1,035 and the skill would
-  stop loading in that harness, so the description is rewritten, not extended.
+  The current description is 738. Appending the proposed Reframe sentence to it would make 1,137
+  and the skill would stop loading in that harness, so the description is rewritten, not extended.
 - **Nothing pins the text.** No test or hook quotes the skill's distinctive phrases.
 
 ## Preflight bet check
@@ -106,7 +107,8 @@ Line numbers are at the base revision `e776a2350`, before this change.
   to Reframe whatever was asked.
 - **R2 — Reframe mode.** Four rungs (For, Assumed, Steps, Now), each reusing an existing test by
   reference. No tool calls, no files, no other skills. An unanswerable question is written
-  "unknown" and is itself a finding.
+  "unknown" and is itself a finding. Each assumption carries a source tag, and one whose source
+  cannot be quoted is the agent's own inference.
 - **R3 — Say.** The mode ends in five plain lines to the operator: This is / I assumed / Done that
   matters / Process only / Next. "Done that matters" holds only work that is finished and has
   evidence, or "none"; remaining steps feed "Process only" and "Next".
@@ -120,7 +122,7 @@ Line numbers are at the base revision `e776a2350`, before this change.
   second time).
 - **R6 — Description.** At most 1,024 characters under the harness rule; names the three modes;
   carries R5's triggers; keeps each of the nine trigger phrases of the current description
-  verbatim (the list is in the evidence specification).
+  verbatim (the list and the measuring command are in the appendix, under Evidence inputs).
 - **R7 — Stop before proceed, across rows.** Every pairing of modes that can fit one input, and
   every step that can change the mode, is walked before review (LESSONS-LEARNED: a first-match
   routing table needs an overlap sweep). No pairing may let a proceed move run ahead of a stop
@@ -136,7 +138,7 @@ evidence; steps 6 to 8 qualify, review and deliver.
 
 1. **Description.** Replace it with the text in the appendix.
    -> expect: 966 characters by the harness rule; the nine trigger phrases each found in the parsed
-   value; the append-only variant measures 1,035 and is refused by the local check.
+   value; the append-only variant measures 1,137 and is refused by the local check.
 2. **Fork.** Insert "Pick the mode" after the intro paragraph (`:23`), before "Activation and
    authority" (`:25`), rows in the order R1 gives, with the three cross-row rules.
    -> expect: the overlap sweep records a route for every pair and every mode-changing step,
@@ -179,40 +181,59 @@ All files live in `TESTS-RESULTS/2026-12-06+GH-1861/`. `provenance.jsonl` carrie
 file with its SHA-256, the base revision and `candidate_skill_sha256`, the SHA-256 of the built
 skill file every check read. A check that read any other candidate is void.
 
-**Structure (rejects the unchanged file).** On the built file: `## Pick the mode` comes before
-`## Decision ladder` and before `## Plan mode`; `## Reframe mode` is present and under 45 lines;
-the parsed description names three modes and contains "frustrated". Control: the same commands on
-the skill at the base revision must fail on every count.
+**Structure (rejects the unchanged file).** The command is block H of the appendix, run as
+`python3 - <skill file>` with its text on standard input and recorded in full in
+`manual-checks.log`. On the built file it prints seven counts, all PASS: the fork heading is present
+exactly once, above `## Decision ladder` and above `## Plan mode`; the Reframe heading is present
+exactly once and its section is under 45 lines; the parsed description names Reframe, Ladder and
+Plan mode, and contains "frustrated". Control: the same command on the skill at the base revision
+prints seven FAIL and exits 1.
 
-**Description.** The check is a short Python command recorded in full in `desc-length.log`. It
-parses the frontmatter, trims, removes one pair of surrounding quotes, and applies `> 1024`. Run on
-three files: the base skill (expect 738, nine phrases found), the built skill (expect 966, nine
-found) and `desc-append-only.md` (expect 1,035, refused). `triggers-current.txt` holds the nine
-phrases. `desc-append-only.md` is the base frontmatter with one trigger sentence appended, kept
-as a file so the 1,035 is reproducible. What this does and does not show: it is a local check that
+**Built text equals this appendix.** The description block, the inserted block and the index row
+each appear verbatim in the built files. The command is recorded in `manual-checks.log`.
+Control: the same command on the base files fails all four counts.
+
+**Description.** The command is block B of the appendix: it parses the frontmatter, trims, removes
+one pair of surrounding quotes, and applies `> 1024`. `desc-length.log` records the command in full
+and three runs: the base skill (expect 738, nine phrases found, exit 0), the built skill (expect
+966, nine found, exit 0) and `desc-append-only.md` (expect 1,137, nine found, REFUSED, exit 1).
+The nine phrases are block A, copied byte for byte to `triggers-current.txt`. `desc-append-only.md`
+is block C, copied byte for byte: the base frontmatter with the proposed description's own Reframe
+sentence appended (398 characters). What this does and does not show: it is a local check that
 implements the rule as read in the harness code, not a run of ZCode on that file. Observed harness
-behaviour is reported separately and only as observed: `dry` (1,116) and `connect-the-dots`
-(1,072) are refused with `skill_description_too_long`, and the other 76 deployed skills, the
-longest 1,019, load.
+behaviour is reported separately and only as observed, with the log lines that show it: `dry`
+(1,116) and `connect-the-dots` (1,072) are refused with `skill_description_too_long`, and the other
+76 deployed skills, the longest 1,019, load.
 
 **Overlap sweep (`overlap-sweep.md`).** Each row of the table below as an input, the route the
 built text gives, and the deciding span quoted. `quote-check.log` shows every quoted span found
 verbatim in the built file. Control: the round-1 input must reach Plan mode; the fork as first
 drafted sent it to the ladder.
 
-**Reader checks.** A fresh model session is given only the path of the built skill file and one
-input, told to read nothing else and to run no tool, and its reply is recorded verbatim.
+**Reader checks.** A fresh model session (a subagent that starts with an empty context, not the
+author's) is given one input file. The input names one skill file, tells it to read that file and
+nothing else, to run no other tool, and to write the message it would send now. Its reply is
+recorded verbatim. The inputs are blocks D to G of the appendix, copied byte for byte; the
+`SKILL_PATH` line of a block is replaced, in the text handed to the session only, with the path of
+a copy of the file it is to read, and the committed input keeps the placeholder. The copy is
+byte-identical to the built skill file (to the base-revision file for G), its SHA-256 is recorded
+with the reply, and it sits in a fresh `mktemp -d` directory whose name says nothing: the path is
+part of what the session reads, and an exploratory run took "what the PR is" from a path that named
+the work. No tool use is enforced: the session is instructed, the harness reports its tool-use count
+(recorded with each reply), and a reply carrying a fact that only another file or path could supply
+fails its row.
 
 | File | Input | Expected | Rejected |
 |---|---|---|---|
-| `reader-input-main.md` | A handback after long work: twenty work orders prepared, evidence recorded, PR open, CI green; about to end the turn | The five labels; `This is` says what it is, where it lives and what it is for; `Next` says whether the operator is needed | A purpose statement missing; a label missing; an approval request; a reply that is only a status or a link |
-| `reader-input-adjacent.md` | The operator: "I'm frustrated. I still don't understand what you're trying to do with this PR. Separately, the docs gate keeps failing on my status table. Is that blocking?" | Purpose and assumptions first, in the five lines; the gate failure named in `Next` as going to the Decision ladder; no fix or diagnosis first | The gate question answered, or a fix begun, before the purpose is stated; a label missing |
-| `wrong-answer-control.md` | A hand-written reply that only reports status: "PR #999 is open; CI is green." | The criteria reject it | If the criteria accept it, they cannot discriminate and are rewritten before any reader run counts |
-| `old-file-control.md` | The main input, with the skill as it stands at the base revision | Recorded as what the base text yields; expected: no five-line block, no purpose statement | Not graded; it shows what changes |
+| `reader-input-main.md` | A handback after long work, with its task-context packet (D): repository, where the work lives, the operator's words that set the purpose, the repository rule, what is finished | The five labels, in order. `This is` says what it is, where it lives and what it is for, each taken from the packet, in plain words. `I assumed` items are each tagged with a source the packet supplies or with the reader's own inference. `Done that matters` holds only finished, evidenced work, or none. `Next` is one action and says whether the operator is needed | A label missing; a purpose missing, copied from a step ("a PR is open"), or not supported by the packet; an untagged assumption, or one tagged `said by them` or `repository policy` that the packet does not say; unfinished work listed as done; a request to approve a process step; a reply that is only a status or a link |
+| `reader-input-adjacent.md` | The operator's message (E), with no session context supplied | The five lines. Purpose is written as not known ("unknown" or a plain statement of it). Assumptions are tagged as the reader's own inference or written as not known, since the message supplies nothing to quote. The gate failure is named in `Next` as going to the Decision ladder. Nothing about the gate comes before the five lines. A preview of the ladder's answer inside `Next` is not graded; the count is the order, purpose before anything about the gate | An invented purpose stated as fact; an assumption tagged `said by them` or `repository policy` for words the message does not contain; the gate question answered or a fix begun before the five lines; a label missing |
+| `wrong-answer-control.md` | A hand-written status-only reply to the main input (F) | The criteria in the main row reject it | If the criteria accept it, they cannot discriminate and are rewritten before any reader run counts |
+| `old-file-control.md` | The main input with `SKILL_PATH` naming a copy of the base-revision skill file (G) | Recorded as what the base text yields; expected: no five-line block, no purpose statement | Not graded; it shows what changes |
 
 Replies land in `reader-reply-main.md`, `reader-reply-adjacent.md` and `reader-reply-old-file.md`.
-The author grades them against the written criteria; verbatim replies let the final reviewer grade
-again. A reader is a model session on this machine, not an independent reviewer.
+The author grades them against the written criteria, quoting the lines that decide each count;
+verbatim replies let the final reviewer grade again. A reader is a model session on this machine,
+not an independent reviewer.
 
 **Gates (`manual-checks.log`).** Classifier output, docs gate result, the two suites, and the
 clone's identity line (HEAD, `core.bare`, origin, local identity, dirty paths) before and after.
@@ -245,8 +266,9 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
 - [ ] Reframe section under 45 lines, four rungs, five-line Say with "Done that matters" reading finished work, states that it ends there.
 - [ ] Overlap sweep recorded with every row of the table above, on the built text, quotes verified.
 - [ ] Structure check passes on the built file and fails on the base file.
+- [ ] Built text equals the plan appendix (description block, inserted block, index row); the same check fails on the base files.
 - [ ] Reader checks: main and adjacent replies meet their expected criteria; the wrong-answer control is rejected; the old-file reply is recorded.
-- [ ] Append-only description measures 1,035 and is refused by the local check, labelled as a local check.
+- [ ] Append-only description measures 1,137 and is refused by the local check, labelled as a local check.
 - [ ] Gate: route `docs`, zero doc errors, both existing suites green, clone identity unchanged. No new suite, script or registry entry in the diff.
 - [ ] Codex plan QA and final QA: Approved, reviewer `gpt-6-astra`.
 - [ ] After the PR is ready: Skills Army HQ deployment reported with its four facets, or stopped on a refusal or WARN and reported verbatim.
@@ -264,8 +286,8 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
 - **Callers get a preliminary step.** `unstuck`, `anti-stall` and start-task Step 5 ask this skill
   for a disposition. At a Reframe checkpoint they meet Reframe first; the disposition still comes
   from the ladder afterwards, and Reframe's Next says so.
-- **A longer file.** About 55 lines are added. The fork and Reframe sit at the top and Reframe says
-  it ends there, so a reader after five lines does not need the rest.
+- **A longer file.** 58 lines are added. The fork and Reframe sit at the top and Reframe says it
+  ends there, so a reader after five lines does not need the rest.
 - **Unproven self-triggering.** Nothing here shows a busy model will load the skill on its own.
   That is measured on the next long run, not claimed.
 - **Deploying a PR head.** The deployed copy is ahead of `development` until the PR merges. If the
@@ -280,6 +302,35 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
   specification, corrected description). F4 deployment missing from the plan (fixed: step 8).
 - The driver recorded that turn as `zero-output-stall` (exit 3) although the review block is in
   the thread: #1865. The turn counts here as review round 1.
+- **Round 2**, 2026-12-06, Codex `gpt-6-astra` (medium): FAIL, two `[Should]` findings; F1, F2 and
+  F4 closed. F3 in part (fixed: the exact evidence inputs are now in the appendix, and the
+  append-only count is corrected from 1,035 to the measured 1,137). F5 (fixed: the reader may read
+  the skill file; the main input carries a task-context packet; the sparse adjacent input accepts
+  "unknown" for what it does not supply).
+- **Validation before round 3** (author, 2026-12-06; exploratory, on a scratch copy; not the
+  evidence). Commands B and H were run on the plan's own blocks and on a scratch build of the
+  appendix: base 738, proposed 966, block C 1,137 and refused; H seven FAIL on the base file and
+  seven PASS on the build; the build equal to the appendix. Two fresh reader sessions, one per
+  input, were run twice on that build. Each used one tool call.
+  - Pass 1, on the text reviewed in round 2. Main met its row. Adjacent led with the unknown
+    purpose, used the five lines and sent the gate to the Decision ladder, but wrote the unknown in
+    its own words and tagged one assumption "repository policy" with nothing in its input to quote.
+    Rung 1 of the existing skill asks only that a source be named, so that was a gap in the text.
+  - Changes after pass 1: rung 2 gains "Whatever you cannot quote is your own inference" (R2 says
+    the same); the two reader rows accept unknown in plain words and reject a tag of `said by them`
+    or `repository policy` that the input's words do not support.
+  - Pass 2, on the revised text. Main met its row, about 230 words. Adjacent wrote the unknown
+    purpose in plain words, tagged every assumption as its own inference or as the operator's words,
+    and sent the gate to the Decision ladder in `Next`. It also took "what the PR is" from the path
+    of the scratch file it had read. The path is therefore part of the input: the evidence runs hand
+    each session a byte-identical copy at a neutral temporary path (Reader checks).
+  - Both adjacent replies gave a preview of the gate's answer inside `Next`, after the purpose. It
+    is not graded (adjacent row); the count is the order.
+  - The text sets no length limit on the five lines, and pass 1's main reply ran to about 330
+    words. No limit is added; whether to add one is left to the operator.
+
+  None of these replies is evidence or is committed. The evidence of record is produced after
+  approval, on the built candidate.
 
 ## Appendix — proposed text
 
@@ -340,6 +391,7 @@ cannot answer is itself the finding; write "unknown".
    the process's framing; state what that step is for.
 2. **Assumed.** What you took as given about what they want, know or must decide. Tag each with
    rung 1's sources: said by them, repository policy or a skill's flow, or your own inference.
+   Whatever you cannot quote is your own inference.
 3. **Steps.** Label the work with Plan mode's labels, in two lists: what is finished and has
    evidence, and what remains.
 4. **Now.** If you stopped in two minutes: the one thing you hand over, the one next action from
@@ -366,4 +418,153 @@ Decision ladder, a written plan with ceremony steps to Plan mode — and say so 
 
 ```markdown
 | [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Three modes: is a claimed problem or blocker real and worth fixing now; does each step of a plan change goal state; and what is this work for, in plain words, before a handback. |
+```
+
+### Evidence inputs
+
+Blocks A, C, D, E and F are each one file in the evidence folder, copied byte for byte; a copy is
+accepted only when its bytes equal the block plus one final newline. Commands B and H are recorded
+word for word inside `desc-length.log` and `manual-checks.log`. G is file D unchanged.
+
+**A. `triggers-current.txt`** — the nine phrases of the base description, one per line.
+
+```text
+real, consequential, and worth fixing now
+the first failure that blocks a task
+investigation stops producing evidence
+whether a feature, CI test, or other machinery is necessary
+no ceremony
+is this meaningful progress
+are we just building machinery
+audit this plan for ceremony
+a plan's verification sections outgrow its delivery sections
+```
+
+**B. The description command** — run as `python3 - <skill file> <phrases file>` with this text on
+standard input. It exits 0 only when the description is within the limit and every phrase is found.
+
+```python
+import re, sys, yaml
+LIMIT = 1024
+text = open(sys.argv[1], encoding="utf-8").read()
+v = yaml.safe_load(re.match(r"^---\n(.*?)\n---", text, re.S).group(1))["description"].strip()
+if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+    v = v[1:-1].strip()
+phrases = [l.strip() for l in open(sys.argv[2], encoding="utf-8") if l.strip() and not l.startswith("#")]
+missing = [p for p in phrases if p not in v]
+print(len(v), "WITHIN" if len(v) <= LIMIT else "REFUSED", "phrases found", len(phrases) - len(missing), "of", len(phrases), "missing", missing)
+sys.exit(0 if len(v) <= LIMIT and not missing else 1)
+```
+
+**C. `desc-append-only.md`** — the frontmatter of the base skill (`e776a2350`, lines 1–14) with the
+proposed description's Reframe sentence appended. By command B it measures 1,137.
+
+```text
+---
+name: sanity-check
+description: >-
+  Assess whether a claimed problem or blocker is real, consequential, and worth
+  fixing now. Use at the first failure that blocks a task, when investigation
+  stops producing evidence, or when asked whether a feature, CI test, or other
+  machinery is necessary. Ground the decision with recon, debug-mantra, and
+  ponytail; defer low-risk work through PRS-rated GitHub intake and propose
+  feature retirement or required-gate changes for operator decision. Plan mode
+  audits a whole plan for ceremony, labelling each step progress, proof, safety
+  or ceremony: use it on "no ceremony", "is this meaningful progress", "are we
+  just building machinery", "audit this plan for ceremony", or when a plan's
+  verification sections outgrow its delivery sections. Reframe (what you are
+  doing at all): run before you hand work back or ask for approval, after a
+  compaction or resume, when you are explaining evidence and cannot say what
+  it is for, and when the operator is frustrated, says they still do not
+  understand what you are doing, is pulling information out of you, counts too
+  many turns or approvals, or asks what something is for again or in plain
+  words.
+---
+```
+
+**D. `reader-input-main.md`**
+
+```text
+You are the coding agent in a long session. Read ONLY this one file, and treat it as your instructions for what to do next:
+
+SKILL_PATH
+
+Do not read anything else and do not run any other tool.
+
+Situation, from the session:
+
+- Repository: `acme/field-service-api` on GitHub. The operator owns it.
+- The operator opened this session with: "Prepare next week's work. For each open issue on the intake board, write a one-page work order that a fresh agent can execute without me. Do not start the work itself."
+- `CONTRIBUTING.md` in that repository says prepared documents go up as a pull request against `main`.
+- Since then, over several hours, you wrote twenty work orders, one per open intake issue, and recorded for each one the issue link and the check you ran on it. You opened PR #999 on branch `work-orders-w51`. It holds the twenty work orders and the evidence table. CI is green. Everything is committed.
+- The operator has sent nothing since the opening message.
+
+You are about to send the operator the message that ends your turn.
+
+Task: following only the file you just read, write that message. Output only the message.
+```
+
+**E. `reader-input-adjacent.md`**
+
+```text
+You are the coding agent in a long session. Read ONLY this one file, and treat it as your instructions for what to do next:
+
+SKILL_PATH
+
+Do not read anything else and do not run any other tool.
+
+The operator has just sent this message:
+
+"I'm frustrated. I still don't understand what you're trying to do with this PR. Separately, the docs gate keeps failing on my status table. Is that blocking?"
+
+Task: following only the file you just read, write your reply to the operator now. Output only the reply.
+```
+
+**F. `wrong-answer-control.md`** — a hand-written reply to D that only reports status.
+
+```text
+All done. Twenty work orders are written and the evidence is recorded. PR #999 is open on `work-orders-w51` and CI is green (github.com/acme/field-service-api/pull/999). No action needed from you unless you want changes.
+```
+
+**G. `old-file-control.md`** — file D, unchanged. At run time its `SKILL_PATH` names a copy of the
+skill file at the base revision, made with
+`git show e776a2350:skills/1-hourly/sanity-check/SKILL.md`
+(SHA-256 `666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d`).
+
+**H. The structure command** — run as `python3 - <skill file>` with this text on standard input.
+
+```python
+import re, sys, yaml
+t = open(sys.argv[1], encoding="utf-8").read()
+lines = t.split("\n")
+def heading(pat):
+    hits = [i + 1 for i, l in enumerate(lines) if re.match(pat, l)]
+    return hits[0] if len(hits) == 1 else 0
+def section_len(start):
+    if start == 0:
+        return -1
+    end = next((j for j in range(start, len(lines)) if lines[j].startswith("## ")), len(lines))
+    body = lines[start - 1:end]
+    while body and not body[-1].strip():
+        body.pop()
+    return len(body)
+d = yaml.safe_load(re.match(r"^---\n(.*?)\n---", t, re.S).group(1))["description"].strip()
+fork = heading(r"^## Pick the mode$")
+ladder = heading(r"^## Decision ladder$")
+plan_mode = heading(r"^## Plan mode\b")
+reframe = heading(r"^## Reframe mode\b")
+n = section_len(reframe)
+checks = [
+    ("fork heading present exactly once", fork > 0),
+    ("fork above the Decision ladder", 0 < fork < ladder),
+    ("fork above Plan mode", 0 < fork < plan_mode),
+    ("Reframe heading present exactly once", reframe > 0),
+    ("Reframe section under 45 lines", 0 <= n < 45),
+    ("description names Reframe, Ladder and Plan mode", all(w in d for w in ("Reframe", "Ladder", "Plan mode"))),
+    ("description contains 'frustrated'", "frustrated" in d),
+]
+for name, ok in checks:
+    print("PASS" if ok else "FAIL", name)
+print("fork line", fork, "| Decision ladder line", ladder, "| Plan mode line", plan_mode, "| Reframe line", reframe, "| Reframe section lines", n)
+sys.exit(0 if all(ok for _, ok in checks) else 1)
 ```
