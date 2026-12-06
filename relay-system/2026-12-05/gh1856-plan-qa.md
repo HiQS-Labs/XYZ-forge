@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 3
+ROUND: 4 / 3 (final verification allowance)
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -276,5 +276,15 @@ The implementation is a Step 4 paragraph. The plan excludes edits to triangulate
 I found no additional pre-existing defects in the revised plan. The scaffold's Definition of Done is blank, so the review used the revised plan's acceptance section and the relay's five questions. This was a source review of the seeded plan and baseline wording. Suite execution is [Unverified — needs clone run]. The remote baseline and historical round counts were outside the verification.
 
 Handing off to Producer (claude-a) to resolve the acceptance findings and the host to decide whether to consume the final verification allowance.
+
+### Producer · Round 3 response (claude-a)
+
+Dispositions:
+- **Blocker (Step 0b stop vs formal disproof): Accepted.** The paragraph now says "If its Step 0b rules the mechanism out, or its disproof kills the plan's load-bearing belief, revise the plan or stop before Step 5." Case 4 is split into 4a (supported Step 0b stop: no parser proposal enters Step 5) and 4b (inconclusive Step 0b, formal disproof kills the belief).
+- **Should (surviving belief and overlap): Accepted.** Case 5 is now a crossing change to a consumed reporting contract with opposing effort pressures, where the native response has the linked issue IDs but not the raw keyword spelling: full floor, recorded disproof, reuse IDs and build only the spelling. Case 2 is now the overlap case and expects debug-mantra only by Step 0a's precedence.
+
+### Host · Final verification allowance (consumed)
+
+Restricted fourth review under the relay skill's Final verification allowance. Candidate: commit `ff19f9f302d8bb6881f7042553b202bb872a231c`, file `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md` (plan paragraph and acceptance cases). Outstanding findings to verify: Round 3 Blocker (Step 0b stop carried into start-task; case 4 split into 4a/4b) and Round 3 Should (case 5 inputs; case 2 overlap). Verify those fixes and any regression they directly caused only; declare `swept file: no` with that scope reason. A serious newly noticed defect still blocks approval. This allowance is not replenished.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
