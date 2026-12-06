@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -230,4 +230,21 @@ so the next reviewer can append below all prior substantive text. Preserve ALL h
 verbatim and in order. Append your new block immediately above the last marker; change only the
 NEXT/STATUS header as the verdict requires. This is invocation 3 of 3, not a fresh budget.
 The plan and acceptance are unchanged. Start with EGM paraphrase, then source-backed assessment.
+### Reviewer · Round 1 · Recovery invocation 3
+
+VERDICT: PASS
+Basis: Approve the embedded implementation plan against its ordered steps and Acceptance and boundaries. This is plan QA only; implementation and runtime qualification remain outstanding. The Setup Definition of Done placeholder supplies no additional criteria. This third invocation consumes the last ordinary review; neither earlier invalidated PASS is relied on.
+swept file: yes
+
+EGM paraphrase: Extend Advance with an explicit completion mode that removes the step cap while retaining operator-owned criteria, scope and execution-owner budgets. Reuse Handsfree for finite native fallback continuation, with caller cadence and wake-prompt overrides. Preserve event-first waiting and existing callers; deliver a separate source PR with retained verification, leaving deployment and scheduler reliability outside this approval.
+
+- [Pass] Existing seams support the proposed division of responsibility. Advance currently defaults to three and honors positive counts (`skills/2-daily/advance/SKILL.md:23–27`), preserves owner budgets across wakes (`:70–76`), and prefers native completion (`:80–95`). Embedded step 1 says completion mode “removes only step cap”; step 2 preserves “stricter execution-owner rules”. Those constraints retain the relevant authority and wait boundaries.
+- [Pass] Caller compatibility is explicit and grounded. Handsfree accepts tighter deadlines/caps, a caller note and payload (`skills/1-hourly/handsfree/SKILL.md:33–41`), but currently fixes a recurring ten-minute job (`:42–45`) and its prompt says “then return” (`:87–89`). Embedded steps 2–3 explicitly extend those cadence and prompt seams, preserve standalone defaults and one job, and require re-entry with remaining state. Todo-list's existing 100-minute/10-wake cap (`skills/2-daily/todo-list/SKILL.md:79–80`, `:103`) remains protected by step 2's preservation requirement.
+- [Unverified — no citation] The plan bounds continuation without inventing scheduler proof: step 3 states “Budget counts handled wakes, coalescing busy ticks; deadline is wall time”, requires terminal notes before cancellation, and prohibits work on late terminal wakes. Acceptance explicitly covers late/overlapping/busy ticks and cancellation and states “Source-only review does not establish runtime behavior.” Its red control requires recording parent omissions before candidate inspection. These are implementation obligations, not passing runtime results.
+- [Unverified — no citation] Delivery and evidence scope are concrete: step 4 requires “manual base/candidate scenario checks with provenance, independent final QA and required qualification on the final source commit in a disposable full clone”. Step 5 targets the predecessor branch while open, with development conditional on ancestry; Acceptance states “No live PR merge, skill install or scheduler qualification is authorized here.” No approval depends on an assumed later relay gate.
+
+No pre-existing defect requiring correction was found in the whole embedded plan. Its two explicit “[Unverified — no citation]” baseline statements remain unverified context; this review neither upgrades them nor claims measured improvement. Only read-only source inspection ran; no executable gate, fixture, scheduler or runtime probe was run. No artifact or source file was changed.
+
+Relay closed (Approved), no further turn needed.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
