@@ -1,0 +1,31 @@
+<!-- Round 3 of the independent review of the 10days skill fix (GH-784), the last round.
+Advisor: Codex CLI 0.172.0 through relay-automation/consult.sh, 2026-12-06 07:36Z to 07:38Z.
+Recorded attestation: Model gpt-6.2-astra; Sandbox read-only; reasoning effort low.
+Reviewed: bd6670e4e, the rebuilt branch: the skill text, the evidence taken at it, and the receipts of rounds 1 and 2.
+As in the earlier rounds, the consult wrote no answer file. This is the final message from its transcript, verbatim. The prompt is gh1851-skill-fix-review-r3.PROMPT.txt in this folder.
+What happened after this verdict: the four remaining findings were applied in 7fe35573b and the evidence retaken in the following commit. Those edits have no independent review. The branch was not published on this verdict. -->
+
+VERDICT: REQUEST CHANGES
+
+`SKILL.md` refers to `skills/3-weekly/10days/SKILL.md`, and `provenance.jsonl` to `TESTS-RESULTS/2026-12-05+GH-1851/skill-fix/provenance.jsonl`. Source files below are at `bd6670e4e`.
+
+1. **Resolved [Pass].** `SKILL.md:242–244` calls `roadmap list --json` and matches the full URL or repository plus number. The unfiltered query emits all three fields at `utils/py/releases_app.py:4671–4679`. Receipt 2 records one URL match. The sole `roadmap show` mention explains its removal.
+2. **Resolved [Pass].** `SKILL.md:327–333` uses the contract branch, requests JSON, and requires the evaluated SHA to equal the fetched remote-tracking SHA. `utils/py/swarm_preflight.py:1590–1609` resolves `target.ref` and creates a detached worktree at that commit. Receipts 4–5 record equality, Git exit 128 for fetching into the checked-out branch, and successful updates by both prescribed forms in a behind clone.
+3. **Resolved [Pass].** `SKILL.md:361–364` puts an added criterion in Acceptance and its reason in `[added]`. `utils/py/swarm_preflight.py:1071–1075` rejects an addition absent from the actual difference. Lines 870–883 and 2087 render the retained checklist and report items beyond the 25-item cap.
+4. **Resolved [Pass].** `SKILL.md:48–52` identifies `XYZ_HARNESS` as the intended harness root and treats the canonical checkout as a fallback. `skills/1-hourly/relay-xyz/find-harness.sh:180–249` checks overrides, caller and main-worktree vendored copies, caller repository, script-relative root, then canonical locations. The secondary override is noted below.
+5. **Resolved [Pass].** `SKILL.md:235–237`, `:339`, and `:368–371` recognize both buckets, reuse adequate preparation, and keep a new prepare-only capture in `1-INBOX`. Receipt 3 finds GH-1665 there with `has_contract:true`. `PROJECT/PDDA.md:272` places intake there and `:306` promotes it when execution starts.
+6. **Resolved [Pass].** `SKILL.md:406–415` gives the working `env` form and narrows the warning to `bash -c` with command text. `utils/py/swarm_preflight.py:1850–1878` checks the first non-option shell argument as a file and resolves bare programs on `PATH`. Receipt 1 records exit 5 for the quoted command text and leading assignment, and exit 0 for both `env` and `bash -c ./validate.sh`.
+7. **Resolved [Pass].** `provenance.jsonl:1–7` names the edited revision `5a4062b6b` and describes the tree in every record. Line 5 separately describes its deliberately behind fixture. Line 7 records the document gate on the edited revision, exit 0 with 124 warnings.
+8. **Unresolved across the workflow [Should].** The direct Step 6 call at `SKILL.md:479` now passes the absolute capture and sweep clone together. Receipt 6 confirms that this finds an inbox capture while `--gh-issue` exits 6. Step 5 still invokes a deep planner at `SKILL.md:456` whose delegated call passes a relative capture and omits `--target-root` (`utils/py/_marathon_plan.py:1301–1303`).
+9. **Unresolved [Nit].** `SKILL.md:361–364` correctly narrows the builder claim to acceptance criteria, but `:349–351` still says the issue text reaches no downstream reader and nobody can compare it. Line 357 contradicts that statement. `utils/py/swarm_preflight.py:1773` fetches issue details and `:1008` reads the body for comparison.
+
+| # | Severity | File:line | What is wrong | Evidence |
+|---|---|---|---|---|
+| 10 | [Should] | `SKILL.md:456–464` | With a separate harness clone, Step 5 can rank another checkout’s ledger and write the marathon plan into that checkout before Step 6 runs. Correct Step 6 flags cannot recover candidates already omitted by Step 5. | `utils/py/marathon_plan.py:118–133` defaults the planner root to the repository containing its implementation and derives its roadmap and output directory from that root. The skill supplies no root override. The delegated dry-run also resolves its capture and probe tree independently of its working directory at `utils/py/swarm_preflight.py:1442–1458`. |
+| 11 | [Nit] | `SKILL.md:332` | A SHA mismatch establishes that the commits differ. Calling the evaluated tree “older” misdiagnoses a local branch that is ahead. | `utils/py/swarm_preflight.py:1590–1592` resolves the local commit. `git merge --ff-only origin/<branch>` can report “Already up to date” when local HEAD already contains the remote tip. The equality check still correctly stops the run. |
+| 12 | [Nit] | `SKILL.md:49` | The stated locator order omits `XYZ_REPO_ROOT`, which can select a different harness before the vendored copy is examined. | `skills/1-hourly/relay-xyz/find-harness.sh:180` iterates over `XYZ_HARNESS` and `XYZ_REPO_ROOT`, in that order. |
+
+The three-commit diff preserves auto-fire, required gates, approvals, landing authority, and lane write scope. `SKILL.md:249–255` reserves `grep_absent` for issue-defined wording.  
+The seven receipts support the sampled tooling and document-gate claims. Receipt 6 exercises direct preflight selection only. I did not rerun gates.  
+Across all three commits I found no reviewer transcript, literal personal home path, personal account or session identifier, or apparent secret. Receipt 1 retains a checkout suffix under `<HOME>`. The review files contain prompts, final answers, and dispositions.  
+**Recommendation:** Bind Step 5 planning, output, and delegated probes to the sweep clone, and correct the remaining sentence about preflight reading the issue.

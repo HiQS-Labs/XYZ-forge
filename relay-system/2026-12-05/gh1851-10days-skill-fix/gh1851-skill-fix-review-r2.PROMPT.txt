@@ -1,0 +1,51 @@
+Independent review request, round 2 (GH-784). You are the independent reviewer. The author session runs GLM (Z.ai); you are a different model family. You review; you change nothing.
+
+## Verdict
+
+Line 1 of your answer is exactly one of:
+`VERDICT: APPROVE`
+`VERDICT: REQUEST CHANGES`
+
+REQUEST CHANGES only for a blocker or a should-fix. Notes do not block.
+
+## What happened since round 1
+
+Round 1 asked for changes on five points and noted two. Its final message is `relay-system/2026-12-05/gh1851-10days-skill-fix/gh1851-skill-fix-review-231317/gh1851-skill-fix-review-r1.codex.md`. Read it first.
+
+## What to review now
+
+Repository root: this checkout. Branch `docs/XYZ-forge-gh1851-10days-skill-fix-2026-12-05`. The change as a whole is `git diff origin/development HEAD`. Commits after `development` (`1236155ed`):
+
+- `e67f76778`: first version of the eight edits to `skills/3-weekly/10days/SKILL.md`, with evidence.
+- `c5bc79cd0`: the observation log the edits answer.
+- `d6d24f68b`: round 1 applied to the skill text. This is the text to judge.
+- `996a176e5`: evidence regenerated at `d6d24f68b`.
+- `64b432a89`: round 1's receipt, replacing its transcript.
+
+## What to check
+
+1. **Is each round-1 finding resolved?** For each of the seven, say resolved or not, with the evidence: file and line, and the code or command output that settles it.
+2. **Is the skill text at HEAD true of the tooling on this commit?** Check the code, not the author's word:
+   - the Step 2 listing match, against the `roadmap list` output in `utils/py/releases_app.py`: does it span repositories, and what identifies a row;
+   - the gate rule, against how `utils/py/swarm_preflight.py` resolves a gate (`not found in PATH`, `gate script not found`);
+   - the dry-run paragraph: the tree a dry-run evaluates (`target.ref`, `evaluated_ref_commit`), and the two fetch forms, against git's own behaviour;
+   - what the builder packet inlines (`render_inline_checklist`, `acc_dropped`), and how a deviation declaration is checked against the block;
+   - the harness locator's order, against `skills/1-hourly/relay-xyz/find-harness.sh`;
+   - the capture location, against `PROJECT/PDDA.md`.
+3. **Is the skill now inconsistent with itself anywhere?** Search the whole file for a remaining `roadmap show`, a new prepared capture still sent only to `2-WORKING`, `grep_absent` still presented as the normal "fixed" probe, or a line that contradicts a new one.
+4. **Did the round-1 edits change what they should not?** Auto-fire, gates, approvals, landing authority, and what a lane may write must be unchanged.
+5. **Evidence and hygiene.** Does `TESTS-RESULTS/2026-12-05+GH-1851/skill-fix/provenance.jsonl` now support the commit messages' claims, with each record naming the tree it ran on? Does any added file in the branch carry a home path, an account identifier, or a secret? Commit `d6d24f68b` added a reviewer transcript that `64b432a89` removes; check that too.
+
+## Rules
+
+- Read-only. Change nothing. Do not run `validate.sh` or anything under `test/`.
+- Every finding names the file and line, says what is wrong, and gives its evidence.
+- Severity: blocker, should fix, or note.
+- Do not restate the diff.
+
+## Output format
+
+1. The verdict line.
+2. For each round-1 finding (1 to 7): resolved or not, one line each, with the evidence.
+3. New findings, if any: number | severity | file:line | what is wrong | evidence. Otherwise write "none".
+4. At most five lines on anything else worth knowing.

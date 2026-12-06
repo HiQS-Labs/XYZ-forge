@@ -46,3 +46,13 @@ raised by the independent review of that change.
    were run again at the tip before publication (RC16, `TESTS-RESULTS/2026-12-05+GH-1851/red-controls.txt`).
    - Next check: have the dry-run refuse, or print a loud warning, when the local ref is behind its
      upstream.
+10. **The marathon planner's own dry-run is not bound to the sweep clone.** Step 5 of `/10days`
+    now passes `QUEUE_PLAN_ROOT`, which binds the planner's roadmap and output folder. The
+    planner's delegated dry-run still calls `swarm-preflight.sh --project-doc <relative capture>
+    --dry-run` with no `--target-root` (`utils/py/_marathon_plan.py`, the `subprocess.run` near
+    line 1301), so it resolves the capture and the probe tree against the clone the planner
+    lives in. The skill routes around it: run the swept clone's own copy of the planner.
+   - Evidence: round 3 of the review of the skill fix,
+     `relay-system/2026-12-05/gh1851-10days-skill-fix/gh1851-skill-fix-review-r3.codex.md`.
+   - Next check: pass an absolute capture and `--target-root` in that call. A harness change,
+     with its own gate and review.

@@ -1,0 +1,27 @@
+<!-- Round 1 of the independent review of the 10days skill fix (GH-784).
+Advisor: Codex CLI 0.172.0 through relay-automation/consult.sh, 2026-12-06 07:13Z to 07:14Z, on the first version of the text, in two local commits on the author's machine (e67f76778 and c5bc79cd0).
+Recorded attestation: Model gpt-6.2-astra; Provider openai; Sandbox read-only; reasoning effort low.
+The consult wrote no answer file for this run and reported the advisor as failed. Its transcript holds the attestation and this final message, which is copied below verbatim. The branch was rebuilt on `development` before publication, so those two commits are not in this history. The prompt is gh1851-skill-fix-review-r1.PROMPT.txt in this folder. -->
+
+VERDICT: REQUEST CHANGES
+
+| # | Severity | File:line | What is wrong | Evidence |
+|---|---|---|---|---|
+| 1 | Should fix | `skills/3-weekly/10days/SKILL.md:237` | Joining on `gh_number` alone can assign another repository’s rating or manual override to the candidate. Match the full issue URL, or repository and number together. | `utils/py/releases_app.py:4671` selects rows across repositories and emits `repo_slug`, `gh_number`, and `issue_url`. The skill itself requires full issue identity at line 260. |
+| 2 | Should fix | `skills/3-weekly/10days/SKILL.md:323` | The prescribed fetch targets the checked-out branch, which Git refuses in a normal full clone. The paragraph also omits `--format json`, which exposes the named receipt field. | Step 0 checks out `$BASE_BRANCH` at `SKILL.md:199`. Preflight evaluates a detached worktree at `utils/py/swarm_preflight.py:1609`, defaults to text at line 1397, and emits the JSON object at line 1990. Fetch the contract’s branch, fast-forward a clean checkout with `git merge --ff-only FETCH_HEAD`, then verify the evaluated SHA against the fetched SHA. |
+| 3 | Should fix | `skills/3-weekly/10days/SKILL.md:352` | The builder brief does not inline the deviations section. A runner following this instruction could put a constraint solely in an `[added]` entry, leaving it out of the checklist and causing preflight to reject the unmatched declaration. | `utils/py/swarm_preflight.py:1035` parses deviations for reconciliation. Lines 2087 and 2205 render the acceptance checklist into `packet.md`. Put the requirement in `## Acceptance` **and** document the addition and reason under deviations. |
+| 4 | Should fix | `skills/3-weekly/10days/SKILL.md:48` | The locator does not invariably select the primary checkout. “Set `XYZ_HARNESS` to that clone” also conflates a swept application clone with a Forge harness clone. | `skills/1-hourly/relay-xyz/find-harness.sh:27` checks for an executable relay driver. Lines 197 and 219 select a vendored harness or the current harness repository before canonical-clone fallback. Keep the absolute `--project-doc` advice and identify the override as the intended **harness root**. |
+| 5 | Should fix | `skills/3-weekly/10days/SKILL.md:330` | Step 2 recognizes prepared inbox captures, but Step 4 still names only `2-WORKING` for reuse. Step 2 also infers a prior `remediate` run from signals that establish neither authorship nor research quality. | `skills/3-weekly/10days/find-doc.sh:72` selects by directory and filename. Its `has_contract` check at line 88 looks for a heading and JSON fence. Route either bucket through the same freshness and research-adequacy check. The new prepare-only destination itself agrees with `PROJECT/PDDA.md:272` and `:306`. |
+| 6 | Note | `skills/3-weekly/10days/SKILL.md:403` | The `env` example works, but the blanket statement that preflight rejects `bash -c` overstates the check. | `utils/py/swarm_preflight.py:1850` splits on whitespace and tests the first non-option token as a file. Thus `bash -c ./validate.sh` passes this particular check when the file exists. `provenance.jsonl:1–5` supports the specific examples tested. Say to use the script form directly. |
+| 7 | Note | `TESTS-RESULTS/2026-12-05+GH-1851/skill-fix/provenance.jsonl:9` | The receipts establish baseline tooling behavior. They do not establish a document-gate pass on the edited skill. | All nine records identify `1236155ed`, the parent of the edit. Lines 1–8 support the sampled gate, listing, inbox, and ref-resolution claims. The added evidence uses `<HOME>` and a public repository URL. I found no literal personal home path or personal account identifier. |
+
+1. **Listing** — Correct subcommand. Correct the join key.
+2. **Gate** — Correct `env` invocation. Narrow the `bash -c` explanation.
+3. **Probe** — Correct for an existing readable target. The two regex checks have the documented polarity (`utils/py/swarm_preflight.py:271–282`).
+4. **Dry-run** — Correct tree selection. Fix the branch update and request JSON output.
+5. **Capture lifecycle** — Correct prepare-only destination. Carry inbox reuse through Step 4.
+6. **Policy forks** — Holding an operator-owned choice before research fits the existing `HELD` route (`SKILL.md:258–259`, `:309`). Ordinary implementation choices should remain with the builder.
+7. **Builder packet** — Correct the distinction between the checklist delivered to the builder and the declarations checked by preflight.
+8. **Alternate clone** — Keep absolute capture paths. Describe the locator’s actual fallback order.
+
+**Recommendation:** Revise the five should-fix instructions before approval. The diff leaves auto-fire, approval and landing authority, runtime gate code, and lane write scope unchanged.
