@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
-STATUS: Approved
+NEXT: Reviewer
+STATUS: Open
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -209,7 +209,7 @@ No pre-existing defect requiring correction was found in the embedded plan durin
 
 Relay closed (Approved), no further turn needed.
 
-<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+
 
 ### System · relay-drive — 2026-12-06T02:05:30Z
 terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned non-zero) — reverted
@@ -222,3 +222,12 @@ will overlap. The old token is terminal (done), so this same-thread retry uses a
 without resetting the three-review budget: invocation 1 invalid, invocation 2 now requested, at most
 one further ordinary review remains. Re-evaluate the same embedded plan and validate source seams;
 start with paraphrase-first comprehension. Set STATUS Approved only for an attested successful turn.
+
+### Producer recovery invocation 3 (last ordinary plan review)
+Invocation 2 was refused for moving its new review ahead of the existing System/recovery text.
+Its PASS is not accepted as attested approval. The host has moved only the placement marker to EOF
+so the next reviewer can append below all prior substantive text. Preserve ALL historical blocks
+verbatim and in order. Append your new block immediately above the last marker; change only the
+NEXT/STATUS header as the verdict requires. This is invocation 3 of 3, not a fresh budget.
+The plan and acceptance are unchanged. Start with EGM paraphrase, then source-backed assessment.
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
