@@ -118,6 +118,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `utils/py/jog_run.py` `TESTS-RESULTS/2026-11-25+GH-1476-holds/run-suites.sh` `PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md` `TESTS-RESULTS/2026-12-05+GH-1630/run-cases.sh` `TESTS-RESULTS/2026-12-05+GH-1630/provenance.jsonl` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh280-jog-marathon-adapter.sh` `test/_setup.sh` |
+
 ## Phase 1
 
 - [ ] Cut a disposable full clone of development at the prepared commit (GH-564); compare pre/post HEAD, core.bare, remotes and user.email before trusting any run.

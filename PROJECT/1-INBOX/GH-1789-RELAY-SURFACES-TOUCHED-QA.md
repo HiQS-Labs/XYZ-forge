@@ -96,6 +96,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | none |
+| Declared, orchestrator_only | `relay-automation/new-relay.sh` `skills/1-hourly/relay-xyz/SKILL.md` `skills/1-hourly/relay-automation/relay-pkg.tar.gz` |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/find-harness.sh` `test/gh268-relay-cue-and-target-checks.sh` `test/gh278-turn-timeout-parity.sh` `test/gh346-gateway-allowlists.sh` `test/gh505-relay-attest.sh` `test/gh617-relay-xyz-commensurate-review.sh` `test/gh681-reviewer-probe-rules.sh` `test/new-relay.sh` `test/path-integrity.sh` `test/relay-pkg-freshness.sh` `test/skill-extract.sh` `test/_setup.sh` |
+
 ## Phase 1
 
 - [ ] Add one emitted line beside `- Definition of Done:` (line 168) in the `## Setup` heredoc of relay-automation/new-relay.sh, in the issue's sketched shape `- Surfaces touched → questions:` with a fill-in placeholder; it must be emitted text, not a comment

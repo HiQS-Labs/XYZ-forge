@@ -95,6 +95,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `utils/py/wave_reconcile.py` `test/gh421-auto-wave-reconcile.sh` |
+| Declared, orchestrator_only | `CHANGELOG.md` |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh168-wave-reconcile-scope.sh` `test/gh202-wave-reconcile-issue-state.sh` `test/gh232-wave-reconcile-multiphase.sh` `test/gh267-express-skill.sh` `test/gh280-jog-marathon-adapter.sh` `test/gh358-wave-reconcile-vendored-paths.sh` `test/gh429-wave-reconcile-vendored-observe.sh` `test/gh496-phase2-reconciliation-views.sh` `test/gh567-roadmap-dashboard-retired.sh` `test/gh568-releases-md-retired.sh` `test/gh693-lessons-learned-advisory.sh` `test/marathon-plan.sh` `test/meter-release.sh` `test/pdda-changelog.sh` `test/wave-reconcile.sh` `test/baselines/gh678-pulse2/baseline-gh425.log` `test/_setup.sh` `test/lib/fixture-guard.sh` |
+
 ## Phase 1
 
 - [ ] In utils/py/wave_reconcile.py, gate the reconciled_issues.update at line 2963 on ownership: exclude issues whose issue_owners entry names a landing other than the one being processed, so only issues the current run owns or processes enter reconciled_issues; behavior must be byte-identical when issue_owners is empty (plain --pr runs)

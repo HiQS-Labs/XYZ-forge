@@ -85,6 +85,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/2-daily/review-pr-xyz/SKILL.md` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh778-review-code-skill.sh` `test/_setup.sh` |
+
 ## Phase 1
 
 - [ ] Read step 2 (skills/2-daily/review-pr-xyz/SKILL.md:139-153) and the issue's Suggested change; draft the one sentence: the relay-system/ exclusion covers transcript output only; when the receipt's own Setup or source list names a relay-system/ file it read, compare that file between receipt and target revisions too and treat a change there as a changed input (wording set by plan QA).

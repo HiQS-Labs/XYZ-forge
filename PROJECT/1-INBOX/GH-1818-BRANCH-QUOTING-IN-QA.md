@@ -98,6 +98,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/2-daily/merge-cleanup/scripts/batch_record.py` `test/gh436-merge-cleanup.py` `TESTS-RESULTS/2026-12-02+GH-1780/README.md` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | none |
+
 ## Phase 1
 
 - [ ] Edit skills/2-daily/merge-cleanup/scripts/batch_record.py line 439 to wrap rec['integration'] with shlex.quote (shlex is already imported at line 18; quote('main') is unchanged so the existing main assertion keeps passing).

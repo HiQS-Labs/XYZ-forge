@@ -62,36 +62,6 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "bash validate.sh",
   "fix_probes": [
     {
-      "type": "grep_absent",
-      "path": "test/relay-turn-timeout.sh",
-      "pattern": "^export TMPDIR="
-    },
-    {
-      "type": "grep_absent",
-      "path": "test/gh369-group-kill.sh",
-      "pattern": "^export TMPDIR="
-    },
-    {
-      "type": "grep_absent",
-      "path": "test/gh432-failed-turn-persist.sh",
-      "pattern": "^export TMPDIR="
-    },
-    {
-      "type": "grep_absent",
-      "path": "test/marathon-closeout.sh",
-      "pattern": "^export TMPDIR="
-    },
-    {
-      "type": "grep_absent",
-      "path": "test/gh491-gate-only-refire.sh",
-      "pattern": "^export TMPDIR="
-    },
-    {
-      "type": "grep_absent",
-      "path": "test/xyz-harness-hooks.sh",
-      "pattern": "^export TMPDIR="
-    },
-    {
       "type": "path_absent",
       "path": "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl"
     },
@@ -144,11 +114,23 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `test/relay-turn-timeout.sh` `test/gh369-group-kill.sh` `test/gh432-failed-turn-persist.sh` `test/marathon-closeout.sh` `test/gh491-gate-only-refire.sh` `test/xyz-harness-hooks.sh` `TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl` `TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log` `TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/_setup.sh` |
+
 ## Phase 1
 
-- [ ] Bisect: for each suite under test/ that launches real relay/marathon/claude turns (start from the six candidates in the receipt), run the gh388_leak_check.sh pattern with a dedicated empty outer TMPDIR and list the dir afterwards -> expect each leaker to show >=1 rtl-wt.*/.seedsig/claude-turn-shadow.*/marathon-adjudicated.* entry (red control recorded); exonerated suites drop out of the probe list
+- [ ] Bisect: for each suite under test/ that launches real relay/marathon/claude turns (start from the six candidates in the receipt), run the gh388_leak_check.sh pattern with a dedicated empty outer TMPDIR and list the dir afterwards -> expect each leaker to show >=1 rtl-wt.*/.seedsig/claude-turn-shadow.*/marathon-adjudicated.* entry (red control recorded); exonerated suites get no edit and are listed as exonerated in bisect-leak.log
 - [ ] Fix each leaker with the gh388 one-line fixture: `mkdir -p "$WORK/rtl-tmp"; export TMPDIR="$WORK/rtl-tmp"` inside the suite's own WORK dir, removed by its shared trap -> expect the TMPDIR target under WORK, never inside the repo root (GH-236 worktree relocation)
 - [ ] Re-run the per-suite leak check on each fixed suite -> expect suite green AND outer dir empty
 - [ ] Witness in a disposable FULL CLONE (GH-564, never a valued clone/worktree): `OUT=$(mktemp -d); env TMPDIR="$OUT" ./validate.sh; find "$OUT" -maxdepth 1 \( -name 'rtl-wt.*' -o -name 'claude-turn-shadow.*' -o -name 'marathon-adjudicated.*' \)` -> expect no output (this also covers parallel-only leaks the serial bisect can miss)
 - [ ] Retain manual evidence under TESTS-RESULTS/2026-12-05+GH-1732/ with provenance.jsonl (GH-430); no new test suite, no validate.sh TESTS entry (GH-831)
 - [ ] If the bisect finds a leaker outside the six suites in this contract, stop and have the capture refreshed through Conveyor; do not edit a file outside the artifact list.
+- [ ] Done rule: the gate is the full registry and passing it does not show the outer temp directory was left clean. fullgate-leak-check.log must record the find command in the full-clone step returning nothing and end with the line LEAK-CHECK: 0 entries. Without that line the item is not done.

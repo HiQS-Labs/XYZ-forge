@@ -1,0 +1,4 @@
+advisor: claude (consult lane, claude CLI)
+reviewed_sha: 39cb64383c0088d58777d552f7c38b51d832c292
+attempt_1: 2026-12-06T02:27:53Z to 02:29:28Z, consult rc=5, PARTIAL: killed at the idle threshold (no CPU, no transcript growth for 90 s), no verdict
+attempt_2: 2026-12-06T02:29:52Z to 02:34:15Z, idle limit disabled, consult rc=5, CLI subtype error_max_budget_usd after 18 turns at 0.6143 USD against a 0.50 cap (CLAUDE_MAX_BUDGET default, utils/py/consult.py), stop_reason tool_use, no verdict

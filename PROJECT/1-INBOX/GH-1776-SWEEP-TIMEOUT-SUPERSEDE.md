@@ -41,7 +41,7 @@ The issue has no acceptance section. These criteria are derived from its ask by 
 
 - [ ] The auto-sweep timeout covers the sequential Small suite (take it from the policy or the gate tier, or raise the default with margin).
 - [ ] A timeout is labeled as `timeout`, not as `findings`.
-- [ ] --record-sweep can supersede a `findings` verdict that covers the same landings, keeping the history in the record.
+- [ ] --record-sweep can supersede a `findings` verdict that covers the same landings, keeping the history in the record, or it gains an explicit --batch ID target for it matching the GH-1757 binding. The issue offers either.
 - [ ] A fake sweep that exceeds the cap leaves a re-recordable state; --record-sweep then records `clean` on that batch only.
 
 ## PRS
@@ -71,25 +71,21 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "pattern": "verdict: findings.*timed out after"
     },
     {
-      "type": "grep_absent",
-      "path": "skills/2-daily/merge-cleanup/scripts/batch_record.py",
-      "pattern": "VERDICTS = .*\"timeout\""
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt"
     },
     {
-      "type": "grep_absent",
-      "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
-      "pattern": "verdict: timeout"
-    },
-    {
-      "type": "grep_absent",
-      "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
-      "pattern": "(?i)supersede"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
     }
   ],
   "artifacts": [
     "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
     "skills/2-daily/merge-cleanup/scripts/batch_record.py",
-    "skills/2-daily/merge-cleanup/SKILL.md"
+    "skills/2-daily/merge-cleanup/SKILL.md",
+    "test/gh436-merge-cleanup.py",
+    "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
   ],
   "remediation": {
     "source": "issue#1776",
@@ -99,22 +95,42 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     "agy_safe": [
       "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
       "skills/2-daily/merge-cleanup/scripts/batch_record.py",
-      "skills/2-daily/merge-cleanup/SKILL.md"
+      "skills/2-daily/merge-cleanup/SKILL.md",
+      "test/gh436-merge-cleanup.py",
+      "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt"
+  ]
 }
 ```
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` `skills/2-daily/merge-cleanup/scripts/batch_record.py` `skills/2-daily/merge-cleanup/SKILL.md` `test/gh436-merge-cleanup.py` `TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt` `TESTS-RESULTS/2026-12-05+GH-1776/supersede-replay.txt` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh267-express-skill.sh` `test/gh549-work-events.sh` |
+
 ## Phase 1
 
-- [ ] Re-read issue #1776 and the receipt; confirm all five probes read 'bug present' at the prepared commit.
+- [ ] Re-read issue #1776 and the receipt; confirm the two bug-marker probes read 'bug present' at the prepared commit and that neither witness receipt exists yet.
 - [ ] Part 1a: make the auto-sweep timeout cover the sequential Small suite in merge_cleanup.py — derive it from policy or the gate tier, or raise DEFAULT_SWEEP_TIMEOUT_S with margin (issue's own examples); the call site at 3725 passes no explicit timeout.
 - [ ] Part 1b: record a timed-out sweep as verdict timeout, not findings — extend VERDICTS and the record_verdict grammar in batch_record.py and build the timeout verdict with its evidence tail in run_auto_sweep (3819-3830).
 - [ ] Part 2: in record_sweep (merge_cleanup.py:3861) allow superseding a findings verdict that covers the same landings, keeping the prior verdict as history in the batch record; keep the exit-2 refusal for cases outside that scope.
 - [ ] Keep test/gh436-merge-cleanup.py truthful for the changed pins (timeout label, supersede path, narrowed QA-pending refusal, issue's regression scenario); no new suite (GH-831).
 - [ ] Update SKILL.md lines 22, 100, 493-502, 571, 577 in the same PR; coordinate with open PR #1824 which also edits SKILL.md.
 - [ ] Run the gate unsandboxed in a disposable full clone: bash test/gh436-merge-cleanup.sh -> expect pass.
+- [ ] test/gh436-merge-cleanup.py is in the artifact list and belongs to the builder lane; it pins the old timeout behavior near line 1083.
+- [ ] Witness receipts (required): TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt records a sweep driven past its cap and the verdict the batch record then holds (timeout, with its evidence tail). supersede-replay.txt records the issue's regression test: a fake sweep that exceeds the cap leaves a re-recordable state and --record-sweep then records clean on that batch only, with the earlier verdict kept as history. The gate bash test/gh436-merge-cleanup.sh pins shapes; it does not by itself show the supersede path on the same batch, so done means the gate passes and both receipts exist, each ending with RESULT: PASS.

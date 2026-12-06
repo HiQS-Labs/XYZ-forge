@@ -98,14 +98,25 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 ```
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
-are not yet operator-verified. The rule change itself (`.gitattributes`, `CHANGELOG.md`) is not in
-this contract's artifact list and waits on the maintainers' decision.
+are not yet operator-verified.
+
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md` `TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl` `TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | none |
 
 ## Phase 1
 
 - [ ] Red control (offline, in an external disposable repo, never a valued clone): init a repo with a CHANGELOG.md, create two branches from one base each prepending a different dated entry at the very top, merge branch 2 into 1 with NO merge attribute -> expect a conflict (reproduces the Run E shape); record commit SHAs and raw output.
 - [ ] Local leg (offline): repeat with `CHANGELOG.md merge=union` committed on the base branch (attributes are read from the checked-out tree, so the rule must be on the base before merging); record that `git merge` completes, `git ls-files -u` is empty, both entries are present, and the resulting entry ORDER vs entry dates (newest-first kept or violated).
 - [ ] B1 leg (offline): in the same with-attribute setup, run B1's precondition extraction (`git diff --diff-filter=U` plus `git ls-files -u`) and record that it is empty so classification never fires; note union's order against what B1's three-way per-key resolution would produce.
-- [ ] GitHub leg (needs explicit per-run network permission per the AGENTS.md rail): push the disposable repo to a fresh remote, open two PRs appending different entries at the same anchor, merge PR 1, then record whether PR 2 is reported mergeable without the conflict editor and whether the merge button completes; capture the resulting CHANGELOG.md on the base.
+- [ ] GitHub leg (hosted): NOT authorized by this capture. It needs the operator's explicit authorization, given per run, that names the disposable remote and covers four operations: network access, pushing the disposable repo to that remote, opening PRs on it, and merging on it. A builder lane does none of the four without that authorization in the run record.
 - [ ] Write TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md with a per-leg verdict (works / does not work / partially), dates, disposable-repo SHAs and the entry-order observation; write a nonempty provenance.jsonl citing the run; commit both in the same PR (GH-831 manual-check path, GH-430).
 - [ ] Guard: confirm .gitattributes still contains no CHANGELOG.md merge rule; do not edit it or CHANGELOG.md — the rule change is decision-gated on the LTVera maintainers and any XYZ-forge change is a separate maintainer call.
+- [ ] Without that authorization, SUMMARY.md records the hosted leg as 'not run: pending operator authorization' with the local legs' results, and the lane stops there. The item is not reported done until the operator either authorizes the hosted leg or accepts the local legs as the result.

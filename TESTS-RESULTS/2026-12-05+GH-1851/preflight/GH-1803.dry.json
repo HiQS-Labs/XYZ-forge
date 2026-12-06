@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:11:35Z",
+  "generated_at": "2026-12-06T02:48:53Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1803-flywheel-dir-placement"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
     "suggested_branch": "marathon/gh-1803-flywheel-dir-placement-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": true
@@ -26,33 +26,24 @@
     "round_cap": null,
     "fix_probes": [
       {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/SKILL.md",
-        "pattern": "[Ff]lywheel"
-      },
-      {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
-        "pattern": "[Ff]lywheel"
-      },
-      {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
-        "pattern": "[Ff]lywheel"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
       },
       {
         "type": "path_absent",
-        "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+        "path": "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt"
       }
     ],
     "artifacts": [
       "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
       "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
       "skills/2-daily/merge-cleanup/SKILL.md",
-      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt"
     ],
     "artifacts_new": [
-      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt"
     ],
     "remediation": {
       "source": "issue#1803",
@@ -64,7 +55,10 @@
         "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
         "skills/2-daily/merge-cleanup/SKILL.md"
       ],
-      "orchestrator_only": []
+      "orchestrator_only": [
+        "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+      ]
     }
   },
   "freshness": {
@@ -78,28 +72,18 @@
     "stale_index_lock_warning": null,
     "evaluated_ref": "development",
     "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
-    "checkout_matches_ref": true,
+    "checkout_matches_ref": false,
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
       {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/SKILL.md",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
         "verdict": "unfixed"
       },
       {
         "type": "path_absent",
-        "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt",
         "verdict": "unfixed"
       }
     ]
@@ -142,9 +126,11 @@
     }
   },
   "lane_plan": {
-    "orchestrator_owned": [],
-    "codex_lane": [
+    "orchestrator_owned": [
       "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt"
+    ],
+    "codex_lane": [
       "test/gh267-express-skill.sh",
       "test/gh549-work-events.sh"
     ],
@@ -158,6 +144,7 @@
       "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
       "skills/2-daily/merge-cleanup/SKILL.md",
       "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt",
       "test/gh267-express-skill.sh",
       "test/gh549-work-events.sh"
     ],

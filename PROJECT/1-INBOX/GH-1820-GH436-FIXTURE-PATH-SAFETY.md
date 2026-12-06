@@ -94,6 +94,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `test/gh436-merge-cleanup.py` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | none |
+
 ## Phase 1
 
 - [ ] Red control (GH-377): in a disposable full clone at a path containing a space (GH-564), run `TMPDIR=<clone>/temp python3 test/gh436-merge-cleanup.py` on the unfixed file -> expect the deterministic failure at :1229 (child pid file not created); capture a manual qa_attestation=True witness for defect 2 (fixture temp dir inside the spaced clone resolves the enclosing checkout's log) since :1561 fires only when the enclosing last-10 subjects match QA_APPROVAL_PATTERNS

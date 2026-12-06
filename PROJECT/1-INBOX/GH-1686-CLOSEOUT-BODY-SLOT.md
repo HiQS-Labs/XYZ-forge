@@ -68,19 +68,19 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "bash test/marathon-closeout.sh",
   "fix_probes": [
     {
-      "type": "grep_absent",
-      "path": "relay-automation/marathon-closeout.sh",
-      "pattern": "pull_request_template"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt"
     },
     {
-      "type": "grep_absent",
-      "path": "relay-automation/marathon-closeout.sh",
-      "pattern": "diff-filter=A"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
     }
   ],
   "artifacts": [
     "relay-automation/marathon-closeout.sh",
-    "test/marathon-closeout.sh"
+    "test/marathon-closeout.sh",
+    "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1686",
@@ -91,13 +91,31 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "relay-automation/marathon-closeout.sh",
       "test/marathon-closeout.sh"
     ],
-    "orchestrator_only": []
-  }
+    "orchestrator_only": [
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+    ]
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+  ]
 }
 ```
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
+
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `relay-automation/marathon-closeout.sh` `test/marathon-closeout.sh` |
+| Declared, orchestrator_only | `TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt` `TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl` |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh544-pre-push-gate.sh` `test/synthetic/gh124-closeout-suite.sh` |
 
 ## Phase 1
 
@@ -106,5 +124,5 @@ are not yet operator-verified.
 - [ ] Test listing: `git diff --name-only --diff-filter=A "$BASE_BRANCH"..."$HEAD_BRANCH"` filtered to test-looking paths; list the files in the body. Empty result adds no fabricated text.
 - [ ] No approval claim anywhere in the appended section: the body quotes the target repo's requirement text and lists file names; it never states or implies an approval by name.
 - [ ] Update test/marathon-closeout.sh pinned body assertions (line 142 and section 9) to stay truthful with the new body sections; no new test file and no new assertions (GH-831).
-- [ ] Witness the red control manually: at baseline, run the dry-run against a fixture target repo with a PR template and a branch-added tests/test_new.py and record that the body lacks both sections; after the fix, record that it carries them. Retain under TESTS-RESULTS/<date>+GH-<n>/ with provenance.jsonl.
+- [ ] Witness receipts (required, orchestrator-owned): TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt holds the dry-run rendered body before the change (lacks both sections) and after (carries both), for a fixture target repo with a PR template and a branch-added tests/test_new.py. provenance.jsonl cites the commands. The gate test/marathon-closeout.sh pins the body shape; it does not by itself show the requirements section rendered for a real template, so done means the gate passes and both receipts exist, body-render.txt ending with RESULT: PASS.
 - [ ] Run the gate in a disposable full clone (GH-564): bash test/marathon-closeout.sh; optionally bash test/gh280-jog-marathon-adapter.sh section D for the end-to-end lane-PR path.

@@ -91,6 +91,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/1-hourly/kickstart/SKILL.md` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | none |
+
 ## Phase 1
 
 - [ ] In skills/1-hourly/kickstart/SKILL.md section 6 Step 2, extend the new-run sentence (line 640) so that before any Step 3 write the parent live-checks prerequisites (e.g. deployed skill revision), reconciles the plan's open decisions and every planned remote write (setup, lane, checkpoint, run-record, merge) against grants already given, and puts all of it in the single operator ask, recording the answer in the Authority block — copying the issue's own wording.

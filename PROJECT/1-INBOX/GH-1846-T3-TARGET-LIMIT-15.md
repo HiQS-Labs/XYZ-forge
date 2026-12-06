@@ -65,19 +65,24 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "pattern": "len\\(selected\\) > 10"
     },
     {
-      "type": "grep_absent",
-      "path": "skills/3-weekly/task-sync/scripts/adapters/t3.py",
-      "pattern": "len\\(selected\\) > 15"
-    },
-    {
       "type": "grep_present",
       "path": "skills/3-weekly/task-sync/SKILL.md",
       "pattern": "ten-target budget|at most ten|ten explicit target"
+    },
+    {
+      "type": "command",
+      "cmd": "python3 -I -B -c 'import sys\nfrom datetime import datetime, timezone, timedelta\nsys.path.insert(0, \"skills/3-weekly/task-sync/scripts\")\nimport core\nfrom adapters.t3 import normalize_snapshot\nnow = datetime.now(timezone.utc)\nat = (now - timedelta(hours=1)).isoformat()\ndef snap(n):\n    ids = [\"t%d\" % i for i in range(n)]\n    rows, reads = [], {}\n    for i, tid in enumerate(ids):\n        row = dict(threadId=tid, projectId=\"project\", title=\"Review task %d\" % i, latestRunId=\"run%d\" % i,\n                   parentThreadId=None, relationshipToParent=None, status=\"completed\")\n        rows.append(row)\n        detail = dict(row, runCount=1, archived=False, activeRunId=None, titleRegeneration=None)\n        run = dict(runId=\"run%d\" % i, ordinal=5, requestedAt=at, startedAt=at, completedAt=at)\n        item = dict(position=0, type=\"user_message\", visibility=\"local\", sourceThreadId=tid, updatedAt=at)\n        reads[tid] = [dict(request=dict(environmentId=\"environment\", threadId=tid, view=\"messages\", limit=100,\n                                        maxCharsPerItem=1, runLimit=5),\n                           response=dict(thread=detail, recentRuns=[run], items=[item], nextPosition=0, hasMore=False))]\n    return dict(captured_at=now.timestamp(), environment_id=\"environment\", selected_thread_ids=ids,\n                list_pages=[dict(request=dict(environmentId=\"environment\", includeSubagents=False, cursor=0, projectId=\"project\"),\n                                 response=dict(projectId=\"project\", currentThreadId=\"self\", total=n, threads=rows, nextCursor=None))],\n                reads=reads)\ndef ok(n):\n    try:\n        normalize_snapshot(snap(n), \"self\")\n        return True\n    except Exception:\n        return False\na, b = ok(15), ok(16)\nprint(\"15 accepted:\", a, \"16 accepted:\", b)\nsys.exit(0 if (a and not b) else 1)'",
+      "expect_nonzero": true
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
     }
   ],
   "artifacts": [
     "skills/3-weekly/task-sync/scripts/adapters/t3.py",
-    "skills/3-weekly/task-sync/SKILL.md"
+    "skills/3-weekly/task-sync/SKILL.md",
+    "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1846",
@@ -86,21 +91,36 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "lanes": {
     "agy_safe": [
       "skills/3-weekly/task-sync/scripts/adapters/t3.py",
-      "skills/3-weekly/task-sync/SKILL.md"
+      "skills/3-weekly/task-sync/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
+  ]
 }
 ```
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/3-weekly/task-sync/scripts/adapters/t3.py` `skills/3-weekly/task-sync/SKILL.md` `TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | none |
+
 ## Phase 1
 
 - [ ] Edit skills/3-weekly/task-sync/scripts/adapters/t3.py line 238: change len(selected) > 10 to len(selected) > 15; change nothing else on the line (string checks, dedupe check, and the not 1 <= len(pages) <= 5 bound stay).
 - [ ] Edit skills/3-weekly/task-sync/SKILL.md lines 98, 109 and 114: replace the three 'ten' budget phrases with fifteen-target wording; touch no other lines.
-- [ ] Witness the red control as a manual check under TESTS-RESULTS/2026-12-05+GH-1846/ with provenance.jsonl: a synthetic snapshot with 15 selected_thread_ids is rejected by normalize_snapshot before the fix and accepted after; 16 selected IDs rejected both before and after (pattern: the snapshot construction in TESTS-RESULTS/2026-11-29+GH-1712/probe.py).
+- [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl cites the contract's boundary probe, which calls normalize_snapshot with 15 and with 16 selected ids and passes only when 15 is accepted and 16 rejected. Baseline reading: both rejected (seen in this sweep). The committed gate TESTS-RESULTS/2026-11-29+GH-1712/probe.py never tests the limit, so the gate alone does not prove this change. Done means the gate passes and the receipt exists with a final line RESULT: PASS.
 - [ ] Replay the committed gate from the repo root: python3 -B TESTS-RESULTS/2026-11-29+GH-1712/probe.py must exit 0 and the same command with --red must exit 1, before and after the change.
 - [ ] Do not edit TESTS-RESULTS/2026-12-02+GH-1778/manual-check.md, TESTS-RESULTS/2026-11-29+GH-1712/*, PROJECT/3-COMPLETED/GH-1778-T3-ALL-PROJECTS.md or PROJECT/3-COMPLETED/GH-1724-T3-ACTIVE-TITLES.md; they are retained history describing the old contract.
 - [ ] Run a valid plan review before implementation (the earlier positive relay verdict is invalid: review-body-rewritten, exit 4); do not reuse it as approval.

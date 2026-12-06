@@ -70,13 +70,18 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "bash test/skills-army-hq.sh",
   "fix_probes": [
     {
-      "type": "grep_present",
-      "path": "test/skills-army-hq.sh",
-      "pattern": "^\\s*exit 0\\s*$"
+      "type": "command",
+      "cmd": "python3 -I -B -c 'import os, subprocess, sys, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    shim = os.path.join(d, \"python3\")\n    with open(shim, \"w\") as f:\n        f.write(\"#!/bin/sh\\nexit 1\\n\")\n    os.chmod(shim, 0o755)\n    env = dict(os.environ, PATH=d + os.pathsep + os.environ.get(\"PATH\", \"\"), HOME=d)\n    r = subprocess.run([\"bash\", \"test/skills-army-hq.sh\"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\nsys.exit(0 if r.returncode != 0 else 1)'",
+      "expect_nonzero": true
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
     }
   ],
   "artifacts": [
-    "test/skills-army-hq.sh"
+    "test/skills-army-hq.sh",
+    "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1623",
@@ -84,20 +89,35 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   },
   "lanes": {
     "agy_safe": [
-      "test/skills-army-hq.sh"
+      "test/skills-army-hq.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
+  ]
 }
 ```
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `test/skills-army-hq.sh` `TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/ci-route.sh` `test/_setup.sh` |
+
 ## Phase 1
 
 - [ ] Edit test/skills-army-hq.sh lines 10-14: when pytest is not importable, fail closed — print an environment-fault line naming the interpreter (pre-push wording: 'A gate that cannot run is not a gate that passed') and exit nonzero; optionally try the GH-1627 gate venv interpreter (~/.cache/xyz-forge-test-venv/bin/python3) first and fail only if neither interpreter can import pytest. Keep line 15 (exec python3 -m pytest "$PYTEST_FILE") unchanged.
 - [ ] Update the stale line-11 comment citing the GH-251 named-skip convention to state the fail-closed behavior.
-- [ ] Red control (manual, GH-831): rerun the guard with a python3 that cannot import pytest (same interpreter with -I -S) and witness a nonzero exit; today it prints SKIPPED and exits 0. Retain the transcript under TESTS-RESULTS/2026-12-05+GH-1623/ with provenance.jsonl.
+- [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl records the fail-closed check. The contract's command probe is the same check: it puts a python3 on PATH that cannot import pytest and a HOME with no gate venv, and passes only when the wrapper exits nonzero. Baseline reading: the wrapper prints SKIPPED and exits 0 (seen in this sweep against the unmodified wrapper). Done means the gate passes on the healthy interpreter and this receipt exists with a final line RESULT: PASS. The gate alone does not prove the change: it runs where pytest imports (GH-831: no new suite).
 - [ ] Happy path: run bash test/skills-army-hq.sh on the healthy interpreter and witness the pytest suite execute and pass.
 - [ ] Run bash test/gh251-validate-pytest-skip.sh to confirm the validate.sh pytest-absence contract is unchanged (its absent-pytest case exercises validate.sh's refusal, not the wrapper branch).

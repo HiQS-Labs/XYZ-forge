@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:17:00Z",
+  "generated_at": "2026-12-06T02:47:41Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1686-closeout-body-slot"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
     "suggested_branch": "marathon/gh-1686-closeout-body-slot-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -26,21 +26,24 @@
     "round_cap": null,
     "fix_probes": [
       {
-        "type": "grep_absent",
-        "path": "relay-automation/marathon-closeout.sh",
-        "pattern": "pull_request_template"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt"
       },
       {
-        "type": "grep_absent",
-        "path": "relay-automation/marathon-closeout.sh",
-        "pattern": "diff-filter=A"
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
       }
     ],
     "artifacts": [
       "relay-automation/marathon-closeout.sh",
-      "test/marathon-closeout.sh"
+      "test/marathon-closeout.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+    ],
     "remediation": {
       "source": "issue#1686",
       "criteria": "The closeout PR body quotes the target repo's machine-readable PR requirements when present and lists the test files the lane added, inventing no approval."
@@ -50,7 +53,10 @@
         "relay-automation/marathon-closeout.sh",
         "test/marathon-closeout.sh"
       ],
-      "orchestrator_only": []
+      "orchestrator_only": [
+        "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+      ]
     }
   },
   "freshness": {
@@ -64,18 +70,18 @@
     "stale_index_lock_warning": null,
     "evaluated_ref": "development",
     "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
-    "checkout_matches_ref": true,
+    "checkout_matches_ref": false,
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
       {
-        "type": "grep_absent",
-        "path": "relay-automation/marathon-closeout.sh",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
         "verdict": "unfixed"
       },
       {
-        "type": "grep_absent",
-        "path": "relay-automation/marathon-closeout.sh",
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl",
         "verdict": "unfixed"
       }
     ]
@@ -115,7 +121,10 @@
     }
   },
   "lane_plan": {
-    "orchestrator_owned": [],
+    "orchestrator_owned": [
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+    ],
     "codex_lane": [
       "test/gh544-pre-push-gate.sh",
       "test/synthetic/gh124-closeout-suite.sh"
@@ -127,6 +136,8 @@
     "effective_artifacts": [
       "relay-automation/marathon-closeout.sh",
       "test/marathon-closeout.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl",
       "test/gh544-pre-push-gate.sh",
       "test/synthetic/gh124-closeout-suite.sh"
     ],

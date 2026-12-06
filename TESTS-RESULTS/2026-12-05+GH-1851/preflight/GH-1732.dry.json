@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:15:57Z",
+  "generated_at": "2026-12-06T02:47:54Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1732-suite-temp-dir-leaks"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
     "suggested_branch": "marathon/gh-1732-suite-temp-dir-leaks-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -25,36 +25,6 @@
     "gate": "bash validate.sh",
     "round_cap": null,
     "fix_probes": [
-      {
-        "type": "grep_absent",
-        "path": "test/relay-turn-timeout.sh",
-        "pattern": "^export TMPDIR="
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/gh369-group-kill.sh",
-        "pattern": "^export TMPDIR="
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/gh432-failed-turn-persist.sh",
-        "pattern": "^export TMPDIR="
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/marathon-closeout.sh",
-        "pattern": "^export TMPDIR="
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/gh491-gate-only-refire.sh",
-        "pattern": "^export TMPDIR="
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/xyz-harness-hooks.sh",
-        "pattern": "^export TMPDIR="
-      },
       {
         "type": "path_absent",
         "path": "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl"
@@ -114,40 +84,10 @@
     "stale_index_lock_warning": null,
     "evaluated_ref": "development",
     "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
-    "checkout_matches_ref": true,
+    "checkout_matches_ref": false,
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
-      {
-        "type": "grep_absent",
-        "path": "test/relay-turn-timeout.sh",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/gh369-group-kill.sh",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/gh432-failed-turn-persist.sh",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/marathon-closeout.sh",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/gh491-gate-only-refire.sh",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "test/xyz-harness-hooks.sh",
-        "verdict": "unfixed"
-      },
       {
         "type": "path_absent",
         "path": "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl",

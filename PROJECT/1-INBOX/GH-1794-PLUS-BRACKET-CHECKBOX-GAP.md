@@ -59,7 +59,7 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
     "ref": "development"
   },
   "prepared_commit": "85b517e965002bab422dd7e95579fedb06564024",
-  "gate": "python3 -c \"import sys;s=open('skills/3-weekly/stale-issues/scripts/stale_issues.py').read();n=s.count('[-*+]');print('plus-bracket checkbox classes:',n);sys.exit(0 if n==2 else 1)\"",
+  "gate": "python3 -I -c 'import re, sys;line = next((l for l in open(\"skills/3-weekly/stale-issues/scripts/stale_issues.py\").read().splitlines() if \"unchecked, ticked = \" in l), \"\");pats = re.findall(r\"r\\\"([^\\\"]+)\\\"\", line);u = len(re.findall(pats[0], \"+ [ ] Verify\", re.M)) if len(pats) == 2 else -1;t = len(re.findall(pats[1], \"+ [x] Verify\", re.M)) if len(pats) == 2 else -1;print(\"plus-bullet counted as unchecked:\", u, \"as ticked:\", t);sys.exit(0 if (u == 1 and t == 1) else 1)'",
   "fix_probes": [
     {
       "type": "grep_present",
@@ -109,6 +109,17 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
+
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/3-weekly/stale-issues/scripts/stale_issues.py` |
+| Declared, orchestrator_only | `TESTS-RESULTS/2026-11-30+GH-1738/replay.sh` `TESTS-RESULTS/2026-12-05+GH-1794/replay-output.txt` `TESTS-RESULTS/2026-12-05+GH-1794/provenance.jsonl` |
+| Declared, builder lane | none |
+| Added by preflight, not approved | none |
 
 ## Phase 1
 

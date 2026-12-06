@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T01:48:41Z",
+  "generated_at": "2026-12-06T02:50:22Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1665-preflight-deviation-delimiter"
@@ -11,8 +11,8 @@
     ],
     "issues": [],
     "target_root": "<SWEEP>",
-    "branch": "development",
-    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
     "suggested_branch": "marathon/gh-1665-preflight-deviation-delimiter-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -44,16 +44,16 @@
   },
   "freshness": {
     "fetch_ok": true,
-    "upstream": "origin/development",
+    "upstream": null,
     "ahead": 0,
     "behind": 0,
-    "dirty": false,
+    "dirty": true,
     "stale_index_lock": false,
     "stale_index_lock_path": null,
     "stale_index_lock_warning": null,
     "evaluated_ref": "development",
     "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
-    "checkout_matches_ref": true,
+    "checkout_matches_ref": false,
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [

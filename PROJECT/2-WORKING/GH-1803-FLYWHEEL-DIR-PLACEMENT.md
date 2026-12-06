@@ -95,30 +95,20 @@ are not yet operator-verified. Prepared against `origin/development` at `85b517e
   "gate": "bash test/gh436-merge-cleanup.sh",
   "fix_probes": [
     {
-      "type": "grep_absent",
-      "path": "skills/2-daily/merge-cleanup/SKILL.md",
-      "pattern": "[Ff]lywheel"
-    },
-    {
-      "type": "grep_absent",
-      "path": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
-      "pattern": "[Ff]lywheel"
-    },
-    {
-      "type": "grep_absent",
-      "path": "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
-      "pattern": "[Ff]lywheel"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
     },
     {
       "type": "path_absent",
-      "path": "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+      "path": "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt"
     }
   ],
   "artifacts": [
     "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py",
     "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
     "skills/2-daily/merge-cleanup/SKILL.md",
-    "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+    "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+    "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt"
   ],
   "remediation": {
     "source": "issue#1803",
@@ -130,13 +120,28 @@ are not yet operator-verified. Prepared against `origin/development` at `85b517e
       "skills/2-daily/merge-cleanup/scripts/scan_clones.py",
       "skills/2-daily/merge-cleanup/SKILL.md"
     ],
-    "orchestrator_only": []
+    "orchestrator_only": [
+      "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+    ]
   },
   "artifacts_new": [
-    "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl"
+    "TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl",
+    "TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt"
   ]
 }
 ```
+
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` `skills/2-daily/merge-cleanup/scripts/scan_clones.py` `skills/2-daily/merge-cleanup/SKILL.md` |
+| Declared, orchestrator_only | `TESTS-RESULTS/2026-12-05+GH-1803/provenance.jsonl` `TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt` |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh267-express-skill.sh` `test/gh549-work-events.sh` |
 
 ## Phase 1 (remaining scope)
 
@@ -145,7 +150,7 @@ are not yet operator-verified. Prepared against `origin/development` at `85b517e
 - [ ] Implement classification by reusing inspect_checkout dispositions (clean / published / Trash) in merge_cleanup.py (and scan_clones.py helpers); per-entry checks per the issue: clean tree, refs published or landed, no live process; classify loose `.log`/`.out` files too.
 - [ ] Report-first: the run prints a per-entry classification table and retires only to Trash after explicit confirmation; never `rm -rf`; moving entries out of `$HOME` is never required (issue wording).
 - [ ] Document the one-shot audit in skills/2-daily/merge-cleanup/SKILL.md near Phase 1; keep SAFE_ROOTS, NEVER_DELETE defaults and the gh436 parity pin (WORKTREE-SAFETY.md §16.1) untouched.
-- [ ] Manual receipt under TESTS-RESULTS/2026-12-05+GH-1803/ with provenance.jsonl: red control at base (opt-in flag absent, exit nonzero), dry-run classification witnessed on a disposable fixture in temp/ (never on real entries), Trash route witnessed; no new suite (GH-831).
+- [ ] Witness receipts (required, orchestrator-owned): TESTS-RESULTS/2026-12-05+GH-1803/audit-fixture.txt records the opt-in audit on a disposable fixture under temp/, never on real entries: red control at base (no opt-in flag, nonzero exit), the dry-run classification table, and the Trash route. provenance.jsonl cites the commands. The gate bash test/gh436-merge-cleanup.sh pins existing behavior; it does not by itself show the audit classifying a fixture entry, so done means the gate passes and both receipts exist, audit-fixture.txt ending with RESULT: PASS. No new suite (GH-831).
 - [ ] Gate: `bash test/gh436-merge-cleanup.sh` in a separate disposable full clone (GH-564) plus the docs route `utils/pdda/pdda.sh run` for the SKILL.md edit.
 - [ ] Independent Codex QA via relay before sign-off (GH-784); the Trash route wording gets the same scrutiny PR #1805's unfixed round-4 finding demanded.
 - [ ] No new ledger row: the issue's existing row (pri 60/sev 40/appeal 50/effort 85) is preserved.

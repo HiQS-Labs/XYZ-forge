@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:04:05Z",
+  "generated_at": "2026-12-06T02:47:05Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1623-skills-army-hq-wrapper"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
     "suggested_branch": "marathon/gh-1623-skills-army-hq-wrapper-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": false
@@ -26,22 +26,30 @@
     "round_cap": null,
     "fix_probes": [
       {
-        "type": "grep_present",
-        "path": "test/skills-army-hq.sh",
-        "pattern": "^\\s*exit 0\\s*$"
+        "type": "command",
+        "cmd": "python3 -I -B -c 'import os, subprocess, sys, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    shim = os.path.join(d, \"python3\")\n    with open(shim, \"w\") as f:\n        f.write(\"#!/bin/sh\\nexit 1\\n\")\n    os.chmod(shim, 0o755)\n    env = dict(os.environ, PATH=d + os.pathsep + os.environ.get(\"PATH\", \"\"), HOME=d)\n    r = subprocess.run([\"bash\", \"test/skills-army-hq.sh\"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\nsys.exit(0 if r.returncode != 0 else 1)'",
+        "expect_nonzero": true
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
       }
     ],
     "artifacts": [
-      "test/skills-army-hq.sh"
+      "test/skills-army-hq.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
     ],
-    "artifacts_new": [],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
+    ],
     "remediation": {
       "source": "issue#1623",
       "criteria": "test/skills-army-hq.sh must not report success when python3 cannot import pytest and test/test_deploy_skills.py never runs; fail or report an environment fault the way the pre-push hook does, using existing coverage only (GH-831)."
     },
     "lanes": {
       "agy_safe": [
-        "test/skills-army-hq.sh"
+        "test/skills-army-hq.sh",
+        "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
       ],
       "orchestrator_only": []
     }
@@ -57,13 +65,18 @@
     "stale_index_lock_warning": null,
     "evaluated_ref": "development",
     "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
-    "checkout_matches_ref": true,
+    "checkout_matches_ref": false,
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
       {
-        "type": "grep_present",
-        "path": "test/skills-army-hq.sh",
+        "type": "command",
+        "path": null,
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl",
         "verdict": "unfixed"
       }
     ]
@@ -111,10 +124,12 @@
       "test/_setup.sh"
     ],
     "agy_lane": [
-      "test/skills-army-hq.sh"
+      "test/skills-army-hq.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
     ],
     "effective_artifacts": [
       "test/skills-army-hq.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl",
       "test/ci-route.sh",
       "test/_setup.sh"
     ],
@@ -130,8 +145,8 @@
       "test/_setup.sh"
     ],
     "agy_review_default": true,
-    "coupling_warning": "all artifacts share one top-level dir; treat as coupled",
-    "parallelizable": false,
-    "single_lane_only": true
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
   }
 }

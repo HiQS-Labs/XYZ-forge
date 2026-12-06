@@ -39,7 +39,7 @@ sweep. Research receipt: `TESTS-RESULTS/2026-12-05+GH-1851/research/GH-1754.md`.
 
 The issue has no acceptance section. These criteria are derived from its ask by the sweep and need confirmation before execution.
 
-- [ ] Resolve the pr-minder script relative to the harness root in build_queue.py (the issue's named fix).
+- [ ] Resolve the pr-minder script relative to the harness root in build_queue.py, OR document the vendored form in Kickstart section 6 Step 2 citing the real command line. The issue offers both; the operator's choice is recorded in the PR before execution. This contract's bug-marker probe reads fixed only by the code change, so if the documentation option is chosen the contract is refreshed first.
 - [ ] In a vendored target, build_queue.py --repo-root . no longer exits 1 with `can't open file …/skills/2-daily/pr-minder/scripts/pr_minder.py`.
 - [ ] The section 6 Step 2 command in SKILL.md succeeds in a vendored target without substituting --repo-root .xyz, closing the OL-17 'from §6 alone' gap the issue names.
 - [ ] pr_minder.py still receives the target repo root (--repo-root str(root)), so PR state still comes from the target repo.
@@ -67,13 +67,19 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "pattern": "minder = root / \"skills/2-daily/pr-minder/scripts/pr_minder\\.py\""
     },
     {
-      "type": "grep_absent",
-      "path": "skills/1-hourly/kickstart/scripts/build_queue.py",
-      "pattern": "__file__"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt"
+    },
+    {
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl"
     }
   ],
   "artifacts": [
-    "skills/1-hourly/kickstart/scripts/build_queue.py"
+    "skills/1-hourly/kickstart/scripts/build_queue.py",
+    "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
+    "skills/1-hourly/kickstart/SKILL.md"
   ],
   "remediation": {
     "source": "issue#1754",
@@ -81,21 +87,39 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   },
   "lanes": {
     "agy_safe": [
-      "skills/1-hourly/kickstart/scripts/build_queue.py"
+      "skills/1-hourly/kickstart/scripts/build_queue.py",
+      "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl",
+      "skills/1-hourly/kickstart/SKILL.md"
     ],
     "orchestrator_only": []
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt",
+    "TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl"
+  ]
 }
 ```
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `skills/1-hourly/kickstart/scripts/build_queue.py` `TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt` `TESTS-RESULTS/2026-12-05+GH-1754/provenance.jsonl` `skills/1-hourly/kickstart/SKILL.md` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh280-jog-marathon-adapter.sh` `test/_setup.sh` |
+
 ## Phase 1
 
-- [ ] In skills/1-hourly/kickstart/scripts/build_queue.py, derive the harness root from the script's own location (the _bundle idiom of pr_minder.py:27-35) and resolve `minder` from it; keep line 527 passing `--repo-root str(root)` so pr_minder still reads the target -> expect line 526 to no longer concatenate `root /` and grep for `__file__` to match
+- [ ] In skills/1-hourly/kickstart/scripts/build_queue.py, derive the harness root from the script's own location (the _bundle idiom of pr_minder.py:27-35) and resolve `minder` from it; keep line 527 passing `--repo-root str(root)` so pr_minder still reads the target -> expect line 526 to no longer concatenate `root /` ; how the harness root is found is the builder's choice
 - [ ] Keep the edit line-count-neutral, or update the BQ line cites that follow the edit site: SKILL.md:40 (366-371, 638-641), :636 (412-427, 433-445, 366-371, 638-641), :642 (488, 518-519, 532-541) -> expect every BQ cite to still point at the described lines
 - [ ] Red control (already on record): #1750's Day 7 pre-flight exit 1 in a vendored target, issue body quote plus TESTS-RESULTS/2026-12-02+GH-1750-run-e/ control and provenance.jsonl -> expect the manual check to be able to fail
 - [ ] Manual check, vendored layout: in a target with the harness at .xyz/, run the section 6 documented form `python3 .xyz/skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --repo-slug <owner>/<repo> --daily-goals <N> --out <queue file> --save-inputs <capture folder>` -> expect exit 0 and no `can't open file` (not just the --repo-root .xyz workaround)
 - [ ] Manual check, plain Forge layout: the same command with the unprefixed script path -> expect exit 0 and unchanged behavior
-- [ ] Retain both runs under TESTS-RESULTS/2026-12-05+GH-1754/ with provenance.jsonl; no new test suite (GH-831); cite the actual commands and exit codes
+- [ ] Witness receipts (required): TESTS-RESULTS/2026-12-05+GH-1754/vendored-run.txt records the section 6 documented command run in a vendored layout (harness at .xyz/) and the same command in a plain Forge layout: command lines, exit codes, and that no `can't open file` appears. provenance.jsonl cites both. The gate test/gh280-jog-marathon-adapter.sh only stages build_queue.py without invoking it, so the gate alone does not prove this change. Done means the gate passes and both receipts exist, vendored-run.txt ending with RESULT: PASS. No new test suite (GH-831).

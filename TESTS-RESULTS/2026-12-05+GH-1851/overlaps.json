@@ -1,0 +1,46 @@
+[
+ {
+  "a": "GH-1686",
+  "b": "GH-1732",
+  "shared": [
+   "test/marathon-closeout.sh"
+  ]
+ },
+ {
+  "a": "GH-1754",
+  "b": "GH-1763",
+  "shared": [
+   "skills/1-hourly/kickstart/SKILL.md"
+  ]
+ },
+ {
+  "a": "GH-1776",
+  "b": "GH-1803",
+  "shared": [
+   "skills/2-daily/merge-cleanup/SKILL.md",
+   "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
+  ]
+ },
+ {
+  "a": "GH-1776",
+  "b": "GH-1818",
+  "shared": [
+   "skills/2-daily/merge-cleanup/scripts/batch_record.py",
+   "test/gh436-merge-cleanup.py"
+  ]
+ },
+ {
+  "a": "GH-1776",
+  "b": "GH-1820",
+  "shared": [
+   "test/gh436-merge-cleanup.py"
+  ]
+ },
+ {
+  "a": "GH-1818",
+  "b": "GH-1820",
+  "shared": [
+   "test/gh436-merge-cleanup.py"
+  ]
+ }
+]

@@ -70,39 +70,9 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "pattern": "using Jog, relay review, and merge-cleanup within their existing authority"
     },
     {
-      "type": "grep_absent",
-      "path": "README.md",
-      "pattern": "skills/1-hourly/kickstart/SKILL\\.md"
-    },
-    {
-      "type": "grep_absent",
-      "path": "README.md",
-      "pattern": "skills/2-daily/jog/SKILL\\.md"
-    },
-    {
-      "type": "grep_absent",
-      "path": "README.md",
-      "pattern": "/(workhorse|anti-stall|unstuck)/SKILL\\.md"
-    },
-    {
-      "type": "grep_absent",
-      "path": "README.md",
-      "pattern": "viable PRs?"
-    },
-    {
-      "type": "grep_absent",
-      "path": "README.md",
-      "pattern": "(receiving\\.side|receiver)"
-    },
-    {
-      "type": "grep_absent",
-      "path": "README.md",
-      "pattern": "skills/3-weekly/radar/SKILL\\.md"
-    },
-    {
-      "type": "grep_absent",
-      "path": "README.md",
-      "pattern": "#1400|#1833"
+      "type": "command",
+      "cmd": "python3 -I -B -c 'import os, re, sys\nt = open(\"README.md\").read()\nneed = [\"skills/1-hourly/idea/SKILL.md\", \"skills/1-hourly/conveyor/SKILL.md\", \"skills/1-hourly/kickstart/SKILL.md\",\n        \"skills/2-daily/flywheel/SKILL.md\", \"skills/2-daily/jog/SKILL.md\", \"skills/1-hourly/relay-xyz/SKILL.md\",\n        \"skills/2-daily/workhorse/SKILL.md\", \"skills/1-hourly/anti-stall/SKILL.md\", \"skills/1-hourly/unstuck/SKILL.md\",\n        \"skills/2-daily/merge-cleanup/SKILL.md\", \"skills/3-weekly/radar/SKILL.md\"]\nmissing = [p for p in need\n           if not (re.search(r\"\\]\\(\" + re.escape(p) + r\"(?:#[^)]*)?\\)\", t)\n                   or re.search(r\"\\]\\(\\.\\./\" + re.escape(p) + r\"(?:#[^)]*)?\\)\", t))\n           or not os.path.exists(p)]\nprint(\"skill links missing from README.md:\", len(missing))\nsys.exit(1 if missing else 0)'",
+      "expect_nonzero": true
     }
   ],
   "artifacts": [
@@ -124,14 +94,26 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `README.md` |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/gh267-express-skill.sh` `test/gh293-vendored-guard-drift.sh` `test/gh308-frozen-twin-guard.sh` `test/gh35-test-tiers.sh` `test/gh378-gate-requires-green-suite.sh` `test/gh379-claude-builder-diagnosis.sh` `test/gh384-crash-recovery.sh` `test/gh544-pre-push-gate.sh` `test/gh589-xyz-mini-sync.sh` `test/gh620-skills-army-mini-sync.sh` `test/meter-release.sh` `test/path-integrity.sh` `test/pdda-install-startup-docs.sh` `test/relay-self-sufficiency.sh` `test/relay-turn-timeout.sh` `test/runner-loop.sh` `test/skill-extract.sh` `test/swe-diagram.sh` `test/test_deploy_skills.py` `test/_setup.sh` |
+
 ## Phase 1
 
 - [ ] Re-read issue #1834 scope bullets and acceptance block; touch README.md only.
 - [ ] Rewrite README.md '## Flywheel - Beta' (lines 169-188) as a linked projection distinguishing preparation (idea, conveyor), supervision (kickstart, flywheel), execution (jog), independent review (relay-xyz), recovery/routing support (workhorse, anti-stall, unstuck), continuation (todo-list, close-the-loop), and evaluation (closeout, radar).
-- [ ] Link each workflow to its owning skills/<tier>/<name>/SKILL.md; verify all 12 link targets resolve at HEAD (1-hourly idea/conveyor/kickstart/relay-xyz/anti-stall/unstuck; 2-daily flywheel/jog/workhorse/close-the-loop/todo-list/merge-cleanup; 3-weekly radar).
+- [ ] Link each workflow to its owning skills/<tier>/<name>/SKILL.md. The contract's command probe checks that each skill the issue names is linked from README.md to an existing file: idea, conveyor, kickstart, flywheel, jog, relay-xyz, workhorse, anti-stall, unstuck, merge-cleanup, radar. Baseline reading: 8 of the 11 are not linked. todo-list and close-the-loop may also be linked where the text needs them.
 - [ ] State that Conveyor's ready signal is not execution admission and Conveyor refresh handles stale preparation without resetting Jog attempts.
 - [ ] Describe the live-repository Flywheel stop at viable PRs plus terminal handoff under #1328 R9, with receiving-side landing owned by a separately authorized receiver via merge-cleanup and exact-head approval.
 - [ ] Mark the two-transition lookahead as explicitly planned direction, pointing to #1400/#1833; do not claim shipped behavior and add no unattended-operation claim.
 - [ ] Preserve the Beta limitation (two useful tasks advancing end to end without intervention remain unproven).
 - [ ] Keep the section a projection of the owning skills, not a duplicate runbook; stay within README.md.
 - [ ] Run the gate `bash utils/pdda/pdda.sh run` on the final commit; then plan QA and final Codex relay QA per the acceptance block; disclose any skipped verification.
+- [ ] The handoff, lookahead and Beta-limitation wording is not probed; plan QA and the final Codex relay QA judge it (acceptance criteria 3 and 5).

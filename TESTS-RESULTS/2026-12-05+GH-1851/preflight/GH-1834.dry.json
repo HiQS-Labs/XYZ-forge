@@ -1,6 +1,6 @@
 {
   "schema": "swarm-preflight/run-candidate@1",
-  "generated_at": "2026-12-06T02:09:49Z",
+  "generated_at": "2026-12-06T02:49:24Z",
   "mode": "project-doc",
   "candidate": {
     "slug": "gh-1834-readme-flywheel-section"
@@ -12,7 +12,7 @@
     "issues": [],
     "target_root": "<SWEEP>",
     "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
-    "commit": "85b517e965002bab422dd7e95579fedb06564024",
+    "commit": "39cb64383c0088d58777d552f7c38b51d832c292",
     "suggested_branch": "marathon/gh-1834-readme-flywheel-section-2026-12-06",
     "branch_ready": false,
     "skip_branch_prompt": true
@@ -36,39 +36,9 @@
         "pattern": "using Jog, relay review, and merge-cleanup within their existing authority"
       },
       {
-        "type": "grep_absent",
-        "path": "README.md",
-        "pattern": "skills/1-hourly/kickstart/SKILL\\.md"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "pattern": "skills/2-daily/jog/SKILL\\.md"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "pattern": "/(workhorse|anti-stall|unstuck)/SKILL\\.md"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "pattern": "viable PRs?"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "pattern": "(receiving\\.side|receiver)"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "pattern": "skills/3-weekly/radar/SKILL\\.md"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "pattern": "#1400|#1833"
+        "type": "command",
+        "cmd": "python3 -I -B -c 'import os, re, sys\nt = open(\"README.md\").read()\nneed = [\"skills/1-hourly/idea/SKILL.md\", \"skills/1-hourly/conveyor/SKILL.md\", \"skills/1-hourly/kickstart/SKILL.md\",\n        \"skills/2-daily/flywheel/SKILL.md\", \"skills/2-daily/jog/SKILL.md\", \"skills/1-hourly/relay-xyz/SKILL.md\",\n        \"skills/2-daily/workhorse/SKILL.md\", \"skills/1-hourly/anti-stall/SKILL.md\", \"skills/1-hourly/unstuck/SKILL.md\",\n        \"skills/2-daily/merge-cleanup/SKILL.md\", \"skills/3-weekly/radar/SKILL.md\"]\nmissing = [p for p in need\n           if not (re.search(r\"\\]\\(\" + re.escape(p) + r\"(?:#[^)]*)?\\)\", t)\n                   or re.search(r\"\\]\\(\\.\\./\" + re.escape(p) + r\"(?:#[^)]*)?\\)\", t))\n           or not os.path.exists(p)]\nprint(\"skill links missing from README.md:\", len(missing))\nsys.exit(1 if missing else 0)'",
+        "expect_nonzero": true
       }
     ],
     "artifacts": [
@@ -97,7 +67,7 @@
     "stale_index_lock_warning": null,
     "evaluated_ref": "development",
     "evaluated_ref_commit": "85b517e965002bab422dd7e95579fedb06564024",
-    "checkout_matches_ref": true,
+    "checkout_matches_ref": false,
     "head_behind_ref": 0,
     "candidate_state": "ready",
     "probes": [
@@ -112,38 +82,8 @@
         "verdict": "unfixed"
       },
       {
-        "type": "grep_absent",
-        "path": "README.md",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
-        "verdict": "unfixed"
-      },
-      {
-        "type": "grep_absent",
-        "path": "README.md",
+        "type": "command",
+        "path": null,
         "verdict": "unfixed"
       }
     ]

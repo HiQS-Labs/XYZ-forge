@@ -87,6 +87,18 @@ Ledger selection `rmi-01M8MHVDNVJ90RPJM3ZG98KAT4` · rated **68/62/50/94** · no
 }
 ```
 
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | none |
+| Declared, orchestrator_only | none |
+| Declared, builder lane | `utils/py/swarm_preflight.py` `test/gh400-acceptance-fidelity.sh` |
+| Added by preflight, not approved | `test/gh280-jog-marathon-adapter.sh` `test/gh343-gate-program-target-root.sh` `test/gh386-turn-budget-honesty.sh` `test/gh399-packet-acceptance-continuation.sh` `test/gh400-source-url.sh` `test/gh418-issue-state-frozen.sh` `test/gh422-backfill-source-url.sh` `test/gh425-source-url-slug.sh` `test/gh557-unknown-blocks-manifest.sh` `test/gh642-consumer-fruit.sh` `test/test_python_layer.py` `test/_setup.sh` |
+
+
 ## Merge evidence
 
 - PR #1721 merged 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

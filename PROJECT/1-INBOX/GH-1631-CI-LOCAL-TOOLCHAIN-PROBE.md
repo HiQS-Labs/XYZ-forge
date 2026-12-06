@@ -61,20 +61,20 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
   "gate": "bash test/gh251-validate-pytest-skip.sh",
   "fix_probes": [
     {
-      "type": "grep_absent",
-      "path": "ci-local.sh",
-      "pattern": "python_probe|xyz-forge-test-venv"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1631/toolchain-probe.log"
     },
     {
-      "type": "grep_absent",
-      "path": "relay-automation/gate-env.sh",
-      "pattern": "python_probe|xyz-forge-test-venv"
+      "type": "path_absent",
+      "path": "TESTS-RESULTS/2026-12-05+GH-1631/provenance.jsonl"
     }
   ],
   "artifacts": [
     "ci-local.sh",
     "relay-automation/gate-env.sh",
-    "validate.sh"
+    "validate.sh",
+    "TESTS-RESULTS/2026-12-05+GH-1631/toolchain-probe.log",
+    "TESTS-RESULTS/2026-12-05+GH-1631/provenance.jsonl"
   ],
   "remediation": {
     "source": "issue#1631",
@@ -86,14 +86,31 @@ Read back from the ledger after pickup. `ratings_provisional: true` keeps this r
       "relay-automation/gate-env.sh"
     ],
     "orchestrator_only": [
-      "validate.sh"
+      "validate.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1631/toolchain-probe.log",
+      "TESTS-RESULTS/2026-12-05+GH-1631/provenance.jsonl"
     ]
-  }
+  },
+  "artifacts_new": [
+    "TESTS-RESULTS/2026-12-05+GH-1631/toolchain-probe.log",
+    "TESTS-RESULTS/2026-12-05+GH-1631/provenance.jsonl"
+  ]
 }
 ```
 
 Contract auto-drafted by /10days from the issue and the research receipt. Artifacts and lanes
 are not yet operator-verified.
+
+## Effective writable scope (from the preflight dry-run)
+
+Preflight adds covering tests and helpers it infers to the lane's writable paths (`expand_effective_artifacts` in `utils/py/swarm_preflight.py`) and hands them to the builder lane. They are listed here so the full set is visible when artifacts and lanes are verified. This capture does not approve editing them: a lane that needs to change one stops for a contract refresh.
+
+| Lane | Paths |
+|---|---|
+| Declared, agy_safe | `ci-local.sh` `relay-automation/gate-env.sh` |
+| Declared, orchestrator_only | `validate.sh` `TESTS-RESULTS/2026-12-05+GH-1631/toolchain-probe.log` `TESTS-RESULTS/2026-12-05+GH-1631/provenance.jsonl` |
+| Declared, builder lane | none |
+| Added by preflight, not approved | `test/ballast-release.sh` `test/ci-route.sh` `test/ci-workflow.sh` `test/gh-gen4-phase1-domain-oracles.sh` `test/gh141-synthetic-registry.sh` `test/gh182-healer-facade-safety.sh` `test/gh205-gate-idempotency.sh` `test/gh251-validate-pytest-skip.sh` `test/gh267-express-skill.sh` `test/gh268-relay-cue-and-target-checks.sh` `test/gh298-ate-gen4-ci-smoke.sh` `test/gh306-registry-bidirectional.sh` `test/gh307-gate-env-scrub.sh` `test/gh319-gate-path-with-space.sh` `test/gh35-test-tiers.sh` `test/gh365-driver-lane-registry.sh` `test/gh365-runner-envelope.sh` `test/gh365-shellcheck-parallel.sh` `test/gh365-validate-telemetry.sh` `test/gh378-gate-requires-green-suite.sh` `test/gh379-canary-uses-validate.sh` `test/gh379-claude-builder-diagnosis.sh` `test/gh382-marathon-memory-telemetry.sh` `test/gh390-gate-guard.sh` `test/gh4-ungated-clone-warning.sh` `test/gh401-dry-run-no-mutation.sh` `test/gh407-gate-ran-attribution.sh` `test/gh419-gate-inventory.sh` `test/gh441-gate-env-contract.sh` `test/gh457-gate-tiers.sh` `test/gh484-phase-dir-default.sh` `test/gh528-parallel-contention-retry.sh` `test/gh536-evidence-detail.sh` `test/gh544-parallel-default.sh` `test/gh544-pre-push-gate.sh` `test/gh708-vendored-suite-skips.sh` `test/gh732-l3-gate-summary.sh` `test/litmus-release.sh` `test/marathon-drive.sh` `test/marathon-root-audit.sh` `test/meter-release.sh` `test/nightwatch-release.sh` `test/oracle-guard.sh` `test/relay-self-sufficiency.sh` `test/swarm-preflight.sh` `test/baselines/GH-15-parallel-contention-negative-control.md` `test/baselines/GH-4-negative-control.md` `test/baselines/GH-509-phase4-negative-control.md` `test/baselines/GH-544-negative-control.md` `test/fixtures/gamma-poison/CANDIDATE.md` `test/fixtures/gamma-poison/EXPECTED.md` `test/fixtures/gamma-poison/README.md` `test/fixtures/gamma-poison/verify-fixture.sh` `test/_setup.sh` |
 
 ## Phase 1
 
@@ -103,4 +120,4 @@ are not yet operator-verified.
 - [ ] Keep the pytest lane intact: test/gh365-runner-envelope.sh B8 pins `pytest "$HERE/test/test_python_layer.py"` inside the qualifying loop
 - [ ] Do not alter gate-env.sh's scrub registry behavior (test/gh441-gate-env-contract.sh, test/gh307-gate-env-scrub.sh pin it); add the probe alongside the scrub, not inside it
 - [ ] No new test files or gates (GH-831); verify with the existing suites in a disposable full clone (GH-564)
-- [ ] Fix probes read: ci-local.sh and relay-automation/gate-env.sh must each contain a python_probe/venv marker after the fix (grep_absent probes now clean)
+- [ ] Witness receipts (required): the gate test/gh251-validate-pytest-skip.sh exercises validate.sh's refusal, not ci-local.sh, so the gate alone does not prove this change. In a disposable full clone, run ci-local.sh with a directory first on PATH whose python3 fails the toolchain probe. Record in TESTS-RESULTS/2026-12-05+GH-1631/toolchain-probe.log which interpreter ci-local.sh selected, or the ENVIRONMENT FAULT exit code, and that no Python-lane step ran under the failing interpreter. Final line RESULT: PASS or RESULT: FAIL. provenance.jsonl cites the commands. Done means the gate passes and both receipts exist.
