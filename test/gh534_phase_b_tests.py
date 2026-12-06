@@ -530,12 +530,17 @@ class TestPhase5EndToEnd(LedgerFixture):
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(self.run_main(extra=options), 2, self.err)
                 self.assertIn("closure confirmation required", self.err)
-                # Simulate a body-only edit after the initial guard, just before publication.
-                def edit(*a):
+                # Simulate a body edit at final eligibility, before any dependent retarget write.
+                real_veto = merge_cleanup._final_eligibility_veto
+                def edit(live):
                     self.load()["prs"][str(n)]["body"] = "Closes #12; closes #1340"
                     self.save()
-                with mock.patch.object(merge_cleanup, "_protect_stacked_dependents", side_effect=edit):
+                    return real_veto(live)
+                with mock.patch.object(merge_cleanup, "_final_eligibility_veto", side_effect=edit), \
+                     mock.patch.object(merge_cleanup, "_protect_stacked_dependents") as retarget:
                     self.assertEqual(self.run_main(extra=options, closes="12"), 2, self.err)
+                    retarget.assert_not_called()
+                self.assertFalse(any(c[:2] == ["pr", "edit"] for c in self.load()["calls"]))
                 self.assertIn("closure confirmation required", self.err)
                 self.assertEqual(self.load()["prs"][str(n)]["state"], "OPEN")
                 self.assertIn(self.run_main(extra=options, closes="12,1340"), (0, 4), self.err)

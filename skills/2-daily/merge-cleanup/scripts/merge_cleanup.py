@@ -3058,7 +3058,6 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                         "hand or under policy merge")
                 return 2
             open_prs = getattr(args, "_open_prs_for_stacks", ordered_prs)
-            _protect_stacked_dependents(info, open_prs, primary_repo, branch)
             refusal = closing_keyword_refusal(clone, f"refs/remotes/origin/{branch}", pinned, live,
                                               confirmed=getattr(args, "closes", None),
                                               members=[int(p["number"]) for p in ordered_prs],
@@ -3066,6 +3065,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
             if refusal:
                 log_err(f"PR #{p_num}: refusing to land — {refusal}")
                 return 2
+            _protect_stacked_dependents(info, open_prs, primary_repo, branch)
             rung = None
             if conflicting:
                 outcome, cand, why = land_via_local_merge(live, clone, primary_repo, branch, pinned,
