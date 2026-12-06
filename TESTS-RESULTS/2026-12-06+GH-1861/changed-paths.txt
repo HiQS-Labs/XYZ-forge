@@ -1,9 +1,12 @@
 # GH-1861 — every path changed against the base, as <status><TAB><path>.
-# Base: 505d14f47a080b5470774570701617955109baac (origin/development at the merge-base; the branch merged it as a ledger union). Recorded 2026-12-06 in the task
-# checkout at the evidence commit of amendment 1 and refreshed in the closeout commit; provenance.jsonl is listed although it is
-# written after the list is taken.
-# Amendment 1 added the two other skill files, five evidence files, two renamed replies and its plan-review thread.
-# Reviewer turns add nothing but their own thread file: a reviewer turn is path-allowlisted to its relay file.
+# Base: 505d14f47a080b5470774570701617955109baac (origin/development at the merge-base; the branch merged it as a ledger union). Recorded 2026-12-06 in the
+# task checkout at the evidence commits and refreshed in the closeout commit. provenance.jsonl and this file are
+# written after the list is taken and are listed.
+# Amendment 1 added the two other skill files, its evidence files, two replies renamed as controls and its plan-review
+# thread. A reviewer turn is path-allowlisted to its own relay file.
+M	ARCHITECTURE.md
+M	LEADERBOARD.md
+M	LESSONS-LEARNED.md
 A	PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md
 A	TESTS-RESULTS/2026-12-06+GH-1861/changed-paths.txt
@@ -33,10 +36,6 @@ A	TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-control.md
 A	relay-system/2026-12-06/gh1861-final-qa.md
 A	relay-system/2026-12-06/gh1861-plan-qa-amend1.md
 A	relay-system/2026-12-06/gh1861-plan-qa.md
-M	ARCHITECTURE.md
-M	LEADERBOARD.md
-M	LESSONS-LEARNED.md
-M	TESTS-RESULTS/2026-12-06+GH-1861/provenance.jsonl
 M	releases.db
 M	releases.sql
 M	skills/1-hourly/sanity-check/SKILL.md
@@ -45,3 +44,5 @@ M	skills/3-weekly/dry/SKILL.md
 paths listed: 37
 under test/, utils/, relay-automation/, githooks/: 0
 product files: 3 of 3 (skills/1-hourly/sanity-check/SKILL.md, skills/3-weekly/dry/SKILL.md, skills/3-weekly/connect-the-dots/SKILL.md)
+skills changed: 3
+ledger pair and its view changed: releases.db, releases.sql, LEADERBOARD.md
