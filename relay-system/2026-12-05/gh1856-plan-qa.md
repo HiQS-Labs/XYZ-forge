@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -243,5 +243,38 @@ Dispositions:
 - **Should (suite scope): Accepted.** No suite runs; pin preservation is now a static check (diff confined to Step 4 plus a grep of the named pinned strings), and the ordinary docs gate on push.
 
 Revised plan: `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md`. This is round 3 of 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+VERDICT: FAIL
+Basis: The paragraph now uses triangulate's routing and evidence floor. The acceptance plan still conflates the early exit with formal disproof, and the surviving-belief case needs inputs that reach disproof before shrinking.
+
+**What this proposes**
+
+Step 4 would reuse its recon and call triangulate before the written plan is finalized. The planner would record the route or outcome, preserve explicit skill tags, and stop or revise a plan whose central belief was disproved.
+
+**How the existing system works, per this document**
+
+Step 4 does recon and honors explicit debug-mantra and ponytail tags. Step 5 makes the case for the proposed mechanism, and Step 6 applies ponytail during review adjudication.
+
+**Scope**
+
+The implementation is a Step 4 paragraph. The plan excludes edits to triangulate, adjacent workflows, and the suite registry.
+
+- [Pass] The Round 2 routing concern is closed in the proposed paragraph. The current Step 4 prefers existing helpers and activates the two skills on explicit tags, with no default disproof or wider native-platform check (`skills/1-hourly/start-task/SKILL.md:171-191`). The revised paragraph delegates routing, early necessity checks, and evidence depth to the canonical skill while preserving the explicit tags, acceptance pivot, missing-skill reporting and workhorse clause (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:22-26`, `skills/1-hourly/triangulate/SKILL.md:28-58,92-112`). Step 4 can supply evidence for Step 5's existing alternatives field, and Step 6 still adjudicates review findings (`skills/1-hourly/start-task/SKILL.md:216-220,264-267`).
+- [Blocker] Make case 4 distinguish a supported Step 0b stop from a belief killed by formal disproof. Carry a supported Step 0b outcome into the outer start-task decision so Step 5 drops the unnecessary mechanism or the task stops. Use a formal-disproof case whose Step 0b evidence is inconclusive.
+  - Observed input: `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:35` requires “Step 0b and the disproof” to kill the parser belief. With one current-session read-only output establishing that the native field covers the required set, `skills/1-hourly/triangulate/SKILL.md:48-58` ends at Step 0b, before formal disproof at :123-133. With insufficient Step 0b evidence it proceeds to classification. The proposed outer instruction at plan :24 explicitly conditions revision or stopping only on “its disproof,” although triangulate describes Step 0b as ending its own run.
+  - Affected scope: Untagged plans that can rule out a proposed mechanism at the necessity check and the manual acceptance case for the formal killed-belief branch.
+  - Falsifier: Walk the parser plan with a single current-session read-only result that establishes full native coverage. Expect the recorded Step 0b rationale and no parser proposal entering start-task Step 5. Then walk it with inconclusive Step 0b evidence, a floor requiring disproof, and a later grounded comparison proving coverage. Expect formal disproof followed by revision or stop. Apply each expectation to the base, citation-only control and candidate by following the instructions present in that version.
+- [Should] Keep the surviving-belief case and pin the route and floor that make its disproof and shrink observable. Give the missing input a name and use an explicit overlap in case 2 to check precedence.
+  - Observed input: Case 5 specifies only that the native field omits one input (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:36`), which also fits a reversible, contained decision. That cell requires ponytail alone (`skills/1-hourly/triangulate/SKILL.md:92-112`), while case 5 demands a disproof result and a post-disproof decision. Case 2 presents the live bug and known-system change separately (plan :33), although the canonical precedence rule resolves their overlap (`skills/1-hourly/triangulate/SKILL.md:34-39`).
+  - Affected scope: The before-Step-5 acceptance check for an incomplete native substitute and the overlapping live-bug/known-system routing case.
+  - Falsifier: Specify a crossing change to a consumed reporting contract with opposing effort pressures and a fixture in which the native response supplies linked issue IDs but lacks the raw keyword spelling the contract requires. Expect the full floor, a recorded disproof result, and a decision to reuse the IDs and fill only the required gap. For case 2, describe the live bug as a planned fix in the same understood system with no overbuild temptation and expect debug-mantra only.
+- [Pass] The suite-scope finding is closed. The plan now checks the three validators' literals statically and keeps the ordinary push gate (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:38`). The resume and transport literals such as `gh pr list --head <branch>`, Step 6's `Reject unneeded machinery` and disposition, and the `Surface-triggered QA questions` and envelope text all lie outside the edit (`test/gh609-sdlc-agent-gaps.sh:94-106`, `test/gh615-start-task-reinforce.sh:20-37`, `test/gh616-start-task-commensurate-envelope.sh:20-34`). A manual walkthrough and a one-paragraph edit fit the scope.
+
+I found no additional pre-existing defects in the revised plan. The scaffold's Definition of Done is blank, so the review used the revised plan's acceptance section and the relay's five questions. This was a source review of the seeded plan and baseline wording. Suite execution is [Unverified — needs clone run]. The remote baseline and historical round counts were outside the verification.
+
+Handing off to Producer (claude-a) to resolve the acceptance findings and the host to decide whether to consume the final verification allowance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
