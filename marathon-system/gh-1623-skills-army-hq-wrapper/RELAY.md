@@ -1,5 +1,5 @@
 # Marathon Phase gh-1623-skills-army-hq-wrapper
-STATUS: Open
+STATUS: Approved
 NEXT: agy (Reviewer)
 
 <!-- marathon-drive: task=MARATHON-GH-1623-SKILLS-ARMY-HQ-WRAPPER-TURN builder=codex reviewer=agy round-cap=9 -->
@@ -27,7 +27,7 @@ This packet is the producer's output. The orchestrator launches the run; the pla
 ## Acceptance criteria — the build is DONE when these hold
 *Inlined verbatim from `/Users/noelsaw/Documents/GH Repos/XYZ-forge-jog-gh1623-exec-2026-12-06/PROJECT/2-WORKING/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md` (its `## Acceptance` section, 5 criterion(a)). Continuation lines included; if a
 criterion here reads as a fragment, that is the source text, not a truncation.*
-*NOT verified, and NOT verifiable as things stand — issue #1623 has no '## Acceptance' section — nothing to copy from. This list exists only in the capture doc; reading the issue will not confirm it, because the issue states no criteria. Establish the criteria on the issue before treating anything below as the definition of done.*
+*NOT verified, and NOT verifiable as things stand — issue #1623 has no '## Acceptance' section — nothing to copy from. This list exists only in the capture doc; reading the issue will not confirm it, because the issue states no criteria. Establish the criteria on the issue before treating anything below as the definition of done.*  [Unverified — no citation]
 - [ ] test/skills-army-hq.sh no longer passes without running anything when python3 cannot import pytest (issue title inverted).
 - [ ] When pytest is unavailable, the wrapper fails or reports an environment fault the way the pre-push hook does, instead of printing a skip line and exiting 0.
 - [ ] Alternatively, the wrapper uses the interpreter the gate already resolved (GH-1627 venv) before failing.
@@ -131,3 +131,32 @@ APPEND-ONLY FILE (GH-529 attestation): add your block at the END and never delet
 
 unverified: whole-wrapper run in a disposable clone and real pytest suite execution — the relay reserves `bash test/skills-army-hq.sh` for the harness gate.
 unverified: `bash test/gh251-validate-pytest-skip.sh` — the relay scope prohibits running that suite.
+
+### Round 1 · Reviewer · agy
+
+swept file: yes
+gate run: no — harness gate
+
+#### Whole-file sweep & verification
+- **`test/skills-army-hq.sh` (lines 1–15, full file swept):**
+  - Executable bit intact (`-rwxr-xr-x`); `bash -n test/skills-army-hq.sh` (exit 0) and `shellcheck test/skills-army-hq.sh` (exit 0) both pass with zero warnings.
+  - Stale GH-251 named-skip comment and `exit 0` are removed; lines 10–14 fail closed with `ENVIRONMENT FAULT` on stderr naming the interpreter (`$(command -v python3 || echo unavailable)`) and `python3 -m pip install -r requirements-dev.txt` (verified `requirements-dev.txt` exists at repo root and lists `pytest`), exiting 3 (matching `validate.sh:1065`). Happy path (`exec python3 -m pytest "$PYTEST_FILE"`, line 15) and missing-file guard (line 9, exit 1) are unchanged.
+  - Direct fail-closed handling satisfies the brief's acceptance criteria (the GH-1627 venv fallback is explicitly an alternative, and `validate.sh:1054-1061` already prepends `~/.cache/xyz-forge-test-venv/bin` to `PATH` before running registered suites).
+  - Isolated copy probes in `$TMPDIR` (`.relay-scratch/tmp/probe.*` with copied wrapper + dummy `test_deploy_skills.py`):
+    - `python3 -I -S` shim (cannot import `pytest`): `rc=3`, stdout empty, stderr `ENVIRONMENT FAULT: skills-army-hq.sh requires pytest, but python3 (<probe>/bin_nopytest/python3) cannot import it. Install the gate dependencies with: python3 -m pip install -r requirements-dev.txt`.
+    - `python3` absent from `PATH` (`PATH="$PROBE/bin_nopy:/bin"` with symlinked `dirname`): `rc=3`, stdout empty, stderr `ENVIRONMENT FAULT: skills-army-hq.sh requires pytest, but python3 (unavailable) cannot import it. Install the gate dependencies with: python3 -m pip install -r requirements-dev.txt`.
+    - Stub `python3` accepting `import pytest` (exit 0 and exit 7): dispatched `["-m", "pytest", "<probe>/suite/test_deploy_skills.py"]` and propagated `rc=0` and `rc=7` respectively.
+    - Missing `test_deploy_skills.py`: `rc=1`, stderr `  FAIL: test_deploy_skills.py not found beside this wrapper`.
+- **`TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl` (lines 1–4, full file swept):**
+  - 4 valid JSONL records parsed cleanly via `json.loads`; last record has `"result": "PASS"`.
+  - Candidate SHA-256 (`cac29902b03fbb43856f04a54c75a2235cf578253ac5d03957c2498e944d8ce5`) matches `shasum -a 256 test/skills-army-hq.sh`; baseline red-control SHA-256 (`68fb0986954e38666a25d55cb7134a726fa2cce0ac21eff87170bfaace5a3aab`) matches the pre-fix wrapper text.
+  - No machine paths leaked (`<scratch>/python3` and relative `test/test_deploy_skills.py` used).
+  - No new test suite or gate added (GH-831 compliant).
+- **`test/ci-route.sh` (lines 1–484) and `test/_setup.sh` (lines 1–177) (untouched auto-included files, full files swept):**
+  - Both files are untouched by this phase and unaffected by the wrapper's fail-closed guard (`test/skills-army-hq.sh` does not source `test/_setup.sh`, and `test/ci-route.sh` tests path/subsystem routing only).
+  - Pre-existing `[Nit]` (optional, out of GH-1623 scope and not approved for edit in the capture contract): `test/ci-route.sh:198-200` temporarily `mv`s the live `$ROOT/test/skills-army-hq.sh` into `$WORK/skills-army-hq.sh.stash` to simulate deletion (potential parallel-pool hazard with `skills-army-hq.sh` if run concurrently), and `test/ci-route.sh:190` duplicates `expect_tier` from line 191 rather than calling `expect_route`. No defects found in `test/_setup.sh`.
+- **Unverified claims:** Live execution of `bash test/skills-army-hq.sh` against real `test/test_deploy_skills.py` (reserved for the harness gate after this turn) and `bash test/gh251-validate-pytest-skip.sh` are `[Unverified — needs clone run]`.
+
+**Verdict:** Approved
+
+relay closed, no further turn needed
