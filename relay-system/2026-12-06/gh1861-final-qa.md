@@ -159,4 +159,13 @@ Basis: the product matches the approved appendix, the existing procedures remain
 
 Relay closed (Approved), no further turn needed. Producer carries the unmet context-free reader check and the review limitations into the operator handoff, then follows the already-authorized PR/deployment steps; merge remains unauthorized.
 
+
+### Attestation · relay-drive — 2026-12-06T17:45:55Z
+task: RELAY-gh1861-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 06b4a363e3f5787b28821c65b135a6bab1e774e1
+added-range: 17210+8716
+added-sha256: 47e88ad56cb55985c7e4526575fc5374ff98efa63b090542bc0f8935d4480ac9
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
