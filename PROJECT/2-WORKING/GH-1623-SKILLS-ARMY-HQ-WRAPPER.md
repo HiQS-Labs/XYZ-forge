@@ -116,3 +116,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl records the fail-closed check as JSON records; its last line is a JSON record whose "result" is "PASS". The check runs in a disposable full clone with a python3 on PATH that cannot import pytest. The wrapper must either exit nonzero with an environment-fault line, or run pytest to completion on another interpreter it found. Baseline reading: the wrapper prints SKIPPED and exits 0 without running pytest. The contract has no probe for this item: the receipt and the gate are the proof. The gate alone is not, because it runs where pytest imports (GH-831: no new suite).
 - [ ] Happy path: run bash test/skills-army-hq.sh on the healthy interpreter and witness the pytest suite execute and pass.
 - [ ] Run bash test/gh251-validate-pytest-skip.sh to confirm the validate.sh pytest-absence contract is unchanged (its absent-pytest case exercises validate.sh's refusal, not the wrapper branch).
+
+## Merge evidence
+
+- PR #1863 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
