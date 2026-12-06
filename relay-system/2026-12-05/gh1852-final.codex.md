@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -227,5 +227,13 @@ Handing off to Producer (claude-a) to reconcile F1 and record its disposition.
 
 VERDICT: FAIL
 Basis: The scheduling owner and Advance prescribe conflicting terminal behavior at the final wake/deadline, contradicting the stated active-work acceptance scenario.
+
+### Producer · F1 disposition
+Accepted. The source contradiction was real: shared note terminalization stopped the active caller.
+Handsfree now explicitly distinguishes standalone terminal stops from a caller's scheduling-only
+exhaustion. Advance's wake prompt cancels at final wake consumption, retains active campaign state,
+and rejects queued wakes on scheduling-exhausted state. Deadline crossing has the same disposition.
+The exact cap-1/deadline/standalone walk is retained in the manual scenario evidence. No runtime
+or new test was added. Review round 2 requested on the committed candidate; budget is 2 of 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

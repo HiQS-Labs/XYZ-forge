@@ -123,12 +123,18 @@ identity when known:
    only when there is material progress, a blocker, or a terminal result; the
    note carries routine no-change ticks.
 5. Stop on verified completion, required user decision/approval, a hard blocker,
-   a user stop request, the handled-wake cap, or the deadline. Cancel this job in the same conversation
-   after marking the resume note terminal, and confirm the scheduler reports it
-   inactive or absent. Caller terminal states (including a reached step cap or
-   exhausted repair budget) stop it too. Keep a job only across a nonterminal
-   suspension that still expects permitted continuation. A late queued wake reads
-   the terminal mark and does no task work, even if cancellation failed. If cancellation or
+   a user stop request, the handled-wake cap, or the deadline. For standalone
+   Handsfree, these end the run: mark the resume note terminal before cancelling
+   the job and verify it inactive. For a caller that explicitly permits its current
+   active loop to continue after scheduling exhaustion, cap/deadline exhaustion
+   ends scheduling only: record scheduling exhausted, cancel and verify the job
+   inactive, then return control to that already-active caller loop. Do not mark
+   its campaign terminal until its own terminal handback. No new scheduled work
+   starts from an exhausted schedule. Other caller terminal states (including a
+   reached step cap or exhausted repair budget) mark the note terminal before
+   cancelling too. Keep a job only across a nonterminal suspension that still
+   expects permitted continuation. A late queued wake reads terminal or scheduling
+   exhausted state and does no task work, even if cancellation failed. If cancellation or
    its readback fails, report that the job may still be active and give the
    exact manual stop action; never report it as stopped. At the 3-hour limit,
    hand back the current evidence and remaining next step without renewing the

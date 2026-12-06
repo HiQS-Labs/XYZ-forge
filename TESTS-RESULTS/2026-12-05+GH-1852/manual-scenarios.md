@@ -30,3 +30,15 @@ Metric to improve: repeated operator nudges per verified campaign outcome. #1848
 qualitative Next-handback failure shape, not a numeric causal baseline. A real plain invocation,
 completion invocation and wake-resumed run remain unmeasured in this PR. They are follow-up
 operational observations, not simulated success from these source checks.
+
+## Final review F1: exact cap/deadline source walk
+
+Before fix: Advance allowed the active loop after its final wake; Handsfree step 5 marked
+the shared note terminal and stopped it. This source contradiction rejected the first final
+review. After fix, cap 1: precheck remaining=1; consume -> 0; mark scheduling exhausted,
+cancel/verify job, keep campaign nonterminal; complete both remaining criterion-linked
+actions in the same active loop, then mark campaign terminal on its actual handback.
+Deadline crossing inside an active loop has the same scheduling-only disposition.
+A later queued wake sees scheduling exhausted and performs no campaign work.
+Standalone Handsfree retains terminal stop-at-cap/deadline behavior.
+This is a manual instruction walk, not an executed scheduler result.

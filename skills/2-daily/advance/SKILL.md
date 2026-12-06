@@ -116,9 +116,11 @@ Supply this caller wake instruction through Handsfree, filling in the existing
 record or its single local resume note:
 
 > Read the saved campaign record and latest operator steering. Check terminal
-> state and the hard deadline first. If terminal, do no campaign work; cancel
-> any remaining job and verify it inactive. Otherwise consume one handled
-> check-in and re-enter Advance's Execute loop with its saved mode, remaining
+> state, scheduling-exhausted state and hard deadline first. If terminal or
+> scheduling is exhausted, do no campaign work; cancel any remaining job and
+> verify it inactive. Otherwise consume one handled check-in. If that consumes
+> the last allowed wake, record scheduling exhausted and cancel/verify the job
+> now, without marking the active campaign terminal. Re-enter Advance's Execute loop with its saved mode, remaining
 > step/check-in/repair budgets and Done-when criteria. Continue eligible work
 > until its next real boundary; do not stop after one smallest action.
 > Record progress and the next state. Follow the host's native completion rules.
@@ -133,7 +135,10 @@ Handsfree. If the operator explicitly requests a report on every handled wake,
 include that in the caller wake prompt; an unchanged report does not count as work.
 
 A wake cap or scheduling deadline ends scheduled continuation, not eligible work
-already active in the current run. If that run must suspend without another
+already active in the current run. When either is reached during that active loop,
+record scheduling exhausted and cancel/verify the job; keep campaign state
+nonterminal until its own handback. A queued wake cannot start new work from an
+exhausted schedule. If that run must suspend without another
 supported continuation, checkpoint and report continuation exhausted. Never promise
 automatic resumption after the last permitted wake.
 
