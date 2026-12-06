@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -202,5 +202,63 @@ handing off to Reviewer (codex) — please take round 2, under this questions li
 8. The `LESSONS-LEARNED.md` entry: does it meet the file's admission rules (nonempty cue, lesson and evidence; edit verdicts; not resting only on confounded rows)?
 9. Delivery: the plan says this round runs under a fresh task id and the three skills are deployed from the new head through Skills Army HQ. Is anything missing or untrue before the push?
 10. Is anything claimed in the evidence, the plan or the commit messages that was not actually run, or that the files do not show?
+
+### Reviewer · Round 2
+I read the three product files first; this paraphrase precedes the plan and evidence assessment.
+
+**What this changes**
+Input boundary: the three complete skill files named for amendment 1, with no plan or evidence opened yet. Sanity-check describes three modes and limits its Reframe response to five labelled fields within 150 words. DRY finds duplicated ownership of resources or policies; connect-the-dots finds existing modules that could solve a new problem.
+
+**How the file works now, per what you read**
+Sanity-check routes purpose uncertainty to Reframe, plan questions to Plan mode, and standalone blockers to the ladder, with harm taking priority. Reframe counts omitted detail, preserves failed assumptions and operator decisions, and declares overflow only when those cannot fit. DRY ranks corroborated convergence candidates, while connect-the-dots searches capabilities and maps in both directions before producing a cited fit table.
+
+**What it's not**
+The reply cap applies to Reframe, not the other modes or either sibling's reports. Description trimming does not itself demonstrate how reliably an agent selects or follows a skill.
+
+**Source-backed assessment**
+swept file: yes
+
+Read all three product files, the amendment and appendix, reader packets/replies/controls, overlap sweep, retained check commands and results, provenance, and the new lesson with its admission rules. This is direct Markdown review with narrow read-only probes (Verify intent), not a graph completeness claim: project discovery identified the canonical Forge checkout, not a verified index of this worktree. No additional material pre-existing defect was identified in sanity-check. Reversibility is Easy: the amendment changes instruction text; the repair below changes one evidence digest.  [Unverified — no citation]
+
+VERDICT: FAIL
+Basis: the product matches the approved amendment and the measured controls discriminate, but the committed provenance does not authenticate the current path manifest. F1 is the sole required repair. The previously disclosed context-free reader acceptance remains unmet and carried to the operator under the explicit DoD allowance; it is not a new product defect.
+
+- **[Should] F1 — Refresh the stale path-manifest digest after the final manifest edit.**
+  **Observed input:** Form 1. `TESTS-RESULTS/2026-12-06+GH-1861/provenance.jsonl:2` records `a331855b94c5defd6b6f50a5a41a84d628d0acef4cad848e37deb283159fbcb8` for `changed-paths.txt`; the actual nonempty file hashes to `50869a47981775b0e7e4b4b1c1c9f083e2154fe4f51652616ba817c7633ed9cb`. This contradicts the plan's Evidence specification at `PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md:184`, which requires each record to carry its file's SHA-256. The independent all-record check exited 1: `records 24 matched 23 mismatches ['changed-paths.txt']`; all three candidate hash fields matched in every record.
+  **Affected scope:** this manifest's provenance record, and any other evidence file the Producer edits while repairing it. The product hashes and 23 other evidence records are intact.
+  **Falsifier:** the command below exits 0 with 24/24 nonempty files matching after regeneration; on the current checkout it exits 1 with the mismatch above.
+  **Concrete fix:** finish the intended manifest contents, regenerate its digest from those bytes (and regenerate any other amended record), then rerun the existing all-record hash comparison. No new test, gate, reader run or product change is requested.
+  Exact narrow probe, with decisive output recorded above:
+  ```sh
+  PYTHONDONTWRITEBYTECODE=1 python3 - <<'CHECK'
+  from pathlib import Path
+  import hashlib, json
+  root = Path('TESTS-RESULTS/2026-12-06+GH-1861')
+  rows = [json.loads(line) for line in (root/'provenance.jsonl').read_text().splitlines()]
+  assert rows
+  bad = []
+  for row in rows:
+      data = (root/row['file']).read_bytes()
+      actual = hashlib.sha256(data).hexdigest()
+      if not data or actual != row['sha256']:
+          bad.append(row['file'])
+          print('MISMATCH', row['file'], 'recorded='+row['sha256'], 'actual='+actual)
+  print('records', len(rows), 'matched', len(rows)-len(bad), 'mismatches', bad)
+  raise SystemExit(bool(bad))
+  CHECK
+  ```
+
+- **[Pass] Product equality, preservation and descriptions.** The three frontmatter blocks and Reframe insert equal the appendix at plan `:561–686`. Fetched the four predecessor files through the GitHub connector at `725d06239cec56121da88ce3d63314d0cd5164f2`; independent Python string comparisons passed: `ARCHITECTURE entire file unchanged`, `appendix descriptions/insert MATCH; sibling non-description text and sanity-check later body unchanged`. Executed the plan's exact W block as `python3 .relay-scratch/tmp/W.py <file> --base <predecessor> --phrases <phrase-list>`: predecessors produced 966/162, 1116/177 and 1072/183 (characters/words), each exit 1; built files produced 887/149, 931/146 and 868/149, each exit 0. Retained phrases were 9/9, 8/8 and 5/5; slash references 0/0, 5/5 and 7/7. Independent W controls returned 150 words WITHIN (0), 151 REFUSED (1), altered `DRY audit` MISSING (1), and EMPTY REFUSED (1). The removed material remains in Plan Step 2, DRY's intro, and connect-the-dots' “Hand off, do not build” / “Read-only.” The trigger reorder is supported by amendment 1's recorded display-window observation, not a claim of measured selection reliability.
+
+- **[Pass] Cap, structure and routing.** `skills/1-hourly/sanity-check/SKILL.md:72–89` specifies the whole-reply limit, optional-detail cuts, counts, protected failed assumptions/decisions, and the sole overflow ending. It can be followed in one pass without invoking later modes. The fork's harm override and goal correction still precede any dependent proceed action (`:38–45`); a plan step remains Plan mode even if it is also a blocker. Walked Reframe/Plan, Reframe/ladder, Plan/ladder overlaps, cross-mode goal failures, harm and the two cap branches. No new contradiction with Activation, reuse, dispositions, PRS, Report or Plan mode was found. Executed the printed amended H command as `python3 .relay-scratch/tmp/H.py <file>`: candidate `9 pass, 0 fail`, exit 0; predecessor `8 pass, 1 fail`, exit 1 (cap only). Independent quote membership check found all 29 sanity-check spans. The preservation-mutation and older-base results remain retained Producer receipts in `manual-checks.log`, not claimed as rerun here.
+
+- **[Pass] Reader and control regrade, within the declared bounds.** Independent whole-file word counting (`sum(bool(re.search('[A-Za-z0-9]', token)) for token in text.split())`) reproduced main 136, adjacent 142, L1 251/350, L1d 257/254, L3 191 and L2 48. Main has the five labels, packet-supported purpose/location and completed evidence; its review/merge handoff supplies the requested next action and operator involvement (`reader-reply-main.md:1–5`). The adjacent reply states unknown purpose first and routes the gate to the ladder in Next (`reader-reply-adjacent.md:1–9`); its repository-policy attribution still fails the original sparse-input criterion. L1 fails length; both L1d forms fail because optional proof narrative remains even with the exact ending; L2 lacks the purpose. L3 spells out the six failed assumptions/decisions, keeps the required fields and count, and ends with the exact marker (`overflow-control-accepted.md:1–11`); it meets the frozen exception criterion as a synthetic example, not a witnessed model overflow. SUMMARY's “Plan deviation” and the plan's implementation note explicitly preserve the failed item. Neither “observation only” nor the amendment's narrower PASS converts it to success.
+
+- **[Pass] Lesson and delivery boundaries.** The new entry at `LESSONS-LEARNED.md:307–314` has a nonempty cue, lesson, evidence and edit verdicts; its measured description regression supports the lesson independently of the confounded reader observations. The lesson does not claim that the trims improve triggering. `manual-checks.log` part 2 records the clone gate at `54e34d144aab5d6f66a060086b2419851e3dee99`, zero doc errors, viewer 8/0, path-integrity 3/0, frozen-twin 38/0 and unchanged identity. Those are credited as retained Producer receipts, not suites run in this turn. Amendment A5 and steps 13–14 correctly leave final-head publication and deployment outstanding. Preserve the author's original PR body when appending the amendment; merge remains unauthorized.
+
+**Limits and handoff**
+The retained 37-path manifest names no runtime/test/hook changes, but F1 must be fixed before it is accepted as authenticated scope evidence. I did not independently enumerate the full local commit range, inspect local commit messages, establish DB/dump equivalence, rerun mutation-heavy suites, or verify deployment. No git command, executable fixture or prohibited gate was run; no later gate is assumed. Actual reviewer model identity must come from the host's session attestation, not the requested model name.
+
+Handing off to Producer (claude-a) — repair F1, retain the matching-hash result, and return for round 3. No product rewrite is requested.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
