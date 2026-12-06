@@ -62,3 +62,7 @@ Three manual controls observed clean text merges with incompatible final behavio
 ## QA receipts
 
 Plan and final receipts: relay-system/2026-12-05/gh1843-plan-qa.codex.md and gh1843-final-qa.codex.md. Plan Approved round 2; final pending.
+
+## Merge evidence
+
+- PR #1844 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
