@@ -518,25 +518,26 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(self.load()["prs"]["1"]["state"], "MERGED")
 
     def test_squash_and_rebase_confirm_body_links_and_final_body_edits(self):
-        for strategy in ("squash", "rebase"):
+        for n, strategy in enumerate(("squash", "rebase"), 1):
             with self.subTest(strategy=strategy):
                 self.load()["prs"].clear()
                 self.save()
-                self.branch(f"feat/{strategy}", 1, lambda r: (r / f"{strategy}.txt").write_text("x"))
-                self.st["prs"]["1"]["body"] = "Closes #12"
+                self.branch(f"feat/{strategy}", n, lambda r: (r / f"{strategy}.txt").write_text("x"))
+                self.st["prs"][str(n)]["body"] = "Closes #12"
                 self.save()
-                options = ("--prs", "1", "--strategy", strategy)
+                self.pin()
+                options = ("--prs", str(n), "--strategy", strategy)
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(self.run_main(extra=options), 2, self.err)
                 self.assertIn("closure confirmation required", self.err)
                 # Simulate a body-only edit after the initial guard, just before publication.
                 def edit(*a):
-                    self.load()["prs"]["1"]["body"] = "Closes #12; closes #1340"
+                    self.load()["prs"][str(n)]["body"] = "Closes #12; closes #1340"
                     self.save()
                 with mock.patch.object(merge_cleanup, "_protect_stacked_dependents", side_effect=edit):
                     self.assertEqual(self.run_main(extra=options, closes="12"), 2, self.err)
                 self.assertIn("closure confirmation required", self.err)
-                self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+                self.assertEqual(self.load()["prs"][str(n)]["state"], "OPEN")
                 self.assertIn(self.run_main(extra=options, closes="12,1340"), (0, 4), self.err)
 
     def test_group_confirmation_uses_member_union_and_rechecks_body_without_head_change(self):
@@ -545,7 +546,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(rc, 0, self.err)
         self.assertIn("Landing will close: example/repo#12,example/repo#1340", out)
         st = self.load()
-        pin = st["prs"]["1"]["headRefOid"]
+        pin = merge_cleanup.refresh_pr(1, self.primary)["headRefOid"]
         _git(self.primary, "fetch", "-q", "origin", "feat/g1")
         base = self.origin_dev()
         options = ("--check-closers", f"{base}..{pin}", "--prs", f"1@{pin}")
@@ -558,7 +559,7 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertIn("closure confirmation required", self.err)
         self.assertIn("Landing will close: example/repo#12,other/repo#12", out.getvalue())
         self.assertEqual(self.run_main(execute=False, extra=options, closes="12,OTHER/REPO#12"), 0, self.err)
-        self.assertEqual(self.load()["prs"]["1"]["headRefOid"], pin)
+        self.assertEqual(merge_cleanup.refresh_pr(1, self.primary)["headRefOid"], pin)
 
     def test_unintended_commit_closer_previews_and_refuses_before_publication(self):
         head = self.branch("feat/closure", 1, lambda r: (r / "change.txt").write_text("change\n"),
