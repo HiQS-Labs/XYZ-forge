@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -196,3 +196,12 @@ Relay closed (Approved), no further turn needed.
 
 ### System · relay-drive — 2026-12-06T02:05:30Z
 terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned non-zero) — reverted
+
+### Producer recovery note
+The first plan review output was PASS but its shim exited 6 because the host created the manual
+evidence directory during the turn. The harness preserved those files and invalidated approval.
+No production edit has begun. Evidence is recovered and committed before this retry; no host writes
+will overlap. The old token is terminal (done), so this same-thread retry uses a recovery token,
+without resetting the three-review budget: invocation 1 invalid, invocation 2 now requested, at most
+one further ordinary review remains. Re-evaluate the same embedded plan and validate source seams;
+start with paraphrase-first comprehension. Set STATUS Approved only for an attested successful turn.

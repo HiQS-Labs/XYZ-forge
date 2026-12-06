@@ -1,0 +1,1 @@
+{"time": "2026-12-06T02:05:13.971912+00:00", "commit": "6fb8edff162024a62e469cb37c865c3a4cfaa868", "command": "git show BASE:skills/{2-daily/advance,1-hourly/handsfree}/SKILL.md; inspect new-contract omissions", "result": "expected red controls: four new contracts absent", "artifact": "base-controls.json"}
