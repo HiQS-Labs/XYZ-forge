@@ -160,3 +160,13 @@ gate run: no — harness gate
 **Verdict:** Approved
 
 relay closed, no further turn needed
+
+### Attestation · relay-drive — 2026-12-06T07:35:51Z
+task: MARATHON-GH-1623-SKILLS-ARMY-HQ-WRAPPER-TURN
+reviewer: agy
+status: Approved
+reviewed-head: 7cad7ae0fd3202aefd63ad788d7329e272086fa2
+added-range: 13409+3821
+added-sha256: d6466e898a9672699f5ac25e7ff4cc5eeca65153cf28c7c37af3a4086aa2e071
+config-sha256: f72265bb4bc8c5e8b46a865533afe172389dacff21ec1046e1ecdc3573461e5a
+gate-run: no
