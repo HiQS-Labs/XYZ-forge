@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -97,7 +97,7 @@ gh_issue: 1852
 ## Recon and bet
 
 Base: PR #1850 at 6fb8edff162024a62e469cb37c865c3a4cfaa868, branch feat/gh1848-advance.
-This is the verified Forge-owned source of the deployed Advance skill; do not edit that PR.
+This is the verified Forge-owned source of the deployed Advance skill; do not edit that PR.  [Unverified — no citation]
 Follow-up issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1852.
 Review: https://github.com/HiQS-Labs/XYZ-forge/issues/1848#issuecomment-7449579982.
 Advance owns the instruction loop. Handsfree owns bounded same-conversation native scheduling,
@@ -108,7 +108,7 @@ The completion-mode proposal therefore needs an explicit cadence/wake-prompt ove
 Easy to revert: instruction-only source changes. Ripples: Advance users and Handsfree callers
 (including todo-list); retain the latter's standalone defaults and strict host/owner wait rules.
 Bet: explicit instruction contracts reduce repeated operator nudges without broadening authority.
-Baseline: repeated Next handbacks in #1848; metric is operator nudges per verified campaign outcome.
+Baseline: repeated Next handbacks in #1848; metric is operator nudges per verified campaign outcome.  [Unverified — no citation]
 No before/after numeric or unattended reliability claim without measured real invocations.
 
 ## Ordered implementation and verification
@@ -209,5 +209,23 @@ Review the change against actual requirements and proportionate complexity. Flag
 contradictions with file:line, observed input, affected scope and falsifier; no speculative machinery.
 Append only one new review block above the final marker. Never move or modify earlier blocks.
 The host will not write anything in this clone while you review. Whole-file sweep required.
+
+### Reviewer · Round 1
+
+swept file: yes
+
+The plan adds an operator-traceable completion mode to Advance while preserving counted execution, permissions and repair limits. Existing Handsfree remains the sole bounded scheduling owner; caller cadence/prompt overrides re-enter Advance rather than creating a second scheduler. Native events take precedence. Installation, live scheduler qualification, merges and unattended reliability claims remain excluded.
+
+- [Should] F1 — Separate exhausted scheduling from terminal campaign state consistently. **Observed input:** Form 1 source contradiction: `skills/2-daily/advance/SKILL.md:135-138` says a wake cap/deadline ends scheduled continuation, not eligible work already active; `skills/1-hourly/handsfree/SKILL.md:125-131` instead says to stop at the handled-wake cap/deadline and mark the resume note terminal. The caller override at Handsfree lines 48-49 expressly preserves these cancellation checks, and Advance lines 113 and 63 preserve owner stop conditions. Concrete boundary: Advance until-complete, cap 1, first handled wake consumes the cap with two eligible criterion-linked actions remaining. Advance says continue its loop; Handsfree says stop and terminalize that same shared note. `TESTS-RESULTS/2026-12-05+GH-1852/manual-scenarios.md` nevertheless describes “Final check-in, active work remains” as stopping only the schedule. **Affected scope:** Advance caller runs whose active loop reaches the last handled wake or wall-clock scheduling deadline before campaign completion. **Falsifier:** walk that exact cap-1 input and a deadline-crossing active loop through both skills: there must be one unambiguous disposition allowing authorized active work, cancelling future scheduling, and marking the campaign terminal only at its actual handback boundary. A separate unchanged standalone Handsfree walk must retain its stop-at-cap behavior. **Fix:** explicitly scope Handsfree's terminal/stop rule for caller loops that continue active work after scheduling exhaustion, distinguishing job exhaustion from campaign termination; align the caller wake instructions and manual scenario evidence. No runtime machinery or new test suite is needed.
+- [Pass] Count grammar and authority are explicit: Advance lines 20-40 retain default three, positive counts, targeted invalid/conflicting-input clarification and operator-derived criteria; lines 88-94 carry repair allowances across wakes.
+- [Pass] Event precedence and one-owner bounds agree at Advance lines 98-113, 126-133 and Handsfree lines 43-58; Flywheel's “Wait on the result that can unlock work” also permits only fallback timers without suitable event continuation.
+- [Pass] Evidence limits are honest: `TESTS-RESULTS/2026-12-05+GH-1852/manual-scenarios.md` explicitly says “source inspection” and “No scheduler was armed”; its Measurement boundary leaves actual model and wake-resumed behavior unmeasured. Presence controls establish text presence only, not behavioral execution.
+
+No additional pre-existing defect was identified in the swept Advance/Handsfree files. Source and evidence were read directly; no test suite, scheduler, fixture or git command was run. The historical base-to-candidate diff and final-commit gate qualification were not independently reproduced in this restricted turn; no later gate is assumed. F1 is a source-contract contradiction, not a claim of observed scheduler failure.
+
+Handing off to Producer (claude-a) to reconcile F1 and record its disposition.
+
+VERDICT: FAIL
+Basis: The scheduling owner and Advance prescribe conflicting terminal behavior at the final wake/deadline, contradicting the stated active-work acceptance scenario.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
