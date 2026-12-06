@@ -12,7 +12,7 @@ gh_issue: 1848
 
 | What was just completed | What's next |
 |---|---|
-| Created skill; format validation and independent scenario review passed | Publish source and resolve explicit deployment exception |
+| Created, reviewed and locally installed advance under explicit exception | Publish checked source as PR to development |
 
 ## Scope and decision
 
@@ -40,3 +40,6 @@ Raw private transcripts and SQLite data stay outside the public repository.
 ## Verification
 
 Format validator passed. Independent Codex scenario review approved the instruction-only scope; receipt: `relay-system/2026-12-05/gh1848-advance.codex.md`. Manual evidence: `TESTS-RESULTS/2026-12-05+GH-1848/`. Skill text alone is not runtime enforcement or an unattended qualification.
+
+Local Small gate passed on `0630ef295`; clone identity remained unchanged.
+Evidence is in `TESTS-RESULTS/2026-12-05+GH-1848/small-gate.log`.

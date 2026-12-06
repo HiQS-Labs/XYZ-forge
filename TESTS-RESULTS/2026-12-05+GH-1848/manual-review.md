@@ -11,3 +11,7 @@ decision gate was added. A real /advance invocation remains unmeasured.
 
 Private source replay: seven-day aggregate report and read-only SQLite inspection,
 plus the current fork's transcript. No raw prompts were copied into this repository.
+
+Gate setup: initial validate invocation refused before suites because no attempt
+reservation was supplied. Booked the task through gate_receipt.py attempt-start
+and resumed with that returned context; no bypass or attempt reset.
