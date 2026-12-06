@@ -76,3 +76,12 @@ The extension stays one flag on the existing guard, adds no Markdown parsing, su
 Optional (not blocking): for multi-PR runs, the exact comparison should be against the union of all selected PRs, re-read at each boundary, and not a per-member subset test. Otherwise over-confirmation such as `--closes 12,99`, where nothing links #99, would pass silently. Plan line 54 ("confirmation is the union … re-read selected PR links at each boundary") already reads this way; one acceptance asserting that an extra confirmed issue refuses would pin it down.
 
 No required changes remain. Approved for production edits under Step 2.
+
+### Attestation · relay-drive — 2026-12-06T06:42:23Z
+task: RELAY-gh1858-plan-retry-r2
+reviewer: claude-reviewer
+status: Approved
+reviewed-head: 5f9bb6e37911643dc84f2cf4d7fb3084b28bd766
+added-range: 8190+3827
+added-sha256: 4d3d9bec98f68cf459c1bcd2587e587a708b161c46639ac818543079d1d06c06
+gate-run: undeclared
