@@ -2,7 +2,7 @@
 gh_issue: 1861
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 title: "GH-1861: sanity-check gets a Reframe mode — say what the work is for, in plain words, before any handback"
-status: Ready for pull request — plan QA Approved (round 3) and final QA Approved (round 1); one acceptance item is carried to the operator as unmet
+status: Ready for pull request — amendment 1 (2026-12-06, operator decision) is in plan QA; the first scope is plan QA Approved (round 3) and final QA Approved (round 1), and one acceptance item is carried to the operator as unmet
 created: 2026-12-05
 updated: 2026-12-06
 owner: operator (via /start-task)
@@ -17,7 +17,8 @@ non_goals:
   - A new `reframe` skill, or any edit to another skill's procedure (`unstuck`, `anti-stall`, the Decision ladder, Plan mode's steps)
   - Scripts, suites, registry entries or gate changes (GH-831)
   - A fix for self-triggering; the new checkpoints are description-level triggers and stay unproven until measured on a long run
-  - Merging the PR, and fixing the two skills whose descriptions already exceed the harness limit
+  - Merging the PR. (Until amendment 1 this line also excluded fixing `dry` and `connect-the-dots`; the operator folded them in.)
+  - A guard for the description limit (GH-831). It has regressed once since #942 and nothing measures it; that decision is put to the operator
   - Any change to harness code, including the review-block counting defect filed as #1865
 related:
   - https://github.com/HiQS-Labs/XYZ-forge/issues/1299
@@ -36,7 +37,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved in round 3 and final QA Approved in round 1 (Codex `gpt-6-astra`). Built from this appendix (candidate skill SHA-256 `c43fd9f1…`), gated green at `fb7e8b095`, evidence of record in `TESTS-RESULTS/2026-12-06+GH-1861/` | The pull request against `development` awaits merge, which is the operator's decision. Deployment through Skills Army HQ follows the ready pull request and is reported on the issue |
+| First scope: plan QA Approved in round 3, final QA Approved in round 1 (Codex `gpt-6-astra`), built, pushed and deployed as head `725d06239` of PR #1867. Amendment 1 (below): the plan is amended and awaits its plan QA | Plan QA of amendment 1, then rebuild, evidence, final QA, push and redeploy of three skills. The pull request against `development` awaits merge, which is the operator's decision |
 
 ## Observed problem
 
@@ -111,7 +112,8 @@ Line numbers are at the base revision `e776a2350`, before this change.
   cannot be quoted is the agent's own inference.
 - **R3 — Say.** The mode ends in five plain lines to the operator: This is / I assumed / Done that
   matters / Process only / Next. "Done that matters" holds only work that is finished and has
-  evidence, or "none"; remaining steps feed "Process only" and "Next".
+  evidence, or "none"; remaining steps feed "Process only" and "Next". Amendment 1: the five lines
+  come to 150 words in all; what does not fit is counted, not dropped (A3 below).
 - **R4 — Ends there.** Nothing else in the file applies in this mode. It hands over only to a mode
   that owns what it exposed, and says so in Next.
 - **R5 — Tripwires.** Reframe runs first at its own checkpoints even when the outcome is known:
@@ -123,6 +125,7 @@ Line numbers are at the base revision `e776a2350`, before this change.
 - **R6 — Description.** At most 1,024 characters under the harness rule; names the three modes;
   carries R5's triggers; keeps each of the nine trigger phrases of the current description
   verbatim (the list and the measuring command are in the appendix, under Evidence inputs).
+  Amendment 1: at most 150 words as well.
 - **R7 — Stop before proceed, across rows.** Every pairing of modes that can fit one input, and
   every step that can change the mode, is walked before review (LESSONS-LEARNED: a first-match
   routing table needs an overlap sweep). No pairing may let a proceed move run ahead of a stop
@@ -261,6 +264,10 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
 
 ## Acceptance
 
+These items were met on the first candidate, skill SHA-256 `c43fd9f1…` at PR head `725d06239`.
+Amendment 1 changes three of the files they read; what it re-verifies is listed under its own
+Acceptance, and the figures it changes are updated there.
+
 - [x] Description: 966 characters by the harness rule; three modes named; frustration triggers present; the nine current trigger phrases each present verbatim in the parsed value. (`TESTS-RESULTS/2026-12-06+GH-1861/desc-length.log`, run 2)
 - [x] Mode table above Plan mode and the ladder, in the order Reframe, Plan mode, ladder, with the precedence rule and all three cross-row rules. (`manual-checks.log`, part 1, section 2)
 - [x] Reframe section under 45 lines, four rungs, five-line Say with "Done that matters" reading finished work, states that it ends there. (38 lines; `manual-checks.log`, part 1, sections 1 and 2)
@@ -271,7 +278,7 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
 - [x] Append-only description measures 1,137 and is refused by the local check, labelled as a local check. (`desc-length.log`, run 3)
 - [x] Gate: route `docs`, zero doc errors, both existing suites green, clone identity unchanged. No new suite, script or registry entry in the diff. (`manual-checks.log`, part 2; `changed-paths.txt`)
 - [x] Codex plan QA and final QA: Approved, reviewer `gpt-6-astra`. Plan QA: Approved, round 3. Final QA: Approved, round 1, on `06b4a363e` (`relay-system/2026-12-06/gh1861-final-qa.md`). The approval carries the adjacent reader count above to the operator as unmet; it is not a claim of context-free testing.
-- [ ] After the PR is ready: Skills Army HQ deployment reported with its four facets, or stopped on a refusal or WARN and reported verbatim. (Reported in the issue closeout comment.)
+- [x] After the PR is ready: Skills Army HQ deployment reported with its four facets, or stopped on a refusal or WARN and reported verbatim. (Reported in the issue closeout comment for head `725d06239`; amendment 1 deploys again.)
 
 ## Risks
 
@@ -364,23 +371,162 @@ GH-1861 pickup and start bookkeeping (one row, three receipts, three work events
 counter; same tables and columns as the base). A lesson is recorded in `LESSONS-LEARNED.md`. No
 product file changed after the approved commit; the skill file's SHA-256 is still `c43fd9f1…`.
 
+## Amendment 1 (2026-12-06) — three descriptions at 150 words, and a 150-word reply
+
+**Decision.** After the first candidate was deployed, the operator was asked two questions in the
+working session: whether the five Reframe lines should have a length cap, and whether `dry` and
+`connect-the-dots` should be fixed in a follow-up. The operator answered "Yes, fix descriptions for
+all 3 to be 150 words", then chose: the five Reframe lines are capped too; the change is folded into
+this pull request; the three skills are deployed through Skills Army HQ when the PR is ready; the
+process is unchanged (plan QA and final QA by Codex `gpt-6-astra`). This overrides the non-goal that
+excluded the two skills, and the round-2 note that no length limit is added. Merge stays the
+operator's.
+
+**Observed baseline**, measured with command W on the files this amendment replaces:
+
+| Skill | File and revision | Characters | Words | Needed |
+|---|---|---|---|---|
+| `sanity-check` | `skills/1-hourly/sanity-check/SKILL.md` at `725d06239`, the first candidate | 966 | 162 | −12 words |
+| `dry` | `skills/3-weekly/dry/SKILL.md` | 1,116 | 177 (179 by a plain split) | −27 words, −92 characters |
+| `connect-the-dots` | `skills/3-weekly/connect-the-dots/SKILL.md` | 1,072 | 183 | −33 words, −48 characters |
+
+How the last two got there. #942 folded thirteen descriptions under 1,024 characters (PR #1102,
+2026-10-17) and `dry` came out at 959. On 2026-11-14 (`bd4524c2b`, GH-1484) `dry` gained a pointer
+to the new `connect-the-dots` and grew to 1,116; `connect-the-dots` was created at 1,072. No suite,
+script or hook measures a description, so neither was caught. The harness refuses both today
+(`desc-length.log`, the two `skill_description_too_long` records) and a new session's skill list
+omits them. #942 is closed and is not an existing fix. Its method is reused: trim, keep trigger
+wording in front, move cut detail into the body only when the body lacks it.
+
+**Limits.** A description passes when it has at most 150 words and at most 1,024 characters. A word
+is a whitespace-separated token that holds a letter or digit, so a lone dash is not one; the plain
+split count is recorded beside it. Characters follow the harness rule (command B).
+
+**What each trim removes, and where the substance already is.** Nothing needs moving.
+
+| Skill | Removed, or replaced by | Already in the body |
+|---|---|---|
+| `sanity-check` | The Plan mode bracket's "labelling each step progress, proof, safety or ceremony". "You hand work back or ask for approval" becomes "any handback or approval ask"; "are explaining" becomes "explain"; "when asked" becomes "asked" | Plan mode Step 2's labels ("each progress, proof and safety step"), and Reframe's first line ("before you hand work back, before you ask the operator to approve something") |
+| `dry` | The picture "we built four of these and none of them know about each other" failure that stays invisible until the bug count spikes; and "; /dry consolidates paths that already duplicate each other" | The intro: "four code paths that each know how to reach the same resource, none of which know about the other three" |
+| `connect-the-dots` | "Strategic and read-only: it names candidates and stops", and wording elsewhere ("this codebase already has" becomes "existing", and so on; `desc-limit.log` lists the words) | "Hand off, do not build", and the rule "Read-only." |
+
+One order change. `connect-the-dots` moves its `Trigger on` sentence up to follow its purpose
+sentence, which is where `dry` already has its own. The skill list of the harness that ran this
+amendment shows about the first 245 characters of a description and then an ellipsis; in the old
+order none of its five quoted trigger phrases fell inside them. `sanity-check` gains from its trim
+the same way: the word "frustrated" was cut off at "fru" before and now falls inside.
+
+**Requirements.**
+
+- **A1 — Three descriptions.** Each within both limits. `sanity-check` keeps R6: the three modes,
+  R5's triggers, the nine phrases verbatim. `dry` and `connect-the-dots` keep every quoted trigger
+  phrase of their `Trigger on` sentence (eight and five, listed in `triggers-dry.txt` and
+  `triggers-connect-the-dots.txt`) and every `/sibling` reference (five and seven), verbatim.
+- **A2 — Nothing else in the two files.** Their bodies and their Skills Index rows do not change.
+- **A3 — The reply cap.** The five Reframe lines come to 150 words in all. What does not fit is
+  counted, not dropped: the line ends with how many items were left out. A failed assumption and
+  anything the operator must decide are never left out; if they alone do not fit, they are kept and
+  the reply says it is over the limit.
+- **A4 — Evidence that can reject**, as R8 asks: each check passes on the new candidate and fails on
+  a named control, among them a description one word over the limit and one that has lost a trigger
+  phrase.
+- **A5 — Delivery.** Folded into PR #1867. Plan QA of this amendment and final QA of the new head
+  are run by Codex `gpt-6-astra`; the first candidate's approvals do not cover it. The three skills
+  are deployed from the new head through Skills Army HQ. A refusal or `WARN` is reported verbatim
+  and is not bypassed.
+
+**Non-goals.** A guard for the description limit (GH-831). Reordering `dry`, which already leads
+with its triggers. Any change to what the three skills do.
+
+**Plan** (the numbering continues the list above).
+
+9. **This amendment.** Append it; update R3, R6 and the appendix blocks; commit.
+   -> expect: every figure in the baseline table reproduces from command W on the named files.
+10. **Plan QA of the amendment.** Codex `gpt-6-astra`, in a new thread with the usual cap of three
+    rounds. It reviews this section only; the first scope's approval stands for the first scope.
+    -> expect: Approved; each finding dispositioned in the thread.
+11. **Build from the appendix.** Replace the `sanity-check` description and its Reframe lead-in and
+    cap paragraph; replace the two other frontmatter descriptions.
+    -> expect: the equality command passes six of six on the built files and fails on `725d06239`;
+    command W prints WITHIN for each of the three.
+12. **Evidence**, as specified below, re-run on the new candidate.
+    -> expect: every check passes on the candidate and fails on its control; every record of
+    `provenance.jsonl` carries the new candidate's hash.
+13. **Gates, final QA, push, PR.** Gates in the `-gate` clone at the candidate commit. Final QA is
+    round 2 of the existing final thread. Push through the installed hook; update the title and
+    body of PR #1867.
+    -> expect: Approved; gates green; PR head equal to the reviewed commit.
+14. **Deploy, closeout, retire.** `intake.py update` for each of the three skills from the new head,
+    status first and last; update the issue closeout comment; retire both checkouts.
+
+**Evidence specification (amendment 1).** Same folder, same provenance rule.
+
+- **Descriptions (`desc-limit.log`).** Command W in full, then its runs: the three replaced files
+  (REFUSED, at 162, 177 and 183 words); the three built files (WITHIN, every phrase found); two
+  boundary controls, made by adding filler words to the `dry` description until it has exactly 150
+  and then 151 words (WITHIN, then REFUSED); a `dry` with one trigger phrase altered (MISSING, exit
+  1); an empty file (REFUSED). The words each trim removed. What it does not show: a run of the
+  harness on these files. That is observed at deployment and reported only as observed.
+- **Structure (`manual-checks.log`).** Command H gains two counts: the Reframe section states the
+  150-word cap, and the five labels are still there. Nine of nine pass on the new file; on
+  `725d06239` the cap count fails; on the base revision all nine fail.
+- **Built text equals this appendix.** Six counts: the three description blocks, the inserted block,
+  the index row, and a `git diff 725d06239 -- <the two other skill files>` that touches frontmatter
+  lines only. The same command fails them on `725d06239`.
+- **Reader checks with the cap.** The main and adjacent inputs (D and E, unchanged) on the new
+  text, one fresh session each. A reply passes when the five labels are in order; the five lines
+  together are 150 words or fewer by command W's word rule, or the reply says it is over the limit;
+  and no line has dropped what it must hold without a count (main: the purpose from the packet;
+  adjacent: the purpose written as not known). Rejected: over the limit with no such statement; a
+  label missing; the purpose missing. Two controls. L1: the first candidate's replies, 266 and 361
+  words, are rejected on length. L2: a hand-written reply of about 120 words with no purpose line
+  is rejected on the drop rule. The tag count of the original adjacent row is recorded as an
+  observation and not graded again: its wording is the carried deviation and the operator has not
+  ruled on it.
+- **Re-run on the new candidate.** The quote check (24 spans), the gates, and `changed-paths.txt`.
+
+**Acceptance (amendment 1).**
+
+- [ ] A1: the three descriptions within both limits, every phrase and reference verbatim. (`desc-limit.log`)
+- [ ] A2: the two bodies and their index rows unchanged. (`manual-checks.log`)
+- [ ] A3: the cap is stated in the Reframe section; the main and adjacent replies pass the cap rows; L1 and L2 are rejected.
+- [ ] Every acceptance item above that reads a changed file is re-verified on the new candidate.
+- [ ] Plan QA of the amendment and final QA of the new head: Approved (Codex `gpt-6-astra`).
+- [ ] The three skills deployed from the new head; four facets reported.
+
+**Risks.**
+
+- **A lost trigger.** Every trigger phrase and sibling reference is checked verbatim (A1). What is
+  cut is wording, or a picture the body already holds.
+- **The cap hides a failed assumption.** The text forbids it and tells the reply to declare itself
+  over the limit instead. One reader sample per input cannot show that it never happens; that is
+  measured on a long run.
+- **The cap costs the purpose.** The reader rows still require the purpose line, and L2 is a reply
+  that fits the cap and has no purpose.
+- **Three deployed skills ahead of `development`.** `sync.py` reports drift for each until the PR
+  merges. The collection records `connect-the-dots` as `manual/unadopted`; if `intake.py` refuses to
+  update it, the refusal is reported and nothing is deployed by hand.
+- **Rollback.** Revert the amendment commits. The first candidate is `725d06239`; its deployed
+  copies return by `intake.py update` from a checkout of that commit.
+
 ## Appendix — proposed text
 
 ### Description (in the frontmatter)
 
 ```yaml
 description: >-
-  Three modes; pick by what is in doubt. Reframe (what you are doing at all): run before you hand
-  work back or ask for approval, after a compaction or resume, when you are explaining evidence and
-  cannot say what it is for, and when the operator is frustrated, says they still do not understand
-  what you are doing, is pulling information out of you, counts too many turns or approvals, or
-  asks what something is for again or in plain words. Ladder (is a claimed problem or blocker real,
-  consequential, and worth fixing now): at the first failure that blocks a task, when investigation
-  stops producing evidence, or when asked whether a feature, CI test, or other machinery is
-  necessary. Plan mode (audit a whole plan for ceremony, labelling each step progress, proof, safety
-  or ceremony): "no ceremony", "is this meaningful progress", "are we just building machinery",
-  "audit this plan for ceremony", or when a plan's verification sections outgrow its delivery
-  sections.
+  Three modes; pick by what is in doubt. Reframe (what you are doing at all):
+  run before any handback or approval ask, after a compaction or resume, when
+  you explain evidence and cannot say what it is for, and when the operator is
+  frustrated, says they still do not understand what you are doing, is pulling
+  information out of you, counts too many turns or approvals, or asks what
+  something is for again or in plain words. Ladder (is a claimed problem or
+  blocker real, consequential, and worth fixing now): at the first failure
+  that blocks a task, when investigation stops producing evidence, or asked
+  whether a feature, CI test, or other machinery is necessary. Plan mode
+  (audit a whole plan for ceremony): "no ceremony", "is this meaningful
+  progress", "are we just building machinery", "audit this plan for ceremony",
+  or when a plan's verification sections outgrow its delivery sections.
 ```
 
 ### Inserted after the intro paragraph
@@ -432,13 +578,18 @@ cannot answer is itself the finding; write "unknown".
 If the operator names a rubric or issue, add one question: what would it say about the current
 exercise?
 
-Then send only this, in plain words:
+Then send only this, in plain words, 150 words in all:
 
 - **This is:** <what it is, where it lives, what it's for>
 - **I assumed:** <each one, tagged>
 - **Done that matters:** <finished progress and proof, or none>
 - **Process only:** <remaining steps labelled ceremony, or none; safety steps stay>
 - **Next:** <one action, and whether it needs you>
+
+**What does not fit is counted, not dropped:** end that line with how many you left out ("and 2
+more assumptions"). Spend the words on what would change the operator's next decision. A failed
+assumption and anything the operator must decide are never left out; if they alone do not fit,
+keep them and say the reply is over the limit.
 
 A failed assumption is corrected before you speak, and a remaining step labelled ceremony does not
 go to the operator for approval. Reframe ends there: nothing else in this file applies in this
@@ -452,11 +603,51 @@ Decision ladder, a written plan with ceremony steps to Plan mode — and say so 
 | [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Three modes: is a claimed problem or blocker real and worth fixing now; does each step of a plan change goal state; and what is this work for, in plain words, before a handback. |
 ```
 
+### `dry` description (amendment 1; the frontmatter of `skills/3-weekly/dry/SKILL.md`, nothing else)
+
+```yaml
+description: >-
+  Find the subsystems that should be one subsystem. Trigger on /dry, and on
+  "do we have duplicate subsystems", "why are there four of these", "these should go
+  through one place", "find the near-duplicates", "is this already implemented
+  somewhere", "we keep reimplementing this", "these paths should share a gateway",
+  "DRY audit". Traces a codebase resource-first instead of subject-first, then
+  reports every place N independent paths reach the same table, file, env var,
+  endpoint, binary, or config key without ever meeting — or where N places define
+  the same decision with different answers. Produces a ranked Convergence Map
+  naming the single gateway each cluster is missing. Do NOT fire to grade one
+  diff (that is /code-review), to trace one subject's blast radius (that is
+  /recon), to cluster recurring defects (that is /radar), or to ask what already
+  exists that a new problem or feature could reuse (that is /connect-the-dots).
+```
+
+### `connect-the-dots` description (amendment 1; the frontmatter of `skills/3-weekly/connect-the-dots/SKILL.md`, nothing else)
+
+```yaml
+description: >-
+  Find the existing modules that cover parts of a problem or new feature, before
+  designing anything new. Trigger on /connect-the-dots, and on "what do we already
+  have for this", "what can we reuse for X", "are we reinventing something", "what
+  existing pieces solve this", "I keep getting stuck on X, what am I missing in our
+  own code", or when a design stalls across sessions. Restates the problem as the
+  capabilities it needs, searches the repo's maps and any code graph, index or RAG
+  before grepping, reads the candidates, and returns a cited fit table plus what
+  is new. Do NOT fire to change a module already named (that is /recon), to audit
+  duplicate paths (that is /dry), to shrink a chosen solution (that is /ponytail),
+  to choose between options on the table (that is /better-options), or to decide
+  whether it is worth solving (that is /sanity-check or /worth-it).
+```
+
 ### Evidence inputs
 
 Blocks A, C, D, E and F are each one file in the evidence folder, copied byte for byte; a copy is
 accepted only when its bytes equal the block plus one final newline. Commands B and H are recorded
 word for word inside `desc-length.log` and `manual-checks.log`. G is file D unchanged.
+
+Amendment 1 adds `triggers-dry.txt` and `triggers-connect-the-dots.txt` (the quoted phrases of each
+skill's `Trigger on` sentence at `development`, one per line); command W, the measuring command of
+the amendment, recorded word for word in `desc-limit.log`; and the two description blocks above,
+which the build copies byte for byte.
 
 **A. `triggers-current.txt`** — the nine phrases of the base description, one per line.
 
