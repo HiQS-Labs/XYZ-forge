@@ -1,0 +1,369 @@
+# Review request: /review-pr-xyz on PR #1829 (report only, no tools)
+
+You are the independent reviewer of **PR #1829** in HiQS-Labs/XYZ-forge: head `6ca92a0cc30195a99a255be50435939b8939b7d2`, base `development` at `925cfb2d1`. It is a docs-only change (+19/-9 in three files) plus five small receipt files.
+
+**You have no file tools and no shell in this session. Every piece of evidence you need is quoted below with line numbers. Do not try to read files, list directories or run commands, and do not output tool calls or search/replace blocks. Your only output is the final report, written now from the evidence below.**
+
+Follow the `/review-pr-xyz` protocol: validate the claims first, then review the change against what is actually true. The repo forbids new tests (GH-831). This is a docs-only PR, so ground truth means: does each quoted line exist and say what the PR says.
+
+## A. The change, as before/after lines
+
+```text
+--- AGENTS.md (base 925cfb2d1, lines 66-69 and 76-77) ---
+66: - Repair routine reversible defects within scope without re-asking. Keep at most three
+67:   diagnosis/repair/verification rounds per unresolved blocker across heads, wakes and resumes;
+68:   tool caps remain separate, and either exhausted limit stops the next attempt. Use the owner's
+69:   reservation and record; a new session/ID grants no new budget. R8 owns the workhorse/consult ladder.
+76: - Agent repairs mean agent-assisted, never unattended qualification. Preserve failed attempts
+77:   and candidate/window resets; routine repair cannot redefine acceptance.
+--- AGENTS.md (PR head, lines 64-81) ---
+64: - Name the objective, mode, observed baseline, capability/evidence and budgets. Reuse standing
+65:   authority; bundle foreseeable missing grants/decisions into one live-checked launch ask.
+66: - Repair routine reversible defects within scope without re-asking. Keep at most three
+67:   diagnosis/repair/verification rounds per unresolved blocker across heads, wakes and resumes;
+68:   tool caps remain separate, and either exhausted limit stops the next attempt unless the launch
+69:   ask's Authority block records a higher ceiling for it. Use the owner's reservation and record; a new
+70:   session/ID grants no new budget. R8 owns the workhorse/consult ladder.
+71: - Check data-loss/corruption and uncertain target/ownership first: stop affected writes/retries,
+72:   capture evidence read-only and escalate before the ladder. Screen other R3 authority/safety/
+73:   acceptance-contract boundaries before repair; escalate before crossing them.
+74: - On exhaustion, file/update the blocker and keep it visible. Continue only authorized independent
+75:   queue work permitted by dependencies and locks; otherwise remain blocked. Preserve objective,
+76:   mode, exact revisions, evidence, repair history, remaining budgets and next owner on handoff.
+77: - Routine supervisor recovery inside the tested contract is unattended, reported as
+78:   supervisor-repaired. A harness change mid-run or human help is agent-assisted or human-assisted,
+79:   never unattended, and re-qualifies the affected claims. Preserve failed attempts and
+80:   candidate/window resets; routine repair cannot redefine acceptance.
+81: - Live-repo Flywheel runs under #1328 R9/#1768 stop at viable PRs and terminal handoff, without
+--- GUIDING-PRINCIPLES.md (base, lines 32-34, 52, 74) ---
+32: and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
+33: or remove a rule when its burden outweighs its benefit. Explain the tradeoff so the operator can
+34: choose; honor an explicit choice without quietly recreating the rejected restriction elsewhere.
+52: coordination, recoverability and verifiable outcomes. The operator remains the decision authority.
+74: Bounded autonomous repair is normal operation. Recover through an existing supported path, make the smallest authorized repair and verify it, keep independent eligible work moving, and escalate only genuine authority, safety, spending, access, destructive-action or control-bypass boundaries. Record repairs, changed running versions and human assistance without reopening routine authorization in each session.
+--- GUIDING-PRINCIPLES.md (PR head: North Star 29-39, Purpose 47-58, Adaptive work 72-76) ---
+29: **Rigor must earn its cost.** Strong technical rigor supports useful, reliable work; it is not
+30: an end in itself. Choose controls proportionate to the demonstrated risk, the task's scope and
+31: the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
+32: and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
+33: or remove a rule when its burden outweighs its benefit. A control that looks like ceremony gets a
+34: consult verdict before it is simplified; the orchestrating agent breaks ties. Explain the tradeoff so
+35: the operator can choose; honor an explicit choice without quietly recreating the rejected restriction
+36: elsewhere.
+37: Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
+38: bookkeeping milestone need not repeat every quality gate: distinguish recording an outcome from
+39: certifying its quality. This principle calls for deliberate changes to specific controls, not a
+...
+47: ## Purpose
+48: 
+49: XYZ Forge is a local-first operations system for humans directing agents across their repositories:
+50: capture → rate → plan → preflight → execute → gate → land → record. Its `tick` kernel coordinates
+51: local claims through an event log and exclusive locks; its relay and Marathon tooling drive bounded
+52: build and review work. Containment controls reduce accidental writes but do not guarantee safety
+53: outside their enforced boundaries; linked worktrees share Git state. The product prioritizes
+54: coordination, recoverability and verifiable outcomes. The operator remains the decision authority
+55: for data integrity and system reliability, and for the other boundaries R3 lists in
+56: [#1328](https://github.com/HiQS-Labs/XYZ-forge/issues/1328). Agents are empowered to make all other
+57: decisions that align with these principles, the SOP, other operating policies (`AGENTS.md`) and
+58: operator-issued project or task overrides, and record each one as their own in the run record.
+...
+72: - **Structured** — one shape, clean for the operator to read and for downstream agents to feed on.
+73: 
+74: Fail a pillar, and the turn, feature, or relay review isn't done.
+75: 
+76: ## Adaptive work and continuous handoff
+--- README.md (base, lines 195-197) ---
+195: **It is:** a local-first operations system for a small number of humans directing a larger number of
+196: agents across their own repositories. The operator is the sole decision authority; every write path
+197: of consequence previews first or requires an explicit gate.
+--- README.md (PR head, lines 195-198) ---
+195: **It is:** a local-first operations system for a small number of humans directing a larger number of
+196: agents across their own repositories. Agents decide within policy; the operator holds decision
+197: authority for data integrity and system reliability (`GUIDING-PRINCIPLES.md`). Every write path
+198: of consequence previews first or requires an explicit gate.
+```
+
+## B. Linked issue #1828 (substance)
+
+The operator stated five standing principles:
+0. The factory is built around a supervisor outer loop that is empowered to make decisions that do not cause data corruption or system-integrity issues.
+1. Cut unnecessary ceremony. A ceremony suspect gets a consult verdict, and the orchestrating agent breaks ties.
+2. Balance speed, durability and safety, leaning to reliability and repeatability when it matters.
+3. A task that needs more approval rounds but has no real damage blast radius gets an automatic grant or a supervisor decision.
+4. PR merges and the full CI suite run locally, then push.
+
+Operator rewrite of the authority sentence: "The operator remains the primary decision authority for critical data integrity and system reliability issues. Agents are empowered to make decisions that align with the guiding principles, SOP, other operation policies (AGENTS.md), and per project/task override decisions."
+
+PR claims: no change to containment, the R3 boundary list, W1, R8, R9 or any gate, cap or check. The R4 amendment itself will be the operator's comment on #1328. The handback disclosure line at `skills/1-hourly/kickstart/SKILL.md:742` (still "agent-assisted repairs (R4)") is deliberately deferred to a later Kickstart PR.
+
+## C. Rules from #1328 that the change must stay consistent with (not in the tree)
+
+- R1: "During a run, repair routine, reversible implementation defects without asking when the repair restores already-agreed behaviour within the authorized scope. R2/W1 bound the attempts; R3/W2 exclude boundary changes."
+- R2: "At most three diagnosis / targeted-repair / verification rounds per unresolved blocker, counted across sessions and wakes in existing run records. At exhaustion, file or update the issue, keep the milestone visibly blocked, and continue only independent eligible work."
+- R3: "Ask the operator before: force push; deleting unlanded work; history rewrite; changing or bypassing what a check accepts; changing containment, sandbox, authentication or credential boundaries; ledger schema; merge policy; design or architecture; spending or access beyond existing authorization. Routine use of an already-authorized tool or account is not a boundary change."
+- R4 (current): "A run with agent repairs is reported as agent-assisted, never as unattended qualification."
+- W1: "R2's blocker rounds and each tool's own launch/round caps are separate budgets; stop when the next action would exceed either ... Never bypass exhaustion with `--force`, raised caps, erased counters or new identities without operator approval, and never reset an R2 count because a tool reset its own."
+- R8 (excerpt): "Every run, pre-flight and actual, starts with ONE operator ask that lists every decision and grant the run will need: the plan's open decisions and controls, each applicable class of remote write, the window and the budgets. The answer is recorded in the run record's Authority block."
+- R9 (excerpt): "Landing mechanics are proven separately on a controlled target (a disposable repository where nobody else merges); landing live repositories belongs to the merge-sequence system and the operator's exact-head approval."
+- Unattended operation: "the deployed service must operate without human intervention or ad hoc implementation repairs by a coding agent. Recovery through already-deployed mechanisms may count if its behavior and limits were included in the acceptance criteria beforehand. Agent-assisted repair demonstrates a different capability and must be reported separately."
+
+## D. Evidence from the PR head tree (quoted with line numbers)
+
+### D1. Handback disclosures: `skills/1-hourly/kickstart/SKILL.md` line 742
+```text
+742: Disclosures: post-review changes (merge-only delta or repair commits and their review), agent-assisted repairs (R4), scope wider than prefill, Jog attempt caps reached.
+```
+
+### D2. The stall router: `skills/1-hourly/anti-stall/SKILL.md` (table rows 36-44; moves 77, 79-80; row d detail 96-104)
+```text
+36: | # | Class | It fits when |
+37: |---|---|---|
+38: | a | Time limit already passed | The system clock, read now, is past a wall-clock cutoff or supervision deadline the run set. |
+39: | b | Long job tied to the session | A job that will outlive this turn (a full gate, a gated push, a long build) is running as a child of the session, was already killed with it, or is about to start as one with nothing in row c or row d holding it back. |
+40: | c | Red result, undiagnosed or repeated | A gate, test or publish attempt failed and its cause has not been read from the logs, or the last two reds in a row failed the same suites. A single red whose cause is already known is not this row. Its queued retry is, while attempts remain and nothing has changed since that red. |
+41: | d | Waiting on the operator for each retry | An attempt cap is reached, the cause is already diagnosed, and every further attempt waits for a fresh approval. |
+42: | e | Child session waiting with no wake source | A delegated session ended its turn "waiting" and nothing verified will wake it. |
+43: | f | Scope creep | The work has grown past the request or the confirmed release target. |
+44: | g | Plain no-progress loop | Turns pass with activity and no milestone change, and none of a-f fits. |
+...
+77: | a | Re-read the system clock, hold, and ask the operator for an explicit extension, naming the limit and how far past it the run is. On resume keep the original absolute deadline; never reset or extend it yourself. An attempt budget replaces a wall-clock cutoff only when the operator says so. | [kickstart](../kickstart/SKILL.md) section 6, "Step 8. Resume under the original deadline" |
+78: | b | Still live or not yet started: put the job on the owning workflow's supported background path and keep its logs while it runs. The owner's continuation rules decide the wait (see below). Already killed: owner recovery first, and no fresh launch on its still-active reservation until that is done. | [kickstart](../kickstart/SKILL.md) "Long Operations (Background-Only Execution, KS-07)" and section 6 Step 7; Flywheel "Wait on the result that can unlock work"; for the killed job, Kickstart "Transition 4: Interruption & Session Recovery" |
+79: | c | Two identical reds in a row (the same suites failing): stop and report before any retry or budget decision, even when the cause is known, a fix was tried between them, another is proposed, or attempts remain approved. Otherwise diagnose before retry: capture the failing logs (per-suite gate logs are removed when the gate exits) and run the step 2 examination on them, then spend another attempt only if something changed since the last red. A cause that is large or unclear goes to workhorse, with those logs. | [workhorse](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/workhorse/SKILL.md) |
+80: | d | Ask the operator **once** for a bounded retry budget, in one sentence: "up to N attempts; stop after 2 consecutive reds failing the same suites". If it is granted, the override is the operator's, the workflow owner applies it only through its reservation path (see below), and the receipt repeats the bound. If it is not granted, park the blocked item with todo-list and continue the rest. | [flywheel](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md) "Accounting belongs to the operation's owner"; [todo-list](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md) |
+...
+96: **Row d, where a retry budget is applied.** An approved budget changes what the reservation admits
+97: only at the owner's booking step. For the publish cap that is the `attempt-start` booking command in
+98: [`utils/py/gate_receipt.py`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/utils/py/gate_receipt.py),
+99: which reads `LANE_MAX_ATTEMPTS` when it books. The workflow owner sets the approved value on that
+100: command alone, never in the environment of the gate, test or push commands: a cap that leaks into
+101: the gate breaks the gate (#1734). The operator or the owning orchestrator records the approval and
+102: its bound in the run record or the issue; this router books nothing. Re-firing a parked lane is an
+103: explicit operator override under the "Commit to the QUEUE" rail in
+104: [AGENTS.md](https://github.com/HiQS-Labs/XYZ-forge/blob/development/AGENTS.md).
+```
+
+### D3. The cap check: `utils/py/gate_receipt.py` lines 190-206
+```text
+190: def manual_attempt_start(repo_root, task, accounting_root=None):
+191:     """Book a manual reservation through the canonical lane writer -> (count, context or None)."""
+192:     return lane_attempt_reserve(accounting_root or repo_root, task, repo_root,
+193:                                 cap=int(os.environ.get("LANE_MAX_ATTEMPTS", "2")), kind="manual")
+194: 
+195: 
+196: def manual_attempt_finish(repo_root, context, outcome):
+197:     """Finish a manual reservation (archive on completed) -> {"id", "state", "context"}."""
+198:     if context.get("kind") != "manual":
+199:         raise ValueError("attempt-finish requires the manual reservation context")
+200:     admitted = attempt_admission(repo_root, context_override=context)
+201:     context, current = _resolve_lane_context(context)
+202:     if current.get("state") == "completed" and outcome == "completed" and context.get("archived"):
+203:         return {"id": current["id"], "state": "completed", "context": context}
+204:     os.environ[ATTEMPT_CONTEXT_ENV] = json.dumps(context)
+205:     row = lane_attempt_finish(context, outcome, admitted["sha"], archive=outcome == "completed")
+206:     return {"id": row["id"], "state": row["state"], "context": json.loads(os.environ[ATTEMPT_CONTEXT_ENV])}
+```
+
+### D4. `skills/2-daily/flywheel/SKILL.md`: every line on caps, attempts, budgets, escalation or the operator
+```text
+#### pattern `cap|attempt|budget|escalat|operator`: 43 hits
+skills/2-daily/flywheel/SKILL.md:14:Use flywheel when the operator wants real repository work to advance through intake,
+skills/2-daily/flywheel/SKILL.md:19:The current text of each linked skill owns its workflow. An explicit operator
+skills/2-daily/flywheel/SKILL.md:31:skill's review limits. Operator decision, 2026-11-25
+skills/2-daily/flywheel/SKILL.md:41:   loops are each capped at four rounds in total. Inside that budget, repair narrow
+skills/2-daily/flywheel/SKILL.md:43:3. **Override at the cap.** At four rounds the orchestrating agent or the operator can and
+skills/2-daily/flywheel/SKILL.md:46:   the decision and its reason on the issue as an override. For a final review at the cap,
+skills/2-daily/flywheel/SKILL.md:50:   gate, safety, containment and attempt limits, and the operator's merge decision.
+skills/2-daily/flywheel/SKILL.md:52:This is the operator's standing decision for this project, so applying it is not a silent
+skills/2-daily/flywheel/SKILL.md:53:cap change under Rubric 1A and not a cap increase under step 4 of the ladder below.
+skills/2-daily/flywheel/SKILL.md:55:Name the current objective, observed baseline, intended capability and critical-path
+skills/2-daily/flywheel/SKILL.md:56:blocker. More PRs, repeated component checks and longer runtime are not capability
+skills/2-daily/flywheel/SKILL.md:67:**Autonomous bounded repairs allowed and recorded; human assistance disclosed; no silent cap, permission, safety, or gate changes.**
+skills/2-daily/flywheel/SKILL.md:85:numeric time/model/attention budgets, ownership and stop conditions. Set limits before
+skills/2-daily/flywheel/SKILL.md:98:   path within the recorded time, spending and attempt limits. No additional approval
+skills/2-daily/flywheel/SKILL.md:102:   operator/repository authorization. Use required isolation, record the reason and
+skills/2-daily/flywheel/SKILL.md:106:3. **Keep independent work moving.** If an item remains blocked within its budget,
+skills/2-daily/flywheel/SKILL.md:109:4. **Escalate only the actual boundary.** Ask the operator when the action needs per-PR
+skills/2-daily/flywheel/SKILL.md:110:   merge approval, increases caps or spending, requires new credentials, accounts,
+skills/2-daily/flywheel/SKILL.md:124:remaining budgets, evidence and next owner in the existing plan or batch record.
+skills/2-daily/flywheel/SKILL.md:125:Re-read those facts on resume; a new conversation supplies no new attempt allowance.
+skills/2-daily/flywheel/SKILL.md:132:`conveyor`, GH-1401) publishes a capture and Preflight Contract, the selected execution
+skills/2-daily/flywheel/SKILL.md:143:required per-PR merge approval. The operator may give those approvals together as an
+skills/2-daily/flywheel/SKILL.md:164:when no suitable event continuation exists and its capability/readback checks pass.
+skills/2-daily/flywheel/SKILL.md:172:budget across heads, retries and resumes. Merge-cleanup's per-PR `attempt_record.py`
+skills/2-daily/flywheel/SKILL.md:173:and relay/Marathon lane attempts have different scopes; a nested counted flag is not
+skills/2-daily/flywheel/SKILL.md:201:silently re-enqueue issues or start a second sweep to resume it. When the operator
+skills/2-daily/flywheel/SKILL.md:214:restart, new execution identity to reset attempts, cap increase or gate bypass.
+skills/2-daily/flywheel/SKILL.md:217:clone/revision, claims/lock state, budgets and attempt/repair history, halt/gate evidence
+skills/2-daily/flywheel/SKILL.md:227:   selected rubric mode, budgets and next owner. Resolve an explicitly requested
+skills/2-daily/flywheel/SKILL.md:246:3. **Ready and dispatch through the selected owner.** For 10days, honor the operator's
+skills/2-daily/flywheel/SKILL.md:253:   after the operator confirms the exact dry-run-approved plan and order. Do not
+skills/2-daily/flywheel/SKILL.md:254:   route that arc into serial Jog dispatch. For the Jog route, use [Jog’s preparation handoff](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/jog/SKI
+skills/2-daily/flywheel/SKILL.md:256:   runner. Preserve its explicit builder/reviewer split and existing attempt limits.
+skills/2-daily/flywheel/SKILL.md:261:   attempts, branches, gates, receipts and PR identity. Use
+skills/2-daily/flywheel/SKILL.md:275:   gate, then `retry-build` when the build genuinely needs a fresh bounded attempt.
+skills/2-daily/flywheel/SKILL.md:288:   and stops; landing belongs to the merge-sequence system and the operator's
+skills/2-daily/flywheel/SKILL.md:311:  scratch files and, under Kickstart, its queue file and `--save-inputs` capture folder. Logs and `.out` files go
+skills/2-daily/flywheel/SKILL.md:313:- **Inventory:** the moment a clone, the run folder, the capture folder or any other directory the run makes on
+skills/2-daily/flywheel/SKILL.md:327:authority or safety boundary, an exhausted recorded budget, or no eligible real work.
+skills/2-daily/flywheel/SKILL.md:329:Report the capability delivered, actual PR/queue state, verification, repairs and human
+skills/2-daily/flywheel/SKILL.md:342:as the operator's active primary. Never the operator's primary, a peer session's clone or an
+skills/2-daily/flywheel/SKILL.md:374:  inspection preserves it); and nothing in it is still cited by the completion report or a receipt. Kickstart's capture
+skills/2-daily/flywheel/SKILL.md:376:  operator releases it. Never `rm -rf`.
+
+```
+
+### D5. Where a "run record" is defined
+```text
+#### pattern `run record`: 29 hits (first 10 shown)
+skills/1-hourly/kickstart/SKILL.md:44:   run record, then dispatches.
+skills/1-hourly/kickstart/SKILL.md:100:   run record's Authority block (step 2). Never merges anyone else's PR, deploys code, or updates
+skills/1-hourly/kickstart/SKILL.md:163:- **Single Pinned `LANDING_CLONE:`:** The run record (`## 1a. Run Record Contract (v1)`) declares
+skills/1-hourly/kickstart/SKILL.md:249:## 1a. Run Record Contract (v1)
+skills/1-hourly/kickstart/SKILL.md:251:Every kickstart run record uses the versioned v1 grammar parsed and written by a single
+skills/1-hourly/kickstart/SKILL.md:256:- **Initialization headers** (required when initializing or migrating a run record to v1):
+skills/1-hourly/kickstart/SKILL.md:294:- **Single Authoritative Channel:** The run record is the sole authoritative channel for
+skills/1-hourly/kickstart/SKILL.md:299:  stable ID and MUST reach an explicit disposition in the run record:
+skills/1-hourly/kickstart/SKILL.md:311:     until a valid disposition is persisted to the run record.
+skills/1-hourly/kickstart/SKILL.md:330:  Any PR landed with reviewer-accepted Minor/nit deferrals MUST state the deferred items explicitly in the PR body and run record and NEVER claim unqualified `Approved` be
+
+1: #!/usr/bin/env python3
+2: """run_record.py (GH-1543 / KS-15) — canonical v1 kickstart run-record parser,
+3: sibling-locked atomic appender, redacted snapshotter, and confined checkpoint helper.
+4: 
+5: Version 1 grammar:
+6:   Headers:
+7:     RUN-RECORD-VERSION: 1 [(optional note)]
+8:     LANDING_CLONE: <path> [(optional note)]
+9:   Event lines (optional leading "- " bullet tolerated):
+10:     OPERATOR_AMENDMENT: <ID> <ISO-UTC-TS> <text citing operator turn/comment/decision>
+11:     PARENT_NOTE: <ID> <ISO-UTC-TS> <text>
+12:     INTERVENTION: <ID> <ISO-UTC-TS> <text>
+13:     APPLIED: <ID> (?:→|->) <disposition: applied|superseded|escalated> <action> [<ISO-UTC-TS>]
+14:     APPLIED: <ID> (?:→|->) <compact action> [<ISO-UTC-TS>]   (defaults disposition="applied")
+```
+
+### D6. DRY audit: live text that may restate or contradict the changed rules
+Searched the PR head tree (git grep, case-insensitive), excluding relay-system/, TESTS-RESULTS/, PROJECT/3-COMPLETED/, decisions/, temp/, the changelog file and the leaderboard file.
+```text
+#### pattern `decision authority`: 2 hits
+GUIDING-PRINCIPLES.md:54:coordination, recoverability and verifiable outcomes. The operator remains the decision authority
+PROJECT/2-WORKING/GH-453-GOVERNANCE-IDENTITY-AUDIT.md:259:> XYZ Forge is a local-first operations system for humans directing agents across their repositories: capture → rate → plan → preflight → execute → gate
+
+#### pattern `sole decision`: 0 hits
+
+#### pattern `agent-assisted`: 19 hits
+AGENTS.md:78:  supervisor-repaired. A harness change mid-run or human help is agent-assisted or human-assisted,
+PROJECT/1-INBOX/GH-1332-JOG-PROMOTION-REPOINT-LANDS.md:39:Found while running the #1298 factory batch (agent-assisted, policy #1328) on 2026-11-04. Both cost a hand repair on item #1267 and will recur for every
+PROJECT/1-INBOX/GH-1356-FLYWHEEL-BATCH2-SUPERVISOR-RUN.md:44:| Terminal attempt accounting committed: agent-assisted PARTIAL / NOT QUALIFIED; issue remains open. | Retain unmet acceptance and prior repair count
+PROJECT/1-INBOX/GH-1356-FLYWHEEL-BATCH2-SUPERVISOR-RUN.md:108:Agent-assisted partial / not qualified; NOT acceptance-complete. Issue remains open. Full live-acceptance matrix and preserved friction history: `TE
+PROJECT/1-INBOX/GH-1358-DURABLE-FACTORY-QUALIFICATION.md:86:This is one workload-selection repair, agent-assisted; no held-refusal or throughput claim.
+PROJECT/1-INBOX/GH-1358-DURABLE-FACTORY-QUALIFICATION.md:121:No new runtime gate/supervisor. This preparation is agent-assisted; no merge,
+PROJECT/1-INBOX/GH-1358-DURABLE-FACTORY-QUALIFICATION.md:141:Independent final Codex QA supports a scoped agent-assisted PARTIAL outcome after final receipts settle. Observer samples contain an unexplained469.4
+PROJECT/1-INBOX/GH-1358-DURABLE-FACTORY-QUALIFICATION.md:147:Power-management logs now establish naturalSleep/DarkWake continuation, including465s and979s sleeps corresponding toobservergaps. This supersedes ea
+PROJECT/1-INBOX/GH-1358-DURABLE-FACTORY-QUALIFICATION.md:205:The new workhorse window20:05:42–21:35:42Z is separate from the expired19:06:18Z rehearsal. Original720s gate timeout and builder2/2 history remain u
+PROJECT/1-INBOX/GH-974-REVISIT-ADVISORY-JEV-SCREENING.md:28:  improves human-reviewed intake against rules and existing agent-assisted review.
+PROJECT/1-INBOX/GH-974-REVISIT-ADVISORY-JEV-SCREENING.md:61:First bounded candidate: advisory contribution screening, with top-k duplicate candidates and capability/disclosure suggestions. Compare static alias/
+PROJECT/1-INBOX/GH-974-REVISIT-ADVISORY-JEV-SCREENING.md:75:2. Confirm recurring ambiguity remains after alias/capability rules and existing agent-assisted review. If it does not, keep this deferred or abandon 
+PROJECT/2-WORKING/GH-1243-CONSULT-ANSWER-PAYLOAD.md:93:The original no-publication constraint belonged to the closed engine window. The operator subsequently authorized PR review, minor corrections and merging.
+PROJECT/2-WORKING/GH-1254-OUTER-LOOP-BORROW-DECL.md:76:The post-run preservation assertion caught existing success-path deletion of the lane attempt file before primary checkpoint publication. Its exact origina
+PROJECT/2-WORKING/GH-1254-OUTER-LOOP-BORROW-DECL.md:153:Agent-assisted GH-1356 lane. Owner: implementation agent; parent is outer reviewer.
+PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md:37:1. After plan approval, admit the owned primary PRS row and reserve existing attempt accounting. Replace the stale paragraph with a headed compact block: objecti
+skills/1-hourly/kickstart/SKILL.md:742:Disclosures: post-review changes (merge-only delta or repair commits and their review), agent-assisted repairs (R4), scope wider than prefill, Jog attempt caps reached.
+skills/4-occasional/front-door/SKILL.md:72:- Count the residual human steps even in the agent-assisted path. "Smooth with an agent" still means *something* if the user must paste a real secret or click an OAuth
+skills/4-occasional/front-door/SKILL.md:147:**Verdict:** 🚧 Blocked — a live-looking API key sits in git history (rotate before anything else); separately, an agent-assisted user would otherwise reach working in
+
+#### pattern `never unattended|never as unattended`: 2 hits
+AGENTS.md:79:  never unattended, and re-qualifies the affected claims. Preserve failed attempts and
+HARNESS-MODELS-REGISTRY.md:46:| Aider + OpenRouter | `openrouter/qwen/qwen3.8-max` | Cloud | Advisory review **under supervision only** — never unattended; builder untested on this exact route | **C** | **The m
+
+#### pattern `operator decides`: 20 hits
+.relay-artifacts/gh182-claim-guards.md:47:+    # Reported rather than dropped silently — the operator decides what to do
+GUIDING-PRINCIPLES.md:100:8. **Honest; the operator decides.** Surface what failed and why — never mask a stall as success or an escalation as a stall. A headless turn self-repairs within a bounded exit-code me
+HOW-TO-USE.md:131:`GUIDING-PRINCIPLES.md` (item 8, "Honest; the operator decides", under "How it's built"), and `utils/swarm-preflight.sh`, which is the *producer* of a run packet
+PARKED/2026-08-16-xyz-forge-2143.md:20:- remediation: Operator decides whether to clear the non-goal explicitly (comment already posted on PR #19 naming the rule) or leave it parked until after Ballast ships.
+PROJECT/1-INBOX/CODEX-GOVERNANCE-DOC-AUDIT-PROMPT.md:61:   (*"Honest; the operator decides"*). Verify and repoint.
+PROJECT/2-WORKING/GH-453-GOVERNANCE-IDENTITY-AUDIT.md:226:| 8 Operator decides / 65 | **Normative with bounded mechanisms.** Relay driver caps turns; observed exits include 5 and 8 in this task as well as liste
+SOP.md:165:feature. Bridging in is a perfectly reasonable thing to want; the rule is that the operator decides,
+relay-automation/hooks/xyz-vendor-reminder.sh:18:#     surfaces the fact + the exact xyz-sync remedy; the operator decides (GUIDING #8).
+relay-automation/xyz-vendor.sh:360:  # fights a rule that reappears on every run (GP #8: the operator decides). On such a target ignore
+skills/2-daily/agent-chorus/SKILL.md:460:If the operator decides to expand the discussion roster while it is active, do not edit headers manually.
+skills/2-daily/review-merged-xyz/SKILL.md:238:   | any `[Blocker]` | **NO-GO**: do not proceed. The operator decides. |
+skills/3-weekly/10days/SKILL.md:585:this whole skill (GUIDING-PRINCIPLES.md §8: the operator decides, but only if they know
+test/gh53-releases-merge-resolve.sh:149:  && pass "the merge is left UNCOMMITTED — the resolver stages, the operator decides" \
+test/hq-dispatch.sh:4:# only PREPARES a command (operator decides, §8), so there is nothing live to stub.
+test/hq-dispatch.sh:77:grep -qi 'operator decides' <<<"$(printf '%s\n' "$OUT")" && pass "states operator-decides (no auto-drive)" || fail "no operator-decides note"
+utils/hq/hq.sh:53:                                          the harness itself (operator decides — §8).
+utils/hq/hq.sh:591:# relay-xyz skill (GUIDING-PRINCIPLES §8 "operator decides"; the relay-xyz guard owns harness driving).
+utils/hq/hq.sh:619:  echo "  HQ does not drive the harness itself (operator decides — GUIDING-PRINCIPLES §8)."
+utils/marathon-plan.sh:63:# (GUIDING-PRINCIPLES.md §8 — the operator decides).
+utils/swarm-preflight.sh:30:# executor of the marathon (GUIDING-PRINCIPLES.md §8 — the operator decides).
+
+#### pattern `operator approval`: 20 hits
+PROJECT/2-WORKING/GH-1214-LESSONS-READBACK/CAPTURE.md:51:- **#1214 Phase 6b** (the ATE-metric champion experiment) is a live multi-hour campaign. It needs separate operator approval under the ATE skill, plus p2
+PROJECT/2-WORKING/GH-1317-CODEX-REPAIR-PILOT.md:143:## Proposed cases — each requires explicit operator approval
+PROJECT/2-WORKING/GH-259-JOG-SERIAL-QUEUE.md:116:       and drafted probes for operator approval before dispatching preflight.
+PROJECT/2-WORKING/recon-install-sh-link-steal.md:66:- Rollback of a stolen link: `recovery.md:5-16` manual `unlink` exception (requires operator approval and stopping the competing installer first), or `recover
+docs/CI-CHURN-RECOVERY-SOP.md:370:| A14 | One shared generated file (`releases.db`/`.sql`) was touched by all 8 open PRs; each landing re-conflicted the rest; two PRs parked at the repair cap and needed operato
+evidence/00-environment.md:265:so nothing is at risk there. Awaiting operator approval before restarting.
+skills/1-hourly/idea/SKILL.md:102:- **Operator confirmation required:** Never file an issue without previewing the title, body, and EGM comprehension summary for operator approval.
+skills/2-daily/daily-planner/SKILL.md:120:failing closed as before). Enabling a scheduled job is a separate operator approval under #1168. The scan writes nothing
+skills/2-daily/express/SKILL.md:11:  operator approval. No new suites or gate runners.
+skills/2-daily/express/SKILL.md:80:or material execution authority require proportionate, explicit review and operator approval for
+skills/2-daily/express/SKILL.md:104:The review receipt shows that the wording was reviewed; it is not operator approval of what the wording
+skills/2-daily/express/SKILL.md:106:explicit operator approval described above, whichever lane carries it.
+skills/2-daily/review-code-xyz/SKILL.md:452:   is reversible and pre-authorized — do not pause for operator approval, and do not end a review
+skills/3-weekly/radar/SKILL.md:40:> **Overall Goal:** SDLC process momentum evaluated across 3-lens empirical evidence (RGT flow, defect/regression clusters, release alignment), synthesized into an actionable c
+skills/3-weekly/skills-army-hq/references/recovery.md:7:operator approval, inspect the exact app entry with `ls -ld` and `readlink`, and
+skills/3-weekly/sop/SKILL.md:22:> **Overall Goal:** Operational procedures and lessons-learned documentation continuously synchronized with verified empirical events, with zero unconfirmed assertions, zero dest
+skills/3-weekly/whack-a-mole/SKILL.md:21:> 5. **Draft graded umbrella & file on operator approval (§6–§7).** Structure a concrete umbrella remediation plan with evidence-graded findings (**`FACT`** · **`PATTERN
+skills/3-weekly/whack-a-mole/SKILL.md:23:> **Overall Goal:** Recurring bug churn eliminated by identifying the single foundational defect behind symptom clusters and obtaining operator approval to file a top-pr
+skills/4-occasional/defect-campaign/SKILL.md:64:Obtain explicit operator approval for this bounded execution and permitted effects before
+skills/4-occasional/defect-campaign/SKILL.md:66:new CI test, case, assertion or parametrization requires its own explicit operator approval;
+
+#### pattern `escalate`: 509 hits (first 22 shown)
+AGENTS.md:72:  capture evidence read-only and escalate before the ladder. Screen other R3 authority/safety/
+AGENTS.md:73:  acceptance-contract boundaries before repair; escalate before crossing them.
+ARCHITECTURE.md:435:  -> pre-existing terminal text or unattested approval escalates
+GUIDING-PRINCIPLES.md:80:Bounded autonomous repair is normal operation. Recover through an existing supported path, make the smallest authorized repair and verify it, keep independent eligible work moving, and 
+GUIDING-PRINCIPLES.md:100:8. **Honest; the operator decides.** Surface what failed and why — never mask a stall as success or an escalation as a stall. A headless turn self-repairs within a bounded exit-code me
+GUIDING-PRINCIPLES.md:185:1. **Containment preserved?** Any headless path that could self-commit, touch off-allowlist files, or orphan a peer commit without an explicit containment argument → reject or escalate
+GUIDING-PRINCIPLES.md:200:**Reject or escalate when**
+MACHINE-CONTRACTS.md:84:| `escalated` | other | deliberate escalation (gate red, relay failure, no progress, tick failure, cap/close mismatch…) |
+PARKED/handoff-pr519-agy-relay.md:68:field and neither is derivable — stop and escalate that specific field to the operator. Do not
+PARKED/handoff-pr519-agy-relay.md:69:escalate merely because the PR says `CONFLICTING`, and do not retry the same failed repair
+PARKED/merge-cleanup-audit-2026-09-09.md:62:than escalate: in a disposable full clone, refresh `development`, preserve both sides' intended
+PROJECT/1-INBOX/GH-32-RELEASES-APP-SQLITE.md:131:  status TEXT NOT NULL CHECK (status IN ('planned','running','done','escalated','abandoned')),
+PROJECT/1-INBOX/GH-406-RUSS-EXTERNAL-REVIEW.md:74:| R1 | 1.2 — `validate-relay-block` off the headless path | highest | low | Pass `--relay-file` from `rtl_enforce`; escalate on exit 8 |
+PROJECT/1-INBOX/GH-769-MARATHON-DRIVE-AUDIT.md:52:| F4 | cross-repo dup | `marathon_drive.py:2107, 2201, 3020-3023`; `rtl.py:643` | `rtl_transcript_root` is resolved 3 times by running `bash -c 'source relay-tu
+PROJECT/1-INBOX/GH-769-MARATHON-DRIVE-AUDIT.md:61:| F13 | in-file dup | `2634-2636, 2645-2658, 2674-2676, 2687-2688, 2811-2813, 3459-3462, 3469-3472, 3499-3512` | About 11 exit paths repeat the same tail: `log`
+PROJECT/1-INBOX/GH-769-MARATHON-DRIVE-AUDIT.md:117:| `_md_records.py` | relay template render, debug-mantra note, `escalate`, `save_transcript` (F4), the interrupted-phase record, and the turn-incident reader (
+PROJECT/1-INBOX/RADAR-REPORT-2026-08-28.md:238:| Driver exit 4 ("issue already closed") → `escalated` → `failed`, halting the queue | no `issue-closed` handling in `jog_run.py` |
+PROJECT/1-INBOX/RUSS-TRIAGE.md:58:Suggest: pass --relay-file from the backstop and decide what exit 8 means there — escalate, I'd think, rather than proceed. Or move the structural check into rtl_enforce before
+PROJECT/1-INBOX/RUSS-TRIAGE.md:146:Also worth keeping: the outcome taxonomy (3 no-progress / 4 escalated / 5 gate-or-relay / 6 containment / 7 timeout / 8 parked / 108 gate-killed, each with a typed reason in E
+PROJECT/1-INBOX/gh564-impl-qa-brief.md:4:(`relay-system/2026-09-10/gh564-plan-qa.md`, 9 blockers, all folded in, escalated at the cap; the
+PROJECT/1-INBOX/recon-roadmap-dashboard-removal.md:7:> escalated to untracking (Option C), reviewed, and then **rejected on evidence**. What shipped is a
+PROJECT/2-WORKING/GH-1000-EVIDENCE-LINKED-CONSOLIDATION.md:335:| `gh1254-exec1` | escalated, pre-advance-failed | Resolved | Resolved (implicit) | Resolved (implicit) | Missing | Missing |
+
+```
+
+## E. Claims to validate (Valid / Invalid / Unverifiable, each with file:line from the excerpts above)
+- 1. (core) Before this PR, GUIDING-PRINCIPLES.md said "The operator remains the decision authority", README.md said "the operator is the sole decision authority", and R4 as mirrored in AGENTS.md made any agent repair "agent-assisted".
+- 2. The PR leaves containment, the R3 boundary list, W1, R8, R9 and every gate, cap and check unchanged.
+- 3. "An exhausted limit stops the next attempt unless the launch ask's Authority block records a higher ceiling for it" is operable and consistent with W1 and anti-stall row d: a reader can tell who records the ceiling and how it reaches the cap check in D3.
+- 4. "Routine supervisor recovery inside the tested contract is unattended" is consistent with R1, with the "Unattended operation" definition, and with the Adaptive work paragraph in A.
+- 5. "The operator remains the decision authority for data integrity and system reliability, and for the other boundaries R3 lists" names the same set R3 reserves, with nothing silently delegated and nothing doubly reserved.
+- 6. The North Star sentence on ceremony does not widen an orchestrating agent's authority to remove a canonical control on its own; it is consistent with "Explain the tradeoff so the operator can choose" and with "not a blanket bypass".
+- 7. README.md agrees with GUIDING-PRINCIPLES.md.
+- 8. DRY audit from D6: list each hit that still says the old thing or restates the rule, and classify it edited, deferred with a reason, or unrelated.
+- 9. "record each one as their own in the run record": from D5, is "run record" a defined artifact, and does anything say where a delegated decision must be attributed?
+- 10. Deferring the line in D1 to a later PR: does that leave the tree self-contradictory in a way that matters before this PR merges?
+
+## F. Falsify the acceptance criteria
+- Can the new authority sentence be read as delegating spending, access, design or merge-policy decisions? Quote the sentence and R3, then decide.
+- Can "record each one as their own" force logging trivial choices (ceremony), or be read as optional?
+- From D2, D3 and D4: is there a reader that still treats a spent cap as a hard stop with no exception? Quote it.
+
+## G. Report (600 to 900 words, markdown, nothing else)
+
+Line 1: `**Review Mode:** Claim-Validated Ground Truth (/recon + /debug-mantra), report-only` then `**Head reviewed: 6ca92a0cc30195a99a255be50435939b8939b7d2`.
+Then, in this order: a verdict line first (merge or changes requested, blocker count, whether the core claim held); a summary table counting [Blocker] [Should] [Nit] [Pass]; a `### Claim Validation` table (Claim | Verdict | Evidence); each finding graded and anchored `file:line`; `### Suggested fixes` with exact replacement wording and nothing applied; `### Unknowns`. A claim you cannot settle from the excerpts is Unverifiable, never Valid.
