@@ -10,3 +10,7 @@
 ## Final QA round 1 disposition and re-verification
 
 F1 accepted: move final closure refusal before dependent retarget write. Injection moved to final eligibility read; assert retarget not called and no PR edit recorded. At fbb07cc30 the full existing gh534 file passed 72 tests in 574.407s, identity stable. Old-order replay (570b7ab06 guard with current test) fails both strategy subcases specifically at retarget.assert_not_called; source restored from byte copy. No live GitHub write. Live issue and comments fetched through REST after reviewer TLS error; requirements match plan (live-requirements.md).
+
+## Final result
+
+Final QA: Claude Opus 5.5 round 2 Approved, driver-attested, explicitly confirms whole #1858 coverage. Qualification at bcd4ada88 failed baseline evidence lint (qualification-failed.txt and baseline-lint.txt). Full push hook not run; no push/PR. No gate bypass. One manual attempt finished failed; task and verify checkouts preserved. Source unchanged since attested review. NO_ENTRY.

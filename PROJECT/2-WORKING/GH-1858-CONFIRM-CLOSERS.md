@@ -19,7 +19,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Sanity-check verified false closures and traced the existing guard. | Opus 5.5 plan QA attested Approved; implementation and focused verification underway. |
+| Sanity-check verified false closures and traced the existing guard. | Implementation, 72 focused tests, real CLI smokes and Opus 5.5 final QA complete; qualification blocked. |
 
 ## Outcome and bet
 
@@ -77,3 +77,10 @@ Opus 5.5 round 1 correctly appended below marker; review-handback exit 5, Change
 ## Implementation state
 
 Authorized retry: Opus 5.5 plan round 2 Approved and driver-attested at reviewed head 5f9bb6e37911. Accepted-start recorded against the exact owned row; manual attempt booked under GH-1858-start-task with primary accounting root. Guard and existing suite extended; final QA/qualification still pending. The earlier unattested verdict and failed driver receipt remain historical evidence, not current approval.
+
+## Publication blocker / resume
+
+Final Opus 5.5 round 2 Approved and driver-attested; whole #1858 delivery and all SKILL.md edits reviewed. Qualified candidate bcd4ada8887acfbf719d881b135310ac9e034971.
+`ci-local.sh --fast` exits 1 with two failing steps: shellcheck and bash syntax. Base 1236155ed and candidate bytes are identical for TESTS-RESULTS/2026-12-03+GH-1790/controls/issued-probe.sh (no shell declaration, SC2148) and TESTS-RESULTS/2026-12-05+GH-1840/walk/walk_a3_a7.sh (`S=<SCRATCH>`, syntax error / SC1073). Base copies reproduce the failures. PDDA, prerequisites, node/settings and npm dependency/extractor steps passed. Qualification clone identity unchanged. Frozen-twin staged check passed.
+Required gate is not waived: no push, full push-hook run, PR, merge or hand closure. Historical evidence/gate-policy repair is outside this bounded issue; resume qualification after that baseline blocker is resolved. Do not rerun implementation or reuse a new accounting identity to reset consumed budget. Manual reservation 4dc164c321614235a9a4dfa4b3e0b5bf finished failed (one consumed episode).
+Task and disposable verify/push clone both preserved for unpublished commits and failed qualification evidence; no stashes, dependent worktrees, active driver claims or processes. Live closeout on #1858 records current handoff. NO_ENTRY.
