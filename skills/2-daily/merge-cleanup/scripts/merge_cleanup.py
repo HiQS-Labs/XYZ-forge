@@ -1455,14 +1455,14 @@ _CLOSING_REFS_QUERY = (
 
 
 def pr_closing_refs(number: int, repo: Path) -> Tuple[str, Set[str]]:
-    """This repository's owner/repo and the issues in it that PR #number links for closure (GitHub's paginated
+    """This repository's canonical owner/repo and ALL issues PR #number links for closure (GitHub's paginated
     closingIssuesReferences: description keywords and manual links; a title keyword does not link). Raises
     ValueError on a failed or malformed lookup, so every caller refuses."""
     res = _gh(["api", "graphql", "--paginate", "-F", "owner={owner}", "-F", "repo={repo}",
                "-F", f"number={number}", "-f", f"query={_CLOSING_REFS_QUERY}"], repo)
     if res.returncode:
         raise ValueError(f"gh api graphql failed: {res.stderr.strip() or 'no diagnostic'}")
-    slug, linked, text, pos = "", set(), res.stdout, 0
+    slug, linked, text, pos, pending = "", set(), res.stdout, 0, False
     try:
         while text[pos:].strip():  # --paginate prints one JSON document per page
             page, pos = json.JSONDecoder().raw_decode(text, len(text) - len(text[pos:].lstrip()))
@@ -1472,12 +1472,19 @@ def pr_closing_refs(number: int, repo: Path) -> Tuple[str, Set[str]]:
                     or (slug and slug != current)):
                 raise ValueError("invalid or inconsistent repository identity")
             slug = current
-            linked |= {f"{i['repository']['nameWithOwner'].lower()}#{int(i['number'])}"
-                       for i in node["pullRequest"]["closingIssuesReferences"]["nodes"]}
+            connection = node["pullRequest"]["closingIssuesReferences"]
+            pending = connection["pageInfo"]["hasNextPage"]
+            if (not isinstance(connection["nodes"], list) or type(pending) is not bool
+                    or (pending and not connection["pageInfo"].get("endCursor"))):
+                raise ValueError("invalid closing-reference pagination")
+            for issue in connection["nodes"]:
+                if type(issue["number"]) is not int or issue["number"] <= 0:
+                    raise ValueError("invalid issue number")
+                linked.add(f"{issue['repository']['nameWithOwner'].lower()}#{issue['number']}")
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"malformed closingIssuesReferences response ({exc})") from exc
-    if not slug:
-        raise ValueError("empty closingIssuesReferences response")
+    if not slug or pending:
+        raise ValueError("empty or incomplete closingIssuesReferences response")
     if any(not re.fullmatch(r"[\w.-]+/[\w.-]+#[1-9][0-9]*", ref) for ref in linked):
         raise ValueError("malformed closing issue identity")
     return slug, linked
@@ -3341,7 +3348,7 @@ def main():
                         help="Required exact confirmation of ALL selected PR closing links; accepts numbers or owner/repo#N")
     parser.add_argument("--check-closers", metavar="BASE..CANDIDATE", default=None,
                         help="Read-only group-path check (GH-1785): with --prs N@<full-sha>,... report the closing keywords in the commit "
-                             "messages of the frozen integration OID..final aggregate candidate OID against the member PRs' title and body; "
+                             "messages of the frozen integration OID..final aggregate candidate OID against member closing links and --closes; "
                              "nonzero on an unintended closer or an unresolved input; writes nothing")
     parser.add_argument("--show-merge-policy", action="store_true", help="Print the effective project merge policy as JSON and exit without scanning or contacting GitHub")
     parser.add_argument("--scan-only", action="store_true", help="Only audit and list checkouts")
@@ -3378,7 +3385,7 @@ def main():
                 or args.prs_only or args.record_sweep or args.retire_published_pr is not None or args.checkout
                 or args.batch or args.marker or args.backup_first or args.standalone or args.show_merge_policy
                 or args.strategy or args.prefix or args.exclude):
-            parser.error("--check-closers is read-only; pass it alone with --primary and --prs")
+            parser.error("--check-closers is read-only; pass it with --primary, --prs and --closes")
         return run_check_closers(Path(args.primary).expanduser().resolve(), args.check_closers,
                                  {n: sha for group in args.prs for n, sha in group}, args.closes)
     try:

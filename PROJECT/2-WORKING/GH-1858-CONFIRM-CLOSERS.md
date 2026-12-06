@@ -19,7 +19,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Sanity-check verified false closures and traced the existing guard. | Blocked: reviewer approval rejected by driver; resume at plan QA. |
+| Sanity-check verified false closures and traced the existing guard. | Opus 5.5 plan QA attested Approved; implementation and focused verification underway. |
 
 ## Outcome and bet
 
@@ -73,3 +73,7 @@ One Claude Sonnet 4.6 review returned Approved; driver rejected attestation (rev
 ## Authorized retry adjudication
 
 Opus 5.5 round 1 correctly appended below marker; review-handback exit 5, Changes requested. F1 accepted: body confirmation covers every strategy, commit scan remains merge-only. F2 accepted: assert exact diagnostic and printed canonical issues, not only status; base argparse failure is not proof. O1/O2 accepted: unfiltered links for confirmation, filtered authorization; carry flag in printed group commands. Re-review required before code.
+
+## Implementation state
+
+Authorized retry: Opus 5.5 plan round 2 Approved and driver-attested at reviewed head 5f9bb6e37911. Accepted-start recorded against the exact owned row; manual attempt booked under GH-1858-start-task with primary accounting root. Guard and existing suite extended; final QA/qualification still pending. The earlier unattested verdict and failed driver receipt remain historical evidence, not current approval.
