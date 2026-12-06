@@ -249,12 +249,13 @@ For every issue number from Step 1:
      - If `rating_ovr` (`ovr`) is present: verify it is an integer in range `[4, 400]`. If malformed or out of range, preserve its value and mark the item HELD for the operator; never clear it automatically.
 
 **Gotcha to carry into Step 3:** a `grep_present` probe is a *bug marker*. It reads fixed
-when the defective text is gone, however the repair is written. A `grep_absent` probe is
-*wording*: it reads fixed only when chosen words appear, so it rejects a correct repair
-worded differently. Write a bug marker, or a probe that runs the behavior, and declare the
-witness receipt the lane must leave. Use `grep_absent` only where the issue itself defines
-those words. Read a stale doc's own probe definitions before trusting its verdict — don't
-assume "has a contract" means "verdict is current."
+when the defective text is gone from the file, however the repair is written; a missing
+file reads blocked. A `grep_absent` probe is *wording*: it reads fixed only when a chosen
+pattern appears, so it rejects a correct repair worded differently. Write a bug marker, or a
+probe that runs the behavior, and declare the witness receipt the lane must leave. Use
+`grep_absent` only where the issue itself defines those words. Read a stale doc's own probe
+definitions before trusting its verdict — don't assume "has a contract" means "verdict is
+current."
 
 ### 3. Validity / reproducibility / completion / PRS evaluation fan-out (subagents)
 
@@ -321,17 +322,20 @@ Step 3 `HAS-PR`, `HELD`, and `EXCLUDE` items do **not** enter execution. For the
      - **Narrow single-harness exception:** when and only when the operator explicitly selects `10days` `serial` single-harness mode (for example, a Claude-Code-only machine where cross-model review is explicitly deferred to PR review), that operator selection takes precedence over `start-task` Step 6/8's unavailable-reviewer stop rule (`skills/1-hourly/start-task/SKILL.md:235`) **for that run only**, without modifying `start-task` globally. Target-repository mandatory deterministic tests/gates remain non-negotiable. Every PR and issue closeout comment **must** carry `start-task`'s verbatim disclosure (**Independent review did not run.** plus one factual line stating cross-model review is deferred to PR review), must never claim cross-model approval, must never silently substitute headless Claude as a multi-harness builder, and must never auto-merge.
 3. **`marathon` (default — parallel waves):** run Steps 4 → 5 → 6 → 6.5 → 7 as below, strictly over exit-0 preflighted items.
 
-**A dry-run reads the local base branch as committed, not the working tree and not the remote.**
-`swarm-preflight.sh --dry-run` evaluates each probe in a temporary worktree at the contract's
-`target.ref`, as that ref resolves in this clone. After a long sweep the local `development` can
-be behind the remote, and the dry-run then describes an older tree without saying so in its
-verdict. A dry-run evaluates the branch the contract's `target.ref` names, which need not be
-`$BASE_BRANCH`. Before a dry-run that a claim rests on, fetch, then bring that local branch
-level with the remote: `git merge --ff-only "origin/<branch>"` from the branch itself, or
-`git fetch origin "<branch>":"<branch>"` from any other branch. Run the dry-run with
-`--format json` and require `freshness.evaluated_ref_commit` to equal
-`git rev-parse "origin/<branch>"`. If they differ, the dry-run did not read the remote's
-tree: stop and redo it. Cite that commit.
+**A preflight run reads the local base branch as committed, not the working tree and not the
+remote.** `swarm-preflight.sh` evaluates each probe in a temporary worktree at the contract's
+`target.ref`, as that ref resolves in the tree being checked: the `--target-root` clone, or the
+tool's own clone when none is named. A dry-run and Step 6's live run both do this. After a long
+sweep the local `development` can be behind the remote, and the run then describes an older tree
+without saying so in its verdict. It evaluates the branch the contract's `target.ref` names,
+which need not be `$BASE_BRANCH`. Before a preflight run that a claim rests on, fetch in that
+clone, then bring that local branch level with the remote: `git merge --ff-only
+"origin/<branch>"` from the branch itself, or `git fetch origin "<branch>":"<branch>"` from any
+other branch. Run the dry-run with `--format json` and require
+`freshness.evaluated_ref_commit` to equal `git rev-parse "origin/<branch>"`; the live run
+writes the same field to `freshness.json`. If they differ, the run did not read the remote's
+tree: stop and redo it. If they still differ, that local branch has commits the remote does
+not: leave it alone and hold the item for the operator. Cite that commit.
 
 ### 4. Research selected work, then prepare its capture and contract
 
@@ -360,17 +364,19 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 > emit a packet on unexplained divergence, so a restatement here does not merely risk a wrong
 > build, it hard-fails the lane at Step 6.
 >
-> Only this checklist is inlined into the builder packet, less the dropped items. A constraint
-> written anywhere else in the doc never reaches the builder as a criterion. To add one, put it in this block
-> itself and declare it as an `[added]` entry with its reason: preflight checks each declaration
-> against the block and refuses one that does not match.
+> Only this checklist is inlined into the builder packet, less the dropped items. While the doc
+> has an `## Acceptance` section, a checkbox written anywhere else in it never reaches the
+> builder as a criterion. Without that section preflight inlines every checkbox in the doc. To
+> add a criterion, put it in this block itself and declare it as an `[added]` entry with its
+> reason: preflight checks each declaration against the block and refuses one that does not
+> match.
 
 For each selected item whose research supports preparation:
 
 - **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` (not in `remediate` mode, where nothing starts) through the target repo’s supported lifecycle/repoint procedure if needed. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
   Refresh displayed frontmatter ratings and override fields from the ledger after pickup below; never write proposed scores as authoritative.
   **If it has no `## Acceptance` section and the issue does, add one — copied verbatim.**
-- **No doc exists**: author `PROJECT/1-INBOX/GH-<N>-<slug>.md` in `remediate` mode (it is prepared, not started, and PDDA keeps a prepared capture in `1-INBOX`) or `PROJECT/2-WORKING/GH-<N>-<slug>.md` otherwise, using this repo's
+- **No doc exists**: author `PROJECT/1-INBOX/GH-<N>-<slug>.md` in `remediate` mode (it is prepared, not started, and PDDA keeps a prepared capture in `1-INBOX`, with status `Proposed (1-INBOX — not yet active)`) or `PROJECT/2-WORKING/GH-<N>-<slug>.md` otherwise, using this repo's
   standard capture-doc frontmatter (`gh_issue`, `source`, `title`, `status`, `created`,
   `updated`, `owner`, `doc_type`, `rating` (GH-108: `"pri/sev/appeal/effort <pri>/<sev>/<appeal>/<effort> · calc <calc>"`), `rating_ovr` (nullable integer `4–400`), `is_manual_override` (`true|false`), `ratings_provisional: true`, `goal`), where **`source` is the full tracking-issue URL** so a
   reader can diff the doc against the issue it claims to implement in one step. Give it an `## Acceptance` section copied
@@ -414,7 +420,8 @@ For each selected item whose research supports preparation:
   program: `bash` or `sh` with a script path, a path to an executable, or a program on `PATH`.
   For `bash` or `sh` it takes the first word after the options as a script that must exist, so
   `bash -c` with command text, and a leading assignment, are both refused with exit 5. Prefix
-  the assignment with `env`.
+  the assignment with `env`. With `env` first, preflight checks only that `env` is on `PATH`,
+  not the script behind it: confirm that the script exists in the swept tree.
 
   Mark it explicitly in the doc body: *"Contract auto-drafted by /10days from the issue and research receipt — artifacts/lanes not yet operator-verified."* Link the receipt and retain its unknowns; the report in Step 8 must surface every auto-drafted contract by name. Research grounding does not replace preflight, overlap checks or independent review.
 
@@ -465,10 +472,12 @@ authoritative freshness verdict while ranking; it does not choose research depth
 operator's snippet refers to. Read its Held/Flagged section: anything held here drops
 out of the fire list in Step 6, with the reason already stated by the planner.
 
-`QUEUE_PLAN_ROOT` binds the planner's roadmap and its output folder to the swept clone. Without
-it the planner plans the clone it lives in. Its delegated dry-run still resolves each capture and
-its tree against that same clone, so run the swept clone's own copy of the planner when it has
-one: a planner in another clone would rank that clone's ledger and check that clone's tree.
+`QUEUE_PLAN_ROOT` binds the planner's roadmap and its output folder to the swept clone; without
+it the planner plans the clone it lives in. Its delegated dry-run cannot be bound that way: it
+reads each capture and the tree from the clone the planner lives in, and reports only an exit
+code, never the commit it read. So call the swept clone's own planner when it has one, and
+otherwise drop `--deep` and leave freshness to Step 6. Before dropping an item the planner held
+after a dry-run, recheck it with the explicit dry-run described before Step 4.
 
 **`marathon-plan.sh` ranks the ENTIRE ROADMAP ledger, not just this sweep's issues —
 filter its waves down to this run's candidate set and order by effective PRS score before treating anything as fireable:**
