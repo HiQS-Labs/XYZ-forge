@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 MARK = "<!-- stale-issues sweep -->"
 OPEN_PR_LIMIT = int(os.environ.get("STALE_ISSUES_OPEN_PR_LIMIT", "1000"))  # diagnostic knob
-SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|track(?:ing|er)|merge[- ]sequence|phase\s*\d", re.I)
+SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|track(?:ing|er)|merge[- ](?:sequence|batch)|phase\s*\d", re.I)
 # Same-repo reference: #N, GH-N, ghN, owner/repo#N or a github.com issue URL (qualified forms count only for this repo).
 REF = r"(?:https?://github\.com/(?P<u>[\w.-]+/[\w.-]+)/issues/|(?P<q>[\w.-]+/[\w.-]+)#|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
 REF_RE = re.compile(REF, re.I)

@@ -21,7 +21,8 @@ import subprocess
 from pathlib import Path
 
 from rtl import (ATTEMPT_CONTEXT_ENV, attempt_git, attempt_origin, attempt_origin_url, archive_lane_attempts,
-                 lane_attempt_archives, lane_attempt_row, lane_attempt_reserve, lane_attempt_finish)
+                 lane_attempt_archives, lane_attempt_path, lane_attempt_row, lane_attempt_reserve,
+                 lane_attempt_finish)
 
 
 ADMIN_BRANCHES = {"main", "development", "master"}
@@ -206,6 +207,67 @@ def manual_attempt_finish(repo_root, context, outcome):
     return {"id": row["id"], "state": row["state"], "context": json.loads(os.environ[ATTEMPT_CONTEXT_ENV])}
 
 
+def _tip_git(root, *args):
+    """Local-only git for diagnostics: never lazily fetch missing objects from a promisor remote."""
+    return subprocess.check_output(["git", "-C", os.fspath(root), *args], text=True, stderr=subprocess.PIPE,
+                                   env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")).strip()
+
+
+def attempt_tip_note(row):
+    """Informational, local-only 'branch tip vs start_sha' reading for one row; proves nothing."""
+    try:
+        root, start = row["target_root"], row["start_sha"]
+        tip = _tip_git(root, "rev-parse", "--verify", "-q", "refs/heads/" + row["branch"])
+        if tip == start:
+            return f"tip={tip[:9]} at start (UNPROVEN)"
+        try:
+            _tip_git(root, "merge-base", "--is-ancestor", start, tip)
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode != 1:
+                raise
+            return f"tip={tip[:9]} is not a descendant of start (rewound or rewritten) (UNPROVEN)"
+        past = int(_tip_git(root, "rev-list", "--count", f"{start}..{tip}"))
+    except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
+        return "tip=unavailable (local ref or checkout not resolvable)"
+    return f"tip={tip[:9]} {past} commit(s) past start (UNPROVEN)"
+
+
+def attempt_record_bytes(accounting_root, task):
+    """The attempt file's bytes, or None; read-only. Used to tell a refusal's rows from a moved-on record."""
+    try:
+        with open(lane_attempt_path(accounting_root, task), "rb") as f:
+            return f.read()
+    except (OSError, ValueError):
+        return None
+
+
+def attempt_status_lines(accounting_root, task, now=None):
+    """Read-only one-line-per-row listing of .tick/attempts/<task> (GH-1821); never writes."""
+    path = lane_attempt_path(accounting_root, task)
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    try:
+        with open(path) as f:
+            rows = [line.rstrip("\n") for line in f.readlines()]  # same line unit the reserve counts
+    except FileNotFoundError:
+        return []
+    lines = []
+    for n, text in enumerate(rows, 1):
+        try:
+            row = json.loads(text)
+        except ValueError:
+            row = None
+        if not isinstance(row, dict):
+            lines.append(f"  row {n}: legacy (timestamp row, no state)  {text.strip()[:40]}")
+            continue
+        try:
+            age = f"{(now - datetime.datetime.fromisoformat(row['started'])).total_seconds() / 3600:.1f}h"
+        except (KeyError, TypeError, ValueError):
+            age = "?"
+        lines.append(f"  row {n}: state={row.get('state', '?')} start_sha={str(row.get('start_sha', '?'))[:9]}"
+                     f" age={age} branch={row.get('branch') or '?'} kind={row.get('kind', '?')} {attempt_tip_note(row)}")
+    return lines
+
+
 def get_receipt_dir(repo_root):
     return os.path.join(repo_root, ".xyz", "receipts")
 
@@ -344,12 +406,15 @@ def main():
     start_p.add_argument("--task", required=True)
     start_p.add_argument("--accounting-root", help="maintained coordinator root; survives task checkout retirement")
     start_p.add_argument("--env", action="store_true")
+    status_p = subparsers.add_parser("attempt-status", help="list a task's attempt rows (read-only)")
+    status_p.add_argument("--task", required=True)
+    status_p.add_argument("--accounting-root", default=".")
     finish_p = subparsers.add_parser("attempt-finish", help="finish the current manual reservation")
     finish_p.add_argument("--repo", default=".")
     finish_p.add_argument("--outcome", choices=("completed", "failed"), required=True)
 
     args = parser.parse_args()
-    repo_root = os.path.abspath(args.repo)
+    repo_root = os.path.abspath(getattr(args, "repo", "."))  # attempt-status takes no --repo
 
     try:
         if args.action == "write" and args.exit_code == 0:
@@ -358,14 +423,35 @@ def main():
             print(json.dumps(attempt_admission(repo_root, args.sha, args.ref, destination_ref=args.destination_ref)))
             return
         if args.action == "attempt-start":
+            before = attempt_record_bytes(args.accounting_root or repo_root, args.task)
             count, context = manual_attempt_start(repo_root, args.task, args.accounting_root)
             if context is None:
                 print(f"gate-attempt: budget exhausted after {count} consumed rounds", file=sys.stderr)
+                try:
+                    rows = attempt_status_lines(args.accounting_root or repo_root, args.task)
+                except Exception:  # Diagnostics only: never change the exit code.
+                    rows = []
+                # Rows are shown only if they are the ones the refusal counted: a record that existed before the
+                # call is a byte prefix of what is listed now (a booking that landed first is fine) and the row
+                # count is the refusal's count. An archived or replaced record fails the prefix test; with no
+                # record to anchor on (absent or empty before the call) identity cannot be shown, so omit.
+                after = attempt_record_bytes(args.accounting_root or repo_root, args.task)
+                if rows and before and after is not None and after.startswith(before) and len(rows) == count:
+                    print("\n".join(rows), file=sys.stderr)
+                    print("gate-attempt: a branch tip past start_sha is informational and UNPROVEN; "
+                          "rows stay consumed until a completed finish archives the record", file=sys.stderr)
+                else:
+                    print("gate-attempt: the attempt record changed after the refusal; "
+                          "re-run attempt-status to see current rows", file=sys.stderr)
                 sys.exit(3)
             if args.env:
                 print("export " + ATTEMPT_CONTEXT_ENV + "=" + shlex.quote(json.dumps(context)))
             else:
                 print(json.dumps(context))
+            return
+        if args.action == "attempt-status":
+            rows = attempt_status_lines(args.accounting_root, args.task)
+            print("\n".join(rows) if rows else f"gate-attempt: no attempt rows for {args.task}")
             return
         if args.action == "attempt-finish":
             context = json.loads(os.environ.get(ATTEMPT_CONTEXT_ENV, ""))

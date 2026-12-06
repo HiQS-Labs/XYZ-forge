@@ -1,0 +1,10 @@
+PR #1796 skills/3-weekly/stale-issues/scripts/stale_issues.py
+9: from urllib.parse import urlparse
+10: 
+11: MARK = "<!-- stale-issues sweep -->"
+12: OPEN_PR_LIMIT = int(os.environ.get("STALE_ISSUES_OPEN_PR_LIMIT", "1000"))  # diagnostic knob
+13: SHAPE = re.compile(r"umbrella|ledger|ballot|roadmap|\bdaily\b|radar|checklist|track(?:ing|er)|merge[- ](?:sequence|batch)|phase\s*\d", re.I)
+14: # Same-repo reference: #N, GH-N, ghN, owner/repo#N or a github.com issue URL (qualified forms count only for this repo).
+15: REF = r"(?:https?://github\.com/(?P<u>[\w.-]+/[\w.-]+)/issues/|(?P<q>[\w.-]+/[\w.-]+)#|(?<![\w/.-])#|(?<![A-Za-z0-9])(?:GH-|gh))(?P<n>\d+)(?!\w)"
+16: REF_RE = re.compile(REF, re.I)
+17: CLOSE_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+" + REF, re.I)

@@ -1,0 +1,3 @@
+absent: <TMPDIR>//gh1790-probe-p2-agy
+absent: <WORKSPACE>/XYZ-forge-gh1790-probe-p3-agy
+absent: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-agy-verbatim/.relay-scratch/gh1790-probe-p1

@@ -1,0 +1,9 @@
+{
+  "exit_code": 3,
+  "invocation_id": "RELAY-gh1790-codex-p2-tmpdir-86064-1796314305301",
+  "reason": "no-progress",
+  "recorded_at": "2026-12-03T16:13:25Z",
+  "relay_task": "RELAY-gh1790-codex-p2-tmpdir",
+  "schema": 1,
+  "stop_reason": "no-progress"
+}

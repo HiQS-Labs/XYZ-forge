@@ -1,0 +1,665 @@
+[
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1830,
+    "b_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "exit_code": 1,
+    "tree": "8e429bd536682c245de2a05f9a347e2a278f016c",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1829,
+    "b_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "exit_code": 0,
+    "tree": "974d88e231332c6750a10fc04ff9c7f3b82a63e0",
+    "paths": []
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1824,
+    "b_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "exit_code": 1,
+    "tree": "f5779708a4b34ba4bd900ccafa3e24879c6cc8e0",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1814,
+    "b_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "exit_code": 1,
+    "tree": "ca1c1bb9d0d8b3ede9b6b28444a23cc6406c832d",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1809,
+    "b_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "exit_code": 1,
+    "tree": "a80cbd7902710999fbf2fe893c6838f710143a7a",
+    "paths": [
+      "releases.db",
+      "releases.sql",
+      "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1802,
+    "b_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "exit_code": 1,
+    "tree": "deb17abe42dbff5a3aecfaf45b246b9becc819db",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1800,
+    "b_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "exit_code": 1,
+    "tree": "5bebb949f222a6ca6dd0867edf3f3a16cba33d27",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "c0ac6b30af232da626757238313fb7d9bf29961a",
+    "paths": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "02dce88c4087b9328b951ed118b5cceef9abbc64",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1839,
+    "a_head": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "1b50741d6a9469bb88f77dd19ea5b415c249830b",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1829,
+    "b_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "exit_code": 0,
+    "tree": "ffa9060ae5ccb764a086ff55db4f1022de64d87c",
+    "paths": []
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1824,
+    "b_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "exit_code": 1,
+    "tree": "45100c23f1cb67c7da9132c1ae490f1d8a94f688",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1814,
+    "b_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "exit_code": 1,
+    "tree": "e175823c965de822335d3e3718129baf90dcae1e",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1809,
+    "b_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "exit_code": 1,
+    "tree": "e95760614ecec3417fa43da461ec59667af4f4e6",
+    "paths": [
+      "releases.db",
+      "releases.sql",
+      "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1802,
+    "b_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "exit_code": 1,
+    "tree": "27daa1bd6edfcaf50d68b477dc1431c12c4796c2",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1800,
+    "b_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "exit_code": 1,
+    "tree": "4d39be70e84b6bafa01127ff386ac96299102638",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "67449b37dc7251313b7d4c6548bc44c0be78c643",
+    "paths": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "f2271df5ee76700cbc4ab0d47a7f771dfc17ae1d",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1830,
+    "a_head": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "662e29432c9c8ae7f7aeea3919f7c5ac85f596fa",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1824,
+    "b_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "exit_code": 1,
+    "tree": "29d1cce163302612775c5fbb1c24532a26708981",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1814,
+    "b_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "exit_code": 1,
+    "tree": "8ee3074687019ec01a35b08b4c12f7cb7a5062ef",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1809,
+    "b_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "exit_code": 1,
+    "tree": "df45ec6154a174188a20c1df0ac31e14c0e8effe",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1802,
+    "b_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "exit_code": 1,
+    "tree": "8a789f5b27c65933999924df712f4424b2af0ebb",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1800,
+    "b_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "exit_code": 1,
+    "tree": "c5ee360075cc2c232f14c36c0fa2033e9c4d70ae",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "56dd196878ddaefd75844c334577895dfe04a288",
+    "paths": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "ddd8f10c03d51e5eebb447964e34bbe7b2f0bb28",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1829,
+    "a_head": "0d743f0f0822e25de9eee4262e787789d4881b40",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "508b1a39f8405cca89d7a151505a20c19dd416ed",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1824,
+    "a_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "b": 1814,
+    "b_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "exit_code": 1,
+    "tree": "be584c602487b08030bb731be530a739e3242bfd",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1824,
+    "a_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "b": 1809,
+    "b_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "exit_code": 1,
+    "tree": "295a38bf57c031ead5329adc9fd01283a73d788b",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1824,
+    "a_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "b": 1802,
+    "b_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "exit_code": 1,
+    "tree": "56ad6af09f30b3ab4632a20de9c904929589dcea",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1824,
+    "a_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "b": 1800,
+    "b_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "exit_code": 1,
+    "tree": "55819c34079b83af1cd8ed081989731c735caeb0",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1824,
+    "a_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "1fc98a2ef60ab7ecf4bfd59ce99c2a127a448929",
+    "paths": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1824,
+    "a_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "f4d5028cb4b06525640acc8ab1adeb5bc5735781",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1824,
+    "a_head": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "ccd3da28fd59969b0ff033db7461c1dfa3e4e9b7",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1814,
+    "a_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "b": 1809,
+    "b_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "exit_code": 1,
+    "tree": "6e99cd1ef47666e5b4ac00b72e6e22d6dea10be7",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1814,
+    "a_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "b": 1802,
+    "b_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "exit_code": 1,
+    "tree": "3c251e7ee9987d3be654db05ea1a58a00d88193d",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1814,
+    "a_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "b": 1800,
+    "b_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "exit_code": 1,
+    "tree": "43069b0121d3ab7dce95fae8bfd9f3d82bf99191",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1814,
+    "a_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "6a1dab0c9e4e2357769032c89dad85d635efe102",
+    "paths": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1814,
+    "a_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "f9c24ddadffe392718d2554023364751dddabb68",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1814,
+    "a_head": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "bd3e805ebe46404d0710e1d2677acb3b08033e41",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1809,
+    "a_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "b": 1802,
+    "b_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "exit_code": 1,
+    "tree": "24be7c060bd9227087aa9a89837e9680eb75ec84",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1809,
+    "a_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "b": 1800,
+    "b_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "exit_code": 1,
+    "tree": "03212b6add13684ef9ed61c0720a603a97302a94",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1809,
+    "a_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "7a4751ff4cbd84ccaaf00128f3822bda288e37fc",
+    "paths": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1809,
+    "a_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "1fc19051e750420b687008adefe485cf3d38dc78",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1809,
+    "a_head": "b6166924709909847d0911d2933f6723b146c0e3",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "e00c5506967f6d3b444ccdcbc30222f484b47a1d",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1802,
+    "a_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "b": 1800,
+    "b_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "exit_code": 1,
+    "tree": "afc5471fb198731245f4d21922b8ffe86f64e3bc",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1802,
+    "a_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "e56ea55d84f0c4baa373be97eccb51ac69d176c5",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1802,
+    "a_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "82ffb13a902e04449d46f3008f1c270b4b00fdd3",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1802,
+    "a_head": "87523e39d3d087382c2e61302412afaaff63c61b",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "59281ac00cf3503e012dfb00235a737ed0a76926",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1800,
+    "a_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "b": 1798,
+    "b_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "exit_code": 1,
+    "tree": "5cfb0504270bf450aa9249a9b73613445cbe207f",
+    "paths": [
+      "LESSONS-LEARNED.md",
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1800,
+    "a_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "b3beca3b636836b94d8f8afa182ddd054efcbe88",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1800,
+    "a_head": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "14d799c77d991d9aa75895e200b54b3efad804fe",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1798,
+    "a_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "b": 1796,
+    "b_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "exit_code": 1,
+    "tree": "dc5e36967316731980a826f45698b42226094084",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1798,
+    "a_head": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "4dc6e91f14dbdb610c97efd42804af8ac16584c6",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  },
+  {
+    "a": 1796,
+    "a_head": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "b": 1783,
+    "b_head": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+    "exit_code": 1,
+    "tree": "e9fe5a11c8f2b8a145d276b4002017c9d1b21c9f",
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ]
+  }
+]
