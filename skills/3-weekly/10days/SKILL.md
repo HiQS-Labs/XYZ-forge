@@ -46,8 +46,9 @@ origin sync verification, and robust multi-lane execution containment.
 - **Sandbox off for `gh` and `git fetch`/`git push`** — every `gh` call and preflight
   run here fails under the Bash sandbox (TLS/keychain). Run with the sandbox disabled.
 - **Running from a clone other than the operator's primary checkout?** The harness locator
-  tries, in order: `XYZ_HARNESS`, a vendored harness, the repository it is run from, its own
-  location, then a canonical clone. Run from elsewhere it can land on the primary checkout.
+  tries, in order: `XYZ_HARNESS`, then `XYZ_REPO_ROOT`, then a vendored harness, the
+  repository it is run from, its own location, then a canonical clone. Run from elsewhere it
+  can land on the primary checkout.
   Set `XYZ_HARNESS` to the harness clone you intend (the run's own clone when it is a harness
   clone). In every preflight call name both the capture and the tree: an absolute
   `--project-doc` (a relative path resolves against the harness, not the swept repository) and
@@ -329,8 +330,8 @@ verdict. A dry-run evaluates the branch the contract's `target.ref` names, which
 level with the remote: `git merge --ff-only "origin/<branch>"` from the branch itself, or
 `git fetch origin "<branch>":"<branch>"` from any other branch. Run the dry-run with
 `--format json` and require `freshness.evaluated_ref_commit` to equal
-`git rev-parse "origin/<branch>"`. If it differs, the dry-run read an older tree: stop and
-redo it. Cite that commit.
+`git rev-parse "origin/<branch>"`. If they differ, the dry-run did not read the remote's
+tree: stop and redo it. Cite that commit.
 
 ### 4. Research selected work, then prepare its capture and contract
 
@@ -348,7 +349,8 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 > **The acceptance criteria are COPIED, never restated (GH-400).** Everything downstream —
 > preflight, the packet, the relay file, the builder, the reviewer — reads this doc; the issue
 > text itself reaches none of them. So the moment you summarise the acceptance block, your summary *is*
-> the contract and no role left in the pipeline can compare it to anything. Measured case:
+> the contract for the builder and the reviewer; preflight alone compares it with the issue.
+> Measured case:
 > `rebalance-OS` #202 required a malformed row be *"proven to be either reconciled or surfaced,
 > never silently dropped"*; the capture doc this step wrote asked instead to assert *"the actual
 > current behavior (drop the row)"*; two independent marathon runs then delivered a test named
@@ -453,7 +455,7 @@ For each selected item whose research supports preparation:
 ### 5. Build and rank the marathon file
 
 ```bash
-"$HARNESS/utils/marathon-plan.sh" --write --deep
+QUEUE_PLAN_ROOT="$MARATHON_CLONE" "$HARNESS/utils/marathon-plan.sh" --write --deep
 ```
 
 `--deep` delegates to `$HARNESS/utils/swarm-preflight.sh --dry-run` per ready item for an
@@ -462,6 +464,11 @@ authoritative freshness verdict while ranking; it does not choose research depth
 `PROJECT/2-WORKING/MARATHON-PLAN-<today>.md` — this is "the marathon file" the
 operator's snippet refers to. Read its Held/Flagged section: anything held here drops
 out of the fire list in Step 6, with the reason already stated by the planner.
+
+`QUEUE_PLAN_ROOT` binds the planner's roadmap and its output folder to the swept clone. Without
+it the planner plans the clone it lives in. Its delegated dry-run still resolves each capture and
+its tree against that same clone, so run the swept clone's own copy of the planner when it has
+one: a planner in another clone would rank that clone's ledger and check that clone's tree.
 
 **`marathon-plan.sh` ranks the ENTIRE ROADMAP ledger, not just this sweep's issues —
 filter its waves down to this run's candidate set and order by effective PRS score before treating anything as fireable:**
