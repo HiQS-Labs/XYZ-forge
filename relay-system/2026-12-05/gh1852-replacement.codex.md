@@ -360,4 +360,13 @@ configured or run here, and no later gate is assumed.
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-06T03:09:52Z
+task: RELAY-gh1852-replacement
+reviewer: codex
+status: Approved
+reviewed-head: cfca5dacc9878345a27a3b113296ad67a12b7ae9
+added-range: 23599+3592
+added-sha256: 0b726d688b5115d46fbd2d7020f077656a67e2e52d66df6ae0d7e8dbbcd374ab
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
