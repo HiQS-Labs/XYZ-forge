@@ -84,8 +84,27 @@ Two attempts on `39cb64383`, both without a verdict (`gh1851-prepare-review.clau
 | GH-1732: research pointer still wrong; round 2's disposition said four were fixed and three were | should fix | Addressed. No capture cites a receipt under the wrong folder. |
 | A parked note said 71 declared paths; the count is 81 | note | Addressed. |
 
+## After the reviews: development merged in, and a correction
+
+- `development` had moved 28 commits past the preparation base. It was merged into the preparation
+  branch so the PR is mergeable. Only `releases.db` and `releases.sql` conflicted. They were resolved
+  with `utils/releases-merge-resolve.sh`, the repo's own rule for a dump conflict: both sides' rows,
+  one generation header, one settings row per key.
+- **Correction.** The dry-runs cited above were taken while this clone's local `development` branch
+  was still the base. Preflight evaluates a contract's probes at that local `target.ref`, in a
+  temporary worktree, not in the checkout, so those dry-runs describe the base. They do not describe
+  the merged tree. After the merge the local branch was fast-forwarded to the remote tip,
+  `819e32481`, and all 20 dry-runs were run again, twice each: 20 of 20 ready, no probe landed or
+  blocked, each one recording `evaluated_ref_commit` as that tip (RC16). The 75 artifact and
+  probe-target paths the contracts name are identical on the branch and at the tip.
+- Nothing in this section has an independent review. Three review rounds is the cap and it was
+  reached at the fourth commit.
+
 ## Still open after round 3
 
 1. **The builder's writable scope.** Not fixed. Needs an operator decision before any lane fires.
 2. **GH-1665 and GH-1803** are not shielded from automatic pickup.
 3. **The fourth commit has no independent review.** Preflight and RC14 verify it; a reviewer has not read it.
+4. **The merge commit and the evidence commit after it have no independent review either.** The
+   document checks, the ledger check, RC14 and RC16 were run on that tree and recorded in
+   `provenance.jsonl`.

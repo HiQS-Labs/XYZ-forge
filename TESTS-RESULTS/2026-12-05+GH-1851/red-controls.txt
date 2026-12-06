@@ -101,10 +101,10 @@ no Status heading: exit 0 (zero expected: cannot verify, so not fixed)
 PROBLEM: fix-shape probe pins the fix's wording (grep_absent): shlex\.quote\([^)]*integration
 exit code: 1 (non-zero expected); no final spec written
 
-# After the round-3 review (2026-12-05 PST). Each control was executed by evidence_r3.py; output as produced.
+# After the round-3 review (2026-12-05 PST). Each control was executed by evidence_r4.py; output as produced.
 
 ## RC14. The round-4 probes and gate, each both ways
-Control: record/tooling/test_r4_probes.py runs every probe and the gate on the base and against patched
+Control: record/tooling/test_r4_probes.py runs every probe and the gate in the checkout and against patched
 throwaway copies of its target, including the counterexamples the round-3 review described. The clone is
 not modified.
 ok  want=1                          got=1  1834 base README  | named skills not linked from the Flywheel section by a resolving link: 8
@@ -139,3 +139,32 @@ cases: 27 unexpected: 0
 ## RC15. The spec audit refuses the wording probe GH-1818 carried before round 2
 PROBLEM: fix-shape probe pins the fix's wording (grep_absent): shlex\.quote\([^)]*integration
 exit code: 1 (non-zero expected); no final spec written
+
+# re-witnessed at development tip 819e32481 (2026-12-06 UTC). Each control was executed by evidence_r5.py; output as produced.
+
+## RC16. Every probe reads the bug as present at development's tip
+Control: preflight evaluates a contract's probes in a temporary worktree at the contract's target.ref, never in the
+checkout. The clone's local development branch was fast-forwarded to origin/development with a plain fetch, then all
+20 dry-runs were run twice, the second time after each capture's scope section had been rewritten from the first.
+GH-1623 exit 0 ready True probes 1 unfixed 1 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1630 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1631 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1665 exit 0 ready True probes 1 unfixed 1 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1686 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1723 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1732 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1754 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1763 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1771 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1776 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1789 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1794 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1799 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1803 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1806 exit 0 ready True probes 8 unfixed 8 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1818 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1820 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1834 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1846 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+Result: 20 of 20 ready with no probe landed or blocked, every one evaluated at 819e32481ff8d42cb1a16955daafdb1fe8409bb2.
+Files the contracts name as artifacts or probe targets that differ between this branch and that tip: 0 (none: the branch adds documents, evidence and ledger rows only)

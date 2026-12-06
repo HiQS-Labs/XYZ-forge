@@ -38,3 +38,11 @@ raised by the independent review of that change.
    merged PR and a ledger row that still reads "In progress".
 8. **A ledger row can point at the wrong folder for its doc.** The row for #977 names
    `PROJECT/1-INBOX/...` while the doc sits in `2-WORKING`.
+9. **Preflight reads a contract's probes at the local `target.ref`, not in the checkout.**
+   `utils/py/swarm_preflight.py` adds a temporary worktree at that ref's commit and evaluates there.
+   When the local branch is behind the remote, the dry-run describes an older tree and says so only in
+   `freshness.evaluated_ref_commit`. In this run the clone's `development` was 28 commits behind while
+   the dry-runs for the first three revisions were taken, so they describe the preparation base. They
+   were run again at the tip before publication (RC16, `TESTS-RESULTS/2026-12-05+GH-1851/red-controls.txt`).
+   - Next check: have the dry-run refuse, or print a loud warning, when the local ref is behind its
+     upstream.

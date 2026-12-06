@@ -7,14 +7,15 @@ preparation, then stop before execution. The run's own log is the comment thread
 
 | | |
 |---|---|
-| Base | `development` at `85b517e965002bab422dd7e95579fedb06564024` |
+| Base | `development` at `85b517e965002bab422dd7e95579fedb06564024`, where the preparation was made |
+| Refreshed against | `development` at `819e32481ff8d42cb1a16955daafdb1fe8409bb2`, 28 commits later, merged into the preparation branch before publication. The two ledger files conflicted and were resolved with `utils/releases-merge-resolve.sh`. |
 | Window | 84 open issues updated in the last 10 days |
 | Verdicts | `INCLUDE` 32, `EXCLUDE` 36, `HELD` 9, `HAS-PR` 7. One per issue, each with evidence. |
 | Selected | 23, after the parent adjudicated the evaluator verdicts |
 | Prepared and passing a preflight dry-run | 20: 18 new captures in `PROJECT/1-INBOX`, one contract refreshed in the existing GH-1803 doc, one existing capture (GH-1665) rechecked and reused |
 | Held for an operator decision | 3: #1697, #1687, #1760 |
-| Ledger | 18 new rows in `Queue / parked intake`, every one `ratings_provisional: true`. Rows 612 to 630. No existing rating changed. |
-| Independent review | Three rounds, each request changes. Round 1: Codex. Rounds 2 and 3: Codex and Agy, both a different model family from the author. Round 3 confirmed every round-2 blocker resolved. Its further findings are applied in the fourth commit, **which was not re-reviewed**: three rounds is the cap. Per-finding dispositions: `relay-system/2026-12-05/gh1851-10days-prepare/qa-dispositions.md`. |
+| Ledger | 18 new rows in `Queue / parked intake`, every one `ratings_provisional: true`. No existing rating changed. Each capture names its row by id; the row numbers moved when `development` was merged in. |
+| Independent review | Three rounds, each request changes. Round 1: Codex. Rounds 2 and 3: Codex and Agy, both a different model family from the author. Round 3 confirmed every round-2 blocker resolved. Its further findings are applied in the fourth commit, **which was not re-reviewed**: three rounds is the cap. The merge of `development` and the evidence commit after it have no independent review either. Per-finding dispositions: `relay-system/2026-12-05/gh1851-10days-prepare/qa-dispositions.md`. |
 | Builder lanes run | 0. No marathon fired. No issue closed. Nothing pushed to `development`. |
 
 No capture was written to `2-WORKING`. PDDA reserves that folder for work that has started, and this
@@ -22,7 +23,7 @@ run starts nothing. `/10days` Step 4 says `2-WORKING`; the run followed PDDA and
 
 ## The 20 prepared items
 
-| Issue | Ledger selection | Rated (pri/sev/appeal/effort) | Acceptance | Fix probes read on the base | Paths preflight adds to the builder lane | Preflight |
+| Issue | Ledger selection | Rated (pri/sev/appeal/effort) | Acceptance | Fix probes, each read "bug present" at the base and at the tip | Paths preflight adds to the builder lane | Preflight |
 |---|---|---|---|---|---|---|
 | #1623 | `rmi-01M94HG51PFJA15GMGJ8J3JAP1` | 50/55/50/85 | derived (5) | 1 required receipt | 2 | exit 0 |
 | #1630 | `rmi-01M94J4KZTV0AR05DKD2QXBSJE` | 45/35/50/80 | derived (3) | 1 behavioral probe, 3 required receipts | 2 | exit 0 |
@@ -47,7 +48,9 @@ run starts nothing. `/10days` Step 4 says `2-WORKING`; the run followed PDDA and
 
 How to read two of the columns:
 
-- **Fix probes** are what preflight reads on the base commit; every one reads "bug present" there. A
+- **Fix probes** are what preflight reads at the contract's `target.ref`, in a temporary worktree at
+  that commit and never in the checkout. Every one reads "bug present" at the base and at
+  `development`'s tip, `819e32481`. A
   **bug marker** is the defective text. It reads fixed when that text is gone, however the fix is
   written. A **behavioral probe** runs the behavior and passes only when the behavior is right. A
   **required receipt** is a file the lane must produce; preflight cannot read the item as landed
@@ -73,10 +76,10 @@ the operator stated a preference) and stay provisional until the operator confir
 | #1687 | Document the per-lane capture mode, or support it. And whether the readiness label is required or waived. |
 | #1760 | Item 2 is an either/or: preserve ledger order in `build_queue.py`, or document the rule. Item 3 already looks satisfied and is verify-and-report only. |
 
-## Independent review, round 1
+## Independent review, rounds 1 and 2
 
-Two rounds, both request changes. Each reviewer read every probe in the changed contracts and the
-live text of the issues. What each round found, and what changed:
+Both rounds asked for changes. Each reviewer read every probe in the changed contracts and the
+live text of the issues. What each round found, and what changed. Round 3 has its own table below:
 
 **Round 1 (Codex), 8 findings.**
 
@@ -166,16 +169,20 @@ Open PR #1824 also edits the merge-cleanup `SKILL.md`, which #1776 and #1803 tou
 
 ## Checks
 
-- Preflight dry-run: 20 of 20 exit 0, taken again after each revision. Every probe reads "bug present"
-  on the base. GH-1771's acceptance reads `match` with two deviations declared. Outputs in `preflight/`.
+- Preflight dry-run: 20 of 20 exit 0, taken again after each revision, and once more after the merge,
+  at `development`'s tip `819e32481`: every probe reads "bug present" there. Each dry-run records the
+  commit it evaluated (`freshness.evaluated_ref_commit`). GH-1771's acceptance reads `match` with two
+  deviations declared. Outputs in `preflight/`.
 - Ledger: `releases_app.py check` is clean. The 11 warnings were all present at baseline.
 - Document checks: `frontmatter`, `status-table`, `hardcoded-paths` and `roadmap-coverage` each report
   `errors=0`. The full document gate, `pdda.sh run`, reports no errors.
 - Clone identity: the same before and after (`identity-before.txt`, `identity-after.txt`).
-- Red controls: fifteen, in `red-controls.txt`. RC6 to RC10 cover the first revision, RC11 to RC13 the
-  second, RC14 and RC15 the third. RC14 runs twenty-seven probe and gate cases: each fails on the base
-  and passes on a patched throwaway copy, and the counterexamples the reviewers described are each
-  answered. RC15 shows the audit refusing a wording probe.
+- Red controls: sixteen, in `red-controls.txt`. RC6 to RC10 cover the first revision, RC11 to RC13 the
+  second, RC14 and RC15 the third. RC14 runs twenty-seven probe and gate cases: each fails on the
+  base and passes on a patched throwaway copy, and the counterexamples the reviewers described are each
+  answered. RC15 shows the audit refusing a wording probe. RC16 runs all 20 dry-runs at `development`'s
+  tip and finds the 75 artifact and probe-target paths the contracts name identical on this branch and
+  at that tip.
 - Scans: no home path or account identifier in the files this change adds. The ledger SQL carries six
   old strings that predate the run. No closing-keyword phrase originates in this change: the four
   quoted in the verdict file were paraphrased, and the three in the round-1 review receipt are the
@@ -199,7 +206,14 @@ Open PR #1824 also edits the merge-cleanup `SKILL.md`, which #1776 and #1803 tou
 - A required receipt shows that a file exists, not that the witness passed. Closeout has to read it.
   Each capture says what a passing receipt looks like.
 - **The fourth commit was not re-reviewed.** Round 3's findings are applied and verified by preflight
-  and by RC14, but no independent reviewer has read that commit. Three review rounds is the cap.
+  and by RC14, but no independent reviewer has read that commit. Three review rounds is the cap. The
+  merge of `development` and the evidence commit that follows it are not reviewed either.
+- **Where a probe is read matters.** The dry-runs cited for the first three revisions were taken while
+  this clone's local `development` was still the base, 28 commits behind the remote, so they describe
+  the base only. Preflight evaluates at the local `target.ref` and reports the commit in
+  `freshness.evaluated_ref_commit`. The final dry-runs were taken with that branch at the tip.
+- Each capture's PRS section cites its ledger row by id (`rmi-...`). If the ledger is replayed when
+  these land, that id may be re-minted. Find the row by its issue number before relying on the id.
 - Most contracts have no probe that runs the behavior. Five carry one (GH-1630, GH-1665, GH-1806,
   GH-1834, GH-1846) and GH-1794 has a gate that tries the regexes. For the other fourteen the proof is
   the gate plus the required receipt.
@@ -224,10 +238,11 @@ queue failure reasons from 2026-11-04. They were there before this run and are u
 - `step3-verdicts.jsonl`: the 84 evaluator verdicts with evidence, before the parent's adjudication.
 - `selection-note.md`: the selected set and every adjudication, with its reason.
 - `research/GH-*.md`: 22 research receipts.
-- `preflight/GH-*.dry.json`: 20 preflight dry-run outputs, taken after the last revision.
+- `preflight/GH-*.dry.json`: 20 preflight dry-run outputs, taken at `development`'s tip `819e32481`
+  after the merge.
 - `effective-scope.tsv`: per capture, the declared writable paths and the ones preflight adds.
 - `overlaps.json`: pairs that share a declared artifact, and pairs that collide only through inferred paths.
 - `prepare/GH-*.pickup.txt`: the ledger pickup outputs.
-- `red-controls.txt`: the fifteen controls.
+- `red-controls.txt`: the sixteen controls.
 - `relay-system/2026-12-05/gh1851-10days-prepare/`: the three review rounds and their dispositions.
 - `PARKED/2026-12-05-gh1851-prepare-sweep.md`: findings outside this run, parked for triage.
