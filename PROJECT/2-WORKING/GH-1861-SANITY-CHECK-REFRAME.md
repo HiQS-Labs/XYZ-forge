@@ -2,7 +2,7 @@
 gh_issue: 1861
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 title: "GH-1861: sanity-check gets a Reframe mode — say what the work is for, in plain words, before any handback"
-status: Ready for pull request — amendment 1 (2026-12-06, operator decision) is in plan QA; the first scope is plan QA Approved (round 3) and final QA Approved (round 1), and one acceptance item is carried to the operator as unmet
+status: Ready for pull request — amendment 1 (2026-12-06, operator decision) is plan QA Approved (round 2); the first scope is plan QA Approved (round 3) and final QA Approved (round 1), and one acceptance item is carried to the operator as unmet
 created: 2026-12-05
 updated: 2026-12-06
 owner: operator (via /start-task)
@@ -37,7 +37,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| First scope: plan QA Approved in round 3, final QA Approved in round 1 (Codex `gpt-6-astra`), built, pushed and deployed as head `725d06239` of PR #1867. Amendment 1 (below): the plan is amended and awaits its plan QA | Plan QA of amendment 1, then rebuild, evidence, final QA, push and redeploy of three skills. The pull request against `development` awaits merge, which is the operator's decision |
+| First scope: plan QA Approved in round 3, final QA Approved in round 1 (Codex `gpt-6-astra`), built, pushed and deployed as head `725d06239` of PR #1867. Amendment 1 (below): plan QA Approved in round 2 on `8d09c03b8` | Build, evidence, gates, final QA, push and redeploy of three skills for amendment 1. The pull request against `development` awaits merge, which is the operator's decision |
 
 ## Observed problem
 
@@ -524,6 +524,13 @@ with its triggers. Any change to what the three skills do.
   nothing compared the two other index rows, and the control wording overclaimed (implemented:
   eight counts, preservation separated from equality, four scratch mutations as controls). F3:
   the final thread's token was spent by its approval (implemented: step 13 names a fresh task id).
+- **Round 2**, 2026-12-06, Codex `gpt-6-astra` (medium): **PASS**. F1, F2 and F3 closed; the reviewer
+  re-ran command W on the six files, rebuilt the skill from the appendix and ran the structure command,
+  reproduced the eight counts and the four mutations, and checked that the revised length count
+  rejects the first candidate's reply even with the exact ending. Approved on `8d09c03b8`; the
+  attestation is in the thread. One optional `[Nit]`: the declared-overflow control should use the exact
+  ending so its rejection cannot be put down to the wording. It is adopted when the evidence is made:
+  that control is graded in both forms.
 
 **Risks.**
 
