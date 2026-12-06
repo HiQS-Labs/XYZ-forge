@@ -1,0 +1,131 @@
+# RELAY · GH-1861 final QA (sanity-check Reframe mode)
+<!--
+  Single source of truth for this two-agent relay. Read the ENTIRE file before acting.
+  Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
+-->
+
+NEXT: Reviewer
+STATUS: Open
+ROUND: 1 / 3
+
+## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+2. **Check it's your turn:** `NEXT` (top) names the role to act. Confirm you are bound to it and the
+   last Log block isn't already yours. If not → STOP and reply "wrong window — nudge the <other> window."
+3. **Do your role's work** on the artifact named in Setup:
+   - **Reviewer:** review vs the Definition of Done → graded findings
+     (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`), each with a concrete fix → set a **VERDICT**
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268), except the restricted fourth review under the Final verification allowance in the relay skill:
+     a beta test had this loop reach `Approved` in two rounds while an independent audit of the same
+     branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
+     change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
+     SCOPE; if you find none, say so explicitly rather than leaving it unstated.
+     **Declare it: every review block must contain a literal `swept file: yes` or `swept file: no`
+     line.** Without it a reviewer that skipped the sweep is indistinguishable in the transcript from
+     one that did it and found nothing — which is how the original 20 issues stayed invisible.
+     Any `[Pass]` or "verified"/"confirmed" finding MUST
+     carry a quoted span or a `file:line` citation — an uncited one is mechanically downgraded to
+     `[Unverified — no citation]` (GH-173 B3). Do **not** edit the artifact; only append findings here.
+     **A finding that asks for a behaviour change is a generalization unless you can paste the concrete
+     input — a row, a value, a `file:line` — that fails under the current code** (GH-681: the gh673
+     final QA relay generalized one late-error observation into "or a later invalid identity", the
+     Producer implemented it, the same seat `[Pass]`ed it next round, and one historical NULL-URL
+     ledger row then blanked every issue). Every `[Blocker]` or `[Should]` requesting a behaviour
+     change MUST carry `Observed input:`, `Affected scope:` (the input predicate the change would govern),
+     and `Falsifier:` (the fixture or data that would show the change unnecessary or wrong, and its expected
+     result). `Observed input:` accepts two strict, non-speculative forms:
+     (1) **Form 1 (observed failure or artifact contradiction):** a failing probe/gate output, or a concrete
+     `fileA:line` vs `fileB:line` contradiction (e.g. IAM SA mismatch, inverted test, sibling guard omission);
+     (2) **Form 2 (unrunnable runtime hazard trace):** permitted ONLY when reproduction requires an external
+     service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree —
+     must supply a hop-by-hop `file:line` trace plus an exact `Clone probe:` command/script for the Producer's
+     disposable full clone. Default severity for an unexecuted Form 2 hazard is `[Should]`.
+     A `[Blocker]` must cite an observed failure (Form 1); an unexecuted Form 2 hazard stays `[Should]`
+     until a probe reproduces it, and remains pending probe verification until the Producer runs
+     `Clone probe:` in a disposable full clone.
+     A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
+     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
+     This is a protocol rule, not a mechanical check —
+     the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + `Clone probe:` as `Declined — unproven generalization`.
+   - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
+     including `Declined — unproven generalization` for a behaviour-change request lacking Form 1 evidence and
+     lacking a complete Form 2 trace + `Observed input:` / `Affected scope:` / `Falsifier:` / `Clone probe:`).
+     For every Form 2 `Clone probe:` finding, read the probe before running it — refuse any probe that reaches
+     the network, credentials, or paths outside the disposable clone and record the refusal as
+     `[Unverified — clone probe failed/unavailable]` — then execute safe probes in a disposable full clone and
+     record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
+     (b) Falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; (c) Errored, refused, or
+     environment unavailable → keep the finding OPEN (`[Unverified — clone probe failed/unavailable]`, blocking
+     `STATUS: Approved` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
+4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+   Reviewer headings may be `### Reviewer · Round N`, `### Round N · Reviewer · <agent>`, `### Reviewer (<agent>)` (optionally followed by `— rN`), or `### Reviewer — Round N` (optionally followed by `(<agent>)`); follow the heading with a non-empty review body.
+5. **Update the header:** flip `NEXT`; set `STATUS` (`Approved` closes — Reviewer only; else `Open`);
+   the Producer bumps `ROUND` when opening a new cycle. If the max `ROUND` ends without `Approved`,
+   set `STATUS: Escalated`.
+6. **Manual relay: commit only the relay file** (`relay(gh1861-final-qa): <role> r<N>`); no push.
+   **Driven turn (relay-drive, marathon): do not run git — the harness commits the turn.** **Stop** and report one line.
+7. **Hand off explicitly — EVERY turn, not just the first** (GH-268). End your turn by naming who acts
+   next and what they should do: *"handing off to <other role> — go to the <other> window and say
+   'take your turn'"*, or *"relay closed (Approved), no further turn needed"*. (The window wording is
+   for a manual relay; in a driven turn, name the next role.) The beta report singled
+   this out: the Reviewer turn never told the user to return to the Producer window, so a relay that
+   was merely waiting looked stalled. A turn that ends without this line is not finished.
+
+## Setup
+- Artifact under review: the committed diff `e776a2350..HEAD` on branch `feat/XYZ-forge-gh1861-sanity-check-reframe-2026-12-05`; this checkout's HEAD is the head of it. Two product files: `skills/1-hourly/sanity-check/SKILL.md` and its Skills Index row in `ARCHITECTURE.md`. Everything else in the diff is the approved plan (`PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md`; its status, acceptance and Plan QA record were updated after approval, and its appendix is unchanged from the reviewed commit `6c9be333e`), the ledger pair written by `releases_app.py` (`releases.db`, `releases.sql`), the plan-QA receipts (`relay-system/2026-12-06/gh1861-plan-qa.md`), this thread, and the evidence folder `TESTS-RESULTS/2026-12-06+GH-1861/`. `changed-paths.txt` in that folder lists every path.
+- Reviewer: codex (operator-requested `gpt-6-astra`; runtime model identity is attested from the Codex session log where available)   ·   Producer: claude-a (the start-task orchestrating session; its model is not Codex)
+- Started: 2026-12-06
+- Review budget: three full reviews, plus at most the Final verification allowance described under Ground rules.
+- Tracking issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1861 (the operator decisions are in its section 1).
+- Format note for the Reviewer (workaround for #1865): open your block with a plain-text sentence directly under the `### Reviewer · Round N` heading, and write section labels in bold rather than as `####` headings. The driver's block counter treats a block that opens with a sub-heading as empty and reports the turn as a stall.
+- Plan QA: Approved in round 3 on plan commit `6c9be333e` (`relay-system/2026-12-06/gh1861-plan-qa.md`, which holds the attestation).
+- **Author-reported plan deviation, for the Reviewer to rule on.** The plan calls each reader session "a subagent that starts with an empty context". A probe shows that every subagent here is given the workspace's standing context: the primary checkout as working directory, the repository's `AGENTS.md` in full, and the skill list. The adjacent reader reply therefore tags one assumption "partially repository policy" on words that are in `AGENTS.md` and not in the operator's message. Under the plan's wording that count fails, and it is recorded as failing. Details are in `TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md` under "Plan deviation"; the probe's reply is in `manual-checks.log`, section 5a. The plan's text and criteria were not changed after approval, and the reader was not re-run.
+- Definition of Done: the change is Approved when (a) the two product files equal the approved plan's appendix text, and nothing else in the diff is a product change; (b) every acceptance item of the plan is met with evidence that can reject, or is reported unmet with its reason and carried to the operator; (c) the evidence is truthful: inputs and replies are verbatim, each control fails where the plan says, the candidate hashed in `provenance.jsonl` is the file every check read, and nothing is claimed that was not run; (d) scope matches the operator's decisions in issue #1861 section 1, with nothing over-built for a documentation-only change; (e) the whole skill file was read, not only the diff, and any pre-existing defect in it is named or explicitly absent; (f) the reported plan deviation is resolved, or explicitly carried to the operator as an open item.
+
+### Paraphrase first (GH-1414), before reading anything else
+Your first act, before opening any other file: read only the two product files named above, and write, in your review block, 2–5 sentences under each of **What this changes** and **How the file works now, per what you read**, plus a short **What it's not** where a consequential expectation could be mistaken. State the input boundary you used (the skill file and the index row only). Then, and only then, read the plan, the evidence and the sources below, and label that second assessment source-backed.
+
+### Requirements and sources (read after the paraphrase)
+- Operator decisions: issue #1861, section 1. In short: a Reframe mode inside `sanity-check` with a mode-selection fork at the top (not a new skill); a "frustrated" tripwire; a description that fits the harness's 1,024-character limit; Codex `gpt-6-astra` for plan QA and final QA; deployment through Skills Army HQ after the pull request is ready; merge not authorized.
+- The approved plan: `PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md` (Requirements R1–R8, Evidence specification, Overlap sweep, Acceptance). Its appendix holds the exact text that was built.
+- The skill before the change: `git show e776a2350:skills/1-hourly/sanity-check/SKILL.md`.
+- The evidence: `TESTS-RESULTS/2026-12-06+GH-1861/`. Read `SUMMARY.md` first, then `manual-checks.log` (part 1: the built files; part 2: the gates), `desc-length.log`, `quote-check.log`, `overlap-sweep.md`, the reader inputs and replies, and `provenance.jsonl`.
+- Callers that route into the skill by name: `AGENTS.md` ("Establish blocker necessity"), `SOP.md:196`, `ROUTER.md:228`, `skills/1-hourly/unstuck/SKILL.md:126`, `skills/1-hourly/anti-stall/SKILL.md` (row f and Neighbors), `skills/1-hourly/start-task/SKILL.md` Step 5.
+- Precedent and rules: `skills/README.md:25` (mode before skill), `PROJECT/3-COMPLETED/GH-1299-FOLD-CEREMONY-AUDIT.md` (Plan mode was added the same way), `LESSONS-LEARNED.md` (a first-match routing table needs an overlap sweep), `TESTS-RESULTS/README.md`, and AGENTS.md "No new tests" (GH-831) and "No new Bash" (GH-551).
+- External fact, not in this repo: ZCode refuses a skill whose description exceeds 1,024 characters, measured on the parsed value after trimming and quote removal. `desc-length.log` quotes the harness's own log lines for two other skills that are over it.
+
+### Operational envelope
+A markdown skill read by coding agents on a developer machine; one repository; a documentation-only change to one skill file and one index line, plus its evidence. No runtime, no scripts, and no new suite (GH-831). Machinery, defensive handling and verification must be commensurate with a change of about 60 lines in one file; this repository's own stated threat model governs. Grade against the stated requirements.
+
+### Questions
+1. Does the built skill file equal the plan's appendix text (description block, "Pick the mode", "Reframe mode")? Does the Skills Index row match? Is anything else in the diff a product change?
+2. Read the whole skill file. Does any later section ("Activation and authority", "Reuse existing skills", the Decision ladder, "Dispositions", "Sibling recommendations", "Stop investigation loops", "Deferred work and PRS", "Report", Plan mode) now contradict, duplicate or override what the fork or the Reframe section says? Is there a pre-existing defect in the file, and if not, say so.
+3. The description: at most 1,024 characters by the stated rule; three modes named; frustration triggers present; the nine current trigger phrases verbatim. Is any current trigger lost or weakened, and do the two clauses left out of the description (which sibling skills to reuse; deferral and retirement authority) change what a model does before the file is loaded?
+4. For each acceptance item: can its evidence reject, and does its control fail where the plan says? Re-run any of the printed commands you doubt.
+5. Regrade `reader-reply-main.md` and `reader-reply-adjacent.md` yourself against the rows in the plan's Evidence specification. Is the author's grading right? For the reported deviation, say which it is: a defect of the skill text, of the plan's wording, or only of that one reply, and what should be carried to the operator.
+6. Do the criteria reject `wrong-answer-control.md`? Does `reader-reply-old-file.md` show a real difference from the main reply, within what one sample each can show?
+7. Walk the overlap sweep on the built text yourself: every pair of modes that can fit one input, and every step that can change the mode. Is there any pairing in which a proceed move runs ahead of a stop move?
+8. Scope and complexity: anything beyond a documentation-only change to one skill and one index line? Any new suite, script, registry entry, or path under `test/`, `utils/`, `relay-automation/`, `githooks/`? Is the ledger change limited to what `roadmap update --accepted-start` writes?
+9. The callers in the sources list ask this skill for a disposition. With the fork, do they still get it, and is anything they rely on in the file moved or changed?
+10. Is anything claimed in the evidence, the commit message or the plan that was not actually run, or that the files do not show?
+
+## Ground rules
+For a host-supervised three-review budget, the canonical **Final verification allowance** in the
+relay skill permits one restricted fourth review. The host first appends a same-thread consumed
+allowance packet pinning the candidate and outstanding findings/dispositions/evidence. That packet
+overrides the full-sweep and max-round rules for this turn: verify those fixes and directly caused
+regressions only; declare `swept file: no` with the scope reason. A serious newly noticed defect
+still blocks approval. Third-review changes requested hands back Open for the host decision;
+unresolved fourth sets Escalated and stops. Failures do not qualify or replenish the allowance.
+No fifth review or reset through another thread/token/invocation; do not stack factory extensions.
+
+1. This file is the single source of truth. The agents never share memory — read the whole file.
+2. Take a turn only if `NEXT` names your role — otherwise reply "not my turn" and stop.
+3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+4. Stay tight — findings are bullets, not essays. Grade every finding.
+5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
+6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
+
+## Log
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

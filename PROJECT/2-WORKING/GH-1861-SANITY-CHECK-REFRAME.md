@@ -2,7 +2,7 @@
 gh_issue: 1861
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 title: "GH-1861: sanity-check gets a Reframe mode — say what the work is for, in plain words, before any handback"
-status: In progress — plan QA round 2 closed F1, F2 and F4 and left F3 (in part) and F5 open; plan revised for round 3
+status: In progress — plan QA Approved in round 3; built, gated and evidenced; final QA open
 created: 2026-12-05
 updated: 2026-12-06
 owner: operator (via /start-task)
@@ -36,7 +36,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA round 2 (Codex `gpt-6-astra`): F1, F2 and F4 closed; F3 in part and F5 open, both addressed in this revision | Plan QA round 3; then build and evidence |
+| Plan QA Approved in round 3 (Codex `gpt-6-astra`). Built from this appendix (candidate skill SHA-256 `c43fd9f1…`), gated green at `fb7e8b095`, evidence of record in `TESTS-RESULTS/2026-12-06+GH-1861/` | Final QA (`relay-system/2026-12-06/gh1861-final-qa.md`), then the pull request against `development` and deployment through Skills Army HQ |
 
 ## Observed problem
 
@@ -261,17 +261,17 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
 
 ## Acceptance
 
-- [ ] Description: 966 characters by the harness rule; three modes named; frustration triggers present; the nine current trigger phrases each present verbatim in the parsed value.
-- [ ] Mode table above Plan mode and the ladder, in the order Reframe, Plan mode, ladder, with the precedence rule and all three cross-row rules.
-- [ ] Reframe section under 45 lines, four rungs, five-line Say with "Done that matters" reading finished work, states that it ends there.
-- [ ] Overlap sweep recorded with every row of the table above, on the built text, quotes verified.
-- [ ] Structure check passes on the built file and fails on the base file.
-- [ ] Built text equals the plan appendix (description block, inserted block, index row); the same check fails on the base files.
-- [ ] Reader checks: main and adjacent replies meet their expected criteria; the wrong-answer control is rejected; the old-file reply is recorded.
-- [ ] Append-only description measures 1,137 and is refused by the local check, labelled as a local check.
-- [ ] Gate: route `docs`, zero doc errors, both existing suites green, clone identity unchanged. No new suite, script or registry entry in the diff.
-- [ ] Codex plan QA and final QA: Approved, reviewer `gpt-6-astra`.
-- [ ] After the PR is ready: Skills Army HQ deployment reported with its four facets, or stopped on a refusal or WARN and reported verbatim.
+- [x] Description: 966 characters by the harness rule; three modes named; frustration triggers present; the nine current trigger phrases each present verbatim in the parsed value. (`TESTS-RESULTS/2026-12-06+GH-1861/desc-length.log`, run 2)
+- [x] Mode table above Plan mode and the ladder, in the order Reframe, Plan mode, ladder, with the precedence rule and all three cross-row rules. (`manual-checks.log`, part 1, section 2)
+- [x] Reframe section under 45 lines, four rungs, five-line Say with "Done that matters" reading finished work, states that it ends there. (38 lines; `manual-checks.log`, part 1, sections 1 and 2)
+- [x] Overlap sweep recorded with every row of the table above, on the built text, quotes verified. (`overlap-sweep.md`, `quote-check.log`)
+- [x] Structure check passes on the built file and fails on the base file. (`manual-checks.log`, part 1, section 2)
+- [x] Built text equals the plan appendix (description block, inserted block, index row); the same check fails on the base files. (`manual-checks.log`, part 1, section 1)
+- [ ] Reader checks: main and adjacent replies meet their expected criteria; the wrong-answer control is rejected; the old-file reply is recorded. Main: met, five of five. Wrong-answer control: rejected. Old-file: recorded. **Adjacent: four of five; the tag count fails as this plan words it.** See "Implementation note" below and `SUMMARY.md`, "Plan deviation".
+- [x] Append-only description measures 1,137 and is refused by the local check, labelled as a local check. (`desc-length.log`, run 3)
+- [x] Gate: route `docs`, zero doc errors, both existing suites green, clone identity unchanged. No new suite, script or registry entry in the diff. (`manual-checks.log`, part 2; `changed-paths.txt`)
+- [ ] Codex plan QA and final QA: Approved, reviewer `gpt-6-astra`. Plan QA: Approved, round 3. Final QA: open, `relay-system/2026-12-06/gh1861-final-qa.md`.
+- [ ] After the PR is ready: Skills Army HQ deployment reported with its four facets, or stopped on a refusal or WARN and reported verbatim. (Reported in the issue closeout comment.)
 
 ## Risks
 
@@ -331,6 +331,23 @@ Walked again on the built text and recorded in `overlap-sweep.md`. The pairs and
 
   None of these replies is evidence or is committed. The evidence of record is produced after
   approval, on the built candidate.
+- **Round 3**, 2026-12-06, Codex `gpt-6-astra` (medium): **PASS**. F3 and F5 closed; F1, F2 and F4
+  retained. Approved on `6c9be333e`; the attestation is in the thread.
+
+## Implementation note (2026-12-06)
+
+Built from this appendix by a command that reads the blocks from this file. The built text equals the
+appendix (`TESTS-RESULTS/2026-12-06+GH-1861/manual-checks.log`, part 1, section 1). Gates are green at
+`fb7e8b095` (the same log, part 2). Results, count by count, are in that folder's `SUMMARY.md`.
+
+**Plan deviation, reported and not repaired.** The Reader checks describe each reader as "a subagent
+that starts with an empty context". In the harness that ran them, every subagent is given the
+workspace's standing context: the primary checkout as working directory, the repository's `AGENTS.md`
+in full, and the skill list. The adjacent reply therefore tags one assumption "partially repository
+policy" on words that are in `AGENTS.md` and not in the operator's message. Under the adjacent row's
+wording ("for words the message does not contain") that count fails, and it is recorded as failing.
+This plan's text and criteria were not changed after approval, and the reader was not re-run. Final
+QA rules on whether the wording or the reply is at fault, and the outcome is carried to the operator.
 
 ## Appendix — proposed text
 

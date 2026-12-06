@@ -1,0 +1,34 @@
+# GH-1861 — every path changed against the base, as <status><TAB><path>.
+# Base: e776a235047cf3d5e0a0ac920e60fce6afbae363 (origin/development when the task branch was cut). Recorded 2026-12-06, in the task
+# checkout, before the commit that adds this file. This file and provenance.jsonl are listed although both are written
+# after the list is taken.
+# The final-QA reviewer turn adds nothing but its own thread file, which is already listed: its turn is path-allowlisted to
+# relay-system/2026-12-06/gh1861-final-qa.md.
+M	ARCHITECTURE.md
+A	PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
+A	relay-system/2026-12-06/gh1861-final-qa.md
+A	relay-system/2026-12-06/gh1861-plan-qa.md
+M	releases.db
+M	releases.sql
+M	skills/1-hourly/sanity-check/SKILL.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/changed-paths.txt
+A	TESTS-RESULTS/2026-12-06+GH-1861/desc-append-only.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/desc-length.log
+A	TESTS-RESULTS/2026-12-06+GH-1861/manual-checks.log
+A	TESTS-RESULTS/2026-12-06+GH-1861/old-file-control.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/overlap-sweep.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/provenance.jsonl
+A	TESTS-RESULTS/2026-12-06+GH-1861/quote-check.log
+A	TESTS-RESULTS/2026-12-06+GH-1861/reader-input-adjacent.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/reader-input-main.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-old-file.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md
+A	TESTS-RESULTS/2026-12-06+GH-1861/triggers-current.txt
+A	TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-control.md
+# rule from the plan: the list holds the skill file, the index line, the plan doc, the ledger pair, the evidence folder and
+# the relay receipts, and no file under test/, utils/, relay-automation/ or githooks/.
+paths listed: 23
+under test/, utils/, relay-automation/, githooks/: 0
+product files: 2 of 2
