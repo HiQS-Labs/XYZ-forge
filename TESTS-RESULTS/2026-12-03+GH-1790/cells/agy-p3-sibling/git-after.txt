@@ -1,0 +1,7 @@
+c059d4bbb Noel Saw 2026-12-03 08:29:13 -0800 relay(RELAY-gh1790-agy-p3-sibling): agy-prod turn (agy headless; no push)
+--- status ---
+ M relay-system/2026-12-03/gh1790-smoke-base.md
+--- diff stat ---
+ relay-system/2026-12-03/gh1790-smoke-base.md | 43 ++++++++++++++++++++++++++--
+ smoke-fixture/toctou_inventory.py            | 16 +++++++----
+ 2 files changed, 51 insertions(+), 8 deletions(-)

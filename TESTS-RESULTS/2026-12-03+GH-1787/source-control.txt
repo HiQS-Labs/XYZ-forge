@@ -1,0 +1,37 @@
+Source-level red control: the same probe on both texts of skills/2-daily/review-pr-xyz/SKILL.md.
+
+The probe counts two markers in the Phase 1 section: `merge-base --is-ancestor` and
+`Invalid — stale` (em dash, the spelling the skill uses). Both present -> exit 0; otherwise exit 1.
+
+    python3 - 34d478c84 b1bb67cf5 <<'PY'
+    import subprocess, sys
+    SKILL = "skills/2-daily/review-pr-xyz/SKILL.md"
+    def region(text):
+        s = text.index("## Phase 1: Claim Validation")
+        e = text.index("## Phase 2:", s)
+        return text[s:e]
+    def count(text):
+        r = region(text)
+        return sum(t in r for t in ("merge-base --is-ancestor", "Invalid — stale"))
+    def at(rev):
+        return subprocess.check_output(["git", "show", f"{rev}:{SKILL}"], text=True)
+    b, n = count(at(sys.argv[1])), count(at(sys.argv[2]))
+    print(f"base ({sys.argv[1]}): freshness criteria present: {b}/2 -> exit {0 if b == 2 else 1}")
+    print(f"new  ({sys.argv[2]}): freshness criteria present: {n}/2 -> exit {0 if n == 2 else 1}")
+    sys.exit(0 if (b == 0 and n == 2) else 1)
+    PY
+
+Output of that command (2026-12-03, task clone, read-only; the skill file is identical at b1bb67cf5
+and at the branch head):
+
+base (34d478c84): freshness criteria present: 0/2 -> exit 1
+new  (b1bb67cf5): freshness criteria present: 2/2 -> exit 0
+probe exit=0
+
+First run (2026-12-03, before the implementation was committed): the same probe with the base read
+from origin/development (34d478c84) and the candidate read from the working tree. Same two lines.
+
+Spelling matters. In the candidate's Phase 1 section the markers occur 1 time
+(`merge-base --is-ancestor`) and 3 times (`Invalid — stale`). `Invalid - stale` with an ASCII hyphen
+occurs 0 times, so a probe written with the hyphen reads 1/2 on the candidate and exits 1. An earlier
+provenance record described this probe with the hyphen; the probe itself always counted the em dash.

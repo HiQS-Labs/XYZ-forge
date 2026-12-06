@@ -99,7 +99,9 @@ only at the owner's booking step. For the publish cap that is the `attempt-start
 which reads `LANE_MAX_ATTEMPTS` when it books. The workflow owner sets the approved value on that
 command alone, never in the environment of the gate, test or push commands: a cap that leaks into
 the gate breaks the gate (#1734). The operator or the owning orchestrator records the approval and
-its bound in the run record or the issue; this router books nothing. Re-firing a parked lane is an
+its bound in the run record or the issue; this router books nothing. An approved extra round
+that finishes `completed` archives the whole record, which clears older stuck rows
+(`gate_receipt.py attempt-status --task T --accounting-root PRIMARY` lists them). Re-firing a parked lane is an
 explicit operator override under the "Commit to the QUEUE" rail in
 [AGENTS.md](https://github.com/HiQS-Labs/XYZ-forge/blob/development/AGENTS.md).
 

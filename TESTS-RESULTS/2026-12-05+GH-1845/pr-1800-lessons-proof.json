@@ -1,0 +1,12 @@
+{
+  "common_base": "608f3cb86170d4acbf7471e670330f0365ef8486",
+  "base_sha256": "2cfbf702faf332ab47adb78b7e974a381b3070ea6670093964222f8a6da1e22a",
+  "ours_sha256": "f5d4eddcc42434573588aa1cd3bd91889a7cf9e20c0f3119fd5684ef315bab43",
+  "theirs_sha256": "f9d18897674a22a5624348965a5d4b6a6761bec113a501d7625a532ecb3a89a7",
+  "merged_sha256": "2a500989476ef993d8ccbf9c789a5bc04a8906b19f3e9a7550c3a59ff082e09a",
+  "base_prefix_both": true,
+  "incoming_addition_bytes": 1801,
+  "merged_bytes": 29297,
+  "preserved_ours_prefix": true,
+  "incoming_addition_retained": true
+}

@@ -1,0 +1,5 @@
+id:       RELAY-gh1790-smoke-base
+status:   open
+priority: 0
+paths:    (none)
+handoff-to: codex-prod

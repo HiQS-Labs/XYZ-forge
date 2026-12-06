@@ -1,0 +1,5 @@
+resume 2 (upstream harness, fresh event) start: 2026-12-05T10:07:51Z
+jog: resume GH-11 admitted event check_run:145635289348 at 2c35f6d703ef
+jog: GH-11 has no marathon execution state — run `releases jog run --reviewer <agent>` (marathon is the default executor) or `jog retry-build` to dispatch
+resume 2 rc=0
+resume 2 end: 2026-12-05T10:07:52Z

@@ -295,9 +295,13 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    to disposable full qualification clones. If a parent already supplied a valid lane or
    merge-repair context, reuse/admit it instead of booking a second budget. Missing or
    exhausted accounting is a refusal, never permission to rename the task or reset history.
-   After all intended publication checkpoints, finish a standalone manual reservation with
+   Make the finish the explicit last step, run immediately after the final intended push
+   succeeds (checkpoint pushes keep the reservation open; a rejected or failed push stays
+   consumed): finish a standalone manual reservation with
    `gate_receipt.py attempt-finish --repo TASK --outcome completed`; a stopped failed episode
-   uses `--outcome failed` and retains its consumed count. Clear only the completed owned
+   uses `--outcome failed` and retains its consumed count. A published but unfinished row
+   keeps counting against the budget (list rows: `gate_receipt.py attempt-status --task T
+   --accounting-root PRIMARY`). Clear only the completed owned
    `XYZ_ATTEMPT_CONTEXT` from the caller environment before unrelated administrative work.
    Standard harnesses own their own
    reservation/completion lifecycle; do not manually finish a parent's record. Read-only

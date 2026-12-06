@@ -276,3 +276,21 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: skills
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1742
 - **date**: 2026-11-30
+
+## Evidence rollups are recomputed from their record file at every amendment
+- **cue**: amending a committed evidence set after a review finding (adding records, splitting rows) and updating its provenance rollup by hand
+- **lesson**: regenerate every aggregate in a provenance record (counts, exit-code histograms) from the record file instead of editing the numbers, spell each verdict label exactly as the rule defines it, and before review check every cited id, count and label against its source with one script; a typed rollup and a re-typed marker each cost a review round
+- **evidence**: `relay-system/2026-12-03/gh1787-final-qa.md` (round 1 Blocker: the rollup said 55 exit-0 records against 57 in `TESTS-RESULTS/2026-12-03+GH-1787/witnesses.jsonl`; round 2 Should: the red-control record named an ASCII-hyphen marker while the skill spells `Invalid — stale` with an em dash); `TESTS-RESULTS/2026-12-03+GH-1787/provenance.jsonl` records 9 and 10
+- **confidence**: high for the two named errors (each reproduced by the reviewer's command and closed by regenerating from source); medium for the general practice. Edit verdicts: the hand-edited rollup `hurt`; the cross-check script (cited ids resolve, stated counts equal witness outputs) `helped` from round 2 on (round 3 found no new record error); the new skill text `helped` (the reviewer used its verdict definitions to correct two gate rows)
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1787
+- **date**: 2026-12-03
+
+## A hand-written relay block goes above the whole next-turn marker, and a closed relay reopens under a fresh task id
+- **cue**: adding a producer block to a relay file by hand between reviewer rounds, or re-driving a round after the reviewer wrote `STATUS: Approved` and the driver refused the attestation
+- **lesson**: anchor a hand-written block on the complete next-turn marker line so the block lands directly above it; a block inserted inside the marker leaves the pre-turn bytes unstrippable, and `relay-drive` refuses with `review-body-rewritten` even when the reviewer's text is a PASS. A reviewer turn that closes the relay also spends the relay-task token: the next `tick claim` and `tick release` on that id are refused and the drive launches no turn. Seed, claim and release a fresh id and drive it with `--review-once`; the attestation then names the fresh id and the reviewed head. The spent-token remedy was observed once; the driver's own message states it.
+- **evidence**: `relay-system/2026-12-03/gh1790-final-qa.md` (round 2 read PASS and was refused, round 3 attested under `RELAY-gh1790-final-qa-r3`); `TESTS-RESULTS/2026-12-03+GH-1790/provenance.jsonl` record 18 (the round-2 drive exited 4 with `review-body-rewritten`; a drive on the spent id exited 4 with `token-state` before any turn ran; the round-3 drive attested reviewed head `6806fdef8` with exit 0)
+- **confidence**: high for the marker rule. Edit verdicts: the block anchored on a fragment of the marker `hurt`; restoring the exact marker `helped`, with the review text unchanged and the next round attested; driving on the spent id `no observed effect`, because no turn ran; the fresh id `helped` on one run
+- **area**: relay
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1790
+- **date**: 2026-12-03

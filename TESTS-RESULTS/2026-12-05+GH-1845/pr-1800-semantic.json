@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "changed_both": true,
+  "classification": {
+    "disjoint": true,
+    "reasons": [],
+    "ours": {
+      "roadmap_items": {
+        "rmi-01M8WYJCHTEYZ3Z2N7KPZ1V912": "updated",
+        "rmi-01M8Z6JTDY78ZBVTEAH01E9GH4": "added",
+        "rmi-01M8Z6TW0FQWEN16YRY59JWRDS": "added",
+        "rmi-01M8Z6VQVQ9EG21ZPMA1YQJC98": "added",
+        "rmi-01M8ZC3EN4N3PMGWMA61E260V0": "added",
+        "rmi-01M8ZCCK54SPQ2RYHA9MH2MYE4": "added",
+        "rmi-01M91WENSPHDJD6ZV9REJHNQ8G": "added",
+        "rmi-01M921NW95N5JES3TAYB2H2GAP": "added",
+        "rmi-01M942CERVTM5QAFVQ9KKDWH1Q": "added",
+        "rmi-01M9499EKEEB0ZA1RD6FH3BJXD": "added",
+        "rmi-01M9499V1YCJF37FH7PYJX0CQ2": "added"
+      }
+    },
+    "theirs": {
+      "roadmap_items": {
+        "rmi-01M8XAG7HSE5H8Z9W2CXJF52VZ": "added"
+      }
+    },
+    "keep": "ours",
+    "replay": [
+      {
+        "op": "add",
+        "row": {
+          "global_id": "rmi-01M8XAG7HSE5H8Z9W2CXJF52VZ",
+          "repo_gid": "repo-01M0BTBRJ0PZF51EK6PCRJ20FS",
+          "gh_number": "1790",
+          "title": "fix(qa): verify the Form 2 closure premise \u2014 headless Producer Clone probe smoke",
+          "section": "In progress",
+          "position": "159",
+          "status_marker": "\ud83d\udea7",
+          "complexity": null,
+          "risk": null,
+          "effort": null,
+          "doc_path": "PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md",
+          "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1790",
+          "raw_text": "- **GH-1790 \u00b7 fix(qa): verify the Form 2 closure premise \u2014 headless Producer Clone probe smoke** \ud83d\udea7 (rated 70/60/50/85) \u2014 [GH-1790-HEADLESS-PRODUCER-SMOKE.md](PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md) \u00b7 [#1790](https://github.com/HiQS-Labs/XYZ-forge/issues/1790)",
+          "first_seen": "2026-12-03T06:47:06Z",
+          "updated_at": "2026-12-03T15:58:36Z",
+          "rating_pri": "70",
+          "rating_sev": "60",
+          "rating_appeal": "50",
+          "rating_effort": "85",
+          "rating_ovr": null,
+          "status_label": "in-progress"
+        }
+      }
+    ],
+    "gen": [
+      3332,
+      3274
+    ]
+  }
+}
