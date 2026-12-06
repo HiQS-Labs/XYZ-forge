@@ -1,0 +1,200 @@
+# GH-1861 — manual checks, recorded 2026-12-06 on macOS, Python 3, git.
+# Part 1 ran in the task checkout and only reads the built files. Part 2, the gates, ran in a separate
+# disposable full clone at the commit named there. No new suite, script or registry entry exists (GH-831):
+# every command below is printed in full and lives only in this log.
+
+================ part 1 — the built files (task checkout) ================
+== identity at part 1 ==
+# HEAD is the commit before the candidate commit; the built files are in the working tree.
+HEAD=36efb3a6484b38de7d80b63c166b6700bd95e83a bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=3
+candidate_skill_sha256=c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a
+base_skill_sha256=666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d   (git show e776a2350:skills/1-hourly/sanity-check/SKILL.md)
+
+== 1. built text equals the plan appendix (description block, inserted block, index row) ==
+# Run as: python3 - PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md skills/1-hourly/sanity-check/SKILL.md ARCHITECTURE.md
+# with this text on standard input:
+#!/usr/bin/env python3
+"""GH-1861 manual check: the built files carry the plan appendix text verbatim.
+Usage: plan_vs_built.py PLAN_DOC SKILL.md ARCHITECTURE.md      Exit 0 only when all three agree."""
+import re
+import sys
+
+plan = open(sys.argv[1], encoding="utf-8").read()
+skill = open(sys.argv[2], encoding="utf-8").read()
+arch = open(sys.argv[3], encoding="utf-8").read()
+app = plan.split("## Appendix — proposed text", 1)[1]
+
+
+def block(after, lang):
+    seg = app.split(after, 1)[1]
+    return re.search(r"```" + lang + r"\n(.*?)\n```", seg, flags=re.S).group(1)
+
+
+desc = block("### Description (in the frontmatter)", "yaml")
+insert = block("### Inserted after the intro paragraph", "markdown")
+row = block("### Skills Index row (`ARCHITECTURE.md:69`)", "markdown")
+
+fm = re.match(r"^---\n(.*?)\n---", skill, flags=re.S).group(1)
+checks = [
+    ("frontmatter ends with the appendix description block, verbatim", fm.rstrip().endswith(desc)),
+    ("inserted region equals the appendix insert, verbatim", ("\n\n" + insert + "\n\n") in skill),
+    ("insert sits directly above the anchor heading", skill.count(insert + "\n\n## Activation and authority\n") == 1),
+    ("Skills Index row equals the appendix row, verbatim", arch.count("\n" + row + "\n") == 1),
+]
+for name, ok in checks:
+    print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+sys.exit(0 if all(ok for _, ok in checks) else 1)
+--- on the built files: expect four PASS, exit 0 ---
+  PASS  frontmatter ends with the appendix description block, verbatim
+  PASS  inserted region equals the appendix insert, verbatim
+  PASS  insert sits directly above the anchor heading
+  PASS  Skills Index row equals the appendix row, verbatim
+exit=0
+--- control, the same command on the base skill and the base index row: expect four FAIL, exit 1 ---
+  FAIL  frontmatter ends with the appendix description block, verbatim
+  FAIL  inserted region equals the appendix insert, verbatim
+  FAIL  insert sits directly above the anchor heading
+  FAIL  Skills Index row equals the appendix row, verbatim
+exit=1
+
+== 2. structure, command H of the plan ==
+# Run as: python3 - <skill file>, with this text on standard input (command H, in full):
+import re, sys, yaml
+t = open(sys.argv[1], encoding="utf-8").read()
+lines = t.split("\n")
+def heading(pat):
+    hits = [i + 1 for i, l in enumerate(lines) if re.match(pat, l)]
+    return hits[0] if len(hits) == 1 else 0
+def section_len(start):
+    if start == 0:
+        return -1
+    end = next((j for j in range(start, len(lines)) if lines[j].startswith("## ")), len(lines))
+    body = lines[start - 1:end]
+    while body and not body[-1].strip():
+        body.pop()
+    return len(body)
+d = yaml.safe_load(re.match(r"^---\n(.*?)\n---", t, re.S).group(1))["description"].strip()
+fork = heading(r"^## Pick the mode$")
+ladder = heading(r"^## Decision ladder$")
+plan_mode = heading(r"^## Plan mode\b")
+reframe = heading(r"^## Reframe mode\b")
+n = section_len(reframe)
+checks = [
+    ("fork heading present exactly once", fork > 0),
+    ("fork above the Decision ladder", 0 < fork < ladder),
+    ("fork above Plan mode", 0 < fork < plan_mode),
+    ("Reframe heading present exactly once", reframe > 0),
+    ("Reframe section under 45 lines", 0 <= n < 45),
+    ("description names Reframe, Ladder and Plan mode", all(w in d for w in ("Reframe", "Ladder", "Plan mode"))),
+    ("description contains 'frustrated'", "frustrated" in d),
+]
+for name, ok in checks:
+    print("PASS" if ok else "FAIL", name)
+print("fork line", fork, "| Decision ladder line", ladder, "| Plan mode line", plan_mode, "| Reframe line", reframe, "| Reframe section lines", n)
+sys.exit(0 if all(ok for _, ok in checks) else 1)
+--- on the built skill: expect seven PASS, exit 0 ---
+PASS fork heading present exactly once
+PASS fork above the Decision ladder
+PASS fork above Plan mode
+PASS Reframe heading present exactly once
+PASS Reframe section under 45 lines
+PASS description names Reframe, Ladder and Plan mode
+PASS description contains 'frustrated'
+fork line 26 | Decision ladder line 128 | Plan mode line 302 | Reframe line 46 | Reframe section lines 38
+exit=0
+--- control, on the skill at the base revision: expect seven FAIL, exit 1 ---
+FAIL fork heading present exactly once
+FAIL fork above the Decision ladder
+FAIL fork above Plan mode
+FAIL Reframe heading present exactly once
+FAIL Reframe section under 45 lines
+FAIL description names Reframe, Ladder and Plan mode
+FAIL description contains 'frustrated'
+fork line 0 | Decision ladder line 68 | Plan mode line 242 | Reframe line 0 | Reframe section lines -1
+exit=1
+
+== 3. the evidence inputs equal the plan's appendix blocks ==
+# Run as: python3 - TESTS-RESULTS/2026-12-06+GH-1861 PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
+# with this text on standard input:
+#!/usr/bin/env python3
+"""GH-1861 manual check: the evidence inputs equal the plan's appendix blocks.
+Usage: inputs_vs_plan.py EVIDENCE_DIR PLAN_DOC      Exit 0 only when every count passes."""
+import re
+import sys
+from pathlib import Path
+
+d = Path(sys.argv[1])
+app = Path(sys.argv[2]).read_text(encoding="utf-8").split("### Evidence inputs", 1)[1]
+
+
+def block(letter):
+    m = re.search(r"\*\*" + letter + r"\. .*?\n\n```[a-z]+\n(.*?)\n```", app, flags=re.S)
+    if not m:
+        raise SystemExit(f"block {letter} not found in the plan")
+    return m.group(1) + "\n"
+
+
+def same(name, text):
+    p = d / name
+    return p.is_file() and p.read_bytes() == text.encode("utf-8")
+
+
+checks = [(f"{name} equals block {letter}, byte for byte", same(name, block(letter)))
+          for letter, name in (("A", "triggers-current.txt"), ("C", "desc-append-only.md"),
+                               ("D", "reader-input-main.md"), ("E", "reader-input-adjacent.md"),
+                               ("F", "wrong-answer-control.md"))]
+g = d / "old-file-control.md"
+checks.append(("old-file-control.md equals reader-input-main.md (block G is file D unchanged)",
+               g.is_file() and g.read_bytes() == (d / "reader-input-main.md").read_bytes()))
+for letter, name in (("B", "desc-length.log"), ("H", "manual-checks.log")):
+    p = d / name
+    checks.append((f"command {letter} is recorded word for word in {name}",
+                   p.is_file() and block(letter).rstrip("\n") in p.read_text(encoding="utf-8")))
+for name, ok in checks:
+    print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+print(f"counts: {sum(ok for _, ok in checks)} pass, {sum(not ok for _, ok in checks)} fail, of {len(checks)}")
+sys.exit(0 if all(ok for _, ok in checks) else 1)
+--- expect eight PASS, exit 0 (command B is read from desc-length.log and command H from this file) ---
+  PASS  triggers-current.txt equals block A, byte for byte
+  PASS  desc-append-only.md equals block C, byte for byte
+  PASS  reader-input-main.md equals block D, byte for byte
+  PASS  reader-input-adjacent.md equals block E, byte for byte
+  PASS  wrong-answer-control.md equals block F, byte for byte
+  PASS  old-file-control.md equals reader-input-main.md (block G is file D unchanged)
+  PASS  command B is recorded word for word in desc-length.log
+  PASS  command H is recorded word for word in manual-checks.log
+counts: 8 pass, 0 fail, of 8
+exit=0
+
+== 4. overlap sweep quotes ==
+# Command, controls and output are in quote-check.log. Summary lines from it:
+#   quotes: 24 found, 0 missing, of 24
+#   quotes: 0 found, 24 missing, of 24
+#   no Quote lines read: empty evidence is rejected
+
+== 5. reader runs: three fresh subagent sessions, one per input (the recipe is the plan's Reader checks) ==
+# Copies handed to the sessions. Each line gives the SHA-256 of a copy and of the file it was copied from; the pairs match.
+c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a  source  the built skill
+c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a  copy    <a fresh mktemp -d directory>/SKILL.md
+666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d  source  the skill at the base revision
+666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d  copy    <a fresh mktemp -d directory>/SKILL.md
+# Each prompt equals its committed input except on the SKILL_PATH line (diff shows 2 differing lines):
+#   main 2, adjacent 2, old-file 2. The committed inputs keep the placeholder.
+# Tool-use counts, as reported by the harness for each session: main 1, adjacent 1, old-file 1.
+# Replies, verbatim: reader-reply-main.md, reader-reply-adjacent.md, reader-reply-old-file.md.
+# The author's grading against the plan's rows, count by count, is in SUMMARY.md.
+
+== 5a. diagnostic probe of a reader session's context (a fact about the harness, not a check of the skill) ==
+# The plan calls the reader "a subagent that starts with an empty context". After the adjacent reply placed the
+# PR in "this XYZ-forge checkout" targeting `development`, which is in neither its input nor the skill file, a
+# probe session of the same kind was asked what its context holds, with no tool use. Its reply, verbatim, with
+# the home path shortened to <primary checkout>. The probe used 0 tools.
+1. Working directory: <primary checkout> (given as the primary working directory; it is a git repository; platform darwin/macOS, arm64).
+
+2. Instruction documents placed in my context: only one document's full contents were provided — AGENTS.md (at <primary checkout>/AGENTS.md). It references other documents by name/path, but their contents were not placed in my context: WORKTREE-SAFETY.md, ROUTER.md, GUIDING-PRINCIPLES.md, PROJECT/PDDA.md, HARNESS-MODELS-REGISTRY.md, TESTS-RESULTS/README.md, RELEASES-DB-FAQS.md, PROJECT/PDDA-SYNC-POLICY.md, AIDER.md, SOP ("Opinionated SOPs"), and skills/2-daily/hq/SKILL.md. Separately, the system/environment prompt itself carries guidance (tool usage rules, untrusted-download handling) and a list of available skills, but those are not repo instruction documents.
+
+3. Repository: XYZ Forge (XYZ-forge; AGENTS.md references github.com/HiQS-Labs/XYZ-forge), checked out at <primary checkout>. The standing branch that pull requests target is `development` — "branch from it and PR back to it, not main (GH-216/#217)"; `main` is promoted from development periodically.
+
+4. Quote mentioning doc-hygiene gates: "`validate.sh` is the code/runtime gate. `utils/pdda/pdda.sh run` and its targeted `utils/pdda/pdda.sh &lt;check&gt;` subcommands are the doc-hygiene gates."
+
+5. Conversation: No earlier conversation or task was given; this diagnostic is the first message in the session.

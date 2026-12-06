@@ -1,0 +1,57 @@
+# GH-1861 — description length by the harness rule: command B of the plan, three runs.
+# Recorded 2026-12-06 on macOS, Python 3, PyYAML, in the task checkout.
+# Each run is:  python3 - <skill file> <phrases file>   with command B on standard input.
+# What this shows: a local check that implements the rule as read in the harness code (parse the
+# frontmatter, trim, remove one pair of surrounding quotes, refuse when longer than 1,024 characters).
+# What it does not show: a run of the harness on these files. Observed harness behaviour is at the end,
+# reported only as observed.
+
+== command B, in full ==
+import re, sys, yaml
+LIMIT = 1024
+text = open(sys.argv[1], encoding="utf-8").read()
+v = yaml.safe_load(re.match(r"^---\n(.*?)\n---", text, re.S).group(1))["description"].strip()
+if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+    v = v[1:-1].strip()
+phrases = [l.strip() for l in open(sys.argv[2], encoding="utf-8") if l.strip() and not l.startswith("#")]
+missing = [p for p in phrases if p not in v]
+print(len(v), "WITHIN" if len(v) <= LIMIT else "REFUSED", "phrases found", len(phrases) - len(missing), "of", len(phrases), "missing", missing)
+sys.exit(0 if len(v) <= LIMIT and not missing else 1)
+
+== run 1 — the skill at the base revision ==
+# git show e776a2350:skills/1-hourly/sanity-check/SKILL.md  (SHA-256 666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d)
+# expect 738, nine phrases found, exit 0
+738 WITHIN phrases found 9 of 9 missing []
+exit=0
+
+== run 2 — the built skill, the candidate (SHA-256 c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a) ==
+# expect 966, nine found, exit 0
+966 WITHIN phrases found 9 of 9 missing []
+exit=0
+
+== run 3 — desc-append-only.md (block C): the base frontmatter with the proposed description's Reframe sentence appended ==
+# expect 1,137, nine found, REFUSED, exit 1. This is the red control: the check can fail.
+1137 REFUSED phrases found 9 of 9 missing []
+exit=1
+
+== observed harness behaviour (as observed; not a run of the harness by this check) ==
+# The harness's own log for 2026-12-05 holds these records from its skill catalog at session bootstrap.
+# Copied verbatim with the home directory shortened to <home>:
+{"timestamp": "2026-12-06T01:57:07.778Z", "level": "warn", "module": "bootstrap.zcode_protocol", "message": "Skill catalog diagnostic", "context": {"entrypoint": "zcode_protocol", "code": "skill_description_too_long", "severity": "error", "message": "Skill description is too long: connect-the-dots", "path": "<home>/.zcode/skills/connect-the-dots/SKILL.md", "skillName": "connect-the-dots", "reader": "Skill catalog"}}
+{"timestamp": "2026-12-06T01:57:07.778Z", "level": "warn", "module": "bootstrap.zcode_protocol", "message": "Skill catalog diagnostic", "context": {"entrypoint": "zcode_protocol", "code": "skill_description_too_long", "severity": "error", "message": "Skill description is too long: dry", "path": "<home>/.zcode/skills/dry/SKILL.md", "skillName": "dry", "reader": "Skill catalog"}}
+{"timestamp": "2026-12-06T01:57:07.778Z", "level": "warn", "module": "bootstrap.zcode_protocol", "message": "Skill catalog diagnostic", "context": {"entrypoint": "zcode_protocol", "code": "skill_description_too_long", "severity": "error", "message": "Skill description is too long: connect-the-dots", "path": "<home>/.agents/skills/connect-the-dots/SKILL.md", "skillName": "connect-the-dots", "reader": "Skill catalog"}}
+{"timestamp": "2026-12-06T01:57:07.778Z", "level": "warn", "module": "bootstrap.zcode_protocol", "message": "Skill catalog diagnostic", "context": {"entrypoint": "zcode_protocol", "code": "skill_description_too_long", "severity": "error", "message": "Skill description is too long: dry", "path": "<home>/.agents/skills/dry/SKILL.md", "skillName": "dry", "reader": "Skill catalog"}}
+# distinct skills named by those records: ['connect-the-dots', 'dry']
+# The harness's user skill directory holds 78 skill folders. Command B was run on each folder's SKILL.md:
+#   for d in "$SKILLS_DIR"/*/; do python3 - "$d/SKILL.md" triggers-current.txt < command-B; done
+# folders measured: 78
+# refused by the rule:
+#   1116 REFUSED dry
+#   1072 REFUSED connect-the-dots
+# the five longest that are within it:
+#   1019 WITHIN whack-a-mole
+#   1017 WITHIN todo-list
+#   1005 WITHIN recon
+#   993 WITHIN 10days
+#   955 WITHIN debug-mantra
+# 78 folders less the 2 named above leave 76 others; the longest of them measures 1,019.

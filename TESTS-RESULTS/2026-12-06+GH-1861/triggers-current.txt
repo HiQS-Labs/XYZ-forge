@@ -1,0 +1,9 @@
+real, consequential, and worth fixing now
+the first failure that blocks a task
+investigation stops producing evidence
+whether a feature, CI test, or other machinery is necessary
+no ceremony
+is this meaningful progress
+are we just building machinery
+audit this plan for ceremony
+a plan's verification sections outgrow its delivery sections

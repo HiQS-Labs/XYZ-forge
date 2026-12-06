@@ -1,16 +1,17 @@
 ---
 name: sanity-check
 description: >-
-  Assess whether a claimed problem or blocker is real, consequential, and worth
-  fixing now. Use at the first failure that blocks a task, when investigation
-  stops producing evidence, or when asked whether a feature, CI test, or other
-  machinery is necessary. Ground the decision with recon, debug-mantra, and
-  ponytail; defer low-risk work through PRS-rated GitHub intake and propose
-  feature retirement or required-gate changes for operator decision. Plan mode
-  audits a whole plan for ceremony, labelling each step progress, proof, safety
-  or ceremony: use it on "no ceremony", "is this meaningful progress", "are we
-  just building machinery", "audit this plan for ceremony", or when a plan's
-  verification sections outgrow its delivery sections.
+  Three modes; pick by what is in doubt. Reframe (what you are doing at all): run before you hand
+  work back or ask for approval, after a compaction or resume, when you are explaining evidence and
+  cannot say what it is for, and when the operator is frustrated, says they still do not understand
+  what you are doing, is pulling information out of you, counts too many turns or approvals, or
+  asks what something is for again or in plain words. Ladder (is a claimed problem or blocker real,
+  consequential, and worth fixing now): at the first failure that blocks a task, when investigation
+  stops producing evidence, or when asked whether a feature, CI test, or other machinery is
+  necessary. Plan mode (audit a whole plan for ceremony, labelling each step progress, proof, safety
+  or ceremony): "no ceremony", "is this meaningful progress", "are we just building machinery",
+  "audit this plan for ceremony", or when a plan's verification sections outgrow its delivery
+  sections.
 ---
 
 # Sanity-check
@@ -21,6 +22,65 @@ blocker. An inconvenient failure is not automatically dispensable.
 
 This skill assesses and routes work. It does not need scripts, a new scoring
 system, a CI gate, or a full audit to judge one blocker.
+
+## Pick the mode
+
+Read the rows in order and take the first that fits. If you cannot state the outcome in one plain
+sentence, run Reframe first, whatever was asked.
+
+| What is in doubt | Mode |
+|---|---|
+| What you are doing at all: the purpose, what the operator wants or must decide, or what you are about to hand back | Reframe mode, next |
+| A written plan: all of it, or one of its steps, even when that step is one test, feature or gate | Plan mode |
+| One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
+
+Three rules hold across the rows:
+
+- **Stop comes first.** A failed assumption or a wrong finish line is corrected before any fix,
+  merge request or approval ask that depends on it.
+- **Harm is not reframed.** Credible ongoing harm goes straight to rung 2 of the Decision ladder;
+  Reframe never holds back containment.
+- **A mode that cannot state its outcome hands over.** Plan mode at Step 1, or the ladder at rung 1,
+  finding the goal itself wrong or unstatable stops and runs Reframe.
+
+## Reframe mode — the live session
+
+Use this before you hand work back, before you ask the operator to approve something, after a
+compaction or resume, and whenever you are explaining evidence and cannot say what it is for.
+**Tripwire:** run it the moment the operator shows frustration or confusion — says they are
+frustrated, that they still do not understand what you are trying to do, that they are pulling
+information out of you, that there are too many turns or approvals, or asks what something is for a
+second time. Do not wait for the word "frustrated".
+
+Answer from what is already in context: no tool calls, no files, no other skills. A question you
+cannot answer is itself the finding; write "unknown".
+
+1. **For.** The outcome the operator gets, in one sentence a non-engineer would understand, under
+   Plan mode's Step 1 rule: a clause that names a step of the work ("the PR is merged") has copied
+   the process's framing; state what that step is for.
+2. **Assumed.** What you took as given about what they want, know or must decide. Tag each with
+   rung 1's sources: said by them, repository policy or a skill's flow, or your own inference.
+   Whatever you cannot quote is your own inference.
+3. **Steps.** Label the work with Plan mode's labels, in two lists: what is finished and has
+   evidence, and what remains.
+4. **Now.** If you stopped in two minutes: the one thing you hand over, the one next action from
+   what remains, and whether it needs the operator.
+
+If the operator names a rubric or issue, add one question: what would it say about the current
+exercise?
+
+Then send only this, in plain words:
+
+- **This is:** <what it is, where it lives, what it's for>
+- **I assumed:** <each one, tagged>
+- **Done that matters:** <finished progress and proof, or none>
+- **Process only:** <remaining steps labelled ceremony, or none; safety steps stay>
+- **Next:** <one action, and whether it needs you>
+
+A failed assumption is corrected before you speak, and a remaining step labelled ceremony does not
+go to the operator for approval. Reframe ends there: nothing else in this file applies in this
+mode. Hand over only when you exposed something another mode owns — a claimed blocker to the
+Decision ladder, a written plan with ceremony steps to Plan mode — and say so in **Next**.
 
 ## Activation and authority
 

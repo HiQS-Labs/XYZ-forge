@@ -1,0 +1,94 @@
+# GH-1861 — every Quote span in overlap-sweep.md is part of one line of the built skill file.
+# Recorded 2026-12-06 on macOS, Python 3, in the task checkout (read-only on the built files).
+# Built skill, the candidate: SHA-256 c43fd9f1b1bd6a60d23a2d8ac3ab5552cf63f0824aaba9c17a1af22aab8d598a.  Base revision: e776a2350, SHA-256 666a054dbad041a2abadd3d950f6021f1024f350a064b7e17e85a82060dae99d.
+
+== command, in full (run as: python3 - overlap-sweep.md <skill file>, with this text on standard input) ==
+#!/usr/bin/env python3
+"""GH-1861 manual check: every `Quote:` span in an overlap sweep is part of one line of the built skill file.
+Usage: quote_check.py OVERLAP_MD SKILL.md
+Exit 0 only when at least one quote is read and every one is found. Empty evidence is rejected."""
+import re
+import sys
+
+skill_lines = open(sys.argv[2], encoding="utf-8").read().split("\n")
+quotes = re.findall(r"^- Quote: `(.*)`\s*$", open(sys.argv[1], encoding="utf-8").read(), flags=re.M)
+if not quotes:
+    raise SystemExit("no Quote lines read: empty evidence is rejected")
+missing = 0
+for q in quotes:
+    ok = any(q in line for line in skill_lines)
+    missing += not ok
+    print(f"  {'found  ' if ok else 'MISSING'}  {q}")
+print(f"quotes: {len(quotes) - missing} found, {missing} missing, of {len(quotes)}")
+sys.exit(1 if missing else 0)
+
+== on the built skill — expect every quote found, exit 0 ==
+  found    | A written plan: all of it, or one of its steps, even when that step is one test, feature or gate | Plan mode |
+  found    | One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
+  found    Read the rows in order and take the first that fits. If you cannot state the outcome in one plain
+  found    | One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
+  found    **Tripwire:** run it the moment the operator shows frustration or confusion — says they are
+  found    frustrated, that they still do not understand what you are trying to do, that they are pulling
+  found    - **Stop comes first.** A failed assumption or a wrong finish line is corrected before any fix,
+  found    mode. Hand over only when you exposed something another mode owns — a claimed blocker to the
+  found    Use this before you hand work back, before you ask the operator to approve something, after a
+  found    Decision ladder, a written plan with ceremony steps to Plan mode — and say so in **Next**.
+  found    - **A mode that cannot state its outcome hands over.** Plan mode at Step 1, or the ladder at rung 1,
+  found    finding the goal itself wrong or unstatable stops and runs Reframe.
+  found    - **A mode that cannot state its outcome hands over.** Plan mode at Step 1, or the ladder at rung 1,
+  found    finding the goal itself wrong or unstatable stops and runs Reframe.
+  found    - **Harm is not reframed.** Credible ongoing harm goes straight to rung 2 of the Decision ladder;
+  found    Reframe never holds back containment.
+  found    Read the rows in order and take the first that fits. If you cannot state the outcome in one plain
+  found    sentence, run Reframe first, whatever was asked.
+  found    Use this before you hand work back, before you ask the operator to approve something, after a
+  found    **Tripwire:** run it the moment the operator shows frustration or confusion — says they are
+  found    frustrated, that they still do not understand what you are trying to do, that they are pulling
+  found    second time. Do not wait for the word "frustrated".
+  found    Use this before you hand work back, before you ask the operator to approve something, after a
+  found    compaction or resume, and whenever you are explaining evidence and cannot say what it is for.
+quotes: 24 found, 0 missing, of 24
+exit=0
+
+== control 1 — the same command on the skill at the base revision: expect every quote missing, exit 1 ==
+  MISSING  | A written plan: all of it, or one of its steps, even when that step is one test, feature or gate | Plan mode |
+  MISSING  | One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
+  MISSING  Read the rows in order and take the first that fits. If you cannot state the outcome in one plain
+  MISSING  | One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
+  MISSING  **Tripwire:** run it the moment the operator shows frustration or confusion — says they are
+  MISSING  frustrated, that they still do not understand what you are trying to do, that they are pulling
+  MISSING  - **Stop comes first.** A failed assumption or a wrong finish line is corrected before any fix,
+  MISSING  mode. Hand over only when you exposed something another mode owns — a claimed blocker to the
+  MISSING  Use this before you hand work back, before you ask the operator to approve something, after a
+  MISSING  Decision ladder, a written plan with ceremony steps to Plan mode — and say so in **Next**.
+  MISSING  - **A mode that cannot state its outcome hands over.** Plan mode at Step 1, or the ladder at rung 1,
+  MISSING  finding the goal itself wrong or unstatable stops and runs Reframe.
+  MISSING  - **A mode that cannot state its outcome hands over.** Plan mode at Step 1, or the ladder at rung 1,
+  MISSING  finding the goal itself wrong or unstatable stops and runs Reframe.
+  MISSING  - **Harm is not reframed.** Credible ongoing harm goes straight to rung 2 of the Decision ladder;
+  MISSING  Reframe never holds back containment.
+  MISSING  Read the rows in order and take the first that fits. If you cannot state the outcome in one plain
+  MISSING  sentence, run Reframe first, whatever was asked.
+  MISSING  Use this before you hand work back, before you ask the operator to approve something, after a
+  MISSING  **Tripwire:** run it the moment the operator shows frustration or confusion — says they are
+  MISSING  frustrated, that they still do not understand what you are trying to do, that they are pulling
+  MISSING  second time. Do not wait for the word "frustrated".
+  MISSING  Use this before you hand work back, before you ask the operator to approve something, after a
+  MISSING  compaction or resume, and whenever you are explaining evidence and cannot say what it is for.
+quotes: 0 found, 24 missing, of 24
+exit=1
+
+== control 2 — empty evidence is rejected: an overlap file with no Quote line ==
+no Quote lines read: empty evidence is rejected
+exit=1
+
+== control 3 — the fork rows as first drafted (plan commit 31f5a7233) beside the built order ==
+# git show 31f5a7233:PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md | sed -n '210,212p'
+| What you are doing at all: the purpose, what the operator wants or must decide, or what you are about to hand back | Reframe mode, next |
+| One claimed blocker, feature, test or gate | The Decision ladder |
+| The steps of a written plan | Plan mode |
+# In that draft the ladder row preceded the plan row, so "is this test step necessary?" about a plan's step met the
+# ladder row first, while the draft's sweep table said Plan mode (plan QA round 1, F1). The built order:
+33:| What you are doing at all: the purpose, what the operator wants or must decide, or what you are about to hand back | Reframe mode, next |
+34:| A written plan: all of it, or one of its steps, even when that step is one test, feature or gate | Plan mode |
+35:| One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
