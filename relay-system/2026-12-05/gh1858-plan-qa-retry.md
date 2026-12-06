@@ -1,8 +1,8 @@
 ---
 Goal: GH-1858 plan QA authorized retry
 Date: 2026-12-05
-NEXT: Host
-STATUS: Changes requested
+NEXT: Reviewer
+STATUS: Open
 ---
 
 # Independent plan review, fresh authorized retry
@@ -49,3 +49,7 @@ Fix: require each refusal acceptance and the #1809 smoke to assert the guard's s
 Not graded as defects: the TOCTOU window after the last read (the plan already declares it) and the review-budget and closeout ceremony.
 
 Required for re-review: amend the plan for F1 and F2 (and preferably O1 and O2), then re-run independent plan QA.
+
+## Host round 1 dispositions / round 2 request
+
+F1, F2, O1 and O2 accepted and incorporated in plan. Re-read plan and validate these changes against source. Preserve your original findings and paraphrase. Append round 2 ONLY at physical EOF, below the automation block and this host section. Do not move or insert above the marker. Review commensurate scope, then Verdict: Approved if no remaining required changes; set STATUS Approved / NEXT Host. Handback target codex-host; no need to mutate tick manually.
