@@ -89,3 +89,12 @@ Nothing in the issue goes beyond the plan. **If merged, this PR delivers the WHO
 **Not executed here (by design):** `ci-local.sh --fast` and the installed full push hook on the exact approved revision. They belong in the disposable push clone after this approval. This approval does not assume they have passed. Publication must stop if either goes red.
 
 STATUS: Approved · NEXT: Host
+
+### Attestation · relay-drive — 2026-12-06T07:23:39Z
+task: RELAY-gh1858-final-qa-r2
+reviewer: claude-reviewer
+status: Approved
+reviewed-head: 2b028dd7fd4679507be747962a2a1e3ec46cde39
+added-range: 11338+4128
+added-sha256: 6bc0ca5156850dfb979557ed5a6e45b3b3faafc540b79fe9a5c6d2dc24a2c2ac
+gate-run: undeclared
