@@ -2,9 +2,9 @@
 gh_issue: 1734
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1734
 title: "Pre-push full gate inherits builder env (CLAUDE_AUTH_MODE, LANE_MAX_ATTEMPTS)"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-06
 owner: start-task
 doc_type: bugfix
 effort: 1

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # GH-1840 acceptance walk A3-A7 on fixture2. Writes results to $OUT.
 set -u
-S=<SCRATCH>
+S='<SCRATCH>'
 WS="<WORKSPACE>"
 T="$WS/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05"; F="$T-smoke-fixture2"
 PRIMARY="$WS/XYZ-forge"; PR=1855; OUT="$S/walk"; mkdir -p "$OUT"

@@ -2,9 +2,9 @@
 gh_issue: 1843
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1843
 title: "Merge-cleanup combined PR compatibility spike"
-status: Working
+status: Complete
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 owner: Codex
 goal: "Make the existing pre-landing review assess combined behavior and dogfood it on every open Forge PR"
 ---

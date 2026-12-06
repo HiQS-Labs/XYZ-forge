@@ -2,9 +2,9 @@
 gh_issue: 1638
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1638
 title: "relay turn worktree seeding mirrors an existing allowlisted directory in place instead of nesting it"
-status: Active
+status: Complete
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-06
 owner: Conveyor preparation (Flywheel Run A queue; ledger #1658)
 doc_type: bugfix
 ratings_provisional: true

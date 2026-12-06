@@ -2,9 +2,9 @@
 gh_issue: 1757
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1757
 title: "merge-cleanup batch selection: --resume --execute and the auto Small-tier sweep can adopt or record on another run's pending batch"
-status: "Active (2-WORKING)"
+status: Complete
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-06
 owner: start-task
 doc_type: bugfix
 effort: 1
