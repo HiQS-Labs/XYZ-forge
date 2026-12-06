@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -112,5 +112,24 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Step 4 matches the approved wording. Five candidate walks support their expected outcomes, but case 4b assigns a floor that falsifies seam completeness and then credits it with a required disproof of the parser assumption. The manual acceptance claim needs a fixture that reaches the intended disproof.
+
+- [Blocker] Repair the case 4b fixture and replay its three versions. The implementation paragraph can stay as approved.
+  - Observed input: `TESTS-RESULTS/2026-12-05+GH-1856/semantic-walk.md:9` explicitly classifies the fixture as reversible × crossing. At :17 it reports that the floor requires a comparison that disproves “we must parse Markdown like GitHub.” The floor actually selected by `skills/1-hourly/triangulate/SKILL.md:94-104` is recon-lite plus falsify **“that is all of them”** after enumerating the seams. An agent can discharge that floor by disproving its caller inventory without comparing parser coverage to the native field. The generic Step 4 delegation at `skills/1-hourly/start-task/SKILL.md:186-192` adds no minimum beyond the canonical floor. The requirement at `PROJECT/2-WORKING/GH-1856-START-TASK-TRIANGULATE.md:36` specifically needs the formal disproof to kill the parser belief.
+  - Affected scope: Case 4b, where Step 0b is inconclusive and the fixture must show that the selected formal disproof targets native coverage. Case 4a has a separate early exit on decisive read-only evidence.
+  - Falsifier: Give 4b its own concrete full-floor fixture, for example a change to an already-consumed landing authorization contract with downstream callers, and explain why the initial read leaves native coverage inconclusive. Walk the load-bearing comparison, the recorded result, and the outer revision or stop before Step 5. Expect the candidate to require that sequence and both unchanged and citation-only Step 4 to lack it. Refresh the walkthrough hash in provenance.
+- [Pass] The approved paragraph, including the Step 0b exit, matches `skills/1-hourly/start-task/SKILL.md:186-198` after line wrapping and matches the paragraph reviewed at `relay-system/2026-12-05/gh1856-plan-qa.md:288-301` and promoted plan :24. The default resolves to the canonical order at `skills/1-hourly/triangulate/SKILL.md:74`. Explicit tags, the debug-mantra pivot and the missing-skill report remain operative. A tagged typo can record “none of the three — docs typo” in task notes (:191-195; triangulate :34-39). Step 6's ponytail adjudication at start-task :271-273 matches the base byte for byte. The sole skill-text hunk adds no subsystem, suite, registry entry, gate, or execution authority (start-task :25-34,186-198,200-212). The plan's 45/35/50/85 remains consistent with its examples of repeated review effort, neutral appeal, and a one-paragraph change (plan :16-18,43-45; rating policy at start-task :552-557).
+- [Pass] Cases 1, 2, 3, 4a and 5 follow the canonical routes. Greenfield goes to ponytail. The live-bug/known-plan overlap goes to debug-mantra. A typo records the skip while the explicit tag still loads. One decisive read-only result can end 4a at Step 0b, and a consumed reporting contract reaches the full floor in case 5, where the native IDs can be reused and only the missing spelling supplied (`semantic-walk.md:9,13-16,18` in the GH-1856 evidence folder; `skills/1-hourly/triangulate/SKILL.md:34-58,80-109,123-149`). I found no base or citation-only case satisfying its full expectation. Case 3's controls do load the tag but require no skip record. For 4b, the candidate's acceptance is unsupported as recorded.
+- [Pass] Static preservation and provenance. A read-only `python3 -` comparison used `SequenceMatcher` on the maintained checkout at baseline ref `85b517e96500` and the seeded skill, compared the 30 literal pin presences and checked the JSONL digests. Exit 0, output included `Step 4 plan paragraph matches after line reflow`, `only file-text hunk: base L186–191 → candidate L186–198`, and `30 pin comparisons, equally present: 25 equally absent: 5` (`TESTS-RESULTS/2026-12-05+GH-1856/pin-check.txt:2-34`). A read-only loose-object check using `python3 -`, `zlib.decompress` and SHA-1 checks exited 0 with `40ccc8794cef root changes: TESTS-RESULTS, skills; seeded start-task matches implementation blob` and `approved plan blob paragraph matches promoted plan`. The parent subtrees are packed, so the comparison of the full skill used the maintained baseline checkout. `shasum -a 256 TESTS-RESULTS/2026-12-05+GH-1856/{semantic-walk.md,pin-check.txt}` exited 0 and printed `c99ab3cf5203354bf28c6f015844b2ed9c6968e21ce4e49218780249fcb31f3f` and `65992bae2c16a2da64d9090760c0404039d2d66020dc39bed64027617ac8fa29`, matching `provenance.jsonl:1-2` in that folder.
+- [Unverified — needs clone run] The issue's literal “suites stay green” item has no executed evidence here. The approved plan uses a static check plus ordinary push qualification (plan :39). The sweep exposed pre-existing drift in the retired GH-615 suite: its five fragments at `test/gh615-start-task-reinforce.sh:33-37` are absent on both sides (`pin-check.txt:15-19`), so equal presence is not a green run. GH-615 and GH-616 are retired (`test/gh306-registry-bidirectional.sh:64-65`), and GH-589 and GH-620 assert other publisher payloads (`test/gh589-xyz-mini-sync.sh:58-65`, `test/gh620-skills-army-mini-sync.sh:57-75`). No additional material pre-existing defect surfaced in the start-task skill sweep. The verdict relies on the observed case 4b contradiction, without assuming a gate will run later.
+
+Handoff to Producer (claude-a) to correct and replay case 4b and refresh the evidence digest.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
