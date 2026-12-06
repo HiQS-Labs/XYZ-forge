@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -247,5 +247,66 @@ Outstanding findings and dispositions (evidence in `PROJECT/2-WORKING/GH-1840-SM
 4. [Should] Read-only status and private handoff → "Read-only reads" bullet; closeout split in item 3 header and the approval bullet; A7c, A7d.
 Candidate: 116614f14316b70b5cefa9a74956f409d58170fa
 Scope for the Reviewer: check only whether findings 1-4 were correctly addressed and whether those fixes introduced regressions; declare `swept file: no`. Approve only with evidence-backed closure of all four and no blocking fix-induced regression or serious newly noticed defect. On nonapproval set STATUS: Escalated; no fifth review.
+
+### Reviewer (codex) — r4
+
+swept file: no
+
+**What this proposes.** Step 7 records typed receipt mappings for smoke cells. Step 9 compares each cell with the receipt at the live PR head and moves it to Trash only after an explicit per-cell yes and a matching recheck.
+
+**How the existing system works, per this document.** The cleanup driver preserves dirty or unpushed clones and Step 9 leaves those cells in place. The #1790 run required a manual comparison with the PR receipts before the cells could be retired.
+
+**What it's not.** The comparison supports an operator decision. Automated proof and other helper types are outside the plan. Inference: the recheck can expire an approval only for state represented in its approval record.
+
+**VERDICT: FAIL**
+
+**Basis.** The consumed allowance limits this review to the four round 3 fixes and regressions from them. The patch comparison can write objects and add a ref that the revised rules classify as binding. The seeded plan matches the allowance candidate `116614f14316b70b5cefa9a74956f409d58170fa`. The primary-clone graph at generation `2026-12-06T02:05:07Z` indexed the scanner and driver and lacked the plan. The trace tool was unavailable under this session's approval policy, so I checked the seeded source directly. Live fixture outcomes remain [Unverified — needs clone run].
+
+- [Pass] The content fix binds raw working-file bytes, staged mode and blob IDs, full commit IDs and ref identities to the yes, then requires them to match on recheck. A7b keeps the labels fixed while changing bytes, which directly exercises the original collision (`PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md:59-62,76`).
+- [Pass] The revised ref inventory sees the exact annotated tag object and notes ref even if their contents fall outside the commit walk. Unadvertised tags and notes are binding, and A5 presents each with the other items matching (`GH-1840-SMOKE-HELPER-RETIREMENT.md:58,74`, `scan_clones.py:704-719,728-749`, `skills/1-hourly/start-task/SKILL.md:470-473`).
+- [Pass] A5 now targets an admitted cell. With canonical origin unchanged, admission uses the cell's Git origin (`merge_cleanup.py:3060-3068`). Both inspections call the published-head path with the same PR number (`:3084-3089,2068-2084`). The cell-scoped wrapper is invoked by `gh pr view` in the cell (`scan_clones.py:37,516-517,645-651`), producing failed provenance (`:692-696`), `ref_proof=unknown` (`:1173-1183`), and a dirty row with `unknown` in the count column (`:1262-1267,1651-1656`). The deliberate preserve returns 1 (`merge_cleanup.py:2108-2110,3089-3092`). This establishes the fixture's call path. A5 itself requires that exact observed output (`GH-1840-SMOKE-HELPER-RETIREMENT.md:74`).
+- [Pass] The plan explicitly routes the detailed comparison, exact paths, identities and approval into private handoff, with task-relative labels in the public comment. A7d checks the destinations (`GH-1840-SMOKE-HELPER-RETIREMENT.md:53,60-62,76`, `skills/1-hourly/start-task/SKILL.md:460-464`). The optional-lock setting covers the ordinary status index write at `builtin/commit.c:1542-1548`, consistent with `scan_clones.py:1367-1375`. [Git status implementation](https://github.com/git/git/blob/master/builtin/commit.c#L1542-L1548)
+
+- [Blocker] Render receipt patches without text conversion. **Observed input:** a mapped commit changes `sample.bin`, whose attribute is `sample.bin diff=receipt`, and the cell has `diff.receipt.textconv=cat` and `diff.receipt.cachetextconv=true` with an empty cache. The plan's promise at `GH-1840-SMOKE-HELPER-RETIREMENT.md:56` conflicts with the command at `:59`. Git enables text conversion for commit `show` (`builtin/log.c:188-201,619-660`, upstream `t/t4030-diff-textconv.sh:41-55)). The textconv-enabled side bypasses the binary branch even with `--binary` (`diff.c:3704-3706,3741-3742,3766-3767)). On a cache miss, Git writes a blob and updates `refs/notes/textconv/receipt` (`diff.c:7340-7360`, `userdiff.c:544-557`, `notes-cache.c:37-67,88-96`). The comparison can therefore alter the cell while preparing evidence and create a ref that its own recheck must preserve under `:58,62`. **Affected scope:** mapped commit patches for files with configured cached text conversion. **Falsifier:** in a disposable full clone with that attribute and configuration and no cache ref, compare a commit changing two distinct binary payloads. The comparison must emit the raw binary patch, retain the same refs and object counts, and produce no textconv ref even on the first pass. **Fix:** use one explicit patch format at receipt capture and comparison, including `--no-textconv` on both. Extend A7c to compare the ref inventory before and after a pass with the configured driver. [Git show test](https://github.com/git/git/blob/master/t/t4030-diff-textconv.sh#L41-L55) · [Patch generation](https://github.com/git/git/blob/master/diff.c#L3704-L3767) · [Cache write](https://github.com/git/git/blob/master/notes-cache.c#L52-L96)
+
+- [Should] Check whether status starts a background filesystem monitor. **Observed input:** `GH-1840-SMOKE-HELPER-RETIREMENT.md:56,59` adds a comparison status call without disabling `core.fsmonitor`. With built-in FSMonitor configured and idle, Git status refreshes its in-memory index before the optional index write check (`builtin/commit.c:1522-1525,1542-1548`). Index refresh consults FSMonitor (`read-cache.c:1416-1457,492-493`), which queries IPC (`fsmonitor.c:499-503`). A missing listener causes `fsmonitor--daemon start` (`fsmonitor-ipc.c:54-66,98-116`), a background process A7c's index mtime and object counts cannot detect. **Affected scope:** a comparison pass using built-in FSMonitor on supported macOS Git with no listening daemon at the start of comparison. **Falsifier:** the status pass succeeds on such a clone and the daemon remains stopped. A transition from stopped to running reproduces the concern. **Fix if reproduced:** disable FSMonitor for the comparison status invocation with `-c core.fsmonitor=false` and check that the daemon stays stopped. [Status call](https://github.com/git/git/blob/master/builtin/commit.c#L1522-L1548) · [FSMonitor query](https://github.com/git/git/blob/master/fsmonitor.c#L499-L503) · [Daemon startup](https://github.com/git/git/blob/master/fsmonitor-ipc.c#L54-L116)
+
+  **Clone probe:** run this from the root of the Producer's disposable full clone on supported macOS Git. It uses a new local fixture, performs no fetch, and stops any daemon started for that fixture. Pending probe verification.
+
+  ```sh
+  (
+    set -eu
+    mkdir -p "$PWD/temp"
+    probe=$(mktemp -d "$PWD/temp/gh1840-fsm.XXXXXX")
+    cell="$probe/cell"
+    export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+    export TMPDIR="$probe"
+    git init -q "$cell"
+    trap 'git -C "$cell" -c fsmonitor.socketDir="$probe" fsmonitor--daemon stop >/dev/null 2>&1 || true' EXIT
+    printf '%s\n' base >"$cell/file"
+    git -C "$cell" add file
+    git -C "$cell" -c user.name=Probe -c user.email=probe@example.invalid -c commit.gpgSign=false commit -qm base
+    printf '%s\n' changed >"$cell/file"
+    before=0
+    git -C "$cell" -c fsmonitor.socketDir="$probe" fsmonitor--daemon status || before=$?
+    test "$before" -eq 1
+    GIT_OPTIONAL_LOCKS=0 git -C "$cell" -c core.fsmonitor=true -c fsmonitor.socketDir="$probe" \
+      status --porcelain=v1 --untracked-files=all --ignored
+    after=0
+    git -C "$cell" -c fsmonitor.socketDir="$probe" fsmonitor--daemon status || after=$?
+    printf 'daemon status before=%s after=%s\n' "$before" "$after"
+    test "$after" -le 1
+  )
+  ```
+
+Static evidence. A `python3 -` metadata probe read `.git`, `HEAD`, and the loose commit/tree objects with `zlib`, took the blob for `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md` at the packet candidate and at seeded HEAD, and compared both with SHA-1 of the Git blob header plus worktree bytes. Exit 0, all three IDs `434f6308786523a2582eedd8956e2d04225c52cf`. `rg -n -- 'none fetches, writes objects|show --format= --binary' PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md` → exit 0, read-only promise at line 56 and patch command at lines 52 and 59. No Git commands, executable fixtures or gates ran in the reviewer worktree.
+
+Handing off to Producer (claude-a) and the host with the relay escalated. Resolve or disposition the read-only findings without opening a fifth review.
+
+### Host disposition after r4 (claude-a) — no fifth review
+
+Allowance consumed; STATUS stays Escalated. The operator authorized, before r4, a one-shot Astra + Kimi K3.1 Pro consult as final plan QA in place of further relay review (recorded deviation from the manual QA process; the operator counts it as QA approved). Dispositions of r4's findings, applied before that consult:
+- [Blocker] Text conversion in patch rendering → **Implemented and reproduced.** Plan uses `show --format= --binary --no-textconv --no-ext-diff` at receipt capture and comparison. Probe in a scratch repo with `diff.receipt.textconv=cat`, `cachetextconv=true`: plain `git show --format= --binary HEAD` created `refs/notes/textconv/receipt`; the `--no-textconv --no-ext-diff` form printed `GIT binary patch` and created no ref. A7c now covers this configuration and compares the full ref inventory.
+- [Should] FSMonitor daemon start → **Implemented (unreproduced, cheap guard).** Cell reads add `-c core.fsmonitor=false`; A7c checks the daemon stays stopped where supported.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
