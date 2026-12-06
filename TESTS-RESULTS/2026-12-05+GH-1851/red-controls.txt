@@ -168,3 +168,30 @@ GH-1834 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32
 GH-1846 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
 Result: 20 of 20 ready with no probe landed or blocked, every one evaluated at 819e32481ff8d42cb1a16955daafdb1fe8409bb2.
 Files the contracts name as artifacts or probe targets that differ between this branch and that tip: 0 (none: the branch adds documents, evidence and ledger rows only)
+
+## RC17. Re-check after merging development at 1236155ed (takeover session, 2026-12-06)
+Control: development moved 10+ commits after RC16 and changed two skill files that #1771, #1776, #1789, #1803 and #1834 cite
+(skills/1-hourly/start-task/SKILL.md, skills/2-daily/merge-cleanup/SKILL.md). The local development branch was fast-forwarded with
+a plain fetch, origin/development merged in (ledger union via utils/releases-merge-resolve.sh, check clean, no row from either
+parent lost), and all 20 dry-runs re-run once: bash utils/swarm-preflight.sh --project-doc <capture> --dry-run.
+GH-1623 ready (exit 0) | candidate ready
+GH-1630 ready (exit 0) | candidate ready
+GH-1631 ready (exit 0) | candidate ready
+GH-1665 ready (exit 0) | candidate ready
+GH-1686 ready (exit 0) | candidate ready
+GH-1723 ready (exit 0) | candidate ready
+GH-1732 ready (exit 0) | candidate ready
+GH-1754 ready (exit 0) | candidate ready
+GH-1763 ready (exit 0) | candidate ready
+GH-1771 ready (exit 0) | candidate ready
+GH-1776 ready (exit 0) | candidate ready
+GH-1789 ready (exit 0) | candidate ready
+GH-1794 ready (exit 0) | candidate ready
+GH-1799 ready (exit 0) | candidate ready
+GH-1803 ready (exit 0) | candidate ready
+GH-1806 ready (exit 0) | candidate ready
+GH-1818 ready (exit 0) | candidate ready
+GH-1820 ready (exit 0) | candidate ready
+GH-1834 ready (exit 0) | candidate ready
+GH-1846 ready (exit 0) | candidate ready
+Result: 20 of 20 ready (exit 0), candidate state ready (no probe landed or blocked), every one probed at development 1236155ed.
