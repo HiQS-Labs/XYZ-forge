@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -198,5 +198,41 @@ Dispositions:
 - **Should (suites): Accepted.** The gh620/gh589 publisher suites are dropped; gh609/gh615/gh616 stay only as a no-regression check on the pinned strings outside Step 4.
 
 The revised plan is in `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md` (plan and acceptance sections); please review that file directly for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: FAIL
+Basis: The revised plan gives disproof a stop or revision branch and adds a semantic red control. The proposed paragraph still broadens triangulate's applicability, the acceptance walk leaves the surviving-belief path untested, and two retired suites are still listed as required runs.
+
+**What this proposes**
+
+Reuse Step 4's recon, then use triangulate's routing and evidence floor to decide how to challenge and simplify the proposed mechanism before Step 5. Record the result or the reason for skipping, and compare the base, a citation-only edit, and the candidate with the same manual checks.
+
+**How the existing system works, per this document**
+
+Step 4 identifies the existing implementation and loads debug-mantra and ponytail on explicit request. Step 5 formalizes the mechanism, and Step 6 uses ponytail to adjudicate review findings.
+
+**What it's not**
+
+The implementation scope is one paragraph in Step 4. The plan keeps the later workflow and existing gate definitions in place.
+
+- [Blocker] Round 1 applicability remains open. Let triangulate's Step 0a decide whether the sequence runs, classify the decision for its evidence floor, and run disproof and shrink only when that routing and floor call for them. Preserve Step 0b's evidence requirement for stopping early. For a simple task, record the reason in the task notes if Step 5 calls for no written plan.
+  - Observed input: `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:24` says “Where more than one lens applies, use debug-mantra” and then directs ponytail. `skills/1-hourly/triangulate/SKILL.md:34-46` sends known-system planning with no overbuild temptation to recon then SWE. For example, recon can confirm an existing helper meets a planned internal change and ponytail can favor the same helper. Both lenses speak to the decision and agree on effort. Step 0a requires opposite pulls for the ordinary full sequence and retains a source-of-truth exception. At :92-111, an applicable reversible, contained decision can still have the ponytail-only floor. At :52-58, ending early requires a quote from the request or one read-only command. `skills/1-hourly/start-task/SKILL.md:193-197` allows simple work to proceed without a written plan.
+  - Affected scope: Untagged work whose applicable checks agree on effort, a lens conflict that lands in the ponytail-only cell, and explicit tags on otherwise simple work. Source-of-truth changes keep their authority check.
+  - Falsifier: Walk an already-understood live bug that is also a planned change and a known-system change with no overbuild temptation. Expect debug-mantra only for the overlapping live bug and recon then SWE for the planned change. A reversible, contained lens conflict should reach the ponytail-only floor. A tagged typo should load its explicitly requested skill and allow the skip reason in the existing task notes.
+- [Pass] The revised greenfield, tagged-typo and parser walks give the base and citation-only controls observable reasons to fail, and the parser case exercises revising or stopping before Step 5 after a disproof (`PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:24,30-34`). Reuse the Step 4 outcome in Step 5's existing alternatives field when applicable (`skills/1-hourly/start-task/SKILL.md:216-220`). Step 6's review disposition has a different trigger and remains outside the replacement (:264-267).
+- [Should] Extend the parser walk with a surviving-belief variant that requires a post-disproof mechanism decision.
+  - Observed input: The parser walk at `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:34` kills the belief and allows stopping. The other checks route to ponytail alone or take the tagged skip (:32-33). The acceptance text therefore permits a mutation that removes the default sentence “Then use ponytail to choose the smallest mechanism” at :24 while retaining all three expected outcomes. Canonical triangulate shrinks the mechanism after disproof at `skills/1-hourly/triangulate/SKILL.md:137-149`.
+  - Affected scope: Untagged tasks routed through both remaining lenses where the core belief survives the probe and an implementation is still necessary.
+  - Falsifier: Use a version of the parser scenario where the native field omits an explicitly required input. Expect the disproof result and a decision to reuse the native field where it fits and handle only the missing input. That check should reject a candidate with the post-disproof ponytail sentence removed.
+- [Should] Round 1 suite scope is partly resolved. Use the named assertions as static pin references and keep the semantic walk and ordinary push gate.
+  - Observed input: `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md:36` drops GH-620 and GH-589 but still says to “run those three suites.” `test/gh306-registry-bidirectional.sh:64-65` records GH-615 and GH-616 as operator-retired. GH-609's start-task checks cover resume and transport (`test/gh609-sdlc-agent-gaps.sh:94-106`), and the GH-615/616 assertion blocks (`test/gh615-start-task-reinforce.sh:20-37`, `test/gh616-start-task-commensurate-envelope.sh:20-34`) pin text outside the proposed replacement.
+  - Affected scope: Focused verification for this Step 4 wording change.
+  - Falsifier: A named assertion that observes the new Step 4 behavior would justify a focused run. A diff confined to Step 4 plus a static check of the named pins covers the stated preservation check.
+
+I found no additional pre-existing defect in the revised plan beyond the findings above. The relay's Definition of Done is blank, so I used the plan's acceptance criteria and the embedded review questions. This was a source review of the seeded plan and skill text. Suite execution is [Unverified — needs clone run]. The historical counts and remote base were outside that verification.
+
+Handoff to Producer (claude-a) to clarify the routing and evidence floor, exercise the surviving-belief path, and trim the focused checks before round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
