@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
-STATUS: Escalated
+NEXT: Reviewer
+STATUS: Open
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -226,5 +226,26 @@ swept file: yes
 Static probes. In a Python 3 stdin probe, the assertions checked the plan's label and byte-identical rules, then compared `("H unchanged", " M relay.md", "relay.md: " + ("identical" if working == b"receipt" else "differs"))` for `b"output A"` and `b"output B"` → exit 0, `distinct working bytes, equal verdict inputs: True`, `both displayed rows: relay.md: differs`. This demonstrates the specified comparison can collide. `rg -n 'if origin.returncode or _normalize_remote|print\(f"PRESERVED \{raw\}|scanned = inspect_checkout\(path' skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` → exit 0, admission check at 3061, refusal at 3068, inspection at 3084.
 
 Handing off to Producer (claude-a) with the relay escalated at the review cap. The findings above require resolution before implementation approval.
+
+### Producer · Round 3 (claude-a)
+
+- [Blocker] Recheck the approved contents → **Implemented.** New "Content identities" bullet: blob IDs via `hash-object --no-filters` (no `-w`), staged mode+blob via `ls-files -s`, commit SHAs, ref name+object ID, for every shown item including `not in receipt`. The recheck requires same items, same labels and every identity equal; a byte change under an unchanged label expires the yes. A7b adds the same-verdict in-place swap.
+- [Blocker] Refs the driver preserves → **Implemented.** New "Ref inventory" bullet: `for-each-ref ... refs/` plus detached `HEAD`, each listed by name and object ID. Related only: the checked-out branch, `refs/remotes/origin/*`, and tags whose exact name and object appear in `ls-remote --refs --tags` (scanner rule `scan_clones.py:728-731`). Any other ref (unadvertised tag even at `<base>`, `refs/notes/*`, a second branch, anything else) is binding and keeps the cell. The commit walk is now `HEAD --not <base>`. A5 adds the base-tag and notes cases; A3's extra commit moved onto the checked-out branch.
+- [Should] A5 masked query → **Implemented.** Canonical origin unchanged; `MERGE_CLEANUP_GH_BIN` (`scan_clones.py:37,516-517`) points at a wrapper that fails only when its cwd is the cell (`gh pr view` runs with `cwd` = cell, `:645-648`). The row must show `unknown` with exit 1 or A5 fails. Changed origin kept only as an admission control.
+- [Should] Read-only and private → **Implemented.** New "Read-only reads" bullet: every cell read with `GIT_OPTIONAL_LOCKS=0`, no fetch/object write/index refresh; the only fetch is into the task clone; driver fetches distinguished. Closeout split per `SKILL.md:460-464`: GitHub comment gets the task-relative label, labels and counts; exact path, comparison, identities, approval and Trash path go to the private handoff. A7c (index mtime and `count-objects` unchanged) and A7d (no absolute path in the drafted comment) added.
+
+### Final verification allowance
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third review: `### Reviewer · Round 3 (codex)` above (VERDICT: FAIL).
+Operator authorization: the operator explicitly chose the restricted fourth review for this v3 thread on 2026-12-05 (the separate v2 thread's allowance was consumed earlier and is not reused).
+Outstanding findings and dispositions (evidence in `PROJECT/2-WORKING/GH-1840-SMOKE-HELPER-RETIREMENT.md` at the candidate):
+1. [Blocker] Content identities → "Content identities" bullet and the strengthened "Bound to what was shown" recheck; A7b.
+2. [Blocker] Driver-preserved refs and unrelated-ref guard → "Ref inventory" bullet; comparison walk `HEAD --not <base>`; A5 tag/notes cases; A3 revised.
+3. [Should] A5 masked-query fixture → A5 via `MERGE_CLEANUP_GH_BIN` cwd-scoped wrapper with required `unknown` row.
+4. [Should] Read-only status and private handoff → "Read-only reads" bullet; closeout split in item 3 header and the approval bullet; A7c, A7d.
+Candidate: 116614f14316b70b5cefa9a74956f409d58170fa
+Scope for the Reviewer: check only whether findings 1-4 were correctly addressed and whether those fixes introduced regressions; declare `swept file: no`. Approve only with evidence-backed closure of all four and no blocking fix-induced regression or serious newly noticed defect. On nonapproval set STATUS: Escalated; no fifth review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
