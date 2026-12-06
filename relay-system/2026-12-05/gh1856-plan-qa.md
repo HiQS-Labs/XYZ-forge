@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-05.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -189,5 +189,14 @@ The change is scoped to instruction wording in Step 4. Steps 5–9 and adjacent 
 I found no additional pre-existing defects in the embedded plan beyond the findings above. The scaffold's Definition of Done is blank, so I reviewed against the embedded plan's acceptance section and its five questions. Suite execution is [Unverified — needs clone run]. The local citation probe used the seeded worktree. The plan's historical round counts and remote base were not independently checked.
 
 Handoff to Producer (claude-a) to address the findings and return the revised plan and acceptance checks for review.
+
+### Producer · Round 1 response (claude-a)
+
+Dispositions:
+- **Blocker 1 (applicability and the disproved-belief branch): Accepted.** The revised Step 4 paragraph defers to triangulate's own routing (Step 0a, single-lens tasks), its "does this need to exist" check (Step 0b) and its evidence floor (Step 2); applies the disproof only where more than one lens applies; and says "if the disproof kills it, revise the plan or stop before Step 5". The skip needs a recorded reason, and file type alone is not one.
+- **Blocker 2 (semantic acceptance): Accepted.** Acceptance is now a three-case walk (untagged greenfield, tagged typo, the #1809 parser shape) applied to the base, a citation-only mutation and the candidate, with written expectations; the grep is gone.
+- **Should (suites): Accepted.** The gh620/gh589 publisher suites are dropped; gh609/gh615/gh616 stay only as a no-regression check on the pinned strings outside Step 4.
+
+The revised plan is in `PROJECT/1-INBOX/GH-1856-START-TASK-TRIANGULATE.md` (plan and acceptance sections); please review that file directly for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -17,20 +17,23 @@ phases: 1
 
 Evidence: #1809 (#1785) spent five review rounds on a hand-rolled Markdown parser that GitHub's `closingIssuesReferences` made unnecessary, and its one genuinely new defect (a group path that only printed its check) surfaced only when a reviewer read the code. #1825 failed three rounds on a diff-text squash rule until the comparison was deleted. `/triangulate` (`skills/1-hourly/triangulate/SKILL.md`) already defines the order: recon, then debug-mantra, then ponytail.
 
-## Plan (wording only, one file)
+## Plan (wording only, one file) — revised after plan QA round 1
 
-1. In Step 4, replace the tag-only sentence (`:186-191`) with a short default: after the recon above, apply the remaining triangulate lenses before Step 5. Falsify the plan's core assumption with debug-mantra, including "does the platform, a dependency or an existing subsystem already provide this?". Then shrink the mechanism with ponytail (native or existing first, shortest working change). Cite `skills/1-hourly/triangulate/SKILL.md` for the order and its evidence rule. Record the result in the plan.
-2. Keep explicit `/debug-mantra` and `/ponytail` tags working (they still load the skills), keep debug-mantra's plan pivot for acceptance criteria, keep the missing-skill report and the `workhorse` sentence.
-3. Allow a one-line recorded skip for documentation-only or simple changes, where only one lens applies (triangulate's own "do not fire when only one lens applies").
+Replace Step 4's tag-only sentence (`skills/1-hourly/start-task/SKILL.md:186-191`) with this paragraph. Keep the recon text above it unchanged.
+
+> After recon, apply the rest of [`triangulate`](../triangulate/SKILL.md) before Step 5: its routing (Step 0a: a single-lens task goes to that one skill, for example greenfield work with nothing to trace goes to ponytail, and a typo needs none), its "does this need to exist at all?" check (Step 0b: does the platform, a dependency or an existing subsystem already provide it?), and its evidence floor (Step 2). Where more than one lens applies, use debug-mantra to try the quickest grounded disproof of the plan's load-bearing belief; if the disproof kills it, revise the plan or stop before Step 5. Then use ponytail to choose the smallest mechanism that meets the requirement, native or existing first. Record the outcome in the plan, or a one-line reason for skipping; the kind of file changed is not by itself a reason, because a documentation edit can change a shared contract. Explicit `/debug-mantra` and `/ponytail` tags still load those skills (an installation may name the latter `ponytail-refined`); use debug-mantra's plan pivot when available for acceptance criteria. If an explicitly requested skill cannot be located, report that dependency instead of claiming it ran. `workhorse` is available for deeper diagnosis/design; invoking this lifecycle does not require its entire consult ladder on every routine task.
 
 Non-goals: no change to Steps 5 to 9, to Step 6's ponytail adjudication sentence (pinned by `test/gh615-start-task-reinforce.sh:26-27`), to the triangulate skill itself, or to Kickstart/Jog/Marathon planning. No new skill, suite, registry entry or gate (GH-831).
 
 ## Acceptance and verification
 
-- Step 4 names the triangulate order as the default and cites the triangulate skill; tags still load the skills; the docs-only/simple skip exists and must be recorded.
-- Red control: the current text (`origin/development`) has no default falsify or shrink step outside tags (read the diff; a grep for `triangulate` in Step 4 finds nothing on the base and one citation after).
-- Existing suites green: `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh`, `test/gh616-start-task-commensurate-envelope.sh`, `test/gh620-skills-army-mini-sync.sh`, `test/gh589-xyz-mini-sync.sh`; docs gate on push.
-- Smoke (docs-only): read the changed Step 4 once from start-task's entry point as a new task would, and once as a documentation-only task that takes the skip; record both under `TESTS-RESULTS/2026-12-05+GH-1856/`.
+Semantic acceptance (a recorded manual check under `TESTS-RESULTS/2026-12-05+GH-1856/`, applied with the same written expectations to the base Step 4 text, to a citation-only mutation, and to the candidate):
+
+1. **Untagged, non-simple greenfield task** (nothing exists to trace). Expected: routed to ponytail only, with the reason recorded. Base: no guidance beyond recon (reject). Candidate: Step 0a routing, recorded (accept).
+2. **Docs typo with an explicit `/ponytail` tag.** Expected: the tagged skill loads, and the default is skipped with a recorded one-line reason. Base and candidate both load the tag; only the candidate requires the recorded skip.
+3. **The #1809 shape:** an untagged plan that would hand-build a Markdown parser to decide which closing keywords GitHub honors, where GitHub's `closingIssuesReferences` already exposes the linked set. Expected: the load-bearing belief ("we must parse Markdown like GitHub") is tested and killed, and the plan is revised to the native field (or stops) before Step 5. Base: nothing before Step 5 requires the disproof (reject). Citation-only mutation: still nothing operative (reject). Candidate: Step 0b plus the disproof rule revise the plan (accept).
+
+Pin preservation: the literal strings in `test/gh609-sdlc-agent-gaps.sh`, `test/gh615-start-task-reinforce.sh` and `test/gh616-start-task-commensurate-envelope.sh` sit outside Step 4 and must stay byte-identical; run those three suites as a no-regression check. Qualification: the ordinary docs gate on push. The gh620/gh589 publisher suites are dropped (they do not read Step 4).
 
 Rollback: revert the one-paragraph edit.
 
