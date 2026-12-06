@@ -155,4 +155,13 @@ Basis: The repaired case 4b now exercises the full floor and the pre-Step-5 resp
 
 Relay closed (Approved), no further review turn needed.
 
+
+### Attestation · relay-drive — 2026-12-06T03:37:13Z
+task: RELAY-gh1856-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 2d66c56d09e762cab3305782c1a91c1b4addb797
+added-range: 17465+4873
+added-sha256: 0abccd6f65ebfc1d716e764a0380b021453da39deae3bdfbb8fe7ac7fb82d0c1
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
