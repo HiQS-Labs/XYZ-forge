@@ -1,0 +1,32 @@
+# Dispositions: the two review rounds on the 10days skill fix
+
+Issue #1851. One file changed, `skills/3-weekly/10days/SKILL.md`. The author session runs GLM; both reviewers were Codex on `gpt-6.2-astra`, a different model family. The branch was rebuilt on `development` after round 2, so the commit names in the two receipts are local and are not in this history. The text they reviewed is the starting point of the diff in `5a4062b6b`.
+
+## Round 1, low effort: request changes
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| Ledger rows were matched by issue number alone. The listing spans every repository the ledger tracks. | should fix | Addressed. A row is matched by its full `issue_url`, or by `repo_slug` with `gh_number`. |
+| The fast-forward command is refused on a checked-out branch, which is this skill's own flow. The dry-run was not asked for JSON, which is what exposes the field. | should fix | Addressed. Both forms are given, the dry-run is run as JSON, and the evaluated commit is required to equal the remote one. |
+| The deviations section is not inlined into the builder packet, and an added constraint could be declared without being in the checklist. | should fix | Addressed. The text says only the checklist is inlined and that an added criterion goes in the block and is declared. |
+| The locator's order was overstated, and `XYZ_HARNESS` was described as the swept clone. | should fix | Addressed. The order is as `find-harness.sh` documents it, and `XYZ_HARNESS` names a harness. |
+| Step 4 still reused only from `2-WORKING`, and Step 2 inferred who had prepared a capture. | should fix | Addressed. |
+| The `bash -c` statement was too broad. `bash -c ./validate.sh` passes. | note | Addressed. The note is narrowed, and a control shows that case passing. |
+| The evidence cited the parent of the edit. | note | Addressed. Every record now names the commit it ran on. |
+
+## Round 2, medium effort: request changes
+
+Round 1's findings 1, 3, 4, 5, 6 and 7 were confirmed resolved.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| The text never required the evaluated commit to equal the fetched one, and it assumed the contract's branch is `$BASE_BRANCH`. | should fix | Addressed. It evaluates the branch the contract's `target.ref` names, and stops when the two commits differ. |
+| An absolute capture path still let a separate harness clone check its own tree, and Step 6's `--gh-issue` could select a same-numbered capture there. | should fix | Addressed. Every preflight call names both the capture and the tree. Step 6 selects the capture by path. `--gh-issue` looks only in the tool's own `2-WORKING` and does not see `1-INBOX`, which is where a prepared capture now lives. |
+| Two sentences claimed more than they should: that the issue text and any constraint outside Acceptance never reach the builder. | note | Addressed. Both are narrowed to acceptance criteria. |
+| A reviewer transcript in a local commit held a per-user temporary path and a session ID. | note | Addressed by rebuilding the branch. No transcript is in this history. The receipts hold each reviewer's final message only. |
+
+Round 2 ran at medium effort, not the light effort the operator asked for. The author dropped the explicit effort flag after round 1. Round 3 states it.
+
+## What the reviews did not change
+
+Auto-fire, gates, approvals, landing authority, and what a lane may write are as they were. Both reviewers checked.
