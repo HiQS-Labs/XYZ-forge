@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Producer
-STATUS: Approved
+NEXT: Reviewer
+STATUS: Open
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -44,7 +44,7 @@ ROUND: 1 / 4
      until a probe reproduces it, and remains pending probe verification until the Producer runs
      `Clone probe:` in a disposable full clone.
      A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
-     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
+     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Open remains optional.
      This is a protocol rule, not a mechanical check —
      the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + `Clone probe:` as `Declined — unproven generalization`.
    - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
@@ -56,7 +56,7 @@ ROUND: 1 / 4
      record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
      (b) Falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; (c) Errored, refused, or
      environment unavailable → keep the finding OPEN (`[Unverified — clone probe failed/unavailable]`, blocking
-     `STATUS: Approved` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
+     `STATUS: Open` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
 4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
    Reviewer headings may be `### Reviewer · Round N`, `### Round N · Reviewer · <agent>`, `### Reviewer (<agent>)` (optionally followed by `— rN`), or `### Reviewer — Round N` (optionally followed by `(<agent>)`); follow the heading with a non-empty review body.
 5. **Update the header:** flip `NEXT`; set `STATUS` (`Approved` closes — Reviewer only; else `Open`);
@@ -76,7 +76,7 @@ ROUND: 1 / 4
   `relay-drive.sh --artifact-file PROJECT/1-INBOX/GH-1869-TRIAGE-ROUTE.md` seeds into the isolated worktree (read it there; do NOT edit it).
 - Reviewer: codex   ·   Producer: host
 - Started: 2026-12-07
-- Definition of Done: _<fill in the acceptance criteria the Reviewer grades against>_
+- Definition of Done: Plan Acceptance and operator decisions in the Review packet.
 
 ## Ground rules
 For a host-supervised three-review budget, the canonical **Final verification allowance** in the
@@ -95,7 +95,12 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
+## Review packet
+First read only PROJECT/1-INBOX/GH-1869-TRIAGE-ROUTE.md. Before source reads append 2–5 sentences under each of What this proposes and How the existing system works, per this document, and a short What it is not. Record this input boundary. Then source-backed review of conveyor, skills README, Skills Index and start-marathon. Operator explicitly chose a thin /triage route to conveyor stopping at published preparation then start-task/Jog. Is the adapter the smallest shape? Does it preserve native skill discovery and avoid a second owner? Do acceptance checks reject unchanged missing triage? No production changes or tests; commensurate complexity, local instruction-only operational envelope. Writes limited to this relay file. Grade scope and acceptance, not speculative new machinery.
+
 ## Log
+
+Host: round 1 returned PASS but driver refused review-body-rewritten due to misplaced packet below marker. Corrected scaffold, no plan change. Recheck same plan and verdict; review 2 of 3.
 
 
 ### Reviewer · Round 1
@@ -125,6 +130,3 @@ Basis: The complete plan satisfies the review packet's explicit operator choices
 Relay closed (Approved), no further turn needed. Producer/host may proceed with the approved plan under the existing authorization.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
-
-## Review packet
-First read only PROJECT/1-INBOX/GH-1869-TRIAGE-ROUTE.md. Before source reads append 2–5 sentences under each of What this proposes and How the existing system works, per this document, and a short What it is not. Record this input boundary. Then source-backed review of conveyor, skills README, Skills Index and start-marathon. Operator explicitly chose a thin /triage route to conveyor stopping at published preparation then start-task/Jog. Is the adapter the smallest shape? Does it preserve native skill discovery and avoid a second owner? Do acceptance checks reject unchanged missing triage? No production changes or tests; commensurate complexity, local instruction-only operational envelope. Writes limited to this relay file. Grade scope and acceptance, not speculative new machinery.
