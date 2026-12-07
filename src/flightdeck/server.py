@@ -52,6 +52,8 @@ class FlightdeckHandler(BaseHTTPRequestHandler):
             return
         if path in {"/", "/flightdeck", "/flightdeck/"}:
             path = "/index.html"
+        elif path in {"/timeline", "/timeline/", "/flightdeck/timeline", "/flightdeck/timeline/"}:
+            path = "/timeline.html"
         elif path.startswith("/flightdeck/"):
             path = path.removeprefix("/flightdeck")
         candidate = (WEB_ROOT / path.lstrip("/")).resolve()

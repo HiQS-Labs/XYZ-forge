@@ -12,6 +12,10 @@ from typing import Any
 
 MAX_SOURCE_BYTES = 4 * 1024 * 1024
 MAX_RECORDS = 5_000
+# T3 Code prompts and assistant replies are private conversation text, and the snapshot endpoint is an
+# unauthenticated loopback listener, so that connector is opt-in: name it in FLIGHTDECK_CONNECTORS or the
+# config file's "connectors" list (and point FLIGHTDECK_T3_DB elsewhere than the default if needed).
+DEFAULT_CONNECTORS = ("rebalance", "clio", "git_pulse", "topology", "continuity")
 REPO_RE = re.compile(r"(?:(?:https?://)?github\.com[/:])?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?$")
 
 
@@ -76,6 +80,7 @@ class ConnectorConfig:
     xyz_roots: tuple[Path, ...] = ()
     native_max_age_seconds: int = 7200
     established_issues: tuple[tuple[str, int], ...] = ()
+    t3_db: Path | None = None
 
     @classmethod
     def from_environment(cls) -> "ConnectorConfig":
@@ -100,7 +105,7 @@ class ConnectorConfig:
         enabled = frozenset(
             (item for item in str(enabled_raw).split(",") if item) if isinstance(enabled_raw, str) else
             enabled_raw if isinstance(enabled_raw, list) else
-            ("rebalance", "clio", "git_pulse", "topology", "continuity")
+            DEFAULT_CONNECTORS
         )
         roots_raw = os.environ.get("FLIGHTDECK_XYZ_ROOTS")
         roots = roots_raw.split(os.pathsep) if roots_raw is not None else configured.get("xyz_roots", [])
@@ -111,15 +116,27 @@ class ConnectorConfig:
             raise ValueError("native_max_age_seconds must be between1 and86400")
         if roots and enabled_raw is None:
             enabled = enabled | {"xyz_work"}
+        default_git_pulse = home / "git-pulse-sync"
+        if not default_git_pulse.exists():
+            alt_git_pulse = home / "Documents" / "GitHub" / "rebalance-git-pulse"
+            if alt_git_pulse.is_dir():
+                default_git_pulse = alt_git_pulse
+        git_pulse_dir = source("git_pulse_dir", "FLIGHTDECK_GIT_PULSE_DIR", default_git_pulse)
+
+        default_clio = home / ".claude" / "prompt-log.jsonl"
+        if not default_clio.exists() and git_pulse_dir and (git_pulse_dir / "devices").is_dir():
+            default_clio = git_pulse_dir / "devices"
+
         return cls(
             rebalance_db=source("rebalance_db", "FLIGHTDECK_REBALANCE_DB", default_db),
-            clio_jsonl=source("clio_jsonl", "FLIGHTDECK_CLIO_JSONL", home / ".claude" / "prompt-log.jsonl"),
-            git_pulse_dir=source("git_pulse_dir", "FLIGHTDECK_GIT_PULSE_DIR", home / "git-pulse-sync"),
+            clio_jsonl=source("clio_jsonl", "FLIGHTDECK_CLIO_JSONL", default_clio),
+            git_pulse_dir=git_pulse_dir,
             topology_json=source("topology_json", "FLIGHTDECK_TOPOLOGY_JSON", None),
             continuity_json=source("continuity_json", "FLIGHTDECK_CONTINUITY_JSON", None),
             enabled=enabled,
             xyz_roots=tuple(Path(root).expanduser() for root in roots if root),
             native_max_age_seconds=age,
+            t3_db=source("t3_db", "FLIGHTDECK_T3_DB", home / ".t3" / "userdata" / "statev2.sqlite"),
         )
 
 

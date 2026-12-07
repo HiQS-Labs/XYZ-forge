@@ -169,6 +169,7 @@ class FlightdeckAggregator:
         output_repos.sort(key=lambda repo: (any(any(e.get("status_label") == "in-progress" and e.get("start") for e in item.get("work_evidence", [])) for item in repo.get("issues", [])),
                                            max(_timestamp(repo.get("last_progress_at")), _timestamp(repo.get("last_intent_at")))), reverse=True)
         self.sequence += 1
+        source_truncated = any(bool(batch["source"].get("truncated")) for batch in batches)
         snapshot = {
             "schema_version": SCHEMA_VERSION,
             "generated_at": utc_now(),
@@ -176,9 +177,9 @@ class FlightdeckAggregator:
             "sources": [batch["source"] | {"capabilities": batch["capabilities"]} for batch in batches],
             "repos": output_repos[:MAX_REPOS],
             "coverage": "partial" if any(batch["source"]["coverage"] != "complete" for batch in batches) else "complete",
-            "truncated": len(output_repos) > MAX_REPOS or detail_truncated,
+            "truncated": len(output_repos) > MAX_REPOS or detail_truncated or source_truncated,
         }
-        if detail_truncated:
+        if detail_truncated or source_truncated:
             snapshot["coverage"] = "partial"
         encoded = json.dumps(snapshot, separators=(",", ":")).encode()
         while len(encoded) > MAX_BYTES and snapshot["repos"]:
