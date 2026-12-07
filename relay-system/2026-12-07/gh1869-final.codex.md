@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -110,5 +110,20 @@ Grade commensurate complexity; writes only this thread. Cite concrete findings.
 Independent plan QA is in gh1869-plan.codex.md (attested second review).
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+- [Pass] Native discovery and minimal ownership: `.relay-artifacts/SKILL.md` defines `name: triage`, says “Resolve the local or installed `conveyor` skill by name first” and delegates the complete workflow. `skills/README.md` explicitly documents named routing adapters; `ARCHITECTURE.md:59` indexes this exact path. No competing preparation implementation is present in the complete seeded artifact; no pre-existing defect found there.
+- [Pass] Authority and publication boundary: the adapter forwards “issue numbers/URLs, repository, selection bounds and operator constraints unchanged,” delegates no-input clarification, and says “this invocation does not authorize execution.” Conveyor's Inputs and bounds requires one clarification without IDs/scope; Preparation flow Step 6 withholds readiness until published integration-ref validation and hands off explicit IDs to Jog/start-task. The adapter explicitly preserves awaiting-publication/merge versus ready-for-pickup. This satisfies the operator's thin-route scope without a runtime wrapper or app installation.
+- [Pass] Evidence is appropriately limited: `TESTS-RESULTS/2026-12-07+GH-1869/walks.md` records the missing-adapter baseline (exit 128), `/triage 1869` and no-argument textual walks; its provenance explicitly says “textual routing only; no app invocation or preparation publication.” Independent narrow probe: `PYTHONDONTWRITEBYTECODE=1 python3 -` read both skill copies, asserted equality, one native `name: triage` entry, the index row, existing local conveyor, and parsed nonempty provenance with red exit 128 and the textual-only scope. Exit 0; decisive output: `seed_matches_source=True; unique_triage=True; native_index=True; local_conveyor=True; provenance_scope=textual-only`. This corroborates source discovery and evidence consistency, not installed execution or the historical baseline command itself.
+
+Verification limits: no git command or base diff query was run under this turn's explicit prohibition. Review covered the complete seeded artifact and current task, owner, discovery and evidence files; it does not attest that no other paths changed relative to the pinned base. No gate ran here. The task doc's outstanding docs qualification remains outstanding; no later gate is assumed to justify this source-review verdict, and this approval is not merge readiness.
+
+VERDICT: PASS
+Basis: The seeded instruction adapter satisfies the chosen routing scope: native discovery, one conveyor owner, preserved inputs and holds, publication-state distinction and an explicit execution boundary. Retained manual evidence supports the bounded textual claims. Exact-head docs qualification and the host's base-diff scope check remain delivery responsibilities.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
