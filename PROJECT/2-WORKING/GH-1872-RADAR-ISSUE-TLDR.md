@@ -16,7 +16,7 @@ goal: Open the radar GitHub issue with a plain-English TL;DR and close it with Q
 
 | What was just completed | What's next |
 |---|---|
-| Issue filed, task clone provisioned, skill text updated in Step 5 (Sink B layout and content rules) | Final independent review, docs gate on the approved commit, PR to development; no merge |
+| Skill text updated; Codex final review Approved in round 3; docs gate green; PR #1873 opened against development; PR review comments addressed | Await merge; redeploy the installed skill after landing |
 
 ## Scope and recon
 
@@ -31,7 +31,7 @@ Simple local editorial change, Easy reversal by reverting the skill diff; no des
 1. Sink B body layout names the TL;DR first and the two checklist sections last, with content rules for each -> expect the three headings and their order in Step 5.
 2. TL;DR rules ban jargon, target IDs and new figures and tie it to the Step 4.1 overview -> expect no second verdict.
 3. Quick wins and Top 3 items are cited checklist items with a done condition; an empty list says so instead of padding -> expect an explicit empty-state line.
-4. Existing guardrails unchanged: no write on a clean run, one confirmation, radar never executes -> expect no change outside Step 5 and the recital line.
+4. Existing guardrails unchanged: no write on a clean run, one confirmation, radar never executes -> expect changes only in the recital line, Step 4.2's count and cross-reference, Step 5, and the one-sentence Lens 2 yield fix raised in review.
 5. Manual walkthrough from the Step 4 entry point retained under `TESTS-RESULTS/2026-12-07+GH-1872/`; docs route (`utils/pdda/pdda.sh run`) on the final commit; PR to development. No new suite, script or registry entry.
 
 ## Rating rationale

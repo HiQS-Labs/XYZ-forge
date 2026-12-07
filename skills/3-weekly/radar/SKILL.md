@@ -792,8 +792,11 @@ single line `None this run.` Never pad.
 **`## Top 3 — highest-impact improvements`.** At most three unchecked items, most valuable first.
 Each may change the codebase or the workflow and process around it. These are the Step 4.2
 recommendations in checklist form: the same items, not a second list, so when Step 2c's declaration
-rule is met the CI churn proposal is item 1. Each item is one plain sentence saying what to do and
-why it matters, then its evidence (`RADAR-<id>`, lens or trigger ID) and its completion condition.
+rule is met the CI churn proposal is item 1, shortened to one sentence that points to the report;
+the full Step 2c wording stays in the reply and Sink A. Each item is one plain sentence saying what
+to do and why it matters, then its evidence (`RADAR-<id>`, lens or trigger ID) and its completion
+condition. A code fix that was not checked against the code keeps Step 2's label
+`hypothesis, not checked against code`.
 Size is not a filter here; an item that is also a quick win appears in both sections with identical
 wording. Fewer than three supported by evidence → list fewer; none supported (an umbrella-only run
 can have none) → the section holds the single line `None this run.` A process item is a proposal for the

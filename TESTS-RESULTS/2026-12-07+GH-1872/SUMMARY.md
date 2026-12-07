@@ -12,6 +12,7 @@ Manual instruction walkthrough, 2026-12-07, of `skills/3-weekly/radar/SKILL.md` 
 - Adjacent path 6, degraded umbrella-only run with no verified win and no supported action: PASS: the TL;DR states what could be checked and leaves the unsupported parts out or marks them not known.
 - Review rounds 1 and 2 (relay-system/2026-12-07/gh1872.codex.md): every finding accepted and fixed in the follow-up commits; none open from the author's side.
 - Pinned strings: `test/gh779-radar-ci-health.sh` pins none of the changed lines (its 17 pins cover signal 9, the new-guard re-run and the Regressed table).
-- Scope: lenses, evidence authority, Sink A, target IDs, umbrella rows, the one-confirmation boundary and the description frontmatter are unchanged.
+- PR review (CodeRabbit on #1873): the Top 3 rule now shortens the CI churn proposal to one sentence and keeps the Step 2 hypothesis label on an unchecked code fix; the plan's status table is current. The triage-fields comment is declined: that rule covers medium-large tasks and this is a small editorial one.
+- Scope: lenses, evidence authority, Sink A's opening, target IDs, umbrella rows, the one-confirmation boundary and the description frontmatter are unchanged.
 
 These are instruction-level checks, not proof that a future model will always follow the guidance. Edit verdict: no observed effect on a real issue body yet; the next radar run is the first observation. NO_ENTRY for the lessons ledger.
