@@ -16,6 +16,15 @@ Invoking conveyor to prepare issues authorizes the necessary capture/PRS edits, 
 - A scheduled batch request supplies repository, maximum item count, selection scope and publication policy. Without a limit, use five items for this invocation and report the bound. Discover raw open issues as well as ledger rows; rank rated candidates with PRS and use deterministic issue-number order for selected unrated candidates. Stop at the requested count/time budget and report unprocessed IDs. A preconfigured scheduler may invoke this same workflow; do not install or schedule anything unless separately requested.
 - An authorized `intake`/`refine` label event supplies the full repository and issue ID; verify both against GitHub before using the ordinary single-issue flow. The label alone does not grant authority to a session that was not asked to process events. This skill installs no webhook or event listener.
 
+Issue URLs are accepted alongside numbers. Conveyor owns identity resolution:
+read the owner/repository and integer issue number from the GitHub issue URL,
+verify them against the live issue and canonical target repository before any
+capture or roadmap write, then pass the integer as `--issue-num` and the verified
+full URL as `--issue-url`. Bare numbers resolve against the verified target origin.
+A URL for another repository must not enter the current repository's pickup:
+use Step 3's HQ cross-repository path only when that target is within the request,
+otherwise hold for target clarification. A same-number match is not repository proof.
+
 A request with no issue IDs or selection scope needs one clarification. Resolve dependencies before publication; hold an item whose scope or prerequisite is unresolved and continue independent selected items. No synthetic backlog or fabricated contracts to fill the batch.
 
 ## Research depth and RAW intake
