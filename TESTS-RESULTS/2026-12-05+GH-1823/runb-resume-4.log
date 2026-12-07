@@ -1,0 +1,4 @@
+resume 4 (stale event) start: 2026-12-05T10:08:14Z
+jog: resume GH-11 refused (stale_head): event check_run:145631474833 head ed16a88b2ac8 live 2c35f6d703ef
+resume 4 rc=3
+resume 4 end: 2026-12-05T10:08:14Z

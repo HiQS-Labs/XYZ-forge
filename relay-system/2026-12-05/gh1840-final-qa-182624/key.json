@@ -1,0 +1,12 @@
+{
+  "A": {
+    "advisor": "codex",
+    "answer_file": "answer-A.md",
+    "file": "gh1840-final-qa.codex.md"
+  },
+  "B": {
+    "advisor": "kimi",
+    "answer_file": "answer-B.md",
+    "file": "gh1840-final-qa.kimi.md"
+  }
+}

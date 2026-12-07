@@ -20,7 +20,8 @@ forward movement.
 
 **Which review skill:** local diff or branch → this skill. A GitHub PR →
 [`review-pr-xyz`](../review-pr-xyz/SKILL.md), which validates the PR's claims first, reuses this
-skill's Phase 1, 2 and 4 definitions, and only reports (it never pushes fixes). A multi-model
+skill's Phase 1, 2 and 4 definitions, and only reports (it never pushes fixes). Code that has
+already merged (one PR or a batch) → [`review-merged-xyz`](../review-merged-xyz/SKILL.md). A multi-model
 reviewer panel → [`review-xyz`](../review-xyz/SKILL.md).
 
 It coordinates four specialized disciplines into a cohesive review workflow:
@@ -270,6 +271,11 @@ four autonomous tripwires:
 4. **False Completion Detection:** About to report "LGTM" or "Approved" when acceptance tests were
    skipped, unmutated, or unverified. *Reject completion until evidence is collected.*
 
+Tripwires 1-3 fire only when no valid wait covers the affected work; a required failed check or false
+completion still fires during a wait. Under an owning workflow, any write or dispatch the moves below
+select, including an `Easy` adaptation from the Autonomous Action Rail used for this recovery, follows
+the owner check in [`/unstuck`](../../1-hourly/unstuck/SKILL.md). The canonical wait check there governs.
+
 **The Five Unstuck Rungs during Review:**
 - *Rung 1: Freeze the cogs.* Do not invent new review frameworks, extra wrappers, or meta-analysis.
 - *Rung 2: Re-anchor the finish line.* State the observable deliverable: "Verified review report with
@@ -279,8 +285,9 @@ four autonomous tripwires:
 - *Rung 4: Choose one foundational action.* Apply the **No Bandages / No Painkillers Law**: do not
   silence type checks (`@ts-ignore`, `# noqa`), suppress asserts, or bypass gates. Apply the cleanest
   foundational fix.
-- *Rung 5: Act once, verify movement, and re-drive.* Execute the move, check that the milestone
-  advanced, and resume.
+- *Rung 5: Act once, verify movement, and return control.* Execute the move (after the owner check when
+  it writes or dispatches under an owning workflow), check that the milestone advanced, and return
+  control through the owning workflow's own recovery path (see `/unstuck` Rung 5).
 
 ### 3. The Workhorse Defect Resolution Ladder ([`/workhorse`](../workhorse/SKILL.md))
 
@@ -348,6 +355,11 @@ Every `/review-code-xyz` report follows this structure:
   - Consumer Hop: Active reader/poller verified at `src/worker.py:110` (no orphaned state).
   - Retry Hop: Next-cycle recovery verified at `src/scheduler.py:75` (no infinite stuck retry loop).
   - Parameter Role: Verified argument acts as constraint (no entity duplication).
+- **Surface Checks Triggered:**
+
+  | Triggering path or seam | Check (`file:line` in Phase 1 or 2) | Evidence, or why unverified |
+  |:---|:---|:---|
+  | `test/gh123_regression.py` (existing test modified) | `skills/2-daily/review-code-xyz/SKILL.md:199` | Assertion at `:40` weakened; the issue authorizes it (#123) |
 
 ---
 
@@ -374,6 +386,15 @@ Every `/review-code-xyz` report follows this structure:
 #### ✅ Verified Passes
 - `src/core.py:88` — Thread-safe atomic update verified with concurrent worker test. `[Pass]`
 ```
+
+**Surface Checks Triggered** records which surface-triggered checks the diff set off, so a reader can tell
+"checked" from "never looked". It defines no checks and lists no classes: the triggers live in Phase 1
+(Lanes A–E, Step N+1) and Phase 2.
+- One row per triggered check: the triggering path or seam, the check (a `file:line` anchor in Phase 1 or 2),
+  and the evidence, or why it stays unverified.
+- When nothing triggers, print one line instead of the table: `Surface checks triggered: none`.
+- When Phase 1 ended the review early (`review-pr-xyz`), print `Surface checks: not run, review ended at Phase 1`
+  instead of the section.
 
 ### 3. Verdict Delivery: Post to GitHub AND Render On-Screen (mandatory — both, every run)
 

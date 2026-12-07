@@ -15,8 +15,8 @@ observer/session-recovery parent session that delegates the actual outer loop to
 exactly one child session. The parent maintains supervision until the operator
 explicitly approves a less-supervised mode based on evidence.
 
-This skill composes existing Forge primitives — [Flywheel](../../2-daily/flywheel/SKILL.md),
-[Conveyor](../conveyor/SKILL.md), and [Jog](../../2-daily/jog/SKILL.md) — alongside
+This skill composes existing Forge primitives — [Flywheel](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md),
+[Conveyor](../conveyor/SKILL.md), and [Jog](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/jog/SKILL.md) — alongside
 native host delegation and completion events. It introduces no new queue, runtime
 scheduler, database schema, daemon, or test suite.
 
@@ -33,7 +33,8 @@ session and the single delegated outer-loop child session. There are never compe
 2. **Queue and Authority:** Builds the queue with
    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --out <queue file> --save-inputs <capture folder>`
    (pass `--other-session` and `--needs-operator` for the holds resolved in step 1). The capture folder is new or
-   empty, under `temp/` or outside the checkout, and holds the run's inputs for an offline replay (`replay.json`
+   empty, inside the run folder ([Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803)),
+   and holds the run's inputs for an offline replay (`replay.json`
    carries the command); it is local evidence, cited by hash, and holds issue and PR bodies and comments, so it is
    written owner-only, inherited access entries cleared, and is not committed unreviewed. `--out` overwrites
    its target and the output carries no v1 headers (`build_queue.py:366-371,638-641`), so a new run
@@ -182,9 +183,9 @@ passes `--primary <LANDING_CLONE>`.
   (`batch_record.py:245-247,567-585`), so a batch that will receive a covering hosted `clean` stays
   pending from exit 4 onward, including before the hosted run is dispatched. Record `verdict: deferred`
   (first line, then a non-empty reason citing the deferred promotion-gate policy) with
-  `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file>` only as a terminal closeout where
-  no covering hosted verdict is planned, and only after confirming the intended batch is the newest QA-pending
-  record, which is the one `--record-sweep` writes to (section 6, step 6.3). Exit `0` from `--record-sweep` records receipt of the
+  `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file> --batch <id>` only as a terminal closeout where
+  no covering hosted verdict is planned, with `<id>` the record name of the batch this run adopted or opened (the exit-4
+  `STATUS:` line prints it; section 6, step 6.3). Exit `0` from `--record-sweep` records receipt of the
   deferred verdict — it is NOT proof of a passing full gate.
 - **Active Hosted `wave-reconcile.yml` Run During Local Reconciliation (Child Exit `8` → Wrapper Exit `2`):**
   `wave_reconcile.py` exits `8` when a hosted `wave-reconcile.yml` run is active, while the
@@ -458,15 +459,16 @@ Every state transition leaves durable, verifiable evidence.
   completion, and presents the deliverable to the operator.
 - **Run Closeout Checkout Retirement (GH-1729):** After the KS-13 gate passes and before the completion
   event (under #1328 R9: after the KS-13 gate or its drift-only exception, as order step 5 of section 6, Step 4b,
-  once the handback is posted), the child audits the run's recorded `checkpoint`, `publication` and `exec` clones and, last, the
+  once the handback is posted), the child audits every directory in the run's inventory (Flywheel's work directory placement): the recorded `checkpoint`, `publication` and `exec` clones, any other recorded clone and the run folder, and, last, the
   pinned `LANDING_CLONE` when this run created it solely for itself (never an operator-pinned primary, a peer
   clone or an unrecorded path). It follows the
-  [flywheel run closeout contract](../../2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
+  [flywheel run closeout contract](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#run-closeout-checkout-retirement-gh-1729),
   which owns the retirement route, the `jog-preserved-*` retry-ref disposition and the report. Kickstart adds:
   every `merge_cleanup.py` call keeps `--primary <LANDING_CLONE>` (KS-09) and `--execute` runs in the
   background (KS-07); the landing clone cannot retire itself that way, so it takes the verified-Trash path
-  from outside it, only after the final reconcile and when no batch record, hold or `.tick/merge-cleanup/`
-  attempt record is still needed. Put the `Checkouts retired:` / `Checkouts preserved:` lines in the
+  from outside it, only after the final reconcile where the run landed anything and when no batch record, hold or
+  `.tick/merge-cleanup/` attempt record is still needed. Under #1328 R9 there is no reconcile; the clone is audited in
+  Step 4b's original window with the same checks. Put the `Checkouts retired:` / `Checkouts preserved:` lines in the
   completion event. Preservation does not downgrade Normal Completion; an unaudited run does. Transitions 2
   and 3 retire nothing.
 
@@ -597,7 +599,11 @@ belongs to the receiving side (the daily merge plan #1766, merge-cleanup, the op
 
 ### Step 1. Clones and pins
 
-Use four separate full clones of the same origin, plus nothing else. Never reuse the operator's own checkout.
+Use four separate full clones of the same origin, plus nothing else (a limit on checkouts; the run folder and capture folder are plain folders, not clones). Never reuse the operator's own checkout.
+Create each one as a direct child of the maintained primary's parent folder, named `<repo-name>-flywheel-<run>-<role>`,
+and enter it in the run's directory inventory when it is created, per
+[Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/flywheel/SKILL.md#work-directory-placement-gh-1803); choose the
+run record's path before creating the first one.
 
 | Role | What it is | Rule | Cite |
 |---|---|---|---|
@@ -626,7 +632,7 @@ Use four separate full clones of the same origin, plus nothing else. Never reuse
 2. **Build the queue once, into a separate file, then compose the run record.**
    `python3 skills/1-hourly/kickstart/scripts/build_queue.py --repo-root . --daily-goals <N> --out <queue file> --save-inputs <capture folder> [--other-session ..] [--needs-operator ..]`
    Pass `--save-inputs` when the queue is built for a new run; a resume reuses the record and builds nothing. The queue
-   file is a sibling of the capture folder, never inside it.
+   file is a sibling of the capture folder, never inside it; both live in the run folder.
    (BQ:412-427, 433-445). `--out` overwrites its target and the output has no v1 headers (BQ:366-371, 638-641), so on a **new** run:
    `{ printf 'RUN-RECORD-VERSION: 1\nLANDING_CLONE: %s\n\n' "$LANDING_CLONE"; cat <queue file>; } > <run record>` then
    `python3 skills/1-hourly/kickstart/scripts/run_record.py validate <run record> --require-landing-clone` (RR: `parse_record`).
@@ -754,9 +760,10 @@ resolve changelog or ledger conflicts on handed-off PRs; build a merge sequence 
 cancel watches on the PRs. Base movement after the handback spends no R2 round and is not a blocker. The run may
 answer questions about a lane and disclose a mistaken observation against H; a defect found later is the
 receiver's to return as new work. The one write after the post is order step 5, by the original run in the same
-closeout (never by a resume, step 8.6): Transition 1 checkout retirement
-through merge-cleanup's retirement-only route (`--retire-published-pr`, preview then `--execute`, with its existing
-checks). It touches no PR branch; a checkout that fails a check is preserved with its recorded reason.
+closeout (never by a resume, step 8.6): the Transition 1 retirement, by the routes Transition 1 and Flywheel's closeout give
+each recorded path (no reconcile in this window), with the run folder just before the landing clone and the landing clone
+last when this run created it. It touches no PR branch; a checkout or folder that fails a check is preserved with its
+recorded reason.
 
 ### Step 5. Publish the run record from the checkpoint clone
 
@@ -796,8 +803,8 @@ or finishes a matching active reservation when the clone's current head is alrea
      BR:539-555). When the run requires the hosted sweep, pass `--no-auto-sweep` on the `--execute` so the batch stays
      QA-pending (MC:3092).
    - *Batch of 2+ PRs, full gate:* exit 4, batch pending. **Keep it pending while the hosted run is in flight.** A `deferred`
-     or `findings` verdict covers the landed PRs, ends the QA-pending state and removes the batch from `--record-sweep`'s
-     newest-pending selection (BR:245-247, 567-585; MC:3764-3768), so a later `clean` would have nothing to attach to.
+     or `findings` verdict covers the landed PRs, ends the QA-pending state and makes the batch refuse a later `--record-sweep`
+     (not QA pending; BR:245-247, 567-585), so a later `clean` would have nothing to attach to.
      Instead: (a) the owner dispatches `gh workflow run wave-reconcile.yml --ref development`, takes the run id from
      `gh run list --workflow wave-reconcile.yml --limit 1`, and appends
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind parent-note --id SWEEP-<run id> --text "hosted run <run id> pending for #A #B"`
@@ -807,23 +814,24 @@ or finishes a matching active reservation when the clone's current head is alrea
      `tested_commit` an ancestor of the landed tip, and every commit in `<tested_commit>..origin/development` bot-authored with
      declared paths; (d) checks that the pending batch's landed PRs are this run's (the batch issue URL merge-cleanup prints)
      and leaves any unrelated older pending batch alone; (e) records the disposition (step 8.2), then writes the verdict file
-     (`verdict: clean` first line, then the run id and tested commit) and runs `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file>`.
+     (`verdict: clean` first line, then the run id and tested commit) and runs `merge_cleanup.py --primary <LANDING_CLONE> --record-sweep <file> --batch <id>`.
    - *Failed, deferred, stale or mismatched hosted run:* never `clean`, and not `findings` while a redispatch is still wanted
      (findings covers the batch exactly as deferred does). Record the failure as
      `python3 skills/1-hourly/kickstart/scripts/run_record.py append <run record> --kind gate --target wave-reconcile --sha <tip> --route full --verdict red`
      (RR: `_format_append_line`, gate branch) and as a comment on the batch issue while the owner fixes and redispatches.
      Use `verdict: findings` only as the terminal handoff.
    - *Single-PR queue with no adopted batch:* a fresh run opens no batch (`select_batch` needs 2+ PRs, MC:3667-3689), so
-     `--record-sweep` has nothing to attach to and may surface unrelated older pending debt. Verify the hosted run the same
+     there is no batch of this run's for `--record-sweep --batch <id>` to name, and any QA-pending batch it could name is older, unrelated debt. Verify the hosted run the same
      way and record it as a `GATE:` line. A `--resume` run checks for an unfinished or QA-pending batch before that
      threshold, even for one PR, and writes to the batch it adopts before printing `Resuming merge batch <url>`
      (MC:3673-3686; BR:260-269). Check the adoption before launching, as in the KS-08 resume (section 4): when the batch
      it will adopt is this run's, treat it as the 2+ case above; otherwise hold for the operator without launching.
-   - *Every verdict write:* `--record-sweep` takes no batch id; it writes to the newest QA-pending batch for this primary,
-     origin and integration branch (MC:3764-3767; BR:260-269), which need not be the batch this run adopted or opened.
-     Before every `--record-sweep` (`clean`, `findings` or `deferred`), confirm from the batch records (KS-08) that this
-     run's batch is that newest QA-pending record. If another batch is newer, hold for the operator without recording,
-     so neither batch is consumed.
+   - *Every verdict write:* `--record-sweep <file>` requires `--batch <id>` (GH-1780) and writes only to that batch: no id
+     records nothing and exits 2 listing the QA-pending ids; an unknown or not-QA-pending id also exits 2. Pass the record
+     name of the batch this run adopted or opened (the exit-4 `STATUS:` line prints it for this run's batch; a line saying
+     the batch was not adopted is unrelated debt). Before every `--record-sweep` (`clean`, `findings` or `deferred`), confirm
+     from the batch records (KS-08) that the id is this run's batch and that the verdict covers its landings. If it is not,
+     hold for the operator without recording, so no other batch is consumed.
    Hosted dispatch and reading its receipt are the owner's steps; merge-cleanup never reruns a full sweep locally (MS:565-568;
    AGENTS.md:200-202, 324-332). MS:456 says to record `verdict: deferred` until the receipt exists; for a run that must record a covering
    hosted `clean`, this step governs, because a recorded `deferred` ends the QA-pending state (BR:245-247).
@@ -864,6 +872,8 @@ or finishes a matching active reservation when the clone's current head is alrea
   If the host's background command tool kills jobs after 600 seconds, use a host-native detached operation
   with a completion notification that survives the limit. A timer alone cannot establish completion.
   If the host lacks that capability, halt under Transition 3 (Shared Unsafe Stop).
+  When a PR/check watch wakes the owner, filter third-party bot checks (e.g. CodeRabbit or Blacksmith) to the watched GitHub Actions check, observe the live PR head independently (e.g. `gh pr view <pr> --json headRefOid`), and call `releases jog resume <GH> --head-sha <event-sha> --live-head-sha <live-sha> --event-id check_run:<id>` (exit `3` means stale or duplicate event refused — take no action and keep holds/deadlines intact).
+- If reconciliation after an admitted event fails, the event is still saved as accepted before reconciliation runs, so replaying it is refused as `duplicate_event` (exit `3`), and the recovery is the unchanged bare `releases jog resume <GH>`, which reconciles durable state and spends no build turn.
 
 ### Step 8. Resume under the original deadline
 

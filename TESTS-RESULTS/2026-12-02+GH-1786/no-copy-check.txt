@@ -1,0 +1,13 @@
+### 5. skill text is links, not copies (acceptance 1)
+copied-text pattern 'Lane A\. Entry' occurrences in review-merged-xyz: 0
+copied-text pattern 'Lane B\. State' occurrences in review-merged-xyz: 0
+copied-text pattern 'Lane E\. Centralized' occurrences in review-merged-xyz: 0
+copied-text pattern 'Structured Review Report Schema' occurrences in review-merged-xyz: 0
+copied-text pattern 'Finding Categories' occurrences in review-merged-xyz: 0
+copied-text pattern 'Reversibility Decision Matrix' occurrences in review-merged-xyz: 0
+copied-text pattern 'Phase 3: Autonomous' occurrences in review-merged-xyz: 0
+links to review-code-xyz:        6  mentions of Phase 3:        5
+26:copied here. **Never run `review-code-xyz` Phase 3**: it edits the tree in place, and a review of landed
+50:> 4. **Test against the base (Phase 3).** Run review-code-xyz Phase 2 at the tested SHA with the pre-landing SHA as the base. Never run review-code-xyz Phase 3.
+154:Every reproduction, mutation and suite run happens in that clone. Never run them in the operator's
+xyz_mini_sync.py mentions of the skill (must be 0): 0

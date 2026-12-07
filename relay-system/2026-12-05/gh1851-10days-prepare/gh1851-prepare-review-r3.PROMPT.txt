@@ -1,0 +1,45 @@
+Independent review request, round 3. You are an independent reviewer (GH-784) for a preparation change in HiQS-Labs/XYZ-forge. You did not author it. Review only: do not edit files, do not commit, do not post anything to GitHub.
+
+WHAT THIS IS
+
+A prepare-only run of the /10days sweep (mode remediate). It stops before execution: no builder lane ran. The base is 85b517e965002bab422dd7e95579fedb06564024. There are three commits on this branch. The third is the one under review:
+
+    git log --oneline -4
+    git show --stat HEAD
+    git show HEAD
+
+It answers a round-2 review (Codex and Agy, both request changes). The dispositions for both rounds are in relay-system/2026-12-05/gh1851-10days-prepare/qa-dispositions.md; the round-2 reviews are beside them (gh1851-prepare-review-r2.codex.md and .agy.md).
+
+Already recorded as open, in TESTS-RESULTS/2026-12-05+GH-1851/SUMMARY.md under "What this evidence does not show". Do not re-litigate these; say so if you think one is misstated:
+- preflight hands inferred test and helper paths to the builder lane (finding 5). Recorded in every capture, not fixed, needs an operator decision.
+- GH-1665 and GH-1803 are not marked ratings_provisional.
+- GH-1789 keeps two grep_absent probes that name a label and token its issue defines.
+
+REVIEW FOR THESE FOUR THINGS, IN THIS ORDER
+
+1. Are the round-2 blockers really gone? Open each named capture and read it.
+   a. GH-1771: PROJECT/1-INBOX/GH-1771-CHANGELOG-UNION-MERGE-TEST.md. The hold on the hosted GitHub leg is an added acceptance criterion with an [added] declaration. Confirm the acceptance list, the deviations section, the goal, the status row and the contract's remediation.criteria all say the same thing, and that nothing in the capture invites a push, a PR or a merge. Check TESTS-RESULTS/2026-12-05+GH-1851/preflight/GH-1771.dry.json: acceptance_fidelity and acceptance_inline.
+   b. GH-1794: PROJECT/1-INBOX/GH-1794-PLUS-BRACKET-CHECKBOX-GAP.md. Read the gate in the contract JSON. Can it fail after a correct fix, or pass while the defect remains? Does Phase 1 say the gate alone is not proof, and name the witness and its owner?
+   c. GH-1631: can a failed witness still count as done?
+   d. GH-1754 and GH-1776: does each carry exactly one route of the issue's alternative, consistently across the acceptance list, the contract criteria and the plan? Is skills/1-hourly/kickstart/SKILL.md out of GH-1754's artifacts and lanes?
+
+2. Receipts and markers, across all 20 captures.
+   a. For every capture whose Phase 1 names a file under TESTS-RESULTS/, is that file in artifacts, in artifacts_new, and covered by a path_absent probe, with exactly one owner lane? Name any that is not.
+   b. Does any capture ask for a plain-text line inside provenance.jsonl? Such a file is JSON Lines.
+   c. Any kernel or shared-ledger path (.tick/, src/project.js, releases.db, releases.sql, CHANGELOG.md) in an agy_safe list?
+
+3. The probes, on the base. For at least eight contracts, evaluate each probe against the file as it is now. Every one must read "bug present" on the base and be satisfiable by any correct fix. Look hardest at the command probes in GH-1623, GH-1630, GH-1806, GH-1834 and GH-1846: are they read-only, and can they give a wrong answer in either direction? Their controls are in TESTS-RESULTS/2026-12-05+GH-1851/red-controls.txt (RC11, RC12).
+
+4. Regressions in the third commit. Compare HEAD with HEAD~1 for: a checklist line that contradicts its contract, an acceptance list that no longer matches its issue, a research-receipt pointer that does not resolve, a home path or account identifier, and a GitHub closing keyword followed by an issue number in the commit message.
+
+OUTPUT
+
+A list of findings. Each one: severity (BLOCKER, SHOULD-FIX or NOTE), file:line, what is wrong, and the smallest fix. Then a section "What I checked" naming the eight contracts and the issues you actually read. End with exactly one verdict line:
+
+    VERDICT: APPROVE
+
+or
+
+    VERDICT: REQUEST CHANGES
+
+If you could not finish a check, say which one. Do not guess.

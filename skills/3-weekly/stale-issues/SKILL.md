@@ -6,7 +6,7 @@ description: >-
   read-only Haiku agents on the ambiguous remainder, then a Sonnet/Opus QA pass that reads the code on
   the base branch, closes with an evidence comment and files one summary issue. Trigger on /stale-issues,
   "close the issues that already landed", "which open issues are already fixed", "sweep stale issues".
-  Merge-sequence, ledger, roadmap, ballot and umbrella issues are report-only: a person closes them. Never
+  Merge-sequence, merge-batch, ledger, roadmap, ballot and umbrella issues are report-only: a person closes them. Never
   closes an issue an open PR still references. Not for landing PRs (/merge-cleanup) or for deciding what
   to build (/10days, /radar).
 ---
@@ -46,7 +46,7 @@ Buckets, first match wins:
 |---|---|---|
 | `HOLD` | an open PR references the issue (`open_pr` lists it) | report only |
 | `SWEPT` | a prior sweep's marker is in its comments | report only; never closed or commented twice |
-| `UMBRELLA` | title or label is umbrella / ledger / ballot / roadmap / daily / radar / checklist / tracking / tracker / merge-sequence / Phase N | report only; a person closes it. Rows keep `checkboxes` / `unchecked`, so fully ticked ones are easy to spot |
+| `UMBRELLA` | title or label is umbrella / ledger / ballot / roadmap / daily / radar / checklist / tracking / tracker / merge-sequence / merge-batch / Phase N | report only; a person closes it. Rows keep `checkboxes` / `unchecked`, so fully ticked ones are easy to spot |
 | `T1` | a merged PR body has a closing keyword for it, no unticked boxes | Tier 2 |
 | `T2` | mentioned by a merged PR (title, body, branch) or a commit subject | Tier 1, then Tier 2 |
 | `NONE` | no evidence | report only |
@@ -69,7 +69,7 @@ Verdict is `PARTIAL` or `KEEP` when any of these holds:
 - the merged PR or the issue says the issue stays open, leaves a deploy step, is "tracked separately", or lists remaining parts;
 - an acceptance item has no matching code on `origin/<base>` (a condition still missing);
 - unticked boxes remain;
-- the issue body says it is a tracker, umbrella, ledger, roadmap or merge sequence (Tier 0 reads only the title and labels), so it is report-only like an `UMBRELLA` row;
+- the issue body says it is a tracker, umbrella, ledger, roadmap, merge sequence or merge batch (Tier 0 reads only the title and labels), so it is report-only like an `UMBRELLA` row;
 - the only evidence is a commit whose change cannot be read.
 
 Merged is enough; deployed is not required. A merged mention alone proves nothing.

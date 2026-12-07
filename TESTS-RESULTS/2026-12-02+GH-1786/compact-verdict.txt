@@ -1,0 +1,8 @@
+### 3. compact verdict accepted by the record_verdict path --record-sweep uses (copy of the live record; no CLI, no gh)
+copy: landed set = [1101, 1102, 1104] qa_pending before = True
+clean compact -> True verdict clean recorded for #1101, #1102, #1104 | qa_pending after = False
+findings compact (one - [ ] per finding) -> True verdict findings recorded for #1101, #1102, #1104
+REJECT? no verdict line                    -> False first line must be `verdict: clean|findings|deferred`
+REJECT? clean with no body                 -> False a clean verdict must name what ran
+REJECT? findings without - [ ]             -> False a findings verdict needs at least one `- [ ]` item with its evidence
+REJECT? full-report style but no verdict line -> False first line must be `verdict: clean|findings|deferred`

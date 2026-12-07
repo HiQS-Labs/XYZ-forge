@@ -1,0 +1,20 @@
+# Re-run of the affected focused suites at 919d26e7b (after the final-QA text fixes), disposable full clone, unsandboxed
+== path-integrity
+  PASS: cross-folder skill Markdown links resolve
+  path-integrity: 3 pass, 0 fail
+== gh778-review-code-skill
+  PASS: negative control: contract checker rejected removal of review-pr-xyz test-invariance row
+  gh778-review-code-skill: 44 pass, 0 fail
+== gh798-status-skill
+  PASS: negative control 8b: mutation successfully detected missing Lane E
+  gh798-status-skill: 21 pass, 0 fail
+== gh436-merge-cleanup.py
+----------------------------------------------------------------------
+Ran 249 tests in 601.226s
+
+OK
+== gh534_phase_b_tests.py
+----------------------------------------------------------------------
+Ran 52 tests in 481.652s
+
+OK

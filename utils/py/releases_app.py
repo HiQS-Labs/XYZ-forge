@@ -7134,6 +7134,9 @@ def build_parser():
 
     sp_jres = jsub.add_parser("resume", help="reconcile durable Marathon state for an item (spends no token)")
     sp_jres.add_argument("target", help="issue number (e.g. 123 or GH-123)")
+    sp_jres.add_argument("--head-sha", default=None, help="40-hex commit SHA of the triggering check-run event")
+    sp_jres.add_argument("--live-head-sha", default=None, help="40-hex live PR head SHA observed independently by caller")
+    sp_jres.add_argument("--event-id", default=None, help="canonical GitHub check-run identity (check_run:<id>)")
     sp_jres.add_argument("--root", default=argparse.SUPPRESS, help="repository root path")
 
     sp_jrg = jsub.add_parser("retry-gate", help="re-run ONLY the gate against the same head SHA (no builder turn)")

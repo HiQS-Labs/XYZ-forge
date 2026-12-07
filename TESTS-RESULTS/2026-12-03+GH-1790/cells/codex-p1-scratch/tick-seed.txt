@@ -1,0 +1,7 @@
+won: RELAY-gh1790-codex-p1-scratch claimed by codex-rev
+released: RELAY-gh1790-codex-p1-scratch
+id:       RELAY-gh1790-codex-p1-scratch
+status:   open
+priority: 0
+paths:    (none)
+handoff-to: codex-prod

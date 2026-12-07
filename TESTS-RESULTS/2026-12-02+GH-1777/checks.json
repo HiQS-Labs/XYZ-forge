@@ -1,0 +1,19 @@
+{
+  "baseline_bytes": 28093,
+  "candidate_bytes": 28003,
+  "no_growth": true,
+  "baseline_stale_pointer": true,
+  "candidate_stale_pointer": false,
+  "baseline_explicit_host_adoption_boundary": false,
+  "candidate_explicit_host_adoption_boundary": true,
+  "danger_unchanged": true,
+  "promotion_unchanged": true,
+  "selected_root": "AGENTS.md",
+  "global_selected": null,
+  "nested_selected": null,
+  "configured_limit": "default 32768",
+  "root_cwd_bytes": 28003,
+  "remaining_bytes": 4765,
+  "populated_global_example_bytes": 32101,
+  "populated_global_example_fits": true
+}

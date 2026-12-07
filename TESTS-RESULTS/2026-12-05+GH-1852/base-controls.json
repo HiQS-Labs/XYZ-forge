@@ -1,0 +1,10 @@
+{
+  "base": "6fb8edff162024a62e469cb37c865c3a4cfaa868",
+  "kind": "manual source inspection; not model execution",
+  "new_contract_present": {
+    "explicit completion grammar": false,
+    "operator criterion mapping": false,
+    "terminal-before-cancel": false,
+    "cadence caller override": false
+  }
+}

@@ -1,0 +1,45 @@
+Independent review request. You are the independent reviewer (GH-784) for a preparation change in HiQS-Labs/XYZ-forge. You did not author it. Review only: do not edit files, do not commit, do not post anything to GitHub.
+
+WHAT THIS IS
+
+A prepare-only run of the /10days sweep (mode remediate). It stops before execution: no builder lane ran. The change under review is the commit at HEAD of this worktree, on base 85b517e965002bab422dd7e95579fedb06564024. Start with:
+
+    git log --oneline -3
+    git diff --stat 85b517e965002bab422dd7e95579fedb06564024..HEAD
+
+It contains:
+
+- 18 new capture docs: PROJECT/1-INBOX/GH-*.md. Each has a Status table, an Acceptance block, a "## Swarm Preflight Contract" (JSON: gate, fix_probes, artifacts, remediation, lanes) and a Phase 1 checklist.
+- One contract appended to the existing PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md, and a refreshed Status row there.
+- 18 new rows in releases.db and releases.sql, section "Queue / parked intake".
+- Evidence under TESTS-RESULTS/2026-12-05+GH-1851/. Start with SUMMARY.md and selection-note.md. A researcher's receipt for each item is in TESTS-RESULTS/2026-12-05+GH-1851/research/GH-<N>.md.
+
+REVIEW FOR THESE SIX THINGS, IN THIS ORDER
+
+1. Probe polarity. A fix probe must detect the BUG, not the fix: on the base it must read "bug present". Pick at least eight contracts and evaluate each probe's pattern against the file as it is now (grep the file). Name any probe that is inverted, that a natural correct fix would not satisfy (a marker pinned on exact wording), or that would still read "bug present" after a correct fix.
+
+2. Artifact lists. For the same eight, does the list cover every file a correct fix must touch, and does it avoid files the fix must not touch? Check that kernel and shared-ledger paths (.tick/, src/project.js, releases.db, releases.sql, CHANGELOG.md) are not in agy_safe.
+
+3. Acceptance fidelity. For at least four captures whose Acceptance is marked "derived", compare the criteria with the issue's own ask:
+
+       gh issue view <N> --repo HiQS-Labs/XYZ-forge --json title,body
+
+   Name any derived criterion that asks for something the issue does not, or drops something it does. For GH-1834, GH-1686 and GH-1771 the block is copied. Confirm that GH-1771's declared deviation names the issue's second criterion verbatim.
+
+4. Authority. Does anything in these contracts widen what an execution lane may do: network exposure, merging, closing issues, editing outside its artifact list, or a gate weaker than the defect needs? Is there a GitHub closing keyword followed by an issue number anywhere in the diff?
+
+5. The ledger. The 18 new rows must be in "Queue / parked intake" with four-axis ratings, each an integer from 1 to 100, and no override. Confirm that no existing row's rating changed in releases.sql beyond the appended rows.
+
+6. Two specifics. (a) GH-1803: the appended contract covers the remaining scope only, and the Status row is now truthful about PR #1805. (b) GH-1732: its checklist says that a leaker outside the six listed suites stops the lane for a contract refresh.
+
+OUTPUT
+
+A list of findings. Each one: severity (BLOCKER, SHOULD-FIX or NOTE), file:line, what is wrong, and the smallest fix. Then a section "What I checked" naming the eight contracts and four issues you actually read. End with exactly one verdict line:
+
+    VERDICT: APPROVE
+
+or
+
+    VERDICT: REQUEST CHANGES
+
+If you could not finish a check, say which one. Do not guess.

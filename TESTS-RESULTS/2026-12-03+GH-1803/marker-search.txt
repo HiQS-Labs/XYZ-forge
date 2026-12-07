@@ -1,0 +1,11 @@
+# Marker search, per file. Base = 608f3cb86 (red control: expect exit 1 each). Head = working tree (expect exit 0).
+BASE skills/2-daily/flywheel/SKILL.md pattern='Work directory placement (GH-1803)' exit=1
+BASE skills/2-daily/jog/SKILL.md pattern='work-directory-placement-gh-1803' exit=1
+BASE skills/1-hourly/kickstart/SKILL.md pattern='work-directory-placement-gh-1803' exit=1
+HEAD skills/2-daily/flywheel/SKILL.md pattern='Work directory placement (GH-1803)' exit=0 matches=1
+298:## Work directory placement (GH-1803)
+HEAD skills/2-daily/jog/SKILL.md pattern='work-directory-placement-gh-1803' exit=0 matches=1
+116:   [Flywheel's work directory placement](../flywheel/SKILL.md#work-directory-placement-gh-1803), never loo
+HEAD skills/1-hourly/kickstart/SKILL.md pattern='work-directory-placement-gh-1803' exit=0 matches=2
+36:   empty, inside the run folder ([Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-for
+605:[Flywheel's work directory placement](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-dai

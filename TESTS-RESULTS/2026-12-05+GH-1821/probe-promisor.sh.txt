@@ -1,0 +1,36 @@
+set -eu
+trap 'exit 2' ERR
+d=$(mktemp -d "$PWD/.gh1821-promisor.XXXXXX")
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$d/config" GIT_ALLOW_PROTOCOL=file
+export PYTHONDONTWRITEBYTECODE=1
+: > "$d/config"
+git init -q --bare -b main "$d/origin"
+git -C "$d/origin" config uploadpack.allowFilter true
+git -C "$d/origin" config uploadpack.allowReachableSHA1InWant true
+git init -q -b main "$d/seed"
+git -C "$d/seed" -c user.name=Probe -c user.email=probe@example.invalid commit -qm start --allow-empty
+start=$(git -C "$d/seed" rev-parse HEAD)
+git -C "$d/seed" -c user.name=Probe -c user.email=probe@example.invalid commit -qm later --allow-empty
+git -C "$d/seed" push -q "$d/origin" main
+git clone -q --depth=1 --filter=blob:none "file://$d/origin" "$d/target"
+test "$(git -C "$d/target" config --bool remote.origin.promisor)" = true || exit 2
+git -C "$d/target" cat-file --batch-all-objects --batch-check='%(objectname)' > "$d/before"
+if grep -Fxq "$start" "$d/before"; then exit 2; fi
+mkdir -p "$d/acct/.tick/attempts"
+python3 - "$d" "$start" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+d, start = Path(sys.argv[1]), sys.argv[2]
+row = dict(state="active", kind="manual", branch="main", start_sha=start,
+           started="2026-12-04T01:00:00+00:00", target_root=str(d / "target"))
+(d / "acct/.tick/attempts/demo").write_text(json.dumps(row) + "\n")
+PYTHON
+GIT_TRACE="$d/trace" python3 utils/py/gate_receipt.py attempt-status \
+    --accounting-root "$d/acct" --task demo > "$d/status" || exit 2
+cat "$d/status"
+git -C "$d/target" cat-file --batch-all-objects --batch-check='%(objectname)' > "$d/after"
+if grep -E 'run_command:.* fetch ' "$d/trace" || grep -Fx "$start" "$d/after"; then rm -rf "$d"; exit 1; fi
+grep -q 'tip=unavailable' "$d/status" || exit 2
+rm -rf "$d"

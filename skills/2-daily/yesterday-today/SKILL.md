@@ -65,9 +65,11 @@ throwaway local clone, never in a working checkout.
 
 ## 5a. Deploy-day run sheet (only when a deploy is planned today)
 
-Applies when yesterday's ledger, today's ledger or a linked deploy checklist plans a deploy today;
-otherwise add nothing (no section, question or note). The sheet is the first section of today's body,
-built from step 7's baseline, recomputed on a redraft. Link the repo's deploy docs; restate none.
+Applies when yesterday's ledger, today's ledger or a linked deploy checklist plans a deploy today
+and today's ledger has not cancelled or moved it to another day. Otherwise add nothing (no section,
+question or note). The sheet is the first section of today's body, built from step 7's baseline and
+recomputed on a redraft, dropping any prior sheet if no deploy is planned today.
+Link the repo's deploy docs; restate none.
 
 One row per step, six columns: step | named owner | planned time | exact method (where it runs, with
 which access) | what a pass looks like | what stops the deploy. Gate rows first (go-ahead, deploy,

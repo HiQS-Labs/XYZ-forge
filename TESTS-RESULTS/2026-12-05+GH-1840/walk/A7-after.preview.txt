@@ -1,0 +1,5 @@
+| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
+| `XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture2` | standalone_clone | `fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05` | ✅ | 🔥 Active (10864 in 10m) | 0 | 1 (incomplete proof) | — | **PRESERVE_UNPUSHED** | Unlanded local refs: refs/heads/fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05 @ ddbf6b1673: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs |
+merge-cleanup: Skipping XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture2: disposition is PRESERVE_UNPUSHED (Unlanded local refs: refs/heads/fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05 @ ddbf6b1673: not reachable from origin/development; no merged PR has this head within the first 500 merged PRs)
+rc=1

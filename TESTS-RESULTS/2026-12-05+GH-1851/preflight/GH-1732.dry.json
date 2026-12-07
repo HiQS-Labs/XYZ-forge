@@ -1,0 +1,190 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T04:54:27Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1732-suite-temp-dir-leaks"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1732-SUITE-TEMP-DIR-LEAKS.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "1351607fe705a25306e289df9e9a5b4288aa05d9",
+    "suggested_branch": "marathon/gh-1732-suite-temp-dir-leaks-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash validate.sh",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log"
+      }
+    ],
+    "artifacts": [
+      "test/relay-turn-timeout.sh",
+      "test/gh369-group-kill.sh",
+      "test/gh432-failed-turn-persist.sh",
+      "test/marathon-closeout.sh",
+      "test/gh491-gate-only-refire.sh",
+      "test/xyz-harness-hooks.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log",
+      "TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log",
+      "TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log"
+    ],
+    "remediation": {
+      "source": "issue#1732",
+      "criteria": "A full validate.sh run with a dedicated empty outer TMPDIR leaves no fresh rtl-wt.*/rtl-wt.*.seedsig/claude-turn-shadow.*/marathon-adjudicated.* entries (the issue's find -newer <gate start marker> returns nothing), and every leaker found by the recorded bisect carries the gh388 one-line TMPDIR fixture. The six suites are a bisect seed, not proof: a leaker found outside this list stops the lane for a contract refresh, never a wider allowlist. The gate is the full registry; the proof is the leak count after it, kept as the retained manual evidence (zero entries for the three families in a dedicated empty outer TMPDIR)."
+    },
+    "lanes": {
+      "agy_safe": [
+        "test/relay-turn-timeout.sh",
+        "test/gh369-group-kill.sh",
+        "test/gh432-failed-turn-persist.sh",
+        "test/marathon-closeout.sh",
+        "test/gh491-gate-only-refire.sh",
+        "test/xyz-harness-hooks.sh",
+        "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl",
+        "TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log",
+        "TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "819e32481ff8d42cb1a16955daafdb1fe8409bb2",
+    "checkout_matches_ref": false,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1732 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1732 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1732",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1732 has no '## Acceptance' section, so the capture doc's criteria are unverified against it"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1732 (https://github.com/HiQS-Labs/XYZ-forge/issues/1732)",
+      "issue": "1732",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1732",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 5,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [
+      "test/_setup.sh"
+    ],
+    "agy_lane": [
+      "test/relay-turn-timeout.sh",
+      "test/gh369-group-kill.sh",
+      "test/gh432-failed-turn-persist.sh",
+      "test/marathon-closeout.sh",
+      "test/gh491-gate-only-refire.sh",
+      "test/xyz-harness-hooks.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log",
+      "TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log"
+    ],
+    "effective_artifacts": [
+      "test/relay-turn-timeout.sh",
+      "test/gh369-group-kill.sh",
+      "test/gh432-failed-turn-persist.sh",
+      "test/marathon-closeout.sh",
+      "test/gh491-gate-only-refire.sh",
+      "test/xyz-harness-hooks.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1732/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1732/bisect-leak.log",
+      "TESTS-RESULTS/2026-12-05+GH-1732/fullgate-leak-check.log",
+      "test/_setup.sh"
+    ],
+    "inferred_test_artifacts": [],
+    "inferred_test_helpers": [
+      "test/_setup.sh"
+    ],
+    "fs_touching_tests": [
+      "test/relay-turn-timeout.sh",
+      "test/gh369-group-kill.sh",
+      "test/gh432-failed-turn-persist.sh",
+      "test/marathon-closeout.sh",
+      "test/gh491-gate-only-refire.sh",
+      "test/xyz-harness-hooks.sh",
+      "test/_setup.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

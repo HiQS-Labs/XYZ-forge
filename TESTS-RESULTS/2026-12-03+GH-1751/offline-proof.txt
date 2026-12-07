@@ -1,0 +1,16 @@
+# GH-1751 OL-15 Offline Red Controls & Candidate Proof
+base_sha=608f3cb86170d4acbf7471e670330f0365ef8486
+candidate_sha=58ca253664be92eda34d0438fb9eb21249d3fdbe
+[RED-CONTROL-A base argparse] exit=2 out=releases: error: unrecognized arguments: --head-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --live-head-sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --event-id check_run:1001
+[RED-CONTROL-B stale_head bypassed] assertion_passed=False (witnessed FAIL: exit=0 out=jog: resume GH-901 admitted event check_run:1001 at aaaaaaaaaaaa)
+[RED-CONTROL-C duplicate_event bypassed] assertion_passed=False (witnessed FAIL: exit=0 out=jog: resume GH-901 admitted event check_run:1001 at aaaaaaaaaaaa)
+[CANDIDATE-1 pre-lock validation] PASS (10/10 bad/partial/non-canonical event-id cases exit=2, zero writes)
+[CANDIDATE-2 queue eligibility & orphan isolation] PASS (missing+orphan/completed/archived/failed/dropped/ambiguous-multi-repo all exit=2, zero app writes)
+[CANDIDATE-3 admit/duplicate/uppercase/stale] PASS (exits 0/3/3/3, reasons admitted/duplicate_event/duplicate_event/stale_head, state.json untouched)
+[CANDIDATE-4 reconcile-sensitive refusal] PASS (stale & duplicate exit=3 with dispatched exec intact; bare resume control returns 1 -> cold-start-paused)
+[CANDIDATE-5 malformed resume-events.json isolation] PASS (null entry + trailing-newline event_id/head_sha all exit=2 zero writes; bare resume exit=0)
+[CANDIDATE-6 corrupt & non-file state.json before admission] PASS (corrupt file exit=2 zero write; directory-at-state.json exit=2 zero write; replay after repair exit=0 admitted)
+[CANDIDATE-7a/7b legacy mtime & GH-292 sidecar-only fallback] PASS (older state.json bytes/mtime untouched; GID3 creates only resume-events.json; bare resume falls back to newer GID2 exit=1)
+[CANDIDATE-8 corrupt releases.db sqlite3.Error] PASS (exit=2 out=jog: cannot read jog queue for GH-901: file is not a database)
+post_identity={"head": "58ca253664be92eda34d0438fb9eb21249d3fdbe", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "bare": "false"} (unchanged=true)
+ALL OFFLINE RED CONTROLS AND CANDIDATE MATRIX CHECKS PASSED

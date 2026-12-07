@@ -1,0 +1,159 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T04:54:08Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1686-closeout-body-slot"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1686-CLOSEOUT-BODY-SLOT.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "1351607fe705a25306e289df9e9a5b4288aa05d9",
+    "suggested_branch": "marathon/gh-1686-closeout-body-slot-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash test/marathon-closeout.sh",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+      }
+    ],
+    "artifacts": [
+      "relay-automation/marathon-closeout.sh",
+      "test/marathon-closeout.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+    ],
+    "remediation": {
+      "source": "issue#1686",
+      "criteria": "The closeout PR body quotes the target repo's machine-readable PR requirements when present and lists the test files the lane added, inventing no approval."
+    },
+    "lanes": {
+      "agy_safe": [
+        "relay-automation/marathon-closeout.sh",
+        "test/marathon-closeout.sh"
+      ],
+      "orchestrator_only": [
+        "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+        "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+      ]
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "819e32481ff8d42cb1a16955daafdb1fe8409bb2",
+    "checkout_matches_ref": false,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1686 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "match",
+      "cause": null,
+      "detail": "3/3 criteria copied verbatim from issue #1686",
+      "issue": "1686",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1686 (https://github.com/HiQS-Labs/XYZ-forge/issues/1686)",
+      "issue": "1686",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1686",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 3,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl"
+    ],
+    "codex_lane": [
+      "test/gh544-pre-push-gate.sh",
+      "test/synthetic/gh124-closeout-suite.sh"
+    ],
+    "agy_lane": [
+      "relay-automation/marathon-closeout.sh",
+      "test/marathon-closeout.sh"
+    ],
+    "effective_artifacts": [
+      "relay-automation/marathon-closeout.sh",
+      "test/marathon-closeout.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1686/body-render.txt",
+      "TESTS-RESULTS/2026-12-05+GH-1686/provenance.jsonl",
+      "test/gh544-pre-push-gate.sh",
+      "test/synthetic/gh124-closeout-suite.sh"
+    ],
+    "inferred_test_artifacts": [
+      "test/gh544-pre-push-gate.sh",
+      "test/synthetic/gh124-closeout-suite.sh"
+    ],
+    "inferred_test_helpers": [],
+    "fs_touching_tests": [
+      "test/marathon-closeout.sh",
+      "test/gh544-pre-push-gate.sh",
+      "test/synthetic/gh124-closeout-suite.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}
