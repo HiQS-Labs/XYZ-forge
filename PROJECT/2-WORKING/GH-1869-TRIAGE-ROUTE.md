@@ -15,7 +15,7 @@ goal: Make triage discoverable without duplicating preparation.
 
 | What was just completed | What's next |
 |---|---|
-| Operator selected thin triage route and published preparation handoff | Independent plan QA |
+| Plan QA attested Approved; adapter and index added | Manual walks and final QA |
 
 ## Requirements and decisions
 
@@ -51,9 +51,9 @@ Blast radius: skill discovery and instruction routing only.
 
 ## Acceptance
 
-- [ ] Fresh skill tree defines triage and Skills Index lists it.
-- [ ] Adapter loads conveyor and forwards inputs without duplicating preparation logic.
-- [ ] Stops at published preparation; execution remains start-task/Jog responsibility.
+- [x] Fresh skill tree defines triage and Skills Index lists it.
+- [x] Adapter loads conveyor and forwards inputs without duplicating preparation logic.
+- [x] Stops at published preparation; execution remains start-task/Jog responsibility.
 - [ ] Main and adjacent no-ID instruction walks recorded; docs gate and final QA pass.
 
 ## Rating rationale
@@ -80,3 +80,10 @@ Task clone: XYZ-forge-gh1869-triage-route-2026-12-07. No helpers yet.
 ## Lessons Learned
 
 NO_ENTRY: no observed outcome yet.
+
+## Implementation evidence
+
+Plan QA: relay-system/2026-12-07/gh1869-plan.codex.md (attested second review).
+Manual walks: TESTS-RESULTS/2026-12-07+GH-1869/walks.md with provenance.
+Lesson edit verdicts: adapter no observed runtime effect (textual walk only);
+index no observed app effect. NO_ENTRY; no general lesson established.
