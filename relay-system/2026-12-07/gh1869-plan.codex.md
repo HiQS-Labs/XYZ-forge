@@ -155,4 +155,13 @@ Basis: The complete seeded plan meets its Acceptance and the operator choices in
 
 Relay closed (Approved), no further turn needed. Producer/host may proceed with implementation under the existing authorization.
 
+
+### Attestation · relay-drive — 2026-12-07T17:25:51Z
+task: GH1869-PLAN-R2
+reviewer: codex
+status: Approved
+reviewed-head: f959af6f14bcb4bd58bc86cb32a903876fd5a304
+added-range: 14036+4047
+added-sha256: fd3fd628838b085861d72dfe256347df66dd15ff81cbbc8a9ee6360685d0558e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
