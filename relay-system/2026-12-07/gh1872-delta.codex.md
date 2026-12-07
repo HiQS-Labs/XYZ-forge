@@ -133,4 +133,13 @@ Verification was editorial and read-only. No live issue publication, suite, or r
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-07T22:42:17Z
+task: RELAY-gh1872-delta-qa
+reviewer: codex
+status: Approved
+reviewed-head: f22227f2b346481d771387260e3c529ff5c4643e
+added-range: 10879+2766
+added-sha256: bfc056b1a78d8ac7d3a2a4f97d11ce07e395f0a1626d61aafa9e1804a04bff51
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
