@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -128,5 +128,31 @@ VERDICT: PASS
 Basis: The complete plan satisfies the review packet's explicit operator choices: native source-tree discovery, a thin adapter, canonical conveyor ownership, a published-preparation stop and falsifiable missing-entry acceptance. The Setup Definition of Done is an unfilled scaffold; the concrete review packet and plan Acceptance provide the criteria assessed here. Implementation and final exact-head qualification remain future work.
 
 Relay closed (Approved), no further turn needed. Producer/host may proceed with the approved plan under the existing authorization.
+
+### Reviewer · Round 2
+
+#### What this proposes
+The plan adds a native `/triage` skill that delegates existing issue inputs and constraints to conveyor. It adds discovery documentation, retains conveyor as the preparation owner, and stops at published preparation before start-task/Jog execution.
+
+#### How the existing system works, per this document
+Conveyor already owns capture, recon, contracts, ratings, validation, publication and handoff. Idea creates new issues, while start-marathon prepares marathons and start-task executes work. The stated gap is the named discovery entry point.
+
+#### What it is not
+This is not another preparation implementation, an app installation, an execution grant or a new test mechanism.
+
+Input boundary: read the entire seeded `.relay-artifacts/GH-1869-TRIAGE-ROUTE.md` first; the current seed exists and supplies the authoritative review input. Recorded this interpretation before reading conveyor, skills README, Skills Index or start-marathon. Also read the relay instructions and repository startup principles; no artifact or source edits.
+
+#### Findings and verdict
+swept file: yes
+
+- [Pass] Minimal native adapter: `.relay-artifacts/GH-1869-TRIAGE-ROUTE.md:35–48` explicitly justifies the named entry point and documents the mode-before-skill exception. `skills/README.md:17–24` defines native depth/discovery and the index requirement; lines 37–38 require canonical URLs. The planned adapter uses that mechanism without another registry or preparation owner.
+- [Pass] Scope and authority align: plan lines 22–23, 47 and 56 preserve the preparation stop and execution handoff. `skills/1-hourly/conveyor/SKILL.md:10` excludes implementation, merge and execution admission; lines 105–109 distinguish publication/merge/readiness and hand off explicit IDs to Jog/start-task. Its line 19 provides the no-ID clarification. `skills/2-daily/start-marathon/SKILL.md:5–10` reserves marathon and legacy `/marathon-triage`, so the exact `/triage` adapter does not replace that owner. Retain conveyor's held/awaiting-publication states when implementing.
+- [Pass] Acceptance falsifies the unchanged baseline: plan lines 49 and 54 require the missing skill and index row, with a retained red control. Narrow probe command: `PYTHONDONTWRITEBYTECODE=1 python3 -` with `from pathlib import Path; p=Path('skills/1-hourly/triage/SKILL.md'); idx=Path('ARCHITECTURE.md').read_text(); print('triage_skill_exists='+str(p.exists())); print('triage_index_row_exists='+str(any(x.startswith('| [triage]') for x in idx.splitlines()))); assert not p.exists() and not any(x.startswith('| [triage]') for x in idx.splitlines()); print('unchanged baseline fails proposed existence acceptance')`. Exit 0; decisive output: `triage_skill_exists=False`, `triage_index_row_exists=False`, `unchanged baseline fails proposed existence acceptance`. This measures the baseline only; implementation must retain its own before/after evidence.
+- [Unverified — no citation] Verification is proportionate to this instruction-only plan: plan lines 49–50 require manual walks/provenance, independent QA and classified docs qualification in a disposable clone; lines 69–73 limit the claim to source-tree routing rather than actual unrelated publication. No new tests or production machinery are proposed. No pre-existing defect found in the fully swept seeded plan. No gate ran this turn, and no later gate is assumed for approval.
+
+VERDICT: PASS
+Basis: The complete seeded plan meets its Acceptance and the operator choices in the Review packet: discoverable native adapter, canonical conveyor ownership, preserved preparation boundary and discriminating missing-entry acceptance. Approval covers the plan, not implementation or exact-head qualification. The earlier round's uncited verification-cost observation is supported here by the explicit plan citations; no earlier blocking findings remain.
+
+Relay closed (Approved), no further turn needed. Producer/host may proceed with implementation under the existing authorization.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
