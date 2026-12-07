@@ -322,7 +322,7 @@ at all. Observed: one sweep relocated 39 docs and repointed 51 roadmap entries i
 before attributing any citation delta to defect activity. Same species as symptom masking: a change
 in the instrument reading that did not come from the thing being measured.
 
-**Report each signal's yield as one of three states, never collapsed:** *parser failure*
+**Report each signal's yield. A zero yield is one of three states, never collapsed:** *parser failure*
 (`M=0 while N>0` — say so loudly), *structurally unavailable* (no closed issues, no `reported_from:`
 docs, no logs — state it rather than implying a clean sweep), or *available and genuinely empty*
 (e.g. 81 closed issues exist and none was a doc-only close — that is a real negative result and
@@ -766,8 +766,11 @@ The issue's first section and its last two (GH-1872). All three follow **Cite or
 produced only when Step 5 runs: a run with no targets and no umbrella observations still writes nothing.
 
 **`## TL;DR`.** Three to five short sentences or bullets, condensed from the Step 4.1 overview: the
-same verdict in fewer words, never a second one. Cover, in order: how the project is doing, what got
-better, what keeps going wrong, and the one thing to do next. Write it for a reader outside the repo:
+same verdict in fewer words, never a second one. Cover, in order, whichever of these the run's
+evidence supports: how the project is doing, what got better, what keeps going wrong, and the one
+thing to do next. Where the evidence supports no statement for one of them (no verified win, no
+supported action), leave it out or say plainly that it is not known this run; never fill the slot.
+Write it for a reader outside the repo:
 
 - Everyday words. No acronyms and no radar vocabulary (Run/Grow/Transform, KTLO, lens, sink, seam,
   umbrella, trunk, SOP).
@@ -776,8 +779,6 @@ better, what keeps going wrong, and the one thing to do next. Write it for a rea
 - At most two numbers, each already in a lens table, in plain form ("about three in four changes
   were fixes"). An issue link may close a sentence as a pointer.
 - If the report is degraded, say in one plain sentence what could not be checked.
-
-Start the run-delta comment with the same TL;DR.
 
 **`## Quick wins — codebase`.** Up to five unchecked items. Each is a code or doc change one person
 can finish in a single small PR: roughly under an hour, Easy to reverse, no design decision. Each
@@ -816,11 +817,13 @@ it follows the repo's own test rule rather than recommending a new suite or guar
 ```
 
 **Both checklists show the current run only.** Rebuild them each run, then compare with the prior
-board. An item this run still lists keeps its exact wording and its checkbox state, so its history
-stays readable. Every prior item that leaves, whether done, superseded, outranked or no longer
-supported, is named in the run-delta comment with the reason; for a checked item the comment cites
-what completed it (a merge SHA or merged PR for code, the operator's recorded decision for a process
-item) or says that no such evidence was found. Nothing stays listed only because it was listed before.
+board. An item this run still lists keeps its action sentence, so it is recognisably the same item,
+and carries this run's evidence and counts. If the prior board had it checked and its completion
+cannot be verified, list it unchecked with `(marked done on the prior board; not verified)`. Every
+prior item that leaves, whether done, superseded, outranked or no longer supported, is named in the
+run-delta comment with the reason; for a completed item the comment cites what completed it (a merge
+SHA or merged PR for code, the operator's recorded decision for a process item). Nothing stays
+listed only because it was listed before.
 
 Sink A records the two checklists as they stand at generation time, like the target checklist, and
 does so even on a degraded run where Sink B cannot be written. It does not repeat the TL;DR: the
