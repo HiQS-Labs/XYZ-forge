@@ -1,0 +1,6 @@
+warning: Cannot merge binary files: releases.db (HEAD vs. cdb0373eb889a1378b0b90a1e8e0591ffa13ee72)
+Auto-merging releases.db
+CONFLICT (content): Merge conflict in releases.db
+Auto-merging releases.sql
+CONFLICT (content): Merge conflict in releases.sql
+Automatic merge failed; fix conflicts and then commit the result.

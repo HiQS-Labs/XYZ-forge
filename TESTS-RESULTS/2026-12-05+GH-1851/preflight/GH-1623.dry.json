@@ -1,0 +1,142 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T04:53:29Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1623-skills-army-hq-wrapper"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "1351607fe705a25306e289df9e9a5b4288aa05d9",
+    "suggested_branch": "marathon/gh-1623-skills-army-hq-wrapper-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash test/skills-army-hq.sh",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
+      }
+    ],
+    "artifacts": [
+      "test/skills-army-hq.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
+    ],
+    "remediation": {
+      "source": "issue#1623",
+      "criteria": "test/skills-army-hq.sh must not report success when python3 cannot import pytest and test/test_deploy_skills.py never runs; fail or report an environment fault the way the pre-push hook does, using existing coverage only (GH-831)."
+    },
+    "lanes": {
+      "agy_safe": [
+        "test/skills-army-hq.sh",
+        "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "819e32481ff8d42cb1a16955daafdb1fe8409bb2",
+    "checkout_matches_ref": false,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1623 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1623 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1623",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1623 has no '## Acceptance' section, so the capture doc's criteria are unverified against it"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1623 (https://github.com/HiQS-Labs/XYZ-forge/issues/1623)",
+      "issue": "1623",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1623",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 5,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [
+      "test/ci-route.sh",
+      "test/_setup.sh"
+    ],
+    "agy_lane": [
+      "test/skills-army-hq.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl"
+    ],
+    "effective_artifacts": [
+      "test/skills-army-hq.sh",
+      "TESTS-RESULTS/2026-12-05+GH-1623/provenance.jsonl",
+      "test/ci-route.sh",
+      "test/_setup.sh"
+    ],
+    "inferred_test_artifacts": [
+      "test/ci-route.sh"
+    ],
+    "inferred_test_helpers": [
+      "test/_setup.sh"
+    ],
+    "fs_touching_tests": [
+      "test/skills-army-hq.sh",
+      "test/ci-route.sh",
+      "test/_setup.sh"
+    ],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

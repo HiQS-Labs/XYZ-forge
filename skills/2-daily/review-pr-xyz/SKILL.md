@@ -109,22 +109,74 @@ each one against ground truth, not against the diff. Start from the claim the PR
 | **Defect claim** | "X crashes when Y" | Reproduce it on the **base** branch in the disposable clone ([`/debug-mantra`](../../1-hourly/debug-mantra/SKILL.md) Mantra 1). Not reproducible on base → the fix has nothing to fix. |
 | **Request claim** | "Implements #123" | Read the issue itself: does it ask for this, at this scope? Check the issue's state and any later comments that changed the ask. A PR solving a different problem than its issue is Invalid. |
 | **Novelty claim** | (implicit in every PR) | Check the change has not already landed: `git log origin/<base> --oneline -S '<key symbol>'`, related merged PRs (`gh pr list --state merged --search '<terms>'`), and the repo's roadmap or ledger. Already landed → duplicate. |
-| **Evidence claim** | "Tests pass", "verified locally", "CI green" | Re-run the named suite in the clone, or read the actual check run (`gh pr checks`). A claimed run you cannot reproduce or find is Unverifiable, not Valid. |
+| **Evidence claim** | "Tests pass", "verified locally", "CI green", "QA approved", "smoke passed", "red on base" | Re-run the named suite in the clone, or read the actual check run (`gh pr checks`). A claimed run you cannot reproduce or find is Unverifiable, not Valid. For a run the PR cites by receipt, also check that the receipt supports its claim (below). |
 | **Scope claim** | "Docs only", "no behavior change", "refactor" | Check the diff: does it touch runtime code, defaults, schemas, flags or error codes? Any behavior change under a no-behavior-change claim is a `[Blocker]`. |
 | **Root-cause claim** | "The cause was Z" | Trace it ([`/debug-mantra`](../../1-hourly/debug-mantra/SKILL.md) Mantra 2). A fix at the crash site while the bad state comes from upstream is the Symptom-Fix Trap. |
 | **Test-invariance / historical-invariant claim** | (implicit whenever existing tests are modified, weakened, or deleted) | Inspect every modified, weakened, or deleted test assertion in the PR diff: verify it does not silently invert a documented historical invariant without explicit issue/requirement authorization. Unjustified test inversion is Invalid and a `[Blocker]`. |
 
 Give every claim one verdict:
 - **Valid**: verified firsthand, evidence cited (command + result, or `file:line`).
-- **Invalid**: contradicted by evidence. Cite the evidence.
+- **Invalid**: contradicted by evidence. Cite the evidence. `Invalid — stale` when the evidence was real
+  but does not cover the claim's target revision.
 - **Unverifiable**: cannot be checked here (needs credentials, hardware, production data). It goes
   under **Unknowns** in the report and is never treated as Valid.
+
+**Does a cited receipt support its claim?** A receipt is an attestation block, a `provenance.jsonl`
+line, a gate receipt or a recorded smoke. For each run the PR, its body or its plan cites, give the
+claim one verdict after all three checks.
+
+First, pin the claim's **target revision** (`<target-sha>`): for a claim about the PR head, use
+`headRefOid` (Phase 0), not a movable `HEAD`; for a red-on-base claim (Defect row), use the PR's
+intended base revision (the pinned SHA of `origin/<base>` at review time, or `<merge>^1` when
+auditing a merged PR). A Valid red-on-base receipt establishes only that the failure reproduced on
+base; it never establishes a pass on `headRefOid`. A historical claim ("Final QA approved at
+`<sha>`") names its own revision and can be Valid on its own. When the PR relies on that receipt
+for the head, score head coverage as a second claim against `headRefOid`.
+
+1. *Ancestor.* `git merge-base --is-ancestor <receipt-sha> <target-sha>` exits 0. A missing SHA,
+   an unknown object or a non-ancestor → **Unverifiable**, with that reason. Name a missing field
+   as a Suggested Fix for the author.
+2. *Freshness.* Compare the whole tree between `<receipt-sha>` and `<target-sha>`, excluding only
+   `relay-system/` and (when the receipt is a relay attestation outside `relay-system/`) the relay
+   file itself plus any `ESCALATION.md` or `PHASE-INTERRUPTED.md` beside it
+   (`utils/py/relay_attest.py:514–522`):
+   `git diff --quiet <receipt-sha> <target-sha> -- . ':(top,exclude)relay-system'`.
+   Exit 0 → fresh. Exit 1 → list and read the changed paths (whether from PR commits or merged in
+   from the base branch). Any change to an input the receipt read (code, tests, dependencies, the
+   plan for a Plan-QA receipt, `PROJECT/PDDA.md` for a docs gate, the ledger for a releases check)
+   → **`Invalid — stale`**, citing the decisive path(s). If the receipt's input scope cannot be
+   determined → **Unverifiable**. A change stays fresh only if you establish that every changed
+   path is outside the receipt's inputs (a record added later, a status table, a regenerated view,
+   or a base-merge change proven outside the receipt's scope); name each additional excluded path
+   or group with its reason. Any other git exit → **Unverifiable**, with the error. Freshness is
+   necessary, not sufficient: it says nothing about flags, untracked inputs, the working tree,
+   dependencies or the environment.
+3. *Provenance.* Read the receipt's own fields, not its label. A usable receipt names the revision
+   it ran at, its stage and scope, who ran it in which role, and the result. Where the claim depends
+   on them, it also carries the command, the execution mode and the skip flags, or links evidence
+   for those facts. Spellings differ (`reviewed-head`, `reviewed_head`, `candidate_sha`); map them
+   by meaning.
+
+Then the verdict. **Valid**: fresh against `<target-sha>`, and the receipt shows what the label
+says. **`Invalid — stale`**: fresh failed on an input; the run was real and does not describe
+`<target-sha>`. **Invalid**: the receipt or its linked evidence contradicts the label (a Plan-QA
+receipt cited as Final QA; a "driven Producer" label on a turn the evidence shows was manual).
+**Unverifiable**: the receipt is silent or incomplete on something the claim needs (an actor is
+named without an execution mode). Report only what the sources establish. An attestation block's
+`gate-run:` line records what the Reviewer declared; its `driver-gate:` line records a gate the
+driver ran. Read both before saying whether a gate ran. A receipt that names a narrower scope
+(`route=docs`) is judged against the coverage that route defines in `utils/ci-route.sh`.
 
 **Early exit:** if the core claim is Invalid (the bug does not reproduce on the base, the issue asks
 for something else, or the change already landed), skip Phases 2–3. Go straight to Phase 4 with
 verdict `Changes Requested`, the claim evidence as `[Blocker]` findings, and a one-line note that
 the code was not reviewed in depth because the premise failed. An invalid secondary claim (for
 example an overstated "tests pass") does not end the review; it becomes a finding.
+
+A stale receipt does not trigger the early exit: a stale supporting claim leaves the core premise
+to be judged on its own. Continue Phases 2–3 and repeat what can be repeated. A stale Final-QA or
+qualifying-gate receipt that the PR relies on for the target revision is a `[Blocker]` until
+repeated or replaced.
 
 ---
 
@@ -171,6 +223,7 @@ Grade with the [`review-code-xyz`](../review-code-xyz/SKILL.md) **Phase 4** cate
    | "X crashes when Y" (core) | PR body | Valid | Reproduced on base `abc1234`: exit 1, `KeyError: 'y'` |
    | Implements #123 | PR body | Valid | #123 asks for exactly this scope |
    | "Tests pass" | PR body | Unverifiable | Suite needs a staging token; not re-run |
+   | "Final QA covers the reviewed head" | PR body | Invalid — stale | Receipt `6d507781` (`reviewed-head`, `relay-system/2026-11-23/gh1587-final-qa-v2.md:162–169`); `utils/py/marathon_drive.py` changed between `6d507781` and head `9b7a90b5` |
    ```
 
 2. Replace "Reversible Adaptations Executed" with **Suggested Fixes**: concrete, `file:line`-anchored

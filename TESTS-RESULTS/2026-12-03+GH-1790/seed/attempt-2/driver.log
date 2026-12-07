@@ -1,0 +1,20 @@
+reviewer drive start 2026-12-03T16:03:12Z
+relay-drive: GH-370 worktree state (main tree fallback: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke) changed-files=0
+codex-turn: worktree isolation ON (<TMPDIR>//rtl-wt.<turn>)
+relay-drive: GH-370 worktree state (turn worktree: <TMPDIR>/rtl-wt.<turn>) changed-files=0
+rtl: GH-654 allowlist: [] relay_file: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke/relay-system/2026-12-03/gh1790-smoke-base.md
+codex-turn: committed codex-rev turn (file-scoped, no push)
+relay-drive: stop-reason=review-handback invocation_id=RELAY-gh1790-smoke-base2-80124-1796313792339 exit_code=5 receipt=<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke/.relay-scratch/stop-reasons/RELAY-gh1790-smoke-base2-80124-1796313792339.json
+relay-drive: review-once — reviewer completed a turn (review block appended; STATUS: Open); non-approval handback, not a stall
+
+relay-drive: end-of-run cost summary (tick analyze) —
+--- cost ---
+run type: unspecified
+tokens: 0 total (0 in / 0 out)
+human minutes (self-reported): 0
+wall-clock (run window): 4m 15s
+per done-task: n/a (0 tasks done)
+  turn peak RSS: codex-rev: 248MB peak RSS
+
+relay-drive exit=5
+reviewer drive end 2026-12-03T16:04:33Z

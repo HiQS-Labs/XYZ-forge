@@ -1,0 +1,94 @@
+[
+  {
+    "pr": 1839,
+    "rc": 0,
+    "paths": [],
+    "tree": "d44d8d0f6b484a8c2b2be11a446b51f48b6f79d9"
+  },
+  {
+    "pr": 1830,
+    "rc": 0,
+    "paths": [],
+    "tree": "fafb883c466874843ffbe2b56e4361171fcdc859"
+  },
+  {
+    "pr": 1829,
+    "rc": 0,
+    "paths": [],
+    "tree": "b411c1196efffc5526f29cd632629f8c45e87eeb"
+  },
+  {
+    "pr": 1824,
+    "rc": 1,
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "tree": "7659bd4b6768123475e0cfaab69c7868031d2f7a"
+  },
+  {
+    "pr": 1814,
+    "rc": 1,
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "tree": "568f4fac8b2c83b1eb2c65821fcac8b92315e84a"
+  },
+  {
+    "pr": 1809,
+    "rc": 1,
+    "paths": [
+      "releases.db",
+      "releases.sql",
+      "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
+    ],
+    "tree": "e78e6233701ca312f3f942e5c9fa0adc0836f8f5"
+  },
+  {
+    "pr": 1802,
+    "rc": 1,
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "tree": "1915e9681ce7155dcb19f53781afcb15556d80b2"
+  },
+  {
+    "pr": 1800,
+    "rc": 1,
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "tree": "a7fa221bc21493ec2065b5797dbe5153e69c78cf"
+  },
+  {
+    "pr": 1798,
+    "rc": 1,
+    "paths": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ],
+    "tree": "209ccac75ea63ae239876bf1f84cbd4dba2a6a1d"
+  },
+  {
+    "pr": 1796,
+    "rc": 1,
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "tree": "ac03339e5470337ab3d132d038d2cab3524fbecc"
+  },
+  {
+    "pr": 1783,
+    "rc": 1,
+    "paths": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "tree": "c11b5c94eaee469efed10ca0d01b14a54eb13729"
+  }
+]

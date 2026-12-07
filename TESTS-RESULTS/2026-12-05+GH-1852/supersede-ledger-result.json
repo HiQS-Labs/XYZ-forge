@@ -1,0 +1,24 @@
+{
+  "resolved": true,
+  "handoff": false,
+  "reason": "resolved through the writer path; merge commit 9696947ef7",
+  "log": [
+    "classification: keep=theirs generation ours/theirs=(3321, 3365) replay=2 op(s)",
+    "check --rebuild on the kept side: rc=0",
+    "roadmap add GH-1848: rc=0 ",
+    "roadmap rate GH-1848 80/60/80/90: rc=0 ",
+    "roadmap update GH-1848 (section/marker): rc=0 ",
+    "roadmap accepted-start GH-1848 (rmi-01M94MY9DVFCSFPNQQ7XKW9ZJY): rc=0 ",
+    "roadmap add GH-1852: rc=0 ",
+    "roadmap rate GH-1852 60/45/65/80: rc=0 ",
+    "roadmap update GH-1852 (section/marker): rc=0 ",
+    "roadmap accepted-start GH-1852 (rmi-01M94MYA6Q5T1491TG0TFYMES5): rc=0 ",
+    "releases-merge-resolve.sh: rc=0",
+    "removed verified rebuild backup: releases.db.bak"
+  ],
+  "commit": "9696947ef730b2978f4f0c4758f7ec0b2cbe16b5",
+  "conflict_set": [
+    "releases.db",
+    "releases.sql"
+  ]
+}

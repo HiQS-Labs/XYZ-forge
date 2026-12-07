@@ -38,7 +38,7 @@ failure.
 > 2. **Re-anchor the finish line (Rung 2).** State the nearest observable task milestone in one sentence (e.g. "failing test passes", "PR exists", "operator chose A vs B"); strip all self-created prerequisites from the critical path.
 > 3. **Test the claimed blocker (Rung 3).** Ask *"If this item were fixed now, could the next milestone proceed?"*; strictly classify items as Goal Blocker, Required Correctness/Safety, External Dependency, Polish, or Cog; park cogs/polish and queue genuine blockers into durable intake.
 > 4. **Execute foundational resolution — no bandages (Rung 4).** Select the single smallest action that resolves the true root blocker gating the milestone; strictly forbid painkillers, silencing hacks, bypassed invariants, or symptom patches that kick the can down the road (hand off to `/workhorse` if a structural fix is required).
-> 5. **Act once, verify movement & exit (Rung 5).** Execute the single move, check whether the milestone itself changed, emit the structured UNSTUCK receipt, and immediately resume execution (or return to parent `/workhorse` ladder).
+> 5. **Act once, verify movement & exit (Rung 5).** Execute the single move, check whether the milestone itself changed, emit the structured UNSTUCK receipt, and return control to the owning workflow under its own rules (or to the parent `/workhorse` ladder).
 >
 > **Overall Goal:** Stalled session interrupted and durable goal movement restored immediately via the simplest foundational action that advances the milestone, with zero added machinery, zero symptom bandages, and zero bypassed safety invariants.
 
@@ -47,7 +47,9 @@ Then begin work.
 ---
 ## Autonomous Trigger Tripwires
 
-Models must self-invoke `/unstuck` as an immediate blocking interrupt when any of these tripwires fire — **do NOT wait for the operator to intervene**:
+Models must self-invoke `/unstuck` as an immediate blocking interrupt when any of these tripwires fire — **do NOT wait for the operator to intervene**.
+
+**Wait check for Tripwires 1–3.** These three detect inactivity, so check the affected work before acting on them. Missing movement or waiting language is not a stall while a supported continuation is currently verified for the exact awaited result, with its current owner, watch or job identity, next action and unexpired deadline recorded in the existing handoff. Honor a pending operator decision, a required confirmation or a documented hold only while its condition applies, and let independent work follow the parent's rules. A lost, expired or mismatched continuation, a required failed check, or an authorized next step left unattended is not a protected wait; apply the owner's existing disposition. Do not arm another watcher or poll to manufacture verification. This check never excuses Tripwire 4 or 5.
 
 1. **Two-Turn No-Milestone Tripwire:** The agent has communicated with the operator across two consecutive turns without advancing the observable milestone (e.g. outputting progress updates, narrating next steps without executing them, asking redundant permission for an already-authorized goal).
 2. **Tool Exit Code Inertia:** A CLI tool, test, or runner script exited non-zero (e.g., rc=2, rc=3), and the agent stops, narrates waiting, or asks what to do rather than diagnosing the error and executing an unblocking action.
@@ -62,8 +64,10 @@ Models must self-invoke `/unstuck` as an immediate blocking interrupt when any o
 2. Re-anchor the goal    ──► Original outcome, current milestone, last verified movement
 3. Test the blocker      ──► Required to advance, required for safety, polish, or machinery?
 4. Choose one next move  ──► Smallest bounded action that changes task state (foundational, no bandages)
-5. Act, verify, re-drive ──► One action, one movement check, re-launch primary engine, explicit next state
+5. Act, verify, return   ──► One action, one movement check, return control to the owning workflow, explicit next state
 ```
+
+**Owner check, before any write or dispatch.** Under an owning workflow (`merge-cleanup`, `jog`, `marathon`, Kickstart, Flywheel, `/workhorse`), every write or dispatch this skill selects, including a durable-intake entry, a repair handoff, a cleanup, a recovery and a re-entry, comes only after the owner's own checks, as applicable and in the owner's order: its terminal state (a terminal handback is read-only), its canonical record, stopped ownership, saved results, authorization and remaining budget. If a check holds or stops the run, report that exactly and write nothing. Rung 5 spells out the order for re-entry.
 
 ### Rung 1 — Freeze the cogs
 
@@ -84,6 +88,8 @@ while evidenced correctness findings are still being resolved, honor that policy
 decision stays settled unless new evidence contradicts it.
 
 ### Rung 2 — Re-anchor the finish line
+
+Before naming the milestone, use Rung 1 and current evidence to briefly restate the latest authorized outcome and identify the workflow that owns the next action, its existing record, and its supported recovery path, where applicable. Choose the milestone within that owner's scope, gates, and remaining budget; this check adds no step before Rung 3.
 
 State the nearest observable milestone in one sentence. It must describe changed task state, such
 as “the accepted plan is launched,” “the failing test passes,” “the PR exists,” or “the operator has
@@ -179,11 +185,11 @@ Before acting, retain normal authorization and safety boundaries. `/unstuck` rem
 process debt; it never grants permission to push, publish, delete, spend money, bypass a gate, or
 perform an irreversible operation.
 
-### Rung 5 — Act once, verify movement, re-drive the engine, exit
+### Rung 5 — Act once, verify movement, return control, exit
 
-Take the selected action. Then check the milestone itself, not the machinery around it.
+Take the selected action, after the ladder-wide owner check when it would write or dispatch under an owning workflow. Then check the milestone itself, not the machinery around it.
 
-**Re-drive the primary execution engine:** For batch runners or orchestrators (`merge-cleanup`, `jog`, `marathon`), taking a micro-action (resolving a single conflict, granting a permission, deleting a stale lock) is only the first beat of the recovery. The action MUST include re-launching the primary command (e.g. re-running the orchestrator with `--resume`). The recovery is not complete and this interrupt must not exit until the autonomous execution loop is actively moving again.
+**Return control through the owning workflow.** For batch runners or orchestrators (`merge-cleanup`, `jog`, `marathon`, Kickstart, Flywheel), a micro-action such as resolving one conflict, granting a permission or deleting a stale lock is only the first beat of the recovery, and like every write or dispatch under the parent it comes only after the ladder-wide owner check. First re-read the parent's existing record and apply its terminal boundary: a terminal handback is read-only, and uncertain terminal or prior-outcome state holds. Before replacing a writer, prove the prior writer and its associated writers stopped under the owner's rules; live, paused or unknown ownership holds, and diagnosing it does not transfer it. Then reconcile any saved result before a rebuild. Re-enter only through the owner's supported verb for the item's actual state (Workhorse step 5, Jog's recovery order), on the same record, attempt history, absolute deadlines and remaining budgets, never creating a second writer, a fresh allowance or an extended deadline. The recovery is complete when the owner's loop is moving again under its own rules, or its hold, terminal state or exact blocker is reported.
 
 Return this receipt:
 
@@ -206,7 +212,7 @@ If `/workhorse` invoked this skill, return to that parent ladder once movement r
 appropriate rung for the action; its governance, preservation, verification, and ledger closeout
 still apply. `/unstuck` is a blocking interrupt, not an escape from the parent workflow.
 
-**Bi-directional watchdog handshake:** If the stall stemmed from a recurring defect class, architectural flaw, or broad dependency conflict, hand off to `/workhorse` for the durable root-cause fix; `/workhorse` must return by re-entering the outer driver loop rather than terminating.
+**Bi-directional watchdog handshake:** If the stall stemmed from a recurring defect class, architectural flaw, or broad dependency conflict, hand off to `/workhorse` for the durable root-cause fix; `/workhorse` must report and follow the owning workflow's disposition, re-entering that workflow by its own rules (Workhorse step 5) only when the owner allows it.
 
 ## Routing boundary
 

@@ -1,0 +1,215 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T04:56:01Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1806-wave-1-docs-sweep"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1806-WAVE-1-DOCS-SWEEP.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "1351607fe705a25306e289df9e9a5b4288aa05d9",
+    "suggested_branch": "marathon/gh-1806-wave-1-docs-sweep-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": true
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "utils/pdda/pdda.sh run",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "command",
+        "cmd": "python3 -I -B -c 'import os, re, sys\nt = open(\"relay-automation/README.md\").read()\nlabels = [\"PROPOSAL-AUTOMATION.md\", \"decisions/2026-06-15-unattended-agent-containment.md\"]\n# the two links the issue names, by their label, wherever a destination is written for them\nbad = 0\nfor label in labels:\n    for dest in re.findall(r\"\\[\" + re.escape(label) + r\"\\]\\(\\s*([^)]+?)\\s*\\)\", t):\n        dest = re.sub(r\"#.*$\", \"\", dest).strip(\"<>\")\n        if not os.path.exists(os.path.normpath(os.path.join(\"relay-automation\", dest))):\n            bad += 1\nprint(\"links the issue names whose destination is missing:\", bad)\nsys.exit(1 if bad else 0)'",
+        "expect_nonzero": true
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md",
+        "pattern": "awaiting merge afterward"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/3-COMPLETED/GH-1778-T3-ALL-PROJECTS.md",
+        "pattern": "PR #1781 open"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/3-COMPLETED/GH-1782-FINAL-VERIFICATION.md",
+        "pattern": "Exact-head gate and PR publication"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+        "pattern": "rmi-01M8X7TQ0JV6APRQAMJ8E0W3NK"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+        "pattern": "and open PR"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+        "pattern": "^status: Active \u2014 Plan QA"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl"
+      }
+    ],
+    "artifacts": [
+      "PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md",
+      "PROJECT/3-COMPLETED/GH-1778-T3-ALL-PROJECTS.md",
+      "PROJECT/3-COMPLETED/GH-1782-FINAL-VERIFICATION.md",
+      "relay-automation/README.md",
+      "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+      "TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl"
+    ],
+    "remediation": {
+      "source": "issue#1806",
+      "criteria": "Docs-only cleanup: status tables match recorded merge evidence, no broken or dead link targets remain, ledger row citations resolve; none affects behavior."
+    },
+    "lanes": {
+      "agy_safe": [
+        "PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md",
+        "PROJECT/3-COMPLETED/GH-1778-T3-ALL-PROJECTS.md",
+        "PROJECT/3-COMPLETED/GH-1782-FINAL-VERIFICATION.md",
+        "relay-automation/README.md",
+        "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+        "TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "819e32481ff8d42cb1a16955daafdb1fe8409bb2",
+    "checkout_matches_ref": false,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "command",
+        "path": null,
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/3-COMPLETED/GH-1778-T3-ALL-PROJECTS.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/3-COMPLETED/GH-1782-FINAL-VERIFICATION.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1806 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1806 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1806",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1806 has no '## Acceptance' section, so the capture doc's criteria are unverified against it"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1806 (https://github.com/HiQS-Labs/XYZ-forge/issues/1806)",
+      "issue": "1806",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1806",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 8,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [],
+    "agy_lane": [
+      "PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md",
+      "PROJECT/3-COMPLETED/GH-1778-T3-ALL-PROJECTS.md",
+      "PROJECT/3-COMPLETED/GH-1782-FINAL-VERIFICATION.md",
+      "relay-automation/README.md",
+      "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+      "TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl"
+    ],
+    "effective_artifacts": [
+      "PROJECT/2-WORKING/GH-1777-DURABLE-WORKFLOW.md",
+      "PROJECT/3-COMPLETED/GH-1778-T3-ALL-PROJECTS.md",
+      "PROJECT/3-COMPLETED/GH-1782-FINAL-VERIFICATION.md",
+      "relay-automation/README.md",
+      "PROJECT/2-WORKING/GH-1751-OL15-JOG-RESUME.md",
+      "TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl"
+    ],
+    "inferred_test_artifacts": [],
+    "inferred_test_helpers": [],
+    "fs_touching_tests": [],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

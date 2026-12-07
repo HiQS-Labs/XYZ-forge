@@ -1,0 +1,176 @@
+Step R dry run start: 2026-12-05T09:51:27Z
+merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=<RUN>/testbed-primary/.merge-cleanup.json
+merge-cleanup: Operating on primary repo: <RUN>/testbed-primary
+merge-cleanup: Running in SAFE DRY-RUN mode. Pass --execute to apply changes.
+
+================================================================================
+PHASE 0: PRIMARY ON-DISK CHECKOUT
+================================================================================
+
+Primary checkout: <RUN>/testbed-primary
+  branch: development  (integration: development)
+  clean: yes
+  landing: READY
+
+
+================================================================================
+PHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (1 found)
+================================================================================
+
+Scanned roots: <RUN>
+
+| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
+| `testbed-primary` | standalone_clone | `development` | ✅ | ⏳ Idle (15 in 60m) | 0 | 0 | 0/0 | **PRIMARY_CHECKOUT** | This is the active primary repository checkout |
+
+### 📋 In-Flight Checkouts & Follow-up Guidance
+
+#### `testbed-primary` (Linked Issue: GH-#16)
+- **Completion Status**: Open task checklists (198 remaining); code incomplete
+- **Actionable Next Step**: Follow up with last author (<author>) in `testbed-primary` to close or finish remaining tasks.
+
+merge-cleanup: --prs pinned for --execute (<RUN>/testbed-primary/.tick/merge-cleanup/HiQS-Labs-xyz-forge-testbed/selection-development.json): #20 @ ed16a88b2a
+merge-cleanup: Pinned for --execute: --prs 20@ed16a88b2ac8bf32b72e7395a5e4c68a8179af6c
+merge-cleanup: PR #8: not in --prs; not sequenced
+================================================================================
+PHASE 4: TOPOLOGICAL PR SEQUENCE (1 open PRs)
+================================================================================
+
+| Seq | PR # | Title | Branch | Base | Draft | Checks | Mergeable | Files |
+|:---:|:---:|---|---|---|:---:|:---:|:---:|:---:|
+| 1 | [#20](https://github.com/HiQS-Labs/xyz-forge-testbed/pull/20) | docs: note the A2 head-move proof point  | `docs/fixture-note` | `development` | no | PASS | MERGEABLE | 1 |
+
+================================================================================
+PHASE 5: EXECUTING PR MERGES & RECONCILIATION
+================================================================================
+
+merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=<RUN>/testbed-primary/.merge-cleanup.json
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-F1CCB6 is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-D7D2C4 is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-D248B2 is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-79F036 is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-A993B3 is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-751A4C is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-7AFFE1 is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=mig-ref-stale: MIG-AC68FA is 108 days old (> 7) — disposition the migration debt before the strict flip
+merge-cleanup:   gate: releases check: warn: rule=release-target-passed: 0.6.0 Front-Door is still a draft and 70 day(s) past its target of 2026-09-26 — the plan has drifted from the calendar
+merge-cleanup:   gate: releases check: warn: rule=release-target-passed: 0.8.0 Sundown is still a draft and 49 day(s) past its target of 2026-10-17 — the plan has drifted from the calendar
+merge-cleanup:   gate: releases check: warn: rule=release-target-passed: 0.4.0 Plumbline is still a draft and 21 day(s) past its target of 2026-11-14 — the plan has drifted from the calendar
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-5 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 5 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-11 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 11 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-12 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 12 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-17 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 17 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-28 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 28 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-32 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 32 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-61 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 61 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-67 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 67 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-75 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 75 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-141 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 141 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-201 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 201 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-223 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 223 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-256 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 256 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-259 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 259 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-275 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 275 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-299 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 299 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-341 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 341 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-345 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 345 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-346 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 346 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-355 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 355 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-384 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 384 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-399 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 399 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-402 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 402 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-406 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 406 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-423 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 423 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-443 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 443 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-446 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 446 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-452 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 452 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-453 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 453 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-460 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 460 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-478 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 478 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-481 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 481 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-482 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 482 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-484 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 484 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-492 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 492 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-514 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 514 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-518 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 518 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-522 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 522 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-579 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 579 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-670 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 670 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-760 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 760 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-767 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 767 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-768 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 768 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-769 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 769 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-775 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 775 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-796 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 796 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-800 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 800 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-836 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 836 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-854 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 854 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-879 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 879 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-931 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 931 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-937 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 937 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-945 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 945 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-958 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 958 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-959 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 959 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-961 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 961 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-964 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 964 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-967 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 967 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-977 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 977 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1000 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1000 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1006 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1006 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1052 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1052 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1112 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1112 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1157 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1157 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1171 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1171 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1191 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1191 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1201 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1201 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1202 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1202 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1203 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1203 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1204 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1204 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1205 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1205 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1243 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1243 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1248 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1248 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1252 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1252 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1254 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1254 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1258 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1258 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1292 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1292 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1293 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1293 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1295 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1295 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1296 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1296 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1298 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1298 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1314 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1314 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1317 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1317 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1332 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1332 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1344 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1344 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1358 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1358 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1359 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1359 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1366 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1366 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1376 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1376 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1383 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1383 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1400 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1400 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1427 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1427 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1475 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1475 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1476 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1476 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1480 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1480 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1580 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1580 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1664 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1664 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1665 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1665 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1685 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1685 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1734 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1734 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1736 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1736 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1738 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1738 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1757 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1757 --issue-url <url>`)
+merge-cleanup: PR #20: pre-merge ledger gate green on ed16a88b2a + origin/development
+merge-cleanup: [DRY RUN] PR #20: required checks pending (vendored smoke gate (blocking on development + main)) — --execute would not merge it yet
+merge-cleanup: [DRY RUN] Would merge PR #20 via `gh pr merge 20 --merge`
+merge-cleanup: Landing clones removed after a clean run (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-go6agi25)
+================================================================================
+PHASE 6: SAFE TEARDOWN & RECOVERY PRUNING
+================================================================================
+
+merge-cleanup: Re-inspecting every non-exempt checkout before teardown...
+merge-cleanup: No candidate checkouts qualify for safe removal (all are preserved or active).
+
+================================================================================
+merge-cleanup: Merge cleanup run complete.
+Step R dry run rc=0
+Step R dry run end: 2026-12-05T09:51:45Z

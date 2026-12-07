@@ -485,6 +485,26 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         scanned = [] if checkouts is None else checkouts
         # GH-1226: a merging --execute needs --prs and a dry-run pin. Orchestration tests name every
         # PR and stand in for the pin (its own behaviour is in the end-to-end suite and the manual check).
+        # GH-1858: these orchestration fixtures have no closing links. Supply the actual API
+        # response at the same GitHub transport seam mocked by the helper tests below; leave
+        # pr_closing_refs and the fail-closed confirmation guard live. The landing "clone" is
+        # deliberately only a directory, so gh must never try to infer a repo from its cwd.
+        if "--closes" not in argv:
+            argv = argv + ["--closes", "none"]
+
+        def fake_gh(args, cwd, timeout=180):
+            if args == ["--version"]:
+                return subprocess.CompletedProcess(args, 0, "gh version 2.18.0\n", "")
+            if args[:2] in (["label", "create"], ["issue", "create"], ["issue", "view"], ["issue", "edit"]):
+                # Batch records remain local: the directory fixture has no GitHub repository.
+                return subprocess.CompletedProcess(args, 1, "", "fixture has no GitHub repository")
+            if args[:2] != ["api", "graphql"] or not any("closingIssuesReferences" in a for a in args):
+                raise AssertionError(f"unexpected GitHub call in orchestration fixture: {args}")
+            response = {"data": {"repository": {"nameWithOwner": "fixture/repo", "pullRequest": {
+                "closingIssuesReferences": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+            }}}}
+            return subprocess.CompletedProcess(args, 0, json.dumps(response), "")
+
         merging = "--execute" in argv and not {"--teardown-only", "--scan-only", "--prs-only"} & set(argv)
         if merging and prs and "--prs" not in argv:
             argv = argv + ["--prs", ",".join(str(p["number"]) for p in prs)]
@@ -495,6 +515,7 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
              mock.patch.object(merge_cleanup, "prune_dangling_skill_symlinks") as pruner, \
              mock.patch.object(merge_cleanup, "inspect_primary_landing", **insp_kwargs) as insp, \
              mock.patch.object(merge_cleanup, "run_git", side_effect=fake_git), \
+             mock.patch.object(merge_cleanup, "_gh", side_effect=fake_gh), \
              mock.patch.object(merge_cleanup, "refresh_pr", refresh), \
              mock.patch.object(merge_cleanup, "verify_selection", side_effect=lambda primary, branch, listed, open_prs: {n: "a" * 40 for n in listed}), \
              mock.patch.object(merge_cleanup, "required_checks_state",
@@ -1799,6 +1820,82 @@ class TestBatchRecordStaleState(unittest.TestCase):
             batch_record.refresh_row(rec, 1, [])  # a failed lookup never blanks the row
             disk = json.loads(open(rec["path"]).read())
             self.assertEqual(disk["planned"][0]["files"], ["a", "b"])
+
+
+class TestPinnedPrimaryOnlyGuardsWrites(unittest.TestCase):
+    """GH-1797: a plan-only dry run from a fresh clone is not refused by the Jog primary pin (GH-1108);
+    a run that can write still is, and an off-pin plan persists no selection snapshot."""
+
+    def setUp(self):
+        self.clone = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.clone, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", "-b", "development", str(self.clone)], check=True)
+
+    def _main(self, extra, pinned="/elsewhere/real-primary"):
+        policy = mock.Mock(primary_root=mock.Mock(return_value=pinned))
+        ready = {"path": str(self.clone), "integration_branch": "development", "current_branch": "development",
+                 "is_clean": True, "dirty_count": 0, "on_integration_branch": True, "unpushed_on_integration": 0,
+                 "can_ff": True, "operation_in_progress": "", "evidence_complete": True, "landing_ready": True,
+                 "blockers": []}
+        with mock.patch.object(sys, "argv", ["merge_cleanup.py", "--primary", str(self.clone), *extra]), \
+             mock.patch.object(merge_cleanup.ledger_merge, "harness_paths_module", return_value=policy), \
+             mock.patch.object(merge_cleanup, "inspect_primary_landing", return_value=ready), \
+             mock.patch.object(merge_cleanup, "scan_directories", return_value=[]), \
+             mock.patch.object(merge_cleanup, "fetch_open_prs", return_value=[]), \
+             mock.patch.object(merge_cleanup, "warn_gh_version_if_needed"), \
+             mock.patch.object(merge_cleanup, "preflight_warnings", return_value=[]), \
+             mock.patch.object(merge_cleanup, "pin_selection", return_value=True) as pin, \
+             mock.patch.object(merge_cleanup, "log_warn") as warn, \
+             mock.patch.object(merge_cleanup, "log_err") as err, \
+             mock.patch("builtins.print"):
+            rc = merge_cleanup.main()
+        pin_warnings = [c.args[0] for c in warn.call_args_list if "pinned Jog primary" in c.args[0]]
+        return rc, pin_warnings, " ".join(c.args[0] for c in err.call_args_list), pin
+
+    def test_dry_run_with_unpinned_primary_warns_once_and_proceeds(self):
+        for extra in (["--prs-only"], ["--scan-only"], ["--prs-only", "--prs", "42"]):
+            rc, warned, errors, pin = self._main(extra)
+            self.assertEqual(rc, 0, extra)
+            self.assertEqual(len(warned), 1, extra)
+            self.assertIn("a real run (--execute) would refuse here", warned[0])
+            self.assertNotIn("pinned Jog primary", errors)
+        self.assertIs(pin.call_args.kwargs["persist"], False)  # the --prs case: inline pins only
+        # Repair history (attempt records) is read from the pinned coordinator, not the fresh clone.
+        self.assertEqual(merge_cleanup.attempt_record.record_path(merge_cleanup.repair_history_root(self.clone), "o/r", 7),
+                         merge_cleanup.attempt_record.record_path(Path("/elsewhere/real-primary"), "o/r", 7))
+
+    def test_matching_primary_still_persists_the_selection(self):
+        rc, warned, _, pin = self._main(["--prs-only", "--prs", "42"], pinned=str(self.clone))
+        self.assertEqual((rc, warned), (0, []))
+        self.assertIs(pin.call_args.kwargs["persist"], True)
+        self.assertEqual(merge_cleanup.repair_history_root(self.clone), self.clone)  # reset per run
+
+    def test_writing_runs_with_unpinned_primary_are_still_refused(self):
+        for extra in (["--execute"], ["--execute", "--prs-only"], ["--record-sweep", "/dev/null"],
+                      ["--scan-only", "--marker"]):
+            rc, _, errors, _ = self._main(extra)
+            self.assertEqual(rc, 2, extra)
+            self.assertIn("--primary differs from the pinned Jog primary: /elsewhere/real-primary", errors)
+
+    def test_off_pin_split_forecast_prints_pass_one_with_inline_heads(self):
+        # Round-4 blocker: a bare `--prs 7,8,9` would verify against whatever snapshot the pinned primary holds.
+        fc = {"recommendation": "direct", "reason": "t", "passes": [[7, 8, 9], [10, 11]],
+              "prs": {str(n): {"head": c * 40} for n, c in zip((7, 8, 9, 10, 11), "abcde")}}
+        out = merge_cleanup.format_landing_forecast(fc, "development", inline_pins=True)
+        self.assertIn(f"pass 1: --prs 7@{'a' * 40},8@{'b' * 40},9@{'c' * 40}   ", out)
+        self.assertIn("pass 2: --prs 10,11   ", out)  # pass 2 still re-pins in a fresh dry run
+        self.assertIn("pass 1: --prs 7,8,9   ", merge_cleanup.format_landing_forecast(fc, "development"))
+
+    def test_off_pin_selection_writes_no_snapshot(self):
+        open_prs = [{"number": 42, "headRefOid": "a" * 40}]
+        with mock.patch.object(merge_cleanup, "origin_url", return_value="https://github.com/o/r"), \
+             mock.patch.object(merge_cleanup, "log_warn") as warn, \
+             mock.patch.object(merge_cleanup, "log") as log:
+            self.assertTrue(merge_cleanup.pin_selection(self.clone, "development", {42: "b" * 7}, open_prs,
+                                                        persist=False))
+        self.assertFalse((self.clone / ".tick").exists())
+        self.assertEqual(log.call_args.args[0], "Pinned for --execute: --prs 42@" + "a" * 40)  # the documented label
+        self.assertIn("inline pin(s) no longer match", warn.call_args.args[0])  # a moved head still warns
 
 
 class TestVendoredHostHookPolicy(unittest.TestCase):

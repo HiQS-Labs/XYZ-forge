@@ -1,0 +1,33 @@
+BASE=CANDIDATE bytes: TESTS-RESULTS/2026-12-03+GH-1790/controls/issued-probe.sh
+command: ['bash', '-n', 'temp/baseline-lint/issued-probe.sh']
+exit: 0
+
+command: ['shellcheck', 'temp/baseline-lint/issued-probe.sh']
+exit: 1
+
+In temp/baseline-lint/issued-probe.sh line 1:
+python3 -B - <<'PYTHON'
+^-- SC2148 (error): Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2148 -- Tips depend on target shell and y...
+
+BASE=CANDIDATE bytes: TESTS-RESULTS/2026-12-05+GH-1840/walk/walk_a3_a7.sh
+command: ['bash', '-n', 'temp/baseline-lint/walk_a3_a7.sh']
+exit: 2
+temp/baseline-lint/walk_a3_a7.sh: line 4: syntax error near unexpected token `newline'
+temp/baseline-lint/walk_a3_a7.sh: line 4: `S=<SCRATCH>'
+
+command: ['shellcheck', 'temp/baseline-lint/walk_a3_a7.sh']
+exit: 1
+
+In temp/baseline-lint/walk_a3_a7.sh line 4:
+S=<SCRATCH>
+^-- SC1073 (error): Couldn't parse this variable assignment. Fix to allow more checks.
+^-- SC1009 (info): The mentioned syntax error was in this simple command.
+   ^-- SC1072 (error):  Fix any mentioned problems and try again.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC1072 --  Fix any mentioned problems and t...
+  https://www.shellcheck.net/wiki/SC1073 -- Couldn't parse this variable assi...
+  https://www.shellcheck.net/wiki/SC1009 -- The mentioned syntax error was in...

@@ -67,13 +67,17 @@ def lane_attempt_lock(record):
         yield
 
 
-def lane_attempt_reserve(root, raw, target_root, cap=2, force=False, check_only=False,
-                         kind="lane"):
+def lane_attempt_path(root, raw):
     key = re.sub(r"[^A-Za-z0-9._-]", "_", raw)
     if not key or key in (".", ".."):
         raise ValueError("attempt task identity is empty or invalid")
-    root, target_root = os.path.realpath(root), os.path.realpath(target_root)
-    path = os.path.join(root, ".tick", "attempts", key)
+    return os.path.join(os.path.realpath(root), ".tick", "attempts", key)
+
+
+def lane_attempt_reserve(root, raw, target_root, cap=2, force=False, check_only=False,
+                         kind="lane"):
+    path = lane_attempt_path(root, raw)
+    target_root = os.path.realpath(target_root)
     if check_only:
         try:
             with open(path) as f:

@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "changed_both": true,
+  "classification": {
+    "disjoint": true,
+    "reasons": [],
+    "ours": {
+      "roadmap_items": {
+        "rmi-01M8WYJCHTEYZ3Z2N7KPZ1V912": "updated",
+        "rmi-01M91WENSPHDJD6ZV9REJHNQ8G": "added",
+        "rmi-01M921NW95N5JES3TAYB2H2GAP": "added",
+        "rmi-01M942CERVTM5QAFVQ9KKDWH1Q": "added",
+        "rmi-01M9499EKEEB0ZA1RD6FH3BJXD": "added",
+        "rmi-01M9499V1YCJF37FH7PYJX0CQ2": "added",
+        "rmi-01M949A4Q26438A9CMEK8KBSRQ": "added"
+      }
+    },
+    "theirs": {
+      "roadmap_items": {
+        "rmi-01M915DXKWFEX2QK9PYC3JK8AK": "added"
+      }
+    },
+    "keep": "ours",
+    "replay": [
+      {
+        "op": "add",
+        "row": {
+          "global_id": "rmi-01M915DXKWFEX2QK9PYC3JK8AK",
+          "repo_gid": "repo-01M0BTBRJ0PZF51EK6PCRJ20FS",
+          "gh_number": "1812",
+          "title": "Radar plain-language overview",
+          "section": "In progress",
+          "position": "159",
+          "status_marker": "\ud83d\udea7",
+          "complexity": null,
+          "risk": null,
+          "effort": null,
+          "doc_path": "PROJECT/2-WORKING/GH-1812-RADAR-OVERVIEW.md",
+          "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1812",
+          "raw_text": "- **GH-1812 \u00b7 Radar plain-language overview** \u2014 editorial opening; [GH-1812-RADAR-OVERVIEW.md](PROJECT/2-WORKING/GH-1812-RADAR-OVERVIEW.md)",
+          "first_seen": "2026-12-04T18:35:25Z",
+          "updated_at": "2026-12-04T18:47:30Z",
+          "rating_pri": "55",
+          "rating_sev": "30",
+          "rating_appeal": "50",
+          "rating_effort": "95",
+          "rating_ovr": null,
+          "status_label": "in-progress"
+        }
+      }
+    ],
+    "gen": [
+      3338,
+      3307
+    ]
+  }
+}

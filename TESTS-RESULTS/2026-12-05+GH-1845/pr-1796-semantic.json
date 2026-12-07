@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "changed_both": true,
+  "classification": {
+    "disjoint": true,
+    "reasons": [],
+    "ours": {
+      "roadmap_items": {
+        "rmi-01M8WYJCHTEYZ3Z2N7KPZ1V912": "updated",
+        "rmi-01M8Z6JTDY78ZBVTEAH01E9GH4": "added",
+        "rmi-01M8Z6TW0FQWEN16YRY59JWRDS": "added",
+        "rmi-01M8Z6VQVQ9EG21ZPMA1YQJC98": "added",
+        "rmi-01M8ZC3EN4N3PMGWMA61E260V0": "added",
+        "rmi-01M8ZCCK54SPQ2RYHA9MH2MYE4": "added",
+        "rmi-01M91WENSPHDJD6ZV9REJHNQ8G": "added",
+        "rmi-01M921NW95N5JES3TAYB2H2GAP": "added",
+        "rmi-01M942CERVTM5QAFVQ9KKDWH1Q": "added"
+      }
+    },
+    "theirs": {
+      "roadmap_items": {
+        "rmi-01M8Y9JT57233QR8Z1REM5NN1P": "added"
+      }
+    },
+    "keep": "ours",
+    "replay": [
+      {
+        "op": "add",
+        "row": {
+          "global_id": "rmi-01M8Y9JT57233QR8Z1REM5NN1P",
+          "repo_gid": "repo-01M0BTBRJ0PZF51EK6PCRJ20FS",
+          "gh_number": "1793",
+          "title": "stale-issues: \"Merge batch\" issues are not recognised as trackers",
+          "section": "In progress",
+          "position": "159",
+          "status_marker": "\ud83d\udea7",
+          "complexity": null,
+          "risk": null,
+          "effort": null,
+          "doc_path": "PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md",
+          "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1793",
+          "raw_text": "- **GH-1793 \u00b7 stale-issues: \"Merge batch\" issues are not recognised as trackers** \ud83c\udd95 (rated 35/30/50/95) \u2014 [GH-1793.md](PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md) \u00b7 [#1793](https://github.com/HiQS-Labs/XYZ-forge/issues/1793)",
+          "first_seen": "2026-12-03T15:50:16Z",
+          "updated_at": "2026-12-03T16:04:50Z",
+          "rating_pri": "35",
+          "rating_sev": "30",
+          "rating_appeal": "50",
+          "rating_effort": "95",
+          "rating_ovr": null,
+          "status_label": "in-progress"
+        }
+      }
+    ],
+    "gen": [
+      3320,
+      3272
+    ]
+  }
+}

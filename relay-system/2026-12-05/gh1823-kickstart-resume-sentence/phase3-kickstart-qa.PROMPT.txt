@@ -1,0 +1,29 @@
+Independent QA review of a one-sentence documentation edit, pinned candidate commit in this
+worktree (branch docs/XYZ-forge-gh1823-kickstart-resume-sentence-2026-12-05, HEAD is the
+candidate). The PR targets HiQS-Labs/XYZ-forge development and stops at a viable PR.
+
+The change: one bullet added to skills/1-hourly/kickstart/SKILL.md Step 7, directly after the
+existing PR-check-watch bullet. The added sentence:
+
+"If reconciliation after an admitted event fails, the event is still saved as accepted before
+reconciliation runs, so replaying it is refused as `duplicate_event` (exit `3`), and the
+recovery is the unchanged bare `releases jog resume <GH>`, which reconciles durable state and
+spends no build turn."
+
+Review the sentence against the ACTUAL CODE, with file:line citations, and against the
+constraint that the documentation must not widen execution authority:
+
+1. utils/py/jog_run.py — the `jog resume` event-admission branch (`_jog_resume_locked`, the
+   `_event is not None` path): confirm the accepted event is appended and saved to
+   .tick/jog/<gid>/resume-events.json BEFORE reconciliation runs; confirm a replay of the same
+   head_sha + event_id is refused as duplicate_event with exit 3; confirm the bare
+   `jog resume <GH>` (no event flags) reconciles durable state and never fires a build turn.
+2. Accuracy: is any claim in the sentence wrong, overstated, or ambiguous? Does "reconciliation
+   fails" match the code's actual failure modes after admission (e.g. the resume-held park, the
+   no-marathon-execution-state early return, exceptions)?
+3. Authority: does the sentence grant, imply, or instruct any new capability (a new command, a
+   bypass, a dispatch), or does it only document refusal and recovery semantics?
+4. Placement/style: correct bullet, correct section, consistent with its neighbor?
+
+Respond with: (1) a short direct ANSWER (ship / do not ship); (2) graded FINDINGS —
+[Blocker]/[Should]/[Nit]/[Pass] with file:line citations; (3) a one-line RECOMMENDATION.

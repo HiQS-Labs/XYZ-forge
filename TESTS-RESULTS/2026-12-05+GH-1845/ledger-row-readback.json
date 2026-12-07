@@ -1,0 +1,65 @@
+[
+  {
+    "gh_number": 1843,
+    "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1843",
+    "doc_path": "PROJECT/2-WORKING/GH-1843-PR-COMPATIBILITY.md",
+    "rating_pri": 70,
+    "rating_sev": 55,
+    "rating_appeal": 50,
+    "rating_effort": 65
+  },
+  {
+    "gh_number": 1793,
+    "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1793",
+    "doc_path": "PROJECT/2-WORKING/GH-1793-STALE-ISSUES-MERGE-BATCH.md",
+    "rating_pri": 35,
+    "rating_sev": 30,
+    "rating_appeal": 50,
+    "rating_effort": 95
+  },
+  {
+    "gh_number": 1787,
+    "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1787",
+    "doc_path": "PROJECT/2-WORKING/GH-1787-RECEIPT-FRESHNESS.md",
+    "rating_pri": 75,
+    "rating_sev": 60,
+    "rating_appeal": 50,
+    "rating_effort": 90
+  },
+  {
+    "gh_number": 1790,
+    "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1790",
+    "doc_path": "PROJECT/2-WORKING/GH-1790-HEADLESS-PRODUCER-SMOKE.md",
+    "rating_pri": 70,
+    "rating_sev": 60,
+    "rating_appeal": 50,
+    "rating_effort": 85
+  },
+  {
+    "gh_number": 1812,
+    "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1812",
+    "doc_path": "PROJECT/2-WORKING/GH-1812-RADAR-OVERVIEW.md",
+    "rating_pri": 55,
+    "rating_sev": 30,
+    "rating_appeal": 50,
+    "rating_effort": 95
+  },
+  {
+    "gh_number": 1821,
+    "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1821",
+    "doc_path": "PROJECT/2-WORKING/GH-1821-ATTEMPT-VISIBILITY.md",
+    "rating_pri": 60,
+    "rating_sev": 55,
+    "rating_appeal": 50,
+    "rating_effort": 80
+  },
+  {
+    "gh_number": 1838,
+    "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1838",
+    "doc_path": "PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md",
+    "rating_pri": 55,
+    "rating_sev": 45,
+    "rating_appeal": 50,
+    "rating_effort": 70
+  }
+]

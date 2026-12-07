@@ -1,0 +1,38 @@
+Independent review request, round 2. You are an independent reviewer (GH-784) for a preparation change in HiQS-Labs/XYZ-forge. You did not author it. Review only: do not edit files, do not commit, do not post anything to GitHub.
+
+WHAT THIS IS
+
+A prepare-only run of the /10days sweep (mode remediate). It stops before execution: no builder lane ran. The base is 85b517e965002bab422dd7e95579fedb06564024. There are two commits on this branch:
+
+    git log --oneline -3
+    git diff --stat 85b517e965002bab422dd7e95579fedb06564024..HEAD
+
+The first commit prepared 20 items: 18 new capture docs in PROJECT/1-INBOX, a contract refreshed in PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md, and one existing capture (GH-1665) reused. Each has a "## Swarm Preflight Contract" (JSON) and now an "## Effective writable scope (from the preflight dry-run)" section.
+
+A round-1 review requested changes. The second commit answers it. The dispositions are in relay-system/2026-12-05/gh1851-10days-prepare/qa-dispositions.md, and the round-1 review itself is beside them in gh1851-prepare-review.codex.md.
+
+REVIEW FOR THESE FOUR THINGS, IN THIS ORDER
+
+1. Are the eight round-1 dispositions real? For each row of the dispositions table, open the named capture and confirm the change is there and is correct. Name any row that is only partly done or described more strongly than the file supports. The one the author marks as not fixed is finding 5 (preflight widens the builder's writable scope); judge whether recording it is an adequate disposition for a preparation change, or a reason to refuse the change.
+
+2. Probe polarity and strength, on the base. For at least ten contracts, take every probe in the JSON and evaluate it against the file as it is now. A probe must read "bug present" on the base and must be satisfiable by any correct fix. Pay particular attention to:
+   - the three new command probes: PROJECT/1-INBOX/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md, GH-1846-T3-TARGET-LIMIT-15.md, GH-1834-README-FLYWHEEL-SECTION.md. Are they read-only? Can they pass while the defect remains, or fail after a correct fix?
+   - the gate in PROJECT/1-INBOX/GH-1794-PLUS-BRACKET-CHECKBOX-GAP.md.
+   - the required receipts (artifacts_new with a path_absent probe). Does each have exactly one owner lane? Is any receipt also writable from another lane?
+   - the seven contracts that still carry a grep_absent probe: GH-1630, GH-1723, GH-1763, GH-1789, GH-1799, GH-1818, GH-1820. The author kept them, saying the wording is the deliverable or a name the issue itself uses. Agree or disagree, per contract.
+
+3. Did the revision introduce anything new that is wrong? Compare the second commit's diff (git show HEAD) for: an acceptance list that no longer matches its issue (GH-1806 and GH-1754 were rewritten; GH-1771 declares one dropped criterion), a lane or artifact edit that widens what a builder may do, a checklist line that contradicts the contract, and any GitHub closing keyword followed by an issue number in the commit messages.
+
+4. Two specifics. (a) GH-1771: the hosted leg is not authorized by the capture and stays pending. Is that stated so a lane cannot act on it? (b) The "Effective writable scope" section in each capture: does its list agree with lane_plan in TESTS-RESULTS/2026-12-05+GH-1851/preflight/GH-<N>.dry.json for the same item? Check three.
+
+OUTPUT
+
+A list of findings. Each one: severity (BLOCKER, SHOULD-FIX or NOTE), file:line, what is wrong, and the smallest fix. Then a section "What I checked" naming the ten contracts and the issues you actually read. End with exactly one verdict line:
+
+    VERDICT: APPROVE
+
+or
+
+    VERDICT: REQUEST CHANGES
+
+If you could not finish a check, say which one. Do not guess.

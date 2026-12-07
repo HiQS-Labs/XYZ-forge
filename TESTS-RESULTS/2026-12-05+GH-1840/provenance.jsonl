@@ -1,0 +1,1 @@
+{"task":"GH-1840","pr":1855,"date":"2026-12-05","walk":"A1-A8","runner":"claude-opus-5-5","driver":"skills/2-daily/merge-cleanup/scripts/merge_cleanup.py","operator_yes":"A2 (second presentation)","incomplete_proof_rule":"operator-accepted"}

@@ -1,0 +1,6 @@
+Existing start-task validators, run un-sandboxed in the task clone (candidate) and against the base text
+candidate gh609-sdlc-agent-gaps exit=0 ::   gh609-sdlc-agent-gaps: 33 pass, 0 fail
+candidate gh616-start-task-commensurate-envelope exit=0 ::   gh616-start-task-commensurate-envelope: 11 pass, 0 fail
+candidate gh615-start-task-reinforce exit=1 ::   FAIL: mut4 (anti-thrashing): no change
+base      gh615-start-task-reinforce exit=1 ::   FAIL: mut4 (anti-thrashing): no change
+candidate text restored (matches HEAD)

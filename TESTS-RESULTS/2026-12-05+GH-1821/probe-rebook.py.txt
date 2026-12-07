@@ -1,0 +1,54 @@
+import contextlib, io, json, os, subprocess, sys, tempfile
+from pathlib import Path
+from unittest.mock import patch
+import gate_receipt
+
+child = """
+import json, sys
+from unittest.mock import patch
+import rtl
+context, root = json.loads(sys.argv[1]), sys.argv[2]
+rtl.lane_attempt_finish(context, 'completed', archive=True)
+with patch.object(rtl, 'attempt_origin', return_value='e' * 64), patch.object(
+        rtl, 'attempt_git', side_effect=['feat/rebook', 'd' * 40]):
+    count, fresh = rtl.lane_attempt_reserve(root, 'demo', root, kind='manual')
+assert count == 1 and fresh['id'] != context['id']
+"""
+
+with tempfile.TemporaryDirectory(prefix='gh1821-rebook-', dir=Path.cwd()) as root:
+    record = Path(root) / '.tick' / 'attempts' / 'demo'
+    record.parent.mkdir(parents=True)
+    row = dict(schema='xyz-attempt@1', id='a' * 32, task='demo', state='active',
+               kind='manual', branch='feat/original', started='2026-12-04T01:23:45+00:00',
+               target_root=root, origin='b' * 64, start_sha='c' * 40)
+    record.write_text('2026-12-03T00:00:00Z\n' + json.dumps(row) + '\n')
+    context = dict(kind='manual', id=row['id'], record=str(record))
+    original = gate_receipt.manual_attempt_start
+
+    def refuse_then_rebook(*args):
+        result = original(*args)
+        assert result[0] == 2 and result[1] is None, result
+        subprocess.run([sys.executable, '-c', child, json.dumps(context), root],
+                       check=True, timeout=10)
+        assert json.loads(record.read_text())['branch'] == 'feat/rebook'
+        return result
+
+    stderr = io.StringIO()
+    argv = ['gate_receipt.py', 'attempt-start', '--repo', root, '--task', 'demo']
+    with (patch.object(sys, 'argv', argv),
+          patch.dict(os.environ, LANE_MAX_ATTEMPTS='2', XYZ_ATTEMPT_CONTEXT=''),
+          patch.object(gate_receipt, 'manual_attempt_start', refuse_then_rebook),
+          patch.object(gate_receipt, 'attempt_git', side_effect=FileNotFoundError),
+          contextlib.redirect_stderr(stderr)):
+        code = None
+        try:
+            gate_receipt.main()
+        except SystemExit as exc:
+            code = exc.code
+    output = stderr.getvalue()
+    print(f'CLI exit={code}\n{output}', end='')
+    if code != 3 or 'budget exhausted after 2' not in output:
+        sys.exit(2)
+    original_rows = 'row 1: legacy' in output and 'row 2:' in output and 'feat/original' in output
+    sys.exit(0 if 'feat/rebook' not in output and
+             (original_rows or 'record changed' in output.lower()) else 1)

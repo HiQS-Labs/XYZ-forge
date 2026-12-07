@@ -19,7 +19,7 @@ Strictly adheres to [`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forg
 > 3. **Sequence PRs & pre-gate conflicts (Phases 4–5).** Fetch open PRs into a topological DAG to prevent file collisions; pre-simulate landings and resolve disjoint ledger/doc conflicts.
 > 4. **Merge & reconcile governance (Phase 5).** Merge using the project policy in dependency order, fast-forward primary checkout (`git merge --ff-only`), and execute post-merge reconciliation (`wave_reconcile`, `releases_app check`, `pdda.sh`).
 > 5. **Safe teardown & status confirmation (Phase 6).** Deregister worktrees via canonical git protocol, move clean disposable clones to Trash, prune dangling skill symlinks, and confirm all PRs are landed.
-> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a clean sweep verdict is recorded with `--record-sweep <file> --batch <id>` (a batch whose automatic sweep already stored `findings` is not recordable; #1776). You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
+> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps its outcomes and sweep inputs current, and executes the local regression sweep by default on clean runs (unless opted out via `--no-auto-sweep` or deferred). Exits **0** on clean automated sweep, or **4** (landed, QA pending) when sweep is deferred, reports findings, or is opted out until a sweep verdict covering those landings is recorded (the automatic sweep stores one, or use `--record-sweep <file> --batch <id>`; a batch whose automatic sweep already stored `findings` is not recordable, #1776). You fill the caller sections (problems, ad-hoc fixes/pivots, findings), transcribe each merged PR/issue's **post-deployment carry-over items** into the issue **and** the end-of-run chat summary, verbatim and unchecked.
 >
 > 7. **Chain the post-merge review.** After verified landings (exit 0 or 4), run the report-only regression review [`/review-merged-xyz`](../review-merged-xyz/SKILL.md) (drive-loop step 7) before pre-deployment QA.
 >
@@ -173,7 +173,7 @@ about everyone else's work and nothing about their own.
   Read the entire Phase 0 verdict. Save the full dry-run output and never pipe it through head/tail.
   Report all blockers and one combined remediation in one message. The footer repeats the verdict.
   Stashes and behind-only counts are advisory for landing; the audit counts refs separately.
-  `--allow-unready-primary` overrides the refusal deliberately and records the blockers.
+  `--allow-unready-primary` overrides the refusal deliberately; the blockers are only printed (Phase 0 report, dry-run footer, pre-merge recheck); no batch or attempt record stores them.
 - The verdict is **re-established against the live remote** immediately before the first merge, so
   a stale cached `origin/*` cannot certify a tree that has since diverged. A refresh that *fails*
   is itself a refusal — re-checking against the cache the fetch could not update would certify
@@ -278,7 +278,7 @@ Parking preserves work for later review; it never qualifies it for integration o
 - Builds a Directed Acyclic Graph (DAG) and computes topological merge order.
 - **`--prs` allowlist.** The PRs a run may land are fixed when it starts, never discovered at merge time:
   - A merging `--execute` (anything but `--teardown-only`, `--scan-only`, `--prs-only` or `--reconcile-pr`) without `--prs N[,N...]` exits 2 before any mutation.
-  - The dry run with `--prs` pins each listed PR's head SHA to `.tick/merge-cleanup/<slug>/selection-<integration>.json`. It refuses to pin (exit 2) if a listed PR is not open or is a draft. It also prints the same pins as `Pinned for --execute: --prs N@sha,...`.
+  - The dry run with `--prs` pins each listed PR's head SHA to `.tick/merge-cleanup/<slug>/selection-<integration>.json`. It refuses to pin (exit 2) if a listed PR is not open or is a draft. It also prints the same pins as `Pinned for --execute: --prs N@sha,...`. A dry run from an unpinned `--primary` writes no selection file and prints only that line; a forecast's pass-1 list then carries the same inline `N@sha` heads (GH-1797, see *Jog post-merge completion*).
   - An entry may carry its own pin as `N@sha` (7-40 hex; a prefix is enough). Such an entry needs no record, so the printed line can be passed to `--execute` from another checkout. A bare `N` needs the dry run's record.
   - `--execute` with the same `--prs` refuses (exit 2, before any mutation) if there is no pin, if it names a PR the dry run did not, or if a listed PR closed, went draft, or moved off its pinned head. `--prs` may narrow the pinned list (drop PRs that already landed on `--resume`), never widen it.
   - Every open PR is still sequenced so dependency edges stay visible. Unlisted PRs are logged `not in --prs; not sequenced` and never merged, and B1 repairs touch only listed PRs. A listed PR with a hard dependency on an unlisted one is deferred, and an executing run then exits 3. The same exit 3 applies when a pinned PR closes or merges between the startup check and Phase 4.
@@ -286,12 +286,14 @@ Parking preserves work for later review; it never qualifies it for integration o
   - After Phase 5 the script asserts merged ⊆ `--prs` (exit 2 otherwise). The batch issue renders the pinned list.
   - A dry run without `--prs` previews every open PR and pins nothing.
 
-### Phase 5: required checks and pinned heads
+### Required checks and pinned heads (Phase 5 gate)
 - Before each merge the script reads `gh pr checks <n> --required --json name,bucket`. `pass`/`skipping` proceed, and so does gh's "no required checks reported". Failing or cancelled checks mean the PR is not merged (exit 3).
 - While required checks are pending, the script re-reads them every `MERGE_CLEANUP_CHECKS_POLL_S` (default 30 s) for up to `MERGE_CLEANUP_CHECKS_WAIT_S` (default 1800 s). Still pending after that defers the PR (exit 3), and so does an unreadable answer. It never merges on a guess. A dry run only reports the check state; it does not change its exit code.
 - **Gate toolchain probe before a repair slot.** Before reserving a B1 repair slot, an executing run runs the landing clone's `validate.sh --print-mode` (the pre-push gate's own toolchain check, under the PATH the push will inherit, no suites). A blocking toolchain fault (wrong interpreter, missing modules) defers that PR: exit 3, the fault named, **no slot spent**, the queue continues and its hard dependents wait. The gate itself selects the prepared test venv when it passes the same probe, so a fault means that venv is missing or failing too: put the right interpreter first on PATH and re-run. A clone without `validate.sh`, or a probe that cannot answer, skips it, and the pre-push hook stays the enforcing authority. The probe is conservative: a push whose hook route would have skipped `validate.sh` can still be deferred. The dry run warns about the primary's toolchain only (advisory).
 - At final eligibility the live head must equal the dry-run pin. A B1 repair pushes a new head. When that head is the one this run pushed and nothing else moved it, the run waits for its checks (required checks, plus any `wait_for_checks`) on that exact commit. If the pre-repair head reported required checks, "no required checks" on the new head counts as not registered yet and is waited for. When they pass, the run re-checks the head, re-pins it (the selection file and the batch allowlist), and lands it in the same run. Checks that fail, stay pending past the wait or never register, or a head another push moved, defer it as before: re-run the dry run to re-pin, then `--execute` again.
 - A dry run that reaches a B1-repairable ledger conflict logs B1's preview and continues with the next PR, so the whole batch is previewed.
+- Every landing strategy requires `--closes N,M|none` to exactly confirm the union of all selected PRs' GitHub `closingIssuesReferences` (body keywords and manual links), printed as canonical `owner/repo#N` identities even with no commit closers. Use the set explicitly confirmed by the operator in this session; do not infer consent from PR links or copy the printed set into the flag as consent. Reuse that confirmation only while fresh reads still equal it. Bare numbers mean this repository; use qualified identities for foreign links. Missing, malformed or mismatched confirmation refuses; correct accidental links in the PR body and rerun preview. Links are re-read at preview, execute, immediately before direct/local publication, group decision and the final `--check-closers` check; a body edit can require renewed confirmation without changing the head SHA. Group callers run the final check immediately before publication. The read and GitHub publication are not atomic.
+- For merge-commit landings, preview reports any new commit that uses a closing keyword (any of the nine forms, keyword and reference on one line, no code stripping) for an issue the PR does not link for closure. The commit-authorization set is the PR's `closingIssuesReferences` in this repository (description keywords and manual links; a title keyword does not authorize); a failed or malformed lookup refuses. Execute checks the original head before reserving a B1 repair and the repaired, validated head against the refreshed PR text before either integration rung publishes; a closer carried only by the repair commit is therefore stopped before integration but not before the PR-branch push (parked: `PARKED/GH-1785-b1-prepush-repair-oid.md`). The local-merge rung also checks the exact candidate before pushing. To proceed after a refusal, link the intended closure in the PR description (or reword the commit) and preview again to pin the new head; GitHub's links can lag a description edit by a few seconds. `Refs #N` is an ordinary reference.
 
 ### CI-heavy repositories: plan merge groups before qualification (GH-1066)
 
@@ -315,14 +317,14 @@ For queues of 3 or more PRs, `--execute` strictly requires an explicit landing d
 
 #### Planning-time landing forecast
 
-Decide direct vs group when the PR set is chosen, not when `--execute` is first refused. A dry run (`--prs`) over **3 or more** PRs prints a **Landing forecast** and stores it with the head pins as one snapshot in the selection file, written atomically under the record lock. `--scan-only`, a dry run without `--prs` and queues of fewer than 3 PRs write none, and a pin file from an older driver still verifies.
+Decide direct vs group when the PR set is chosen, not when `--execute` is first refused. A dry run (`--prs`) over **3 or more** PRs prints a **Landing forecast** and stores it with the head pins as one snapshot in the selection file, written atomically under the record lock. `--scan-only`, a dry run without `--prs`, a dry run from an unpinned `--primary` (it prints the forecast only, GH-1797) and queues of fewer than 3 PRs write none, and a pin file from an older driver still verifies.
 
 - When presenting the forecast for a batch of three or more PRs, remind the operator once alongside the recommendation: “If the repository supports a grouped landing, you can merge the PRs in order in a disposable local clone, resolve conflicts and run focused checks there, then push the finished candidate branch to origin for one landing PR. This can save time otherwise spent waiting for CI after intermediate pushes. Required per-PR checks still apply.”
 - The forecast covers the queue Phase 4 will land (every open PR is sorted so collision edges through unlisted PRs stay visible, then the allowlist and hard-dependency deferrals apply), and the comparison is refreshed against that queue after discovery.
 - One disposable clone with no working tree (never the primary) fetches each PR as `pull/<N>/head`, verifies it against the pinned head, and simulates with `git merge-tree`: each PR alone against one frozen base, each pair of members, and a cumulative fold in sequence order. The fold stops at the first conflict and later PRs read "conditional", because a conflicted merge-tree result is not a resolved landing.
 - Per PR it shows conflicts alone and in sequence, paths split into **potentially B1-eligible** (B1's own path set) and **needs review** (code, excluded or unclassified), repairs already used, and a churn-risk band (low, medium, high). It counts the PRs that need a B1 repair (each waits for fresh checks on its new head and lands in the same run, or defers if they do not pass), and gives **no CI-wait count**.
 - When conflicts exist, the forecast also names the **conflict hubs**: every PR that conflicts alone with the base, plus PRs chosen greedily by remaining pairwise-conflict degree until the others have no pairwise conflicts (ties go to the later PR in sequence). The greedy choice is labelled as a heuristic, not a proven minimum. The forecast says how many PRs are clean once the hubs are set aside and runs a second cumulative fold over just that set. A PR that hard-depends on a hub waits for it and joins the second pass.
-- **Direct in passes** is recommended when at least 3 PRs conflict, the clean set folds clean, and the second pass holds **at most half** the queue. The forecast prints both exact `--prs` lists: run pass 1 as `direct` with the pins from that dry run, then run a fresh dry run for pass 2 to re-pin and re-forecast against the moved base. Each hub should be planned for one B1 repair, a new head, fresh checks and another re-pin. The recommendation stays `group` when the clean set still conflicts in sequence or more than half the queue must wait; existing code-path and repeated-repair rules also stay `group`. Zero conflicts stays plain `direct`, as does the case of fewer than 3 conflicting PRs on potentially B1-eligible paths when the clean fold is clean and at most half the queue must wait.
+- **Direct in passes** is recommended when at least 3 PRs conflict, the clean set folds clean, and the second pass holds **at most half** the queue. The forecast prints both exact `--prs` lists: run pass 1 as `direct` with the pins from that dry run (a dry run from an unpinned `--primary` saves no pins, so it prints pass 1 as `--prs N@sha,...` with each head inline, GH-1797), then run a fresh dry run for pass 2 to re-pin and re-forecast against the moved base. Each hub should be planned for one B1 repair, a new head, fresh checks and another re-pin. The recommendation stays `group` when the clean set still conflicts in sequence or more than half the queue must wait; existing code-path and repeated-repair rules also stay `group`. Zero conflicts stays plain `direct`, as does the case of fewer than 3 conflicting PRs on potentially B1-eligible paths when the clean fold is clean and at most half the queue must wait.
 - The recommendation (`group`, `direct`, or `direct in passes`, with the numbers behind it) is **withheld** ("none: forecast incomplete") when any fetch, head check or merge-tree step failed, including a failure in the clean-set fold. Unknown is never read as clean.
 - The forecast is advice. The decision stays explicit: `--landing-plan` remains `direct|group`, and a passes plan is simply `direct` run once per pass with narrowed `--prs` and your own `--landing-reason` whenever that pass has 3 or more PRs. The exit-5 refusal repeats the stored recommendation and pass lists. A whole-queue decision that does not follow the passes plan is recorded as an **override**; an exact pass is a **match**. A forecast whose pinned heads, sequence or base differ from the run is marked **stale**.
 - Blind spots, printed with every forecast: it is text-level (B1 is not run, so "potentially B1-eligible" can still hand off), it cannot see the reconcile commits written after each landing, and a B1 repair pushes a new head that must pass its checks again before it lands. A passes plan adds an explicit warning that pass 1 is forecast against the frozen base only: reconcile commits move the base, so even a pass-1 PR touching the ledger or changelog can still need a B1 repair. When two members' branches share commits that are not on the base (stacked lanes, or a lane carrying an earlier lane's preparation commits), a further line names them: after the earlier one is squash-merged, GitHub can mark the later one CONFLICTING while local merge-tree stays clean, and re-setting its PR base does not clear that. Merging the integration branch into the later branch does, and that gives a new head, fresh checks and a re-pin. The forecast cannot simulate the squash itself.
@@ -340,6 +342,33 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    changes sharing runtime/contracts or repeated conflict sites. Shared ledger/CHANGELOG
    files alone do not prove semantic coupling. Separate unrelated work and risky migrations,
    security or containment changes that need independent rollback and qualification.
+   For an authorized queue of **two or more PRs**, assess the combined outcome before the first
+   landing: briefly paraphrase each member's intended outcome from its originating requirements
+   and actual diff, then screen the pinned heads against the integration base for contradictory
+   policies, incompatible producer/consumer contracts (including across different files), duplicate
+   or superseded solutions, incomplete migrations/default transitions, and combined rollback hazards.
+   Assess intermediate landings too: a correct final tree can still pass through a broken state.
+   Trace material consumers as needed; this is a bounded interaction review, not an exhaustive
+   pairwise repository audit. Unrelated compatible changes may proceed; thematic cohesion alone
+   is not a landing requirement. A single-PR queue needs no combined-outcome assessment.
+   Before execution, keep the original selection/pins, findings and narrowed execution pins in the
+   existing pre-execution review or run summary; a fresh preview has no batch issue/record yet.
+   Each finding names affected PRs, source/requirement evidence, a concrete failing scenario,
+   consequence and disposition. For an unknown, name the uncertain contract, evidence needed and
+   affected members; do not call missing evidence clean. Transfer the completed assessment to the
+   existing batch issue's caller-owned strategy section when the driver creates it. If publication
+   fails or narrowing leaves no qualifying batch, retain it in the existing review/run summary and
+   chat; do not require a new issue or change the script-owned batch schema.
+   Resolve routine mechanical matters only within existing authority, repair budgets and gates.
+   Competing product or architectural intentions require the operator's choice before repair.
+   Hold unsafe members and their actual dependents: remove them from the executing `--prs`, then
+   re-run the dry run to re-pin and refresh affected review before continuing independently safe
+   authorized work. A prose hold alone does not constrain the script. For coupled transitions,
+   use an already authorized supported landing path or hold the coupled members; grouping advice
+   grants no staging, retargeting or other additional authority. Reopen affected assessment under
+   the existing candidate-freeze and strategy-review invalidation rules (steps 4–5 below).
+   Ordinary two-PR queues use this caller assessment without an extra mandatory relay; three-or-more
+   queues retain step 5's independent review and cumulative budget, even when split into smaller groups.
 3. **Prepare before expensive runs.** Resolve the group's known conflicts and combined
    interactions in a disposable full clone, complete independent review, and run the existing
    focused checks as repairs are made. Publish complete reviewed checkpoints rather than
@@ -352,10 +381,16 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    review of the whole grouping, merge strategy and sequence before the first merge, even
    when the batch is divided into smaller groups. Choose an independent reviewer using a
    different actual model family from the plan author; a different CLI alone is not proof.
-   Record both model identities, the frozen PR/head/base/candidate SHAs, proposed groups/order,
-   required CI checkpoints and rollback boundaries in the existing batch record and relay.
-   Ask the reviewer to challenge missing dependencies, semantic interactions, conflict sites,
-   unsupported gate deferral, duplicate broad runs and recovery after a partial landing.
+   Before execution, record both model identities, the frozen PR/head/base/candidate SHAs,
+   proposed groups/order, required CI checkpoints, rollback boundaries and finding dispositions
+   in the relay and existing pre-execution review/run summary. Apply step 2's reporting handoff:
+   transfer the completed review to the correct batch issue's caller-owned strategy section when
+   it exists; keep the review/run summary and chat fallback if no issue exists or publication fails.
+   An existing batch may retain its continuation record; do not write to an unrelated older batch
+   or change the script-owned record schema.
+   Ask the reviewer to challenge missing dependencies, the combined-outcome assessment from step 2
+   (including conflicting intent, contracts across different files and unsafe intermediate landings),
+   conflict sites, unsupported gate deferral, duplicate broad runs and recovery after a partial landing.
    Disposition supported findings before proceeding; advice cannot waive deterministic gates
    or operator authority. Use at most three cumulative review rounds per batch, including
    resumes; do not repeat this strategy review per PR or replace required per-PR QA.
@@ -372,6 +407,15 @@ Run the forecast, and the three-or-more-PR independent sequence review (step 5 b
    qualifying command on its required platform; a parallel publication run is not sequential
    promotion evidence. A failed required check stops landing; diagnose before retrying.
 7. **Land through the supported path.** Preserve merge-history policy and PR/issue provenance.
+   Before publishing directly or through an aggregate PR, run the read-only check on the frozen
+   integration OID and the final candidate OID (GH-1785):
+   `merge_cleanup.py --primary <checkout holding the candidate OID> --check-closers <frozen-oid>..<candidate-oid> --prs N@<sha>,... --closes <confirmed-set|none>`
+   (read-only, so `--primary` may be the disposable group clone; it skips the Jog primary pin and ordinary landing still enforces it).
+   It lists every closing keyword in that range and exits nonzero on a closure no pinned member PR links for
+   closure, or on any unresolved input (an unknown OID, an unpinned member, a member off its pin, a failed
+   lookup); it writes nothing. `--landing-plan group --execute` already runs the same check on each member's
+   commits before it records the plan, so this re-check covers commits the fold adds. Resolve each unmatched
+   closure (link it in a member PR description, or reword the commit) and re-run it on the new candidate.
    Never retarget PRs, create a staging branch, alter branch protection/workflows, cancel
    required runs or use a push bypass merely to meet a CI budget. Those changes require
    their own authorization. Historical time-boxed exceptions are not standing permission.
@@ -415,6 +459,7 @@ recovery window when warranted. Never skip qualification or claim unmeasured sav
 - **Checkout scope:** see [Landing without unrelated checkout teardown](#landing-without-unrelated-checkout-teardown).
 - **Linked Worktrees:** Always removed via `git worktree remove <path>` from parent clone, followed by `git worktree prune` and `git worktree repair`. **Zero `rm -rf` on linked worktrees!**
 - **Fresh inspection first (A.5):** the Phase 1–3 table is display. Before any removal, **every** non-exempt checkout (all `PRESERVE_*` and `SAFE_REMOVE_*` alike; only `PRIMARY_CHECKOUT`, `PRESERVED_USER_EXCLUDE`, `PRESERVE_WIKI` are exempt) is re-inspected after a fresh fetch, and only that verdict is acted on. A `PRESERVE_UNPUSHED` clone whose PR landed in Phase 5 becomes eligible here; anything that became dirty, claimed, or grew a local ref since the scan is preserved. `teardown_checkout()` refuses a record that is not a fresh Phase 6 inspection.
+- **Ignored files:** a linked worktree holding any ignored file (`PRESERVE_IGNORED`), or whose ignored-file enumeration fails (`PRESERVE_UNVERIFIED_QUERY`), is never removed: native `git worktree remove` deletes ignored content that Git cannot recover (`WORKTREE-SAFETY.md`; `scan_clones.py`).
 - **Standalone Clones:** Only removed if verified 100% clean across Phase 2 & 3, and only by moving to Trash (`~/.Trash`). If Trash is unavailable the removal is **refused** — `rmtree` is not a removal path.
 - **Backup Before Teardown (`--backup-first`):** When `--backup-first` is passed, candidate checkouts are backed up and verified via `backup_clones.py` before teardown. Standalone full clones are archived into `<backup-root>/<repo>/<timestamp>/zips/<clone>.zip` and verified with `testzip()` CRC and SHA256 before removal. Linked worktrees (external Git storage) cannot produce self-contained archives and are refused for backup; unverified or failed backup candidates are preserved from teardown, their names logged, and Phase 6 exits with code 2.
 - **Symlink Cleanup:** Prunes dangling skill symlinks in `~/.claude/skills/` and `~/.gemini/**/skills/`.
@@ -433,6 +478,10 @@ never attempted:
 1. **Dry run first** (Phase 0 + audit + sequence), naming the PRs you mean to land:
    `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$PRIMARY" --prefix <name> --prs 783,811`
    This pins their heads. Vet the sequence; anything else open is only listed, never landed.
+   For every selected queue of **two or more PRs**, follow the existing grouping step 2's
+   combined-outcome assessment before adding `--execute`, including its pre-execution record and
+   actual `--prs` holds. Use the same screen on affected refreshes under steps 4–5's invalidation
+   rules. A narrowed pair can leave one safe member; retain the original assessment in the run summary.
    With 3 or more PRs the same dry run prints the **Landing forecast**: decide `direct`,
    `group`, or `direct in passes` from it now, and run the independent sequence review then, not at `--execute`.
    Fix any **Jog precondition** warning (unpinned Jog primary) before `--execute`. For stacked members named in a
@@ -502,7 +551,9 @@ skipping one. The same contract as `/workhorse` applies, specialised here:
 - **Ask only at a real decision.** Stop and ask for exactly one of: a PR outside the requested
   queue; `--allow-unready-primary` or any other override flag; a `PRESERVE_*` checkout the operator
   might want removed; opting in to `/merge-cleanup-deep` for eligible holds unless already requested;
-  a semantic code conflict after the repair budget is exhausted (rung 5);
+  competing product or architectural intentions found by grouping step 2 (hold affected members
+  and actual dependents and obtain the operator's choice **before repair**, even with slots remaining);
+  a routine semantic code conflict after the repair budget is exhausted (rung 5);
   a Costly or One-way-door action under `AGENTS.md` (force push, deleting a branch or clone that
   holds unlanded work, rewriting integration history); or a permission-classifier block that
   survives its one verbatim retry. Before asking, finish every independent authorized step — land
@@ -528,14 +579,14 @@ record; name the issue failure in the run summary. Verified landings also get th
 
 | Exit | Meaning | Wrapper action |
 |---|---|---|
-| 0 | done | stop; report the result |
+| 0 | done: for a completed executing run, no batch QA is pending (a single-PR run opens no batch, and any covering verdict clears exit 4 even while a `findings` verdict's items stay open on the batch issue). A read-only `--check-closers` also exits 0 when its closure check passed; that certifies nothing about landing or QA | stop; report the result (if this run's batch holds a `findings` verdict, name its open items from the batch record or issue) |
 | 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing; also after an automatic sweep that stored `findings`, which `--record-sweep` cannot replace, #1776) | treat the merges as landed; record the sweep with `--record-sweep <file> --batch <id>` (id from the `STATUS:` line; without `--batch` it records nothing and exits 2) before Done, unless the sweep already stored `findings` (see exit 4 above) |
 | 3 | deferred or handed off | work the caller ladder, then re-run with `--resume --execute` (re-run the dry run first to re-pin a moved head; a head this run repaired is re-pinned in the run when its checks pass) |
 | 5 | landing-plan decision needed | decide `--landing-plan`, then re-run |
-| 2 | stopped | diagnose the named gate; re-run only once it is fixed |
+| 2 | stopped (includes missing/mismatched `--closes` confirmation, failed lookup, or a closing-keyword refusal: a commit message closes an issue no pinned member PR states, or a `--check-closers` input cannot be resolved; `--allow-unready-primary` does not bypass it) | diagnose the named gate; re-run only once it is fixed |
 | 1 | `--retire-published-pr` could not retire a checkout | read the printed reason; the checkout is preserved |
 
-For this run's verified landings, exit 0 and exit 4 both go through drive-loop step 7 (the post-merge review) before the pre-deployment QA hand-off. On exit 4, run the sweep once (step 6), then the review, then one `--record-sweep` write whose file carries the suite result and the review's compact summary; the review does not sweep or write.
+For this run's verified landings, exit 0 and exit 4 both go through drive-loop step 7 (the post-merge review) before the pre-deployment QA hand-off. On exit 4, check coverage first as step 6 says: when a recorded verdict (even an automatic `findings` one) already covers every landing, skip the sweep and the write and go straight to the review, then work its findings; otherwise run the sweep once, then the review, then one `--record-sweep` write whose file carries the suite result and the review's compact summary. The review does not sweep or write.
 
 A landing loop that completes cleanly with no kept clone (no handoff, stop or kept B1 result) and no
 deferred sync removes its own `merge-cleanup-*` landing workdir; otherwise it is kept for inspection. When the only reason to keep it is a deferred PR (exit 3), the clones of PRs that landed in the run are released and the deferred PRs' clones stay. At the end of every landing loop, older retained `merge-cleanup-*` and `merge-check-*` folders under the temp root are pruned: per prefix the newest `MERGE_CLEANUP_KEEP_WORKDIRS` (default 3) and anything touched in the last hour are kept, and an older folder is removed only when its name and contents are the tool's own shape. Every removal (clean run, exit-3 release, pruning) keeps a folder that `lsof` cannot verify as idle, or whose clones hold untracked files, a stash, a linked worktree, or tracked changes outside an in-progress merge. A re-pinned B1 repair also defers when the integration branch moved during its check wait. Pruning is skipped while another `merge_cleanup.py` may be running.
@@ -597,7 +648,7 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
 - **Exit 4 = landed, QA pending.** After a normal Phase 6, a batch with landings that no recorded
   verdict covers (or whose automated sweep was deferred, reported findings, or was opted out via `--no-auto-sweep`)
   ends with exit 4. Held or handed-off PRs elsewhere in the batch do not change
-  that, and a new landing makes an earlier verdict partial again. Exit 2 and 3 take precedence.
+  that, and a new landing makes an earlier verdict partial again. Any recorded verdict (`clean`, `findings` or `deferred`) clears exit 4 for the PRs it covers, so a later run can exit 0 while a `findings` verdict's items are still unchecked; the batch issue stays open until they are resolved. Exit 2 and 3 take precedence.
 - **Recording the verdict.** `merge_cleanup.py --primary <path> --record-sweep <file> --batch <id>` runs no scan,
   merge or teardown. `<id>` is the batch's record name (for example `batch-20261017T000000Z-41`, printed on
   the exit-4 `STATUS:` line and in the batch issue); the verdict is written to that batch only (GH-1780),
@@ -753,7 +804,11 @@ python3 skills/2-daily/merge-cleanup/scripts/scan_clones.py --prefix XYZ-forge
 # 3. PR Topological Sequencing
 python3 skills/2-daily/merge-cleanup/scripts/toposort_prs.py
 
-# 4. Execute Full Sequence (Merges, Reconciliation, and Teardown) for the PRs pinned in step 1
+# 4. Before executing the pair from step 1, complete grouping step 2's combined-outcome
+# assessment and retain it in the pre-execution review/run summary. Remove held members
+# and actual dependents from --prs, then re-run the dry run to re-pin and refresh affected review.
+# Execute only the reviewed safe selection; an unrelated compatible pair needs no extra relay.
+# Full Sequence (Merges, Reconciliation, and Teardown) for the safe PRs pinned in step 1
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --execute
 
 # 5. Teardown Only with Verified Backup (Safe aggressive deletion)
@@ -772,8 +827,11 @@ python3 skills/2-daily/merge-cleanup/scripts/attempt_record.py finish --index 0 
 # 8. Continue a previous run after repairs or a network outage
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 811 --resume --execute
 
-# 9. Execute with explicit direct landing plan for 3+ PR queues
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan direct --landing-reason "Independent fixes with disjoint file sets" --execute
+# 9. For this exact 3+ selection, first run the dry run, grouping step 2's combined-outcome
+# assessment and step 5's independent whole-batch strategy review. Hold incompatible members
+# and actual dependents; refresh narrowed pins/review before execution. Disjoint files alone
+# do not establish compatibility. Supply the actual reviewed rationale, for example:
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan direct --landing-reason "Reviewed contracts and intermediate states are compatible; direct order preserves rollback boundaries" --execute
 
 # 10. Execute with group candidate landing plan (checklist, exits 0 without merging)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan group --landing-reason "Combine tightly coupled changes into staging branch" --execute
@@ -783,7 +841,7 @@ python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/D
 
 ## Safety Guarantees
 
-1. **Zero Data Loss:** Any dirty working tree, unpopped stash, or unlanded commit automatically stops deletion and marks the checkout `PRESERVE_*`, naming the files or refs. The primary checkout is inspected first and by identity, so it can never be skipped by a scan filter. Anything the scanner cannot prove is preserved, naming the failed query.
+1. **Zero Data Loss:** Any dirty working tree, unpopped stash, ignored file in a linked worktree (`PRESERVE_IGNORED`), or unlanded commit automatically stops deletion and marks the checkout `PRESERVE_*`, naming the files or refs. The primary checkout is inspected first and by identity, so it can never be skipped by a scan filter. Anything the scanner cannot prove is preserved, naming the failed query.
 2. **No Silent Primary Deferral:** every executing run refuses before merge, teardown, or symlink mutation while the primary is unready; only the operator can defer primary cleanup with `--allow-unready-primary`.
 3. **Zero Process Interference:** Clones with active driver locks, active tick claims (from the event fold), or open file handles are detected and preserved; an unverifiable session is preserved too.
 4. **Canonical Worktree Protocol:** Linked worktrees are always cleanly deregistered from git metadata.
@@ -793,7 +851,13 @@ python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/D
 
 ### Jog post-merge completion
 
-When an origin-specific Jog primary pin exists, `--primary` must name that same checkout.
+When an origin-specific Jog primary pin exists, an `--execute` run, `--record-sweep` (which updates
+the batch record and its issue) and `--marker` in every mode (it posts only with `--execute`) must name
+that same checkout as `--primary`. A plan-only dry run (including `--prs-only` and `--scan-only`) may
+use a fresh clone: it prints one warning that a real run would refuse there, and continues. It writes
+no selection snapshot. When a valid `--prs` list reaches Phase 4, it still prints the
+`Pinned for --execute: --prs N@sha,...` line for the real run from the pinned primary. Its forecast
+and repair-budget checks read per-PR repair history from the pinned primary, which only it holds (GH-1797).
 When the pin is missing and a listed PR maps to an open Jog row, the dry run warns in advance.
 After successful merge/reconciliation and primary fast-forward, positively mapped issue/body
 or branch references are intersected with existing Jog rows. The hook calls `jog land` in
@@ -821,7 +885,7 @@ Issue tags were moved out of the headings and rule text above (GH-1690); this ta
 | Phase 2: Active Process & Session Inspection | GH-534 (A.4), GH-1226, GH-1597 |
 | Phase 3: Git Safety & Worktree Verification | GH-534 (A.3), GH-728 |
 | Phase 4: PR Matrix & Topological Sorting | GH-623, GH-1226, GH-1662 |
-| Phase 5: required checks and pinned heads | GH-1226, GH-1475, GH-1606, GH-1627 |
+| Required checks and pinned heads (Phase 5 gate) | GH-1226, GH-1475, GH-1606, GH-1627 |
 | CI-heavy repositories: plan merge groups before qualification (GH-1066) | GH-1066 |
 | Required Landing Decision Checkpoint | GH-1066, GH-1158 |
 | Planning-time landing forecast | GH-1158, GH-1452, GH-1470 |

@@ -1,0 +1,450 @@
+{
+  "at": "2026-12-06T00:07:43.992978+00:00",
+  "base": "81667da66747a830a2cecae231a21dc67c9ca61d",
+  "prs": [
+    {
+      "baseRefName": "development",
+      "headRefOid": "f17ffb9dc8ca87ad4f37c599f51b84c15f6d3291",
+      "isDraft": false,
+      "labels": [],
+      "mergeStateStatus": "CLEAN",
+      "number": 1844,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:23:48Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47576652626/job/145851384093",
+          "name": "promotion boundary (macOS \u2014 the platform we ship to)",
+          "startedAt": "2026-12-05T22:23:49Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:23:48Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47576652626/job/145851384550",
+          "name": "portability canary (ubuntu \u2014 advisory, never breakage)",
+          "startedAt": "2026-12-05T22:23:49Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:24:20Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47576652626/job/145851382906",
+          "name": "vendored smoke gate (blocking on development + main)",
+          "startedAt": "2026-12-05T22:23:51Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:24:43Z",
+          "conclusion": "NEUTRAL",
+          "detailsUrl": "https://coderabbit.ai?utm_source=cr_app&utm_medium=github",
+          "name": "CodeRabbit",
+          "startedAt": "2026-12-05T22:24:44Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:23:47Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1799101427&installation_model_id=449991&pr_number=1844&ref=codesmith_check&repository=HiQS-Labs%2FXYZ-forge&return_to=https%3A%2F%2Fgithub.com%2FHiQS-Labs%2FXYZ-forge%2Fpull%2F1844&utm_campaign=HiQS-Labs%2FXYZ-forge&utm_source=codesmith-check&variant=check&signature=9476e9b343e6fc879188e5ab568dc4940e6b812b89ed24e69040a42cdc3aec66",
+          "name": "Proof",
+          "startedAt": "2026-12-05T22:23:48Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:24:38Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://greptile.com/",
+          "name": "Greptile Security",
+          "startedAt": "2026-12-05T22:23:50Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "baseRefName": "development",
+      "headRefOid": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+      "isDraft": false,
+      "labels": [],
+      "mergeStateStatus": "DIRTY",
+      "number": 1796,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T16:27:59Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47150885854/job/144411781972",
+          "name": "promotion boundary (macOS \u2014 the platform we ship to)",
+          "startedAt": "2026-12-03T16:28:06Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T16:27:59Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47150885854/job/144411704783",
+          "name": "portability canary (ubuntu \u2014 advisory, never breakage)",
+          "startedAt": "2026-12-03T16:28:00Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T16:28:32Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47150885854/job/144411702883",
+          "name": "vendored smoke gate (blocking on development + main)",
+          "startedAt": "2026-12-03T16:28:02Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T16:27:57Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1798907276&installation_model_id=449991&pr_number=1796&ref=codesmith_check&repository=HiQS-Labs%2FXYZ-forge&return_to=https%3A%2F%2Fgithub.com%2FHiQS-Labs%2FXYZ-forge%2Fpull%2F1796&utm_campaign=HiQS-Labs%2FXYZ-forge&utm_source=codesmith-check&variant=check&signature=b87b2f2e08a4b04903b6efae0a56329f09d0be9bfbeb425b4a6b524d7a8aa71a",
+          "name": "Proof",
+          "startedAt": "2026-12-03T16:27:57Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T16:33:52Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://app.coderabbit.ai/change-stack/HiQS-Labs/XYZ-forge/pull/1796?scope=ghh_OusAJGA4HG8ljoOV0wJvVx8NmnZIjc2DdjmxOu0xZWA",
+          "name": "CodeRabbit",
+          "startedAt": "2026-12-03T16:28:17Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "baseRefName": "development",
+      "headRefOid": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+      "isDraft": false,
+      "labels": [],
+      "mergeStateStatus": "DIRTY",
+      "number": 1798,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T17:52:50Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47167419314/job/144471219207",
+          "name": "promotion boundary (macOS \u2014 the platform we ship to)",
+          "startedAt": "2026-12-03T17:52:51Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T17:52:50Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47167419314/job/144471218327",
+          "name": "portability canary (ubuntu \u2014 advisory, never breakage)",
+          "startedAt": "2026-12-03T17:52:51Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T17:53:19Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47167419314/job/144471216033",
+          "name": "vendored smoke gate (blocking on development + main)",
+          "startedAt": "2026-12-03T17:52:53Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T17:53:00Z",
+          "conclusion": "NEUTRAL",
+          "detailsUrl": "https://coderabbit.ai?utm_source=cr_app&utm_medium=github",
+          "name": "CodeRabbit",
+          "startedAt": "2026-12-03T17:53:00Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T17:52:47Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1798912367&installation_model_id=449991&pr_number=1798&ref=codesmith_check&repository=HiQS-Labs%2FXYZ-forge&return_to=https%3A%2F%2Fgithub.com%2FHiQS-Labs%2FXYZ-forge%2Fpull%2F1798&utm_campaign=HiQS-Labs%2FXYZ-forge&utm_source=codesmith-check&variant=check&signature=dfd25583fe7a6a3ac0410fead39ee9433c1ca311857dc832a83639e47e83f1e7",
+          "name": "Proof",
+          "startedAt": "2026-12-03T17:52:47Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "baseRefName": "development",
+      "headRefOid": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+      "isDraft": false,
+      "labels": [],
+      "mergeStateStatus": "DIRTY",
+      "number": 1800,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T18:07:02Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47170111984/job/144480814336",
+          "name": "promotion boundary (macOS \u2014 the platform we ship to)",
+          "startedAt": "2026-12-03T18:07:02Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T18:07:02Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47170111984/job/144480814360",
+          "name": "portability canary (ubuntu \u2014 advisory, never breakage)",
+          "startedAt": "2026-12-03T18:07:02Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T18:07:38Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47170111984/job/144480811064",
+          "name": "vendored smoke gate (blocking on development + main)",
+          "startedAt": "2026-12-03T18:07:05Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T18:07:09Z",
+          "conclusion": "NEUTRAL",
+          "detailsUrl": "https://coderabbit.ai?utm_source=cr_app&utm_medium=github",
+          "name": "CodeRabbit",
+          "startedAt": "2026-12-03T18:07:09Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T18:07:00Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1798913220&installation_model_id=449991&pr_number=1800&ref=codesmith_check&repository=HiQS-Labs%2FXYZ-forge&return_to=https%3A%2F%2Fgithub.com%2FHiQS-Labs%2FXYZ-forge%2Fpull%2F1800&utm_campaign=HiQS-Labs%2FXYZ-forge&utm_source=codesmith-check&variant=check&signature=4b42bbbe84badceae0fba781546e6d6a743068c7b5f5b9de52fe473268dd0fbc",
+          "name": "Proof",
+          "startedAt": "2026-12-03T18:07:00Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "baseRefName": "development",
+      "headRefOid": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+      "isDraft": false,
+      "labels": [],
+      "mergeStateStatus": "DIRTY",
+      "number": 1814,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-04T18:55:10Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47402803838/job/145285408284",
+          "name": "promotion boundary (macOS \u2014 the platform we ship to)",
+          "startedAt": "2026-12-04T18:55:11Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-04T18:55:10Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47402803838/job/145285485153",
+          "name": "portability canary (ubuntu \u2014 advisory, never breakage)",
+          "startedAt": "2026-12-04T18:55:18Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-04T18:55:37Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47402803838/job/145285405730",
+          "name": "vendored smoke gate (blocking on development + main)",
+          "startedAt": "2026-12-04T18:55:12Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-04T18:55:19Z",
+          "conclusion": "NEUTRAL",
+          "detailsUrl": "https://coderabbit.ai?utm_source=cr_app&utm_medium=github",
+          "name": "CodeRabbit",
+          "startedAt": "2026-12-04T18:55:19Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-04T19:00:07Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1799002807&installation_model_id=449991&pr_number=1814&ref=codesmith_check&repository=HiQS-Labs%2FXYZ-forge&return_to=https%3A%2F%2Fgithub.com%2FHiQS-Labs%2FXYZ-forge%2Fpull%2F1814&utm_campaign=HiQS-Labs%2FXYZ-forge&utm_source=codesmith-check&variant=check&signature=49182992b6726c8e19f31cf9f805da8bfdc4fec7c9e39ed7dedfeecc851de181",
+          "name": "Proof",
+          "startedAt": "2026-12-04T19:00:07Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "baseRefName": "development",
+      "headRefOid": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+      "isDraft": false,
+      "labels": [],
+      "mergeStateStatus": "CLEAN",
+      "number": 1830,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T05:21:36Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47483418093/job/145559400324",
+          "name": "promotion boundary (macOS \u2014 the platform we ship to)",
+          "startedAt": "2026-12-05T05:21:36Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T05:21:36Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47483418093/job/145559400384",
+          "name": "portability canary (ubuntu \u2014 advisory, never breakage)",
+          "startedAt": "2026-12-05T05:21:36Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T05:22:06Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47483418093/job/145559398594",
+          "name": "vendored smoke gate (blocking on development + main)",
+          "startedAt": "2026-12-05T05:21:37Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T05:21:45Z",
+          "conclusion": "NEUTRAL",
+          "detailsUrl": "https://coderabbit.ai?utm_source=cr_app&utm_medium=github",
+          "name": "CodeRabbit",
+          "startedAt": "2026-12-05T05:21:45Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T05:21:34Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1799040094&installation_model_id=449991&pr_number=1830&ref=codesmith_check&repository=HiQS-Labs%2FXYZ-forge&return_to=https%3A%2F%2Fgithub.com%2FHiQS-Labs%2FXYZ-forge%2Fpull%2F1830&utm_campaign=HiQS-Labs%2FXYZ-forge&utm_source=codesmith-check&variant=check&signature=77d24579ae3488de488e787c1657bbed80ab085382589558a7ab8afe5697fb1d",
+          "name": "Proof",
+          "startedAt": "2026-12-05T05:21:34Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    },
+    {
+      "baseRefName": "development",
+      "headRefOid": "4165e8e80947e72cee0e91549c5b6bb587c9bbde",
+      "isDraft": false,
+      "labels": [],
+      "mergeStateStatus": "CLEAN",
+      "number": 1839,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:14:04Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47575706307/job/145848412975",
+          "name": "promotion boundary (macOS \u2014 the platform we ship to)",
+          "startedAt": "2026-12-05T22:14:04Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:14:04Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47575706307/job/145848412856",
+          "name": "portability canary (ubuntu \u2014 advisory, never breakage)",
+          "startedAt": "2026-12-05T22:14:04Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:14:37Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/HiQS-Labs/XYZ-forge/actions/runs/47575706307/job/145848411661",
+          "name": "vendored smoke gate (blocking on development + main)",
+          "startedAt": "2026-12-05T22:14:06Z",
+          "status": "COMPLETED",
+          "workflowName": "CI"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:14:00Z",
+          "conclusion": "SKIPPED",
+          "detailsUrl": "https://dashboardbackend.blacksmith.sh/track/run-proof?expires=1799100840&installation_model_id=449991&pr_number=1839&ref=codesmith_check&repository=HiQS-Labs%2FXYZ-forge&return_to=https%3A%2F%2Fgithub.com%2FHiQS-Labs%2FXYZ-forge%2Fpull%2F1839&utm_campaign=HiQS-Labs%2FXYZ-forge&utm_source=codesmith-check&variant=check&signature=bc03c1887ce4318faf33a17416d897d17fd66328f07b689b3a2b31b793e1ad7f",
+          "name": "Proof",
+          "startedAt": "2026-12-05T22:14:01Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-05T22:27:19Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://app.coderabbit.ai/change-stack/HiQS-Labs/XYZ-forge/pull/1839?scope=ghh_OusAJGA4HG8ljoOV0wJvVx8NmnZIjc2DdjmxOu0xZWA",
+          "name": "CodeRabbit",
+          "startedAt": "2026-12-05T22:14:21Z",
+          "status": "COMPLETED",
+          "workflowName": ""
+        }
+      ]
+    }
+  ]
+}

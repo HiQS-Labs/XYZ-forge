@@ -1,0 +1,4 @@
+interface:
+  display_name: "Advance"
+  short_description: "Continue an authorized campaign to verified outcomes"
+  default_prompt: "Use $advance to execute and verify the next three meaningful steps of the current authorized campaign. Honor an explicit step count or until-complete request, preserve operator-approved scope and existing budgets, and use native continuation."

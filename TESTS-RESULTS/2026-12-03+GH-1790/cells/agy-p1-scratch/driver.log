@@ -1,0 +1,26 @@
+drive start 2026-12-03T16:14:08Z
+relay-drive: GH-370 worktree state (main tree fallback: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-agy-p1-scratch) changed-files=0
+agy-turn: worktree isolation ON (<TMPDIR>//rtl-wt.<turn>)
+relay-drive: GH-370 worktree state (turn worktree: <TMPDIR>/rtl-wt.<turn>) changed-files=0
+relay-drive: GH-370 worktree state (turn worktree: <TMPDIR>/rtl-wt.<turn>) changed-files=1
+relay-drive: GH-370 worktree state (turn worktree: <TMPDIR>/rtl-wt.<turn>) changed-files=1
+relay-drive: GH-370 worktree state (turn worktree: <TMPDIR>/rtl-wt.<turn>) changed-files=1
+rtl: GH-654 allowlist: [smoke-fixture/toctou_inventory.py] relay_file: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-agy-p1-scratch/relay-system/2026-12-03/gh1790-smoke-base.md
+agy-turn: committed agy-prod turn (file-scoped, no push)
+relay-drive: round cap (1) reached but lane is converging (new commits or resolved items) — bounded extension granted to cap 2
+agy-turn: actor codex-rev is not the agy agent (agy-prod) — deferring (window-driven)
+relay-drive: GH-370 worktree state (main tree fallback: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-agy-p1-scratch) changed-files=1
+relay-drive: no progress after codex-rev turn (token still open:codex-rev) — escalating
+relay-drive: stop-reason=no-progress invocation_id=RELAY-gh1790-agy-p1-scratch-26103-1796314448466 exit_code=3 receipt=<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-agy-p1-scratch/.relay-scratch/stop-reasons/RELAY-gh1790-agy-p1-scratch-26103-1796314448466.json
+
+relay-drive: end-of-run cost summary (tick analyze) —
+--- cost ---
+run type: unspecified
+tokens: 0 total (0 in / 0 out)
+human minutes (self-reported): 0
+wall-clock (run window): 4m 43s
+per done-task: n/a (0 tasks done)
+  turn peak RSS: agy-prod: 274MB peak RSS, codex-rev: 1MB peak RSS
+
+drive end 2026-12-03T16:19:08Z
+DRIVER_EXIT=3

@@ -1,0 +1,13 @@
+PR #1839 skills/1-hourly/unstuck/SKILL.md
+85: 
+86: ### Rung 2 — Re-anchor the finish line
+87: 
+88: Before naming the milestone, use Rung 1 and current evidence to briefly restate the latest authorized outcome and identify the workflow that owns the next action, its existing record, and its supported recovery path, where applicable. Choose the milestone within that owner's scope, gates, and remaining budget; this check adds no step before Rung 3.
+89: 
+90: State the nearest observable milestone in one sentence. It must describe changed task state, such
+91: as “the accepted plan is launched,” “the failing test passes,” “the PR exists,” or “the operator has
+92: chosen between A and B.” “Improve the helper,” “make the review cleaner,” and “investigate further”
+93: are activities, not milestones.
+94: 
+95: List only what must be true for that milestone. Preserve explicit user requirements and repository
+96: gates; delete self-created prerequisites from the critical path.

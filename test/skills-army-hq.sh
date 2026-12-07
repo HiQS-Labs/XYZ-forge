@@ -8,8 +8,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 PYTEST_FILE="$HERE/test_deploy_skills.py"
 [ -f "$PYTEST_FILE" ] || { echo "  FAIL: test_deploy_skills.py not found beside this wrapper" >&2; exit 1; }
 if ! python3 -c "import pytest" >/dev/null 2>&1; then
-  # gh251 convention: a named skip, never a silent green.
-  echo "  SKIPPED: python:test_deploy_skills.py (pytest not importable — install it to cover skills/3-weekly/skills-army-hq)"
-  exit 0
+  # Fail closed when the dedicated suite cannot run.
+  echo "ENVIRONMENT FAULT: skills-army-hq.sh requires pytest, but python3 ($(command -v python3 || echo unavailable)) cannot import it. Install the gate dependencies with: python3 -m pip install -r requirements-dev.txt" >&2
+  exit 3
 fi
 exec python3 -m pytest "$PYTEST_FILE"
