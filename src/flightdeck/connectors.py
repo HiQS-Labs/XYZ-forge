@@ -295,6 +295,11 @@ def _sqlite_rows(conn: sqlite3.Connection, sql: str, params: tuple[Any, ...] = (
     return [dict(row) for row in conn.execute(sql, params).fetchall()]
 
 
+def _connect_uri(uri: str, factory: type[sqlite3.Connection] = sqlite3.Connection) -> sqlite3.Connection:
+    """The one place this module opens a SQLite file; callers pick the URI (mode=ro, immutable, snapshot copy)."""
+    return sqlite3.connect(uri, uri=True, timeout=1, factory=factory)
+
+
 def _arm_connection(conn: sqlite3.Connection, deadline: float, busy_ms: int) -> None:
     """Query-only, deadline-bound connection settings shared by every SQLite reader."""
     conn.execute("PRAGMA query_only=ON")
@@ -342,7 +347,7 @@ def _open_sqlite_without_writes(path: Path, deadline: float) -> sqlite3.Connecti
     wal, shm, journal = (resolved.with_name(f"{resolved.name}{suffix}") for suffix in ("-wal", "-shm", "-journal"))
     wal_live = wal.exists() and wal.stat().st_size > 0
     if not (wal_live or shm.exists() or journal.exists()):
-        conn = sqlite3.connect(f"{resolved.as_uri()}?mode=ro&immutable=1", uri=True, timeout=1)
+        conn = _connect_uri(f"{resolved.as_uri()}?mode=ro&immutable=1")
         try:
             _arm_connection(conn, deadline, 1000)
             return conn
@@ -367,7 +372,7 @@ def _open_sqlite_without_writes(path: Path, deadline: float) -> sqlite3.Connecti
                 break
         else:
             raise sqlite3.OperationalError("source changed while snapshotting")
-        conn = sqlite3.connect(f"{target.as_uri()}?mode=ro", uri=True, timeout=1, factory=_SnapshotConnection)
+        conn = _connect_uri(f"{target.as_uri()}?mode=ro", _SnapshotConnection)
         conn.snapshot_dir = directory
         try:
             _arm_connection(conn, deadline, 1000)
@@ -387,7 +392,7 @@ def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
     if not config.rebalance_db:
         return batch
     path = safe_path(config.rebalance_db)
-    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=1)
+    conn = _connect_uri(f"{path.resolve().as_uri()}?mode=ro")
     try:
         _arm_connection(conn, deadline, 250)
         repos: dict[str, dict[str, Any]] = {}
