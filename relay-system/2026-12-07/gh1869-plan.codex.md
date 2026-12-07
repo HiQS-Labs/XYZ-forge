@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -96,6 +96,33 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+
+### Reviewer · Round 1
+
+#### What this proposes
+Add a named `/triage` skill adapter that forwards issue IDs/URLs and constraints to conveyor. Keep conveyor as preparation owner, stop at published preparation, and hand execution to start-task/Jog. Add discovery documentation and verify with retained manual walks, a missing-adapter red control, docs qualification and independent QA.
+
+#### How the existing system works, per this document
+Conveyor already owns existing-issue intake, recon, capture, contracts, ratings, validation, publication and handoff. Idea creates new issues, start-marathon prepares marathons, and start-task executes work. The missing piece is the requested named discovery entry point.
+
+#### What it is not
+This is not another preparation workflow, installation into app skill directories, an execution grant, or a new test/gate mechanism.
+
+Input boundary: before source reads, read only `PROJECT/1-INBOX/GH-1869-TRIAGE-ROUTE.md` as instructed by the review packet. The Setup seed `.relay-artifacts/GH-1869-TRIAGE-ROUTE.md` was absent (`cat` exit 1: `No such file or directory`); the packet's explicit PROJECT path supplied the complete plan. The paragraphs above were recorded before source inspection.
+
+#### Findings and verdict
+swept file: yes
+
+- [Pass] Smallest adequate shape: plan lines 35–48 retain one conveyor owner, one native `skills/1-hourly/triage/SKILL.md` adapter and an index row. `skills/README.md:17–24` establishes native discovery via `skills/*/*/SKILL.md` and the index; lines 25–28 explain the mode-first policy whose narrow adapter exception the plan explicitly documents. No additional registry or runtime wrapper is needed. Implement the planned shape.
+- [Pass] Preparation/execution boundary agrees with the owner: plan lines 22–23 and 47–50 preserve authority and handoff; conveyor's opening says “It does not authorize implementation, merge, deployment, execution admission or installation”, Step 6 names `/jog N` or `/start-task N`, and Handoff distinguishes held, awaiting publication/merge and ready states. Retain that delegation rather than copying its workflow. `start-marathon` frontmatter reserves legacy `/marathon-triage`; the proposed exact `/triage` trigger need not replace it. There is no first-match classification table in this plan, so the overlap lesson does not require another routing mechanism.
+- [Pass] Acceptance rejects the unchanged missing entry point: plan lines 49 and 54 require the adapter and Skills Index row, plus a baseline red control. Narrow read-only probe: `python3` loaded `Path('skills/1-hourly/triage/SKILL.md')` and `ARCHITECTURE.md`, printed existence and checked `assert not p.exists() and not any(line.startswith('| [triage]') for line in idx.splitlines())`; exit 0, decisive output `triage_skill_exists=False`, `triage_index_row_exists=False`, `baseline_missing_adapter=confirmed; proposed existence acceptance would reject unchanged baseline`. Record the planned before/after evidence during implementation; this is plan approval, not a claim that implementation passes.
+- [Unverified — no citation] Verification cost matches the instruction-only scope: plan lines 49–50 and 69–73 require retained walks/provenance, independent QA and classified docs qualification in a disposable clone, while expressly limiting the walks to routing. No new tests, production edits or actual unrelated preparation publication are required. No pre-existing defect found in the fully swept plan. No gate was run in this reviewer turn; none is assumed to run later to justify this verdict.
+
+VERDICT: PASS
+Basis: The complete plan satisfies the review packet's explicit operator choices: native source-tree discovery, a thin adapter, canonical conveyor ownership, a published-preparation stop and falsifiable missing-entry acceptance. The Setup Definition of Done is an unfilled scaffold; the concrete review packet and plan Acceptance provide the criteria assessed here. Implementation and final exact-head qualification remain future work.
+
+Relay closed (Approved), no further turn needed. Producer/host may proceed with the approved plan under the existing authorization.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
 
