@@ -1,8 +1,8 @@
 ---
 title: "GH-1858: explicitly confirm landing closures"
-status: Active
+status: Complete
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-06
 owner: Codex
 goal: Refuse landing until the operator confirms GitHub-linked closures.
 gh_issue: 1858
@@ -19,7 +19,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Sanity-check verified false closures and traced the existing guard. | Implementation, 72 focused tests, real CLI smokes and Opus 5.5 final QA complete; qualification blocked. |
+| Landed on development as local merge 9c35b0295 (full pre-push gate green) and reconciled in 987b0c598; issue #1858 closed with the landing record. | Nothing; complete. |
 
 ## Outcome and bet
 
@@ -88,3 +88,15 @@ Task and disposable verify/push clone both preserved for unpublished commits and
 ## Publication resume after #1862
 
 Operator reports baseline fix landed; fetched origin/development a2795deb4fbc08348e9adadaf9d0179f500ce2b0 and rebased onto it. Guard, SKILL.md and gh534 bytes match the attested versions exactly (SHA256 comparison), so plan/final QA stand per operator instruction. Ledger-only conflicts resolved by existing canonical replay/writers and releases-merge-resolve.sh; owned GH-1858 row reminted to rmi-01M964WKZHYSZWGW1AJ60EQJN7 with 88/82/50/75 and in-progress admission preserved. Original IDs and failed qualification remain historical evidence. Fresh tests, smokes and qualification run from the preserved verify/push clone; final results recorded on the PR and marked closeout. No new clone or production-code change.
+
+## Lessons Learned
+
+- A new GitHub lookup in a guarded path must be faked in every existing fixture that drives that path; the first landing attempt failed 25 merge-cleanup tests because the fixtures never stubbed the closing-issue GraphQL call. The full gate caught it before anything reached development.
+- A landing with no PR leaves the doc in 2-WORKING: `wave_reconcile --catch-up` only promotes docs whose issue was closed by a merged PR (GH-492), so this promotion was done by hand.
+
+## Merge evidence
+
+- Landing merge: 9c35b0295 (local on-disk merge of reviewed head dbd4e8374, fixture fix on top of 1d073960a); full pre-push gate passed in 961 s.
+- Reconcile: 987b0c598 (`wave_reconcile --commit 9c35b0295 --base development`).
+- Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1858 (closed with landing comment).
+- Plan: https://github.com/HiQS-Labs/XYZ-forge/issues/1864
