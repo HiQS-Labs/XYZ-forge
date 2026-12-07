@@ -15,7 +15,7 @@ goal: Make triage discoverable without duplicating preparation.
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA attested Approved; adapter and index added | Manual walks and final QA |
+| Plan/final QA attested Approved; manual walks and docs gate pass | Publish PR to development; awaiting merge |
 
 ## Requirements and decisions
 
@@ -54,7 +54,7 @@ Blast radius: skill discovery and instruction routing only.
 - [x] Fresh skill tree defines triage and Skills Index lists it.
 - [x] Adapter loads conveyor and forwards inputs without duplicating preparation logic.
 - [x] Stops at published preparation; execution remains start-task/Jog responsibility.
-- [ ] Main and adjacent no-ID instruction walks recorded; docs gate and final QA pass.
+- [x] Main and adjacent no-ID instruction walks recorded; docs gate and final QA pass.
 
 ## Rating rationale
 
@@ -87,3 +87,7 @@ Plan QA: relay-system/2026-12-07/gh1869-plan.codex.md (attested second review).
 Manual walks: TESTS-RESULTS/2026-12-07+GH-1869/walks.md with provenance.
 Lesson edit verdicts: adapter no observed runtime effect (textual walk only);
 index no observed app effect. NO_ENTRY; no general lesson established.
+
+Final QA: relay-system/2026-12-07/gh1869-final.codex.md.
+Docs qualification: docs-gate.log (exit 0; 106 repository warnings).
+Checkout manifest also contains task sibling suffixed -gate for qualification/push.
