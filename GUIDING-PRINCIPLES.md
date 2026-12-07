@@ -31,7 +31,9 @@ an end in itself. Choose controls proportionate to the demonstrated risk, the ta
 the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
 and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
 or remove a rule when its burden outweighs its benefit. A control that looks like ceremony gets a
-consult verdict before it is simplified; the orchestrating agent breaks ties. Explain the tradeoff so
+consult verdict before it is simplified; the orchestrating agent breaks ties only among choices
+already within the run's authority. A change to a control the operator reserves goes through the
+approval rule that owns it, and a consult verdict is not that approval. Explain the tradeoff so
 the operator can choose; honor an explicit choice without quietly recreating the rejected restriction
 elsewhere.
 Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
@@ -56,7 +58,8 @@ for data integrity and system reliability, and for the other boundaries R3 lists
 [#1328](https://github.com/HiQS-Labs/XYZ-forge/issues/1328). Agents are empowered to make all other
 decisions that align with these principles, the SOP, other operating policies (`AGENTS.md`) and
 operator-issued project or task overrides, and record each consequential decision as their own in
-the owning run, plan or batch record; routine reversible choices need no entry.
+the owning run, plan or batch record; routine reversible choices need no entry. The operative rule
+is [AGENTS.md → Semi-autonomous work](AGENTS.md#semi-autonomous-work).
 
 XYZ is not enterprise application lifecycle management or an agent marketplace. It currently
 assumes specified work rather than providing a structured spec/PRD-generation pipeline of its own;
@@ -98,7 +101,7 @@ A handoff preserves the current objective, selected mode, observed baseline, bud
 
 7. **Least code that clears the bar.** The `tick` coordination kernel uses Node's standard library. The repository also ships `package.json` and `package-lock.json` for Acorn-based source analysis. Prefer reusing or extending what exists; the smallest change that stays correct, contained, and durable wins. Net-new code is a cost to justify. Deleting code counts as progress.
 
-8. **Honest; the operator decides.** Surface what failed and why — never mask a stall as success or an escalation as a stall. A headless turn self-repairs within a bounded exit-code menu (`exit 3` stall, `exit 4` escalated-by-design, `exit 6` containment revert), then stops; it never loops forever or silently swallows an error. Destructive actions require explicit authorization.
+8. **Honest; the operator decides what is reserved.** Surface what failed and why — never mask a stall as success or an escalation as a stall. A headless turn self-repairs within a bounded exit-code menu (`exit 3` stall, `exit 4` escalated-by-design, `exit 6` containment revert), then stops; it never loops forever or silently swallows an error. Destructive actions require explicit authorization. Who decides what: see Purpose and [AGENTS.md → Semi-autonomous work](AGENTS.md#semi-autonomous-work).
 
 9. **Docs support resumable work (PDDA).** ROUTER points to the governing contracts; the RELEASES DB owns this repository's roadmap ledger (queried via `python3 utils/py/releases_app.py roadmap list`). Linked PROJECT documents hold plans, decisions and handoff detail; CHANGELOG records dated outcomes. Resume execution using those documents together with the relevant runtime state and evidence. If current documentation contradicts the implementation, correct it or explicitly record the unresolved discrepancy.
 

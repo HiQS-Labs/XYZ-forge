@@ -64,19 +64,23 @@ gates, ledger choices and delivery workflow. Apply run-specific policy only when
 - Name the objective, mode, observed baseline, capability/evidence and budgets. Reuse standing
   authority; bundle foreseeable missing grants/decisions into one live-checked launch ask.
 - Repair routine reversible defects within scope without re-asking. Keep at most three
-  diagnosis/repair/verification rounds per unresolved blocker across heads, wakes and resumes;
-  tool caps remain separate, and either exhausted limit stops the next attempt unless a higher
-  ceiling was approved and recorded (in the launch ask's Authority block, or in a later bounded
-  approval under the owning workflow's rules) and applied through its reservation path. Use the
-  owner's reservation and record; a new session/ID grants no new budget. R8 owns the workhorse/consult ladder.
+  diagnosis/repair/verification rounds per unresolved blocker across heads, wakes and resumes (R2);
+  exhausting them stops the next attempt, and no agent, supervisor or recorded decision adds a round.
+  Tool caps are separate budgets (W1) and stop the next attempt when exhausted. A higher tool cap
+  needs an explicit, bounded operator grant, recorded in the launch ask's Authority block or in a
+  later operator approval under the owning workflow's rules, and applied through its reservation
+  path; an agent never raises its own cap. Use the owner's reservation and record; a new session/ID
+  grants no new budget. R8 owns the workhorse/consult ladder.
 - Check data-loss/corruption and uncertain target/ownership first: stop affected writes/retries,
   capture evidence read-only and escalate before the ladder. Screen other R3 authority/safety/
   acceptance-contract boundaries before repair; escalate before crossing them.
-- On exhaustion, file/update the blocker and keep it visible. Continue only authorized independent
+- On exhaustion of the applicable authorized budget (R2's three rounds, or a tool cap as granted), file/update the blocker and keep it visible. Continue only authorized independent
   queue work permitted by dependencies and locks; otherwise remain blocked. Preserve objective,
   mode, exact revisions, evidence, repair history, remaining budgets and next owner on handoff.
-- Routine supervisor recovery through an already-deployed mechanism, with its behavior and limits
-  set in the acceptance criteria beforehand, is unattended and reported as supervisor-repaired.
+- Routine in-scope supervisor recovery through an already-deployed mechanism, with its behavior and
+  limits set in the acceptance criteria beforehand, is unattended and reported as supervisor-repaired.
+  A mechanism declared in a plan does not qualify where using it on the affected target is outside
+  the run's authorized scope.
   Any other agent repair, a harness change mid-run or human help is agent-assisted or
   human-assisted, never unattended, and re-qualifies the affected claims. Preserve failed attempts
   and candidate/window resets; routine repair cannot redefine acceptance.
