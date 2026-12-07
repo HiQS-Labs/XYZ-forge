@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 1
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -116,5 +116,21 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: no
+VERDICT: PASS
+Basis: Restricted post-approval review of `6cb1b6836` against `39902f556`. The Step 5 edit preserves the full CI proposal, carries the Step 2 evidence label into the checklist, and satisfies the issue's layout and publication requirements. The prior relay records the whole-file sweep. This turn covered the edited paragraph and the rules it refers to.
+
+- [Pass] Both declaration cases keep the full prescribed proposal as the reply's first action item and in Sink A (`skills/3-weekly/radar/SKILL.md:463–474,554–561,717–719`). Sink B's Top 3 uses the same proposal as item 1 in one sentence with a report pointer (:792–797). The below-threshold and open-recovery cases keep their own Step 2c wording (:475–476).
+- [Pass] Step 2 labels a proposed fix a hypothesis when a required check cannot be shown. The Top 3 item carries the existing label and still needs evidence and a completion condition. Quick wins requires verification in full, so the hypothesis stays out of that list (`skills/3-weekly/radar/SKILL.md:351–358,783–801`).
+- [Nit] At `skills/3-weekly/radar/SKILL.md:798–799`, “was not checked against the code” could read as only the wholly unchecked case. If the trunk file was inspected but the post-window fix check could not be shown, Step 2 still assigns the label (:351–358). An explicit “Keep Step 2's hypothesis label whenever Step 2 assigns it” would make partial verification equally clear.
+- [Pass] The change is consistent with [issue #1872](https://github.com/HiQS-Labs/XYZ-forge/issues/1872). Sink B still opens with the plain-language overview and ends with the two cited checklists. A clean run skips publication, publication still has one confirmation, and the CI action is a proposal for the operator (`skills/3-weekly/radar/SKILL.md:48–67,624–626,672–681,768–804,835–838`). No directly caused regression or additional pre-existing defect surfaced within the reviewed scope.
+- [Pass] The read-only object comparison `python3 "$TMPDIR/read_delta.py"` exited 0. It hash-checked loose commit, tree and blob objects and matched the four changed blobs to the seeded files. The decisive skill output was `seeded file matches candidate: skills/3-weekly/radar/SKILL.md` and `hunks: @@ -794,4 +794,7 @@`. The other paths were the plan status and acceptance text, the walkthrough summary, and the earlier relay's approval and attestation (`PROJECT/2-WORKING/GH-1872-RADAR-ISSUE-TLDR.md:19,34`, `TESTS-RESULTS/2026-12-07+GH-1872/SUMMARY.md:15–16`, `relay-system/2026-12-07/gh1872.codex.md:221–261`).
+
+Verification was editorial and read-only. No live issue publication, suite, or reviewer phase gate ran.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
