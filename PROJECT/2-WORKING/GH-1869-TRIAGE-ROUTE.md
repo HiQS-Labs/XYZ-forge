@@ -1,6 +1,6 @@
 ---
 title: "GH-1869 · Thin triage route to conveyor"
-status: planning
+status: active
 created: 2026-12-07
 updated: 2026-12-07
 owner: Codex
@@ -58,7 +58,7 @@ Blast radius: skill discovery and instruction routing only.
 
 ## Rating rationale
 
-2026-12-07 proposed rated 55/35/50/95: missing discovery interrupts new-user
+2026-12-07 PRS read-back rated 55/35/50/95: missing discovery interrupts new-user
 preparation but existing conveyor is a workaround; neutral appeal; small docs-only
 adapter. Recurrence coverage: issue #1869 is one report today; #1401 / PR #1514
 are prior implementation, not new incidents. Last 14 days vs preceding 14 days
@@ -91,3 +91,23 @@ index no observed app effect. NO_ENTRY; no general lesson established.
 Final QA: relay-system/2026-12-07/gh1869-final.codex.md.
 Docs qualification: docs-gate.log (exit 0; 106 repository warnings).
 Checkout manifest also contains task sibling suffixed -gate for qualification/push.
+
+## PR review dispositions
+
+- 4829608003: fixed stale frontmatter to active; PR awaits merge.
+- 4829608014: declined medium-large metadata: small instruction adapter, no
+  multi-phase runtime project. PDDA's requirement is scoped to medium-large work;
+  existing PRS scores remain authoritative for pickup.
+- 4829608025 and 4829608071: conveyor now explicitly owns URL-to-integer identity
+  resolution and target verification before writes. Another repository cannot use
+  this repository's pickup; HQ is used only within requested target scope.
+- 4829608034: retained final-head 323fd4d3 push-gate output and provenance.
+  Later evidence commits necessarily have a new hash; their own exact-head push
+  gate is reported in the PR, rather than claiming a commit contains its own hash.
+- 4829608050 (two findings): canonical roadmap update refreshes status and restores
+  the active-doc pointer in rendered raw_text.
+
+URL instruction walks: TESTS-RESULTS/2026-12-07+GH-1869/url-walks.md.
+The adapter remains unchanged. Conveyor clarification is the single-owner fix;
+no parser, guard or suite added. Author verified small review fixes; original
+independent QA receipts cover the initial adapter, not this later clarification.
