@@ -126,4 +126,13 @@ Basis: The seeded instruction adapter satisfies the chosen routing scope: native
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-07T17:27:59Z
+task: GH1869-FINAL
+reviewer: codex
+status: Approved
+reviewed-head: 9626f122916a1bfbe42f7a08cbfee1c5cb0169fb
+added-range: 9823+2844
+added-sha256: 77ee92d57e45a73254c70162e9220d1b365ffcc5b69938d4a6bd81d0ba7233a1
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
