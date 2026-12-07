@@ -551,7 +551,7 @@ Ground this overview in the report's cited evidence and distinguish observation,
 
 ### 2. Prioritized Coaching Action Items
 
-Follow the coach's narrative with 2–3 clear, high-leverage recommendations framed constructively. Every recommendation must specify an actionable step and how to know it succeeded:
+Follow the coach's narrative with up to three clear, high-leverage recommendations framed constructively: as many as the evidence supports, and none when it supports none. Every recommendation must specify an actionable step and how to know it succeeded:
 
     Recommended next step: <specific, high-leverage action, owner/decision when known, and completion condition>
 
@@ -690,7 +690,8 @@ selection unavailable. A bounded/truncated search is never proof that no canonic
 - **none** → `gh issue create --label radar --title "radar: <repo> — recurring targets" --body-file <preview>`
   (create the `radar` label first if the repo lacks it; without `--body-file`, `gh` prompts and a
   headless run cannot answer)
-- an open `radar`-labelled issue with no `RADAR-` target heading is not the board; report it and
+- an open `radar`-labelled issue with neither a `RADAR-` target heading nor an `## Umbrellas — re-scored`
+  section is not the board; report it and
   continue the search without it.
 - **one or more, all closed** → stop and ask the operator whether to reopen the newest one or start a
   new one; never create a second issue with the same title while a closed one exists.
@@ -761,8 +762,8 @@ umbrella found by signal 8.** The first line is the fixed row; the second is a c
 
 ### Sink B — TL;DR, Quick wins and Top 3
 
-The issue's first section and its last two (GH-1872). All three follow **Cite or drop** and exist
-only when Sink B is written: a run with no targets and no umbrella observations still writes nothing.
+The issue's first section and its last two (GH-1872). All three follow **Cite or drop** and are
+produced only when Step 5 runs: a run with no targets and no umbrella observations still writes nothing.
 
 **`## TL;DR`.** Three to five short sentences or bullets, condensed from the Step 4.1 overview: the
 same verdict in fewer words, never a second one. Cover, in order: how the project is doing, what got
@@ -793,7 +794,8 @@ recommendations in checklist form: the same items, not a second list, so when St
 rule is met the CI churn proposal is item 1. Each item is one plain sentence saying what to do and
 why it matters, then its evidence (`RADAR-<id>`, lens or trigger ID) and its completion condition.
 Size is not a filter here; an item that is also a quick win appears in both sections with identical
-wording. Fewer than three supported by evidence → list fewer. A process item is a proposal for the
+wording. Fewer than three supported by evidence → list fewer; none supported (an umbrella-only run
+can have none) → the section holds the single line `None this run.` A process item is a proposal for the
 operator and stays inside the Guardrails: radar proposes and never pauses, labels or declares, and
 it follows the repo's own test rule rather than recommending a new suite or guard.
 
@@ -801,7 +803,7 @@ it follows the repo's own test rule rather than recommending a new suite or guar
 ## TL;DR
 
 - Work is landing steadily, including features that had been planned for a long time.
-- Merging several changes at once still breaks things that then need hand repair; this happened on ten separate occasions in twelve days.
+- Merging several changes at once still breaks things that then need hand repair, and it keeps happening.
 - Next: fix the merge tool's cleanup step before starting new feature work.
 
 ## Quick wins — codebase
@@ -810,17 +812,19 @@ it follows the repo's own test rule rather than recommending a new suite or guar
 
 ## Top 3 — highest-impact improvements
 
-- [ ] Give merge cleanup one path for retiring clones, so a failed batch stops needing manual rescue. Evidence: RADAR-merge_cleanup (10 issues over 12 days). Done when two consecutive batches land with no hand repair.
+- [ ] Give merge cleanup one path for retiring clones, so a failed batch stops needing manual rescue. Evidence: RADAR-merge-cleanup (10 issues over 12 days). Done when two consecutive batches land with no hand repair.
 ```
 
-**Carrying items between runs.** Both checklists are rebuilt each run. An unchecked item from the
-prior board that this run's evidence still supports keeps its exact wording, so its history stays
-readable. One that is no longer supported is dropped and named in the run-delta comment with the
-reason. A checked item is removed only after its landing evidence (merge SHA or merged PR) is
-verified, and the comment cites it; a checked item with no verifiable landing evidence stays listed
-and the comment says so.
+**Both checklists show the current run only.** Rebuild them each run, then compare with the prior
+board. An item this run still lists keeps its exact wording and its checkbox state, so its history
+stays readable. Every prior item that leaves, whether done, superseded, outranked or no longer
+supported, is named in the run-delta comment with the reason; for a checked item the comment cites
+what completed it (a merge SHA or merged PR for code, the operator's recorded decision for a process
+item) or says that no such evidence was found. Nothing stays listed only because it was listed before.
 
-Sink A records all three sections as they stand at generation time, like the target checklist.
+Sink A records the two checklists as they stand at generation time, like the target checklist, and
+does so even on a degraded run where Sink B cannot be written. It does not repeat the TL;DR: the
+report already opens with the Step 4.1 overview the TL;DR condenses.
 
 ### Confirmation
 
