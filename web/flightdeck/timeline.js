@@ -1,4 +1,5 @@
 import {snapshotFresh, sourceStatus} from './presentation.mjs';
+import {MAX_ACTIVITY_PER_REPO, buildView, repoLinks} from './timeline-view.mjs';
 'use strict';
 
 const POLL_MS = 150000;
@@ -87,40 +88,8 @@ function shortTime(value) {
   return Number.isFinite(d.getTime()) ? timeLabel.format(d) : '—';
 }
 
-function dayStart(date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function addDays(date, count) {
-  const d = new Date(date);
-  d.setDate(d.getDate() + count);
-  return d;
-}
-
-function sameDay(a, b) {
-  return dayStart(a).getTime() === dayStart(b).getTime();
-}
-
 function initials(name) {
   return String(name || '').split(/[-_\s/]+/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase() || '•';
-}
-
-function repoLinks(repoId, issues = [], prs = []) {
-  const gh = typeof repoId === 'string' && repoId.startsWith('github.com/') ? `https://${repoId}` : null;
-  const out = [];
-  for (const num of issues) {
-    if (Number.isInteger(num) && num > 0) {
-      out.push([`Issue #${num}`, gh ? `${gh}/issues/${num}` : null]);
-    }
-  }
-  for (const num of prs) {
-    if (Number.isInteger(num) && num > 0) {
-      out.push([`PR #${num}`, gh ? `${gh}/pull/${num}` : null]);
-    }
-  }
-  return out;
 }
 
 function outcomeKind(lane) {
@@ -146,8 +115,6 @@ function outcomeSummary(lane) {
   if (lane.run_status) return `Run status: ${lane.run_status} — no assistant response text in this run.`;
   return 'No assistant response recorded for this prompt.';
 }
-
-const MAX_ACTIVITY_PER_REPO = 24;
 
 function normalizeRecords(snapshot) {
   const promptRecords = [];
@@ -186,7 +153,7 @@ function normalizeRecords(snapshot) {
         sourceRef: lane.source_ref || 'unknown',
         device: lane.device || null,
         branch: lane.branch || null,
-        links: repoLinks(repo.id, lane.issues || [], lane.prs || []),
+        links: repoLinks(repo.id, lane.issues || [], lane.prs || [], lane.pr_targets || []),
       });
     }
 
@@ -303,95 +270,6 @@ function normalizeRecords(snapshot) {
   promptRecords.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   activityRecords.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   return {promptRecords, activityRecords};
-}
-
-function windowBounds(now) {
-  const selected = state.date === 'yesterday' ? addDays(now, -1) : now;
-  const start = dayStart(selected);
-  const end = addDays(start, 1);
-  if (state.date === 'all') {
-    if (state.hours === 'day') return {start: null, end: null};
-    return {start: new Date(now.getTime() - Number(state.hours) * 3600000), end: now};
-  }
-  if (state.hours === 'day') return {start, end};
-  const windowEnd = sameDay(selected, now) ? now : end;
-  return {start: new Date(windowEnd.getTime() - Number(state.hours) * 3600000), end: windowEnd};
-}
-
-function matchesSearch(item, children, needle) {
-  if (!needle) return true;
-  const childText = children.flatMap(c => [
-    c.thread, c.nativeTitle || '', c.nativeRef || '', c.promptFull, c.outcome, c.provider,
-    ...c.links.map(([label]) => label),
-  ]);
-  const haystack = [
-    item.repoName, item.repoId, item.thread, item.nativeTitle || '', item.nativeRef || '',
-    item.promptFull, item.outcome, item.provider, item.runStatus || '', item.relationship || '',
-    item.entryType || '', item.sourceRef || '',
-    ...item.links.map(([label]) => label), ...childText,
-  ].join(' ').toLowerCase();
-  return haystack.includes(needle);
-}
-
-function buildView({promptRecords, activityRecords}) {
-  const now = new Date();
-  const {start, end} = windowBounds(now);
-  const inWindow = item => {
-    const at = new Date(item.at);
-    if (start && at < start) return false;
-    if (end && at >= end) return false;
-    if (state.repos.size && !state.repos.has(item.repoId)) return false;
-    return true;
-  };
-
-  const windowPrompts = promptRecords.filter(inWindow);
-  const rootsById = new Map();
-  const childrenByParent = new Map();
-  const unlinkedChildren = [];
-
-  for (const item of windowPrompts) {
-    if (!item.parentThreadId) {
-      rootsById.set(item.id, item);
-    }
-  }
-  for (const item of windowPrompts) {
-    if (!item.parentThreadId) continue;
-    if (item.parentPromptId && rootsById.has(item.parentPromptId)) {
-      if (!childrenByParent.has(item.parentPromptId)) childrenByParent.set(item.parentPromptId, []);
-      childrenByParent.get(item.parentPromptId).push(item);
-    } else {
-      unlinkedChildren.push(item);
-    }
-  }
-
-  const needle = state.query.trim().toLowerCase();
-  const visiblePrompts = [...rootsById.values(), ...unlinkedChildren]
-    .filter(item => matchesSearch(item, childrenByParent.get(item.id) || [], needle))
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-
-  const promptRepoIds = new Set(visiblePrompts.map(item => item.repoId));
-  const activityByRepo = new Map();
-  for (const item of activityRecords) {
-    if (promptRepoIds.has(item.repoId)) continue;
-    if (!inWindow(item)) continue;
-    if (!matchesSearch(item, [], needle)) continue;
-    if (!activityByRepo.has(item.repoId)) activityByRepo.set(item.repoId, []);
-    activityByRepo.get(item.repoId).push(item);
-  }
-
-  const repoCappedActivity = new Set();
-  const visibleActivity = [];
-  for (const [repoId, items] of activityByRepo.entries()) {
-    items.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-    if (items.length > MAX_ACTIVITY_PER_REPO) {
-      repoCappedActivity.add(repoId);
-      visibleActivity.push(...items.slice(-MAX_ACTIVITY_PER_REPO));
-    } else {
-      visibleActivity.push(...items);
-    }
-  }
-
-  return {visibleRoots: [...visiblePrompts, ...visibleActivity], childrenByParent, promptRepoIds, repoCappedActivity};
 }
 
 function renderSources() {
@@ -790,7 +668,7 @@ function renderTimeline() {
   state.itemsById = new Map(allItems.map(item => [item.id, item]));
 
   const t3Source = (state.snapshot?.sources || []).find(s => s.id === 't3_code');
-  const {visibleRoots, childrenByParent, promptRepoIds, repoCappedActivity} = buildView(normalized);
+  const {visibleRoots, childrenByParent, promptRepoIds, repoCappedActivity} = buildView(normalized, state);
 
   const grouped = new Map();
   for (const item of visibleRoots) {

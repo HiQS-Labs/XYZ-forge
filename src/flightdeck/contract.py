@@ -12,6 +12,10 @@ from typing import Any
 
 MAX_SOURCE_BYTES = 4 * 1024 * 1024
 MAX_RECORDS = 5_000
+# T3 Code prompts and assistant replies are private conversation text, and the snapshot endpoint is an
+# unauthenticated loopback listener, so that connector is opt-in: name it in FLIGHTDECK_CONNECTORS or the
+# config file's "connectors" list (and point FLIGHTDECK_T3_DB elsewhere than the default if needed).
+DEFAULT_CONNECTORS = ("rebalance", "clio", "git_pulse", "topology", "continuity")
 REPO_RE = re.compile(r"(?:(?:https?://)?github\.com[/:])?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?$")
 
 
@@ -101,7 +105,7 @@ class ConnectorConfig:
         enabled = frozenset(
             (item for item in str(enabled_raw).split(",") if item) if isinstance(enabled_raw, str) else
             enabled_raw if isinstance(enabled_raw, list) else
-            ("rebalance", "clio", "git_pulse", "topology", "continuity", "t3_code")
+            DEFAULT_CONNECTORS
         )
         roots_raw = os.environ.get("FLIGHTDECK_XYZ_ROOTS")
         roots = roots_raw.split(os.pathsep) if roots_raw is not None else configured.get("xyz_roots", [])

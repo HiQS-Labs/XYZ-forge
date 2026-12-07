@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import hashlib
 import re
+import shutil
 import sqlite3
+import tempfile
 import time
 from datetime import datetime
 from dataclasses import replace
@@ -293,33 +295,90 @@ def _sqlite_rows(conn: sqlite3.Connection, sql: str, params: tuple[Any, ...] = (
     return [dict(row) for row in conn.execute(sql, params).fetchall()]
 
 
-def _open_sqlite_ro(path: Path, deadline: float) -> sqlite3.Connection:
-    resolved = path.resolve()
-    uri = resolved.as_uri()
-    wal = resolved.with_name(f"{resolved.name}-wal")
-    wal_active = wal.exists() and wal.stat().st_size > 0
-    suffixes = ("?mode=ro",) if wal_active else ("?mode=ro", "?mode=ro&immutable=1")
-    last_err: sqlite3.OperationalError | None = None
-    for suffix in suffixes:
-        conn = sqlite3.connect(f"{uri}{suffix}", uri=True, timeout=1)
+def _arm_connection(conn: sqlite3.Connection, deadline: float, busy_ms: int) -> None:
+    """Query-only, deadline-bound connection settings shared by every SQLite reader."""
+    conn.execute("PRAGMA query_only=ON")
+    remaining = max(0, int((deadline - time.monotonic()) * 1000))
+    conn.execute(f"PRAGMA busy_timeout={min(busy_ms, remaining)}")
+    conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+    deadline_guard(deadline)
+
+
+class _SnapshotConnection(sqlite3.Connection):
+    """Connection over a private copy; closing it removes the copy."""
+
+    snapshot_dir: Path | None = None
+
+    def close(self) -> None:
         try:
-            conn.execute("PRAGMA query_only=ON")
-            remaining = max(0, int((deadline - time.monotonic()) * 1000))
-            conn.execute(f"PRAGMA busy_timeout={min(1000, remaining)}")
-            conn.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
-            deadline_guard(deadline)
-            conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            super().close()
+        finally:
+            directory, self.snapshot_dir = self.snapshot_dir, None
+            if directory is not None:
+                shutil.rmtree(directory, ignore_errors=True)
+
+
+def _wal_salt(path: Path) -> bytes:
+    with path.open("rb") as handle:
+        return handle.read(24)[16:24]
+
+
+def _file_sig(path: Path) -> tuple[int, int] | None:
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    return stat.st_size, stat.st_mtime_ns
+
+
+def _open_sqlite_without_writes(path: Path, deadline: float) -> sqlite3.Connection:
+    """Open a SQLite file another process owns without creating or touching any file beside it.
+
+    `mode=ro` still lets SQLite create a missing `-shm`, so a live WAL database is read from a private
+    copy of the main file and WAL instead. A database with no WAL, shared-memory or journal sidecar is
+    quiescent and is opened `immutable=1`, which takes no locks and writes nothing.
+    """
+    resolved = path.resolve(strict=True)
+    wal, shm, journal = (resolved.with_name(f"{resolved.name}{suffix}") for suffix in ("-wal", "-shm", "-journal"))
+    wal_live = wal.exists() and wal.stat().st_size > 0
+    if not (wal_live or shm.exists() or journal.exists()):
+        conn = sqlite3.connect(f"{resolved.as_uri()}?mode=ro&immutable=1", uri=True, timeout=1)
+        try:
+            _arm_connection(conn, deadline, 1000)
             return conn
-        except sqlite3.OperationalError as exc:
-            conn.set_progress_handler(None, 0)
-            conn.close()
-            last_err = exc
-        except Exception:
+        except BaseException:
             conn.set_progress_handler(None, 0)
             conn.close()
             raise
-    assert last_err is not None
-    raise last_err
+
+    directory = Path(tempfile.mkdtemp(prefix="flightdeck-snapshot-"))
+    try:
+        target = directory / resolved.name
+        for _ in range(4):
+            deadline_guard(deadline)
+            main_before, wal_before = _file_sig(resolved), _file_sig(wal)
+            salt_before = _wal_salt(wal) if wal_before else b""
+            shutil.copyfile(resolved, target)
+            if wal_before:
+                shutil.copyfile(wal, directory / wal.name)
+            # A checkpoint rewrites the main file or restarts the WAL (new salt); a plain append does not,
+            # and SQLite ignores a torn trailing frame, so only those two signals void the copy.
+            if _file_sig(resolved) == main_before and (not wal_before or _wal_salt(wal) == salt_before):
+                break
+        else:
+            raise sqlite3.OperationalError("source changed while snapshotting")
+        conn = sqlite3.connect(f"{target.as_uri()}?mode=ro", uri=True, timeout=1, factory=_SnapshotConnection)
+        conn.snapshot_dir = directory
+        try:
+            _arm_connection(conn, deadline, 1000)
+            return conn
+        except BaseException:
+            conn.set_progress_handler(None, 0)
+            conn.close()
+            raise
+    except BaseException:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise
 
 
 def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
@@ -328,8 +387,9 @@ def read_rebalance(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
     if not config.rebalance_db:
         return batch
     path = safe_path(config.rebalance_db)
-    conn = _open_sqlite_ro(path, deadline)
+    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=1)
     try:
+        _arm_connection(conn, deadline, 250)
         repos: dict[str, dict[str, Any]] = {}
         project_keys: dict[str, list[str]] = {}
         for row in _sqlite_rows(conn, "SELECT name, status, summary, repos_json FROM project_registry LIMIT 100"):
@@ -552,7 +612,7 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
     if not config.t3_db:
         return batch
     path = safe_path(config.t3_db)
-    conn = _open_sqlite_ro(path, deadline)
+    conn = _open_sqlite_without_writes(path, deadline)
     try:
 
         # Schema guard: require thread-projections v2 and probe every required table/column.
@@ -691,10 +751,11 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
             if isinstance(cid, str) and isinstance(ptid, str) and isinstance(rid, str) and cid and rid:
                 subagents_by_child.setdefault(cid, set()).add((ptid, rid))
 
-        # Parse thread payloads once and gather per-project canonical GitHub identities from linked PRs
-        # whose repo slug matches the project's workspace basename (cross-repo PRs must not split or hijack a project).
+        # A project's identity comes only from its own workspace. A linked pull request is a claim about
+        # some repository (often a fork with the same name), so it stays on the lane as evidence with its
+        # own target and never renames the project; the aggregator maps the workspace key to a GitHub
+        # repository only through another connector's explicit alias.
         thread_meta: dict[str, dict[str, Any]] = {}
-        project_gh_keys: dict[str, set[str]] = {}
         project_local: dict[str, tuple[str, str, str | None]] = {}
         for pid, proj in projects_by_id.items():
             ws = str(proj.get("workspace_root") or "")
@@ -710,25 +771,17 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
                 prs_raw.append(payload["linkedPullRequest"])
             if isinstance(payload.get("pullRequests"), list):
                 prs_raw.extend(item for item in payload["pullRequests"] if isinstance(item, dict))
-            pid = row.get("project_id") or ""
-            _, _, lkey = project_local.get(pid, ("", "", None))
-            local_slug = lkey.rsplit("/", 1)[-1] if lkey else None
-            gh_keys: set[str] = set()
             pr_links: list[tuple[str | None, int]] = []
             for pr in prs_raw:
                 gh_key = canonical_github_key(pr.get("repository"), pr.get("url"))
-                if gh_key and gh_key.startswith("github.com/"):
-                    if not local_slug or gh_key.rsplit("/", 1)[-1] == local_slug:
-                        gh_keys.add(gh_key)
+                if not (gh_key and gh_key.startswith("github.com/")):
+                    gh_key = None
                 num = pr.get("number")
                 if type(num) is int and num > 0:
                     pr_links.append((gh_key, num))
-            if pid and gh_keys:
-                project_gh_keys.setdefault(pid, set()).update(gh_keys)
             thread_meta[tid] = {
                 "payload": payload,
                 "lineage": payload.get("lineage") if isinstance(payload.get("lineage"), dict) else {},
-                "gh_keys": gh_keys,
                 "pr_links": pr_links,
             }
 
@@ -762,13 +815,7 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
             pid = thread.get("project_id") or ""
             base_name, project_title, local_key = project_local.get(pid, ("", "", None))
 
-            gh_candidates = project_gh_keys.get(pid, set()) or meta["gh_keys"]
-            if len(gh_candidates) == 1:
-                key = next(iter(gh_candidates))
-            elif len(meta["gh_keys"]) == 1:
-                key = next(iter(meta["gh_keys"]))
-            else:
-                key = local_key
+            key = local_key
             if not key:
                 continue
 
@@ -779,9 +826,7 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
                 "source_refs": ["t3_code"],
             })
             if base_name and base_name not in repo_entry["aliases"]:
-                base_key = repo_key(base_name)
-                if base_key and base_key.rsplit("/", 1)[-1] == key.rsplit("/", 1)[-1]:
-                    repo_entry["aliases"].append(base_name)
+                repo_entry["aliases"].append(base_name)
 
             lineage = meta["lineage"]
             parent_thread_id = lineage.get("parentThreadId") if isinstance(lineage.get("parentThreadId"), str) and lineage.get("parentThreadId") else None
@@ -803,10 +848,9 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
 
             messages.sort(key=lambda m: (m["_occurred"], m["message_id"]))
             thread_title = _clean_text(thread.get("title"), 200) or "Untitled thread"
-            thread_pr_nums = [
-                num for pr_key, num in meta["pr_links"]
-                if not pr_key or pr_key == key
-            ]
+            # Untargeted links belong to this project; a targeted link keeps the repository it names.
+            thread_pr_nums = [num for pr_key, num in meta["pr_links"] if not pr_key]
+            thread_pr_targets = [{"repo_id": pr_key, "number": num} for pr_key, num in meta["pr_links"] if pr_key][:10]
 
             for idx, msg in enumerate(messages):
                 if msg["role"] != "user":
@@ -828,13 +872,20 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
                         if nxt.get("run_id") == eff_run_id:
                             outcome = nxt["_text"][:400]
 
-                # Native thread identity from provider_threads (never mislabel T3 title as native).
+                # Native thread identity from provider_threads (never mislabel T3 title as native). A prompt
+                # with a known run only gets native metadata that row can be tied to that run: the thread's
+                # current provider says nothing about what served an older prompt.
                 pt = None
-                if run and run.get("provider_thread_id"):
-                    pt = pt_by_id.get(run["provider_thread_id"])
-                if not pt and thread.get("active_provider_thread_id"):
-                    pt = pt_by_id.get(thread["active_provider_thread_id"])
-                if not pt and len(pt_by_thread.get(tid, [])) == 1:
+                if run:
+                    run_pt_id = run.get("provider_thread_id")
+                    if run_pt_id:
+                        pt = pt_by_id.get(run_pt_id)
+                    else:
+                        same_provider = [c for c in pt_by_thread.get(tid, []) if c.get("provider") == run.get("provider")]
+                        pt = same_provider[0] if len(same_provider) == 1 and run.get("provider") else None
+                    if pt and pt.get("thread_id") != tid:
+                        pt = None
+                elif len(pt_by_thread.get(tid, [])) == 1:
                     pt = pt_by_thread[tid][0]
 
                 native_ref = _format_native_ref(pt["_payload"], pt.get("provider_session_id")) if pt else None
@@ -888,6 +939,7 @@ def read_t3_code(config: ConnectorConfig, deadline: float) -> dict[str, Any]:
                     "unlinked_child": bool(parent_thread_id and not parent_prompt_id),
                     "issues": refs["issues"],
                     "prs": refs["prs"],
+                    "pr_targets": thread_pr_targets,
                     "issue": next(iter(refs["issues"]), None),
                     "confidence": "observed",
                     "source_ref": "t3_code",

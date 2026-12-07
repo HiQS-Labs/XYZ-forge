@@ -9,9 +9,12 @@ python3 -m src.flightdeck.server
 Open <http://127.0.0.1:8768/flightdeck/> (overview) or <http://127.0.0.1:8768/flightdeck/timeline> (horizontal prompt timeline). The server binds to loopback only and
 refreshes no source. The browser reads a new passive snapshot every 150 seconds.
 
-The static registry contains six connectors enabled by default (`rebalance`, `clio`,
-`git_pulse`, `topology`, `continuity`, and `t3_code`) plus the optional `xyz_work`. Defaults discover the canonical local
-Rebalance database, `~/.claude/prompt-log.jsonl`, `~/git-pulse-sync`, and `~/.t3/userdata/statev2.sqlite`. Topology
+The static registry contains five connectors enabled by default (`rebalance`, `clio`,
+`git_pulse`, `topology`, and `continuity`) plus two opt-in connectors, `xyz_work` and `t3_code`. Defaults discover the canonical local
+Rebalance database, `~/.claude/prompt-log.jsonl`, and `~/git-pulse-sync`. `t3_code` serves T3 Code prompt and assistant-reply
+excerpts from `~/.t3/userdata/statev2.sqlite` to any local client that can reach the unauthenticated loopback
+endpoint, so it is off until you name it in `FLIGHTDECK_CONNECTORS` (or the `connectors` list in `FLIGHTDECK_CONFIG`).
+It never writes beside that database: a live WAL database is read from a private temporary copy. Topology
 and continuity stay unavailable until their existing producers persist versioned
 JSON and the paths are configured.
 
@@ -20,14 +23,14 @@ Optional environment variables:
 | Variable | Meaning |
 |---|---|
 | `FLIGHTDECK_PORT` | Loopback port; default `8768` |
-| `FLIGHTDECK_CONNECTORS` | Comma-separated enabled connector IDs; empty means none |
+| `FLIGHTDECK_CONNECTORS` | Comma-separated enabled connector IDs; empty means none. Setting it replaces the defaults, so list every connector you want, e.g. `rebalance,clio,git_pulse,topology,continuity,t3_code` |
 | `FLIGHTDECK_XYZ_ROOTS` | `:`-separated repo roots for the in-progress work view (`xyz_work`); off when unset. If `FLIGHTDECK_CONNECTORS` or the `connectors` list in `FLIGHTDECK_CONFIG` is set, it must also list `xyz_work` |
 | `FLIGHTDECK_REBALANCE_DB` | Rebalance SQLite path |
 | `FLIGHTDECK_CLIO_JSONL` | CLIO-compatible prompt JSONL path |
 | `FLIGHTDECK_GIT_PULSE_DIR` | Git Pulse sync root |
 | `FLIGHTDECK_TOPOLOGY_JSON` | Existing scanner's versioned topology snapshot |
 | `FLIGHTDECK_CONTINUITY_JSON` | Existing producer's versioned milestone/handoff snapshot |
-| `FLIGHTDECK_T3_DB` | Read-only T3 Code `statev2.sqlite` path; default `~/.t3/userdata/statev2.sqlite` |
+| `FLIGHTDECK_T3_DB` | T3 Code `statev2.sqlite` path, read only when `t3_code` is enabled; default `~/.t3/userdata/statev2.sqlite` |
 | `FLIGHTDECK_CONFIG` | Optional JSON file containing the same lowercase path keys and `connectors` array |
 
 Source pills read `ok`, `off` or `not set up` (grey), `partial` (amber; a row or root cap was hit,
