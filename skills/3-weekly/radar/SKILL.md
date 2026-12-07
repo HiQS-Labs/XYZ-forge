@@ -35,7 +35,7 @@ actually been doing", "summarize radar reports", "what should we fix once to sto
 > 2. **Prove flow distribution & RGT mix (Step 1 — Lens 1).** Pipe trunk commit subjects to a verified tally file, prove counts sum to `wc -l`, isolate Harness machinery from the denominator, classify Run/Grow/Transform (Transform strictly declared via `rgt: transform`), and report Unclassified drift.
 > 3. **Cluster defects, detect regressions & check PR collisions (Steps 2–2b — Lens 2).** Mine 9 evidence signals to isolate chronic debt and short-cycle regressions (applying $\ge 2$ days / $\ge 2$ PRs recurrence discriminator); score targets, cross-check open PRs to prevent duplicate scheduling, and check CI churn against the repo's SOP (Step 2c).
 > 4. **Audit release alignment & orphan backlog (Step 3 — Lens 3).** Read `releases.db` and open milestones read-only; measure orphan issue share and surface roadmap plan-vs-execution drift without modifying database state.
-> 5. **Deliver coaching memo & persist dual sinks on confirmation (Steps 4–5).** Present the SDLC Process Coach narrative (celebrate wins, coach process friction, highlight regressions, offer multi-week arc); upon single operator confirmation, write immutable Sink A (`RADAR-REPORT-*.md`) and sync live Sink B (`radar` issue checklist).
+> 5. **Deliver coaching memo & persist dual sinks on confirmation (Steps 4–5).** Present the SDLC Process Coach narrative (celebrate wins, coach process friction, highlight regressions, offer multi-week arc); upon single operator confirmation, write immutable Sink A (`RADAR-REPORT-*.md`) and sync live Sink B (`radar` issue: plain-English TL;DR, target checklist, Quick wins, Top 3).
 >
 > **Overall Goal:** SDLC process momentum evaluated across 3-lens empirical evidence (RGT flow, defect/regression clusters, release alignment), synthesized into an actionable coaching memo, and persisted to dual historical/live sinks on operator approval with zero unconfirmed mutations.
 
@@ -558,6 +558,8 @@ Follow the coach's narrative with 2–3 clear, high-leverage recommendations fra
 When Step 2c's declaration rule is met, paragraph 2 names CI churn, and the Step 2c wording is the
 first action item.
 
+These recommendations are also Sink B's `## Top 3 — highest-impact improvements` checklist (Step 5).
+
 *Example*: "Recommended next step: Pause new feature branches in the vendoring area for one work cycle to implement a unified path resolver, retiring the cluster of 12 recurring resolution issues once and for all."
 
 ### 3. Structured Evidence & Technical Highlights
@@ -667,7 +669,17 @@ into the technical lens tables, degradation matrix, and forensic commit citation
 
 ### Sink B — completion state, live
 
-The checklist only, plus a link to the newest report doc. Search first:
+One issue body, in this order, so a reader who stops after the first section still knows the outcome:
+
+1. `## TL;DR` — plain English for someone who does not work in this repo.
+2. The link to the newest report doc and the window line.
+3. The target checklist, then `## Umbrellas — re-scored` and any `## CI churn` section.
+4. `## Quick wins — codebase` — a checklist.
+5. `## Top 3 — highest-impact improvements` — a checklist.
+
+Sections 1, 4 and 5 are rebuilt on every run from that run's evidence; their rules are under
+"Sink B — TL;DR, Quick wins and Top 3" below. The target checklist keeps its carry-forward rules.
+Search first:
 
     gh issue list --label radar --state all --limit 50
 
@@ -746,6 +758,69 @@ umbrella found by signal 8.** The first line is the fixed row; the second is a c
   changed cutoff, or on a changed signature or weights (two low scores over different
   memberships or scales are not one streak). Two observations is what the rule asks; it is not a
   claim about elapsed exposure.
+
+### Sink B — TL;DR, Quick wins and Top 3
+
+The issue's first section and its last two (GH-1872). All three follow **Cite or drop** and exist
+only when Sink B is written: a run with no targets and no umbrella observations still writes nothing.
+
+**`## TL;DR`.** Three to five short sentences or bullets, condensed from the Step 4.1 overview: the
+same verdict in fewer words, never a second one. Cover, in order: how the project is doing, what got
+better, what keeps going wrong, and the one thing to do next. Write it for a reader outside the repo:
+
+- Everyday words. No acronyms and no radar vocabulary (Run/Grow/Transform, KTLO, lens, sink, seam,
+  umbrella, trunk, SOP).
+- No target IDs, commit SHAs or file paths. Describe a problem by its effect ("merged work
+  sometimes has to be repaired by hand"), not by its name.
+- At most two numbers, each already in a lens table, in plain form ("about three in four changes
+  were fixes"). An issue link may close a sentence as a pointer.
+- If the report is degraded, say in one plain sentence what could not be checked.
+
+Start the run-delta comment with the same TL;DR.
+
+**`## Quick wins — codebase`.** Up to five unchecked items. Each is a code or doc change one person
+can finish in a single small PR: roughly under an hour, Easy to reverse, no design decision. Each
+names the file or function, the change, the done condition and the citation that supports it.
+Workflow and process changes do not go here. When an item belongs to a target, reuse that target's
+checklist wording and end with `(RADAR-<id>)` rather than writing a second acceptance condition.
+"Verify before naming a fix" applies in full: an item not checked against the code at the trunk SHA
+is left out, because an unchecked hypothesis is not a quick win. None found → the section holds the
+single line `None this run.` Never pad.
+
+**`## Top 3 — highest-impact improvements`.** At most three unchecked items, most valuable first.
+Each may change the codebase or the workflow and process around it. These are the Step 4.2
+recommendations in checklist form: the same items, not a second list, so when Step 2c's declaration
+rule is met the CI churn proposal is item 1. Each item is one plain sentence saying what to do and
+why it matters, then its evidence (`RADAR-<id>`, lens or trigger ID) and its completion condition.
+Size is not a filter here; an item that is also a quick win appears in both sections with identical
+wording. Fewer than three supported by evidence → list fewer. A process item is a proposal for the
+operator and stays inside the Guardrails: radar proposes and never pauses, labels or declares, and
+it follows the repo's own test rule rather than recommending a new suite or guard.
+
+```md
+## TL;DR
+
+- Work is landing steadily, including features that had been planned for a long time.
+- Merging several changes at once still breaks things that then need hand repair; this happened on ten separate occasions in twelve days.
+- Next: fix the merge tool's cleanup step before starting new feature work.
+
+## Quick wins — codebase
+
+- [ ] Fix `ensure_gitignore()` to handle both directions (add-ignore and un-ignore) — `relay-automation/xyz-vendor.sh`; done when a fresh vendor passes both directions in the existing vendoring suite (#18, #314, #440) (RADAR-ensure-gitignore)
+
+## Top 3 — highest-impact improvements
+
+- [ ] Give merge cleanup one path for retiring clones, so a failed batch stops needing manual rescue. Evidence: RADAR-merge_cleanup (10 issues over 12 days). Done when two consecutive batches land with no hand repair.
+```
+
+**Carrying items between runs.** Both checklists are rebuilt each run. An unchecked item from the
+prior board that this run's evidence still supports keeps its exact wording, so its history stays
+readable. One that is no longer supported is dropped and named in the run-delta comment with the
+reason. A checked item is removed only after its landing evidence (merge SHA or merged PR) is
+verified, and the comment cites it; a checked item with no verifiable landing evidence stays listed
+and the comment says so.
+
+Sink A records all three sections as they stand at generation time, like the target checklist.
 
 ### Confirmation
 

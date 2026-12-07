@@ -1,0 +1,1 @@
+{"date": "2026-12-07", "kind": "manual-instruction-walkthrough", "base": "30a2db350db76121f2f0495a89d214421b834dc6", "artifact": "skills/3-weekly/radar/SKILL.md", "result": "pass", "evidence": "SUMMARY.md", "baseline_control": "rg -c 'TL;DR|Quick wins|Top 3' on base = 0, on candidate = 14"}
