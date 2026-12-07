@@ -2,44 +2,34 @@
 gh_issue: 1828
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1828
 title: "Decision authority by blast radius"
-status: "In review (PR #1829, draft)"
+status: "Proposed (1-INBOX — not yet active)"
 created: 2026-12-04
-updated: 2026-12-06
-owner: operator (decision authority); orchestrator session (author)
-doc_type: governance
+doc_type: feedback
 effort: 1
 complexity: 2
 risk: 3
 phases: 1
-ratings_provisional: true
-goal: "State in GUIDING-PRINCIPLES.md, AGENTS.md and README.md that the operator decides the R3-reserved boundaries and agents decide everything else within policy, without widening any agent authority."
-rating:
-rating_ovr:
-is_manual_override: false
 ---
 
 # GH-1828 · Decision authority by blast radius
 
-## Status
+In-repo capture and back-reference for [#1828](https://github.com/HiQS-Labs/XYZ-forge/issues/1828).
+The live issue is the discussion surface; the policy text is carried by draft PR #1829.
 
-| What was just completed | What's next |
-|---|---|
-| PR #1829 carries the policy text; a Codex review of head `0d743f0f0` found six issues and the takeover fixes narrow or clarify authority only. | Operator decides when #1829 lands. Refs #1328 R2/R3/R4/R8/R9/W1; the R4 text is the operator decision at issue #1328 comment 7433201344. |
+## Ask
 
-## Scope
+State that the operator decides the boundaries R3 lists in
+[#1328](https://github.com/HiQS-Labs/XYZ-forge/issues/1328), data integrity and system reliability
+among them, and that agents decide other matters only within policy: the guiding principles, the SOP,
+`AGENTS.md`, the run's authorized scope and operator-issued overrides. Each consequential agent
+decision is recorded as the agent's own. The change narrows or clarifies authority and widens none.
 
-Docs only: `GUIDING-PRINCIPLES.md`, `AGENTS.md` (Semi-autonomous work), `README.md`, plus the Kickstart
-handback Disclosures line so it agrees with R4. No gate, cap, check or containment control changes.
-The ledger rating is proposed in the issue; ledger writes stay on the primary (R7/C3).
+Canonical rule: `AGENTS.md` → Semi-autonomous work (R2 three-round ceiling, W1 tool caps raised only
+by an explicit operator grant, R4 supervisor-repaired tier). The R4 wording is the operator decision at
+[#1328 comment 7433201344](https://github.com/HiQS-Labs/XYZ-forge/issues/1328#issuecomment-7433201344).
 
-## Acceptance
+## Notes
 
-- [x] Operator-reserved decisions are the R3 list; all other decisions are the agent's, recorded as its own.
-- [x] No agent, supervisor or recorded decision raises R2's three rounds or a tool cap; a higher tool cap needs an explicit operator grant.
-- [x] R4 mirror keeps "in-scope" and the supervisor-repaired tier; Kickstart disclosures name it.
-- [x] The consult tie-break applies only among choices already within the run's authority.
-
-## Evidence
-
-Receipts under `relay-system/2026-12-04/` (cross-model consult, independent review) and
-`TESTS-RESULTS/2026-12-06+GH-1828/provenance.jsonl` (runs cited by #1829, including the takeover review).
+Ledger writes stay on the primary; the rating proposal lives in the issue body (see `PROJECT/PDDA.md`).
+Receipts: `relay-system/2026-12-04/` and `relay-system/2026-12-06/`;
+`TESTS-RESULTS/2026-12-06+GH-1828/provenance.jsonl`.
