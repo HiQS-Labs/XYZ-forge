@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -185,8 +185,90 @@ Handing off to Producer (claude-a) to revise the plan and its acceptance checks.
 - [Should] synthetic preview base — **Implemented.** Plan step 2 threads `base` into the dry-run synthetic fallback only; mismatched real/offline metadata still exits 4 (smoke item added).
 - [Should] gh645 fixture — **Implemented.** Plan step 5 updates the stub's known flags and asserts `--base development` on the default call; suite named in Verification.
 - [Should] docs and overlay copy — **Implemented.** Plan step 4 covers SKILL.md ~52/54/451/454 and STANDALONE.md ~17, and states the driver + writer re-vendor requirement (`ledger_merge.py:262-272`).
-- [Pass] adjacent Phase 5 wiring — overlay note added to the plan.
+- [Unverified — no citation] adjacent Phase 5 wiring — overlay note added to the plan.
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+
+Pass the selected integration branch to the existing local writer, then use that branch in the changelog filter and synthesized dry-run metadata. Update the command guidance and existing vendored fixture, with separate acceptance checks for the caller and writer.
+
+**How the existing system works, per this document**
+
+Merge-cleanup already uses the selected branch for landing and pushing. Its local writer invocation leaves the branch at the writer's development default, and a separate changelog filter also assumes development. The plan identifies host-first resolution of the writer and describes re-vendoring when the consumer uses the overlay copy.
+
+**What it’s not**
+
+The plan leaves catch-up, qualification, promotion, pre-merge and hosted workflows outside this change.
+
+VERDICT: FAIL
+
+Basis: The revised acceptance plan separates the two original failures. The planned preflight signature breaks an existing registered fixture, the synthetic preview needs a subcommand-specific stub, and the overlay note misstates how the RELEASES check is resolved.
+
+- [Pass] **Branch handoff and changelog acceptance.** Both entry points pass the integration branch to the shared writer hop (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3124–3127`, `:3655–3658`), which drops it at `:2163` and `:1822`. The default branch check exits 3 (`utils/py/wave_reconcile.py:2731–2735`, `:2845`, `:288–299`), which propagates as a failed reconcile (`:3119–3122`, `merge_cleanup.py:1827–1831`, `:2189–2190`). The pull and metadata check already use the supplied base (`wave_reconcile.py:2853–2854`, `:2948–2953`). Plan lines 96–107 now require exact caller argv and a positive changelog preview, so the stub observes the caller actually running the selected writer and the offline manifest distinguishes the unchanged filter at `:2256` from the preview at `:2306–2307`. Reuse the existing writer and retain the development defaults. For the writer smoke, use a fixture with the downstream tool setup modeled by `test/gh358-wave-reconcile-vendored-paths.sh:39–69`, since the dry-run CLI still invokes downstream commands and can fail after printing the preview (`wave_reconcile.py:3104–3110`, `:2397–2409`, `:2464–2478`).
+- [Pass] **Docs and the first fixture.** Plan lines 81–89 now cover the stale branch warnings and examples (`skills/2-daily/merge-cleanup/SKILL.md:52`, `:54`, `:451`, `:454`, `STANDALONE.md:17`) and preserve the intended gh645 coverage while allowing the new argument (`test/gh645-merge-cleanup-xyz-tools.sh:111–134`). The corrected driver and resolved writer both matter because host files precede the overlay (`skills/2-daily/merge-cleanup/scripts/ledger_merge.py:262–272`).
+- [Blocker] **Account for the registered gh436 preflight caller.** Observed input: plan lines 79–80 remove the second parameter, but `test/gh436-merge-cleanup.py:1917` still invokes `mc.default_mode_preflight(clone, "main")` inside the probe used at `:1972–1978`. It is executed by `test/gh436-merge-cleanup.sh:11`, registered at `validate.sh:96`. The signature binding probe below prints `too many positional arguments`. Affected scope: the existing vendored/Forge hook-policy regression fixture. Falsifier: with the proposed signature, invoke that registered suite in the disposable full clone and require both existing host-policy assertions to pass. Name the one-argument fixture update in the plan, or keep the compatible signature.
+- [Should] **Make the synthetic smoke distinguish PR lookup from issue lookup.** Observed input: the all-failing `gh` stub allowed by plan line 104 triggers the fallback at `wave_reconcile.py:440–452`. Even after setting its base to main, the synthetic `Closes #7` is extracted at `:1097–1103` and `:2955`, reaches the issue lookup at `:2978`, and fails with code 6 at `:378–385`. The read-only probe below reproduces that trace. Affected scope: the proposed live-metadata synthetic dry-run smoke. Falsifier: fail only `gh pr view 7` and return valid `{"state":"OPEN"}` for `gh issue view 7 --json state` in the disposable fixture. Require unfixed exit 4, candidate exit 0, and the synthetic-preview message. Keep the separate offline wrong-base exit 4 to guard real metadata. This preserves the existing issue-state failure behavior.
+- [Should] **Correct the overlay acceptance note.** Plan lines 110–112 say both checks require host-root files. `merge_cleanup.py:2166–2169` resolves `releases_app.py` through `tool_path` (host or overlay) and runs it with the consumer checkout as CWD. The direct Phase 5 `issue-doc-sync` checks use host-root paths (`:2176–2182`, `:3177–3182`), and the writer's PDDA gate resolves overlay tools (`wave_reconcile.py:2493–2502`). Distinguish a tool's location from its CWD. Hosted success already fetches and fast-forwards the selected branch (`merge_cleanup.py:2150–2159`), and Phase 5 push and durability checks already target that same branch (`:2226–2258`). The plan can leave those paths alone.
+
+**Read-only probe**. The command extracted selected source functions, stubbed both GitHub responses in-process and modeled the planned one-parameter signature. It did not execute the writer CLI or a suite.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 -B - <<'PY'
+import ast
+import inspect
+import re
+from datetime import datetime
+from pathlib import Path
+from types import SimpleNamespace
+
+wave = Path("utils/py/wave_reconcile.py")
+names = {"fetch_pr_metadata", "fetch_issue_state", "_strip_code_blocks", "extract_linked_issues"}
+constants = {"CLOSING_KEYWORD_CLAUSE", "CLOSING_KEYWORD_URL", "REF_IN_CLAUSE", "TITLE_TRAILER", "MENTION", "CODE_FENCE", "INLINE_CODE", "REF_TOKEN"}
+nodes = [n for n in ast.parse(wave.read_text()).body if
+         (isinstance(n, ast.FunctionDef) and n.name in names) or
+         (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in constants for t in n.targets))]
+calls = []
+def fail(cmd, **kwargs):
+    calls.append(" ".join(cmd[:4]))
+    return SimpleNamespace(returncode=1, stderr="stub unavailable")
+def die(message, code):
+    raise RuntimeError(code, message)
+ns = dict(re=re, datetime=datetime, subprocess=SimpleNamespace(run=fail), die=die, log=print)
+exec(compile(ast.Module(body=nodes, type_ignores=[]), str(wave), "exec"), ns)
+meta = ns["fetch_pr_metadata"](".", 7, dry_run=True)
+meta["baseRefName"] = "main"
+closers, _ = ns["extract_linked_issues"](meta)
+print("synthetic main closers:", closers)
+assert closers == [7]
+try:
+    ns["fetch_issue_state"](".", closers[0])
+except RuntimeError as err:
+    assert err.args[0] == 6
+    print(f"after base fix: {err.args[0]} {err.args[1]}")
+else:
+    raise AssertionError("issue lookup unexpectedly accepted universal gh failure")
+assert calls == ["gh pr view 7", "gh issue view 7"]
+sig = inspect.Signature([inspect.Parameter("primary", inspect.Parameter.POSITIONAL_OR_KEYWORD)])
+try:
+    sig.bind(Path("."), "main")
+except TypeError as err:
+    print("planned signature + gh436 call:", err)
+else:
+    raise AssertionError("two arguments unexpectedly accepted")
+PY
+```
+
+Exit 0. Decisive output: `synthetic main closers: [7]`, `after base fix: 6 gh issue view #7 failed (exit 1): stub unavailable; refusing to guess issue state — fix gh access or pass --offline with an issues[] manifest`, and `planned signature + gh436 call: too many positional arguments`.
+
+[Unverified — needs clone run] Full CLI and registered suites. Source citations come from this worktree. The nearest graph belonged to another checkout (generation 2026-12-06T07:40:03Z) and coverage reported changed or missing metadata for material paths, so current source governed the review.
+
+Handing off to Producer (claude-a) to add the gh436 call-site update and correct the smoke fixture and overlay note.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
