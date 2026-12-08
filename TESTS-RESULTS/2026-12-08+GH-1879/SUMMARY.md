@@ -39,7 +39,7 @@ Parent-owned clone P: current owning workflow complete, report explicitly leaves
 
 ## Factory and completed-child reuse walks
 
-Checked skill commit `cae17e551cfcbc913b73179e161e81028a3e1f52`, skill blob `c159eae1da1dc40bca9a8fb8a5dbd2ed422a2ac8`. Each row is a fictional instruction walk, not a live operation. Batch B belongs to owner O; child C owns PR 42 at head abc; inventory and handoff are recorded. Each row changes the stated input; dispositions follow the committed instructions.
+Checked skill commit `a7cdea0408c9127c3c0a463d32e10f3d8987fb0e`, skill blob `499cfe3ee3d97d83b84928d3318cd8cef114dd0f`. Each row is a fictional instruction walk, not a live operation. Batch B belongs to owner O; child C owns PR 42 at head abc; inventory and handoff are recorded. Each row changes the stated input; dispositions follow the committed instructions.
 
 | Fictional input | Instruction disposition |
 |---|---|
@@ -55,7 +55,9 @@ Checked skill commit `cae17e551cfcbc913b73179e161e81028a3e1f52`, skill blob `c15
 | Observer attempts to resume C for new task | Refuse: only new task's execution owner may resume. |
 | Released C has live dependent | Refuse reuse until dependency is resolved. |
 | New task differs in repository, role or model | Refuse incompatible reuse. |
+| New task's authorization differs from C's prior authorization | Refuse incompatible authorization; require normal owner intake and explicit authority. |
 | Host cannot natively resume | Refuse reuse; normal owner starts fresh or holds. |
+| Prior owner has not released C | Refuse reuse; prior owner still owns the child. |
 | C is read-only terminal or prior owner retains inventory/audit | Refuse reuse without the owner and valid authority. |
 | New task carries forward C's old grants | Refuse stale authority; require fresh grants. |
 | Resume would reset attempts, budget or deadline | Refuse reset; preserve history and limits. |
