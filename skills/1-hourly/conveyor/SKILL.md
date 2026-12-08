@@ -131,4 +131,6 @@ or execution authority; the later review and live consumer checks still apply.
 
 ## Handoff
 
+For an explicitly requested factory watch, give the observer the prepared packet identities by reference only. The next execution owner remains Jog, start-task, or the existing batch owner; the observer neither admits nor dispatches work.
+
 For each selected issue report: issue URL, canonical capture/plan, preparation PR and exact SHA, PRS read-back, preflight verdict/evaluated ref, preparation review/docs-gate result, and one state (`held`, `needs-spike`, `prepared — awaiting publication/merge`, or `ready-for-pickup`). State the next owner/action and any unprocessed batch IDs. Close with the Step 7 audit, one line per created checkout or scratch directory: `Checkouts retired: <paths>` and/or `Checkouts preserved: <path> (<exact reason + next action>)`, or `NONE_CREATED`. These lines are mandatory, also on a held or stopped run. No label, PR, parser pass or empty report substitutes for the consumer's live readiness check.
