@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -115,5 +115,67 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**
+
+The plan forwards the integration branch selected in merge-cleanup to its existing local reconciliation command. It also passes that base through the plain PR changelog path and updates the preflight output, CLI help and skill instructions. Its stated outcome is that a vendored main-trunk consumer completes a governed batch and that Forge retains its development default.
+
+**How the existing system works, per this document**
+
+Merge-cleanup already uses the chosen integration branch for landing, fast-forwarding, hosted reconciliation lookup and the final push. Its local writer invocation omits the branch, so wave reconciliation defaults to development and rejects a main checkout. The plan says the changelog writer has a separate literal development check, which would skip a main-targeted PR even after the initial branch check passes.
+
+**What it’s not**
+
+The stated scope is the local post-merge PR path. Catch-up, qualification, promotion, pre-merge, hosted workflow changes and new suites are outside the plan.
+
+VERDICT: FAIL
+
+Basis: The proposed branch handoff repairs the reported stop, but the acceptance check can pass on the unfixed writer and bypasses the merge-cleanup code under change. The plan also misses an existing fixture that rejects the proposed argv, the synthetic dry-run base, and consumer-facing documentation that contradicts the proposed behavior.
+
+- [Pass] **Root cause and surgical fix.** Both the landing batch and `--reconcile-pr` supply the integration branch (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3124`, `:3655`). The shared local hop drops it at `:2163` and `:1822`. The parser defaults to `development` (`utils/py/wave_reconcile.py:2731`–`:2735`), the branch check raises code 3 (`:2845`, `:288`–`:299`), and the reconciler exits with that code (`:3119`–`:3122`). Merge-cleanup logs the child failure and returns false, so both entry points stop at exit 2 (`merge_cleanup.py:1827`–`:1831`, `:2189`–`:2190`, `:3128`–`:3129`, `:3659`–`:3660`). Skipping the branch check still leaves the PR-base exit 4 (`wave_reconcile.py:2948`–`:2953`). Reusing the existing writer is appropriate. Remove the report-only warning at `merge_cleanup.py:1980`–`:1982` after the fix and remove its now-unused argument at `:1970` and `:3492`.
+- [Blocker] **Make the acceptance check reject a writer-only or caller-only change.** Observed input: Plan lines 80–83 deem success “`--base main` passes the branch check.” The unmodified branch check already accepts that input, and the proposed direct command supplies the argument that the caller at `merge_cleanup.py:1822` currently omits. Even a successful full dry-run can still print `Changelog: no new entries to write (up to date)` because `wave_reconcile.py:2256` filters out a merged `main` PR and `:2270`–`:2272` returns normally. Affected scope: acceptance for a local governed `main` batch and its plain PR writer in landing-changelog mode. Falsifier: in a disposable full clone, exercise `run_post_merge_reconcile` with a vendored writer and capture its invocation; require the writer to be invoked with the host root, PR and `--base main`. Separately use a nonempty offline manifest with one merged `main` PR, a valid 40-hex merge OID and no prior marker under `CHANGELOG_WRITES=landing`; assert exit 0 and `Dry-run: would prepend 1 entry/entries to CHANGELOG.md` (`:2258`–`:2262`, `:2306`–`:2307`). The unchanged caller must fail the argv assertion; the unchanged changelog selector must fail the preview assertion. Keep the omitted-base exit 3 red and run the default-base control on a `development` checkout.
+- [Should] **Cover the plain PR synthetic preview.** Observed input: `--pr 7 --base main --dry-run`, with a `main` checkout, no offline manifest and a `gh pr view` nonzero result. `wave_reconcile.py:440`–`:449` synthesizes a development PR; `:2936` passes only the dry-run flag and `:2948`–`:2953` then rejects the synthetic base with exit 4. Affected scope: the existing synthetic preview on the plain PR path. Falsifier: use a stubbed nonzero gh result and verify that the synthesized PR is accepted for the selected base; real or offline PR metadata with a mismatched base must still exit 4. Pass the requested base into synthetic fallback generation only. Live metadata uses GitHub's base at `:438`–`:458` and the pull already uses the requested base at `:2853`–`:2854`.
+- [Should] **Keep the existing vendored fixture compatible with the planned command.** Observed input: plan lines 68–69 append `--base` even when the caller uses its default. `test/gh645-merge-cleanup-xyz-tools.sh:111`–`:115` accepts only `--root` and `--pr` and exits 2 for unknown flags, while `:123` and `:133` require success. Affected scope: the two existing vendored fallback checks. Falsifier: run `bash test/gh645-merge-cleanup-xyz-tools.sh` in the disposable full clone with the planned argv. Update that fixture's accepted flags while retaining both no-force assertions, and name this suite in the plan.
+- [Should] **Document which overlay copy runs and update the obsolete instructions together.** Plan lines 74–75 update only the Phase 5 default command. `skills/2-daily/merge-cleanup/SKILL.md:52` and `:54` and `skills/2-daily/merge-cleanup/STANDALONE.md:17` still describe the development-only failure; the hosted fallback example also omits the base (`SKILL.md:454`). Update these references and say explicitly that downstream rollout needs the corrected driver and the corrected writer at the resolved location. The writer comes from the host or its `.xyz/` overlay in that order (`ledger_merge.py:262`–`:272`, `merge_cleanup.py:1819`–`:1823`), so a newer driver can still select a stale vendored changelog writer.
+- [Pass] **Adjacent Phase 5 wiring.** Hosted lookup matches PR/merge SHAs (`merge_cleanup.py:1730`–`:1735`, `:1763`); hosted success fetches and fast-forwards the supplied branch (`:2150`–`:2159)). Phase 5 pushes and verifies that same target (`:2226`–`:2258`). The vendored RELEASES check runs from the host checkout (`:2166`–`:2169`; `utils/py/releases_app.py:304`–`:311`, `:6000`–`:6002`). The separate Phase 5 `issue-doc-sync` calls are host-root-file-only (`merge_cleanup.py:2176`–`:2182`, `:3177`–`:3182`), independent of branch. The writer's default PDDA gate resolves vendored tools and that default PDDA run includes issue-doc-sync (`wave_reconcile.py:2493`–`:2502`; `utils/pdda/pdda.sh:1742`–`:1754`, `:1937`–`:1940`). State this distinction in the overlay acceptance so a root-only post-check skip isn't presented as that command having run. Keep catch-up/qualification/promotion and hosted workflow behavior out of this fix.
+
+**Red-control probe** (extracted the branch predicate and stubbed branch discovery; no Git process or repository mutation). Command:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 -B - <<'PY'
+import ast
+from pathlib import Path
+from types import SimpleNamespace
+
+path = Path("utils/py/wave_reconcile.py")
+tree = ast.parse(path.read_text())
+func = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "check_current_branch")
+
+def die(message, code):
+    raise SystemExit(code)
+
+scope = {"die": die, "subprocess": SimpleNamespace(run=lambda *a, **k: SimpleNamespace(stdout="main\n"))}
+exec(compile(ast.Module(body=[func], type_ignores=[]), str(path), "exec"), scope)
+check = scope["check_current_branch"]
+try:
+    check(".")
+except SystemExit as err:
+    assert err.code == 3
+    print("main with default base: exit 3")
+else:
+    raise AssertionError("default branch check accepted main")
+check(".", expected_branch="main")
+print("main with explicit base: branch check returned")
+PY
+```
+
+Probe exit 0. Output: `main with default base: exit 3` and `main with explicit base: branch check returned`. [Unverified — needs clone run] Full CLI, overlay integration and executable suites. The scope was the full plan and the relevant source paths; the nearest graph was from a different checkout and current worktree source supplied the line references.
+
+Handing off to Producer (claude-a) to revise the plan and its acceptance checks.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
