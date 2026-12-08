@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -112,5 +112,38 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+GH-1881 widens the existing Ruff selection to catch unused imports and placeholder-free f-strings. It applies the pinned safe fixes, preserves the matching fallback imports with line-specific suppressions, and removes six unused bindings from work_connectors. The stacked PR starts from the GH-1880 branch and moves to development after GH-1880 merges.
+
+**How the existing system works, per this document**
+
+GH-1880 supplies the Ruff pin, configuration and Python-layer check that validate.sh invokes. GH-1881 keeps that path and adds two rules through the existing configuration. Its manual scope replay reconstructs the expected tree and tests whether unrelated changes cause the comparison to fail.
+
+**What it's not**
+
+The scope excludes broader lint adoption, formatting, unsafe fixes, and new test or gate machinery.
+
+**Source-backed assessment**
+
+swept file: yes
+
+- [Pass] Acceptance items 1 and 2 hold for the seeded candidate. The base-to-candidate config differs only at `ruff.toml:2,8`, and the selected rules match the plan at `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:36–37` and GH-1881. `ruff --version` printed `ruff 0.17.6`. `ruff check --no-cache --config ruff.toml .` exited 0 with `All checks passed!`. The implementation and seeded evidence commit have identical Python and Ruff config blobs. [GH-1881](https://github.com/HiQS-Labs/XYZ-forge/issues/1881)
+- [Pass] The current content is scope-exact. I inspected the base-to-seeded-head tree delta from local objects and independently ran `ruff check --no-cache --config ruff.toml --fix --stdin-filename PATH -` on each changed base Python blob, applying the hunks from `TESTS-RESULTS/2026-12-08+GH-1881/exceptions.patch:1–41` in memory. `python3 -B "$TMPDIR/audit_candidate.py"` exited 0 and reported `byte-exact Ruff replay` for all 39 changed Python files, with 54 initial F401 diagnostics, 30 F541 diagnostics and 52 removed bindings. Spot checks include `extract_artifacts.py:1–4` (unused json), `skills/1-hourly/kickstart/scripts/kickstart_status.py:903–907` (literal prefixes), `skills/2-daily/agent-chorus/scripts/agent_chorus_bridge.py:26–29` (unused List), `src/flightdeck/aggregate.py:4–8` (unused timezone), `utils/py/gate_receipt.py:15–23` (unused re and archive_lane_attempts), and `utils/py/swarm_preflight.py:449–452` (raw regex prefix preserved). The recorded comparison exits 0 and the two requested file controls exit 1 (`TESTS-RESULTS/2026-12-08+GH-1881/scope-replay.txt:1–17`). The configuration coverage gap below remains open for acceptance item 3.
+- [Should] Construct the planned config independently in the existing manual replay and refresh its evidence. The replay currently copies the candidate config verbatim, so the equivalence check accepts unrelated changes to the lint settings even though the current candidate has exactly the intended settings.
+  - Observed input: Form 1. `TESTS-RESULTS/2026-12-08+GH-1881/replay.sh:11–15` seeds replay from `${C}:ruff.toml`, conflicting with `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:36,38`, which permits only the comment and select edits and requires the scope replay to catch extra hunks. I ran a `python3 -B` probe replacing `target-version = "py310"` with `target-version = "py311"` in a scratch copy and invoking `ruff check --no-cache --config <scratch>/ruff.toml .`. The probe exited 0 and printed `ruff exit: 0 All checks passed!`, `existing replay (copy candidate config): diff exit 0`, and `independent replay (planned config): diff exit 1` when comparing the config bytes. This models the copy at line 11 without executing the fixture.
+  - Affected scope: candidate-only changes to `ruff.toml` beyond the two permitted lines, including settings that leave Ruff green.
+  - Falsifier: replay against a candidate snapshot with only the extra `py310` → `py311` change. The full comparison must exit 1 and name `ruff.toml`; the original candidate must continue to exit 0. Starting from the pinned base, replace just the planned comment and select lines so the config is independently compared through the existing pathspec.
+- [Pass] Acceptance item 4 is supported by `TESTS-RESULTS/2026-12-08+GH-1881/redsmoke.sh:7–17` and `red-smoke.txt:1–11`. The recorded `python3 -m pytest test/test_python_layer.py::test_ruff_lint -q` run rejects `import fractions` with F401 at `utils/py/fuzz_inputs.py:2:8` and exits 1, then exits 0 after restoring the candidate. An unwidened select or a run that ignored this config would miss the observed F401 rejection. Independently, piping `import fractions` and `example = f"literal"` separately to `ruff check --no-cache --config ruff.toml --stdin-filename utils/py/control.py -` produced F401 and F541 respectively, each with exit 1. The existing gate passes the root config explicitly and asserts Ruff's exit status at `test/test_python_layer.py:53–60`.
+- [Pass] The two identical fallback imports and their targeted reasons match the plan at `utils/py/swarm_preflight.py:18–25`. The connector drops only the five typing imports and function-local `_has_column`, keeping the companion imports at `utils/py/work_connectors/__init__.py:28–33,141–145`. The evidence shows both main-path smokes, the fallback success and the expected `ModuleNotFoundError` without that fallback (`TESTS-RESULTS/2026-12-08+GH-1881/red-smoke.txt:12–22`). The whole-source import inventory and 2,372-file literal sweep for removed names through their previous modules covered direct imports, attribute/alias access, patch strings and shell heredocs. I found no runtime consumer needing a removed binding. The actual star imports at `test/gh436-merge-cleanup.py:1608–1613` collect unittest classes; the removed Phase A and C names are ordinary imports and the collecting file does not use them. The nearest graph is the December 6 canonical checkout; the seeded source is the basis for this sweep. I found no additional pre-existing defect requiring a change in the reviewed scope.
+- [Pass] The full SQL diff and in-memory SQLite row comparison show one GH-1881 roadmap row, four pickup/repoint/update receipts, three corresponding events including accepted start, and the generation setting alone (3461 → 3465). See `releases.sql:16,1160,5057–5060,7155–7157` and `TESTS-RESULTS/2026-12-08+GH-1881/scope-replay.txt:18–30`. The ratings 35/20/50/85 match the rationale in `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:80–86`.
+- [Pass] The stack base and retarget to development are explicit at `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:28–32`. The pre-publication evidence has revision-linked records at `TESTS-RESULTS/2026-12-08+GH-1881/provenance.jsonl:1–7`. The diff adds no registered test, runner or gate machinery. The two manual procedures are identified at `TESTS-RESULTS/2026-12-08+GH-1881/README.md:5–9`.
+- [Unverified — needs clone run] Acceptance item 5 remains explicitly pending at publication (`PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:26,40`, `TESTS-RESULTS/2026-12-08+GH-1881/README.md:8`). The recorded pytest evidence is for the Ruff node only. I did not run pytest, the manual fixture scripts or the full gate in this worktree.
+
+VERDICT: FAIL
+Basis: The candidate code matches pinned Ruff safe fixes plus the four exceptions, but the retained scope replay cannot enforce the approved config boundary. Handing off to Producer (claude-a) to correct the replay and refresh its evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
