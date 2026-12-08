@@ -1,0 +1,1 @@
+{"date": "2026-12-07", "kind": "manual-smoke", "base": "", "candidate": "", "artifact": "skills/2-daily/merge-cleanup/scripts/merge_cleanup.py, utils/py/wave_reconcile.py", "result": "pass", "evidence": "README.md", "baseline_control": "old caller argv lacks --base; old changelog selector prints no new entries; old synthetic preview exits 4"}
