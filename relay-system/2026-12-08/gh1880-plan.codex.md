@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -167,5 +167,56 @@ All round-1 findings accepted; plan revised in this commit.
 - [Pass] selector wording → corrected (E9 = I/O; parser reports invalid-syntax independently; no general runtime guarantee).
 - [Pass] target-checks/consumers → qualified: manual detector run on Forge selects Ruff + validate; mini publisher and vendor omit the root config; vendored test lacks config like mypy already does.
 - [Should] evidence + changelog → **Fixed.** Step 7 requires `provenance.jsonl`; CHANGELOG edit dropped (`CHANGELOG_WRITES` unset → off).
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+
+The revised plan adds Ruff 0.17.6 to Forge's existing Python layer with the requested Python 3.10 target, exclusions and selectors. It hoists the adapter's quote characters out of the f-string and calls for a diagnostic-specific red control, a focused smoke and full-gate evidence.
+
+**How the existing system works, per this document**
+
+The validator selects a usable Python toolchain, then runs its pytest layer on full runs and on selected tier-2 routes. The pytest layer already calls mypy with the current interpreter. Local merge cleanup writes reconciliation state and can sweep eligible Small batches, while promotion supplies the deferred full gate.
+
+**What it's not**
+
+Formatting, a rule ratchet, a new suite and changes to merge cadence remain outside this plan.
+
+**Source-backed assessment**
+
+Full plan sweep, issue #1880 and exact worktree source. The nearest graph is the primary Forge checkout, generation 2026-12-06T07:40:03Z. The plan is absent from that index. Read the current source directly, including the recorded vendor parser gap at `relay-automation/xyz-vendor.sh:304`.
+
+- [Blocker] Complete the tier-2 smoke's invocation on a task branch. Observed input: plan line 113 gives a standalone paths-file command and expects green. Its cited fixture creates and exports `XYZ_ATTEMPT_CONTEXT` at `test/gh251-validate-pytest-skip.sh:8–10`, before the paths file and run at :23–27. The qualifying invocation reaches mandatory admission at `validate.sh:1084–1089`, where `utils/py/gate_receipt.py:93–130,420–421,460–462` refuses an ordinary task checkout without a reservation. The plan names the booked context only for the final gate at line 107. Affected scope: a disposable candidate clone on the task branch running the smoke from a fresh shell. Falsifier: that command with no admission context reaches Python-layer pytest and exits 0 on that branch. Carry the already-booked task context explicitly into the smoke clone as well as the final gate per `skills/1-hourly/start-task/SKILL.md:296–305`. Keep the valid witness path and use the existing Python-layer pass marker or verbose pytest output to witness the result.
+
+  Read-only admission probe, with the canonical function extracted and its Git reader stubbed to return a task branch and SHA. Exit 1, `ValueError: task qualification has no attempt reservation; use gate_receipt.py attempt-start` at line 130.
+
+  ```bash
+  env -u XYZ_ATTEMPT_CONTEXT -u MERGE_CLEANUP_RECORD -u GITHUB_ACTIONS python3 -c 'import ast, os, pathlib; p=pathlib.Path("utils/py/gate_receipt.py"); f=next(n for n in ast.parse(p.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=="attempt_admission"); g=dict(os=os,attempt_git=lambda root,verb,*args: {"branch":"fix/gh1880-ruff-lint-gate","rev-parse":"a"*40}[verb],ATTEMPT_CONTEXT_ENV="XYZ_ATTEMPT_CONTEXT",ADMIN_BRANCHES={"main","development"}); exec(compile(ast.Module(body=[f],type_ignores=[]),str(p),"exec"),g); g["attempt_admission"](".")'
+  ```
+
+- [Should] Align the prose with the corrected cadence and verification. Plan line 72 still describes Small as a full suite, and line 87 promises universal compatibility at sequence end. Use the scoped outcome in lines 59–70 and 81. The Small branch sets `T2_PYTEST=1` within tier 2 (`validate.sh:922–930`), and explicit non-promotion qualification runs only with pending landings (`utils/py/wave_reconcile.py:702–714`). At plan line 104, describe the red as proof that the adapter is scanned and the invalid syntax fails the assertion. The explicit root config argument in that same line verifies config selection by construction. A permissive existing config could still produce the seeded parser error.
+
+- [Pass] The merge cadence table captures the operational split in `.merge-cleanup.json:3–5`, `merge_cleanup.py:1817–1823,3969–3999` and `wave_reconcile.py:674–714,770–774`. The pin and probe follow `validate.sh:1035–1065` and `test/test_python_layer.py:46–51`. The hosted requirements installs and the manual detector/vendoring distinctions stand as cited in plan lines 50–53. `ci-local.sh --fast` is a pre-push check, and the hook supplies the full run on the approved commit per `ci-local.sh:399–406` and `skills/1-hourly/start-task/SKILL.md:339–346`.
+
+- [Pass] The requested lint scope and adapter fix stand. The floor matches `mypy.ini:2` and `validate.sh:1035–1045`. At `antigravity.py:402–416`, the hoist keeps selection, conversion and both strip characters intact. Keep the actual 3.11 interpreter in step 3. Using Python 3.14's AST compatibility flag as a substitute accepted the original source here. For the AST comparison, bind `p` to the adapter path from the clone root:
+
+  ```bash
+  p=skills/3-weekly/task-sync/scripts/adapters/antigravity.py
+  python3.11 -c 'import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); ast.parse(p.read_bytes(),filename=p.name,feature_version=(3,10))' "$p"
+  ```
+
+  The Python 3.11.15 form exited 1 with `antigravity.py:416: SyntaxError: f-string expression part cannot include a backslash`. The same parse through Python 3.14.7 exited 0.
+
+- [Pass] Step 7 adds retained provenance, step 6 follows the branch changelog mode, and the existing rating gives a rationale for each dimension (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:105–106,121–123`, `PROJECT/PDDA.md:1063–1068`). No other material pre-existing defect surfaced in the plan's touched paths.
+
+[Unverified — needs clone run] Ruff, the pytest red and green, the missing-module control and the full gate remain implementation evidence. This reviewer ran source checks only.
+
+VERDICT: FAIL
+
+Basis: the existing gate layer and revised cadence support the request. The focused smoke still omits the task admission prerequisite and can exit before the code it is meant to witness.
+
+Handing off to Producer (claude-a) to carry the booked context into the smoke and correct the remaining plan wording.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
