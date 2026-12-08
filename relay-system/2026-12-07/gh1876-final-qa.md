@@ -402,4 +402,13 @@ This turn used candidate source because the available graph indexes a separate c
 
 Relay closed (Approved). No further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-08T02:41:10Z
+task: RELAY-gh1876-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 8bd52baa80cde293dd937284126b4a35bbd1ff07
+added-range: 38251+2033
+added-sha256: c7d4b79ade3d66793f7ebcd1574ed48e772b1183e646c6500a697e4166375d28
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
