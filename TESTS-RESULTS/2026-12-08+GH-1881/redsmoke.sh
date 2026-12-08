@@ -5,9 +5,9 @@ C="$1"; PY="$2"
 unset XYZ_HARNESS TICK_REPO_ROOT
 git switch -q -f --detach "$C"
 echo "## Red control: candidate + 'import fractions' in utils/py/fuzz_inputs.py"
-sed -i '' '1a\
+sed -i.bak '1a\
 import fractions
-' utils/py/fuzz_inputs.py
+' utils/py/fuzz_inputs.py && rm -f utils/py/fuzz_inputs.py.bak
 git diff --stat
 "$PY" -m pytest test/test_python_layer.py::test_ruff_lint -q 2>&1 | grep -E "F401|fuzz_inputs|passed|failed" | head -6
 echo "pytest-exit=${PIPESTATUS[0]}"
