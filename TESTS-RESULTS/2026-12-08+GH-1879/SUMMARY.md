@@ -1,6 +1,6 @@
 # GH-1879 manual instruction walks
 
-Checked commit `97c13de3db6e6b4a5dc29d98f5dbf9cb1066e184`, skill Git blob `51913bbb9f63b258febfdd75f54cd0f83fd1f5d4`. Fictional inputs below were walked through the committed instructions. No timer, driver, deletion, GitHub action or 168-minute wait occurred. These are instruction-level dispositions, not runtime tests.
+Checked commit `220a6d9f41878111d368b68efd6407c38667a60c`, skill Git blob `5a312ad743ec71817e01c759bb41811fc9f6ac13`. Fictional inputs below were walked through the committed instructions. No timer, driver, deletion, GitHub action or 168-minute wait occurred. These are instruction-level dispositions, not runtime tests.
 
 ## Main path
 
