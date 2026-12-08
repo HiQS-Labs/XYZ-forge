@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -200,5 +200,90 @@ Candidate: `0262653d2cd8de61ea53c1d6bb995cae1560ec86` (code fix `15c7931d6`, rec
 - [Nit] dry-run preview — **Implemented.** `merge_cleanup.py:2131` prints `wave_reconcile.py --pr N --base <branch>`.
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The plain main-trunk reconcile meets the issue's acceptance checks, and the previous four findings have evidence-backed dispositions. The synthetic preview override still reaches mixed catch-up, and the manual smoke can select the source checkout for cleanup after a failed allocation.
+
+- [Should] Preserve the prior synthetic base in mixed catch-up. Observed input: `--catch-up --pr 7 --base main --dry-run --skip-pull` on main, no recovered PRs, and a failing `gh pr view 7`. The parser admits the combination (`utils/py/wave_reconcile.py:2808–2813`), retains the explicit PR (`:2865,2885–2892`), passes `args.base` to the fetcher (`:2931–2937`), and sets the synthetic PR's base to main (`:440–453`). The base check then passes where the old control exited 4 (`:2949–2954`). Case E only covers genuine offline metadata (`TESTS-RESULTS/2026-12-07+GH-1876/smoke.sh:101–106`), returned before the synthetic branch (`wave_reconcile.py:422–426`). Affected scope: mixed catch-up previews with an explicit PR, unavailable PR metadata, and a nondefault base. Falsifier: mixed main preview retains exit 4, plain main preview passes the base check, and default-development catch-up still passes it. Use the old synthetic base in catch-up and the selected base in plain previews, as scoped in `PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md:14–17,71–78`.
+- [Blocker] Stop smoke setup when its temporary directory cannot be created or resolved. Observed input: the allocation failure control below returns an empty result in a checkout whose leaf matches `gh1876-smoke.*`. `TESTS-RESULTS/2026-12-07+GH-1876/smoke.sh:5–9` continues after the failed assignment, Bash treats `cd ""` as the current directory, and the cleanup guard accepts that directory. The probe intercepted the cleanup and reported the source directory as the operand. Affected scope: the manual smoke when allocation fails from a source checkout whose leaf matches the smoke prefix. Falsifier: the same failed allocation exits nonzero before fixture setup or cleanup, and a normal run retains the expected witness lines. Check allocation and resolution before installing the trap and prove the cleanup target is the resolved disposable directory.
+- [Nit] Label development as the default in the required Phase 0 recital (`skills/2-daily/merge-cleanup/SKILL.md:17`). The actual gate takes the resolved integration branch (`:158–160`), and the mode docs support main (`:52`, `STANDALONE.md:17`). This is a pre-existing discrepancy surfaced in the sweep.
+- [Pass] The corrected smoke receipt pins the old and new revisions and points to the invocation and witness matrix (`TESTS-RESULTS/2026-12-07+GH-1876/provenance.jsonl:1`, `README.md:6–23`). The transcript distinguishes old from new by caller argv (`smoke-output.txt:1–3`), changelog selection (`:4–20`) and synthetic preview exit 4 versus 0 (`:21–38`). Genuine wrong-base and omitted/default-base controls still give 4, 3 and 0 respectively (`:39–59`). The original catch-up changelog finding is closed by `wave_reconcile.py:3084–3085` and the no-entry witnesses on old and new (`smoke-output.txt:60–76`). Dry-run text shows `--base` (`merge_cleanup.py:2129–2132`).
+- [Pass] The Producer's `./validate.sh` receipt (relay lines 195 and 199) agrees with the disposable clone telemetry `validate-parallel-1796694974965-34104.jsonl:1,413` at `0262653d2cd8de61ea53c1d6bb995cae1560ec86`: 408 passed, 0 failed, envelope exit 0 with no drift. `gh1876-validate.log:496–497` shows one rerun before the final pass. Focused logs agree with the four results in the Producer's round-2 block.
+- [Pass] Both entry points forward the resolved branch to the same writer (`merge_cleanup.py:3124–3127,3655–3658,2163–2164,1817–1826`). The plain path uses it for branch check, pull, metadata validation and changelog selection (`wave_reconcile.py:2844–2855,2931–2954,2252–2262,3084–3085`). Hard-coded development checks that affect selection or refusal belong to qualification, recovery and pre-merge (`:733–737,1537–1568,1698–1705,2186–2229,2571,2922–2925`). The preflight signature and fixture agree (`merge_cleanup.py:1973–1983,3492`, `test/gh436-merge-cleanup.py:1917`). The two existing fixture files retain their test methods (`test/gh436-merge-cleanup.py:1917`, `test/gh645-merge-cleanup-xyz-tools.sh:108–129`), with no additional writer. The Phase 5 examples and re-vendor instruction track the actual resolver (`SKILL.md:52,451,454`, `skills/2-daily/merge-cleanup/scripts/ledger_merge.py:262–272`).
+
+Read-only PR-base probe. This extracts the actual fetch and base comparisons with an in-memory subprocess return. The control restores the previous literal synthetic base.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import ast, textwrap
+from datetime import datetime
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+source = Path("utils/py/wave_reconcile.py").read_text()
+fetch = next(n for n in ast.parse(source).body
+             if isinstance(n, ast.FunctionDef) and n.name == "fetch_pr_metadata")
+lines = source.splitlines()
+check = textwrap.dedent("\n".join(lines[2948:2954]))
+call = lines[2936].strip()
+assert "base=args.base" in call and "code=4" in check
+class Refusal(Exception): pass
+def die(message, code): raise Refusal(code, message)
+for label, version in (("old control", ast.get_source_segment(source, fetch).replace(
+        '"baseRefName": base,', '"baseRefName": "development",')),
+        ("candidate", ast.get_source_segment(source, fetch))):
+    env = dict(datetime=datetime, die=die, log=lambda *_: None,
+               subprocess=NS(run=lambda *_, **__: NS(returncode=1, stderr="stub unavailable")),
+               repo_root="/in-memory", landing_id="7", landing="PR #7", offline_manifest=None)
+    exec(version, env)
+    for mode, base, catch_up in (("plain-main", "main", False), ("mixed-main", "main", True),
+                                 ("default-catch-up", "development", True)):
+        env["args"] = NS(base=base, dry_run=True, catch_up=catch_up)
+        try:
+            exec(call + "\n" + check, env)
+        except Refusal as exc:
+            print(label, mode, *exc.args)
+        else:
+            print(label, mode, "passed PR-base check")
+PY
+```
+
+Exit 0. Decisive output:
+
+```text
+old control plain-main 4 PR #7 target base is 'development', not 'main'.
+old control mixed-main 4 PR #7 target base is 'development', not 'main'.
+old control default-catch-up passed PR-base check
+candidate plain-main passed PR-base check
+candidate mixed-main passed PR-base check
+candidate default-catch-up passed PR-base check
+```
+
+Smoke setup probe. The shell reproduces the two setup assignments and cleanup predicate with failed allocation and a print-only cleanup stub.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR/gh1876-smoke.probe"
+bash -s "$TMPDIR/gh1876-smoke.probe" <<'BASH'
+cd "$1" || exit 1
+mktemp() { return 1; }
+rm() { if [[ "${!#}" == "$PWD" ]]; then printf 'blocked rm operand: current directory (%s)\n' "${PWD##*/}"; fi; }
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/gh1876-smoke.XXXXXX")"; WORK="$(cd "$WORK" && pwd -P)"
+case "$WORK" in */gh1876-smoke.*) rm -rf -- "$WORK" ;; esac
+BASH
+```
+
+Exit 0. Decisive output: `blocked rm operand: current directory (gh1876-smoke.probe)`.
+
+The graph covers the baseline in a separate checkout. This round used candidate source, baseline comparison and the prior whole-file sweep. No suites or executable fixtures ran in the reviewer worktree. Issue acceptance was checked against [GH-1876](https://github.com/HiQS-Labs/XYZ-forge/issues/1876).
+
+Handing off to Producer (claude-a) to scope the synthetic preview, contain smoke allocation failure and refresh the affected evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
