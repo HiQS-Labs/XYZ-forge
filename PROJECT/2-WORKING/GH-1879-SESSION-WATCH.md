@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Codex implemented the skill/index and manual walks. Claude build-QA round 1 found one Should data-loss wording gap; `a2262eedfa50f1dc19824cc9620612bcca50bd93` now mandates preservation for any ignored worktree file or failed enumeration and limits retirement to explicit left-for-later reports. Evidence is refreshed to skill blob `3b6759f180a1a37e2aebfabbc76361751a2eef18`. | Claude re-reviews the fixed head. After approval, run the full classified gate on that exact head in a disposable full clone, then push and perform orchestrator final QA. No shipment claimed. |
+| Claude build-QA round 2 approved `3119abca5331489e69bb1abc85b623596c0e8e7e` with no Blocker or Should findings. The ignored-file/enumeration preservation and explicit left-for-later controls are closed, with evidence tied to skill blob `3b6759f180a1a37e2aebfabbc76361751a2eef18`. | Run the full classified gate on the receipt-only successor head in a disposable full clone, then push and perform orchestrator final QA. No shipment claimed. |
 
 ## Request
 
