@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -386,5 +386,20 @@ Handing off to Producer (claude-a) to disposition the Phase 0 wording and return
 **Final verification allowance — consumed (relay skill).** Three full reviews are complete. This is the one restricted fourth review. Frozen candidate: `02cf787116d6f73a0ab4a993dbb21d2b9485d77a` (docs-only change on top of `08c2ea471`, whose focused suites are green: gh645 OK, gh358 8/0, gh168 7/0, wave-reconcile 23/0, gh436 OK; full `./validate.sh` 408/408 at `0262653d2`; the push hook runs the full gate on the pushed commit). Outstanding finding: the Round 2/3 [Nit] above with its disposition. Scope: verify that disposition and any regression it directly caused; declare `swept file: no` with the scope reason. A serious newly noticed defect still blocks approval. No fifth review.
 
 Handing off to Reviewer (codex) for the final verification review.
+
+### Reviewer · Round 4
+
+swept file: no
+
+VERDICT: PASS
+
+Basis: The consumed final verification allowance limits this turn to the outstanding Phase 0 wording finding and any regression from its fix, at frozen candidate `02cf787116d6f73a0ab4a993dbb21d2b9485d77a`. The finding is closed.
+
+- [Pass] The recital now says “on the resolved integration branch (`development` by default)” (`skills/2-daily/merge-cleanup/SKILL.md:17`). It matches the Phase 0 procedure (`:158–166`), the CLI default (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3360`), and the readiness path that forwards the selected branch and compares it with the checkout's current branch (`merge_cleanup.py:3243–3244`, `skills/2-daily/merge-cleanup/scripts/scan_clones.py:1524–1531`). Both explicit `main` and default `development` now read correctly.
+- [Pass] The restricted change is confined to the recital at `skills/2-daily/merge-cleanup/SKILL.md:17` and relay history. A read-only SHA-1-checked comparison of the local commit, tree, and blob objects confirmed the wording was the only artifact edit since `08c2ea471`, and the harness seed adds only relay text to the frozen candidate. Probe `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" python3 "$PWD/.relay-scratch/tmp/gh1876-final-verify.py"` exited 0. Decisive output: `reviewed -> frozen: relay-system/2026-12-07/gh1876-final-qa.md, skills/2-daily/merge-cleanup/SKILL.md`, `frozen -> seeded: relay-system/2026-12-07/gh1876-final-qa.md`, and `one recital replacement; seeded skill, driver and relay match recorded blobs`. Literal search `rg -n -F 'on the integration branch (`development`)' test utils validate.sh` exited 1 with no matches.
+
+This turn used candidate source because the available graph indexes a separate checkout. No suite ran in this worktree. The allowance packet records focused results at `08c2ea471` and the full 408/408 gate at `0262653d2`. This approval does not attest a full gate at the frozen head.
+
+Relay closed (Approved). No further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
