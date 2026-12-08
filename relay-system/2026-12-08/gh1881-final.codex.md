@@ -72,7 +72,7 @@ ROUND: 1 / 4
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the GH-1881 implementation on this branch, i.e. the diff `95946ce88..HEAD`. Code is in commit `d9cffd1e2`. Plan: `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md`. Evidence: `TESTS-RESULTS/2026-12-08+GH-1881/`.
+- Artifact under review: `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md` and `TESTS-RESULTS/2026-12-08+GH-1881/`, together with the implementation diff 95946ce88..HEAD (code in commit d9cffd1e2).
 - Reviewer: codex   ·   Producer: claude-a
 - Started: 2026-12-08
 - Definition of Done: every item in the plan's `## Acceptance` is met or explicitly pending (the full gate runs at publication via the push hook), the diff matches the approved plan with no extra hunks, and the evidence substantiates the claims.
