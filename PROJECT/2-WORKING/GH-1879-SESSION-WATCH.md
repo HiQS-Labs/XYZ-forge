@@ -1,30 +1,30 @@
 ---
 gh_issue: 1879
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1879
-title: "Add session-watch skill for bounded supervision and safe teardown"
+title: "Add 8-minutes skill for bounded supervision and safe teardown"
 status: "Active (2-WORKING — plan QA)"
 created: 2026-12-08
 updated: 2026-12-08
-owner: session-watch skill maintainer (skills/1-hourly)
+owner: 8-minutes skill maintainer (skills/1-hourly)
 doc_type: feature
 effort: 1
 complexity: 1
 risk: 3
 phases: 1
 ratings_provisional: false
-goal: "Compose existing supervision, GitHub remediation, and scoped retirement workflows into one 8-minute by 20-wake session-watch skill."
+goal: "Compose existing supervision, GitHub remediation, and scoped retirement workflows into the 8-minutes skill: 8-minute cadence, up to 20 handled wakes."
 rating: "pri/sev/appeal/effort 70/75/50/85 · calc 280"
 rating_ovr:
 is_manual_override: false
 ---
 
-# GH-1879 · Session watch
+# GH-1879 · 8-minutes
 
 ## Status
 
 | What was just completed | What's next |
 |---|---|
-| Codex `gpt-6.1-terra` wrote the surgical plan below after prior-art, recon-lite, and triangulate checks. The plan treats 20 as a handled-wake cap within 160 minutes, not a guarantee that overrides early stop or coalescing. | Claude Code performs independent paraphrase-first plan QA; adjudicate findings and obtain approval before any skill implementation. |
+| Codex `gpt-6.1-terra` wrote the plan; Claude `claude-opus-5-5` round 1 requested four Should changes. All four were accepted and incorporated, the operator renamed the skill to `8-minutes`, and the Skills Index row was added to scope. | Claude Code re-reviews the frozen revised plan; obtain approval before Codex begins implementation. |
 
 ## Request
 
@@ -32,12 +32,12 @@ Create a Forge-owned skill that sets an 8-minute timer for 20 handled wakes to i
 
 ## Acceptance
 
-- [ ] Add `skills/1-hourly/session-watch/SKILL.md` as a thin composition of existing mechanisms, not a new scheduler or deletion subsystem.
+- [ ] Add `skills/1-hourly/8-minutes/SKILL.md` as a thin composition of existing mechanisms, not a new scheduler or deletion subsystem.
 - [ ] Use `handsfree` caller overrides for exactly 8 minutes by 20 handled wakes, with same-conversation scheduler proof, coalescing, cancellation, and no automatic renewal.
 - [ ] Inspect current native sub-session state and fresh relevant GitHub updates on each wake; take only already-authorized remediation and surface new scope or reserved decisions.
 - [ ] Retire only recorded session-family-owned finished artifacts through existing preview/inspect/apply safety paths. Full clones go to recoverable Trash, worktrees use native Git removal, and plain marathon/run folders use existing scoped checks.
 - [ ] Preserve primaries, peers, active or unverifiable work, local-only evidence, and failed safety queries with exact reasons.
-- [ ] Stop on terminal state, user stop, required decision, hard blocker, 20 wakes, or 160 minutes; late wakes do no work.
+- [ ] Stop on terminal state, user stop, required decision, hard blocker, 20 handled wakes, or the 168-minute hard deadline (160 nominal plus at most one cadence of arming/scheduler grace); late wakes do no work.
 - [ ] Add no daemon, automatic merge/deploy, unrelated remediation, broad clone sweep, `rm -rf`, new test suite, or registry entry.
 
 ## Rating rationale
@@ -46,7 +46,7 @@ Rated **70/75/50/85** (priority/severity/appeal/effort-cheapness), no override. 
 
 ## Implementation plan
 
-Plan author: Codex `gpt-6.1-terra`, 2026-12-08. The requested 8-minute × 20 schedule is a **maximum budget of 20 handled wakes within 160 minutes**, not a promise that all 20 will be handled: verified completion, user stop, blockers, required decisions, delayed wakes, and busy-tick coalescing can end or reduce the count. The skill must report the actual count and must not renew the schedule to reach 20.
+Plan author: Codex `gpt-6.1-terra`, 2026-12-08; plan-QA revisions adjudicated by the orchestrator. The requested 8-minute × 20 schedule is a **maximum budget of 20 handled wakes**, with a 160-minute nominal window plus at most one cadence of arming/scheduler grace (168-minute hard deadline), not a promise that all 20 will be handled: verified completion, user stop, blockers, required decisions, delayed wakes, and busy-tick coalescing can end or reduce the count. The skill must report the actual count and must not renew the schedule to reach 20.
 
 ### Observed problem and Recon Map
 
@@ -65,22 +65,22 @@ Triangulate classified the change **reversible × crossing**, requiring recon-li
 
 ### Requirements and non-goals
 
-Add only `skills/1-hourly/session-watch/SKILL.md` as the operational implementation. Compose existing mechanisms and preserve their stricter owner-specific rules. Record observed state and actual results, stop safely, and report preserved paths with reasons.
+Add `skills/1-hourly/8-minutes/SKILL.md` as the operational implementation and its required one-line pointer in `ARCHITECTURE.md`'s Skills Index. Compose existing mechanisms and preserve their stricter owner-specific rules. Record observed state and actual results, stop safely, and report preserved paths with reasons.
 
 Do not add a scheduler or deletion executable, daemon, new test suite, test registry entry, or broad filesystem cleanup. Do not automatically merge, deploy, or remediate unrelated GitHub work. Do not turn tracked marathon plans into disposable runtime folders. Do not treat a timer request as authority for GitHub writes, new scope, reserved decisions, or exceptions to an owning workflow.
 
 ### Design
 
-**Launch and record.** On explicit invocation, identify the current session, its authorized objective and repository, known child-session identities, relevant issue/PR/run identities, and existing task manifests or run inventories. Create one unique ignored `temp/session-watch-<date>-<session-token>.md` resume note outside every candidate retirement path. Record the start time and timezone, deadline at start plus 160 minutes, cap of 20 handled resumed wakes, count initially zero, ownership evidence, GitHub cursor, scheduler identity, and cancellation method. Record unknowns rather than inferring ownership.
+**Launch and record.** On explicit invocation, identify the current session, its authorized objective and repository, known child-session identities, relevant issue/PR/run identities, and existing task manifests or run inventories. Create one unique ignored `temp/8-minutes-<date>-<session-token>.md` resume note outside every candidate retirement path. Record the start time and timezone, cap of 20 handled resumed wakes, count initially zero, ownership evidence, GitHub cursor, scheduler identity, and cancellation method. For each GitHub artifact, record the allowed write classes and permitted writer; anything unrecorded defaults to report-only. Append later-created children and artifacts when their ownership is recorded. Record unknowns rather than inferring ownership or authority.
 
-Call `handsfree` as a subroutine with cadence **8 minutes**, deadline **160 minutes**, cap **20 handled wakes**, that note path, and the wake instructions below. Require its same-conversation create receipt, active readback, cancellation capability, no-duplicate check, and coalescing rules. If the host cannot meet them or a stricter host rule precludes the timer, leave it unarmed and explain the limitation; do not substitute a shell loop, separate scheduled run, or new agent.
+Call `handsfree` as a subroutine with cadence **8 minutes**, cap **20 handled wakes**, that note path, and the wake instructions below. Require its same-conversation create receipt, active readback confirming the actual 8-minute interval or equivalent cron expression, cancellation capability, no-duplicate check, and coalescing rules. Anchor the deadline to the scheduler creation receipt at **160 minutes plus at most one cadence of arming/scheduler grace**, with a hard outer bound of 168 minutes from launch. If the host cannot meet them, changes the cadence, or a stricter host rule precludes the timer, leave it unarmed and explain the limitation; do not substitute a shell loop, separate scheduled run, or new agent.
 
 **Each handled wake**, after reading the note and user steering and checking terminal state, deadline, and cap:
 
 1. Consume one handled wake. Query each recorded child through the **current host's available native session/delegation interface**, respecting that interface's continuation and wait rules. Record child identity, observed status, revision/artifact, and actionable result. If a host has no suitable interface or a child is inaccessible, mark it unknown and preserve its artifacts; do not invent a universal API or treat silence as completion.
 2. Read recent updates only for the recorded relevant repository artifacts: current session-family issues, PRs, review/check runs, and explicitly awaited items. Use a recorded timestamp cursor with a small overlap and deduplicate by stable event or artifact identity; retain repository, issue/PR or run ID, update identity/time, and head SHA where applicable. Re-read the live artifact and current head before acting. Advance the cursor only after successful, complete reads; a failed or incomplete query remains unknown and is retried within existing budgets. A changed head invalidates conclusions tied to the previous SHA.
-3. Take the smallest already-authorized, in-scope remediation allowed by the owning workflow and its budgets. `pr-minder` may inform a scoped PR assessment in plan-only mode; do not apply its writes merely because the watch ran, and do not let its stack traversal authorize unrelated remediation. Surface new scope, reserved decisions, and hard blockers instead of acting on them.
-4. For each recorded family-owned artifact whose **owning workflow's completion boundary** has been verified, perform the cleanup contract below. A child finishing does not override an enclosing owner's hold, required gate, or retained landing checkout.
+3. Take the smallest already-authorized, in-scope remediation allowed by the owning workflow, its budgets, and the note's per-artifact writer grant. `pr-minder` may inform an assessment in plan-only mode with `--pr <N>` for a recorded PR, run from a checkout that is not a retirement candidate; do not apply its writes merely because the watch ran, and do not let its stack traversal authorize unrelated remediation. An artifact owned by a live child is routed to that child through its native continuation or surfaced; the parent never writes it directly. Surface new scope, reserved decisions, and hard blockers instead of acting on them.
+4. For each recorded family-owned artifact whose **owning workflow's completion boundary** has been verified and whose owning child is observed terminal through the native session interface, read the owner's own `Checkouts retired` / `Checkouts preserved` report before considering cleanup. Act only on a path the owner did not audit or explicitly left for later retirement under its own contract. An owner whose contract reserves one retirement audit to itself, including Flywheel/Kickstart, is report-only for 8-minutes. A child finishing or a green PR does not override an enclosing owner's hold, required gate, active retirement pass, or retained landing checkout.
 5. Record the wake number/time, observed identities and results, actions, cleanup dispositions, and next action. Report material progress or blockers. If the objective is terminal, a decision is required, a hard blocker or user stop occurs, the twentieth wake is handled, or the deadline is reached, mark the note terminal and cancel the job; verify inactivity and report any uncertainty and manual stop action. A late queued wake performs no work. Never renew automatically.
 
 ### Cleanup safety contract
@@ -96,20 +96,20 @@ For every candidate, preview the exact path and inspect it before apply; immedia
 ### Ordered implementation and verification
 
 1. Read the full referenced contracts, this document, and applicable docs/skill gate guidance; confirm the task clone and baseline. -> expect the plan's citations and constraints to match the live files.
-2. After independent plan QA and adjudication, add the single skill with invocation, launch note, handsfree overrides, wake checklist, scoped remediation, and the cleanup contract above. -> expect no new runtime mechanism or registry entry.
-3. Perform an instruction-level main-path smoke against a recorded fictional session-family inventory and relevant artifact updates: walk launch, one wake, scoped remediation decision, and eligible cleanup preview without creating a real timer or deleting data. -> expect an 8-minute/20-cap/160-minute configuration, correct identities, and bounded actions.
-4. Perform an adjacent terminal/rerun smoke: walk a terminal or exhausted note and a late wake, then a repeated invocation with an existing unresolved job. -> expect no further task work, no duplicate or automatic renewal, and cancellation/readback disposition.
-5. Run a red control with an unowned, active, or unverifiable candidate. -> expect a named preservation reason and no apply; verify that changing the candidate to a fully evidenced eligible one changes the instruction-level disposition. Record the inputs and observed decisions.
-6. Retain the manual checks and results under `TESTS-RESULTS/2026-12-08+GH-1879/`, with a nonempty `provenance.jsonl` identifying the checked revision, inputs, commands or manual procedure, outcomes, and limitations. -> expect reproducible evidence that does not claim a 160-minute timer execution.
+2. After independent plan QA and adjudication, add the single skill with invocation, launch note, handsfree overrides, wake checklist, scoped remediation, and the cleanup contract above; add its one-line Skills Index row. -> expect no new runtime mechanism or test registry entry.
+3. Perform an instruction-level main-path smoke against a recorded fictional session-family inventory and relevant artifact updates: walk launch with at least one second of arming delay, the wake-20 timeline, one wake, scoped remediation decision, and eligible cleanup preview without creating a real timer or deleting data. -> expect exact 8-minute readback, a 20-cap/168-minute outer-bound configuration that permits wake 20, correct identities, and bounded actions.
+4. Perform adjacent terminal/rerun and writer-race smokes: walk a terminal or exhausted note and a late wake; a repeated invocation with an existing unresolved job; a green PR whose child is still live; and a failing child-owned PR with a live child. -> expect no further task work, no duplicate or automatic renewal, `preserve: owner active`, and route/surface with no parent write.
+5. Run a manual red-control matrix with one row for each preservation class: primary checkout; peer/unrecorded path; active child/process; driver lock; tick claim; dirty/untracked state; unpublished/local-only ref or evidence; failed safety query; linked worktree with ignored files; receipt-cited runtime folder; and tracked `PROJECT/**` marathon plan. -> expect each row's named preservation reason and no apply. Flip one fully evidenced eligible candidate to prove the disposition can change, and record all inputs and observed decisions against the skill blob at the checked revision.
+6. Retain the manual checks and results under `TESTS-RESULTS/2026-12-08+GH-1879/`, with a nonempty `provenance.jsonl` identifying the checked revision, inputs, commands or manual procedure, outcomes, and limitations. -> expect reproducible evidence that does not claim real scheduler execution or a 168-minute wait.
 7. Run the applicable PDDA checks for this plan and the repository's existing docs/skill qualification route, including the Small registry where required, in a separate disposable full clone under `WORKTREE-SAFETY.md`; capture pre/post clone identity and actual results. -> expect passing applicable checks or a disclosed blocker. Add no suite or registry entry. Obtain independent final QA before delivery.
 
 ### Acceptance checks
 
-- The skill explicitly passes the stated cadence, cap, deadline, note, and wake prompt to `handsfree`, and requires scheduler create/readback/cancel proof. It reports actual handled wakes, including fewer than 20.
+- The skill explicitly passes the stated cadence, cap, deadline, note, and wake prompt to `handsfree`, and requires scheduler create/readback/cancel proof, including the actual 8-minute interval. Its wake-20 timeline survives arming delay, and it reports actual handled wakes, including fewer than 20 after early stop or coalescing.
 - Every wake checks current native child state and fresh relevant GitHub identity; failed reads remain unknown, and a changed head requires fresh assessment.
-- Remediation is restricted to existing authority and relevant artifacts; the timer grants neither GitHub writes nor merge/deploy authority.
-- The main-path, terminal/rerun, and red-control receipts above are present and nonempty. They demonstrate instructions, not actual scheduler execution.
-- Every cleanup disposition is tied to recorded family ownership and the owner's terminal boundary; unsafe or unverifiable candidates remain in place with reasons.
+- Remediation is restricted to existing authority, relevant artifacts, and recorded writer grants; a live child owns its artifacts, and the timer grants neither GitHub writes nor merge/deploy authority.
+- The main-path, terminal/rerun, writer-race, and complete red-control receipts above are present and nonempty. They demonstrate instructions, not actual scheduler execution.
+- Every cleanup disposition is tied to recorded family ownership, native-terminal owner state, the owner's own retirement report, and the owner's terminal boundary; unsafe, self-retiring-owner, active, or unverifiable candidates remain in place with reasons.
 - No new scheduler, deletion executable, test suite, registry entry, broad sweep, or tracked-plan deletion is introduced.
 
 ### Risks, rollback, and gate route
@@ -124,3 +124,16 @@ Run the applicable `utils/pdda/pdda.sh` checks for the canonical plan and the ex
 - **Smallest viable bet:** One instruction skill delegates timing and safety to existing contracts, with one local resume note and an exact ownership inventory.
 - **Rejected simpler alternative:** A generic periodic cleanup or unrestricted `pr-minder --apply` cannot establish session ownership or limit remediation authority. Calling `handsfree` alone is smaller but omits the requested GitHub and cleanup behavior.
 - **Rollback and containment:** Remove or revert the skill if its instructions prove unsuitable; cancel and verify the individual scheduler job, preserve uncertain candidates, and recover eligible retired directories from Trash.
+
+### Plan QA dispositions
+
+Independent reviewer: Claude `claude-opus-5-5`, round 1, `STATUS: Changes requested` on four Should findings.
+
+- **S1 — Accepted.** The hard deadline now permits one cadence of arming/scheduler grace, the outer bound is 168 minutes, scheduler readback must prove the actual 8-minute cadence, and the main-path smoke includes arming delay and wake 20.
+- **S2 — Accepted.** Cleanup requires native-terminal child state and the owner's retirement report. Owner-audited paths are excluded, self-retiring Flywheel/Kickstart owners are report-only, and a green PR with a live owner is preserved.
+- **S3 — Accepted.** The note records per-artifact write classes and permitted writers, defaults to report-only, and routes live-child-owned remediation to the child or operator rather than writing from the parent.
+- **S4 — Accepted.** The manual red control now covers every named preservation class and an eligible flip, tied to the checked skill blob.
+- **Optional 1 — Accepted.** Scoped `pr-minder --pr <N>` plan mode runs outside retirement candidates.
+- **Optional 2 — Accepted.** Later-created children and artifacts join the note when ownership is recorded.
+- **Optional 3 — Rejected (Out of Scope / Ponytail).** A live driver preview needs external PR state and duplicates existing driver coverage; the instruction-level smoke and red control test this skill's new routing without claiming driver execution.
+- **Optional 4 — Accepted.** `ARCHITECTURE.md` explicitly promises a one-line pointer to every skill, so the index row is required.
