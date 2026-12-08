@@ -74,3 +74,20 @@ $ python3 <work>/catchup-new/.xyz/utils/py/wave_reconcile.py --root <work>/catch
     wave-reconcile: Wave reconciliation completed successfully! ✅
     exit 0
     > wave-reconcile: Changelog: no new entries to write (up to date)
+== E2. mixed catch-up synthetic preview keeps the development base ==
+  [old]
+$ python3 <work>/catchsyn-old/.xyz/utils/py/wave_reconcile.py --root <work>/catchsyn-old --catch-up --pr 7 --base main --dry-run --skip-pull
+    wave-reconcile: dry-run: gh pr view unavailable (stub: no network); using synthetic preview metadata for PR #7
+    wave-reconcile: Processing PR #7...
+    wave-reconcile: ERROR — PR #7 target base is 'development', not 'main'.
+    wave-reconcile: Rolling back all uncommitted mutations...
+    exit 4
+    > wave-reconcile: ERROR — PR #7 target base is 'development', not 'main'.
+  [new]
+$ python3 <work>/catchsyn-new/.xyz/utils/py/wave_reconcile.py --root <work>/catchsyn-new --catch-up --pr 7 --base main --dry-run --skip-pull
+    wave-reconcile: dry-run: gh pr view unavailable (stub: no network); using synthetic preview metadata for PR #7
+    wave-reconcile: Processing PR #7...
+    wave-reconcile: ERROR — PR #7 target base is 'development', not 'main'.
+    wave-reconcile: Rolling back all uncommitted mutations...
+    exit 4
+    > wave-reconcile: ERROR — PR #7 target base is 'development', not 'main'.
