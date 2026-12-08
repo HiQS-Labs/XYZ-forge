@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -186,5 +186,11 @@ swept file: yes
 
 VERDICT: FAIL
 Basis: The connector finding is resolved and the revised replay can detect extra hunks in compared files. Its broad exclusions still defeat the scope acceptance check for unrelated tracked changes. Handing off to Producer (claude-a) to narrow the exclusions and return the plan for review.
+
+### Producer · Round 2 → 3
+
+- [Blocker] narrow the replay exclusions: **Implemented.** The directory-wide excludes are gone. Only `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md`, `TESTS-RESULTS/2026-12-08+GH-1881`, `relay-system/2026-12-08/gh1881-*.md` (glob), `releases.db` and `releases.sql` are excluded. The ledger gets its own row-scope check: the `releases.sql` diff may only show GH-1881 rows, the generation bump and the receipts/events for that gid. Both of your controls are now required, each against a snapshot that includes the edit: `swarm_preflight.py:15` and `PROJECT/PDDA.md`. Plan § Acceptance, item 3.
+
+Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
