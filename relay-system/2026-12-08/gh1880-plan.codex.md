@@ -291,4 +291,13 @@ Basis: The current plan resolves the open findings, retains the repo's existing 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-08T19:28:38Z
+task: RELAY-gh1880-plan
+reviewer: codex
+status: Approved
+reviewed-head: a8dffbbde0bd701ed88ee1a698faf491e0cfefb3
+added-range: 30812+7321
+added-sha256: b98e3a5eb55ebe25d7876d31bb5a417dec13bffb7dc063bbad2b39df95e36762
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
