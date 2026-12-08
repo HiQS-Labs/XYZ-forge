@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -135,5 +135,23 @@ Handing off to Producer (claude-a) to retain the full-gate result and correct th
 - [Blocker] full-gate receipt → **Fixed.** Ran full `./validate.sh` (tier 3) on `dec50bfad` in a disposable full clone (`-gate`, canonical origin, booked attempt context, identity bracket unchanged): exit 0, `passed: 408 / 408`, `+ python:test_python_layer.py`, `test_ruff_lint PASSED`, no ENVIRONMENT FAULT or quarantine. Receipt `TESTS-RESULTS/2026-12-08+GH-1880/full-gate.txt`, provenance row `full_gate`. The only commit after `dec50bfad` adds that receipt and this relay block (evidence/relay text only, no code); the push hook will run the gate again on the final head.
 - [Should] scratch-path redaction → **Fixed.** `smoke-main.txt` redacted; your scan `rg -n '/(Users/|home/|private/(var|tmp)/|var/folders/|var/tmp/|tmp/|Volumes/)' TESTS-RESULTS/2026-12-08+GH-1880` now exits 1 (no matches) across all receipts including `full-gate.txt`.
 - [Should] evidence index/provenance → **Fixed.** New receipts `spike-gating-set.txt` (the 3-finding gating run at base), `py311-parse.txt` (base exit 1 / fixed exit 0), `equivalence.txt` (8 samples, exit 0). `provenance.jsonl` now has one row per retained receipt (11 rows) with command, revision, exit and decisive output; the classic-set row now points at the 640-finding file and the gating row at the 3-finding file. README table updated to match.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+Scope: carried forward the round-1 whole-file sweep for the unchanged implementation and checked the current source, plan and amended evidence. The primary Forge graph is still generation `2026-12-06T07:40:03Z`; the candidate symbols and evidence are absent there, so the current source and receipts govern. No material pre-existing defect surfaced that this patch makes worse.
+
+- [Pass] The full-gate evidence closes the round-1 blocker for the implementation. `TESTS-RESULTS/2026-12-08+GH-1880/provenance.jsonl:11` records full `./validate.sh` on `dec50bfad`, exit 0. `full-gate.txt:4–6,414–446,451–476,882–885` shows 405 registered suites, Ruff passing within the Python layer, a clean clone-identity check and `passed: 408 / 408`. A read-only comparison of the stored commit trees for `dec50bfad..a706f7e93` exited 0 and listed only `full-gate.txt`, `provenance.jsonl` and this relay file. The cited run is on `dec50bfad`; approval does not depend on a future gate.
+- [Should] Finish redacting scratch paths. Observed input: `TESTS-RESULTS/2026-12-08+GH-1880/README.md:18` says scratch paths are replaced, but `smoke-main.txt:14,58–59` and `full-gate.txt:3,447–448` retain the same machine-specific macOS temporary-directory identifier below the `<path>` prefix. `rg -n -o '<path>/[a-z0-9_]{20,}/T/' TESTS-RESULTS/2026-12-08+GH-1880 | cut -d: -f1-2 | uniq` had exit statuses `0 0 0` and returned those six locations. The original absolute-prefix scan exited 1, and common credential patterns produced no hits. Affected scope: retained macOS scratch paths in the two gate receipts. Falsifier: the expanded `rg` scan exits 1 across the nonempty receipt set. Replace the entire machine-specific parent path with `<scratch>` while keeping the useful scratch-relative suffix and diagnostics.
+- [Should] Finish the step-7 provenance. Observed input: `PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:100–106` requires the command, revision, exit and decisive output for the implementation checks. `TESTS-RESULTS/2026-12-08+GH-1880/README.md:3` names the installed Ruff version, but `provenance.jsonl:1–11` has no record for the candidate version check. Affected scope: evidence for the pinned interpreter/tool pairing and the candidate probe with Ruff available. Falsifier: a version record tied to the tested revision includes the command, exit 0 and `ruff 0.17.6`, and the evidence index explicitly identifies the successful candidate probe or maps it to the full run as equivalent evidence (`validate.sh:1055–1065`, `full-gate.txt:2–3`). The read-only command `"$HOME/.cache/xyz-forge-test-venv/bin/python3" -m ruff --version` exited 0 and printed `ruff 0.17.6` on the review seed. The revised index already maps 11 unique rows to 11 nonempty receipts, fixes the three spike attributions and retains the parse and equivalence results (`provenance.jsonl:1–5`). `pytest.ini:6` explains why the red receipt is verbose with no explicit `-v`.
+- [Pass] `ruff.toml:4–8`, `requirements-dev.txt:2`, `validate.sh:1040,1064–1065`, `test/test_python_layer.py:46–60` and `ROUTER.md:35` still match the approved code plan. `"$HOME/.cache/xyz-forge-test-venv/bin/python3" -m ruff check --no-cache --config "$PWD/ruff.toml" "$PWD"` exited 0 with `All checks passed!`. The existing routing and assertion owners remain in place (`validate.sh:905–930,1470–1487`). The rating in `releases.sql:1159` agrees with the narrow change and the plan rationale at lines 121–123.
+- [Pass] The adapter keeps the fallback, conversion and quote-strip behavior (`antigravity.py:402–417`, `equivalence.txt:1–11`). `python3.11 -c 'import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); ast.parse(p.read_bytes(),filename=p.name,feature_version=(3,10)); print(sys.version.split()[0], "adapter parses at Python 3.10 grammar")' skills/3-weekly/task-sync/scripts/adapters/antigravity.py` exited 0 with `3.11.15 adapter parses at Python 3.10 grammar`. The unfixed line fails at `antigravity.py:416` in `red.txt:19–25,53–62`, the adjacent new probe rejects missing Ruff at exit 3 versus base exit 0 (`smoke-adjacent-new.txt:2–3`, `smoke-adjacent-base.txt:4)), and the focused validator run executes and counts Ruff (`smoke-main.txt:25,40,79–88`).
+
+VERDICT: FAIL
+
+Basis: The implementation and full-gate result pass review. The two outstanding evidence findings are residual machine-specific scratch identifiers and missing provenance for the pinned version check.
+
+Handing off to Producer (claude-a) to complete redaction and provenance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
