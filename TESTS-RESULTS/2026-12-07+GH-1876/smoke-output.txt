@@ -57,3 +57,20 @@ $ python3 <work>/dev/.xyz/utils/py/wave_reconcile.py --root <work>/dev --pr 4876
     wave-reconcile:   -> marathon-plan.sh --dry-run
     wave-reconcile: Wave reconciliation completed successfully! ✅
     exit 0
+== E. mixed catch-up keeps the development-only changelog selector ==
+  [old]
+$ python3 <work>/catchup-old/.xyz/utils/py/wave_reconcile.py --root <work>/catchup-old --catch-up --pr 4876 --base main --dry-run --offline <work>/catchup-old/m.json --skip-pull
+    wave-reconcile:   -> releases roadmap sync
+    wave-reconcile:   -> releases check
+    wave-reconcile:   -> marathon-plan.sh --dry-run
+    wave-reconcile: Wave reconciliation completed successfully! ✅
+    exit 0
+    > wave-reconcile: Changelog: no new entries to write (up to date)
+  [new]
+$ python3 <work>/catchup-new/.xyz/utils/py/wave_reconcile.py --root <work>/catchup-new --catch-up --pr 4876 --base main --dry-run --offline <work>/catchup-new/m.json --skip-pull
+    wave-reconcile:   -> releases roadmap sync
+    wave-reconcile:   -> releases check
+    wave-reconcile:   -> marathon-plan.sh --dry-run
+    wave-reconcile: Wave reconciliation completed successfully! ✅
+    exit 0
+    > wave-reconcile: Changelog: no new entries to write (up to date)
