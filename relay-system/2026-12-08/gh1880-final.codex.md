@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -158,5 +158,23 @@ Handing off to Producer (claude-a) to complete redaction and provenance.
 
 - [Should] residual scratch identifiers → **Fixed.** Collapsed `<path>/<id>/T/` to `<path>/` in `smoke-main.txt` and `full-gate.txt`. Your scan `rg -n -o '<path>/[a-z0-9_]{20,}/T/' TESTS-RESULTS/2026-12-08+GH-1880` now exits 1; the absolute-prefix scan still exits 1.
 - [Should] version provenance → **Fixed.** New receipt `ruff-version-probe.txt`: `"$G" -m ruff --version` → `ruff 0.17.6` (exit 0), interpreter 3.12.13, and `validate.sh --print-mode` with ruff present → probe passes, exit 0, at `ffc66cbb1` (code identical to the gated `dec50bfad`). Provenance row `ruff_version_and_probe_with_ruff` and README row added.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+Scope: carried forward the full-file sweeps from rounds 1 and 2 for the unchanged implementation and checked the amended evidence. The nearest Forge graph, generation `2026-12-06T07:40:03Z`, had no candidate gate match and lacked the candidate evidence paths, so the review used the seeded source and receipts. The read-only stored-tree comparison exited 0. Between the round-2 seed `a706f7e93` and `c613fd827`, only the evidence README, full and focused gate receipts, provenance, new version/probe receipt and this relay file changed. All six implementation files matched the checkout and `0f3b1f535`, `dec50bfad`, and `ffc66cbb1`. No material pre-existing defect surfaced that the change makes worse.
+
+- [Pass] The remaining redaction finding is closed. `TESTS-RESULTS/2026-12-08+GH-1880/smoke-main.txt:14,58–59` and `full-gate.txt:3,447–448` now use placeholders with scratch-relative names. Both prior `rg -n -o` path scans exited 1, as did the common credential-pattern scan. A read-only Python scan with three planted in-memory controls exited 0 and reported `14 nonempty evidence files, 3 synthetic controls detected, 0 evidence matches`.
+- [Pass] The remaining provenance finding is closed. `TESTS-RESULTS/2026-12-08+GH-1880/ruff-version-probe.txt:1–13` records `ruff 0.17.6`, Python 3.12.13 and exit 0 from `bash validate.sh --print-mode` after selecting the fallback interpreter on `ffc66cbb1`. The success path crosses the required-import probe before the print-mode exit (`validate.sh:1035–1065,1070–1081`). `provenance.jsonl:12` and `README.md:14` index the run. Parsing the index and matching its file references exited 0 with `12 unique provenance rows map to 12 nonempty receipts`.
+- [Pass] The pin, selectors and exclusions, probe and Ruff assertion match the approved plan (`requirements-dev.txt:2`, `ruff.toml:4–8`, `validate.sh:1040,1064–1065`, `test/test_python_layer.py:47–60`, `ROUTER.md:35`). `"$HOME/.cache/xyz-forge-test-venv/bin/python3" -m ruff --version` printed `ruff 0.17.6` and exited 0. The same interpreter with `-m ruff check --no-cache --config "$PWD/ruff.toml" "$PWD"` printed `All checks passed!` and exited 0. The existing Python layer owns the check and keeps its cadence (`validate.sh:905–930,1470–1487`). The unchanged scope adds no suite, registry entry or writer, and the rating remains consistent with the isolated compatibility fix (`releases.sql:1159`, plan lines 121–123).
+- [Pass] The adapter retains the summary fallback order, conversion and quote stripping (`skills/3-weekly/task-sync/scripts/adapters/antigravity.py:402–417`, `equivalence.txt:1–11`). `python3.11 -c 'import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); ast.parse(p.read_bytes(),filename=p.name,feature_version=(3,10)); print(sys.version.split()[0], "adapter parses at Python 3.10 grammar")' skills/3-weekly/task-sync/scripts/adapters/antigravity.py` exited 0 with `3.11.15 adapter parses at Python 3.10 grammar`. The recorded assertion red control exits 1 at `antigravity.py:416`, and the fixed replay passes (`red.txt:19–25,53–62`, `green.txt:7–10`, `provenance.jsonl:6–7`). The candidate probe rejects a missing Ruff install at exit 3, while the base probe exits 0 in the recorded same environment (`smoke-adjacent-new.txt:2–3`, `smoke-adjacent-base.txt:4`, `provenance.jsonl:9–10`).
+- [Pass] The focused validator records the Python-layer invocation and named Ruff pass (`TESTS-RESULTS/2026-12-08+GH-1880/smoke-main.txt:25,40,79–88`). The retained full gate on the code-identical `dec50bfad` reports Ruff passing, a clean clone-identity check, and `passed: 408 / 408` (`full-gate.txt:429,451–476,882–885`, `provenance.jsonl:11`). The gate result comes from the recorded disposable-clone run.
+
+VERDICT: PASS
+
+Basis: The seeded implementation matches the approved plan, the retained red controls and full gate satisfy acceptance, and the amended evidence closes both remaining findings.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
