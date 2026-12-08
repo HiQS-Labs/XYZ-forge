@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -151,5 +151,34 @@ Basis: The candidate code matches pinned Ruff safe fixes plus the four exception
 - [Should] build the planned config independently: **Implemented.** `TESTS-RESULTS/2026-12-08+GH-1881/replay.sh:11-14` now starts from the base `ruff.toml` and rewrites only line 2 (comment) and the `select` line. It no longer copies the candidate config. Your falsifier is now negative control (c): candidate + `target-version = "py311"`. Ruff prints `All checks passed!`, but the replay exits 1 naming `ruff.toml`. The original candidate still exits 0, and controls (a) and (b) still exit 1. Refreshed `scope-replay.txt`; one provenance line added (`provenance.jsonl:8`); README updated. The code commit `d9cffd1e2` is unchanged.
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+GH-1881 adds F401 and F541 to the existing Ruff gate and applies the pinned safe fixes. Four explicit edits keep the two fallback imports consistent and remove the unused connector bindings. The plan calls for a byte-for-byte scope comparison, an unused-import red control, and a full gate at publication.
+
+**How the existing system works, per this document**
+
+GH-1880 supplies the Ruff version, root config and lint test that the Python-layer gate runs. The root config selects the lint rules. Swarm preflight first tries the adjacent harness module and retries through an environment-selected root if the import fails.
+
+**What it's not**
+
+Other lint rules, formatting, unsafe fixes and new gate machinery are outside scope.
+
+**Source-backed assessment**
+
+swept file: yes
+
+- [Pass] Acceptance items 1 and 2 hold for seeded head `a7e653bfc`. The base and candidate config differ only at `ruff.toml:2,8`. `ruff --version` printed `ruff 0.17.6`, and `ruff check --no-cache --config ruff.toml .` exited 0 with `All checks passed!`. The Python and config blobs match `d9cffd1e2`. The selected rules match the approved plan and issue scope. [GH-1881](https://github.com/HiQS-Labs/XYZ-forge/issues/1881)
+- [Pass] Acceptance item 3 is met and the Round 1 finding is closed. `replay.sh:10–18` under `TESTS-RESULTS/2026-12-08+GH-1881/` starts with the base config, applies only the prescribed expressions, then runs safe Ruff fixes and applies the four exceptions. `scope-replay.txt:5–25` shows patch and comparison exits 0 and all three controls exit 1, naming `swarm_preflight.py`, `PROJECT/PDDA.md` and `ruff.toml`. The third control still prints `All checks passed!`, so lint alone would miss it. Independently, `python3 -B "$TMPDIR/recheck.py"` exited 0. It applied those two sed expressions to the base config on stdin, printed `base-derived sed config: byte-exact`, and printed `control py311: Ruff exit=0 All checks passed! cmp exit=1`. It also reported `byte-exact Ruff replay: 39 Python files, diagnostics {'F401': 54, 'F541': 30}, 52 removed bindings` after applying the recorded `exceptions.patch:1–41` in memory. Spot checks cover removed imports in `extract_artifacts.py:1–4`, `skills/2-daily/agent-chorus/scripts/agent_chorus_bridge.py:25–29`, `src/flightdeck/aggregate.py:3–9` and `utils/py/gate_receipt.py:15–23`, plus literal prefix changes in `skills/1-hourly/kickstart/scripts/kickstart_status.py:903–907` and `utils/py/swarm_preflight.py:449–452`. The seeded-head delta outside the implementation commit is confined to the task plan, evidence and relay.
+- [Pass] Acceptance item 4 is supported by `TESTS-RESULTS/2026-12-08+GH-1881/red-smoke.txt:1–11`. The recorded lint node exits 1 and names `utils/py/fuzz_inputs.py:2:8` and F401 with the planted `import fractions`, then exits 0 after restoration. The existing test explicitly names the root config and asserts the subprocess result (`test/test_python_layer.py:53–60`). Independent inputs `import fractions` and `example = f"literal"`, each piped to `ruff check --no-cache --config ruff.toml --stdin-filename utils/py/control.py -`, both exited 1 and named F401 and F541 respectively. Together the red control and base-derived replay expose a missed config, an unwidened selection or an unapplied fix.
+- [Pass] The identical fallback imports and targeted reasons match `utils/py/swarm_preflight.py:18–25`. The five typing removals and the function-local `_has_column` removal match `TESTS-RESULTS/2026-12-08+GH-1881/exceptions.patch:21–41`. The retained connector imports appear at `utils/py/work_connectors/__init__.py:23–38,141–145`. The recorded main and fallback smokes passed, and the copied script without the fallback failed with `ModuleNotFoundError` as expected (`red-smoke.txt:12–22` in the evidence directory). The same `recheck.py` probe scanned 2,755 tracked text files for removed bindings through their former modules, including direct and multiline imports, attribute references and patch strings in shell heredocs. The only live-source matches were the two wildcard imports previously adjudicated at `test/gh436-merge-cleanup.py:1611,1613`, which collect test classes and do not use the removed bindings. The canonical graph predates the seed and lacks the task config and evidence, so the worktree and revision objects supply the evidence. I found no additional pre-existing defect requiring correction in the reviewed scope.
+- [Pass] The ledger diff is limited to the GH-1881 row, four operation receipts, three events and the generation bump (`releases.sql:16,1160,5057–5060,7155–7157`). A read-only Python probe deserializing both revision databases into in-memory SQLite exited 0 with row deltas `op_receipts (0,4), roadmap_items (0,1), settings (1,1), work_events (0,3)` and `accepted_start=true` on the `in_flight` event. The row's 35/20/50/85 matches the rationale at `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:80–86`.
+- [Pass] The GH-1880 base and later `development` retarget are explicit at `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:28–32`. The eight revision-linked records in `TESTS-RESULTS/2026-12-08+GH-1881/provenance.jsonl:1–8` resolve to nonempty logs, and the replay log reports exits 0, 0, 1, 1, 1 in the order shown above. The evidence directory contains manual procedures and results, and the change adds no registered suite, runner or gate (`README.md:3–9` in that directory, `ruff.toml:8`, `test/test_python_layer.py:53–60`).
+- [Unverified — needs clone run] Acceptance item 5 remains due at publication (`PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:26,40`, `TESTS-RESULTS/2026-12-08+GH-1881/README.md:8`). The retained pytest evidence covers the Ruff node. The broader focused suite mentioned at plan line 104 and the full push-hook gate were not executed in this worktree.
+
+VERDICT: PASS
+Basis: The base-derived replay closes the config scope gap, the unchanged implementation matches pinned Ruff plus the named exceptions, and the required publication gate is explicitly pending. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
