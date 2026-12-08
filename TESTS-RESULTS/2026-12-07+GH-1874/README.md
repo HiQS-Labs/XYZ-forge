@@ -15,3 +15,7 @@ If the busy guard prevents a new context, the reviewer records that result. A se
 Read the same instruction path at `20bbce53d`: generic TOCTOU and real-seam checks exist, but the explicit callback replacement sequence and lock-model reachability qualification are absent. The changed passage is retained in `shared-instruction.txt`; per-path observations are in `walkthrough.jsonl`, with commands, scope and hashes in `provenance.jsonl`.
 
 These are documentation-level observations, not a new automated test suite, browser reproduction, runtime regression result or measured improvement in reviewer recall. Final independent QA and classified qualification remain separate.
+
+## Independent QA status
+
+Plan QA was attested Approved in round 1. Final QA produced a substantive PASS but moved the earlier producer packet; the relay driver refused approval with exit 4 / review-body-rewritten. See final-qa-stop.json and the retained final relay. Accepted final QA is outstanding. No automatic retry or approval substitution was attempted.

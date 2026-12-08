@@ -1,6 +1,6 @@
 ---
 title: "GH-1874 — Callback lifetime review and evidence scope"
-status: in-progress
+status: blocked
 created: 2026-12-07
 updated: 2026-12-07
 owner: Noel
@@ -14,7 +14,7 @@ goal: "Make delayed callback context replacement and modeled-race evidence scope
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA approved round 1; both skill edits and local/PR/lock-model walkthroughs complete. | Final Codex QA, classified qualification, publish PR and audit checkouts. |
+| Plan QA approved; requested instruction edits and walkthroughs complete. Final QA returned PASS but the driver refused approval due to review-body-rewritten (exit 4). | Preserve failed QA; publish only as draft after deterministic docs checks. Obtain accepted final QA before readiness; no automatic review reset. |
 
 ## Outcome and scope
 
@@ -56,3 +56,11 @@ Checkout manifest task ID: GH-1874-start-task. Absolute checkout paths and trans
 ## Verification evidence
 
 Documentation-level main/adjacent walkthroughs and base comparison: TESTS-RESULTS/2026-12-07+GH-1874/README.md and provenance.jsonl. They establish instruction coverage and inheritance, not runtime or reviewer-effectiveness outcomes.
+
+## Final QA stop
+
+Codex final round 1 returned a substantive PASS, but moved earlier producer content within the relay file. Driver exit 4, reason `review-body-rewritten`, refused attestation. The transcript is retained in relay-system/2026-12-07/gh1874-final.md; original producer content remains in the prior commit. The stop receipt is retained under TESTS-RESULTS/2026-12-07+GH-1874/final-qa-stop.json. This is not accepted final approval and not a defect finding against the proposed skill text. Start-task's failure stop applies: no new token, retry loop or substitute reviewer. Only a draft handoff is permissible; this issue stays open.
+
+## Lessons Learned
+
+No new general lesson admitted: the one failed reviewer turn establishes a protocol stop, not that the instruction improvement changes review effectiveness. NO_ENTRY for root LESSONS-LEARNED.md.
