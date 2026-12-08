@@ -1,6 +1,6 @@
 ---
 title: "GH-1874 — Callback lifetime review and evidence scope"
-status: blocked
+status: in-progress
 created: 2026-12-07
 updated: 2026-12-07
 owner: Noel
@@ -14,7 +14,7 @@ goal: "Make delayed callback context replacement and modeled-race evidence scope
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved; requested instruction edits and walkthroughs complete. Final QA returned PASS but the driver refused approval due to review-body-rewritten (exit 4). | Preserve failed QA; publish only as draft after deterministic docs checks. Obtain accepted final QA before readiness; no automatic review reset. |
+| Operator-authorized Fable 5.2/Astra 6.2 consult complete; requirements covered and parent remediations applied. Prior refused relay preserved. | Qualify/push the remediated head, then local on-disk merge and reconciliation under policy. |
 
 ## Outcome and scope
 
@@ -45,7 +45,7 @@ Rating rationale (2026-12-07): proposed rated 55/45/50/85. Priority reflects ope
 - [x] Actual callback capture/delivery is checked when relevant; direct handler invocation alone is not mislabeled end-to-end proof.
 - [x] Modeled/bypassed busy-lock transitions are disclosed; handler defect and browser reachability claims are separated without weakening valid findings.
 - [x] PR review inherits the procedure once and preserves evidence scope in its report.
-- [ ] Documentation walkthroughs, relevant existing gates and independent QA recorded; no new tests, runtime code, suites, workflow, dependencies or deployed-skill updates.
+- [x] Documentation walkthroughs, relevant existing gates and operator-authorized consult QA recorded; no new tests, runtime code, suites, workflow, dependencies or deployed-skill updates.
 
 ## Test non-scope and dependencies
 
@@ -64,3 +64,11 @@ Codex final round 1 returned a substantive PASS, but moved earlier producer cont
 ## Lessons Learned
 
 No new general lesson admitted: the one failed reviewer turn establishes a protocol stop, not that the instruction improvement changes review effectiveness. NO_ENTRY for root LESSONS-LEARNED.md.
+
+## Operator-authorized recovery — 2026-12-07
+
+Noel explicitly requested consult QA with Fable 5.2 and Astra 6.2, parent remediation, and an on-disk local merge with policy-minimum CI. This supersedes the former draft-only handoff for this task; it does not erase its failed attempt or permit automatic review-budget resets. Both reviewers read exact head `a89ad4791851dad9fefbfb652cfebd5ebc9c94f1` and found both requested requirements covered. Fable: SHIP WITH CONDITIONS (truthful recovery records and final-head docs gate). Astra: SHIP (snapshot whitespace nit).
+
+The old final relay's STATUS: Approved header is **unattested and refused**, not accepted QA. Do not edit the historical transcript. The operator-chosen cross-family consult and dispositions in `TESTS-RESULTS/2026-12-07+GH-1874/consult-recovery/` supply the new independent review evidence. Parent corrections are record updates, Phase 2 formatting, snapshot whitespace, and explicit coverage of owner-lifecycle-only changes. No new runtime or review framework.
+
+Prior walkthrough source hashes are historical: reconstruct their files at the reviewed head `a89ad479` (the same skill bytes as implementation `a6b90b5e9`). The new revision-qualified recovery record below covers the edited instruction; do not compare historical hashes against future working bytes. The prior exact-head pre-push log is now retained as consult-recovery/prior-push.log. Final docs/ledger checks and the push hook will run on the remediated candidate; no full suite is required until promotion under .merge-cleanup.json.

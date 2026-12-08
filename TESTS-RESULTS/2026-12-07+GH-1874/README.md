@@ -23,3 +23,11 @@ Plan QA was attested Approved in round 1. Final QA produced a substantive PASS b
 ## Deterministic qualification
 
 The classifier selected docs-only / tier 1. On revision `45acc61345e35566abd72920e538b3fd9c0505cd`, the disposable full-clone PDDA run exited 0 with no errors and 109 warnings in existing issue/doc/governance/marathon checks. LLM doc-ready was not configured and was skipped. The full log is pdda.log; command, exact revision and hash are in provenance.jsonl. This gate does not repair the refused final QA approval.
+
+## Operator-authorized recovery — 2026-12-07
+
+Noel explicitly requested consult QA with Fable 5.2 and Astra 6.2, parent remediation, and an on-disk local merge with policy-minimum CI. This supersedes the former draft-only handoff for this task; it does not erase its failed attempt or permit automatic review-budget resets. Both reviewers read exact head `a89ad4791851dad9fefbfb652cfebd5ebc9c94f1` and found both requested requirements covered. Fable: SHIP WITH CONDITIONS (truthful recovery records and final-head docs gate). Astra: SHIP (snapshot whitespace nit).
+
+The old final relay's STATUS: Approved header is **unattested and refused**, not accepted QA. Do not edit the historical transcript. The operator-chosen cross-family consult and dispositions in `TESTS-RESULTS/2026-12-07+GH-1874/consult-recovery/` supply the new independent review evidence. Parent corrections are record updates, Phase 2 formatting, snapshot whitespace, and explicit coverage of owner-lifecycle-only changes. No new runtime or review framework.
+
+Prior walkthrough source hashes are historical: reconstruct their files at the reviewed head `a89ad479` (the same skill bytes as implementation `a6b90b5e9`). The new revision-qualified recovery record below covers the edited instruction; do not compare historical hashes against future working bytes. The prior exact-head pre-push log is now retained as consult-recovery/prior-push.log. Final docs/ledger checks and the push hook will run on the remediated candidate; no full suite is required until promotion under .merge-cleanup.json.

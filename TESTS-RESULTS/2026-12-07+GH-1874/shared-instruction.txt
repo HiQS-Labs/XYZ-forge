@@ -1,8 +1,9 @@
 ### 3. Asynchronous Callbacks That Mutate State
 
-When a touched callback can outlive its owning context, probe its lifetime: start the operation,
-delay its response, replace the owning context, then deliver the original callback. Verify the
-obsolete response cannot mutate the replacement, **even when business identifiers match**.
+When the diff touches a state-mutating asynchronous callback or its owner's lifecycle, probe
+the callback's lifetime: start the operation, delay its response, replace the owning context,
+then deliver the original callback. Verify the obsolete response cannot mutate the replacement,
+**even when business identifiers match**.
 Also retain a valid same-owner completion case; closing a view is not necessarily replacing its
 owner. Inspect the actual callback capture and delivery when generated or registered wiring is
 involved: a direct handler call alone does not prove that wiring carries the required identity.
@@ -15,4 +16,3 @@ path through the full sequence. Keep reachability unverified unless separately d
 that limit does not erase an observed handler defect. Report the scope and limits under Surface
 Checks Triggered and Unknowns. Use the existing isolation and target-repo test policy; this check
 does not require a new browser harness or test suite.
-

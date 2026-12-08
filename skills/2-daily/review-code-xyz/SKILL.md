@@ -216,13 +216,12 @@ When reviewing a new feature or enhancement:
    - Test concurrency and lock contention (e.g. parallel runs of `./validate.sh` or concurrent database access).
    - Test idempotency and **multi-invocation resume-key stability**: does running the feature twice in succession produce identical, safe results without duplicate records or side effects, and do time- or state-derived resume keys, cursors, and watermarks stay deterministic across sequential invocations rather than resetting on wall-clock timestamps?
 
----
-
 ### 3. Asynchronous Callbacks That Mutate State
 
-When a touched callback can outlive its owning context, probe its lifetime: start the operation,
-delay its response, replace the owning context, then deliver the original callback. Verify the
-obsolete response cannot mutate the replacement, **even when business identifiers match**.
+When the diff touches a state-mutating asynchronous callback or its owner's lifecycle, probe
+the callback's lifetime: start the operation, delay its response, replace the owning context,
+then deliver the original callback. Verify the obsolete response cannot mutate the replacement,
+**even when business identifiers match**.
 Also retain a valid same-owner completion case; closing a view is not necessarily replacing its
 owner. Inspect the actual callback capture and delivery when generated or registered wiring is
 involved: a direct handler call alone does not prove that wiring carries the required identity.
