@@ -19,3 +19,7 @@ These are documentation-level observations, not a new automated test suite, brow
 ## Independent QA status
 
 Plan QA was attested Approved in round 1. Final QA produced a substantive PASS but moved the earlier producer packet; the relay driver refused approval with exit 4 / review-body-rewritten. See final-qa-stop.json and the retained final relay. Accepted final QA is outstanding. No automatic retry or approval substitution was attempted.
+
+## Deterministic qualification
+
+The classifier selected docs-only / tier 1. On revision `45acc61345e35566abd72920e538b3fd9c0505cd`, the disposable full-clone PDDA run exited 0 with no errors and 109 warnings in existing issue/doc/governance/marathon checks. LLM doc-ready was not configured and was skipped. The full log is pdda.log; command, exact revision and hash are in provenance.jsonl. This gate does not repair the refused final QA approval.
