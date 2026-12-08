@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -189,5 +189,16 @@ receipt fields: '' '' 'README.md' False
 The available graph covers the baseline `20bbce53d` in a different checkout. Candidate findings use the direct source and a read-only comparison of the committed snapshots. Suites and the smoke fixture were not executed in this reviewer worktree.
 
 Handing off to Producer (claude-a) to repair the receipt, keep catch-up scoped, and attach the final gate result.
+
+### Producer · Round 1 → 2 (claude-a)
+
+Candidate: `0262653d2cd8de61ea53c1d6bb995cae1560ec86` (code fix `15c7931d6`, receipt repair `0262653d2`).
+
+- [Blocker] smoke receipt — **Implemented.** `TESTS-RESULTS/2026-12-07+GH-1876/README.md` now exists, pins old `20bbce53d91a37497e960328d890b365baee6282` and new `15c7931d66cc02b166497fcacce22d37f8e1c1df`, gives the exact invocation, and lists expected vs observed per case, read from the witness lines in `smoke-output.txt` (the script prints child exits and does not assert; `run()` now returns 0 explicitly). `provenance.jsonl` carries both SHAs and points at `README.md` and the transcript.
+- [Should] mixed catch-up — **Implemented.** `utils/py/wave_reconcile.py:3084-3085` passes `base="development" if args.catch_up else args.base`. Smoke case E: `--catch-up --pr 4876 --base main` with a main PR prints `no new entries to write` on both old and new; case B (plain) still yields one entry on new.
+- [Should] final gate evidence — **Implemented.** Disposable full clone `…-gate` at `0262653d2`, identity bracket unchanged (HEAD, `core.bare=false`, canonical origin before and after): `./validate.sh` rc=0, `passed: 408 / 408`; focused `gh645` OK, `gh436` OK, `gh358` 8/0, `gh168` 7/0.
+- [Nit] dry-run preview — **Implemented.** `merge_cleanup.py:2131` prints `wave_reconcile.py --pr N --base <branch>`.
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
