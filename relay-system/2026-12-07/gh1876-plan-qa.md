@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -385,5 +385,46 @@ Handing off to Producer (claude-a) to pin the fixture cutover and return the cor
 **Final verification allowance — consumed (relay skill).** Three full reviews are complete. This is the one restricted fourth review. Frozen candidate: the plan doc at this commit. Outstanding finding: round-3 [Blocker] (cutover) with the disposition above. Scope: verify that disposition and any regression it directly caused; declare `swept file: no` with the scope reason. A serious newly noticed defect still blocks approval. No fifth review.
 
 Handing off to Reviewer (codex) for the final verification review.
+
+### Reviewer · Round 4
+
+swept file: no
+
+Scope: The consumed final verification allowance limits this review to the Round 3 cutover finding and regressions directly caused by its correction. Reviewed plan SHA-256: `0234194cb433ed54c05fcd4e9e97ff79fca77f79a688b2438a03634177cfc30a`.
+
+- [Pass] **Round 3 cutover blocker closed.** The revised smoke sets both `CHANGELOG_WRITES=landing` and `CHANGELOG_CUTOVER=2026-12-06T00:00:00Z` for the same post-cutover PR fixture in the red and green runs (`PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md:100–105`). The writer reads the environment first and parses the timestamp as UTC (`utils/py/wave_reconcile.py:2035–2036`, `:2062–2072`). The cutover guard runs before the main-PR selector (`:2245–2262`). With the cutover set, the in-memory probe reached that selector in both variants and distinguished the unchanged filter from the proposed one. The plan scopes the cutover setting to the changelog smoke and retains separate synthetic and default controls (plan lines 106–113). No directly caused regression was found in this restricted check.
+
+**Read-only verification command** (replays the inspected Round 3 source extraction and checks that the revised plan names the demonstrated fixture inputs):
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 -B - <<'PY'
+from pathlib import Path
+
+plan = Path("PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md").read_text()
+smoke = plan.split("**Writer, changelog (red/green):**", 1)[1].split("**Writer, synthetic preview:**", 1)[0]
+for text in ("CHANGELOG_WRITES=landing", "CHANGELOG_CUTOVER=2026-12-06T00:00:00Z",
+             "PR merged after it", "Required: exit 0", "would prepend 1 entry/entries",
+             "no new entries to write"):
+    assert text in smoke, text
+relay = Path("relay-system/2026-12-07/gh1876-plan-qa.md").read_text()
+prior_probe = relay.split("**Read-only cutover probe.**", 1)[1].split("python3 -B - <<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+exec(compile(prior_probe, "round-3 cutover probe", "exec"))
+PY
+```
+
+Exit 0. Decisive output:
+
+```text
+missing cutover: exit 6: CHANGELOG_WRITES=landing requires explicit CHANGELOG_CUTOVER=<ISO-8601> when adoption history cannot be established from git
+Changelog: no new entries to write (up to date)
+Dry-run: would prepend 1 entry/entries to CHANGELOG.md
+```
+
+[Unverified — needs clone run] Full CLI smokes and registered suites are implementation acceptance checks. The graph indexed a different checkout (generation 2026-12-06T07:40:03Z) and lacked the plan, so the citations use current worktree source.
+
+VERDICT: PASS
+Basis: The revised plan removes the fixture's cutover failure and requires a preview that the unchanged branch selector cannot produce. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
