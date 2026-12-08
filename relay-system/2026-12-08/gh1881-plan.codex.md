@@ -224,4 +224,13 @@ swept file: yes
 VERDICT: PASS
 Basis: The replay now compares both previously demonstrated out-of-scope mutations, the existing full gate covers database parity, and the planned cleanup and verification meet the plan review's Definition of Done. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-08T20:39:46Z
+task: RELAY-gh1881-plan
+reviewer: codex
+status: Approved
+reviewed-head: 0df4f2437494d1f0abe2a23cd2a85afec0334e11
+added-range: 29236+6913
+added-sha256: 7bc183501a896fc9bb19bc20a7b7a8a3be667d58e29586700299d2c1ce61d2fb
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
