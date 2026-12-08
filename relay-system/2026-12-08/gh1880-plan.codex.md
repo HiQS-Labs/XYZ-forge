@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -224,5 +224,71 @@ Handing off to Producer (claude-a) to carry the booked context into the smoke an
 - [Blocker] smoke admission → **Fixed.** Smoke section now requires the booked `XYZ_ATTEMPT_CONTEXT` exported explicitly into the disposable smoke clone's shell (citing `validate.sh:1084-1089`, `gate_receipt.py:93-130`); witness uses the existing `+ python:test_python_layer.py` pass marker plus a verbose `-k ruff` run.
 - [Should] wording → **Fixed.** Cadence paragraph now calls Small a tier-2 run that includes the Python layer and notes `--qualify` runs only with pending landings; outcome-sought scoped to the selected errors on the cadence routes; red-control sentence now says it proves the adapter is scanned, with config selection fixed by the explicit `--config`.
 - [Pass] AST probe → adopted your exact 3.11 `feature_version=(3,10)` form with `p` bound, noting 3.14 is not a substitute.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+The plan adds a pinned Ruff check to the existing Python layer, with a Python 3.10 target, three exclusions and four rule families. It hoists the two quote characters out of the adapter's f-string expression. Its acceptance evidence includes a diagnostic-specific red control, focused smoke, and a full gate on the approved revision.
+
+**How the existing system works, per this document**
+
+The validator selects an interpreter by probing required modules, then runs the Python layer on full gates and Python-bearing tier-2 routes. The Python layer already runs mypy with its active interpreter. Local reconciliation writes landing state, an eligible Small batch can run a local sweep, and promotion supplies the deferred full registry.
+
+**What it's not**
+
+Formatting, the rule ratchet, a separate suite and changes to the merge cadence are outside the proposed work.
+
+**Source-backed assessment**
+
+Reviewed the full seeded plan against issue #1880 and comment 7528148563. The nearest graph was the primary Forge checkout, generation 2026-12-06T07:40:03Z. Its plan coverage was missing, its merge-cleanup and AGENTS metadata changed, and its vendor script had a parser gap at line 304. The call traces were unavailable, so the assessment uses the current worktree sources, including the changed paths and vendor gap.
+
+- [Pass] The focused smoke now exports the booked task context in the disposable candidate clone and expects both the layer pass marker and the named Ruff test. This closes the round-2 blocker. The paths-file route requests pytest and reaches admission before the suites, and the existing workflow explicitly supports carrying the same context into a disposable full clone (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:109–114`, `validate.sh:905–920,1084–1089,1470–1486`, `test/gh251-validate-pytest-skip.sh:8–10,23–41`, `utils/py/gate_receipt.py:130–145,177–185`, `skills/1-hourly/start-task/SKILL.md:296–305`).
+- [Pass] The cadence and outcome wording close the remaining round-2 finding. The default local writer uses only `--root` and `--pr`. Eligible Small batches reach the Python-bearing tier-2 sweep, while the configured Medium/Large sweeps defer locally. Explicit qualification with pending landings selects Small or full, and promotion selects full. Docs-only pushes and narrow routes without a Python trigger skip lint. The candidate's validator edit routes full (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:59–72,87,107`, `merge_cleanup.py:1817–1823,3969–3983`, `batch_record.py:550–565`, `.merge-cleanup.json:3–5`, `wave_reconcile.py:674–714,770–774`, `validate.sh:922–930,1470–1486`, `githooks/pre-push:341–359`, `utils/ci-route.sh:324–328,468–483`).
+- [Pass] The four selectors and three exclusions match the operator's spike and issue. The target matches the floor in `mypy.ini:2` and `validate.sh:1035–1045`. The round-1 140-file AST command was repeated using Python 3.11 and the same path inventory and `feature_version=(3, 10)`. It exited 0 after asserting the sole collected failure, `skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416: f-string expression part cannot include a backslash`. The AST sweep covers the visible Python files in that inventory. At `antigravity.py:402–416`, the hoist preserves summary selection, string conversion and both strip characters. [Operator's spike](https://github.com/HiQS-Labs/XYZ-forge/issues/1880#issuecomment-7528148563)
+  Read-only AST command, exit 0. Decisive output was `files: 140` followed by the sole adapter diagnostic quoted above.
+
+  ```bash
+  python3.11 - <<'PYTHON'
+  import ast
+  import pathlib
+  import subprocess
+
+  command = ["rg", "--files", "--hidden", "-g", "*.py", "-g", "!TESTS-RESULTS/**",
+             "-g", "!relay-system/**", "-g", "!.xyz/**"]
+  files = subprocess.check_output(command, text=True).splitlines()
+  assert files
+  failures = []
+  for name in files:
+      try:
+          ast.parse(pathlib.Path(name).read_bytes(), filename=name, feature_version=(3, 10))
+      except SyntaxError as error:
+          failures.append((name, error.lineno, error.msg))
+  print("files:", len(files))
+  for name, line, message in failures:
+      print(f"{name}:{line}: {message}")
+  assert [(name, line) for name, line, _ in failures] == [
+      ("skills/3-weekly/task-sync/scripts/adapters/antigravity.py", 416)
+  ]
+  PYTHON
+  ```
+
+- [Pass] The pin and probe use the established toolchain path. Installing before the checks and using the selected interpreter addresses the earlier rollout finding. Missing Ruff in both probe interpreters fails at exit 3, including narrow validator invocations that skip the Python layer later. The install and no-fallback control cover this without a new probe path. Hosted jobs already install the requirements file (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:98–104,114`, `validate.sh:1035–1081`, `test/test_python_layer.py:46–51`, `ci-local.sh:317–333,399–406`, `.github/workflows/ci.yml:183–184,400–402`, `.github/workflows/wave-reconcile.yml:49–52`). [Pinned package](https://pypi.org/project/ruff/0.17.6/)
+- [Pass] Step 5 explicitly selects the root config and requires a failing assertion naming the seeded invalid syntax, followed by green on the fixed source. The required diagnostic rejects a zero-file run or a missing-config error as evidence for the red control. The plan now states the narrower claim about what the replay proves (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:101–104`, `test/test_python_layer.py:11,46–51`). [Ruff config resolution](https://docs.astral.sh/ruff/configuration/#config-file-discovery)
+- [Pass] Marathon dispatch prefers a target's validator, and the detector selects Ruff alongside validate when run directly. The mini publisher and vendor manifests omit the Forge root config. Full vendoring mirrors the test, so a manual run from a vendored copy would lack the config, as the plan records (`utils/py/marathon_drive.py:1504–1524`, `relay-automation/target-checks.sh:126–137`, `utils/py/xyz_mini_sync.py:61–121,173–179`, `relay-automation/xyz-vendor.sh:435–451,479–485`, plan line 52).
+- [Pass] The single ROUTER update, retained provenance, configured changelog mode and existing rating rationale fit the change. The scope uses one assertion in the existing layer under the recorded operator tradeoff (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:92–106,121–123`, `AGENTS.md:181–186`, `ROUTER.md:35,56`, `PROJECT/PDDA.md:1063–1068`).
+- [Nit] In the rollout note at plan line 118, point to the install in step 1 at line 100. Step 3 at line 102 changes the adapter. This is an optional reference correction.
+
+No additional material pre-existing defect surfaced in the plan's touched paths.
+
+[Unverified — needs clone run] The Ruff assertion red and green, candidate adapter parse, missing-module and focused smoke controls, and full gate remain implementation evidence. This turn approves the plan on source and read-only probe evidence.
+
+VERDICT: PASS
+
+Basis: The current plan resolves the open findings, retains the repo's existing merge cadence, and provides falsifiable acceptance checks through the existing Python layer.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
