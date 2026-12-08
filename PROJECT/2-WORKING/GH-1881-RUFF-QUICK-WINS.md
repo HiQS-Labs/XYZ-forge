@@ -1,0 +1,106 @@
+---
+gh_issue: 1881
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1881
+title: "Ruff quick wins: enable F401 + F541 after safe autofix"
+status: Active
+created: 2026-12-08
+updated: 2026-12-08
+owner: start-task (Claude Opus 5.5), operator-requested 2026-12-08
+doc_type: feature
+non_goals:
+  - Any rule family other than F401 and F541 (E722, B904, E402, F811, F841, style rules stay out)
+  - Unsafe fixes (`--unsafe-fixes`) or hand refactors beyond the six withheld F401 hits named below
+  - "`ruff format` or any reformatting"
+  - A new test suite, validate.sh TESTS entry or registry change (GH-831)
+goal: >
+  The GH-1880 Ruff gate also rejects unused imports (F401) and placeholder-free f-strings (F541),
+  and the tree is clean under that wider select, with every kept import justified in place.
+---
+
+# GH-1881 · Ruff quick wins: F401 + F541
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Issue, adjudicated spike (#1880 comment 7529995919), rehearsal of the autofix on the GH-1880 branch tip, consumer sweep for every removed name, plan. | Codex plan QA via relay-xyz, then implementation in this clone. |
+
+## Stack
+
+Cut from `origin/feat/XYZ-forge-gh1880-ruff-lint-gate-2026-12-08` (GH-1880, PR pending). The PR bases on that
+branch and is retargeted to `development` once GH-1880 merges. GH-1880 owns `ruff.toml`, the `ruff==0.17.6` pin,
+the toolchain probe and `test_ruff_lint` in `test/test_python_layer.py`; this task only widens `select`.
+
+## Acceptance
+
+- [ ] `ruff.toml` `[lint] select = ["E9", "F63", "F7", "F82", "F401", "F541"]`; nothing else in the file changes except its comment.
+- [ ] `python3 -m ruff check --no-cache --config ruff.toml .` exits 0 on the approved commit.
+- [ ] Diff contains only Ruff's safe F401/F541 fixes, the two `swarm_preflight.py` noqa lines and the two `work_connectors/__init__.py` hand removals (verified by re-running `ruff check --fix` on the base and diffing against the commit: only those two files differ).
+- [ ] Red control: reintroduce one unused import in a scratch copy of the approved commit → `pytest test/test_python_layer.py::test_ruff_lint` fails and its output names the file and `F401`; restoring it → passes. Recorded under `TESTS-RESULTS/2026-12-08+GH-1881/`.
+- [ ] Full gate green on the approved commit in a disposable full clone (push-hook run), receipts + `provenance.jsonl` under `TESTS-RESULTS/2026-12-08+GH-1881/`.
+
+## Observed problem (base: GH-1880 branch tip, rehearsed on 95946ce88)
+
+With `select` widened to add F401/F541: 84 findings, F401 54 and F541 30. `ruff check --fix` (safe only) fixes 78
+across 38 files (+42/−73 lines), leaving 8:
+- `utils/py/work_connectors/__init__.py:31` `from typing import Any, Dict, List, Optional, Tuple`, all unused (5).
+  Ruff withholds fixes in `__init__.py` because the import could be a re-export.
+- `utils/py/work_connectors/__init__.py:144` `_has_column` in a function-local `from releases_app import (...)` (1).
+- `utils/py/swarm_preflight.py:19` (2). Ruff narrows the fallback import in the `except ImportError` branch (`:26`)
+  to the two names in use. The `try` line then reports `harness_home` and `resolve_tool` as unused.
+
+## Recon
+
+- **Gate path:** GH-1880's `test_ruff_lint` runs `python -m ruff check --no-cache --config ruff.toml <repo>` inside
+  `test/test_python_layer.py`, which `validate.sh` runs on tier 3 and on tier 2 when a `*.py` path is in play.
+  Widening `select` is the whole gate change. No new suite or runner.
+- **Consumer sweep for every removed name** (single-line and multi-line `from <mod> import ... <name>`, plus
+  `<mod>.<name>` attribute and `mock.patch("<mod>.<name>")` strings, across all `.py`/`.sh`/`.md`
+  outside TESTS-RESULTS and relay-system): **zero external consumers** for all 54. This covers the re-export-looking
+  ones flagged in adjudication: `merge_cleanup.DEFAULT_NEVER_DELETE` / `resolve_canonical_issue` and
+  `gate_receipt` → `archive_lane_attempts`. `work_connectors` is imported for `github_labels`, `github_board` and
+  `_ConnectorLock` only. No package defines `__all__` over a removed name, and no removed import is a bare
+  side-effect `import x`.
+- **Availability-fallback import:** `swarm_preflight.py:18-26` is a `try`/`except ImportError` pair that retries
+  `harness_paths` from `XYZ_HARNESS`/`SWARM_PREFLIGHT_ROOT`/`MARATHON_ROOT`. `harness_home` is only a function local
+  (`:1255`) and `resolve_tool` is unused, so both names are dead. The pair is still kept textually identical so the
+  two branches bind the same names.
+- **F541 safety:** every fix only drops the `f` prefix from a literal with no `{}` (including one `rf'…'` → `r'…'`
+  at `swarm_preflight.py:449`). Runtime value is unchanged.
+- **Published-skill files** touched: kickstart, agent-chorus, merge-cleanup, weekly-planner scripts. The full gate
+  includes the publisher suites (gh620/gh589), so no separate step is needed.
+
+Triangulate card: reversible x crossing (many files, one mechanical transform) → floor: recon-lite + falsify.
+Falsified: (1) "some removed import is a re-export someone uses": dead, the sweep found zero consumers.
+(2) "ruff's fixes could change runtime values": dead, F401 removes unused bindings, and F541 strips `f` from
+placeholder-free literals. Shape: one autofix pass + 2 noqa + 2 hand removals + one config line.
+
+## Rating (2026-12-08): rated 35/20/50/85
+
+- **sev 20:** dead code only. No crash, data loss or blocked work: F401/F541 have no runtime effect.
+- **pri 35:** low urgency. The operator queued it right after GH-1880, and it locks in a ratchet cheaply while the cleanup is fresh.
+- **appeal 50:** neutral (no operator value given).
+- **effort 85:** mechanical safe autofix + one config line, rehearsed end to end.
+- **Recurrence:** n/a (new lint adoption, no incident class). Trend unknown.
+
+## Bet check
+
+- *Outcome:* dead imports and placeholder-free f-strings stop accumulating, because the gate rejects them.
+- *Smallest bet:* safe autofix + config widen. Not built: other rules, unsafe fixes, refactors.
+- *Alternative rejected:* noqa all 54 / leave F401 off. That keeps the dead code and gives up the gate.
+  Applying unsafe fixes as well would remove the swarm_preflight fallback names, which the operator asked to keep.
+- *Rollback:* revert the commit. Pure deletions plus one config line; no behaviour or schema change.
+
+## Implementation (ordered, verification inline)
+
+1. Clone from origin at the GH-1880 head; branch `feat/XYZ-forge-gh1881-ruff-quick-wins-2026-12-08`.
+2. Edit `ruff.toml` `select` to add `"F401", "F541"` and update its comment line.
+3. `python3 -m ruff check --no-cache --fix .` (safe fixes only). Expect "78 fixed, 8 remaining".
+4. `swarm_preflight.py`: restore `:26` to the full name list and add `# noqa: F401` on `:19` and `:26` with the
+   reason "try/except fallback pair binds the same harness_paths names". `work_connectors/__init__.py`: delete the
+   unused `typing` import line and `_has_column` from the local import.
+5. `ruff check` exits 0. `python3 -m pytest test/test_python_layer.py -q` passes (focused).
+6. Red control + main-path smoke (`python3 utils/py/swarm_preflight.py --help`, plus a `work_connectors` import via
+   `board_sync`) and adjacent path (module import under `XYZ_HARNESS` fallback: run swarm_preflight from a copy
+   where `harness_paths` is not adjacent). Record under `TESTS-RESULTS/2026-12-08+GH-1881/`.
+7. Final Codex QA, then full gate via push hook from a disposable clone, then the PR (base = GH-1880 branch).
