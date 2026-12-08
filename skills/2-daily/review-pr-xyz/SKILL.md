@@ -207,6 +207,11 @@ in the disposable clone:
 Mutations are experiments: make them in the disposable clone, record the result, discard them.
 None of them is committed or pushed.
 
+For state-mutating asynchronous callbacks, apply review-code-xyz Phase 2's
+[callback lifetime probe](../review-code-xyz/SKILL.md#3-asynchronous-callbacks-that-mutate-state).
+Carry its actual-versus-modeled execution scope into **Surface Checks Triggered** and **Unknowns**;
+do not promote a handler-level reproduction into a browser-reachability claim for the reviewed head.
+
 ---
 
 ## Phase 4: Graded Report (report-only)

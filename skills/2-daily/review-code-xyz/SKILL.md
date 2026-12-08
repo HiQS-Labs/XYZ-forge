@@ -218,6 +218,26 @@ When reviewing a new feature or enhancement:
 
 ---
 
+### 3. Asynchronous Callbacks That Mutate State
+
+When a touched callback can outlive its owning context, probe its lifetime: start the operation,
+delay its response, replace the owning context, then deliver the original callback. Verify the
+obsolete response cannot mutate the replacement, **even when business identifiers match**.
+Also retain a valid same-owner completion case; closing a view is not necessarily replacing its
+owner. Inspect the actual callback capture and delivery when generated or registered wiring is
+involved: a direct handler call alone does not prove that wiring carries the required identity.
+
+Record which transitions ran through real entry points/runtime and which were modeled. If a busy
+lock prevents replacement, record that result; do not silently clear the lock to make the sequence
+possible. A separate probe may model lock release or bypass a guard, but must disclose that step
+and qualify its result as handler-level evidence. It does not establish an ordinary browser/user
+path through the full sequence. Keep reachability unverified unless separately demonstrated;
+that limit does not erase an observed handler defect. Report the scope and limits under Surface
+Checks Triggered and Unknowns. Use the existing isolation and target-repo test policy; this check
+does not require a new browser harness or test suite.
+
+---
+
 ## Phase 3: Autonomous Pivot & Resolution Loop ([`/workhorse`](../workhorse/SKILL.md) + [`/unstuck`](../../1-hourly/unstuck/SKILL.md))
 
 When review or ground-truth testing surfaces failures, gaps, or necessary adaptations, the agent

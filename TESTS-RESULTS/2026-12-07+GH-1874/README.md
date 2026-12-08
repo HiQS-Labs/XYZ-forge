@@ -1,0 +1,17 @@
+# GH-1874 — documentation smoke evidence
+
+Base: `20bbce53d`. Actor: Codex author, producer role. Mode: read both review skill entry points through their shared testing and reporting path; no app execution.
+
+## Main path
+
+Local review Phase 2 now explicitly directs delaying a callback, replacing its owning context, and delivering the original callback with matching business identifiers. It requires unchanged replacement state, preserves valid same-owner completion, and asks whether generated/registered wiring carries the identity. PR review Phase 3 links this shared procedure and carries its actual/modeled execution scope into Surface Checks Triggered and Unknowns.
+
+## Adjacent path
+
+If the busy guard prevents a new context, the reviewer records that result. A separate modeled-release probe can establish handler behavior, but must disclose the modeled transition. Without separate evidence the reviewer cannot call it an ordinary browser path, and must preserve that unknown. This qualification does not erase a reproduced handler defect. Both walkthroughs preserve the original report-only PR authority, clone isolation and target test policy.
+
+## Negative control and limits
+
+Read the same instruction path at `20bbce53d`: generic TOCTOU and real-seam checks exist, but the explicit callback replacement sequence and lock-model reachability qualification are absent. The changed passage is retained in `shared-instruction.txt`; per-path observations are in `walkthrough.jsonl`, with commands, scope and hashes in `provenance.jsonl`.
+
+These are documentation-level observations, not a new automated test suite, browser reproduction, runtime regression result or measured improvement in reviewer recall. Final independent QA and classified qualification remain separate.

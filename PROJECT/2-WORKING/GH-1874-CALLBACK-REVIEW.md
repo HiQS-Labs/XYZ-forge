@@ -1,6 +1,6 @@
 ---
 title: "GH-1874 — Callback lifetime review and evidence scope"
-status: planned
+status: in-progress
 created: 2026-12-07
 updated: 2026-12-07
 owner: Noel
@@ -14,7 +14,7 @@ goal: "Make delayed callback context replacement and modeled-race evidence scope
 
 | What was just completed | What's next |
 |---|---|
-| Source incident and shared review instruction path inspected; hooks installed and checked. | Codex plan QA, then scoped skill edits and final QA. |
+| Codex plan QA approved round 1; both skill edits and local/PR/lock-model walkthroughs complete. | Final Codex QA, classified qualification, publish PR and audit checkouts. |
 
 ## Outcome and scope
 
@@ -41,10 +41,10 @@ Rating rationale (2026-12-07): proposed rated 55/45/50/85. Priority reflects ope
 
 ## Acceptance
 
-- [ ] Shared instructions explicitly probe delayed completion after owner replacement, with matching business identifiers and unchanged replacement state.
-- [ ] Actual callback capture/delivery is checked when relevant; direct handler invocation alone is not mislabeled end-to-end proof.
-- [ ] Modeled/bypassed busy-lock transitions are disclosed; handler defect and browser reachability claims are separated without weakening valid findings.
-- [ ] PR review inherits the procedure once and preserves evidence scope in its report.
+- [x] Shared instructions explicitly probe delayed completion after owner replacement, with matching business identifiers and unchanged replacement state.
+- [x] Actual callback capture/delivery is checked when relevant; direct handler invocation alone is not mislabeled end-to-end proof.
+- [x] Modeled/bypassed busy-lock transitions are disclosed; handler defect and browser reachability claims are separated without weakening valid findings.
+- [x] PR review inherits the procedure once and preserves evidence scope in its report.
 - [ ] Documentation walkthroughs, relevant existing gates and independent QA recorded; no new tests, runtime code, suites, workflow, dependencies or deployed-skill updates.
 
 ## Test non-scope and dependencies
@@ -52,3 +52,7 @@ Rating rationale (2026-12-07): proposed rated 55/45/50/85. Priority reflects ope
 No new suite, registry entry, synthetic runner, fuzzing campaign, browser harness or automatic classification gate. Verification is documentation consumer walkthroughs and existing PDDA checks. No skill deployment: authored source only. No merge or deployment authorization. No dependency on LTVera #1358 landing.
 
 Checkout manifest task ID: GH-1874-start-task. Absolute checkout paths and transient accounting context live in private handoff state outside the checkouts; never in public evidence.
+
+## Verification evidence
+
+Documentation-level main/adjacent walkthroughs and base comparison: TESTS-RESULTS/2026-12-07+GH-1874/README.md and provenance.jsonl. They establish instruction coverage and inheritance, not runtime or reviewer-effectiveness outcomes.
