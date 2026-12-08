@@ -2,7 +2,7 @@
 gh_issue: 1879
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1879
 title: "Add 8-minutes skill for bounded supervision and safe teardown"
-status: "Active (2-WORKING — plan QA)"
+status: "Active (2-WORKING — implementation, final QA pending)"
 created: 2026-12-08
 updated: 2026-12-08
 owner: 8-minutes skill maintainer (skills/1-hourly)
@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Claude plan-QA round 3 approved frozen plan `e0464a16306fc135c3dd73d3a147da89d4d026e3`, closing S1–S6 with no Blocker or Should findings. Its optional `*/10` unarmed-refusal row is accepted for the manual smoke. | Admit the approved task through RELEASES and attempt accounting, then Codex `gpt-6.1-terra` implements `skills/1-hourly/8-minutes/SKILL.md`, the Skills Index row, and manual evidence. |
+| Skill and index implemented in `97c13de3db6e6b4a5dc29d98f5dbf9cb1066e184`; manual instruction walks and red controls recorded in `TESTS-RESULTS/2026-12-08+GH-1879/`. Staged frozen-twin guard passed. | Orchestrator to run applicable PDDA and skill qualification gates in a separate disposable full clone and obtain independent final QA. No shipment claimed. |
 
 ## Request
 
