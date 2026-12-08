@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Claude build-QA round 2 approved `3119abca5331489e69bb1abc85b623596c0e8e7e` with no Blocker or Should findings. The ignored-file/enumeration preservation and explicit left-for-later controls are closed, with evidence tied to skill blob `3b6759f180a1a37e2aebfabbc76361751a2eef18`. | Run the full classified gate on the receipt-only successor head in a disposable full clone, then push and perform orchestrator final QA. No shipment claimed. |
+| Base skill/build QA is Approved at `3119abca5`; receipt-only successor `049a8ee5c` has a full-gate baseline running. The operator then requested an opt-in factory observer mode recognized by Daily Planner, Conveyor, and Flywheel; Codex drafted the instruction-only addendum below. | Claude plan-QA reviews the factory addendum. Its earlier approvals and running gate do not certify the expanded scope; no factory implementation until approval. |
 
 ## Request
 
@@ -146,3 +146,39 @@ Round 2 returned `STATUS: Changes requested` on two new Should findings after co
 - **Round-2 optional ledger-title sync — Partially completed.** The displayed `raw_text` now uses `8-minutes`. The current CLI preserves the internal title on idempotent pickup and `roadmap update` has no title field; no hand edit or new writer was added for this optional metadata cleanup.
 
 Round 3 returned `STATUS: Approved` with no Blocker or Should findings. Its optional `*/10` readback smoke row is accepted: the expected disposition is unarmed with a cadence-change explanation.
+
+
+## Factory observer mode addendum
+
+Plan author: Codex `gpt-6.1-terra`, responding to the operator's request for an opt-in, compatible, recognized factory mode. Reversibility is **Easy** because the addition is instruction-only. The primary risk is an ambiguous handoff creating a second writer, timer, or cleanup audit; the mode therefore preserves every owner boundary and defaults factory observation and Flywheel/Kickstart cleanup to report-only.
+
+### Design and recognition
+
+1. Add `/8-minutes factory` and “watch this factory batch” as explicit opt-ins, leaving default `/8-minutes` behavior unchanged. Require the exact batch owner and identity, child identities, repository and PR IDs/current heads, per-artifact writer grants, and links to existing inventories and handoff. Unknown identity or authority remains unknown and report-only.
+2. Factory mode observes and routes. A live child's failing PR goes to that child through permitted native continuation or is surfaced to the owner; the parent never writes it. GitHub observation and remediation routing default to report-only, and any non-default write still requires an exact-artifact writer grant and owner permission. Flywheel/Kickstart retirement is always owner-only and report-only. Unrelated discoveries return to issue intake/Daily Planner, then Conveyor when preparation is needed; they never enter the active batch automatically.
+3. Reuse the owner's existing handsfree job only when the host and owner support supplying the bounded prompt to that same continuation without a duplicate or conflicting writer. Retain the owner's actual cadence and stricter deadline, cap, stop, and cancellation rules; never claim 8 minutes when the existing job differs. Prefer a suitable native completion event. If no job or event covers the wait, apply the existing 8-minutes launch contract subject to host capability. Factory observation has at most 20 handled wakes, stops at the applicable earlier limit, and requires an explicit new request to rearm.
+4. Add a Daily Planner pointer near assigned issues and PR remediation: an explicitly requested factory watch may receive the selected batch and existing identities, while Daily Planner retains selection and unrelated findings return to intake.
+5. Add a Conveyor Handoff pointer: for an explicitly requested factory watch, hand the prepared packet and existing identities to the batch owner or observer; preparation does not admit execution. This is recognition only, with no schema, readiness, or output change.
+6. Add a Flywheel pointer beside native continuation and no-duplicate rules: pass existing batch identities, grants, and inventory by reference to the explicitly requested observer. Flywheel/Jog/start-task retain execution, attempts, writes, and terminal handoff. R9 viable-PR handoff ends factory observation of that run: no landing, merge sequencing, or post-handback refresh. Flywheel/Kickstart's one-time retirement audit remains solely with its owner. Handsfree needs no edit because its existing caller-prompt and no-duplicate contract already provide the seam.
+7. Emit one concise observation result containing batch identity, children/PR heads, actions or routes, preserved paths with reasons, and next owner.
+
+### Ordered implementation and verification
+
+1. Add the factory invocation and observer subsection to `skills/1-hourly/8-minutes/SKILL.md`, preserving the default invocation and lifecycle. -> expect no inferred batch membership, duplicate timer, or expanded authority.
+2. Add the minimal recognition pointers to `skills/2-daily/daily-planner/SKILL.md`, `skills/1-hourly/conveyor/SKILL.md`, and `skills/2-daily/flywheel/SKILL.md`. -> expect selection, preparation, execution, and retirement ownership to remain with their existing owners.
+3. Extend the existing manual receipt under `TESTS-RESULTS/2026-12-08+GH-1879/` with fictional factory records and tie it and `provenance.jsonl` to the revised skill commit/blob. -> expect nonempty evidence without a real scheduler, driver, network action, or deletion.
+4. Run applicable existing documentation checks and the required final-head gate and independent QA under the repository's existing process. -> expect the earlier gate and approvals to be identified as baseline-only for the older scope.
+
+### Factory acceptance and red controls
+
+| Acceptance | Falsifier / manual red control |
+|---|---|
+| Existing owner timer is reused only when it can carry the prompt; actual bounds are reported. | Attempting a second job, silently changed cadence, or unsupported prompt change fails arming. |
+| Child owns its failing PR. | A failing child-owned PR with a parent grant for a different artifact produces route/surface, never a parent PR write. |
+| Unrelated findings return to intake. | An unselected issue is neither admitted nor dispatched in the running batch. |
+| Flywheel/Kickstart cleanup is report-only. | An apparently eligible inventoried checkout produces no observer retirement or second audit. |
+| R9 ends at viable-PR handoff. | A terminal manifest produces no landing, merge sequencing, or post-handback refresh. |
+| Cap and rearm are explicit. | Wake 20, an expired deadline, or a queued late wake performs no work and creates no renewal without a new request. |
+| Default `/8-minutes` remains intact. | Compare default invocation, remediation, and retirement text before and after; unintended default changes fail. |
+
+Non-goals are a registry, schema, daemon, scheduler, queue, execution owner, new test suite, automatic batch expansion, or automatic landing. A new observer adapter or replacing an owner's existing timer would be over-engineering and incompatible with existing continuation contracts. Manual checks demonstrate instruction behavior, not host scheduler support.
