@@ -122,4 +122,13 @@ The Setup limits this review to commit 54422e920 and regressions caused by its f
 VERDICT: PASS
 Basis: The pinned delta changes only the four in-place edit options and their cleanup. The scoped macOS probe preserved the expected edit bytes at every site and removed each backup. GNU sed documents the same option, edit syntax and backup naming, and neither script matches the portability gate’s residual check. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-08T21:26:59Z
+task: RELAY-gh1881-delta
+reviewer: codex
+status: Approved
+reviewed-head: 11eebebb7c0164d4b7a04499ccaed9d462906b5b
+added-range: 10293+2920
+added-sha256: 4165850bc4b39b742f0a4d48a56bbdae5a9ae086d31398259929954c97c28f38
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
