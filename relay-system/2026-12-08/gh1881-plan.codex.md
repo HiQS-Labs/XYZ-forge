@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -192,5 +192,36 @@ Basis: The connector finding is resolved and the revised replay can detect extra
 - [Blocker] narrow the replay exclusions: **Implemented.** The directory-wide excludes are gone. Only `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md`, `TESTS-RESULTS/2026-12-08+GH-1881`, `relay-system/2026-12-08/gh1881-*.md` (glob), `releases.db` and `releases.sql` are excluded. The ledger gets its own row-scope check: the `releases.sql` diff may only show GH-1881 rows, the generation bump and the receipts/events for that gid. Both of your controls are now required, each against a snapshot that includes the edit: `swarm_preflight.py:15` and `PROJECT/PDDA.md`. Plan § Acceptance, item 3.
 
 Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+The plan widens the GH-1880 Ruff selection to F401 and F541, applies pinned safe fixes, and keeps four explicit exception edits. It requires an exact replay against the candidate, an unused-import red control, and full-gate evidence before publication of the stacked PR.
+
+**How the existing system works, per this document**
+
+The Python-layer suite runs Ruff with the repository's root configuration, which controls the selected rules. Swarm preflight tries an adjacent harness import before retrying from an environment-selected root. Ruff leaves six ambiguous package imports for manual review.
+
+**What it's not**
+
+Other rule families, unsafe fixes, formatting and new suites are outside the task.
+
+**Source-backed assessment**
+
+swept file: yes
+
+- [Pass] The scope finding from rounds 1 and 2 is closed. `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:38` pins the base, requires a readable patch containing the four named edits at lines 101–103, and compares replay and candidate snapshots. Both the extra routing hunk at `utils/py/swarm_preflight.py:15` and the unrelated edit at `PROJECT/PDDA.md:20` are in the compared paths. The plan requires both controls. The task-only exclusions leave prior evidence and relays in scope, and the ledger dump has its own row check. The existing full-gate suite checks the runtime database against that dump (`validate.sh:403–404`, `test/gh32-releases-artifacts.sh:64–102`, `utils/py/releases_app.py:6049–6069`). The read-only route probe `printf '%s\n' ruff.toml utils/py/swarm_preflight.py releases.sql | bash utils/ci-route.sh push` exited 0 with `route=full` and `tier=3`. [Git pathspec documentation](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-aiddefpathspecapathspec)
+- [Pass] The selected rules match GH-1881 and the adjudicated spike. With Ruff 0.17.6, `ruff check --no-cache --config ruff.toml .` exited 0 with `All checks passed!`. Adding `--extend-select F401,F541 --output-format json` exited 1 with 48 safe F401, six withheld F401 and 30 safe F541 findings, with 38 files represented in the safe set (`requirements-dev.txt:2`, `ruff.toml:4–8`, plan lines 36–50). The two fallback findings in the safe set are retained by the named exceptions. [GH-1881](https://github.com/HiQS-Labs/XYZ-forge/issues/1881) [Adjudicated spike](https://github.com/HiQS-Labs/XYZ-forge/issues/1880#issuecomment-7529995919)
+- [Pass] The sampled F401 removals have no consumer through the importing module in the searched sources. `rg -n --hidden -i -g '*.py' -g '*.sh' -g '*.md' -g '!TESTS-RESULTS/**' -g '!.relay-scratch/**' -g '!relay-system/**' -g '!.xyz/**' '\b(DEFAULT_NEVER_DELETE|resolve_canonical_issue|archive_lane_attempts|TelemetryEvent|derive_agent_followup)\b'` exited 0 with 67 hits, including shell heredocs. The five removal sites are `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:28,45`, `utils/py/gate_receipt.py:23`, `utils/py/fuzz_engine.py:56` and `test/gh436-merge-cleanup.py:50`. Callers reach the defining modules, including `test/gh534_phase_a_tests.py:679–683`, `test/gh436-merge-cleanup.py:41–56,1561–1567`, `utils/py/jog_run.py:1481,1500` and `utils/py/repro_synth.py:42,46`. The canonical graph's December 6 generation predates this seed and flags changed metadata for some paths. The seeded source and literal sweep are the basis for this assessment.
+- [Pass] Retaining the two full fallback lines preserves the current attribute checks in both branches (`utils/py/swarm_preflight.py:18–26`). Narrowing the lists could let a partial harness pass an import that currently raises `ImportError`. The separate local assignment at lines 1256–1258 does not depend on the import. The connector finding also stays closed. The typing names have no package use, the function-local `_has_column` is unread, and the other function-local imports still load `releases_app` (`utils/py/work_connectors/__init__.py:31,142–172`). `PYTHONPATH=utils/py python3 -B -c 'import work_connectors; from work_connectors import _ConnectorLock, label_events_after, dispatch; print(work_connectors.__file__.endswith("/utils/py/work_connectors/__init__.py"))'` exited 0 and printed `True`. The plan cites real callers for the symbols it retains (lines 61–65, 105–110).
+- [Pass] The 30 seeded F541 replacements only remove the prefix and preserve literal values, including the raw regex at `utils/py/swarm_preflight.py:453`. A `python3 -B` probe against the nonempty Ruff JSON decoded each edit span, required `re.sub(r"^([rR]?)[fF]", r"\1", before) == after`, and compared the original AST's joined literal segments to `ast.literal_eval(after)`. It printed `30 F541 replacements are prefix-only and value-identical`. Doubled braces are a general exception: `printf 'print(f"{{x}}")\n' | ruff check --no-cache --isolated --select F541 --fix --stdin-filename sample.py -` exited 0 and emitted `print("{x}")`.
+- [Pass] One F401 red control meets the issue's acceptance requirement. The existing test propagates the Ruff diagnostic from the root config (`test/test_python_layer.py:53–60`, plan lines 36–40). Independent stdin probes using `ruff check --no-cache --config ruff.toml --extend-select F401,F541 --stdin-filename utils/py/control.py -` with `import fractions` and `example = f"literal"` each exited 1, naming F401 and F541 respectively. The stack, retarget, and provenance requirements are explicit and no new suite is proposed (plan lines 28–40, 105–111, `AGENTS.md:181–186`).
+- [Nit] Clarify the removal total at plan line 59. The count is 54 original F401 diagnostics, with two retained and 52 bindings removed under the specified exceptions (plan lines 44–50, 101–103).
+- [Nit] Use `python3 -E` in the copied-script smoke at plan lines 108–110, so inherited `PYTHONPATH` cannot satisfy the initial import. In a narrowed seed probe, `PYTHONPATH="$PWD/utils/py" XYZ_HARNESS="$PWD" python3 -B -c '<execute swarm_preflight.py lines 1–26 with a scratch __file__ and count the harness path before and after>'` exited 0 with `harness path count: 1 -> 1`. Repeating with `-BE` exited 0 with `harness path count: 0 -> 1`, proving that branch inserted the path (`utils/py/swarm_preflight.py:18–26`). The optional refinement is limited to the smoke invocation.
+- [Unverified — needs clone run] The implementation replay and controls, candidate smokes, pytest red/pass, and full gate still need the implementation candidate in its disposable clone. No phase gate ran in this reviewer turn. The whole-plan sweep found no additional pre-existing defect requiring correction.
+
+VERDICT: PASS
+Basis: The replay now compares both previously demonstrated out-of-scope mutations, the existing full gate covers database parity, and the planned cleanup and verification meet the plan review's Definition of Done. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
