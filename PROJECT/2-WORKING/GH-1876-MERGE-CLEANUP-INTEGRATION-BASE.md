@@ -2,7 +2,7 @@
 gh_issue: 1876
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1876
 title: "merge-cleanup: post-merge wave_reconcile ignores --integration-branch, so main-trunk consumers need hand cleanup every batch"
-status: Captured (1-INBOX)
+status: in-progress
 created: 2026-12-07
 updated: 2026-12-07
 owner: claude
@@ -21,6 +21,12 @@ goal: >
 ---
 
 # GH-1876: merge-cleanup post-merge reconcile honours --integration-branch
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Plan QA and final QA approved (Codex, r4 each); full gate 408/408; PR #1877 open against `development`, merged with `origin/development` (ledger union with GH-1874). | Merge PR #1877 (operator); consumers that run the writer from `.xyz/` re-vendor after merge. |
 
 ## Observed problem
 
