@@ -23,7 +23,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Issue, adjudicated spike (#1880 comment 7529995919), rehearsal of the autofix on the GH-1880 branch tip, consumer sweep for every removed name, plan. | Codex plan QA via relay-xyz, then implementation in this clone. |
+| Plan QA approved by Codex (round 3). Implemented at `d9cffd1e2`. Scope replay exit 0 with both negative controls exit 1, red control, and main and fallback smokes recorded in `TESTS-RESULTS/2026-12-08+GH-1881/`. | Final Codex QA, then the full gate via the push hook in a disposable clone, then the PR against the GH-1880 branch. |
 
 ## Stack
 
@@ -56,7 +56,7 @@ across 38 files (+42/−73 lines), leaving 8:
   Widening `select` is the whole gate change. No new suite or runner.
 - **Consumer sweep for every removed name** (single-line and multi-line `from <mod> import ... <name>`, plus
   `<mod>.<name>` attribute and `mock.patch("<mod>.<name>")` strings, across all `.py`/`.sh`/`.md`
-  outside TESTS-RESULTS and relay-system): **zero external consumers** for all 54. This covers the re-export-looking
+  outside TESTS-RESULTS and relay-system): **zero external consumers** for all 54 F401 diagnostics (52 bindings removed, 2 kept by the swarm_preflight noqa pair). This covers the re-export-looking
   ones flagged in adjudication: `merge_cleanup.DEFAULT_NEVER_DELETE` / `resolve_canonical_issue` and
   `gate_receipt` → `archive_lane_attempts`. For the six `work_connectors` bindings being removed (`Any`, `Dict`,
   `List`, `Optional`, `Tuple`, `_has_column`), nothing reaches them through the package. The package's real consumers
@@ -107,5 +107,5 @@ placeholder-free literals. Shape: one autofix pass + 2 noqa + 2 hand removals + 
    package import, `PYTHONPATH=utils/py python3 -B -c "import work_connectors; from work_connectors import
    _ConnectorLock, label_events_after, dispatch; print(work_connectors.__file__)"`. Adjacent path: the
    `XYZ_HARNESS` fallback. Copy `swarm_preflight.py` alone to a temp dir with no adjacent `harness_paths`, then run
-   it with `XYZ_HARNESS=<candidate clone> python3 <copy> --help` so the `except ImportError` branch binds.
+   it with `XYZ_HARNESS=<candidate clone> python3 -E <copy> --help` so the `except ImportError` branch binds.
 7. Final Codex QA, then full gate via push hook from a disposable clone, then the PR (base = GH-1880 branch).
