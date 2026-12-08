@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -157,5 +157,34 @@ Host note: the r1 review turn exited 8 because the structural validator wants a 
 - The adjacent-path smoke now names the exact fallback setup (copied script, no adjacent `harness_paths`, `XYZ_HARNESS=<clone>`).
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+GH-1881 adds F401 and F541 to the existing Ruff gate and replays the pinned safe fixes with four declared exceptions. The plan retains both harness fallback imports, removes the unused connector bindings, and requires red-control and full-gate evidence for the stacked PR.
+
+**How the existing system works, per this document**
+
+The Python-layer test runs Ruff with the root configuration, which controls the rule selection. Swarm preflight looks for an adjacent harness module before retrying from an environment-selected root. Ruff leaves package imports that could be re-exports for manual adjudication.
+
+**What it's not**
+
+Other rules, unsafe fixes, formatting and new suites are outside scope.
+
+**Source-backed assessment**
+
+swept file: yes
+
+- [Blocker] Narrow the scope replay exclusions to this task's authorized paths. **Observed input:** `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:38` says “Any extra hunk fails it,” but its `':(exclude)PROJECT'` pathspec accepts, for example, a candidate that also edits the unrelated `PROJECT/PDDA.md:20`. The equivalent exclusions for `TESTS-RESULTS` and `relay-system` also mask changes to earlier evidence and relays. Git drops paths matching an exclude pathspec before comparing content. This leaves the round 1 scope finding open: the revised replay closes the original in-file loophole but can still accept an unrelated tracked edit. **Affected scope:** candidate changes beyond the pinned Ruff replay, the prescribed config and exception edits, and GH-1881's own plan/evidence/relay and authorized ledger paths. **Falsifier:** the exact intended candidate returns 0, while each deliberate change to `swarm_preflight.py:15` or `PROJECT/PDDA.md:20` in the compared candidate snapshot returns 1. Replace directory-wide exclusions with the GH-1881 plan and relay paths, this task's evidence directory, and the exact authorized ledger paths. Record both controls against snapshots that include the edit. [Git pathspec documentation](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-aiddefpathspecapathspec)
+- [Pass] Round 1's connector finding is closed. The plan now limits the package claim to the removed bindings and names `dispatch` and `label_events_after` consumers (plan:57–65,105–108; `utils/py/releases_app.py:1636–1637`; `test/gh646_status_label.py:20,71`). `PYTHONPATH=utils/py python3 -B -c 'import work_connectors; from work_connectors import _ConnectorLock, label_events_after, dispatch; print(work_connectors.__file__.endswith("/utils/py/work_connectors/__init__.py"))'` exited 0 and printed `True` on the seed. `utils/py/work_connectors/__init__.py:31,142–172` shows the five unused typing bindings and the unused local import. The four remaining local imports still load `releases_app`. The board callers still reach `_ConnectorLock` (`utils/py/board_sync.py:1278,1407`).
+- [Pass] The widened selection agrees with the issue and adjudicated spike (plan:28–37,42–50). Ruff 0.17.6 ran `ruff check --no-cache --config ruff.toml .` → exit 0, `All checks passed!`. Adding `--extend-select F401,F541 --diff` → exit 1, 38 file headers, `Would fix 78 errors.`. Replacing `--diff` with `--output-format json` → exit 1, 48 safe F401, six withheld F401 and 30 safe F541. The JSON edits showed all 30 F541 replacements only removed the prefix and preserved the parsed literal value, including the raw regex at `utils/py/swarm_preflight.py:453`. Round 1's doubled-brace example still explains why prefix-only changes cannot be assumed for other inputs. [GH-1881](https://github.com/HiQS-Labs/XYZ-forge/issues/1881) [Adjudicated spike](https://github.com/HiQS-Labs/XYZ-forge/issues/1880#issuecomment-7529995919)
+- [Pass] Independently repeated the five-name sweep using `rg -n --hidden -i -g '*.py' -g '*.sh' -g '*.md' -g '!TESTS-RESULTS/**' -g '!.relay-scratch/**' -g '!relay-system/**' -g '!.xyz/**' '\b(DEFAULT_NEVER_DELETE|resolve_canonical_issue|archive_lane_attempts|TelemetryEvent|derive_agent_followup)\b'` → exit 0, 67 hits. The hits support the sampled removals from `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:28,45`, `utils/py/gate_receipt.py:23`, `utils/py/fuzz_engine.py:56` and `test/gh436-merge-cleanup.py:50`. The callers import from the defining modules, including `test/gh436-merge-cleanup.py:41–56,1561`, `utils/py/jog_run.py:1481,1500` and `utils/py/repro_synth.py:42,46`. The nearest graph is the canonical checkout's December 6 generation. Its coverage is best-effort and reports changed or missing metadata for parts of the scope, so the evidence here comes from the seeded worktree reads and literal sweep.
+- [Pass] The named fallback exceptions preserve the import and retry contract at `utils/py/swarm_preflight.py:18–26`. Narrowing both lines would drop two required attributes from those imports and could alter whether a partial harness module triggers `ImportError`. The plan's retention is correct (plan:66–69,101–103). Stdin Ruff fixes for the two exception files with `ruff check --no-cache --config ruff.toml --extend-select F401,F541 --stdin-filename <file> --fix -` exited 1 with two and six remaining, respectively. Rerunning that command without `--fix` after applying only the four named edits in memory exited 0 with `All checks passed!` for both files.
+- [Pass] The existing gate propagates the Ruff failure from its root config (`test/test_python_layer.py:53–60`). One F401 red control meets the issue and both rules are explicit in plan:36–39. The stacked retarget and evidence requirements are explicit (plan:28–32,39–40,105–111), and the plan adds no suite (`AGENTS.md:181–186`). The whole plan sweep found no further defect beyond the scope finding above.
+- [Unverified — needs clone run] The exact full-tree replay, its controls, the implementation smokes, the pytest red/pass control, and the full gate still require the implementation candidate and its disposable clone. No phase gate ran in this review.
+
+VERDICT: FAIL
+Basis: The connector finding is resolved and the revised replay can detect extra hunks in compared files. Its broad exclusions still defeat the scope acceptance check for unrelated tracked changes. Handing off to Producer (claude-a) to narrow the exclusions and return the plan for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
