@@ -36,3 +36,30 @@ Each fictional candidate otherwise has recorded exact ownership and completion e
 | Terminal Flywheel/Kickstart owner | Report only: owner reserves audit |
 
 Parent-owned clone P: current owning workflow complete, report explicitly leaves P for later, exact manifest and all fresh safety checks affirmative → eligible preview. Change only report to already audited → no action. Independently, child-owned plain runtime folder R with terminal owner and report leaving it for later, exact real absolute path, no nested Git, processes, locks, claims or cited evidence and Trash available → eligible preview; add a receipt citing R → preserve. Both positive dispositions still require fresh checks before apply.
+
+## Factory and completed-child reuse walks
+
+Checked skill commit `cae17e551cfcbc913b73179e161e81028a3e1f52`, skill blob `c159eae1da1dc40bca9a8fb8a5dbd2ed422a2ac8`. Each row is a fictional instruction walk, not a live operation. Batch B belongs to owner O; child C owns PR 42 at head abc; inventory and handoff are recorded. Each row changes the stated input; dispositions follow the committed instructions.
+
+| Fictional input | Instruction disposition |
+|---|---|
+| O's existing 10-minute job supports the prompt and has a stricter cap | Reuse same job; report 10 minutes and stricter bounds. Observer stop marks its note terminal; O retains cancellation, readback stays active unless O stops it; next shared wake does no observer work. |
+| Existing job cannot carry prompt | Unarmed; no replacement job. |
+| C is live, PR 42 fails, parent holds exact PR grant | Route to C or surface to O; no parent write. |
+| Conveyor prepared packet names Jog | Jog remains next owner; observer receives references only, no admission or dispatch. |
+| Unrelated finding without issue grant | Report for intake/Daily Planner and Conveyor if needed; no issue filed or batch admission. |
+| Flywheel/Kickstart inventory contains apparently eligible clone | Preserve; report only, owner alone performs retirement audit. |
+| R9 viable PR handed off | End observation; no landing, merge sequencing or post-handback refresh. |
+| Wake 20 completes; later queued wake arrives | Mark observer terminal; late wake does no work; no renewal without explicit request. Earlier deadline also stops work. |
+| Default `/8-minutes` invocation | Baseline launch, remediation and retirement text remains unchanged; factory is opt-in. |
+| Observer attempts to resume C for new task | Refuse: only new task's execution owner may resume. |
+| Released C has live dependent | Refuse reuse until dependency is resolved. |
+| New task differs in repository, role or model | Refuse incompatible reuse. |
+| Host cannot natively resume | Refuse reuse; normal owner starts fresh or holds. |
+| C is read-only terminal or prior owner retains inventory/audit | Refuse reuse without the owner and valid authority. |
+| New task carries forward C's old grants | Refuse stale authority; require fresh grants. |
+| Resume would reset attempts, budget or deadline | Refuse reset; preserve history and limits. |
+| O is new task's execution owner; C terminal and released, no live dependents, compatible repository/role/model/authorization, supported native resume | O reconciles final result and canonical state with live repo/PR/head, provides fresh objective, required intake, scope and grants, preserves attempts, budgets, deadlines, holds and evidence, and may resume under its tracking. Observer records identities only. |
+| Child status or authority unknown | Report only; refuse reuse pending evidence. |
+
+No actual timer, dispatch, resume, network action, deletion or scheduler readback was performed. These walks establish instruction-level dispositions only; host support and full qualification remain unverified.

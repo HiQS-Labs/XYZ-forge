@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Claude factory plan-QA round 3 approved `d7d376a1d72a5ea642579bdd6ba3bf05bf894934` with no remaining Blocker or Should findings. Timer, writer, Conveyor, R9, and execution-owner resume boundaries are all closed. | Codex implements the four skill edits and manual factory/reuse controls, then Claude performs build QA before final-head qualification and Fable PR review. |
+| Factory observer instructions committed as `cae17e551cfcbc913b73179e161e81028a3e1f52`; fictional factory and reuse instruction walks recorded. | Independent build QA, final-head qualification and Fable PR review remain pending. |
 
 ## Request
 
