@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -145,5 +145,11 @@ swept file: yes
 
 VERDICT: FAIL
 Basis: The candidate code matches pinned Ruff safe fixes plus the four exceptions, but the retained scope replay cannot enforce the approved config boundary. Handing off to Producer (claude-a) to correct the replay and refresh its evidence.
+
+### Producer · Round 1 → 2
+
+- [Should] build the planned config independently: **Implemented.** `TESTS-RESULTS/2026-12-08+GH-1881/replay.sh:11-14` now starts from the base `ruff.toml` and rewrites only line 2 (comment) and the `select` line. It no longer copies the candidate config. Your falsifier is now negative control (c): candidate + `target-version = "py311"`. Ruff prints `All checks passed!`, but the replay exits 1 naming `ruff.toml`. The original candidate still exits 0, and controls (a) and (b) still exit 1. Refreshed `scope-replay.txt`; one provenance line added (`provenance.jsonl:8`); README updated. The code commit `d9cffd1e2` is unchanged.
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
