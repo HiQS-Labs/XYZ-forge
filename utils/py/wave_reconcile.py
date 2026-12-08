@@ -417,7 +417,7 @@ def record_merge_evidence(doc_path, pr_meta, dry_run=False, journal=None):
             f.write(note)
 
 
-def fetch_pr_metadata(repo_root, pr_id, offline_manifest=None, dry_run=False):
+def fetch_pr_metadata(repo_root, pr_id, offline_manifest=None, dry_run=False, base="development"):
     """Fetch merged PR metadata from GitHub or offline manifest."""
     if offline_manifest:
         for entry in offline_manifest.get("prs", []):
@@ -446,7 +446,7 @@ def fetch_pr_metadata(repo_root, pr_id, offline_manifest=None, dry_run=False):
                 "title": f"Preview PR #{pr_id}",
                 "state": "MERGED",
                 "mergedAt": datetime.now().isoformat() + "Z",
-                "baseRefName": "development",
+                "baseRefName": base,  # GH-1876: the preview targets the run's base
                 "headRefOid": None,
                 "commits": [],
                 "body": f"Closes #{pr_id}",
@@ -2236,7 +2236,7 @@ def changelog_catchup_candidates(repo_root, repo_slug, cutover_dt, offline_manif
     return candidates
 
 
-def reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=False, dry_run=False, journal=None, offline_manifest=None):
+def reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=False, dry_run=False, journal=None, offline_manifest=None, base="development"):
     """GH-1487: Post-landing changelog reconciliation.
 
     When CHANGELOG_WRITES=landing, synthesizes dated changelog entries from merged PR descriptions
@@ -2253,7 +2253,7 @@ def reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=
         if kind != "pr":
             continue
         meta = metadata.get(("pr", str(val)))
-        if not meta or meta.get("state") != "MERGED" or meta.get("baseRefName") != "development":
+        if not meta or meta.get("state") != "MERGED" or meta.get("baseRefName") != base:  # GH-1876
             continue
         sha = (meta.get("mergeCommit") or {}).get("oid", "")
         if not re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -2731,8 +2731,9 @@ def main():
     parser.add_argument(
         "--base",
         default="development",
-        help="Integration branch for direct --commit landings (GH-1144; express passes its resolved base). "
-             "PR, catch-up and qualification flows are development-only and keep this default.",
+        help="Integration branch for plain --pr and direct --commit landings (GH-1144, GH-1876; express and "
+             "merge-cleanup pass their resolved base). Catch-up, qualification and promotion flows are "
+             "development-only and keep this default.",
     )
     parser.add_argument(
         "--skip-branch-check",
@@ -2933,7 +2934,7 @@ def main():
                 elif landing_kind == "commit":
                     pr_meta = fetch_commit_metadata(repo_root, landing_id, offline_manifest, base=args.base)
                 else:
-                    pr_meta = fetch_pr_metadata(repo_root, landing_id, offline_manifest, dry_run=args.dry_run)
+                    pr_meta = fetch_pr_metadata(repo_root, landing_id, offline_manifest, dry_run=args.dry_run, base=args.base)
                 # GH-1487: keep what this loop fetched so reconcile_changelog (after the loop) sees a plain
                 # `--pr N` landing; owner ranks above were computed before the loop and are unaffected.
                 metadata.setdefault((landing_kind, landing_id), pr_meta)
@@ -3080,7 +3081,7 @@ def main():
             # Global roadmap cleanups
             fix_mangled_roadmap_entries(repo_root, dry_run=args.dry_run, journal=journal)
 
-            reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=args.catch_up, dry_run=args.dry_run, journal=journal, offline_manifest=offline_manifest)
+            reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=args.catch_up, dry_run=args.dry_run, journal=journal, offline_manifest=offline_manifest, base=args.base)
 
             # GH-421: skip downstream regeneration only when there was genuinely nothing to
             # act on this run (catch-up mode found no new PRs, and no --pr/--marathon target
