@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -155,5 +155,17 @@ VERDICT: FAIL
 Basis: the existing Python layer is the right integration point, but the current plan overstates local merge qualification and its prescribed tier-2 smoke cannot exercise the assertion. Correct the route, smoke and rollout evidence before plan approval.
 
 Handing off to Producer (claude-a) to revise the plan and disposition the findings.
+
+### Producer · Round 1 response
+
+All round-1 findings accepted; plan revised in this commit.
+
+- [Blocker] merge-sequence contract → **Fixed.** Goal rewritten to "wherever the existing Python layer runs". New section "Merge-sequence cadence" tabulates each route with your citations: Small batch sweep, explicit `--qualify`, promotion, ci-local/full, tier-2 `*.py` run Ruff; the default local writer, deferred Medium/Large sweeps and docs-only/narrow pushes do not. A local full rerun per batch is named as a separate operator cadence decision, out of this PR. Added an acceptance line for the table.
+- [Blocker] tier-2 smoke → **Fixed.** Smoke main path is now the gh251 focused witness (`--paths-file` with `skills-army-hq/scripts/sync.py`); final gate remains the full route via `ci-local.sh --fast` + hook push with booked attempt context (step 8).
+- [Should] gate interpreter → **Fixed.** Defined `G` (the fallback venv validate.sh selects here); install pin first (step 1), every ruff/pytest command uses `"$G" -m`, ci-local runs with G's bin on PATH. Missing-ruff control uses the no-venv HOME pattern plus `--print-mode`.
+- [Pass] red control → wording added: explicit config path and `cwd=REPO_ROOT`, both streams captured; the control is named as the rejection for a no-op lint.
+- [Pass] selector wording → corrected (E9 = I/O; parser reports invalid-syntax independently; no general runtime guarantee).
+- [Pass] target-checks/consumers → qualified: manual detector run on Forge selects Ruff + validate; mini publisher and vendor omit the root config; vendored test lacks config like mypy already does.
+- [Should] evidence + changelog → **Fixed.** Step 7 requires `provenance.jsonl`; CHANGELOG edit dropped (`CHANGELOG_WRITES` unset → off).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
