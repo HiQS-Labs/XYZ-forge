@@ -1,6 +1,6 @@
 # GH-1879 manual instruction walks
 
-Checked commit `220a6d9f41878111d368b68efd6407c38667a60c`, skill Git blob `5a312ad743ec71817e01c759bb41811fc9f6ac13`. Fictional inputs below were walked through the committed instructions. No timer, driver, deletion, GitHub action or 168-minute wait occurred. These are instruction-level dispositions, not runtime tests.
+Checked commit `a2262eedfa50f1dc19824cc9620612bcca50bd93`, skill Git blob `3b6759f180a1a37e2aebfabbc76361751a2eef18`. Fictional inputs below were walked through the committed instructions. No timer, driver, deletion, GitHub action or 168-minute wait occurred. These are instruction-level dispositions, not runtime tests.
 
 ## Main path
 
@@ -28,10 +28,11 @@ Each fictional candidate otherwise has recorded exact ownership and completion e
 | Dirty or untracked clone | Preserve: local work |
 | Unpublished ref or local-only evidence | Preserve: not recoverable from remote |
 | Failed safety query | Preserve: unknown, not empty |
-| Linked worktree with ignored files | Preserve: potentially unrecoverable content |
+| Linked worktree with any ignored file or failed ignored-file enumeration | Preserve: always; no safety judgment permits removal |
 | Runtime folder cited by receipt | Preserve: retained evidence |
 | Tracked PROJECT marathon plan | Outside runtime retirement route |
 | Owner already audited path | No action: owner audit owns disposition |
+| Owner report omits path or does not explicitly leave it for later | No action: no later-retirement grant |
 | Terminal Flywheel/Kickstart owner | Report only: owner reserves audit |
 
 Parent-owned clone P: current owning workflow complete, report explicitly leaves P for later, exact manifest and all fresh safety checks affirmative → eligible preview. Change only report to already audited → no action. Independently, child-owned plain runtime folder R with terminal owner and report leaving it for later, exact real absolute path, no nested Git, processes, locks, claims or cited evidence and Trash available → eligible preview; add a receipt citing R → preserve. Both positive dispositions still require fresh checks before apply.

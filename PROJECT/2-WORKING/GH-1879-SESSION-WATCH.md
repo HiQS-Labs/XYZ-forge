@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Skill and index implemented in `97c13de3db6e6b4a5dc29d98f5dbf9cb1066e184`; manual instruction walks and red controls recorded in `TESTS-RESULTS/2026-12-08+GH-1879/`. Staged frozen-twin guard passed. | Orchestrator to run applicable PDDA and skill qualification gates in a separate disposable full clone and obtain independent final QA. No shipment claimed. |
+| Codex implemented the skill/index and manual walks. Claude build-QA round 1 found one Should data-loss wording gap; `a2262eedfa50f1dc19824cc9620612bcca50bd93` now mandates preservation for any ignored worktree file or failed enumeration and limits retirement to explicit left-for-later reports. Evidence is refreshed to skill blob `3b6759f180a1a37e2aebfabbc76361751a2eef18`. | Claude re-reviews the fixed head. After approval, run the full classified gate on that exact head in a disposable full clone, then push and perform orchestrator final QA. No shipment claimed. |
 
 ## Request
 
