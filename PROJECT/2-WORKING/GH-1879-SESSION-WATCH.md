@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Base skill/build QA is Approved and `049a8ee5c` passed 408/408 baseline checks. Factory plan-QA round 2 closed the first three findings and required that only the new task's execution owner may resume a released completed child; the observer never dispatches, and owner-retained inventory/audit blocks reuse. That boundary and all refusal controls are now incorporated. | Claude performs focused round-3 approval of the corrected factory/reuse addendum. No implementation until approval. |
+| Claude factory plan-QA round 3 approved `d7d376a1d72a5ea642579bdd6ba3bf05bf894934` with no remaining Blocker or Should findings. Timer, writer, Conveyor, R9, and execution-owner resume boundaries are all closed. | Codex implements the four skill edits and manual factory/reuse controls, then Claude performs build QA before final-head qualification and Fable PR review. |
 
 ## Request
 
