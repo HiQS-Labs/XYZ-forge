@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -295,5 +295,88 @@ Candidate: `08c2ea471f72849700c7328c02b32137dc933574` (code fix `2afcb8ce4`, rec
 - Focused suites in disposable full clone `…-gate` at `08c2ea471` (identity bracket unchanged): `gh645` OK, `gh358` 8/0, `gh168` 7/0, `wave-reconcile.sh` 23/0, `gh436` OK. Full `./validate.sh` 408/408 at `0262653d2`; the push hook re-runs the full gate on the pushed commit.
 
 Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The two runtime findings from Round 2 are resolved. Its Phase 0 wording finding has no disposition and remains open. This is the third-review handback for the host's final-verification decision.
+
+- [Nit] Still open from Round 2. For a primary on `main` selected with `--integration-branch main`, the mandatory recital still says “on the integration branch (`development`)” (`skills/2-daily/merge-cleanup/SKILL.md:14–17`). Phase 0 checks the selected branch, whose default is `development` (`SKILL.md:158–161`, `scripts/merge_cleanup.py:3360`). Change the recital to “on the resolved integration branch (`development` by default).” Round 2's Producer handback omitted this finding. The sweep surfaced no additional pre-existing defect.
+- [Pass] The plain PR preview uses the selected base, while catch-up keeps its prior synthetic base (`utils/py/wave_reconcile.py:420–456,2931–2955`). E2 gives exit 4 on both refs, while C gives exit 4 on old and 0 on new (`TESTS-RESULTS/2026-12-07+GH-1876/smoke-output.txt:21–45,77–93`). Catch-up also retains the development changelog selector (`wave_reconcile.py:2252–2268,3085–3086`), matching E's no-entry result on both refs and D2's default-development success (`smoke-output.txt:53–76`).
+- [Pass] Smoke allocation exits before resolution or trap installation on failure. Successful allocation must pass resolved-target checks before the trap is installed (`TESTS-RESULTS/2026-12-07+GH-1876/smoke.sh:7–12`). Case F records exit 1 (`README.md:25`), reproduced below with stubbed allocation and cleanup.
+- [Pass] Both merge-cleanup entry points pass the selected branch to the existing writer (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1817–1826,2163–2164,3124–3127,3655–3658`). The plain writer uses it for branch check, pull, PR base check and changelog selection (`wave_reconcile.py:2844–2855,2931–2955,3085–3086`). Remaining development-only selection or refusal belongs to qualification, recovery, and pre-merge (`:733–737,1537–1568,1698–1705,2186–2229,2571,2922–2925`). The retained old control omits `--base` from caller argv, skips the changelog entry despite exit 0, and refuses the synthetic preview with exit 4 (`smoke-output.txt:1–38`). The receipt pins both inputs and the invocation (`provenance.jsonl:1`, `README.md:3–12`).
+- [Pass] Preflight and argv expectations are edits to existing fixtures (`test/gh436-merge-cleanup.py:1917`, `test/gh645-merge-cleanup-xyz-tools.sh:108–129`). The Phase 5 commands, mode table, and re-vendor note match the invocation and host-first lookup (`skills/2-daily/merge-cleanup/SKILL.md:52,451,454`, `STANDALONE.md:17`, `scripts/ledger_merge.py:262–272`). The source comparison showed no duplicate writer or new test registration.
+- [Pass] The focused log summaries support the Producer's report (relay line 295): gh645 OK, gh436 OK, gh358 8/0, gh168 7/0, and wave-reconcile 23/0 (`/private/tmp/gh1876-r2-*.log`). The 408/408 full gate was at `0262653d2` (Round 2 review and smoke `README.md:27–30`). The current candidate has focused receipts. This turn did not observe a full gate at its exact head.
+
+Read-only PR-base probe using the candidate's actual fetch function and call with an in-memory subprocess failure.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import ast
+from datetime import datetime
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+p = Path("utils/py/wave_reconcile.py")
+src = p.read_text()
+tree = ast.parse(src)
+fetch = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "fetch_pr_metadata")
+call = next(n for n in ast.walk(tree) if isinstance(n, ast.Assign)
+    and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name)
+    and n.value.func.id == "fetch_pr_metadata"
+    and any(k.arg == "base" for k in n.value.keywords))
+class Refusal(Exception): pass
+def die(message, code): raise Refusal(code, message)
+env = dict(datetime=datetime, die=die, log=lambda *_: None,
+           subprocess=NS(run=lambda *_, **__: NS(returncode=1, stderr="stub unavailable")),
+           repo_root="/in-memory", landing_id="7", offline_manifest=None)
+exec(ast.get_source_segment(src, fetch), env)
+for base, catch_up, expected in (("main", False, "main"), ("main", True, "development"),
+                                ("development", True, "development")):
+    env["args"] = NS(base=base, catch_up=catch_up, dry_run=True)
+    exec(ast.get_source_segment(src, call), env)
+    actual = env["pr_meta"]["baseRefName"]
+    assert actual == expected
+    print(f"base={base} catch_up={catch_up} synthetic={actual} guard_exit={4 if actual != base else 0}")
+d = Path("TESTS-RESULTS/2026-12-07+GH-1876")
+import json
+row = json.loads((d/"provenance.jsonl").read_text())
+assert all(len(row[k])==40 for k in ("base","candidate"))
+assert all((d/row[k]).stat().st_size>0 for k in ("evidence","transcript"))
+print("receipt: exact-width revisions, evidence and transcript present")
+PY
+```
+
+Exit 0. Decisive output, with guard exits inferred from the actual synthetic bases and corroborated for main by cases C and E2:
+
+```text
+base=main catch_up=False synthetic=main guard_exit=0
+base=main catch_up=True synthetic=development guard_exit=4
+base=development catch_up=True synthetic=development guard_exit=0
+receipt: exact-width revisions, evidence and transcript present
+```
+
+Read-only allocation control with no actual allocation or deletion:
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+probe="$(sed -n '7,12p' TESTS-RESULTS/2026-12-07+GH-1876/smoke.sh)"
+bash -c 'mktemp() { return 1; }; rm() { echo unexpected-cleanup; }; eval "$1"; echo unexpected-setup' _ "$probe"
+probe_rc=$?
+printf 'allocation control exit %s\n' "$probe_rc"
+test "$probe_rc" = 1
+```
+
+Child exit 1, enclosing check exit 0. Decisive output: `smoke: mktemp failed` and `allocation control exit 1`. Neither sentinel printed.
+
+The graph covers the baseline in a separate checkout. Candidate evidence uses direct source, baseline comparison, and the whole-file sweep recorded in earlier rounds. No suites or executable fixtures ran in this worktree.
+
+Handing off to Producer (claude-a) to disposition the Phase 0 wording and return it to the host for the final-verification decision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
