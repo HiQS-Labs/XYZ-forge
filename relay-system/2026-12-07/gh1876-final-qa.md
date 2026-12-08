@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -112,5 +112,82 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The plain post-merge path forwards the selected branch to the existing writer, and the transcript contains the planned controls. The committed provenance cannot identify the run it claims, the plan's final gate has no receipt in the packet, and an explicit main PR can now enter the changelog in mixed catch-up mode.
+
+- [Blocker] Repair the committed smoke receipt. Observed input: `TESTS-RESULTS/2026-12-07+GH-1876/provenance.jsonl:1` declares `result: pass`, leaves `base` and `candidate` empty, and references `README.md`, which is absent from the committed tree even though the review packet lists it at line 85. The read-only snapshot comparison found `smoke.sh`, `smoke-output.txt` and `provenance.jsonl` at `d5bc8235d5ef0a188e65960b5517b2215aab99c9`. Affected scope: the one GH-1876 manual smoke pass receipt. Falsifier: the recorded base and candidate resolve to the exact revisions actually run, the evidence path resolves to a nonempty tracked artifact, and that artifact identifies the invocation and per-case expected and actual outcomes. Restore or correct the reference and record the actual immutable inputs. `smoke.sh:43` prints a child exit but returns the status of `echo`, and `:97–99` makes the final preview the script's last command. Treat the output as a transcript and check each witness before recording a pass.
+- [Should] Preserve the existing mixed catch-up behavior. Observed input: `--catch-up --pr 4876 --base main --dry-run` with one explicit merged PR targeting `main`, a valid merge OID, landing changelog mode, and no recovered PRs. `utils/py/wave_reconcile.py:2789–2813` admits the combination, `:2865` and `:2885–2892` keep the explicit PR, `:2949–2954` accepts its main base, and `:3084` forwards that base into the changelog selector at `:2252–2268`. On that input the candidate selects the main PR, while the prior literal selector skipped it. The approved plan limits the change to plain post-merge and keeps catch-up development-only (`PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md:15–17`, `:71–78`). Affected scope: explicit PRs in mixed catch-up runs with a nondefault `--base`. Falsifier: mixed catch-up with only the main PR retains the old no-entry result, the same PR in a plain main run yields one entry, and catch-up with a development PR still yields one entry. Keep the branch-aware selector on the plain path and retain the previous filter for catch-up.
+- [Should] Attach the required final gate evidence. `PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md:114` calls for the changed-path gate, and `utils/ci-route.sh:333–337` selects the full registry for the changed merge-cleanup skill. The packet at lines 84–86 names four focused runs only. [Unverified — needs clone run] Run the required full gate in a disposable full clone at the corrected candidate and retain its command, exit, and exact revision with the focused run receipts.
+- [Nit] Show the base in the existing dry-run command text. `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2129–2132` still prints `wave_reconcile.py --pr 7` for a main-target preview, while the executable argv at `:1824–1826` includes `--base main`. `utils/py/wave_reconcile.py:2846` checks that argument against the active branch. Include the resolved base in the preview so a copied recovery command targets the right branch.
+- [Pass] Both production entry points reach the same local writer with the selected base (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3124–3127`, `:3655–3658`, `:2163–2164`, `:1817–1831`). The plain writer uses that base for active branch and pull (`utils/py/wave_reconcile.py:2844–2855`), the synthetic preview and real PR base check (`:420–456`, `:2931–2954`), and the changelog (`:2239–2262`, `:3084`). The remaining executable development literals for recovered PRs, qualification, and pre-merge are outside the plain path (`:733–737`, `:1537–1568`, `:1698–1705`, `:2186–2229`, `:2571`, `:2922–2925`). Both defaults remain development (`merge_cleanup.py:3360`, `wave_reconcile.py:2731–2736`), including the default catch-up selector, as the probe below shows. The stale preflight warning and argument are removed together (`merge_cleanup.py:1973–1983`, `:3492`, `test/gh436-merge-cleanup.py:1917`).
+- [Pass] The retained transcript reports the three expected contrasts. Caller argv is missing the base on old and includes it on new (`TESTS-RESULTS/2026-12-07+GH-1876/smoke-output.txt:1–3`). Both changelog commands exit 0, but old skips and new selects one entry (`:4–20`). Synthetic preview exits 4 on old and 0 on new, and genuine wrong-base metadata still exits 4 (`:21–45`). The omitted-base and default-development controls report exit 3 and 0 respectively (`:46–59`). The unchanged driver cannot satisfy the argv witness, and the unchanged writer cannot satisfy the changelog or synthetic-preview witnesses. The branch probe below also reproduces the exit-3 guard against the old driver's effective default.
+- [Pass] The overlay rollout note follows the resolver order (`skills/2-daily/merge-cleanup/SKILL.md:52`, `skills/2-daily/merge-cleanup/scripts/ledger_merge.py:262–272`). The Phase 5 examples forward the base (`SKILL.md:451`, `:454`) and the mode table reflects the corrected local flow (`skills/2-daily/merge-cleanup/STANDALONE.md:17`). The committed source diff extends the existing driver and writer, with fixture edits at `test/gh436-merge-cleanup.py:1917` and `test/gh645-merge-cleanup-xyz-tools.sh:111–129`. It adds no suite or test method. The other committed paths are the task capture, relay/evidence files, and the GH-1876 roadmap pickup and rating (`releases.sql:1158`, `:5047–5048`).
+
+Read-only probe. Extract the two real Python functions with the AST and supply an in-memory branch result and PR metadata. The old selector control restores only the literal comparison from the base snapshot. The checkout, changelog, and fixtures are unwritten.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" python3 - <<'PY'
+import ast, json, re
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace as Ns
+p = Path('utils/py/wave_reconcile.py')
+source = p.read_text()
+defs = {node.name: node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)}
+def load(name, env, old=False):
+    code = ast.get_source_segment(source, defs[name])
+    if old:
+        code = code.replace('meta.get("baseRefName") != base', 'meta.get("baseRefName") != "development"')
+    exec(compile(code, str(p), 'exec'), env)
+    return env[name]
+class Refusal(Exception): pass
+def die(message, code): raise Refusal(code, message)
+branch = load('check_current_branch', dict(subprocess=Ns(run=lambda *a, **k: Ns(stdout='main\n')), die=die))
+for base in ('development', 'main'):
+    try: branch('<mock checkout>', base)
+    except Refusal as failure: print('branch:', base, *failure.args)
+    else: print('branch:', base, 'accepted')
+env = dict(re=re, datetime=datetime, timezone=timezone, log=print,
+    os=Ns(path=Ns(join=lambda *_:'CHANGELOG.md', exists=lambda *_:False)),
+    read_changelog_writes_mode=lambda *_:'landing', read_changelog_cutover=lambda *_:None,
+    changelog_entry_exists=lambda *_:False, changelog_catchup_candidates=lambda *a, **k:[],
+    snapshot_ledger_artifacts=lambda *a, **k:None, format_changelog_entry=lambda *_:'## Fixture\n')
+for old in (True, False):
+    selector = load('reconcile_changelog', env, old=old)
+    for base in ('main', 'development'):
+        meta = {('pr','4876'):dict(number=4876,state='MERGED',baseRefName=base,mergeCommit={'oid':'1'*40})}
+        print('old selector' if old else 'candidate', 'catch_up=True', 'base='+base)
+        selector('<mock checkout>', [('pr','4876')], meta, None, catch_up=True, dry_run=True, base=base)
+p = Path('TESTS-RESULTS/2026-12-07+GH-1876/provenance.jsonl')
+row = json.loads(p.read_text())
+print('receipt fields:', *(repr(row[k]) for k in ('base','candidate','evidence')), (p.parent/row['evidence']).is_file())
+PY
+```
+
+Exit 0. Decisive output:
+
+```text
+branch: development 3 Active branch is 'main', but post-merge reconciliation requires 'development'.
+branch: main accepted
+old selector catch_up=True base=main
+Changelog: no new entries to write (up to date)
+old selector catch_up=True base=development
+Dry-run: would prepend 1 entry/entries to CHANGELOG.md
+candidate catch_up=True base=main
+Dry-run: would prepend 1 entry/entries to CHANGELOG.md
+candidate catch_up=True base=development
+Dry-run: would prepend 1 entry/entries to CHANGELOG.md
+receipt fields: '' '' 'README.md' False
+```
+
+The available graph covers the baseline `20bbce53d` in a different checkout. Candidate findings use the direct source and a read-only comparison of the committed snapshots. Suites and the smoke fixture were not executed in this reviewer worktree.
+
+Handing off to Producer (claude-a) to repair the receipt, keep catch-up scoped, and attach the final gate result.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
