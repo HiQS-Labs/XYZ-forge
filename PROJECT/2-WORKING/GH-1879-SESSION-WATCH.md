@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Claude plan-QA round 1 findings S1–S4 were fixed and verified closed in round 2; round-2 findings S5–S6 are now incorporated, including disclosed `*/8` cron behavior and current-session-owned retirement. The operator's `8-minutes` name is consistent across user-facing surfaces. | Claude Code performs round-3 focused verification of S5–S6 and the expanded red control; approval is required before Codex implementation. |
+| Claude plan-QA round 3 approved frozen plan `e0464a16306fc135c3dd73d3a147da89d4d026e3`, closing S1–S6 with no Blocker or Should findings. Its optional `*/10` unarmed-refusal row is accepted for the manual smoke. | Admit the approved task through RELEASES and attempt accounting, then Codex `gpt-6.1-terra` implements `skills/1-hourly/8-minutes/SKILL.md`, the Skills Index row, and manual evidence. |
 
 ## Request
 
@@ -144,3 +144,5 @@ Round 2 returned `STATUS: Changes requested` on two new Should findings after co
 - **S6 — Accepted.** Current-session-owned artifacts can qualify when the current session's owning workflow crosses its completion boundary and its retirement report leaves the path for later. Native-terminal child state remains required for child-owned paths.
 - **Round-2 optional matrix additions — Accepted.** Owner-already-audited and terminal Flywheel/Kickstart report-only rows join the red control; a parent-owned left-for-later clone is the positive control.
 - **Round-2 optional ledger-title sync — Partially completed.** The displayed `raw_text` now uses `8-minutes`. The current CLI preserves the internal title on idempotent pickup and `roadmap update` has no title field; no hand edit or new writer was added for this optional metadata cleanup.
+
+Round 3 returned `STATUS: Approved` with no Blocker or Should findings. Its optional `*/10` readback smoke row is accepted: the expected disposition is unarmed with a cadence-change explanation.
