@@ -63,25 +63,53 @@ existing files.
   reconcile entirely, so the consumer loses governance instead of getting it.
 - Rollback: revert one commit; Forge's default path receives `--base development`, which equals today's default.
 
-## Plan
+## Plan (revised after plan QA round 1)
 
 1. `merge_cleanup.py`: `run_local_wave_reconcile(pr_num, repo_path, integration_branch="development")`
-   appends `--base <integration_branch>`; `run_post_merge_reconcile` passes its `integration_branch`.
-2. `wave_reconcile.py`: `reconcile_changelog(..., base="development")` compares `baseRefName` to
-   `base`; the `--pr` caller passes `args.base`. Fix the `--base` help text to say the plain
-   `--pr` and `--commit` paths honour it, and catch-up/qualification stay development-only.
-3. `merge_cleanup.py:1980`: remove the stale development-only preflight line.
-4. `skills/2-daily/merge-cleanup/SKILL.md:451`: the documented local reconcile command becomes
-   `wave_reconcile.py --pr <PR_NUM> --base <integration branch>`.
+   appends `--base <integration_branch>`; `run_post_merge_reconcile` passes its `integration_branch`
+   (both entry points, batch ~3124 and `--reconcile-pr` ~3655, already supply it).
+2. `wave_reconcile.py`:
+   - `reconcile_changelog(..., base="development")` compares `baseRefName` to `base`; the plain
+     post-merge caller (~3083) passes `args.base`.
+   - `fetch_pr_metadata(..., base="development")`: the dry-run synthetic fallback (~449) uses `base`
+     instead of the literal; the plain loop (~2936) passes `args.base`. Live/offline metadata keeps
+     GitHub's base, so a mismatched real PR still exits 4.
+   - `--base` help text: the plain `--pr` and `--commit` paths honour it; catch-up, qualification and
+     promotion stay development-only.
+3. `merge_cleanup.py`: remove the stale preflight line (~1980) and the now-unused `integration`
+   parameter of `default_mode_preflight` (~1970) and its caller (~3492).
+4. Docs: `skills/2-daily/merge-cleanup/SKILL.md` ~52 and ~54 (drop the development-only failure
+   statement), ~451 and ~454 (local command gains `--base <integration branch>`);
+   `skills/2-daily/merge-cleanup/STANDALONE.md` ~17 (default mode: any integration branch).
+   State that a consumer needs both the corrected driver and the corrected writer at the resolved
+   location: the writer is taken from the host checkout, then its `.xyz/` overlay
+   (`ledger_merge.py:262-272`), so a stale vendored `wave_reconcile.py` must be re-vendored.
+5. Existing fixture `test/gh645-merge-cleanup-xyz-tools.sh`: accept `--base` in the stub's known
+   flags and assert the default call carries `--base development` (no new test method, file or
+   registry entry).
 
 ## Verification
 
-- Focused: existing merge-cleanup and wave_reconcile suites (`bash test/<suite>.sh`).
-- Manual check (GH-831, `TESTS-RESULTS/2026-12-07+GH-1876/`): in a throwaway repo whose branch is
-  `main`, run `wave_reconcile.py --root R --pr N --base main --dry-run --skip-pull --offline <manifest>`
-  and `--base development` on the same repo. Red control: without `--base`, the branch check exits 3.
-  Main path: `--base main` passes the branch check. Adjacent path: Forge default `development` unchanged.
+- Focused (existing suites): `bash test/gh645-merge-cleanup-xyz-tools.sh`, plus the existing
+  merge-cleanup and wave_reconcile suites the classifier selects.
+- Manual smoke (GH-831, `TESTS-RESULTS/2026-12-07+GH-1876/`), in a throwaway repo:
+  - **Caller (red/green):** call `run_post_merge_reconcile(7, repo, integration_branch="main",
+    dry_run=False)` against a `.xyz/` stub writer that records argv. Required: argv contains
+    `--root <repo> --pr 7 --base main`. Red control: the unchanged caller records no `--base`.
+  - **Writer, changelog (red/green):** a `main` checkout, `CHANGELOG_WRITES=landing`, offline
+    manifest with one merged PR, base `main`, a 40-hex merge OID, no prior marker; run
+    `wave_reconcile.py --pr N --base main --dry-run --offline M --skip-pull`. Required: exit 0 and
+    `Dry-run: would prepend 1 entry/entries to CHANGELOG.md`. Red control: unchanged writer prints
+    `no new entries to write`.
+  - **Writer, synthetic preview:** `--pr 7 --base main --dry-run` with `gh` stubbed to fail: accepted.
+    Offline metadata with base `development` under `--base main` still exits 4.
+  - **Adjacent/default:** omitted `--base` on a `main` checkout still exits 3; the default run on a
+    `development` checkout is unchanged.
 - Final gate per the changed-path classifier.
+
+Overlay note: the RELEASES check and Phase-5 `issue-doc-sync` in merge-cleanup run only from host-root
+files (`merge_cleanup.py:2166-2182`); the writer's own PDDA gate resolves vendored tools. Neither
+depends on the branch and both are out of scope.
 
 ## Lessons Learned
 

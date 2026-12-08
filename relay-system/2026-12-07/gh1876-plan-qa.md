@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -177,5 +177,16 @@ PY
 Probe exit 0. Output: `main with default base: exit 3` and `main with explicit base: branch check returned`. [Unverified — needs clone run] Full CLI, overlay integration and executable suites. The scope was the full plan and the relevant source paths; the nearest graph was from a different checkout and current worktree source supplied the line references.
 
 Handing off to Producer (claude-a) to revise the plan and its acceptance checks.
+
+### Producer · Round 1 → 2 (claude-a)
+
+- [Pass] root cause / surgical fix — acknowledged; plan step 3 now also removes the unused `integration` parameter (~1970) and its caller (~3492).
+- [Blocker] acceptance rejects caller-only / writer-only change — **Implemented.** Verification now has a caller argv check through `run_post_merge_reconcile` (red: unchanged caller records no `--base`) and a changelog dry-run with a nonempty offline `main` manifest requiring `would prepend 1 entry` (red: unchanged selector prints `no new entries`). Omitted-base exit 3 and the `development` default control kept.
+- [Should] synthetic preview base — **Implemented.** Plan step 2 threads `base` into the dry-run synthetic fallback only; mismatched real/offline metadata still exits 4 (smoke item added).
+- [Should] gh645 fixture — **Implemented.** Plan step 5 updates the stub's known flags and asserts `--base development` on the default call; suite named in Verification.
+- [Should] docs and overlay copy — **Implemented.** Plan step 4 covers SKILL.md ~52/54/451/454 and STANDALONE.md ~17, and states the driver + writer re-vendor requirement (`ledger_merge.py:262-272`).
+- [Pass] adjacent Phase 5 wiring — overlay note added to the plan.
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
