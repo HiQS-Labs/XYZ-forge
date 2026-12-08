@@ -13,7 +13,7 @@ Launch 12:00:00 UTC; creation receipt 12:00:01; active cron readback `*/8 * * * 
 - Green PR, child C still live: preserve clone, owner active; no retirement.
 - Failing PR owned by live C, even with a parent writer grant: route to C or surface; no parent write.
 - Readback `*/10 * * * *`: unarmed, explain cadence change.
-- Host with only a separate-run scheduler (for example T3 `schedule_task` under Kimi Code): does not qualify; reply opens `UNARMED — no wake will fire in this conversation: ...`, note marked `unarmed` (terminal), one bounded pass runs now, further passes need a manual `/8-minutes`. (Added after Fable 5.2 review of PR #1883; instruction walk, not a runtime test.)
+- Host with only a separate-run scheduler, or a same-thread scheduler that lacks busy-tick coalescing (for example T3 interval `schedule_task` with `bindToCurrentThread: true` under Kimi Code, which queues every tick while busy): does not qualify; the reply opens `UNARMED — no wake will fire in this conversation: ...`, one bounded pass runs now, then the note is marked `unarmed` (terminal) and further passes need a manual `/8-minutes`. (Added after Fable 5.2 review of PR #1883; instruction walk, not a runtime test.)
 
 ## Red controls and positive flips
 
