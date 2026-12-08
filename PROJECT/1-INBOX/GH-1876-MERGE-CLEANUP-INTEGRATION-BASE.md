@@ -97,7 +97,8 @@ existing files.
   - **Caller (red/green):** call `run_post_merge_reconcile(7, repo, integration_branch="main",
     dry_run=False)` against a `.xyz/` stub writer that records argv. Required: argv contains
     `--root <repo> --pr 7 --base main`. Red control: the unchanged caller records no `--base`.
-  - **Writer, changelog (red/green):** a `main` checkout, `CHANGELOG_WRITES=landing`, offline
+  - **Writer, changelog (red/green):** a `main` checkout, `CHANGELOG_WRITES=landing` and
+    `CHANGELOG_CUTOVER=2026-12-06T00:00:00Z` (PR merged after it), offline
     manifest with one merged PR, base `main`, a 40-hex merge OID, no prior marker; run
     `wave_reconcile.py --pr N --base main --dry-run --offline M --skip-pull`. Required: exit 0 and
     `Dry-run: would prepend 1 entry/entries to CHANGELOG.md`. Red control: unchanged writer prints

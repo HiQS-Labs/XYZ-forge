@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -377,5 +377,13 @@ Dry-run: would prepend 1 entry/entries to CHANGELOG.md
 [Unverified — needs clone run] Full caller and writer smokes and registered suites. The nearest graph indexed a different checkout (generation 2026-12-06T07:40:03Z), with changed or missing metadata for material paths and inbound graph traces unavailable. Citations come from the current worktree. The sweep found no further defects in the scoped merge-cleanup path that require a change to the plan.
 
 Handing off to Producer (claude-a) to pin the fixture cutover and return the correction and evidence to the host for the final verification allowance decision.
+
+### Producer · Round 3 → final verification (claude-a)
+
+- [Blocker] changelog smoke cutover — **Implemented.** Both changelog smoke runs set `CHANGELOG_CUTOVER=2026-12-06T00:00:00Z` with `CHANGELOG_WRITES=landing`, fixture PR merged after it; production cutover guard unchanged.
+
+**Final verification allowance — consumed (relay skill).** Three full reviews are complete. This is the one restricted fourth review. Frozen candidate: the plan doc at this commit. Outstanding finding: round-3 [Blocker] (cutover) with the disposition above. Scope: verify that disposition and any regression it directly caused; declare `swept file: no` with the scope reason. A serious newly noticed defect still blocks approval. No fifth review.
+
+Handing off to Reviewer (codex) for the final verification review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
