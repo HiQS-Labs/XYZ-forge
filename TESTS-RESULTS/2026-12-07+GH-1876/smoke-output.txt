@@ -1,0 +1,59 @@
+== A. caller: run_post_merge_reconcile(integration_branch='main') forwards --base ==
+  old argv: --root <repo> --pr 7
+  new argv: --root <repo> --pr 7 --base main
+== B. writer changelog: main PR under CHANGELOG_WRITES=landing ==
+  [old]
+$ python3 <work>/chg-old/.xyz/utils/py/wave_reconcile.py --root <work>/chg-old --pr 4876 --base main --dry-run --offline <work>/chg-old/m.json --skip-pull
+    wave-reconcile:   -> releases roadmap sync
+    wave-reconcile:   -> releases check
+    wave-reconcile:   -> marathon-plan.sh --dry-run
+    wave-reconcile: Wave reconciliation completed successfully! ✅
+    exit 0
+    > wave-reconcile: Changelog: no new entries to write (up to date)
+  [new]
+$ python3 <work>/chg-new/.xyz/utils/py/wave_reconcile.py --root <work>/chg-new --pr 4876 --base main --dry-run --offline <work>/chg-new/m.json --skip-pull
+    wave-reconcile:   -> releases roadmap sync
+    wave-reconcile:   -> releases check
+    wave-reconcile:   -> marathon-plan.sh --dry-run
+    wave-reconcile: Wave reconciliation completed successfully! ✅
+    exit 0
+    > wave-reconcile: Dry-run: would prepend 1 entry/entries to CHANGELOG.md
+== C. writer synthetic preview: gh pr view fails, issue view answers OPEN ==
+  [old]
+$ python3 <work>/syn-old/.xyz/utils/py/wave_reconcile.py --root <work>/syn-old --pr 7 --base main --dry-run --skip-pull
+    wave-reconcile: dry-run: gh pr view unavailable (stub: no network); using synthetic preview metadata for PR #7
+    wave-reconcile: Processing PR #7...
+    wave-reconcile: ERROR — PR #7 target base is 'development', not 'main'.
+    wave-reconcile: Rolling back all uncommitted mutations...
+    exit 4
+    > wave-reconcile: dry-run: gh pr view unavailable (stub: no network); using synthetic preview metadata for PR #7
+    > wave-reconcile: ERROR — PR #7 target base is 'development', not 'main'.
+  [new]
+$ python3 <work>/syn-new/.xyz/utils/py/wave_reconcile.py --root <work>/syn-new --pr 7 --base main --dry-run --skip-pull
+    wave-reconcile:   -> releases roadmap sync
+    wave-reconcile:   -> releases check
+    wave-reconcile:   -> marathon-plan.sh --dry-run
+    wave-reconcile: Wave reconciliation completed successfully! ✅
+    exit 0
+    > wave-reconcile: dry-run: gh pr view unavailable (stub: no network); using synthetic preview metadata for PR #7
+  [new, offline PR base development under --base main must still refuse]
+$ python3 <work>/wrongbase/.xyz/utils/py/wave_reconcile.py --root <work>/wrongbase --pr 4876 --base main --dry-run --offline <work>/wrongbase/m.json --skip-pull
+    wave-reconcile: Starting wave reconciliation (dry_run=True, root=<work>/wrongbase)
+    wave-reconcile: Processing PR #4876...
+    wave-reconcile: ERROR — PR #4876 target base is 'development', not 'main'.
+    wave-reconcile: Rolling back all uncommitted mutations...
+    exit 4
+== D. adjacent: defaults unchanged ==
+  [new, main checkout, --base omitted]
+$ python3 <work>/nobase/.xyz/utils/py/wave_reconcile.py --root <work>/nobase --pr 4876 --dry-run --offline <work>/nobase/m.json --skip-pull
+    wave-reconcile: Starting wave reconciliation (dry_run=True, root=<work>/nobase)
+    wave-reconcile: ERROR — Active branch is 'main', but post-merge reconciliation requires 'development'.
+    wave-reconcile: Rolling back all uncommitted mutations...
+    exit 3
+  [new, development checkout, --base omitted]
+$ python3 <work>/dev/.xyz/utils/py/wave_reconcile.py --root <work>/dev --pr 4876 --dry-run --offline <work>/dev/m.json --skip-pull
+    wave-reconcile:   -> releases roadmap sync
+    wave-reconcile:   -> releases check
+    wave-reconcile:   -> marathon-plan.sh --dry-run
+    wave-reconcile: Wave reconciliation completed successfully! ✅
+    exit 0
