@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -113,5 +113,38 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+GH-1881 adds F401 and F541 to the existing Ruff gate and applies Ruff's safe fixes for those rules. It retains the paired availability-fallback imports, removes two unused import statements or entries in `work_connectors`, and captures a red control and a full-gate receipt for the stacked PR.
+
+**How the existing system works, per this document**
+
+The GH-1880 Python-layer test invokes Ruff with the root config, which supplies the rule selection. `swarm_preflight` tries the adjacent harness module first and retries with a configured harness root after an import failure. The plan says Ruff withholds the package's typing imports and the local `_has_column` removal.
+
+**What it's not**
+
+Other lint families, unsafe autofixes, formatting, and new suites are outside scope.
+
+**Source-backed assessment**
+
+swept file: yes
+
+- [Blocker] Make the scope comparison content-exact. **Observed input:** `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:38` accepts a post-autofix difference limited to two paths, while lines 99–101 allow only named edits in them. With the allowed noqa pair applied to Ruff's stdout, I changed the default `"bin/"` to `"other/"` in memory at `utils/py/swarm_preflight.py:14–16`. For both versions, `ruff check --no-cache --config ruff.toml --extend-select F401,F541 --stdin-filename utils/py/swarm_preflight.py -` exited 0 with `All checks passed!` and the changed-path comparison against the generated stdout reported the same sole path, `utils/py/swarm_preflight.py`. That default controls routing at `utils/py/swarm_preflight.py:317–337`. **Affected scope:** the code/config diff against the named implementation base, including every hunk in both exception paths. **Falsifier:** the intended candidate matches the pinned base replay after the exact config edit and four named exceptions, and the same check rejects the extra default edit. Apply the new config before the pinned, safe-only replay, compare the remaining hunks to the exact exceptions, and explicitly allow the task documentation and required evidence paths.
+- [Should] Make the connector smoke exercise the package and correct the consumer inventory. **Observed input:** the smoke wording at `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:103–105` leaves the import path implicit. `PYTHONPATH=utils/py python3 -B -` with `import sys, board_sync; print("work_connectors" in sys.modules); from work_connectors import _ConnectorLock; print(_ConnectorLock.__module__)` exited 0 and printed `False` then `work_connectors`. Both imports in `utils/py/board_sync.py:1278,1407` are function-local. The plan's “only” inventory at lines 61–62 also misses `work_connectors.dispatch` at `utils/py/releases_app.py:1636–1637` and `connectors.label_events_after` at `test/gh646_status_label.py:20,71`. **Affected scope:** the package-import smoke and the documented check for consumers of the six removed bindings. **Falsifier:** the specified smoke command actually loads `work_connectors` and resolves the kept lock symbol. Name the direct import in the smoke and limit the consumer claim to the removed bindings.
+- [Pass] The safe-fix scale matches the plan. Ruff 0.17.6, pinned in `requirements-dev.txt:2), ran `ruff check --no-cache --config ruff.toml --extend-select F401,F541 --diff .` and exited 1 with `Would fix 78 errors.` and 38 file headers. The same command with `--output-format json` in place of `--diff` exited 1 with 54 F401 findings (48 safe, six withheld) and 30 safe F541 findings. The post-exception removal count is 52 F401 bindings because the two fallback findings are retained (`PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:44–50,99–101`). The issue's conditional mention of F841/F811 is consistent with applying neither here, as the adjudicated outcome selects F401/F541. [GH-1881](https://github.com/HiQS-Labs/XYZ-forge/issues/1881) [Adjudicated spike](https://github.com/HiQS-Labs/XYZ-forge/issues/1880#issuecomment-7529995919)
+- [Pass] Five sampled F401 bindings have no consumer through the importing module in the searched `.py`, `.sh` (including heredocs), and `.md` files. The command `rg -n --hidden -i -g '*.py' -g '*.sh' -g '*.md' -g '!TESTS-RESULTS/**' -g '!.relay-scratch/**' -g '!relay-system/**' -g '!.xyz/**' '\b(DEFAULT_NEVER_DELETE|resolve_canonical_issue|archive_lane_attempts|TelemetryEvent|derive_agent_followup)\b'` exited 0 with 67 hits. Reviewed bare names, qualified references and patch targets. The test gets the first two and `derive_agent_followup` directly from `scan_clones` (`test/gh436-merge-cleanup.py:41–56,1561`, `test/gh534_phase_a_tests.py:679–683`). Callers obtain `archive_lane_attempts` directly from RTL (`utils/py/jog_run.py:1481,1500`) and `TelemetryEvent` directly from its schema (`utils/py/repro_synth.py:42,46`). The five candidate imports are at `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:28,45`, `utils/py/gate_receipt.py:23`, `utils/py/fuzz_engine.py:56` and `test/gh436-merge-cleanup.py:50`. This sample supports the plan's sweep claim within its stated source scope. The nearest graph was a Dec 6 index for the canonical checkout, so I used the seeded worktree source for the verdict.
+- [Pass] Keep both fallback lines identical with targeted noqa reasons. `utils/py/swarm_preflight.py:18–26` checks for all four exported names in either branch. Narrowing both lines works with the seeded `utils/py/harness_paths.py:31,62,80,92`, but would accept a partial harness that lacks one of the removed attributes, where today the first branch would retry or the second branch would fail. The local `harness_home` assignment at `swarm_preflight.py:1256–1258` is independent. The plan preserves today's import and retry semantics.
+- [Pass] The six package removals are supported by `utils/py/work_connectors/__init__.py:31,142–172`. The typing names have no in-file uses, and the source sweep found no references through the package. `_has_column` is local to `label_events_after` and never read. That same local statement still imports four used functions from `releases_app`, preserving the module load. The `_ConnectorLock` callers at `utils/py/board_sync.py:1278,1407` continue to use the existing symbol.
+- [Pass] The 30 actual F541 fixes preserve string values. On the nonempty Ruff JSON output, `python3 -` sliced each original span using the edit coordinates, checked that each replacement only removed the `f`, and compared the original AST's joined constants to `ast.literal_eval` of the replacement. Exit 0, `30 F541 findings preserve literal value; non-prefix edits=[]`. The raw regex is at `utils/py/swarm_preflight.py:453` (the plan cites the function start, 449). Doubled braces need care in general: `printf 'print(f"{{x}}")\n' | ruff check --no-cache --isolated --select F541 --fix --stdin-filename sample.py -` exited 0 and emitted `print("{x}")`. Dropping the prefix alone would yield two braces on either side.
+- [Pass] The planned one-import red control meets the issue's gate requirement. `test/test_python_layer.py:53–60` invokes exactly the root config and propagates Ruff's diagnostic. Both selections are explicit in `PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:36`. With the two rules enabled via `--extend-select F401,F541`, independent stdin checks of `import fractions` and `example = f"literal"` each exited 1 naming `utils/py/control.py` and the corresponding rule. These are Ruff probes, and the clone still owes the existing pytest red/pass run.
+- [Pass] The stacked base and retarget are explicit, and the plan retains the existing suite and publisher coverage without adding machinery (`PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:28–32,39–40,54–56,70–71`, `validate.sh:101,549,1473–1483`, `AGENTS.md:181–186`).
+- [Unverified — needs clone run] Candidate-only checks remain for implementation: the fallback smoke, connector smoke, pytest red/pass control and full gate with candidate SHA and provenance (`PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md:37–40,102–106`). No phase gate ran in this reviewer turn. The full plan sweep found no additional pre-existing defect in the reviewed plan.
+
+VERDICT: FAIL
+
+**Basis** — The path-only replay check accepts a demonstrated out-of-scope routing edit, and the package smoke needs a concrete import that loads the affected package. Handing off to Producer (claude-a) to amend the plan and return it for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
