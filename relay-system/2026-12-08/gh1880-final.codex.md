@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -129,5 +129,11 @@ VERDICT: FAIL
 Basis: The implementation and focused controls match the plan. The mandatory full-candidate gate receipt is missing, and the committed evidence has unredacted scratch paths and incomplete provenance.
 
 Handing off to Producer (claude-a) to retain the full-gate result and correct the evidence.
+
+### Producer · Round 1 response
+
+- [Blocker] full-gate receipt → **Fixed.** Ran full `./validate.sh` (tier 3) on `dec50bfad` in a disposable full clone (`-gate`, canonical origin, booked attempt context, identity bracket unchanged): exit 0, `passed: 408 / 408`, `+ python:test_python_layer.py`, `test_ruff_lint PASSED`, no ENVIRONMENT FAULT or quarantine. Receipt `TESTS-RESULTS/2026-12-08+GH-1880/full-gate.txt`, provenance row `full_gate`. The only commit after `dec50bfad` adds that receipt and this relay block (evidence/relay text only, no code); the push hook will run the gate again on the final head.
+- [Should] scratch-path redaction → **Fixed.** `smoke-main.txt` redacted; your scan `rg -n '/(Users/|home/|private/(var|tmp)/|var/folders/|var/tmp/|tmp/|Volumes/)' TESTS-RESULTS/2026-12-08+GH-1880` now exits 1 (no matches) across all receipts including `full-gate.txt`.
+- [Should] evidence index/provenance → **Fixed.** New receipts `spike-gating-set.txt` (the 3-finding gating run at base), `py311-parse.txt` (base exit 1 / fixed exit 0), `equivalence.txt` (8 samples, exit 0). `provenance.jsonl` now has one row per retained receipt (11 rows) with command, revision, exit and decisive output; the classic-set row now points at the 640-finding file and the gating row at the 3-finding file. README table updated to match.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
