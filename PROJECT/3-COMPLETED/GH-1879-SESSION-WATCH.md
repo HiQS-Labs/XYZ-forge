@@ -2,7 +2,7 @@
 gh_issue: 1879
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1879
 title: "Add 8-minutes skill for bounded supervision and safe teardown"
-status: "Active (2-WORKING — implementation, final QA pending)"
+status: Complete
 created: 2026-12-08
 updated: 2026-12-08
 owner: 8-minutes skill maintainer (skills/1-hourly)
