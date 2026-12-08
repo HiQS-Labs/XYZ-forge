@@ -72,7 +72,7 @@ ROUND: 1 / 3
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the committed diff `git diff 20bbce53d..HEAD` on this branch (code: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, `utils/py/wave_reconcile.py`; fixtures: `test/gh436-merge-cleanup.py`, `test/gh645-merge-cleanup-xyz-tools.sh`; docs: `skills/2-daily/merge-cleanup/SKILL.md`, `STANDALONE.md`). Approved plan: `PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md` (plan QA: `relay-system/2026-12-07/gh1876-plan-qa.md`, Approved r4). Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1876
+- Artifact under review: the committed diff `git diff 20bbce53d..HEAD` on this branch (code: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, `utils/py/wave_reconcile.py`; fixtures: `test/gh436-merge-cleanup.py`, `test/gh645-merge-cleanup-xyz-tools.sh`; docs: `skills/2-daily/merge-cleanup/SKILL.md`, `skills/2-daily/merge-cleanup/STANDALONE.md`). Approved plan: `PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md` (plan QA: `relay-system/2026-12-07/gh1876-plan-qa.md`, Approved r4). Issue: https://github.com/HiQS-Labs/XYZ-forge/issues/1876
 - Reviewer: codex   ·   Producer: claude-a
 - Started: 2026-12-07
 - Definition of Done: the diff implements the approved plan steps 1-5 and nothing else, issue #1876 acceptance is met, and the evidence substantiates it.
