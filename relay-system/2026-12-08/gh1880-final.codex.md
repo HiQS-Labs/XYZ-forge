@@ -177,4 +177,13 @@ Basis: The seeded implementation matches the approved plan, the retained red con
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-08T20:08:37Z
+task: RELAY-gh1880-final
+reviewer: codex
+status: Approved
+reviewed-head: c613fd82743626a43977160e62c1d2939702fdc1
+added-range: 24227+4046
+added-sha256: acd6ba7785c6de8546c7a1f679a12590dc3163887a7868533ad99eb55f62a8b2
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
