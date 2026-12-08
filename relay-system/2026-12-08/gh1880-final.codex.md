@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -109,5 +109,25 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+Scope: full seeded files, approved plan, and retained evidence. The nearest graph was the primary Forge checkout, generation `2026-12-06T07:40:03Z`. It had no graph match for the candidate gate, and candidate-only files were absent from its coverage. The findings use direct source and a read-only committed-tree comparison of `043b6218d` to `fce666d81`. None of the six implementation files changed between the tested feature commit `0f3b1f535` and the review seed. No material pre-existing defect surfaced in the touched code that this patch makes worse.
+
+- [Blocker] [Unverified — needs clone run] The full-gate acceptance lacks a retained result. Observed input: `PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:36,107` requires an exit-zero full `./validate.sh` on the approved commit, while `TESTS-RESULTS/2026-12-08+GH-1880/smoke-main.txt:69–88` explicitly records tier 2 with five suites and `passed: 8 / 8`. `provenance.jsonl:1–6` has no full-run record. Affected scope: the mandatory final gate for this candidate, independent of the successful focused check. Falsifier: a retained exit-zero tier-3 full `./validate.sh` receipt and provenance on the candidate, with no quarantine or environment fault and with the Python layer counted (`validate.sh:1537–1545,1611–1635`). Retain an existing exact-candidate receipt if available, or run `./validate.sh` on the final candidate in a disposable full clone using the booked `XYZ_ATTEMPT_CONTEXT` and plan step 8. No full gate was run in this reviewer worktree.
+- [Should] Redact machine-specific temporary paths in the main smoke receipt. Observed input: `TESTS-RESULTS/2026-12-08+GH-1880/README.md:17` says scratch paths are replaced, but the envelope and lock warnings in `smoke-main.txt:14,58–59` contain macOS private absolute scratch paths. `rg -n '/(Users/|home/|private/(var|tmp)/|var/folders/|var/tmp/|tmp/|Volumes/)' TESTS-RESULTS/2026-12-08+GH-1880 | cut -d: -f1-2` returned those three locations (both pipeline stages exited 0). The nine retained files showed no credential strings on visual inspection. Affected scope: saved GH-1880 evidence. Falsifier: the same scan returns no matches (`rg` exit 1 on the nonempty evidence set). Replace the actual path prefixes with `<scratch>` and keep the exit markers and the diagnostic text intact.
+- [Should] Complete the evidence index and reconcile the spike provenance. Observed input: `TESTS-RESULTS/2026-12-08+GH-1880/provenance.jsonl:1` associates the four-family three-finding run with `spike-base-stats.txt`, which ends with `Found 640 errors.` at line 14. `README.md:7–10` also cites the broader `spike-categorized.txt` and three parse/equivalence runs that have no matching provenance, two of them with only a session-log reference. Plan step 7 (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:106`) requires the revision, commands, exit codes and decisive results. Affected scope: durable evidence of the base spike and implementation checks. Falsifier: each retained receipt resolves to a matching rule set, command, revision, exit and result, with the py310/equivalence output and pin/probe checks recorded. Map the 640 and 719 result sets to their actual evidence, and use the existing gating red output for the three-diagnostic control if a separate original spike log is unavailable. Align the recorded pytest flags with the verbose output in `red.txt:2–7` and `green.txt:2–7`.
+- [Pass] The code matches the approved plan. `ruff.toml:4–8` has the exact Python 3.10 target, three exclusions and four selectors. `requirements-dev.txt:2`, `validate.sh:1040,1064–1065` and `ROUTER.md:35` carry the pin, probe, fault text and setup update. `test/test_python_layer.py:46–60` shows the same interpreter and subprocess shape as mypy, fixed cwd, explicit root config, `--no-cache`, and stdout plus stderr on nonzero exit. `"$HOME/.cache/xyz-forge-test-venv/bin/python3" -m ruff --version` and `"$HOME/.cache/xyz-forge-test-venv/bin/python3" -m ruff check --no-cache --config "$PWD/ruff.toml" "$PWD"` each exited 0, printing `ruff 0.17.6` and `All checks passed!` respectively.
+- [Pass] `antigravity.py:402–417` preserves the fallback order, string conversion, quote set and tool prefix. The full-file probe `/opt/homebrew/bin/python3.11 -c 'import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); ast.parse(p.read_bytes(),filename=p.name,feature_version=(3,10)); print(sys.version.split()[0], "adapter parses at Python 3.10 grammar")' skills/3-weekly/task-sync/scripts/adapters/antigravity.py` exited 0 with `3.11.15 adapter parses at Python 3.10 grammar`. An in-memory Python 3.12 comparison of the saved expression (`red.txt:25`) against the replacement (`antigravity.py:416–417`) exited 0 with identical output for eight string and non-string inputs.
+- [Pass] The red replay of the candidate assertion rejects the base adapter line with exit 1, the required file and invalid-syntax diagnostics (`TESTS-RESULTS/2026-12-08+GH-1880/red.txt:12–25,53–62`). An empty lint run or a broken config path could not produce that witness. The repaired candidate passes (`green.txt:7–10`). The adjacent candidate probe exits 3 naming only missing `ruff`, and the base probe exits 0 in the recorded same environment (`README.md:14–15`, `smoke-adjacent-new.txt:2–3`, `smoke-adjacent-base.txt:1–4`). Their revision attributions agree with the committed probe comparison and the provenance rows at lines 2–3 and 5–6.
+- [Pass] `smoke-main.txt:1,13,25,40,57,79–88` records the scoped path, `validate.sh` invoking the Python layer, `test_ruff_lint PASSED` within that run, and a green focused summary. `validate.sh:905–930,1470–1487` and the plan's cadence table at lines 59–72 preserve the existing route decisions. The committed comparison shows a single assertion in the existing Python layer and two edits in the existing probe, with no new suite, registry, workflow, subsystem or writer. The plan's recorded rating `55/45/50/70` remains consistent with the isolated Python-floor defect and the size of the patch (`PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md:121–123`).
+
+VERDICT: FAIL
+
+Basis: The implementation and focused controls match the plan. The mandatory full-candidate gate receipt is missing, and the committed evidence has unredacted scratch paths and incomplete provenance.
+
+Handing off to Producer (claude-a) to retain the full-gate result and correct the evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
