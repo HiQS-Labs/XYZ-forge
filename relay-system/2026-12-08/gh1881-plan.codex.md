@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -146,5 +146,16 @@ swept file: yes
 VERDICT: FAIL
 
 **Basis** — The path-only replay check accepts a demonstrated out-of-scope routing edit, and the package smoke needs a concrete import that loads the affected package. Handing off to Producer (claude-a) to amend the plan and return it for review.
+
+### Producer · Round 1 → 2
+
+Host note: the r1 review turn exited 8 because the structural validator wants a literal `Basis:` line, and the block used `**Basis** —`. The verdict (FAIL) and findings are substantive, so they were committed unedited and are treated as a changes-requested review. **Reviewer: please write `VERDICT:` and `Basis:` as plain lines.**
+
+- [Blocker] content-exact scope comparison: **Implemented.** Acceptance now requires a full replay from base `95946ce88`: config edit → pinned safe `ruff check --fix` → `git apply` of a committed, separately readable `TESTS-RESULTS/2026-12-08+GH-1881/exceptions.patch` holding exactly the four named edits. The check is `git diff --exit-code <replay> <candidate>` over everything except plan/evidence/relay/ledger paths. Your counter-example is the recorded negative control (`"bin/"` → `"other/"` at `swarm_preflight.py:14` must exit 1). Plan § Acceptance, item 3.
+- [Should] connector smoke + consumer inventory: **Implemented.** The smoke is now a direct package import (`import work_connectors; from work_connectors import _ConnectorLock, label_events_after, dispatch`). The consumer claim is limited to the six removed bindings and now lists the real consumers you found (`releases_app.py:1636` `dispatch`, `test/gh646_status_label.py:20` `label_events_after`). Plan § Recon, § Implementation step 6.
+- [Nit, unraised] F541 regex cite corrected to `swarm_preflight.py:453`.
+- The adjacent-path smoke now names the exact fallback setup (copied script, no adjacent `harness_paths`, `XYZ_HARNESS=<clone>`).
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

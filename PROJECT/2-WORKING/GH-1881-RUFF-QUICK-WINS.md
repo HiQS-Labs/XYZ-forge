@@ -35,7 +35,7 @@ the toolchain probe and `test_ruff_lint` in `test/test_python_layer.py`; this ta
 
 - [ ] `ruff.toml` `[lint] select = ["E9", "F63", "F7", "F82", "F401", "F541"]`; nothing else in the file changes except its comment.
 - [ ] `python3 -m ruff check --no-cache --config ruff.toml .` exits 0 on the approved commit.
-- [ ] Diff contains only Ruff's safe F401/F541 fixes, the two `swarm_preflight.py` noqa lines and the two `work_connectors/__init__.py` hand removals (verified by re-running `ruff check --fix` on the base and diffing against the commit: only those two files differ).
+- [ ] Content-exact scope replay (plan QA r1). Start from a fresh checkout of base `95946ce88`. Apply the `ruff.toml` edit. Run the pinned `python3 -m ruff check --no-cache --fix .` (safe only). Then `git apply` the committed `TESTS-RESULTS/2026-12-08+GH-1881/exceptions.patch`, which holds exactly the four named edits and is readable on its own. The check is `git diff --exit-code <replay> <candidate> -- . ':(exclude)PROJECT' ':(exclude)TESTS-RESULTS' ':(exclude)relay-system' ':(exclude)releases.db' ':(exclude)releases.sql'` and it must exit 0. Any extra hunk fails it, including one inside an allowed file. Negative control: the same replay against the candidate plus a deliberate one-line edit (e.g. `"bin/"` → `"other/"` at `swarm_preflight.py:14`) must exit 1. Commands, exit codes and outputs recorded under `TESTS-RESULTS/2026-12-08+GH-1881/`.
 - [ ] Red control: reintroduce one unused import in a scratch copy of the approved commit → `pytest test/test_python_layer.py::test_ruff_lint` fails and its output names the file and `F401`; restoring it → passes. Recorded under `TESTS-RESULTS/2026-12-08+GH-1881/`.
 - [ ] Full gate green on the approved commit in a disposable full clone (push-hook run), receipts + `provenance.jsonl` under `TESTS-RESULTS/2026-12-08+GH-1881/`.
 
@@ -58,15 +58,17 @@ across 38 files (+42/−73 lines), leaving 8:
   `<mod>.<name>` attribute and `mock.patch("<mod>.<name>")` strings, across all `.py`/`.sh`/`.md`
   outside TESTS-RESULTS and relay-system): **zero external consumers** for all 54. This covers the re-export-looking
   ones flagged in adjudication: `merge_cleanup.DEFAULT_NEVER_DELETE` / `resolve_canonical_issue` and
-  `gate_receipt` → `archive_lane_attempts`. `work_connectors` is imported for `github_labels`, `github_board` and
-  `_ConnectorLock` only. No package defines `__all__` over a removed name, and no removed import is a bare
-  side-effect `import x`.
+  `gate_receipt` → `archive_lane_attempts`. For the six `work_connectors` bindings being removed (`Any`, `Dict`,
+  `List`, `Optional`, `Tuple`, `_has_column`), nothing reaches them through the package. The package's real consumers
+  (`github_labels`, `github_board`, `_ConnectorLock`, `dispatch` from `releases_app.py:1636`, `label_events_after`
+  from `test/gh646_status_label.py:20`) use other symbols, which are unchanged. No package defines `__all__` over a
+  removed name, and no removed import is a bare side-effect `import x`.
 - **Availability-fallback import:** `swarm_preflight.py:18-26` is a `try`/`except ImportError` pair that retries
   `harness_paths` from `XYZ_HARNESS`/`SWARM_PREFLIGHT_ROOT`/`MARATHON_ROOT`. `harness_home` is only a function local
   (`:1255`) and `resolve_tool` is unused, so both names are dead. The pair is still kept textually identical so the
   two branches bind the same names.
 - **F541 safety:** every fix only drops the `f` prefix from a literal with no `{}` (including one `rf'…'` → `r'…'`
-  at `swarm_preflight.py:449`). Runtime value is unchanged.
+  at `swarm_preflight.py:453`). Runtime value is unchanged.
 - **Published-skill files** touched: kickstart, agent-chorus, merge-cleanup, weekly-planner scripts. The full gate
   includes the publisher suites (gh620/gh589), so no separate step is needed.
 
@@ -100,7 +102,10 @@ placeholder-free literals. Shape: one autofix pass + 2 noqa + 2 hand removals + 
    reason "try/except fallback pair binds the same harness_paths names". `work_connectors/__init__.py`: delete the
    unused `typing` import line and `_has_column` from the local import.
 5. `ruff check` exits 0. `python3 -m pytest test/test_python_layer.py -q` passes (focused).
-6. Red control + main-path smoke (`python3 utils/py/swarm_preflight.py --help`, plus a `work_connectors` import via
-   `board_sync`) and adjacent path (module import under `XYZ_HARNESS` fallback: run swarm_preflight from a copy
-   where `harness_paths` is not adjacent). Record under `TESTS-RESULTS/2026-12-08+GH-1881/`.
+6. Scope replay with its negative control (Acceptance), the red control, and two smokes, all recorded under
+   `TESTS-RESULTS/2026-12-08+GH-1881/`. Main path: `python3 utils/py/swarm_preflight.py --help`, plus a direct
+   package import, `PYTHONPATH=utils/py python3 -B -c "import work_connectors; from work_connectors import
+   _ConnectorLock, label_events_after, dispatch; print(work_connectors.__file__)"`. Adjacent path: the
+   `XYZ_HARNESS` fallback. Copy `swarm_preflight.py` alone to a temp dir with no adjacent `harness_paths`, then run
+   it with `XYZ_HARNESS=<candidate clone> python3 <copy> --help` so the `except ImportError` branch binds.
 7. Final Codex QA, then full gate via push hook from a disposable clone, then the PR (base = GH-1880 branch).
