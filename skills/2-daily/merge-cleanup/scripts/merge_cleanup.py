@@ -2128,7 +2128,7 @@ def run_post_merge_reconcile(pr_num: int, repo_path: Path,
     use_hosted = os.environ.get(USE_HOSTED_ENV) == "1"
     if dry_run:
         log(f"[DRY RUN] Would {'wait for hosted reconciliation or ' if use_hosted else ''}"
-            f"run wave_reconcile.py --pr {pr_num} locally")
+            f"run wave_reconcile.py --pr {pr_num} --base {integration_branch} locally")
         return True
 
     log(f"Running post-merge reconciliation for PR #{pr_num} in {repo_path}...")

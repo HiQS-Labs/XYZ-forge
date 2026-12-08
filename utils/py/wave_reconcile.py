@@ -3081,7 +3081,8 @@ def main():
             # Global roadmap cleanups
             fix_mangled_roadmap_entries(repo_root, dry_run=args.dry_run, journal=journal)
 
-            reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=args.catch_up, dry_run=args.dry_run, journal=journal, offline_manifest=offline_manifest, base=args.base)
+            reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=args.catch_up, dry_run=args.dry_run, journal=journal, offline_manifest=offline_manifest,
+                                base="development" if args.catch_up else args.base)  # GH-1876: catch-up stays development-only
 
             # GH-421: skip downstream regeneration only when there was genuinely nothing to
             # act on this run (catch-up mode found no new PRs, and no --pr/--marathon target

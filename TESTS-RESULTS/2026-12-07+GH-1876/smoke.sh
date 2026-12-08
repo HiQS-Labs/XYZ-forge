@@ -40,7 +40,7 @@ manifest() {  # manifest <file> <base>
   "body": "Fixes the trunk.", "url": "https://example.invalid/pr/4876"}], "issues": []}
 EOF
 }
-run() { echo "\$ ${*//$WORK/<work>}"; out="$("$@" 2>&1)"; rc=$?; printf '%s\n' "${out//$WORK/<work>}" | tail -4 | sed 's/^/    /'; echo "    exit $rc"; }
+run() { echo "\$ ${*//$WORK/<work>}"; out="$("$@" 2>&1)"; rc=$?; printf '%s\n' "${out//$WORK/<work>}" | tail -4 | sed 's/^/    /'; echo "    exit $rc"; return 0; }
 
 echo "== A. caller: run_post_merge_reconcile(integration_branch='main') forwards --base =="
 for v in old new; do
@@ -97,3 +97,11 @@ run python3 "$R/.xyz/utils/py/wave_reconcile.py" --root "$R" --pr 4876 --dry-run
 R="$WORK/dev"; mkrepo "$R" development; manifest "$R/m.json" development; wr new "$R"; commit "$R"
 echo "  [new, development checkout, --base omitted]"
 run python3 "$R/.xyz/utils/py/wave_reconcile.py" --root "$R" --pr 4876 --dry-run --offline "$R/m.json" --skip-pull
+
+echo "== E. mixed catch-up keeps the development-only changelog selector =="
+for v in old new; do
+  R="$WORK/catchup-$v"; mkrepo "$R" main; manifest "$R/m.json" main; wr $v "$R"; commit "$R"
+  echo "  [$v]"; CHANGELOG_WRITES=landing CHANGELOG_CUTOVER=2026-12-06T00:00:00Z \
+    run python3 "$R/.xyz/utils/py/wave_reconcile.py" --root "$R" --catch-up --pr 4876 --base main --dry-run --offline "$R/m.json" --skip-pull
+  printf '%s\n' "$out" | grep -E "Changelog|would prepend" | sed 's/^/    > /'
+done
