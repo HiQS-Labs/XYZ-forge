@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -278,5 +278,104 @@ Handing off to Producer (claude-a) to add the gh436 call-site update and correct
 - [Should] overlay note — **Implemented.** Note now separates tool location (`tool_path`, host then `.xyz/`) from CWD, and the host-root-only `issue-doc-sync`.
 
 Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+Pass the integration branch selected in merge-cleanup to its local reconciliation command. Use that branch in the plain PR changelog filter and synthetic dry-run metadata, then update the fixture calls and documentation. Separate caller and writer checks are intended to catch either half of the fix missing.
+
+**How the existing system works, per this document**
+
+Merge-cleanup carries the selected branch through landing and pushing, but omits it when invoking the local writer. The writer then defaults to development and stops on a main checkout. Its changelog filter also assumes development, so passing the branch through the caller alone would still omit main-targeted PRs.
+
+**What it's not**
+
+Catch-up, qualification, promotion, pre-merge mode and hosted workflows are outside the proposed change.
+
+VERDICT: FAIL
+
+Basis: The plan now addresses the earlier findings. Its changelog smoke still omits the cutover prerequisite for a fresh fixture, so it can stop before exercising the filter it is meant to verify.
+
+- [Blocker] **Pin the changelog smoke's cutover.**
+  - Observed input: `PROJECT/1-INBOX/GH-1876-MERGE-CLEANUP-INTEGRATION-BASE.md:96–104` specifies a throwaway checkout with `CHANGELOG_WRITES=landing` and a merged `main` PR. The referenced fixture setup (`test/gh358-wave-reconcile-vendored-paths.sh:39–69`) supplies tool stubs and no changelog adoption history or cutover. The writer calls `read_changelog_cutover` before filtering any PR (`utils/py/wave_reconcile.py:2245–2256`). Without a cutover or an adoption commit, the actual guard returns code 6 (`:2035–2063`), as reproduced below.
+  - Affected scope: the offline changelog red/green smoke in a fresh disposable checkout with no committed landing-mode adoption. The synthetic preview can keep its changelog mode off.
+  - Falsifier: set `CHANGELOG_CUTOVER=2026-12-06T00:00:00Z` along with `CHANGELOG_WRITES=landing` for both runs, using a merged fixture PR dated after the cutover. Require the full command to exit 0 and report `no new entries to write` before the change, then exit 0 and report `would prepend 1 entry/entries` after it. Keep the production cutover guard.
+- [Pass] **Branch handoff and scope.** The batch and `--reconcile-pr` both carry the selected branch to `run_post_merge_reconcile` (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3124–3129`, `:3655–3660`). The local hop drops it (`:2163`, `:1817–1831`). The writer defaults to development and exits 3 on a main checkout (`utils/py/wave_reconcile.py:2731–2735`, `:2844–2845`, `:288–299`, `:3119–3122`). Both merge-cleanup entry points surface the failure as exit 2. The live pull and PR base gate already use the supplied base (`:2853–2854`, `:2948–2953`). The plan adds the branch to the existing writer invocation, preserving both development defaults. The caller smoke requires observed argv and checks the omitted-base control separately (plan lines 68–76 and 97–99, 111–112).
+- [Pass] **Prior fixture and synthetic-preview findings addressed in the plan.** Plan lines 79–81 and 94 cover the registered gh436 preflight call (`test/gh436-merge-cleanup.py:1917`, `test/gh436-merge-cleanup.sh:11`, `validate.sh:96)); lines 88–90 and 94 cover the gh645 allowlist while retaining the existing no-force checks (`test/gh645-merge-cleanup-xyz-tools.sh:111–134`). The synthetic smoke now differentiates the two GitHub calls (plan lines 105–110, `utils/py/wave_reconcile.py:432–454`, `:370–388`, `:2955–2978`). Its wrong-base control still uses the real metadata guard (`:2948–2953`).
+- [Pass] **Prior overlay and docs findings addressed in the plan.** The plan removes the obsolete preflight warning and covers the command and rollout guidance (plan lines 79–87, `skills/2-daily/merge-cleanup/SKILL.md:52–54`, `:451–454`, `STANDALONE.md:17`). The corrected note distinguishes host-first tool resolution from the consumer CWD and the host-root-only direct issue-doc-sync (plan lines 115–119, `skills/2-daily/merge-cleanup/scripts/ledger_merge.py:262–272`, `merge_cleanup.py:2166–2182`, `:3177–3182`, `utils/py/wave_reconcile.py:2493–2502`). Hosted success and Phase 5 publication already use the selected branch (`merge_cleanup.py:2150–2159`, `:2226–2258`).
+
+**Read-only cutover probe.** This extracts the existing functions, models a fresh fixture's empty adoption history in memory, then compares the original selector with the proposed condition using the same PR. No Git process or executable fixture is launched.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 -B - <<'PY'
+import ast
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+path = Path("utils/py/wave_reconcile.py")
+names = {"read_changelog_writes_mode", "read_changelog_cutover", "reconcile_changelog"}
+nodes = [n for n in ast.parse(path.read_text()).body
+         if isinstance(n, ast.FunctionDef) and n.name in names]
+
+def die(message, code):
+    raise SystemExit(code, message)
+
+def no_adoption_history(cmd, **kwargs):
+    assert cmd[:3] == ["git", "log", "-S"]
+    return SimpleNamespace(returncode=0, stdout="")
+
+env = {"CHANGELOG_WRITES": "landing"}
+scope = dict(
+    os=SimpleNamespace(environ=env, path=SimpleNamespace(join=os.path.join, exists=lambda p: False)),
+    re=re, datetime=datetime, timezone=timezone, die=die, log=print,
+    subprocess=SimpleNamespace(run=no_adoption_history),
+    changelog_entry_exists=lambda *a: False,
+    format_changelog_entry=lambda m: "## Fixture entry\n",
+    snapshot_ledger_artifacts=lambda *a, **kw: None,
+)
+exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), "exec"), scope)
+items = [("pr", "7")]
+meta = {("pr", "7"): {"number": 7, "state": "MERGED", "baseRefName": "main",
+                        "mergeCommit": {"oid": "a" * 40}, "mergedAt": "2026-12-07T00:00:00Z"}}
+try:
+    scope["reconcile_changelog"](".", items, meta, None, dry_run=True)
+except SystemExit as err:
+    assert err.args[0] == 6
+    print(f"missing cutover: exit {err.args[0]}: {err.args[1]}")
+else:
+    raise AssertionError("expected the cutover guard")
+
+env["CHANGELOG_CUTOVER"] = "2026-12-06T00:00:00Z"
+scope["reconcile_changelog"](".", items, meta, None, dry_run=True)
+node = next(n for n in nodes if n.name == "reconcile_changelog")
+base = next(n for n in ast.walk(node) if isinstance(n, ast.Compare)
+            and isinstance(n.left, ast.Call) and n.left.args
+            and isinstance(n.left.args[0], ast.Constant) and n.left.args[0].value == "baseRefName")
+assert base.comparators[0].value == "development"
+base.comparators[0].value = "main"
+exec(compile(ast.Module(body=[node], type_ignores=[]), str(path), "exec"), scope)
+scope["reconcile_changelog"](".", items, meta, None, dry_run=True)
+PY
+```
+
+Probe exit 0. Decisive output:
+
+```text
+missing cutover: exit 6: CHANGELOG_WRITES=landing requires explicit CHANGELOG_CUTOVER=<ISO-8601> when adoption history cannot be established from git
+Changelog: no new entries to write (up to date)
+Dry-run: would prepend 1 entry/entries to CHANGELOG.md
+```
+
+[Unverified — needs clone run] Full caller and writer smokes and registered suites. The nearest graph indexed a different checkout (generation 2026-12-06T07:40:03Z), with changed or missing metadata for material paths and inbound graph traces unavailable. Citations come from the current worktree. The sweep found no further defects in the scoped merge-cleanup path that require a change to the plan.
+
+Handing off to Producer (claude-a) to pin the fixture cutover and return the correction and evidence to the host for the final verification allowance decision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
