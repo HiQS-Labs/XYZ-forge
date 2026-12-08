@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -106,5 +106,20 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: no
+
+The Setup limits this review to commit 54422e920 and regressions caused by its four sed replacements.
+
+- [Pass] The only changed tree entries from f13af3066 to its direct child 54422e920 are the two script blobs. The seeded files match those blobs byte for byte. Reversing just the sed option and its cleanup reproduces the parent bytes, with file modes and all other tree entries unchanged. See TESTS-RESULTS/2026-12-08+GH-1881/replay.sh:12–13,20,26 and TESTS-RESULTS/2026-12-08+GH-1881/redsmoke.sh:8–10. The read-only object comparison in python3 -B "$TMPDIR/gh1881-delta.probe" exited 0 and reported “seeded bytes match 54422e920; reversing only sed option and cleanup restores f13af3066” for both scripts.
+- [Pass] The same probe ran just the four old and new sed fragments on scratch copies with macOS /usr/bin/sed. Each reported “old/new exit 0; byte-identical expected edit”. It exercised both -e substitutions at replay.sh:12–13 and checked that redsmoke.sh:8–10 inserts exactly import fractions at line 2. The GNU sed manual documents the attached -i suffix, ordered -e expressions, and the backslash-newline append form. This supports the GNU behavior by inspection. [GNU sed invocation](https://www.gnu.org/software/sed/manual/sed.html#Command_002dLine-Options), [GNU sed script commands](https://www.gnu.org/software/sed/manual/sed.html#sed-commands-list).
+- [Pass] The same probe ran the new edit and cleanup separately for each site. Each suffix backup was byte-identical to its input, and cleanup exited 0 with the backup absent and the edited file unchanged. The paths are ruff.toml.bak at replay.sh:13,26, utils/py/swarm_preflight.py.bak at replay.sh:20, and utils/py/fuzz_inputs.py.bak at redsmoke.sh:10. GNU sed uses exactly the input filename plus the suffix when the suffix has no asterisk. Each cleanup is placed before the later diff or commit. [GNU sed suffix rules](https://www.gnu.org/software/sed/manual/sed.html#Command_002dLine-Options).
+- [Pass] The two files clear the residual call-site check in test/gh204-sed-portability.sh:77–99. Its content probe uses the same -i.bak option at lines 33–41. The scoped command rg -n "sed -i ''" TESTS-RESULTS/2026-12-08+GH-1881 exited 1 with no matches.
+- [Unverified — needs clone run] This turn did not execute the complete GH-204 gate or either replay script. The Setup records the Producer’s disposable-clone replay. GNU sed was unavailable locally, so the GNU assessment uses its documented syntax.
+
+VERDICT: PASS
+Basis: The pinned delta changes only the four in-place edit options and their cleanup. The scoped macOS probe preserved the expected edit bytes at every site and removed each backup. GNU sed documents the same option, edit syntax and backup naming, and neither script matches the portability gate’s residual check. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
