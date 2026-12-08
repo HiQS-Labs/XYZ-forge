@@ -24,7 +24,7 @@ is_manual_override: false
 
 | What was just completed | What's next |
 |---|---|
-| Factory observer instructions committed as `cae17e551cfcbc913b73179e161e81028a3e1f52`; fictional factory and reuse instruction walks recorded. | Independent build QA, final-head qualification and Fable PR review remain pending. |
+| Codex implemented factory observation and owner-controlled sub-session reuse. Claude build-QA round 2 approved `94847f6b7b67f6bc6feca105e1da89be30f29ca4`; evidence ties all factory/reuse controls to skill blob `499cfe3ee3d97d83b84928d3318cd8cef114dd0f`. Baseline head `049a8ee5c` previously passed 408/408. | Run full qualification on the final receipt head in a disposable clone, push/link the PR, then run Fable 5.2 high-effort `/review-pr-xyz`, remediate findings, merge locally, and push development. |
 
 ## Request
 
