@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -113,5 +113,47 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**
+
+GH-1880 adds a pinned Ruff lint check to Forge's existing Python gate. It uses the requested Python 3.10 target, three exclusions and four rule families, and hoists the adapter's quote characters out of the f-string expression. The planned evidence includes a failing replay of the original source and a green full gate on the candidate.
+
+**How the existing system works, per this document**
+
+The validator probes the Python toolchain, falls back to the prepared venv and invokes the pytest Python layer on full runs and some focused runs. That layer already runs mypy using its own interpreter. The document says full reconcile qualifications and ci-local reach the Python layer, while hosted runners already install the shared requirements file.
+
+**What it's not**
+
+The scope excludes formatting, the later rule ratchet, a new registered suite and merge workflow changes.
+
+**Source-backed assessment**
+
+Scope: full plan, issue #1880 and its spike comment, and task-directed source verification in the relay worktree. The nearest code graph is the primary Forge checkout, generation 2026-12-06T07:40:03Z, with no index for this worktree and a recorded parse gap in the vendor script at line 304. Reviewed the plan and the relevant execution paths directly in this checkout, including that gap. The findings below include the pre-existing discrepancies the plan relies on.
+
+- [Blocker] Correct the merge-sequence contract in plan lines 16–18, 47 and 68. Observed input: the plan groups merge-cleanup with `--qualify`, but `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1817–1823` invokes the local writer with only `--root` and `--pr`. The committed promotion policy in `.merge-cleanup.json:3–5` and `skills/2-daily/merge-cleanup/scripts/batch_record.py:550–565` defer the Medium/Large full registry to hosted promotion, and `merge_cleanup.py:3969–3999` skips deferred auto-sweeps. Affected scope: local development merges and batch sweeps versus an actual full qualification. Falsifier: the default local writer or its Medium/Large batch path invokes the full validator locally at sequence end. Update the plan to promise Ruff whenever the full suite executes and spell out the current cadence. An eligible Small local batch sweep runs Ruff via `--subsystem small` (`validate.sh:922–930,1470–1487`), an explicitly invoked non-promotion `--qualify` runs Small or full for Medium/Large (`utils/py/wave_reconcile.py:674–699,770–774`), and a promotion dispatch runs full (`.github/workflows/wave-reconcile.yml:63–71`, `wave_reconcile.py:702–714`). The default local writer, deferred Medium/Large sweeps, docs-only push, and narrow paths with no Python-layer trigger skip Ruff locally (`githooks/pre-push:341–359`, `validate.sh:905–930,1091–1117,1470`). If a local full rerun per batch is intended, it is a separate cadence decision.
+
+- [Blocker] Replace the smoke command in plan line 89. Observed input: bare `./validate.sh --tier 2` sets only `TIER=2` (`validate.sh:783–785`), leaves `T2_TESTS` empty and `T2_PYTEST=0` (`:837–840,877–931`), and hits exit 1 for zero suites (`:1147–1159`) when toolchain and admission pass. The actual GH-1880 diff routes full because the existing validator is edited outside its registry and the shared test changes (`utils/ci-route.sh:324–328,468–483`). Affected scope: positive smoke for the Python-bearing tier-2 branch and the candidate's full-gate check. Falsifier: the bare command selects a nonempty list and invokes the Python layer on this diff. Reuse the existing focused witness path in a disposable clone: put only `skills/3-weekly/skills-army-hq/scripts/sync.py` in the paths file for `bash validate.sh --paths-file "$paths_file"` (`test/gh251-validate-pytest-skip.sh:19–38`). Keep the actual candidate's full gate as the acceptance run and carry its booked task context (`validate.sh:1084–1088`, `utils/py/gate_receipt.py:93–130`, `skills/1-hourly/start-task/SKILL.md:296–300`).
+
+- [Should] Make install and missing-dependency verification use the actual gate interpreter. Observed input: plan lines 79–81 call bare Ruff before installing the pinned wheel, and lines 49 and 83 say PATH Python lacks mypy but use bare `python3` for pytest. Installing into the fallback venv does not export its PATH to later commands. Affected scope: setup, red/green pytest, ci-local and missing-Ruff checks on a machine with distinct PATH and fallback interpreters. Falsifier: the exact planned invocations print version 0.17.6 and match the interpreter selected by `validate.sh:1047–1065`. Install the pin first, use that interpreter's `-m ruff` and `-m pytest` for both controls, and put it on PATH for ci-local, which calls pytest directly (`ci-local.sh:317–333,399–406`). Keep Ruff in the existing probe per the issue. Its import check enables the fallback and gives exit 3 when neither interpreter qualifies, including narrow validate invocations that later skip lint. The planned lack-of-Ruff control must disable the fallback or show both interpreters lack Ruff. This can use the existing no-venv pattern (`test/gh251-validate-pytest-skip.sh:15–18,46–69`) and `--print-mode`, which exits after the probe (`validate.sh:1063–1081`). The hosted requirements install already covers the three hosted entry points (`.github/workflows/ci.yml:184,402`, `.github/workflows/wave-reconcile.yml:52`). The [0.17.6 package](https://pypi.org/project/ruff/0.17.6/) supports Python 3.10, and the [pinned module entry point](https://raw.githubusercontent.com/astral-sh/ruff/0.17.6/python/ruff/__main__.py) invokes the binary.
+
+- [Pass] The target matches `mypy.ini:2` and `validate.sh:1035–1045`, and the three exclusions match the operator's issue. The local visible Python inventory outside them includes the live `utils`, `skills`, `src` and test code. A read-only Python 3.11.15 AST sweep used `rg --files --hidden -g '*.py' -g '!TESTS-RESULTS/**' -g '!relay-system/**' -g '!.xyz/**'` and `ast.parse(pathlib.Path(path).read_bytes(), filename=path, feature_version=(3, 10))` on all 140 results. The sweep exited 0 after collecting one failure, `antigravity.py:416: f-string expression part cannot include a backslash`. A second fail-fast run of that parse exited 1 with the same diagnostic. The in-memory replacement parsed and seven quote-strip sample comparisons agreed (exit 0). Inference from `antigravity.py:402–416`: the change preserves selection, `str` conversion and trimming both quote characters from the ends. This is an AST check of the present files, with no claim about all Ruff diagnostics or runtime compatibility.
+
+- [Pass] The red control targets the new assertion directly. Plan line 83 must produce a nonzero pytest verdict naming the adapter's original syntax diagnostic, then pass with the fixed source. A zero-file lint would leave the seeded error green and therefore fail the required red witness. An absent explicit config is a CLI error. Ground the explicit config path and cwd at `REPO_ROOT`, as the mypy test already does (`test/test_python_layer.py:11,47–51`), and capture both streams in the assertion. Preserve the requested selectors, with a wording correction at plan lines 62 and 68: `E9` covers I/O diagnostics here, `E999` is removed, and the parser emits invalid-syntax diagnostics independently. These checks cover selected correctness errors and syntax, with no general guarantee against runtime failures or incompatible standard-library APIs. [Ruff rules](https://docs.astral.sh/ruff/rules/) · [Config resolution](https://docs.astral.sh/ruff/configuration/#config-file-discovery)
+
+- [Pass] The normal marathon gate dispatch is grounded at `utils/py/marathon_drive.py:1504–1524`. Qualify the broad wording at plan lines 50 and 53: explicitly invoking the detector on Forge still selects Ruff and validate (`relay-automation/target-checks.sh:126–137`). The mini publisher allowlists exclude the root config (`utils/py/xyz_mini_sync.py:61–121,173–179`). Full vendoring also omits the root config, but mirrors `test/`, including the edited Python test (`relay-automation/xyz-vendor.sh:435–451,479–485`). Explicitly running that Forge-root pytest file under `.xyz/` would lack the config, as its existing mypy invocation already lacks the root `mypy.ini`. The normal consumer gate won't discover a child config at the target root from these manifests.
+
+- [Should] Specify retained evidence and follow the configured changelog mode. Observed input: plan lines 33, 83–85 require a log location and an unconditional CHANGELOG entry. `AGENTS.md:140–150,181–186` requires retained `provenance.jsonl`, and `PROJECT/PDDA.md:1063–1068`, `ROUTER.md:56` and `.pdda-mode:1–11` make branch CHANGELOG writes opt-in. Affected scope: delivery artifacts for the cited controls and final gate. Falsifier: the plan explicitly requires provenance for cited runs and the active mode is `branch` before any branch CHANGELOG edit. Keep the single ROUTER toolchain update and existing rating rationale. Record exact commands, exits, diagnostic and tested revision in the existing evidence format.
+
+[Unverified — needs clone run] The candidate is a plan. The pinned Ruff CLI, pytest red/green pair, missing-module control and full gate require implementation evidence in the disposable clone.
+
+VERDICT: FAIL
+
+Basis: the existing Python layer is the right integration point, but the current plan overstates local merge qualification and its prescribed tier-2 smoke cannot exercise the assertion. Correct the route, smoke and rollout evidence before plan approval.
+
+Handing off to Producer (claude-a) to revise the plan and disposition the findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
