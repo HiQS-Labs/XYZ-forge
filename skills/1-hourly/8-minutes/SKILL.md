@@ -5,7 +5,7 @@ description: Supervise this session's children and relevant GitHub work every 8 
 
 # 8-minutes
 
-Use on `/8-minutes` or an explicit request for 8-minute × 20 supervision of the current session's children, relevant GitHub updates and finished session-family artifacts. Compose [handsfree](../handsfree/SKILL.md); follow its lifecycle and stricter host rules. A timer grants no authority to write, merge, deploy, expand scope or override an owner. Never introduce a loop, separate scheduled run, new agent, scheduler or deletion mechanism.
+Use on `/8-minutes` or an explicit request for 8-minute × 20 supervision of the current session's children, relevant GitHub updates and finished session-family artifacts. Compose [handsfree](../handsfree/SKILL.md); follow its lifecycle and stricter host rules. A timer grants no authority to write, merge, deploy, expand scope or override an owner. Never substitute a shell loop, OS cron outside the native same-conversation scheduler, separate scheduled run, new agent, scheduler or deletion mechanism.
 
 ## Launch
 
