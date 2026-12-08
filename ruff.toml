@@ -1,0 +1,8 @@
+# GH-1880: Ruff lint only (no `ruff format`). Run by test/test_python_layer.py on every Python-layer gate run.
+# Gate set: selected correctness errors; Ruff's parser reports invalid-syntax regardless of `select`.
+# Add rule families one at a time, each after its cleanup lands (see PROJECT/2-WORKING/GH-1880-RUFF-LINT-GATE.md).
+target-version = "py310"  # the repo floor: mypy.ini python_version, validate.sh toolchain probe
+extend-exclude = ["TESTS-RESULTS", "relay-system", ".xyz"]  # archived evidence, relay transcripts, vendored copies
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

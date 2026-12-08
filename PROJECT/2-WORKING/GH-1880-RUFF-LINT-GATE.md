@@ -115,7 +115,7 @@ Both in a disposable full clone of the candidate, with the task's booked `XYZ_AT
 
 ## Risks
 
-- Every gate host must reinstall `requirements-dev.txt` once; until then pushes ENV-FAULT with the fix named in the message (same as GH-1519). Mitigation: install in this machine's gate venv as part of step 3; note it in the PR.
+- Every gate host must reinstall `requirements-dev.txt` once; until then pushes ENV-FAULT with the fix named in the message (same as GH-1519). Mitigation: install in this machine's gate venv as part of step 1; note it in the PR.
 - Ruff upgrades can add syntax checks; the exact pin prevents silent drift.
 
 ## Rating rationale (2026-12-08)
