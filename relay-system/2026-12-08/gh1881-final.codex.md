@@ -181,4 +181,13 @@ swept file: yes
 VERDICT: PASS
 Basis: The base-derived replay closes the config scope gap, the unchanged implementation matches pinned Ruff plus the named exceptions, and the required publication gate is explicitly pending. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-08T21:03:01Z
+task: RELAY-gh1881-final
+reviewer: codex
+status: Approved
+reviewed-head: a7e653bfce03a0892165fa73e6f16c2874054c59
+added-range: 19661+6144
+added-sha256: 197b19449d5d74251b755dc4f2da7ed3aa13e5c0afb1c36337d7a169e1b0a07e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
