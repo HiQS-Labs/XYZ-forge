@@ -4,8 +4,11 @@
 # Builds throwaway main-trunk repos under a mktemp dir, removed by the EXIT trap.
 set -uo pipefail
 SRC="$(git rev-parse --show-toplevel)"; OLD="$1"; NEW="$2"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/gh1876-smoke.XXXXXX")"; WORK="$(cd "$WORK" && pwd -P)"
-cleanup() { case "$WORK" in */gh1876-smoke.*) rm -rf -- "$WORK" ;; esac; }
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/gh1876-smoke.XXXXXX")" || { echo "smoke: mktemp failed" >&2; exit 1; }
+[ -n "$WORK" ] && [ -d "$WORK" ] || { echo "smoke: no temp dir" >&2; exit 1; }
+WORK="$(cd "$WORK" && pwd -P)" || exit 1
+case "$WORK" in "$(pwd -P)"|"$SRC"|"$SRC"/*|/) echo "smoke: unsafe temp dir $WORK" >&2; exit 1 ;; esac
+cleanup() { case "$WORK" in */gh1876-smoke.??????) rm -rf -- "$WORK" ;; esac; }
 trap cleanup EXIT
 for v in old new; do
   ref=$OLD; [ $v = new ] && ref=$NEW
@@ -104,4 +107,11 @@ for v in old new; do
   echo "  [$v]"; CHANGELOG_WRITES=landing CHANGELOG_CUTOVER=2026-12-06T00:00:00Z \
     run python3 "$R/.xyz/utils/py/wave_reconcile.py" --root "$R" --catch-up --pr 4876 --base main --dry-run --offline "$R/m.json" --skip-pull
   printf '%s\n' "$out" | grep -E "Changelog|would prepend" | sed 's/^/    > /'
+done
+
+echo "== E2. mixed catch-up synthetic preview keeps the development base =="
+for v in old new; do
+  R="$WORK/catchsyn-$v"; mkrepo "$R" main; wr $v "$R"; commit "$R"
+  echo "  [$v]"; PATH="$STUB:$PATH" run python3 "$R/.xyz/utils/py/wave_reconcile.py" --root "$R" --catch-up --pr 7 --base main --dry-run --skip-pull
+  printf '%s\n' "$out" | grep -E "target base" | sed 's/^/    > /'
 done

@@ -2934,7 +2934,8 @@ def main():
                 elif landing_kind == "commit":
                     pr_meta = fetch_commit_metadata(repo_root, landing_id, offline_manifest, base=args.base)
                 else:
-                    pr_meta = fetch_pr_metadata(repo_root, landing_id, offline_manifest, dry_run=args.dry_run, base=args.base)
+                    pr_meta = fetch_pr_metadata(repo_root, landing_id, offline_manifest, dry_run=args.dry_run,
+                                                base="development" if args.catch_up else args.base)  # GH-1876
                 # GH-1487: keep what this loop fetched so reconcile_changelog (after the loop) sees a plain
                 # `--pr N` landing; owner ranks above were computed before the loop and are unaffected.
                 metadata.setdefault((landing_kind, landing_id), pr_meta)
