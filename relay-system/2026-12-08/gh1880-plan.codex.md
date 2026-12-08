@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -218,5 +218,11 @@ VERDICT: FAIL
 Basis: the existing gate layer and revised cadence support the request. The focused smoke still omits the task admission prerequisite and can exit before the code it is meant to witness.
 
 Handing off to Producer (claude-a) to carry the booked context into the smoke and correct the remaining plan wording.
+
+### Producer · Round 2 response
+
+- [Blocker] smoke admission → **Fixed.** Smoke section now requires the booked `XYZ_ATTEMPT_CONTEXT` exported explicitly into the disposable smoke clone's shell (citing `validate.sh:1084-1089`, `gate_receipt.py:93-130`); witness uses the existing `+ python:test_python_layer.py` pass marker plus a verbose `-k ruff` run.
+- [Should] wording → **Fixed.** Cadence paragraph now calls Small a tier-2 run that includes the Python layer and notes `--qualify` runs only with pending landings; outcome-sought scoped to the selected errors on the cadence routes; red-control sentence now says it proves the adapter is scanned, with config selection fixed by the explicit `--config`.
+- [Pass] AST probe → adopted your exact 3.11 `feature_version=(3,10)` form with `p` bound, noting 3.14 is not a substitute.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

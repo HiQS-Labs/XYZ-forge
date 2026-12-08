@@ -69,7 +69,7 @@ Ruff rides the Python layer, so it runs exactly where that layer runs today:
 | Medium/Large batch sweeps deferred to hosted promotion | not locally; yes at promotion | `.merge-cleanup.json:3-5`, `batch_record.py:550-565`, `merge_cleanup.py:3969-3999` |
 | Docs-only push / narrow tier 2 with no Python trigger | no | `githooks/pre-push:341-359`, `validate.sh:905-930` |
 
-The operator's premise that a full suite runs locally at the end of every merge sequence holds only for the Small sweep and explicit qualification. Medium/Large full runs happen at hosted promotion by design (GH-1127, decision #1131). Adding a local full rerun per batch is a separate cadence decision and is **not** in this PR. It is raised in the PR for the operator to decide.
+The operator's premise that a full suite runs locally at the end of every merge sequence does not hold as stated: the local Small batch sweep is a tier-2 run that includes the Python layer (so Ruff runs), and explicit non-promotion qualification runs only when landings are pending (`wave_reconcile.py:702-714`). Medium/Large full runs happen at hosted promotion by design (GH-1127, decision #1131). Adding a local full rerun per batch is a separate cadence decision and is **not** in this PR. It is raised in the PR for the operator to decide.
 
 ## Parameters (operator-requested; reviewer to validate fit)
 
@@ -84,7 +84,7 @@ The operator's premise that a full suite runs locally at the end of every merge 
 
 ## Preflight bet check
 
-- **Outcome sought:** code that cannot run on the supported Python never lands again, checked automatically at the end of the merge sequence.
+- **Outcome sought:** the selected syntax and correctness errors on the supported Python are caught automatically wherever the Python layer runs (routes in "Merge-sequence cadence").
 - **Smallest viable bet:** the four-family gating set in the existing python layer. Not built: rule ratchet, formatter, new suite, workflow edits.
 - **Alternative rejected:** `python3 -m compileall` under a 3.10 interpreter — needs a second interpreter on every gate host and catches syntax only, not undefined names. A separate validate.sh step — new gate machinery (GH-831).
 - **Rollback:** revert the PR; the pin and probe word go with it. Gate venvs keep an unused ruff install, harmless.
@@ -99,18 +99,18 @@ AGENTS.md *No new tests* forbids new gate machinery. The operator explicitly ask
 
 1. `requirements-dev.txt`: add `ruff==0.17.6`. Install first: `"$G" -m pip install -r requirements-dev.txt`. Verify: `"$G" -m ruff --version` prints `ruff 0.17.6`.
 2. Add root `ruff.toml` (parameters above). Verify: `"$G" -m ruff check --no-cache .` from the clone root reports exactly the 3 `antigravity.py:416` findings.
-3. Fix `antigravity.py:416`: hoist the quote set to a local (e.g. `quotes = "'\""`) and use `str(summary).strip(quotes)`. Verify: `"$G" -m ruff check --no-cache .` exits 0; `uv run --python 3.11 --no-project python -c "import ast,pathlib; ast.parse(pathlib.Path('<file>').read_bytes())"` exits 0; a before/after equivalence on sample inputs (`"'x'"`, `'"y"'`, `"z"`, `"'\"q\"'"`).
+3. Fix `antigravity.py:416`: hoist the quote set to a local (e.g. `quotes = "'\""`) and use `str(summary).strip(quotes)`. Verify: `"$G" -m ruff check --no-cache .` exits 0; with `p=skills/3-weekly/task-sync/scripts/adapters/antigravity.py`, `uv run --python 3.11 --no-project python -c 'import ast,pathlib,sys; p=pathlib.Path(sys.argv[1]); ast.parse(p.read_bytes(),filename=p.name,feature_version=(3,10))' "$p"` exits 0 (a real 3.11 interpreter; 3.14's `feature_version` accepts the original source); a before/after equivalence on sample inputs (`"'x'"`, `'"y"'`, `"z"`, `"'\"q\"'"`).
 4. `validate.sh:1040`: add `ruff` to the probe module list and to the ENVIRONMENT FAULT message's module list (`:1064`). Verify: `bash validate.sh --print-mode` passes the probe (exits after it, `validate.sh:1063-1081`).
-5. `test/test_python_layer.py`: add `test_ruff_lint` running `[sys.executable, "-m", "ruff", "check", "--no-cache", "--config", os.path.join(REPO_ROOT, "ruff.toml"), REPO_ROOT]` with `cwd=REPO_ROOT`, `capture_output=True`, asserting returncode 0 and showing stdout+stderr on failure (mirrors the mypy call at `:46-50`). Verify green: `"$G" -m pytest test/test_python_layer.py -k ruff` passes. **Red control** in a disposable full clone: restore the original line 416 → the same command fails and its output names `antigravity.py:416` and the invalid-syntax diagnostic. That rejection is what stops a no-op Ruff call (zero files linted, wrong config) from passing: such a call would stay green on the seeded error and fail the control.
+5. `test/test_python_layer.py`: add `test_ruff_lint` running `[sys.executable, "-m", "ruff", "check", "--no-cache", "--config", os.path.join(REPO_ROOT, "ruff.toml"), REPO_ROOT]` with `cwd=REPO_ROOT`, `capture_output=True`, asserting returncode 0 and showing stdout+stderr on failure (mirrors the mypy call at `:46-50`). Verify green: `"$G" -m pytest test/test_python_layer.py -k ruff` passes. **Red control** in a disposable full clone: restore the original line 416 → the same command fails and its output names `antigravity.py:416` and the invalid-syntax diagnostic. That rejection proves the adapter is scanned and the invalid syntax fails the assertion (a zero-file lint would stay green and fail the control); config selection is fixed by construction through the explicit `--config` argument.
 6. Docs: one line in `ROUTER.md` step 6 naming `ruff` beside mypy. No CHANGELOG edit: `CHANGELOG_WRITES` is unset (default off), so PR branches do not write it (`PROJECT/PDDA.md:1063-1068`, `ROUTER.md:56`).
 7. Evidence: commands, exit codes, decisive output and tested revision for steps 1-5 and the smoke runs go in `TESTS-RESULTS/2026-12-08+GH-1880/` with `provenance.jsonl` (AGENTS.md *No new tests* and evidence rules).
 8. Final gate: this diff routes full (validate.sh edited outside its registry, `utils/ci-route.sh:324-328,468-483`). Run `ci-local.sh --fast`, then push from a disposable full clone so the hook runs the full `./validate.sh` once, with the booked attempt context (`utils/py/gate_receipt.py`).
 
 ## Smoke (GH-1088)
 
-Both in a disposable full clone of the candidate.
+Both in a disposable full clone of the candidate, with the task's booked `XYZ_ATTEMPT_CONTEXT` (from `gate_receipt.py attempt-start`, step 8) exported explicitly into that shell: a task branch without it is refused at admission (`validate.sh:1084-1089`, `gate_receipt.py:93-130`).
 
-- Main path: the existing focused witness (`test/gh251-validate-pytest-skip.sh:19-38`): a paths file holding only `skills/3-weekly/skills-army-hq/scripts/sync.py`, then `bash validate.sh --paths-file "$paths_file"`. Expect "Running python3 -m pytest test/test_python_layer.py", `test_ruff_lint` passed, overall green.
+- Main path: the existing focused witness (`test/gh251-validate-pytest-skip.sh:19-38`): a paths file holding only `skills/3-weekly/skills-army-hq/scripts/sync.py`, then `bash validate.sh --paths-file "$paths_file"`. Expect "Running python3 -m pytest test/test_python_layer.py", the existing `+ python:test_python_layer.py` pass marker, and overall green; a separate `"$G" -m pytest -v test/test_python_layer.py -k ruff` shows `test_ruff_lint PASSED`.
 - Adjacent path (fresh machine without Ruff): `HOME=<empty dir>` (no fallback venv, the gh251 no-venv pattern at `:15-18,46-69`) and a PATH `python3` without ruff, then `bash validate.sh --print-mode`. Expect exit 3 with ENVIRONMENT FAULT listing `ruff` among missing modules, not a late pytest failure.
 
 ## Risks
