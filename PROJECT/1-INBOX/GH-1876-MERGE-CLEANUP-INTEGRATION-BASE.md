@@ -77,7 +77,8 @@ existing files.
    - `--base` help text: the plain `--pr` and `--commit` paths honour it; catch-up, qualification and
      promotion stay development-only.
 3. `merge_cleanup.py`: remove the stale preflight line (~1980) and the now-unused `integration`
-   parameter of `default_mode_preflight` (~1970) and its caller (~3492).
+   parameter of `default_mode_preflight` (~1970), its caller (~3492), and the registered fixture
+   call `test/gh436-merge-cleanup.py:1917` (`mc.default_mode_preflight(clone)`).
 4. Docs: `skills/2-daily/merge-cleanup/SKILL.md` ~52 and ~54 (drop the development-only failure
    statement), ~451 and ~454 (local command gains `--base <integration branch>`);
    `skills/2-daily/merge-cleanup/STANDALONE.md` ~17 (default mode: any integration branch).
@@ -90,7 +91,7 @@ existing files.
 
 ## Verification
 
-- Focused (existing suites): `bash test/gh645-merge-cleanup-xyz-tools.sh`, plus the existing
+- Focused (existing suites): `bash test/gh645-merge-cleanup-xyz-tools.sh`, `bash test/gh436-merge-cleanup.sh`, plus the existing
   merge-cleanup and wave_reconcile suites the classifier selects.
 - Manual smoke (GH-831, `TESTS-RESULTS/2026-12-07+GH-1876/`), in a throwaway repo:
   - **Caller (red/green):** call `run_post_merge_reconcile(7, repo, integration_branch="main",
@@ -101,15 +102,21 @@ existing files.
     `wave_reconcile.py --pr N --base main --dry-run --offline M --skip-pull`. Required: exit 0 and
     `Dry-run: would prepend 1 entry/entries to CHANGELOG.md`. Red control: unchanged writer prints
     `no new entries to write`.
-  - **Writer, synthetic preview:** `--pr 7 --base main --dry-run` with `gh` stubbed to fail: accepted.
-    Offline metadata with base `development` under `--base main` still exits 4.
+  - **Writer, synthetic preview:** `--pr 7 --base main --dry-run` with a `gh` stub that fails only
+    `gh pr view 7` and returns `{"state":"OPEN"}` for `gh issue view 7 --json state`. Required: exit 0
+    and the synthetic-preview message; red control: unchanged writer exits 4. Offline metadata with
+    base `development` under `--base main` still exits 4.
+  - Writer smokes use the downstream tool setup of `test/gh358-wave-reconcile-vendored-paths.sh:39-69`
+    so later dry-run steps do not fail after the preview line.
   - **Adjacent/default:** omitted `--base` on a `main` checkout still exits 3; the default run on a
     `development` checkout is unchanged.
 - Final gate per the changed-path classifier.
 
-Overlay note: the RELEASES check and Phase-5 `issue-doc-sync` in merge-cleanup run only from host-root
-files (`merge_cleanup.py:2166-2182`); the writer's own PDDA gate resolves vendored tools. Neither
-depends on the branch and both are out of scope.
+Overlay note: merge-cleanup resolves `releases_app.py` through `tool_path` (host, then `.xyz/`) and
+runs it with the consumer checkout as CWD (`merge_cleanup.py:2166-2169`); its Phase-5 `issue-doc-sync`
+runs only when the host-root `utils/pdda/pdda.sh` exists (`:2176-2182`, `:3177-3182`); the writer's own
+PDDA gate resolves overlay tools (`wave_reconcile.py:2493-2502`). None depends on the branch; all are
+out of scope.
 
 ## Lessons Learned
 

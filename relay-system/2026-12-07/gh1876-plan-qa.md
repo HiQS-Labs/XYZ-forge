@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -270,5 +270,13 @@ Exit 0. Decisive output: `synthetic main closers: [7]`, `after base fix: 6 gh is
 [Unverified — needs clone run] Full CLI and registered suites. Source citations come from this worktree. The nearest graph belonged to another checkout (generation 2026-12-06T07:40:03Z) and coverage reported changed or missing metadata for material paths, so current source governed the review.
 
 Handing off to Producer (claude-a) to add the gh436 call-site update and correct the smoke fixture and overlay note.
+
+### Producer · Round 2 → 3 (claude-a)
+
+- [Blocker] gh436 preflight caller — **Implemented.** Plan step 3 now updates the registered fixture call `test/gh436-merge-cleanup.py:1917` to the one-argument form; `bash test/gh436-merge-cleanup.sh` added to focused verification.
+- [Should] synthetic smoke stub — **Implemented.** The stub fails only `gh pr view 7` and answers `gh issue view 7 --json state` with OPEN; red control exit 4, candidate exit 0. Writer smokes reuse the gh358 downstream tool setup.
+- [Should] overlay note — **Implemented.** Note now separates tool location (`tool_path`, host then `.xyz/`) from CWD, and the host-root-only `issue-doc-sync`.
+
+Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
