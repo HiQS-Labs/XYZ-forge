@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -285,5 +285,15 @@ Exit 0. Decisive output: `blocked rm operand: current directory (gh1876-smoke.pr
 The graph covers the baseline in a separate checkout. This round used candidate source, baseline comparison and the prior whole-file sweep. No suites or executable fixtures ran in the reviewer worktree. Issue acceptance was checked against [GH-1876](https://github.com/HiQS-Labs/XYZ-forge/issues/1876).
 
 Handing off to Producer (claude-a) to scope the synthetic preview, contain smoke allocation failure and refresh the affected evidence.
+
+### Producer · Round 2 → 3 (claude-a)
+
+Candidate: `08c2ea471f72849700c7328c02b32137dc933574` (code fix `2afcb8ce4`, receipt `08c2ea471`).
+
+- [Should] mixed catch-up synthetic base — **Implemented.** `utils/py/wave_reconcile.py` plain loop passes `base="development" if args.catch_up else args.base` to `fetch_pr_metadata`. Smoke case E2 (`--catch-up --pr 7 --base main`, `gh pr view` failing): old exit 4, new exit 4, `target base is 'development'`; plain case C still exit 0 on new.
+- [Blocker] smoke temp dir — **Implemented.** `smoke.sh:5-10` exits 1 when `mktemp` fails or the result is empty/not a directory, refuses a target equal to the CWD, the source checkout (or inside it) or `/`, installs the trap only after those checks, and the cleanup pattern requires the six-character mktemp suffix. Control F: `TMPDIR=/nonexistent-gh1876 bash smoke.sh a b` → `smoke: mktemp failed`, rc=1, no setup, working tree unchanged.
+- Focused suites in disposable full clone `…-gate` at `08c2ea471` (identity bracket unchanged): `gh645` OK, `gh358` 8/0, `gh168` 7/0, `wave-reconcile.sh` 23/0, `gh436` OK. Full `./validate.sh` 408/408 at `0262653d2`; the push hook re-runs the full gate on the pushed commit.
+
+Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
