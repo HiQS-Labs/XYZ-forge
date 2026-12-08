@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -96,10 +96,33 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 
 ## Log
 
-<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
 
 ### Producer · Plan packet
 
 First read only PROJECT/2-WORKING/GH-1874-CALLBACK-REVIEW.md. Before supplementary files, write What this proposes and How the existing system works, per this document (2–5 sentences each), plus What it is not; distinguish excluded/deferred/inferred boundaries. Then read skills/2-daily/review-code-xyz/SKILL.md and review-pr-xyz/SKILL.md for source-backed validation. User requirements are the two callback lifetime and modeled-lock evidence qualifications described in the plan; no author chat is supplied.
 
 Questions: Does the plan preserve all old review requirements? Does it extend the shared owner rather than duplicate rules? Can both acceptance criteria be observed in a documentation consumer walkthrough without claiming a browser run or measured reviewer recall? Is the scope commensurate (no new tests, harness, deployment, or blocking gate)? Are rating and rollback grounded? Grade actual problems, not speculative extra machinery. Reviewer may write ONLY this relay file. Do not run tests/pytest/validate in the relay worktree. Cite source spans for passes. End your review block with VERDICT: PASS|FAIL|PARKED and Basis: explanation, declare swept file: yes/no, set STATUS accordingly and hand off.
+
+### Reviewer · Round 1
+
+What this proposes: Add a conditional delayed-callback/replacement-owner probe to the shared review-code Phase 2, including reused business IDs and valid same-owner completion. Add evidence qualification for modeled lock transitions and a PR-report pointer to that shared procedure.
+
+How the existing system works, per this document: Local review owns recon, testing and grading; PR review inherits these and adds claim validation and report-only delivery. The plan identifies the generic TOCTOU language as the existing seam and proposes extending it rather than creating a second procedure.
+
+What it is not: Explicitly excluded are runtime changes, new tests/suites/runners/gates, deployment and merge. Browser reachability and improved reviewer recall are not inferred from a documentation walkthrough; those claims remain outside the proposed evidence. No dependency on the incident PR landing is imposed.
+
+swept file: yes
+
+- [Pass] Shared ownership and preservation are coherent. The plan says “Preserve all existing requirements, isolation limits, test policy, evidence grades and report-only boundaries” (artifact:29), extends Phase 2 and points PR review back to it (artifact:36–38). This matches review-code-xyz/SKILL.md:119–122, 169–200, 390–397 and review-pr-xyz/SKILL.md:21–24, 196–207, 251–260. Nothing in the plan requires deleting old checks or changing PR write authority.
+- [Pass] Both requested qualifications have observable documentation outcomes. Artifact:36–39, 44–47 requires delayed original delivery after owner replacement despite matching business IDs, real callback capture/delivery inspection when relevant, same-owner coverage, and explicit disclosure of bypassed/modeled lock state. Walking the local and PR entry points can establish instruction presence and inherited reporting, while artifact:39 expressly forbids claiming browser execution or reviewer-recall improvement. The current generic TOCTOU inquiry (review-code-xyz/SKILL.md:119) and real-seam audit (:193) do not explicitly describe this sequence.
+- [Pass] Scope and verification are proportionate: artifact:39–40, 48–52 retains walkthrough commands, source spans and provenance, requires independent final QA and existing documentation checks in a disposable full clone, and excludes new enforcement machinery. The existing report already has a place for evidence or unverified scope (review-code-xyz/SKILL.md:358–362, 390–397); PR claim validation already keeps uncheckable claims Unknown (review-pr-xyz/SKILL.md:117–122).
+- [Pass] Rating rationale and rollback are bounded rather than overstated: artifact:29 specifies reverting the two instruction edits; :31 treats one source incident as one incident and explicitly leaves wider trend unknown. This is an Easy, text-only change with two named instruction consumers, not a claimed Forge runtime fix. The incident comments and historical search/hook results were not independently re-run in this plan review; approval does not attest those historical executions.
+
+Whole-plan sweep found no additional pre-existing defect requiring a change. Reviewed the full 54-line artifact and both source skill documents. No tests, executable fixtures, browser run or phase gate were executed; this is plan QA only, with implementation evidence and final checks still outstanding. No approval depends on an assumed later relay gate.
+
+VERDICT: PASS
+Basis: The surgical plan covers both stated requirements, preserves the existing review ladder and report-only boundaries, and defines truthful documentation-level verification without expanding into runtime or test infrastructure. Approved for implementation planning only, not implementation completion or merge.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with the approved plan under the owning workflow.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
