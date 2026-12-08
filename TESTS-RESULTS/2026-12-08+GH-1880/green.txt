@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- ~/.cache/xyz-forge-test-venv/bin/python3
+rootdir: ~/Documents/GH Repos/XYZ-forge-gh1880-ruff-lint-gate-2026-12-08-verify
+configfile: pytest.ini
+collecting ... collected 22 items / 21 deselected / 1 selected
+
+test/test_python_layer.py::test_ruff_lint PASSED                         [100%]
+
+======================= 1 passed, 21 deselected in 0.10s =======================
+green_rc=0
