@@ -5,7 +5,6 @@ import json
 import logging
 import mimetypes
 import os
-import sys
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

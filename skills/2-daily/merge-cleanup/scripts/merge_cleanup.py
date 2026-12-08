@@ -25,7 +25,6 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional, Set, Tuple
 
 from scan_clones import (
-    DEFAULT_NEVER_DELETE,
     _within,
     sibling_root,
     same_origin,
@@ -42,7 +41,6 @@ from scan_clones import (
     format_scan_table,
     format_completion_and_followup_summary,
     format_issue_marker_body,
-    resolve_canonical_issue,
     run_git,
     _normalize_remote,
 )
@@ -3871,7 +3869,7 @@ def main():
             for pr in mismatched:
                 log_err(f"  - #{pr['number']} targets '{pr.get('baseRefName') or 'unknown'}'")
             log_err("Phase 0 only vouches for the selected integration branch.")
-            log_err(f"Re-run with --integration-branch <their base>, or exclude them.")
+            log_err("Re-run with --integration-branch <their base>, or exclude them.")
             return 2
 
     # GH-595: executing cleanup is one operation, even when there are no PRs or the caller chose

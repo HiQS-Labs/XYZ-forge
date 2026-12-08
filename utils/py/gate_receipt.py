@@ -15,13 +15,11 @@ import datetime
 import json
 import os
 import sys
-import re
 import shlex
 import subprocess
 from pathlib import Path
 
-from rtl import (ATTEMPT_CONTEXT_ENV, attempt_git, attempt_origin, attempt_origin_url, archive_lane_attempts,
-                 lane_attempt_archives, lane_attempt_path, lane_attempt_row, lane_attempt_reserve,
+from rtl import (ATTEMPT_CONTEXT_ENV, attempt_git, attempt_origin, attempt_origin_url, lane_attempt_archives, lane_attempt_path, lane_attempt_row, lane_attempt_reserve,
                  lane_attempt_finish)
 
 

@@ -1729,7 +1729,7 @@ def format_completion_and_followup_summary(checkouts: List[Dict[str, Any]]) -> s
             block = [f"#### `{c['name']}`{issue_str}"]
             block.append(f"- **Completion Status**: {comp.get('summary', 'In-flight')}")
             if rec_deep:
-                block.append(f"- **Assessment Confidence**: Low / Ambiguous — *recommend deeper scan (`/recon` or `/debug-mantra`)*")
+                block.append("- **Assessment Confidence**: Low / Ambiguous — *recommend deeper scan (`/recon` or `/debug-mantra`)*")
             if followup:
                 block.append(f"- **Actionable Next Step**: {followup}")
             sections.append("\n".join(block))
