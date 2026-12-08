@@ -72,3 +72,7 @@ Noel explicitly requested consult QA with Fable 5.2 and Astra 6.2, parent remedi
 The old final relay's STATUS: Approved header is **unattested and refused**, not accepted QA. Do not edit the historical transcript. The operator-chosen cross-family consult and dispositions in `TESTS-RESULTS/2026-12-07+GH-1874/consult-recovery/` supply the new independent review evidence. Parent corrections are record updates, Phase 2 formatting, snapshot whitespace, and explicit coverage of owner-lifecycle-only changes. No new runtime or review framework.
 
 Prior walkthrough source hashes are historical: reconstruct their files at the reviewed head `a89ad479` (the same skill bytes as implementation `a6b90b5e9`). The new revision-qualified recovery record below covers the edited instruction; do not compare historical hashes against future working bytes. The prior exact-head pre-push log is now retained as consult-recovery/prior-push.log. Final docs/ledger checks and the push hook will run on the remediated candidate; no full suite is required until promotion under .merge-cleanup.json.
+
+## Merge evidence
+
+- PR #1875 merged 2026-12-08 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
