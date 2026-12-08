@@ -11,6 +11,7 @@ Tested revision: `0f3b1f535` (feature commit) in a disposable full clone (`<task
 | Behaviour equivalence | old vs new strip on 8 samples incl. `None`, `42`, nested quotes | 0 | `equivalence ok on 8 samples` | `equivalence.txt` |
 | **Red control** | restore base line 416, `"$G" -m pytest test/test_python_layer.py -k ruff` | 1 | AssertionError naming `antigravity.py:416` and `invalid-syntax` | `red.txt` |
 | Green | restore fix, same command `-v` | 0 | `test_ruff_lint PASSED` | `green.txt` |
+| Ruff version + probe | `"$G" -m ruff --version`; `validate.sh --print-mode` with ruff present | 0 | `ruff 0.17.6`; probe passes | `ruff-version-probe.txt` |
 | Smoke main path | `validate.sh --paths-file` (only `skills-army-hq/scripts/sync.py`), booked `XYZ_ATTEMPT_CONTEXT` | 0 | `Running python3 -m pytest test/test_python_layer.py`, `test_ruff_lint PASSED`, `passed: 8 / 8`, `+ python:test_python_layer.py` | `smoke-main.txt` |
 | Smoke adjacent (new probe) | empty `HOME` (no fallback venv), PATH venv with yaml/pytest/requests/mypy but no ruff, `validate.sh --print-mode` | 3 | `ENVIRONMENT FAULT … missing modules: ruff` | `smoke-adjacent-new.txt` |
 | Probe red control (base probe) | same environment, base `validate.sh` | 0 | probe passes: the new probe word is what rejects the missing install | `smoke-adjacent-base.txt` |

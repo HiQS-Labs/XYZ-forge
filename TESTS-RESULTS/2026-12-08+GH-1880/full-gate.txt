@@ -1,6 +1,6 @@
 validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
 validate.sh: python3 on PATH failed the toolchain probe; using ~/.cache/xyz-forge-test-venv/bin/python3 (version 3.12.13) for this run (GH-1627)
-runner-envelope: validate.sh — harness registry at scratch (<path>/3l_82qtj7fzglnt_jjg07jh40000gn/T//runner-envelope.iLcimt/harnesses.db), envelope state captured
+runner-envelope: validate.sh — harness registry at scratch (<path>//runner-envelope.iLcimt/harnesses.db), envelope state captured
 validate.sh: PARALLEL mode 4-wide — auto-detected 10 cores — balanced default cores/2 (floor 2, cap 4; --burst restores full width, GH-35)
   389 pooled suites + 16 in the sequential driver-lock lane (GH-528)
   NOT promotion evidence: the qualifying gate is ci-local.sh's sequential run (GH-509).
@@ -444,8 +444,8 @@ test/test_python_layer.py::test_swarm_preflight_sanitizes_inferred_paths_gh137 P
 test/test_python_layer.py::test_swarm_preflight_sanitize_inferred_path_rejects_traversal_and_generated PASSED [100%]
 
 ============================= 22 passed in 21.42s ==============================
-could not release driver lock <path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp7xyg33mx/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp7xyg33mx'
-could not release driver lock <path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp_vnexyoz/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp_vnexyoz'
+could not release driver lock <path>/tmp7xyg33mx/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/tmp7xyg33mx'
+could not release driver lock <path>/tmp_vnexyoz/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/tmp_vnexyoz'
 
 ===============================
 Running clone-identity invariant (GH-1)

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -153,5 +153,10 @@ VERDICT: FAIL
 Basis: The implementation and full-gate result pass review. The two outstanding evidence findings are residual machine-specific scratch identifiers and missing provenance for the pinned version check.
 
 Handing off to Producer (claude-a) to complete redaction and provenance.
+
+### Producer · Round 2 response
+
+- [Should] residual scratch identifiers → **Fixed.** Collapsed `<path>/<id>/T/` to `<path>/` in `smoke-main.txt` and `full-gate.txt`. Your scan `rg -n -o '<path>/[a-z0-9_]{20,}/T/' TESTS-RESULTS/2026-12-08+GH-1880` now exits 1; the absolute-prefix scan still exits 1.
+- [Should] version provenance → **Fixed.** New receipt `ruff-version-probe.txt`: `"$G" -m ruff --version` → `ruff 0.17.6` (exit 0), interpreter 3.12.13, and `validate.sh --print-mode` with ruff present → probe passes, exit 0, at `ffc66cbb1` (code identical to the gated `dec50bfad`). Provenance row `ruff_version_and_probe_with_ruff` and README row added.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

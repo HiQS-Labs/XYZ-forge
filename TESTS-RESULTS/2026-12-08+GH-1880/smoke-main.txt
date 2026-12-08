@@ -11,7 +11,7 @@ NOT promotion evidence: the qualifying gate is ci-local.sh's sequential full run
 Running tier-2 static syntax checks on changed files
 ===============================
   python3 ast-parse skills/3-weekly/skills-army-hq/scripts/sync.py
-runner-envelope: validate.sh — harness registry at scratch (<path>/3l_82qtj7fzglnt_jjg07jh40000gn/T//runner-envelope.KOUMRa/harnesses.db), envelope state captured
+runner-envelope: validate.sh — harness registry at scratch (<path>//runner-envelope.KOUMRa/harnesses.db), envelope state captured
 validate.sh: PARALLEL mode 2-wide — tier 2 default — 2 workers under nice (GH-35)
   5 pooled suites + 0 in the sequential driver-lock lane (GH-528)
   NOT promotion evidence: the qualifying gate is ci-local.sh's sequential run (GH-509).
@@ -55,8 +55,8 @@ test/test_python_layer.py::test_swarm_preflight_sanitizes_inferred_paths_gh137 P
 test/test_python_layer.py::test_swarm_preflight_sanitize_inferred_path_rejects_traversal_and_generated PASSED [100%]
 
 ============================= 22 passed in 23.73s ==============================
-could not release driver lock <path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp471bs3ku/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp471bs3ku'
-could not release driver lock <path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp7zodoari/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/3l_82qtj7fzglnt_jjg07jh40000gn/T/tmp7zodoari'
+could not release driver lock <path>/tmp471bs3ku/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/tmp471bs3ku'
+could not release driver lock <path>/tmp7zodoari/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/tmp7zodoari'
 
 ===============================
 Running clone-identity invariant (GH-1)
