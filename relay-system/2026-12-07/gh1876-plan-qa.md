@@ -427,4 +427,13 @@ Dry-run: would prepend 1 entry/entries to CHANGELOG.md
 VERDICT: PASS
 Basis: The revised plan removes the fixture's cutover failure and requires a preview that the unchanged branch selector cannot produce. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-08T01:21:20Z
+task: RELAY-gh1876-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: c23a4827d8919abaac8b365849c5ca1315a2c3e7
+added-range: 37950+2844
+added-sha256: 933e8c7349cca2b703fa80536799034e3060954e3903486a9626b12c48db78e0
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
