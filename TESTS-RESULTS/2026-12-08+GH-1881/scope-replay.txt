@@ -1,4 +1,7 @@
 ## Scope replay  base=95946ce88e9d0987826e86616aea418e3a880486 candidate=d9cffd1e2a2a2f52d45fc921921d0615fb98232f  ruff 0.17.6
+$ git diff --stat (base -> planned config)
+ ruff.toml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
 $ python3 -m ruff check --no-cache --fix .
 Found 86 errors (78 fixed, 8 remaining).
 $ git apply TESTS-RESULTS/2026-12-08+GH-1881/exceptions.patch
@@ -14,6 +17,11 @@ exit=1
 ## Negative control (b): candidate + one-line edit to PROJECT/PDDA.md
  PROJECT/PDDA.md | 1 +
  1 file changed, 1 insertion(+)
+exit=1
+## Negative control (c): candidate + ruff.toml target-version py310 -> py311 (Ruff stays green)
+All checks passed!
+ ruff.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 exit=1
 ## Ledger row scope: changed INSERT rows in releases.sql, base..candidate (table + first 3 values)
 --- generation: 3461

@@ -8,7 +8,10 @@ X=(-- . ':(exclude)PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md' ':(exclude)TEST
 G=(git -c user.email=replay@local -c user.name=replay)
 echo "## Scope replay  base=$BASE candidate=$C  $($PY -m ruff --version)"
 git switch -q -f --detach "$BASE" && git clean -qfdx -e .relay-scratch >/dev/null
-git show "${C}:ruff.toml" > ruff.toml
+# Planned config built independently from the base (final QA r1): only line 2 (comment) and the select line change.
+sed -i '' -e "2s/.*/# Gate set: selected correctness errors, plus F401\/F541 (GH-1881); Ruff's parser reports invalid-syntax regardless of \`select\`./" \
+          -e 's/^select = \["E9", "F63", "F7", "F82"\]$/select = ["E9", "F63", "F7", "F82", "F401", "F541"]/' ruff.toml
+echo "\$ git diff --stat (base -> planned config)"; git diff --stat -- ruff.toml
 echo "\$ python3 -m ruff check --no-cache --fix ."; "$PY" -m ruff check --no-cache --fix . 2>&1 | tail -1
 echo "\$ git apply $E/exceptions.patch"; git show "${C}:$E/exceptions.patch" | git apply -; echo "exit=$?"
 "${G[@]}" commit -qam replay; R=$(git rev-parse HEAD)
@@ -18,6 +21,9 @@ git switch -q -f --detach "$C"; sed -i '' '14s#"bin/"#"other/"#' utils/py/swarm_
 git diff --exit-code --stat "$R" HEAD "${X[@]}"; echo "exit=$?"
 echo "## Negative control (b): candidate + one-line edit to PROJECT/PDDA.md"
 git switch -q -f --detach "$C"; echo "control" >> PROJECT/PDDA.md; "${G[@]}" commit -qam ctl-b
+git diff --exit-code --stat "$R" HEAD "${X[@]}"; echo "exit=$?"
+echo "## Negative control (c): candidate + ruff.toml target-version py310 -> py311 (Ruff stays green)"
+git switch -q -f --detach "$C"; sed -i '' 's/^target-version = "py310"/target-version = "py311"/' ruff.toml; "$PY" -m ruff check --no-cache --config ruff.toml . 2>&1 | tail -1; "${G[@]}" commit -qam ctl-c
 git diff --exit-code --stat "$R" HEAD "${X[@]}"; echo "exit=$?"
 git switch -q -f --detach "$C"
 echo "## Ledger row scope: changed INSERT rows in releases.sql, base..candidate (table + first 3 values)"
