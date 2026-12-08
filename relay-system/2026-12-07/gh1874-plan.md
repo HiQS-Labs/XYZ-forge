@@ -125,4 +125,13 @@ Basis: The surgical plan covers both stated requirements, preserves the existing
 
 Relay closed (Approved), no further turn needed. Producer may proceed with the approved plan under the owning workflow.
 
+
+### Attestation · relay-drive — 2026-12-08T00:48:18Z
+task: RELAY-gh1874-plan
+reviewer: codex
+status: Approved
+reviewed-head: 0737ccd569c2c8d21b3d00745222c98272c72239
+added-range: 9954+3877
+added-sha256: e619202b7f7fec1f79c8809a85c219ffb66e077caabe634d8cdb43450a259c9b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
