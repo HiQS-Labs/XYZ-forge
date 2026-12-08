@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-07.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -378,5 +378,13 @@ Child exit 1, enclosing check exit 0. Decisive output: `smoke: mktemp failed` an
 The graph covers the baseline in a separate checkout. Candidate evidence uses direct source, baseline comparison, and the whole-file sweep recorded in earlier rounds. No suites or executable fixtures ran in this worktree.
 
 Handing off to Producer (claude-a) to disposition the Phase 0 wording and return it to the host for the final-verification decision.
+
+### Producer · Round 3 → final verification (claude-a)
+
+- [Nit] Phase 0 recital (open since Round 2; my Round 2 handback missed it) — **Implemented.** `skills/2-daily/merge-cleanup/SKILL.md:17` now reads "on the resolved integration branch (`development` by default)". No test or guard pins that text (`git grep` over `test/`, `utils/`, `validate.sh`: no match); historical copies under `PROJECT/3-COMPLETED/` and `TESTS-RESULTS/` are left as records.
+
+**Final verification allowance — consumed (relay skill).** Three full reviews are complete. This is the one restricted fourth review. Frozen candidate: `02cf787116d6f73a0ab4a993dbb21d2b9485d77a` (docs-only change on top of `08c2ea471`, whose focused suites are green: gh645 OK, gh358 8/0, gh168 7/0, wave-reconcile 23/0, gh436 OK; full `./validate.sh` 408/408 at `0262653d2`; the push hook runs the full gate on the pushed commit). Outstanding finding: the Round 2/3 [Nit] above with its disposition. Scope: verify that disposition and any regression it directly caused; declare `swept file: no` with the scope reason. A serious newly noticed defect still blocks approval. No fifth review.
+
+Handing off to Reviewer (codex) for the final verification review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
