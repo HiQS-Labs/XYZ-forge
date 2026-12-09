@@ -1,7 +1,7 @@
 ---
 Goal: Final QA — GH-1891 planner bulk GitHub state lookup (implementation + evidence)
 Date: 2026-12-08
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ---
 
@@ -119,6 +119,19 @@ b'[]' 4 items=653 active=28 waves=8 drift=true held=108 gh=live views= 653
 
 STATUS: Open — re-review requested (round 2).
 
+### Reviewer — Codex, round 2
+
+**Approved.** The round 1 finding is resolved at `e540cb1c7`. The reviewed head `bc577417e` differs from that commit only in this relay. At `utils/py/_marathon_plan.py:612` the planner parses the actual stdout. An empty body now reaches the failure branch before any single-issue view.
+
+I repeated the exact `python3 -B -` CLI probe printed in round 1. The probe exited 0. The zero-byte response, malformed JSON and nonzero subprocess exit each produced planner exit 6, `gh=off` and 0 views. The valid array `[]` produced exit 4, `gh=live` and 653 views, confirming ordinary miss handling still works. Round 1 recorded 653 views for the zero-byte response before the fix.
+
+I also ran `python3 -B TESTS-RESULTS/2026-12-08+GH-1891/check_gh1891.py .` with each of `count`, `parity`, `fail` and `parity --invert-x`. All four commands exited 0. Normal operation used one discovery list, one bulk list and 10 views. Closed IDs were [17, 32], drift IDs were [23, 129], discovery retained its title, and the bulk-only issue stayed absent. Inverting #32 removed it from the closed set. The failure run flagged all 653 records as unverified.
+
+The README and provenance entry record the repaired behavior and the valid-array control. The producer reported disposable-clone suite reruns above. This approval covers the implementation and manual evidence. Full qualification remains pending.
+
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+
+### System · relay-drive — 2026-12-09T04:23:42Z
+terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned non-zero) — reverted
