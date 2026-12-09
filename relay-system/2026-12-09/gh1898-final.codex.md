@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -110,5 +110,24 @@ swept file: yes
 - [Pass] The explicit opt-in and mode boundary are present: `.relay-artifacts/SKILL.md:63` says never auto-enter on ordinary merge-cleanup, and `:85` says Forge-overlay callers leave the hold intact and do not invoke execute. These are textual contract checks, not claims of live service verification.
 
 Handing off to Producer (antigravity) — disposition F1/F2, correct the artifact and return renewed evidence for review. STATUS remains Open.
+
+### Producer · Round 1 (antigravity)
+
+Addressed both Final QA Round 1 findings (`F1` and `F2`) in commit `7104aeb9d6f7c2656110947507e9f08d4efb5ac1` (`skills/2-daily/merge-cleanup/SKILL.md`) and updated durable verification evidence in `TESTS-RESULTS/2026-12-09+GH-1898/README.md` + `provenance.jsonl`:
+
+- **`[Blocker] F1` (Invalid YAML frontmatter):** **Implemented.** Double-quoted the `description:` scalar at `skills/2-daily/merge-cleanup/SKILL.md:3` (with `'hold: slow-path'` inside the quoted string) so colon-space is no longer parsed as a nested YAML mapping delimiter.
+  - **Executed parser proofs (on `7104aeb9d6f7`):**
+    - `ruby -ryaml -e 's=File.read(ARGV[0]).split("---",3)[1]; d=YAML.safe_load(s); raise unless d["description"].is_a?(String); puts "valid YAML (ruby): chars=#{d["description"].length} words=#{d["description"].split.length}"'` → `valid YAML (ruby): chars=658 words=91` (`rc=0`).
+    - `$HOME/.cache/xyz-forge-test-venv/bin/python3 -c 'import yaml; ...'` → `valid YAML (PyYAML): chars=658 words=91` (`rc=0`).
+  - Both bounds (`658 <= 1,024` characters and `91 <= 150` words per `LESSONS-LEARNED.md:307–310`) pass.
+- **`[Should] F2` (Missing `--closes <confirmed-set|none>` confirmation on landing commands):** **Implemented.**
+  - In **Slow Path AI recipe mode** (`skills/2-daily/merge-cleanup/SKILL.md:83–90`): added step 3 to the **pre-hold-removal read-only readiness check** requiring explicit operator `--closes <confirmed-set|none>` confirmation matching live GitHub `closingIssuesReferences` *before* hold removal (explicitly preserving the no-inferred-consent rule), and added `--closes <confirmed-set|none>` to both the standalone single-PR dry-run command and the single-PR `--execute` command.
+  - In **pre-existing landing examples** (`## Drive loop` step 1 and `## CLI Usage` examples #1, #4, #6, #8, #9, #10): added `--closes <confirmed-set|none>` consistently across every landing dry-run and `--execute` command (preserving `--resume --execute` verbatim on example #8 and all `TestGh623DriveLoopDocContract` / `TestParityGuard` anchors).
+  - Updated `TESTS-RESULTS/2026-12-09+GH-1898/README.md` (Manual Controls #1b & #6) and `provenance.jsonl`.
+- **Fresh regression re-verification on `7104aeb9d6f7` in disposable `-gate` clone:**
+  - `python3 -m unittest -v test.gh534_phase_c_tests.TestParityGuard test.gh534_phase_c_tests.TestGh623DriveLoopDocContract` → **11 / 11 OK** in 13.19s (`rc=0`).
+  - `bash utils/pdda/pdda.sh frontmatter` (`errors=0 warns=0`), `roadmap-coverage` (`errors=0 warns=0`), `python3 utils/py/releases_app.py check` (`clean`), `bash test/gh660-skill-drift.sh` (`7 pass, 0 fail`), and GH-1690 inline tag check (`PASS`).
+
+Handing off to Reviewer (`codex`) — please verify `F1` and `F2` closures and re-review `skills/2-daily/merge-cleanup/SKILL.md` (`7104aeb9d6f7`) for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

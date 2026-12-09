@@ -2,7 +2,7 @@
 
 - **Tracking issue:** `HiQS-Labs/XYZ-forge#1898`
 - **Branch:** `feat/XYZ-forge-gh1898-merge-cleanup-slow-path-ai-2026-12-09`
-- **Implementation commit verified:** `94d76f16879801ed58e960914ff50eda3567358d`
+- **Implementation commit verified:** `7104aeb9d6f7c2656110947507e9f08d4efb5ac1` (Round 1 Final QA fix over `94d76f16879801ed58e960914ff50eda3567358d`)
 - **Base commit:** `origin/development@76d07bbd1cedd92ce2bbff0966c16934e579a562`
 - **Plan QA receipt:** `relay-system/2026-12-09/gh1898-plan.codex.md` — **Attested `STATUS: Approved`** by `codex` (Round 4 restricted final verification, allowance 1/1, record `.git/relay-attest/RELAY-GH1898-PLAN.json`)
 - **Changelog write mode (`CHANGELOG_WRITES`):** `.pdda-mode` has no `CHANGELOG_WRITES` entry and env `CHANGELOG_WRITES` is unset (effective `off` per `PROJECT/PDDA.md:1064–1068`) — **zero** PR-branch edits to `CHANGELOG.md`.
@@ -41,7 +41,7 @@ All automated suites ran in the separate disposable full clone `/Users/noelsaw/D
 
 - **Pre-edit baseline:** `grep -in 'slow-path' skills/2-daily/merge-cleanup/SKILL.md` returned `MATCHES=0` (exit 1).
 - **Post-edit presence:**
-  - Frontmatter `description` (`skills/2-daily/merge-cleanup/SKILL.md:3`): **656 characters** (limit `<= 1,024`) and **91 words** (limit `<= 150`) — **PASS**.
+  - Frontmatter `description` (`skills/2-daily/merge-cleanup/SKILL.md:3`, double-quoted YAML scalar): parsed cleanly by both `ruby -ryaml` (`YAML.safe_load`) and `PyYAML` (`yaml.safe_load`) as `str` — **658 characters** (limit `<= 1,024`) and **91 words** (limit `<= 150`) — **PASS** (fixes Final QA Round 1 `F1`).
   - Opt-in trigger (`SKILL.md:39`): explicitly requires operator invocation; never auto-entered from `"Run merge-cleanup"`.
   - New caller-owned section (`SKILL.md:59–92`): placed immediately after `### Two modes` and outside `## Drive loop` → `## Caller decision ladder`.
   - Capability table row (`SKILL.md:787`): `| slow-path-ai-recipe | 4-5 | caller | — |` (existing rows and CLI options line `:789` untouched).
@@ -53,7 +53,7 @@ All automated suites ran in the separate disposable full clone `/Users/noelsaw/D
 
 1. **Forge-overlay fail-closed boundary, pre-hold conflict & standalone stale-head boundary (`F1`/`F5`):**
    - *(1a) Forge-overlay repo (`PROJECT/` + `utils/py/wave_reconcile.py` present, `--standalone` refused):* Input = eligible AI-routed PR `#42` at `H1` with complete receipt. Rule `SKILL.md:85` fires → **posts receipt at `H1`, leaves `hold: slow-path` intact, refuses `--execute`, and hands off to human landing** (eliminates in-process B1 `H1 -> H2` unreviewed landing). **PASS.**
-   - *(1b) Held PR fails pre-hold read-only readiness:* Input = held PR at `H1` where `gh pr view` returns `headRefOid == H2 != H1` or `mergeable == CONFLICTING`, or `git merge-tree --write-tree origin/<base> H1` exits non-zero. Rules `SKILL.md:79–83` fire → **STOPS before hold removal with `hold: slow-path` intact**, requiring branch sync + renewed verification + fresh receipt at `H2`. **PASS.**
+   - *(1b) Held PR fails pre-hold read-only readiness or `--closes` confirmation:* Input = held PR at `H1` where `gh pr view` returns `headRefOid == H2 != H1` or `mergeable == CONFLICTING`, `git merge-tree --write-tree origin/<base> H1` exits non-zero, or explicit operator `--closes <confirmed-set|none>` confirmation is missing/mismatched. Rules `SKILL.md:79–84` fire → **STOPS before hold removal with `hold: slow-path` intact**, requiring resolution / renewed verification + fresh receipt at `H2`. **PASS.**
    - *(1c) Standalone post-hold dry-run failure or `--execute` handoff / external push (`H1 -> H2`):* Input = standalone dry run `merge_cleanup.py --standalone --primary "$PRIMARY" --prs N@H1` fails to emit `[DRY RUN] Would merge PR #N`, or `--execute` exits 3 / hands off / head moves to `H2`. Rules `SKILL.md:88,90` fire → **immediately restores `hold: slow-path`, suspends ordinary drive-loop re-pin/continuation, and requires renewed Stage 3 (or Stage 1+2) + CI + lint delta + fresh receipt at `H2`**. **PASS.**
 2. **Colliding model families:**
    - Input = PR authored by Gemini and Stage 2 tries default Gemini + Kimi without substitution; or both Stage 1 primary families (Claude & OpenAI/GPT) edited the PR.
@@ -77,5 +77,18 @@ All automated suites ran in the separate disposable full clone `/Users/noelsaw/D
      2. Stage 1 Clean-Room Primary (Claude) approves with re-verified eligibility, executed probes, and Focus List (`:70`).
      3. Stage 2 substitutes unused Primary family (OpenAI/GPT) for conflicted Gemini seat → Model A (OpenAI/GPT, Focused, Primary verdict withheld) + Model B (Kimi, Blind) — 4 distinct families `{Gemini, Claude, OpenAI/GPT, Kimi}` (`:71–74`).
      4. SHA-Bound Receipt posted at `H1` (`:78`).
-     5. While `hold: slow-path` is intact, read-only `gh pr view` confirms `headRefOid == H1`, `mergeable == MERGEABLE`, `isDraft == false`, no other hold, and `git merge-tree --write-tree origin/<base> H1` exits `0` with nonempty tree OID (`:80–83`; verified live on `origin/development..HEAD` → `c31ad5b159859a9ead86f984bb52619d631aa85b`).
-     6. Standalone mode confirmed (`:86`), clears `hold: slow-path` recording receipt URL (`:87`), runs single-PR `merge_cleanup.py --standalone --primary "$PRIMARY" --prs 1524@H1` verifying nonempty `[DRY RUN] Would merge PR #1524` (`:88`), and hands off to single-PR `merge_cleanup.py --standalone --primary "$PRIMARY" --prs 1524@H1 --execute` (`:89`). **PASS.**
+     5. While `hold: slow-path` is intact, read-only `gh pr view` confirms `headRefOid == H1`, `mergeable == MERGEABLE`, `isDraft == false`, no other hold; `git merge-tree --write-tree origin/<base> H1` exits `0` with nonempty tree OID (`:80–84`; verified live on `origin/development..HEAD` → `c31ad5b159859a9ead86f984bb52619d631aa85b`); and explicit operator `--closes <confirmed-set|none>` confirmation matches live `closingIssuesReferences` (never inferred from PR links).
+     6. Standalone mode confirmed (`:87`), clears `hold: slow-path` recording receipt URL (`:88`), runs single-PR `merge_cleanup.py --standalone --primary "$PRIMARY" --prs 1524@H1 --closes <confirmed-set|none>` verifying nonempty `[DRY RUN] Would merge PR #1524` (`:89`), and hands off to single-PR `merge_cleanup.py --standalone --primary "$PRIMARY" --prs 1524@H1 --closes <confirmed-set|none> --execute` (`:90`). **PASS.**
+
+## 5. Post-Final-QA-Round-1 Fix Verification (`7104aeb9d6f7`, Disposable `-gate` Clone)
+
+- **YAML Frontmatter (`F1`):**
+  - `ruby -ryaml -e 's=File.read(ARGV[0]).split("---",3)[1]; d=YAML.safe_load(s); ...'` → `valid YAML (ruby): chars=658 words=91` (`rc=0`).
+  - `$HOME/.cache/xyz-forge-test-venv/bin/python3 -c 'import yaml; ...'` → `valid YAML (PyYAML): chars=658 words=91` (`rc=0`).
+- **Contract & Governance Regression Re-Check on `7104aeb9d6f7` (`-gate` clone):**
+  - `python3 -m unittest -v test.gh534_phase_c_tests.TestParityGuard test.gh534_phase_c_tests.TestGh623DriveLoopDocContract` → **11 / 11 OK** in 13.19s (`rc=0`).
+  - `bash utils/pdda/pdda.sh frontmatter` → `errors=0 warns=0 info=0` (`rc=0`).
+  - `bash utils/pdda/pdda.sh roadmap-coverage` → `errors=0 warns=0 info=153` (`rc=0`).
+  - `python3 utils/py/releases_app.py check` → `clean (0 failures, 11 warnings)` (`rc=0`).
+  - `bash test/gh660-skill-drift.sh` → **7 pass, 0 fail** (`rc=0`).
+  - GH-1690 inline tag check → **PASS** (zero `GH-1898`/`#1898` tags outside `## Provenance`).
