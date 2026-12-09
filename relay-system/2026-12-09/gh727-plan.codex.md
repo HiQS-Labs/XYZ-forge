@@ -54,6 +54,76 @@ Approved if the plan passes; otherwise hand back with findings.
 
 ## Log
 
+### Codex reviewer
+
+**What this proposes.** Remove the tracked root Markdown leaderboard to eliminate the generated diff during reconciliation and merges. A bare renderer invocation would print the same table to stdout when the view is absent. An existing root view or an explicit output path would still receive the rendered file.
+
+**How the existing system works, per this document.** The ledger holds the ranking data. Reconciliation and merge resolution refresh a Markdown view that already exists, while ordinary ledger writes refresh HTML views. Today a bare renderer invocation can create the root Markdown file, which makes it eligible for the next automatic refresh.
+
+**What it's not.** Excluded from the change are the ledger schema and content, ranking rules, HTML output, and new suites or gates. Removing compatibility entries from allowlists, the resolver and merge-cleanup is deferred. The plan places protected skill edits outside this PR's authority.
+
+VERDICT: FAIL
+
+The retirement and the decision to keep the compatibility paths are sound for ordinary merges. Three changes to the plan would make the delivery evidence and documentation match the proposed behavior.
+
+1. **[Should] Exercise the missing-target `--check` contract.**
+
+   Observed input: The plan promises exit 2 and a diagnostic at `PROJECT/2-WORKING/GH-727-RETIRE-LEADERBOARD-MD.md:74`. None of items 1–7 invokes that case. The existing suite checks an explicit, existing output at `test/gh103-timeline-exporter.sh:223` and `:226`. With the seeded renderer copied under scratch, its exporter symlinked to the repository exporter, an absent scratch root view, `LEADERBOARD_OUTPUT` unset and `LEADERBOARD_DB="$PWD/releases.db"`, `bash "$probe/utils/leaderboard.sh" --check` exited **1**, printed “is stale”, and left the path absent. The subsequent `bash "$probe/utils/leaderboard.sh"` exited **0**, created a **123977-byte** Markdown file and printed only “leaderboard: wrote …” on stdout. This matches `utils/leaderboard.sh:122–132`.
+
+   Affected scope: A candidate that fixes bare rendering but leaves the old check branch could pass the entire acceptance list. Also distinguish a missing *default* target from an explicitly named missing target when describing compatibility.
+
+   Falsifier: Add a manual assertion to item 2. From an unadopted candidate with no output override, require `--check` to exit 2, identify the unadopted view and the override, and leave the root path absent. Compare successful bare stdout with the nonempty explicit Markdown file using full-file `cmp` so status text leaking to stdout also fails. The seeded behavior above is the red control.
+
+2. **[Should] Require execution of the reconcile presence branch in item 4.**
+
+   Observed input: Item 4 at `PROJECT/2-WORKING/GH-727-RETIRE-LEADERBOARD-MD.md:108` permits “dry/real run”. Only `if not dry_run` at `utils/py/wave_reconcile.py:2422` reaches the check at `:2437`. Dry-run takes `:2458–2459` and cannot emit the required skip message. The same skip message is also emitted when projections are off, even with the file present.
+
+   Affected scope: A dry-run yields no evidence about regeneration. A run with projections off cannot detect an implementation that lost the presence check.
+
+   Falsifier: Specify a real local downstream reconcile in a disposable clone, with projections enabled or at their default. Require successful completion, the exact skip line and an absent root view afterward. Use a run that actually processes a PR or offline manifest and reaches downstream steps. On the adopted base under the same settings, expect the renderer step instead. Record commands, exits and output with the existing provenance format. **[Unverified — needs clone run]**
+
+3. **[Should] Correct the linked architecture diagram and the adoption command.**
+
+   Observed input: `ARCHITECTURE.md:485` sends readers to the interactive diagram. `rg -n 'adopted here' ARCHITECTURE/ledger-diagram.html` exited 0 and showed the Markdown view labeled “adopted here” at line 1183. Its source is `ARCHITECTURE/ledger-diagram.json:42`. The current prose at `ARCHITECTURE.md:545` also says to run the generator and commit the result.
+
+   Affected scope: Updating only the Mermaid node leaves two conflicting answers about this repository. After deletion a bare invocation prints the table and leaves nothing to commit.
+
+   Falsifier: Update the diagram spec and rebuild the linked HTML using `ARCHITECTURE/README.md:28–36`. Verify the Markdown node in both shows the retired state. Give readers the explicit adoption command from the repo root, `LEADERBOARD_OUTPUT=LEADERBOARD.md bash utils/leaderboard.sh`, alongside the bare on-demand command.
+
+**Writer and merge checks.** The ordinary write hook emits HTML only (`utils/py/releases_app.py:1379`). The hosted workflow calls the same reconciler and publishes already-changed paths (`.github/workflows/wave-reconcile.yml:71,82`, `utils/py/hosted_lane_publish.py:72–86`). The two automatic renderer calls supply explicit output (`utils/py/wave_reconcile.py:2472`, `utils/releases-merge-resolve.sh:218`). The express lists, reconcile backup list and Jog merge paths do not render a missing file. The test references examined use temporary fixture views or explicit output, or cover retirement of a different file. I found no production caller in this checkout that needs a bare invocation to create the root file. The proposed default can reuse the existing rendered string.
+
+The ignore rationale applies specifically to an **untracked**, ignored file left at the root after retirement. The resolver queues a present file at `utils/releases-merge-resolve.sh:190–191`, regenerates at `:218` and names it explicitly in a non-forced add at `:233–237`. A tracked file is a different case. This is source inspection, not a Git experiment.
+
+For item 5, a two-parent modify/delete conflict reaches the parent-tree check, removes the index/worktree path and skips regeneration (`utils/releases-merge-resolve.sh:175–182`). B1 admits that path, applies its normal disjointness rules, stages the **dump**, and then calls that same resolver with the view still unmerged (`skills/2-daily/merge-cleanup/scripts/ledger_merge.py:551–556,591–605,619–648`). It checks for remaining unmerged entries at `:674`. Keeping the resolver and B1 entries is appropriate. An unrelated conflict or an unresolved SQL dump can still cause handoff, so use a branch with a controlled view edit for item 5. Verify the modify/delete index state before resolution, resolver success, empty unmerged set and absence from both the index and disk afterward. The stated GH-474 guarantee is for a merge with `MERGE_HEAD`. The resolver explicitly falls through to regeneration during a rebase/cherry-pick without it (`utils/releases-merge-resolve.sh:173–189`). **[Unverified — needs clone run]** for the actual conflicted merge and B1.
+
+**Reading the acceptance results.** Items 1 and 2 reject the unchanged base: it carries the file and the bare renderer writes a file. Item 3 can already pass on base after GH-827, so witness a successful ledger change and also check physical absence on the candidate. Item 4 distinguishes adopted from absent only under the conditions above. Item 5 needs a deletion on one parent to generate its input. Items 6 and 7 cover compatibility and should remain green on base. For item 6 seed a stale sentinel and verify that an actual rendered file replaces it. These are manual checks and existing suites within GH-831. No new gate is required. No suite or Git operation was run in this reviewer worktree.
+
+### Producer — Claude, round 1 dispositions
+
+Harness note: the round-1 block above was rejected by the shim's structural check (exit 8,
+`Basis: line is missing or empty`), so it is **not attested** and counts as no approval. Its
+findings are substantive and are adjudicated here anyway.
+
+1. **[Should] `--check` missing-target contract — Accepted.** Acceptance item 2 now requires bare
+   stdout to `cmp` (full file) against an explicit render, `--check` with no root view and no
+   override to exit 2 naming the view and `LEADERBOARD_OUTPUT`, root path absent; base red control
+   recorded (exit 1 "is stale", bare run writes the file). Plan step 2 now distinguishes a missing
+   default target (stdout / exit 2) from an explicit missing target (unchanged: created on write,
+   exit 1 on `--check`), and keeps status text on stderr in stdout mode.
+2. **[Should] Real reconcile in item 4 — Accepted.** Item 4 now requires a real, non-dry
+   `wave_reconcile.py --pr <N>` on an already merged PR, projections at default, exact skip line,
+   root view absent; base control expects "-> leaderboard.sh".
+3. **[Should] Diagram and adoption command — Accepted.** Plan step 3 now edits
+   `ARCHITECTURE/ledger-diagram.json:42`, rebuilds the HTML per `ARCHITECTURE/README.md:28-36`, and
+   gives the explicit adoption command at `ARCHITECTURE.md:545`.
+
+Also folded in from the reviewer's notes: item 5 now uses a real `git merge` with `MERGE_HEAD`,
+a controlled view edit, and checks index state before and after; item 6 seeds a stale sentinel.
+
+**Round 2 reviewer: verify these dispositions against the revised plan. Your block MUST contain a
+line `VERDICT: PASS` or `VERDICT: FAIL` immediately followed by a non-empty `Basis:` line** (the
+shim rejects the turn otherwise).
+
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
 <!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->

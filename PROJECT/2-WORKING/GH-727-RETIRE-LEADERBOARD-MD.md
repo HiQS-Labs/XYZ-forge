@@ -73,9 +73,17 @@ change to one deletion, one renderer default and three doc edits.
    **only if that file already exists** (an adopted repo keeps today's behaviour); otherwise print
    the rendered Markdown to stdout. `--check` with no file to compare exits 2 with "not adopted;
    set LEADERBOARD_OUTPUT". Update the header comment and usage text.
+   An explicitly named `LEADERBOARD_OUTPUT` keeps today's behaviour (written, created if absent;
+   `--check` against a missing explicit target still reports stale, exit 1). Status text stays on
+   stderr in stdout mode so stdout is exactly the Markdown.
 3. Docs: `AGENTS.md:102` ("docs and ledger"; drop "LEADERBOARD views"), `SOP.md:271` (drop the
    retired view names, keep the rule), `ARCHITECTURE.md` (mermaid `V2` → "not adopted here";
-   prose notes GH-727 retired the committed Markdown view, generator kept).
+   prose notes GH-727 retired the committed Markdown view, generator kept; the re-adoption line at
+   :545 names the explicit command `LEADERBOARD_OUTPUT=LEADERBOARD.md bash utils/leaderboard.sh`
+   beside the bare on-demand `bash utils/leaderboard.sh`), and the linked interactive diagram:
+   edit `ARCHITECTURE/ledger-diagram.json:42` (Markdown view → not adopted here) and rebuild
+   `ARCHITECTURE/ledger-diagram.html` with `bash utils/swe-diagram/assets/build-diagram.sh
+   ARCHITECTURE/ledger-diagram.json` (`ARCHITECTURE/README.md:28-36`).
 4. `CHANGELOG.md` entry.
 
 ### Deferred (not this PR)
@@ -98,21 +106,33 @@ deletion path instead of a manual fix. #727 stays open for that item.
 Manual checks under `TESTS-RESULTS/2026-12-09+GH-727/` (no new tests, GH-831):
 
 1. **Tree:** `git ls-files LEADERBOARD.md` is empty at the PR head.
-2. **On demand, same content:** `bash utils/leaderboard.sh` on the PR head prints Markdown whose
-   table rows equal those of `LEADERBOARD_OUTPUT=<tmp> bash utils/leaderboard.sh` (byte-equal),
-   and creates no `LEADERBOARD.md` at the root. Red control: the same bare command on base
-   `76d07bbd1` creates/rewrites the root file.
+2. **On demand, same content:** on the PR head with no root view and `LEADERBOARD_OUTPUT` unset,
+   bare `bash utils/leaderboard.sh > out.md` exits 0, and `cmp out.md <explicit>` (full file)
+   succeeds against a nonempty `LEADERBOARD_OUTPUT=<tmp> bash utils/leaderboard.sh` render, so
+   status text leaking to stdout also fails; the root path stays absent. Then `--check` with no
+   root view and no override exits **2**, names the unadopted view and `LEADERBOARD_OUTPUT`, and
+   leaves the root path absent. Red control: on base `76d07bbd1` in the same state, `--check`
+   exits 1 ("is stale") and the bare command creates the root file and prints only
+   "leaderboard: wrote …".
 3. **Write paths stop touching it (main path smoke):** in a disposable clone of the PR head, a
-   `roadmap add` (or `pickup`) on a scratch issue number followed by `git status --porcelain`
-   shows only `releases.db`, `releases.sql` (and the doc if passed), never `LEADERBOARD.md`.
-4. **Reconcile no-op (adjacent path):** `wave_reconcile.py` dry/real run in a disposable clone
-   logs "skipping leaderboard.sh — LEADERBOARD.md is not adopted here" and leaves no
-   `LEADERBOARD.md`.
-5. **In-flight branch merges cleanly:** in a disposable clone, merge the PR head into a branch
-   that modified `LEADERBOARD.md` (e.g. #1893's head) and run `utils/releases-merge-resolve.sh`;
-   it logs "honoured the DELETION of LEADERBOARD.md" and the file stays deleted.
-6. **Adopted repo unchanged:** with a `LEADERBOARD.md` present in a scratch copy, a bare
-   `bash utils/leaderboard.sh` rewrites that file (today's behaviour).
+   successful `roadmap add` (or `pickup`) on a scratch issue number followed by
+   `git status --porcelain` shows only `releases.db`, `releases.sql` (and the doc if passed), and
+   `LEADERBOARD.md` is physically absent afterward. (This can already pass on base after #827; it
+   witnesses the candidate, not the defect.)
+4. **Reconcile no-op (adjacent path):** a **real, non-dry** local `wave_reconcile.py --pr <N>`
+   for an already merged PR, in a disposable clone of the PR head with projections at their
+   default (not `off`), completes successfully, reaches the downstream steps, logs the exact line
+   "skipping leaderboard.sh — LEADERBOARD.md is not adopted here", and leaves no root
+   `LEADERBOARD.md`. Control: the same run in a disposable clone of base logs "-> leaderboard.sh".
+   Commands, exits and output go to `provenance.jsonl`.
+5. **In-flight branch merges cleanly:** in a disposable clone, take a branch off base with a
+   controlled `LEADERBOARD.md` edit plus a ledger change, `git merge` the PR head (a real merge, so
+   `MERGE_HEAD` exists; the GH-474 guarantee does not cover rebase/cherry-pick,
+   `releases-merge-resolve.sh:173-189`). Verify: modify/delete index state before resolution;
+   `utils/releases-merge-resolve.sh` succeeds and logs "honoured the DELETION of LEADERBOARD.md";
+   `git ls-files -u` is empty; the file is absent from the index and disk afterward.
+6. **Adopted repo unchanged:** with a stale sentinel `LEADERBOARD.md` present in a scratch copy,
+   a bare `bash utils/leaderboard.sh` replaces it with an actual render (today's behaviour).
 7. Existing suites pass: `test/gh103-timeline-exporter.sh`, `test/gh57-live-merge-resolve.sh`,
    `test/gh202-wave-reconcile-issue-state.sh`, `test/gh267-express-skill.sh`,
    `test/gh424-roadmap-status-marker.sh`, `test/gh568-releases-md-retired.sh`.
