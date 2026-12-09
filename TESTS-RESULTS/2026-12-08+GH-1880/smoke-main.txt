@@ -1,0 +1,88 @@
+validate.sh: classified tier 2 — subsystems: skills-army-hq (GH-35)
+validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
+validate.sh: python3 on PATH failed the toolchain probe; using ~/.cache/xyz-forge-test-venv/bin/python3 (version 3.12.13) for this run (GH-1627)
+
+===============================
+Tier 2 — subsystem gate (GH-35): skills-army-hq.sh gh620-skills-army-mini-sync.sh gh589-xyz-mini-sync.sh gh589-consult-no-tick.sh gh589-skill-viewer.sh
+NOT promotion evidence: the qualifying gate is ci-local.sh's sequential full run (GH-509).
+===============================
+
+===============================
+Running tier-2 static syntax checks on changed files
+===============================
+  python3 ast-parse skills/3-weekly/skills-army-hq/scripts/sync.py
+runner-envelope: validate.sh — harness registry at scratch (<path>//runner-envelope.KOUMRa/harnesses.db), envelope state captured
+validate.sh: PARALLEL mode 2-wide — tier 2 default — 2 workers under nice (GH-35)
+  5 pooled suites + 0 in the sequential driver-lock lane (GH-528)
+  NOT promotion evidence: the qualifying gate is ci-local.sh's sequential run (GH-509).
+[parallel] skills-army-hq.sh rc=0
+[parallel] gh620-skills-army-mini-sync.sh rc=0
+[parallel] gh589-consult-no-tick.sh rc=0
+[parallel] gh589-skill-viewer.sh rc=0
+[parallel] gh589-xyz-mini-sync.sh rc=0
+
+===============================
+Running python3 -m pytest test/test_python_layer.py
+===============================
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- ~/.cache/xyz-forge-test-venv/bin/python3
+cachedir: .pytest_cache
+rootdir: ~/Documents/GH Repos/XYZ-forge-gh1880-ruff-lint-gate-2026-12-08-verify
+configfile: pytest.ini
+collecting ... collected 22 items
+
+test/test_python_layer.py::test_deploy_skills_behavioral_suite PASSED    [  4%]
+test/test_python_layer.py::test_rtl_module_load PASSED                   [  9%]
+test/test_python_layer.py::test_poll_module_load PASSED                  [ 13%]
+test/test_python_layer.py::test_consult_module_load PASSED               [ 18%]
+test/test_python_layer.py::test_marathon_drive_module_load PASSED        [ 22%]
+test/test_python_layer.py::test_swarm_preflight_module_load PASSED       [ 27%]
+test/test_python_layer.py::test_ruff_lint PASSED                         [ 31%]
+test/test_python_layer.py::test_marathon_plan_module_load PASSED         [ 36%]
+test/test_python_layer.py::test_codex_turn_default_flags_match_bash_default PASSED [ 40%]
+test/test_python_layer.py::test_pi_turn_module_load PASSED               [ 45%]
+test/test_python_layer.py::test_pi_turn_parse_usage_keeps_last_event_gh295 PASSED [ 50%]
+test/test_python_layer.py::test_pi_turn_parse_usage_missing_file_returns_zero PASSED [ 54%]
+test/test_python_layer.py::test_marathon_drive_fails_before_tick_state_when_builder_binary_missing PASSED [ 59%]
+test/test_python_layer.py::test_marathon_drive_fails_before_tick_state_when_pi_builder_binary_missing PASSED [ 63%]
+test/test_python_layer.py::test_swarm_preflight_gh108_bundle_helpers PASSED [ 68%]
+test/test_python_layer.py::test_swarm_preflight_default_root_gh267 PASSED [ 72%]
+test/test_python_layer.py::test_rtl_bridge_honors_containment_ignore_in_python_mode PASSED [ 77%]
+test/test_python_layer.py::test_rtl_run_rtl_returns_code_without_exiting PASSED [ 81%]
+test/test_python_layer.py::test_rtl_run_checked_fails_fast PASSED        [ 86%]
+test/test_python_layer.py::test_poll_relay_field PASSED                  [ 90%]
+test/test_python_layer.py::test_swarm_preflight_sanitizes_inferred_paths_gh137 PASSED [ 95%]
+test/test_python_layer.py::test_swarm_preflight_sanitize_inferred_path_rejects_traversal_and_generated PASSED [100%]
+
+============================= 22 passed in 23.73s ==============================
+could not release driver lock <path>/tmp471bs3ku/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/tmp471bs3ku'
+could not release driver lock <path>/tmp7zodoari/.relay-driver.lock: [Errno 2] No such file or directory: '<path>/tmp7zodoari'
+
+===============================
+Running clone-identity invariant (GH-1)
+===============================
+runner-envelope: clean — identity, tracked tree, worktrees, and driver lock unchanged under validate.sh
+
+===============================
+Summary
+===============================
+tier 2 run — 5 suite(s). NOT promotion evidence (GH-35/GH-509).
+telemetry: ~/Documents/GH Repos/XYZ-forge-gh1880-ruff-lint-gate-2026-12-08-verify/.tick/telemetry/validate-parallel-1796758246922-71140.jsonl (7 suite events, 405 registered)
+10 slowest suites:
+  name  duration_s  rc
+  gh589-xyz-mini-sync.sh  35.830  0
+  gh620-skills-army-mini-sync.sh  27.579  0
+  skills-army-hq.sh  25.391  0
+  gh589-consult-no-tick.sh  9.281  0
+  gh589-skill-viewer.sh  0.806  0
+re-run ladder: 0 suite(s), 0.000s total
+passed: 8 / 8
+  + tier2:static
+  + skills-army-hq.sh
+  + gh620-skills-army-mini-sync.sh
+  + gh589-consult-no-tick.sh
+  + gh589-skill-viewer.sh
+  + gh589-xyz-mini-sync.sh
+  + python:test_python_layer.py
+  + clone-identity-invariant
+smoke_main_rc=0

@@ -49,7 +49,16 @@ def test_swarm_preflight_module_load():
         cwd=REPO_ROOT, text=True, capture_output=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    
+
+def test_ruff_lint():
+    # GH-1880: lint-only gate with the root ruff.toml (py310 floor, syntax + selected correctness rules).
+    result = subprocess.run(
+        [sys.executable, "-m", "ruff", "check", "--no-cache",
+         "--config", os.path.join(REPO_ROOT, "ruff.toml"), REPO_ROOT],
+        cwd=REPO_ROOT, text=True, capture_output=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
 def test_marathon_plan_module_load():
     import marathon_plan
     assert marathon_plan is not None

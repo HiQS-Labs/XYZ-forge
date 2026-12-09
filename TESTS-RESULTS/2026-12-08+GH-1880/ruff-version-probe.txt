@@ -1,0 +1,13 @@
+$ "$G" -m ruff --version   # G = gate venv interpreter selected by validate.sh (GH-1627)
+ruff 0.17.6
+exit=0
+$ "$G" -c "import sys; print(sys.version.split()[0])"
+3.12.13
+exit=0
+$ bash validate.sh --print-mode   # candidate probe with ruff available
+validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
+validate.sh: python3 on PATH failed the toolchain probe; using ~/.cache/xyz-forge-test-venv/bin/python3 (version 3.12.13) for this run (GH-1627)
+validate.sh: PARALLEL mode 4-wide — auto-detected 10 cores — balanced default cores/2 (floor 2, cap 4; --burst restores full width, GH-35)
+  NOT promotion evidence: the qualifying gate is ci-local.sh's sequential run (GH-509).
+exit=0
+# revision ffc66cbb1
