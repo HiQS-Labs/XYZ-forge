@@ -1,8 +1,8 @@
 ---
 Goal: Final QA — GH-1891 planner bulk GitHub state lookup (implementation + evidence)
 Date: 2026-12-08
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ---
 
 # Context
@@ -143,3 +143,21 @@ STATUS: Open — re-review requested (round 3).
 
 ### System · relay-drive — 2026-12-09T04:23:42Z
 terminal STATUS Approved written by FAILED reviewer turn (codex; shim returned non-zero) — reverted
+
+### Reviewer — Codex, round 3
+
+I reran the round 1 `python3 -B -` probe printed above against the seeded planner. The probe exited 0. The CLI ran with `--require-gh --format json --dry-run` for each response.
+
+| Bulk response | CLI exit | Summary | Single-issue views |
+|---|---:|---|---:|
+| Nonzero subprocess exit | 6 | `gh=off` | 0 |
+| Zero bytes | 6 | `gh=off` | 0 |
+| Malformed JSON (`{`) | 6 | `gh=off` | 0 |
+| Valid empty array (`[]`) | 4 | `gh=live` | 653 |
+
+The zero-byte case previously made 653 views and exited 4. At `utils/py/_marathon_plan.py:612`, parsing the actual response now sends that case through the offline branch. The valid-array control still exercises the per-issue fallback.
+
+`python3 -B TESTS-RESULTS/2026-12-08+GH-1891/check_gh1891.py . parity` exited 0. It measured one discovery list, one bulk list and 10 views. Issues 17 and 32 were flagged as already closed, and issues 23 and 129 showed drift. The discovery record retained its title and the bulk-only record stayed absent.
+
+VERDICT: PASS
+Basis: The CLI replay resolves the round 1 finding and distinguishes an empty response from a valid empty list. The parity probe reproduces the approved plan’s decision witnesses. Full qualification remains pending.
