@@ -142,4 +142,13 @@ swept file: yes
 
 Relay closed (Approved), no further turn needed. Producer may continue its separately authorized delivery workflow; this verdict authorizes no merge or promotion.
 
+
+### Attestation · relay-drive — 2026-12-09T21:48:10Z
+task: RELAY-GH1898-FINAL
+reviewer: codex
+status: Approved
+reviewed-head: 2700743b335ede527eee839886c70d73b66a7302
+added-range: 15550+2735
+added-sha256: f76a1e7d7081ee76e91053c753ba690d1b0c6b871e5b3cf3a2161b76dcd86914
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
