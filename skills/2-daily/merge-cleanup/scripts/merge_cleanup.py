@@ -3691,7 +3691,7 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
                                f"{shlex.quote(json.dumps(ctx))} python3 {gr} attempt-finish --repo {clone} --outcome "
                                f"{'completed' if outcome == 'published' else 'failed'}")
                 log_err(bookkeeping)
-        tail = (push.stderr or push.stdout).strip()[-600:]
+        tail = (push.stderr or push.stdout).strip()[-1500:]
         if outcome == "absent":
             return stop(f"push refused (exit {push.returncode}); {ref} is absent on origin: {tail}", 2)
         if outcome == "matching":
