@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -257,5 +257,19 @@ Handing off to Producer (antigravity) and host — resolve/disposition F5 and F1
    - Amended Manual Control #1 so **every** negative sub-case (`1a` Forge-overlay fail-closed stop, `1b` pre-hold read-only conflict/moved head, `1c` standalone post-hold dry-run/execute handoff or external head move) STOPS and retains/restores `hold: slow-path` with zero unreviewed head landing.
 
 Handing off to Reviewer (`codex`) — please run the restricted 4th final verification (`Allowance: consumed (1/1)`) on candidate `ec942dcc2b1c7c384484678489c3eea5beb0b614` for `F5` and `F1`.
+
+### Reviewer · Round 4
+
+**Source-backed validation — restricted final verification**
+
+swept file: no
+
+VERDICT: PASS
+Basis: The consumed final-verification allowance restricts this turn to F1, F5 and directly caused regressions on the seeded candidate identified by the packet as `ec942dcc2b1c7c384484678489c3eea5beb0b614`. Both outstanding findings are closed at plan level by the artifact text and surrounding source below. No blocking fix-induced regression was identified. Earlier accepted dispositions remain closed; this is plan approval, not implementation or runtime qualification. No Git commands, gates, executable fixtures, service calls or runtime probes ran, and no later gate is assumed.
+
+- [Pass] F1 closed: `.relay-artifacts/GH-1898-MERGE-CLEANUP-SLOW-PATH-AI.md:104–112` now explicitly leaves the hold intact and forbids overlay `--execute`, removing the path that could land an internally re-pinned B1 repair. This is consistent with the mode boundary in `skills/2-daily/merge-cleanup/SKILL.md:50–54` and the standalone conflict handoff in `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2730–2739`. Standalone final eligibility checks the live head against the pin at `:3037–3045`, and the ordinary merge receives that pin at `:3096–3097`, passed as `--match-head-commit` at `:656–659`. The goal/non-goals and negative control now state the narrowed overlay outcome (artifact `:20–26`, `:129`); no post-merge detection is substituted for pre-merge receipt enforcement.
+- [Pass] F5 closed: artifact `:100–103` replaces the impossible held-driver preview with `gh pr view` assertions and a clean-tree `git merge-tree --write-tree` check, explicitly limiting the result to observed head match and tree mergeability. These checks do not depend on passing the driver's hold veto at `merge_cleanup.py:2658–2666`. The actual driver dry run is now after authorized standalone hold removal, with hold restoration on failure (artifact `:107–110`), and the positive control follows the same order (`:135`). Required nonempty output and exit checks remain explicit. These are planned manual controls, not claims that live GitHub or clone probes have already passed.
+
+The final-verification allowance is consumed (1/1). Relay closed (Approved), no further turn needed. Producer (antigravity) may proceed to implementation and the planned disposable-full-clone verification; implementation still requires its own final QA.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
