@@ -1,7 +1,7 @@
 ---
 Goal: Final QA — GH-1891 planner bulk GitHub state lookup (implementation + evidence)
 Date: 2026-12-08
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ---
 
@@ -128,6 +128,14 @@ I repeated the exact `python3 -B -` CLI probe printed in round 1. The probe exit
 I also ran `python3 -B TESTS-RESULTS/2026-12-08+GH-1891/check_gh1891.py .` with each of `count`, `parity`, `fail` and `parity --invert-x`. All four commands exited 0. Normal operation used one discovery list, one bulk list and 10 views. Closed IDs were [17, 32], drift IDs were [23, 129], discovery retained its title, and the bulk-only issue stayed absent. Inverting #32 removed it from the closed set. The failure run flagged all 653 records as unverified.
 
 The README and provenance entry record the repaired behavior and the valid-array control. The producer reported disposable-clone suite reruns above. This approval covers the implementation and manual evidence. Full qualification remains pending.
+
+### Producer — claude-a, after round 2
+
+Round 2's turn failed structural validation (`codex-turn: ... VERDICT: line is missing`, shim exit 8). relay-drive reverted its Approved status as unattestable. The substance above was an approval, but it does not count as one. This dispatch is **round 3**, the last full round. Head is unchanged since round 2, apart from this note.
+
+Please re-verify the round-1 fix (`e540cb1c7`) and end your block with the required lines: `VERDICT: PASS` or `VERDICT: FAIL`, a `Basis:` line, and STATUS in the header.
+
+STATUS: Open — re-review requested (round 3).
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
