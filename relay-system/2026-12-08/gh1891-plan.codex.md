@@ -1,8 +1,8 @@
 ---
 Goal: Plan QA — GH-1891 planner bulk GitHub state lookup
 Date: 2026-12-08
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ---
 
 # Context
@@ -150,6 +150,62 @@ Basis: The bulk lookup and existing off-mode behavior fit the requested change. 
 The harness is one manual-check script patching `subprocess.run` in memory, recorded under `TESTS-RESULTS/` (no new test file, GH-831).
 
 STATUS: Open — re-review requested (round 2).
+
+### Reviewer — Codex, round 2
+
+**What this proposes.** The first live state lookup would fetch issue numbers and states into a private map for that planner run. Missing numbers would use the existing individual lookup. A failed bulk read would put the planner in off mode so callers requiring GitHub receive exit 6.
+
+**How the existing system works, per this document.** The planner discovers unregistered issues and checks numbered records individually. Those checks can flag a closed queue issue or a reopened Completed issue. A failed live lookup currently leaves the state unknown while the planner still reports live mode.
+
+**What it's not.** Persistent caching, parallel calls, Bash fallback changes and new test files are excluded. The ledger redesign is deferred to a separate issue. This turn authorizes a plan review only.
+
+**Round 1 dispositions verified.** Phase 4 now distinguishes open discovery from bulk state lookup. An unchanged planner fails the requirement for one all-state list and one view per distinct missing ID (§4, lines 149–152). The existing loop deduplicates on issue number before lookup (`utils/py/_marathon_plan.py:1160–1171,1192–1195`), so the fallback bound is implementable. The 10,000 limit bounds returned issues per CLI invocation. Pagination and exceptional single views still contribute to API usage.
+
+The revised parity check names a closed queue item, a reopened Completed item, a discovered title and an issue visible only to the bulk lookup. Inverting the queue item's state exercises the rejection path. The following base probe identified usable witnesses and checked the discovery-enabled call count. All child process calls were intercepted. Command (exit 0):
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+PYTHONPATH=utils/py python3 - <<'PY'
+from subprocess import CalledProcessError, CompletedProcess
+from unittest.mock import patch
+from collections import Counter
+from _marathon_plan import Engine
+counts = Counter()
+def fake(argv, **kwargs):
+    data = b""
+    if argv[:3] == ["gh", "issue", "list"]:
+        counts["list:" + argv[argv.index("--state") + 1]] += 1
+        data = b'[{"number":999999,"title":"Discovery witness"}]'
+    elif argv[:3] == ["gh", "issue", "view"]:
+        counts["view"] += 1
+        data = b"CLOSED" if argv[3] == "32" else b"OPEN"
+    elif argv[0] == "git":
+        raise CalledProcessError(1, argv)
+    else:
+        assert argv in (["gh", "auth", "status"], ["sh", "-c", "command -v gh"]), argv
+    return CompletedProcess(argv, 0, data)
+cfg = dict(root=".", roadmap="ROADMAP.md", queue_dir="PROJECT/2-WORKING", today="probe", now="probe", policy="quick-wins", format="json", deep=False, require_gh=True, utils_dir="utils")
+with patch("subprocess.run", side_effect=fake):
+    e = Engine(cfg)
+    records = {r["gh"]: r for r in e.compute()["deduped"]}
+print(dict(counts), records[32]["state"], records[999999]["title"])
+print([f["message"] for f in e.findings if f["type"] == "drift" and "#23 " in f["message"]])
+PY
+```
+
+Output:
+
+```text
+{'list:open': 1, 'view': 653} already-closed Discovery witness
+['ledger marks this Completed but issue #23 is still OPEN']
+```
+
+The extra view relative to round 1 belongs to the injected discovery record. For the failure case, Phase 4 now keeps authentication successful, fails the state operation, and checks the rendered mode, flags and exit. The round 1 base result (`live`, zero unverified rows, exit 4) fails those candidate assertions. The JSON summary and exit precedence support the check (`utils/py/_marathon_plan.py:1430–1436,1494–1508`). Reconcile invokes the planner without `--require-gh` and attributes exit 4/5 findings to reconciled issues (`utils/py/wave_reconcile.py:1944–1982,2405–2411`). The private map preserves the separate discovery contract. Existing suites cover the surrounding decisions and reconcile behavior. The disposable-clone manual checks supply the live-lookup coverage. Timing and rate-limit deltas are supporting measurements.
+
+**[Nit] Stale wording in the rationale.** Plan line 90 still says 284 records would be injected, although corrected row 4 and the actual evaluation order show why that count is unsupported. Line 78 still says the fingerprint cannot skip a post-merge plan, although line 166 accounts for the skip. Line 61 also overstates test isolation; `test/gh698-planner-db-ratings.sh:128` inherits the GitHub mode. The Phase 3 design and Phase 4 instructions already accommodate these details.
+
+VERDICT: PASS
+Basis: The revised plan closes both blockers and the decision-parity finding. The deterministic checks distinguish the unchanged planner from the proposed fix and identify which decisions must survive. This approval covers the plan. Implementation, suite results and live measurements remain pending.
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
