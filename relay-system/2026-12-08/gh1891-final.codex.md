@@ -161,3 +161,12 @@ The zero-byte case previously made 653 views and exited 4. At `utils/py/_maratho
 
 VERDICT: PASS
 Basis: The CLI replay resolves the round 1 finding and distinguishes an empty response from a valid empty list. The parity probe reproduces the approved plan’s decision witnesses. Full qualification remains pending.
+
+### Attestation · relay-drive — 2026-12-09T04:26:19Z
+task: RELAY-gh1891-final-r3-codex
+reviewer: codex
+status: Approved
+reviewed-head: b18cc29338574e1809af3bc5c4323f249c4df9f6
+added-range: 12206+1246
+added-sha256: c4fd31d5e352902d2c48f00b6596f960fe25201027a02faa31dce7b06d334750
+gate-run: undeclared
