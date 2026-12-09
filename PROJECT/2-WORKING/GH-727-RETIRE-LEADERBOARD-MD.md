@@ -24,7 +24,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon and plan, 2026-12-09. | Plan QA (Codex relay), then implement. |
+| Plan QA approved (Astra, round 3, `relay-system/2026-12-09/gh727-plan.codex.md`). Implemented in `3a1292368`; acceptance items 1–7 pass with base red controls (`TESTS-RESULTS/2026-12-09+GH-727/`). | Final QA (Codex relay), then gate and PR. |
 
 ## Observed problem
 
