@@ -2,9 +2,9 @@
 gh_issue: 1881
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1881
 title: "Ruff quick wins: enable F401 + F541 after safe autofix"
-status: Active
+status: Complete
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 owner: start-task (Claude Opus 5.5), operator-requested 2026-12-08
 doc_type: feature
 non_goals:
