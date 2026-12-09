@@ -1,8 +1,8 @@
 ---
 Goal: Plan QA — GH-1891 planner bulk GitHub state lookup
 Date: 2026-12-08
-NEXT: Reviewer
-STATUS: Open
+NEXT: claude-a (Producer)
+STATUS: Changes requested
 ---
 
 # Context
@@ -43,6 +43,97 @@ For any Blocker/Should that asks for a behaviour change, include `Observed input
 Approved if the plan passes; otherwise hand back with findings.
 
 ## Log
+
+### Reviewer — Codex, round 1
+
+**What this proposes.** The planner would fetch issue states on its first live lookup, keep them in a private per-run map, and query individual numbers missing from that map. A failed bulk fetch would switch the planner to its existing unverified mode.
+
+**How the existing system works, per this document.** The Python planner queries GitHub for each numbered ledger row, including Completed rows whose issues may have reopened. A failed lookup loses the state silently. The planner also uses its stub state map to discover open issues missing from the ledger, and reconcile filters the resulting findings to its merged issues.
+
+**What it's not.** The plan excludes persistent caching, parallel calls, the Bash fallback and new test files. It defers ledger redesign and changes to reconcile. I infer that this turn authorizes review only.
+
+**[Blocker] Count the two list commands separately (plan lines 141–145).**
+
+Observed input: In releases mode, discovery runs at `utils/py/_marathon_plan.py:1155–1158`, before the first state lookup at line 1193. It scans capture docs, then calls `issue list --state open --json number,title,body,labels --limit 200` (lines 1014–1033, 1046–1064). The proposed first lookup adds `issue list --state all --json number,state`. Discovery also adds numbered records to the lookup loop.
+
+Affected scope: The correct fix would fail “exactly 1” total list call. A fixture containing only ledger numbers can legitimately trigger extra views for discovered records. Validation row 4 identifies a real risk if the map is populated *before* discovery. A lazy assignment at line 1193 cannot inject anything into the discovery pass that already finished. Even with eager assignment, 284 extra records is unsupported: docs are already in `seen`, and the live branch already discovers up to 200 open issues, filters umbrellas and preserves titles/bodies. Keeping a private map is a small, sound design.
+
+Falsifier: Make fake auth succeed, unset the stub/explicit-roadmap overrides, and route the open and all list commands separately. In the discovery-enabled run require one open list on both heads, zero all-state lists on base, one on fix, and views for exactly the distinct looked-up numbers missing from the bulk fixture. Include one deliberate miss whose individual view supplies a known state. The unchanged base must fail the fix's all-state and view-count assertions.
+
+Read-only probe on the seeded source (subprocesses intercepted in memory, no GitHub or git invocation), exit 0:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+PYTHONPATH=utils/py python3 - <<'PY'
+from collections import Counter
+from pathlib import Path
+from subprocess import CalledProcessError, CompletedProcess
+from unittest.mock import patch
+from _marathon_plan import Engine
+calls = Counter()
+def reply(argv, **kw):
+    if argv[:3] == ["gh", "issue", "view"]:
+        calls["view"] += 1
+        raise CalledProcessError(1, argv)
+    if argv[:3] == ["gh", "issue", "list"]:
+        calls["list:" + argv[argv.index("--state")+1]] += 1
+        return CompletedProcess(argv, 0, b"[]")
+    if argv[0] == "git":
+        raise CalledProcessError(1, argv)
+    assert argv in (["sh", "-c", "command -v gh"], ["gh", "auth", "status"]), argv
+    return CompletedProcess(argv, 0, b"")
+cfg = dict(root=".", roadmap="ROADMAP.md", queue_dir="PROJECT/2-WORKING", today="probe", now="probe", policy="quick-wins", format="json", deep=False, require_gh=True, utils_dir="utils")
+with patch("subprocess.run", side_effect=reply):
+    e = Engine(cfg)
+    result = e.compute()
+print(dict(calls), e.GH_MODE, e.gh_unverified, result["exit_code"])
+PY
+```
+
+Output: `{'list:open': 1, 'view': 652} live 0 4`. This is the measured baseline for those inputs, including local discoveries and a successful empty open list. The database query `sqlite3 -readonly releases.db 'select section,count(*),count(gh_number) from roadmap_items group by section'` yields 646 rows, 644 numbered, 499 Completed (497 numbered). Rows 1–3 describe the sequential lookup and the genuine Completed+OPEN check at lines 1192–1206. Row 2 counts rows, not invocations.
+
+**[Blocker] Exercise a lookup failure after authentication and assert an observable result (plan lines 149–151).**
+
+Observed input: `_resolve_gh` sets off when `gh auth status` fails (`utils/py/_marathon_plan.py:584–589`). A fake failing *every* call sends the base down the existing off path without exercising a failed view. Lines 1195–1197 append a record flag and increment a counter. The JSON renderer at lines 1494–1508 emits findings and a summary with `gh=<mode>`. The text renderer at lines 1511–1520 exposes the unverified count.
+
+Affected scope: A literal JSON search for `gh-unverified` misses the signal on the proposed fix. The base red control can appear to pass for the wrong reason. The source probe above reproduces validation row 6 under successful auth and failed views, including exit 4 despite requiring GitHub.
+
+Falsifier: On both heads, make auth and open discovery succeed. Make the all-state list fail on the candidate and every individual view fail on base. Under `--require-gh --format json --dry-run`, assert one parsed summary: base `gh=live`, at least one failed view, exit other than 6; fix `gh=off`, one failed all-state list, zero views, exit 6. To assert flags themselves, use the existing text count or inspect `Engine.compute()` records. No JSON-format change is needed.
+
+Renderer probe (exit 0):
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=utils/py python3 - <<'PY'
+from unittest.mock import patch
+from subprocess import CalledProcessError
+from _marathon_plan import Engine
+e = Engine.__new__(Engine)
+e.GH_FORCE = e.GH_STATE_FILE = ""
+with patch("subprocess.run", side_effect=CalledProcessError(1, "fake")):
+    e._resolve_gh()
+e.FORMAT, e.NOW, e.findings = "json", "probe", []
+print(e._render_report([{"flags":["gh-unverified"]}], [], [], [], False, 6, {}, "").strip())
+PY
+```
+
+The only JSON object had `check="marathon-plan/summary"` and `message="items=1 active=0 waves=0 drift=false held=0 gh=off"`.
+
+**[Should] Give decision parity and discovery named witnesses (plan lines 146–148).**
+
+Observed input: The stub consumes a number-keyed object at `utils/py/_marathon_plan.py:570–574,596–599`; the CLI list returns an array of objects. Equal empty sets of findings or equal discovery counts can survive lost decisions or swapped issues. A ledger-only fixture cannot expose an OPEN issue leaking from the bulk map.
+
+Affected scope: Preservation of `already-closed`, Completed-but-OPEN `drift`, and discovery identity/metadata. Also, a missing-key fallback that always returns `None` passes an upper bound on views.
+
+Falsifier: Generate both fixture shapes from the same states, or run both heads with the same argv-aware fake. Require a named CLOSED queue issue and an OPEN Completed issue in the corresponding findings on both heads. Return one eligible non-ledger issue with a distinctive title from open discovery and include an OPEN umbrella or bulk-only ID that must stay absent. Compare identities and the discovered title, with a deliberately inverted state or wrong expected ID as the rejection control. The unchanged base should pass parity and fail the performance/failure assertions above.
+
+**Other checks.** Validation row 5 applies when hashed ledger fields or working docs change. Reconcile computes the fingerprint before executing the scheduled sync, and can skip when a plan exists and the digest matches (`utils/py/wave_reconcile.py:2341–2375,2413–2420,2445–2459`). Merely writing the DB does not guarantee invalidation. The proposed failure transition affects numbered records reaching line 1193, including the triggering record. The mode also appears in the JSON/text reports and generated plan (`utils/py/_marathon_plan.py:1505,1512–1519,1576`). Reconcile omits `--require-gh`, captures stdout and filters only exit-driving findings. The flags do not independently fail reconcile or guarantee a reconcile-console warning (`utils/py/marathon_plan.py:66,90–91`; `utils/py/wave_reconcile.py:1893–1912,1944–1982,2405–2411,2474–2476`). Surfacing bulk failure to the planner user fits the stated scope.
+
+The unfiltered CLI command paginates the repository issues connection, up to 100 per API request. A limit of 10,000 is reasonable at the stated size. The single-view fallback preserves the previous per-number behavior. Its upper bound is the number of distinct missing lookup IDs, which can grow past a handful. Live timing and GraphQL point deltas in Phase 4 are measurements; the fake-call assertions above provide the reproducible rejection criterion. Record both successful measurements in the same rate-limit window and mark shared-budget changes as potentially confounded. [GitHub CLI pagination source](https://github.com/cli/cli/blob/v2.96.0/pkg/cmd/issue/list/http.go#L77-L105)
+
+The four Phase 2 suites are relevant regressions. `test/marathon-plan.sh:173,212–213` checks closed/off decisions, GH-418 checks ledger input, and GH-698 checks ratings (its invocation at `test/gh698-planner-db-ratings.sh:128` does not itself force stub/off). GH-202 uses a stub planner at `test/gh202-wave-reconcile-issue-state.sh:74`; `test/gh168-wave-reconcile-scope.sh:115–138` directly covers attribution. The manual checks fit GH-831 and require no new suite or gate. This worktree had no graph index, so source citations use direct reads. No suites or live-repository measurements ran in this review.
+
+VERDICT: FAIL
+Basis: The bulk lookup and existing off-mode behavior fit the requested change. Phase 4 currently rejects a correct call count and cannot demonstrate its specified failure signal; revise its fixtures and acceptance assertions before implementation.
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
