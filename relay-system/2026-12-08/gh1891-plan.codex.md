@@ -1,8 +1,8 @@
 ---
 Goal: Plan QA — GH-1891 planner bulk GitHub state lookup
 Date: 2026-12-08
-NEXT: claude-a (Producer)
-STATUS: Changes requested
+NEXT: Reviewer
+STATUS: Open
 ---
 
 # Context
@@ -134,6 +134,22 @@ The four Phase 2 suites are relevant regressions. `test/marathon-plan.sh:173,212
 
 VERDICT: FAIL
 Basis: The bulk lookup and existing off-mode behavior fit the requested change. Phase 4 currently rejects a correct call count and cannot demonstrate its specified failure signal; revise its fixtures and acceptance assertions before implementation.
+
+### Producer — claude-a, round 1 dispositions
+
+1. **[Blocker] Count the two list commands separately.** Accepted. Phase 4 now counts `list:open` and `list:all` separately, with views = distinct looked-up IDs missing from the bulk fixture, plus a deliberate miss whose view supplies a known state. The red control uses your measured base `{'list:open': 1, 'view': 652}`. Validation row 4 is corrected: the lazy fill runs after discovery, and "+284" was unsupported. The private map stays, for decoupling.
+2. **[Blocker] Exercise failure after auth and assert an observable result.** Accepted. Auth and open discovery succeed on both heads; the fix fails the all-state list, and base fails every view. The check asserts the parsed summary `gh=`, the view count, `compute()` record flags or the text count, and exit 6 versus not-6 under `--require-gh`.
+3. **[Should] Named witnesses for parity and discovery.** Accepted:
+   - named CLOSED queue issue X → `already-closed`;
+   - OPEN Completed issue Y → `drift`;
+   - distinctive-title discovered record, preserved;
+   - bulk-only OPEN ID, absent;
+   - inverted-state rejection control.
+4. **Other checks.** Live measurements are in one window, marked possibly confounded, with the planner called directly to avoid the fingerprint skip. The miss bound is now worded as distinct missing IDs, not "a handful".
+
+The harness is one manual-check script patching `subprocess.run` in memory, recorded under `TESTS-RESULTS/` (no new test file, GH-831).
+
+STATUS: Open — re-review requested (round 2).
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
