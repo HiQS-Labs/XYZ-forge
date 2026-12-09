@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Producer
-STATUS: Open
-ROUND: 1 / 3
+NEXT: None
+STATUS: Approved
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -211,5 +211,47 @@ Producer: claude-a (Claude Opus 5.5, `claude-opus-5-5`). Fix commit `0bc41bf8d`.
 - **F7 Implemented.** E asserts `live veto` and `#202 head moved`; C2 and K assert the parser message; H3c asserts no `group-h3c.json` receipt.
 - **N1 Implemented.** `--check-closers` overlap uses `is not None`; the recovery command carries `--strategy` when given; proposals print `--integration-branch` when it is not `development`; the `attempt-finish` hint quotes its paths.
 - **Evidence.** Follow-up commit `d6fdc47ac` names both ends of a dependency cycle and logs the pre-push gate's own result lines (smoke A4 and D asked for them). Smoke on `d6fdc47ac`: `SUMMARY: 51/51 passed` (`TESTS-RESULTS/2026-12-08+GH-1894/smoke-output.txt`, `provenance.jsonl`). Suites on `0bc41bf8d`: `gh534` phase C 129 OK, `gh436` 278 OK.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**VERDICT:** PASS
+**Basis:** All seven Round 1 findings (F1–F7) and N1 are implemented and verified with direct source citations and non-mutating probes; committed smoke evidence (`TESTS-RESULTS/2026-12-08+GH-1894/smoke-output.txt`, `provenance.jsonl`, `README.md`) records 51/51 passing checks on `d6fdc47ac`, existing paths and policy output remain unchanged, and a full-file sweep across every in-scope file found no remaining defects.
+
+#### Findings
+
+- **[Pass] F1 closed — Committed smoke evidence present and consistent:**
+  - `TESTS-RESULTS/2026-12-08+GH-1894/README.md:1-29`, `smoke-output.txt:1-555` (`@ d6fdc47ac45e417a7c6f26511f69ed845f76223f`, `SUMMARY: 51/51 passed`), `provenance.jsonl:1-51` (51 JSONL lines, all `"ok": true`), and `live-propose-groups.txt:1-3` are committed and match (`PROBE_F1_EVIDENCE` exit 0: `prov_count=51`, `prov_all_ok=True`, `pass_lines=51`, `fail_lines=0`, `readme_exists=True`).
+
+- **[Pass] F2 closed — Hard-dependency cycles and self-dependencies refused in both `--build` and `--propose-groups`:**
+  - `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3465-3468`: `_group_members_problems` refuses any member whose hard dependency does not precede it in `seq` (`d not in seq or seq.index(d) >= seq.index(n)`). Verified via non-mutating probe (`PROBE_F2_2CYC`, `PROBE_F2_3CYC_A`, `PROBE_F2_SELF`, exit 0) and Smoke C4 (`TESTS-RESULTS/2026-12-08+GH-1894/smoke.py:338-342`, `smoke-output.txt:304-307`).
+  - `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3407-3416`: `run_propose_groups` marks both ends of any back edge as `"is in a hard-dependency cycle"`, and `deferred_closure` transitivity keeps any remaining cycle members and downstream dependents out of groups (`Waiting:`). Verified via `PROBE_F2_PROPOSE_3CYC` (exit 0: 3-node cycle `#11/#12/#13` + dependent `#14` never grouped; independent `#15` direct) and Smoke A4 (`smoke.py:276-280`, `smoke-output.txt:199-211`).
+
+- **[Pass] F3 closed — Recovery exits 3 naming published ref/SHA on pre-clone ineligibility or pin refusal:**
+  - `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3532-3546`: `early_refusal` checks `_ls_remote(primary_repo, ref)` before returning exit 2; absent returns exit 2, while present or unreadable returns exit 3 naming `ref`, its observed SHA (or `unreadable on origin`), and the refusal reason. Verified via `PROBE_F3_RECOVERY_RC` (exit 0: `{'present': 3, 'absent': 2, 'unreadable': 3}`) and Smoke H4 (`smoke.py:446-457`, `smoke-output.txt:470-473`).
+
+- **[Pass] F4 closed — Recovery receipt validates `ref`, `integration`, `base`, and `order` cleanly:**
+  - `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3613-3620`: validates `receipt.get("ref") == ref`, `receipt.get("integration") == integration`, `isinstance(base, str) and bool(base)`, and `sorted(order) == sorted(pins)` inside `try/except (KeyError, TypeError, ValueError)`, returning `stop(..., 3)` on mismatch or malformed keys. Verified via `PROBE_F4_*` (exit 0: all 7 malformed/mismatched variants return exit 3 cleanly without unhandled exceptions).
+
+- **[Pass] F5 closed — Fresh `landing_closing_refs` confirmed against `args.closes` before PR body composition:**
+  - `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3638-3641`: calls `closure_confirmation_refusal(slug_id, closes, args.closes)` before `group_pr_body()` and `directives != closes`. Verified via `PROBE_F5_MISMATCH` (exit 0: `rc: 2`, `body_called: False`).
+
+- **[Pass] F6 closed — Uncoupled base-conflicting singleton held instead of direct:**
+  - `skills/2-daily/merge-cleanup/scripts/ledger_merge.py:1071-1087`: 1-member components now pass through `_conflict_hubs`, holding base-conflicting singletons with their conflict paths while clean singletons remain `Direct`. Verified via `PROBE_F6_SINGLETON` (exit 0: `groups: [[1, 2]]`, `direct: [4]`, `held: [{'pr': 3, 'reason': 'conflicts with the base on src/c.txt'}]`).
+
+- **[Pass] F7 closed — Smoke refusal assertions and artifact observations tightened:**
+  - `TESTS-RESULTS/2026-12-08+GH-1894/smoke.py:256, 258, 328, 346, 485` assert decisive rejection text for K, C2, and E (`"live veto" in out and "#202 head moved" in out`) and `"group-h3c.json" not in receipts()` for H3c; new cases A4 (`smoke.py:279-280`), C4 (`smoke.py:341`), and H4 (`smoke.py:456-457`) verify refusal messages and remote/stub state. D (`smoke.py:375-376`, `smoke-output.txt:341-342`) logs and asserts the real pre-push gate pass lines (`merge_cleanup.py:3743-3745`).
+
+- **[Pass] N1 closed — Mode-overlap empty `--check-closers`, recovery `--strategy`, proposal `--integration-branch`, and `attempt-finish` path quoting:**
+  - `merge_cleanup.py:3852, 3859` (`args.check_closers is not None`, verified by `PROBE_N1_EMPTY_CHECK_CLOSERS` exit 2); `merge_cleanup.py:3555` (`--strategy` forwarded in `rec_cmd`); `merge_cleanup.py:3363-3364` (`--integration-branch` emitted when non-default, verified by `PROBE_N1_INTEGRATION_IN_FMT`); `merge_cleanup.py:3723` (`shlex.quote(str(gr))` and `shlex.quote(str(clone))`, observed in `smoke-output.txt:525`).
+
+- **[Pass] Q1–Q4, docs, and whole-file sweep:**
+  - Q1 (`merge_cleanup.py:3506-3782`): strict opt-in (`policy.get("group_build") is not True`), no-bypass gated push (`XYZ_SKIP_PREPUSH` stripped, `githooks/install.sh` required with no vendored exemption, manual attempt reservation via `gate_receipt.py`), receipt written only after `push.returncode == 0` and `_ls_remote` readback at `cand`, receiptless/mismatched branches never turned into PRs.
+  - Q2 (`merge_cleanup.py:3395-3433`, `ledger_merge.py:985-1092`): `--propose-groups` writes nothing (`smoke-output.txt:23-25`), excludes `ledger_repair_paths(clone) | B1_EXCLUDED`, and emits a group only when `_fold` is all-clean on `base_sha`.
+  - Q3 (`merge_cleanup.py:586-628, 933-990, 3849-3950`, `smoke-output.txt:44-198`): existing direct landing, `--landing-plan group` checklist without `--build`, forecast output, and `--show-merge-policy` JSON are unchanged.
+  - Docs & full sweep: `skills/2-daily/merge-cleanup/SKILL.md:1-957` (frontmatter `description` 543 chars, `PROBE_DESC_LEN: 543`), `STANDALONE.md:1-155`, `merge_cleanup.py:1-4666`, `ledger_merge.py:1-1092`, `toposort_prs.py:1-279`, `PROJECT/2-WORKING/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md:1-353`, and `TESTS-RESULTS/2026-12-08+GH-1894/{smoke.py,smoke.sh,gh_stub.py,README.md,smoke-output.txt,provenance.jsonl,live-propose-groups.txt}` swept in full; no remaining issues found.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
