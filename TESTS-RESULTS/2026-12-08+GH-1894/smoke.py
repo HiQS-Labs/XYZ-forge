@@ -257,7 +257,7 @@ def main():
     rc, out, calls = p.run(*build_args(p, [101, 102], "k"), "--show-merge-policy")
     check("K build+policy", rc == 2 and not calls, f"exit {rc}, {len(calls)} gh calls")
     # I: compatibility of the existing paths
-    norm = lambda s: re.sub(r"(/[\w.+-]+)*/(merge-cleanup-|gh1894-smoke-)[\w-]+", "<tmp>",
+    norm = lambda s: re.sub(r"(/[\w.+-]+)*/(merge-cleanup-|gh1894-smoke-|merge-batch-)[\w-]+", "<tmp>",
                             re.sub(r"\d{8}T\d{6}Z|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z|\b\d+(\.\d+)?s\b", "<t>", s))
     pa, pb = p.clone_primary("primary-i-new"), p.clone_primary("primary-i-old")
     _, o_new, _ = p.run("--prs", "101,104", "--root", str(empty), primary=pa)
