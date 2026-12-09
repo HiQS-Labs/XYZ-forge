@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -96,5 +96,19 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: FAIL
+Basis: Block on invalid skill frontmatter and incomplete landing commands. Reviewed the entire seeded artifact against the GH-1898 working document's stated opt-in, policy-owned, SHA-bound recipe goal; Setup's Definition of Done is still a placeholder. No configured reviewer phase gate was specified; no suites, fixtures, Git commands, or remote actions ran. Applying the SWE rubric; corrections are Easy/reversible text changes, affecting skill loading and caller landing guidance.
+swept file: yes
+
+- [Blocker] **F1 — Frontmatter cannot be parsed as YAML.** `.relay-artifacts/SKILL.md:3` inserts plain-scalar `hold: slow-path` into `description`, where colon-space is a mapping delimiter. This can prevent the whole skill from loading, not just the new trigger. **Observed input:** Form 1, exact seeded frontmatter. Command: `ruby -ryaml -e 's=File.read(".relay-artifacts/SKILL.md").split("---",3)[1]; YAML.safe_load(s); puts "valid YAML"'` → exit **1**, decisive output: `mapping values are not allowed in this context at line 3 column 232 (Psych::SyntaxError)`. Initial Python/PyYAML attempt exited 1 with `ModuleNotFoundError: No module named 'yaml'`; Ruby supplied the actual parser measurement. **Affected scope:** loading this skill's YAML header. **Fix:** use a folded block scalar or correctly quote the entire description; retain its trigger and measure the resulting description against the documented 1,024-character/150-word limits. **Falsifier:** a standards-compliant YAML parser loads the unchanged header as a mapping with one string-valued `description`; expected success would disprove this finding. The executed parser instead rejected it.
+
+- [Should] **F2 — Landing recipe omits the mandatory issue-closure confirmation.** **Observed input:** Form 1 contract contradiction: new standalone dry-run/execute examples at `.relay-artifacts/SKILL.md:88–89` omit `--closes`, while the same file's Required checks section explicitly requires `--closes N,M|none` for every landing strategy and forbids inferring consent from PR links. The implementation `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1521–1536` returns `closure confirmation required` whenever `confirmed is None`, including an empty linked set. Thus following the new sequence removes the hold and then reaches a preventable refusal rather than its intended landing. **Affected scope:** new standalone recipe plus pre-existing landing examples in the drive loop and CLI Usage (e.g. `.relay-artifacts/SKILL.md:518–533` and `:843–877`) that similarly omit the required flag; this is a pre-existing defect identified by the whole-file sweep. **Fix:** acquire/reuse the operator-confirmed closure set before hold removal, and include `--closes <confirmed-set|none>` on applicable commands, explicitly retaining the no-inferred-consent rule. Update older applicable examples consistently; no driver change is needed. **Falsifier:** a documented driver path accepts omitted `--closes` for these exact landing commands without weakening operator closure consent; expected successful preview/execute would invalidate the contradiction. Current documented contract and unconditional missing-value branch contradict that result. No landing runtime was executed here.
+
+- [Pass] The explicit opt-in and mode boundary are present: `.relay-artifacts/SKILL.md:63` says never auto-enter on ordinary merge-cleanup, and `:85` says Forge-overlay callers leave the hold intact and do not invoke execute. These are textual contract checks, not claims of live service verification.
+
+Handing off to Producer (antigravity) — disposition F1/F2, correct the artifact and return renewed evidence for review. STATUS remains Open.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
