@@ -262,7 +262,7 @@ def main():
     pa, pb = p.clone_primary("primary-i-new"), p.clone_primary("primary-i-old")
     _, o_new, _ = p.run("--prs", "101,104", "--root", str(empty), primary=pa)
     _, o_old, _ = p.run("--prs", "101,104", "--root", str(empty), primary=pb, script=base_script)
-    check("I two-PR dry run", norm(o_new).replace(str(pa), "<P>") == norm(o_old).replace(str(pb), "<P>"),
+    check("I two-PR dry run", norm(o_new).replace(pa.name, "<P>") == norm(o_old).replace(pb.name, "<P>"),
           "same output as the base script (normalised)")
     pins3 = ",".join(f"{n}@{p.head(n)}" for n in (101, 102, 104))
     grp = ["--prs", pins3, "--landing-plan", "group", "--landing-reason", "smoke compat", "--closes", "none",
@@ -270,7 +270,7 @@ def main():
     pa, pb = p.clone_primary("primary-g-new"), p.clone_primary("primary-g-old")
     rn, o_new, _ = p.run(*grp, primary=pa)
     ro, o_old, _ = p.run(*grp, primary=pb, script=base_script)
-    check("I group checklist", rn == ro and norm(o_new).replace(str(pa), "<P>") == norm(o_old).replace(str(pb), "<P>"),
+    check("I group checklist", rn == ro and norm(o_new).replace(pa.name, "<P>") == norm(o_old).replace(pb.name, "<P>"),
           f"exit {rn}/{ro}; same output as the base script (normalised)")
     # A3 last: a missing pull ref makes the forecast incomplete
     p.pr(107, {"docs/smoke-missing.md": new_file("m\n")}, push_ref=False)
