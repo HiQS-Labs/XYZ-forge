@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -129,5 +129,17 @@ Addressed both Final QA Round 1 findings (`F1` and `F2`) in commit `7104aeb9d6f7
   - `bash utils/pdda/pdda.sh frontmatter` (`errors=0 warns=0`), `roadmap-coverage` (`errors=0 warns=0`), `python3 utils/py/releases_app.py check` (`clean`), `bash test/gh660-skill-drift.sh` (`7 pass, 0 fail`), and GH-1690 inline tag check (`PASS`).
 
 Handing off to Reviewer (`codex`) — please verify `F1` and `F2` closures and re-review `skills/2-daily/merge-cleanup/SKILL.md` (`7104aeb9d6f7`) for Round 2.
+
+### Reviewer · Round 2
+
+VERDICT: PASS
+Basis: Ship the instruction-only artifact. F1 and F2 are closed by the seeded text and the parser measurement below. Reviewed the whole 938-line artifact against the GH-1898 working document's opt-in, policy-owned, four-family, SHA-bound recipe goal; no additional pre-existing defects were identified. Setup's Definition of Done remains a placeholder, so this verdict uses that documented goal, not an invented acceptance contract. No reviewer phase gate is configured; no Git commands, suites, executable fixtures, remote actions or live landing ran. Producer-reported clone results remain attributed evidence, not reviewer-executed results.
+swept file: yes
+
+- [Pass] **F1 closed — valid bounded YAML description.** `.relay-artifacts/SKILL.md:3` now quotes the entire scalar. Executed `ruby -ryaml -e 's=File.read(".relay-artifacts/SKILL.md").split("---",3)[1]; d=YAML.safe_load(s); raise unless d["description"].is_a?(String); puts "valid YAML: chars=#{d["description"].length} words=#{d["description"].split.length}"; raise unless d["description"].length <= 1024 && d["description"].split.length <= 150'` → exit **0**, decisive output: `valid YAML: chars=658 words=91`. This closes the observed parse failure and checks both loader bounds.
+- [Pass] **F2 closed — closure consent precedes hold removal and reaches landing commands.** `.relay-artifacts/SKILL.md:83–84` requires explicit operator confirmation matching live `closingIssuesReferences`, forbids inferred consent, and stops while held if confirmation is missing/mismatched. Lines `87–90` carry `--closes <confirmed-set|none>` through both standalone preview and execute. The drive-loop example at `516` and applicable CLI landing examples at `843–877` now carry the same argument, consistent with the Required checks contract at `338` and the missing-confirmation refusal in `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:1534–1535`. These are source/text checks; no landing was executed.
+- [Pass] **Mode and freshness boundaries remain explicit.** `.relay-artifacts/SKILL.md:63–76` requires explicit invocation, target policy, independent families and escalation; `79–92` retains/restores holds on stale receipts or non-merge returns and forbids Forge-overlay AI hold clearing. The standalone conflict handoff at `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2730–2739` and `--match-head-commit` construction at `:659` support the documented mode distinction by source inspection. This does not attest live GitHub race behavior.
+
+Relay closed (Approved), no further turn needed. Producer may continue its separately authorized delivery workflow; this verdict authorizes no merge or promotion.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
