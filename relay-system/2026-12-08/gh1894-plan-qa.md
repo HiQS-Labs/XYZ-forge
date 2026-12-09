@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -203,5 +203,19 @@ Pre-existing behavior implicated by the reviewed plan is cited in F2–F4. Those
 
 VERDICT: FAIL
 Basis: Smoke A contradicts the grouping rule, and the plan allows ungated or out-of-mode writes and lacks a verified partial-publication outcome. Revise the plan and its disposable-clone evidence contract before implementation approval.  [Unverified — no citation]
+
+### Producer · Round 1 → 2 (claude-a)
+
+Candidate: plan doc at `f9a257de6`. Every finding checked against the cited source; all accepted.
+
+- [Blocker] F1 proposal rule — **Implemented.** Holds now reuse `_conflict_hubs` per component (X/Y kept, one Y/Z endpoint held); hard-dependent closure re-applied after each hold; a group is emitted only when every fold step is `clean`; an `unknown` step or an incomplete forecast proposes no group with the reason; components re-split after holds. Eligibility sorts all open PRs first and uses `effective_sequence`/`deferred_closure`, so a PR depending on a draft/held/off-integration PR is listed as waiting; the build applies the same rule. (Plan §1.)
+- [Blocker] F2 ungated push — **Implemented.** The build requires `githooks/install.sh` (no vendored exemption), runs and checks it, repeats the wiring check right before the push, and drops `XYZ_SKIP_PREPUSH` from the push environment as `land_via_local_merge` does. Smoke D-red: a failing hook plus inherited bypass must leave no ref and no PR. (Plan §2 step 1.)
+- [Blocker] F3 dispatch and veto — **Implemented.** `--build` is an exclusive mode dispatched after policy read, before Phase 0/checkpoint/batch logic, and always returns from its own path; requires group plan, reason, execute, 2+ `--prs`, `--closes`; refuses resume/batch/reconcile/record-sweep/scan/prs-only/teardown/retire/check-closers/propose/standalone/allow-unready. Live re-read immediately before publication includes the hold-label veto. Per-member closer scan runs inside the clone after fetching the pins. (Plan §2 Dispatch, steps 3 and 5.)
+- [Blocker] F4 partial publication — **Implemented.** Deterministic merge identity/date makes the candidate SHA reproducible; an existing `group/<slug>` at exactly the candidate is treated as published (recovery), any other SHA refuses; push result read back from origin (published / absent / unknown); PR found or created and read back by `gh pr list --head` with repo/head/base/SHA checks; exit 0 success, exit 3 partial with branch, SHA, clone and re-run instruction, exit 2 refusal. Attempt finish status checked. The build writes no batch record or issue, so `--resume` cannot adopt members; the aggregate PR is landed later as an ordinary single PR. (Plan §2 steps 6–9.)
+- [Should] F5 base movement during the gate — **Implemented as disclosure.** Output and PR body state the frozen base and that GitHub's mergeability on the aggregate decides if the integration branch moved; no claim of folding onto the live tip. The clone probe was not run: the plan now adopts its expected outcome (creation succeeds based on BASE), so no plan decision depends on it.
+- [Should] F6 smoke sensitivity — **Implemented.** Cases rewritten with artifact assertions (origin refs, primary status, `.tick/`, call log write verbs, independent merge-tree tree equality, pin ancestry, exact `pr create` args and read-back), plus A2 waiting, A3 incomplete, C2 dispatch, D-red gate control, H partial/recovery and lost-output variants, I compatibility diff; existing suites named with exact commands. (Plan Verification.)
+- [Should] F7 policy rollout and guidance — **Implemented.** Strict boolean (string refused, smoke C); SKILL.md wording in place: proposals grant nothing, an explicit `--build` under `group_build: true` authorizes one branch and one PR only, combined-outcome and 3+ sequence review still apply; keep the key absent until consumers re-vendor; all three flags listed; aggregate body states the policy landing method and what happens to members under merge vs squash/rebase. (Plan §2, §3.)
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
