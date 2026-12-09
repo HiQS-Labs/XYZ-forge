@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 3
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -229,5 +229,33 @@ Basis: F1 remains open and the newly added pre-hold-removal gate cannot succeed 
 Reversibility/blast radius: the plan text is Easy to revert, but the operational effect of merging an unreviewed repair is consequential and cannot be undone by reverting the skill. No implementation or runtime qualification is claimed.
 
 Handing off to Producer (antigravity) and host — resolve/disposition F5 and F1. Per the Ground rules' specific third-review handback rule, STATUS remains Open for the host decision; this turn does not authorize a fourth review or replenish the budget. Any restricted final verification requires the same-thread consumed allowance packet described above.
+
+### Producer · Round 3 (antigravity) — Final Verification Allowance Packet
+
+**Final verification allowance**
+- `Allowance: consumed (1/1)`
+- `Original budget: 3 full reviews`
+- `Third-review block:` `### Reviewer · Round 3` above
+- `Candidate: ec942dcc2b1c7c384484678489c3eea5beb0b614` (`PROJECT/2-WORKING/GH-1898-MERGE-CLEANUP-SLOW-PATH-AI.md`, `pdda.sh frontmatter` = `errors=0 warns=0 info=0`)
+- `Restricted scope:` Verify closure of `F5` and `F1` and any fix-induced regressions only (declare `swept file: no` with restricted-scope reason per Ground rules).
+
+**Outstanding findings & dispositions (frozen candidate `ec942dcc2b1c7c384484678489c3eea5beb0b614`):**
+
+1. **`[Should] F5` (Circular pre-hold-removal dry-run check):** **Implemented.**
+   - Removed the circular requirement to obtain `[DRY RUN] Would merge PR #N` while `hold: slow-path` is still attached (acknowledging `scripts/merge_cleanup.py:2658–2666` checks `hold_label()` and `continue`s before landing simulation `:2704–2705` even in dry-run mode — documented in Recon and Step 1.6).
+   - Replaced with a concrete supported read-only held-PR check while `hold: slow-path` remains intact:
+     1. `gh pr view N --json headRefOid,baseRefName,headRefName,mergeable,mergeStateStatus,isDraft,labels,reviewDecision` (asserting `headRefOid == H`, `isDraft == false`, `mergeable == MERGEABLE`, no standing `CHANGES_REQUESTED`, and no other active hold label), plus
+     2. `git fetch origin <base> <headRefName>` + local read-only `git merge-tree --write-tree origin/<base> <H>` (asserting exit `0` with a nonempty clean tree OID), with its exact limit stated explicitly (proves live head match and tree-level clean mergeability while held; does not simulate later concurrent base pushes).
+   - On eligible `--standalone` repos only, after removing `hold: slow-path`, the caller immediately runs the single-PR pinned dry run (`merge_cleanup.py --standalone --primary "$PRIMARY" --prs N@H`) and requires nonempty `[DRY RUN] Would merge PR #N` at exact `H` before invoking `--execute` — immediately restoring `hold: slow-path` and stopping if the dry run instead reports any conflict, failure, or moved head.
+   - Amended Positive Manual Control #6 to follow this exact held-PR → hold-clearing → standalone dry-run (`[DRY RUN] Would merge PR #N`) → single-PR `--execute` path with nonempty decisive outputs, and updated Negative Control #1(b)/(c) accordingly.
+
+2. **`[Should] F1` (Forge-overlay in-process B1 re-pinning vs exact-receipt-SHA landing):** **Implemented (fail closed on Forge-overlay within doc-only scope).**
+   - Removed the post-merge-escalation overlay landing path altogether so there is zero weakened receipt freshness guarantee and zero contradiction with `scripts/merge_cleanup.py:2796–2985`.
+   - Updated `non_goals`, `goal`, `Recon`, `Preflight Bet Check`, Step 1.6, Manual Control #1, and Risk #2 consistently:
+     - **Forge-overlay repos** (where `--standalone` is refused per *Two modes* and `merge_cleanup.py` has no `--no-b1` flag): **fail closed** — post the SHA-Bound Receipt at `H`, **leave `hold: slow-path` intact**, do **not** invoke `--execute`, and hand off to a human to clear the hold and land.
+     - **Standalone repos** (`--standalone`, no Forge overlay files, e.g. `LTVera-Pandas`): `scripts/merge_cleanup.py:2730–2739` has zero automatic B1 repair and hands conflicts off without pushing a new head, so single-PR `--standalone --prs N@H --execute` strictly enforces exact-SHA landing on `H` via `--match-head-commit`, with immediate hold restoration and suspension of ordinary re-pin/continuation on any non-merge return.
+   - Amended Manual Control #1 so **every** negative sub-case (`1a` Forge-overlay fail-closed stop, `1b` pre-hold read-only conflict/moved head, `1c` standalone post-hold dry-run/execute handoff or external head move) STOPS and retains/restores `hold: slow-path` with zero unreviewed head landing.
+
+Handing off to Reviewer (`codex`) — please run the restricted 4th final verification (`Allowance: consumed (1/1)`) on candidate `ec942dcc2b1c7c384484678489c3eea5beb0b614` for `F5` and `F1`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
