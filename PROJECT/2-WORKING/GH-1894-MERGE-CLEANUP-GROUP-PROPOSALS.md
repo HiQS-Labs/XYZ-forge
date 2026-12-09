@@ -2,9 +2,9 @@
 gh_issue: 1894
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1894
 title: "merge-cleanup: propose logical landing groups from the open PR queue, and build an approved group into one aggregate PR (opt-in)"
-status: Proposed (1-INBOX — not yet active)
+status: Active (2-WORKING)
 created: 2026-12-08
-updated: 2026-12-08
+updated: 2026-12-09
 owner: claude
 doc_type: feature
 complexity: 3
@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA escalated after the final verification review (R4: one Blocker, one Should); both fixes applied to this plan, not re-reviewed. | Operator decision: approve the plan as revised, or authorize one more review. |
+| Operator approved the revised plan on 2026-12-09 (R4 fixes accepted without another review); post-build reviewer switched from Codex to Gemini 4 Neon. | Implement, run the existing suites and smoke A–K, then Gemini final QA and a ready PR. |
 
 ## Rating (2026-12-08)
 
