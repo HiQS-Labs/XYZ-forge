@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -217,5 +217,60 @@ Candidate: plan doc at `f9a257de6`. Every finding checked against the cited sour
 - [Should] F7 policy rollout and guidance — **Implemented.** Strict boolean (string refused, smoke C); SKILL.md wording in place: proposals grant nothing, an explicit `--build` under `group_build: true` authorizes one branch and one PR only, combined-outcome and 3+ sequence review still apply; keep the key absent until consumers re-vendor; all three flags listed; aggregate body states the policy landing method and what happens to members under merge vs squash/rebase. (Plan §2, §3.)
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+**What this proposes.** Add a read-only grouping command that excludes generated ledger files from coupling, holds conflicting members, and reports groups with pinned heads. Add an opt-in build that takes an approved selection, folds it in a disposable clone, and publishes one gated branch and aggregate PR with read-back and recovery.
+
+**How the existing system works, per this document.** The CLI sorts open PRs and performs solo, pairwise, and cumulative merge forecasts in a disposable clone. Its current group option records a batch and outputs a manual checklist. Project policy rejects unknown keys, and the Forge hook checks attempt reservations on qualifying pushes.
+
+**What it's not.** The operator still decides whether to land the aggregate. Retargeting, B1 rule changes, and semantic clustering are outside the feature.
+
+swept file: yes
+
+Reviewed all 289 lines of the seeded plan (Producer identifies it as `f9a257de6`). References to `plan` mean `PROJECT/1-INBOX/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md`; Python basenames for the landing code are under `skills/2-daily/merge-cleanup/scripts/`. Verify-tier graph lookup used the nearest Forge index, generation `2026-12-06T07:40:03Z`; the worktree is unindexed, some metadata differs, and trace access was denied. Source citations and the narrow probe use this worktree. Pre-existing constraints on sorter tie-breaking, live identity fields, and gate context are cited below.
+
+- [Pass] The revised plan keeps build out of the legacy checkpoint and ordinary batch adoption, moves the member scan into the clone after verified fetch, and specifies strict opt-in and no missing-installer exemption (`plan:139–168,198–201`; `merge_cleanup.py:585–590,1201–1222,3567–3588`). B1 exclusions apply to coupling, while real ledger conflicts still affect the fold (`plan:118–119,126–128`; `ledger_merge.py:785–801`). Good reuse of the forecast clone, sorter, closer checks, and attempt writer. Direct and legacy group paths need no new batch or gate system.
+
+- [Blocker] F1/F3 — Apply dependency closure to the exact selected build set and re-evaluate live dependencies before publication. Keep the global eligible queue for proposing. Fold each final emitted component in its own order after any split, and pin the sequence in smoke A.
+  - Observed input: Form 1. Open eligible #12 depends on open eligible #11, and the command selects only #12 and #13. The eligibility set specified by `plan:105–111,153–156` admits #12, whereas `effective_sequence` takes the **listed** set so omitted open prerequisites cause deferral (`merge_cleanup.py:902–923`). The refresh at `plan:173–175` also omits dependency reevaluation, and existing `refresh_pr` does not fetch `isCrossRepository` (`merge_cleanup.py:693–706,746–755`). Separately, the fold precedes the final split at `plan:126–130`; the emitted subset is not itself the one tested. The hub rule breaks ties by later sequence position (`ledger_merge.py:813–825`), so smoke A's result requires specifying that Y precedes Z. If Z precedes Y, X and Z share no non-B1 file and re-split into singletons.
+  - Affected scope: Explicit selections omitting an open hard prerequisite, live changes to eligibility/order, and proposal components split after a hold.
+  - Falsifier: #12 and #13 are refused before any writer while #11 remains open and required. A dependency added to #12's body during the build triggers the same refusal. Smoke A fixes X/Y/Z order and groups X/Y. Every emitted group's exact pinned subset and order must have an all-clean fold on its own.
+  - Read-only probe, executed with `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"`. It exited 0 and printed `[] [11, 12]` then `[1, 2] [1, 3]`.
+    ```bash
+    python3 - <<'PY'
+    import ast
+    from pathlib import Path
+    from typing import Dict, List, Set
+    root = Path("skills/2-daily/merge-cleanup/scripts")
+    for file, name in [("merge_cleanup.py", "deferred_closure"), ("ledger_merge.py", "_conflict_hubs")]:
+        node, = [n for n in ast.parse((root / file).read_text()).body if isinstance(n, ast.FunctionDef) and n.name == name]
+        exec(compile(ast.Module(body=[node], type_ignores=[]), file, "exec"))
+    rows = [{"number": 11}, {"number": 12, "_hard_deps": [11]}, {"number": 13}]
+    print(sorted(deferred_closure(rows, {11, 12, 13})), sorted(deferred_closure(rows, {12, 13})))
+    prs = {str(n): {"alone": {"conflict": False}} for n in (1, 2, 3)}
+    print(*[_conflict_hubs(order, prs, [{"a": 2, "b": 3}], {})["clean_set"] for order in ([1, 2, 3], [1, 3, 2])])
+    PY
+    ```
+
+- [Blocker] F2/F6 — Specify the reservation handoff and keep the actual admission path in smoke D. Use `attempt-start` JSON mode, validate the fresh context, and supply it as `XYZ_ATTEMPT_CONTEXT` to both push and finish. For D-red, make the qualification command fail downstream of the installed hook and assert it was reached for the candidate.
+  - Observed input: Form 1. `plan:181–187` checks only nonempty `attempt-start --env` output. That output is a shell export string (`utils/py/gate_receipt.py:445–448`), while admission and finish read the JSON value from their own environment (`utils/py/gate_receipt.py:91–101,454–456`). `plan:266–268` substitutes a failing fixture hook for the gate, so its red result can be produced without Forge admission or qualification. The actual path is `githooks/install.sh:153–190` to `githooks/pre-push:90–98,453–458`. Smoke I also exercises only a dry run for two PRs (`plan:279–280`); retain a writer-path compatibility check for direct execute and resume.
+  - Affected scope: Forge group pushes and their attempt records, plus the proposed smoke evidence.
+  - Falsifier: Installed hook sees a fresh reservation for the exact group SHA/ref, missing context refuses, and a downstream gate failure reached with the parent bypass inherited leaves no group ref or PR. Existing suite or manual evidence covers direct execute and ordinary resume without adopting a new group batch. [Unverified — needs clone run]
+
+- [Blocker] F4 — Make recovery target the originally published candidate and distinguish unknown publication from confirmed refusal. Print a stable recovery input before the first remote write and retain it on partial or unknown outcomes. Reuse the original base, ordered pinned inputs and ref, or recover the exact published SHA with equivalent checks.
+  - Observed input: Form 1. `plan:194–196,275–278` promises that the same command reuses the same branch and SHA. The default branch name includes the current date (`plan:140–142`), a retry freezes the current integration base again (`plan:164–165`), and each merge message incorporates the current PR title (`plan:169–172`). Thus a partial run retried the next day without `--group-name` can target a second branch. A same-day retry after a title edit can instead hit its own different-SHA refusal. The broader claim that stale proposals cannot push a different tree (`plan:285–286`) also conflicts with choosing a fresh base. `plan:185–187,192–197` assigns exit 2 both to unreadable publication and to nothing pushed, omits successful read-back at a different SHA from its result table, and leaves the effect of a failed attempt finish on the final report unspecified.
+  - Affected scope: Partial or ambiguous publication, base/metadata movement, default names and bookkeeping failures.
+  - Falsifier: After a successful push and failed PR creation, retry after a date rollover, base advance or title edit. Recovery reuses the exact original ref and candidate, or stops with that exact ref/SHA and a truthful next action. Unreadable ref state reports unknown, and a failed finish is surfaced with its reservation and the observed remote state.
+
+- [Should] F7 — Preserve the authorized batch review boundary in the guidance, and specify that the PR body is built from the normalized, confirmed closure identities.
+  - Observed input: Form 1. `plan:217–218` says independent review applies to 3+ members, whereas `SKILL.md:370–371,379–387` applies it to the authorized batch even when split into smaller groups. `plan:210` says to render confirmed `--closes` identities, while the accepted `--closes 42` spelling becomes `org/repo#42` and `none` becomes the empty set (`merge_cleanup.py:1521–1536,3345–3346`). Spell out that rendering uses those identities rather than the raw argument.
+  - Affected scope: Two-member builds carved out of a 3+ authorized batch and aggregate bodies using numeric or empty closure confirmation.
+  - Falsifier: A four-PR batch split into two pairs retains one independent review over the authorized batch. A group confirmed with `--closes 42` renders the intended qualified issue reference, and `--closes none` emits no closure line.
+
+- [Should] F5 remains pending probe verification. `plan:202–205` adds the frozen-base disclosure and resolves the disputed wording. The Round 1 Form 2 clone command is still owed under the relay's probe rule. The Producer reported an expected outcome, with no execution. Run that exact local disposable-clone probe and record the push exit and both observed refs. [Unverified — needs clone run]
+
+VERDICT: FAIL
+Basis: The current artifact still permits a selected group to omit a live prerequisite, underspecifies the gate context handoff, and promises a recovery that can target a new branch or refuse its own candidate (`plan:105–111,140–142,153–156,164–187,194–196`). The Round 1 base-movement probe is still pending. Handing off to Producer (claude-a) for revision and clone evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
