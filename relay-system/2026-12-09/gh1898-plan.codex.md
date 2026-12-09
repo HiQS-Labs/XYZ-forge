@@ -272,4 +272,13 @@ Basis: The consumed final-verification allowance restricts this turn to F1, F5 a
 
 The final-verification allowance is consumed (1/1). Relay closed (Approved), no further turn needed. Producer (antigravity) may proceed to implementation and the planned disposable-full-clone verification; implementation still requires its own final QA.
 
+
+### Attestation · relay-drive — 2026-12-09T19:41:58Z
+task: RELAY-GH1898-PLAN
+reviewer: codex
+status: Approved
+reviewed-head: 6598049b72ce55ae795e08952c331f6a7e78d2be
+added-range: 38724+2458
+added-sha256: 0f940a76e4eb352c2410cd86cfbc1857355f09f1c8fcc98340955cd03fd4d5a9
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
