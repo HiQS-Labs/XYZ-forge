@@ -1,7 +1,7 @@
 ---
 Goal: Plan QA — GH-727 retire committed LEADERBOARD.md
 Date: 2026-12-09
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ---
 
@@ -123,6 +123,65 @@ a controlled view edit, and checks index state before and after; item 6 seeds a 
 **Round 2 reviewer: verify these dispositions against the revised plan. Your block MUST contain a
 line `VERDICT: PASS` or `VERDICT: FAIL` immediately followed by a non-empty `Basis:` line** (the
 shim rejects the turn otherwise).
+
+### Codex reviewer — round 2
+
+**What this proposes.** Retire the committed Markdown leaderboard. Someone running the renderer in this repository would get the table on stdout, and could still choose a file with `LEADERBOARD_OUTPUT`.
+
+**How the existing system works, per this document.** The renderer reads rankings from the ledger. Reconciliation and merge resolution refresh an adopted root view. A bare render currently creates that view even in a checkout that had none.
+
+**What it's not.** Ledger data, ranking, HTML rendering and new gates are excluded. Compatibility-list cleanup is deferred while older branches carry the file. The plan places protected skill edits outside this PR's authority.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The renderer and architecture dispositions are complete. Acceptance item 4's command rejects the named task branch, and plan step 4 calls for a branch changelog entry with changelog writes disabled.
+
+1. **[Should] Pin both reconcile runs to the revisions under comparison.**
+
+   Observed input: Plan lines 122–127 prescribe `wave_reconcile.py --pr <N>` on the PR head and base. The default base is `development` (`utils/py/wave_reconcile.py:2732–2742`). Preflight checks the active branch at :2846 and the guard exits 3 at :288–300. On a local branch named `development`, preflight instead reaches the default fetch and fast-forward at :2854–2855 and :308–318, so a moving origin can replace the pinned control. Neither check measures the presence branch at :2437. The following read-only probe supplied only the branch name to the real guard. It exited **3** with `Active branch is 'chore/XYZ-forge-gh727-retire-leaderboard-md-2026-12-09', but post-merge reconciliation requires 'development'.`
+
+   ```sh
+   PYTHONPATH=utils/py python3 -B - <<'PY'
+   from unittest.mock import patch
+   from subprocess import CompletedProcess
+   import wave_reconcile as w
+   branch = "chore/XYZ-forge-gh727-retire-leaderboard-md-2026-12-09"
+   with patch.object(w.subprocess, "run", return_value=CompletedProcess([], 0, branch + "\n", "")):
+       try:
+           w.check_current_branch(".")
+       except w.ReconcileError as err:
+           raise SystemExit(err.code)
+   PY
+   ```
+
+   Affected scope: Implementation acceptance item 4, including its base control. The producer correctly specified a real run with projections enabled. An exact whole-line match also needs the prefix and parentheses emitted at :37–38 and :2443.
+
+   Falsifier: Use the existing isolated-clone flags on both runs, keep the PR's target base as `development`, and verify HEAD before and after. Require reconcile success and the distinct root-file and log outcomes.
+
+   Clone probe: In each clean disposable full clone, set `EXPECTED_SHA` to its full pinned commit and `MERGED_PR` to the same already-merged development PR. Set `LOG` to a fresh path outside the checkout. Run the following under Bash, first on the candidate and then on base. **[Unverified — needs clone run]**
+
+   ```bash
+   set -eu
+   test "$(git rev-parse HEAD)" = "${EXPECTED_SHA:?}"
+   python3 utils/py/wave_reconcile.py --pr "${MERGED_PR:?}" --skip-branch-check --skip-pull > "${LOG:?}" 2>&1
+   test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+   # Candidate assertions
+   grep -Fx 'wave-reconcile:   (skipping leaderboard.sh — LEADERBOARD.md is not adopted here)' "$LOG"
+   test ! -e LEADERBOARD.md
+   # On base, substitute these two assertions for the candidate assertions above
+   # grep -Fx 'wave-reconcile:   -> leaderboard.sh' "$LOG"
+   # test -s LEADERBOARD.md
+   ```
+
+2. **[Should] Remove the unconditional branch changelog edit.**
+
+   Observed input: Plan line 87 requires a `CHANGELOG.md` entry. `ROUTER.md:56` and `PROJECT/PDDA.md:1064–1067` reserve branch entries for `CHANGELOG_WRITES=branch`. The probe `env -u CHANGELOG_WRITES PYTHONPATH=utils/py python3 -B -c 'import wave_reconcile as w; print(w.read_changelog_writes_mode("."))'` exited **0** and printed **off** for this checkout.
+
+   Affected scope: The producer following the plan would edit a file outside the configured branch workflow.
+
+   Falsifier: Remove step 4 or condition it on the effective branch-write mode. With the seeded default, the planned PR diff should omit `CHANGELOG.md`.
+
+**Other dispositions.** Plan lines 72–78 and 109–116 now distinguish the two missing-output cases and require full-file equality and physical absence. Lines 79–86 cover the diagram source, rebuilt HTML and explicit re-adoption. Items 5 and 6 now require an actual conflicted merge and replacement of a stale sentinel. The resolver honours deletion before regeneration (`utils/releases-merge-resolve.sh:175–191`), and B1 passes the remaining view conflict to it (`skills/2-daily/merge-cleanup/scripts/ledger_merge.py:619–648`). Keeping those entries and omitting the ignore rule are justified. Items 1 and 2 reject the unchanged behavior. Items 3, 5, 6 and 7 cover write, merge and compatibility paths. No new suite is proposed. No implementation suite or Git command ran during this review.
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
