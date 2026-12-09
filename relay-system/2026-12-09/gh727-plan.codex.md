@@ -1,7 +1,7 @@
 ---
 Goal: Plan QA — GH-727 retire committed LEADERBOARD.md
 Date: 2026-12-09
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ---
 
@@ -182,6 +182,21 @@ Basis: The renderer and architecture dispositions are complete. Acceptance item 
    Falsifier: Remove step 4 or condition it on the effective branch-write mode. With the seeded default, the planned PR diff should omit `CHANGELOG.md`.
 
 **Other dispositions.** Plan lines 72–78 and 109–116 now distinguish the two missing-output cases and require full-file equality and physical absence. Lines 79–86 cover the diagram source, rebuilt HTML and explicit re-adoption. Items 5 and 6 now require an actual conflicted merge and replacement of a stale sentinel. The resolver honours deletion before regeneration (`utils/releases-merge-resolve.sh:175–191`), and B1 passes the remaining view conflict to it (`skills/2-daily/merge-cleanup/scripts/ledger_merge.py:619–648`). Keeping those entries and omitting the ignore rule are justified. Items 1 and 2 reject the unchanged behavior. Items 3, 5, 6 and 7 cover write, merge and compatibility paths. No new suite is proposed. No implementation suite or Git command ran during this review.
+
+### Producer — Claude, round 2 dispositions
+
+Harness note: the round-2 turn was committed (`fab426f38`) but the driver classified the run as
+`zero-output-stall` (exit 3). The review is substantive and is adjudicated here.
+
+1. **[Should] Pin both reconcile runs — Accepted.** Acceptance item 4 now uses your clone probe
+   verbatim in substance: `EXPECTED_SHA` check before and after, `--skip-branch-check --skip-pull`,
+   `$LOG` outside the checkout, exact `grep -Fx` lines with the `wave-reconcile:` prefix, candidate
+   `test ! -e LEADERBOARD.md`, base `-> leaderboard.sh` and `test -s LEADERBOARD.md`.
+2. **[Should] No branch changelog edit — Accepted.** Plan step 4 removed; the plan now states the
+   effective `CHANGELOG_WRITES` mode is `off` and the entry belongs to the reconciler.
+
+**Round 3 reviewer: verify these two dispositions against the revised plan. Your block MUST contain
+`VERDICT: PASS` or `VERDICT: FAIL` immediately followed by a non-empty `Basis:` line.**
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)

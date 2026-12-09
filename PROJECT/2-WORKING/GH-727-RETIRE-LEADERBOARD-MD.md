@@ -84,7 +84,9 @@ change to one deletion, one renderer default and three doc edits.
    edit `ARCHITECTURE/ledger-diagram.json:42` (Markdown view → not adopted here) and rebuild
    `ARCHITECTURE/ledger-diagram.html` with `bash utils/swe-diagram/assets/build-diagram.sh
    ARCHITECTURE/ledger-diagram.json` (`ARCHITECTURE/README.md:28-36`).
-4. `CHANGELOG.md` entry.
+
+No `CHANGELOG.md` edit on the branch: this checkout's effective `CHANGELOG_WRITES` mode is `off`
+(`ROUTER.md:56`, `PROJECT/PDDA.md:1064-1067`), so the entry is the reconciler's job.
 
 ### Deferred (not this PR)
 
@@ -119,12 +121,16 @@ Manual checks under `TESTS-RESULTS/2026-12-09+GH-727/` (no new tests, GH-831):
    `git status --porcelain` shows only `releases.db`, `releases.sql` (and the doc if passed), and
    `LEADERBOARD.md` is physically absent afterward. (This can already pass on base after #827; it
    witnesses the candidate, not the defect.)
-4. **Reconcile no-op (adjacent path):** a **real, non-dry** local `wave_reconcile.py --pr <N>`
-   for an already merged PR, in a disposable clone of the PR head with projections at their
-   default (not `off`), completes successfully, reaches the downstream steps, logs the exact line
-   "skipping leaderboard.sh — LEADERBOARD.md is not adopted here", and leaves no root
-   `LEADERBOARD.md`. Control: the same run in a disposable clone of base logs "-> leaderboard.sh".
-   Commands, exits and output go to `provenance.jsonl`.
+4. **Reconcile no-op (adjacent path):** a **real, non-dry** local reconcile for one already merged
+   `development` PR, projections at their default (not `off`), in two clean disposable full clones
+   pinned to the PR head and to base. Each run:
+   `test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"`, then
+   `python3 utils/py/wave_reconcile.py --pr "$MERGED_PR" --skip-branch-check --skip-pull > "$LOG" 2>&1`
+   (exit 0), then HEAD re-checked equal. Candidate: `grep -Fx 'wave-reconcile:   (skipping
+   leaderboard.sh — LEADERBOARD.md is not adopted here)' "$LOG"` and `test ! -e LEADERBOARD.md`.
+   Base control: `grep -Fx 'wave-reconcile:   -> leaderboard.sh' "$LOG"` and
+   `test -s LEADERBOARD.md`. `$LOG` lives outside the checkout. Commands, exits and output go to
+   `provenance.jsonl`.
 5. **In-flight branch merges cleanly:** in a disposable clone, take a branch off base with a
    controlled `LEADERBOARD.md` edit plus a ledger change, `git merge` the PR head (a real merge, so
    `MERGE_HEAD` exists; the GH-474 guarantee does not cover rebase/cherry-pick,
