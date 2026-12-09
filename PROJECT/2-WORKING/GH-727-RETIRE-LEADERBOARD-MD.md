@@ -5,8 +5,12 @@ title: "Retire committed LEADERBOARD.md; render the leaderboard from releases.db
 status: Active
 created: 2026-12-09
 updated: 2026-12-09
-owner: start-task (operator request 2026-12-09: "remove LEADERBOARD.md as a generated file in the system")
+owner: 'start-task (operator request 2026-12-09: "remove LEADERBOARD.md as a generated file in the system")'
 doc_type: chore
+effort: 1
+complexity: 2
+risk: 1
+phases: 1
 non_goals:
   - Any change to releases.db / releases.sql, the ranking, or what the leaderboard shows
   - Deleting utils/leaderboard.sh or the HTML leaderboard path (export_timeline.py --leaderboard)
