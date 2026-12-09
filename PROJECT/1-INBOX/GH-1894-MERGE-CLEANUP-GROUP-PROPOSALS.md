@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan revised after plan QA round 2 (5 findings accepted; F5 probe run). | Plan QA round 3. |
+| Plan revised after plan QA round 3 (5 findings accepted). | Final verification review (restricted). |
 
 ## Rating (2026-12-08)
 
@@ -98,7 +98,7 @@ but they are outward-facing writes and the policy file is a contract vendored co
 
 - New flag. Exclusive: refused (parser error) with `--execute`, `--prs`, `--landing-plan`, `--build`,
   `--resume`, `--batch`, `--reconcile-pr`, `--record-sweep`, `--scan-only`, `--prs-only`,
-  `--teardown-only`, `--retire-published-pr`, `--check-closers`, `--marker`. Writes nothing: no
+  `--teardown-only`, `--retire-published-pr`, `--check-closers`, `--marker`, `--show-merge-policy` (R3). Writes nothing: no
   selection file, batch, issue, comment, branch or ledger row. It reads only (`gh pr list`, git fetch
   into its own temp clone).
 - In `main()`, dispatched right after the policy is read and returns from there.
@@ -143,8 +143,8 @@ but they are outward-facing writes and the policy file is a contract vendored co
   entries and `--closes`. Optional `--group-name SLUG` (`[a-z0-9][a-z0-9._-]{0,60}`; default
   `<integration>-<yyyymmdd>-pr<first>-pr<last>`), the branch being `group/<slug>`. Refused (parser error) with `--resume`, `--batch`, `--reconcile-pr`,
   `--record-sweep`, `--scan-only`, `--prs-only`, `--teardown-only`, `--retire-published-pr`,
-  `--check-closers`, `--propose-groups`, `--standalone` (a standalone repo has no proven gate or
-  local bookkeeping contract for this; out of scope) and `--allow-unready-primary`.
+  `--check-closers`, `--propose-groups`, `--show-merge-policy` (R3), `--standalone` (a standalone repo
+  has no proven gate or local bookkeeping contract for this; out of scope) and `--allow-unready-primary`.
 - Dispatched right after the policy is read, before Phase 0, the early checkpoint or any batch logic,
   and it always returns from the build path (success, partial or refusal); it never falls through to
   ordinary merges. The existing 3+ PR checkpoint and `--landing-plan group` without `--build` are
@@ -175,24 +175,28 @@ but they are outward-facing writes and the policy file is a contract vendored co
    `git merge --no-ff -m "Merge PR #N into group/<slug>" <pin>` (number only: a later title edit
    cannot change the SHA), with fixed author/committer identity and date (`merge-cleanup`, the
    frozen base's committer date), so the same base, slug and ordered pins always give the same
-   candidate SHA. A conflict aborts and refuses, naming the paths.
-   **Recovery input (R2 F4).** Before the first remote write the build prints one line, also kept in
-   every partial/unknown report: the exact recovery command with `--prs a@sha,b@sha` (in sequence),
-   `--group-name <slug>` (the resolved name, so a date rollover cannot change it) and
-   `--group-base <frozen sha>`. New optional `--group-base SHA`: fold onto that exact commit instead
-   of the current `origin/<integration>`, refused unless it is an ancestor of
-   `origin/<integration>`. The same recovery command therefore rebuilds the identical candidate.
+   candidate SHA (a recovery takes base and order from the receipt). A conflict aborts and refuses, naming the paths.
+   **Publication receipt (R3 F4, F9).** Right after a confirmed publication (step 7 read-back at the
+   candidate) and before the PR step, the build writes one local receipt under the existing per-repo
+   state folder, `<primary>/.tick/merge-cleanup/<owner>-<repo>/group-<slug>.json`: ref, candidate SHA,
+   frozen base, member pins **in fold order**, the attempt reservation id, and the push read-back.
+   Only a run that pushed through the gate writes it. The printed recovery command is the same
+   command with the resolved `--group-name <slug>` (so a date rollover cannot change the name).
 5. **Live veto immediately before publication (R1 F3, R2 F1).** Re-lists open PRs
    (`fetch_open_prs_with_retry`, which carries `isCrossRepository`, labels and body) and repeats the
    dependency-closure check above on that live data, plus for every member: open, not draft, head
    equals pin, base is the integration branch, no hold label, same repository, sequence unchanged.
    Any change (including a dependency newly added to a member's body) → exit 2, nothing published.
-6. **Existing state (R1 F4).** `ls-remote origin refs/heads/group/<slug>`:
+6. **Existing state (R1 F4, R3 F4/F9).** `ls-remote origin refs/heads/group/<slug>`:
    - absent → publish (step 7);
-   - present at exactly the candidate SHA → already published by an earlier run: skip the push, go to
-     step 8 (this is the recovery path after a partial run);
-   - present at any other SHA → exit 3 naming the ref and its SHA ("branch exists with different
-     content"); never overwritten, nothing else written.
+   - present, and a receipt for this slug exists whose SHA equals the remote SHA → **recovery**: the
+     build rebuilds onto the receipt's base in the receipt's order (not a recomputed order), requires
+     the result to equal that SHA, and requires the receipt's pins to equal `--prs`; the live member
+     and closure checks of step 5 still run. Then it skips the push and goes to step 8. If a member is
+     now ineligible, exit 3 reporting the original ref and SHA and the reason no PR can be opened;
+   - present with no receipt, or a receipt whose SHA differs → exit 3 ("branch exists without this
+     tool's publication receipt" / "with different content"), naming the ref and SHA; nothing written.
+     A branch never qualified by this tool is never turned into a PR;
 7. **Publish.** Forge (when `utils/py/gate_receipt.py` exists in the clone): book a manual attempt
    with `attempt-start --repo <clone> --accounting-root <primary> --task GH-group-<slug>` in its JSON
    mode (no `--env`), require exit 0 and a JSON object with `kind: manual`, `id` and `record`, and
@@ -224,13 +228,17 @@ but they are outward-facing writes and the policy file is a contract vendored co
   `<integration>` can move while the gate runs. The output and PR body state the frozen base SHA and
   say that if `<integration>` has moved, GitHub's mergeability on the aggregate PR decides; the
   aggregate is landed (and its checks run) like any PR.
-- **Aggregate PR body (R1 F7).** Title `Group landing: #a, #b[, …]`; body lists members (number,
-  title, pinned head), the frozen base, the landing reason, and the landing method from the project
-  policy (`resolve_merge_policy()["strategy"]`): with `merge`, members read merged when it lands;
+- **Aggregate PR body (R1 F7, R3 F8).** Title `Group landing: #a, #b[, …]`; body lists members by
+  number and pinned head only (GitHub renders each `#N` with its title; member titles are not copied,
+  so a title like `Fixes #777` cannot become a closing directive), the frozen base, the landing
+  reason, and the landing method from the project policy (`resolve_merge_policy()["strategy"]`): with `merge`, members read merged when it lands;
   with `squash` or `rebase`, members stay open and are closed by hand with a link to the aggregate.
   It carries `Closes <owner/repo#N>` for each identity in the **normalized** confirmed set (the
   identities `--closes` resolves to, e.g. `42` → `HiQS-Labs/XYZ-forge#42`); `--closes none` adds no
-  closing line (R2 F7).
+  closing line (R2 F7). A `--landing-reason` containing a closing keyword (`_CLOSER_RE`,
+  `merge_cleanup.py:1443`) refuses with exit 2. The body is composed **before** the push and scanned
+  with the same regex: its closing directives must equal the normalized confirmed set exactly, else
+  exit 2 before anything is pushed.
 
 ### 3. Docs
 
@@ -242,7 +250,7 @@ but they are outward-facing writes and the policy file is a contract vendored co
   smaller groups keeps one review over the whole batch (R2 F7). Update the Project merge policy section (new key,
   strict boolean, older harnesses reject the key: keep it absent until consumers are re-vendored),
   the small-queue/checklist text, and the CLI options list with `--propose-groups`, `--build`,
-  `--group-name`, `--group-base`. Capability table: two rows pinned by the manual check
+  `--group-name`. Capability table: two rows pinned by the manual check
   `TESTS-RESULTS/2026-12-08+GH-1894/`. `STANDALONE.md`: one line (no `--build` in standalone mode).
 
 ## Acceptance (from the issue, verbatim)
@@ -301,14 +309,22 @@ but they are outward-facing writes and the policy file is a contract vendored co
     no `pr create`.
   - **F. Conflicting member.** A pinned member that conflicts in the fold → exit 2 naming the path, no
     ref, no `pr create`.
-  - **G. Collision.** `group/<slug>` already on origin at an unrelated SHA → exit 2; the ref SHA and the
-    `pr create` count are unchanged.
+  - **G. Collision.** `group/<slug>` already on origin at an unrelated SHA → exit 3 naming the ref and
+    SHA; the ref SHA and the `pr create` count are unchanged. G2: origin seeded with the exact
+    deterministic candidate SHA but no receipt (and a candidate that would fail the gate) → exit 3, no
+    `pr create`, no delivery reported.
   - **H. Partial and recovery.** The stub fails `pr create` once (exit 1, no output) after a successful
     push → exit 3 naming the branch, SHA and recovery command. Before re-running, advance the fixture
-    `origin/<integration>` and edit a member's title: the printed recovery command rebuilds the
-    identical SHA, skips the push and creates the PR once → exit 0. Variant: the stub creates the PR
+    `origin/<integration>`, edit a member's title, and remove a dependency line that set the order:
+    the printed recovery command rebuilds the identical SHA from the receipt's base and order, skips
+    the push and creates the PR once → exit 0. Variant: the stub creates the PR
     but returns empty output → the read-back finds it, exit 0, one PR. Variant: the ref is made
     unreadable (`ls-remote` fails in the stub path) → exit 3 "publication unknown".
+  - **J. Body closers.** A member titled `Fixes #777`, `--landing-reason "Resolves #888"` → exit 2
+    before any push. With a neutral reason and `--closes none` the complete `pr create` body has zero
+    closing directives; with `--closes 42` its only directive is `Closes HiQS-Labs/XYZ-forge#42`.
+  - **K. Mode overlap.** `--build … --show-merge-policy` and `--propose-groups --show-merge-policy`
+    refuse before any writer; `--show-merge-policy` alone prints the same JSON as before.
   - **I. Compatibility.** A two-PR dry run without `--build`, and a 3-PR `--landing-plan group` without
     `--build`, produce the same output (normalised for temp paths and timestamps) as the base script.
     Direct `--execute` and ordinary `--resume` writer paths are covered by the existing suites above
@@ -319,7 +335,7 @@ but they are outward-facing writes and the policy file is a contract vendored co
 ## Risks and rollback
 
 - A proposal is advice. The build re-verifies pins and dependencies live and folds again onto the
-  frozen base (or the `--group-base` a recovery names); it never publishes a tree it did not fold
+  frozen base (or, on recovery, the base and order in its own publication receipt); it never publishes a tree it did not fold
   and verify in this run.
 - The policy key is new: an older harness refuses a `.merge-cleanup.json` that carries it (the same
   rule as `qualification`); consumers opt in only after re-vendoring.
