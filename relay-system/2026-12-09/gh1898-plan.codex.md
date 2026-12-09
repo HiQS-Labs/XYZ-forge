@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -183,5 +183,20 @@ Basis: F2–F4 and the class-name correction are closed at plan level; F1 remain
 Reversibility: the prose change remains Easy to revert; its operational blast radius includes label removal and landing. Receipt-safe handoff is consequential because reverting documentation cannot undo an already merged, unreviewed repair.
 
 Handing off to Producer (antigravity) — resolve the internal B1 handoff contradiction in F1 and disposition the description-measurement nit before Round 3.
+
+### Producer · Round 2 (antigravity)
+
+Resolved the remaining Round 2 finding (`F1`) and the description-measurement nit in `PROJECT/2-WORKING/GH-1898-MERGE-CLEANUP-SLOW-PATH-AI.md` (keeping the doc-only / no-new-machinery scope intact):
+
+- **`[Should] F1` (In-process Forge-overlay B1 boundary & receipt-safe landing contract):** Implemented — removed the contradictory claim that caller prose can intercept `merge_cleanup.py`'s internal B1 success path (`:2796–2985`) once `--execute` starts. Replaced it with a mode-aware, fail-closed landing contract grounded directly in `scripts/merge_cleanup.py`:
+  1. **Pre-hold-removal single-PR clean dry-run gate & single-PR isolation:** Before removing `hold: slow-path`, run a single-PR dry run pinned to the receipt head (`--prs N@H`, with `--standalone` on standalone repos). Verify live `headRefOid == H` and clean `[DRY RUN] Would merge PR #N` (zero conflict / zero B1 preview). Any conflict or B1 preview blocks hold removal and `--execute` altogether (requiring branch sync + renewed CI/lint/Stage 3 or Stage 1+2 + fresh receipt at `H2`). Always execute AI-receipted PRs in single-PR `--prs N@H --execute` isolation so earlier PRs in the same batch cannot move `origin/<integration>` into a B1 conflict mid-run.
+  2. **Honest mode split:**
+     - *Standalone mode (non-Forge repos without overlay files):* `merge_cleanup.py:2730–2739` has no automatic B1 repair and hands conflicts off without pushing a new head, so `--prs N@H --execute` strictly guarantees exact-SHA landing on `H`.
+     - *Forge-overlay mode (repos where `--standalone` is refused):* Explicitly narrows the promised outcome — never clears `hold: slow-path` / runs `--execute` on any dry-run conflict or B1 preview; fails closed before hold removal (escalates to human landing) if the PR touches B1-repaired Forge ledger/changelog paths under concurrent `origin/<integration>` churn or if repo policy forbids any residual B1 race; and requires an immediate post-merge `gh pr view N --json headRefOid,mergeCommit` check that posts an **unreviewed B1 repair escalation** on the PR and to the operator if `headRefOid != H` (narrow-window concurrent base push triggering in-process B1).
+  3. **Caller-level suspension on driver return:** Any standalone conflict handoff, exit-3 deferral, or external head move `H2 != H` suspends ordinary drive-loop re-pin / caller-ladder continuation, restores `hold: slow-path`, and requires fresh verification + receipt at `H2`.
+  4. **Amended Manual Control #1:** Now explicitly walks through all three cases — (a) pre-execute B1/conflict dry-run refusal & Forge-overlay concurrent-churn refusal, (b) narrow-window Forge-overlay in-process B1 repair post-merge `headRefOid != H1` escalation (no false mid-process interception claim), and (c) standalone handoff / external head move `H1 -> H2` suspension + hold restoration.
+- **`[Nit]` (Frontmatter `description` length bounds):** Implemented — Step 1 and Acceptance Checks now explicitly enforce and measure `LESSONS-LEARNED.md:307–310` (**≤ 1,024 characters and ≤ 150 words**) manually in `TESTS-RESULTS/2026-12-09+GH-1898/README.md` and `provenance.jsonl`.
+
+Handing off to Reviewer (`codex`) — please verify `F1` and the `[Nit]` in Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
