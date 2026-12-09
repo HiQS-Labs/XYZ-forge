@@ -253,9 +253,9 @@ def main():
     rc_old, out_old, _ = p.run("--show-merge-policy", script=base_script)
     check("K show policy", rc_new == rc_old == 0 and out_new == out_old, "same JSON as the base script")
     rc, out, calls = p.run("--propose-groups", "--show-merge-policy")
-    check("K propose+policy", rc == 2 and not calls, f"exit {rc}, {len(calls)} gh calls")
+    check("K propose+policy", rc == 2 and not calls and "--propose-groups is read-only" in out, f"exit {rc}, {len(calls)} gh calls")
     rc, out, calls = p.run(*build_args(p, [101, 102], "k"), "--show-merge-policy")
-    check("K build+policy", rc == 2 and not calls, f"exit {rc}, {len(calls)} gh calls")
+    check("K build+policy", rc == 2 and not calls and "--build is its own mode" in out, f"exit {rc}, {len(calls)} gh calls")
     # I: compatibility of the existing paths
     norm = lambda s: re.sub(r"(/[\w.+-]+)*/(merge-cleanup-|gh1894-smoke-|merge-batch-)[\w-]+", "<tmp>",
                             re.sub(r"\d{8}T\d{6}Z|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z|\b\d+(\.\d+)?s\b", "<t>", s))
@@ -272,6 +272,12 @@ def main():
     ro, o_old, _ = p.run(*grp, primary=pb, script=base_script)
     check("I group checklist", rn == ro and norm(o_new).replace(pa.name, "<P>") == norm(o_old).replace(pb.name, "<P>"),
           f"exit {rn}/{ro}; same output as the base script (normalised)")
+    # A4: a hard-dependency cycle is never grouped
+    p.pr(108, {"src/a.txt": replace_line(4, "a C1")}, body="Depends on #109")
+    p.pr(109, {"src/a.txt": replace_line(5, "a C2")}, body="Depends on #108")
+    rc, out, _ = p.run("--propose-groups")
+    check("A4 cycle", rc == 0 and "#108 is in a hard-dependency cycle" in out and "#109 is in a hard-dependency cycle" in out
+          and not re.search(r"Group \d+:.*#10[89]", out), "cycle members listed not eligible, never grouped")
     # A3 last: a missing pull ref makes the forecast incomplete
     p.pr(107, {"docs/smoke-missing.md": new_file("m\n")}, push_ref=False)
     rc, out, _ = p.run("--propose-groups")
@@ -296,6 +302,10 @@ def main():
     f.pr(222, doc("smoke-i.md", "# Smoke I\n"))
     f.pr(223, doc("smoke-j.md", "# Smoke J\n"), body="Depends on #224")
     f.pr(224, doc("smoke-k.md", "# Smoke K\n"))
+    f.pr(215, doc("smoke-l.md", "# Smoke L\n"), body="Depends on #216")
+    f.pr(216, doc("smoke-m.md", "# Smoke M\n"), body="Depends on #215")
+    f.pr(225, doc("smoke-n.md", "# Smoke N\n"))
+    f.pr(226, doc("smoke-o.md", "# Smoke O\n"))
     receipts = lambda: sorted(x.name for x in (f.primary / ".tick").rglob("group-*.json")) if (f.primary / ".tick").exists() else []
     batches = lambda: sorted(x.name for x in (f.primary / ".tick").rglob("batch-*")) if (f.primary / ".tick").exists() else []
     creates = lambda calls: [c for c in calls if c[:2] == ["pr", "create"]]
@@ -315,7 +325,7 @@ def main():
                         ("with --resume", build_args(f, [201, 202], "c2", extra=("--resume",))),
                         ("no --landing-plan", [a for a in build_args(f, [201, 202], "c2") if a not in ("--landing-plan", "group")])):
         rc, out, calls = f.run(*args)
-        check(f"C2 {label}", rc == 2 and not calls and f.refs() == refs0, f"exit {rc}, {len(calls)} gh calls")
+        check(f"C2 {label}", rc == 2 and not calls and f.refs() == refs0 and ("--build is its own mode" in out or "--build needs" in out), f"exit {rc}, {len(calls)} gh calls")
     # C3: omitted prerequisite, and one that appears at the live re-read
     f.reset()
     rc, out, calls = f.run(*build_args(f, [212, 213], "c3"))
@@ -325,10 +335,15 @@ def main():
     rc, out, calls = f.run(*build_args(f, [213, 214], "c3v"))
     check("C3 live", rc == 2 and "live veto" in out and "#214 hard-depends on #211" in out and not f.ref("refs/heads/group/c3v")
           and not creates(calls), f"exit {rc}; no ref, no pr create")
+    # C4: a hard-dependency cycle refuses before any clone
+    f.reset()
+    rc, out, calls = f.run(*build_args(f, [215, 216], "c4"))
+    check("C4 cycle", rc == 2 and "dependency cycle" in out and "Retained clone" not in out and not f.ref("refs/heads/group/c4"),
+          f"exit {rc}; refused before any clone")
     # E: moved head at the live re-read
     f.reset(mutations=[{"after_list": 1, "pr": 202, "set": {"headRefOid": f.head(213)}}])
     rc, out, calls = f.run(*build_args(f, [201, 202], "e"))
-    check("E moved head", rc == 2 and not f.ref("refs/heads/group/e") and not creates(calls), f"exit {rc}; no ref, no pr create")
+    check("E moved head", rc == 2 and "live veto" in out and "#202 head moved" in out and not f.ref("refs/heads/group/e") and not creates(calls), f"exit {rc}; no ref, no pr create")
     # F: conflicting member
     f.reset()
     rc, out, calls = f.run(*build_args(f, [201, 205], "f"))
@@ -427,6 +442,19 @@ def main():
         rc, out, calls = f.run(cmd=[sys.executable, str(SCRIPT), *shlex.split(rec.group(1))[1:]])
         check("H2 reversed", rc == 3 and "#224 now hard-depends on #223" in out and len(creates(f.calls())) == n_create,
               f"exit {rc}; names the prerequisite; pr create count unchanged")
+    # H4: a member becomes held before recovery: exit 3 naming the published ref, never "not published"
+    f.reset(fail_create_once=True)
+    rc, out, calls = f.run(*build_args(f, [225, 226], "h4"))
+    h4 = f.ref("refs/heads/group/h4")
+    check("H4 partial", rc == 3 and h4, f"exit {rc}; group/h4 at {h4[:10]}")
+    d = f.load()
+    d["prs"]["225"]["labels"] = [{"name": "hold"}]
+    f.data = d
+    f.save()
+    n_create = len(creates(f.calls()))
+    rc, out, calls = f.run(*build_args(f, [225, 226], "h4"))
+    check("H4 held at recovery", rc == 3 and h4 and f"refs/heads/group/h4 is at {h4}" in out and "carries a hold" in out
+          and len(creates(f.calls())) == n_create, f"exit {rc}; names the published ref; no pr create")
     # H3: the push is rejected while a separate writer installs the identical candidate
     f.reset()
     scratch, _, cand = f.fold("h3", [201, 202], {201: f.head(201), 202: f.head(202)})
@@ -454,7 +482,7 @@ def main():
     if moved.exists():
         moved.rename(f.origin)
     (f.origin / "hooks" / "post-receive").unlink(missing_ok=True)
-    check("H3c unreadable", rc == 3 and "publication unknown" in out and not creates(calls), f"exit {rc}")
+    check("H3c unreadable", rc == 3 and "publication unknown" in out and not creates(calls) and "group-h3c.json" not in receipts(), f"exit {rc}")
     # J: body closers on delivered builds
     f.reset()
     rc, out, calls = f.run(*build_args(f, [201, 203], "j"))

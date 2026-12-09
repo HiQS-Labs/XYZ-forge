@@ -3360,6 +3360,8 @@ def format_group_proposals(prop: Dict[str, Any], integration: str, primary: Path
     out = [f"Group proposals (GH-1894, advisory; origin/{integration} @ {base[:10] or 'unknown'}). "
            "A proposal grants no authority; nothing was written."]
     q = shlex.quote(str(primary))
+    if integration != "development":
+        q += f" --integration-branch {shlex.quote(integration)}"
     for i, g in enumerate(prop.get("groups") or [], 1):
         members = g["members"]
         out.append(f"Group {i}: " + ", ".join(f"#{n} @ {g['heads'][n][:10]}" for n in members)
@@ -3402,6 +3404,11 @@ def run_propose_groups(primary_repo: Path, integration: str) -> int:
     all_ordered, _, _ = toposort_prs(open_prs, integration)
     by_num = {int(p["number"]): p for p in all_ordered}
     not_eligible = {n: why for n, p in by_num.items() if (why := group_eligibility_problem(p, integration))}
+    pos = {int(p["number"]): i for i, p in enumerate(all_ordered)}
+    for p in all_ordered:  # a hard dependency that does not precede its dependent is a cycle (toposort's fallback order)
+        n = int(p["number"])
+        if n not in not_eligible and any(pos.get(int(d), -1) >= pos[n] for d in p.get("_hard_deps") or []):
+            not_eligible[n] = "is in a hard-dependency cycle"
     eligible = set(by_num) - set(not_eligible)
     deferred = deferred_closure(all_ordered, eligible)
     queue = [p for p in all_ordered if int(p["number"]) not in deferred]
@@ -3453,6 +3460,10 @@ def _group_members_problems(open_prs: List[Dict[str, Any]], pins: Dict[int, str]
                 f"#{d}" + ("" if d in pins else " (open, not in --prs)") for d in pre)
                 + " — add the prerequisite to the group or land it first")
     seq = [int(p["number"]) for p in all_ordered if int(p["number"]) in pins and int(p["number"]) not in deferred]
+    for n in seq:
+        for d in sorted(hard.get(n) or ()):
+            if d not in seq or seq.index(d) >= seq.index(n):
+                problems.append(f"#{n} hard-depends on #{d}, which cannot land before it (dependency cycle)")
     return seq, hard, problems
 
 
@@ -3516,13 +3527,21 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
     except FetchError as exc:
         log_err(f"REFUSING --build: PR discovery failed: {exc}; nothing was cloned, pushed or opened")
         return 2
+    def early_refusal(msg: str) -> int:
+        # A branch already published under this name (a recovery) is never reported as "not published".
+        readable, present = _ls_remote(primary_repo, ref)
+        if readable and not present:
+            log_err(f"REFUSING --build before any clone: {msg}")
+            return 2
+        log_err(f"--build needs attention: {ref} is {'at ' + present if present else 'unreadable on origin'}; "
+                f"no PR can be opened: {msg}")
+        return 3
     pins = verify_selection(primary_repo, integration, args.prs, open_prs)
     if pins is None:
-        return 2
+        return early_refusal("the --prs selection no longer matches its pins (see above)")
     seq, _hard, problems = _group_members_problems(open_prs, pins, integration)
     if problems or len(seq) < 2:
-        log_err("REFUSING --build before any clone: " + ("; ".join(problems) or "a group needs 2+ members"))
-        return 2
+        return early_refusal("; ".join(problems) or "a group needs 2+ members")
     by_num = {int(p["number"]): p for p in open_prs}
     url = origin_url(primary_repo)
     if not url:
@@ -3530,7 +3549,8 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         return 2
     rec_cmd = ["merge_cleanup.py", "--primary", str(primary_repo), "--integration-branch", integration,
                "--prs", ",".join(f"{n}@{pins[n]}" for n in seq), "--landing-plan", "group",
-               "--landing-reason", reason, "--build", "--closes", args.closes, "--group-name", slug, "--execute"]
+               "--landing-reason", reason, "--build", "--closes", args.closes, "--group-name", slug,
+               *(["--strategy", args.strategy] if args.strategy else []), "--execute"]
     recovery_line = "Recovery command: " + " ".join(shlex.quote(c) for c in rec_cmd)
     receipt_path = attempt_record.record_path(primary_repo, url, 0).parent / f"group-{slug}.json"
     workdir = Path(tempfile.mkdtemp(prefix="merge-cleanup-group-"))
@@ -3588,8 +3608,15 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
                         f"{str(receipt.get('candidate'))[:12]})", 3)
         if receipt.get("pins") != {str(n): pins[n] for n in pins}:
             return stop(f"--prs differs from the receipt's pins for {ref}: {receipt.get('pins')}", 3)
+        try:
+            base, order = receipt["base"], [int(n) for n in receipt["order"]]
+            valid = (receipt.get("ref") == ref and receipt.get("integration") == integration
+                     and isinstance(base, str) and bool(base) and sorted(order) == sorted(pins))
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        if not valid:
+            return stop(f"publication receipt {receipt_path} does not match this ref, integration branch and member set", 3)
         state["recovery"] = receipt
-        base, order = receipt["base"], [int(n) for n in receipt["order"]]
         log(f"--build recovery: {ref} at {remote_sha} matches this tool's receipt; rebuilding from its base "
             f"{base[:10]} and order {', '.join(f'#{n}' for n in order)}")
     else:
@@ -3607,6 +3634,9 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
     except ValueError as exc:
         return stop(str(exc))
     closes = set().union(*refs.values())
+    refusal = closure_confirmation_refusal(slug_id, closes, args.closes)
+    if refusal:
+        return stop(refusal)
     title = "Group landing: " + ", ".join(f"#{n}" for n in order)
     body = group_pr_body(order, pins, base, integration, slug, reason, policy["strategy"], closes)
     directives = {f"{(m['qualified'] or m['url_repo'] or slug_id).lower()}#{int(m['number'])}"
@@ -3688,7 +3718,7 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
             if fin.returncode != 0:
                 bookkeeping = (f"attempt-finish failed for reservation {ctx.get('id')} (exit {fin.returncode}: "
                                f"{(fin.stderr or fin.stdout).strip()[-200:]}); finish it with XYZ_ATTEMPT_CONTEXT="
-                               f"{shlex.quote(json.dumps(ctx))} python3 {gr} attempt-finish --repo {clone} --outcome "
+                               f"{shlex.quote(json.dumps(ctx))} python3 {shlex.quote(str(gr))} attempt-finish --repo {shlex.quote(str(clone))} --outcome "
                                f"{'completed' if outcome == 'published' else 'failed'}")
                 log_err(bookkeeping)
         tail = (push.stderr or push.stdout).strip()[-1500:]
@@ -3815,15 +3845,15 @@ def main():
     args = parser.parse_args()
     if args.propose_groups and (args.execute or args.prs or args.landing_plan or args.build or args.resume or args.batch
                                 or args.reconcile_pr or args.record_sweep or args.scan_only or args.prs_only
-                                or args.teardown_only or args.retire_published_pr is not None or args.check_closers
-                                or args.marker or args.show_merge_policy or args.group_name):
+                                or args.teardown_only or args.retire_published_pr is not None
+                                or args.check_closers is not None or args.marker or args.show_merge_policy or args.group_name):
         parser.error("--propose-groups is read-only; pass it with --primary (and optionally --integration-branch) only")
     if args.group_name and not args.build:
         parser.error("--group-name is only used with --build")
     if args.build:
         if (args.resume or args.batch or args.reconcile_pr or args.record_sweep or args.scan_only or args.prs_only
-                or args.teardown_only or args.retire_published_pr is not None or args.checkout or args.check_closers
-                or args.show_merge_policy or args.standalone or args.allow_unready_primary or args.marker):
+                or args.teardown_only or args.retire_published_pr is not None or args.checkout
+                or args.check_closers is not None or args.show_merge_policy or args.standalone or args.allow_unready_primary or args.marker):
             parser.error("--build is its own mode; it cannot be combined with --resume, --batch, --reconcile-pr, "
                          "--record-sweep, --scan-only, --prs-only, --teardown-only, --retire-published-pr, "
                          "--check-closers, --show-merge-policy, --standalone, --allow-unready-primary or --marker")

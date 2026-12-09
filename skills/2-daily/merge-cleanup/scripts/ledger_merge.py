@@ -1069,9 +1069,6 @@ def propose_groups(clone: Path, fc: Dict[str, Any], files: Dict[int, Set[str]],
             settle(sub)
 
     for comp in components(order):
-        if len(comp) == 1:
-            out["direct"].append(comp[0])
-            continue
         comp_pairs = [p for p in fc.get("pairs") or [] if p["a"] in comp and p["b"] in comp]
         hubs = _conflict_hubs(comp, prs, comp_pairs, deps)
         for n in hubs["base"]:
