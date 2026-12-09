@@ -51,3 +51,16 @@ Point counts may be confounded by other sessions sharing the budget in the same 
 | `test/gh698-planner-db-ratings.sh` | 16 pass, 0 fail |
 | `test/gh202-wave-reconcile-issue-state.sh` | 52 pass, 0 fail |
 | `test/gh168-wave-reconcile-scope.sh` | 7 pass, 0 fail |
+
+## Final-QA round 1 fix: empty bulk stdout
+
+Final QA found that an empty bulk response (exit 0, zero bytes) was parsed as `[]`, which brought back the per-row fan-out with `gh=live`. The fix parses the actual stdout, so empty input raises `ValueError` and flips to off. Reviewer probe, re-run on the fix through the CLI (`--require-gh --format json --dry-run`):
+
+| Bulk response | Exit | Mode | Views |
+|---|---|---|---|
+| non-zero exit | 6 | off | 0 |
+| empty stdout | **6** (was 4) | **off** (was live) | **0** (was 653) |
+| `{` (malformed) | 6 | off | 0 |
+| `[]` (valid empty list; control) | 4 | live | 653 (ordinary miss handling) |
+
+Manual checks 1–3 re-run on the fix: unchanged (`list:all` 1, `list:open` 1, `view` 10; X/Y witnesses hold; B absent; failure → off, exit 6, 653 unverified).

@@ -1,7 +1,7 @@
 ---
 Goal: Final QA — GH-1891 planner bulk GitHub state lookup (implementation + evidence)
 Date: 2026-12-08
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ---
 
@@ -43,6 +43,70 @@ Read ONLY the plan and the diff summary first, then write:
 For any Blocker/Should requesting a change, include `Observed input:`, `Affected scope:` and `Falsifier:`. Cite `file:line`. Set STATUS to Approved if it passes.
 
 ## Log
+
+### Codex reviewer — Step A
+
+**What this proposes.** On the first live state lookup, read issue numbers and states into a map for this planner run. Use the existing single-issue lookup for misses. If the bulk read fails, switch the planner to its existing offline reporting path.
+
+**How the existing system works, per this document.** Reconciliation invokes the planner, which discovers open issues and then requests state separately for each numbered record. Closed queue issues and reopened completed issues change its findings. A failed single lookup can currently leave those findings absent while the planner reports live mode.
+
+**What it's not.** Cross-run caching, concurrent requests, ledger restructuring and changes to the Bash fallback are outside the plan. The diff summary shows one runtime file alongside the plan, evidence, relay records and ledger files.
+
+### Reviewer — Codex, round 1
+
+**Changes requested.** The normal bulk lookup meets the call-count and decision criteria. One malformed response restores the full per-record fan-out.
+
+**Should fix before approval — empty bulk stdout is treated as a successful list.**
+
+**Observed input:** With auth and open discovery successful, the bulk command exits 0 and returns zero bytes. `utils/py/_marathon_plan.py:612` substitutes `"[]"` before parsing. The exception path at line 613 never runs, so each miss reaches the single view at line 620. The CLI probe below measured 653 failed views, summary `gh=live`, and exit 4. A nonempty malformed response (`{`) already produced zero views, `gh=off`, and exit 6.
+
+**Affected scope:** A live planner run receiving empty stdout can expend one additional GitHub call per looked-up issue and suppress the unavailable-state signal even with `--require-gh` (`utils/py/_marathon_plan.py:1214` and `:1454`). This contradicts plan step 3, which covers unparseable JSON. The reproduction uses a controlled subprocess response and makes no claim about how often GitHub CLI emits it.
+
+**Falsifier:** Parse the actual stdout. Repeat the probe and require zero views, `gh=off`, and exit 6 for zero bytes. Keep the valid JSON array `[]` as the control for ordinary miss handling. Record the empty-body result with the existing Phase 4 evidence.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 -B - <<'PY'
+import io, json, runpy, sys
+from contextlib import redirect_stdout
+from subprocess import CompletedProcess
+from unittest.mock import patch
+sys.argv = ['check', '.', 'fail']
+with redirect_stdout(io.StringIO()):
+    fixture = runpy.run_path('TESTS-RESULTS/2026-12-08+GH-1891/check_gh1891.py')
+for bulk in ('nonzero', b'', b'{', b'[]'):
+    fixture['calls'].clear()
+    def gh(argv, **kw):
+        if bulk != 'nonzero' and argv[:5] == ['gh','issue','list','--state','all']:
+            fixture['calls']['list:all'] += 1
+            return CompletedProcess(argv, 0, bulk)
+        return fixture['fake'](argv, **kw)
+    sys.argv = ['marathon-plan','--require-gh','--format','json','--dry-run']
+    out = io.StringIO()
+    with patch('subprocess.run', side_effect=gh), redirect_stdout(out):
+        try:
+            runpy.run_path('utils/py/marathon_plan.py',run_name='__main__')
+        except SystemExit as stop:
+            code = stop.code
+    summary = next(r['message'] for r in map(json.loads, out.getvalue().splitlines()) if r['check']=='marathon-plan/summary')
+    print(repr(bulk), code, summary, 'views=', fixture['calls']['view'])
+PY
+```
+
+Probe exit 0. The second column is the CLI's captured exit status. Each summary came from parsed CLI output.
+
+```text
+'nonzero' 6 items=653 active=28 waves=8 drift=true held=108 gh=off views= 0
+b'' 4 items=653 active=28 waves=8 drift=true held=108 gh=live views= 653
+b'{' 6 items=653 active=28 waves=8 drift=true held=108 gh=off views= 0
+b'[]' 4 items=653 active=28 waves=8 drift=true held=108 gh=live views= 653
+```
+
+**Other checks**
+
+- `_resolve_gh` initializes the private map at line 567. The first numbered live lookup populates it at lines 605–612. Off, stub and unnumbered lookups return earlier. Explicit roadmaps still skip discovery at line 1174 and request state only for eligible numbered records, as on base. In live explicit mode the first such request now uses the bulk command. Discovery still reads `GH_STATE` at line 1055. `getattr` allows a live engine built with `Engine.__new__` to make its first lookup. The mode check at line 1214 follows the call, so a recognized failure flags the triggering record and subsequent eligible records. An injected `OSError` gave two `None` results, mode `off`, and one list call.
+- Replayed the recorded manual check with the base engine from `010f39c80` and candidate engine on the same ledger. Base made 653 views. Candidate made one discovery list, one bulk list and 10 views. Both reported closed IDs `[17, 32]`, drift IDs `[23, 129]`, the discovery title for #999999, and no record for #999998. Inverting #32 removed it from the closed set. The original failure fixture showed 653 failed views, zero unverified records and engine exit 4 on base, versus zero views, 653 flagged records and engine exit 6 on candidate. These measured values distinguish the unfixed base. The saved script prints `compute()` fields at `check_gh1891.py:67–80`; the separate probe above verifies the candidate's rendered summary and CLI exit. The README and provenance record the live timing and five suite results. Those runs were not repeated during review.
+- Read-only comparison of base and head trees found one runtime file, the GH-1891 plan move, the two relays, the recorded manual check and evidence, and the DB/SQL pair. No additional writer, subsystem, registered test or gate change appeared. Logical SQLite dumps and the SQL diff showed one changed roadmap item, generation 3475 → 3478, three receipts for that item, and its rated and accepted-start events. The working-doc path, `In progress`, and `72/70/50/85` agree across the ledger and plan (`releases.sql:1162`, `:5078`, `:7187`; plan line 173).
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)

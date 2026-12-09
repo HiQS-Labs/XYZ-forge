@@ -609,7 +609,7 @@ class Engine:
                                      cwd=self.ROOT, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, check=True).stdout.decode("utf-8")
                 self._gh_bulk = {str(i["number"]): str(i.get("state") or "").upper()
-                                 for i in json.loads(raw or "[]")}
+                                 for i in json.loads(raw)}  # empty stdout -> ValueError -> off
             except (subprocess.CalledProcessError, OSError, ValueError, TypeError, KeyError):
                 self.GH_MODE = "off"
                 return None

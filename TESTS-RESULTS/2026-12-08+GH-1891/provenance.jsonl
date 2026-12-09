@@ -3,3 +3,4 @@
 {"kind":"manual_check","issue":1891,"date":"2026-12-08","fix":"ef4e6c999","base":"010f39c80","check":"failure-visible","base":{"gh_mode":"live","views":653,"gh_unverified":0,"exit":4},"fix":{"gh_mode":"off","views":0,"gh_unverified":653,"exit":6},"verdict":"pass"}
 {"kind":"live_measurement","issue":1891,"date":"2026-12-08","fix":{"wall_s":12,"graphql_points":3},"base":{"wall_s":346,"graphql_points":211},"findings_identical_ex_timestamp":192,"qualification":"same rate-limit window; points possibly confounded by shared budget"}
 {"kind":"existing_suites","issue":1891,"date":"2026-12-08","head":"ef4e6c999","results":{"marathon-plan":"70/0/2skip","gh418":"pass","gh698":"16/0","gh202":"52/0","gh168":"7/0"}}
+{"kind":"manual_check","issue":1891,"date":"2026-12-08","check":"empty-bulk-stdout","before":{"exit":4,"gh_mode":"live","views":653},"after":{"exit":6,"gh_mode":"off","views":0},"control_valid_empty_list":{"exit":4,"gh_mode":"live","views":653},"verdict":"pass"}
