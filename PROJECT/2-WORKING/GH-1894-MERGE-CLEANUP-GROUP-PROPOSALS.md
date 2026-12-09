@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Operator approved the revised plan on 2026-12-09 (R4 fixes accepted without another review); post-build reviewer switched from Codex to Gemini 4 Neon. | Implement, run the existing suites and smoke A–K, then Gemini final QA and a ready PR. |
+| Implemented; existing suites green; smoke 51/51 on `d6fdc47ac`; final QA by Gemini 4 Neon (High) approved in round 2 (`relay-system/2026-12-09/gh1894-final-qa.md`). | Operator review and merge of the PR. |
 
 ## Rating (2026-12-08)
 
@@ -261,13 +261,13 @@ but they are outward-facing writes and the policy file is a contract vendored co
 
 ## Acceptance (from the issue, verbatim)
 
-- [ ] The proposal flag prints at least one group for a queue whose members share files and fold clean, and puts a PR that conflicts in the fold in its own group or a hold list with the reason.
-- [ ] The proposal flag writes nothing: no branch, PR, issue, comment, selection file or ledger row.
-- [ ] Without the `.merge-cleanup.json` opt-in, `--build` refuses with a message naming the key, and nothing is pushed or opened.
-- [ ] With the opt-in, `--build` on an approved group produces one pushed `group/<topic>` branch whose tree equals the sequential fold of the pinned member heads on the integration head, and one aggregate PR that names every member.
-- [ ] `--build` refuses when any member's live head differs from its pin, or the fold conflicts, before pushing anything.
-- [ ] The existing pre-push gate runs on the push; no bypass flag is used.
-- [ ] Existing direct landing, `--landing-plan group` without `--build`, and the forecast output are unchanged.
+- [x] The proposal flag prints at least one group for a queue whose members share files and fold clean, and puts a PR that conflicts in the fold in its own group or a hold list with the reason.
+- [x] The proposal flag writes nothing: no branch, PR, issue, comment, selection file or ledger row.
+- [x] Without the `.merge-cleanup.json` opt-in, `--build` refuses with a message naming the key, and nothing is pushed or opened.
+- [x] With the opt-in, `--build` on an approved group produces one pushed `group/<topic>` branch whose tree equals the sequential fold of the pinned member heads on the integration head, and one aggregate PR that names every member.
+- [x] `--build` refuses when any member's live head differs from its pin, or the fold conflicts, before pushing anything.
+- [x] The existing pre-push gate runs on the push; no bypass flag is used.
+- [x] Existing direct landing, `--landing-plan group` without `--build`, and the forecast output are unchanged.
 
 ## Verification (no new tests, GH-831)
 
@@ -342,6 +342,15 @@ but they are outward-facing writes and the policy file is a contract vendored co
     (`test/gh436-merge-cleanup.py` `TestPhase5EndToEnd`, `test/gh534_phase_c_tests.py`
     `TestGh623Resilience`), unchanged; the build creates no batch record for them to adopt.
 - **Main real path (read-only):** `--propose-groups` against the live `HiQS-Labs/XYZ-forge` queue.
+
+## QA record
+
+| Round | Seat and model | Verdict | Record |
+|---|---|---|---|
+| Plan R1–R3 | Codex `gpt-6.2-sol` (medium effort) via `codex-turn.sh` | changes requested each round, all accepted | `relay-system/2026-12-08/gh1894-plan-qa.md` |
+| Plan R4 (final verification) | Codex `gpt-6.2-sol` (medium effort) | FAIL (1 Blocker, 1 Should), fixed; operator approved the revised plan 2026-12-09 | same file |
+| Final QA R1 | Gemini 4 Neon (High), `gemini-4-neon-high`, via agy | FAIL (3 Blocker, 4 Should, 1 Nit), all implemented | `relay-system/2026-12-09/gh1894-final-qa.md` |
+| Final QA R2 | Gemini 4 Neon (High), `gemini-4-neon-high` | PASS, Approved at `73198d705` | same file |
 
 ## Risks and rollback
 
