@@ -1,0 +1,3 @@
+validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
+ENVIRONMENT FAULT: python3 (<scratch>/noruff-venv/bin/python3) version 3.12.13; missing modules: ruff; requires Python >=3.10 with yaml/pytest/requests/mypy/ruff (pip install -r requirements-dev.txt) — rerun with PATH="$HOME/.cache/xyz-forge-test-venv/bin:$PATH" bash validate.sh (retain your arguments); NOT promotion evidence (GH-732)
+new_probe_rc=3

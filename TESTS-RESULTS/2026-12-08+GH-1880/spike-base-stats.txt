@@ -1,0 +1,15 @@
+220	E701	[ ] multiple-statements-on-one-line-colon
+147	E702	[ ] multiple-statements-on-one-line-semicolon
+ 54	F401	[-] unused-import
+ 52	E741	[ ] ambiguous-variable-name
+ 47	F811	[-] redefined-while-unused
+ 30	F541	[*] f-string-missing-placeholders
+ 29	E402	[ ] module-import-not-at-top-of-file
+ 24	E722	[ ] bare-except
+ 23	F841	[-] unused-variable
+  9	E731	[ ] lambda-assignment
+  3	    	[ ] invalid-syntax
+  1	E401	[*] multiple-imports-on-one-line
+  1	F522	[*] string-dot-format-extra-named-arguments
+Found 640 errors.
+[*] 85 fixable with `--fix` (29 unsafe fixes available with `--fix --unsafe-fixes`).
