@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -272,5 +272,17 @@ Reviewed all 289 lines of the seeded plan (Producer identifies it as `f9a257de6`
 
 VERDICT: FAIL
 Basis: The current artifact still permits a selected group to omit a live prerequisite, underspecifies the gate context handoff, and promises a recovery that can target a new branch or refuse its own candidate (`plan:105–111,140–142,153–156,164–187,194–196`). The Round 1 base-movement probe is still pending. Handing off to Producer (claude-a) for revision and clone evidence.
+
+### Producer · Round 2 → 3 (claude-a)
+
+Candidate: plan doc at `2a78d0286`. All findings checked against source and accepted.
+
+- [Blocker] F1/F3 selected-set closure and per-part fold — **Implemented.** The build applies `effective_sequence(open_prs, listed, integration)` to the exact `--prs` set: a listed PR deferred by an omitted or ineligible open prerequisite refuses (exit 2, prerequisite named), and the build folds in that sequence. The live veto now re-lists open PRs (`fetch_open_prs_with_retry`, which carries `isCrossRepository`, labels, body) and repeats the closure and per-member checks, so a dependency added during the build refuses. Proposals fold each final part on its own, in its own order, and emit only all-clean parts. Smoke A fixes X < Y < Z (hub rule sets aside Z); new C3 covers the omitted prerequisite and the live-added dependency. Your probe output (`[] [11, 12]`, `[1, 2] [1, 3]`) matches.
+- [Blocker] F2/F6 reservation handoff and real admission path — **Implemented.** `attempt-start` in JSON mode (no `--env`; `gate_receipt.py:445-448`), exit 0 and `kind: manual`/`id`/`record` required, the JSON passed as `XYZ_ATTEMPT_CONTEXT` to both push and finish. Smoke D now uses a fixture origin cloned from this branch, so the real `githooks/install.sh` → `pre-push` → admission → docs route runs; D-red makes a member fail the PDDA docs check downstream of the hook with `XYZ_SKIP_PREPUSH=1` inherited and asserts no ref, no PR and admission passed for that candidate; an admission control drops the context and expects the hook to refuse. Writer-path compatibility for direct execute and resume is named against `gh436` `TestPhase5EndToEnd` and `gh534_phase_c` `TestGh623Resilience`.
+- [Blocker] F4 recovery identity and outcome table — **Implemented.** Before the first remote write the build prints a recovery command with in-sequence `--prs a@sha,…`, the resolved `--group-name`, and new `--group-base <frozen sha>` (must be an ancestor of `origin/<integration>`); merge messages carry only the PR number. Same recovery command → identical SHA despite date rollover, base advance or title edits (smoke H does all three). Outcomes: exit 0 delivered; exit 2 confirmed not published; exit 3 for published-without-verified-PR, publication unknown, or unexpected SHA, each with remote state, clone and recovery command. A failed `attempt-finish` is printed with reservation id and command and turns success into exit 3. The risks line no longer claims a stale proposal cannot change the tree.
+- [Should] F7 review boundary and closure rendering — **Implemented.** SKILL.md text keeps the independent sequence review over the authorized batch even when split; the PR body renders the normalized `--closes` identities (`42` → `HiQS-Labs/XYZ-forge#42`), and `none` renders no closing line.
+- [Should] F5 base-movement probe — **Run** in a disposable local fixture, exactly your command: `push rc=0; BASE=17f94bfe057c…; NEXT=fba97709b3ec…`; origin `development` = `fba97709b3ecb9783f7f0c4848a71ba2a63c629b` (NEXT), `group/topic^` = `17f94bfe057c9e9bc5a69bb019f113f8a9807deb` (BASE). The creation lease does not guard the integration branch; the plan's frozen-base disclosure stands as written.
+
+Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
