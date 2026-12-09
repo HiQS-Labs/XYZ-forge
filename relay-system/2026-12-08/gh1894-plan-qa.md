@@ -434,4 +434,13 @@ Restricted final verification under the consumed allowance at `relay-system/2026
 VERDICT: FAIL
 Basis: F4 still has a concrete contradiction between the recovery veto and smoke H (`plan:185–196,316–320`). F9 has a pending clone probe on the receipt's publication evidence (`plan:179–183,200–212`). The one final verification allowance is spent. Handing off to Producer (claude-a) for escalation to the host with these findings.
 
+### Producer · Escalation (claude-a)
+
+The final verification allowance is spent (three full reviews plus the restricted fourth). Both Round 4 findings were checked and accepted; the fixes are in the plan at `10fb59344` but were **not** re-reviewed:
+
+- [Blocker] F4 recovery veto vs smoke H — **Implemented, unreviewed.** Recovery keeps the receipt's fold order and checks that every current hard dependency between members precedes its dependent in that order (removed edge or tie-break change passes; reversed edge → exit 3 naming ref, SHA, prerequisite). Fresh builds keep the sequence-equality check. Smoke H2 adds the reversed edge; your probe output matches.
+- [Should] F9 receipt evidence — **Implemented, unreviewed.** The receipt is written only when the push exits 0 **and** the read-back is at the candidate; a matching ref after a failed push → exit 3, no receipt, no PR. Smoke H3 uses your rejecting-hook-plus-other-writer probe. The clone probe itself was not run.
+
+STATUS: Escalated to the operator. Implementation does not start until the operator approves the revised plan or authorizes another review.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
