@@ -3407,8 +3407,10 @@ def run_propose_groups(primary_repo: Path, integration: str) -> int:
     pos = {int(p["number"]): i for i, p in enumerate(all_ordered)}
     for p in all_ordered:  # a hard dependency that does not precede its dependent is a cycle (toposort's fallback order)
         n = int(p["number"])
-        if n not in not_eligible and any(pos.get(int(d), -1) >= pos[n] for d in p.get("_hard_deps") or []):
-            not_eligible[n] = "is in a hard-dependency cycle"
+        for d in p.get("_hard_deps") or []:
+            if pos.get(int(d), -1) >= pos[n]:  # both ends of the back edge are named
+                for m in (n, int(d)):
+                    not_eligible.setdefault(m, "is in a hard-dependency cycle")
     eligible = set(by_num) - set(not_eligible)
     deferred = deferred_closure(all_ordered, eligible)
     queue = [p for p in all_ordered if int(p["number"]) not in deferred]
@@ -3721,7 +3723,7 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
                                f"{shlex.quote(json.dumps(ctx))} python3 {shlex.quote(str(gr))} attempt-finish --repo {shlex.quote(str(clone))} --outcome "
                                f"{'completed' if outcome == 'published' else 'failed'}")
                 log_err(bookkeeping)
-        tail = (push.stderr or push.stdout).strip()[-1500:]
+        tail = ((push.stdout or "") + "\n" + (push.stderr or "")).strip()[-1500:]
         if outcome == "absent":
             return stop(f"push refused (exit {push.returncode}); {ref} is absent on origin: {tail}", 2)
         if outcome == "matching":
@@ -3738,7 +3740,8 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         tmp = receipt_path.with_name(receipt_path.name + ".tmp")
         tmp.write_text(json.dumps(receipt, indent=1) + "\n")
         os.replace(tmp, receipt_path)
-        for line in [ln for ln in tail.splitlines() if ln.startswith("pre-push:")][-3:]:
+        for line in [ln for ln in ((push.stdout or "") + "\n" + (push.stderr or "")).splitlines()
+                     if ln.startswith("pre-push:")][-3:]:
             log(f"  {line}")
         log(f"--build published {ref} at {cand} through the pre-push gate; receipt {receipt_path}")
 

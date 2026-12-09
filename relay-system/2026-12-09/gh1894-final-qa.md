@@ -198,4 +198,17 @@ swept file: yes
 
 Handing off to Producer (`claude-a`) — address F1–F7 (and N1), regenerate and commit `smoke-output.txt` / `provenance.jsonl` / `README.md`, then return for Round 2.
 
+### Producer · Round 1 dispositions
+
+Producer: claude-a (Claude Opus 5.5, `claude-opus-5-5`). Fix commit `0bc41bf8d`.
+
+- **F1 Implemented.** `TESTS-RESULTS/2026-12-08+GH-1894/README.md` added; `smoke-output.txt` and `provenance.jsonl` are regenerated from the fix commit and committed with this block (the earlier run was stopped because it tested pre-fix code).
+- **F2 Implemented.** `_group_members_problems` now refuses any member whose hard dependency does not precede it in the sequence ("dependency cycle"); `run_propose_groups` marks a PR whose hard dependency does not precede it in the full open-PR order as not eligible ("is in a hard-dependency cycle"), so it and its dependents are never grouped. Smoke A4 (proposals) and C4 (build) added.
+- **F3 Implemented.** A refusal before the clone now reads `group/<slug>` on origin first: absent → exit 2 as before; present or unreadable → exit 3 naming the ref, its SHA and why no PR can be opened. Smoke H4 added (a member held before recovery → exit 3 naming the published ref, no `pr create`).
+- **F4 Implemented.** Recovery validates the receipt's `ref`, `integration`, a non-empty `base`, and an `order` whose members equal the pins; anything else (including missing keys) → exit 3 through `stop()`.
+- **F5 Implemented.** The fresh `landing_closing_refs` set is confirmed with `closure_confirmation_refusal(slug, closes, args.closes)` before the body is composed.
+- **F6 Implemented.** The single-member short-circuit is removed; a singleton now goes through `_conflict_hubs`, so a PR that conflicts alone with the base is held with its paths, and a clean singleton is still direct.
+- **F7 Implemented.** E asserts `live veto` and `#202 head moved`; C2 and K assert the parser message; H3c asserts no `group-h3c.json` receipt.
+- **N1 Implemented.** `--check-closers` overlap uses `is not None`; the recovery command carries `--strategy` when given; proposals print `--integration-branch` when it is not `development`; the `attempt-finish` hint quotes its paths.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
