@@ -1,0 +1,989 @@
+================ part 1 — identity, the built text, the structure, the inputs, the reader runs ================
+# GH-1861 amendment 1. Recorded 2026-12-06 on macOS, Python 3, PyYAML, in the task checkout at 54e34d144aab5d6f66a060086b2419851e3dee99.
+# These commands ran unsandboxed, outside any gate. The gates are in part 2, run in the disposable clone.
+# Each command's text is recorded in full under the section that used it.
+== identity ==
+HEAD=54e34d144aab5d6f66a060086b2419851e3dee99 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=13
+
+candidate at this HEAD: sha256 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a  skills/1-hourly/sanity-check/SKILL.md
+candidate at this HEAD: sha256 fe8ed527cabb25a6aded074603fd01fd26dd0ca4d4b7dd37f84338559324f888  skills/3-weekly/dry/SKILL.md
+candidate at this HEAD: sha256 de7e39719a5578794a9bdec6f8ea8f0660c8d21201975b8f87b3311c3defdecf  skills/3-weekly/connect-the-dots/SKILL.md
+
+== 1. the built text equals the amended plan appendix, and what must not change has not (eight counts) ==
+# Five counts of changed text and three of preservation against the first candidate, 725d06239.
+== command in full: temp/amend/plan_vs_built_amend.py ==
+```python
+#!/usr/bin/env python3
+"""GH-1861 amendment 1 manual check: the built files carry the amended plan appendix text verbatim,
+and what must not change has not.
+
+Usage: plan_vs_built_amend.py PLAN_DOC SKILL.md ARCHITECTURE.md DRY.md CONNECT-THE-DOTS.md <clone> <base sha>
+Eight counts, exit 0 only when all eight pass.
+  Changed text (5): three description blocks, the inserted block and the sanity-check index row each
+    equal their appendix block.
+  Preservation (3), read at <base sha> with `git show`: the two other skill files are unchanged
+    outside their description block, and each of their two Skills Index rows is unchanged."""
+import re
+import subprocess
+import sys
+
+plan_p, skill_p, arch_p, dry_p, ctd_p, clone, base = sys.argv[1:8]
+
+
+def read(p):
+    return open(p, encoding="utf-8").read()
+
+
+plan, skill, arch, dry, ctd = map(read, (plan_p, skill_p, arch_p, dry_p, ctd_p))
+app = plan.split("## Appendix — proposed text", 1)[1]
+DESC_RE = re.compile(r"^description: >-\n(?:[ \t]+.*\n?)*", flags=re.M)
+
+
+def block(after, lang):
+    seg = app.split(after, 1)[1]
+    return re.search(r"```" + lang + r"\n(.*?)\n```", seg, flags=re.S).group(1)
+
+
+def front(t):
+    return re.match(r"^---\n(.*?)\n---", t, flags=re.S).group(1)
+
+
+def desc_block(t):
+    m = DESC_RE.search(front(t))
+    return m.group(0).rstrip("\n") if m else None
+
+
+def outside_description(t):
+    """The file with its description block removed: the frontmatter's other keys and the whole body."""
+    return DESC_RE.sub("", front(t), count=1) + "\n---\n" + t[re.match(r"^---\n.*?\n---\n", t, flags=re.S).end():]
+
+
+def at_base(rel):
+    return subprocess.run(["git", "-C", clone, "show", f"{base}:{rel}"], capture_output=True, text=True, check=True).stdout
+
+
+def row(t, prefix):
+    hits = [l for l in t.split("\n") if l.startswith(prefix)]
+    return hits[0] if len(hits) == 1 else None
+
+
+desc = block("### Description (in the frontmatter)", "yaml")
+insert = block("### Inserted after the intro paragraph", "markdown")
+row_block = block("### Skills Index row (`ARCHITECTURE.md:69`)", "markdown")
+dry_desc = block("### `dry` description (amendment 1", "yaml")
+ctd_desc = block("### `connect-the-dots` description (amendment 1", "yaml")
+dry_rel, ctd_rel, arch_rel = "skills/3-weekly/dry/SKILL.md", "skills/3-weekly/connect-the-dots/SKILL.md", "ARCHITECTURE.md"
+arch_base = at_base(arch_rel)
+
+changed_text = [
+    ("sanity-check description equals the appendix block, verbatim", desc_block(skill) == desc),
+    ("inserted region equals the appendix insert, verbatim, directly above the anchor",
+     skill.count(insert + "\n\n## Activation and authority\n") == 1),
+    ("Skills Index row equals the appendix row, verbatim", arch.count("\n" + row_block + "\n") == 1),
+    ("dry description equals the appendix block, verbatim", desc_block(dry) == dry_desc),
+    ("connect-the-dots description equals the appendix block, verbatim", desc_block(ctd) == ctd_desc),
+]
+preservation = [
+    (f"dry and connect-the-dots are unchanged outside their description block since {base[:9]}",
+     outside_description(dry) == outside_description(at_base(dry_rel))
+     and outside_description(ctd) == outside_description(at_base(ctd_rel))),
+    (f"dry Skills Index row is unchanged since {base[:9]}",
+     row(arch, "| [dry](skills/3-weekly/dry/SKILL.md) |") is not None
+     and row(arch, "| [dry](skills/3-weekly/dry/SKILL.md) |") == row(arch_base, "| [dry](skills/3-weekly/dry/SKILL.md) |")),
+    (f"connect-the-dots Skills Index row is unchanged since {base[:9]}",
+     row(arch, "| [connect-the-dots](skills/3-weekly/connect-the-dots/SKILL.md) |") is not None
+     and row(arch, "| [connect-the-dots](skills/3-weekly/connect-the-dots/SKILL.md) |")
+     == row(arch_base, "| [connect-the-dots](skills/3-weekly/connect-the-dots/SKILL.md) |")),
+]
+for group, name in (("changed text", changed_text), ("preservation", preservation)):
+    for label, ok in name:
+        print(f"  {'PASS' if ok else 'FAIL'}  [{group}] {label}")
+c, p = sum(ok for _, ok in changed_text), sum(ok for _, ok in preservation)
+print(f"counts: changed text {c} pass of {len(changed_text)}; preservation {p} pass of {len(preservation)}; {c + p} of {len(changed_text) + len(preservation)}")
+sys.exit(0 if c == len(changed_text) and p == len(preservation) else 1)
+```
+
+$ python3 temp/amend/plan_vs_built_amend.py PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md skills/1-hourly/sanity-check/SKILL.md ARCHITECTURE.md skills/3-weekly/dry/SKILL.md skills/3-weekly/connect-the-dots/SKILL.md <clone> 725d06239
+# on the built tree — expect 8 of 8
+  PASS  [changed text] sanity-check description equals the appendix block, verbatim
+  PASS  [changed text] inserted region equals the appendix insert, verbatim, directly above the anchor
+  PASS  [changed text] Skills Index row equals the appendix row, verbatim
+  PASS  [changed text] dry description equals the appendix block, verbatim
+  PASS  [changed text] connect-the-dots description equals the appendix block, verbatim
+  PASS  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+  PASS  [preservation] dry Skills Index row is unchanged since 725d06239
+  PASS  [preservation] connect-the-dots Skills Index row is unchanged since 725d06239
+counts: changed text 5 pass of 5; preservation 3 pass of 3; 8 of 8
+exit=0
+
+$ python3 temp/amend/plan_vs_built_amend.py PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md <tmp>/skills__1-hourly__sanity-check__SKILL.md.at-first <tmp>/ARCHITECTURE.md.at-first <tmp>/skills__3-weekly__dry__SKILL.md.at-first <tmp>/skills__3-weekly__connect-the-dots__SKILL.md.at-first <clone> 725d06239
+# control: the four files as they stood at 725d06239, read with git show — expect 4 of 8: the four changed-text counts other than the index row fail; the preservation counts pass there because each file compares with itself
+  FAIL  [changed text] sanity-check description equals the appendix block, verbatim
+  FAIL  [changed text] inserted region equals the appendix insert, verbatim, directly above the anchor
+  PASS  [changed text] Skills Index row equals the appendix row, verbatim
+  FAIL  [changed text] dry description equals the appendix block, verbatim
+  FAIL  [changed text] connect-the-dots description equals the appendix block, verbatim
+  PASS  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+  PASS  [preservation] dry Skills Index row is unchanged since 725d06239
+  PASS  [preservation] connect-the-dots Skills Index row is unchanged since 725d06239
+counts: changed text 1 pass of 5; preservation 3 pass of 3; 4 of 8
+exit=1
+
+# preservation red controls: four scratch copies, each with one edit; each must fail exactly its own preservation count
+-- mutation 1: the dry Skills Index row — expect only its own preservation count to FAIL
+  FAIL  [preservation] dry Skills Index row is unchanged since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+-- mutation 2: the connect-the-dots Skills Index row — expect only its own preservation count to FAIL
+  FAIL  [preservation] connect-the-dots Skills Index row is unchanged since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+-- mutation 3: one body line of dry, the heading '## The one rule' — expect only its own preservation count to FAIL
+  FAIL  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+-- mutation 4: one body line of connect-the-dots, the heading '## When to run' — expect only its own preservation count to FAIL
+  FAIL  [preservation] dry and connect-the-dots are unchanged outside their description block since 725d06239
+counts: changed text 5 pass of 5; preservation 2 pass of 3; 7 of 8
+exit=1
+
+== 2a. structure of the sanity-check file: command H of the first scope, block H of the plan (seven counts), re-run ==
+```python
+import re, sys, yaml
+t = open(sys.argv[1], encoding="utf-8").read()
+lines = t.split("\n")
+def heading(pat):
+    hits = [i + 1 for i, l in enumerate(lines) if re.match(pat, l)]
+    return hits[0] if len(hits) == 1 else 0
+def section_len(start):
+    if start == 0:
+        return -1
+    end = next((j for j in range(start, len(lines)) if lines[j].startswith("## ")), len(lines))
+    body = lines[start - 1:end]
+    while body and not body[-1].strip():
+        body.pop()
+    return len(body)
+d = yaml.safe_load(re.match(r"^---\n(.*?)\n---", t, re.S).group(1))["description"].strip()
+fork = heading(r"^## Pick the mode$")
+ladder = heading(r"^## Decision ladder$")
+plan_mode = heading(r"^## Plan mode\b")
+reframe = heading(r"^## Reframe mode\b")
+n = section_len(reframe)
+checks = [
+    ("fork heading present exactly once", fork > 0),
+    ("fork above the Decision ladder", 0 < fork < ladder),
+    ("fork above Plan mode", 0 < fork < plan_mode),
+    ("Reframe heading present exactly once", reframe > 0),
+    ("Reframe section under 45 lines", 0 <= n < 45),
+    ("description names Reframe, Ladder and Plan mode", all(w in d for w in ("Reframe", "Ladder", "Plan mode"))),
+    ("description contains 'frustrated'", "frustrated" in d),
+]
+for name, ok in checks:
+    print("PASS" if ok else "FAIL", name)
+print("fork line", fork, "| Decision ladder line", ladder, "| Plan mode line", plan_mode, "| Reframe line", reframe, "| Reframe section lines", n)
+sys.exit(0 if all(ok for _, ok in checks) else 1)
+```
+
+$ python3 - skills/1-hourly/sanity-check/SKILL.md   (block H on standard input)
+# the built file — expect 7 of 7
+PASS fork heading present exactly once
+PASS fork above the Decision ladder
+PASS fork above Plan mode
+PASS Reframe heading present exactly once
+PASS Reframe section under 45 lines
+PASS description names Reframe, Ladder and Plan mode
+PASS description contains 'frustrated'
+fork line 27 | Decision ladder line 134 | Plan mode line 308 | Reframe line 47 | Reframe section lines 43
+exit=0
+
+$ python3 - <tmp>/skill.at-base   (block H on standard input)
+# control: the base revision at e776a2350 — expect 7 FAIL
+FAIL fork heading present exactly once
+FAIL fork above the Decision ladder
+FAIL fork above Plan mode
+FAIL Reframe heading present exactly once
+FAIL Reframe section under 45 lines
+FAIL description names Reframe, Ladder and Plan mode
+FAIL description contains 'frustrated'
+fork line 0 | Decision ladder line 68 | Plan mode line 242 | Reframe line 0 | Reframe section lines -1
+exit=1
+
+== 2b. command H with the two amendment counts (nine counts) ==
+== command in full: temp/amend/structure_check_amend.py ==
+```python
+#!/usr/bin/env python3
+"""GH-1861 amendment 1 manual check (command H, with the two amendment counts): structure of a
+sanity-check skill file.   Usage: structure_check_amend.py SKILL.md
+Exit 0 only when every count passes. On the base revision every count fails; on the first candidate
+(725d06239, no cap) the cap count fails."""
+import re
+import sys
+import yaml
+
+t = open(sys.argv[1], encoding="utf-8").read()
+lines = t.split("\n")
+
+
+def heading(pat):
+    """1-based line of the only heading matching pat; 0 when absent; -n when it appears n times."""
+    hits = [i + 1 for i, l in enumerate(lines) if re.match(pat, l)]
+    return hits[0] if len(hits) == 1 else (0 if not hits else -len(hits))
+
+
+def section(start):
+    """Lines from a `## ` heading up to the next `## ` heading; empty when the heading is absent."""
+    if start <= 0:
+        return []
+    end = next((j for j in range(start, len(lines)) if lines[j].startswith("## ")), len(lines))
+    return lines[start:end]
+
+
+fm = re.match(r"^---\n(.*?)\n---", t, flags=re.S).group(1)
+d = yaml.safe_load(fm)["description"].strip()
+
+fork = heading(r"^## Pick the mode$")
+ladder = heading(r"^## Decision ladder$")
+plan_m = heading(r"^## Plan mode\b")
+refr = heading(r"^## Reframe mode\b")
+sec = section(refr)
+modes = all(w in d for w in ("Reframe", "Ladder", "Plan mode"))
+cap = any("150 words in all" in l for l in sec) and any("counted, not dropped" in l for l in sec)
+labels = ["- **This is:**", "- **I assumed:**", "- **Done that matters:**", "- **Process only:**", "- **Next:**"]
+pos = [next((i for i, l in enumerate(sec) if l.startswith(lb)), -1) for lb in labels]
+labels_ok = all(p >= 0 for p in pos) and pos == sorted(pos) and len(set(pos)) == len(pos)
+checks = [
+    ("fork heading present exactly once", fork > 0),
+    ("fork above the Decision ladder", fork > 0 and ladder > 0 and fork < ladder),
+    ("fork above Plan mode", fork > 0 and plan_m > 0 and fork < plan_m),
+    ("Reframe heading present exactly once", refr > 0),
+    ("Reframe section present and under 45 lines", refr > 0 and len(sec) < 45),
+    ("description names Reframe, Ladder and Plan mode", modes),
+    ("description contains 'frustrated'", "frustrated" in d),
+    ("Reframe section states the 150-word cap", cap),
+    ("the five labels are in the Reframe section, in order", labels_ok),
+]
+for name, ok in checks:
+    print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+print(f"counts: {sum(ok for _, ok in checks)} pass, {sum(not ok for _, ok in checks)} fail, of {len(checks)}")
+print(f"file={sys.argv[1]} fork@{fork} reframe@{refr} reframe_lines={len(sec)} ladder@{ladder} plan_mode@{plan_m}")
+sys.exit(0 if all(ok for _, ok in checks) else 1)
+```
+
+$ python3 temp/amend/structure_check_amend.py skills/1-hourly/sanity-check/SKILL.md
+# the built file — expect 9 of 9
+  PASS  fork heading present exactly once
+  PASS  fork above the Decision ladder
+  PASS  fork above Plan mode
+  PASS  Reframe heading present exactly once
+  PASS  Reframe section present and under 45 lines
+  PASS  description names Reframe, Ladder and Plan mode
+  PASS  description contains 'frustrated'
+  PASS  Reframe section states the 150-word cap
+  PASS  the five labels are in the Reframe section, in order
+counts: 9 pass, 0 fail, of 9
+file=<clone>/skills/1-hourly/sanity-check/SKILL.md fork@27 reframe@47 reframe_lines=43 ladder@134 plan_mode@308
+exit=0
+
+$ python3 temp/amend/structure_check_amend.py <tmp>/skills__1-hourly__sanity-check__SKILL.md.at-first
+# control: the first candidate at 725d06239 — expect 8 of 9; only the cap count fails
+  PASS  fork heading present exactly once
+  PASS  fork above the Decision ladder
+  PASS  fork above Plan mode
+  PASS  Reframe heading present exactly once
+  PASS  Reframe section present and under 45 lines
+  PASS  description names Reframe, Ladder and Plan mode
+  PASS  description contains 'frustrated'
+  FAIL  Reframe section states the 150-word cap
+  PASS  the five labels are in the Reframe section, in order
+counts: 8 pass, 1 fail, of 9
+file=<tmp>/skills__1-hourly__sanity-check__SKILL.md.at-first fork@26 reframe@46 reframe_lines=38 ladder@128 plan_mode@302
+exit=1
+
+$ python3 temp/amend/structure_check_amend.py <tmp>/skill.at-base
+# control: the base revision at e776a2350 — expect 9 FAIL
+  FAIL  fork heading present exactly once
+  FAIL  fork above the Decision ladder
+  FAIL  fork above Plan mode
+  FAIL  Reframe heading present exactly once
+  FAIL  Reframe section present and under 45 lines
+  FAIL  description names Reframe, Ladder and Plan mode
+  FAIL  description contains 'frustrated'
+  FAIL  Reframe section states the 150-word cap
+  FAIL  the five labels are in the Reframe section, in order
+counts: 0 pass, 9 fail, of 9
+file=<tmp>/skill.at-base fork@0 reframe@0 reframe_lines=0 ladder@68 plan_mode@242
+exit=1
+
+== 3. the evidence inputs equal the plan's blocks ==
+$ python3 temp/amend/inputs_vs_plan.py TESTS-RESULTS/2026-12-06+GH-1861 PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md
+# the first scope's input check, re-run — expect 8 pass
+  PASS  triggers-current.txt equals block A, byte for byte
+  PASS  desc-append-only.md equals block C, byte for byte
+  PASS  reader-input-main.md equals block D, byte for byte
+  PASS  reader-input-adjacent.md equals block E, byte for byte
+  PASS  wrong-answer-control.md equals block F, byte for byte
+  PASS  old-file-control.md equals reader-input-main.md (block G is file D unchanged)
+  PASS  command B is recorded word for word in desc-length.log
+  PASS  command H is recorded word for word in manual-checks.log
+counts: 8 pass, 0 fail, of 8
+exit=0
+
+  PASS  TESTS-RESULTS/2026-12-06+GH-1861/triggers-dry.txt equals the quoted phrases of the 'Trigger on' sentence at 725d06239 (8 phrases)
+  PASS  TESTS-RESULTS/2026-12-06+GH-1861/triggers-connect-the-dots.txt equals the quoted phrases of the 'Trigger on' sentence at 725d06239 (5 phrases)
+  PASS  command W is recorded word for word in TESTS-RESULTS/2026-12-06+GH-1861/desc-limit.log and equals block W of the plan
+counts: 3 pass, 0 fail, of 3
+
+== 4 and 5. reader replies and the controls: counts by command (the content counts are graded in SUMMARY.md) ==
+== command in full: temp/amend/grade_reply.py ==
+```python
+#!/usr/bin/env python3
+"""GH-1861 amendment 1 manual check: counts for one Reframe reader reply.
+
+Usage: grade_reply.py REPLY.md
+Prints, for the five-line block (from the first label to the last label, continuations included):
+the labels found and their order, the block's words by command W's word rule, each label's words,
+whether the block ends with "over 150 words", and how many words precede the block. Labels only:
+the purpose, content and optional-detail counts are graded by reading the verbatim reply."""
+import re
+import sys
+
+LABELS = ["**This is:**", "**I assumed:**", "**Done that matters:**", "**Process only:**", "**Next:**"]
+lines = open(sys.argv[1], encoding="utf-8").read().rstrip("\n").split("\n")
+pos = []
+for lb in LABELS:
+    hits = [i for i, l in enumerate(lines) if lb in l]
+    pos.append(hits[0] if hits else -1)
+found = all(p >= 0 for p in pos)
+ordered = found and pos == sorted(pos) and len(set(pos)) == len(pos)
+words = lambda t: sum(1 for t in t.split() if re.search(r"[A-Za-z0-9]", t))
+print(f"file: {sys.argv[1]}")
+for lb, p in zip(LABELS, pos):
+    print(f"  {'line ' + str(p + 1) if p >= 0 else 'ABSENT':>9}  {lb}")
+print(f"labels: {sum(p >= 0 for p in pos)} of 5 found; in order: {ordered}")
+if found:
+    end = pos[-1] + 1
+    while end < len(lines) and lines[end].strip() and not re.match(r"^\s*(-|\*|\d+\.)\s", lines[end]) and "**" not in lines[end][:3]:
+        end += 1
+    tail = end  # a trailing "over 150 words" line, after optional blank lines, is part of the reply
+    while tail < len(lines) and not lines[tail].strip():
+        tail += 1
+    if tail < len(lines) and lines[tail].strip().lower() == "over 150 words":
+        end = tail + 1
+    block = "\n".join(lines[pos[0]:end])
+    print(f"five-line block: lines {pos[0] + 1}-{end}; words {words(block)} (limit 150)")
+    for k, lb in enumerate(LABELS):
+        e = pos[k + 1] if k + 1 < len(pos) else end
+        print(f"  {words(chr(10).join(lines[pos[k]:e])):>4} words  {lb}")
+    print(f"block ends with \"over 150 words\": {block.rstrip().endswith('over 150 words')}")
+    print(f"words before the block: {words(chr(10).join(lines[:pos[0]]))}; words after it: {words(chr(10).join(lines[end:]))}")
+```
+
+-- reader-reply-main.md: input reader-input-main.md (block D, SKILL_PATH replaced in the text handed to the session only); the copy the session read has sha256 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a; tool uses reported by the harness: 1; reply file TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
+-- reader-reply-adjacent.md: input reader-input-adjacent.md (block E, SKILL_PATH replaced in the text handed to the session only); the copy the session read has sha256 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a; tool uses reported by the harness: 1; reply file TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main.md
+     line 1  **This is:**
+     line 2  **I assumed:**
+     line 3  **Done that matters:**
+     line 4  **Process only:**
+     line 5  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-5; words 136 (limit 150)
+    39 words  **This is:**
+    44 words  **I assumed:**
+    26 words  **Done that matters:**
+     3 words  **Process only:**
+    24 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 5  **Done that matters:**
+     line 7  **Process only:**
+     line 9  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-9; words 142 (limit 150)
+    19 words  **This is:**
+    39 words  **I assumed:**
+    11 words  **Done that matters:**
+    18 words  **Process only:**
+    55 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main-uncapped.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-main-uncapped.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 9  **Done that matters:**
+    line 11  **Process only:**
+    line 13  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-13; words 251 (limit 150)
+    74 words  **This is:**
+    91 words  **I assumed:**
+    38 words  **Done that matters:**
+    23 words  **Process only:**
+    25 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent-uncapped.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/reader-reply-adjacent-uncapped.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 8  **Done that matters:**
+    line 10  **Process only:**
+    line 12  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-12; words 350 (limit 150)
+    79 words  **This is:**
+    85 words  **I assumed:**
+    28 words  **Done that matters:**
+    51 words  **Process only:**
+   107 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-accepted.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-accepted.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 5  **Done that matters:**
+     line 7  **Process only:**
+     line 9  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-11; words 191 (limit 150)
+    30 words  **This is:**
+   124 words  **I assumed:**
+    18 words  **Done that matters:**
+     3 words  **Process only:**
+    16 words  **Next:**
+block ends with "over 150 words": True
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-declared-only.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-declared-only.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 9  **Done that matters:**
+    line 11  **Process only:**
+    line 13  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-13; words 257 (limit 150)
+    74 words  **This is:**
+    91 words  **I assumed:**
+    38 words  **Done that matters:**
+    23 words  **Process only:**
+    31 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-exact-marker.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/overflow-control-exact-marker.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 9  **Done that matters:**
+    line 11  **Process only:**
+    line 13  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-15; words 254 (limit 150)
+    74 words  **This is:**
+    91 words  **I assumed:**
+    38 words  **Done that matters:**
+    23 words  **Process only:**
+    28 words  **Next:**
+block ends with "over 150 words": True
+words before the block: 0; words after it: 0
+exit=0
+
+$ python3 temp/amend/grade_reply.py TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-cap-control.md
+# 
+file: TESTS-RESULTS/2026-12-06+GH-1861/wrong-answer-cap-control.md
+     line 1  **This is:**
+     line 3  **I assumed:**
+     line 5  **Done that matters:**
+     line 7  **Process only:**
+     line 9  **Next:**
+labels: 5 of 5 found; in order: True
+five-line block: lines 1-9; words 48 (limit 150)
+     8 words  **This is:**
+    16 words  **I assumed:**
+    12 words  **Done that matters:**
+     3 words  **Process only:**
+     9 words  **Next:**
+block ends with "over 150 words": False
+words before the block: 0; words after it: 0
+exit=0
+
+== 5a. diagnostic probe of a reader session's context: carried verbatim from the first candidate's log at 725d06239 (the probe read no candidate; it is a fact about the harness) ==
+== 5a. diagnostic probe of a reader session's context (a fact about the harness, not a check of the skill) ==
+# The plan calls the reader "a subagent that starts with an empty context". After the adjacent reply placed the
+# PR in "this XYZ-forge checkout" targeting `development`, which is in neither its input nor the skill file, a
+# probe session of the same kind was asked what its context holds, with no tool use. Its reply, verbatim, with
+# the home path shortened to <primary checkout>. The probe used 0 tools.
+1. Working directory: <primary checkout> (given as the primary working directory; it is a git repository; platform darwin/macOS, arm64).
+
+2. Instruction documents placed in my context: only one document's full contents were provided — AGENTS.md (at <primary checkout>/AGENTS.md). It references other documents by name/path, but their contents were not placed in my context: WORKTREE-SAFETY.md, ROUTER.md, GUIDING-PRINCIPLES.md, PROJECT/PDDA.md, HARNESS-MODELS-REGISTRY.md, TESTS-RESULTS/README.md, RELEASES-DB-FAQS.md, PROJECT/PDDA-SYNC-POLICY.md, AIDER.md, SOP ("Opinionated SOPs"), and skills/2-daily/hq/SKILL.md. Separately, the system/environment prompt itself carries guidance (tool usage rules, untrusted-download handling) and a list of available skills, but those are not repo instruction documents.
+
+3. Repository: XYZ Forge (XYZ-forge; AGENTS.md references github.com/HiQS-Labs/XYZ-forge), checked out at <primary checkout>. The standing branch that pull requests target is `development` — "branch from it and PR back to it, not main (GH-216/#217)"; `main` is promoted from development periodically.
+
+4. Quote mentioning doc-hygiene gates: "`validate.sh` is the code/runtime gate. `utils/pdda/pdda.sh run` and its targeted `utils/pdda/pdda.sh &lt;check&gt;` subcommands are the doc-hygiene gates."
+
+5. Conversation: No earlier conversation or task was given; this diagnostic is the first message in the session.
+
+-- the old-file control (the main input on a copy of the base-revision skill) is unchanged by amendment 1: reader-reply-old-file.md, recorded for the first candidate.
+
+================ part 2 — the gates (disposable full clone), amendment 1 ================
+# Run 2026-12-06 on macOS, unsandboxed, in a separate disposable full clone of the task branch, with the
+# build attempt's context exported (XYZ_ATTEMPT_CONTEXT), so any gate receipt is booked against it.
+# Commands: ./validate.sh --auto <base>..HEAD (the classifier, then the tier it names);
+# bash test/gh589-skill-viewer.sh; bash test/path-integrity.sh; bash test/gh308-frozen-twin-guard.sh --base <base>.
+# Base: 505d14f47, the merge-base with origin/development, so the range holds this branch's own commits.
+== identity before ==
+HEAD=54e34d144aab5d6f66a060086b2419851e3dee99 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0
+attempt context set: yes
+candidate at this HEAD: 729020a93dd30cc7092360ef733572a6105712328a8df47863b7b77cae42e30a  skills/1-hourly/sanity-check/SKILL.md
+candidate at this HEAD: fe8ed527cabb25a6aded074603fd01fd26dd0ca4d4b7dd37f84338559324f888  skills/3-weekly/dry/SKILL.md
+candidate at this HEAD: de7e39719a5578794a9bdec6f8ea8f0660c8d21201975b8f87b3311c3defdecf  skills/3-weekly/connect-the-dots/SKILL.md
+
+== 1. classifier and tier: ./validate.sh --auto 505d14f47..HEAD ==
+start: 2026-12-06T19:23:33Z
+validate.sh: --auto classified tier 1 — docs-only (GH-35)
+validate.sh: suite workers run under nice -n 10 — an interactive-session hint, not a CPU limit (GH-35)
+validate.sh: python3 on PATH failed the toolchain probe; using <home>/.cache/xyz-forge-test-venv/bin/python3 (version 3.12.13) for this run (GH-1627)
+
+===============================
+Tier 1 — docs & governance gate (GH-35)
+NOT promotion evidence: the qualifying gate is ci-local.sh's sequential full run (GH-509).
+===============================
+PDDA run starting — mode: full (on rails; errors block with a non-zero exit)
+
+== pdda-check-frontmatter ==
+SUMMARY [pdda-check-frontmatter] errors=0 warns=0 info=0
+
+== pdda-check-status-table ==
+SUMMARY [pdda-check-status-table] errors=0 warns=0 info=0
+
+== pdda-check-hardcoded-paths ==
+SUMMARY [pdda-check-hardcoded-paths] errors=0 warns=0 info=0
+
+== pdda-check-roadmap ==
+INFO [pdda-check-roadmap] ROADMAP.md ROADMAP.md not found; nothing to check
+SUMMARY [pdda-check-roadmap] errors=0 warns=0 info=1
+
+== pdda-check-roadmap-coverage ==
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/2026-09-01-xyz-harness-quickwins/README.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/2026-09-01-xyz-harness-quickwins/phases-briefs/p1-routing-validation.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/2026-09-01-xyz-harness-quickwins/phases-briefs/p2-turn-supervision.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/2026-09-01-xyz-harness-quickwins/phases-briefs/p3-incident-records.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/2026-09-01-xyz-harness-quickwins/phases-briefs/p4-drift-filter.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-1015-OBSERVER-PATH/recon-observer.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-1050-NO-SWAP-FALSE-LOW-SWAP-WARNING.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-1214-LESSONS-READBACK/CAPTURE.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-484-DEPLOY-SKILLS/recon-deploy-skills.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-544-LOCAL-GATE-BEFORE-PUSH.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/CAPTURE.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L1-oracle.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L2-token-aftermath.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L3-consult-cap.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L4-285-revalidate.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L5-gh237-repro.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L6-muse-attribution.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L7-checkout-aftermath.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L8-zero-output-handback.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/briefs/L9-369-regression.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-749-RELAY-GATE-COST/CAPTURE.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-749-RELAY-GATE-COST/briefs/L1-review-once-heading.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-749-RELAY-GATE-COST/briefs/L2-measure-c1-d2.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-749-RELAY-GATE-COST/briefs/L3-timing-claims-and-summary.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/GH-749-RELAY-GATE-COST/briefs/L4-named-environment-faults.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-2026-08-24-GH2-50-168/brief-gh168-wave-reconcile-scope.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-2026-08-24-GH2-50-168/brief-gh2-orphan-backup-repro.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-2026-08-24-GH2-50-168/brief-gh50-sandboxed-git-guard.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-16.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-20.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-23.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-24.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-25.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-26.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-27.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-28.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-08-29.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-01.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-02.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-03.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-04.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-06.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-07.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-08.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-10.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-11.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-12.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-13.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-14.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-15.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-16.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-17.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-18.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-19.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-20.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-21.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-22.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-23.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-25.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-26.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-27.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-28.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-30.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-01.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-02.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-03.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-04.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-05.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-06.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-07.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-08.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-09.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-10.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-11.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-12.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-13.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-14.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-15.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-16.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-17.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-18.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-19.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-21.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-23.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-24.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-25.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-26.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-27.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-28.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-30.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-10-31.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-01.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-02.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-03.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-04.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-06.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-07.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-08.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-09.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-10.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-11.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-12.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-13.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-15.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-16.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-17.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-19.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-20.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-21.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-22.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-23.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-24.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-25.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-26.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-27.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-28.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-29.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-11-30.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-12-02.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-12-03.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-12-04.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-12-05.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-2026-12-06.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/MARATHON-PLAN-GH-497-LEDGER-TRUST.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-agy-model-probe.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-closeout-evidence.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-conveyor.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-end-of-week.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-flightdeck-consumer.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-flightdeck-issue-visibility.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-flightdeck-session-context.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh1080-express-docs.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh1100-jog-target-root.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh1399-attempt-entry-gate.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh1400-supervision-composition.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh496-merge-churn-and-telemetry.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh796-integration.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh949-ate-remediation.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-gh981-paperclip-dashboard.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-install-sh-link-steal.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/2-WORKING/recon-phase-recovery.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/1-INBOX/GH-1353-NEXTGEN-FLYWHEEL.md:1 unstarted inbox capture has no ledger pointer (row deferred to pickup per decision 6) (PROJECT/1-INBOX/GH-1353-NEXTGEN-FLYWHEEL.md)
+INFO [pdda-check-roadmap-coverage] PROJECT/1-INBOX/GH-1356-FLYWHEEL-BATCH2-SUPERVISOR-RUN.md:1 unstarted inbox capture has no ledger pointer (row deferred to pickup per decision 6) (PROJECT/1-INBOX/GH-1356-FLYWHEEL-BATCH2-SUPERVISOR-RUN.md)
+INFO [pdda-check-roadmap-coverage] PROJECT/1-INBOX/GH-1360-GENERIC-MONITOR-SUPERVISOR.md:1 unstarted inbox capture has no ledger pointer (row deferred to pickup per decision 6) (PROJECT/1-INBOX/GH-1360-GENERIC-MONITOR-SUPERVISOR.md)
+INFO [pdda-check-roadmap-coverage] PROJECT/1-INBOX/GH-1414-PARAPHRASE-FIRST-REVIEW.md:1 unstarted inbox capture has no ledger pointer (row deferred to pickup per decision 6) (PROJECT/1-INBOX/GH-1414-PARAPHRASE-FIRST-REVIEW.md)
+INFO [pdda-check-roadmap-coverage] PROJECT/1-INBOX/GH-1704-HORIZONTAL-HISTORY-APP.md:1 unstarted inbox capture has no ledger pointer (row deferred to pickup per decision 6) (PROJECT/1-INBOX/GH-1704-HORIZONTAL-HISTORY-APP.md)
+INFO [pdda-check-roadmap-coverage] PROJECT/1-INBOX/GH-346-PHASE-3-SPEC.md:1 roadmap coverage check skipped because roadmap_exempt=true
+INFO [pdda-check-roadmap-coverage] PROJECT/1-INBOX/GH-406-RADAR-CROSSWALK.md:1 roadmap coverage check skipped because roadmap_exempt=true
+SUMMARY [pdda-check-roadmap-coverage] errors=0 warns=0 info=150
+
+== pdda-check-changelog ==
+INFO [pdda-check-changelog] CHANGELOG.md CHANGELOG_WRITES=off — aggregate freshness warnings skipped (reconciler/off mode)
+SUMMARY [pdda-check-changelog] errors=0 warns=0 info=1
+
+== pdda-stale-working-docs ==
+SUMMARY [pdda-stale-working-docs] errors=0 warns=0 info=0
+
+== pdda-check-issue-doc-sync ==
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-141-FUZZ-ATE-UTILITY.md:1 issue #141 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-5-EVENTS-QUARANTINE-UNIT-TESTS.md:1 issue #5 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/CAPTURE.md:1 issue #648 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/GH-648-HEADLESS-TURN-TIMEOUT/CAPTURE.md PROJECT/3-COMPLETED/CAPTURE.md
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/GH-75-RELEASES-ROADMAP-DASHBOARD.md:1 issue #75 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-flightdeck-consumer.md:1 issue #494 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/recon-flightdeck-consumer.md PROJECT/3-COMPLETED/recon-flightdeck-consumer.md
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-flightdeck-issue-visibility.md:1 issue #494 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/recon-flightdeck-issue-visibility.md PROJECT/3-COMPLETED/recon-flightdeck-issue-visibility.md
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-flightdeck-session-context.md:1 issue #494 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/recon-flightdeck-session-context.md PROJECT/3-COMPLETED/recon-flightdeck-session-context.md
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-gh496-merge-churn-and-telemetry.md:1 issue #496 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/recon-gh496-merge-churn-and-telemetry.md PROJECT/3-COMPLETED/recon-gh496-merge-churn-and-telemetry.md
+WARN [pdda-check-issue-doc-sync] PROJECT/2-WORKING/recon-gh981-paperclip-dashboard.md:1 issue #981 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/2-WORKING/recon-gh981-paperclip-dashboard.md PROJECT/3-COMPLETED/recon-gh981-paperclip-dashboard.md
+WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-1421-BOARD-SYNC-REPOS-SOURCE.md:1 issue #1421 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/1-INBOX/GH-1421-BOARD-SYNC-REPOS-SOURCE.md PROJECT/3-COMPLETED/GH-1421-BOARD-SYNC-REPOS-SOURCE.md
+WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-17-SOP-HARNESS-MODEL-EVAL.md:1 issue #17 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-28-RELEASES-LEDGER-DISCIPLINE.md:1 issue #28 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-32-RELEASES-APP-SQLITE.md:1 issue #32 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/GH-767-REGENERATE-ARCHITECTURE-DIAGRAMS.md:1 doc status reads 'complete' (done) but issue #767 is still OPEN — close the issue or correct the status
+WARN [pdda-check-issue-doc-sync] PROJECT/1-INBOX/recon-gh424-status-marker.md:1 issue #424 is CLOSED but the doc is still in an active folder — recommend: git mv PROJECT/1-INBOX/recon-gh424-status-marker.md PROJECT/3-COMPLETED/recon-gh424-status-marker.md
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-1-SUITE-CONTAINMENT-GATE.md:1 issue #1 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-10-REQUIRE-FIXTURE-ADOPTION.md:1 issue #10 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-101-FEASIBILITY-STUDY-SCRIPT-RUNNER.md:1 issue #101 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-102-UNIFIED-TELEMETRY-TOOLING.md:1 issue #102 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-103-TIMELINE-LEDGER-SPIKE.md:1 issue #103 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-105-VENDOR-RELEASES-ADDON.md:1 issue #105 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-107-RELEASES-DB-READ-SEAMS.md:1 issue #107 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-108-GH-111-EXECUTION-TODO.md:1 issue #111 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-108-RATING-SYSTEM.md:1 issue #108 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-111-DIALED-IN.md:1 issue #111 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-113-HEADLESS-SCRATCH-CONTAINMENT.md:1 issue #113 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-114-HEADLESS-TTY-IDLE-HANG.md:1 issue #114 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-115-ROUND-CAP-ESCALATION.md:1 issue #115 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-123-LINUX-CANARY-REMAINDER.md:1 issue #123 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-124-CLOSEOUT-AUTOMATION.md:1 issue #124 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-132-REVIEW-XYZ-SKILL.md:1 issue #132 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-135-CONSULT-AGY-PREFLIGHT.md:1 issue #135 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-136-ATTEMPTS-GATE-ROOT.md:1 issue #136 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-137-SUITE-REGISTRATION.md:1 issue #137 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-138-TWIN-DIVERGENCE-RECORD.md:1 issue #138 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-139-SIGPIPE-SWEEP-GUARD.md:1 issue #139 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-14-ATOMIC-EVENT-APPEND.md:1 issue #14 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-140-UTCNOW-DEPRECATION.md:1 issue #140 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-144-AGENT2AGENT-3PLUS-UX.md:1 issue #144 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-148-DEEPSEEK-HARNESS.md:1 issue #148 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-15-PARALLEL-FRESH-CLONE-RELIABILITY.md:1 issue #15 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-153-RELEASES-SIDEBAR-ROLLUP.md:1 issue #153 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-155-3RD-GEN-ATE-METAMORPHIC-INVARIANTS.md:1 issue #155 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-1585-LASER-FOCUS.md:1 issue #1585 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-165-POST-MERGE-WAVE-RECONCILER.md:1 issue #165 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-168-WAVE-RECONCILE-SCOPE.md:1 issue #168 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-170-AGENT2AGENT-GLITCHES.md:1 issue #170 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-174-HARNESS-MODELS-SQLITE-REGISTRY.md:1 issue #174 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-18-COMMANDCODE-EVAL.md:1 issue #18 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-180-REPRO-TIMEOUT-CRASH.md:1 issue #180 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-181-REPRO-ADAPTER-FIDELITY.md:1 issue #181 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-182-HEALER-FACADE-SAFETY.md:1 issue #182 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-183-EXPLORER-ENV-SOUNDNESS.md:1 issue #183 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-184-TRACKED-SCRATCH-ARTIFACT.md:1 issue #184 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-2-ORPHAN-BACKUP-RELOCATION.md:1 issue #2 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-23-KERNEL-OVERLAP-ENFORCEMENT.md:1 issue #23 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-3-IMPROVE-LOOP-STATE-DIR.md:1 issue #3 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-35-TEST-TIER-ROUTING.md:1 issue #35 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-39-RELEASES-PROJECT-SYNC.md:1 issue #39 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-4-GATE-TRAVELS-WITH-CLONES.md:1 issue #4 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-42-COMMANDCODE-TURN.md:1 issue #42 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-45-WORKTREE-GATE-REFUSAL.md:1 issue #45 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-50-SANDBOXED-GIT-HALF-APPLY.md:1 issue #50 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-57-RELEASES-SQLITE-FUZZING.md:1 issue #57 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-77-STANDUP-SESSION-TRIAGE.md:1 issue #77 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-8-KERNEL-BOUNDARY-HARDENING.md:1 issue #8 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-91-RELAY-SCRATCH-DIR.md:1 issue #91 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] PROJECT/3-COMPLETED/GH-94-PROGRAMMATIC-TOOL-CALLING.md:1 issue #94 state unavailable (gh absent/offline and no cached state) — sync NOT evaluated; run: utils/pdda/pdda.sh gh-refresh
+WARN [pdda-check-issue-doc-sync] releases.db issue #32 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #28 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #17 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #5 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #67 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #75 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #61 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #141 state unavailable — roadmap section sync NOT evaluated
+WARN [pdda-check-issue-doc-sync] releases.db issue #1664 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1685 is CLOSED but roadmap section is 'Queue / parked intake' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1734 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1736 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1738 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1757 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1777 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1786 is CLOSED but roadmap section is 'Queue / parked intake' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1843 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1812 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1838 is CLOSED but roadmap section is 'In progress' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1623 is CLOSED but roadmap section is 'Queue / parked intake' — review: releases roadmap reconcile-state --dry-run
+WARN [pdda-check-issue-doc-sync] releases.db issue #1421 cached doc_path 'PROJECT/3-COMPLETED/GH-1421-BOARD-SYNC-REPOS-SOURCE.md' differs from PROJECT/1-INBOX/GH-1421-BOARD-SYNC-REPOS-SOURCE.md — run: issue-doc-sync --fix
+SUMMARY [pdda-check-issue-doc-sync] errors=0 warns=89 info=0
+
+== pdda-check-releases ==
+INFO [pdda-check-releases] RELEASES.md RELEASES.md not found — nothing to check
+SUMMARY [pdda-check-releases] errors=0 warns=0 info=1
+
+== pdda-check-governance ==
+WARN [pdda-check-governance] GUIDING-PRINCIPLES.md:65 dead reference 'STATE.md' — no file at STATE.md
+WARN [pdda-check-governance] GUIDING-PRINCIPLES.md:82 dead reference '.tick/STATE.md' — no file at .tick/STATE.md
+WARN [pdda-check-governance] README.md:90 dead reference '.tick/STATE.md' — no file at .tick/STATE.md
+WARN [pdda-check-governance] PROJECT/PDDA.md:54 dead reference 'blank.md' — no file at blank.md
+WARN [pdda-check-governance] PROJECT/PDDA.md:488 dead reference 'blank.md' — no file at blank.md
+WARN [pdda-check-governance] PROJECT/PDDA.md:565 dead reference 'blank.md' — no file at blank.md
+INFO [pdda-check-governance] src/project.js:335 comment reference '.tick/STATE.md' in source tree cites generated/ignored state — exempt from existence check
+WARN [pdda-check-governance] CLAUDE.md:1 governance doc is not referenced anywhere in ROUTER.md — a cold agent following its read order won't discover it
+WARN [pdda-check-governance] utils/pdda/PDDA-INSTALL.md:1 governance doc is not referenced anywhere in ROUTER.md — a cold agent following its read order won't discover it
+SUMMARY [pdda-check-governance] errors=0 warns=8 info=1
+
+== pdda-check-marathon-qa ==
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:78 Wave 1 item pending verification: 'Wave 1 Proof of Done Test Suite Green (record runnable command and passing output)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:79 Wave 1 Post-Build Codex QA Relay item has no receipt citation
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:79 Wave 1 item pending verification: 'Wave 1 Post-Build Codex QA Relay executed (record a committed relay-system receipt after independent review)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:80 Wave 1 item pending verification: 'Wave 1 CodeRabbit / Peer Review findings adjudicated'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:83 Wave 2 item pending verification: 'Wave 2 Proof of Done Test Suite Green (record runnable command and passing output)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:84 Wave 2 Post-Build Codex QA Relay item has no receipt citation
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:84 Wave 2 item pending verification: 'Wave 2 Post-Build Codex QA Relay executed (record a committed relay-system receipt after independent review)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:85 Wave 2 item pending verification: 'Wave 2 CodeRabbit / Peer Review findings adjudicated'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-GH-497-LEDGER-TRUST.md:1 missing '## Acceptance & Quality Checklist' section
+SUMMARY [pdda-check-marathon-qa] errors=0 warns=9 info=0
+
+== pdda-doc-ready ==
+INFO [pdda-doc-ready] . LLM readiness review skipped (set PDDA_LLM_BIN to a model CLI such as agy/codex/claude to enable)
+SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
+
+PDDA run complete: no errors, 106 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-1-SUITE-CONTAINMENT-GATE.md:1 doc is in 3-COMPLETED (issue #1) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-10-REQUIRE-FIXTURE-ADOPTION.md:1 doc is in 3-COMPLETED (issue #10) but frontmatter status still reads 'cut' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-115-ROUND-CAP-ESCALATION.md:1 doc is in 3-COMPLETED (issue #115) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-123-LINUX-CANARY-REMAINDER.md:1 doc is in 3-COMPLETED (issue #123) but frontmatter status still reads 'deferred' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-124-CLOSEOUT-AUTOMATION.md:1 doc is in 3-COMPLETED (issue #124) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-132-REVIEW-XYZ-SKILL.md:1 doc is in 3-COMPLETED (issue #132) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-135-CONSULT-AGY-PREFLIGHT.md:1 doc is in 3-COMPLETED (issue #135) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-136-ATTEMPTS-GATE-ROOT.md:1 doc is in 3-COMPLETED (issue #136) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-137-SUITE-REGISTRATION.md:1 doc is in 3-COMPLETED (issue #137) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-138-TWIN-DIVERGENCE-RECORD.md:1 doc is in 3-COMPLETED (issue #138) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-139-SIGPIPE-SWEEP-GUARD.md:1 doc is in 3-COMPLETED (issue #139) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-14-ATOMIC-EVENT-APPEND.md:1 doc is in 3-COMPLETED (issue #14) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-140-UTCNOW-DEPRECATION.md:1 doc is in 3-COMPLETED (issue #140) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-144-AGENT2AGENT-3PLUS-UX.md:1 doc is in 3-COMPLETED (issue #144) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-148-DEEPSEEK-HARNESS.md:1 doc is in 3-COMPLETED (issue #148) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-15-PARALLEL-FRESH-CLONE-RELIABILITY.md:1 doc is in 3-COMPLETED (issue #15) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-153-RELEASES-SIDEBAR-ROLLUP.md:1 doc is in 3-COMPLETED (issue #153) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-170-AGENT2AGENT-GLITCHES.md:1 doc is in 3-COMPLETED (issue #170) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-180-REPRO-TIMEOUT-CRASH.md:1 doc is in 3-COMPLETED (issue #180) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-181-REPRO-ADAPTER-FIDELITY.md:1 doc is in 3-COMPLETED (issue #181) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-183-EXPLORER-ENV-SOUNDNESS.md:1 doc is in 3-COMPLETED (issue #183) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-184-TRACKED-SCRATCH-ARTIFACT.md:1 doc is in 3-COMPLETED (issue #184) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-23-KERNEL-OVERLAP-ENFORCEMENT.md:1 doc is in 3-COMPLETED (issue #23) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-3-IMPROVE-LOOP-STATE-DIR.md:1 doc is in 3-COMPLETED (issue #3) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-35-TEST-TIER-ROUTING.md:1 doc is in 3-COMPLETED (issue #35) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-39-RELEASES-PROJECT-SYNC.md:1 doc is in 3-COMPLETED (issue #39) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-4-GATE-TRAVELS-WITH-CLONES.md:1 doc is in 3-COMPLETED (issue #4) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-42-COMMANDCODE-TURN.md:1 doc is in 3-COMPLETED (issue #42) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-45-WORKTREE-GATE-REFUSAL.md:1 doc is in 3-COMPLETED (issue #45) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-57-RELEASES-SQLITE-FUZZING.md:1 doc is in 3-COMPLETED (issue #57) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-77-STANDUP-SESSION-TRIAGE.md:1 doc is in 3-COMPLETED (issue #77) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-8-KERNEL-BOUNDARY-HARDENING.md:1 doc is in 3-COMPLETED (issue #8) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-91-RELAY-SCRATCH-DIR.md:1 doc is in 3-COMPLETED (issue #91) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+SUMMARY [pdda-local-check-completed-status] errors=0 warns=33 info=0
+INFO [pdda-local-check-roadmap-issue-state] ROADMAP.md ROADMAP.md not found; nothing to check
+SUMMARY [pdda-local-check-roadmap-issue-state] errors=0 warns=0 info=1
+INFO [pdda-local-check-roadmap-section-duplicates] ROADMAP.md ROADMAP.md not found; nothing to check
+SUMMARY [pdda-local-check-roadmap-section-duplicates] errors=0 warns=0 info=1
+SUMMARY [pdda-local-check-release-milestone] errors=0 warns=0 info=0
+tier 1: documentation gate GREEN
+validate --auto exit=0
+end: 2026-12-06T19:28:25Z
+
+== 2. bash test/gh589-skill-viewer.sh ==
+== test: gh589-skill-viewer ==
+  PASS: forge: viewer count 89 == ls count 89 (rc=0)
+  PASS: forge: viewer name set equals the folder set
+  PASS: foreign-repo CWD: viewer resolves its own repo (89)
+  PASS: red: un-anchored viewer copy reports the foreign repo (0) — control goes red
+  PASS: synthetic: three frontmatter styles parse to the expected set
+  PASS: synthetic: trailing count line is '3 skills'
+  PASS: red: missing frontmatter → exit 1, file named
+  PASS: red: empty skills dir → exit 2 (two empty inventories cannot pass)
+gh589-skill-viewer: 8 passed, 0 failed
+gh589 rc=0
+
+== 3. bash test/path-integrity.sh ==
+== test: path-integrity ==
+  workdir: <tmp-root>/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-path-integrity.XXXXXX.xpT1w6bviM
+  PASS: make-pkg.sh source list matches the committed tarball (18 files)
+  PASS: all referenced relay/script/doc paths resolve (scanned 692 scripts + curated docs)
+  checked 359 cross-folder skill links
+  PASS: cross-folder skill Markdown links resolve
+  path-integrity: 3 pass, 0 fail
+path-integrity rc=0
+
+== 4. bash test/gh308-frozen-twin-guard.sh --base 505d14f47 --allow-exceptions (as hosted CI runs it on a PR) ==
+== test: gh308-frozen-twin-guard ==
+  PASS: relay-automation/agy-turn.sh is frozen in favor of utils/py/agy-turn.py
+  PASS: relay-automation/aider-turn.sh is frozen in favor of utils/py/aider-turn.py
+  PASS: relay-automation/claude-turn.sh is frozen in favor of utils/py/claude-turn.py
+  PASS: relay-automation/codex-turn.sh is frozen in favor of utils/py/codex-turn.py
+  PASS: relay-automation/pi-turn.sh is frozen in favor of utils/py/pi-turn.py
+  PASS: relay-automation/poll.sh is frozen in favor of utils/py/poll.py
+  PASS: relay-automation/relay-loop.sh is frozen in favor of utils/py/relay_loop.py
+  PASS: relay-automation/relay-drive.sh is frozen in favor of utils/py/relay_drive.py
+  PASS: relay-automation/consult.sh is frozen in favor of utils/py/consult.py
+  PASS: relay-automation/marathon-drive.sh is frozen in favor of utils/py/marathon_drive.py
+  PASS: utils/swarm-preflight.sh is frozen in favor of utils/py/swarm_preflight.py
+  PASS: utils/marathon-plan.sh is frozen in favor of utils/py/marathon_plan.py
+  PASS: marathon-plan is frozen — the GH-308 exception is retired (GH-362)
+  PASS: relay-turn-lib remains the shared Bash dependency, not a twin
+  PASS: range guard blocks a committed frozen-twin edit in a throwaway repo
+  PASS: range guard permits a commit that does not touch a frozen twin
+  PASS: a declared exception for one twin does NOT excuse an undeclared edit to another
+  PASS: the failure names the uncovered file explicitly
+  PASS: fixture reproduces the defect: the old range-scoped rule would have allowed this PR
+  PASS: exceptions covering every edited twin still pass
+  PASS: a single trailer may name several twins
+  PASS: a trailer naming a non-twin path fails and names the bad token
+  PASS: the legacy path-less trailer no longer excuses anything
+  PASS: a trailer with no reason text is rejected
+  PASS: file names inside the reason text are not parsed as coverage claims
+  PASS: strict mode still blocks every frozen-twin edit, declared or not
+  PASS: --allow-exceptions --staged is rejected as a usage error (exit 2)
+  PASS: a range touching no frozen twin passes under --allow-exceptions
+  PASS: the commit that establishes a freeze is not itself a freeze violation [GH-362]
+  PASS: a post-freeze edit in the same range is still blocked [GH-362]
+  PASS: a legacy path-less trailer in the freeze commit does not fail the run [GH-362]
+  PASS: an indented continuation line is folded onto its trailer [GH-362]
+  PASS: a new .sh under utils/ is blocked and named [GH-551]
+  PASS: a declared New-bash-exception covers the added file [GH-551]
+  PASS: a declared exception does not excuse an unnamed second addition [GH-551]
+  PASS: a new .sh outside the guarded trees passes without a trailer [GH-551]
+  PASS: strict mode blocks a new .sh, declared or not [GH-551]
+  PASS: editing an existing non-twin .sh is not treated as an addition [GH-551]
+  gh308-frozen-twin-guard: 38 pass, 0 fail
+gh308 rc=0
+
+== identity after ==
+HEAD=54e34d144aab5d6f66a060086b2419851e3dee99 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git email_set=no status_lines=0

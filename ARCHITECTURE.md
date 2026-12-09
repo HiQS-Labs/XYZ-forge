@@ -52,6 +52,7 @@ _the in-task loop: intake, recon, planning discipline, review relays, the ledger
 
 | Skill | Purpose |
 |---|---|
+| [8-minutes](skills/1-hourly/8-minutes/SKILL.md) | Supervise session-family work with bounded 8-minute wakes and scoped retirement; optionally observe a factory batch. |
 | [anti-stall](skills/1-hourly/anti-stall/SKILL.md) | Name which kind of stall a session is in and route it to the one existing skill or contract that owns the way out. |
 | [better-options](skills/1-hourly/better-options/SKILL.md) | Falsify the apparent option set, then surface smaller viable alternatives. |
 | [consult](skills/1-hourly/consult/SKILL.md) | One-shot cross-model second opinion (Codex + agy in parallel), reconciled. |
@@ -67,7 +68,7 @@ _the in-task loop: intake, recon, planning discipline, review relays, the ledger
 | [relay](skills/1-hourly/relay/SKILL.md) | Scaffold and run the portable file-based Producer/Reviewer protocol. |
 | [relay-automation](skills/1-hourly/relay-automation/SKILL.md) | Tick-backed automation library behind the `/relay` review loop. |
 | [relay-xyz](skills/1-hourly/relay-xyz/SKILL.md) | Drive an automated relay review loop with the shipped harness. |
-| [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Assess whether a claimed problem or blocker is real, consequential, and worth fixing now. |
+| [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Three modes: is a claimed problem or blocker real and worth fixing now; does each step of a plan change goal state; and what is this work for, in plain words, before a handback. |
 | [standup](skills/1-hourly/standup/SKILL.md) | Session-scoped triage — what's open, rotting, or off-plan. |
 | [start-task](skills/1-hourly/start-task/SKILL.md) | Carry one or more issues through governed intake, grounded planning, relay QA, execution, and ready PRs. |
 | [swe](skills/1-hourly/swe/SKILL.md) | Surgical planning, implementation, and review balancing safety, security, maintainability, and performance. |
