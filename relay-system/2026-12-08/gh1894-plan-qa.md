@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -284,5 +284,77 @@ Candidate: plan doc at `2a78d0286`. All findings checked against source and acce
 - [Should] F5 base-movement probe — **Run** in a disposable local fixture, exactly your command: `push rc=0; BASE=17f94bfe057c…; NEXT=fba97709b3ec…`; origin `development` = `fba97709b3ecb9783f7f0c4848a71ba2a63c629b` (NEXT), `group/topic^` = `17f94bfe057c9e9bc5a69bb019f113f8a9807deb` (BASE). The creation lease does not guard the integration branch; the plan's frozen-base disclosure stands as written.
 
 Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+**What this proposes.** Add a read-only command that groups open PRs using dependencies and shared non-ledger paths, then folds each proposed group onto a frozen integration commit. An approved, pinned selection can be built into one gated branch and aggregate PR when the project opts in. The build checks for the exact published candidate and prints inputs for recovering a partial publication.
+
+**How the existing system works, per this document.** The CLI sorts open PRs and forecasts individual, pairwise, and cumulative merges in a disposable clone. The group checkpoint records a batch and prints a manual checklist. Project policy rejects unknown keys, and the Forge pre-push hook requires a qualifying push to carry an attempt reservation.
+
+**What it's not.** The operator decides whether to merge the aggregate. Retargeting, branch-protection changes, and semantic clustering are outside scope.
+
+swept file: yes
+
+Reviewed all 326 lines of the candidate identified by the Producer as `2a78d0286`, including the acceptance and verification sections. References to `plan` mean `PROJECT/1-INBOX/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md`. Landing Python basenames are under `skills/2-daily/merge-cleanup/scripts/`. Verify-tier graph lookup used the nearest Forge index, generation `2026-12-06T07:40:03Z`. Trace access was denied and the worktree plan is absent from that index. Source citations use the relay worktree. Pre-existing sorter and closer behavior implicated by the plan is cited below. Implementation smokes and suites are [Unverified — needs clone run].
+
+- [Pass] F1/F3 — The plan now applies closure to the exact selected set and repeats it on the live list. Each final proposed part gets its own clean fold, and the B1 exclusion applies to coupling while the real merge still checks those paths (`plan:105–132,155–161,169–189,286–288`; `merge_cleanup.py:873–923`; `ledger_merge.py:551–556,769–836`). Separate build dispatch and no new batch record preserve the existing direct, checklist and resume contracts in the design (`plan:141–151,219–222,312–316`; `merge_cleanup.py:3497–3603,3834–3840`).
+- [Pass] F2/F6 — The new-ref path specifies strict gate wiring, a filtered push environment, JSON reservation handoff, and positive and negative smoke assertions against the actual Forge hook (`plan:165–168,196–204,289–299`; `utils/py/gate_receipt.py:178–205,423–456`; `githooks/pre-push:84–98,337–345`). The plan also names existing direct/resume writer coverage (`plan:314–316`). The preexisting-ref branch of the design still has the separate F9 gap below.
+- [Pass] F5 — The Producer's recorded run of the requested local clone probe reported push exit 0, integration at NEXT and the group parent at BASE (`relay-system/2026-12-08/gh1894-plan-qa.md:284`). The plan states this frozen-base boundary in operator output and the PR body (`plan:223–226`).
+- [Pass] F7 — The revised guidance preserves the independent review over the authorized batch. It specifies strict boolean opt-in and the older-consumer rollout, and the template normalizes the explicit closure lines (`plan:152–154,227–246`; `merge_cleanup.py:573–590,1521–1536`; `skills/2-daily/merge-cleanup/SKILL.md:366–388`). F8 concerns the other text in the proposed body.
+
+- [Blocker] F4 remains open on recovery order. Use the original order to identify/reconstruct the previous candidate before any new publication decision. Keep the live member and dependency checks, and report an actionable partial state against the original ref/SHA if changed prerequisites make that candidate ineligible.
+  - Observed input: Form 1. Plan lines 157–161 require the build to fold in the live `effective_sequence`, and lines 179–184 claim the printed order recreates the identical candidate. With #11 initially “Depends on #12” and both selected, the order is 12,11. Remove that reference after the branch was pushed and PR creation failed. The recovery verb still selects both pins, and both live reads now agree on 11,12, so the recorded order has no effect. `merge_cleanup.py:917–923` consumes a set and `toposort_prs.py:95–109,182–204` recomputes order from the current PR metadata. Number-specific merge messages and ordered parents (`plan:174–178`) make this a distinct candidate even if the tree is unchanged. The read-only probe below observed the order change.
+  - Affected scope: A partial publication whose live dependency metadata changes the order without changing membership, the pinned commits or the frozen base.
+  - Falsifier: Add this dependency-removal variation to H. The retry either reuses the exact original SHA after rechecking eligibility or reports the original published SHA and an explicit reason it cannot create the PR. It never reports its own branch as unrelated or writes a second ref.
+
+- [Blocker] F8 — Apply the exact closure authorization to the aggregate PR body. Render member titles and the landing reason as inert text, or refuse unexpected closing keywords in the final body before pushing. Include a hostile-to-the-assertion title/reason in the existing manual smoke.
+  - Observed input: Form 1. Member #11 has title `Fixes #777`, empty description/closing links and no commit closers. The operator passes `--closes none` and a reason `Resolves #888`. Title text does not create a member closing link (`merge_cleanup.py:1455–1460`), and `run_check_closers` derives authorization from links and commit messages only (`merge_cleanup.py:1600–1639`). Plan lines 227–233 put both texts into the aggregate *description*, where the same source documents that closing keywords create linkage. The read-only probe below identifies both numbers in that body text. Canonical `Closes` lines may be empty while incidental body text still supplies closing directives.
+  - Affected scope: Group metadata containing closing keywords outside the normalized confirmed set.
+  - Falsifier: The fixture's complete `pr create` body has zero closing directives for `--closes none`, with audit metadata preserved safely, or the build refuses before the branch exists. With `--closes 42`, the only closing directive in the final body is the normalized identity for 42.
+
+- [Blocker] F9 — Require qualifying evidence before treating an existing exact-SHA branch as a recoverable build. Reuse prior qualification evidence bound to the candidate/ref or report partial and require a verified recovery step before opening a PR.
+  - Observed input: Form 1. Start with origin already advertising the deterministic candidate SHA at `group/topic` but no prior gate/attempt evidence and no PR. `plan:190–199,205–211` equates SHA equality with an earlier successful publication, skips the only qualifying step and opens a PR. The check at lines 165–168 only verifies wiring (`merge_cleanup.py:1201–1222`), while admission and qualification run in the push hook (`githooks/pre-push:90–98,390–395`). The decision path therefore permits delivery of a candidate installed without the required qualification.
+  - Affected scope: A matching preexisting ref, including a manually seeded or independently published candidate without retained qualification evidence.
+  - Falsifier: Seed the matching ref without a qualifying attempt and make the candidate fail the real gate. The build must not create a PR or report delivery. The successful-push-then-failed-create case in H can still recover using its genuine evidence.
+
+- [Should] F6/G — Align smoke G with the collision outcome before using it as evidence.
+  - Observed input: Form 1. The same input, a different SHA already present at `group/<slug>`, requires exit 3 at `plan:194–195,214–216` and exit 2 at `plan:304–305`.
+  - Affected scope: Preexisting destination at an unrelated SHA.
+  - Falsifier: The smoke expects the chosen documented code (exit 3 under the current outcome table) and still checks the exact original ref SHA and unchanged PR-create count.
+
+- [Should] F3/dispatch — Resolve the remaining overlap with the existing policy-report mode.
+  - Observed input: Form 1. `--build --show-merge-policy --landing-plan group --landing-reason review --execute --prs 11@<sha>,12@<sha> --closes none` is not excluded at `plan:141–151`, although `merge_cleanup.py:3446–3453` prints policy and exits 0 at the proposed insertion point. Depending on placement, this combination can falsely return success without a build or take the writer path despite the read-only flag.
+  - Affected scope: Either new mode combined with `--show-merge-policy`.
+  - Falsifier: Both combinations refuse before any writer and before reporting success, while `--show-merge-policy` alone retains its existing JSON output.
+
+Read-only probe for F4/F8. Command ran with the relay scratch TMPDIR and bytecode disabled, exited 0, and printed `recovery order before/after dependency removal: [12, 11] [11, 12]` and `incidental body closers: ['777', '888']`. The full command also printed `original: [12]` and `cycle: [11, 12]` for the two exploratory inputs.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import ast
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+import re
+root = Path("skills/2-daily/merge-cleanup/scripts")
+for file, names in [("toposort_prs.py", {"extract_touched_files", "parse_pr_dependencies", "toposort_prs"}), ("merge_cleanup.py", {"deferred_closure", "effective_sequence", "_CLOSER_RE"})]:
+    nodes = [n for n in ast.parse((root / file).read_text()).body if (isinstance(n, ast.FunctionDef) and n.name in names) or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in names for t in n.targets))]
+    assert len(nodes) == len(names)
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), file, "exec"))
+a, b, c = [{"number": n, "baseRefName": "development"} for n in (11, 12, 13)]
+a["body"] = "Depends on #13"
+print("original:", [p["number"] for p in effective_sequence([a, b, c], {11, 12}, "development")])
+b["body"] = "Depends on #11"
+print("cycle:", [p["number"] for p in effective_sequence([dict(a, body="Depends on #12"), b], {11, 12}, "development")])
+old = [p["number"] for p in effective_sequence([dict(a, body="Depends on #12"), dict(b, body="")], {11, 12}, "development")]
+new = [p["number"] for p in effective_sequence([dict(a, body=""), dict(b, body="")], {11, 12}, "development")]
+print("recovery order before/after dependency removal:", old, new)
+print("incidental body closers:", [m["number"] for m in _CLOSER_RE.finditer("- #11 — Fixes #777\nReason: Resolves #888")])
+PY
+```
+
+VERDICT: FAIL
+Basis: The acceptance checks for recovery identity, qualified publication and exact issue closure still have concrete counterexamples. Round 3 returns Open under the host allowance rule. Handing off to Producer (claude-a) for the host decision and the documented revisions.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
