@@ -35,8 +35,8 @@ from pathlib import Path
 
 # Ensure utils/py is in sys.path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from harness_paths import (harness_home, repo_root, is_vendored, resolve_tool,
-                           primary_config_key, require_primary, github_slug_from_origin,
+from harness_paths import (harness_home, is_vendored, resolve_tool,
+                           primary_config_key, github_slug_from_origin,
                            LEDGER_REPAIR_PATHS)  # noqa: E402
 from rtl import driver_lock_path, DriverLock, DriverLockBusy, DriverLockUnknownOwner  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: validated reader of relay-drive/attest@1
@@ -2699,7 +2699,7 @@ def handle_landing_boundary(root, gh_num, auto_merge=False, reviewer=None, simul
         return False, "parked", "awaiting-landing (unattended run without --auto-merge)"
 
     print(f"\n[jog] Task GH-{gh_num} completed drive pass.")
-    resp = input(f"Confirm merge into development and advance to next item? [Y/n] ").strip().lower()
+    resp = input("Confirm merge into development and advance to next item? [Y/n] ").strip().lower()
     if resp in ("n", "no"):
         print(f"jog: operator paused merge for GH-{gh_num}; parking item in awaiting-landing state.")
         return False, "parked", "awaiting-landing (operator paused merge)"

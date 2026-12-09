@@ -5,7 +5,6 @@ import sys
 import tempfile
 import subprocess
 import shlex
-import time
 from rtl import RelayTurnLib, claim_paths_for_turn, claim_task_or_exit, rtl_default_log, resolve_turn_root
 
 def die(msg):
@@ -292,7 +291,7 @@ def main():
         # cli_flags, raised NameError here, and silently wrote NO telemetry row for the entire
         # life of the shim -- a telemetry system that fails closed and says nothing. Still
         # non-fatal (a turn must never fail because logging did), but never again invisible.
-        print(f"aider-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
+        print("aider-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
 
     if bounded_rc == 7:
         sys.exit(7)

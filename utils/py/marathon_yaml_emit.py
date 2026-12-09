@@ -17,7 +17,6 @@ written until the complete join has been validated.
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import sys
 from dataclasses import dataclass

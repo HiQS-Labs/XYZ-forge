@@ -47,11 +47,8 @@ from scan_clones import (
     inspect_driver_lock,
     inspect_file_activity,
     inspect_completion_confidence,
-    derive_agent_followup,
     resolve_canonical_issue,
-    format_issue_marker_body,
-    DEFAULT_SAFE_ROOTS,
-    DEFAULT_NEVER_DELETE
+    format_issue_marker_body
 )
 import merge_cleanup
 # GH-1576: merge-cleanup refuses to push from a clone whose `githooks/install.sh --check` fails. This
@@ -62,7 +59,6 @@ import scan_clones
 from merge_cleanup import prune_dangling_skill_symlinks
 from toposort_prs import (
     parse_pr_dependencies,
-    extract_touched_files,
     toposort_prs
 )
 

@@ -14,7 +14,6 @@ import json
 import os
 import re
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -29,8 +28,7 @@ import scan_clones  # noqa: E402
 import merge_cleanup  # noqa: E402
 from scan_clones import (  # noqa: E402
     DEFAULT_SAFE_ROOTS, GH_BIN_ENV, LSOF_BIN_ENV, TICK_BIN_ENV,
-    classify_local_refs, inspect_checkout, inspect_open_handles, inspect_tick_claims,
-    is_safe_deletable_path, scan_directories,
+    classify_local_refs, inspect_checkout, inspect_open_handles, is_safe_deletable_path, scan_directories,
 )
 
 TICK = REPO / "bin" / "tick"

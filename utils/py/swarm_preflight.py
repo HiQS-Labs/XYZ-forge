@@ -2,7 +2,6 @@ import argparse
 import os
 import sys
 import subprocess
-import time
 import re
 import json
 import shutil
@@ -17,13 +16,13 @@ DEFAULT_ORCHESTRATOR_ONLY = (
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
-    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored
+    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: F401 -- try/except ImportError fallback pair binds the same harness_paths names
 except ImportError:
     for _cand in [os.environ.get("XYZ_HARNESS"), os.environ.get("SWARM_PREFLIGHT_ROOT"), os.environ.get("MARATHON_ROOT")]:
         if _cand and os.path.isdir(os.path.join(_cand, "utils", "py")):
             sys.path.insert(0, os.path.join(_cand, "utils", "py"))
             break
-    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored
+    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: F401 -- try/except ImportError fallback pair binds the same harness_paths names
 
 
 def compute_default_root(this_file: str | None = None) -> tuple[str, str]:
@@ -236,7 +235,7 @@ def merge_contracts(contracts: list[dict[str, Any]]) -> dict[str, Any]:
             eprint("bundle disagreement: explicit round caps differ")
             sys.exit(7)
         if c["gate"] != out["gate"]:
-            eprint(f"bundle disagreement: gate commands differ")
+            eprint("bundle disagreement: gate commands differ")
             sys.exit(7)
             
         out["fix_probes"].extend(c.get("fix_probes", []))
@@ -450,7 +449,7 @@ def is_genuine_ref(raw: str, artifact: str) -> bool:
     # GH-126: a mere substring mention is not enough; require the artifact to look
     # like a real command/path reference in the covering test.
     escaped = re.escape(artifact)
-    pattern = rf'(?:/|\b(?:source|bash|node)\b\s*["\'`]?|require\(\s*["\'`]?)' + escaped
+    pattern = r'(?:/|\b(?:source|bash|node)\b\s*["\'`]?|require\(\s*["\'`]?)' + escaped
     return re.search(pattern, raw) is not None
 
 def is_generated_inferred_path(rel_path: str) -> bool:
@@ -1470,7 +1469,7 @@ def resolve_source_selection(args: argparse.Namespace) -> SourceSelection:
             matches = glob.glob(pattern)
             if not matches:
                 emit(f"BLOCKED: issue #{n} has no in-repo GH-{n}-*.md capture doc under PROJECT/2-WORKING/.")
-                emit(f"  Per GUIDING-PRINCIPLES.md §11 the planner reads the capture doc, not the issue thread.")
+                emit("  Per GUIDING-PRINCIPLES.md §11 the planner reads the capture doc, not the issue thread.")
                 emit(f"  Remediation: promote issue #{n} to a GH-{n} capture doc with a preflight contract first.")
                 sys.exit(6)
             source_docs.append(matches[0])
@@ -1593,8 +1592,8 @@ def inspect_repository(selection: SourceSelection, merged: dict[str, Any]) -> Re
 
     if not ref_commit:
         emit(f"BLOCKED: contract target.ref '{ref}' does not resolve in {target_root} (fetch_ok={fetch_ok}).")
-        emit(f"  The marathon would branch from this ref; if it can't be resolved the preflight is blind.")
-        emit(f"  Remediation: push/fetch the ref, or correct target.ref in the contract.")
+        emit("  The marathon would branch from this ref; if it can't be resolved the preflight is blind.")
+        emit("  Remediation: push/fetch the ref, or correct target.ref in the contract.")
         sys.exit(6)
 
     try: head_behind_ref = subprocess.check_output(["git", "-C", target_root, "rev-list", "--count", f"HEAD..{ref_commit}"], stderr=subprocess.DEVNULL).decode('utf-8').strip()

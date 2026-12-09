@@ -179,7 +179,7 @@ def main():
         # cli_flags, raised NameError here, and silently wrote NO telemetry row for the entire
         # life of the shim -- a telemetry system that fails closed and says nothing. Still
         # non-fatal (a turn must never fail because logging did), but never again invisible.
-        print(f"commandcode-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
+        print("commandcode-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
 
     # In-root enforcement violations take priority over a subprocess result.
     if rc == 6:
