@@ -99,7 +99,7 @@ This file owns behavior, reversibility, blast radius, planning and proof. Routin
 changelog and active-doc contracts belong to `ROUTER.md` / `PROJECT/PDDA.md`; do not duplicate them.
 
 After development merges, merge-cleanup runs `python3 utils/py/wave_reconcile.py --pr <N>`
-locally for docs, ledger and LEADERBOARD views. Task branches do not commit routine views.
+locally for docs and the ledger. Task branches do not commit routine views.
 It refuses while a hosted reconciler runs unless `--force-local-reconcile` is passed.
 Hosted `wave-reconcile.yml` is dispatch-only, before promotion; see **Promotion**.
 Use `utils/pdda/pdda.sh issue-doc-sync` to detect drift.

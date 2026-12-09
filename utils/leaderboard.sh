@@ -7,26 +7,37 @@
 # exact drift class the "calc is never stored" rule exists to prevent, one layer up — the whole
 # job here is sort, rank, format.
 #
-# LEADERBOARD.md is GENERATED and never hand-edited, following the established
-# generated view pattern: committed so ranking changes show up in diffs and review,
-# greppable by agents that never open a browser, readable on GitHub. Regeneration is
-# idempotent — a stale checked-in copy is a review signal, not a hazard.
+# LEADERBOARD.md is GENERATED and never hand-edited. It is an ADOPTED view (adopted by
+# presence, ARCHITECTURE.md "The Ledger and its Derived Views"): a repo that keeps a root
+# LEADERBOARD.md gets it rewritten; a repo without one gets the Markdown on stdout, so a bare
+# run never re-adopts a retired view (GH-727 retired it in XYZ-forge). To adopt deliberately:
+# LEADERBOARD_OUTPUT=LEADERBOARD.md bash utils/leaderboard.sh, then commit the file.
 
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 DB="${LEADERBOARD_DB:-$ROOT/releases.db}"
-OUT="${LEADERBOARD_OUTPUT:-$ROOT/LEADERBOARD.md}"
+# Explicit output wins; else the root view only when adopted; else stdout (OUT empty).
+if [ -n "${LEADERBOARD_OUTPUT:-}" ]; then
+  OUT="$LEADERBOARD_OUTPUT"
+elif [ -f "$ROOT/LEADERBOARD.md" ]; then
+  OUT="$ROOT/LEADERBOARD.md"
+else
+  OUT=""
+fi
 EXPORTER="$ROOT/utils/timeline/export_timeline.py"
 
 usage() {
   cat <<'EOF'
 Usage: bash utils/leaderboard.sh [--check] [--top N]
 
-  Default: render LEADERBOARD.md from releases.db via export_timeline.py --json.
-  --check: write nothing; exit 0 when LEADERBOARD.md is already in sync, 1 on drift.
-  --top N: also print the top N to stdout (default: print nothing extra).
+  Default: render the leaderboard from releases.db via export_timeline.py --json. Writes
+           LEADERBOARD_OUTPUT when set, else the root LEADERBOARD.md when it exists (adopted),
+           else prints the Markdown to stdout.
+  --check: write nothing; exit 0 when the target file is in sync, 1 on drift, 2 when there is
+           no target (no root LEADERBOARD.md and no LEADERBOARD_OUTPUT).
+  --top N: also print the top N to stderr (default: print nothing extra).
 
 Env: LEADERBOARD_DB, LEADERBOARD_OUTPUT.
 EOF
@@ -120,6 +131,10 @@ PY
 )"
 
 if [ "$MODE" = "check" ]; then
+  if [ -z "$OUT" ]; then
+    echo "leaderboard: nothing to check — LEADERBOARD.md is not adopted here; set LEADERBOARD_OUTPUT to name a file" >&2
+    exit 2
+  fi
   if [ -f "$OUT" ] && [ "$RENDERED" = "$(cat "$OUT")" ]; then
     echo "leaderboard: $OUT is in sync"
     exit 0
@@ -128,5 +143,9 @@ if [ "$MODE" = "check" ]; then
   exit 1
 fi
 
+if [ -z "$OUT" ]; then
+  printf '%s\n' "$RENDERED"
+  exit 0
+fi
 printf '%s\n' "$RENDERED" > "$OUT"
 echo "leaderboard: wrote $OUT"
