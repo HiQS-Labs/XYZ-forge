@@ -2,7 +2,7 @@
 Goal: Plan QA — GH-727 retire committed LEADERBOARD.md
 Date: 2026-12-09
 NEXT: Reviewer
-STATUS: Open
+STATUS: Approved
 ---
 
 # Context
@@ -197,6 +197,24 @@ Harness note: the round-2 turn was committed (`fab426f38`) but the driver classi
 
 **Round 3 reviewer: verify these two dispositions against the revised plan. Your block MUST contain
 `VERDICT: PASS` or `VERDICT: FAIL` immediately followed by a non-empty `Basis:` line.**
+
+### Codex reviewer — round 3
+
+**What this proposes.** Remove the tracked Markdown leaderboard. A bare invocation would print the table when the root file is absent. Callers could still refresh an adopted view or request a specific output file.
+
+**How the existing system works, per this document.** The renderer reads the ledger. Reconciliation and merge resolution refresh an existing Markdown view, and ordinary ledger writes refresh HTML. A bare manual invocation currently creates the root file and thereby opts the checkout into later refreshes.
+
+**What it's not.** Ranking, ledger data, HTML output and new tests or gates are excluded. Cleanup of compatibility lists is deferred until older branches stop carrying the file. The plan identifies protected skill edits as outside this PR’s authority.
+
+swept file: yes
+VERDICT: PASS
+Basis: Acceptance item 4 now pins both revisions and distinguishes the candidate’s skipped render from the base’s actual render. Plan lines 88–89 remove the branch changelog edit. Both round-2 findings are resolved.
+
+Item 4 (plan lines 124–133) uses a merged development PR, a real reconcile, an external log and HEAD checks before and after. The two flags reach the branch and pull checks at `utils/py/wave_reconcile.py:2846–2855`. With projections enabled, the file-presence decision at lines 2437–2443 and step logger at line 2466 emit the two messages required by the plan. The candidate must also lack the physical file, while the base must retain a nonempty render. An unchanged base fails the candidate assertions. Items 1 and 2 independently reject a tracked file or a bare render that recreates it.
+
+One wording correction for the record: “the entry is the reconciler's job” at plan line 89 applies only in `landing` mode. The probe `env -u CHANGELOG_WRITES PYTHONPATH=utils/py python3 -B -c 'import wave_reconcile as w; print(w.read_changelog_writes_mode("."))'` exited 0 and printed `off`. In that mode the reconciler returns without writing an entry (`utils/py/wave_reconcile.py:2245–2247`, `PROJECT/PDDA.md:1064–1067`). The branch instructions already match that policy.
+
+This approves the plan. The actual reconcile, conflicted merge and six suites remain **[Unverified — needs clone run]** for implementation acceptance.
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
