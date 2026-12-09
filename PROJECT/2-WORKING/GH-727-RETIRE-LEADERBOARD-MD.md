@@ -86,7 +86,7 @@ change to one deletion, one renderer default and three doc edits.
    ARCHITECTURE/ledger-diagram.json` (`ARCHITECTURE/README.md:28-36`).
 
 No `CHANGELOG.md` edit on the branch: this checkout's effective `CHANGELOG_WRITES` mode is `off`
-(`ROUTER.md:56`, `PROJECT/PDDA.md:1064-1067`), so the entry is the reconciler's job.
+(`ROUTER.md:56`, `PROJECT/PDDA.md:1064-1067`); in that mode no changelog entry is written for this change.
 
 ### Deferred (not this PR)
 
