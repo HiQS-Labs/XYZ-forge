@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -108,5 +108,94 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**VERDICT:** FAIL
+**Basis:** The core proposal/build design, strict opt-in, pre-push gating, and existing-path preservation are solid, but three blockers (missing committed smoke evidence `smoke-output.txt` / `provenance.jsonl`, hard-dependency cycles passing both `--build` and `--propose-groups`, and recovery returning exit 2 without reporting the published ref when a member becomes ineligible) plus four `[Should]` gaps (receipt `integration`/`ref`/schema validation, unconfirmed fresh `landing_closing_refs` read used for PR body composition, uncoupled base-conflicting PRs reported as `Direct`, and incomplete refusal assertions in `smoke.py`) block approval.
+
+#### Findings
+
+- **[Blocker] F1: Missing committed smoke evidence (`smoke-output.txt`, `provenance.jsonl`, `README.md`)**
+  - Observed input: `ls -la TESTS-RESULTS/2026-12-08+GH-1894/` (exit 0) shows only `gh_stub.py`, `live-propose-groups.txt`, `smoke.py`, and `smoke.sh`; `read_file` on `TESTS-RESULTS/2026-12-08+GH-1894/smoke-output.txt` and `TESTS-RESULTS/2026-12-08+GH-1894/provenance.jsonl` returns `file does not exist`. This contradicts `relay-system/2026-12-09/gh1894-final-qa.md:83` ("smoke results in `TESTS-RESULTS/2026-12-08+GH-1894/smoke-output.txt`"), `PROJECT/2-WORKING/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md:280` (`smoke.sh`, `smoke-output.txt`, `README.md`, `provenance.jsonl`), `skills/2-daily/merge-cleanup/SKILL.md:795-796`, and `AGENTS.md` (GH-430: retain and commit `provenance.jsonl` in the same PR).
+  - Affected scope: All GH-1894 acceptance and capability-table claims backed by the manual smoke run.
+  - Falsifier: Committed `TESTS-RESULTS/2026-12-08+GH-1894/smoke-output.txt`, `provenance.jsonl`, and `README.md` matching the final commit with all cases A–K passing.
+  - Fix: After addressing the code/smoke findings below, run `TESTS-RESULTS/2026-12-08+GH-1894/smoke.sh` against the final commit in a disposable full clone and commit `smoke-output.txt`, `provenance.jsonl`, and `README.md` under `TESTS-RESULTS/2026-12-08+GH-1894/`.
+
+- **[Blocker] F2: Hard-dependency cycles (and self-dependencies) are accepted by `--build` and proposed as clean groups by `--propose-groups`**
+  - Observed input: Non-mutating Python probes (`PYTHONDONTWRITEBYTECODE=1`, exit 0) against `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3427-3456` (`_group_members_problems`) and `skills/2-daily/merge-cleanup/scripts/ledger_merge.py:985-1095` (`propose_groups`):
+    - Two open PRs `#11` (`body="Depends on #12"`) and `#12` (`body="Depends on #11"`): `PROBE1_CYCLE: {'seq': [11, 12], 'hard': {11: {12}, 12: {11}}, 'problems': []}`.
+    - Self-dependency `#11` (`body="Depends on #11"`): `PROBE2_SELF: {'seq': [12, 11], 'hard': {12: set(), 11: {11}}, 'problems': []}`.
+    - `propose_groups` on `[11, 12]` with `hard_deps={11: {12}, 12: {11}}` and clean `_fold`: `PROBE4_PROPOSE_CYCLE: {'groups': [{'members': [11, 12], ..., 'coupling': ['#12 depends on #11', '#11 depends on #12']}], 'direct': [], 'held': [], 'waiting': []}`.
+    - Root cause: `toposort_prs.py:207-211` appends cyclic PRs in numeric order and records a cycle warning; `merge_cleanup.py:3442` and `3402` discard `warnings` into `_`. On a fresh `--build`, neither `merge_cleanup.py:3522` nor live veto `merge_cleanup.py:3641-3650` checks `seq.index(d) < seq.index(n)` (only recovery at `merge_cleanup.py:3644-3648` checks dependency ordering), so `--build` folds `#11` before `#12`, passes live veto (`live_seq == order`), pushes `group/<slug>`, and opens an aggregate PR for a cyclic dependency that Phase 5 (`merge_cleanup.py:2638`) refuses to land.
+  - Affected scope: Any `--propose-groups` queue or `--build --prs` selection containing a hard-dependency edge `(n, d)` with `order.index(d) >= order.index(n)` (a cycle of length ≥1 or a dependent of a cycle).
+  - Falsifier: An acyclic queue (e.g., `#221` depends on `#222` only): `seq = [222, 221]`, every edge satisfies `seq.index(d) < seq.index(n)`, so `problems` stays `[]` and both proposals and builds behave identically.
+  - Fix: In `_group_members_problems` (`merge_cleanup.py:3442-3456`), verify for every `n` in `seq` and every `d` in `hard[n]` that `d in seq and seq.index(d) < seq.index(n)`, appending a cycle refusal otherwise. In `run_propose_groups` (`merge_cleanup.py:3402-3414`) / `propose_groups` (`ledger_merge.py:995-1006`), identify cyclic PRs (`d` at `index >= n`'s index, plus transitive hard dependents via `deferred_closure`) and list them under `Waiting:` (dependency cycle) instead of proposing them in a group. Add a smoke check for a cycle.
+
+- **[Blocker] F3: `--build` recovery exits 2 ("confirmed not published") and hides the published branch/SHA when a member became ineligible before recovery**
+  - Observed input:
+    - Artifact contradiction: `PROJECT/2-WORKING/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md:192-193` ("exit 2 on a fresh build, exit 3 on a recovery naming the published ref, SHA and the violated prerequisite"), `199-200` ("If a member is now ineligible, exit 3 reporting the original ref and SHA and the reason no PR can be opened"), and `222-226` (exit 2 = confirmed not published; exit 3 = branch published, needs attention) vs `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:3519-3525`, where `verify_selection` and `_group_members_problems` return `2` before checking `origin` (`_ls_remote`) or `receipt_path`.
+    - Non-mutating Python probe (`PYTHONDONTWRITEBYTECODE=1`, exit 0) calling `mc.run_group_build(primary, args, policy)` with a valid `group-h.json` receipt on disk while `#221` carries a `hold` label or `isDraft=True`:
+      `merge-cleanup: ERROR — REFUSING --build before any clone: #221 carries a hold (hold)`
+      `merge-cleanup: ERROR — REFUSING to merge: the --prs selection no longer matches the dry run: - #221 is a draft`
+      `PROBE6_RECOVERY_INELIGIBLE: {'rc_held': 2, 'rc_draft': 2}`
+      Both return exit `2` without reporting `refs/heads/group/h` or its published SHA.
+  - Affected scope: Any `--build` run where `refs/heads/group/<slug>` is already present on `origin` (e.g. recovery after a failed `pr create`) and a member became closed, draft, held, moved-head, off-integration, cross-repo, or acquired a hard dependency on an unlisted open PR before the recovery invocation.
+  - Falsifier: A fresh `--build` where `refs/heads/group/<slug>` is absent on `origin`: any pin/eligibility/prerequisite failure still returns exit `2` before cloning.
+  - Fix: Before returning exit `2` from `verify_selection` or `_group_members_problems` in `run_group_build` (`merge_cleanup.py:3519-3525`), check `_ls_remote(primary_repo, ref)` (read-only, no clone needed). If `ref` is already present on `origin` (or unreadable), report the observed remote state (`refs/heads/group/<slug> at <sha>`), the ineligibility/pin reason why no PR can be opened, and return exit `3` (retaining fast exit `2` when `ref` is absent). Add a smoke check covering a member becoming held/draft before recovery.
+
+- **[Should] F4: Recovery ignores `receipt["integration"]` and `receipt["ref"]` and crashes on a receipt dict missing `base`/`order`**
+  - Observed input: `merge_cleanup.py:3704` writes `"ref": ref` and `"integration": integration` into `group-{slug}.json`, and `merge_cleanup.py:3535` keys `receipt_path` only by `slug`. Recovery validation at `merge_cleanup.py:3583-3594` checks only `isinstance(receipt, dict)`, `candidate == remote_sha`, and `pins`, never validating `receipt.get("integration") == integration`, `receipt.get("ref") == ref`, or the presence/types of `receipt["base"]` and `receipt["order"]` (`PROBE7_RECEIPT_CHECKS: {'candidate_eq': True, 'pins_eq': True, 'integration_in_receipt': 'main', 'requested_integration': 'development'}`). A recovery invoked with a different `--integration-branch` can rebuild onto the receipt's original `main` base and open a PR targeting `development`; a receipt dict lacking `base` or `order` raises uncaught `KeyError`/`TypeError` at `merge_cleanup.py:3592` instead of returning exit `3` via `stop()`.
+  - Affected scope: `--build` recovery runs when `refs/heads/group/<slug>` exists on `origin` and `group-<slug>.json` is a JSON object with mismatched `integration`/`ref` or missing/malformed `base`/`order`.
+  - Falsifier: A valid recovery where `receipt["ref"] == ref`, `receipt["integration"] == integration`, `receipt["base"]` is a non-empty string, and `receipt["order"]` is a list of ints equal as a set to `pins`: passes validation and behaves identically.
+  - Fix: At `merge_cleanup.py:3583-3594`, assert `receipt.get("ref") == ref`, `receipt.get("integration") == integration`, `isinstance(receipt.get("base"), str) and receipt["base"]`, and `isinstance(receipt.get("order"), list)` whose `int` elements match `set(pins)` (catching `(TypeError, ValueError)`), returning `stop(..., 3)` on failure.
+
+- **[Should] F5: Aggregate PR body is composed and verified against an unconfirmed fresh `landing_closing_refs` read instead of confirming against `args.closes`**
+  - Observed input: `PROJECT/2-WORKING/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md:242-247` requires the PR body to carry `Closes <owner/repo#N>` for the normalized confirmed set (`--closes`) and refuse if scanned directives differ from that confirmed set. In `merge_cleanup.py:3606-3615`, `landing_closing_refs(clone, order)` re-fetches `closes` without calling `closure_confirmation_refusal(slug_id, closes, args.closes)`, renders `body` from that `closes`, and checks `directives != closes` (despite line 3615 claiming `"differ from the confirmed set"`). A transient link change between line 3602, line 3606, and line 3634 could put an unconfirmed `Closes` line into `body`.
+  - Affected scope: Any `--build` run where `landing_closing_refs` at `merge_cleanup.py:3606` returns a closing set differing from `args.closes`.
+  - Falsifier: Calling `closure_confirmation_refusal(slug_id, closes, args.closes)` immediately after line 3609 proves `closes` equals the normalized `args.closes` before `group_pr_body` and `directives != closes`; matching runs are unchanged.
+  - Fix: Immediately after `merge_cleanup.py:3609`, run `refusal = closure_confirmation_refusal(slug_id, closes, args.closes)` and `if refusal: return stop(refusal)`.
+
+- **[Should] F6: `propose_groups` reports an uncoupled PR that conflicts alone with the base under `Direct` instead of `Held`**
+  - Observed input:
+    - Artifact contradiction: `PROJECT/2-WORKING/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md:120-125` specifies per-component `_conflict_hubs(component, prs, component_pairs, hard_deps)` to hold members conflicting with the base. `skills/2-daily/merge-cleanup/scripts/ledger_merge.py:1071-1074` short-circuits `if len(comp) == 1: out["direct"].append(comp[0]); continue` before `_conflict_hubs`.
+    - Non-mutating Python probe (`PYTHONDONTWRITEBYTECODE=1`, exit 0) with `#1`/`#2` sharing `src/a.txt` (clean) and uncoupled `#3` (`alone.conflict=True`, `needs_review=['src/c.txt']`): `PROBE3_UNCOUPLED_BASE_CONFLICT: {'groups': [[1, 2]], 'direct': [3], 'held': []}`.
+  - Affected scope: Any uncoupled eligible PR (`len(comp) == 1`) in `--propose-groups` whose `alone.conflict` is `True` against the frozen base.
+  - Falsifier: An uncoupled PR that merges cleanly alone (`alone.conflict == False`, e.g. `#104` in Smoke A): removing lines 1072-1074 routes it through `_conflict_hubs` -> `clean_set=[104]` -> `settle([104])` -> `out["direct"].append(104)`, leaving clean singletons unchanged.
+  - Fix: Delete lines `1072-1074` in `ledger_merge.py` so 1-member components run through `_conflict_hubs` and base-conflicting singletons appear in `Held:` with their conflict paths.
+
+- **[Should] F7: Smoke refusal cases E, C2, K, and H3c do not assert the decisive rejection message / receipt absence**
+  - Observed input: `TESTS-RESULTS/2026-12-08+GH-1894/smoke.py:331` (`E moved head`) asserts only `rc == 2 and not f.ref(...) and not creates(calls)` without checking `"live veto"` / `"#202 head moved"` in `out` (any unrelated exit-2 error would pass). Likewise `smoke.py:256, 258, 318` (K, C2) do not assert the argparse rejection message in `out`, and `smoke.py:457` (H3c) does not assert `"group-h3c.json" not in receipts()`.
+  - Affected scope: Refusal proof strength in `TESTS-RESULTS/2026-12-08+GH-1894/smoke.py` (Review Packet Question 4).
+  - Falsifier: Adding the rejection-text assertions (`"live veto" in out and "#202 head moved" in out` in E; parser error text in C2/K; `"group-h3c.json" not in receipts()` in H3c) fails immediately if a refusal exits for the wrong reason or writes a receipt on unknown publication.
+  - Fix: Tighten those five assertions in `smoke.py` before regenerating `smoke-output.txt` and `provenance.jsonl`.
+
+- **[Nit] N1: Mode-overlap empty-string check, recovery `--strategy` / proposal `--integration-branch`, and `shlex.quote` on `attempt-finish` hint**
+  - `merge_cleanup.py:3818, 3825`: use `args.check_closers is not None` instead of truthy `args.check_closers` so `--check-closers ""` is caught by the mode-overlap check rather than falling into `run_check_closers`.
+  - `merge_cleanup.py:3531-3533`: include `*(["--strategy", args.strategy] if args.strategy else [])` in `rec_cmd`; in `format_group_proposals` (`merge_cleanup.py:3369-3373`), include `--integration-branch {shlex.quote(integration)}` when `integration != "development"`.
+  - `merge_cleanup.py:3691`: quote `shlex.quote(str(gr))` and `shlex.quote(str(clone))` in the printed `attempt-finish` command.
+
+- **[Pass] Q3 — Existing paths unchanged:**
+  - `merge_cleanup.py:3816-3833, 3912-3915`: new flag guards and dispatch run only when `--propose-groups`, `--group-name`, or `--build` is given; all existing modes (`--check-closers`, `--retire-published-pr`, `--record-sweep`, `--show-merge-policy`, Phase 0, early checkpoint, `--landing-plan group` without `--build`) retain their exact order and behavior.
+  - `merge_cleanup.py:586-591, 623-628`: `resolve_merge_policy` enforces strict `type(...) is not bool` on `group_build` and omits `"group_build"` when absent from `.merge-cleanup.json`, leaving `--show-merge-policy` JSON unchanged.
+  - `merge_cleanup.py:933-990, 4209-4210`: `build_landing_forecast` with default `propose_files=None` does not attach `"proposal"` or alter ordinary dry-run forecast output.
+
+- **[Pass] Q2 (partial) — Read-only proposals, ledger-file decoupling, and clean-fold invariant:**
+  - `merge_cleanup.py:3393-3424, 952`: `run_propose_groups` reads only (`gh pr list`, temporary no-checkout clone) and writes nothing to primary, `.tick/`, origin, or GitHub.
+  - `ledger_merge.py:1006, 1015`: `excluded = ledger_repair_paths(clone) | B1_EXCLUDED` ensures ledger/changelog files alone never couple PRs.
+  - `ledger_merge.py:1049-1059`: `settle()` appends to `out["groups"]` only when `_fold()` marks every member `"clean"` against `out["base_sha"]` (modulo F2 cycle ordering and F6 uncoupled base conflicts).
+
+- **[Pass] Q1 (partial) — Opt-in, strict pre-push gate, no bypass, and receipt-gated PR creation:**
+  - `merge_cleanup.py:3499-3506`: refuses before any clone without strict boolean `"group_build": true` or when `--landing-reason` carries a closing keyword.
+  - `merge_cleanup.py:3558-3562, 3656-3674`: requires `githooks/install.sh` with no vendored-host exemption, strips `XYZ_SKIP_PREPUSH`, re-verifies gate wiring before push, reserves/finishes a manual attempt via `gate_receipt.py`, and pushes with creation-only `--force-with-lease={ref}:`.
+  - `merge_cleanup.py:3680-3681, 3695-3710, 3583-3588`: writes `group-{slug}.json` only when `push.returncode == 0` and `_ls_remote` reads back `cand`, and refuses receiptless or mismatched remote branches (gaps are F2, F3, F4, F5).
+
+- **[Pass] Docs, parity anchor, and whole-file sweep:**
+  - `skills/2-daily/merge-cleanup/SKILL.md:109-113, 323, 340-380, 795-796, 803, 890-894` and `skills/2-daily/merge-cleanup/STANDALONE.md:22` align with the plan; `SKILL.md` frontmatter `description` is 543 chars (`PROBE5_DESC_LEN: 543`), and `TestParityGuard`'s `--landing-reason.` anchor (`test/gh534_phase_c_tests.py:975`) is preserved at `SKILL.md:803`.
+  - Swept full files (`merge_cleanup.py:1-4633`, `ledger_merge.py:1-1095`, `SKILL.md:1-957`, `STANDALONE.md:1-155`, `smoke.py:1-479`, `gh_stub.py:1-88`, `PROJECT/2-WORKING/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md:1-353`); no critical or high pre-existing defects found in untouched code.
+
+Handing off to Producer (`claude-a`) — address F1–F7 (and N1), regenerate and commit `smoke-output.txt` / `provenance.jsonl` / `README.md`, then return for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
