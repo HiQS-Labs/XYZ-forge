@@ -294,3 +294,21 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: relay
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1790
 - **date**: 2026-12-03
+
+## A reader session is not context-free: probe what it holds before an evidence recipe assumes otherwise
+- **cue**: writing an evidence recipe that relies on a fresh model session having only what you gave it (a subagent that reads one file, a one-input smoke), or handing a reader a file under a path that names the work
+- **lesson**: before the recipe goes into a plan, ask a probe session of the same kind what its context holds, with no tool use, and write the answer into the plan's Reader checks. In this harness every subagent is given the workspace's standing context (the primary checkout as working directory, the repository's `AGENTS.md` in full, the skill list) and none of the author's conversation. Two consequences: a criterion worded against "the message" cannot be the only support for a source tag, because the session can also quote its standing instructions; and the path of a file handed to a reader is part of the input, so hand over a byte-identical copy in a fresh neutral directory and record its digest. An approved plan that says "a subagent that starts with an empty context" produces a check that cannot be met as worded, and the mismatch surfaces only at delivery.
+- **evidence**: `TESTS-RESULTS/2026-12-06+GH-1861/manual-checks.log` section 5a (the probe's reply: working directory, `AGENTS.md`, the pull-request target, a quoted gate rule); `TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md` under "Plan deviation" (the adjacent reply fails one count as worded); `PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md` under "Validation before round 3" (a reply took "what the PR is" from the scratch file's path).
+- **confidence**: high for this harness on 2026-12-06 (one probe, corroborated by the adjacent reply's own words); medium for other harnesses. Edit verdicts: the probe `helped` (it turned an inference into a stated fact and is what the reported deviation rests on); the neutral-path copy `helped` for the path leak (seen once before it, not after) and `confounded` as evidence about source tags, because the standing context remained; the plan's "empty context" premise `hurt` (a criterion was approved that no reader here could satisfy by construction).
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
+- **date**: 2026-12-06
+
+## A skill description can grow past the loader limit long after it was fixed: measure it after every edit
+- **cue**: adding a trigger, a cross-reference or a pointer to a skill's frontmatter `description`; creating a new skill; assuming a description folded under the limit by #942 is still within it
+- **lesson**: measure every description you touch before the change is reviewed, by the harness's rule (characters; the limit is 1,024) and by the operator's word limit (150), and check the trigger phrases verbatim. A description over the limit removes the whole skill from the list without an error, and nothing in this repository measures descriptions. Trim wording, not triggers; move cut detail into the body only when the body lacks it.
+- **evidence**: issue #942 and PR #1102 folded thirteen descriptions on 2026-10-17; commit `bd4524c2b` (GH-1484, 2026-11-14) took `dry` from 959 to 1,116 characters and created `connect-the-dots` at 1,072, and both were absent from the skill list until `TESTS-RESULTS/2026-12-06+GH-1861/desc-limit.log` (command W: the three replaced files refused, the three built files within both limits).
+- **confidence**: high for the facts (one regression in four weeks, measured by command). Edit verdicts: the measuring command `helped` (it found all three over the limit and verified every trim); the trims `no observed effect` on triggering (not measured; one reader sample per input). Whether the fix holds is the operator's decision: a guard would be a new check, which GH-831 forbids without one.
+- **area**: skills
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
+- **date**: 2026-12-06

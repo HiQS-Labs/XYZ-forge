@@ -1,0 +1,5 @@
+what do we already have for this
+what can we reuse for X
+are we reinventing something
+what existing pieces solve this
+I keep getting stuck on X, what am I missing in our own code

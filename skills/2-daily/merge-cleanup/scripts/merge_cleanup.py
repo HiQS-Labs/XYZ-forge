@@ -1812,12 +1812,15 @@ def wait_for_hosted_reconcile(merged_head: str, repo_path: Path,
         time.sleep(min(poll_s, remaining))
 
 
-def run_local_wave_reconcile(pr_num: int, repo_path: Path) -> bool:
-    """Run the local writer after hosted reconciliation is known absent or completed red."""
+def run_local_wave_reconcile(pr_num: int, repo_path: Path, integration_branch: str = "development") -> bool:
+    """Run the local writer after hosted reconciliation is known absent or completed red.
+
+    GH-1876: the writer gets the integration branch, so a `main` trunk is not checked against `development`."""
     reconcile_script = tool_path(repo_path, "wave_reconcile.py")
     if not reconcile_script.exists():
         return True
-    r_cmd = [sys.executable, str(reconcile_script), "--root", str(repo_path), "--pr", str(pr_num)]
+    r_cmd = [sys.executable, str(reconcile_script), "--root", str(repo_path), "--pr", str(pr_num),
+             "--base", integration_branch]
     r_res = subprocess.run(r_cmd, cwd=str(repo_path), capture_output=True, text=True, check=False)
     if r_res.returncode == 0:
         log(f"✅ local wave_reconcile for PR #{pr_num} passed")
@@ -1965,7 +1968,7 @@ def standalone_prerequisites(primary: Path) -> Tuple[List[str], List[str]]:
     return lines, hard
 
 
-def default_mode_preflight(primary: Path, integration: str) -> List[str]:
+def default_mode_preflight(primary: Path) -> List[str]:
     """GH-1662: requirements of the default (Forge overlay) mode that the primary lacks, named before the first
     clone. Report-only: the later guards are unchanged, and a repository with the overlay gets no line."""
     out: List[str] = []
@@ -1975,9 +1978,6 @@ def default_mode_preflight(primary: Path, integration: str) -> List[str]:
     if not (Path(primary) / LEDGER_DUMP).is_file() or not tool_path(Path(primary), "releases_app.py").is_file():
         out.append("no RELEASES ledger (releases.sql with releases_app.py), so the pre-merge ledger gate refuses; "
                    "--standalone skips it for a repository without the overlay")
-    if integration != "development" and tool_path(Path(primary), "wave_reconcile.py").is_file():
-        out.append(f"the integration branch is '{integration}', but post-merge wave_reconcile.py is "
-                   "development-only; --standalone does not run it")
     return out
 
 
@@ -2126,7 +2126,7 @@ def run_post_merge_reconcile(pr_num: int, repo_path: Path,
     use_hosted = os.environ.get(USE_HOSTED_ENV) == "1"
     if dry_run:
         log(f"[DRY RUN] Would {'wait for hosted reconciliation or ' if use_hosted else ''}"
-            f"run wave_reconcile.py --pr {pr_num} locally")
+            f"run wave_reconcile.py --pr {pr_num} --base {integration_branch} locally")
         return True
 
     log(f"Running post-merge reconciliation for PR #{pr_num} in {repo_path}...")
@@ -2158,7 +2158,7 @@ def run_post_merge_reconcile(pr_num: int, repo_path: Path,
         if ff.returncode != 0:
             log_err(f"Fast-forward onto hosted reconciliation commit failed: {ff.stderr.strip() or 'git refused'}")
             return False
-    elif not run_local_wave_reconcile(pr_num, repo_path):
+    elif not run_local_wave_reconcile(pr_num, repo_path, integration_branch):
         ok = False
 
     # 2. releases_app.py check
@@ -3487,7 +3487,7 @@ def main():
                 log_err(f"REFUSING --standalone: {why}")
                 return 2
     elif lands:
-        for warning in default_mode_preflight(primary_repo, args.integration_branch):
+        for warning in default_mode_preflight(primary_repo):
             log_warn(f"PRE-FLIGHT: {warning}")
 
     # Upfront landing plan checkpoint for queues of 3+ PRs (GH-1066 / GH-1158 / Plan QA R1).

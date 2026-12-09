@@ -1910,7 +1910,7 @@ sys.path[:0] = [scripts, kickstart]
 import merge_cleanup as mc
 clone = Path(clone)
 if what == "default-mode":
-    out = {"gate": mc.gate_unwired_reason(clone), "preflight": mc.default_mode_preflight(clone, "main")}
+    out = {"gate": mc.gate_unwired_reason(clone), "preflight": mc.default_mode_preflight(clone)}
 elif what == "post-merge-push":
     out = {"pushed": mc.commit_and_push_phase5_writes(0, clone, "main", commit_msg="post-merge write")}
 else:
