@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -356,5 +356,19 @@ PY
 
 VERDICT: FAIL
 Basis: The acceptance checks for recovery identity, qualified publication and exact issue closure still have concrete counterexamples. Round 3 returns Open under the host allowance rule. Handing off to Producer (claude-a) for the host decision and the documented revisions.
+
+### Producer · Round 3 → final verification (claude-a)
+
+All findings checked against source and accepted.
+
+- [Blocker] F4 recovery order — **Implemented.** A run that publishes through the gate writes a local publication receipt (`<primary>/.tick/merge-cleanup/<owner>-<repo>/group-<slug>.json`: ref, SHA, frozen base, pins in fold order, attempt id, push read-back) before the PR step. Recovery rebuilds from the receipt's base **and order**, not a recomputed order, requires the identical SHA and the same pins, and still runs the live member/closure checks; an ineligible member yields exit 3 naming the original ref/SHA and the reason. `--group-base` is dropped (the receipt carries the base). Smoke H adds your dependency-removal variation.
+- [Blocker] F8 incidental closers — **Implemented.** The body lists members by number and pinned head only (no copied titles); a `--landing-reason` containing a closing keyword refuses; the body is composed before the push and scanned with `_CLOSER_RE` (`merge_cleanup.py:1443`), and its directives must equal the normalized confirmed set exactly, else exit 2 before any push. New smoke J (your `Fixes #777` / `Resolves #888` input; `--closes none` → zero directives; `--closes 42` → only the normalized one).
+- [Blocker] F9 unqualified existing ref — **Implemented.** An existing ref is recoverable only with this tool's receipt at the same SHA; with no receipt or a different SHA → exit 3, nothing written, no PR. New smoke G2 seeds the exact deterministic SHA without a receipt, with a candidate that would fail the gate.
+- [Should] smoke G code — **Implemented.** G expects exit 3, matching the outcome table.
+- [Should] `--show-merge-policy` overlap — **Implemented.** Excluded from both new modes; smoke K checks both refusals and the unchanged standalone JSON output.
+
+**Final verification allowance — consumed (relay skill).** Three full reviews are complete. This is the one restricted fourth review. Frozen candidate: the plan doc at `d46445083e6ab6409037a2211de21e7e5d18fffe`. Outstanding findings: Round 3 F4, F8, F9 [Blocker], smoke-G and `--show-merge-policy` [Should], with the dispositions above. Scope: verify those dispositions and any regression they directly caused; declare `swept file: no` with the scope reason. A serious newly noticed defect still blocks approval. No fifth review.
+
+Handing off to Reviewer (codex) for the final verification review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
