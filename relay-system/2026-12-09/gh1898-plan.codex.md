@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -103,5 +103,40 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+Add an explicitly invoked, caller-owned Slow Path AI recipe to the existing merge-cleanup skill. It would check repository policy and eligibility, conduct staged independent model reviews, collect a head-SHA receipt, and clear an eligible PR's hold before ordinary landing.
+
+**How the existing system works, per this document**
+
+The Python driver deterministically vetoes hold-labelled PRs; the recipe would operate outside that driver. Existing parity and drive-loop suites pin the skill's capability table and core instructions, so the plan preserves those surfaces and uses existing full-clone gates.
+
+**What it's not**
+
+This is not a new CLI option, Python orchestrator, test suite, or automatically deployed skill. Consumer repository policy remains authoritative, and ordinary merge-cleanup requests do not opt into AI review.
+
+**Source-backed validation**
+
+swept file: yes
+
+VERDICT: FAIL
+Basis: Block pending four bounded plan corrections below. The whole seeded artifact was reviewed, including its recon, rating, implementation, verification and rollback sections; these are not limited to a proposed diff. No additional pre-existing defects were identified in the reviewed plan beyond the findings below. This is plan QA, not runtime qualification; no gates, fixtures, Git commands or external-service probes ran.
+
+- [Pass] The smallest-change direction is sound: the plan leaves Python unchanged and adds a caller-owned capability. `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:774–785` implements hold recognition and `:2472–2477` rechecks that veto. `test/gh534_phase_c_tests.py:575–615` permits extra caller rows while validating required existing capabilities. The actual drive-loop class is `TestGh623DriveLoopDocContract` (`:893`), not the plan's `TestDriveLoopContract`; use the real name in the recon/evidence. The plan's rating components sum to 250, and its appeal explicitly remains neutral at 50 (artifact, “PRS Task Rating Rationale”). These observations establish internal consistency, not independent verification of the historical PRS write or prior-art search.
+
+- [Should] F1 — Bind the landing command and every repair/resume boundary to the receipt SHA. **Observed input:** artifact lines 95–96 require invalidation on any new commit, then hand off to the ordinary drive loop without an explicit receipt-SHA command pin or re-entry rule. The existing skill's drive-loop step 4 explicitly allows a fresh dry run to re-pin a moved head; its step 3 and caller ladder permit repairs. `merge_cleanup.py:789` documents explicit `N@sha` inputs, and `:656–659` passes the pinned head to `--match-head-commit`, but `:2472–2477` checks draft/hold, not receipt freshness. Thus the ordinary re-pin/repair instruction conflicts with the new receipt boundary unless the recipe overrides that transition. **Affected scope:** only AI-receipted PRs handed to standard landing. **Falsifier:** a manual trace with receipt H1 and a subsequent repair/head H2 must refuse landing H2, restore/retain the hold when observed, and require renewed review/receipt before re-entry; an unchanged H1 must still proceed. **Fix:** specify `--prs N@<receipt-head>` for dry run and execution; explicitly suspend ordinary auto-repin/B1/caller repair continuation for that PR whenever its head changes, returning to the recipe's freshness/review checks. State the caller-observed boundary honestly rather than promising continuous monitoring after the caller stops. This finding is a documented instruction contradiction, not a claim that a concurrent service race was reproduced.
+
+- [Should] F2 — Replace the presence-only red control with meaningful decision controls. **Observed input:** artifact lines 112–114 call absence of the words `slow-path` a red control, then offer only an eligible route, a floor route and a missing-policy route. Absence of a section cannot demonstrate rejection of a stale receipt, colliding model families, incomplete panel, or skipped/erroring required checks. `GUIDING-PRINCIPLES.md:114` (principle 13) and `AGENTS.md:143–146` require a witnessed failure for each new/materially changed decision gate. **Affected scope:** the new caller-owned eligibility, independence, completion and hold-clearing decisions; unchanged deterministic gates need no new controls. **Falsifier:** supply a stale-head receipt, a repeated-family panel, a missing consult result and a skipped/erroring check to a recorded manual application of the proposed recipe: each must stop with the hold retained; a fully eligible matched-head case must pass. **Fix:** plan bounded manual bad-input/good-input walkthroughs covering these decisions, including Stage 2 substitution and the ordinary landing repair/re-pin boundary. Retain inputs and decisions; add no suite or runner. Keep the grep only as an absence/presence observation.
+
+- [Should] F3 — Honor the changelog write mode. **Observed input:** artifact line 100 unconditionally instructs a task-branch `CHANGELOG.md` edit, contradicting `PROJECT/PDDA.md:1064–1068`, which disables PR-branch writes under off/unset or landing and permits them only under legacy branch mode. **Affected scope:** implementation step 2 and its changelog verification. **Falsifier:** an authoritative effective `CHANGELOG_WRITES=branch` setting for this task would justify the planned edit; off/unset/landing must produce no branch changelog edit. **Fix:** resolve and cite the effective setting, make the step conditional, and follow reconciliation for landing mode. Do not infer branch mode from a standalone changelog check.
+
+- [Should] F4 — Include the required durable provenance receipt. **Observed input:** artifact line 101 and lines 106–114 promise a README and gate/manual evidence but never include `provenance.jsonl`; `AGENTS.md:140–141` explicitly requires that file committed with every cited run. **Affected scope:** the planned GH-1898 verification evidence, including red/green manual records and disposable-clone runs. **Falsifier:** the final PR contains a nonempty `TESTS-RESULTS/2026-12-09+GH-1898/provenance.jsonl` tying cited commands, revisions, outcomes and retained artifacts to the README; a README alone fails. **Fix:** add this existing evidence-contract requirement to implementation and acceptance, with failed attempts and clone identity results retained honestly.
+
+Review assumptions: adding opt-in prose is Easy to reverse via the stated single-commit revert; operational effects include review delegation, public receipt/label writes and landing, so the new section must preserve the target repository's authority boundaries. Repo-policy-first, Human-Mandatory prep-only behavior and four-family seat exclusion are explicit in artifact step 1.1–1.4; Stage 2's alternate-family rule is reasonable only when every listed exclusion still holds. Full-clone gates remain unexecuted and must be evidenced by the Producer before final implementation QA. This review assumes no later automatic gate.
+
+Handing off to Producer (antigravity) — disposition F1–F4, correct the cited test class name, and revise the plan before the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
