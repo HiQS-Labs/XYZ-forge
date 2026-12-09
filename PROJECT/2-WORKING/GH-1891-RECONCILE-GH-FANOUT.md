@@ -1,6 +1,6 @@
 ---
 title: Reconcile planner makes one gh call per ledger row on every merge
-status: In progress — plan QA Approved (round 2), implementing
+status: In progress — implemented and verified; awaiting final QA
 created: 2026-12-08
 updated: 2026-12-08
 owner: Noel Saw
@@ -32,7 +32,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by gpt-6.2-astra, round 2 (`relay-system/2026-12-08/gh1891-plan.codex.md`; driver exit 4 `review-body-rewritten`, but the commit diff shows only the header and an appended block changed) | Implement Phase 3; Phase 4 checks; final QA |
+| Fix `ef4e6c999`; Phase 4 checks all pass (`TESTS-RESULTS/2026-12-08+GH-1891/README.md`): 653 → 1 bulk + 10 single lookups, decisions identical, failure now visible, live 346 s → 12 s. Plan QA Approved round 2 (`relay-system/2026-12-08/gh1891-plan.codex.md`) | Final Codex QA, then qualify and open PR |
 
 ## Table of contents
 
@@ -132,7 +132,7 @@ Extends the existing live-mode lookup in `utils/py/_marathon_plan.py` (`Engine._
 - **QA gate:** recon table above cited in plan QA.
 
 ## Phase 3 — Fix
-- [ ] Plan steps 1–3 in `utils/py/_marathon_plan.py` only
+- [x] Plan steps 1–3 in `utils/py/_marathon_plan.py` only
 - **QA gate:** focused suites green: `bash test/marathon-plan.sh`, `bash test/gh418-planner-ledger-source.sh`,
   `bash test/gh698-planner-db-ratings.sh`, `bash test/gh202-wave-reconcile-issue-state.sh`
 
@@ -147,21 +147,21 @@ Manual checks go under `TESTS-RESULTS/2026-12-08+GH-1891/` with provenance (no n
 - It calls `Engine(cfg).compute()` with `require_gh=True` on the real ledger.
 - `gh issue list --state open` (discovery) and `gh issue list --state all` (the bulk read) are routed and counted separately.
 
-- [ ] **Call count (main path).** The `--state all` fixture holds every ledger number except one deliberate miss, whose single `issue view` returns a known state.
+- [x] **Call count (main path).** The `--state all` fixture holds every ledger number except one deliberate miss, whose single `issue view` returns a known state.
   - Pass on the fix: `list:open` = 1, `list:all` = 1, and `view` = the number of distinct looked-up numbers absent from the fixture, including the deliberate miss.
   - The miss resolves to its known state.
   - Red control on base `010f39c80`: `list:open` = 1, `list:all` = 0, `view` ≈ 650. Round 1 measured `{'list:open': 1, 'view': 652}` for these inputs.
-- [ ] **Decisions unchanged (named witnesses).** Both heads run with the same fake and the same states.
+- [x] **Decisions unchanged (named witnesses).** Both heads run with the same fake and the same states.
   - Named issue X (a Queue row whose issue is CLOSED) appears in the `already-closed` findings on both heads.
   - Named issue Y (an OPEN issue on a Completed row) appears in the `drift` findings on both heads.
   - Open discovery returns one non-ledger issue with a distinctive title; on both heads it appears as a discovered record, with that title.
   - An OPEN issue that exists only in the `--state all` fixture (not in open discovery) stays absent from records on the fix.
   - Rejection control: inverting X's state in the fixture removes X from `already-closed`, so the check can fail.
-- [ ] **Failure is visible (adjacent path).** Auth and open discovery succeed on both heads. On the fix, `issue list --state all` fails. On base, every `issue view` fails.
+- [x] **Failure is visible (adjacent path).** Auth and open discovery succeed on both heads. On the fix, `issue list --state all` fails. On base, every `issue view` fails.
   - The run uses `--require-gh --format json --dry-run`, and asserts on the parsed `marathon-plan/summary` message plus `compute()` records.
   - Fix: `gh=off`, zero `view` calls, `gh-unverified` on the records (or the text-report count), exit 6.
   - Base: `gh=live`, at least one failed view, no `gh-unverified`, exit not 6. This reproduces claim 6.
-- [ ] **Live measurement.**
+- [x] **Live measurement.**
   - In a disposable clone, run `gh api rate_limit` before and after one live `marathon_plan.py --dry-run` on base and fix.
   - Both runs go in the same rate-limit window. Record the wall clock and GraphQL points, marked as possibly confounded by other sessions sharing the budget.
   - Force a real replan: the reconcile fingerprint can skip planning (`wave_reconcile.py:2341-2375,2445-2459`), so call the planner directly.
