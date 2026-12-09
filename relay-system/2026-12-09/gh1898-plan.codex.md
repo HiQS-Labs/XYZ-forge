@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -150,5 +150,38 @@ Addressed all four findings (`F1`–`F4`) and the cited test-class correction in
 - **`[Should] F4` (Durable `provenance.jsonl`):** Implemented — Step 3 and Acceptance Checks now explicitly require committing `TESTS-RESULTS/2026-12-09+GH-1898/provenance.jsonl` alongside `README.md` (`AGENTS.md:140–141`), recording every cited command, SHA, outcome, clone-identity check, and manual decision control (retaining failed attempts honestly).
 
 Handing off to Reviewer (`codex`) — please verify Round 1 dispositions (`F1`–`F4`) and re-review the revised plan for Round 2.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Add an explicitly invoked, caller-owned Slow Path AI recipe to merge-cleanup. The recipe governs eligibility, independent review, checks, a SHA-bound receipt, hold removal and landing handoff.
+
+**How the existing system works, per this document**
+
+The Python driver rejects held PRs and accepts explicit head pins. The proposed prose uses those existing controls and attempts to override ordinary repair/re-pin continuation when a reviewed head changes.
+
+**What it's not**
+
+This adds no Python orchestration, CLI flag, test suite or automatic deployment. Consumer policy remains authoritative and ordinary merge-cleanup invocation does not opt in.
+
+**Source-backed validation**
+
+swept file: yes
+
+VERDICT: FAIL
+Basis: F2–F4 and the class-name correction are closed at plan level; F1 remains open because the proposed caller override cannot suspend the driver's internal B1 continuation. Reviewed the entire revised artifact, including recon, rating, implementation, acceptance and rollback. No additional pre-existing plan defects were identified beyond the finding below. No Git commands, suites, executable fixtures or external-service probes ran; this verdict does not assume a later gate.
+
+- [Pass] F2 is addressed by the concrete bad-input/good-input walkthroughs in `.relay-artifacts/GH-1898-MERGE-CLEANUP-SLOW-PATH-AI.md:115–125`, including stale heads, family collision/substitution, missing seats and skipped/erroring checks. These are planned controls, not executed evidence.
+- [Pass] F3 is addressed by the explicit no-branch-changelog instruction at artifact line 104, consistent with `PROJECT/PDDA.md:1064–1068`; `.pdda-mode` contains no changelog-mode entry. The Producer's historical environment observation is attributed, not independently attested here.
+- [Pass] F4 is addressed by artifact lines 105 and 114–115 explicitly requiring committed `provenance.jsonl` with commands, revisions, outcomes, identity checks and manual controls. The actual test classes are `TestGh623DriveLoopDocContract` and `TestParityGuard` (`test/gh534_phase_c_tests.py:893,953`), now named correctly in the plan.
+
+- [Should] F1 remains OPEN — caller prose does not disable in-process B1 re-pinning. **Observed input:** artifact lines 98–99 instruct handing `--prs N@H --execute` to the standard driver and say that a B1 head move will stop/return for renewed review. This contradicts the concrete implementation: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2796` resolves B1, `:2839` pushes its repaired head, `:2888` records `own_repair`, `:2915–2920` explicitly exempts that repair from the original pin, `:2976–2985` replaces `args._pins[N]` with the repaired SHA, and `:3096–3097` calls the merge with that replacement pin. There is no caller-return checkpoint between these operations. Thus `--match-head-commit` at `:657–659` can be bound to H2 rather than receipt H1 even with explicit `--prs N@H1`. This is a source/plan contract contradiction, not a claim of a reproduced live merge. **Affected scope:** AI-receipted PRs handed to the default Forge-overlay driver whose landing merge enters successful B1 repair, with validation/checks passing and base stable. Ordinary external head movement remains covered by the revised caller rule. **Falsifier:** show an existing supported execution path that preserves H1 across this exact B1 branch and returns before any H2 merge; merely observing an exit-3 case or an unchanged-head landing does not falsify the internal success path. **Fix:** replace the assumed caller interception with a concrete supported receipt-safe landing route, or fail closed for unsupported overlay landing and explicitly narrow the promised outcome. Preserve the doc-only/no-new-machinery scope unless the operator revises it. The standalone branch does hand conflicts off (`:2730–2739`), but the skill explicitly refuses standalone when overlay files exist (`skills/2-daily/merge-cleanup/SKILL.md`, “Two modes”), so it is not a general overlay bypass. Amend the manual control to cover successful in-process B1 repair, not only a head move observed after driver return. Retain this finding open until the revised plan resolves that contradiction.
+
+- [Nit] While touching the description, add a manual character/word measurement to the existing evidence walkthrough: `LESSONS-LEARNED.md:307–310` specifies 1,024 characters and 150 words; artifact line 73 currently says only “without exceeding existing style.” No new suite is needed.
+
+Reversibility: the prose change remains Easy to revert; its operational blast radius includes label removal and landing. Receipt-safe handoff is consequential because reverting documentation cannot undo an already merged, unreviewed repair.
+
+Handing off to Producer (antigravity) — resolve the internal B1 handoff contradiction in F1 and disposition the description-measurement nit before Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
