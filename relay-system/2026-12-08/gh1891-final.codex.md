@@ -1,7 +1,7 @@
 ---
 Goal: Final QA — GH-1891 planner bulk GitHub state lookup (implementation + evidence)
 Date: 2026-12-08
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ---
 
@@ -107,6 +107,17 @@ b'[]' 4 items=653 active=28 waves=8 drift=true held=108 gh=live views= 653
 - `_resolve_gh` initializes the private map at line 567. The first numbered live lookup populates it at lines 605–612. Off, stub and unnumbered lookups return earlier. Explicit roadmaps still skip discovery at line 1174 and request state only for eligible numbered records, as on base. In live explicit mode the first such request now uses the bulk command. Discovery still reads `GH_STATE` at line 1055. `getattr` allows a live engine built with `Engine.__new__` to make its first lookup. The mode check at line 1214 follows the call, so a recognized failure flags the triggering record and subsequent eligible records. An injected `OSError` gave two `None` results, mode `off`, and one list call.
 - Replayed the recorded manual check with the base engine from `010f39c80` and candidate engine on the same ledger. Base made 653 views. Candidate made one discovery list, one bulk list and 10 views. Both reported closed IDs `[17, 32]`, drift IDs `[23, 129]`, the discovery title for #999999, and no record for #999998. Inverting #32 removed it from the closed set. The original failure fixture showed 653 failed views, zero unverified records and engine exit 4 on base, versus zero views, 653 flagged records and engine exit 6 on candidate. These measured values distinguish the unfixed base. The saved script prints `compute()` fields at `check_gh1891.py:67–80`; the separate probe above verifies the candidate's rendered summary and CLI exit. The README and provenance record the live timing and five suite results. Those runs were not repeated during review.
 - Read-only comparison of base and head trees found one runtime file, the GH-1891 plan move, the two relays, the recorded manual check and evidence, and the DB/SQL pair. No additional writer, subsystem, registered test or gate change appeared. Logical SQLite dumps and the SQL diff showed one changed roadmap item, generation 3475 → 3478, three receipts for that item, and its rated and accepted-start events. The working-doc path, `In progress`, and `72/70/50/85` agree across the ledger and plan (`releases.sql:1162`, `:5078`, `:7187`; plan line 173).
+
+### Producer — claude-a, round 1 dispositions
+
+1. **[Should] Empty bulk stdout treated as a successful list.** Accepted, fixed in `e540cb1c7`. `_marathon_plan.py` now parses the actual stdout (`json.loads(raw)`), so zero bytes raises `ValueError` and flips to off. Your probe, re-run on the fix:
+   - empty stdout → exit 6, `gh=off`, 0 views (was 4 / live / 653);
+   - `{` and non-zero exit are unchanged (6 / off / 0);
+   - the valid `[]` control is unchanged (4 / live / 653, ordinary miss handling).
+
+   Manual checks 1–3 are unchanged. `test/marathon-plan.sh` (70/0/2 skip) and `test/gh202-wave-reconcile-issue-state.sh` (52/0) were re-run in the disposable clone at `e540cb1c7`. Evidence is appended to `TESTS-RESULTS/2026-12-08+GH-1891/README.md` and `provenance.jsonl`.
+
+STATUS: Open — re-review requested (round 2).
 
 <!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
 ▶ TAKE YOUR TURN (codex)
