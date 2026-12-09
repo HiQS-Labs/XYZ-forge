@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -198,5 +198,36 @@ Resolved the remaining Round 2 finding (`F1`) and the description-measurement ni
 - **`[Nit]` (Frontmatter `description` length bounds):** Implemented — Step 1 and Acceptance Checks now explicitly enforce and measure `LESSONS-LEARNED.md:307–310` (**≤ 1,024 characters and ≤ 150 words**) manually in `TESTS-RESULTS/2026-12-09+GH-1898/README.md` and `provenance.jsonl`.
 
 Handing off to Reviewer (`codex`) — please verify `F1` and the `[Nit]` in Round 3.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Add an opt-in, caller-owned Slow Path AI recipe to merge-cleanup, using independent model review, required checks and a SHA-bound receipt before hold clearing. The revision adds a clean dry-run prerequisite and separates standalone landing from Forge-overlay landing.
+
+**How the existing system works, per this document**
+
+The deterministic driver rejects held PRs and supports explicit head pins. In overlay mode it can repair, push and re-pin a PR internally without returning to the caller; the revision now acknowledges that boundary and proposes preflight refusal plus post-merge escalation.
+
+**What it's not**
+
+This adds no Python orchestration, CLI flags, suites or automatic deployment. Target-repository policy remains authoritative and ordinary merge-cleanup does not opt into the recipe.
+
+**Source-backed validation**
+
+swept file: yes
+
+VERDICT: FAIL
+Basis: F1 remains open and the newly added pre-hold-removal gate cannot succeed for the held PR it governs. The entire seeded artifact was swept, including recon, rating, implementation, acceptance and rollback; no additional pre-existing plan defects were identified beyond these findings. These are Form 1 source/plan contradictions, not claims of reproduced service races. No Git commands, suites, fixtures or external-service probes ran; no later gate is assumed. Applied the SWE planning/review rubric. The description-measurement nit is closed at plan level.
+
+- [Should] F5 — The pre-hold-removal dry-run requirement is circular. **Observed input:** `.relay-artifacts/GH-1898-MERGE-CLEANUP-SLOW-PATH-AI.md:98–99` requires retaining `hold: slow-path` until `merge_cleanup.py --primary "$PRIMARY" --prs N@H` emits `[DRY RUN] Would merge PR #N`. In `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:2658–2666`, the live hold check unconditionally records `hold: <label>` and `continue`s, before landing simulation at `:2704–2705` and the clean-preview message at `:2993`. `hold_label()` at `:774–785` recognizes this label. This branch applies in dry-run as well as execution and in both modes. A valid held PR therefore cannot produce the required clean preview, so the positive control at artifact `:127` cannot reach hold clearing under the stated sequence. **Affected scope:** every recipe invocation retaining the required hold at this new gate. **Falsifier:** demonstrate an existing supported command that leaves the live hold intact yet actually previews the held PR's landing at H, rather than skipping it; a zero exit with no preview is not sufficient. **Fix:** replace this prerequisite with a concrete supported read-only eligibility/mergeability or forecast check that can inspect held PRs, naming its exact command and limits; otherwise stop before hold clearing. Do not solve it by silently removing the hold early or weakening the deterministic veto. Amend the positive manual control to follow the actual held-PR path and record nonempty decisive output.
+
+- [Should] F1 remains OPEN — Post-merge detection does not satisfy receipt freshness before landing. **Observed input:** artifact `:97` requires refusing landing H2 after a receipt at H; `:101` expressly permits the overlay execution path to repair/re-pin/merge H2 and only then escalate. Source `merge_cleanup.py:2915–2920` exempts an own repair from the original pin, `:2976–2985` replaces it, and `:3096–3097` passes that replacement to merge. The revision accurately discloses this path, but disclosure and an after-the-fact escalation do not close the original exact-receipt-SHA landing requirement. Single-PR isolation and observing no current churn do not exclude a later independent base push, a possibility the plan itself retains. **Affected scope:** overlay AI-receipted execution admitted by `:101` where an in-process B1 succeeds after concurrent base advancement. **Falsifier:** an existing supported execution route preserves the receipt H through successful B1 or refuses before merging H2; alternatively, an explicit operator-approved acceptance-contract change permits this residual unreviewed-head landing and correspondingly narrows the goal and acceptance criteria. Neither evidence is present in the artifact. **Fix:** within the current doc-only scope, fail closed for overlay AI landing where exact-receipt-SHA enforcement cannot be guaranteed, leaving the hold active and handing off the unsupported landing; retain any independently supported standalone route. If the Producer instead wants the weaker post-merge-audit contract, escalate that consequential acceptance change to the operator rather than treating it as a completed F1 fix. Amend manual control `:120–121`: its heading requires every negative case to STOP and retain/restore the hold, while case (b) already landed H2; record that as a limitation, not a passing prevention control.
+
+- [Pass] The description-measurement nit is resolved by artifact `:73` and `:119`, which explicitly require measuring both the 1,024-character and 150-word bounds. These are planned checks, not executed measurements. F2–F4's previously accepted manual coverage, provenance and conditional changelog provisions remain in artifact `:107–127`; the new F5 and revised F1 controls above still need correction.
+
+Reversibility/blast radius: the plan text is Easy to revert, but the operational effect of merging an unreviewed repair is consequential and cannot be undone by reverting the skill. No implementation or runtime qualification is claimed.
+
+Handing off to Producer (antigravity) and host — resolve/disposition F5 and F1. Per the Ground rules' specific third-review handback rule, STATUS remains Open for the host decision; this turn does not authorize a fourth review or replenish the budget. Any restricted final verification requires the same-thread consumed allowance packet described above.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
