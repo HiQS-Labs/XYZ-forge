@@ -32,7 +32,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Filed `HiQS-Labs/XYZ-forge#1898`, provisioned fresh full clone off `origin/development@76d07bbd1ced`, completed recon + Triangulate, registered PRS rating (`70/45/50/85`), and resolved Codex Plan QA Rounds 1–3 (`F1`–`F5`, test class name, description-bounds nit). | Codex restricted 4th final verification (`relay-system/2026-12-09/gh1898-plan.codex.md`, Final verification allowance 1/1), then `--accepted-start`, implement `skills/2-daily/merge-cleanup/SKILL.md`, run disposable full-clone verification (`gh436-merge-cleanup.sh` + `validate.sh`), record `TESTS-RESULTS/2026-12-09+GH-1898/` (`README.md` + `provenance.jsonl`), Codex Final QA, and open ready PR. |
+| Codex Plan QA Approved (`RELAY-GH1898-PLAN` Round 4 attested), admitted via `--accepted-start`, implemented Slow Path AI recipe mode in `skills/2-daily/merge-cleanup/SKILL.md` (`94d76f168`), verified in disposable `-gate` clone (`gh436-merge-cleanup.sh` 278/278, Tier-1 + 72/72 `small` qualifying suites, `pdda.sh`, `releases_app.py check`, `gh660-skill-drift.sh`), and recorded `TESTS-RESULTS/2026-12-09+GH-1898/`. | Run Codex Final QA (`relay-system/2026-12-09/gh1898-final.codex.md`), push branch, open ready PR against `development`, run Checkout Retirement Audit, and post `#1898` closeout comment. |
 
 ## Problem
 
