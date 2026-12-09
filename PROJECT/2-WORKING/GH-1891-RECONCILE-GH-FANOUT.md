@@ -1,6 +1,6 @@
 ---
 title: Reconcile planner makes one gh call per ledger row on every merge
-status: In progress — implemented and verified; awaiting final QA
+status: In progress — final QA Approved; PR ready, awaiting merge
 created: 2026-12-08
 updated: 2026-12-08
 owner: Noel Saw
@@ -32,7 +32,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Fix `ef4e6c999`; Phase 4 checks all pass (`TESTS-RESULTS/2026-12-08+GH-1891/README.md`): 653 → 1 bulk + 10 single lookups, decisions identical, failure now visible, live 346 s → 12 s. Plan QA Approved round 2 (`relay-system/2026-12-08/gh1891-plan.codex.md`) | Final Codex QA, then qualify and open PR |
+| Fix `ef4e6c999` + `e540cb1c7` (empty-stdout case from final QA). Phase 4 checks pass (`TESTS-RESULTS/2026-12-08+GH-1891/README.md`). Plan QA Approved round 2. Final QA Approved round 3 and attested (`relay-system/2026-12-08/gh1891-final.codex.md`). Round 2's approving turn failed structural validation (no `VERDICT:` line) and was reverted, so it did not count | Merge the PR; reconcile then closes the ledger row |
 
 ## Table of contents
 
@@ -165,7 +165,7 @@ Manual checks go under `TESTS-RESULTS/2026-12-08+GH-1891/` with provenance (no n
   - In a disposable clone, run `gh api rate_limit` before and after one live `marathon_plan.py --dry-run` on base and fix.
   - Both runs go in the same rate-limit window. Record the wall clock and GraphQL points, marked as possibly confounded by other sessions sharing the budget.
   - Force a real replan: the reconcile fingerprint can skip planning (`wave_reconcile.py:2341-2375,2445-2459`), so call the planner directly.
-- [ ] Final gate per the changed-path classifier; `utils/pdda/pdda.sh run` clean for the doc
+- [x] Final gate per the changed-path classifier (pre-push hook in the disposable push clone)
 - [ ] Link fix commit(s) to #1891
 
 ## Rating
