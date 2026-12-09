@@ -266,7 +266,7 @@ For every issue that survives Step 2, spawn subagents (batch in groups of ~5-6 c
 - **Requirement & Blocker Validity Filter:** Apply [`sanity-check`](../../1-hourly/sanity-check/SKILL.md). EXCLUDE requires affirmative evidence of delivery, duplication, supersession or not being a work item. Low risk alone is not exclusion. Unknown reproduction, access, requirements or ownership means HELD with reason and next owner. Apply risk deferral only when explicitly requested for this batch; retain deferred items in Held.
 - **Policy forks are held here, not after research.** When an issue offers alternative routes and does not choose one, return `HELD` with the choice and who makes it. Researching it first spends a research child on an item no contract can be written for. An ordinary implementation choice is not a policy fork; it stays with the builder.
 - **Ledger & PRS cross-check:** read existing ratings and operator overrides by full issue identity. Follow [start-task's rating policy](../../1-hourly/start-task/SKILL.md#task-rating-policy): four 1–100 axes, appeal 50 unless explicitly set by the operator, higher effort score means cheaper. Preserve existing operator values; do not infer appeal from clarity or change scores to improve rank.
-- **Provisional assessment only:** for missing or incomplete ratings return a justified proposal, uncertainty and recurrence evidence/coverage limits. Do not write the ledger, force a rescore or clear an override. Malformed overrides stay HELD for the operator. These Step 3 children do cheap validity triage, not the full medium research checklist for every scanned issue. Only the parent writes a selected item's rating after its real capture exists in Step 4.
+- **Provisional assessment only:** for missing or incomplete ratings return a justified proposal, uncertainty and recurrence evidence/coverage limits. Do not write the ledger, force a rescore or clear an override. Malformed overrides stay HELD for the operator. These Step 3 children do cheap validity triage, not the full medium research checklist for every scanned issue. In an executing mode, only the parent writes a selected item's rating after its real capture exists in Step 4. In `remediate` mode nobody writes it: the draft carries this provisional assessment with `ratings_provisional: true`.
 - `git log --all --oneline -i --grep="#<N>\b" --grep="GH-<N>\b"` — commit evidence.
 - `gh pr list --state merged --search "<N> in:body"` (and `--search "#<N>"`) — merged PR evidence.
 - `gh pr list --state open --search "<N>" --json number,title,state,isDraft,mergeable,reviewDecision,url` — open PR evidence. If an open PR already addresses `#<N>`, classify the issue as `HAS-PR` (do not build a duplicate PR). Route behind/conflicting/failing/stale open PRs to [`pr-minder`](../../2-daily/pr-minder/SKILL.md) and green, review-ready mergeable PRs to [`merge-cleanup`](../../2-daily/merge-cleanup/SKILL.md) (operator-approved landing only; never auto-merge).
@@ -325,8 +325,8 @@ Step 3 `HAS-PR`, `HELD`, and `EXCLUDE` items do **not** enter execution. For the
 
 **A preflight run reads the local base branch as committed, not the working tree and not the
 remote.** `swarm-preflight.sh` evaluates each probe in a temporary worktree at the contract's
-`target.ref`, as that ref resolves in the tree being checked: the `--target-root` clone, or the
-tool's own clone when none is named. A dry-run and Step 6's live run both do this. After a long
+`target.ref`, as that ref resolves in the tree being checked: the `--target-root` clone, else
+`SWARM_PREFLIGHT_ROOT` when it is set, else the tool's own clone. A dry-run and Step 6's live run both do this. After a long
 sweep the local `development` can be behind the remote, and the run then describes an older tree
 without saying so in its verdict. It evaluates the branch the contract's `target.ref` names,
 which need not be `$BASE_BRANCH`. Before a preflight run that a claim rests on, fetch in that
@@ -343,7 +343,7 @@ operator, naming both commits. Otherwise cite the commit you checked.
 
 The parent commits a bounded candidate set from Step 3 in its selection/recon note
 before research. Shortlisting is not committed selection; selection is not admission.
-For each selected unprepared item, consume [Conveyor's research-depth policy](../../1-hourly/conveyor/SKILL.md#research-depth-and-raw-intake): one read-only medium research child by default, deeper investigation on concrete risk/effort evidence, explicit deferral only on request. Record the numeric deadline and remaining authorized budget before dispatch; exhausted budgets forbid launch. Reuse applicable full preparation through the existing `1-INBOX` / `2-WORKING` `has_contract` freshness route and Steps 5–6. Do not repeat adequate research merely because this is a new sweep.
+For each selected unprepared item, consume [Conveyor's research-depth policy](../../1-hourly/conveyor/SKILL.md#research-depth-and-raw-intake): one read-only medium research child by default, deeper investigation on concrete risk/effort evidence, explicit deferral only on request. Record the numeric deadline and remaining authorized budget before dispatch; exhausted budgets forbid launch. In an executing mode, reuse applicable full preparation through the existing `1-INBOX` / `2-WORKING` `has_contract` freshness route and Steps 5–6. In `remediate` mode, copy a reusable doc into the scratch draft and run only the dry-run described in Step 3.5; Steps 5–6 write a plan and a packet, so `remediate` never runs them. Do not repeat adequate research merely because this is a new sweep.
 
 Research children must not run Conveyor Steps 3–6, write captures or ledger rows,
 publish, or execute. The parent alone synthesizes the capture after research and
@@ -384,7 +384,7 @@ For each selected item whose research supports preparation:
   standard capture-doc frontmatter (`gh_issue`, `source`, `title`, `status`, `created`,
   `updated`, `owner`, `doc_type`, `rating` (GH-108: `"pri/sev/appeal/effort <pri>/<sev>/<appeal>/<effort> · calc <calc>"`), `rating_ovr` (nullable integer `4–400`), `is_manual_override` (`true|false`), `ratings_provisional: true`, `goal`), where **`source` is the full tracking-issue URL** so a
   reader can diff the doc against the issue it claims to implement in one step. Give it an `## Acceptance` section copied
-  verbatim from the issue's, plus a research-grounded contract. Populate rating display fields only from the post-pickup ledger read-back:
+  verbatim from the issue's, plus a research-grounded contract. In an executing mode, populate rating display fields only from the post-pickup ledger read-back; in `remediate` mode, from Step 3's provisional assessment, with `ratings_provisional: true`:
 
   ```markdown
   ## Swarm Preflight Contract
@@ -628,7 +628,11 @@ One final summary, always — even (especially) on a partial or stopped run:
 - **Exclusion Ledger**: affirmative delivery / duplicate / superseded / not-a-work-item evidence.
 - **Held**: unresolved reproduction/access/product decisions, requested risk deferral, research/contract/preflight/planner holds, exhausted budgets and unprocessed selected IDs. Keep reason, evidence, remaining budget and next owner/action. Held is not excluded or dispatched.
 - **Preparation**: selected set, medium/deep/reuse/explicit-deferral decision and source receipt for each item, rating read-back and preserved overrides. Paper checks prove instruction consistency only; real behavior and runtime admission require their own evidence.
-- **Execution Ledger**:
+- **A `remediate` run reports what it prepared, not an execution.** In place of ledger read-back
+  and the Execution Ledger below, give each item's provisional ratings, research-draft comment URL
+  and dry-run outcome (exit code and evaluated commit), and state `not executed`. Executing modes
+  report rating read-back under Preparation and fill in the Execution Ledger.
+- **Execution Ledger** (executing modes):
   - Included and fired issues, with their issue numbers, branch, and final commit(s).
   - Full clone folder path used for execution.
   - Every **auto-drafted contract**, named individually, flagged for operator review.
