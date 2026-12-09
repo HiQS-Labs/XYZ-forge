@@ -1,0 +1,122 @@
+---
+gh_issue: 1898
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1898
+title: "merge-cleanup: add Slow Path AI recipe mode for governed 4-family review, SHA-bound receipt, and hold clearing"
+status: In Progress
+created: 2026-12-09
+updated: 2026-12-09
+owner: operator
+doc_type: feature
+complexity: 2
+risk: 2
+effort: 1
+phases: 1
+non_goals:
+  - Any LLM calls, network orchestration, or new CLI flags in `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`
+  - Any new test suite or registry entry (`AGENTS.md` No new tests / GH-831)
+  - Hardcoding consumer-repo-specific team names, paths, or thresholds as mandatory for other repos
+  - Automatic Skills Army HQ deployment before this PR merges to `development`
+goal: >
+  Add an opt-in, caller-owned Slow Path AI recipe mode to `skills/2-daily/merge-cleanup/SKILL.md` so
+  operators can trigger the governed 4-family AI Slow Path review, lint-delta check, SHA-bound
+  receipt, hold clearing, and standard `merge-cleanup` landing handoff without re-explaining the
+  recipe every session.
+---
+
+# GH-1898 · merge-cleanup: Slow Path AI Recipe Mode
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Filed `HiQS-Labs/XYZ-forge#1898`, provisioned fresh full clone off `origin/development@76d07bbd1ced`, completed recon + Triangulate, registered PRS rating (`70/45/50/85`), and drafted surgical plan. | Codex Plan QA (`relay-system/2026-12-09/gh1898-plan.codex.md`), then `--accepted-start`, implement `skills/2-daily/merge-cleanup/SKILL.md`, run disposable full-clone verification (`gh436-merge-cleanup.sh` + `validate.sh`), Codex Final QA, and open ready PR. |
+
+## Problem
+
+When landing Slow Path PRs (`hold: slow-path` / `Critical:` PRs) in repositories adopting a staged multi-model AI Slow Path pilot (e.g., `BinoidCBD/LTVera-Pandas#1522` / PR #1523), `merge_cleanup.py` natively skips `hold: slow-path` PRs (`HOLD_LABEL_TOKENS`), which is the right deterministic safety guard — but the operator currently has to re-explain the entire 4-family review pipeline, family-independence rules, merge-base lint delta, escalation tripwires, SHA-bound receipt schema, and hold-clearing conditions to the agent on every Slow Path run.
+
+## Recon (base `76d07bbd1ced`)
+
+- **Canonical skill file:** `skills/2-daily/merge-cleanup/SKILL.md` (899 lines on `origin/development@76d07bbd1ced`).
+  - `## Conversational Triggers` (lines 32–38): defines natural-language trigger phrases for `merge-cleanup`.
+  - `### Two modes: the Forge overlay (default) and --standalone` (lines 50–58): documents script-level modes (`default` vs. `--standalone`).
+  - `## Drive loop — how an agent runs this skill end to end` (lines 469–600): guarded by `test/gh534_phase_c_tests.py::TestDriveLoopContract`, which extracts `## Drive loop.*?(?=\n## Caller decision ladder)` and asserts exact load-bearing phrases (`--resume --execute`, `do not report Done unless Phase 5 ran`, `--teardown-only`, `--scan-only`, `--prs-only`, `exit 0 or a stop`, `retry the identical command once`, `permission`). Must remain intact.
+  - `## Capability table (parity guard)` (lines 718–752): guarded by `test/gh534_phase_c_tests.py::TestParityGuard` (`parity_failures`), which verifies every required capability row, its `Owner` (`script` or `caller`), its pinned test method (for `script` rows), and every `` `--flag` `` on the line `CLI options this document describes and the guard asserts exist: ... --landing-reason.` (line 752; test control mutates `` `--landing-reason`. `` verbatim). Existing caller-owned capabilities (`code-conflict-recon`, `code-conflict-resolution`, `batch-regression-sweep`, `post-deploy-carryover-dual-sink`) use `caller | —`.
+  - `## Provenance` (lines 873–899): per GH-1690, issue tags belong in the `## Provenance` table rather than inline in headings or rule prose.
+- **Deterministic script guard:** `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:70` defines `HOLD_LABEL_TOKENS = ("hold", "do not merge", "do-not-merge", "blocked", "wip")`, enforced by `hold_label()` (`:776`) and `_final_eligibility_veto()` (`:2474`). Zero Python changes are needed: `merge_cleanup.py` already refuses to merge while `hold: slow-path` is present and lands cleanly once cleared.
+- **Adjacent doc:** `skills/2-daily/merge-cleanup/STANDALONE.md` covers non-overlay standalone mode and prose fallback only; no edits needed.
+- **CI routing:** `printf 'skills/2-daily/merge-cleanup/SKILL.md\n' | bash utils/ci-route.sh pull_request` routes to `route=full`, `tier=3` (`kernel/gate surface`), so verification must run in a disposable full clone (`-gate`) per `AGENTS.md` (GH-564) and cover `test/gh436-merge-cleanup.sh` (which runs `TestParityGuard` and `TestDriveLoopContract`) plus `validate.sh` and `utils/pdda/pdda.sh`.
+- **Prior art:** `python3 utils/py/prior_art_recon.py --query merge-cleanup` confirmed no existing issue or PR adds a Slow Path AI recipe mode to `merge-cleanup`.
+
+## Triangulate Routing
+
+`triangulate → recon-lite + falsify` (Reversible: opt-in caller-owned mode in one skill doc; Crossing: consumed across repos and pinned by `TestParityGuard`, `TestDriveLoopContract`, and `ci-route.sh` Tier 3). Falsified need for `merge_cleanup.py` or `STANDALONE.md` changes: `HOLD_LABEL_TOKENS` already enforces the deterministic hold veto without new CLI flags or script LLM hooks.
+
+## Preflight Bet Check (Solution-Fit)
+
+- **Outcome sought:** An operator can say `"run merge-cleanup in slow-path AI mode on PR #N"` (or equivalent) and have the agent execute the repo's governed Slow Path AI review recipe, post the SHA-bound receipt, clear `hold: slow-path` only when eligible and complete, and hand off to standard `merge-cleanup` landing — without re-explaining the recipe.
+- **Smallest viable bet:** Add one self-contained, opt-in, caller-owned **Slow Path AI recipe mode** section + conversational trigger + `caller` capability-table row + provenance entry in `skills/2-daily/merge-cleanup/SKILL.md`. Explicitly **not** building: any Python/CLI changes in `merge_cleanup.py`, any LLM runner scripts, any new test files, or any hardcoded repo-specific policy that overrides a target repo's own `SOP.md`.
+- **Alternatives rejected:**
+  1. Adding a `--slow-path-ai` CLI flag to `merge_cleanup.py`: rejected because `merge_cleanup.py` is a deterministic Git/GitHub driver that should not orchestrate LLM calls or hardcode consumer-repo governance; adding a CLI flag would add unnecessary coupling and test surface.
+  2. Creating a separate standalone skill (e.g., `slow-path-review`): rejected because the user specifically asked to embed this as a mode inside `merge-cleanup` so Slow Path review, hold clearing, and landing flow seamlessly in one invocation.
+- **Rollback / containment:** Pure doc addition in `skills/2-daily/merge-cleanup/SKILL.md` (opt-in trigger only; default `merge-cleanup` runs are untouched). Single-commit revert cleanly removes the mode with zero script or data-model impact.
+
+## PRS Task Rating Rationale (2026-12-09)
+
+- **Rating:** `70/45/50/85` (calc sum `250`, no operator `ovr`).
+- **Severity (`45`):** Operational friction and risk of agents missing independence/receipt/floor steps when manually prompted for Slow Path reviews; bounded because `merge_cleanup.py`'s existing `hold: slow-path` veto already prevents accidental unreviewed merges.
+- **Priority (`70`):** Explicit operator request immediately following `BinoidCBD/LTVera-Pandas#1522` / PR #1523 to eliminate repeated recipe explanation during the live 1/3 Slow Path AI pilot.
+- **Appeal (`50`):** Neutral default (no numeric appeal specified by operator).
+- **Effort/cheapness (`85`):** Localized, high-leverage surgical edit to one canonical skill doc with existing parity/contract test coverage and zero script refactors.
+- **Recurrence (14-day window, 2026-11-25 to 2026-12-09):** `0` prior Slow Path AI recipe issues in `XYZ-forge` (newly enabled by `BinoidCBD/LTVera-Pandas#1522` on 2026-12-09; `unknown trend`).
+
+## Surgical Implementation Plan
+
+1. **Extend `skills/2-daily/merge-cleanup/SKILL.md`** (canonical skill; zero edits to `scripts/merge_cleanup.py` or `STANDALONE.md`):
+   - **Frontmatter `description`:** Keep concise and mention optional Slow Path AI recipe mode for `hold: slow-path` PRs without exceeding existing style.
+   - **`## Conversational Triggers`:** Add one trigger bullet for Slow Path AI recipe mode (e.g., `"Run merge-cleanup in slow-path AI mode on PR #N"` / `"Run the slow-path AI recipe on PR #N"`), explicitly opt-in (never triggered by ordinary `"Run merge-cleanup"` requests) and deferring to the target repo's own Slow Path policy.
+   - **New caller-owned section `### Slow Path AI recipe mode — caller-owned pre-landing review & hold clearing`** (placed after `### Two modes: the Forge overlay (default) and --standalone` or right before `## Drive loop`, keeping `## Drive loop` → `## Caller decision ladder` untouched so `TestDriveLoopContract` stays intact):
+     1. **Opt-in & Repo-Policy-First (fail closed):** Runs **only** when explicitly invoked by the operator. First read the target repo's Slow Path policy (`SOP.md` or equivalent governance doc, plus any referenced model-pin table such as `docs/qa/slow-path-panel-models.md`). If the target repo declares no Slow Path AI Panel policy, stop and report that rather than inventing one. The target repo's policy is the sole authority for eligibility, Human-Mandatory Floor rules, pilot split (e.g., `PR# % 3 == 0`), model pins, required CI jobs, lint delta rules, and receipt fields.
+     2. **Route & Eligibility Gate (fail closed):** Inspect live PR state (`gh pr view` for head SHA, base, title, labels, reviews/decision, files, and checks). Independently re-derive eligibility from the actual diff and round **up** to the Human-Mandatory Floor on any ambiguity:
+        - **Human-Mandatory Floor** (e.g., high/missing/provisional risk, destructive migrations/Safe Mode/prod mutations, L0/L1 ownership surfaces, governance/CI/audit-gate files, standing human `CHANGES_REQUESTED`, or explicit human hold): AI panel may run as prep **only** if requested; **never** clear `hold: slow-path` and **never** land without required non-author human approval(s).
+        - **Human Baseline / Control route** (e.g., `PR# % 3 != 0` under a 1/3 pilot): follow the repo's human-review route; do not clear `hold: slow-path` via AI-only review unless the operator explicitly authorizes an eligible non-author procedural override under the repo's policy (never self-override, never on Human-Mandatory Floor, never over `CHANGES_REQUESTED`, never waiving required CI/Fast Path floor).
+        - **Eligible AI Panel route** (e.g., `PR# % 3 == 0` and outside the Human-Mandatory Floor): proceed through the staged 4-family pipeline below.
+     3. **Baseline Checks:** Confirm Slow Path title/hold markers (e.g., `Critical:` + `hold: slow-path`), verify required CI / full-isolation checks have `conclusion: success` (not `skipped`) at the exact live head SHA, and execute the repo's formal-review merge-base lint delta check (e.g., Ruff `F`-rule delta against `git merge-base origin/<integration> "$HEAD_REF"`, using `--stdin-filename` and failing closed on tool exit `>= 2` or invalid JSON).
+     4. **Staged 4-Family AI Pipeline (fresh clean-room subagents / model delegates, Principle 12 independence):**
+        - **Stage 1 — Clean-Room Primary Review:** Different model family from **every** model that authored or fixed the PR (Claude or OpenAI/GPT family per repo pins; if both primary families edited the final change, escalate to human). Clean context (no author conversation history); reviews full diff, full touched files, and lint delta within a **unified max 2 review-fix-verify cycles**. Bare "LGTM" is invalid; approval must record (a) re-verified eligibility, (b) checked invariants + ≥1 executed probe/test per hotspot, and (c) a **Consult Focus List** (1–3 highest-risk files/functions + invariants).
+        - **Stage 2 — One-Shot Split 2-Way Consult:** Runs **only after Stage 1 passes**, across two distinct model families where **neither consult seat shares the PR author/fixer's family, the Primary Reviewer's family, or the other consult seat's family** (default Gemini + Kimi per repo pins; if author/fixer is Gemini or Kimi, substitute the unused Stage 1 Primary family into the conflicted seat). Neither consult model sees the other's output; timeout/unavailability makes the panel **incomplete** (stop and escalate to human):
+          - **Model A (Focused):** full diff + full touched files/contracts + Primary's Focus List (Primary verdict withheld).
+          - **Model B (Blind):** full diff + full touched files/contracts with **no** Focus List and **no** Primary verdict.
+          - Evidence standard: every blocking finding cites `file:line`, quoted code, and a failing test, safe probe output, or contract contradiction.
+        - **Stage 3 — Remediation & Scoped Delta Verification:** If blocking findings exist within the unified 2-cycle cap, fix, push, re-verify required CI + lint delta at the new head SHA, and run delta verification with a pinned family different from both author and fixer (or full Stage 1+2 re-run if edits go beyond named findings or alter design). Blocking findings close only via verified fix + passing probe or named human acceptance.
+     5. **Escalation Tripwires (immediate stop → human):** Stop AI review, keep `hold: slow-path` active, and escalate to a human if: Primary fails to approve within 2 cycles; **even one** consult raises a substantiated High/Critical finding that remains unresolved, disputed, or requires redesign; delta verification fails or exceeds the 2-cycle cap; any panel seat is unavailable/times out; required CI or lint check errors/skips; or any reviewer reclassifies the PR onto the Human-Mandatory Floor.
+     6. **SHA-Bound Slow Path Receipt, Hold Clearing & Handoff to Standard `merge-cleanup`:**
+        - Post one standardized **SHA-Bound Slow Path Receipt** PR comment containing verifiable links/artifacts at the exact live head SHA (head SHA, route, required CI run link with `conclusion: success`, lint delta command/version/paths/result, participating families proving independence, and links to Stage 1 / Stage 2 Model A & B / Stage 3 evidence — or human approval / valid non-author override fields per repo policy).
+        - **Freshness invariant:** Any new commit pushed after a receipt immediately invalidates it; re-apply `hold: slow-path` if previously cleared until a fresh receipt covers the new head SHA.
+        - **Hold clearing & landing handoff:** **Only** when the PR is on an eligible AI-routed path (not Human-Mandatory, no standing human `CHANGES_REQUESTED`, zero active tripwires) and the complete receipt matches the live PR head SHA, remove `hold: slow-path` (noting the receipt comment URL), then enter the standard `merge-cleanup` **Drive loop** (Phase 0 primary readiness → dry-run pin → `--execute` → reconciliation → post-merge `/review-merged-xyz` → safe teardown). For `Human-Mandatory` or `Human Baseline` PRs, leave `hold: slow-path` in place and stop/skip that PR while continuing any independent unheld PRs in the queue.
+     7. **Continuation contract boundary:** Ordinary `"Run merge-cleanup"` never enters Slow Path AI recipe mode automatically; Slow Path AI recipe mode never widens authority to bypass `hold: slow-path` without a verified SHA-bound receipt, never pierces the Human-Mandatory Floor, and never alters `scripts/merge_cleanup.py`'s deterministic veto.
+   - **`## Capability table (parity guard)`:** Add one `caller`-owned row `| slow-path-ai-recipe | 4-5 | caller | — |` without modifying any existing row or the CLI options line (`line 752`).
+   - **`## Provenance`:** Add one row mapping `Slow Path AI recipe mode — caller-owned pre-landing review & hold clearing` to `GH-1898` (keeping issue tags out of headings/rule prose per GH-1690).
+2. **Update `CHANGELOG.md`** with a dated `2026-12-09` entry for `GH-1898` under `# Changelog` (matching `pdda.sh changelog` format).
+3. **Record verification evidence** in `TESTS-RESULTS/2026-12-09+GH-1898/README.md` (per GH-831: no new test suites; witness via existing suites + manual contract walk-throughs + red/green controls).
+
+## Bounded Test Scope & Acceptance Checks (GH-831 Compliant)
+
+- **Test non-scope:** No new test files, runners, or `validate.sh` registry entries (`AGENTS.md` *No new tests* / GH-831).
+- **Automated existing suites (run in disposable full clone `XYZ-forge-gh1898-merge-cleanup-slow-path-ai-2026-12-09-gate`):**
+  - `bash test/gh436-merge-cleanup.sh` — proves `TestParityGuard` (all required capability rows, owners, tests, CLI options line, AST calls) and `TestDriveLoopContract` (all load-bearing drive-loop phrases) remain green.
+  - `bash validate.sh --parallel 4` — full Tier-3 gate required by `ci-route.sh` for `skills/2-daily/merge-cleanup/SKILL.md`.
+  - `bash utils/pdda/pdda.sh frontmatter`, `changelog`, `roadmap-coverage` + `python3 utils/py/releases_app.py check`.
+  - Pre/post clone identity check (`HEAD`, `core.bare`, `remote -v`, `user.email`) per `AGENTS.md` (GH-564).
+- **Red / Green controls & scenario walk-throughs (recorded in `TESTS-RESULTS/2026-12-09+GH-1898/README.md`):**
+  - **Red control (pre-edit):** `grep -i 'slow-path' skills/2-daily/merge-cleanup/SKILL.md` returns 0 matches (proves the recipe mode did not exist).
+  - **Green control (post-edit):** Section, conversational trigger, `caller` capability-table row, and `Provenance` entry exist; `gh436-merge-cleanup.sh` and `validate.sh` exit 0; no inline `GH-1898` tag leaks into rule headings/prose (GH-1690).
+  - **Contract walk-throughs (3 scenarios):** (1) Eligible `PR# % 3 == 0` L2 PR → full Stage 1→2→Receipt→hold clear→standard landing; (2) Human-Mandatory Floor PR (e.g., edits `.github/` or `SOP.md` or has `CHANGES_REQUESTED`) → prep only, `hold: slow-path` stays active, no landing; (3) Repo with no Slow Path AI policy → fail-closed stop without inventing rules.
+
+## Dependencies, Risks & Rollback
+
+- **Dependencies:** None (purely additive skill documentation in `XYZ-forge`; consumer repos opt in via their own `SOP.md` and receive the updated skill after merge + explicit `skills-army-hq` sync).
+- **Risks:**
+  1. Breaking `TestDriveLoopContract` or `TestParityGuard` regex/line anchors in `SKILL.md` → mitigated by placing the new section outside `## Drive loop`→`## Caller decision ladder` and keeping the CLI options line verbatim, verified by `test/gh436-merge-cleanup.sh`.
+  2. Over-coupling `XYZ-forge`'s cross-repo skill to `LTVera-Pandas` specifics → mitigated by making the target repo's own `SOP.md` + model-pin doc authoritative and keeping `LTVera-Pandas` details strictly as non-binding examples/defaults only when referenced by the target repo's policy.
+- **Rollback:** Revert the single PR commit; `scripts/merge_cleanup.py` and existing modes are unaffected.
