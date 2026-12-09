@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan revised after plan QA round 3 (5 findings accepted). | Final verification review (restricted). |
+| Plan QA escalated after the final verification review (R4: one Blocker, one Should); both fixes applied to this plan, not re-reviewed. | Operator decision: approve the plan as revised, or authorize one more review. |
 
 ## Rating (2026-12-08)
 
@@ -185,8 +185,12 @@ but they are outward-facing writes and the policy file is a contract vendored co
 5. **Live veto immediately before publication (R1 F3, R2 F1).** Re-lists open PRs
    (`fetch_open_prs_with_retry`, which carries `isCrossRepository`, labels and body) and repeats the
    dependency-closure check above on that live data, plus for every member: open, not draft, head
-   equals pin, base is the integration branch, no hold label, same repository, sequence unchanged.
-   Any change (including a dependency newly added to a member's body) → exit 2, nothing published.
+   equals pin, base is the integration branch, no hold label, same repository. On a fresh build the
+   live sequence must equal the folded sequence. On a recovery the fold order is the receipt's, and
+   the check is instead that every **current** hard dependency between members precedes its
+   dependent in that recorded order (R4 F4): a removed edge or a changed tie-break passes, a reversed
+   edge refuses. Any failure (including a dependency newly added to a member's body) → exit 2 on a
+   fresh build, exit 3 on a recovery naming the published ref, SHA and the violated prerequisite.
 6. **Existing state (R1 F4, R3 F4/F9).** `ls-remote origin refs/heads/group/<slug>`:
    - absent → publish (step 7);
    - present, and a receipt for this slug exists whose SHA equals the remote SHA → **recovery**: the
@@ -203,8 +207,10 @@ but they are outward-facing writes and the policy file is a contract vendored co
    pass that JSON as `XYZ_ATTEMPT_CONTEXT` to both the push and `attempt-finish` (R2 F2). Push
    `HEAD:refs/heads/group/<slug>` with the creation-only lease `--force-with-lease=refs/heads/group/<slug>:`
    through the clone's pre-push gate, gate timeout. Whatever the exit, read the ref back: at the
-   candidate → published; absent → not published; at another SHA → unexpected remote state;
-   unreadable → publication unknown. Finish the attempt (`completed` when published, else `failed`)
+   candidate **and** push exit 0 → published (only this case writes the receipt, R4 F9); at the
+   candidate but push exit nonzero → exit 3 "matching ref without a successful gated push" (no
+   receipt, no PR); absent → not published; at another SHA → unexpected remote state; unreadable →
+   publication unknown. Finish the attempt (`completed` when published, else `failed`)
    and check its exit status.
 8. **PR.** Look for an open PR with head `group/<slug>` and base `<integration>` in the same repo
    (`gh pr list --head`). If one exists at the candidate head, reuse it. Otherwise `gh pr create`,
@@ -317,7 +323,12 @@ but they are outward-facing writes and the policy file is a contract vendored co
     push → exit 3 naming the branch, SHA and recovery command. Before re-running, advance the fixture
     `origin/<integration>`, edit a member's title, and remove a dependency line that set the order:
     the printed recovery command rebuilds the identical SHA from the receipt's base and order, skips
-    the push and creates the PR once → exit 0. Variant: the stub creates the PR
+    the push and creates the PR once → exit 0. H2: the same partial run, then the dependency is
+    **reversed** (`#12 Depends on #11` while the receipt folded #12 first) → exit 3 naming the ref,
+    SHA and prerequisite; `pr create` count unchanged.
+  - **H3. Rejected push, matching ref.** A fixture hook rejects the push while a separate writer
+    installs the identical candidate on origin (the reviewer's R4 probe) → exit 3, no receipt file,
+    no `pr create`. Variant: the stub creates the PR
     but returns empty output → the read-back finds it, exit 0, one PR. Variant: the ref is made
     unreadable (`ls-remote` fails in the stub path) → exit 3 "publication unknown".
   - **J. Body closers.** A member titled `Fixes #777`, `--landing-reason "Resolves #888"` → exit 2
