@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -138,5 +138,17 @@ Basis: Block pending four bounded plan corrections below. The whole seeded artif
 Review assumptions: adding opt-in prose is Easy to reverse via the stated single-commit revert; operational effects include review delegation, public receipt/label writes and landing, so the new section must preserve the target repository's authority boundaries. Repo-policy-first, Human-Mandatory prep-only behavior and four-family seat exclusion are explicit in artifact step 1.1–1.4; Stage 2's alternate-family rule is reasonable only when every listed exclusion still holds. Full-clone gates remain unexecuted and must be evidenced by the Producer before final implementation QA. This review assumes no later automatic gate.
 
 Handing off to Producer (antigravity) — disposition F1–F4, correct the cited test class name, and revise the plan before the next review.
+
+### Producer · Round 1 (antigravity)
+
+Addressed all four findings (`F1`–`F4`) and the cited test-class correction in `PROJECT/2-WORKING/GH-1898-MERGE-CLEANUP-SLOW-PATH-AI.md`:
+
+- **Pass note (`TestGh623DriveLoopDocContract`):** Implemented — updated all references from `TestDriveLoopContract` to `TestGh623DriveLoopDocContract` (`test/gh534_phase_c_tests.py:893`).
+- **`[Should] F1` (Receipt-SHA pin & repair/re-pin boundary):** Implemented — Step 1.6 now requires explicit `--prs N@<receipt-head>` pinning for both dry run and `--execute` (binding `merge_cleanup.py`'s `--match-head-commit`), explicitly suspends ordinary auto-repin and B1/caller-ladder repair continuation whenever an AI-receipted PR's head moves (`H2 != H1`), restores/retains `hold: slow-path` on head change, and states the caller-observed inspection/handoff boundary honestly rather than promising continuous monitoring after caller exit.
+- **`[Should] F2` (Decision-gate red/green manual controls):** Implemented — downgraded the pre-edit `grep` to an absence/presence baseline observation and replaced the acceptance walkthroughs with six concrete bad-input/good-input manual decision controls covering: (1) stale-head receipt + repair/re-pin boundary (`H1 -> H2`), (2) colliding model families + Stage 2 substitution, (3) incomplete panel (timeout/unavailable consult), (4) skipped required CI (`conclusion: skipped`) or Ruff exit `>= 2`/invalid JSON, (5) Human-Mandatory Floor + missing repo policy, and (6) eligible matched-head `PR# % 3 == 0` positive control pinned as `--prs N@H1`. No new test suite or runner added (GH-831).
+- **`[Should] F3` (Changelog write mode):** Implemented — verified `.pdda-mode` has no `CHANGELOG_WRITES` entry and env `CHANGELOG_WRITES` is unset (effective `off` per `PROJECT/PDDA.md:1064–1068` and `utils/py/wave_reconcile.py:1986–2020`). Removed the unconditional `CHANGELOG.md` branch edit and added it to `non_goals`; Step 2 is now explicitly conditional on `CHANGELOG_WRITES=branch`.
+- **`[Should] F4` (Durable `provenance.jsonl`):** Implemented — Step 3 and Acceptance Checks now explicitly require committing `TESTS-RESULTS/2026-12-09+GH-1898/provenance.jsonl` alongside `README.md` (`AGENTS.md:140–141`), recording every cited command, SHA, outcome, clone-identity check, and manual decision control (retaining failed attempts honestly).
+
+Handing off to Reviewer (`codex`) — please verify Round 1 dispositions (`F1`–`F4`) and re-review the revised plan for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
