@@ -52,8 +52,8 @@ origin sync verification, and robust multi-lane execution containment.
   Set `XYZ_HARNESS` to the harness clone you intend (the run's own clone when it is a harness
   clone). In every preflight call name both the capture and the tree: an absolute
   `--project-doc` (a relative path resolves against the harness, not the swept repository) and
-  `--target-root "$MARATHON_CLONE"` (without it preflight checks the tree of the clone the tool
-  runs from). Do not use `--gh-issue` there: it looks the capture up in that clone's own
+  `--target-root "$MARATHON_CLONE"` (without it preflight checks `SWARM_PREFLIGHT_ROOT` when that
+  is set, otherwise the tree of the clone the tool runs from). Do not use `--gh-issue` there: it looks the capture up in that clone's own
   `2-WORKING`, where the same number can mean another issue, and it does not see `1-INBOX`.
 - **Auto-fire is intentional here, and only here.** `GUIDING-PRINCIPLES.md` §8 and the
   `start-marathon` skill both say never auto-fire a marathon —
@@ -94,7 +94,8 @@ origin sync verification, and robust multi-lane execution containment.
   each other's commits. Step 7 uses the Agent tool's `isolation: "worktree"` or disposable full
   clones for every parallel lane.
 - **A lane only ever touches its contract's `artifacts` allowlist.** No lane edits
-  the roadmap ledger beyond the intake row/pointer line this skill itself registers in Step 4.
+  the roadmap ledger beyond the intake row/pointer line this skill itself registers in Step 4
+  (executing modes only; `remediate` registers none).
 - **Auto-drafted preflight contracts are a best-effort guess, not a verified fact —
   and the fix for a wrong guess has to land before firing, not in the after-the-fact
   report.** A wrong `artifacts` list makes `marathon-plan.sh`'s wave/collision map
@@ -315,7 +316,7 @@ Return one structured verdict per issue:
 
 Step 3 `HAS-PR`, `HELD`, and `EXCLUDE` items do **not** enter execution. For the committed `INCLUDE` survivors (ordered by `ovr` → `calc` → `sev` → `pri`), select one downstream mode — reusing existing owners with zero new queues, runners, or schemas:
 
-1. **`remediate` (prepare-only):** run Step 4 ([`conveyor`](../../1-hourly/conveyor/SKILL.md) RAW research-depth policy, capture synthesis, `Swarm Preflight Contract`, parent-owned `roadmap pickup`, and `swarm-preflight.sh --dry-run` per item) and **stop before execution**. Report ready (exit 0) versus `HELD` items and hand off to `jog`, `start-task`, or `marathon` in Step 8.
+1. **`remediate` (prepare-only):** run Step 4's research ([`conveyor`](../../1-hourly/conveyor/SKILL.md) RAW research-depth policy) and draft each item's capture and `Swarm Preflight Contract` in a scratch file outside every checkout (under `$TMPDIR`), run `swarm-preflight.sh --dry-run` on that draft (absolute `--project-doc`, `--target-root "$MARATHON_CLONE"`), and **stop before execution**. This mode writes nothing to the repository and nothing to the ledger: no capture doc, no doc move, no `roadmap pickup`, `rate` or `repoint`, no commit. Its only write is one comment on each item's tracking issue whose first line is `Research draft from /10days prepare-only — not started; no ledger row.`, followed by the draft capture and contract, the provisional ratings, and the dry-run's exit code and evaluated commit. On a rerun, edit the comment that carries that first line instead of adding another. Ledger rows and committed captures are written only when an executing mode (`serial`, `marathon`, or a hand-off to `jog` or `start-task`) takes the item up, starting from that draft. Report ready (dry-run exit 0) versus `HELD` items, with each research-draft comment's URL, and hand off to `jog`, `start-task`, or `marathon` in Step 8.
 2. **`serial` (JIT prepare → execute one item at a time):** walk selected `INCLUDE` survivors serially in priority order so an unready or blocked item stays `HELD` while independent survivors continue. Two existing execution owners are supported:
    - **Multi-harness (`conveyor` → `jog` / `kickstart`):** prepare each selected item through Step 4 / `conveyor` to `swarm-preflight` exit 0, then enqueue and execute it serially through [`jog`](../../2-daily/jog/SKILL.md) (`--builder codex|agy --reviewer <distinct>`, optionally supervised under [`kickstart`](../../1-hourly/kickstart/SKILL.md)). Preserve `jog`'s strict deterministic admission — never pass raw prose or uncontracted items to `jog_run.py`.
    - **Direct raw-to-PR (`start-task`, including single-harness setups):** execute each selected survivor serially through [`start-task`](../../1-hourly/start-task/SKILL.md) (fresh sibling full clone off `origin/<base>`, capture + PRS rating, grounded recon, surgical implementation, target-repo checks, ready PR against `<base>`, safe clone retirement).
@@ -332,8 +333,9 @@ which need not be `$BASE_BRANCH`. Before a preflight run that a claim rests on, 
 clone, then bring that local branch level with the remote: `git merge --ff-only
 "origin/<branch>"` from the branch itself, or `git fetch origin "<branch>":"<branch>"` from any
 other branch. Run the dry-run with `--format json` and require
-`freshness.evaluated_ref_commit` to equal `git rev-parse "origin/<branch>"`; the live run
-writes the same field to `freshness.json`. If they differ, the run did not read the remote's
+`freshness.evaluated_ref_commit` to equal `git rev-parse "origin/<branch>"`. A live run writes
+the same field to `freshness.json`, but only when it passes readiness: a dry-run or a blocked
+live run writes no file, so read the field from its JSON output. If they differ, the run did not read the remote's
 tree: stop and redo it. If they still differ, leave that branch alone and hold the item for the
 operator, naming both commits. Otherwise cite the commit you checked.
 
@@ -369,14 +371,16 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 > builder as a criterion. Without that section preflight inlines up to 25 checkboxes from the
 > whole doc. To add a criterion, put it in this block itself and declare it as an `[added]`
 > entry with its reason: preflight checks each declaration against the block and refuses one
-> that does not match.
+> that does not match. It checks declarations only when it can read the issue's own
+> `## Acceptance` criteria. When the issue has no such section or cannot be fetched, preflight
+> reports the comparison as `unknown` and checks no declaration; that is not approval.
 
 For each selected item whose research supports preparation:
 
-- **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` (not in `remediate` mode, where nothing starts) through the target repo’s supported lifecycle/repoint procedure if needed. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
-  Refresh displayed frontmatter ratings and override fields from the ledger after pickup below; never write proposed scores as authoritative.
+- **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` through the target repo’s supported lifecycle/repoint procedure if needed. In `remediate` mode leave it where it is and unedited: copy it into the scratch draft and make every change there. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
+  In an executing mode, refresh displayed frontmatter ratings and override fields from the ledger after pickup below; never write proposed scores as authoritative. In `remediate` mode the ratings stay provisional in the draft.
   **If it has no `## Acceptance` section and the issue does, add one — copied verbatim.**
-- **No doc exists**: author `PROJECT/1-INBOX/GH-<N>-<slug>.md` in `remediate` mode (it is prepared, not started, and PDDA keeps a prepared capture in `1-INBOX`, with status `Proposed (1-INBOX — not yet active)`) or `PROJECT/2-WORKING/GH-<N>-<slug>.md` otherwise, using this repo's
+- **No doc exists**: author `PROJECT/2-WORKING/GH-<N>-<slug>.md` in an executing mode. In `remediate` mode write it only as the scratch draft, never in the repository. Use this repo's
   standard capture-doc frontmatter (`gh_issue`, `source`, `title`, `status`, `created`,
   `updated`, `owner`, `doc_type`, `rating` (GH-108: `"pri/sev/appeal/effort <pri>/<sev>/<appeal>/<effort> · calc <calc>"`), `rating_ovr` (nullable integer `4–400`), `is_manual_override` (`true|false`), `ratings_provisional: true`, `goal`), where **`source` is the full tracking-issue URL** so a
   reader can diff the doc against the issue it claims to implement in one step. Give it an `## Acceptance` section copied
@@ -448,7 +452,7 @@ For each selected item whose research supports preparation:
   copy-pasted guess? A contract that fails this sniff test is a placeholder — its
   collision map cannot be trusted. Mark it HELD with `needs_contract`, reason and next owner in the Held section; remove it from this run’s Step 5 intersection and fire list.
 
-- **One parent-owned pickup, after the capture exists and before Step 5 or execution dispatch.** Verify the real canonical document path and full issue URL, then preview and apply:
+- **One parent-owned pickup, after the capture exists and before Step 5 or execution dispatch.** Executing modes only: `remediate` skips this step and writes no ledger row. Verify the real canonical document path and full issue URL, then preview and apply:
 
   ```bash
   python3 "$HARNESS/utils/py/releases_app.py" roadmap pickup --issue-num <N> \
@@ -477,7 +481,9 @@ it the planner plans the clone it lives in. Its delegated dry-run cannot be boun
 reads each capture and the tree from the clone the planner lives in, and reports only an exit
 code, never the commit it read. So call the swept clone's own planner when it has one, and
 otherwise drop `--deep` and leave freshness to Step 6. Before dropping an item the planner held
-after a dry-run, recheck it with the explicit dry-run described before Step 4.
+after a dry-run, recheck it with an explicit dry-run, after levelling the branch as described
+before Step 4:
+`"$HARNESS/utils/swarm-preflight.sh" --project-doc "$DOC" --target-root "$MARATHON_CLONE" --dry-run --format json`.
 
 **`marathon-plan.sh` ranks the ENTIRE ROADMAP ledger, not just this sweep's issues —
 filter its waves down to this run's candidate set and order by effective PRS score before treating anything as fireable:**
