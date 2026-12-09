@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -370,5 +370,68 @@ All findings checked against source and accepted.
 **Final verification allowance — consumed (relay skill).** Three full reviews are complete. This is the one restricted fourth review. Frozen candidate: the plan doc at `d46445083e6ab6409037a2211de21e7e5d18fffe`. Outstanding findings: Round 3 F4, F8, F9 [Blocker], smoke-G and `--show-merge-policy` [Should], with the dispositions above. Scope: verify those dispositions and any regression they directly caused; declare `swept file: no` with the scope reason. A serious newly noticed defect still blocks approval. No fifth review.
 
 Handing off to Reviewer (codex) for the final verification review.
+
+### Reviewer · Round 4
+
+swept file: no
+
+Restricted final verification under the consumed allowance at `relay-system/2026-12-08/gh1894-plan-qa.md:370`, scoped to the five Round 3 findings and regressions from their fixes. `plan` refers to `PROJECT/1-INBOX/GH-1894-MERGE-CLEANUP-GROUP-PROPOSALS.md`; landing Python basenames are under `skills/2-daily/merge-cleanup/scripts/`. Graph coverage used Forge development at `76d07bbd1`, generation `2026-12-06T07:40:03Z`. Trace access was denied, the seeded plan is absent from that index, and the coverage check flagged stale metadata for `merge_cleanup.py` and `gate_receipt.py`. Citations use the relay worktree source. Implementation smokes remain [Unverified — needs clone run].
+
+- [Blocker] F4 remains open. Specify the live recovery veto against the receipt order. Require selected members to remain eligible and every current hard dependency to precede its dependent in the recorded order. A changed sorter tie-break or a removed edge can leave that order valid. Keep the existing fresh-build sequence check, and have smoke H cover both removal and reversal of the original edge.
+  - Observed input: Form 1. Smoke H removes `#11 Depends on #12` and requires recovery at the published `[12, 11]` SHA (`plan:316–320`). Recovery folds in receipt order and still applies step 5, which requires `sequence unchanged` and vetoes `any change` (`plan:185–196`). The existing sorter returns `[11, 12]` after removal (`merge_cleanup.py:917–923`; `toposort_prs.py:95–109,176–204`). Comparing the new sort to the receipt refuses the required H success. Comparing two fresh lists instead lets a dependency reversed before the retry (`#12 Depends on #11`) pass both live checks while the receipt still folds #12 first. Closure admits both members because each is listed (`merge_cleanup.py:902–923`).
+  - Affected scope: Recovery after dependency metadata changes with the same pinned commits and membership.
+  - Falsifier: With the edge removed, retry opens or reuses the PR at the original ref and SHA. With the edge reversed, retry exits 3, names that ref/SHA and the violated prerequisite, and leaves the PR-create count unchanged.
+  - Read-only probe: `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" python3 -` with the AST extraction at relay lines 335–344 and three calls to `effective_sequence` using two development PRs numbered 11 and 12, listed set `{11, 12}`, and respective bodies `('Depends on #12', '')`, `('', '')`, `('', 'Depends on #11')`. Exit 0. Printed `original [12, 11] {12: [], 11: [12]}`, `dependency removed [11, 12] {11: [], 12: []}`, and `dependency reversed [11, 12] {11: [], 12: [11]}`.
+
+- [Pass] F8 for the reported title and reason inputs. The proposed template omits titles, refuses the reason containing `Resolves #888`, and compares the completed description's directives to the normalized set before publication (`plan:231–241,323–325`; `merge_cleanup.py:1443–1448,1455–1458,1521–1536`). The same read-only Python invocation, adding `_CLOSER_RE` to the extracted names and printing `(m['qualified'], m['number'])` for each match, exited 0 and yielded `[(None, '888')]` for `Reason: Resolves #888`, `[]` for `Members: #11 #12\nReason: reviewed`, and `[('HiQS-Labs/XYZ-forge', '42')]` for `Closes HiQS-Labs/XYZ-forge#42`.
+
+- [Pass] The preexisting-ref branch of F9 now requires the tool receipt and has an exact-SHA control without one (`plan:190–199,312–315`). The initial publication path has the separate receipt-evidence issue below.
+
+- [Should] F9 receipt evidence. Require a successful gated creation or separate positive qualification evidence tied to this exact ref and SHA before minting a receipt or opening a PR. A matching read-back after a failed push with no such evidence should yield exit 3 and name the observed ref/SHA.
+  - Observed input: Form 2, pending clone probe. Another writer can install the deterministic candidate after step 6 observes absence (`plan:190–191`) and before step 7 reads the ref back. `plan:204–208` calls an exact match published whatever the push exit. The Forge gate can reject the candidate before Git updates the ref (`githooks/pre-push:90–98,390–398`). The planned attempt finisher rechecks reservation admission, which carries no result from the qualification step (`utils/py/gate_receipt.py:178–185,196–205`). The proposed classification can therefore feed a matching read-back from the other writer into receipt creation and PR creation (`plan:179–183,209–212`).
+  - Affected scope: Creation-lease push rejected while another writer installs the identical SHA on the same destination.
+  - Falsifier: The clone probe stages the other writer during the local hook. If the failed push cannot coexist with a matching remote SHA, the runtime premise is falsified. If both occur, the feature's regression check must observe exit 3 and zero receipt and PR creations.
+  - Clone probe: Run in a disposable full clone. This local fixture isolates the push/read-back boundary with a rejecting hook and a separate process writing the bare origin. It uses no service or credentials.
+    ```bash
+    set -eu
+    export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+    fixture="$(mktemp -d "$PWD/.gh1894-receipt.XXXXXX")"
+    git init -q --bare "$fixture/origin"
+    git init -q -b development "$fixture/builder"
+    cd "$fixture/builder"
+    git config user.name probe
+    git config user.email probe@example.invalid
+    git config commit.gpgsign false
+    git config core.hooksPath .git/hooks
+    git remote add origin "$fixture/origin"
+    git commit -q --allow-empty -m base
+    git push -q origin development
+    git switch -q -c group/topic
+    git commit -q --allow-empty -m candidate
+    CANDIDATE="$(git rev-parse HEAD)"
+    export CANDIDATE
+    git --git-dir="$fixture/origin" fetch -q "$PWD" "$CANDIDATE"
+    before="$(git ls-remote origin refs/heads/group/topic)"
+    test -z "$before"
+    cat > .git/hooks/pre-push <<'HOOK'
+    #!/bin/sh
+    git --git-dir="$2" update-ref refs/heads/group/topic "$CANDIDATE" || exit 9
+    printf '%s\n' 'probe: other writer installed candidate, local gate rejected' >&2
+    exit 1
+    HOOK
+    chmod +x .git/hooks/pre-push
+    rc=0
+    git push --force-with-lease=refs/heads/group/topic: origin HEAD:refs/heads/group/topic || rc=$?
+    after="$(git ls-remote origin refs/heads/group/topic)"
+    printf 'push rc=%s\ncandidate=%s\nread-back=%s\n' "$rc" "$CANDIDATE" "$after"
+    test "$rc" -ne 0
+    test "$after" = "$(printf '%s\trefs/heads/group/topic' "$CANDIDATE")"
+    ```
+
+- [Pass] Smoke G expects exit 3 and observes the unchanged colliding SHA and PR-create count, matching the outcome table (`plan:197–199,218–220,312–315`).
+- [Pass] Both new modes exclude `--show-merge-policy`, and smoke K checks both refusals and the existing report-only path (`plan:99–104,141–151,326–327`; `merge_cleanup.py:3446–3453`).
+
+VERDICT: FAIL
+Basis: F4 still has a concrete contradiction between the recovery veto and smoke H (`plan:185–196,316–320`). F9 has a pending clone probe on the receipt's publication evidence (`plan:179–183,200–212`). The one final verification allowance is spent. Handing off to Producer (claude-a) for escalation to the host with these findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
