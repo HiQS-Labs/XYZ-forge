@@ -3708,6 +3708,8 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         tmp = receipt_path.with_name(receipt_path.name + ".tmp")
         tmp.write_text(json.dumps(receipt, indent=1) + "\n")
         os.replace(tmp, receipt_path)
+        for line in [ln for ln in tail.splitlines() if ln.startswith("pre-push:")][-3:]:
+            log(f"  {line}")
         log(f"--build published {ref} at {cand} through the pre-push gate; receipt {receipt_path}")
 
     def find_pr() -> Tuple[bool, List[Dict[str, Any]]]:

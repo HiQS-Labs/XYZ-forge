@@ -285,7 +285,7 @@ def main():
     f.pr(201, doc("smoke-a.md", "# Smoke A\n\nalpha\n"))
     f.pr(202, doc("smoke-b.md", "# Smoke B\n\nbeta\n"))
     f.pr(203, doc("smoke-c.md", "# Smoke C\n\ngamma\n"), title="Fixes #777")
-    f.pr(204, {"PROJECT/1-INBOX/GH-9999-SMOKE-BAD.md": new_file("no front matter here\n")})
+    f.pr(204, {"ROADMAP.md": new_file("# Roadmap\n\n- [ ] smoke task checkbox (PDDA blocks task checkboxes in ROADMAP)\n")})
     f.pr(205, doc("smoke-a.md", "# Smoke A prime\n\nconflicting alpha\n"))
     f.pr(206, doc("smoke-d.md", "# Smoke D\n\ndelta\n"), closes=[42])
     f.pr(211, doc("smoke-e.md", "# Smoke E\n"))
@@ -391,7 +391,7 @@ def main():
     rec = re.search(r"Recovery command: (.+)", out)
     check("H partial", rc == 3 and hsha and "group/h" in out and hsha in out and rec and receipts().count("group-h.json") == 1,
           f"exit {rc}; branch at {hsha[:10]}, recovery command printed, receipt written")
-    subjects = sh(["git", "-C", str(f.origin), "log", "--format=%s", "-2", hsha]).stdout.split("\n") if hsha else []
+    subjects = sh(["git", "-C", str(f.origin), "log", "--first-parent", "--format=%s", "-2", hsha]).stdout.split("\n") if hsha else []
     order_ok = subjects[:2] == ["Merge PR #221 into group/h", "Merge PR #222 into group/h"]
     check("H order", order_ok, "fold followed the dependency (#222 before #221)")
     w = f.work
