@@ -1,6 +1,6 @@
 ---
 name: merge-cleanup
-description: Consolidate multiple Git worktrees and clones of a repository into a single clean checkout, safely merge associated PRs in topological dependency order, optionally run the caller-owned Slow Path AI recipe mode for hold: slow-path PRs under the target repo's policy, document landing batches of two or more PRs as a script-maintained GitHub issue (merge sequence, problems, ad-hoc fixes, regression sweep, post-deployment carry-overs — also echoed in chat), reconcile post-merge governance state (PDDA and RELEASES DB), and safely remove leftover worktrees/clones without data loss or interrupting active sessions. Strictly complies with WORKTREE-SAFETY.md.
+description: "Consolidate multiple Git worktrees and clones of a repository into a single clean checkout, safely merge associated PRs in topological dependency order, optionally run the caller-owned Slow Path AI recipe mode for 'hold: slow-path' PRs under the target repo's policy, document landing batches of two or more PRs as a script-maintained GitHub issue (merge sequence, problems, ad-hoc fixes, regression sweep, post-deployment carry-overs — also echoed in chat), reconcile post-merge governance state (PDDA and RELEASES DB), and safely remove leftover worktrees/clones without data loss or interrupting active sessions. Strictly complies with WORKTREE-SAFETY.md."
 ---
 
 # /merge-cleanup — Worktree Consolidation, PR Sequencing, and Safe Teardown
@@ -80,13 +80,14 @@ An explicitly invoked, caller-owned pre-landing workflow for PRs carrying a Slow
    - **Pre-hold-removal read-only readiness check (works while `hold: slow-path` stays intact):** Because `scripts/merge_cleanup.py` checks `HOLD_LABEL_TOKENS` and skips held PRs before landing simulation even in dry-run mode, inspect readiness read-only while `hold: slow-path` remains attached:
      1. Run `gh pr view N --json headRefOid,baseRefName,headRefName,mergeable,mergeStateStatus,isDraft,labels,reviewDecision` and assert `headRefOid == H`, `isDraft == false`, `mergeable == MERGEABLE`, no standing `CHANGES_REQUESTED`, and no other active hold label besides `hold: slow-path`.
      2. Fetch `origin/<base>` and `H`, then run local read-only `git merge-tree --write-tree origin/<base> <H>` and assert exit `0` with a nonempty clean tree OID.
-     - *Limit:* This proves live head match and tree-level clean mergeability while held without weakening the deterministic hold veto; it does not simulate later concurrent base pushes. If either check fails, stop with `hold: slow-path` intact and require branch sync + renewed verification + fresh receipt at `H2`.
+     3. Acquire or reuse the operator's explicit issue-closure confirmation (`--closes <confirmed-set|none>`) matching the PR's live GitHub `closingIssuesReferences` — **never** infer consent from PR links or copy a printed set into the flag as consent, and reuse prior confirmation only while fresh reads still equal it.
+     - *Limit:* This proves live head match, tree-level clean mergeability, and operator closure confirmation while held without weakening the deterministic hold veto; it does not simulate later concurrent base pushes. If any check fails or closure confirmation is missing/mismatched, stop with `hold: slow-path` intact and require resolution (or renewed verification + fresh receipt at `H2`).
    - **Mode-gated hold clearing & landing handoff (per *Two modes* above):**
      - **Forge-overlay repos** (repos with `PROJECT/` + `utils/py/wave_reconcile.py` where `--standalone` is refused): **fail closed for AI hold clearing and auto-landing.** Post the SHA-Bound Receipt at `H`, **leave `hold: slow-path` intact**, do **not** invoke `--execute`, and hand off to a human to clear the hold and land. (`scripts/merge_cleanup.py` in Forge-overlay mode currently executes in-process B1 repair and re-pins without a `--no-b1` flag, so exact-receipt-SHA landing cannot be guaranteed without a future driver change.)
-     - **Standalone repos** (`--standalone`, non-Forge repos without overlay files): `scripts/merge_cleanup.py` performs no automatic B1 repair in `--standalone` mode and hands conflicts off without pushing a new head, so single-PR `--standalone --prs N@H --execute` strictly enforces exact-SHA landing on `H` via `--match-head-commit`. **Only** when the PR is on an eligible AI-routed path (not Human-Mandatory, no standing human `CHANGES_REQUESTED`, zero active tripwires), the complete receipt matches live `H`, and the read-only held-PR check above passed:
+     - **Standalone repos** (`--standalone`, non-Forge repos without overlay files): `scripts/merge_cleanup.py` performs no automatic B1 repair in `--standalone` mode and hands conflicts off without pushing a new head, so single-PR `--standalone --prs N@H --closes <confirmed-set|none> --execute` strictly enforces exact-SHA landing on `H` via `--match-head-commit`. **Only** when the PR is on an eligible AI-routed path (not Human-Mandatory, no standing human `CHANGES_REQUESTED`, zero active tripwires), the complete receipt matches live `H`, and the read-only held-PR checks above (including explicit operator `--closes <confirmed-set|none>` confirmation) passed:
        1. Remove `hold: slow-path` (recording the receipt comment URL).
-       2. Immediately run the single-PR pinned dry run (`merge_cleanup.py --standalone --primary "$PRIMARY" --prs N@H`) and verify nonempty `[DRY RUN] Would merge PR #N` at exact `H`. If the dry run reports any conflict, failure, or moved head, **immediately restore `hold: slow-path`** and stop — do not invoke `--execute`.
-       3. Invoke single-PR landing (`merge_cleanup.py --standalone --primary "$PRIMARY" --prs N@H --execute`), never bundled behind earlier PRs in the same `--execute` batch.
+       2. Immediately run the single-PR pinned dry run (`merge_cleanup.py --standalone --primary "$PRIMARY" --prs N@H --closes <confirmed-set|none>`) and verify nonempty `[DRY RUN] Would merge PR #N` at exact `H`. If the dry run reports any conflict, failure, or moved head, **immediately restore `hold: slow-path`** and stop — do not invoke `--execute`.
+       3. Invoke single-PR landing (`merge_cleanup.py --standalone --primary "$PRIMARY" --prs N@H --closes <confirmed-set|none> --execute`), never bundled behind earlier PRs in the same `--execute` batch.
        4. Whenever `--execute` returns without merging (standalone conflict handoff, exit-3 deferral, or external head move `H2 != H`), **immediately restore `hold: slow-path`**, suspend ordinary drive-loop auto-repin and caller-ladder repair continuation, and require renewed Stage 3 delta verification (or full Stage 1+2 re-review) + CI + lint delta + fresh SHA-bound receipt at `H2` before re-entering landing.
    - **Non-AI routes:** For `Human-Mandatory` or `Human Baseline` PRs, leave `hold: slow-path` in place and stop/skip that PR while continuing any independent unheld PRs in the queue.
 7. **Continuation contract boundary:** Ordinary `"Run merge-cleanup"` never enters Slow Path AI recipe mode automatically; Slow Path AI recipe mode never widens authority to bypass `hold: slow-path` without a verified SHA-bound receipt, never pierces the Human-Mandatory Floor, never clears holds for Forge-overlay auto-landing, and never alters `scripts/merge_cleanup.py`'s deterministic veto.
@@ -512,7 +513,7 @@ first refusal, do not degrade the scope silently, and do not report completion o
 never attempted:
 
 1. **Dry run first** (Phase 0 + audit + sequence), naming the PRs you mean to land:
-   `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$PRIMARY" --prefix <name> --prs 783,811`
+   `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$PRIMARY" --prefix <name> --prs 783,811 --closes <confirmed-set|none>`
    This pins their heads. Vet the sequence; anything else open is only listed, never landed.
    For every selected queue of **two or more PRs**, follow the existing grouping step 2's
    combined-outcome assessment before adding `--execute`, including its pre-execution record and
@@ -833,7 +834,7 @@ Run scripts directly from the skill directory or via python:
 
 ```bash
 # 1. Full Dry-Run Inspection (Default); --prs pins the PRs you intend to land
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --closes <confirmed-set|none>
 
 # 2. Audit Only (Scan Clones and Worktrees)
 python3 skills/2-daily/merge-cleanup/scripts/scan_clones.py --prefix XYZ-forge
@@ -846,14 +847,14 @@ python3 skills/2-daily/merge-cleanup/scripts/toposort_prs.py
 # and actual dependents from --prs, then re-run the dry run to re-pin and refresh affected review.
 # Execute only the reviewed safe selection; an unrelated compatible pair needs no extra relay.
 # Full Sequence (Merges, Reconciliation, and Teardown) for the safe PRs pinned in step 1
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --closes <confirmed-set|none> --execute
 
 # 5. Teardown Only with Verified Backup (Safe aggressive deletion)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --teardown-only --backup-first --execute
 
 # 6. Land only PR 783 while other PRs (e.g. 427) stay open: anything not in --prs is never merged.
 #    --exclude <pattern> keeps a checkout out of the scan/teardown; it does not filter PRs.
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783 --exclude gh427 --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783 --exclude gh427 --closes <confirmed-set|none> --execute
 
 # 7. Caller repair rung (Phase C): the handoff line printed the record path
 export MERGE_CLEANUP_RECORD=/abs/primary/.tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-538.json
@@ -862,16 +863,16 @@ python3 skills/2-daily/merge-cleanup/scripts/attempt_record.py reserve --rung po
 python3 skills/2-daily/merge-cleanup/scripts/attempt_record.py finish --index 0 --outcome resolved
 
 # 8. Continue a previous run after repairs or a network outage
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 811 --resume --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 811 --closes <confirmed-set|none> --resume --execute
 
 # 9. For this exact 3+ selection, first run the dry run, grouping step 2's combined-outcome
 # assessment and step 5's independent whole-batch strategy review. Hold incompatible members
 # and actual dependents; refresh narrowed pins/review before execution. Disjoint files alone
 # do not establish compatibility. Supply the actual reviewed rationale, for example:
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan direct --landing-reason "Reviewed contracts and intermediate states are compatible; direct order preserves rollback boundaries" --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --closes <confirmed-set|none> --landing-plan direct --landing-reason "Reviewed contracts and intermediate states are compatible; direct order preserves rollback boundaries" --execute
 
 # 10. Execute with group candidate landing plan (checklist, exits 0 without merging)
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan group --landing-reason "Combine tightly coupled changes into staging branch" --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --closes <confirmed-set|none> --landing-plan group --landing-reason "Combine tightly coupled changes into staging branch" --execute
 ```
 
 ---
