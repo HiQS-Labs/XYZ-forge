@@ -926,3 +926,7 @@ def main(argv):
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
 ```
+
+## Merge evidence
+
+- PR #1867 merged 2026-12-09 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

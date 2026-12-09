@@ -232,6 +232,7 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1852 GH-1852 · Advance completion and check-in handoff — `needs-contract`
 - #1856 GH-1856 · start-task: Step 4 should run the triangulate order (recon, falsify, shrink) by default, not only on tags — `needs-contract`
 - #1874 GH-1874 · Callback lifetime review and evidence scope — `needs-contract`
+- #1861 GH-1861 · sanity-check: add a Reframe mode — say what the work is for, in plain words, before any handback or approval ask — `needs-contract`
 - #223 GH-223 — pre-push gate push double-applies through ref lock — `needs-contract`
 - #75 GH-75 · single-page HTML dashboard: releases (mid/long term) + roadmap (immediate) in one read-only view — `needs-doc`
 - #61 GH-61 · RELEASES ledger durability hardening (GH-57 follow-up) — `needs-doc`
@@ -294,6 +295,7 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1828 Decision authority by blast radius — `unrated`
 - #1050 marathon memory telemetry: no false low-swap warning on hosts with no swap — `unrated`
 - #544 Local-gate-before-push: retire hosted CI for the private phase, enforce the gate at the push boundary — `unrated`
+- #1890 Merge batch 2026-12-08 — HiQS-Labs-XYZ-forge — #1867, #1882 — `needs-doc`
 - #1889 8-minutes: test a Kimi timer path (re-armed one-shot T3 schedule; Kimi native CronCreate) — `needs-doc`
 - #1888 Merge sequence after #1877: #1882 → #1885 → #1867 → #1866 — `needs-doc`
 - #1887 8-minutes: carry factory mode across compaction; qualify unarmed message (PR #1883 follow-up) — `needs-doc`
@@ -306,7 +308,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1868 wave_reconcile --commit does not promote capture docs for landings without a PR — `needs-doc`
 - #1865 relay-drive --review-once reports zero-output-stall for a review block that opens with a sub-heading — `needs-doc`
 - #1864 Merge plan 2026-12-06 - XYZ-forge — `needs-doc`
-- #1861 sanity-check: add a Reframe mode — say what the work is for, in plain words, before any handback or approval ask — `needs-doc`
 - #1851 10days prepare-only sweep 2026-12-05: purpose, goal and observation log — `needs-doc`
 - #1847 Merge batch 2026-12-05 — HiQS-Labs-XYZ-forge — #1796, #1798, #1800, #1814, #1830, #1839, #1844 — `needs-doc`
 - #1845 Merge sequence 2026-12-05 — combined PR compatibility and governed landing — `needs-doc`
@@ -426,7 +427,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1096 Preserve accepted-start status metadata across canonical B1 replay — `needs-doc`
 - #1095 radar: include milestone PRs in combined release analysis without double-counting — `needs-doc`
 - #1094 Merge batch 2026-10-15 — HiQS-Labs/XYZ-forge — #1085, #1091 — `needs-doc`
-- #1092 relay and radar: a reviewer that may not measure a claim can still approve the artifact, and an umbrella can be called solved on absence alone — `needs-doc`
 
 ## How to fire a lane
 
