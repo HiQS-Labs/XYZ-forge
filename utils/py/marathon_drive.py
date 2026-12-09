@@ -17,7 +17,7 @@ import datetime as _dt
 # which does NOT put the script's own directory on sys.path (GH-448 regression, test/gh322-runlog-
 # python-lane.sh caught it). Same pattern as marathon_plan.py's `_marathon_plan` import.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: E402
+from harness_paths import harness_home, repo_root  # noqa: E402
 from rtl import driver_lock_path, DriverLock, DriverLockBusy, archive_lane_attempts, lane_attempt_reserve, ATTEMPT_CONTEXT_ENV  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: validated reader of relay-drive/attest@1
 

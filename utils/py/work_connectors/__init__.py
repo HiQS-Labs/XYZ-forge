@@ -28,7 +28,6 @@ import sqlite3
 import subprocess
 import sys
 import time
-from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
@@ -141,7 +140,7 @@ def events_after(conn, last_id, limit=500):
 
 def label_events_after(conn, last_id, db_path, limit=500):
     """Labels alone receive qualified current state; raw board protocol is frozen."""
-    from releases_app import (_has_column, _origin_repo_identity, resolve_roadmap_identity,
+    from releases_app import (_origin_repo_identity, resolve_roadmap_identity,
                               latest_owned_lifecycle, load_work_evidence)
     conn.row_factory = sqlite3.Row
     source = load_work_evidence(db_path)

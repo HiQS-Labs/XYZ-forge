@@ -5,13 +5,11 @@ import subprocess
 import time
 import re
 import shutil
-import pathlib
 import json
 import secrets
 import select
 import tempfile
 import threading
-from contextlib import contextmanager
 
 # GH-376: resolve the driver lock through the ONE shared resolver rather than reimplementing it.
 # Imported relative to this file (utils/py/), independent of CWD/PYTHONPATH — some callers load this

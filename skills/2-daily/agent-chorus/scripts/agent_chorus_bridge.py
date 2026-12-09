@@ -26,7 +26,7 @@ import sys
 import threading
 import time
 import urllib.parse
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 # Ensure parent directory is in path so we can import agent_chorus
 HERE = Path(__file__).resolve().parent

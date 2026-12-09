@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 import os
 import sys
-import tempfile
 import subprocess
-import shlex
 from rtl import RelayTurnLib, claim_task_or_exit, rtl_default_log, resolve_turn_root
 from turn_diagnostics import TurnDiagnostics
 
@@ -160,7 +158,7 @@ def main():
         # cli_flags, raised NameError here, and silently wrote NO telemetry row for the entire
         # life of the shim -- a telemetry system that fails closed and says nothing. Still
         # non-fatal (a turn must never fail because logging did), but never again invisible.
-        print(f"codex-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
+        print("codex-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
 
     if bounded_rc == 7:
         sys.exit(7)

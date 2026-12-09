@@ -4,7 +4,7 @@ import hashlib
 import json
 import time
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 
 from . import SCHEMA_VERSION

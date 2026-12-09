@@ -40,7 +40,6 @@ import json
 import os
 import random
 import shlex
-import subprocess
 import sys
 import time
 import unicodedata
@@ -53,7 +52,6 @@ if HERE not in sys.path:
 from adaptive_ate import classify_stderr, load_thresholds, tier1_classify  # noqa: E402
 from proc_group import run_bounded  # noqa: E402  (GH-478: the shared group-kill runner)
 from telemetry_schema import (  # noqa: E402
-    TelemetryEvent,
     append_jsonl,
     duration_bucket,
     event_from_completed,
