@@ -1,6 +1,6 @@
 ---
 title: Reconcile planner makes one gh call per ledger row on every merge
-status: In progress — plan written, awaiting Codex plan QA
+status: In progress — plan QA Approved (round 2), implementing
 created: 2026-12-08
 updated: 2026-12-08
 owner: Noel Saw
@@ -32,7 +32,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Triaged; first-pass validation; plan written (this doc) | Codex plan QA via relay-xyz; then implement Phase 3 |
+| Plan QA Approved by gpt-6.2-astra, round 2 (`relay-system/2026-12-08/gh1891-plan.codex.md`; driver exit 4 `review-body-rewritten`, but the commit diff shows only the header and an appended block changed) | Implement Phase 3; Phase 4 checks; final QA |
 
 ## Table of contents
 
@@ -58,9 +58,10 @@ about 644 sequential GitHub calls. On 2026-12-08 that drove the GraphQL budget t
 
 ## Why it wasn't caught sooner
 
-1. **Tests never pay the cost.** Every suite drives the planner in stub mode
+1. **Tests never pay the cost.** The planner suites drive it in stub mode
    (`QUEUE_PLAN_GH_STATE_FILE`, `test/marathon-plan.sh:52`) or `QUEUE_PLAN_GH=off`
-   (`test/gh418-planner-ledger-source.sh:75`). CI never makes a live call.
+   (`test/gh418-planner-ledger-source.sh:75`). `test/gh698-planner-db-ratings.sh:128` inherits whatever
+   GitHub mode its environment has, and no suite asserts how many live calls are made.
 2. **Cost grew linearly.** The per-row call shipped in the 2026-08-15 initial release at 91 rows. The
    ledger has added about 140 rows a month since (by `first_seen`).
 3. **Failure is silent.** `_gh_state` swallows `CalledProcessError` and returns `None` (`:603-605`).
@@ -75,7 +76,7 @@ about 644 sequential GitHub calls. On 2026-12-08 that drove the GraphQL budget t
 | 2 | 644 rows with an issue number; Completed 499 | Confirmed | `sqlite3 releases.db "select section,count(*),sum(gh_number is not null) from roadmap_items group by section"` |
 | 3 | Completed lookups are "for nothing" | **Wrong** | `:1203-1206` raises `drift` for Completed + OPEN. The report's option 1 (skip terminal sections) would delete that check. |
 | 4 | Report option 2: bulk read "into the existing `GH_STATE` dict" | **Risky; private map chosen** | `_discover_unregistered` (`:1035-1045`) turns OPEN `GH_STATE` keys with no row into records, bypassing live discovery's 200 limit, umbrella filter and title/body read (`:1046-1064`). A lazy fill at `:1193` runs after discovery (`:1155-1158`), so it would not inject records in the current order. But the coupling is fragile, so the bulk result gets its own map. (Corrected after plan QA round 1. The earlier "+284 records" claim was unsupported.) |
-| 5 | Fingerprint skip can't help post-merge | Confirmed | Reconcile writes the ledger before planning (`wave_reconcile.py:2405-2420`) |
+| 5 | Fingerprint skip can't help post-merge | Mostly | It skips only when hashed local inputs are unchanged (`wave_reconcile.py:2341-2375,2445-2459`); a merge that changes ledger fields or docs forces a replan |
 | 6 | Silent degradation on rate limit | Plausible; reproduced in Phase 4 | `:603-605` + `:1195` |
 
 ## Preflight bet check
@@ -87,7 +88,7 @@ about 644 sequential GitHub calls. On 2026-12-08 that drove the GraphQL budget t
   edits.
 - **Alternatives rejected:**
   - Skip terminal sections (report option 1). It is the same size, but silently drops the Completed+OPEN `drift` check.
-  - Fill `GH_STATE` (report option 2 as written). It injects 284 discovered records (validation row 4).
+  - Fill `GH_STATE` (report option 2 as written). It couples the state lookup to discovery (validation row 4).
   - Scope the planner to reconciled issues only. That is a larger change to planner and reconcile contracts, and belongs to the ledger rethink.
 - **Rollback / containment:** one function in one file. Reverting the commit restores the per-row path.
   No data or schema changes.

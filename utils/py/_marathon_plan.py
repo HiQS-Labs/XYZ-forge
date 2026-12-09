@@ -564,6 +564,7 @@ class Engine:
     def _resolve_gh(self):
         self.GH_MODE = "live"
         self.GH_STATE = None
+        self._gh_bulk = None  # GH-1891: live-mode state map, private to _gh_state (never feeds discovery)
         if self.GH_FORCE == "off":
             self.GH_MODE = "off"
             return
@@ -597,6 +598,24 @@ class Engine:
             if self.GH_STATE and str(n) in self.GH_STATE and self.GH_STATE[str(n)]:
                 return self.GH_STATE[str(n)]
             return None
+        # GH-1891: one bulk read per run instead of one `gh issue view` per ledger row. Kept out of
+        # GH_STATE so _discover_unregistered never enumerates it. A failed bulk read flips to "off" so
+        # the existing gh-unverified flag (and --require-gh exit 6) reports it instead of silent None.
+        # ponytail: --limit 10000 covers ~1.9k issues today; revisit near the cap.
+        if getattr(self, "_gh_bulk", None) is None:
+            try:
+                raw = subprocess.run(["gh", "issue", "list", "--state", "all", "--limit", "10000",
+                                      "--json", "number,state"],
+                                     cwd=self.ROOT, stdout=subprocess.PIPE,
+                                     stderr=subprocess.DEVNULL, check=True).stdout.decode("utf-8")
+                self._gh_bulk = {str(i["number"]): str(i.get("state") or "").upper()
+                                 for i in json.loads(raw or "[]")}
+            except (subprocess.CalledProcessError, OSError, ValueError, TypeError, KeyError):
+                self.GH_MODE = "off"
+                return None
+        if self._gh_bulk.get(str(n)):
+            return self._gh_bulk[str(n)]
+        # Not in the bulk list (a PR number, or past the cap): keep today's single lookup.
         try:
             out = subprocess.run(["gh", "issue", "view", str(n), "--json", "state", "-q", ".state"],
                                  cwd=self.ROOT, stdout=subprocess.PIPE,
