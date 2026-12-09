@@ -1,0 +1,51 @@
+{"case": "A exit", "ok": true, "detail": "exit 0"}
+{"case": "A group", "ok": true, "detail": "exactly one group {#101, #102} in that order"}
+{"case": "A held", "ok": true, "detail": "#103 held with src/b.txt"}
+{"case": "A direct", "ok": true, "detail": "#104 direct (ledger files alone do not couple)"}
+{"case": "A build cmd", "ok": true, "detail": "group lists the pinned build command"}
+{"case": "A2 waiting", "ok": true, "detail": "#105 waits on draft #106, never grouped"}
+{"case": "B refs", "ok": true, "detail": "origin refs unchanged"}
+{"case": "B primary", "ok": true, "detail": "primary status and .tick unchanged (0 entries)"}
+{"case": "B calls", "ok": true, "detail": "1 gh calls, all reads: ['pr list']"}
+{"case": "A red control", "ok": true, "detail": "base script exit 2"}
+{"case": "K show policy", "ok": true, "detail": "same JSON as the base script"}
+{"case": "K propose+policy", "ok": true, "detail": "exit 2, 0 gh calls"}
+{"case": "K build+policy", "ok": true, "detail": "exit 2, 0 gh calls"}
+{"case": "I two-PR dry run", "ok": true, "detail": "same output as the base script (normalised)"}
+{"case": "I group checklist", "ok": true, "detail": "exit 0/0; same output as the base script (normalised)"}
+{"case": "A4 cycle", "ok": true, "detail": "cycle members listed not eligible, never grouped"}
+{"case": "A3 incomplete", "ok": true, "detail": "no groups, incomplete reason names #107"}
+{"case": "C no opt-in", "ok": true, "detail": "exit 2; names group_build; no ref, no pr create, no batch"}
+{"case": "C string true", "ok": true, "detail": "exit 2"}
+{"case": "C2 one PR", "ok": true, "detail": "exit 2, 0 gh calls"}
+{"case": "C2 with --resume", "ok": true, "detail": "exit 2, 0 gh calls"}
+{"case": "C2 no --landing-plan", "ok": true, "detail": "exit 2, 0 gh calls"}
+{"case": "C3 prerequisite", "ok": true, "detail": "exit 2; refused before any clone"}
+{"case": "C3 live", "ok": true, "detail": "exit 2; no ref, no pr create"}
+{"case": "C4 cycle", "ok": true, "detail": "exit 2; refused before any clone"}
+{"case": "E moved head", "ok": true, "detail": "exit 2; no ref, no pr create"}
+{"case": "F conflict", "ok": true, "detail": "exit 2"}
+{"case": "J reason closer", "ok": true, "detail": "exit 2, refused before any call"}
+{"case": "D exit", "ok": true, "detail": "exit 0; group/d at 7f4b69e16f"}
+{"case": "D tree", "ok": true, "detail": "tree equals the independent fold, differs from base; SHA equals the recomputed candidate"}
+{"case": "D ancestry", "ok": true, "detail": "every pin is an ancestor"}
+{"case": "D one PR", "ok": true, "detail": "exactly one pr create, base development, head group/d"}
+{"case": "D body", "ok": true, "detail": "body names every member with its pinned head"}
+{"case": "D read-back", "ok": true, "detail": "PR read back by pr list --head"}
+{"case": "D gate ran", "ok": true, "detail": "the real pre-push hook ran and passed"}
+{"case": "D-red", "ok": true, "detail": "exit 2; hook ran (not skipped) and refused; no ref, no PR"}
+{"case": "D admission control", "ok": true, "detail": "push without XYZ_ATTEMPT_CONTEXT exit 1"}
+{"case": "G collision", "ok": true, "detail": "exit 3; ref unchanged; no pr create"}
+{"case": "G2 receiptless match", "ok": true, "detail": "exit 3; no pr create, no delivery"}
+{"case": "H partial", "ok": true, "detail": "exit 3; branch at 567da79da5, recovery command printed, receipt written"}
+{"case": "H order", "ok": true, "detail": "fold followed the dependency (#222 before #221)"}
+{"case": "H recovery", "ok": true, "detail": "exit 0; same SHA, push skipped, one pr create"}
+{"case": "H2 partial", "ok": true, "detail": "exit 3"}
+{"case": "H2 reversed", "ok": true, "detail": "exit 3; names the prerequisite; pr create count unchanged"}
+{"case": "H4 partial", "ok": true, "detail": "exit 3; group/h4 at 3947f291fc"}
+{"case": "H4 held at recovery", "ok": true, "detail": "exit 3; names the published ref; no pr create"}
+{"case": "H3 matching ref", "ok": true, "detail": "exit 3; no receipt, no pr create"}
+{"case": "H3b empty create output", "ok": true, "detail": "exit 0; one PR found by read-back"}
+{"case": "H3c unreadable", "ok": true, "detail": "exit 3"}
+{"case": "J none", "ok": true, "detail": "exit 0; zero closing directives (member titled 'Fixes #777')"}
+{"case": "J 42", "ok": true, "detail": "exit 0; directives ['hiqs-labs/xyz-forge#42']"}

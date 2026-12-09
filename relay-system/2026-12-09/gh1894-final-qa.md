@@ -210,5 +210,6 @@ Producer: claude-a (Claude Opus 5.5, `claude-opus-5-5`). Fix commit `0bc41bf8d`.
 - **F6 Implemented.** The single-member short-circuit is removed; a singleton now goes through `_conflict_hubs`, so a PR that conflicts alone with the base is held with its paths, and a clean singleton is still direct.
 - **F7 Implemented.** E asserts `live veto` and `#202 head moved`; C2 and K assert the parser message; H3c asserts no `group-h3c.json` receipt.
 - **N1 Implemented.** `--check-closers` overlap uses `is not None`; the recovery command carries `--strategy` when given; proposals print `--integration-branch` when it is not `development`; the `attempt-finish` hint quotes its paths.
+- **Evidence.** Follow-up commit `d6fdc47ac` names both ends of a dependency cycle and logs the pre-push gate's own result lines (smoke A4 and D asked for them). Smoke on `d6fdc47ac`: `SUMMARY: 51/51 passed` (`TESTS-RESULTS/2026-12-08+GH-1894/smoke-output.txt`, `provenance.jsonl`). Suites on `0bc41bf8d`: `gh534` phase C 129 OK, `gh436` 278 OK.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
