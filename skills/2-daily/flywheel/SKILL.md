@@ -167,6 +167,8 @@ When neither mechanism is available, state that continuation is unarmed and leav
 resumable handoff; do not promise a wake. End subscriptions as required when the wait
 ends, the deadline expires or the owner hands control back.
 
+For an explicitly requested `/8-minutes factory` watch, pass existing batch identities, grants and inventory by reference. Flywheel/Jog/start-task retain execution, attempts, writes and terminal handoff. R9 viable-PR handoff ends observation without landing, merge sequencing or post-handback refresh. Flywheel/Kickstart alone own their one-time retirement audit; the observer reports only.
+
 **Accounting belongs to the operation's owner.** Before a repair, use that owner's
 existing reservation/wrapper and durable record, and retain its outcome and consumed
 budget across heads, retries and resumes. Merge-cleanup's per-PR `attempt_record.py`

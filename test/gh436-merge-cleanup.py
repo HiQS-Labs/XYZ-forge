@@ -485,6 +485,26 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         scanned = [] if checkouts is None else checkouts
         # GH-1226: a merging --execute needs --prs and a dry-run pin. Orchestration tests name every
         # PR and stand in for the pin (its own behaviour is in the end-to-end suite and the manual check).
+        # GH-1858: these orchestration fixtures have no closing links. Supply the actual API
+        # response at the same GitHub transport seam mocked by the helper tests below; leave
+        # pr_closing_refs and the fail-closed confirmation guard live. The landing "clone" is
+        # deliberately only a directory, so gh must never try to infer a repo from its cwd.
+        if "--closes" not in argv:
+            argv = argv + ["--closes", "none"]
+
+        def fake_gh(args, cwd, timeout=180):
+            if args == ["--version"]:
+                return subprocess.CompletedProcess(args, 0, "gh version 2.18.0\n", "")
+            if args[:2] in (["label", "create"], ["issue", "create"], ["issue", "view"], ["issue", "edit"]):
+                # Batch records remain local: the directory fixture has no GitHub repository.
+                return subprocess.CompletedProcess(args, 1, "", "fixture has no GitHub repository")
+            if args[:2] != ["api", "graphql"] or not any("closingIssuesReferences" in a for a in args):
+                raise AssertionError(f"unexpected GitHub call in orchestration fixture: {args}")
+            response = {"data": {"repository": {"nameWithOwner": "fixture/repo", "pullRequest": {
+                "closingIssuesReferences": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+            }}}}
+            return subprocess.CompletedProcess(args, 0, json.dumps(response), "")
+
         merging = "--execute" in argv and not {"--teardown-only", "--scan-only", "--prs-only"} & set(argv)
         if merging and prs and "--prs" not in argv:
             argv = argv + ["--prs", ",".join(str(p["number"]) for p in prs)]
@@ -495,6 +515,7 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
              mock.patch.object(merge_cleanup, "prune_dangling_skill_symlinks") as pruner, \
              mock.patch.object(merge_cleanup, "inspect_primary_landing", **insp_kwargs) as insp, \
              mock.patch.object(merge_cleanup, "run_git", side_effect=fake_git), \
+             mock.patch.object(merge_cleanup, "_gh", side_effect=fake_gh), \
              mock.patch.object(merge_cleanup, "refresh_pr", refresh), \
              mock.patch.object(merge_cleanup, "verify_selection", side_effect=lambda primary, branch, listed, open_prs: {n: "a" * 40 for n in listed}), \
              mock.patch.object(merge_cleanup, "required_checks_state",
@@ -1893,7 +1914,7 @@ sys.path[:0] = [scripts, kickstart]
 import merge_cleanup as mc
 clone = Path(clone)
 if what == "default-mode":
-    out = {"gate": mc.gate_unwired_reason(clone), "preflight": mc.default_mode_preflight(clone, "main")}
+    out = {"gate": mc.gate_unwired_reason(clone), "preflight": mc.default_mode_preflight(clone)}
 elif what == "post-merge-push":
     out = {"pushed": mc.commit_and_push_phase5_writes(0, clone, "main", commit_msg="post-merge write")}
 else:

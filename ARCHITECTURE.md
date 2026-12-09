@@ -52,10 +52,12 @@ _the in-task loop: intake, recon, planning discipline, review relays, the ledger
 
 | Skill | Purpose |
 |---|---|
+| [8-minutes](skills/1-hourly/8-minutes/SKILL.md) | Supervise session-family work with bounded 8-minute wakes and scoped retirement; optionally observe a factory batch. |
 | [anti-stall](skills/1-hourly/anti-stall/SKILL.md) | Name which kind of stall a session is in and route it to the one existing skill or contract that owns the way out. |
 | [better-options](skills/1-hourly/better-options/SKILL.md) | Falsify the apparent option set, then surface smaller viable alternatives. |
 | [consult](skills/1-hourly/consult/SKILL.md) | One-shot cross-model second opinion (Codex + agy in parallel), reconciled. |
 | [conveyor](skills/1-hourly/conveyor/SKILL.md) | Refine existing issues into grounded capture plans, Preflight Contracts and rated, published pickup packets. |
+| [triage](skills/1-hourly/triage/SKILL.md) | Thin `/triage` entry point to conveyor preparation; hands off to start-task or Jog. |
 | [debug-mantra](skills/1-hourly/debug-mantra/SKILL.md) | Debug by reproducing, tracing the fail path, falsifying, and cross-referencing evidence. |
 | [five](skills/1-hourly/five/SKILL.md) | 5-and-5 decision checksum over a plan/feature/fix — five load-bearing decisions + five explicit non-goals, each cited. |
 | [handsfree](skills/1-hourly/handsfree/SKILL.md) | Advance authorized work through bounded native check-ins (default 10 minutes/3 hours), with caller overrides and verified cancellation. |

@@ -1,0 +1,77 @@
+Qualified revision: bcd4ada8887acfbf719d881b135310ac9e034971
+Command: bash ci-local.sh --fast
+Exit: 1
+Identity bracket: HEAD, core.bare=false, canonical origin, local email unset all unchanged.
+Full log retained in private handoff; SHA256 fba766419679af0443fb771f144d82011114d14c28c06e3a998ce7853e894735
+
+[1mci-local — mirroring .github/workflows/ci.yml tier1[0m
+repo: /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1858-confirm-closers-2026-12-05-verify
+HEAD: bcd4ada88 relay-drive: attest RELAY-gh1858-final-qa-r2 approved by claude-reviewer (reviewed 2b028dd7fd46)
+[33mmode: --fast (full validate.sh suite SKIPPED)[0m
+
+[1m=== prerequisites[0m
+  ok       shellcheck
+  ok       bash
+  ok       node
+  ok       python3
+  ok       npm
+  ok       git
+
+[1m=== shellcheck tracked scripts[0m
+
+In TESTS-RESULTS/2026-12-03+GH-1790/controls/issued-probe.sh line 1:
+python3 -B - <<'PYTHON'
+^-- SC2148 (error): Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2148 -- Tips depend on target shell and y...
+
+In TESTS-RESULTS/2026-12-05+GH-1840/walk/walk_a3_a7.sh line 4:
+S=<SCRATCH>
+^-- SC1073 (error): Couldn't parse this variable assignment. Fix to allow more checks.
+   ^-- SC1072 (error):  Fix any mentioned problems and try again.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC1072 --  Fix any mentioned problems and t...
+  https://www.shellcheck.net/wiki/SC1073 -- Couldn't parse this variable assi...
+[31mFAILED: shellcheck tracked scripts[0m
+
+[1m=== bash syntax[0m
+TESTS-RESULTS/2026-12-05+GH-1840/walk/walk_a3_a7.sh: line 4: syntax error near unexpected token `newline'
+TESTS-RESULTS/2026-12-05+GH-1840/walk/walk_a3_a7.sh: line 4: `S=<SCRATCH>'
+[31mFAILED: bash syntax[0m
+
+[1m=== node syntax[0m
+
+[1m=== settings JSON[0m
+
+[1m=== PDDA deterministic gate[0m
+PDDA run starting — mode: full (on rails; errors block with a non-zero exit)
+
+== pdda-check-frontmatter ==
+SUMMARY [pdda-check-frontmatter] errors=0 warns=0 info=0
+
+== pdda-check-status-table ==
+... deterministic PDDA checks and npm dependency/extractor check continued ...
+added 2 packages, and audited 3 packages in 395ms
+
+found 0 vulnerabilities
+== test: acorn-extract ==
+  PASS: real file extracted successfully
+  PASS: malformed file exited with non-zero (1)
+  PASS: malformed file reported Parse error
+
+acorn-extract: 3 pass, 0 fail
+
+[1m─── ci-local summary ───[0m
+  [32m+[0m prerequisites
+  [32m+[0m node syntax
+  [32m+[0m settings JSON
+  [32m+[0m PDDA deterministic gate
+  [32m+[0m npm ci + acorn-extract
+  [31m-[0m shellcheck tracked scripts
+  [31m-[0m bash syntax
+
+[31mci-local: 2 step(s) failed[0m
+This ran on macOS — the platform XYZ ships to — so a failure here is a real defect for
+real users. Do not wait for hosted CI to confirm it; the ubuntu job is advisory (GH-509).

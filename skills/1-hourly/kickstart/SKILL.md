@@ -739,7 +739,7 @@ write classes, no deploy or send.
 Verified against: <owner>/<repo> <integration-branch>@<full 40-char base SHA B> at <ISO UTC T> (the one live read, step 1 of the order above; per row if rows used different bases)
 | PR | Head H (full SHA) | Status | mergeable / mergeStateStatus at B | Required checks on H (run URLs) | Independent review naming H (who) | Receipt bundle path | Disclosures | Receiver prerequisites |
 Status: VIABLE | NOT VIABLE AT B (reason) | WITHHELD (reason) | PARKED (reason)
-Disclosures: post-review changes (merge-only delta or repair commits and their review), agent-assisted repairs (R4), scope wider than prefill, Jog attempt caps reached.
+Disclosures: post-review changes (merge-only delta or repair commits and their review), supervisor-repaired recoveries and agent- or human-assisted repairs, each named separately (R4), scope wider than prefill, Jog attempt caps reached.
 Receiver prerequisites known now: e.g. a by-name approval line the repo requires, maintainer review state, a hosted sweep.
 Staleness: states (H, B) at T and promises nothing about a later base. A moved base is not a defect of this deliverable. Re-verify against the live base before landing.
 Not done by the Flywheel: landing, merge-sequence building, any refresh after this comment.

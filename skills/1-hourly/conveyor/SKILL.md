@@ -16,6 +16,15 @@ Invoking conveyor to prepare issues authorizes the necessary capture/PRS edits, 
 - A scheduled batch request supplies repository, maximum item count, selection scope and publication policy. Without a limit, use five items for this invocation and report the bound. Discover raw open issues as well as ledger rows; rank rated candidates with PRS and use deterministic issue-number order for selected unrated candidates. Stop at the requested count/time budget and report unprocessed IDs. A preconfigured scheduler may invoke this same workflow; do not install or schedule anything unless separately requested.
 - An authorized `intake`/`refine` label event supplies the full repository and issue ID; verify both against GitHub before using the ordinary single-issue flow. The label alone does not grant authority to a session that was not asked to process events. This skill installs no webhook or event listener.
 
+Issue URLs are accepted alongside numbers. Conveyor owns identity resolution:
+read the owner/repository and integer issue number from the GitHub issue URL,
+verify them against the live issue and canonical target repository before any
+capture or roadmap write, then pass the integer as `--issue-num` and the verified
+full URL as `--issue-url`. Bare numbers resolve against the verified target origin.
+A URL for another repository must not enter the current repository's pickup:
+use Step 3's HQ cross-repository path only when that target is within the request,
+otherwise hold for target clarification. A same-number match is not repository proof.
+
 A request with no issue IDs or selection scope needs one clarification. Resolve dependencies before publication; hold an item whose scope or prerequisite is unresolved and continue independent selected items. No synthetic backlog or fabricated contracts to fill the batch.
 
 ## Research depth and RAW intake
@@ -121,5 +130,7 @@ or execution authority; the later review and live consumer checks still apply.
    A validation clone with no PR of its own, and a scratch directory, take start-task's independent verified-Trash path. Defer only a clone the post-merge revalidation in Step 6 still needs: record `Checkouts preserved: <path> (awaiting preparation PR merge for readiness revalidation)` and retire it when that revalidation ends. A held, blocked or failed item preserves its clone with the reason and next action. Never touch the primary or a peer's checkout.
 
 ## Handoff
+
+For an explicitly requested factory watch, give the observer the prepared packet identities by reference only. The next execution owner remains Jog, start-task, or the existing batch owner; the observer neither admits nor dispatches work.
 
 For each selected issue report: issue URL, canonical capture/plan, preparation PR and exact SHA, PRS read-back, preflight verdict/evaluated ref, preparation review/docs-gate result, and one state (`held`, `needs-spike`, `prepared — awaiting publication/merge`, or `ready-for-pickup`). State the next owner/action and any unprocessed batch IDs. Close with the Step 7 audit, one line per created checkout or scratch directory: `Checkouts retired: <paths>` and/or `Checkouts preserved: <path> (<exact reason + next action>)`, or `NONE_CREATED`. These lines are mandatory, also on a held or stopped run. No label, PR, parser pass or empty report substitutes for the consumer's live readiness check.

@@ -1,0 +1,15 @@
+**Changes requested.** HEAD `9ea6d5d3d` resolves all five requested remediations. The new GH-1828 pointer doc still contains one sentence that can be read as granting broader authority.
+
+1. **[Blocker] Unqualified authority in the pointer doc.** `PROJECT/1-INBOX/GH-1828-DECISION-AUTHORITY.md:37` says, “Operator-reserved decisions are the R3 list; all other decisions are the agent's, recorded as its own.” Read literally, this grants agents every decision outside R3, including decisions outside the run’s scope or reserved by another policy or task override. The doc’s own goal includes “within policy” at line 15. Restore the policy, run-scope and override qualifications in the acceptance criterion, consistent with `GUIDING-PRINCIPLES.md:56` and `AGENTS.md:60`. This is the only changed sentence I found that can be read as widening authority.
+
+2. **[Pass] Finding 1 — retry and tool budgets.** `AGENTS.md:66` keeps R2 at three cumulative rounds per unresolved blocker and makes exhaustion a stop. A higher W1 tool cap requires an explicit, bounded operator grant applied through the owning workflow’s reservation path. The pointer’s line 38 compresses those rules enough to blur who authorizes a cap increase and who applies it. A reference to `AGENTS.md:66` would avoid that ambiguity. [R2 and W1](https://github.com/HiQS-Labs/XYZ-forge/issues/1328)
+
+3. **[Pass] Finding 2 — consult tie-break.** `GUIDING-PRINCIPLES.md:33` limits the tie-break to choices already within the run’s authority and preserves the approval rule for operator-reserved controls.
+
+4. **[Pass] Findings 3 and 4 — R4 and Kickstart.** `AGENTS.md:80` preserves the in-scope, already-deployed and predeclared acceptance requirements, along with assisted classification and requalification. The pointer at line 39 agrees with adopted R4. The sole Kickstart edit at `skills/1-hourly/kickstart/SKILL.md:742` names supervisor-repaired, agent-assisted and human-assisted recoveries in the handback disclosure. It changes reporting only. [Adopted R4](https://github.com/HiQS-Labs/XYZ-forge/issues/1328#issuecomment-7433201344)
+
+5. **[Pass] Finding 5 — README and Principle 8.** `README.md:195` keeps agent decisions within policy and points to the full R3 list. `GUIDING-PRINCIPLES.md:104` limits the operator heading to reserved decisions and points to the governing rule.
+
+6. **[Should] Keep the pointer in the inbox capture format.** `PROJECT/1-INBOX/GH-1828-DECISION-AUTHORITY.md:5`, `:9` and `:23` use an in-review status, `doc_type: governance` and a `## Status` table. `PROJECT/PDDA.md:279` and `:289` prescribe capture frontmatter and omit the status table at this stage. The all-checked list at line 35 also omits GH-1828’s doc-hygiene and independent-review criteria, so it should not serve as closure evidence. The provenance file referenced at line 45 is absent from the reviewed HEAD, consistent with the stated follow-up. [GH-1828 acceptance criteria](https://github.com/HiQS-Labs/XYZ-forge/issues/1828)
+
+**Recommendation** — Qualify the pointer’s authority sentence, trim the document to PDDA’s capture format, and verify the provenance reference when the follow-up commit arrives.

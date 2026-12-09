@@ -1,0 +1,24 @@
+ENTRY /timeline -> 200
+  stylesheet: /timeline + /flightdeck/tokens.css -> /flightdeck/tokens.css -> 200
+  stylesheet: /timeline + /flightdeck/timeline.css -> /flightdeck/timeline.css -> 200
+  script: /timeline + /flightdeck/timeline.js -> /flightdeck/timeline.js -> 200
+    import: /flightdeck/timeline.js + ./presentation.mjs -> /flightdeck/presentation.mjs -> 200
+  link: /timeline + /flightdeck/ -> /flightdeck/ -> 200
+ENTRY /timeline/ -> 200
+  stylesheet: /timeline/ + /flightdeck/tokens.css -> /flightdeck/tokens.css -> 200
+  stylesheet: /timeline/ + /flightdeck/timeline.css -> /flightdeck/timeline.css -> 200
+  script: /timeline/ + /flightdeck/timeline.js -> /flightdeck/timeline.js -> 200
+    import: /flightdeck/timeline.js + ./presentation.mjs -> /flightdeck/presentation.mjs -> 200
+  link: /timeline/ + /flightdeck/ -> /flightdeck/ -> 200
+ENTRY /flightdeck/timeline -> 200
+  stylesheet: /flightdeck/timeline + /flightdeck/tokens.css -> /flightdeck/tokens.css -> 200
+  stylesheet: /flightdeck/timeline + /flightdeck/timeline.css -> /flightdeck/timeline.css -> 200
+  script: /flightdeck/timeline + /flightdeck/timeline.js -> /flightdeck/timeline.js -> 200
+    import: /flightdeck/timeline.js + ./presentation.mjs -> /flightdeck/presentation.mjs -> 200
+  link: /flightdeck/timeline + /flightdeck/ -> /flightdeck/ -> 200
+ENTRY /flightdeck/timeline/ -> 200
+  stylesheet: /flightdeck/timeline/ + /flightdeck/tokens.css -> /flightdeck/tokens.css -> 200
+  stylesheet: /flightdeck/timeline/ + /flightdeck/timeline.css -> /flightdeck/timeline.css -> 200
+  script: /flightdeck/timeline/ + /flightdeck/timeline.js -> /flightdeck/timeline.js -> 200
+    import: /flightdeck/timeline.js + ./presentation.mjs -> /flightdeck/presentation.mjs -> 200
+  link: /flightdeck/timeline/ + /flightdeck/ -> /flightdeck/ -> 200

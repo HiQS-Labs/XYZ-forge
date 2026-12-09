@@ -1,0 +1,12 @@
+AST lane dictionary line 812 unlinked_child key present: True
+t3:m-CU: parent_thread_id=t-parent parent_prompt_id=None unlinked_child=True
+t3:m-CA: parent_thread_id=t-parent parent_prompt_id=t3:m-A unlinked_child=False
+t3:m-A:  parent_thread_id=None parent_prompt_id=None unlinked_child=False
+manual_harness --check rc=0: manual UI selection: exact cards, isolated sources, stale/future exclusion, negative controls passed
+manual workday/lifecycle boundaries: 60m, midnight, closed work, carried PRs passed
+manual display expiry: intent-only, partial coverage, failed GET and clock-only expiry passed
+flightdeck manual harness: fixture checks passed
+gh777-inventory-ratchet.sh rc=0: Testing inventory ratchet on live tree...
+inventory_ratchet: clean (matches baseline, 0 new scripts/connects)
+Testing ratchet rejection of growth...
+PASS: inventory ratchet enforcement and negative controls verified
