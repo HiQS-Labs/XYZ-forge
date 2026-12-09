@@ -2,9 +2,9 @@
 gh_issue: 1876
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1876
 title: "merge-cleanup: post-merge wave_reconcile ignores --integration-branch, so main-trunk consumers need hand cleanup every batch"
-status: in-progress
+status: Complete
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-09
 owner: claude
 doc_type: bug
 complexity: 1
