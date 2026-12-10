@@ -3608,14 +3608,18 @@ _ROADMAP_FIELDS = ("gh_number", "title", "section", "position", "status_marker",
 _RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
 def _balanced_end(text, i, open_ch, close_ch):
     """Index of the bracket closing the one at `i`, on the same line; None if unbalanced."""
-    depth = 0
-    for j in range(i, len(text)):
+    depth, j = 0, i
+    while j < len(text):
         ch = text[j]
         if ch in "\r\n":
             return None
+        if ch == "\\":  # an escaped delimiter (`\]`, `\)`) is literal text, not a bracket
+            j += 2
+            continue
         depth += (ch == open_ch) - (ch == close_ch)
         if depth == 0:
             return j
+        j += 1
     return None
 
 
@@ -3667,7 +3671,8 @@ def _roadmap_with_marker(raw, marker):
         title_end = 2 + first[0][1]
     rest = body[title_end:]
     spans = _roadmap_link_spans(rest)
-    pattern = "|".join(re.escape(m) for m in sorted(_ROADMAP_STATUS_MARKERS, key=len, reverse=True))
+    # A run of adjacent markers (`🆕🚧`) is removed as one unit, so it leaves one separator.
+    pattern = "(?:%s)+" % "|".join(re.escape(m) for m in sorted(_ROADMAP_STATUS_MARKERS, key=len, reverse=True))
     out, last = [], 0
     for hit in re.finditer(pattern, rest):
         a, b = hit.span()

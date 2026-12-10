@@ -45,7 +45,10 @@ examples = [("- **GH-1** \U0001F195 previously \U0001F195", "✅"),
             ("- **GH-7** \U0001F195\n    \U0001F195detail", "✅"),
             ("- [Guide](PROJECT/guide(v2(en)).md)", "✅"),
             ("- [Guide [v2]](PROJECT/X.md)", "✅"),
-            ("- **GH-8** \U0001F195 see \U0001F195[guide](PROJECT/X.md)", "✅")]
+            ("- **GH-8** \U0001F195 see \U0001F195[guide](PROJECT/X.md)", "✅"),
+            (r"- [Guide \] v2](PROJECT/X.md)", "✅"),
+            ("- **GH-9** \U0001F195 see [guide](PROJECT/a\\)\U0001F195.md)", "✅"),
+            ("- **GH-10** \U0001F195 was \U0001F195\U0001F6A7 active", "✅")]
 helper = getattr(a, "_roadmap_with_marker", None)
 for raw, stored in examples:
     shown = helper(raw, stored) if helper else raw  # base has no helper: it emits raw unchanged
