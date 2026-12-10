@@ -501,7 +501,7 @@ flowchart TD
     end
 
     subgraph views["Derived views at the repo root — all opt-in"]
-        V2["LEADERBOARD.md<br/>adopted in this repo"]
+        V2["LEADERBOARD.md<br/>not adopted here (GH-727)"]
         V3["RELEASES-PREVIEW.html<br/>not adopted here"]
         V4["LEADERBOARD.html<br/>not adopted here"]
     end
@@ -539,11 +539,14 @@ flowchart TD
 
 Previously, `ROADMAP-DASHBOARD.md` was an asymmetric, required root Markdown view enforced by a
 pre-push staleness guard and `router_audit.py`. Under GH-567, `ROADMAP-DASHBOARD.md` and its staleness
-machinery were retired to eliminate merge collisions and synchronization churn.
+machinery were retired to eliminate merge collisions and synchronization churn. Under GH-727 the
+committed `LEADERBOARD.md` was retired the same way: the file was deleted and its generator kept.
+`bash utils/leaderboard.sh` now prints the ranked Markdown to stdout when no root copy exists.
 
-All remaining views (`LEADERBOARD.md`, `RELEASES-PREVIEW.html`, `LEADERBOARD.html`) are strictly opt-in.
-Delete one and every consumer stops refreshing it; run its generator and commit the result and every
-consumer resumes. That is why retiring or adding a view is a deletion or addition rather than a refactor.
+All remaining views (`LEADERBOARD.md`, `RELEASES-PREVIEW.html`, `LEADERBOARD.html`) are strictly opt-in,
+and none is adopted in this repo. Delete one and every consumer stops refreshing it. Render it to the
+repo root and commit it (for the Markdown view, `LEADERBOARD_OUTPUT=LEADERBOARD.md bash
+utils/leaderboard.sh`), and every consumer resumes. That is why retiring or adding a view is a deletion or addition rather than a refactor.
 Roadmap queries are now served on-demand via `python3 utils/py/releases_app.py roadmap list`.
 
 ### Two ways the gate used to leak, and how they were closed (GH-474)
