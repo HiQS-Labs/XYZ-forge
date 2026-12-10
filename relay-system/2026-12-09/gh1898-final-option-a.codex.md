@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-09.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -99,5 +99,22 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Reviewed all 931 lines of `skills/2-daily/merge-cleanup/SKILL.md`, the accompanying working plan, evidence README and all 36 provenance records; cross-checked relevant deterministic driver, parity-contract and hosted-workflow source. No blocking findings and no additional pre-existing defects found in the swept skill. Approval covers the instruction artifact and the disclosed evidence, not promotion qualification or an executed Slow Path panel.
+
+- [Pass] Opt-in, repo-policy-first routing and conservative human floor are explicit at `skills/2-daily/merge-cleanup/SKILL.md:63–68`. Independence includes all authors/fixers and the Stage 3 collision recheck (`:70–76`). Receipt freshness, live review/title inspection, clean merge-tree result and current closure-set confirmation are specified at `:78–84`. Universal handoff says **“leave `hold: slow-path` intact”** and **“do not invoke `--execute`”** (`:85–86`), expressly covering overlay and standalone. No repair requested.
+- [Pass] The driver limitation motivating Option A is supported by `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:697–698` (fresh read omits `reviewDecision`) and `:2472–2477` (final veto checks draft and hold); its existing hold-label/title veto remains visible at `:774–785`. The new caller section preserves that boundary rather than claiming to fix the driver. Existing drive-loop and caller-ladder contracts remain coherent with this narrower handoff (`SKILL.md:506–650,737–783`). No repair requested.
+- [Pass] Frontmatter parses as a string within loader limits (`SKILL.md:1–4`). Executed command: `ruby -ryaml -e 's=File.read("skills/2-daily/merge-cleanup/SKILL.md"); d=YAML.safe_load(s.split(/^---\s*$/,3)[1]).fetch("description"); abort unless d.is_a?(String) && d.length<=1024 && d.split.length<=150; puts "YAML OK: #{d.length} chars, #{d.split.length} words"'` → exit **0**, decisive output **`YAML OK: 658 chars, 91 words`**. An additional Ruby JSON parse of every provenance line returned **36 records**, latest commit **`939d7e8bea8e`**, and the `suite_tier3_full_burst` record at **`a70badebb1fa`**, **rc 0**, **408 / 408**. The issue mapping is confined to `## Provenance` (`SKILL.md:931`). No repair requested.
+- [Pass] Evidence distinguishes the skill gate at `a70badebb1fa` from subsequent plan-doc checks at `939d7e8bea8e`, retains unsuccessful historical attempts, discloses superseded/redacted relays, and does not call burst output promotion evidence (`TESTS-RESULTS/2026-12-09+GH-1898/README.md`, sections 1–5; `provenance.jsonl`, final four records). CI disclosures agree with `.github/workflows/ci.yml:98–103,152,248–252`. No repair requested.
+
+Verification limits: No git command, executable fixture, test suite, full gate, external-service probe or source edit was run in this turn. Historical gate/identity results are producer-recorded evidence, not independently repeated results. Section 4's decision controls were assessed as manual instruction walkthroughs, not executed end-to-end AI-panel or GitHub race tests. No later configured gate is assumed. Source-diff immutability and exact ancestry were not independently re-established with git under this turn's prohibition.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
