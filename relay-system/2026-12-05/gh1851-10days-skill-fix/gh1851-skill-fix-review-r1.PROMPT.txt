@@ -1,0 +1,48 @@
+Independent review request (GH-784). You are the independent reviewer. The author session runs GLM (Z.ai); you are a different model family. You review; you change nothing.
+
+## Verdict
+
+Line 1 of your answer is exactly one of:
+`VERDICT: APPROVE`
+`VERDICT: REQUEST CHANGES`
+
+REQUEST CHANGES only for a blocker or a should-fix. Notes do not block.
+
+## What to review
+
+Repository root: this checkout. Branch `docs/XYZ-forge-gh1851-10days-skill-fix-2026-12-05`, two local commits on top of `development` at `1236155ed`:
+
+- `e67f76778`: line edits to one file, `skills/3-weekly/10days/SKILL.md`, in eight places, plus `TESTS-RESULTS/2026-12-05+GH-1851/skill-fix/provenance.jsonl`.
+- `c5bc79cd0`: retains the observation log the edits answer, `TESTS-RESULTS/2026-12-05+GH-1851/skill-fix/1851-observation-log.md`.
+
+See the change with `git diff 1236155ed HEAD`. Read both commit messages with `git log 1236155ed..HEAD`.
+
+## Why the change exists
+
+A prepare-only `/10days` sweep (issue #1851) met eight friction points in this skill. They are logged in the retained observation log. The commit message of `e67f76778` lists the eight edits.
+
+## What to check
+
+1. **Is each new statement true of the tooling on this commit?** Check the code, not the author's word.
+   - The Step 2 listing command, against the `roadmap` subcommands in `utils/py/releases_app.py`.
+   - The gate rule, against how `utils/py/swarm_preflight.py` resolves a gate's first word (search for `not found in PATH` and `gate script not found`).
+   - The `bucket: "1-INBOX"` case, against `skills/3-weekly/10days/find-doc.sh`.
+   - The dry-run paragraph, against how a dry-run chooses the tree it evaluates (`target.ref`, `evaluated_ref_commit`).
+   - The capture location, against `PROJECT/PDDA.md`: where a prepared capture lives and where started work lives.
+2. **Is the skill now inconsistent with itself?** Search the whole of `skills/3-weekly/10days/SKILL.md` for other places that still call `roadmap show`, that send a new prepared capture to `2-WORKING`, that present `grep_absent` as the normal "fixed" probe, or that contradict a new line.
+3. **Does any edit change what it should not?** Auto-fire, gates, approvals, landing authority, or what a lane may write must be unchanged.
+4. **Is each edit the smallest that works, and plain enough for an LLM runner to follow?**
+5. **Evidence and hygiene.** Does `provenance.jsonl` support the commit message's claims? Does any added file carry a home path or an account identifier?
+
+## Rules
+
+- Read-only. Change nothing. Do not run `validate.sh` or anything under `test/`.
+- Every finding names the file and line, says what is wrong, and gives its evidence: a command's output or the code you read. No finding without evidence.
+- Severity is one of: blocker, should fix, note.
+- Do not restate the diff.
+
+## Output format
+
+1. The verdict line.
+2. A findings table: number | severity | file:line | what is wrong | evidence. Write "none" if there are no findings.
+3. At most ten lines: one per edit, right or wrong, with the reason.
