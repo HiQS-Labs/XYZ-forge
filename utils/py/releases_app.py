@@ -3614,6 +3614,8 @@ def _balanced_end(text, i, open_ch, close_ch):
         if ch in "\r\n":
             return None
         if ch == "\\":  # an escaped delimiter (`\]`, `\)`) is literal text, not a bracket
+            if text[j + 1:j + 2] in ("\r", "\n"):
+                return None  # a link never spans lines, escaped or not
             j += 2
             continue
         depth += (ch == open_ch) - (ch == close_ch)
