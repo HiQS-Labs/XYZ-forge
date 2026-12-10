@@ -3567,11 +3567,7 @@ def parse_roadmap_ledger(path):
             else:
                 title = raw[2:].strip()[:80]
             gh_number = _roadmap_gh_number(title)
-            marker = None
-            for cand in _ROADMAP_STATUS_MARKERS:
-                if cand in raw:
-                    marker = cand
-                    break
+            marker = _roadmap_marker_of(raw)
             cre = re.search(r"cx/risk/eff (\d+)/(\d+)/(\d+)", raw)
             link_target = m_link.group(2) if m_link else None
             doc = (re.search(r"\]\((PROJECT/[^)#]+\.md)(?:#[^)]*)?\)", raw)
@@ -3610,6 +3606,40 @@ _ROADMAP_FIELDS = ("gh_number", "title", "section", "position", "status_marker",
 
 # GH-1762: a title may hold a lone `*` (e.g. `rtl-wt.*`) but never `**`, which would end the bold early.
 _RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
+# GH-1897: the title token of a link bullet (label, optional target) and every Markdown link span.
+_RAW_LINK_TITLE_RE = re.compile(r'^- \[[^\r\n\]]+?\](?:\([^\r\n)]*\))?')
+_ROADMAP_LINK_SPAN_RE = re.compile(r'\[[^\r\n\]]*\](?:\([^\r\n)]*\))?')
+
+
+def _roadmap_marker_of(raw):
+    """The status marker `roadmap sync` reads: the first in list order found anywhere in the entry."""
+    return next((m for m in _ROADMAP_STATUS_MARKERS if m in raw), None)
+
+
+def _roadmap_with_marker(raw, marker):
+    """GH-1897: an entry that shows `marker` as its only status marker, for render.
+
+    Unchanged when the stored marker is already the only one present. Otherwise markers outside the
+    title and link spans are removed and `marker` goes right after the title. Titles and link
+    labels/targets are identity and never edited, so a marker inside one still wins in sync.
+    """
+    if {m for m in _ROADMAP_STATUS_MARKERS if m in raw} == {marker}:
+        return raw
+    title = _RAW_BOLD_BULLET_RE.match(raw) or _RAW_LINK_TITLE_RE.match(raw)
+    if not title:
+        return raw
+
+    def strip(seg):
+        for m in _ROADMAP_STATUS_MARKERS:
+            seg = seg.replace(" " + m, "").replace(m, "")
+        return seg
+
+    rest, out, pos = raw[title.end():], [], 0
+    for span in _ROADMAP_LINK_SPAN_RE.finditer(rest):
+        out += [strip(rest[pos:span.start()]), span.group(0)]
+        pos = span.end()
+    out.append(strip(rest[pos:]))
+    return raw[:title.end()] + " " + marker + "".join(out)
 
 
 def validate_raw_text(raw_text, issue_num=None):
@@ -4590,6 +4620,8 @@ def roadmap_render(conn):
             else:
                 unparseable.append(gh_label)
                 continue
+            if row["status_marker"]:
+                raw = _roadmap_with_marker(raw, row["status_marker"])  # GH-1897
         else:
             title = row["title"]
             if not title or not title.strip():
