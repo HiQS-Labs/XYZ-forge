@@ -2,9 +2,9 @@
 gh_issue: 1894
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1894
 title: "merge-cleanup: propose logical landing groups from the open PR queue, and build an approved group into one aggregate PR (opt-in)"
-status: Active (2-WORKING)
+status: Complete
 created: 2026-12-08
-updated: 2026-12-09
+updated: 2026-12-10
 owner: claude
 doc_type: feature
 complexity: 3
