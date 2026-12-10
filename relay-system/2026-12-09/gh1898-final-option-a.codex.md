@@ -117,4 +117,13 @@ Verification limits: No git command, executable fixture, test suite, full gate, 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-10T01:33:15Z
+task: RELAY-GH1898-FINAL-OPTION-A
+reviewer: codex
+status: Approved
+reviewed-head: 8776b4ada6adb4df95d18f6826e8cf07ca4180b8
+added-range: 10792+3355
+added-sha256: 69ff1453a5a673509b70bcc4c5716835de566d740243da3393f58bb13834955b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
