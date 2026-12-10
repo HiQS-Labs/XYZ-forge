@@ -106,6 +106,12 @@ deployed skill is a physical copy (Skills Army HQ), not a link to a checkout, so
 `git pull`; refresh it with `intake.py --apply update merge-cleanup` as soon as this key lands in a
 repo it serves. Forge declares `promotion` with its `wave-reconcile.yml` dispatch.
 
+GH-1894 adds one more optional key, `"group_build": true|false`, a strict JSON boolean (the string
+`"true"` fails closed). Only `true` lets `--build` publish a group branch and open an aggregate PR;
+absent or `false` makes `--build` exit 2 naming the key before any clone or push. A merge-cleanup
+older than this key refuses a file that carries it, so keep the key absent until every consumer that
+reads the file has been re-vendored. `--show-merge-policy` prints the key only when the file sets it.
+
 ## 7-Phase Ladder Logic
 
 ```
@@ -314,6 +320,7 @@ For queues of 3 or more PRs, `--execute` strictly requires an explicit landing d
 - `--landing-plan group`: Records the decision and reason in the local batch record and `merge-batch` issue, outputs the candidate execution checklist (freeze, sequential fold, adversarial preflight, single landing PR), and exits cleanly (**Exit 0**) without executing remote merges or checkout teardowns.
 - `--resume`: Reuses a previously recorded landing decision without prompting if the batch record holds a plan for the identical PR set. If the queue membership changes or no plan was recorded, the checkpoint is re-enforced.
 - **Small queues (<3 PRs):** Unaffected; proceed without requiring `--landing-plan`.
+- `--landing-plan group --build` (GH-1894, opt-in): a separate mode for 2+ pinned PRs that builds the group candidate itself instead of printing the checklist; see "Group proposals and the opt-in group build" below. Without `--build`, the group plan above is unchanged.
 
 #### Planning-time landing forecast
 
@@ -329,6 +336,48 @@ Decide direct vs group when the PR set is chosen, not when `--execute` is first 
 - The forecast is advice. The decision stays explicit: `--landing-plan` remains `direct|group`, and a passes plan is simply `direct` run once per pass with narrowed `--prs` and your own `--landing-reason` whenever that pass has 3 or more PRs. The exit-5 refusal repeats the stored recommendation and pass lists. A whole-queue decision that does not follow the passes plan is recorded as an **override**; an exact pass is a **match**. A forecast whose pinned heads, sequence or base differ from the run is marked **stale**.
 - Blind spots, printed with every forecast: it is text-level (B1 is not run, so "potentially B1-eligible" can still hand off), it cannot see the reconcile commits written after each landing, and a B1 repair pushes a new head that must pass its checks again before it lands. A passes plan adds an explicit warning that pass 1 is forecast against the frozen base only: reconcile commits move the base, so even a pass-1 PR touching the ledger or changelog can still need a B1 repair. When two members' branches share commits that are not on the base (stacked lanes, or a lane carrying an earlier lane's preparation commits), a further line names them: after the earlier one is squash-merged, GitHub can mark the later one CONFLICTING while local merge-tree stays clean, and re-setting its PR base does not clear that. Merging the integration branch into the later branch does, and that gives a new head, fresh checks and a re-pin. The forecast cannot simulate the squash itself.
 - **Jog precondition.** Any dry run with `--prs` also checks, read-only, whether the Jog primary pin is missing while a listed PR maps to an open Jog row (it closes the issue, or its branch names `gh<N>`). If so it prints a warning naming those PRs. Without a pin, the post-merge Jog step refuses (`rule=jog-primary`) and `--execute` stops with exit 2 after the first such merge. Pin the primary before you execute.
+
+#### Group proposals and the opt-in group build (GH-1894)
+
+The goal is fewer PRs waiting for review: one review per coherent group instead of one per member.
+
+- `--propose-groups` (read-only, exclusive with every writing mode) lists the open queue and proposes groups.
+  It sorts every open PR first so a dependency on any open PR stays visible, keeps the eligible set (not a draft,
+  same repository, based on `--integration-branch`, no hold), and applies the same deferral rule as Phase 4: a PR
+  that hard-depends on an ineligible PR is listed as **waiting** and never grouped. PRs are coupled by a hard
+  dependency or by a shared touched file outside the B1 path set and `B1_EXCLUDED` (ledger and changelog files
+  alone never couple PRs). Each coupled component reuses the forecast's conflict-hub rule to set PRs aside
+  (**held**, with the conflict paths), is re-split, and each part is folded on its own from the forecast's frozen
+  base: a part of 2+ PRs whose every step is clean is a **group**, a single PR is **direct**. An incomplete forecast
+  proposes no groups and says why. Each group prints its pinned heads, the coupling reason and the exact dry-run and
+  `--build` commands. It writes nothing: no selection file, batch, issue, comment, branch or ledger row.
+- A proposal is advice and grants no authority. An explicit operator-approved `--build` under the project's
+  `"group_build": true` authorizes exactly one `group/<slug>` branch and one aggregate PR, nothing else: no
+  retargeting, no merge, no member edits. The combined-outcome review applies to the group, and the independent
+  sequence review applies to the **authorized batch** as today: a 3+ PR batch split into smaller groups keeps one
+  review over the whole batch.
+- `--build` needs `--landing-plan group`, a non-empty `--landing-reason` without a closing keyword, `--execute`,
+  `--prs N@sha,...` with 2+ entries and `--closes`; `--group-name SLUG` is optional (default
+  `<integration>-<yyyymmdd>-pr<first>-pr<last>`). It refuses `--standalone` and every other mode. It verifies the
+  pins, refuses a listed PR that is a draft, held, cross-repository, off-integration, or that hard-depends on an open
+  PR the list omits, then in a disposable full clone: requires and checks `githooks/install.sh` (no vendored-host
+  exemption), freezes `origin/<integration>`, fetches each `pull/N/head` and checks it against its pin, runs the
+  closing-keyword checks, and folds the pins in sequence with `git merge --no-ff` under a fixed identity and date,
+  so the same base, slug and ordered pins always give the same SHA. It re-reads the open PRs immediately before
+  publishing and refuses on any change, then pushes `group/<slug>` with a creation-only lease through the clone's
+  pre-push gate (a manual attempt reservation; `XYZ_SKIP_PREPUSH` is dropped), reads the ref back, and writes a
+  publication receipt under `.tick/merge-cleanup/<owner>-<repo>/` only after a successful gated push at the
+  candidate. It then opens one aggregate PR (members by number and pinned head only, the frozen base, the reason,
+  the landing method, and `Closes` lines for exactly the confirmed set) and reads it back.
+- Exit 0: branch and verified PR. Exit 2: refused, nothing published. Exit 3: needs attention (published but no
+  verified PR, publication unknown, unexpected remote state, or the attempt bookkeeping failed); it prints the
+  remote state, the retained clone and a recovery command. A rerun finds the branch and its receipt, rebuilds the
+  same SHA from the receipt's base and order, skips the push and opens the PR. A branch with no receipt, or with
+  other content, is never turned into a PR.
+- The build writes no batch record or `merge-batch` issue: the aggregate PR is the record, and it is landed later as
+  an ordinary single PR (`--prs <aggregate>`). With the `merge` strategy members read merged when it lands; with
+  `squash` or `rebase` they stay open and are closed by hand. If `<integration>` moved after the freeze, GitHub's
+  mergeability on the aggregate PR decides.
 
 **End-of-batch reconciliation does not defer branch repairs.** Issue/doc sync and the regression sweep may wait until the end of a batch, but every PR branch must merge cleanly into the integration branch at its own turn. A PR touching the ledger or changelog can therefore need its B1 repair during the sequence, followed by a new head, fresh checks and a re-pin; those steps cannot be postponed to the final reconciliation.
 
@@ -743,13 +792,15 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | prs-allowlist | 4 | script | TestPhase5EndToEnd.test_unlisted_pr_is_never_sequenced |
 | standalone-mode | 4-5 | script | manual check, `TESTS-RESULTS/2026-11-27+GH-1662/` |
 | landing-forecast | 4 | script | manual checks, `TESTS-RESULTS/2026-11-13+GH-1452/` and `TESTS-RESULTS/2026-11-14+GH-1470/` |
+| group-proposals | 4 | script | manual check, `TESTS-RESULTS/2026-12-08+GH-1894/` |
+| group-build | 5 | script | manual check, `TESTS-RESULTS/2026-12-08+GH-1894/` |
 | batch-issue-threshold | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-issue-resume-append | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-sweep-record | 5 | script | manual check, `TESTS-RESULTS/2026-10-14+GH-1064/` |
 | batch-regression-sweep | 5 | caller | — |
 | post-deploy-carryover-dual-sink | 5 | caller | — |
 
-CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--landing-plan`, `--landing-reason`.
+CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
 
 ## CLI Usage
 
@@ -835,6 +886,12 @@ python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/D
 
 # 10. Execute with group candidate landing plan (checklist, exits 0 without merging)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan group --landing-reason "Combine tightly coupled changes into staging branch" --execute
+
+# 11. Propose landing groups from the open queue (read-only, GH-1894)
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --propose-groups
+
+# 12. Build an approved group into one gated branch and one aggregate PR (needs "group_build": true)
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prs 783@<sha>,811@<sha> --landing-plan group --landing-reason "Both change the relay turn contract" --build --closes none --execute
 ```
 
 ---
@@ -878,7 +935,7 @@ Issue tags were moved out of the headings and rule text above (GH-1690); this ta
 |---|---|
 | Recite this — verbatim, as the first thing in your first response | GH-944, GH-1064, GH-1383 |
 | Two modes: the Forge overlay (default) and `--standalone` | GH-1576, GH-1656, GH-1662 |
-| Project merge policy | #1131, GH-1159, GH-1383, GH-1475 |
+| Project merge policy | #1131, GH-1159, GH-1383, GH-1475, GH-1894 |
 | Landing without unrelated checkout teardown | GH-1470 |
 | Phase 0: Primary On-Disk Checkout — always first, never by discovery | GH-1059 |
 | Phase 1: Discover & Inventory | GH-534 (A.1), GH-722, GH-970, GH-1662 |
@@ -889,11 +946,12 @@ Issue tags were moved out of the headings and rule text above (GH-1690); this ta
 | CI-heavy repositories: plan merge groups before qualification (GH-1066) | GH-1066 |
 | Required Landing Decision Checkpoint | GH-1066, GH-1158 |
 | Planning-time landing forecast | GH-1158, GH-1452, GH-1470 |
+| Group proposals and the opt-in group build (GH-1894) | GH-1894 |
 | Phase 5: Safe Execution & Post-Merge Reconciliation | #444, #510, GH-623, GH-736, GH-789, GH-851, GH-852, #854 (D5), GH-1064, GH-1127, #1131, GH-1656 |
 | Drive loop — how an agent runs this skill end to end | GH-623, GH-1064, GH-1127, GH-1452, GH-1470, GH-1475 |
 | Continuation contract — do not hand back reversible steps | GH-985, GH-1383, GH-1475, GH-1606 |
 | Batch issue protocol — script-owned record, for queues of two or more | GH-564, GH-831, GH-944, GH-1064 (moved the record from caller prose into the script), GH-1066, GH-1127, #1131, GH-1383 |
-| Capability table (parity guard) | GH-1064, GH-1452, GH-1470, GH-1662 |
-| CLI Usage | GH-623, GH-1066 |
+| Capability table (parity guard) | GH-1064, GH-1452, GH-1470, GH-1662, GH-1894 |
+| CLI Usage | GH-623, GH-1066, GH-1894 |
 | Automatic retirement after ready PR publication | GH-722, GH-970, GH-1193, GH-1493 |
 | Jog post-merge completion | GH-1108 (delivery 1), GH-1470 |

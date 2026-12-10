@@ -49,6 +49,7 @@ from toposort_prs import (
     toposort_prs,
     format_pr_table,
     FetchError,
+    extract_touched_files,
 )
 import scan_clones
 from scan_clones import GH_BIN_ENV
@@ -582,9 +583,12 @@ def resolve_merge_policy(repo_path: Path, strategy: Optional[str] = None) -> Dic
         data, source = {}, "legacy default (no .merge-cleanup.json)"
     except (OSError, ValueError) as exc:
         raise ValueError(f"cannot read merge policy {policy_path}: {exc}") from exc
-    if not isinstance(data, dict) or set(data) - {"preserve_commit_history", "qualification"}:
-        raise ValueError(f"{policy_path}: expected an object with only preserve_commit_history "
-                         "and qualification")
+    if not isinstance(data, dict) or set(data) - {"preserve_commit_history", "qualification", "group_build"}:
+        raise ValueError(f"{policy_path}: expected an object with only preserve_commit_history, "
+                         "qualification and group_build")
+    # GH-1894: the opt-in for `--build` (one gated group branch and one aggregate PR); a strict JSON boolean.
+    if "group_build" in data and type(data["group_build"]) is not bool:
+        raise ValueError(f"{policy_path}: group_build must be a JSON boolean")
     preserve = data.get("preserve_commit_history", False)
     if type(preserve) is not bool:
         raise ValueError(f"{policy_path}: preserve_commit_history must be a JSON boolean")
@@ -616,9 +620,12 @@ def resolve_merge_policy(repo_path: Path, strategy: Optional[str] = None) -> Dic
     if preserve and strategy not in (None, "merge"):
         raise ValueError(f"{policy_path}: preserve_commit_history=true requires --strategy merge; "
                          f"--strategy {strategy} is not permitted")
-    return {"preserve_commit_history": preserve,
-            "strategy": strategy or ("merge" if preserve else "squash"), "source": source,
-            "qualification": qual}
+    result = {"preserve_commit_history": preserve,
+              "strategy": strategy or ("merge" if preserve else "squash"), "source": source,
+              "qualification": qual}
+    if "group_build" in data:  # absent stays absent, so --show-merge-policy output is unchanged without it
+        result["group_build"] = data["group_build"]
+    return result
 
 
 def check_merge_capability(repo_path: Path, policy: Dict[str, Any]) -> None:
@@ -924,7 +931,8 @@ def effective_sequence(open_prs: List[Dict[str, Any]], listed: Set[int],
 
 
 def build_landing_forecast(primary_repo: Path, integration: str, ordered: List[Dict[str, Any]],
-                           standalone: bool = False) -> Dict[str, Any]:
+                           standalone: bool = False,
+                           propose_files: Optional[Dict[int, Set[str]]] = None) -> Dict[str, Any]:
     """GH-1452: the planning-time landing forecast for a dry run over 3+ PRs, in dependency order.
 
     This side owns the network and the clone: one disposable clone with no working tree (never the
@@ -969,10 +977,17 @@ def build_landing_forecast(primary_repo: Path, integration: str, ordered: List[D
                     consumed[n] = attempt_record.repair_count(attempt_record.load(rec_path)) if rec_path.exists() else 0
                 except attempt_record.RecordError as exc:
                     unknown[n] = f"attempt record unreadable: {str(exc)[:100]}"
-            return ledger_merge.landing_forecast(clone, base_sha, nums, heads, unknown, consumed, hard_deps=deps, **sa)
+            fc = ledger_merge.landing_forecast(clone, base_sha, nums, heads, unknown, consumed, hard_deps=deps, **sa)
+            if propose_files is not None:  # GH-1894: proposals reuse this clone, base and forecast
+                fc["proposal"] = ledger_merge.propose_groups(clone, fc, propose_files, deps)
+            return fc
     except Exception as exc:  # advisory only: nothing here may stop the dry run from pinning
         why = f"forecast did not run: {str(exc)[:160]}"
-        return ledger_merge.landing_forecast(Path(tempfile.gettempdir()), "", nums, heads, {n: why for n in nums}, {}, **sa)
+        fc = ledger_merge.landing_forecast(Path(tempfile.gettempdir()), "", nums, heads, {n: why for n in nums}, {}, **sa)
+        if propose_files is not None:
+            fc["proposal"] = {"base_sha": "", "groups": [], "direct": [], "held": [], "waiting": [],
+                              "incomplete": fc.get("reason") or why, "incomplete_parts": []}
+        return fc
 
 
 def format_landing_forecast(fc: Dict[str, Any], integration: str, inline_pins: bool = False) -> str:
@@ -3318,6 +3333,506 @@ def retire_published_checkouts(primary: Path, paths: List[str], number: int,
     return 1 if failed else 0
 
 
+# --- GH-1894: group proposals (read-only) and the opt-in group build --------------------------------------
+GROUP_SLUG_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,60}")
+GROUP_IDENTITY = ("merge-cleanup", "merge-cleanup@local")
+
+
+def group_eligibility_problem(p: Dict[str, Any], integration: str) -> str:
+    """'' when an open PR may join a group; else why not. The same rule for proposals and the build."""
+    if p.get("isDraft"):
+        return "is a draft"
+    if p.get("isCrossRepository"):
+        return "is from another repository"
+    if (p.get("baseRefName") or "") != integration:
+        return f"is based on {p.get('baseRefName')!r}, not {integration!r}"
+    held = hold_label(p)
+    if held:
+        return f"carries a hold ({held})"
+    if not p.get("headRefOid"):
+        return "has no head SHA in discovery"
+    return ""
+
+
+DISCOVERY_LIMIT = 1000  # toposort_prs.fetch_open_prs asks for at most this many open PRs
+
+
+def _hard_cycle_members(prs: List[Dict[str, Any]]) -> Set[int]:
+    """Open PRs that sit on a cycle of hard dependencies (body annotations or stacked bases) alone. Soft file
+    edges never make a cycle, so toposort's fallback order is not used as evidence."""
+    nums = {int(p["number"]) for p in prs}
+    deps = {int(p["number"]): {int(d) for d in p.get("_hard_deps") or []} & nums for p in prs}
+    cyc: Set[int] = set()
+    for start in nums:
+        seen, stack = set(), list(deps[start])
+        while stack:
+            n = stack.pop()
+            if n == start:
+                cyc.add(start)
+                break
+            if n not in seen:
+                seen.add(n)
+                stack += deps.get(n, ())
+    return cyc
+
+
+def _hard_order(nums: List[int], hard: Dict[int, Set[int]]) -> List[int]:
+    """`nums` reordered so every hard dependency inside the set precedes its dependent; otherwise the given
+    order is kept (stable). The caller has already removed cycle members."""
+    left, out = list(nums), []
+    while left:
+        n = next((m for m in left if not (hard.get(m, set()) & set(left))), left[0])
+        out.append(n)
+        left.remove(n)
+    return out
+
+
+def format_group_proposals(prop: Dict[str, Any], integration: str, primary: Path,
+                           not_eligible: Dict[int, str]) -> str:
+    base = prop.get("base_sha") or ""
+    out = [f"Group proposals (GH-1894, advisory; origin/{integration} @ {base[:10] or 'unknown'}). "
+           "A proposal grants no authority; nothing was written."]
+    q = shlex.quote(str(primary))
+    if integration != "development":
+        q += f" --integration-branch {shlex.quote(integration)}"
+    for i, g in enumerate(prop.get("groups") or [], 1):
+        members = g["members"]
+        out.append(f"Group {i}: " + ", ".join(f"#{n} @ {g['heads'][n][:10]}" for n in members)
+                   + f" — folds clean in this order on {base[:10]}")
+        for why in g.get("coupling") or []:
+            out.append(f"  coupled: {why}")
+        out.append(f"  dry run: merge_cleanup.py --primary {q} --prs {','.join(str(n) for n in members)}")
+        out.append(f"  build:   merge_cleanup.py --primary {q} --prs "
+                   + ",".join(f"{n}@{g['heads'][n]}" for n in members)
+                   + ' --landing-plan group --landing-reason "<why these land together>" --build'
+                   + " --closes <every member's closing links, or none> --execute")
+        out.append('           (--build needs "group_build": true in .merge-cleanup.json; it re-verifies everything live)')
+    if not prop.get("groups"):
+        out.append("Groups: none")
+    out.append("Direct (no coupling, land on their own): "
+               + (", ".join(f"#{n}" for n in prop.get("direct") or []) or "none"))
+    for h in prop.get("held") or []:
+        out.append(f"Held: #{h['pr']} — {h['reason']}")
+    for w in prop.get("waiting") or []:
+        out.append(f"Waiting: #{w['pr']} — {w['reason']}")
+    for part in prop.get("incomplete_parts") or []:
+        out.append("Incomplete: " + ", ".join(f"#{n}" for n in part["members"]) + f" — {part['reason']}")
+    if prop.get("incomplete"):
+        out.append(f"Incomplete, no groups proposed: {prop['incomplete']}")
+    if not_eligible:
+        out.append(f"Not eligible ({len(not_eligible)}): "
+                   + "; ".join(f"#{n} {why}" for n, why in sorted(not_eligible.items())))
+    return "\n".join(out)
+
+
+def run_propose_groups(primary_repo: Path, integration: str) -> int:
+    """`--propose-groups`: read-only. Lists open PRs, keeps dependencies on every open PR visible, then proposes
+    groups from the landing forecast's own clone and frozen base. Writes no selection, batch, issue, comment,
+    branch or ledger row."""
+    try:
+        open_prs = fetch_open_prs_with_retry(str(primary_repo))
+    except FetchError as exc:
+        log_err(f"PR discovery failed after {RETRY_ATTEMPTS} attempts: {exc}")
+        return 2
+    if len(open_prs) >= DISCOVERY_LIMIT:  # a truncated list could hide a prerequisite
+        log_err(f"Incomplete, no groups proposed: discovery returned {len(open_prs)} open PRs (the {DISCOVERY_LIMIT}-PR cap), "
+                "so a dependency on an unlisted PR cannot be ruled out")
+        return 2
+    all_ordered, _, _ = toposort_prs(open_prs, integration)
+    by_num = {int(p["number"]): p for p in all_ordered}
+    not_eligible = {n: why for n, p in by_num.items() if (why := group_eligibility_problem(p, integration))}
+    for n in sorted(_hard_cycle_members(all_ordered)):
+        not_eligible.setdefault(n, "is in a hard-dependency cycle")
+    eligible = set(by_num) - set(not_eligible)
+    deferred = deferred_closure(all_ordered, eligible)
+    queue = [p for p in all_ordered if int(p["number"]) not in deferred]
+    qnums = [int(p["number"]) for p in queue]
+    qhard = {int(p["number"]): {int(d) for d in p.get("_hard_deps") or []} & set(qnums) for p in queue}
+    queue = [by_num[n] for n in _hard_order(qnums, qhard)]
+    waiting = []
+    for p in all_ordered:
+        n = int(p["number"])
+        if n in eligible and n in deferred:
+            pre = sorted(int(d) for d in p.get("_hard_deps") or [] if int(d) in deferred)
+            waiting.append({"pr": n, "reason": "hard-depends on " + ", ".join(
+                f"#{d} ({'not eligible: ' + not_eligible[d] if d in not_eligible else 'waiting'})" for d in pre)})
+    if queue:
+        fc = build_landing_forecast(primary_repo, integration, queue,
+                                    propose_files={int(p["number"]): extract_touched_files(p) for p in queue})
+        prop = fc["proposal"]
+    else:
+        prop = {"base_sha": "", "groups": [], "direct": [], "held": [], "waiting": [], "incomplete": None,
+                "incomplete_parts": []}
+    prop["waiting"] = waiting + list(prop.get("waiting") or [])
+    print(format_group_proposals(prop, integration, primary_repo, not_eligible))
+    return 0
+
+
+def _group_members_problems(open_prs: List[Dict[str, Any]], pins: Dict[int, str], integration: str
+                            ) -> Tuple[List[int], Dict[int, Set[int]], List[str]]:
+    """The build's dependency closure on the exact selection: (sequence, hard deps among members, problems)."""
+    by_num = {int(p.get("number", 0)): p for p in open_prs}
+    problems = []
+    for n, sha in sorted(pins.items()):
+        p = by_num.get(n)
+        if p is None:
+            problems.append(f"#{n} is not an open PR")
+            continue
+        why = group_eligibility_problem(p, integration)
+        if why:
+            problems.append(f"#{n} {why}")
+        elif p["headRefOid"].lower() != sha.lower():
+            problems.append(f"#{n} head moved {sha[:10]} -> {p['headRefOid'][:10]}")
+    if len(open_prs) >= DISCOVERY_LIMIT:
+        problems.append(f"discovery returned {len(open_prs)} open PRs (the {DISCOVERY_LIMIT}-PR cap), so a prerequisite "
+                        "outside the list cannot be ruled out")
+    all_ordered, _, _ = toposort_prs(open_prs, integration)
+    cycles = _hard_cycle_members(all_ordered)
+    problems += [f"#{n} is in a hard-dependency cycle" for n in sorted(cycles & set(pins))]
+    deferred = deferred_closure(all_ordered, set(pins))
+    hard: Dict[int, Set[int]] = {}
+    for p in all_ordered:
+        n = int(p["number"])
+        if n not in pins:
+            continue
+        hard[n] = {int(d) for d in p.get("_hard_deps") or []} & set(pins)
+        if n in deferred:
+            pre = sorted(int(d) for d in p.get("_hard_deps") or [] if int(d) in deferred)
+            problems.append(f"#{n} hard-depends on " + ", ".join(
+                f"#{d}" + ("" if d in pins else " (open, not in --prs)") for d in pre)
+                + " — add the prerequisite to the group or land it first")
+    seq = [int(p["number"]) for p in all_ordered if int(p["number"]) in pins and int(p["number"]) not in deferred]
+    if not cycles & set(pins):
+        seq = _hard_order(seq, hard)
+    return seq, hard, problems
+
+
+def group_pr_body(order: List[int], pins: Dict[int, str], base: str, integration: str, slug: str,
+                  reason: str, strategy: str, closes: Set[str]) -> str:
+    """Members by number and pinned head only: a member title is never copied, so it cannot become a directive."""
+    lines = [f"Group landing built by merge-cleanup `--build` (GH-1894) on `group/{slug}`.", "",
+             "Members, in fold order (each pinned head merged with `git merge --no-ff`):"]
+    lines += [f"- #{n} at `{pins[n]}`" for n in order]
+    lines += ["", f"Frozen base: `origin/{integration}` at `{base}`. If `{integration}` has moved since, GitHub's "
+              "mergeability on this PR decides; land it like any PR (its checks run).", "",
+              f"Landing reason: {reason}", ""]
+    if strategy == "merge":
+        lines.append("Landing method (project policy): merge commit. When this PR lands, each member PR reads "
+                     "merged, because its head becomes reachable from the base.")
+    else:
+        lines.append(f"Landing method (project policy): {strategy}. Member PRs stay open when this lands; "
+                     "close each one by hand with a link to this PR.")
+    if closes:
+        lines += [""] + [f"Closes {ref}" for ref in sorted(closes)]
+    return "\n".join(lines) + "\n"
+
+
+def _ls_remote(clone: Path, ref: str) -> Tuple[bool, str]:
+    """(readable, sha or '') for one exact ref on origin."""
+    r = _net_git(clone, ["ls-remote", "--exit-code", "origin", ref])
+    if r.returncode == 2:
+        return True, ""
+    if r.returncode != 0:
+        return False, ""
+    for line in r.stdout.splitlines():
+        sha, _, name = line.partition("\t")
+        if name.strip() == ref:
+            return True, sha.strip()
+    return False, ""
+
+
+def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
+    """`--build`: fold an approved, pinned group onto a frozen base in a disposable clone, publish exactly that
+    candidate as `group/<slug>` through the clone's pre-push gate, and open one aggregate PR. Never merges.
+    Exit 0 delivered; 2 confirmed not published; 3 needs attention (published but no verified PR, publication
+    unknown, unexpected remote state, or bookkeeping incomplete)."""
+    integration = args.integration_branch
+    if policy.get("group_build") is not True:
+        log_err(f'REFUSING --build: the project has not opted in. Set "group_build": true in '
+                f"{primary_repo / '.merge-cleanup.json'} (absent or false refuses). Nothing was cloned, pushed or opened.")
+        return 2
+    reason = args.landing_reason.strip()
+    if _CLOSER_RE.search(reason):
+        log_err("REFUSING --build: --landing-reason contains a closing keyword; closures come only from --closes")
+        return 2
+    nums = sorted(args.prs)
+    slug = args.group_name or f"{re.sub(r'[^a-z0-9._-]', '-', integration.lower())}-{time.strftime('%Y%m%d', time.gmtime())}-pr{nums[0]}-pr{nums[-1]}"
+    if not GROUP_SLUG_RE.fullmatch(slug):
+        log_err(f"REFUSING --build: group name {slug!r} must match [a-z0-9][a-z0-9._-]{{0,60}}")
+        return 2
+    branch, ref = f"group/{slug}", f"refs/heads/group/{slug}"
+    warn_gh_version_if_needed()
+
+    def early_refusal(msg: str) -> int:
+        # A branch already published under this name (a recovery) is never reported as "not published".
+        readable, present = _ls_remote(primary_repo, ref)
+        if readable and not present:
+            log_err(f"REFUSING --build before any clone: {msg}")
+            return 2
+        log_err(f"--build needs attention: {ref} is {'at ' + present if present else 'unreadable on origin'}; "
+                f"no PR can be opened: {msg}")
+        return 3
+    try:
+        open_prs = fetch_open_prs_with_retry(str(primary_repo))
+    except FetchError as exc:
+        return early_refusal(f"PR discovery failed: {exc}")
+    pins = verify_selection(primary_repo, integration, args.prs, open_prs)
+    if pins is None:
+        return early_refusal("the --prs selection no longer matches its pins (see above)")
+    seq, _hard, problems = _group_members_problems(open_prs, pins, integration)
+    if problems or len(seq) < 2:
+        return early_refusal("; ".join(problems) or "a group needs 2+ members")
+    by_num = {int(p["number"]): p for p in open_prs}
+    url = origin_url(primary_repo)
+    if not url:
+        log_err("REFUSING --build: the primary has no origin remote")
+        return 2
+    rec_cmd = ["merge_cleanup.py", "--primary", str(primary_repo), "--integration-branch", integration,
+               "--prs", ",".join(f"{n}@{pins[n]}" for n in seq), "--landing-plan", "group",
+               "--landing-reason", reason, "--build", "--closes", args.closes, "--group-name", slug,
+               *(["--strategy", args.strategy] if args.strategy else []), "--execute"]
+    recovery_line = "Recovery command: " + " ".join(shlex.quote(c) for c in rec_cmd)
+    receipt_path = attempt_record.record_path(primary_repo, url, 0).parent / f"group-{slug}.json"
+    workdir = Path(tempfile.mkdtemp(prefix="merge-cleanup-group-"))
+    clone = workdir / "repo"
+    state = {"recovery": None, "remote": "not checked"}
+
+    def stop(msg: str, code: Optional[int] = None) -> int:
+        code = code if code is not None else (3 if state["recovery"] else 2)
+        log_err(f"--build {'needs attention' if code == 3 else 'refused, nothing published'}: {msg}")
+        log(f"Observed remote state: {ref} {state['remote']}")
+        log(f"Retained clone: {clone}")
+        if code == 3:
+            log(recovery_line)
+        return code
+
+    def git(*a, env=None):
+        return subprocess.run(["git", *a], cwd=str(clone), capture_output=True, text=True, env=env)
+
+    r = _retry_call(lambda: _net_git(workdir, ["clone", "--quiet", url, str(clone)]), "group clone")
+    if r.returncode != 0:
+        return stop(f"git clone failed: {r.stderr.strip()[:300]}")
+    for k, v in (("user.name", GROUP_IDENTITY[0]), ("user.email", GROUP_IDENTITY[1]), ("commit.gpgsign", "false")):
+        run_git(clone, ["config", k, v])
+    # Strict gate (R1 F2): no vendored-host exemption for the build; a clone without an installer refuses.
+    if not (clone / "githooks" / "install.sh").is_file():
+        return stop("the clone has no githooks/install.sh, so its pre-push gate cannot be proven; --build needs it")
+    unwired = gate_unwired_reason(clone, install=True)
+    if unwired:
+        return stop(f"gate wiring failed: {unwired}")
+    f = _retry_call(lambda: _net_git(clone, ["fetch", "--quiet", "origin", integration]), "group base fetch")
+    if f.returncode != 0:
+        return stop(f"could not fetch origin/{integration}: {f.stderr.strip()[:200]}")
+    for n in seq:
+        f = _retry_call(lambda n=n: _net_git(clone, ["fetch", "--quiet", "origin", f"+pull/{n}/head:refs/group-pins/{n}"]),
+                        f"PR #{n} group fetch")
+        got = git("rev-parse", f"refs/group-pins/{n}").stdout.strip() if f.returncode == 0 else ""
+        if got.lower() != pins[n].lower():
+            return stop(f"PR #{n}: fetched head {got[:10] or '(fetch failed)'} is not the pin {pins[n][:10]}")
+    readable, remote_sha = _ls_remote(clone, ref)
+    if not readable:
+        return stop(f"cannot read {ref} on origin before publishing; its publication state is unknown", 3)
+    state["remote"] = f"at {remote_sha}" if remote_sha else "absent"
+    if remote_sha:
+        try:
+            receipt = json.loads(receipt_path.read_text())
+        except FileNotFoundError:
+            receipt = None
+        except (OSError, ValueError) as exc:
+            return stop(f"publication receipt {receipt_path} is unreadable ({exc})", 3)
+        if not isinstance(receipt, dict):
+            return stop(f"branch exists without this tool's publication receipt ({ref} at {remote_sha}); "
+                        "a branch this tool did not qualify is never turned into a PR", 3)
+        if receipt.get("candidate") != remote_sha:
+            return stop(f"branch exists with different content ({ref} at {remote_sha}; receipt names "
+                        f"{str(receipt.get('candidate'))[:12]})", 3)
+        if receipt.get("pins") != {str(n): pins[n] for n in pins}:
+            return stop(f"--prs differs from the receipt's pins for {ref}: {receipt.get('pins')}", 3)
+        try:
+            base, order = receipt["base"], [int(n) for n in receipt["order"]]
+            valid = (receipt.get("ref") == ref and receipt.get("integration") == integration
+                     and isinstance(base, str) and bool(base) and sorted(order) == sorted(pins))
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        if not valid:
+            return stop(f"publication receipt {receipt_path} does not match this ref, integration branch and member set", 3)
+        state["recovery"] = receipt
+        log(f"--build recovery: {ref} at {remote_sha} matches this tool's receipt; rebuilding from its base "
+            f"{base[:10]} and order {', '.join(f'#{n}' for n in order)}")
+    else:
+        base = git("rev-parse", f"origin/{integration}").stdout.strip()
+        order = seq
+        if not base:
+            return stop(f"could not freeze origin/{integration}")
+    # Closers in the clone (R1 F3), and the aggregate body composed and scanned before any push (R3 F8).
+    for n in order:
+        refusal = closing_keyword_refusal(clone, base, pins[n], by_num[n], confirmed=args.closes, members=order)
+        if refusal:
+            return stop(f"PR #{n}: {refusal}")
+    try:
+        slug_id, refs = landing_closing_refs(clone, order)
+    except ValueError as exc:
+        return stop(str(exc))
+    closes = set().union(*refs.values())
+    refusal = closure_confirmation_refusal(slug_id, closes, args.closes)
+    if refusal:
+        return stop(refusal)
+    title = "Group landing: " + ", ".join(f"#{n}" for n in order)
+    body = group_pr_body(order, pins, base, integration, slug, reason, policy["strategy"], closes)
+    directives = {f"{(m['qualified'] or m['url_repo'] or slug_id).lower()}#{int(m['number'])}"
+                  for m in _CLOSER_RE.finditer(title + "\n" + body)}
+    if directives != closes:
+        return stop(f"aggregate PR body closing directives {sorted(directives)} differ from the confirmed set {sorted(closes)}")
+    # The fold: fixed identity and date, so the same base, slug and ordered pins always give the same SHA.
+    date = git("show", "-s", "--format=%ct", base).stdout.strip()
+    if not date:
+        return stop(f"cannot read the frozen base {base[:10]}")
+    fold_env = dict(os.environ, GIT_AUTHOR_NAME=GROUP_IDENTITY[0], GIT_AUTHOR_EMAIL=GROUP_IDENTITY[1],
+                    GIT_COMMITTER_NAME=GROUP_IDENTITY[0], GIT_COMMITTER_EMAIL=GROUP_IDENTITY[1],
+                    GIT_AUTHOR_DATE=f"@{date} +0000", GIT_COMMITTER_DATE=f"@{date} +0000")
+    if git("checkout", "--quiet", "-B", branch, base).returncode:
+        return stop(f"could not check out {branch} at {base[:10]}")
+    for n in order:
+        m = git("merge", "--no-ff", "--no-edit", "-m", f"Merge PR #{n} into {branch}", pins[n], env=fold_env)
+        if m.returncode:
+            files = sorted(set(git("diff", "--name-only", "--diff-filter=U").stdout.split()))
+            git("merge", "--abort")
+            return stop(f"PR #{n} conflicts in the fold on {', '.join(files) or (m.stderr or m.stdout).strip()[-200:]}")
+    cand = git("rev-parse", "HEAD").stdout.strip()
+    if state["recovery"] and cand != state["recovery"]["candidate"]:
+        return stop(f"the rebuild gives {cand[:12]}, not the published {state['recovery']['candidate'][:12]}")
+    if run_check_closers(clone, f"{base}..{cand}", pins, args.closes) != 0:
+        return stop(f"closing-keyword check of {base[:10]}..{cand[:10]} refused")
+    # Live veto immediately before publication (R1 F3, R2 F1, R4 F4).
+    try:
+        live_prs = fetch_open_prs_with_retry(str(primary_repo))
+    except FetchError as exc:
+        return stop(f"live re-read of open PRs failed: {exc}")
+    live_seq, live_hard, problems = _group_members_problems(live_prs, pins, integration)
+    if not state["recovery"] and not problems and live_seq != order:
+        problems.append(f"live sequence {live_seq} differs from the folded {order}")
+    if state["recovery"]:
+        for n in order:
+            for d in sorted(live_hard.get(n) or ()):
+                if order.index(d) > order.index(n):
+                    problems.append(f"#{n} now hard-depends on #{d}, which the recorded fold order puts after it")
+    if problems:
+        return stop("live veto: " + "; ".join(problems))
+    ctx: Optional[Dict[str, Any]] = None
+    bookkeeping = ""
+    if state["recovery"]:
+        log(f"--build recovery: {ref} already at {cand}; skipping the push")
+    else:
+        unwired = gate_unwired_reason(clone)
+        if unwired:
+            return stop(f"push refused before pushing: {unwired}")
+        gr = clone / "utils" / "py" / "gate_receipt.py"
+        push_env = {k: v for k, v in os.environ.items() if k != "XYZ_SKIP_PREPUSH"}  # the hook is the gate
+        if gr.is_file():
+            st = subprocess.run([sys.executable, str(gr), "attempt-start", "--repo", str(clone),
+                                 "--accounting-root", str(primary_repo), "--task", f"GH-group-{slug}"],
+                                cwd=str(clone), capture_output=True, text=True, env=push_env)
+            try:
+                ctx = json.loads(st.stdout) if st.returncode == 0 else None
+            except ValueError:
+                ctx = None
+            if not (isinstance(ctx, dict) and ctx.get("kind") == "manual" and ctx.get("id") and ctx.get("record")):
+                return stop(f"attempt-start did not book a manual reservation (exit {st.returncode}): "
+                            f"{(st.stderr or st.stdout).strip()[-300:]}")
+            push_env["XYZ_ATTEMPT_CONTEXT"] = json.dumps(ctx)
+        push = _net_git(clone, ["push", "--porcelain", f"--force-with-lease={ref}:", "origin", f"HEAD:{ref}"],
+                        timeout=PUSH_GATE_TIMEOUT_S, env=push_env)
+        # Only a ref this push created counts: an "up to date" success means another writer put it there.
+        created = any(re.match(r"^\*\t[^\t]*:" + re.escape(ref) + r"\t", ln) for ln in (push.stdout or "").splitlines())
+        readable, now = _ls_remote(clone, ref)
+        if not readable:
+            outcome, state["remote"] = "unknown", "unreadable"
+        elif not now:
+            outcome, state["remote"] = "absent", "absent"
+        elif now == cand:
+            outcome, state["remote"] = ("published" if push.returncode == 0 and created else "matching"), f"at {now}"
+        else:
+            outcome, state["remote"] = "other", f"at {now}"
+        if ctx:
+            fin = subprocess.run([sys.executable, str(gr), "attempt-finish", "--repo", str(clone), "--outcome",
+                                  "completed" if outcome == "published" else "failed"],
+                                 cwd=str(clone), capture_output=True, text=True, env=push_env)
+            if fin.returncode != 0:
+                bookkeeping = (f"attempt-finish failed for reservation {ctx.get('id')} (exit {fin.returncode}: "
+                               f"{(fin.stderr or fin.stdout).strip()[-200:]}); finish it with XYZ_ATTEMPT_CONTEXT="
+                               f"{shlex.quote(json.dumps(ctx))} python3 {shlex.quote(str(gr))} attempt-finish --repo {shlex.quote(str(clone))} --outcome "
+                               f"{'completed' if outcome == 'published' else 'failed'}")
+                log_err(bookkeeping)
+        tail = ((push.stdout or "") + "\n" + (push.stderr or "")).strip()[-1500:]
+        if outcome == "absent":
+            return stop(f"push refused (exit {push.returncode}); {ref} is absent on origin: {tail}", 2)
+        if outcome == "matching":
+            return stop(f"matching ref without a successful gated push that created it (push exit {push.returncode}, "
+                        f"created={created}); no receipt, no PR: {tail}", 3)
+        if outcome == "unknown":
+            return stop(f"publication unknown: push exit {push.returncode} and {ref} cannot be read back", 3)
+        if outcome == "other":
+            return stop(f"unexpected remote state: {ref} is not the candidate {cand}", 3)
+        receipt = {"ref": ref, "candidate": cand, "base": base, "integration": integration, "order": order,
+                   "pins": {str(n): pins[n] for n in pins}, "attempt_id": (ctx or {}).get("id"),
+                   "readback": now, "written_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        try:
+            receipt_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = receipt_path.with_name(receipt_path.name + ".tmp")
+            tmp.write_text(json.dumps(receipt, indent=1) + "\n")
+            os.replace(tmp, receipt_path)
+        except OSError as exc:
+            return stop(f"published {ref} at {cand}, but the receipt {receipt_path} could not be written ({exc}); "
+                        f"write it with this content, then re-run the recovery command: {json.dumps(receipt)}", 3)
+        for line in [ln for ln in ((push.stdout or "") + "\n" + (push.stderr or "")).splitlines()
+                     if ln.startswith("pre-push:")][-3:]:
+            log(f"  {line}")
+        log(f"--build published {ref} at {cand} through the pre-push gate; receipt {receipt_path}")
+
+    def find_pr() -> Tuple[bool, List[Dict[str, Any]]]:
+        res = _gh(["pr", "list", "--head", branch, "--base", integration, "--state", "open", "--json",
+                   "number,url,title,body,headRefOid,headRefName,baseRefName,isCrossRepository"], primary_repo)
+        try:
+            rows = json.loads(res.stdout) if res.returncode == 0 else None
+        except ValueError:
+            rows = None
+        if not isinstance(rows, list):
+            return False, []
+        return True, [p for p in rows if isinstance(p, dict) and not p.get("isCrossRepository")
+                      and p.get("headRefName") == branch and p.get("baseRefName") == integration]
+
+    state["recovery"] = state["recovery"] or {"candidate": cand}  # from here every failure is exit 3
+    ok, found = find_pr()
+    if not ok:
+        return stop("cannot read open PRs for the group branch", 3)
+    if found and not any(p.get("headRefOid") == cand for p in found):
+        return stop(f"an open PR for {branch} is at another head: {found[0].get('url')}", 3)
+    if not found:
+        body_file = workdir / "aggregate-pr-body.md"
+        try:
+            body_file.write_text(body)
+        except OSError as exc:
+            return stop(f"could not write the aggregate PR body ({exc})", 3)
+        made = _gh(["pr", "create", "--base", integration, "--head", branch, "--title", title,
+                    "--body-file", str(body_file)], primary_repo)
+        ok, found = find_pr()
+        if not ok or not any(p.get("headRefOid") == cand for p in found):
+            return stop(f"the aggregate PR is not verified (pr create exit {made.returncode}: "
+                        f"{(made.stderr or made.stdout).strip()[-200:]})", 3)
+    pr = next(p for p in found if p.get("headRefOid") == cand)
+    actual = {f"{(m['qualified'] or m['url_repo'] or slug_id).lower()}#{int(m['number'])}"
+              for m in _CLOSER_RE.finditer(f"{pr.get('title') or ''}\n{pr.get('body') or ''}")}
+    if actual != closes:
+        return stop(f"the aggregate PR {pr.get('url') or '#' + str(pr.get('number'))} carries closing directives "
+                    f"{sorted(actual) or 'none'}, not the confirmed set {sorted(closes) or 'none'}; fix its title/body", 3)
+    log(f"--build delivered: branch {branch} at {cand}; frozen base origin/{integration} @ {base}; "
+        f"aggregate PR {pr.get('url') or '#' + str(pr.get('number'))}")
+    if bookkeeping:
+        return stop("delivered, but bookkeeping is incomplete: " + bookkeeping, 3)
+    shutil.rmtree(workdir, ignore_errors=True)
+    return 0
+
+
 def main():
     # GH-1475 (F12): a redirected log shows progress live instead of after a buffer fills.
     for stream in (sys.stdout, sys.stderr):
@@ -3371,8 +3886,36 @@ def main():
                         help="Declare a repository WITHOUT the XYZ overlay (GH-1662): skip the ledger gate, post-merge "
                              "reconcile and B1 (a conflict hands off), scan only the primary's own-origin siblings; never "
                              "inferred from a missing file, refused if overlay files exist; pushes stay gated. See STANDALONE.md")
+    parser.add_argument("--propose-groups", action="store_true",
+                        help="Read-only (GH-1894): propose landing groups from the open PR queue (shared files outside the "
+                             "ledger, dependencies, the landing forecast's fold) with the exact next commands; writes nothing")
+    parser.add_argument("--build", action="store_true",
+                        help="GH-1894, opt-in (\"group_build\": true in .merge-cleanup.json): fold an approved pinned group "
+                             "(--prs N@sha,... --landing-plan group --landing-reason --closes --execute) into one gated "
+                             "group/<slug> branch and open one aggregate PR; never merges")
+    parser.add_argument("--group-name", metavar="SLUG", default=None,
+                        help="With --build: the group/<SLUG> branch name ([a-z0-9][a-z0-9._-]{0,60}; default "
+                             "<integration>-<yyyymmdd>-pr<first>-pr<last>)")
 
     args = parser.parse_args()
+    if args.propose_groups and (args.execute or args.prs or args.landing_plan or args.build or args.resume or args.batch
+                                or args.reconcile_pr or args.record_sweep or args.scan_only or args.prs_only
+                                or args.teardown_only or args.retire_published_pr is not None
+                                or args.check_closers is not None or args.marker or args.show_merge_policy or args.group_name):
+        parser.error("--propose-groups is read-only; pass it with --primary (and optionally --integration-branch) only")
+    if args.group_name and not args.build:
+        parser.error("--group-name is only used with --build")
+    if args.build:
+        if (args.resume or args.batch or args.reconcile_pr or args.record_sweep or args.scan_only or args.prs_only
+                or args.teardown_only or args.retire_published_pr is not None or args.checkout
+                or args.check_closers is not None or args.show_merge_policy or args.standalone or args.allow_unready_primary or args.marker):
+            parser.error("--build is its own mode; it cannot be combined with --resume, --batch, --reconcile-pr, "
+                         "--record-sweep, --scan-only, --prs-only, --teardown-only, --retire-published-pr, "
+                         "--check-closers, --show-merge-policy, --standalone, --allow-unready-primary or --marker")
+        if (args.landing_plan != "group" or not args.landing_reason.strip() or not args.execute or args.closes is None
+                or sum(len(g) for g in args.prs) < 2):
+            parser.error("--build needs --landing-plan group, a non-empty --landing-reason, --execute, --closes and "
+                         "--prs with 2+ entries")
 
     global _REPAIR_HISTORY_ROOT
     off_pin, _REPAIR_HISTORY_ROOT = False, None
@@ -3451,6 +3994,10 @@ def main():
     if args.show_merge_policy:
         print(json.dumps(policy))
         return 0
+    if args.propose_groups:  # GH-1894: read-only, returns from here
+        return run_propose_groups(primary_repo, args.integration_branch)
+    if args.build:  # GH-1894: its own exclusive path; never falls through to ordinary merges
+        return run_group_build(primary_repo, args, policy)
     log(f"Merge policy: preserve_commit_history={policy['preserve_commit_history']}; "
         f"strategy={policy['strategy']}; source={policy['source']}")
     if args.root:
