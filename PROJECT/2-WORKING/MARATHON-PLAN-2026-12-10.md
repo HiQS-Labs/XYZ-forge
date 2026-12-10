@@ -233,6 +233,7 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1856 GH-1856 · start-task: Step 4 should run the triangulate order (recon, falsify, shrink) by default, not only on tags — `needs-contract`
 - #1874 GH-1874 · Callback lifetime review and evidence scope — `needs-contract`
 - #1861 GH-1861 · sanity-check: add a Reframe mode — say what the work is for, in plain words, before any handback or approval ask — `needs-contract`
+- #1891 GH-1891 · Reconcile planner makes one gh call per ledger row on every merge — `needs-contract`
 - #727 GH-727 · Retire committed LEADERBOARD.md; render the leaderboard from releases.db on demand — `needs-contract`
 - #223 GH-223 — pre-push gate push double-applies through ref lock — `needs-contract`
 - #75 GH-75 · single-page HTML dashboard: releases (mid/long term) + roadmap (immediate) in one read-only view — `needs-doc`
@@ -290,7 +291,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1314 GH-1314 · Explore independent verification loops: manual GH-1284 calibration — `needs-contract`
 - #1480 GH-1480 · refactor: decompose merge-cleanup entry point and landing loop after #1475 — `needs-contract`
 - #1840 GH-1840 · start-task: smoke and other helper clones can never be retired (dirty and unpushed by design) — `needs-contract`
-- #1891 GH-1891 · Reconcile planner makes one gh call per ledger row on every merge — `needs-contract`
 - #1353 Next-gen flywheel recommendations: instrument the loop and close the no-row discovery seam — `unrated`
 - #1360 Task-agnostic supervisor with LTVera monitor pilot — `needs-contract`
 - #1414 Pilot paraphrase-first plan review and explicit reviewer context from EGM — `unrated`
@@ -308,11 +308,8 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1887 8-minutes: carry factory mode across compaction; qualify unarmed message (PR #1883 follow-up) — `needs-doc`
 - #1886 Ruff ratchet: bare excepts, exception chaining, and possible lost logic in antigravity adapter — `needs-doc`
 - #1884 Kimi Code ACP child sessions in T3 exit in ~2s with no output — `needs-doc`
-- #1878 Merge plan 2026-12-08 - XYZ-forge — `needs-doc`
-- #1871 Merge plan 2026-12-07 - XYZ-forge — `needs-doc`
 - #1868 wave_reconcile --commit does not promote capture docs for landings without a PR — `needs-doc`
 - #1865 relay-drive --review-once reports zero-output-stall for a review block that opens with a sub-heading — `needs-doc`
-- #1864 Merge plan 2026-12-06 - XYZ-forge — `needs-doc`
 - #1851 10days prepare-only sweep 2026-12-05: purpose, goal and observation log — `needs-doc`
 - #1847 Merge batch 2026-12-05 — HiQS-Labs-XYZ-forge — #1796, #1798, #1800, #1814, #1830, #1839, #1844 — `needs-doc`
 - #1845 Merge sequence 2026-12-05 — combined PR compatibility and governed landing — `needs-doc`
@@ -428,6 +425,9 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1113 Post-merge sequence QA 2026-10-17: #1099 → #1101 → #1102 → #1104 (no regressions found) — `needs-doc`
 - #1111 Experiment [Codex / GPT-6 family / effort unavailable]: CI audit process-overhead quick wins — `needs-doc`
 - #1110 CI audit - October 16: full suite ~64 min/merge; hosted reconcile is single-lane, parallel never qualified — `needs-doc`
+- #1103 Merge batch 2026-10-16 — HiQS-Labs-XYZ-forge — #1101, #1102 — `needs-doc`
+- #1096 Preserve accepted-start status metadata across canonical B1 replay — `needs-doc`
+- #1095 radar: include milestone PRs in combined release analysis without double-counting — `needs-doc`
 
 ## How to fire a lane
 
