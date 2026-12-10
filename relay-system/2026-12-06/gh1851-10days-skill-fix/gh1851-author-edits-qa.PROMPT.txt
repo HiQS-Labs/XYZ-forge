@@ -1,0 +1,166 @@
+One-shot QA of a change (GH-784). You are an independent reviewer. The author session runs GLM (Z.ai); you are a different model family. You review; you change nothing.
+
+## The question
+
+Are the six passages the author edited below correct, complete and safe to follow?
+
+## Scope: this diff, and nothing else
+
+The diff is the author's latest edits to `skills/3-weekly/10days/SKILL.md`, in five hunks. They sit on top of eight earlier edits to the same file, which were reviewed separately and are not under review now.
+
+- Judge only the `+` and `-` lines of this diff: is each `+` line true of the tooling in this checkout, and can a runner follow it as written?
+- Reading the code and docs to verify a `+` line is in scope.
+- A finding is in scope only when it is about a `+` line of this diff. The rest of the file, the eight earlier edits, the harness code itself and anything else in the repository are out of scope. Leave remarks about them out of the answer.
+
+## The diff
+
+
+````diff
+diff --git a/skills/3-weekly/10days/SKILL.md b/skills/3-weekly/10days/SKILL.md
+index 0a4cd029a..c5b059fb0 100644
+--- a/skills/3-weekly/10days/SKILL.md
++++ b/skills/3-weekly/10days/SKILL.md
+@@ -249,12 +249,13 @@ For every issue number from Step 1:
+      - If `rating_ovr` (`ovr`) is present: verify it is an integer in range `[4, 400]`. If malformed or out of range, preserve its value and mark the item HELD for the operator; never clear it automatically.
+ 
+ **Gotcha to carry into Step 3:** a `grep_present` probe is a *bug marker*. It reads fixed
+-when the defective text is gone, however the repair is written. A `grep_absent` probe is
+-*wording*: it reads fixed only when chosen words appear, so it rejects a correct repair
+-worded differently. Write a bug marker, or a probe that runs the behavior, and declare the
+-witness receipt the lane must leave. Use `grep_absent` only where the issue itself defines
+-those words. Read a stale doc's own probe definitions before trusting its verdict — don't
+-assume "has a contract" means "verdict is current."
++when the defective text is gone from the file, however the repair is written; a missing
++file reads blocked. A `grep_absent` probe is *wording*: it reads fixed only when a chosen
++pattern appears, so it rejects a correct repair worded differently. Write a bug marker, or a
++probe that runs the behavior, and declare the witness receipt the lane must leave. Use
++`grep_absent` only where the issue itself defines those words. Read a stale doc's own probe
++definitions before trusting its verdict — don't assume "has a contract" means "verdict is
++current."
+ 
+ ### 3. Validity / reproducibility / completion / PRS evaluation fan-out (subagents)
+ 
+@@ -321,17 +322,20 @@ Step 3 `HAS-PR`, `HELD`, and `EXCLUDE` items do **not** enter execution. For the
+      - **Narrow single-harness exception:** when and only when the operator explicitly selects `10days` `serial` single-harness mode (for example, a Claude-Code-only machine where cross-model review is explicitly deferred to PR review), that operator selection takes precedence over `start-task` Step 6/8's unavailable-reviewer stop rule (`skills/1-hourly/start-task/SKILL.md:235`) **for that run only**, without modifying `start-task` globally. Target-repository mandatory deterministic tests/gates remain non-negotiable. Every PR and issue closeout comment **must** carry `start-task`'s verbatim disclosure (**Independent review did not run.** plus one factual line stating cross-model review is deferred to PR review), must never claim cross-model approval, must never silently substitute headless Claude as a multi-harness builder, and must never auto-merge.
+ 3. **`marathon` (default — parallel waves):** run Steps 4 → 5 → 6 → 6.5 → 7 as below, strictly over exit-0 preflighted items.
+ 
+-**A dry-run reads the local base branch as committed, not the working tree and not the remote.**
+-`swarm-preflight.sh --dry-run` evaluates each probe in a temporary worktree at the contract's
+-`target.ref`, as that ref resolves in this clone. After a long sweep the local `development` can
+-be behind the remote, and the dry-run then describes an older tree without saying so in its
+-verdict. A dry-run evaluates the branch the contract's `target.ref` names, which need not be
+-`$BASE_BRANCH`. Before a dry-run that a claim rests on, fetch, then bring that local branch
+-level with the remote: `git merge --ff-only "origin/<branch>"` from the branch itself, or
+-`git fetch origin "<branch>":"<branch>"` from any other branch. Run the dry-run with
+-`--format json` and require `freshness.evaluated_ref_commit` to equal
+-`git rev-parse "origin/<branch>"`. If they differ, the dry-run did not read the remote's
+-tree: stop and redo it. Cite that commit.
++**A preflight run reads the local base branch as committed, not the working tree and not the
++remote.** `swarm-preflight.sh` evaluates each probe in a temporary worktree at the contract's
++`target.ref`, as that ref resolves in the tree being checked: the `--target-root` clone, or the
++tool's own clone when none is named. A dry-run and Step 6's live run both do this. After a long
++sweep the local `development` can be behind the remote, and the run then describes an older tree
++without saying so in its verdict. It evaluates the branch the contract's `target.ref` names,
++which need not be `$BASE_BRANCH`. Before a preflight run that a claim rests on, fetch in that
++clone, then bring that local branch level with the remote: `git merge --ff-only
++"origin/<branch>"` from the branch itself, or `git fetch origin "<branch>":"<branch>"` from any
++other branch. Run the dry-run with `--format json` and require
++`freshness.evaluated_ref_commit` to equal `git rev-parse "origin/<branch>"`; the live run
++writes the same field to `freshness.json`. If they differ, the run did not read the remote's
++tree: stop and redo it. If they still differ, that local branch has commits the remote does
++not: leave it alone and hold the item for the operator. Cite that commit.
+ 
+ ### 4. Research selected work, then prepare its capture and contract
+ 
+@@ -360,17 +364,19 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
+ > emit a packet on unexplained divergence, so a restatement here does not merely risk a wrong
+ > build, it hard-fails the lane at Step 6.
+ >
+-> Only this checklist is inlined into the builder packet, less the dropped items. A constraint
+-> written anywhere else in the doc never reaches the builder as a criterion. To add one, put it in this block
+-> itself and declare it as an `[added]` entry with its reason: preflight checks each declaration
+-> against the block and refuses one that does not match.
++> Only this checklist is inlined into the builder packet, less the dropped items. While the doc
++> has an `## Acceptance` section, a checkbox written anywhere else in it never reaches the
++> builder as a criterion. Without that section preflight inlines every checkbox in the doc. To
++> add a criterion, put it in this block itself and declare it as an `[added]` entry with its
++> reason: preflight checks each declaration against the block and refuses one that does not
++> match.
+ 
+ For each selected item whose research supports preparation:
+ 
+ - **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` (not in `remediate` mode, where nothing starts) through the target repo’s supported lifecycle/repoint procedure if needed. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
+   Refresh displayed frontmatter ratings and override fields from the ledger after pickup below; never write proposed scores as authoritative.
+   **If it has no `## Acceptance` section and the issue does, add one — copied verbatim.**
+-- **No doc exists**: author `PROJECT/1-INBOX/GH-<N>-<slug>.md` in `remediate` mode (it is prepared, not started, and PDDA keeps a prepared capture in `1-INBOX`) or `PROJECT/2-WORKING/GH-<N>-<slug>.md` otherwise, using this repo's
++- **No doc exists**: author `PROJECT/1-INBOX/GH-<N>-<slug>.md` in `remediate` mode (it is prepared, not started, and PDDA keeps a prepared capture in `1-INBOX`, with status `Proposed (1-INBOX — not yet active)`) or `PROJECT/2-WORKING/GH-<N>-<slug>.md` otherwise, using this repo's
+   standard capture-doc frontmatter (`gh_issue`, `source`, `title`, `status`, `created`,
+   `updated`, `owner`, `doc_type`, `rating` (GH-108: `"pri/sev/appeal/effort <pri>/<sev>/<appeal>/<effort> · calc <calc>"`), `rating_ovr` (nullable integer `4–400`), `is_manual_override` (`true|false`), `ratings_provisional: true`, `goal`), where **`source` is the full tracking-issue URL** so a
+   reader can diff the doc against the issue it claims to implement in one step. Give it an `## Acceptance` section copied
+@@ -414,7 +420,8 @@ For each selected item whose research supports preparation:
+   program: `bash` or `sh` with a script path, a path to an executable, or a program on `PATH`.
+   For `bash` or `sh` it takes the first word after the options as a script that must exist, so
+   `bash -c` with command text, and a leading assignment, are both refused with exit 5. Prefix
+-  the assignment with `env`.
++  the assignment with `env`. With `env` first, preflight checks only that `env` is on `PATH`,
++  not the script behind it: confirm that the script exists in the swept tree.
+ 
+   Mark it explicitly in the doc body: *"Contract auto-drafted by /10days from the issue and research receipt — artifacts/lanes not yet operator-verified."* Link the receipt and retain its unknowns; the report in Step 8 must surface every auto-drafted contract by name. Research grounding does not replace preflight, overlap checks or independent review.
+ 
+@@ -465,10 +472,12 @@ authoritative freshness verdict while ranking; it does not choose research depth
+ operator's snippet refers to. Read its Held/Flagged section: anything held here drops
+ out of the fire list in Step 6, with the reason already stated by the planner.
+ 
+-`QUEUE_PLAN_ROOT` binds the planner's roadmap and its output folder to the swept clone. Without
+-it the planner plans the clone it lives in. Its delegated dry-run still resolves each capture and
+-its tree against that same clone, so run the swept clone's own copy of the planner when it has
+-one: a planner in another clone would rank that clone's ledger and check that clone's tree.
++`QUEUE_PLAN_ROOT` binds the planner's roadmap and its output folder to the swept clone; without
++it the planner plans the clone it lives in. Its delegated dry-run cannot be bound that way: it
++reads each capture and the tree from the clone the planner lives in, and reports only an exit
++code, never the commit it read. So call the swept clone's own planner when it has one, and
++otherwise drop `--deep` and leave freshness to Step 6. Before dropping an item the planner held
++after a dry-run, recheck it with the explicit dry-run described before Step 4.
+ 
+ **`marathon-plan.sh` ranks the ENTIRE ROADMAP ledger, not just this sweep's issues —
+ filter its waves down to this run's candidate set and order by effective PRS score before treating anything as fireable:**
+````
+
+In file order, the six passages are:
+
+1. **Step 2 gotcha.** The two grep probes at their edges.
+2. **Before Step 4.** A preflight run reads the local `target.ref`. Which clone to level, what to do when the commits still differ, and where the live run records the commit.
+3. **Step 4, the acceptance note.** Which checkboxes reach the builder packet.
+4. **Step 4, a new capture.** The status of an inbox capture.
+5. **Step 4, the gate.** What preflight checks when `env` comes first.
+6. **Step 5.** What the planner's own dry-run reads, what to do when the swept clone has no planner, and rechecking a held item.
+
+## Where to verify
+
+Starting points, not proof:
+
+- `utils/py/swarm_preflight.py`: lines 271 to 282 (grep probes), 838 to 845 and 2090 to 2094 (checklist scope), 1442 to 1448 (target root and capture path), 1591 to 1614 (the repository probe), 1853 to 1878 (gate resolution), 2060 to 2071 (the dry-run exit and `freshness.json`), 2244 (the probe's only call).
+- `utils/py/marathon_plan.py`: lines 122 and 142.
+- `utils/py/_marathon_plan.py`: line 1301.
+- `PROJECT/PDDA.md`: line 279.
+
+## Categories
+
+Use these three labels for every finding, and no others:
+
+- `CRITICAL`: a `+` line is false, or would make a runner do the wrong thing.
+- `SHOULD`: a `+` line is true, but incomplete or unclear in a way that could trip a runner.
+- `NIT`: wording, length or format. Nothing is at risk.
+
+## Rules
+
+- Read-only. Change nothing. Do not run `validate.sh` or anything under `test/`.
+- Keep it short. Read only what you need to settle a doubt.
+- A finding names the file and line, says what is wrong, and gives its evidence from the code.
+- Do not pad. Write "none" for an empty category. A finding you cannot back with evidence from the code does not go in.
+
+## Output
+
+Line 1 is exactly one of: `VERDICT: APPROVE` or `VERDICT: REQUEST CHANGES`. It is your own judgment.
+Then three lines, each followed by its findings or "none": `CRITICAL:`, `SHOULD:`, `NIT:`.
+Then at most six lines, one per passage, in file order: right or wrong, and why.

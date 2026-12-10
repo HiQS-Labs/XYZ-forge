@@ -268,7 +268,7 @@ An in-flight failing test or runner error is not automatically an urgent blocker
    (`wave_reconcile.py --pr <N> <M>`) rather than one run per merge. Never reconcile locally while a
    dispatched hosted run is in flight; pass
    `--force-local-reconcile` only in emergencies. Task branches must not commit routine view updates
-   (`ROADMAP-DASHBOARD.md`, `LEADERBOARD.md`).
+   (any adopted view; `ROADMAP-DASHBOARD.md` and `LEADERBOARD.md` are retired, GH-567 / GH-727).
 4. **Never write bare `#N` for another repo's issues in a PR body.** The reconciler
    resolves every `#N` against *this* repo and exits 6 when it cannot (GH-301 needed an
    offline-manifest escape mid-reconcile). Cross-repo references are written `GH-N`;

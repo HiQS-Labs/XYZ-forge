@@ -980,3 +980,113 @@ def landing_forecast(clone: Path, base_sha: str, order: List[int], heads: Dict[i
     if standalone:  # GH-1662: a key only a standalone forecast carries, so a Forge snapshot is byte-identical
         result["standalone"] = True
     return result
+
+
+def propose_groups(clone: Path, fc: Dict[str, Any], files: Dict[int, Set[str]],
+                   hard_deps: Optional[Dict[int, Set[int]]] = None, timeout: int = 120) -> Dict[str, Any]:
+    """GH-1894: advisory landing groups from a finished `landing_forecast` result, in the same clone.
+
+    Coupling is a hard dependency between queue members, or a shared touched file outside the B1 path set and
+    B1_EXCLUDED (the ledger and changelog files most PRs touch would otherwise couple every PR). Each coupled
+    component sets aside its conflict hubs with `_conflict_hubs` (the forecast's own rule); the rest is re-split,
+    and each part is folded on its own: a part of 2+ members whose every step reads clean is a group, a single
+    member is direct, a conflicting step holds that member (and waits its hard dependents) and the remainder is
+    re-split again. An incomplete forecast, or an unknown fold step, proposes no group for what it covers."""
+    order = [int(n) for n in fc.get("order") or []]
+    prs = fc.get("prs") or {}
+    deps = {n: {int(d) for d in (hard_deps or {}).get(n) or ()} & set(order) for n in order}
+    out: Dict[str, Any] = {"base_sha": fc.get("base_sha") or "", "groups": [], "direct": [], "held": [],
+                           "waiting": [], "incomplete": None, "incomplete_parts": []}
+    if not fc.get("recommendation") and str(fc.get("reason") or "").startswith("forecast incomplete"):
+        out["incomplete"] = fc.get("reason")
+        return out
+    if any(prs[str(n)].get("status") != "ok" for n in order) or fc.get("pair_unknown"):
+        out["incomplete"] = fc.get("reason") or "forecast incomplete"
+        return out
+    excluded = ledger_repair_paths(clone) | B1_EXCLUDED
+    coupled: Dict[Tuple[int, int], List[str]] = {}
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            why = []
+            if a in deps[b]:
+                why.append(f"#{b} depends on #{a}")
+            if b in deps[a]:
+                why.append(f"#{a} depends on #{b}")
+            shared = sorted((set(files.get(a) or ()) & set(files.get(b) or ())) - excluded)
+            if shared:
+                why.append(f"#{a} and #{b} share {', '.join(shared[:5])}{' …' if len(shared) > 5 else ''}")
+            if why:
+                coupled[(a, b)] = why
+    pair_paths = {(p["a"], p["b"]): (p.get("needs_review") or []) + (p.get("b1_eligible") or [])
+                  for p in fc.get("pairs") or []}
+    allowed = ledger_repair_paths(clone)
+
+    def components(members: List[int]) -> List[List[int]]:
+        left, parts = [n for n in order if n in members], []
+        while left:
+            part, stack = [], [left[0]]
+            while stack:
+                n = stack.pop()
+                if n in part:
+                    continue
+                part.append(n)
+                stack += [m for m in left if m not in part and ((n, m) in coupled or (m, n) in coupled)]
+            part.sort(key=order.index)
+            parts.append(part)
+            left = [n for n in left if n not in part]
+        return parts
+
+    def wait_on(removed: Set[int], members: List[int]) -> List[int]:
+        waiting, changed = [], True
+        while changed:
+            changed = False
+            for n in members:
+                if n not in removed and n not in waiting and deps[n] & (removed | set(waiting)):
+                    waiting.append(n)
+                    changed = True
+        return sorted(waiting, key=order.index)
+
+    def settle(part: List[int]) -> None:
+        if len(part) == 1:
+            out["direct"].append(part[0])
+            return
+        fold = _fold(clone, out["base_sha"], part, prs, allowed, timeout)
+        bad = next((n for n in part if fold[n]["state"] != "clean"), None)
+        if bad is None:
+            heads = {n: prs[str(n)]["head"] for n in part}
+            why = [w for (a, b), ws in coupled.items() if a in part and b in part for w in ws]
+            out["groups"].append({"members": list(part), "heads": heads, "coupling": why})
+            return
+        if fold[bad]["state"] != "conflict":
+            out["incomplete_parts"].append({"members": list(part),
+                                            "reason": f"fold did not run at #{bad} ({fold[bad].get('reason') or 'unknown'})"})
+            return
+        paths = (fold[bad].get("needs_review") or []) + (fold[bad].get("b1_eligible") or [])
+        out["held"].append({"pr": bad, "reason": f"conflicts in the group fold on {', '.join(paths) or 'unreadable paths'}"})
+        waits = wait_on({bad}, part)
+        out["waiting"] += [{"pr": n, "reason": f"hard-depends on held #{bad}"} for n in waits]
+        for sub in components([n for n in part if n != bad and n not in waits]):
+            settle(sub)
+
+    for comp in components(order):
+        comp_pairs = [p for p in fc.get("pairs") or [] if p["a"] in comp and p["b"] in comp]
+        hubs = _conflict_hubs(comp, prs, comp_pairs, deps)
+        for n in hubs["base"]:
+            alone = prs[str(n)].get("alone") or {}
+            paths = (alone.get("needs_review") or []) + (alone.get("b1_eligible") or [])
+            out["held"].append({"pr": n, "reason": f"conflicts with the base on {', '.join(paths) or 'unreadable paths'}"})
+        for n in hubs["greedy"]:
+            with_ = [f"#{b if a == n else a} ({', '.join(pp) or 'paths unread'})" for (a, b), pp in pair_paths.items()
+                     if n in (a, b) and a in comp and b in comp]
+            out["held"].append({"pr": n, "reason": "conflicts with " + "; ".join(with_)})
+        aside = set(hubs["base"]) | set(hubs["greedy"])
+        out["waiting"] += [{"pr": n, "reason": "hard-depends on held "
+                            + ", ".join(f"#{d}" for d in sorted(deps[n] & (aside | set(hubs['dependents'])), key=order.index))}
+                           for n in hubs["dependents"]]
+        for part in components(hubs["clean_set"]):
+            settle(part)
+    out["direct"].sort(key=order.index)
+    out["held"].sort(key=lambda h: order.index(h["pr"]))
+    out["waiting"].sort(key=lambda h: order.index(h["pr"]))
+    out["groups"].sort(key=lambda g: order.index(g["members"][0]))
+    return out
