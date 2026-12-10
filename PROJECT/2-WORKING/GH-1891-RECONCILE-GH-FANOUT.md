@@ -176,3 +176,7 @@ Manual checks go under `TESTS-RESULTS/2026-12-08+GH-1891/` with provenance (no n
 - **Appeal 50:** neutral; no operator preference given.
 - **Effort 85:** one function, existing suites cover it.
 - **Recurrence:** first reported incident 2026-12-08. Trend unknown, because earlier exhaustion would have been silent (claim 6).
+
+## Merge evidence
+
+- PR #1893 merged 2026-12-10 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
