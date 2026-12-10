@@ -27,8 +27,8 @@ parsed = parse(rendered)
 key = lambda e: e["gh_number"] if e["gh_number"] is not None else e["title"]
 print("rows=%d parsed=%d" % (len(rows), len(parsed)))
 assert len(rows) == len(parsed) > 0
-print("marker_disagreements=%d" % sum(bool(r["status_marker"]) and r["status_marker"] != e["status_marker"]
-                                      for r, e in zip(rows, parsed)))
+mismatches = sum(bool(r["status_marker"]) and r["status_marker"] != e["status_marker"] for r, e in zip(rows, parsed))
+print("marker_disagreements=%d" % mismatches)
 print("key_disagreements=%d" % sum(key(r) != key(e) for r, e in zip(rows, parsed)))
 for gh in (1861, 1881):
     line = next(l for l in rendered.splitlines() if l.startswith("- **GH-%d " % gh))
@@ -43,4 +43,5 @@ helper = getattr(a, "_roadmap_with_marker", None)
 for raw, stored in examples:
     shown = helper(raw, stored) if helper else raw  # base has no helper: it emits raw unchanged
     e = parse("## Ledger\n\n### In progress\n\n" + shown + "\n")[0]
-    print("stored=%s -> read=%s title=%s doc=%s | %s" % (stored, e["status_marker"], e["title"], e["doc_path"], shown))
+    print("stored=%s -> read=%s title=%s doc=%s | %r" % (stored, e["status_marker"], e["title"], e["doc_path"], shown))
+sys.exit(1 if mismatches else 0)  # exit 1 = acceptance 1 fails (the base red control)

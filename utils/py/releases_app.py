@@ -3607,13 +3607,20 @@ _ROADMAP_FIELDS = ("gh_number", "title", "section", "position", "status_marker",
 # GH-1762: a title may hold a lone `*` (e.g. `rtl-wt.*`) but never `**`, which would end the bold early.
 _RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
 # GH-1897: the title token of a link bullet (label, optional target) and every Markdown link span.
-_RAW_LINK_TITLE_RE = re.compile(r'^- \[[^\r\n\]]+?\](?:\([^\r\n)]*\))?')
-_ROADMAP_LINK_SPAN_RE = re.compile(r'\[[^\r\n\]]*\](?:\([^\r\n)]*\))?')
+# A target may hold one level of balanced parentheses, e.g. `(PROJECT/guide(v2).md)`.
+_LINK_TARGET = r'(?:\((?:[^()\r\n]|\([^()\r\n]*\))*\))?'
+_RAW_LINK_TITLE_RE = re.compile(r'^- \[[^\r\n\]]+?\]' + _LINK_TARGET)
+_ROADMAP_LINK_SPAN_RE = re.compile(r'\[[^\r\n\]]*\]' + _LINK_TARGET)
+
+
+def _roadmap_markers_in(raw):
+    """Status markers present anywhere in an entry, in `_ROADMAP_STATUS_MARKERS` order (GH-1897)."""
+    return [m for m in _ROADMAP_STATUS_MARKERS if m in raw]
 
 
 def _roadmap_marker_of(raw):
     """The status marker `roadmap sync` reads: the first in list order found anywhere in the entry."""
-    return next((m for m in _ROADMAP_STATUS_MARKERS if m in raw), None)
+    return next(iter(_roadmap_markers_in(raw)), None)
 
 
 def _roadmap_with_marker(raw, marker):
@@ -3623,23 +3630,27 @@ def _roadmap_with_marker(raw, marker):
     title and link spans are removed and `marker` goes right after the title. Titles and link
     labels/targets are identity and never edited, so a marker inside one still wins in sync.
     """
-    if {m for m in _ROADMAP_STATUS_MARKERS if m in raw} == {marker}:
+    if _roadmap_markers_in(raw) == [marker]:
         return raw
-    title = _RAW_BOLD_BULLET_RE.match(raw) or _RAW_LINK_TITLE_RE.match(raw)
+    body = raw.lstrip()
+    lead = raw[:len(raw) - len(body)]
+    title = _RAW_BOLD_BULLET_RE.match(body) or _RAW_LINK_TITLE_RE.match(body)
     if not title:
         return raw
 
     def strip(seg):
         for m in _ROADMAP_STATUS_MARKERS:
-            seg = seg.replace(" " + m, "").replace(m, "")
+            # Drop a marker with its leading space only where a space or line end follows, so
+            # `a 🆕 b` -> `a b`, while `use 🆕flag` -> `use flag` and indentation is kept.
+            seg = re.sub(" " + re.escape(m) + r"(?=[ \r\n]|$)", "", seg).replace(m, "")
         return seg
 
-    rest, out, pos = raw[title.end():], [], 0
+    rest, out, pos = body[title.end():], [], 0
     for span in _ROADMAP_LINK_SPAN_RE.finditer(rest):
         out += [strip(rest[pos:span.start()]), span.group(0)]
         pos = span.end()
     out.append(strip(rest[pos:]))
-    return raw[:title.end()] + " " + marker + "".join(out)
+    return lead + body[:title.end()] + " " + marker + "".join(out)
 
 
 def validate_raw_text(raw_text, issue_num=None):
