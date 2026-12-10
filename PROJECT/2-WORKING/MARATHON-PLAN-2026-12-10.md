@@ -186,7 +186,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1843 GH-1843 · PR compatibility spike — `already-closed`
 - #1812 GH-1812 · Radar plain-language overview — `already-closed`
 - #1838 GH-1838 · unstuck owner check and shared wait/re-entry guard — `already-closed`
-- #1898 GH-1898 · merge-cleanup: add Slow Path AI recipe mode for governed 4-family review, SHA-bound receipt, and hold clearing — `already-closed`
 - #275 GH-275 · medium-level write-ops logging of agent disk-write commands — `already-landed`
 - #423 GH-423 · releases roadmap render: emit the DB as ledger markdown — the missing verb GH-418 actually depends on — `already-landed`
 - #492 GH-492 · Nothing reconciles roadmap_items against issues closed outside a merged PR — `already-landed`
