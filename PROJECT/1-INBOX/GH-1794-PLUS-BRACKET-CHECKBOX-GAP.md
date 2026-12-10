@@ -129,3 +129,11 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Record replay output and provenance.jsonl under TESTS-RESULTS/2026-12-05+GH-1794/ and cite them in the PR (GH-430)
 - [ ] Confirm the diff does not touch stale_issues.py line 71 (the 300-PR merged window is #1833, out of scope). -> expect `git diff` shows line 102, the replay case and the two receipts
 - [ ] PR targets development with the logical scope (one-line code change plus witness case)
+
+## Merge evidence
+
+- PR #1796 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

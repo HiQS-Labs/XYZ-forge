@@ -180,3 +180,7 @@ Manual checks go under `TESTS-RESULTS/2026-12-08+GH-1891/` with provenance (no n
 ## Merge evidence
 
 - PR #1893 merged 2026-12-10 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- commit 010f39c80821 landed 2026-12-09 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

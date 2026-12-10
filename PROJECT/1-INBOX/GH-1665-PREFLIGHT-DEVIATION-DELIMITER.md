@@ -102,3 +102,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 ## Merge evidence
 
 - PR #1721 merged 2026-11-29 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

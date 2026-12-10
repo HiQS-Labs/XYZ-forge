@@ -121,3 +121,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Do not alter gate-env.sh's scrub registry behavior (test/gh441-gate-env-contract.sh, test/gh307-gate-env-scrub.sh pin it); add the probe alongside the scrub, not inside it
 - [ ] No new test files or gates (GH-831); verify with the existing suites in a disposable full clone (GH-564)
 - [ ] Witness receipts (required): the gate test/gh251-validate-pytest-skip.sh exercises validate.sh's refusal, not ci-local.sh, so the gate alone does not prove this change. In a disposable full clone, run ci-local.sh with a directory first on PATH whose python3 fails the toolchain probe. Record in TESTS-RESULTS/2026-12-05+GH-1631/toolchain-probe.log which interpreter ci-local.sh selected, or the ENVIRONMENT FAULT exit code, and that no Python-lane step ran under the failing interpreter. The log ends with RESULT: PASS: ci-local.sh either selected an interpreter that passes the probe or reported the ENVIRONMENT FAULT before its first Python call. A FAIL line, or a missing log, means the item is not done. provenance.jsonl cites the commands.
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

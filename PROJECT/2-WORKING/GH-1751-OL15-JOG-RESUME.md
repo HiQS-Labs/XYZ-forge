@@ -88,3 +88,7 @@ NO_ENTRY — no new repo-wide gotcha discovered beyond the documented Option B d
 ## Merge evidence
 
 - PR #1836 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- commit e4b653130466 landed 2026-12-04 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

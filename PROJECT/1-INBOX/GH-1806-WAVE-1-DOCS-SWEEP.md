@@ -163,3 +163,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Gate: run utils/pdda/pdda.sh run (targeted: utils/pdda/pdda.sh status-table) on the edited docs; all must pass.
 - [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1806/provenance.jsonl cites the contract's link probe, which follows the two links the issue names, by their label, and checks that each destination resolves to a file. Baseline reading: 2 missing. Repointing a link or removing it both read fixed; keeping a link whose target is missing does not. Done means the gate passes and the receipt exists; its last line is a JSON record whose "result" is "PASS" (GH-430).
 - [ ] No CHANGELOG entry (principle 8: trivial reversible docs work); docs only, 'None affects behavior' per the issue.
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

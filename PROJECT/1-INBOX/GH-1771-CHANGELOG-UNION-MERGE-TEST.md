@@ -122,3 +122,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Write TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md with a per-leg verdict (works / does not work / partially), dates, disposable-repo SHAs and the entry-order observation; write a nonempty provenance.jsonl citing the run; and commit SUMMARY.md, local-merge-trial.log and provenance.jsonl on the lane's branch (GH-831 manual-check path, GH-430).
 - [ ] Guard: confirm .gitattributes still contains no CHANGELOG.md merge rule; do not edit it or CHANGELOG.md — the rule change is decision-gated on the LTVera maintainers and any XYZ-forge change is a separate maintainer call.
 - [ ] Without that authorization, SUMMARY.md records the hosted leg as 'not run: pending operator authorization' with the local legs' results, and the lane stops there. The item is done only with a witnessed hosted result or the operator's recorded acceptance of the local-only result. Authorization alone is not a result.
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

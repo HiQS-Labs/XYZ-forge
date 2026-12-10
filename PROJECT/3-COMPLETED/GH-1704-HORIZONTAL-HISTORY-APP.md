@@ -2,9 +2,9 @@
 gh_issue: 1704
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1704
 title: Standalone horizontal coding-history app
-status: Active (2-WORKING — live Flightdeck timeline)
+status: Complete
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-07
 owner: operator
 goal: Validate a glanceable cross-repository prompt history before choosing a native app implementation.
 doc_type: feedback

@@ -106,3 +106,7 @@ pri 80 / sev 60 / appeal 50 / effort 35 (rationale on #1344).
 ## Merge evidence
 
 - PR #1748 merged 2026-12-03 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- commit 608f3cb86170 landed 2026-12-03 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

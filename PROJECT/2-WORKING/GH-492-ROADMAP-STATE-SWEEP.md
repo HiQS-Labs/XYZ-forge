@@ -126,3 +126,7 @@ before lane C means every run re-reads every row. Neither is fatal, both are rew
 ## Merge evidence
 
 - PR #1187 merged 2026-10-24 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- commit b008e623ab80 landed 2026-12-07 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

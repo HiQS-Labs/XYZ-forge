@@ -136,3 +136,11 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Run the gate unsandboxed in a disposable full clone: bash test/gh436-merge-cleanup.sh -> expect pass.
 - [ ] test/gh436-merge-cleanup.py is in the artifact list and belongs to the builder lane; it pins the old timeout behavior near line 1083.
 - [ ] Witness receipts (required): TESTS-RESULTS/2026-12-05+GH-1776/timeout-verdict.txt records that the auto-sweep timeout now exceeds the sequential Small suite's duration (the constant raised, or the timeout taken from the policy or the gate tier), a sweep driven past its cap, and the verdict the batch record then holds (timeout, with its evidence tail). supersede-replay.txt records the issue's regression test: a fake sweep that exceeds the cap leaves a re-recordable state and --record-sweep then records clean on that batch only, with the earlier verdict kept as history. The gate bash test/gh436-merge-cleanup.sh pins shapes; it does not by itself show the supersede path on the same batch, provenance.jsonl cites the commands (GH-430). Done means the gate passes and both text receipts exist, each ending with RESULT: PASS.
+
+## Merge evidence
+
+- PR #1791 merged 2026-12-05 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

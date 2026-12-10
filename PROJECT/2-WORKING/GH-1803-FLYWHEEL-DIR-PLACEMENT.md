@@ -154,3 +154,11 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Gate: `bash test/gh436-merge-cleanup.sh` in a separate disposable full clone (GH-564) plus the docs route `utils/pdda/pdda.sh run` for the SKILL.md edit.
 - [ ] Independent Codex QA via relay before sign-off (GH-784); the Trash route wording gets the same scrutiny PR #1805's unfixed round-4 finding demanded.
 - [ ] No new ledger row: the issue's existing row (pri 60/sev 40/appeal 50/effort 85) is preserved.
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- commit e4b653130466 landed 2026-12-04 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

@@ -137,3 +137,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Reflow the ## Status row at PROJECT/2-WORKING/GH-1476-RAW-TASK-PREPARATION.md:26 to 2 cells. -> expect the status-table probe to read fixed and the 3-column tables at 56-73 and 451-458 are unchanged.
 - [ ] Record the red-then-green control and receipts under TESTS-RESULTS/2026-12-05+GH-1630/ with provenance.jsonl (GH-430/GH-831; no new test/ suite), and run `bash test/gh280-jog-marathon-adapter.sh` in the disposable clone as the regression gate for the supervised path.
 - [ ] Witness receipt (required): TESTS-RESULTS/2026-12-05+GH-1630/tree-check.txt records run-suites.sh on a clean clone (exit 0) and on a clone with one modified tracked file (nonzero, nothing attributed). The contract has no probe for the dirty-clone refusal, so the receipt is its proof. It ends with RESULT: PASS.
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

@@ -133,3 +133,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Live smoke: scaffold one QA thread with new-relay.sh and drive one Reviewer turn; record under TESTS-RESULTS/2026-12-05+GH-1789/ as smoke.txt with provenance.jsonl (orchestrator-run: it drives a model turn). smoke.txt ends with RESULT: PASS
 - [ ] After merge, measure the next 10 QA threads and record the count; below 7 filled, open a follow-up naming the receipt (option b or the reviewer-brief sentence)
 - [ ] The two wording probes name a label and a token the issue itself defines, so they stay. They show presence only, not placement: the live smoke and plan QA judge where the section sits.
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

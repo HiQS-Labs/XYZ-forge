@@ -33,3 +33,7 @@ by an explicit operator grant, R4 supervisor-repaired tier). The R4 wording is t
 Ledger writes stay on the primary; the rating proposal lives in the issue body (see `PROJECT/PDDA.md`).
 Receipts: `relay-system/2026-12-04/` and `relay-system/2026-12-06/`;
 `TESTS-RESULTS/2026-12-06+GH-1828/provenance.jsonl`.
+
+## Merge evidence
+
+- PR #1829 merged 2026-12-07 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

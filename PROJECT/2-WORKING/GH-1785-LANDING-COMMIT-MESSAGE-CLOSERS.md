@@ -140,3 +140,7 @@ Rollback: revert the commit; the guard only adds refusals and one read-only mode
 ## Merge evidence
 
 - PR #1809 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1829 merged 2026-12-07 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

@@ -117,3 +117,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Keep the section a projection of the owning skills, not a duplicate runbook; stay within README.md.
 - [ ] Run the gate `bash utils/pdda/pdda.sh run` on the final commit; then plan QA and final Codex relay QA per the acceptance block; disclose any skipped verification.
 - [ ] The handoff, lookahead and Beta-limitation wording is not probed; plan QA and the final Codex relay QA judge it (acceptance criteria 3 and 5).
+
+## Merge evidence
+
+- PR #1860 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

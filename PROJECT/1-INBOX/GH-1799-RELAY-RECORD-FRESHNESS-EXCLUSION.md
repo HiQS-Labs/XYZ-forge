@@ -116,3 +116,7 @@ Preflight adds covering tests and helpers it infers to the lane's writable paths
 - [ ] Record the manual check as TESTS-RESULTS/2026-12-05+GH-1799/manual-check.txt with provenance.jsonl: replay both witness controls (exit 0 excluded / exit 1 named) and walk the red control — a receipt whose source list names a relay-system/ record changed between revisions must now route to Invalid — stale; use 945f52664→8f4c65fd8 as the true-negative control.
 - [ ] Run the doc-hygiene gate utils/pdda/pdda.sh run; -> expect pass; commit the skill edit with the retained manual check.
 - [ ] The contract has no wording probe: the issue leaves the wording to its own plan QA, so a probe for chosen words contradicted it. The stale-input walkthrough above is the required proof. manual-check.txt ends with RESULT: PASS.
+
+## Merge evidence
+
+- PR #1798 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
