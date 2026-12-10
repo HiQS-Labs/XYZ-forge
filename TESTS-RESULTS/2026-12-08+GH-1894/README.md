@@ -24,6 +24,6 @@ Cases (plan section "Verification"):
 | D, D-red | A delivered build matching an independently recomputed fold, the real gate passing; then a PDDA-red member with `XYZ_SKIP_PREPUSH=1` inherited, which the hook still refuses; then an admission control |
 | E, F | A moved head at the live re-read; a conflicting fold |
 | G, G2 | An existing branch with no receipt; the exact candidate SHA with no receipt |
-| H, H2, H3, H3b, H3c, H4 | Partial run and recovery; a reversed dependency; a rejected push leaving a matching ref; an empty `pr create` output; an unreadable ref; a member held before recovery |
+| H, H2, H3, H3b, H3c, H4, H5 | Partial run and recovery; a reversed dependency; a rejected push leaving a matching ref; an empty `pr create` output; an unreadable ref; a member held before recovery; a reused aggregate PR whose body was edited to close an unconfirmed issue |
 | J | Closing keywords: a closer in the reason refuses; the body carries exactly the confirmed set |
 | K, I | Mode overlap refusals; `--show-merge-policy`, the two-PR dry run and the group checklist are unchanged against the base script |

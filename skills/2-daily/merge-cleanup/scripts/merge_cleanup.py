@@ -3354,6 +3354,39 @@ def group_eligibility_problem(p: Dict[str, Any], integration: str) -> str:
     return ""
 
 
+DISCOVERY_LIMIT = 1000  # toposort_prs.fetch_open_prs asks for at most this many open PRs
+
+
+def _hard_cycle_members(prs: List[Dict[str, Any]]) -> Set[int]:
+    """Open PRs that sit on a cycle of hard dependencies (body annotations or stacked bases) alone. Soft file
+    edges never make a cycle, so toposort's fallback order is not used as evidence."""
+    nums = {int(p["number"]) for p in prs}
+    deps = {int(p["number"]): {int(d) for d in p.get("_hard_deps") or []} & nums for p in prs}
+    cyc: Set[int] = set()
+    for start in nums:
+        seen, stack = set(), list(deps[start])
+        while stack:
+            n = stack.pop()
+            if n == start:
+                cyc.add(start)
+                break
+            if n not in seen:
+                seen.add(n)
+                stack += deps.get(n, ())
+    return cyc
+
+
+def _hard_order(nums: List[int], hard: Dict[int, Set[int]]) -> List[int]:
+    """`nums` reordered so every hard dependency inside the set precedes its dependent; otherwise the given
+    order is kept (stable). The caller has already removed cycle members."""
+    left, out = list(nums), []
+    while left:
+        n = next((m for m in left if not (hard.get(m, set()) & set(left))), left[0])
+        out.append(n)
+        left.remove(n)
+    return out
+
+
 def format_group_proposals(prop: Dict[str, Any], integration: str, primary: Path,
                            not_eligible: Dict[int, str]) -> str:
     base = prop.get("base_sha") or ""
@@ -3401,19 +3434,21 @@ def run_propose_groups(primary_repo: Path, integration: str) -> int:
     except FetchError as exc:
         log_err(f"PR discovery failed after {RETRY_ATTEMPTS} attempts: {exc}")
         return 2
+    if len(open_prs) >= DISCOVERY_LIMIT:  # a truncated list could hide a prerequisite
+        log_err(f"Incomplete, no groups proposed: discovery returned {len(open_prs)} open PRs (the {DISCOVERY_LIMIT}-PR cap), "
+                "so a dependency on an unlisted PR cannot be ruled out")
+        return 2
     all_ordered, _, _ = toposort_prs(open_prs, integration)
     by_num = {int(p["number"]): p for p in all_ordered}
     not_eligible = {n: why for n, p in by_num.items() if (why := group_eligibility_problem(p, integration))}
-    pos = {int(p["number"]): i for i, p in enumerate(all_ordered)}
-    for p in all_ordered:  # a hard dependency that does not precede its dependent is a cycle (toposort's fallback order)
-        n = int(p["number"])
-        for d in p.get("_hard_deps") or []:
-            if pos.get(int(d), -1) >= pos[n]:  # both ends of the back edge are named
-                for m in (n, int(d)):
-                    not_eligible.setdefault(m, "is in a hard-dependency cycle")
+    for n in sorted(_hard_cycle_members(all_ordered)):
+        not_eligible.setdefault(n, "is in a hard-dependency cycle")
     eligible = set(by_num) - set(not_eligible)
     deferred = deferred_closure(all_ordered, eligible)
     queue = [p for p in all_ordered if int(p["number"]) not in deferred]
+    qnums = [int(p["number"]) for p in queue]
+    qhard = {int(p["number"]): {int(d) for d in p.get("_hard_deps") or []} & set(qnums) for p in queue}
+    queue = [by_num[n] for n in _hard_order(qnums, qhard)]
     waiting = []
     for p in all_ordered:
         n = int(p["number"])
@@ -3448,7 +3483,12 @@ def _group_members_problems(open_prs: List[Dict[str, Any]], pins: Dict[int, str]
             problems.append(f"#{n} {why}")
         elif p["headRefOid"].lower() != sha.lower():
             problems.append(f"#{n} head moved {sha[:10]} -> {p['headRefOid'][:10]}")
+    if len(open_prs) >= DISCOVERY_LIMIT:
+        problems.append(f"discovery returned {len(open_prs)} open PRs (the {DISCOVERY_LIMIT}-PR cap), so a prerequisite "
+                        "outside the list cannot be ruled out")
     all_ordered, _, _ = toposort_prs(open_prs, integration)
+    cycles = _hard_cycle_members(all_ordered)
+    problems += [f"#{n} is in a hard-dependency cycle" for n in sorted(cycles & set(pins))]
     deferred = deferred_closure(all_ordered, set(pins))
     hard: Dict[int, Set[int]] = {}
     for p in all_ordered:
@@ -3462,10 +3502,8 @@ def _group_members_problems(open_prs: List[Dict[str, Any]], pins: Dict[int, str]
                 f"#{d}" + ("" if d in pins else " (open, not in --prs)") for d in pre)
                 + " — add the prerequisite to the group or land it first")
     seq = [int(p["number"]) for p in all_ordered if int(p["number"]) in pins and int(p["number"]) not in deferred]
-    for n in seq:
-        for d in sorted(hard.get(n) or ()):
-            if d not in seq or seq.index(d) >= seq.index(n):
-                problems.append(f"#{n} hard-depends on #{d}, which cannot land before it (dependency cycle)")
+    if not cycles & set(pins):
+        seq = _hard_order(seq, hard)
     return seq, hard, problems
 
 
@@ -3500,7 +3538,7 @@ def _ls_remote(clone: Path, ref: str) -> Tuple[bool, str]:
         sha, _, name = line.partition("\t")
         if name.strip() == ref:
             return True, sha.strip()
-    return True, ""
+    return False, ""
 
 
 def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
@@ -3524,11 +3562,7 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         return 2
     branch, ref = f"group/{slug}", f"refs/heads/group/{slug}"
     warn_gh_version_if_needed()
-    try:
-        open_prs = fetch_open_prs_with_retry(str(primary_repo))
-    except FetchError as exc:
-        log_err(f"REFUSING --build: PR discovery failed: {exc}; nothing was cloned, pushed or opened")
-        return 2
+
     def early_refusal(msg: str) -> int:
         # A branch already published under this name (a recovery) is never reported as "not published".
         readable, present = _ls_remote(primary_repo, ref)
@@ -3538,6 +3572,10 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         log_err(f"--build needs attention: {ref} is {'at ' + present if present else 'unreadable on origin'}; "
                 f"no PR can be opened: {msg}")
         return 3
+    try:
+        open_prs = fetch_open_prs_with_retry(str(primary_repo))
+    except FetchError as exc:
+        return early_refusal(f"PR discovery failed: {exc}")
     pins = verify_selection(primary_repo, integration, args.prs, open_prs)
     if pins is None:
         return early_refusal("the --prs selection no longer matches its pins (see above)")
@@ -3593,7 +3631,7 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
             return stop(f"PR #{n}: fetched head {got[:10] or '(fetch failed)'} is not the pin {pins[n][:10]}")
     readable, remote_sha = _ls_remote(clone, ref)
     if not readable:
-        return stop(f"cannot read {ref} on origin before publishing")
+        return stop(f"cannot read {ref} on origin before publishing; its publication state is unknown", 3)
     state["remote"] = f"at {remote_sha}" if remote_sha else "absent"
     if remote_sha:
         try:
@@ -3702,15 +3740,17 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
                 return stop(f"attempt-start did not book a manual reservation (exit {st.returncode}): "
                             f"{(st.stderr or st.stdout).strip()[-300:]}")
             push_env["XYZ_ATTEMPT_CONTEXT"] = json.dumps(ctx)
-        push = _net_git(clone, ["push", f"--force-with-lease={ref}:", "origin", f"HEAD:{ref}"],
+        push = _net_git(clone, ["push", "--porcelain", f"--force-with-lease={ref}:", "origin", f"HEAD:{ref}"],
                         timeout=PUSH_GATE_TIMEOUT_S, env=push_env)
+        # Only a ref this push created counts: an "up to date" success means another writer put it there.
+        created = any(re.match(r"^\*\t[^\t]*:" + re.escape(ref) + r"\t", ln) for ln in (push.stdout or "").splitlines())
         readable, now = _ls_remote(clone, ref)
         if not readable:
             outcome, state["remote"] = "unknown", "unreadable"
         elif not now:
             outcome, state["remote"] = "absent", "absent"
         elif now == cand:
-            outcome, state["remote"] = ("published" if push.returncode == 0 else "matching"), f"at {now}"
+            outcome, state["remote"] = ("published" if push.returncode == 0 and created else "matching"), f"at {now}"
         else:
             outcome, state["remote"] = "other", f"at {now}"
         if ctx:
@@ -3727,8 +3767,8 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         if outcome == "absent":
             return stop(f"push refused (exit {push.returncode}); {ref} is absent on origin: {tail}", 2)
         if outcome == "matching":
-            return stop(f"matching ref without a successful gated push (push exit {push.returncode}); no receipt, "
-                        f"no PR: {tail}", 3)
+            return stop(f"matching ref without a successful gated push that created it (push exit {push.returncode}, "
+                        f"created={created}); no receipt, no PR: {tail}", 3)
         if outcome == "unknown":
             return stop(f"publication unknown: push exit {push.returncode} and {ref} cannot be read back", 3)
         if outcome == "other":
@@ -3736,10 +3776,14 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         receipt = {"ref": ref, "candidate": cand, "base": base, "integration": integration, "order": order,
                    "pins": {str(n): pins[n] for n in pins}, "attempt_id": (ctx or {}).get("id"),
                    "readback": now, "written_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        receipt_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = receipt_path.with_name(receipt_path.name + ".tmp")
-        tmp.write_text(json.dumps(receipt, indent=1) + "\n")
-        os.replace(tmp, receipt_path)
+        try:
+            receipt_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = receipt_path.with_name(receipt_path.name + ".tmp")
+            tmp.write_text(json.dumps(receipt, indent=1) + "\n")
+            os.replace(tmp, receipt_path)
+        except OSError as exc:
+            return stop(f"published {ref} at {cand}, but the receipt {receipt_path} could not be written ({exc}); "
+                        f"write it with this content, then re-run the recovery command: {json.dumps(receipt)}", 3)
         for line in [ln for ln in ((push.stdout or "") + "\n" + (push.stderr or "")).splitlines()
                      if ln.startswith("pre-push:")][-3:]:
             log(f"  {line}")
@@ -3747,7 +3791,7 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
 
     def find_pr() -> Tuple[bool, List[Dict[str, Any]]]:
         res = _gh(["pr", "list", "--head", branch, "--base", integration, "--state", "open", "--json",
-                   "number,url,headRefOid,headRefName,baseRefName,isCrossRepository"], primary_repo)
+                   "number,url,title,body,headRefOid,headRefName,baseRefName,isCrossRepository"], primary_repo)
         try:
             rows = json.loads(res.stdout) if res.returncode == 0 else None
         except ValueError:
@@ -3765,7 +3809,10 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
         return stop(f"an open PR for {branch} is at another head: {found[0].get('url')}", 3)
     if not found:
         body_file = workdir / "aggregate-pr-body.md"
-        body_file.write_text(body)
+        try:
+            body_file.write_text(body)
+        except OSError as exc:
+            return stop(f"could not write the aggregate PR body ({exc})", 3)
         made = _gh(["pr", "create", "--base", integration, "--head", branch, "--title", title,
                     "--body-file", str(body_file)], primary_repo)
         ok, found = find_pr()
@@ -3773,6 +3820,11 @@ def run_group_build(primary_repo: Path, args, policy: Dict[str, Any]) -> int:
             return stop(f"the aggregate PR is not verified (pr create exit {made.returncode}: "
                         f"{(made.stderr or made.stdout).strip()[-200:]})", 3)
     pr = next(p for p in found if p.get("headRefOid") == cand)
+    actual = {f"{(m['qualified'] or m['url_repo'] or slug_id).lower()}#{int(m['number'])}"
+              for m in _CLOSER_RE.finditer(f"{pr.get('title') or ''}\n{pr.get('body') or ''}")}
+    if actual != closes:
+        return stop(f"the aggregate PR {pr.get('url') or '#' + str(pr.get('number'))} carries closing directives "
+                    f"{sorted(actual) or 'none'}, not the confirmed set {sorted(closes) or 'none'}; fix its title/body", 3)
     log(f"--build delivered: branch {branch} at {cand}; frozen base origin/{integration} @ {base}; "
         f"aggregate PR {pr.get('url') or '#' + str(pr.get('number'))}")
     if bookkeeping:

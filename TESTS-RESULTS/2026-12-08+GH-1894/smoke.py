@@ -426,6 +426,16 @@ def main():
         rc, out, calls = f.run(cmd=[sys.executable, str(SCRIPT), *argv[1:]])
         check("H recovery", rc == 0 and f.ref("refs/heads/group/h") == hsha and len(creates(calls)) == 1
               and "skipping the push" in out, f"exit {rc}; same SHA, push skipped, one pr create")
+        # H5: the reused PR's text now closes an issue nobody confirmed -> exit 3, not delivered
+        d = f.load()
+        for c in d["created"]:
+            if c["headRefName"] == "group/h":
+                c["body"] += "\nCloses #999\n"
+        f.data = d
+        f.save()
+        rc, out, calls = f.run(cmd=[sys.executable, str(SCRIPT), *argv[1:]])
+        check("H5 reused PR closers", rc == 3 and "carries closing directives" in out and "hiqs-labs/xyz-forge#999" in out
+              and not creates(calls) and "delivered" not in out, f"exit {rc}; edited PR body refused")
     # H2: reversed dependency at recovery
     f.reset(fail_create_once=True)
     rc, out, calls = f.run(*build_args(f, [223, 224], "h2"))
