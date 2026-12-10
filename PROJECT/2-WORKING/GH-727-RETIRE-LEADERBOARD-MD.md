@@ -164,3 +164,7 @@ review churn, no data loss; recoverable by replaying writers. Priority 60: recur
 (128 vs 97 touching commits, 14-day windows) and it blocked PR #1893 three times on 2026-12-08.
 Appeal 50 neutral (no operator score given). Effort 85: one deletion, a small renderer change,
 three doc edits.
+
+## Merge evidence
+
+- PR #1896 merged 2026-12-10 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
