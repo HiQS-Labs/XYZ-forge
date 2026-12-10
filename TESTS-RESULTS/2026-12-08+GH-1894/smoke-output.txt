@@ -1,14 +1,14 @@
-GH-1894 smoke — harness /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08 @ d6fdc47ac45e417a7c6f26511f69ed845f76223f; base control 76d07bbd1c
-fixtures under /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r
+GH-1894 smoke — harness /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09 @ 3a2bfcce2ecb45deedac5f0667372c588c09b85a; base control 28f710931f4aa31da11329d0453f3025839376f7
+fixtures under /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68
 
 == A/A2/B/K/I: proposals fixture
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --propose-groups
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --propose-groups
   -> exit 0 in 2s
-  | Group proposals (GH-1894, advisory; origin/development @ 072c913716). A proposal grants no authority; nothing was written.
-  | Group 1: #101 @ 4579f52b0a, #102 @ 83da7b2121 — folds clean in this order on 072c913716
+  | Group proposals (GH-1894, advisory; origin/development @ fa1c410b84). A proposal grants no authority; nothing was written.
+  | Group 1: #101 @ 3db02bac67, #102 @ 5bb9a3e294 — folds clean in this order on fa1c410b84
   |   coupled: #101 and #102 share src/a.txt
-  |   dry run: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --prs 101,102
-  |   build:   merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --prs 101@4579f52b0a54b38d6aa42da67deedc2d041a5bf8,102@83da7b2121878e8d8c7b905993b8a940b3b94d81 --landing-plan group --landing-reason "<why these land together>" --build --closes <every member's closing links, or none> --execute
+  |   dry run: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --prs 101,102
+  |   build:   merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --prs 101@3db02bac6710f8671c7be85a56f0003a006585d2,102@5bb9a3e29469dbedea934b98259c334fb4cb89ca --landing-plan group --landing-reason "<why these land together>" --build --closes <every member's closing links, or none> --execute
   |            (--build needs "group_build": true in .merge-cleanup.json; it re-verifies everything live)
   | Direct (no coupling, land on their own): #104
   | Held: #103 — conflicts with #102 (src/b.txt)
@@ -23,7 +23,7 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   [PASS] B refs: origin refs unchanged
   [PASS] B primary: primary status and .tick unchanged (0 entries)
   [PASS] B calls: 1 gh calls, all reads: ['pr list']
-$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --propose-groups
+$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --propose-groups
   -> exit 2 in 0s
   | usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
   |                         [--exclude EXCLUDE] [--prs N[@SHA][,...]]
@@ -41,14 +41,14 @@ $ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetre
   |                         [--landing-reason LANDING_REASON] [--standalone]
   | merge_cleanup.py: error: unrecognized arguments: --propose-groups
   [PASS] A red control: base script exit 2
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --show-merge-policy
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --show-merge-policy
   -> exit 0 in 0s
-  | {"preserve_commit_history": true, "strategy": "merge", "source": "/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary/.merge-cleanup.json", "qualification": {"full_suite": "promotion", "sweep_command": "gh workflow run wave-reconcile.yml --ref development"}}
-$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --show-merge-policy
+  | {"preserve_commit_history": true, "strategy": "merge", "source": "/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary/.merge-cleanup.json", "qualification": {"full_suite": "promotion", "sweep_command": "gh workflow run wave-reconcile.yml --ref development"}}
+$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --show-merge-policy
   -> exit 0 in 0s
-  | {"preserve_commit_history": true, "strategy": "merge", "source": "/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary/.merge-cleanup.json", "qualification": {"full_suite": "promotion", "sweep_command": "gh workflow run wave-reconcile.yml --ref development"}}
+  | {"preserve_commit_history": true, "strategy": "merge", "source": "/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary/.merge-cleanup.json", "qualification": {"full_suite": "promotion", "sweep_command": "gh workflow run wave-reconcile.yml --ref development"}}
   [PASS] K show policy: same JSON as the base script
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --propose-groups --show-merge-policy
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --propose-groups --show-merge-policy
   -> exit 2 in 0s
   | usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
   |                         [--exclude EXCLUDE] [--prs N[@SHA][,...]]
@@ -67,7 +67,7 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   |                         [--propose-groups] [--build] [--group-name SLUG]
   | merge_cleanup.py: error: --propose-groups is read-only; pass it with --primary (and optionally --integration-branch) only
   [PASS] K propose+policy: exit 2, 0 gh calls
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --prs 101@4579f52b0a54b38d6aa42da67deedc2d041a5bf8,102@83da7b2121878e8d8c7b905993b8a940b3b94d81 --landing-plan group --landing-reason smoke group --build --closes none --group-name k --execute --show-merge-policy
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --prs 101@3db02bac6710f8671c7be85a56f0003a006585d2,102@5bb9a3e29469dbedea934b98259c334fb4cb89ca --landing-plan group --landing-reason smoke group --build --closes none --group-name k --execute --show-merge-policy
   -> exit 2 in 0s
   | usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
   |                         [--exclude EXCLUDE] [--prs N[@SHA][,...]]
@@ -86,8 +86,8 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   |                         [--propose-groups] [--build] [--group-name SLUG]
   | merge_cleanup.py: error: --build is its own mode; it cannot be combined with --resume, --batch, --reconcile-pr, --record-sweep, --scan-only, --prs-only, --teardown-only, --retire-published-pr, --check-closers, --show-merge-policy, --standalone, --allow-unready-primary or --marker
   [PASS] K build+policy: exit 2, 0 gh calls
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-i-new --prs 101,104 --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/empty
-  -> exit 0 in 12s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-i-new --prs 101,104 --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/empty
+  -> exit 0 in 14s
   |   - File collision on 2 file(s) between PR #102 and PR #105 — ordering #102 before #105
   |   - File collision on 2 file(s) between PR #103 and PR #104 — ordering #103 before #104
   |   - File collision on 2 file(s) between PR #103 and PR #105 — ordering #103 before #105
@@ -97,13 +97,13 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   | PHASE 5: EXECUTING PR MERGES & RECONCILIATION
   | ================================================================================
   | 
-  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-i-new/.merge-cleanup.json
+  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-i-new/.merge-cleanup.json
   | merge-cleanup: Landing will close: none
   | merge-cleanup: [DRY RUN] PR #101: --execute would refuse to land — closure confirmation required: --closes none must equal the full landing set (received None)
-  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-i-new/.merge-cleanup.json
+  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-i-new/.merge-cleanup.json
   | merge-cleanup: Landing will close: none
   | merge-cleanup: [DRY RUN] PR #104: --execute would refuse to land — closure confirmation required: --closes none must equal the full landing set (received None)
-  | merge-cleanup: Landing clones removed after a clean run (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-0nj9eeue)
+  | merge-cleanup: Landing clones removed after a clean run (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-n8u9kqmx)
   | ================================================================================
   | PHASE 6: SAFE TEARDOWN & RECOVERY PRUNING
   | ================================================================================
@@ -113,8 +113,8 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   | 
   | ================================================================================
   | merge-cleanup: Merge cleanup run complete.
-$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-i-old --prs 101,104 --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/empty
-  -> exit 0 in 12s
+$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-i-old --prs 101,104 --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/empty
+  -> exit 0 in 16s
   |   - File collision on 2 file(s) between PR #102 and PR #105 — ordering #102 before #105
   |   - File collision on 2 file(s) between PR #103 and PR #104 — ordering #103 before #104
   |   - File collision on 2 file(s) between PR #103 and PR #105 — ordering #103 before #105
@@ -124,13 +124,13 @@ $ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetre
   | PHASE 5: EXECUTING PR MERGES & RECONCILIATION
   | ================================================================================
   | 
-  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-i-old/.merge-cleanup.json
+  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-i-old/.merge-cleanup.json
   | merge-cleanup: Landing will close: none
   | merge-cleanup: [DRY RUN] PR #101: --execute would refuse to land — closure confirmation required: --closes none must equal the full landing set (received None)
-  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-i-old/.merge-cleanup.json
+  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-i-old/.merge-cleanup.json
   | merge-cleanup: Landing will close: none
   | merge-cleanup: [DRY RUN] PR #104: --execute would refuse to land — closure confirmation required: --closes none must equal the full landing set (received None)
-  | merge-cleanup: Landing clones removed after a clean run (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-08gyh2du)
+  | merge-cleanup: Landing clones removed after a clean run (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-93dv4sjg)
   | ================================================================================
   | PHASE 6: SAFE TEARDOWN & RECOVERY PRUNING
   | ================================================================================
@@ -141,10 +141,10 @@ $ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetre
   | ================================================================================
   | merge-cleanup: Merge cleanup run complete.
   [PASS] I two-PR dry run: same output as the base script (normalised)
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-new --prs 101@4579f52b0a54b38d6aa42da67deedc2d041a5bf8,102@83da7b2121878e8d8c7b905993b8a940b3b94d81,104@026ec17c0fc4c9291f3bc59b6ef214afe8da5ece --landing-plan group --landing-reason smoke compat --closes none --execute --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/empty
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-new --prs 101@3db02bac6710f8671c7be85a56f0003a006585d2,102@5bb9a3e29469dbedea934b98259c334fb4cb89ca,104@6c59e59c82191c555d17bddec9db258074909e7a --landing-plan group --landing-reason smoke compat --closes none --execute --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/empty
   -> exit 0 in 1s
-  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-new/.merge-cleanup.json
-  | merge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-new
+  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-new/.merge-cleanup.json
+  | merge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-new
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
@@ -167,11 +167,11 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   |   5. Closeout: Merge the integration PR and retire individual task worktrees with merge-cleanup.
   | 
   | merge-cleanup: Merge cleanup exiting cleanly (Exit 0) without remote merges or checkout teardown.
-  | merge-cleanup: WARNING — merge-batch issue not created: issue create failed: gh stub: unsupported ['issue', 'create', '--title', 'Merge batch 2026-12-09 — proposals-origin — #101, #102, #104', '--label', 'merge-batch', '--body-file', '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-batch-51hh2j25.md'] — landing decision recorded locally at /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-new/.tick/merge-cleanup/proposals-origin/batch-20261209T182803Z-101.json
-$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-old --prs 101@4579f52b0a54b38d6aa42da67deedc2d041a5bf8,102@83da7b2121878e8d8c7b905993b8a940b3b94d81,104@026ec17c0fc4c9291f3bc59b6ef214afe8da5ece --landing-plan group --landing-reason smoke compat --closes none --execute --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/empty
+  | merge-cleanup: WARNING — merge-batch issue not created: issue create failed: gh stub: unsupported ['issue', 'create', '--title', 'Merge batch 2026-12-09 — proposals-origin — #101, #102, #104', '--label', 'merge-batch', '--body-file', '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-batch-bgkujvve.md'] — landing decision recorded locally at /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-new/.tick/merge-cleanup/proposals-origin/batch-20261210T042526Z-101.json
+$ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/basetree/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-old --prs 101@3db02bac6710f8671c7be85a56f0003a006585d2,102@5bb9a3e29469dbedea934b98259c334fb4cb89ca,104@6c59e59c82191c555d17bddec9db258074909e7a --landing-plan group --landing-reason smoke compat --closes none --execute --root /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/empty
   -> exit 0 in 1s
-  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-old/.merge-cleanup.json
-  | merge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-old
+  | merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-old/.merge-cleanup.json
+  | merge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-old
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
@@ -194,24 +194,24 @@ $ /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/basetre
   |   5. Closeout: Merge the integration PR and retire individual task worktrees with merge-cleanup.
   | 
   | merge-cleanup: Merge cleanup exiting cleanly (Exit 0) without remote merges or checkout teardown.
-  | merge-cleanup: WARNING — merge-batch issue not created: issue create failed: gh stub: unsupported ['issue', 'create', '--title', 'Merge batch 2026-12-09 — proposals-origin — #101, #102, #104', '--label', 'merge-batch', '--body-file', '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-batch-rnlg8_y4.md'] — landing decision recorded locally at /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary-g-old/.tick/merge-cleanup/proposals-origin/batch-20261209T182803Z-101.json
+  | merge-cleanup: WARNING — merge-batch issue not created: issue create failed: gh stub: unsupported ['issue', 'create', '--title', 'Merge batch 2026-12-09 — proposals-origin — #101, #102, #104', '--label', 'merge-batch', '--body-file', '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-batch-rlc3mr7a.md'] — landing decision recorded locally at /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary-g-old/.tick/merge-cleanup/proposals-origin/batch-20261210T042526Z-101.json
   [PASS] I group checklist: exit 0/0; same output as the base script (normalised)
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --propose-groups
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --propose-groups
   -> exit 0 in 2s
-  | Group proposals (GH-1894, advisory; origin/development @ 072c913716). A proposal grants no authority; nothing was written.
-  | Group 1: #101 @ 4579f52b0a, #102 @ 83da7b2121 — folds clean in this order on 072c913716
+  | Group proposals (GH-1894, advisory; origin/development @ fa1c410b84). A proposal grants no authority; nothing was written.
+  | Group 1: #101 @ 3db02bac67, #102 @ 5bb9a3e294 — folds clean in this order on fa1c410b84
   |   coupled: #101 and #102 share src/a.txt
-  |   dry run: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --prs 101,102
-  |   build:   merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --prs 101@4579f52b0a54b38d6aa42da67deedc2d041a5bf8,102@83da7b2121878e8d8c7b905993b8a940b3b94d81 --landing-plan group --landing-reason "<why these land together>" --build --closes <every member's closing links, or none> --execute
+  |   dry run: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --prs 101,102
+  |   build:   merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --prs 101@3db02bac6710f8671c7be85a56f0003a006585d2,102@5bb9a3e29469dbedea934b98259c334fb4cb89ca --landing-plan group --landing-reason "<why these land together>" --build --closes <every member's closing links, or none> --execute
   |            (--build needs "group_build": true in .merge-cleanup.json; it re-verifies everything live)
   | Direct (no coupling, land on their own): #104
   | Held: #103 — conflicts with #102 (src/b.txt)
   | Waiting: #105 — hard-depends on #106 (not eligible: is a draft)
   | Not eligible (3): #106 is a draft; #108 is in a hard-dependency cycle; #109 is in a hard-dependency cycle
   [PASS] A4 cycle: cycle members listed not eligible, never grouped
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/proposals/primary --propose-groups
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/proposals/primary --propose-groups
   -> exit 0 in 2s
-  | Group proposals (GH-1894, advisory; origin/development @ 072c913716). A proposal grants no authority; nothing was written.
+  | Group proposals (GH-1894, advisory; origin/development @ fa1c410b84). A proposal grants no authority; nothing was written.
   | Groups: none
   | Direct (no coupling, land on their own): none
   | Waiting: #105 — hard-depends on #106 (not eligible: is a draft)
@@ -220,15 +220,15 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   [PASS] A3 incomplete: no groups, incomplete reason names #107
 
 == C/C2/C3/D/E/F/G/H/J: build fixture
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name c --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name c --execute
   -> exit 2 in 0s
-  | merge-cleanup: ERROR — REFUSING --build: the project has not opted in. Set "group_build": true in /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.merge-cleanup.json (absent or false refuses). Nothing was cloned, pushed or opened.
+  | merge-cleanup: ERROR — REFUSING --build: the project has not opted in. Set "group_build": true in /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.merge-cleanup.json (absent or false refuses). Nothing was cloned, pushed or opened.
   [PASS] C no opt-in: exit 2; names group_build; no ref, no pr create, no batch
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name c --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name c --execute
   -> exit 2 in 0s
-  | merge-cleanup: ERROR — /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.merge-cleanup.json: group_build must be a JSON boolean
+  | merge-cleanup: ERROR — /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.merge-cleanup.json: group_build must be a JSON boolean
   [PASS] C string true: exit 2
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12 --landing-plan group --landing-reason smoke group --build --closes none --group-name c2 --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d --landing-plan group --landing-reason smoke group --build --closes none --group-name c2 --execute
   -> exit 2 in 0s
   | usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
   |                         [--exclude EXCLUDE] [--prs N[@SHA][,...]]
@@ -247,7 +247,7 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   |                         [--propose-groups] [--build] [--group-name SLUG]
   | merge_cleanup.py: error: --build needs --landing-plan group, a non-empty --landing-reason, --execute, --closes and --prs with 2+ entries
   [PASS] C2 one PR: exit 2, 0 gh calls
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name c2 --execute --resume
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name c2 --execute --resume
   -> exit 2 in 0s
   | usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
   |                         [--exclude EXCLUDE] [--prs N[@SHA][,...]]
@@ -266,7 +266,7 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   |                         [--propose-groups] [--build] [--group-name SLUG]
   | merge_cleanup.py: error: --build is its own mode; it cannot be combined with --resume, --batch, --reconcile-pr, --record-sweep, --scan-only, --prs-only, --teardown-only, --retire-published-pr, --check-closers, --show-merge-policy, --standalone, --allow-unready-primary or --marker
   [PASS] C2 with --resume: exit 2, 0 gh calls
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-reason smoke group --build --closes none --group-name c2 --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-reason smoke group --build --closes none --group-name c2 --execute
   -> exit 2 in 0s
   | usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]
   |                         [--exclude EXCLUDE] [--prs N[@SHA][,...]]
@@ -285,74 +285,74 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   |                         [--propose-groups] [--build] [--group-name SLUG]
   | merge_cleanup.py: error: --build needs --landing-plan group, a non-empty --landing-reason, --execute, --closes and --prs with 2+ entries
   [PASS] C2 no --landing-plan: exit 2, 0 gh calls
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 212@ba4202aee50be67e544370f6d3e9cdf23dcfe6a3,213@cfa8af70ff713dc30ab2464b393558037e030441 --landing-plan group --landing-reason smoke group --build --closes none --group-name c3 --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 212@69f0bbd912e406ec9ed34cb2a686f00d6c4cc83a,213@ffae64165b2559f01d91fa56902ebb6187948fab --landing-plan group --landing-reason smoke group --build --closes none --group-name c3 --execute
   -> exit 2 in 0s
   | merge-cleanup: ERROR — REFUSING --build before any clone: #212 hard-depends on #211 (open, not in --prs) — add the prerequisite to the group or land it first
   [PASS] C3 prerequisite: exit 2; refused before any clone
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 213@cfa8af70ff713dc30ab2464b393558037e030441,214@ac5242f7d8e805d05bb5bd4e6972d18bd10e96b9 --landing-plan group --landing-reason smoke group --build --closes none --group-name c3v --execute
-  -> exit 2 in 4s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 213@ffae64165b2559f01d91fa56902ebb6187948fab,214@926cb474b304487ff7a61faa5b1297cbee5a1adb --landing-plan group --landing-reason smoke group --build --closes none --group-name c3v --execute
+  -> exit 2 in 6s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in a74e08490b..a855556ab2 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 8cd5ebedc1..9c919e8324 against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup: Observed remote state: refs/heads/group/c3v absent
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-td910ptr/repo
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-71gaew05/repo
   | merge-cleanup: ERROR — --build refused, nothing published: live veto: #214 hard-depends on #211 (open, not in --prs) — add the prerequisite to the group or land it first
   [PASS] C3 live: exit 2; no ref, no pr create
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 215@9508b41c763cda37aa333db781d018d981866a6f,216@0e799642a008afce08d42b08655c5e0032e22a17 --landing-plan group --landing-reason smoke group --build --closes none --group-name c4 --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 215@397f5090454c63303a98f2b1d4693c154ac607ab,216@ce04ce347ed70790232a8faf9d6fabe26e0591b9 --landing-plan group --landing-reason smoke group --build --closes none --group-name c4 --execute
   -> exit 2 in 0s
-  | merge-cleanup: ERROR — REFUSING --build before any clone: #215 hard-depends on #216, which cannot land before it (dependency cycle)
+  | merge-cleanup: ERROR — REFUSING --build before any clone: #215 is in a hard-dependency cycle; #216 is in a hard-dependency cycle
   [PASS] C4 cycle: exit 2; refused before any clone
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name e --execute
-  -> exit 2 in 4s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name e --execute
+  -> exit 2 in 5s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in a74e08490b..d75e956b6c against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 8cd5ebedc1..6f27260891 against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup: Observed remote state: refs/heads/group/e absent
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-n_z3m_36/repo
-  | merge-cleanup: ERROR — --build refused, nothing published: live veto: #202 head moved c4064e9190 -> cfa8af70ff
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-reba30bv/repo
+  | merge-cleanup: ERROR — --build refused, nothing published: live veto: #202 head moved b02c3fe140 -> ffae64165b
   [PASS] E moved head: exit 2; no ref, no pr create
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,205@a0c5cfd6dca0ed25de774d3e83c8c593f90cc26b --landing-plan group --landing-reason smoke group --build --closes none --group-name f --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,205@b11561ac035b8c10f1401d4ae9e94a18767ce567 --landing-plan group --landing-reason smoke group --build --closes none --group-name f --execute
   -> exit 2 in 4s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Observed remote state: refs/heads/group/f absent
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-4u8dzkp9/repo
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-kv41ytbx/repo
   | merge-cleanup: ERROR — --build refused, nothing published: PR #205 conflicts in the fold on docs/smoke-a.md
   [PASS] F conflict: exit 2
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,203@92a83c9216e28d1483277594465c2793bb1d706a --landing-plan group --landing-reason Resolves #888 --build --closes none --group-name j0 --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,203@a579f0960ae74e2ebd019d11ed33dc36a7683c54 --landing-plan group --landing-reason Resolves #888 --build --closes none --group-name j0 --execute
   -> exit 2 in 0s
   | merge-cleanup: ERROR — REFUSING --build: --landing-reason contains a closing keyword; closures come only from --closes
   [PASS] J reason closer: exit 2, refused before any call
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name d --execute
-  -> exit 0 in 217s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name d --execute
+  -> exit 0 in 259s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in a74e08490b..7f4b69e16f against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 8cd5ebedc1..918a3cbbfc against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
-  | merge-cleanup:   pre-push: documentation gate GREEN in 210s — pushing.
-  | merge-cleanup: --build published refs/heads/group/d at 7f4b69e16fb1de854975ef8ead758d79b95a02b9 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/merge-cleanup/build-origin/group-d.json
-  | merge-cleanup: --build delivered: branch group/d at 7f4b69e16fb1de854975ef8ead758d79b95a02b9; frozen base origin/development @ a74e08490b6b3b047e310d3a191bbd3fe0a355fc; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/900
-  [PASS] D exit: exit 0; group/d at 7f4b69e16f
+  | merge-cleanup:   pre-push: documentation gate GREEN in 251s — pushing.
+  | merge-cleanup: --build published refs/heads/group/d at 918a3cbbfc95ea1cde3a78008a9e615a6262f401 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/merge-cleanup/build-origin/group-d.json
+  | merge-cleanup: --build delivered: branch group/d at 918a3cbbfc95ea1cde3a78008a9e615a6262f401; frozen base origin/development @ 8cd5ebedc13c8ca9399fc011242b9437fe26814e; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/900
+  [PASS] D exit: exit 0; group/d at 918a3cbbfc
   [PASS] D tree: tree equals the independent fold, differs from base; SHA equals the recomputed candidate
   [PASS] D ancestry: every pin is an ancestor
   [PASS] D one PR: exactly one pr create, base development, head group/d
   [PASS] D body: body names every member with its pinned head
   [PASS] D read-back: PR read back by pr list --head
   [PASS] D gate ran: the real pre-push hook ran and passed
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,204@7324f2d0bd3979fbecc1ef2d086ccb14eb58007c --landing-plan group --landing-reason smoke group --build --closes none --group-name dred --execute
-  -> exit 2 in 200s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,204@853c576038d962b885b15675e51b98289bae3f5c --landing-plan group --landing-reason smoke group --build --closes none --group-name dred --execute
+  -> exit 2 in 245s
   | merge-cleanup: Observed remote state: refs/heads/group/dred absent
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-skt13esb/repo
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-ubf6cafn/repo
   | merge-cleanup: ERROR — --build refused, nothing published: push refused (exit 1); refs/heads/group/dred is absent on origin:  output)'
   | WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:84 Wave 2 Post-Build Codex QA Relay item has no receipt citation
   | WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:84 Wave 2 item pending verification: 'Wave 2 Post-Build Codex QA Relay executed (record a committed relay-system receipt after independent review)'
@@ -366,7 +366,7 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   | PDDA run complete: failures: pdda-check-roadmap
   | 
   | 
-  | pre-push: deterministic documentation gate RED (exit 1) after 195s — push REFUSED.
+  | pre-push: deterministic documentation gate RED (exit 1) after 240s — push REFUSED.
   | 
   |   The failing checks are named in the output above.
   | 
@@ -375,114 +375,129 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   | 
   |   To push anyway (and you may have a good reason — a WIP branch, a known-red baseline):
   |     git push --no-verify
-  | error: failed to push some refs to '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/origin.git'
+  | error: failed to push some refs to '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/origin.git'
   [PASS] D-red: exit 2; hook ran (not skipped) and refused; no ref, no PR
   [PASS] D admission control: push without XYZ_ATTEMPT_CONTEXT exit 1
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name g --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name g --execute
   -> exit 3 in 3s
-  | merge-cleanup: Observed remote state: refs/heads/group/g at a74e08490b6b3b047e310d3a191bbd3fe0a355fc
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-vyzx78bi/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name g --execute
-  | merge-cleanup: ERROR — --build needs attention: branch exists without this tool's publication receipt (refs/heads/group/g at a74e08490b6b3b047e310d3a191bbd3fe0a355fc); a branch this tool did not qualify is never turned into a PR
+  | merge-cleanup: Observed remote state: refs/heads/group/g at 8cd5ebedc13c8ca9399fc011242b9437fe26814e
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-ghqpokuj/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name g --execute
+  | merge-cleanup: ERROR — --build needs attention: branch exists without this tool's publication receipt (refs/heads/group/g at 8cd5ebedc13c8ca9399fc011242b9437fe26814e); a branch this tool did not qualify is never turned into a PR
   [PASS] G collision: exit 3; ref unchanged; no pr create
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,204@7324f2d0bd3979fbecc1ef2d086ccb14eb58007c --landing-plan group --landing-reason smoke group --build --closes none --group-name g2 --execute
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,204@853c576038d962b885b15675e51b98289bae3f5c --landing-plan group --landing-reason smoke group --build --closes none --group-name g2 --execute
   -> exit 3 in 3s
-  | merge-cleanup: Observed remote state: refs/heads/group/g2 at 1e8ad9d8a0a59a0b6b389e70fbcd37ac9081842f
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-7byyh5y9/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,204@7324f2d0bd3979fbecc1ef2d086ccb14eb58007c --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name g2 --execute
-  | merge-cleanup: ERROR — --build needs attention: branch exists without this tool's publication receipt (refs/heads/group/g2 at 1e8ad9d8a0a59a0b6b389e70fbcd37ac9081842f); a branch this tool did not qualify is never turned into a PR
+  | merge-cleanup: Observed remote state: refs/heads/group/g2 at c22d350aeeb3bedb4e42bda50d92a14a3cdda47b
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-vv33t987/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,204@853c576038d962b885b15675e51b98289bae3f5c --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name g2 --execute
+  | merge-cleanup: ERROR — --build needs attention: branch exists without this tool's publication receipt (refs/heads/group/g2 at c22d350aeeb3bedb4e42bda50d92a14a3cdda47b); a branch this tool did not qualify is never turned into a PR
   [PASS] G2 receiptless match: exit 3; no pr create, no delivery
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 221@7a788d1f4923eb6d3409ab9db763d22f18337227,222@64bcbfd754420a2d4041020b7b30f5f31807ec48 --landing-plan group --landing-reason smoke group --build --closes none --group-name h --execute
-  -> exit 3 in 214s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 221@c16000045caa0ad3bf25b0e960cf3caa7876172b,222@8d495fb83cbdb08f0f99c30fcb4a867ab8405ee5 --landing-plan group --landing-reason smoke group --build --closes none --group-name h --execute
+  -> exit 3 in 259s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in a74e08490b..567da79da5 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 8cd5ebedc1..07843c30b7 against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
-  | merge-cleanup:   pre-push: documentation gate GREEN in 209s — pushing.
-  | merge-cleanup: --build published refs/heads/group/h at 567da79da5e307ad4b54fa39033f8502bd2743bf through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/merge-cleanup/build-origin/group-h.json
-  | merge-cleanup: Observed remote state: refs/heads/group/h at 567da79da5e307ad4b54fa39033f8502bd2743bf
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-82hgo1sk/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 222@64bcbfd754420a2d4041020b7b30f5f31807ec48,221@7a788d1f4923eb6d3409ab9db763d22f18337227 --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h --execute
+  | merge-cleanup:   pre-push: documentation gate GREEN in 253s — pushing.
+  | merge-cleanup: --build published refs/heads/group/h at 07843c30b743f1bc9d1e4e1a249ae616a7888658 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/merge-cleanup/build-origin/group-h.json
+  | merge-cleanup: Observed remote state: refs/heads/group/h at 07843c30b743f1bc9d1e4e1a249ae616a7888658
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-z5b1tpew/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 222@8d495fb83cbdb08f0f99c30fcb4a867ab8405ee5,221@c16000045caa0ad3bf25b0e960cf3caa7876172b --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h --execute
   | merge-cleanup: ERROR — --build needs attention: the aggregate PR is not verified (pr create exit 1: )
-  [PASS] H partial: exit 3; branch at 567da79da5, recovery command printed, receipt written
+  [PASS] H partial: exit 3; branch at 07843c30b7, recovery command printed, receipt written
   [PASS] H order: fold followed the dependency (#222 before #221)
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 222@64bcbfd754420a2d4041020b7b30f5f31807ec48,221@7a788d1f4923eb6d3409ab9db763d22f18337227 --landing-plan group --landing-reason smoke group --build --closes none --group-name h --execute
-  -> exit 0 in 5s
-  | merge-cleanup: --build recovery: refs/heads/group/h at 567da79da5e307ad4b54fa39033f8502bd2743bf matches this tool's receipt; rebuilding from its base a74e08490b and order #222, #221
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 222@8d495fb83cbdb08f0f99c30fcb4a867ab8405ee5,221@c16000045caa0ad3bf25b0e960cf3caa7876172b --landing-plan group --landing-reason smoke group --build --closes none --group-name h --execute
+  -> exit 0 in 7s
+  | merge-cleanup: --build recovery: refs/heads/group/h at 07843c30b743f1bc9d1e4e1a249ae616a7888658 matches this tool's receipt; rebuilding from its base 8cd5ebedc1 and order #222, #221
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in a74e08490b..567da79da5 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 8cd5ebedc1..07843c30b7 against 2 pinned member PR(s):
   | merge-cleanup:   none
-  | merge-cleanup: --build recovery: refs/heads/group/h already at 567da79da5e307ad4b54fa39033f8502bd2743bf; skipping the push
-  | merge-cleanup: --build delivered: branch group/h at 567da79da5e307ad4b54fa39033f8502bd2743bf; frozen base origin/development @ a74e08490b6b3b047e310d3a191bbd3fe0a355fc; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/901
+  | merge-cleanup: --build recovery: refs/heads/group/h already at 07843c30b743f1bc9d1e4e1a249ae616a7888658; skipping the push
+  | merge-cleanup: --build delivered: branch group/h at 07843c30b743f1bc9d1e4e1a249ae616a7888658; frozen base origin/development @ 8cd5ebedc13c8ca9399fc011242b9437fe26814e; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/901
   [PASS] H recovery: exit 0; same SHA, push skipped, one pr create
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 223@c8a72081ce596bb0fb20d79a5b6c05a1ece02de8,224@f4c2f2d399c7aad2237bdd1179708c0b167225c5 --landing-plan group --landing-reason smoke group --build --closes none --group-name h2 --execute
-  -> exit 3 in 218s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 222@8d495fb83cbdb08f0f99c30fcb4a867ab8405ee5,221@c16000045caa0ad3bf25b0e960cf3caa7876172b --landing-plan group --landing-reason smoke group --build --closes none --group-name h --execute
+  -> exit 3 in 5s
+  | merge-cleanup: --build recovery: refs/heads/group/h at 07843c30b743f1bc9d1e4e1a249ae616a7888658 matches this tool's receipt; rebuilding from its base 8cd5ebedc1 and order #222, #221
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in f7bf7f802b..89982d3274 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 8cd5ebedc1..07843c30b7 against 2 pinned member PR(s):
+  | merge-cleanup:   none
+  | merge-cleanup: --build recovery: refs/heads/group/h already at 07843c30b743f1bc9d1e4e1a249ae616a7888658; skipping the push
+  | merge-cleanup: Observed remote state: refs/heads/group/h at 07843c30b743f1bc9d1e4e1a249ae616a7888658
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-qpkzjc90/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 221@c16000045caa0ad3bf25b0e960cf3caa7876172b,222@8d495fb83cbdb08f0f99c30fcb4a867ab8405ee5 --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h --execute
+  | merge-cleanup: ERROR — --build needs attention: the aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/901 carries closing directives ['hiqs-labs/xyz-forge#999'], not the confirmed set none; fix its title/body
+  [PASS] H5 reused PR closers: exit 3; edited PR body refused
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 223@1e66a465f96e6fbbf033c0474e21657de816ae03,224@ff112ed1f1e2f8c6d3bc304524a6e3e5105ab4cd --landing-plan group --landing-reason smoke group --build --closes none --group-name h2 --execute
+  -> exit 3 in 255s
+  | merge-cleanup: Landing will close: none
+  | merge-cleanup: Landing will close: none
+  | merge-cleanup: Landing will close: none
+  | merge-cleanup: Landing will close: none
+  | merge-cleanup: closing keywords in 1f59a84d3e..054fb8c52a against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
-  | merge-cleanup:   pre-push: documentation gate GREEN in 213s — pushing.
-  | merge-cleanup: --build published refs/heads/group/h2 at 89982d3274a6f06c4f35665768fe9f30b7460ea7 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/merge-cleanup/build-origin/group-h2.json
-  | merge-cleanup: Observed remote state: refs/heads/group/h2 at 89982d3274a6f06c4f35665768fe9f30b7460ea7
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-xjufp2q5/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 224@f4c2f2d399c7aad2237bdd1179708c0b167225c5,223@c8a72081ce596bb0fb20d79a5b6c05a1ece02de8 --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h2 --execute
+  | merge-cleanup:   pre-push: documentation gate GREEN in 246s — pushing.
+  | merge-cleanup: --build published refs/heads/group/h2 at 054fb8c52a4efcb1832af30e95ffd60976c871cf through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/merge-cleanup/build-origin/group-h2.json
+  | merge-cleanup: Observed remote state: refs/heads/group/h2 at 054fb8c52a4efcb1832af30e95ffd60976c871cf
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-kxk7ytxv/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 224@ff112ed1f1e2f8c6d3bc304524a6e3e5105ab4cd,223@1e66a465f96e6fbbf033c0474e21657de816ae03 --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h2 --execute
   | merge-cleanup: ERROR — --build needs attention: the aggregate PR is not verified (pr create exit 1: )
   [PASS] H2 partial: exit 3
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 224@f4c2f2d399c7aad2237bdd1179708c0b167225c5,223@c8a72081ce596bb0fb20d79a5b6c05a1ece02de8 --landing-plan group --landing-reason smoke group --build --closes none --group-name h2 --execute
-  -> exit 3 in 4s
-  | merge-cleanup: --build recovery: refs/heads/group/h2 at 89982d3274a6f06c4f35665768fe9f30b7460ea7 matches this tool's receipt; rebuilding from its base f7bf7f802b and order #224, #223
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 224@ff112ed1f1e2f8c6d3bc304524a6e3e5105ab4cd,223@1e66a465f96e6fbbf033c0474e21657de816ae03 --landing-plan group --landing-reason smoke group --build --closes none --group-name h2 --execute
+  -> exit 3 in 5s
+  | merge-cleanup: --build recovery: refs/heads/group/h2 at 054fb8c52a4efcb1832af30e95ffd60976c871cf matches this tool's receipt; rebuilding from its base 1f59a84d3e and order #224, #223
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in f7bf7f802b..89982d3274 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 1f59a84d3e..054fb8c52a against 2 pinned member PR(s):
   | merge-cleanup:   none
-  | merge-cleanup: Observed remote state: refs/heads/group/h2 at 89982d3274a6f06c4f35665768fe9f30b7460ea7
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-lkzzk0co/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 223@c8a72081ce596bb0fb20d79a5b6c05a1ece02de8,224@f4c2f2d399c7aad2237bdd1179708c0b167225c5 --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h2 --execute
+  | merge-cleanup: Observed remote state: refs/heads/group/h2 at 054fb8c52a4efcb1832af30e95ffd60976c871cf
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-uu789m_8/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 223@1e66a465f96e6fbbf033c0474e21657de816ae03,224@ff112ed1f1e2f8c6d3bc304524a6e3e5105ab4cd --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h2 --execute
   | merge-cleanup: ERROR — --build needs attention: live veto: #224 now hard-depends on #223, which the recorded fold order puts after it
   [PASS] H2 reversed: exit 3; names the prerequisite; pr create count unchanged
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 225@431731f19690d3b41d4818132043e2252f9ad3ae,226@daeb46f109f12082fc0d57db2b163f89eadd08fc --landing-plan group --landing-reason smoke group --build --closes none --group-name h4 --execute
-  -> exit 3 in 220s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 225@befa7a43582969e984a5afec52ab7f8241b91275,226@4114ef43ebe010049bea392d717bfe6469b03023 --landing-plan group --landing-reason smoke group --build --closes none --group-name h4 --execute
+  -> exit 3 in 259s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in f7bf7f802b..3947f291fc against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 1f59a84d3e..09460009ed against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
-  | merge-cleanup:   pre-push: documentation gate GREEN in 215s — pushing.
-  | merge-cleanup: --build published refs/heads/group/h4 at 3947f291fcd819fd32042a9a70f0f4ca8779923c through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/merge-cleanup/build-origin/group-h4.json
-  | merge-cleanup: Observed remote state: refs/heads/group/h4 at 3947f291fcd819fd32042a9a70f0f4ca8779923c
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-rovvtypm/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 225@431731f19690d3b41d4818132043e2252f9ad3ae,226@daeb46f109f12082fc0d57db2b163f89eadd08fc --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h4 --execute
+  | merge-cleanup:   pre-push: documentation gate GREEN in 253s — pushing.
+  | merge-cleanup: --build published refs/heads/group/h4 at 09460009ed8bd4547122e157e1cbef6bba1d2567 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/merge-cleanup/build-origin/group-h4.json
+  | merge-cleanup: Observed remote state: refs/heads/group/h4 at 09460009ed8bd4547122e157e1cbef6bba1d2567
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-yrnhk958/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 225@befa7a43582969e984a5afec52ab7f8241b91275,226@4114ef43ebe010049bea392d717bfe6469b03023 --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h4 --execute
   | merge-cleanup: ERROR — --build needs attention: the aggregate PR is not verified (pr create exit 1: )
-  [PASS] H4 partial: exit 3; group/h4 at 3947f291fc
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 225@431731f19690d3b41d4818132043e2252f9ad3ae,226@daeb46f109f12082fc0d57db2b163f89eadd08fc --landing-plan group --landing-reason smoke group --build --closes none --group-name h4 --execute
+  [PASS] H4 partial: exit 3; group/h4 at 09460009ed
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 225@befa7a43582969e984a5afec52ab7f8241b91275,226@4114ef43ebe010049bea392d717bfe6469b03023 --landing-plan group --landing-reason smoke group --build --closes none --group-name h4 --execute
   -> exit 3 in 0s
-  | merge-cleanup: ERROR — --build needs attention: refs/heads/group/h4 is at 3947f291fcd819fd32042a9a70f0f4ca8779923c; no PR can be opened: #225 carries a hold (hold)
+  | merge-cleanup: ERROR — --build needs attention: refs/heads/group/h4 is at 09460009ed8bd4547122e157e1cbef6bba1d2567; no PR can be opened: #225 carries a hold (hold)
   [PASS] H4 held at recovery: exit 3; names the published ref; no pr create
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name h3 --execute
-  -> exit 3 in 217s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name h3 --execute
+  -> exit 3 in 263s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in f7bf7f802b..d445df9873 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 1f59a84d3e..a1ac5b627c against 2 pinned member PR(s):
   | merge-cleanup:   none
-  | merge-cleanup: Observed remote state: refs/heads/group/h3 at d445df9873de9d56721b24a82f7ba96199450c2d
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-d7d7mqds/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h3 --execute
-  | merge-cleanup: ERROR — --build needs attention: matching ref without a successful gated push (push exit 1); no receipt, no PR: tmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
+  | merge-cleanup: Observed remote state: refs/heads/group/h3 at a1ac5b627c0e045238fb1d4b3bea8a929843f1ad
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-pqail7tg/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h3 --execute
+  | merge-cleanup: ERROR — --build needs attention: matching ref without a successful gated push that created it (push exit 1, created=False); no receipt, no PR: status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
   | WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-8-KERNEL-BOUNDARY-HARDENING.md:1 doc is in 3-COMPLETED (issue #8) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
   | WARN [pdda-local-check-completed-status] PROJECT/3-COMPLETED/GH-91-RELAY-SCRATCH-DIR.md:1 doc is in 3-COMPLETED (issue #91) but frontmatter status still reads 'active' (non-terminal) — reconcile the status or move the doc back to 2-WORKING
   | SUMMARY [pdda-local-check-completed-status] errors=0 warns=33 info=0
@@ -491,65 +506,66 @@ $ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposa
   | INFO [pdda-local-check-roadmap-section-duplicates] ROADMAP.md ROADMAP.md not found; nothing to check
   | SUMMARY [pdda-local-check-roadmap-section-duplicates] errors=0 warns=0 info=1
   | SUMMARY [pdda-local-check-release-milestone] errors=0 warns=0 info=0
-  | pre-push: documentation gate GREEN in 212s — pushing.
+  | pre-push: documentation gate GREEN in 257s — pushing.
+  | To /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/origin.git
+  | !	HEAD:refs/heads/group/h3	[remote rejected] (pre-receive hook declined)
+  | Done
   | 
   | remote: fixture: rejected while another writer installed the same candidate        
-  | To /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/origin.git
-  |  ! [remote rejected]     HEAD -> group/h3 (pre-receive hook declined)
-  | error: failed to push some refs to '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/origin.git'
+  | error: failed to push some refs to '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/origin.git'
   [PASS] H3 matching ref: exit 3; no receipt, no pr create
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name h3b --execute
-  -> exit 0 in 226s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name h3b --execute
+  -> exit 0 in 229s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in f7bf7f802b..c90afcf3eb against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 1f59a84d3e..bcfa7c9c65 against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
-  | merge-cleanup:   pre-push: documentation gate GREEN in 220s — pushing.
-  | merge-cleanup: --build published refs/heads/group/h3b at c90afcf3ebb850b2ed6ee29ac865fd82cdb2a388 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/merge-cleanup/build-origin/group-h3b.json
-  | merge-cleanup: --build delivered: branch group/h3b at c90afcf3ebb850b2ed6ee29ac865fd82cdb2a388; frozen base origin/development @ f7bf7f802b4d9976606db129fd26d04fee854e40; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/902
+  | merge-cleanup:   pre-push: documentation gate GREEN in 222s — pushing.
+  | merge-cleanup: --build published refs/heads/group/h3b at bcfa7c9c6584a950ffaf83d2191c48c24a86ac07 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/merge-cleanup/build-origin/group-h3b.json
+  | merge-cleanup: --build delivered: branch group/h3b at bcfa7c9c6584a950ffaf83d2191c48c24a86ac07; frozen base origin/development @ 1f59a84d3e96423165d7a9f37157855e70399831; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/902
   [PASS] H3b empty create output: exit 0; one PR found by read-back
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason smoke group --build --closes none --group-name h3c --execute
-  -> exit 3 in 217s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason smoke group --build --closes none --group-name h3c --execute
+  -> exit 3 in 224s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in f7bf7f802b..a8916088b0 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 1f59a84d3e..307e1344fc against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup: Observed remote state: refs/heads/group/h3c unreadable
-  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-ybmufmw5/repo
-  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --integration-branch development --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,202@c4064e919051e455693e03bf6c4c166820f83d1b --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h3c --execute
-  | merge-cleanup: ERROR — attempt-finish failed for reservation 13fbdd3e7caf45f1b6a0011bf76aa88b (exit 2: gate-attempt: REFUSED — reservation target repository does not match this qualification clone; use gate_receipt.py attempt-start); finish it with XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/attempts/GH-group-h3c", "id": "13fbdd3e7caf45f1b6a0011bf76aa88b"}' python3 /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-ybmufmw5/repo/utils/py/gate_receipt.py attempt-finish --repo /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-ybmufmw5/repo --outcome failed
+  | merge-cleanup: Retained clone: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-hbzsfa5u/repo
+  | merge-cleanup: Recovery command: merge_cleanup.py --primary /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --integration-branch development --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,202@b02c3fe140081be70ec35b7aa8c035fc26abff8f --landing-plan group --landing-reason 'smoke group' --build --closes none --group-name h3c --execute
+  | merge-cleanup: ERROR — attempt-finish failed for reservation bfbb5df1139f42bea6050de8cbf93030 (exit 2: gate-attempt: REFUSED — reservation target repository does not match this qualification clone; use gate_receipt.py attempt-start); finish it with XYZ_ATTEMPT_CONTEXT='{"kind": "manual", "record": "/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/attempts/GH-group-h3c", "id": "bfbb5df1139f42bea6050de8cbf93030"}' python3 /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-hbzsfa5u/repo/utils/py/gate_receipt.py attempt-finish --repo /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-group-hbzsfa5u/repo --outcome failed
   | merge-cleanup: ERROR — --build needs attention: publication unknown: push exit 0 and refs/heads/group/h3c cannot be read back
   [PASS] H3c unreadable: exit 3
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,203@92a83c9216e28d1483277594465c2793bb1d706a --landing-plan group --landing-reason smoke group --build --closes none --group-name j --execute
-  -> exit 0 in 214s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,203@a579f0960ae74e2ebd019d11ed33dc36a7683c54 --landing-plan group --landing-reason smoke group --build --closes none --group-name j --execute
+  -> exit 0 in 220s
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
   | merge-cleanup: Landing will close: none
-  | merge-cleanup: closing keywords in f7bf7f802b..d61b68977d against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 1f59a84d3e..4046b9aee1 against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
-  | merge-cleanup:   pre-push: documentation gate GREEN in 207s — pushing.
-  | merge-cleanup: --build published refs/heads/group/j at d61b68977d28ce408ecff2c44109694b46ab1000 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/merge-cleanup/build-origin/group-j.json
-  | merge-cleanup: --build delivered: branch group/j at d61b68977d28ce408ecff2c44109694b46ab1000; frozen base origin/development @ f7bf7f802b4d9976606db129fd26d04fee854e40; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/903
+  | merge-cleanup:   pre-push: documentation gate GREEN in 213s — pushing.
+  | merge-cleanup: --build published refs/heads/group/j at 4046b9aee154dc872924f7fdaeb0784ef11f12b3 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/merge-cleanup/build-origin/group-j.json
+  | merge-cleanup: --build delivered: branch group/j at 4046b9aee154dc872924f7fdaeb0784ef11f12b3; frozen base origin/development @ 1f59a84d3e96423165d7a9f37157855e70399831; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/903
   [PASS] J none: exit 0; zero closing directives (member titled 'Fixes #777')
-$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-merge-cleanup-group-proposals-2026-12-08/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary --prs 201@87d22b4f7b2e71ecaa0c9386b9060dbaf7ff2c12,206@4c5605af1337c19f4e743c55a354aaabce007cc5 --landing-plan group --landing-reason smoke group --build --closes 42 --group-name j42 --execute
-  -> exit 0 in 218s
+$ /Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1894-fix-2026-12-09/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary --prs 201@7b2e011abfbd5168b15ff36f5ba572c64a67d38d,206@af9601b796fb840939ad2659e0b417d0cedaaed3 --landing-plan group --landing-reason smoke group --build --closes 42 --group-name j42 --execute
+  -> exit 0 in 214s
   | merge-cleanup: Landing will close: hiqs-labs/xyz-forge#42
   | merge-cleanup: Landing will close: hiqs-labs/xyz-forge#42
   | merge-cleanup: Landing will close: hiqs-labs/xyz-forge#42
   | merge-cleanup: Landing will close: hiqs-labs/xyz-forge#42
-  | merge-cleanup: closing keywords in f7bf7f802b..719297cff2 against 2 pinned member PR(s):
+  | merge-cleanup: closing keywords in 1f59a84d3e..649b7eda98 against 2 pinned member PR(s):
   | merge-cleanup:   none
   | merge-cleanup:   pre-push: docs-only update — running the documentation gate, not validate.sh.
-  | merge-cleanup:   pre-push: documentation gate GREEN in 211s — pushing.
-  | merge-cleanup: --build published refs/heads/group/j42 at 719297cff285bd0c1626728bba2cdebb13fd159f through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-63ckgo2r/build/primary/.tick/merge-cleanup/build-origin/group-j42.json
-  | merge-cleanup: --build delivered: branch group/j42 at 719297cff285bd0c1626728bba2cdebb13fd159f; frozen base origin/development @ f7bf7f802b4d9976606db129fd26d04fee854e40; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/904
+  | merge-cleanup:   pre-push: documentation gate GREEN in 208s — pushing.
+  | merge-cleanup: --build published refs/heads/group/j42 at 649b7eda980c154a3d920a98ec4aab09a6736319 through the pre-push gate; receipt /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh1894-smoke-_rt08g68/build/primary/.tick/merge-cleanup/build-origin/group-j42.json
+  | merge-cleanup: --build delivered: branch group/j42 at 649b7eda980c154a3d920a98ec4aab09a6736319; frozen base origin/development @ 1f59a84d3e96423165d7a9f37157855e70399831; aggregate PR https://github.com/HiQS-Labs/XYZ-forge/pull/904
   [PASS] J 42: exit 0; directives ['hiqs-labs/xyz-forge#42']
 
-SUMMARY: 51/51 passed
+SUMMARY: 52/52 passed

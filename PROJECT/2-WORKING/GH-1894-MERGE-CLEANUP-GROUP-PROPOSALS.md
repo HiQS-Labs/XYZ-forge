@@ -28,7 +28,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Implemented; existing suites green; smoke 51/51 on `d6fdc47ac`; final QA by Gemini 4 Neon (High) approved in round 2 (`relay-system/2026-12-09/gh1894-final-qa.md`). | Operator review and merge of the PR. |
+| Implemented; final QA by Gemini 4 Neon (High) approved; PR review by Codex `gpt-6.2-astra` remediated in `3a2bfcce2` (six suites green, smoke 52/52 on that commit). | Merge PR #1899. |
 
 ## Rating (2026-12-08)
 
@@ -351,6 +351,7 @@ but they are outward-facing writes and the policy file is a contract vendored co
 | Plan R4 (final verification) | Codex `gpt-6.2-sol` (medium effort) | FAIL (1 Blocker, 1 Should), fixed; operator approved the revised plan 2026-12-09 | same file |
 | Final QA R1 | Gemini 4 Neon (High), `gemini-4-neon-high`, via agy | FAIL (3 Blocker, 4 Should, 1 Nit), all implemented | `relay-system/2026-12-09/gh1894-final-qa.md` |
 | Final QA R2 | Gemini 4 Neon (High), `gemini-4-neon-high` | PASS, Approved at `73198d705` | same file |
+| PR review (`/review-pr-xyz`, operator-requested) | Codex `gpt-6.2-astra` (medium effort) | Changes Requested (4 Blocker, 4 Should) at `1c793f2ad`; 7 fixed in `3a2bfcce2`, B4 (re-review) declined: one review requested, fixes verified by six suites and smoke 52/52 on `3a2bfcce2` | https://github.com/HiQS-Labs/XYZ-forge/pull/1899#issuecomment-7574938287 |
 
 ## Risks and rollback
 

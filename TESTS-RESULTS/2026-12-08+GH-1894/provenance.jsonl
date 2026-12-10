@@ -26,7 +26,7 @@
 {"case": "E moved head", "ok": true, "detail": "exit 2; no ref, no pr create"}
 {"case": "F conflict", "ok": true, "detail": "exit 2"}
 {"case": "J reason closer", "ok": true, "detail": "exit 2, refused before any call"}
-{"case": "D exit", "ok": true, "detail": "exit 0; group/d at 7f4b69e16f"}
+{"case": "D exit", "ok": true, "detail": "exit 0; group/d at 918a3cbbfc"}
 {"case": "D tree", "ok": true, "detail": "tree equals the independent fold, differs from base; SHA equals the recomputed candidate"}
 {"case": "D ancestry", "ok": true, "detail": "every pin is an ancestor"}
 {"case": "D one PR", "ok": true, "detail": "exactly one pr create, base development, head group/d"}
@@ -37,12 +37,13 @@
 {"case": "D admission control", "ok": true, "detail": "push without XYZ_ATTEMPT_CONTEXT exit 1"}
 {"case": "G collision", "ok": true, "detail": "exit 3; ref unchanged; no pr create"}
 {"case": "G2 receiptless match", "ok": true, "detail": "exit 3; no pr create, no delivery"}
-{"case": "H partial", "ok": true, "detail": "exit 3; branch at 567da79da5, recovery command printed, receipt written"}
+{"case": "H partial", "ok": true, "detail": "exit 3; branch at 07843c30b7, recovery command printed, receipt written"}
 {"case": "H order", "ok": true, "detail": "fold followed the dependency (#222 before #221)"}
 {"case": "H recovery", "ok": true, "detail": "exit 0; same SHA, push skipped, one pr create"}
+{"case": "H5 reused PR closers", "ok": true, "detail": "exit 3; edited PR body refused"}
 {"case": "H2 partial", "ok": true, "detail": "exit 3"}
 {"case": "H2 reversed", "ok": true, "detail": "exit 3; names the prerequisite; pr create count unchanged"}
-{"case": "H4 partial", "ok": true, "detail": "exit 3; group/h4 at 3947f291fc"}
+{"case": "H4 partial", "ok": true, "detail": "exit 3; group/h4 at 09460009ed"}
 {"case": "H4 held at recovery", "ok": true, "detail": "exit 3; names the published ref; no pr create"}
 {"case": "H3 matching ref", "ok": true, "detail": "exit 3; no receipt, no pr create"}
 {"case": "H3b empty create output", "ok": true, "detail": "exit 0; one PR found by read-back"}
