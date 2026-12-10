@@ -1,6 +1,6 @@
 ---
 name: merge-cleanup
-description: Consolidate multiple Git worktrees and clones of a repository into a single clean checkout, safely merge associated PRs in topological dependency order, document landing batches of two or more PRs as a script-maintained GitHub issue (merge sequence, problems, ad-hoc fixes, regression sweep, post-deployment carry-overs — also echoed in chat), reconcile post-merge governance state (PDDA and RELEASES DB), and safely remove leftover worktrees/clones without data loss or interrupting active sessions. Strictly complies with WORKTREE-SAFETY.md.
+description: "Consolidate multiple Git worktrees and clones of a repository into a single clean checkout, safely merge associated PRs in topological dependency order, optionally run the caller-owned Slow Path AI recipe mode for 'hold: slow-path' PRs under the target repo's policy, document landing batches of two or more PRs as a script-maintained GitHub issue (merge sequence, problems, ad-hoc fixes, regression sweep, post-deployment carry-overs — also echoed in chat), reconcile post-merge governance state (PDDA and RELEASES DB), and safely remove leftover worktrees/clones without data loss or interrupting active sessions. Strictly complies with WORKTREE-SAFETY.md."
 ---
 
 # /merge-cleanup — Worktree Consolidation, PR Sequencing, and Safe Teardown
@@ -36,6 +36,7 @@ When the operator speaks naturally:
 - `"Scan all clones and worktrees"`: Runs Phase 1–3 discovery and outputs the status matrix of all worktrees and clones.
 - `"Sequence and merge open PRs"`: Reports Phase 0 for the primary checkout first — a PR sequence is not actionable until the tree it lands in can receive it — then determines topological order of open PRs, detects file collisions, and executes policy-selected remote merges followed by wave reconciliation.
 - `"Tear down clean task clones"`: Safely removes verified clean, non-active clones and worktrees.
+- `"Run merge-cleanup in slow-path AI mode on PR #N"` / `"Run the slow-path AI recipe on PR #N"`: Explicitly opts into the caller-owned **Slow Path AI recipe mode** below under the target repository's own Slow Path policy (never triggered automatically by ordinary `"Run merge-cleanup"` requests).
 
 ---
 
@@ -54,6 +55,35 @@ The default mode assumes the XYZ-forge overlay in the repository being landed: `
 For such a repository the merge **sequence** needs only `git` and `gh`, and **landing** works when the operator declares `--standalone` on the command line. The declaration is explicit and is never inferred from a missing file (without the flag a landing clone with no installer still refuses). It skips only what needs the absent overlay: the gate-wiring refusal when the clone has no installer, the pre-merge ledger gate, post-merge `wave_reconcile`/`releases_app`/`pdda.sh`/Jog, and B1 (a conflicting PR is **handed off** with its conflicting paths, exit 3). Pushes stay gated: a push from a clone without a proven gate hook is still refused (this includes the local-merge rung, which a standalone run reaches only for a GitHub-`CONFLICTING` PR under policy `merge`), and nothing here uses `--no-verify`. It is refused when the primary contains an overlay file, so it cannot bypass a ledger that exists. It also prints a **STANDALONE PREREQUISITES** block before anything is cloned, keeps the primary clean by excluding `/.tick/` in its own `.git/info/exclude`, and scans only the primary's parent folder (own origin) instead of the fixed default roots; see [`--prefix`](#landing-without-unrelated-checkout-teardown) and `--root` for teardown scope. The default mode reports a missing installer or ledger as `PRE-FLIGHT` warnings before it clones.
 
 [`STANDALONE.md`](STANDALONE.md) has the exact differences, how to read each report, and a **prose runbook** an agent can follow by hand to sequence and land a large queue when Python or the scripts are unavailable.
+
+### Slow Path AI recipe mode — caller-owned pre-landing review & receipt handoff
+
+An explicitly invoked, caller-owned pre-landing workflow for PRs carrying a Slow Path hold label (such as `hold: slow-path`). `scripts/merge_cleanup.py` stays a deterministic Git/GitHub driver — it never calls LLMs and continues to skip held PRs via `HOLD_LABEL_TOKENS`.
+
+1. **Opt-in & repo-policy-first (fail closed):** Enter this mode **only** when the operator explicitly invokes it (e.g., `"run merge-cleanup in slow-path AI mode on PR #N"`). Never auto-enter from ordinary `"Run merge-cleanup"` requests. First read the target repository's own Slow Path policy (`SOP.md` or equivalent governance doc, plus any referenced model-pin table such as `docs/qa/slow-path-panel-models.md`). If the target repository declares no Slow Path AI Panel policy, **stop and report that** rather than inventing one. The target repository's policy is the sole authority for eligibility, Human-Mandatory Floor rules, pilot routing split (e.g., `PR# % 3 == 0`), pinned model families, required CI jobs, lint delta rules, and receipt schema.
+2. **Route & eligibility gate (fail closed):** Inspect live PR state (`gh pr view` for head SHA, base, title, labels, reviews/decision, touched files, and checks). Independently re-derive eligibility from the actual diff and round **up** to the Human-Mandatory Floor on any ambiguity:
+   - **Human-Mandatory Floor** (e.g., high/missing/provisional risk, destructive migrations, Safe Mode or production mutations, L0/L1 ownership surfaces, governance/CI/audit-gate files, standing human `CHANGES_REQUESTED`, or explicit human hold): AI panel may run as prep **only** if explicitly requested; leave `hold: slow-path` intact and route to the required non-author human approval(s).
+   - **Human Baseline / Control route** (e.g., `PR# % 3 != 0` under a 1/3 pilot): leave `hold: slow-path` intact and route to human review. The staged AI pipeline may run only as prep if requested, or under an operator-authorized eligible non-author procedural override per repo policy (never self-override, never on the Human-Mandatory Floor, never over `CHANGES_REQUESTED`, never waiving required CI or the Fast Path floor), which still posts a SHA-bound receipt and hands off to a human to clear `hold: slow-path` and land.
+   - **Eligible AI Panel route** (e.g., `PR# % 3 == 0` and outside the Human-Mandatory Floor): proceed through the staged 4-family pipeline below.
+3. **Baseline checks:** Confirm Slow Path title/hold markers (e.g., `Critical:` + `hold: slow-path`), verify required CI and full-isolation checks report `conclusion: success` (never `skipped`) on the exact live head SHA `H`, and run the repo's formal-review merge-base lint delta check (e.g., Ruff `F`-rule delta against `git merge-base origin/<integration> "$HEAD_REF"`, using `--stdin-filename` and failing closed on tool exit `>= 2` or invalid JSON).
+4. **Staged 4-family AI pipeline (fresh clean-room subagents / model delegates, independent families):**
+   - **Stage 1 — Clean-Room Primary Review:** Must use a different model family from **every** model that authored or fixed the PR (e.g., Claude or OpenAI/GPT per repo pins; if both primary families edited the final change, escalate to a human). Run in a fresh context without author conversation history; review the full diff, full touched files, and lint delta within a **unified max 2 review-fix-verify cycles**. Bare "LGTM" is invalid; approval must record (a) re-verified eligibility, (b) checked invariants plus ≥1 executed probe/test per hotspot, and (c) a **Consult Focus List** (1–3 highest-risk files/functions and invariants).
+   - **Stage 2 — One-Shot Split 2-Way Consult:** Runs **only after Stage 1 passes**, across two distinct model families where **neither consult seat shares the PR author/fixer's family, the Primary Reviewer's family, or the other consult seat's family** (e.g., default Gemini + Kimi per repo pins; if the author/fixer is Gemini or Kimi, substitute the unused Stage 1 Primary family into the conflicted seat — valid only when all four model-family slots (**author/fixer**, **Stage 1 Primary**, **Stage 2 Model A**, and **Stage 2 Model B**) remain distinct families). Neither consult model sees the other's output; any timeout or seat unavailability makes the panel **incomplete** (stop and escalate to a human):
+     - **Model A (Focused):** full diff + full touched files/contracts + Primary's Focus List (Primary verdict withheld).
+     - **Model B (Blind):** full diff + full touched files/contracts with **no** Focus List and **no** Primary verdict.
+     - **Evidence standard:** every blocking finding cites `file:line`, quoted code, and a failing test, safe probe output, or contract contradiction.
+   - **Stage 3 — Remediation & Scoped Delta Verification:** If blocking findings exist within the unified 2-cycle cap, fix, push, re-verify required CI + lint delta at the new head SHA, and run delta verification with a pinned family different from both author and all fixers (or a full Stage 1+2 re-run if edits go beyond named findings or alter design). Before issuing the receipt, re-verify full author/fixer-vs-reviewer family independence across all participating seats; if any fixer's family now collides with Stage 1 Primary or either Stage 2 Consult seat, re-run the conflicted seat(s) with an independent family (or escalate to a human if four distinct families cannot be maintained). Blocking findings close only via verified fix + passing probe or named human acceptance.
+5. **Escalation tripwires (immediate stop → human):** Stop AI review, keep `hold: slow-path` active, and escalate to a human if: Primary fails to approve within 2 cycles; **even one** consult raises a substantiated High/Critical finding that remains unresolved, disputed, or requires redesign; delta verification fails or exceeds the 2-cycle cap; any panel seat is unavailable or times out; required CI or lint check errors or skips; or any reviewer reclassifies the PR onto the Human-Mandatory Floor.
+6. **SHA-bound receipt, read-only readiness check & universal fail-closed human handoff:**
+   - **Post SHA-bound receipt:** Post one standardized **SHA-Bound Slow Path Receipt** PR comment at exact live head SHA `H` containing verifiable links/artifacts: head SHA, route, required CI run link with `conclusion: success`, lint delta command/version/paths/result, participating model families proving independence, and links to Stage 1 / Stage 2 Model A & B / Stage 3 evidence (or human approval / valid non-author override fields per repo policy).
+   - **Freshness invariant (caller-observed boundary):** Any new commit pushed after a receipt immediately invalidates it (`H2 != H`). Whenever the caller observes a head change at any inspection or handoff checkpoint, refuse handoff for `H2`, keep `hold: slow-path` intact, and require renewed review/verification and a fresh receipt covering `H2`. (Enforced at caller checkpoints; does not claim background monitoring after exit.)
+   - **Read-only readiness check (zero GitHub/PR/repo-tree or `.tick` writes, while `hold: slow-path` stays intact):**
+     1. Run `gh pr view N --json headRefOid,baseRefName,headRefName,mergeable,mergeStateStatus,isDraft,labels,reviewDecision,title` and assert `headRefOid == H`, `isDraft == false`, `mergeable == MERGEABLE`, no standing `CHANGES_REQUESTED`, and no other active hold label or title hold token (`hold`, `wip`, `blocked`, `dnm`) besides `hold: slow-path`. Record `<base>` from `baseRefName`.
+     2. Fetch `origin/<base>` and `H`, then run local read-only `git merge-tree --write-tree origin/<base> <H>` and assert exit `0` with a nonempty clean tree OID.
+     3. Read live GitHub `closingIssuesReferences` and report the exact expected `--closes <confirmed-set|none>` set alongside the receipt for the human operator's explicit confirmation at landing time — **never** infer consent from PR links.
+     - *Limit:* This proves live head match, tree-level clean mergeability, review state, and closure set at inspection time without weakening `scripts/merge_cleanup.py`'s deterministic hold veto; it does not simulate later concurrent base pushes or late human reviews. If any check fails, stop with `hold: slow-path` intact and report the blocker.
+   - **Universal fail-closed handoff (all repositories — both overlay and standalone):** Post the SHA-Bound Receipt at `H`, **leave `hold: slow-path` intact**, do **not** remove `hold: slow-path`, and do **not** invoke `--execute` on the held Slow Path PR. Hand off to a human operator to review the receipt, confirm `--closes`, clear `hold: slow-path`, and run `merge-cleanup` to land (any independent unheld PRs in the queue may continue normally). *Rationale:* in doc-only scope, `scripts/merge_cleanup.py` lacks a driver-enforced receipt/hold/review-state veto (`merge_cleanup.py` omits `reviewDecision` from its fresh PR read, runs in-process B1 repair in overlay mode without `--no-b1`, and removing `hold: slow-path` before `--execute` is not interruption-safe if the caller stops mid-handoff); automated hold clearing requires a future driver change.
+7. **Continuation contract boundary:** Ordinary `"Run merge-cleanup"` never enters Slow Path AI recipe mode automatically; Slow Path AI recipe mode never removes `hold: slow-path`, never invokes `--execute` on held Slow Path PRs, never pierces the Human-Mandatory Floor, and never alters `scripts/merge_cleanup.py`'s deterministic veto.
 
 ---
 
@@ -525,7 +555,7 @@ first refusal, do not degrade the scope silently, and do not report completion o
 never attempted:
 
 1. **Dry run first** (Phase 0 + audit + sequence), naming the PRs you mean to land:
-   `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$PRIMARY" --prefix <name> --prs 783,811`
+   `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$PRIMARY" --prefix <name> --prs 783,811 --closes <confirmed-set|none>`
    This pins their heads. Vet the sequence; anything else open is only listed, never landed.
    For every selected queue of **two or more PRs**, follow the existing grouping step 2's
    combined-outcome assessment before adding `--execute`, including its pre-execution record and
@@ -799,6 +829,7 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | batch-sweep-record | 5 | script | manual check, `TESTS-RESULTS/2026-10-14+GH-1064/` |
 | batch-regression-sweep | 5 | caller | — |
 | post-deploy-carryover-dual-sink | 5 | caller | — |
+| slow-path-ai-recipe | 4-5 | caller | — |
 
 CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
 
@@ -847,7 +878,7 @@ Run scripts directly from the skill directory or via python:
 
 ```bash
 # 1. Full Dry-Run Inspection (Default); --prs pins the PRs you intend to land
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --closes <confirmed-set|none>
 
 # 2. Audit Only (Scan Clones and Worktrees)
 python3 skills/2-daily/merge-cleanup/scripts/scan_clones.py --prefix XYZ-forge
@@ -860,14 +891,14 @@ python3 skills/2-daily/merge-cleanup/scripts/toposort_prs.py
 # and actual dependents from --prs, then re-run the dry run to re-pin and refresh affected review.
 # Execute only the reviewed safe selection; an unrelated compatible pair needs no extra relay.
 # Full Sequence (Merges, Reconciliation, and Teardown) for the safe PRs pinned in step 1
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811 --closes <confirmed-set|none> --execute
 
 # 5. Teardown Only with Verified Backup (Safe aggressive deletion)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --teardown-only --backup-first --execute
 
 # 6. Land only PR 783 while other PRs (e.g. 427) stay open: anything not in --prs is never merged.
 #    --exclude <pattern> keeps a checkout out of the scan/teardown; it does not filter PRs.
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783 --exclude gh427 --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783 --exclude gh427 --closes <confirmed-set|none> --execute
 
 # 7. Caller repair rung (Phase C): the handoff line printed the record path
 export MERGE_CLEANUP_RECORD=/abs/primary/.tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-538.json
@@ -876,16 +907,16 @@ python3 skills/2-daily/merge-cleanup/scripts/attempt_record.py reserve --rung po
 python3 skills/2-daily/merge-cleanup/scripts/attempt_record.py finish --index 0 --outcome resolved
 
 # 8. Continue a previous run after repairs or a network outage
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 811 --resume --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 811 --closes <confirmed-set|none> --resume --execute
 
 # 9. For this exact 3+ selection, first run the dry run, grouping step 2's combined-outcome
 # assessment and step 5's independent whole-batch strategy review. Hold incompatible members
 # and actual dependents; refresh narrowed pins/review before execution. Disjoint files alone
 # do not establish compatibility. Supply the actual reviewed rationale, for example:
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan direct --landing-reason "Reviewed contracts and intermediate states are compatible; direct order preserves rollback boundaries" --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --closes <confirmed-set|none> --landing-plan direct --landing-reason "Reviewed contracts and intermediate states are compatible; direct order preserves rollback boundaries" --execute
 
 # 10. Execute with group candidate landing plan (checklist, exits 0 without merging)
-python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --landing-plan group --landing-reason "Combine tightly coupled changes into staging branch" --execute
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prefix XYZ-forge --prs 783,811,812 --closes <confirmed-set|none> --landing-plan group --landing-reason "Combine tightly coupled changes into staging branch" --execute
 
 # 11. Propose landing groups from the open queue (read-only, GH-1894)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --propose-groups
@@ -955,3 +986,4 @@ Issue tags were moved out of the headings and rule text above (GH-1690); this ta
 | CLI Usage | GH-623, GH-1066, GH-1894 |
 | Automatic retirement after ready PR publication | GH-722, GH-970, GH-1193, GH-1493 |
 | Jog post-merge completion | GH-1108 (delivery 1), GH-1470 |
+| Slow Path AI recipe mode — caller-owned pre-landing review & receipt handoff | GH-1898 |
