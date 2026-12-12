@@ -93,8 +93,9 @@ def _display_name(repo: dict[str, Any]) -> str:
     return plain
 
 
-def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, dict[str, Any]]) -> tuple[dict[str, str], dict[str, list[int]]]:
-    """Two-pass segment key per lane id (plan step 4), plus each lane's normalized same-repo PR refs."""
+def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, dict[str, Any]]
+               ) -> tuple[dict[str, str], dict[str, list[int]], dict[int, int]]:
+    """Two-pass segment key per lane id (plan step 4), each lane's normalized same-repo PR refs, and PR -> issue."""
     refs_by_lane: dict[str, tuple[int | None, list[int]]] = {}
     lane_issues_by_pr: dict[int, set[int]] = defaultdict(set)
     for lane in lanes:
@@ -135,11 +136,11 @@ def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, 
             key = f"thread:{lane.get('t3_thread_id') or lane.get('session_id') or lane.get('id')}"
         own[lid] = key
         lane_prs[lid] = prs
-    by_thread: dict[str, set[str]] = defaultdict(set)
+    thread_lanes: dict[str, list[str]] = defaultdict(list)
     for lane in lanes:
         tid = lane.get("t3_thread_id") or lane.get("session_id")
-        if tid and not own[str(lane.get("id"))].startswith("thread:"):
-            by_thread[str(tid)].add(own[str(lane.get("id"))])
+        if tid:
+            thread_lanes[str(tid)].append(str(lane.get("id")))
     by_id = {str(lane.get("id")): lane for lane in lanes}
 
     def resolve(lid: str, seen: frozenset[str]) -> str:
@@ -147,23 +148,24 @@ def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, 
         parent = lane.get("parent_thread_id")
         if not key.startswith("thread:") or not parent:
             return key
+        seen = seen | {lid}
         prompt = str(lane.get("parent_prompt_id"))
         if prompt in own and prompt not in seen:  # the exact parent prompt wins, followed to its resolved key
-            return resolve(prompt, seen | {lid})
-        if len(by_thread.get(str(parent), ())) == 1:
-            return next(iter(by_thread[str(parent)]))
-        return f"thread:{parent}"
+            return resolve(prompt, seen)
+        # otherwise the parent thread's resolved keys, if they agree on one non-thread key
+        keys = {resolve(x, seen) for x in thread_lanes.get(str(parent), []) if x not in seen}
+        keys = {k for k in keys if not k.startswith("thread:")}
+        return next(iter(keys)) if len(keys) == 1 else f"thread:{parent}"
 
-    return {lid: resolve(lid, frozenset()) for lid in own}, lane_prs
+    pr_issues = {n: i for n in set(prs_by_num) | set(lane_issues_by_pr) if (i := pr_issue(n))}
+    return {lid: resolve(lid, frozenset()) for lid in own}, lane_prs, pr_issues
 
 
-def _event_key(event: dict[str, Any], prs_by_num: dict[int, dict[str, Any]]) -> str:
+def _event_key(event: dict[str, Any], prs_by_num: dict[int, dict[str, Any]], pr_issues: dict[int, int]) -> str:
     for n in event.get("issues") or []:
-        pr = prs_by_num.get(n)
-        if pr is None:
+        if n not in prs_by_num:
             return f"issue:{n}"
-        linked = pr.get("issue") or _first(pr.get("issues"))
-        return f"issue:{linked}" if linked else f"pr:{n}"
+        return f"issue:{pr_issues[n]}" if n in pr_issues else f"pr:{n}"
     return "misc"
 
 
@@ -179,6 +181,7 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
     context_prs: dict[str, dict[int, dict[str, Any]]] = {}
     context_issues: dict[str, dict[int, dict[str, Any]]] = {}
     lane_pr_keys: dict[str, dict[int, str]] = {}
+    repo_pr_issues: dict[str, dict[int, int]] = {}
 
     for repo in snapshot.get("repos", []):
         rid = str(repo.get("id"))
@@ -187,7 +190,8 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
         issues_by_num = {i["number"]: dict(i) for i in repo.get("issues", []) if isinstance(i.get("number"), int)}
         context_prs[rid], context_issues[rid] = prs_by_num, issues_by_num
         lanes = repo.get("lanes", [])
-        keys, lane_prs = _lane_keys(rid, lanes, prs_by_num)
+        keys, lane_prs, pr_issues = _lane_keys(rid, lanes, prs_by_num)
+        repo_pr_issues[rid] = pr_issues
         pr_lane_key = lane_pr_keys.setdefault(rid, {})
         for lane in lanes:
             at = _timestamp(lane.get("last_prompt_at"))
@@ -207,7 +211,7 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
             at = _timestamp(event.get("occurred_at"))
             if at < since or event.get("kind") != "commit":
                 continue
-            seg = out.seg(_event_key(event, prs_by_num))
+            seg = out.seg(_event_key(event, prs_by_num, pr_issues))
             out.touch(seg, at, str(event.get("source_ref") or "unknown"))
             seg["commits"].append({"at": at, "summary": str(event.get("summary") or "")[:160], "sha7": str(event.get("sha") or "")[:7]})
         for number, issue in issues_by_num.items():
@@ -217,7 +221,7 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
         for number, pr in prs_by_num.items():
             at = _timestamp(pr.get("updated_at"))
             if at >= since:
-                key = f"issue:{pr['issue']}" if pr.get("issue") else pr_lane_key.get(number, f"pr:{number}")
+                key = f"issue:{pr_issues[number]}" if number in pr_issues else pr_lane_key.get(number, f"pr:{number}")
                 out.touch(out.seg(key), at, str(pr.get("source_ref") or "unknown"))
 
     sources = [{k: s.get(k) for k in ("id", "availability", "coverage", "error") if s.get(k) is not None} for s in snapshot.get("sources", [])]
@@ -250,7 +254,7 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
                                  "is_draft": row.get("isDraft", existing.get("is_draft")), "updated_at": row.get("updatedAt"),
                                  "readiness": existing.get("readiness") if state == "open" else None})
             fresh = gh_prs.get(rid, {}).get(number) or {**row, "updated_at": row.get("updatedAt"), "issue": None}
-            linked = (existing or {}).get("issue") or fresh.get("issue")
+            linked = (existing or {}).get("issue") or fresh.get("issue") or repo_pr_issues.get(rid, {}).get(number)
             if not existing:
                 context_prs[rid][number] = fresh
             elif not existing.get("issue") and linked:
@@ -264,13 +268,15 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
         if not out.segments:
             continue
         prs_ctx, issues_ctx = context_prs.get(rid, {}), context_issues.get(rid, {})
+        lane_agreed = repo_pr_issues.get(rid, {})
         for key in [k for k in out.segments if k.startswith("pr:")]:  # PR-only segments join the PR's issue
-            pr = prs_ctx.get(int(key.split(":", 1)[1])) or {}
-            issue = pr.get("issue") or _first(pr.get("issues"))
+            n = int(key.split(":", 1)[1])
+            pr = prs_ctx.get(n) or {}
+            issue = pr.get("issue") or _first(pr.get("issues")) or lane_agreed.get(n)  # record link first
             if issue:
                 _merge(out.seg(f"issue:{issue}"), out.segments.pop(key))
         for number, pr in prs_ctx.items():  # each PR attaches to exactly one existing segment
-            linked = [pr.get("issue")] + list(pr.get("issues") or [])
+            linked = [pr.get("issue")] + list(pr.get("issues") or []) + [lane_agreed.get(number)]
             candidates = [f"issue:{n}" for n in linked if n] + [lane_pr_keys.get(rid, {}).get(number), f"pr:{number}"]
             target = next((k for k in candidates if k and k in out.segments), None)
             if target:
