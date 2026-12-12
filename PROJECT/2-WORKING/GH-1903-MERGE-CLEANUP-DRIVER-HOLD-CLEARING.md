@@ -31,7 +31,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon on `ff8605c614d0`, this plan, and plan review rounds 1 to 3 (changes requested, all dispositioned). | The restricted fourth verification review, then implementation in `scripts/merge_cleanup.py`, `SKILL.md` and `test/gh436-merge-cleanup.py`. |
+| Plan approved by Codex (fourth, restricted review). Driver, skill text and 8 test methods in the existing suite are built; 286 of 286 pass. Mutation controls not run (operator closed the round as good enough). | Final review, PR, landing. |
 
 ## Problem
 

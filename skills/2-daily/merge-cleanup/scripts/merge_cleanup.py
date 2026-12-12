@@ -67,6 +67,11 @@ import tempfile
 
 # Labels that mean "do not land this" (#444): the merge loop never touches a PR carrying one.
 HOLD_LABEL_TOKENS = ("hold", "do not merge", "do-not-merge", "blocked", "wip")
+_TITLE_HOLD_RE = re.compile(r"\b(do\.?\s?not\.?\s?merge|do-not-merge|dnm|wip|hold|blocked|no\s+merge)\b", re.I)
+# GH-1903: the one hold a --slow-path-receipt landing may pass, and the receipt comment's two checked fields.
+SLOW_PATH_HOLD = "hold: slow-path"
+SLOW_PATH_RECEIPT_MARKER = "SHA-Bound Slow Path Receipt"
+_RECEIPT_HEAD_RE = re.compile(r"^\s*Head SHA:\s*`?([0-9a-fA-F]{40})`?\s*$")
 HOSTED_WAIT_ENV = "MERGE_CLEANUP_HOSTED_WAIT_S"
 HOSTED_POLL_ENV = "MERGE_CLEANUP_HOSTED_POLL_S"
 # GH-629: the run for a just-pushed head can take a few seconds to appear in `gh run list`; an
@@ -702,7 +707,8 @@ def refresh_pr(pr_num: int, repo_path: Path) -> Dict[str, Any]:
     GH-1140/#444: `title` is fetched so the hold-marker scan can see title-carried vetoes; GH-1498: `body`
     so pr-minder's pre-write check can re-evaluate body-carried holds."""
     res = _gh(["pr", "view", str(pr_num), "--json",
-               "number,state,isDraft,title,body,mergeable,headRefOid,headRefName,baseRefName,labels,mergeCommit,url"], repo_path)
+               "number,state,isDraft,title,body,mergeable,headRefOid,headRefName,baseRefName,labels,mergeCommit,url,"
+               "reviewDecision"], repo_path)
     if res.returncode != 0:
         return {"error": f"gh pr view #{pr_num} failed: {res.stderr.strip() or 'no diagnostic'}"}
     try:
@@ -787,9 +793,81 @@ def hold_label(info: Dict[str, Any]) -> Optional[str]:
         if any(tok in low for tok in HOLD_LABEL_TOKENS):
             return name
     title = info.get("title") or ""
-    if re.search(r"\b(do\.?\s?not\.?\s?merge|do-not-merge|dnm|wip|hold|blocked|no\s+merge)\b", title, re.I):
+    if _TITLE_HOLD_RE.search(title):
         return f"title: {title.strip()[:80]}"
     return None
+
+
+def changes_requested(info: Dict[str, Any]) -> bool:
+    """A standing human CHANGES_REQUESTED vetoes a landing. A missing field (no reviews) does not."""
+    return info.get("reviewDecision") == "CHANGES_REQUESTED"
+
+
+def _hold_token_labels(info: Dict[str, Any]) -> List[str]:
+    names = [((lab.get("name") if isinstance(lab, dict) else str(lab)) or "") for lab in info.get("labels") or []]
+    return [n for n in names if any(tok in n.lower() for tok in HOLD_LABEL_TOKENS)]
+
+
+def slow_path_receipt_problem(pr_num: int, head: str, repo_path: Path) -> str:
+    """'' when a PR comment is a Slow Path receipt for `head`: its first non-blank line is the marker
+    (a Markdown heading is fine, trailing text is not) and its single `Head SHA:` line names `head`.
+    Anything else, including an unreadable comment list, is a problem: fail closed. Who posted the
+    receipt and what the review found stay with the caller recipe; this binds the landing to a head."""
+    res = _gh(["pr", "view", str(pr_num), "--json", "comments"], repo_path)
+    if res.returncode != 0:
+        return f"PR comments unreadable ({res.stderr.strip()[:120] or 'gh pr view failed'})"
+    try:
+        comments = json.loads(res.stdout).get("comments")
+        assert isinstance(comments, list)
+    except (ValueError, AttributeError, AssertionError):
+        return "PR comments unreadable (unusable output)"
+    for comment in comments:
+        body = (comment.get("body") if isinstance(comment, dict) else "") or ""
+        lines = [ln for ln in body.splitlines() if ln.strip()]
+        if not lines or lines[0].strip().lstrip("#").strip(" *\t") != SLOW_PATH_RECEIPT_MARKER:
+            continue
+        heads = [m.group(1).lower() for m in map(_RECEIPT_HEAD_RE.match, lines) if m]
+        if heads == [head.lower()]:
+            return ""
+    return f"no '{SLOW_PATH_RECEIPT_MARKER}' comment declares `Head SHA: {head}`"
+
+
+def slow_path_landing_problem(info: Dict[str, Any], receipt_sha: str, repo_path: Path) -> str:
+    """'' when a PR flagged with --slow-path-receipt may land past its hold on this snapshot: its only
+    hold-token label is the canonical Slow Path hold, the title carries no hold marker, the live head is
+    the receipt's, and a receipt comment declares that head. Every other state keeps the PR unlanded."""
+    holds = _hold_token_labels(info)
+    if not holds:
+        return f"the PR does not carry '{SLOW_PATH_HOLD}'; a receipt never lands a PR un-held by hand"
+    if len(holds) != 1 or holds[0].strip().lower() != SLOW_PATH_HOLD:
+        return f"hold label(s) {', '.join(repr(h) for h in holds)} are not solely '{SLOW_PATH_HOLD}'"
+    title = info.get("title") or ""
+    if _TITLE_HOLD_RE.search(title):
+        return f"the title carries a hold marker ({title.strip()[:80]})"
+    if (info.get("headRefOid") or "").lower() != receipt_sha.lower():
+        return f"live head {str(info.get('headRefOid'))[:10]} is not the receipt's {receipt_sha[:10]}"
+    return slow_path_receipt_problem(int(info.get("number") or 0), receipt_sha, repo_path)
+
+
+def clear_slow_path_hold(pr_num: int, info: Dict[str, Any], repo_path: Path) -> None:
+    """Remove the Slow Path hold from a PR this run has just confirmed MERGED. Never called on an open
+    PR: the merge runs with the hold on, so no interruption leaves an open PR unheld. Best effort."""
+    name = next((h for h in _hold_token_labels(info) if h.strip().lower() == SLOW_PATH_HOLD), SLOW_PATH_HOLD)
+    res = _gh(["pr", "edit", str(pr_num), "--remove-label", name], repo_path)
+    if res.returncode != 0:
+        log_warn(f"PR #{pr_num}: merged, but removing '{name}' failed ({res.stderr.strip()[:120] or 'gh pr edit failed'}); "
+                 "remove the label from the merged PR by hand")
+    else:
+        log(f"PR #{pr_num}: removed '{name}' after the confirmed merge")
+
+
+def parse_slow_path_receipt(value: str) -> Tuple[int, str]:
+    """`--slow-path-receipt N@<40-hex head>`: the full head SHA the Slow Path receipt covers."""
+    m = re.fullmatch(r"#?(\d+)@([0-9a-fA-F]{40})", value.strip())
+    if not m:
+        raise argparse.ArgumentTypeError(
+            f"--slow-path-receipt needs N@<full 40-hex head SHA>, got {value!r}")
+    return int(m.group(1)), m.group(2).lower()
 
 
 def parse_pr_list(value: str) -> List[Tuple[int, Optional[str]]]:
@@ -2614,6 +2692,34 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
     # Never touches `failed` and never changes `--execute`. A skipped dependent no longer runs its own simulation, so a
     # dry run can return 0 where it used to return 3 for that dependent's own conflict handoff (measured, R1-F2).
     dry_unlanded: Dict[int, str] = {}
+    receipts: Dict[int, str] = getattr(args, "_slow_path", None) or {}  # GH-1903: PR -> receipt head
+
+    def slow_path_gate(num: int, snap: Dict[str, Any], where: str) -> str:
+        """GH-1903, applied to every fresh snapshot the loop acts on. "stop": refused and recorded (the
+        caller continues); "waive": a flagged PR whose sole Slow Path hold and receipt hold on this
+        snapshot; "": not flagged, the ordinary hold veto decides."""
+        if changes_requested(snap):
+            log_err(f"PR #{num}: review decision is CHANGES_REQUESTED{where} — not merged; "
+                    "resolve it with the reviewer who requested the changes")
+            failed[num] = "changes requested"
+            return "stop"
+        if num not in receipts:
+            return ""
+        why = slow_path_landing_problem(snap, receipts[num], primary_repo)
+        if why:
+            log_err(f"PR #{num}: slow-path receipt refused{where} — {why}; not merged, the hold is untouched")
+            failed[num] = f"slow-path receipt: {why}"
+            return "stop"
+        return "waive"
+
+    def hold_skip(num: int, label: str) -> None:
+        log(f"PR #{num}: carries hold label '{label}' — skipped (#444)")
+        if track is not None:
+            track["skips"][num] = f"skipped: hold-label '{label}'"
+        # GH-1140 fq2-r2: a held PR stays in the dependency map so its hard dependents
+        # are blocked; the end-of-loop filter treats `hold:` entries as expected skips.
+        failed[num] = f"hold: {label}"
+
     try:
         for pr in ordered_prs:
             if track is not None:  # GH-1064: a stop from here on is this PR's, with these errors
@@ -2670,14 +2776,12 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 log(f"PR #{p_num}: SKIPPED (draft)")
                 failed[p_num] = "draft"
                 continue
-            label = hold_label(info)
+            gate = slow_path_gate(p_num, info, "") if info.get("state") == "OPEN" else ""
+            if gate == "stop":
+                continue
+            label = None if gate == "waive" else hold_label(info)
             if label:
-                log(f"PR #{p_num}: carries hold label '{label}' — skipped (#444)")
-                if track is not None:
-                    track["skips"][p_num] = f"skipped: hold-label '{label}'"
-                # GH-1140 fq2-r2: a held PR stays in the dependency map so its hard dependents
-                # are blocked; the end-of-loop filter treats `hold:` entries as expected skips.
-                failed[p_num] = f"hold: {label}"
+                hold_skip(p_num, label)
                 continue
             if info.get("state") != "OPEN":
                 _note_external_state(p_num, info, batch, track)
@@ -2703,6 +2807,16 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
             if info.get("isDraft"):
                 log(f"PR #{p_num}: SKIPPED (draft)")
                 failed[p_num] = "draft"
+                continue
+            # GH-1903: the poll above can substitute a newer snapshot; it takes the same vetoes as the
+            # first read before anything is prepared from it.
+            gate = (slow_path_gate(p_num, info, " after the mergeability poll")
+                    if info.get("state") == "OPEN" else "")
+            if gate == "stop":
+                continue
+            label = None if gate == "waive" else hold_label(info)
+            if label:
+                hold_skip(p_num, label)
                 continue
             mergeable = info.get("mergeable")
             if mergeable not in ("MERGEABLE", "CONFLICTING"):
@@ -2742,12 +2856,19 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 log_err(f"PR #{p_num}: refusing to land — {refusal}")
                 return 2
 
-            if prep["merge_rc"] != 0 and standalone:
+            if prep["merge_rc"] != 0 and (standalone or p_num in receipts):
                 # GH-1662: B1 repairs the Forge ledger and changelog; a repository without them has no
                 # repair, so the PR is handed off with its conflicting paths and the queue continues.
+                # GH-1903: a Slow Path PR is never repaired either. A repair pushes a head the receipt
+                # does not cover, so it is handed off before any repair slot is reserved.
                 got, conflict_paths, why = ledger_merge.extract_conflict_set(clone)
-                log_err(f"PR #{p_num}: HANDOFF — the landing merge conflicts (GitHub said {mergeable}) and standalone "
-                        "mode has no automatic repair; resolve it on the PR branch, then re-run the dry run to re-pin")
+                if p_num in receipts:
+                    log_err(f"PR #{p_num}: HANDOFF — the landing merge conflicts (GitHub said {mergeable}) and a held "
+                            "Slow Path PR is never repaired in place; resolve it on the PR branch, then it needs a "
+                            "new review, a new receipt and a fresh pin")
+                else:
+                    log_err(f"PR #{p_num}: HANDOFF — the landing merge conflicts (GitHub said {mergeable}) and standalone "
+                            "mode has no automatic repair; resolve it on the PR branch, then re-run the dry run to re-pin")
                 log_err(f"  conflict set: {', '.join(sorted(conflict_paths)) if got else '(not extracted: ' + why + ')'}")
                 failed[p_num] = "handoff"
                 keep_workdir = True
@@ -3004,7 +3125,23 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                     "(checks passed on that commit)")
 
             if dry_run:
-                if info.get("mergeable") != "CONFLICTING":
+                if p_num in receipts and info.get("mergeable") == "CONFLICTING":
+                    # GH-1903: a flagged PR has one landing rung; --execute hands this off (no local rung).
+                    log(f"[DRY RUN] PR #{p_num}: held Slow Path PR reads CONFLICTING — --execute would hand it off "
+                        "(no repair and no local-merge rung for a receipt-bound head)")
+                    dry_unlanded[p_num] = "handoff: Slow Path PR reads CONFLICTING"
+                    continue
+                elif p_num in receipts:
+                    forecast = (f"--execute would land it under the receipt at {receipts[p_num][:10]} and remove "
+                                f"'{SLOW_PATH_HOLD}' after the merge")
+                    if checks == "ok":
+                        log(f"[DRY RUN] PR #{p_num}: held Slow Path PR; {forecast}")
+                    elif checks == "pending":
+                        log(f"[DRY RUN] PR #{p_num}: held Slow Path PR; once its required checks pass, {forecast}")
+                    else:
+                        log(f"[DRY RUN] PR #{p_num}: held Slow Path PR; no landing forecast until its required "
+                            f"checks are readable and green (now {checks})")
+                elif info.get("mergeable") != "CONFLICTING":
                     log(f"[DRY RUN] Would merge PR #{p_num} via `gh pr merge {p_num} --{strategy}`")
                 elif checks != "ok":
                     pass  # the checks preview above already said --execute would not merge it yet
@@ -3033,6 +3170,12 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 log_err(f"PR #{p_num}: final eligibility refresh failed — {live['error']}")
                 return 2
             veto = _final_eligibility_veto(live)
+            if veto != "draft" and live.get("state") == "OPEN":
+                gate = slow_path_gate(p_num, live, " at final eligibility")  # GH-1903
+                if gate == "stop":
+                    continue
+                if gate == "waive":
+                    veto = None
             if veto:
                 # GH-1140/#444: the marker may have arrived after the first eligibility check —
                 # the final gate re-checks draft, labels and title.
@@ -3065,6 +3208,14 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
             # GH-1656: GitHub refuses `gh pr merge` on a PR it reads CONFLICTING, even when the gated
             # local merge was clean. Never send it there: land it locally (merge strategy) or stop now.
             conflicting = live.get("mergeable") == "CONFLICTING"
+            if conflicting and p_num in receipts:
+                # GH-1903: under every strategy. The flagged path lands only through `gh pr merge` at the pin.
+                log_err(f"PR #{p_num}: HANDOFF — a held Slow Path PR that GitHub reads CONFLICTING is not landed "
+                        "through the local-merge rung; resolve it on the PR branch, then it needs a new review, a "
+                        "new receipt and a fresh pin")
+                failed[p_num] = "handoff"
+                keep_workdir = True
+                continue
             if conflicting and strategy != "merge":
                 log_err(f"PR #{p_num}: non-ledger conflict; local merge clean: no conflicted files; strategy "
                         f"{strategy} cannot be landed locally — not calling `gh pr merge` (GH-1656); land it by "
@@ -3115,6 +3266,8 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                     return 2
             _MERGED_THIS_RUN.add(p_num)
             _record_merge_outcome(batch, p_num, merged_oid, primary_repo, rung=rung)
+            if p_num in receipts:  # GH-1903: only now, on a PR GitHub reads MERGED
+                clear_slow_path_hold(p_num, live, primary_repo)
             landed_scratch += [(d, f"pr-{p_num}-") for d in sorted(workdir.glob(f"pr-{p_num}-*"))]
             if own_repair:
                 landed_scratch.append((workdir / f"verify-{own_repair[:8]}", "verify-"))
@@ -3856,6 +4009,11 @@ def main():
     parser.add_argument("--prs", action="append", type=parse_pr_list, default=[], metavar="N[@SHA][,...]",
                         help="Allowlist of PRs to land (required for a merging --execute). The dry run pins their heads and "
                              "prints the same pins as N@sha; --execute lands only these, at those heads (GH-1226)")
+    parser.add_argument("--slow-path-receipt", action="append", type=parse_slow_path_receipt, default=[], metavar="N@SHA",
+                        help="GH-1903, opt-in and repeatable: land held Slow Path PR N past its sole 'hold: slow-path' label. "
+                             "SHA is the full 40-hex head, equal to N's --prs pin; a PR comment must be a 'SHA-Bound Slow "
+                             "Path Receipt' declaring `Head SHA: <SHA>`. The merge runs with the hold on and the label is "
+                             "removed only after GitHub reads MERGED; a conflict hands off (no repair, no local rung)")
     parser.add_argument("--strategy", choices=["squash", "merge", "rebase"], default=None, help="PR merge strategy (default: project policy, otherwise squash)")
     parser.add_argument("--closes", metavar="N,M|none", default=None,
                         help="Required exact confirmation of ALL selected PR closing links; accepts numbers or owner/repo#N")
@@ -3979,6 +4137,16 @@ def main():
         parser.error("--standalone has no post-merge reconcile; --reconcile-pr is a Forge-overlay step")
     args.prs = {n: sha for group in args.prs for n, sha in group}
     args._pins = None
+    args._slow_path = {}
+    for num, sha in args.slow_path_receipt:
+        if num not in args.prs:
+            parser.error(f"--slow-path-receipt {num}@...: PR #{num} is not in --prs")
+        if (args.prs[num] or "").lower() != sha:
+            parser.error(f"--slow-path-receipt {num}@{sha[:10]}...: --prs must pin #{num} to that same full head SHA "
+                         f"(--prs {num}@{sha})")
+        args._slow_path[num] = sha
+    if args._slow_path and (args.build or args.propose_groups):
+        parser.error("--slow-path-receipt applies to a direct landing; a held PR never joins a group")
     _MERGED_THIS_RUN.clear()
     merging = args.execute and not (args.teardown_only or args.scan_only or args.prs_only) and args.reconcile_pr == 0
     if merging and not args.prs:

@@ -7,6 +7,8 @@ Tests:
 3. Git checkout inspection & disposition classification.
 """
 
+import contextlib
+import io
 import json
 import os
 import sys
@@ -434,7 +436,8 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
                 self.assertEqual(exclude.read_bytes(), before + b"\n/.tick/\n")
 
     def _drive_phase5(self, argv, landing_ready=True, prs=None, fetch_rc=0, verdicts=None,
-                      ff_rc=0, final_fetch_rc=0, checkouts=None, refresh_values=None, checks=None, fetch=None):
+                      ff_rc=0, final_fetch_rc=0, checkouts=None, refresh_values=None, checks=None, fetch=None,
+                      gh_hook=None, prep=None, merge_effect=None):
         """Drive main() through a NONEMPTY Phase 5, capturing the git commands it issues.
 
         Phase 5's tail calls `prune_dangling_skill_symlinks(dry_run=False)`, which walks the REAL
@@ -489,6 +492,10 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
             argv = argv + ["--closes", "none"]
 
         def fake_gh(args, cwd, timeout=180):
+            if gh_hook is not None:  # GH-1903: a test's own GitHub seam (PR comments, label edits)
+                hooked = gh_hook(args)
+                if hooked is not None:
+                    return hooked
             if args == ["--version"]:
                 return subprocess.CompletedProcess(args, 0, "gh version 2.18.0\n", "")
             if args[:2] in (["label", "create"], ["issue", "create"], ["issue", "view"], ["issue", "edit"]):
@@ -516,9 +523,10 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
              mock.patch.object(merge_cleanup, "verify_selection", side_effect=lambda primary, branch, listed, open_prs: {n: "a" * 40 for n in listed}), \
              mock.patch.object(merge_cleanup, "required_checks_state",
                                **({"side_effect": checks} if checks else {"return_value": ("ok", "no required checks")})), \
-             mock.patch.object(merge_cleanup, "prepare_landing_clone", side_effect=lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""}), \
+             mock.patch.object(merge_cleanup, "prepare_landing_clone", side_effect=prep or (lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""})), \
              mock.patch.object(merge_cleanup, "pre_merge_ledger_gate", return_value={"green": True, "failures": [], "diagnostics": []}), \
-             mock.patch.object(merge_cleanup, "execute_pr_merge", return_value=(True, "f" * 40)) as merged, \
+             mock.patch.object(merge_cleanup, "execute_pr_merge",
+                               **({"side_effect": merge_effect} if merge_effect else {"return_value": (True, "f" * 40)})) as merged, \
              mock.patch.object(merge_cleanup, "run_post_merge_reconcile") as reconcile, \
              mock.patch.object(merge_cleanup, "teardown_checkout") as teardown, \
              mock.patch.object(merge_cleanup, "scan_directories", return_value=scanned), \
@@ -1416,6 +1424,192 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertFalse(merged.called)
         self.assertTrue(self.pruner.called)
+
+    # --- GH-1903: --slow-path-receipt (driver-enforced Slow Path hold clearing) -------------------
+    A40, B40 = "a" * 40, "b" * 40
+    SP = [{"name": "hold: slow-path"}]
+
+    @staticmethod
+    def _receipt(head, marker="## SHA-Bound Slow Path Receipt", extra=""):
+        return f"{marker}\n\nHead SHA: `{head}`\n{extra}"
+
+    def _slow_path(self, refresh, bodies, execute=True, flagged=True, **kw):
+        """Drive one PR (#7) through the loop with a scripted comment list and one ordered action trace.
+        `bodies` is a list of comment bodies, or a callable returning that list per comments read."""
+        trace, logs = [], []
+        shutil.rmtree(Path(self.temp_dir) / "sentinel-home", ignore_errors=True)  # one test drives the loop repeatedly
+
+        def gh_hook(args):
+            if args[:3] == ["pr", "view", "7"] and args[-1] == "comments":
+                trace.append("comments")
+                got = bodies() if callable(bodies) else bodies
+                return subprocess.CompletedProcess(args, 0, json.dumps({"comments": [{"body": b} for b in got]}), "")
+            if args[:3] == ["pr", "edit", "7"] and "--remove-label" in args:
+                trace.append(("edit", args[args.index("--remove-label") + 1]))
+                return subprocess.CompletedProcess(args, 0, "", "")
+            return None
+
+        merge_effect = kw.pop("merge_effect", None) or (lambda *a, **k: (True, "f" * 40))
+
+        def merging(*a, **k):
+            trace.append("merge")
+            return merge_effect(*a, **k)
+
+        argv = ["--primary", str(self.primary), "--integration-branch", "development", "--prs", f"7@{self.A40}"]
+        argv += ["--slow-path-receipt", f"7@{self.A40}"] if flagged else []
+        argv += ["--execute"] if execute else []
+        argv += kw.pop("extra_argv", [])
+        real_record = merge_cleanup._record_merge_outcome
+        with mock.patch.object(merge_cleanup, "_record_merge_outcome",
+                               side_effect=lambda *a, **k: (trace.append("recorded"), real_record(*a, **k))[1]), \
+             mock.patch.object(merge_cleanup, "_sleep"), \
+             mock.patch.object(merge_cleanup, "log", side_effect=logs.append), \
+             mock.patch.object(merge_cleanup, "log_err", side_effect=logs.append):
+            rc, _, merged, _, _ = self._drive_phase5(
+                argv, prs=[{"number": 7, "baseRefName": "development", "title": "Critical: x", "files": [], "body": "",
+                            "headRefOid": self.A40, "headRefName": "feat/x"}],
+                refresh_values=refresh, gh_hook=gh_hook, merge_effect=merging, **kw)
+        return rc, merged, trace, "\n".join(str(m) for m in logs)
+
+    def _held(self, **over):
+        return self._open(7, labels=over.pop("labels", self.SP), title=over.pop("title", "Critical: x"), **over)
+
+    def test_slow_path_receipt_lands_held_pr_and_clears_hold_after_merge(self):
+        # A1: the unchanged loop skips this held PR. Plain-line and heading markers both count.
+        for marker in ("SHA-Bound Slow Path Receipt", "## SHA-Bound Slow Path Receipt"):
+            rc, merged, trace, _ = self._slow_path(lambda n, repo: self._held(),
+                                                   [self._receipt(self.A40, marker)])
+            self.assertEqual(rc, 0)
+            self.assertEqual(merged.call_count, 1)
+            edits = [t for t in trace if isinstance(t, tuple)]
+            self.assertEqual(edits, [("edit", "hold: slow-path")])
+            self.assertLess(trace.index("merge"), trace.index("recorded"))
+            self.assertLess(trace.index("recorded"), trace.index(edits[0]))  # only after the confirmed landing
+
+    def test_slow_path_unconfirmed_merge_never_touches_the_hold(self):
+        # A1b: the merge helper is reached and reports no landing; the hold stays.
+        rc, merged, trace, _ = self._slow_path(lambda n, repo: self._held(), [self._receipt(self.A40)],
+                                               merge_effect=lambda *a, **k: (False, ""))
+        self.assertEqual((rc, merged.call_count), (2, 1))
+        self.assertFalse([t for t in trace if isinstance(t, tuple)])
+
+    def test_slow_path_receipt_must_declare_the_pinned_head(self):
+        # A2: a receipt for another head that mentions the pin, and a template marker line, both refuse
+        # with exit 3 (not a completed run). A2b: a receipt valid at the first read and gone at the last.
+        stale = self._receipt(self.B40, extra=f"Previously reviewed: {self.A40}")
+        template = self._receipt(self.A40, marker="SHA-Bound Slow Path Receipt (TEMPLATE — not issued)")
+        two_heads = self._receipt(self.A40, extra=f"Head SHA: {self.B40}")
+        for bodies in ([stale], [template], [two_heads], [f"mentions {self.A40} only"], []):
+            rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(), bodies)
+            self.assertEqual(rc, 3, bodies)
+            self.assertFalse(merged.called)
+            self.assertFalse([t for t in trace if isinstance(t, tuple)])
+            self.assertIn("slow-path receipt", logs)
+            self.assertFalse(self.pruner.called)  # Phase 6 teardown is not entered
+        reads = []
+
+        def vanishing():
+            reads.append(1)
+            return [self._receipt(self.A40)] if len(reads) < 3 else []  # first read, poll re-read, final read
+
+        rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(), vanishing)
+        self.assertEqual((rc, merged.called, len(reads)), (3, False, 3))
+        self.assertIn("at final eligibility", logs)
+
+    def test_slow_path_receipt_waives_only_the_sole_canonical_hold(self):
+        # A3: any second veto, a look-alike label or a title marker refuses. A3b: no hold at all refuses.
+        good = [self._receipt(self.A40)]
+        for over in ({"labels": self.SP + [{"name": "hold: slow-path human signoff"}]},
+                     {"labels": [{"name": "blocked: slow-path"}]},
+                     {"labels": self.SP + [{"name": "do-not-merge"}]},
+                     {"title": "Critical: x (DNM: human signoff)"},
+                     {"labels": []}):
+            rc, merged, trace, logs = self._slow_path(lambda n, repo, o=over: self._held(**o), good)
+            self.assertEqual((rc, merged.called), (3, False), over)
+            self.assertFalse([t for t in trace if isinstance(t, tuple)])
+        # a second veto that arrives only at the final refresh
+        seq = iter([self._held(), self._held(labels=self.SP + [{"name": "do-not-merge"}])])
+        rc, merged, _, logs = self._slow_path(lambda n, repo: next(seq), good)
+        self.assertEqual((rc, merged.called), (3, False))
+        self.assertIn("at final eligibility", logs)
+
+    def test_changes_requested_is_never_merged(self):
+        # A4/A4b: unflagged and otherwise green; the unchanged loop merges both. A4c: flagged with a valid receipt.
+        seq = iter([self._open(7), self._open(7, reviewDecision="CHANGES_REQUESTED")])
+        rc, merged, _, logs = self._slow_path(lambda n, repo: next(seq), [], flagged=False)
+        self.assertEqual((rc, merged.called), (3, False))
+        self.assertIn("at final eligibility", logs)
+        prep = mock.Mock(side_effect=lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""})
+        rc, merged, _, _ = self._slow_path(lambda n, repo: self._open(7, reviewDecision="CHANGES_REQUESTED"), [],
+                                           flagged=False, prep=prep)
+        self.assertEqual((rc, merged.called, prep.called), (3, False, False))
+        rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(reviewDecision="CHANGES_REQUESTED"),
+                                                  [self._receipt(self.A40)])
+        self.assertEqual((rc, merged.called, trace), (3, False, []))
+        self.assertIn("CHANGES_REQUESTED", logs)
+
+    def test_slow_path_conflict_is_handed_off_never_repaired(self):
+        # A5: the landing merge conflicts in overlay mode -> handoff before any repair slot or resolver.
+        conflict = lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 1, "error": ""}
+        with mock.patch.object(merge_cleanup, "resolve_ledger_conflict") as resolver, \
+             mock.patch.object(merge_cleanup.attempt_record, "reserve") as reserve, \
+             mock.patch.object(merge_cleanup.ledger_merge, "extract_conflict_set", return_value=(True, {"x.py"}, "")):
+            rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(), [self._receipt(self.A40)],
+                                                      prep=conflict)
+        self.assertEqual((rc, merged.called, resolver.called, reserve.called), (3, False, False, False))
+        self.assertIn("never repaired in place", logs)
+        # A5b: MERGEABLE at the first read, CONFLICTING only at the final read, merge strategy -> no rung at all.
+        seq = iter([self._held(), self._held(mergeable="CONFLICTING")])
+        with mock.patch.object(merge_cleanup, "land_via_local_merge") as local_rung:
+            rc, merged, trace, logs = self._slow_path(lambda n, repo: next(seq), [self._receipt(self.A40)],
+                                                      extra_argv=["--strategy", "merge"])
+        self.assertEqual((rc, merged.called, local_rung.called), (3, False, False))
+        self.assertFalse([t for t in trace if isinstance(t, tuple)])
+
+    def test_slow_path_dry_run_forecast_matches_execute(self):
+        good = [self._receipt(self.A40)]
+        # A5c: a CONFLICTING flagged PR previews as a handoff, never as a landing.
+        rc, _, _, logs = self._slow_path(lambda n, repo: self._held(mergeable="CONFLICTING"), good, execute=False)
+        self.assertIn("would hand it off", logs)
+        self.assertNotIn("Would merge", logs)
+        # A8: the mergeability poll substitutes a snapshot at another head -> refused before preparation.
+        prep = mock.Mock(side_effect=lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""})
+        seq = iter([self._held(mergeable="UNKNOWN"), self._held(headRefOid=self.B40)])
+        rc, _, _, logs = self._slow_path(lambda n, repo: next(seq), good, execute=False, prep=prep)
+        self.assertEqual((rc, prep.called), (3, False))
+        self.assertIn("after the mergeability poll", logs)
+        self.assertNotIn("would land", logs)
+        # A8 control: the same poll with the head unchanged previews the landing.
+        seq = iter([self._held(mergeable="UNKNOWN"), self._held()])
+        rc, _, _, logs = self._slow_path(lambda n, repo: next(seq), good, execute=False)
+        self.assertEqual(rc, 0)
+        self.assertIn(f"would land it under the receipt at {self.A40[:10]}", logs)
+        # A8b: a second veto, or a review veto, that arrives with the poll snapshot.
+        for late in (self._held(labels=self.SP + [{"name": "do-not-merge"}]),
+                     self._held(reviewDecision="CHANGES_REQUESTED")):
+            prep.reset_mock()
+            seq = iter([self._held(mergeable="UNKNOWN"), late])
+            rc, _, _, _ = self._slow_path(lambda n, repo: next(seq), good, execute=False, prep=prep)
+            self.assertEqual((rc, prep.called), (3, False))
+        # A9: pending is conditional, unreadable is deferred, neither is an unconditional would-merge.
+        for state, expect in (("pending", "once its required checks pass"), ("unknown", "no landing forecast")):
+            rc, _, _, logs = self._slow_path(lambda n, repo: self._held(), good, execute=False,
+                                             checks=lambda *a, **k: (state, "ci"))
+            self.assertIn(expect, logs)
+            self.assertNotIn("Would merge", logs)
+
+    def test_slow_path_receipt_flag_parse_refusals(self):
+        base = ["merge_cleanup.py", "--primary", str(self.primary)]
+        for extra, msg in ((["--prs", f"7@{self.A40}", "--slow-path-receipt", "7@abc1234"], "full 40-hex"),
+                           (["--prs", "8", "--slow-path-receipt", f"7@{self.A40}"], "is not in --prs"),
+                           (["--prs", "7", "--slow-path-receipt", f"7@{self.A40}"], "must pin #7"),
+                           (["--prs", f"7@{self.B40}", "--slow-path-receipt", f"7@{self.A40}"], "must pin #7")):
+            err = io.StringIO()
+            with mock.patch.object(sys, "argv", base + extra), contextlib.redirect_stderr(err), \
+                 self.assertRaises(SystemExit) as stop:
+                merge_cleanup.main()
+            self.assertEqual(stop.exception.code, 2)
+            self.assertIn(msg, err.getvalue())
 
 class TestDanglingSymlinkPrune(unittest.TestCase):
     """Phase 6 prune missed two whole classes of dangling link (fixed 2026-09-05).
