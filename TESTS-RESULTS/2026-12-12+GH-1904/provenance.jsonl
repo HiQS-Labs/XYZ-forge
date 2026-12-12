@@ -1,0 +1,58 @@
+{"kind": "manual_check", "issue": 1904, "case": "V1 exit and row count", "ok": true, "detail": "rc=0 rows=23/23"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #101", "ok": true, "detail": "READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #102", "ok": true, "detail": "NOT READY ['stale review only, covered 0000000000'] (want NOT READY ['stale review only, covered 0000000000'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #103", "ok": true, "detail": "NEEDS RULING ['receipt on the current head by alice: Review receipt'] (want NEEDS RULING ['receipt on the current head by alice: Review receipt'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #104", "ok": true, "detail": "NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #105", "ok": true, "detail": "NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #106", "ok": true, "detail": "NOT READY ['changes requested (carol)'] (want NOT READY ['changes requested (carol)'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #107", "ok": true, "detail": "READY ['approved on the current head by carol'] (want READY ['approved on the current head by carol'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #108", "ok": true, "detail": "NEEDS RULING ['receipt on the current head by alice: BLOCK (1)'] (want NEEDS RULING ['receipt on the current head by alice: BLOCK (1)'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #109", "ok": true, "detail": "HOLD ['is a draft'] (want HOLD ['is a draft'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #110", "ok": true, "detail": "NEEDS RULING ['review data unreadable'] (want NEEDS RULING ['review data unreadable'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #111", "ok": true, "detail": "NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #112", "ok": true, "detail": "NEEDS RULING ['head moved during the read'] (want NEEDS RULING ['head moved during the read'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #113", "ok": true, "detail": "NOT READY ['CI absent'] (want NOT READY ['CI absent'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #114", "ok": true, "detail": "NOT READY ['CI failing'] (want NOT READY ['CI failing'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #115", "ok": true, "detail": "NOT READY ['CI pending'] (want NOT READY ['CI pending'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #116", "ok": true, "detail": "NOT READY ['CI failing'] (want NOT READY ['CI failing'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #117", "ok": true, "detail": "NOT READY ['CI pending'] (want NOT READY ['CI pending'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #118", "ok": true, "detail": "READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #121", "ok": true, "detail": "READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #122", "ok": true, "detail": "NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #131", "ok": true, "detail": "NEEDS RULING ['head contained in #132'] (want NEEDS RULING ['head contained in #132'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #132", "ok": true, "detail": "READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1-V8 #133", "ok": true, "detail": "HOLD [\"is based on 'b132', not 'development'\"] (want HOLD [\"is based on 'b132', not 'development'\"])"}
+{"kind": "manual_check", "issue": 1904, "case": "V1 pins", "ok": true, "detail": "pins=[101, 107, 118, 132]"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 waiting child", "ok": true, "detail": "#121 waiting='waiting on #122'"}
+{"kind": "manual_check", "issue": 1904, "case": "V5 stacked child has no containment reason", "ok": true, "detail": "[\"is based on 'b132', not 'development'\"]"}
+{"kind": "manual_check", "issue": 1904, "case": "V6 draft row with a positive pin in the same run", "ok": true, "detail": "pins=[101, 107, 118, 132]"}
+{"kind": "manual_check", "issue": 1904, "case": "V9 calls are list and view only", "ok": true, "detail": "23 views, other=[]"}
+{"kind": "manual_check", "issue": 1904, "case": "V2 approval moved to the head", "ok": true, "detail": "#102 READY"}
+{"kind": "manual_check", "issue": 1904, "case": "V3f receipt removed", "ok": true, "detail": "#108 READY"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 prerequisite READY", "ok": true, "detail": "pins=[101, 102, 107, 108, 118, 122, 121, 131, 132]"}
+{"kind": "manual_check", "issue": 1904, "case": "V5 containment removed", "ok": true, "detail": "#131 READY ['approved on the current head by bob']"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 fallback shared=True pins", "ok": true, "detail": "pins=[40, 20] consumer=[40, 20] backward=[]"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 fallback shared=True cycle members", "ok": true, "detail": "#7 'in a hard-dependency cycle'"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 withheld reasons", "ok": true, "detail": "#10 'waiting: the sequencer would run it before #20 (HiQS-Labs/XYZ-forge#1905)'; #30 'waiting on #10'"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 fallback shared=False pins", "ok": true, "detail": "pins=[20, 10, 30, 40] consumer=[20, 10, 30, 40] backward=[]"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 fallback shared=False cycle members", "ok": true, "detail": "#7 'in a hard-dependency cycle'"}
+{"kind": "manual_check", "issue": 1904, "case": "V4 no fallback: order is prerequisite first", "ok": true, "detail": "pins=[20, 10, 30, 40]"}
+{"kind": "manual_check", "issue": 1904, "case": "V6 zero READY", "ok": true, "detail": "rc=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V9 primary unchanged", "ok": true, "detail": "same=True out=7003b"}
+{"kind": "manual_check", "issue": 1904, "case": "V9 red control: a same-name byte change is seen", "ok": true, "detail": "hash differs after rewriting the sentinel"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 --plan --execute", "ok": true, "detail": "rc=2 calls=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 --plan --prs", "ok": true, "detail": "rc=2 calls=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 --plan --landing-plan", "ok": true, "detail": "rc=2 calls=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 --plan --build", "ok": true, "detail": "rc=2 calls=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 --plan --propose-groups", "ok": true, "detail": "rc=2 calls=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 --plan --checkout", "ok": true, "detail": "rc=2 calls=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 control: the base parser does not know --plan", "ok": true, "detail": "rc=2"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 malformed .merge-cleanup.json", "ok": true, "detail": "rc=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 stale Jog binding", "ok": true, "detail": "rc=0"}
+{"kind": "manual_check", "issue": 1904, "case": "V10 discovery cap", "ok": true, "detail": "rc=2 stdout=0b"}
+{"kind": "manual_check", "issue": 1904, "case": "V11 legacy output byte-identical", "ok": true, "detail": "939b vs 939b; group and waiting row present"}
+{"kind": "manual_check", "issue": 1904, "case": "V11 plan shows the group with its key", "ok": true, "detail": "key: pr201-pr202"}
+{"kind": "manual_check", "issue": 1904, "case": "V10b same incomplete reason in both modes", "ok": true, "detail": "propose-groups: 'Incomplete, no groups proposed: forecast incomplete, no recommendation: #201 (attempt record unreadable: record unreadable/malformed: /private/tmp/cla'; present in plan: True"}
+{"kind": "manual_check", "issue": 1904, "case": "V10b control: without the record the group is back", "ok": true, "detail": "group proposed again"}
+{"kind": "manual_check", "issue": 1904, "case": "V12 whole stdout is one JSON value after a retry", "ok": true, "detail": "rows=23; retry notice on stderr=True"}
+{"kind": "manual_check", "issue": 1904, "case": "V12 proposal fields in JSON", "ok": true, "detail": "pr201-pr202"}

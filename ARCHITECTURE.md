@@ -93,6 +93,7 @@ _landing, queueing and driving work; multi-session and multi-repo coordination._
 | [jog](skills/2-daily/jog/SKILL.md) | Capture and execute an immediate serial task queue one item at a time. |
 | [laser-focus](skills/2-daily/laser-focus/SKILL.md) | Lock the release target (mandatory ledger gate), optionally freeze a consult-checked 100% goal list, then place client/PO input: align now, defer, park or decide. |
 | [merge-cleanup](skills/2-daily/merge-cleanup/SKILL.md) | Land open PRs in dependency order, reconcile, and tear down clones/worktrees that are proven landed. |
+| [merge-prepare](skills/2-daily/merge-prepare/SKILL.md) | Read-only merge plan before any landing: per-PR readiness facts and a mechanical verdict from `merge_cleanup.py --plan`, then the caller's rulings, top 3, sequence and groups. |
 | [phase-qa](skills/2-daily/phase-qa/SKILL.md) | Add phase-appropriate QA checks to plans and review completed phases. |
 | [pr-minder](skills/2-daily/pr-minder/SKILL.md) | One manual remediation pass over open PRs on an author-activity age ladder (nudge, repair, decide, retire); never merges or closes. |
 | [prs-backfill](skills/2-daily/prs-backfill/SKILL.md) | Backfill and keep current PRS four-axis ratings on registered unrated rows — scripted packets, agent rating, independent review, hash-approved writes via `roadmap rate`. |
