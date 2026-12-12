@@ -126,8 +126,9 @@ to the right repo; failed lookups mean unverified, not absent). Classify each it
 ### Routing and dedup
 
 - One canonical target per finding: the **issue** holds durable decisions, requirements, recon and
-  recommendations; the **PR** holds test results and review dispositions for a specific revision.
-  Never cross-post the same prose to both.
+  recommendations; the **PR** holds implementation-specific test results, review findings
+  (including ones still awaiting a disposition, with any recommended fix) and their dispositions
+  for a specific revision. Never cross-post the same prose to both.
 - Read the live body and **all** comments first (`--paginate`), including `start-task closeout`,
   `todo-list closeout` and human comments. Drop anything already recorded. If nothing new remains,
   make **zero writes** and report `already recorded`; never post a "nothing new" comment. Dedup is
