@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -196,5 +196,29 @@ Candidate: `b5f00cd5a4e91d6cfdc74e254b340544e8a0ffe7` (skill blob `ec1fd281c41e`
 - **[Unverified — needs clone run] exact-SHA gates — Acknowledged.** PDDA and the Small/`--auto` gates run in a disposable full clone at the final approved SHA before push.
 
 53/53 checks pass; description lengths unchanged (806/119, 711/96). Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Both Round 2 findings close on candidate `b5f00cd5a4e91d6cfdc74e254b340544e8a0ffe7` and its refreshed receipts. The full sweep found that the PR routing rule omits open review findings that the approved design explicitly assigns to the PR.
+
+- [Should] Route revision-specific review findings to the PR, including findings still awaiting a disposition.
+  - Observed input: A session review of PR #73 at revision `abc1234` found that the CSV export omits the final record. The review recommends correcting the loop, the author has yet to disposition the finding, and both PR #73 and its parent issue #42 are eligible. `skills/1-hourly/current-session/SKILL.md:82-84,128-130` recognizes the finding, assigns recommendations to the issue, and names only test results and review dispositions for the PR. That leaves an open review finding with a plausible route to #42 or no route. The approved design assigns revision-specific review **findings** and dispositions to the PR at `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:278-281`.
+  - Affected scope: Material review findings tied to a specific PR revision, especially findings with a recommended fix and no disposition yet.
+  - Fix: Include revision-specific review findings alongside dispositions in the PR route. Keep the single canonical target and the existing live authorization and dedup rules.
+  - Falsifier: In a read-only walkthrough with #73 and #42 both confirmed and the finding missing from both, preview the finding only on #73. A separate durable requirement belongs on #42.
+  - Read-only command (exit 0): `rg -n 'review findings/dispositions|holds test results and review dispositions' PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md skills/1-hourly/current-session/SKILL.md`. Decisive output: skill line 129 says “test results and review dispositions”; plan line 280 says “implementation-specific test results, review findings/dispositions”.
+- [Pass] Round 2 approval binding and recap precedence close. Row 1 distinguishes one bound preview from the number of selected drafts, row 2 keeps recap-only above preview approval, and row 3 retains omissions and a fresh target authorization check (`skills/1-hourly/current-session/SKILL.md:29-61`). The stored model exercises the batch, ambiguous-preview, omission, and recap-over-approval cases and records NEG-D (`TESTS-RESULTS/2026-12-12+GH-1906/sweep-model.py.txt:124-158`, `SUMMARY.md:32-40` in that directory).
+- [Pass] The earlier private-context, linked-only target, unknown-write-access, and per-entry dedup findings stay closed (`skills/1-hourly/current-session/SKILL.md:96-124,131-155`). Recap scope, marker continuity, author verification, and separate coverage/write receipts are present (same file, lines 63–94 and 137–172). The index, reciprocal contrast, and canonical todo-list link are present (`ARCHITECTURE.md:60,88`, `skills/2-daily/close-the-loop/SKILL.md:10-12,20-21,82-84`). The whole skill and whole close-the-loop skill were read. No additional pre-existing defect was found in close-the-loop or the touched index rows.
+- [Pass] The seeded skill blob, candidate references, byte counts and digests agree with the refreshed receipts (`TESTS-RESULTS/2026-12-12+GH-1906/SUMMARY.md:3-4`, `provenance.jsonl:1-3` in that directory).
+  - Read-only command (exit 0): `python3 -c 'import hashlib,json; from pathlib import Path; d=Path("TESTS-RESULTS/2026-12-12+GH-1906"); b=Path("skills/1-hourly/current-session/SKILL.md").read_bytes(); s=(d/"SUMMARY.md").read_text(); r=json.loads((d/"sweep-results.json").read_text()); p=list(map(json.loads,(d/"provenance.jsonl").read_text().splitlines())); print(hashlib.sha1(b"blob "+str(len(b)).encode()+bytes(1)+b).hexdigest(),len(r),sum(x["pass"] for x in r),[bool(v) and len(v)==x["bytes"] and hashlib.sha256(v).hexdigest()==x["sha256"] and x["candidate"] in s for x in p if (v:=(d/x["file"]).read_bytes())]); print([x["detail"] for x in r if any(k in x["check"] for k in ("exactly {1,3}","all three","two pending previews","-> {1}","after a preview","exhaustive sweep"))])'`. Output: `ec1fd281c41e1536ebf5774e3ba612ebb4384f4b 53 53 [True, True, True]`, then `['violations=0', 'row=3 send=[1, 3] want=[1, 3]', 'row=3 send=[1, 2, 3] want=[1, 2, 3]', 'row=1 send=[] want=[]', 'row=3 send=[1] want=[1]', 'row=2 send=[] want=[]', 'violations=0']`.
+- [Pass] Both description budgets and both independent red controls match `TESTS-RESULTS/2026-12-12+GH-1906/SUMMARY.md:9-18`. A targeted scan of the receipt files found zero local path or common secret-pattern matches, with both synthetic scan controls detected.
+  - Read-only command (exit 0): `python3 -c 'from pathlib import Path; import re,yaml; paths=[Path("skills/1-hourly/current-session/SKILL.md"),Path("skills/2-daily/close-the-loop/SKILL.md")]; ds=[yaml.safe_load(p.read_text().split("---",2)[1])["description"] for p in paths]+["x"*1025," ".join(["x"]*151)]; print([(len(x),len(x.split()),len(x)<=1024,len(x.split())<=150) for x in ds]); d=Path("TESTS-RESULTS/2026-12-12+GH-1906"); rx=re.compile(rb"/(?:Users|home|private|var/folders|tmp)/|(?:ghp_|github_pat_|sk-(?:proj-)?)[A-Za-z0-9_-]{12,}|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----"); print(sorted((x.name,len(rx.findall(x.read_bytes()))) for x in d.iterdir() if x.is_file()),[bool(rx.search(x)) for x in (b"/private/tmp/receipt",b"ghp_"+b"x"*36)])'`. Output: `[(806, 119, True, True), (711, 96, True, True), (1025, 1, False, True), (301, 151, True, False)]`, then `[('SUMMARY.md', 0), ('provenance.jsonl', 0), ('sweep-model.py.txt', 0), ('sweep-results.json', 0)] [True, True]`.
+- [Unverified — needs clone run] Exact-final-SHA PDDA and qualification gates remain outstanding (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:379-385,394-416`). No Reviewer phase gate is configured. This turn used the seeded text and read the stored sweep results without executing the model. The indexed Forge root differs from the seed, and the full committed change list was outside the available read-only checks.
+
+Handing off to the Producer (claude-a) to disposition the routing finding and refresh the candidate evidence. Leaving Round 3 Open for the host's decision on the restricted final verification allowance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
