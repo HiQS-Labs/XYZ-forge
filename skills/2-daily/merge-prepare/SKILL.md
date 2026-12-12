@@ -39,7 +39,7 @@ never a criterion: ledger and changelog edits make every PR conflict.
 1. **Resolve the driver and check it.** Use the first `merge-cleanup/scripts/merge_cleanup.py` found in
    this order: the current Forge repo's `skills/2-daily/merge-cleanup/scripts/`, then
    `~/.claude/skills/`, `~/.codex/skills/`, `~/.gemini/config/skills/`, then the maintained XYZ-forge
-   primary clone. Run it with `--help`. If the help does not list `--plan`, say "merge-cleanup here is
+   primary clone. Run it with `python3 -B "$DRIVER" --help` (`-B` so the probe leaves no cache files). If the help does not list `--plan`, say "merge-cleanup here is
    older than `--plan`; update it" and stop. Do not fall back to working the verdicts out by hand.
 2. **Fresh target.** Clone the repository's origin fresh (a full clone on the integration branch) into
    `$TMPDIR/merge-plan-<repo>-<YYYY-MM-DD>`. Never plan from the operator's primary or an existing clone.
@@ -74,6 +74,12 @@ never a criterion: ledger and changelog edits make every PR conflict.
      the new SHA: the ordinary dry run re-pins a moved head to the live one and only notes it.
    - **If a head or the integration branch moved, or you want to add a PR,** run `--plan` again and
      rule again. Do not patch the old plan.
+   - **A PR you ruled READY from NEEDS RULING is not in the printed line, and a re-run will not add
+     it:** the script reads GitHub, not your ruling, so the row stays NEEDS RULING. List it in the plan
+     under "Caller-cleared" as `#N@<the head SHA from its row>` with the reason and the review you
+     relied on. It lands only when the operator names it explicitly to `/merge-cleanup`
+     (`--prs N@sha`, dry run first), which checks its prerequisites, order, required checks and that
+     the head has not moved. Do not splice it into the script's pin line.
    - A forecast for your narrowed list is optional: the ordinary dry run
      (`--prs N@sha,... --prs-only`, with the same `--integration-branch` and `--standalone` options)
      prints it. That dry run is not read-only: it saves a selection file under the clone's `.tick/`

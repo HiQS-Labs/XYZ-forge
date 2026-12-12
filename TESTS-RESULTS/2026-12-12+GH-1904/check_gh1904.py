@@ -22,6 +22,15 @@ SCRIPT, BASE_SCRIPT = H / REL / "merge_cleanup.py", BASE / REL / "merge_cleanup.
 T = Path(tempfile.mkdtemp(prefix="gh1904-check-")).resolve()
 OUT, PROV = open(HERE / "check-output.txt", "w"), open(HERE / "provenance.jsonl", "w")
 RESULTS = []
+
+
+def _revision(root):
+    head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", REL], capture_output=True, text=True).stdout.strip()
+    return head + ("+uncommitted-driver-changes" if dirty else "")
+
+
+REVISION, BASE_REVISION = _revision(H), _revision(BASE)
 sys.dont_write_bytecode = True  # this checker imports the driver; it must not leave caches beside it
 sys.path.insert(0, str(H / REL))
 
@@ -42,7 +51,8 @@ def sh(cmd, cwd=None, check=True):
 def check(case, cond, detail):
     RESULTS.append((case, bool(cond)))
     say(f"  [{'PASS' if cond else 'FAIL'}] {case}: {detail}")
-    PROV.write(json.dumps({"kind": "manual_check", "issue": 1904, "case": case, "ok": bool(cond), "detail": detail}) + "\n")
+    PROV.write(json.dumps({"kind": "manual_check", "issue": 1904, "revision": REVISION, "base": BASE_REVISION, "case": case,
+                           "ok": bool(cond), "detail": detail}) + "\n")
     PROV.flush()
 
 
@@ -154,7 +164,7 @@ def main():
          row(117, rollup=[{"status": "COMPLETED", "conclusion": "WEIRD"}]),
          row(118, rollup=[{"status": "COMPLETED", "conclusion": "SUCCESS"}, {"status": "COMPLETED", "conclusion": "NEUTRAL"},
                           {"status": "COMPLETED", "conclusion": "SKIPPED"}, {"state": "SUCCESS"}]),
-         row(119), row(120), row(123),
+         row(119, head="ab" * 20), row(120), row(123),
          row(121, body="depends on #122"), row(122), row(131), row(132), row(133, base="b132"), row(134),
          row(135, head=sha(777)), row(136, head=sha(777))]
     D = {101: approved(101),
@@ -167,7 +177,8 @@ def main():
          108: detail(108, reviews=[("bob", "APPROVED", sha(108))], comments=[("alice", f"BLOCK (1)\nHead reviewed: {sha(108)}")]),
          109: approved(109), 110: "FAIL", 111: detail(111),
          112: detail(112, head=sha(999), reviews=[("bob", "APPROVED", sha(999))], commits=[sha(134), sha(999)]),
-         119: detail(119, reviews=[("bob", "APPROVED", sha(119))], comments=[("carol", f"BLOCK (1)\nHead reviewed: {sha(119).upper()}")]),
+         119: detail(119, head="ab" * 20, reviews=[("bob", "APPROVED", "ab" * 20)],
+                     comments=[("carol", "BLOCK (1)\nHead reviewed: " + "AB" * 20)]),  # a SHA with letters, spelled in capitals
          120: detail(120, reviews=[("carol", "CHANGES_REQUESTED", sha(120))]),
          123: detail(123, reviews=[("carol", "CHANGES_REQUESTED", sha(123001))], commits=[sha(123001), sha(123)]),
          134: approved(134), 135: approved(135, head=sha(777)), 136: approved(136, head=sha(777)),
@@ -217,6 +228,7 @@ def main():
     D2 = copy.deepcopy(D)
     D2[102] = detail(102, reviews=[("bob", "APPROVED", sha(102))], commits=[old, sha(102)])
     D2[108] = approved(108)
+    D2[119] = approved(119, head="ab" * 20)
     D2[122] = approved(122)
     D2[132] = approved(132)
     r2, _ = f.run(A, D2)
@@ -224,6 +236,7 @@ def main():
     pins2 = [p["pr"] for p in plan2["pins"]]
     check("V2 approval moved to the head", got2[102]["verdict"] == "READY" and 102 in pins2, f"#102 {got2[102]['verdict']}")
     check("V3f receipt removed", got2[108]["verdict"] == "READY" and 108 in pins2, f"#108 {got2[108]['verdict']}")
+    check("V3 uppercase receipt removed", got2[119]["verdict"] == "READY" and 119 in pins2, f"#119 {got2[119]['verdict']}")
     check("V4 prerequisite READY", 122 in pins2 and 121 in pins2 and pins2.index(122) < pins2.index(121), f"pins={pins2}")
     check("V5 containment removed", got2[131]["verdict"] == "READY" and 131 in pins2, f"#131 {got2[131]['verdict']} {got2[131]['reasons']}")
 
@@ -272,7 +285,7 @@ def main():
     check("V1 replay row count", len(gq) == len(expected) == 23, f"{len(gq)} rows, {len(expected)} expected")
     for n, (state, needle) in sorted(expected.items(), key=lambda kv: int(kv[0])):
         r_ = gq[int(n)]
-        check(f"V1 replay #{n}", r_["verdict"] == state and needle in "; ".join(r_["reasons"]), f"{r_['verdict']} (want {state}, reason contains {needle!r})")
+        check(f"V1 replay #{n}", r_["verdict"] == state and r_["reasons"] == needle, f"{r_['verdict']} {r_['reasons']} (want {state} {needle})")
 
     say("== V9: nothing persistent is written")
     tick = f.primary / ".tick" / "merge-cleanup" / "local" / "selection-development.json"
@@ -315,6 +328,7 @@ def main():
     sh(["git", "-C", str(f.primary), "config", key, str(f.root / "removed-folder")])
     rs, _ = f.run(A, D, args=("--plan",))
     check("V10 stale Jog binding", rs.returncode == 0 and "coordinator repair history unavailable" in rs.stdout and "Pinned for --execute" in rs.stdout, f"rc={rs.returncode}")
+    say(f"revision under test: {REVISION}; base control: {BASE_REVISION}")
     sh(["git", "-C", str(f.primary), "config", "--unset", key])
     big = [row(n) for n in range(1, 1001)]
     rc_, cc_ = f.run(big, {}, args=("--plan",))
@@ -354,6 +368,15 @@ def main():
     rec.unlink()
     r_clean, _ = g.run(G, GD, args=("--plan",))
     check("V10b control: without the record the group is back", "Group 1: #201" in r_clean.stdout, "group proposed again")
+    sh(["git", "-C", str(g.primary), "config", key, str(g.root / "removed-coordinator")])
+    local = attempt_record.record_path(g.primary, mc.origin_url(g.primary), 201)
+    local.parent.mkdir(parents=True, exist_ok=True)
+    local.write_text("{")
+    r_gone, _ = g.run(G, GD, args=("--plan",))
+    check("V10b unavailable coordinator: the note says local records are read, and they are",
+          r_gone.returncode == 0 and "read this checkout's own repair records" in r_gone.stdout
+          and "attempt record unreadable" in r_gone.stdout, f"rc={r_gone.returncode}")
+    local.unlink()
     sh(["git", "-C", str(g.primary), "config", "--unset", key])
 
     say("== V12: JSON on stdout, diagnostics on stderr")

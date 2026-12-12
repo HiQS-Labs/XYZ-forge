@@ -157,8 +157,10 @@ Revised after plan QA round 1 (`relay-system/2026-12-12/gh1904-plan-qa.md`).
      does the same lookup best-effort: when the binding resolves to another checkout it sets
      `_REPAIR_HISTORY_ROOT` to it, so the plan's forecast and proposal read the same records as
      `--propose-groups` and report the same incomplete reason. When the binding cannot be resolved, the
-     plan still runs and prints "coordinator repair history unavailable: forecast and groups assume no
-     prior repairs" above both blocks. The lookup never refuses and never warns about `--execute`.
+     plan still runs and prints "coordinator repair history unavailable (the pinned primary cannot be
+     resolved): the forecast and groups read this checkout's own repair records, if it has any" above
+     both blocks. That is what the code does: the history root stays the passed primary (final QA
+     round 2, finding 4). A fresh plan clone has no such records. The lookup never refuses and never warns about `--execute`.
 6. **Docs.** `skills/2-daily/merge-prepare/SKILL.md` (checks the driver's help lists `--plan`, else one
    line and stop; then the caller steps: rule on NEEDS RULING rows and on independence, apply
    repository-specific rules and standing holds, rank the top 3 and write the ASK, name groups and their

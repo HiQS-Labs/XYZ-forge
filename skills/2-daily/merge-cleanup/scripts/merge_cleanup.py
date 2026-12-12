@@ -3481,6 +3481,8 @@ def run_propose_groups(primary_repo: Path, integration: str) -> int:
 
 
 PLAN_DETAIL_FIELDS = "headRefOid,author,reviewDecision,reviews,comments,commits"
+PLAN_NO_COORDINATOR = ("coordinator repair history unavailable (the pinned primary cannot be resolved): the forecast "
+                       "and groups read this checkout's own repair records, if it has any")
 
 
 def _plan_detail(primary_repo: Path, number: int, head: str) -> Tuple[Optional[Dict[str, Any]], str]:
@@ -3512,9 +3514,9 @@ def _plan_repair_history(primary_repo: Path) -> str:
     except ValueError as exc:
         if "primary is not pinned" in str(exc):
             return ""
-        return "coordinator repair history unavailable: forecast and groups assume no prior repairs"
+        return PLAN_NO_COORDINATOR
     except (OSError, RuntimeError, subprocess.CalledProcessError):
-        return "coordinator repair history unavailable: forecast and groups assume no prior repairs"
+        return PLAN_NO_COORDINATOR
     if str(primary_repo) != pinned:
         _REPAIR_HISTORY_ROOT = Path(pinned)
     return ""
