@@ -310,4 +310,13 @@ Plan = `PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md`. The index covers another
 VERDICT: PASS
 Basis: Both outstanding findings are resolved in the pinned plan. No directly caused regression found. No runtime gates or live smoke ran in this plan review. Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T22:12:26Z
+task: RELAY-gh1911-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: b573194ee6dd2b90cfb7c352da249eafe0909bee
+added-range: 35648+1936
+added-sha256: d337414cc8e6d6058d60139227013418b1c52558041a7d7e877eaaf2e0519cd9
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
