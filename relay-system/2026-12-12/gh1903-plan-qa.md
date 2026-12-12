@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -243,5 +243,47 @@ Plan revised in the same commit as this block. Dispositions for every open findi
 - [Nit] documentation-only capability row: **Implemented**; step 7 marks it as documentation, not a checked pin. The pre-existing overstatement at `skill:799` is left as found: it is outside this issue's four requirements.
 
 Handing off to Reviewer: re-review the revised plan.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+An explicit full-head-SHA flag lets the driver land a PR carrying the sole canonical Slow Path hold after checking the receipt and live eligibility. The direct driver refuses a standing Changes Requested, hands off flagged conflicts before repair, and removes the label after recording the confirmed merge.  [Unverified — no citation]
+
+**How the existing system works, per this document**
+
+The direct driver reads the PR before preparation and again before publishing, with a hold veto and head-pin checks. Overlay mode can repair a ledger conflict and push a new head. The current Slow Path recipe hands the receipt to a human for landing.
+
+**What it's not**
+
+Receipt authorship and the substance of the review remain the responsibility of the recipe and repository policy.
+
+These summaries were written from the plan alone.
+
+swept file: yes
+
+**Source-backed review**
+
+VERDICT: FAIL
+
+Basis: The final execution veto and post-confirmation label ordering are sound as specified. The plan still lets the dry run authorize a different head from the receipt after mergeability polling replaces the first snapshot. I read the whole plan and checked the seeded source. The nearest Forge graph was generation 2026-12-12T19:47:18Z with no recorded gap on the driver, skill and test paths. The plan was missing from that index and graph tracing was unavailable under the approval policy, so I used the worktree source to trace the loop. No fixtures, gates, or live GitHub probes ran.
+
+Citations below use `plan` for `PROJECT/2-WORKING/GH-1903-MERGE-CLEANUP-DRIVER-HOLD-CLEARING.md`, `driver` for `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, and `skill` for `skills/2-daily/merge-cleanup/SKILL.md`.
+
+- [Blocker] Apply flagged admission to the snapshot actually used for preparation and preview. **Observed input:** dry-run PR #7 starts with `mergeable=UNKNOWN`, sole `hold: slow-path`, head `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`, and a valid receipt for that pinned head. The scripted next refresh returns `MERGEABLE` at `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`, with green checks and clean preparation. The first gate specified by `plan:51-54,144-155` accepts A; `driver:2466-2474,2694-2720` replaces that snapshot and prepares B. The CLI leaves `args._pins` unset for the dry run (`driver:3980-3983,4043-4053`), and the dry branch prints would-merge and records B as a previewed parent before the final veto (`driver:3006-3035`). This contradicts the live-head-equals-receipt predicate and pinned preview promised by `plan:145-148,170-173`. Read-only locator `rg -n 'info = _await_mergeable|info = refresh_pr_with_retry\(p_num|if pinned is not None and info|get\("mergeable"\) != "CONFLICTING"|landing_heads\[pr\["headRefName"\]\]|args\._pins = None|if merging:|args\._pins = verify_selection' skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` exited 0 and located the poll refresh at 2473, first refresh at 2660, snapshot replacement at 2694, conditional pin at 2712, preview parent at 3029, and pin initialization/assignment at 3981/4052. **Affected scope:** any fresh snapshot substituted by the initial mergeability poll before landing preparation. **Falsifier:** reapply the relevant initial vetoes when the poll refreshes the snapshot, using the flag's own pin in the dry run. Script UNKNOWN at A followed by MERGEABLE at B and expect the flagged refusal, no landing prep, no would-land line and no previewed parent. The same input with A unchanged and a current receipt should preview. A same-head poll carrying a new second veto or `CHANGES_REQUESTED` must also take its respective refusal before prep. Bypassing the post-poll recheck should turn the witness red. The existing `refresh_values` seam permits this without a network probe (`test/gh436-merge-cleanup.py:507-521`).
+
+- [Should] Make the pending-check forecast conditional as a whole, and cover unreadable checks. **Observed input:** flagged, valid receipt, sole hold, clean prep, `MERGEABLE` with `checks="pending"` or `checks="unknown"`. `driver:1104-1118,2958-2970,3006-3008` reports that execute would not merge it yet and then prints unconditional would-merge. `plan:170-173` qualifies only the added receipt line for pending, and A5c covers only CONFLICTING (`plan:209`). **Affected scope:** flagged dry-run forecasts with otherwise clean mergeability and non-green check states that reach the preview branch. **Falsifier:** replace the flagged path's generic would-merge text with one forecast. Pending can forecast landing once checks pass. Unknown should defer the forecast until the result is readable and green. Neither input should print an unconditional would-merge. The green control still predicts the pinned landing.
+
+- [Should] Align the Phase 5 eligibility summary with the Slow Path section. **Observed input:** a documented flagged command with a sole canonical hold and current receipt takes the admission branch at `plan:144-155,174-187`, while the retained Phase 5 rule at `skill:517` says any hold label skips the PR. **Affected scope:** callers reading the Phase 5 rule to decide whether a held PR may enter the driver. **Falsifier:** both sections give the same outcome for the valid flagged command and the same default skip for the command without the flag. Point the summary to the Slow Path rules so it needs no second copy of the receipt predicates.
+
+- [Pass] The round-2 receipt marker, refusal exit, and confirmed-merge checks are addressed. The template suffix fails the complete marker line (`plan:135-143,200`). The named receipt refusal stays in the exit-3 failure map, which blocks hard dependents and prevents Phase 6 (`plan:152-155,200-203`, `driver:2638-2649,3219-3237,4444-4468`). A1b now reaches the merge helper and observes exit 2 and zero edits, with a red control for premature removal. A1 orders confirmation and outcome recording before the edit (`plan:165-169,198-199,219`, `driver:669-697,3110-3117`). The simple safe order is merge with the hold attached, record confirmation, then edit the merged PR. A driver interruption can leave an open or merged PR still held.
+
+- [Pass] For execute, both merge rungs follow the initial and final vetoes, with pin and base validation on the final path. The plan closes the local rung for flagged PRs under every strategy and bypasses B1 before reserving a repair slot (`plan:144-164`, `driver:2660-2684,2755-2811,3031-3117`). B1 is the only direct push to that PR's source branch in this loop. The local merge and reconcile publish integration and the stack helper changes the base (`driver:765-777,1351-1375,1428-1429,2253,2846-2854`). Review refusal uses exit 3 for human resolution. The existing hold fixtures have no review-decision input, and the new three exit-3 exceptions are routed explicitly (`test/gh436-merge-cleanup.py:1386-1418`, `plan:122-131,181-187`, `skill:576-581,657-665,783-785`).
+
+- [Pass] A1 and A1b differ from the old hold skip because they require a merge-helper call. A2, A3b and A4c distinguish the refusal reason or exit from the old behavior. A2b and A3 use targeted mutations to distinguish final receipt and sole-hold vetoes from an old hold skip. A4 and A4b catch the old unflagged merge. A5 and A5b distinguish handoff from skip and exercise the repair and local-rung mutations, respectively. A5c observes the new handoff output plus absence of a previewed parent. A6 is preservation, and A7 is document admission only (`plan:194-221`, `driver:2673-2681,2755-2811,3006-3117`, `test/gh534_phase_c_tests.py:592-607,907-921`). The planned documentation-only capability row resolves the prior checked-pin finding (`plan:78-79,186-187`).
+
+- [Pass] The recon citations for the fresh fields, hold matcher, B1 resolve/push/re-pin split, merge confirmation, group hold policy and test seam agree with source (`driver:646-713,781-792,2711-2717,2745-2811,2846-2854,2973-3004,3341-3354`, `test/gh436-merge-cleanup.py:491-521,1392-1418`). The sweep surfaced the pre-existing post-poll eligibility gap and preview wording above. The four requirements fit the one flag and existing driver flow. No global B1 flag or new test file is needed.
+
+Handing off to Producer to close the post-poll admission gap and align the flagged preview and Phase 5 instructions.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
