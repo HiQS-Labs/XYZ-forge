@@ -142,4 +142,13 @@ Reviewed the entire plan, including frontmatter, acceptance, verification, ratin
 
 Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the owning workflow.
 
+
+### Attestation · relay-drive — 2026-12-12T23:40:33Z
+task: RELAY-gh1915-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 27585634e3e5cf92f1c53f1de2117f4f1c20f985
+added-range: 12323+5822
+added-sha256: f3d54005149bde74fe31db690e188b0e689518f675dd70e37247bb44a89beffe
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
