@@ -112,9 +112,39 @@
   "detail": "row=4 send=[42] want=[42]"
  },
  {
+  "check": "intent: one preview {1,2,3}, 'post #1 and #3' -> exactly {1,3}",
+  "pass": true,
+  "detail": "row=3 send=[1, 3] want=[1, 3]"
+ },
+ {
+  "check": "intent: one preview {1,2,3}, 'post them' -> all three",
+  "pass": true,
+  "detail": "row=3 send=[1, 2, 3] want=[1, 2, 3]"
+ },
+ {
+  "check": "intent: two pending previews both with #1, 'post #1' -> zero writes",
+  "pass": true,
+  "detail": "row=1 send=[] want=[]"
+ },
+ {
+  "check": "intent: one preview, 'post #1 and #3, but hold #3' -> {1}",
+  "pass": true,
+  "detail": "row=3 send=[1] want=[1]"
+ },
+ {
+  "check": "intent: bare 'recap this session' after a preview -> row 2, nothing sent",
+  "pass": true,
+  "detail": "row=2 send=[] want=[]"
+ },
+ {
   "check": "intent-table exhaustive sweep (256 combos): holds, ambiguous approvals and recap-only never write",
   "pass": true,
   "detail": "violations=0"
+ },
+ {
+  "check": "NEG-D misordered (row 3 before row 2) writes on bare recap after preview",
+  "pass": true,
+  "detail": "misordered row=3, candidate row=2"
  },
  {
   "check": "NEG-C misordered intent (row 4 before row 1) writes on --preview",

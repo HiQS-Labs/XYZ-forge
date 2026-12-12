@@ -70,9 +70,23 @@ rec("NEG-B skipped recheck writes after private->public flip", stale == "post", 
 rec("NEG-B candidate recheck holds", fresh == "held", f"fresh={fresh}")
 
 # ---- Write intent table (SKILL.md "Write intent") ----
+def approval_ambiguous(previews, named):
+    """Row 1 as written: no single preview to bind to, or any individual named ID ambiguous in it.
+    previews: list of {draft_id: draft_text}; named: set of IDs or None for general approval."""
+    if len(previews) != 1:
+        if named is None:
+            return True
+        # bindable only if exactly one preview contains every named ID
+        holders = [pv for pv in previews if all(i in pv for i in named)]
+        if len(holders) != 1:
+            return True
+        return False
+    return named is not None and any(i not in previews[0] for i in named)
 def intent(u):
     # u: dict(session_hold, unresolvable_hold, recap_only, after_preview, explicit_cmd, names_updates)
     if u.get("session_hold") or u.get("unresolvable_hold") or u.get("ambiguous_approval"):
+        return 1
+    if u.get("after_preview") and "previews" in u and approval_ambiguous(u["previews"], u.get("named")):
         return 1
     if u.get("just_recap"):
         return 2
@@ -107,6 +121,12 @@ cases = [
     ("'/current-session, just recap'", dict(explicit_cmd=True, just_recap=True), set(), set(), set(), {42}, set()),
     ("'summary only, update GitHub'", dict(names_updates=True, just_recap=True), set(), set(), set(), {42}, set()),
     ("bare /current-session keeps row 4", dict(explicit_cmd=True), set(), set(), set(), {42}, {42}),
+    # r2: ambiguity derived from preview data, not supplied as a flag
+    ("one preview {1,2,3}, 'post #1 and #3' -> exactly {1,3}", dict(after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named={1, 3}), prev, {1, 3}, set(), prev, {1, 3}),
+    ("one preview {1,2,3}, 'post them' -> all three", dict(after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named=None), prev, prev, set(), prev, {1, 2, 3}),
+    ("two pending previews both with #1, 'post #1' -> zero writes", dict(after_preview=True, previews=[{1: "a", 2: "b"}, {1: "x", 3: "y"}], named={1}), prev, {1}, set(), prev, set()),
+    ("one preview, 'post #1 and #3, but hold #3' -> {1}", dict(after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named={1, 3}), prev, {1, 3}, {3}, prev, {1}),
+    ("bare 'recap this session' after a preview -> row 2, nothing sent", dict(recap_only=True, after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named=None), prev, prev, set(), prev, set()),
 ]
 for name, u, pv, sel, om, el, want in cases:
     row = intent(u)
@@ -121,9 +141,21 @@ for combo in itertools.product([False, True], repeat=len(keys)):
     row = intent(u)
     if (u["session_hold"] or u["unresolvable_hold"] or u["ambiguous_approval"] or u["just_recap"]) and send_set(row, prev, prev, set(), prev):
         ibad += 1
-    if u["recap_only"] and not (u["explicit_cmd"] or u["names_updates"]) and not u["after_preview"] and send_set(row, prev, prev, set(), prev):
+    if u["recap_only"] and not (u["explicit_cmd"] or u["names_updates"]) and send_set(row, prev, prev, set(), prev):
         ibad += 1
 rec(f"intent-table exhaustive sweep ({2**len(keys)} combos): holds, ambiguous approvals and recap-only never write", ibad == 0, f"violations={ibad}")
+
+# Negative control D: row 3 moved ahead of row 2 -> bare recap after a preview writes.
+def intent_mis_d(u):
+    if u.get("session_hold") or u.get("unresolvable_hold") or u.get("ambiguous_approval"):
+        return 1
+    if u.get("after_preview"):
+        return 3
+    return intent(u)
+ud = dict(recap_only=True, after_preview=True)
+rec("NEG-D misordered (row 3 before row 2) writes on bare recap after preview",
+    bool(send_set(intent_mis_d(ud), prev, prev, set(), prev)) and not send_set(intent(ud), prev, prev, set(), prev),
+    f"misordered row={intent_mis_d(ud)}, candidate row={intent(ud)}")
 
 # Negative control C: post row ahead of hold row in intent table.
 def intent_mis(u):

@@ -1,7 +1,7 @@
 # GH-1906 — `current-session` candidate verification (plan Steps 4–5)
 
-- **Candidate commit:** `ea513684c2b932a762aae2e8fe6372449f7d622a` (after final QA round 1 fixes; first candidate was `05f2591ba`)
-- **Skill blob:** `skills/1-hourly/current-session/SKILL.md` = `04bcf2680e371b103eff029394777d4aa03a6b78`
+- **Candidate commit:** `b5f00cd5a4e91d6cfdc74e254b340544e8a0ffe7` (after final QA round 2 fix; earlier candidates `05f2591ba`, `ea513684c`)
+- **Skill blob:** `skills/1-hourly/current-session/SKILL.md` = `ec1fd281c41e1536ebf5774e3ba612ebb4384f4b`
 - **Recorded:** 2026-12-12, by Claude Opus 5.5 (took over the task clone from Gemini 4 Neon / agy after its quota ran out)
 - **Scope:** Markdown-only skill. No `test/` suite, `validate.sh` entry or executable script added (GH-831).
   The sweep model is kept as `sweep-model.py.txt` for audit only; it is not wired into any gate.
@@ -21,16 +21,24 @@ Each red control fails only the ceiling it targets, so the checker catches both 
 
 `sweep-model.py.txt` encodes both first-match tables as written in the candidate skill
 (Write intent rows 1–4; Target authorization rows 1–8 with row 7 split into known denial and
-unknown access) and walks the plan's scenarios. Result: **47 checks, 47 pass, 0 fail**
+unknown access) and walks the plan's scenarios. Result: **53 checks, 53 pass, 0 fail**
 (`sweep-results.json`, exit 0). Round 1 of final QA found the first model (36 checks) treated
 "no known denial" as a grant and let "/current-session, just recap" write; both are corrected and
-covered below.
+covered below. Round 2 found the model supplied approval ambiguity as an input flag and skipped
+the bare-recap-after-preview overlap; ambiguity is now derived from the preview data and the
+overlap is asserted.
 
 - **Exhaustive overlap sweep, Target authorization:** all 16,384 combinations of the fourteen
   target facts — a post happens if and only if no hold/stop row (1–7) or operator omission fires.
   Pairwise: zero combinations where any stop row (1–7b) fires and row 8 still posts.
 - **Exhaustive sweep, Write intent:** all 256 utterance combinations — a session-wide or
-  unresolvable hold, an ambiguous approval, or recap-only wording never yields a write.
+  unresolvable hold, an ambiguous approval, or recap-only wording (including bare recap after a
+  preview) never yields a write.
+- **Final QA r2 falsifiers (all pass, ambiguity derived from preview data):** one preview with
+  #1–#3 + "post #1 and #3" → exactly {#1, #3}; same preview + "post them" → all three; two
+  pending previews both holding a #1 + "post #1" → zero writes; one preview + "post #1 and #3,
+  but hold #3" → {#1}; bare "recap this session" after a preview → row 2, nothing sent. NEG-D:
+  row 3 moved ahead of row 2 makes that last case write; the candidate order does not.
 - **Final QA r1 falsifiers (all pass):** "post #1" with two outstanding previews holding
   different #1 drafts → zero writes; one bound preview + "post #1 and #3" → exactly {#1, #3};
   "/current-session, just recap" and "summary only, update GitHub" → row 2, nothing sent; bare
