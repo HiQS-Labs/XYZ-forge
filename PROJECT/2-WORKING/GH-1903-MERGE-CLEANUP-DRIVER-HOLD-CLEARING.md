@@ -31,7 +31,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon on `ff8605c614d0`, this plan, and plan review rounds 1 and 2 (changes requested, all dispositioned). | Codex plan review round 3, then implementation in `scripts/merge_cleanup.py`, `SKILL.md` and `test/gh436-merge-cleanup.py`. |
+| Recon on `ff8605c614d0`, this plan, and plan review rounds 1 to 3 (changes requested, all dispositioned). | The restricted fourth verification review, then implementation in `scripts/merge_cleanup.py`, `SKILL.md` and `test/gh436-merge-cleanup.py`. |
 
 ## Problem
 
@@ -141,7 +141,14 @@ Decisions the reviewer should challenge are marked **Decision**.
    comment that merely mentions `head` elsewhere, quotes a template, or declares another head does not
    count. A failed or unparsable read is a problem (fail closed). **Decision:** two fields only; who
    posted it and whether the review was good stay with the recipe and the repository's policy.
-4. **One shared eligibility helper, used at both veto sites.**
+4. **One shared eligibility helper, used at every snapshot the loop acts on.** The loop has three
+   fresh snapshots: the first read (`:2660`), the snapshot the mergeability poll substitutes
+   (`_await_mergeable`, `:2466-2474`, assigned at `:2694`), and the final read (`:3031`). The initial
+   vetoes (draft, `changes requested`, hold, and for a flagged PR the helper below) are re-applied to
+   the post-poll snapshot before landing preparation, so a head, label or review decision that changed
+   during the poll takes the same refusal as at the first read. In a dry run `args._pins` is unset
+   (`:3980-3983`), so the flagged PR's own `--slow-path-receipt` SHA is the pin the helper compares
+   against at every snapshot.
    `slow_path_landing_problem(info, receipt_sha, repo_path) -> str` returns empty only when all hold:
    the PR's hold-token labels (by the existing `HOLD_LABEL_TOKENS` rule) are exactly one label whose
    name, lowercased and stripped, is `hold: slow-path`; the title carries no hold marker (existing
@@ -167,11 +174,15 @@ Decisions the reviewer should challenge are marked **Decision**.
    get one `gh pr edit N --remove-label "hold: slow-path"` (the canonical label name as it appears on the
    PR). An unsuccessful or unconfirmed merge issues no label edit. A failed removal is a `log_warn`
    that names the label to remove by hand on the already-merged PR and does not change the exit code.
-   The dry-run line (`held Slow Path PR; --execute would land it under the receipt at <sha10> and remove
-   the hold after the merge`) is printed only for a flagged `MERGEABLE` PR on the existing would-merge
-   branch; when that PR's checks are still pending (`:2958-2962`) the line is conditional
-   (`once its checks pass`).
-7. **`SKILL.md`.** Slow Path section: line 61 says the driver skips held PRs unless the flag and a valid
+   For a flagged `MERGEABLE` PR the dry run prints one forecast in place of the generic would-merge
+   line (`:3006-3008`): with green checks, `held Slow Path PR; --execute would land it under the receipt
+   at <sha10> and remove the hold after the merge`; with pending checks, the same forecast as a whole
+   made conditional (`would land ... once its checks pass`); with unreadable checks (`unknown`), a
+   deferred forecast (`cannot forecast until its checks are readable and green`). Neither non-green
+   state prints an unconditional would-merge.
+7. **`SKILL.md`.** The Phase 5 eligibility summary (`:517`, any hold label skips the PR) gains a pointer
+   to the Slow Path rules for the one flagged exception, without restating the receipt predicates.
+   Slow Path section: line 61 says the driver skips held PRs unless the flag and a valid
    receipt are given; the Human-Mandatory Floor and Human Baseline routes (line 65-66) keep a human
    approval and say the human lands through the same flagged command rather than removing the label by
    hand; step 6's last bullet and step 7 become the driver path: after the receipt (now with a
@@ -207,6 +218,9 @@ Each row names what the unchanged loop does with the same input and what the che
 | A5 | flagged, valid receipt, overlay mode, preparation returns a conflict | hold skip | `failed` reason `handoff`, no repair slot reserved, resolver not called |
 | A5b | flagged, valid receipt, merge strategy, `MERGEABLE` at the first read and `CONFLICTING` only at the final read | hold skip | handoff; neither `execute_pr_merge` nor `land_via_local_merge` called; no label edit |
 | A5c | dry run, flagged, valid receipt, `CONFLICTING` | hold skip | prints the handoff; the PR's branch is not in `landing_heads` |
+| A8 | dry run, flagged, valid receipt for head A; first read `UNKNOWN` at A, poll refresh `MERGEABLE` at head B | hold skip | flagged refusal, landing preparation not called, no would-land line, no `landing_heads` entry; paired control with the head unchanged previews |
+| A8b | flagged, same head across the poll, but the poll snapshot carries a second veto label; and separately `CHANGES_REQUESTED` | hold skip | the respective refusal before landing preparation |
+| A9 | dry run, flagged, valid receipt, `MERGEABLE`, checks `pending`; and checks `unknown` | hold skip | conditional forecast for pending, deferred forecast for unknown, no unconditional would-merge; green control forecasts the pinned landing |
 | A6 | held, unflagged (existing `:1392`, `:1406`) | skip | unchanged assertions: preservation only |
 | A7 | `TestParityGuard` + `TestGh623DriveLoopDocContract` | pass | pass: doc compatibility only, admission not acceptance |
 
@@ -216,7 +230,8 @@ decision, not on argument parsing); then, on the new driver, single-predicate mu
 named check red: final-site receipt check disabled (A2b), sole-label rule relaxed to substring (A3),
 final-site hold predicate bypassed with the initial one intact (A3's late-only case), flagged conflict
 handoff disabled (A5 reaches the resolver), flagged local-rung guard removed (A5b calls the local
-rung), label edit moved before the merge helper's success check (A1b). Smoke (manual, same
+rung), label edit moved before the merge helper's success check (A1b), post-poll recheck bypassed
+(A8 prepares head B). Smoke (manual, same
 folder): the real CLI dry run on an open PR with and without the flag, and the parse-time refusals,
 asserting the specific message for a short SHA rather than an unknown option. The smoke merges nothing.
 
