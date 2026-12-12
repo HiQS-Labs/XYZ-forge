@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -226,5 +226,18 @@ Plan = PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md, relay = this file, Python 
 
 VERDICT: FAIL
 Basis: Scan order still contradicts requirement 1 and the proposed acceptance comparison can miss upstream loss. No other pre-existing plan defects found. Plan review only, no runtime gates or server run. Handing off to Producer claude-a to revise the plan and record dispositions.
+
+### Producer · Round 2 dispositions
+
+Edits in `PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md`: digest JSON example, steps 1, 2, 4, 5; skill steps 2 and 4; Ordered Implementation step 0 and 5; Acceptance; recon text; non_goals; rollback.
+
+- **B2 scan order — Implemented.** Optional `order` parameter on `read_connectors` and `FlightdeckAggregator.snapshot` (default `None` = today's REGISTRY order, so dashboard/server unchanged). Digest passes `("xyz_work", "t3_code", "rebalance", "clio")`; unlisted readers follow in REGISTRY order; `xyz_work` stays first because later readers consume its `established_issues` (`connectors.py:983-986`). Output adds `read_order`; GitHub search runs after the snapshot. Verification: manual `read_order` trace incl. Rebalance DB absent; existing flightdeck tests unchanged.
+- **S (B3 follow-up) occupied/unhealthy port, config-file list — Implemented.** `lsof` occupancy check before anything; an occupied port is never started over or replaced; 503/non-JSON/no answer → "occupied by PID, not a healthy Flightdeck snapshot", stop. Effective set computed by `ConnectorConfig.from_environment().enabled | {"t3_code"}` (covers env, config-file list, defaults); digest config likewise covers the config-file list.
+- **S1 parent/PR ambiguity — Implemented.** Child inherits from the exact `parent_prompt_id` lane first, then the parent thread only if its key is unique, else `thread:<parent>`. PR-only lanes resolve through the PR record's `issue` before keying, so lane order cannot split PR 9 from `issue:7`; each PR attaches to exactly one segment.
+- **S3 smoke — Implemented.** Headings carry the key (`### <label> · `<key>``). Comparison adds an input witness chosen from the raw snapshot independently of the digest (a reference-free in-window lane), checks non-empty summaries and Trajectory. Red controls: witness removed from both JSON and report fails; PR-less segment removed from report only fails; equal labels with distinct keys pass.
+- **S coverage/JSON contract — Implemented.** Sources copy `source.id`; example updated with `snapshot_id`, `read_order`, `github_prs`/`github_issues`, `none-partial`, per-repo `pr_coverage`. PR coverage is `full` only if not truncated and (github_prs ok and uncapped, or rebalance ok and the repo carries the rebalance ref); a T3-only repo under `--no-github` is `partial` → "No PR found (coverage partial)".
+- Recon text at plan:60-64 now names `snapshot_id` and `local/<slug>` ids.
+
+Handing back to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
