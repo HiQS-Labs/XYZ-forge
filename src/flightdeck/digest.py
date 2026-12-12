@@ -95,16 +95,35 @@ def _display_name(repo: dict[str, Any]) -> str:
 
 def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, dict[str, Any]]) -> tuple[dict[str, str], dict[str, list[int]]]:
     """Two-pass segment key per lane id (plan step 4), plus each lane's normalized same-repo PR refs."""
-    own: dict[str, str] = {}
-    lane_prs: dict[str, list[int]] = {}
+    refs_by_lane: dict[str, tuple[int | None, list[int]]] = {}
+    lane_issues_by_pr: dict[int, set[int]] = defaultdict(set)
     for lane in lanes:
         refs = [n for n in [lane.get("issue"), *(lane.get("issues") or [])] if isinstance(n, int)]
         prs = [n for n in refs if n in prs_by_num] + list(lane.get("prs") or []) + [
             t.get("number") for t in lane.get("pr_targets") or [] if isinstance(t, dict) and repo_key(t.get("repo_id")) == repo_id]
         prs = [n for n in dict.fromkeys(prs) if isinstance(n, int)]
         issue = next((n for n in refs if n not in prs_by_num), None)  # a bare "#N" that is a known PR is a PR ref
+        refs_by_lane[str(lane.get("id"))] = (issue, prs)
+        for n in prs:
+            if issue:
+                lane_issues_by_pr[n].add(issue)
+
+    def pr_issue(n: int) -> int | None:
+        """The PR record's issue link, else the one issue that lanes naming this PR agree on."""
+        record = prs_by_num.get(n) or {}
+        linked = record.get("issue") or _first(record.get("issues"))
+        if linked:
+            return linked
+        agreed = lane_issues_by_pr.get(n, set())
+        return next(iter(agreed)) if len(agreed) == 1 else None
+
+    own: dict[str, str] = {}
+    lane_prs: dict[str, list[int]] = {}
+    for lane in lanes:
+        lid = str(lane.get("id"))
+        issue, prs = refs_by_lane[lid]
         if not issue and prs:
-            issue = (prs_by_num.get(prs[0]) or {}).get("issue")
+            issue = pr_issue(prs[0])
         branch = lane.get("branch")
         if issue:
             key = f"issue:{issue}"
@@ -114,26 +133,28 @@ def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, 
             key = f"branch:{branch}"
         else:
             key = f"thread:{lane.get('t3_thread_id') or lane.get('session_id') or lane.get('id')}"
-        own[str(lane.get("id"))] = key
-        lane_prs[str(lane.get("id"))] = prs
+        own[lid] = key
+        lane_prs[lid] = prs
     by_thread: dict[str, set[str]] = defaultdict(set)
     for lane in lanes:
         tid = lane.get("t3_thread_id") or lane.get("session_id")
         if tid and not own[str(lane.get("id"))].startswith("thread:"):
             by_thread[str(tid)].add(own[str(lane.get("id"))])
-    final = dict(own)
-    for lane in lanes:
-        lid, parent = str(lane.get("id")), lane.get("parent_thread_id")
-        if not own[lid].startswith("thread:") or not parent:
-            continue
-        prompt_key = own.get(str(lane.get("parent_prompt_id")))
-        if prompt_key:  # the exact parent prompt wins, whatever its key
-            final[lid] = prompt_key
-        elif len(by_thread.get(str(parent), ())) == 1:
-            final[lid] = next(iter(by_thread[str(parent)]))
-        else:
-            final[lid] = f"thread:{parent}"
-    return final, lane_prs
+    by_id = {str(lane.get("id")): lane for lane in lanes}
+
+    def resolve(lid: str, seen: frozenset[str]) -> str:
+        lane, key = by_id[lid], own[lid]
+        parent = lane.get("parent_thread_id")
+        if not key.startswith("thread:") or not parent:
+            return key
+        prompt = str(lane.get("parent_prompt_id"))
+        if prompt in own and prompt not in seen:  # the exact parent prompt wins, followed to its resolved key
+            return resolve(prompt, seen | {lid})
+        if len(by_thread.get(str(parent), ())) == 1:
+            return next(iter(by_thread[str(parent)]))
+        return f"thread:{parent}"
+
+    return {lid: resolve(lid, frozenset()) for lid in own}, lane_prs
 
 
 def _event_key(event: dict[str, Any], prs_by_num: dict[int, dict[str, Any]]) -> str:
