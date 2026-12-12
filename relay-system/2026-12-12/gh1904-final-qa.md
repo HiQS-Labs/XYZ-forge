@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 6
 
@@ -498,5 +498,81 @@ Fixes committed in `a529350d3`; `check_gh1904.py` reports 95/95 at that revision
 5. [Pass] note on the `--help` probe — the skill's capability probe is now `python3 -B "$DRIVER" --help`.
 
 Handing off to Reviewer (codex): third review.
+
+### Round 3 · Reviewer · codex
+
+VERDICT: FAIL
+
+Basis: The caller-cleared instructions now identify a landing path, but the default Markdown output cannot supply the complete reviewed SHA that path needs. The V5 stacked-child assertion also passes without exercising the containment exclusion. The uppercase receipt, exact V1 reasons and coordinator-history findings are closed.
+
+swept file: no
+
+Re-read the approved plan, its Producer dispositions, the new plan module and preparation skill, the manual checker, and the affected driver paths, including preview and execute pin verification. The full legacy driver and merge-cleanup skill were not audited line by line. The nearest graph is the separate `ff8605c61` development checkout, generation `2026-12-12T19:47:18Z`; candidate paths missing there were read in the seeded tree. No additional pre-existing defect was established in the paths inspected. The numeric fallback remains tracked as #1905.
+
+Paths below abbreviate the Python files in `skills/2-daily/merge-cleanup/scripts/` and the receipts in `TESTS-RESULTS/2026-12-12+GH-1904/`.
+
+- [Should] Carry the full reviewed SHA through the caller-cleared path. Round 2 finding 3 remains open.
+  - Observed input: A green development #119 has a formal current-head approval and a current-head receipt that the caller accepts. `merge-prepare/SKILL.md:48–54,77–82` allows the default Markdown command and asks the caller to take the SHA from the row for explicit landing. Markdown prints ten characters and the PR has no mechanical pin (`merge_plan.py:233–245`). The supplied prefix is accepted by `parse_pr_list` and tested with `startswith` by `verify_selection` (`merge_cleanup.py:799–810,898–910`). The probe below printed `NEEDS RULING [] full SHA in Markdown/JSON: False True` and `moved head accepted with abbreviated / full pin: True False`. The dry run can also print a new live pin even when the supplied full SHA moved (`merge_cleanup.py:874–880`).
+  - Affected scope: Caller-cleared PRs absent from the mechanical pin line when the caller starts with the default Markdown output.
+  - Falsifier: Starting with Markdown, the documented workflow obtains the complete reviewed SHA, for example by requiring the JSON row's `head` from the assessment used to make the ruling. Pass that full inline pin through the preview and execute workflow. A preview mismatch requires a new ruling, and a changed head with the same ten-character prefix still fails the explicit execute pin check. Preserve the original mechanical pin line.
+
+- [Should] Give the V5 stacked-child check a discriminating input.
+  - Observed input: `check_gh1904.py:168,187–188,208–220` gives #133 a stacked base but no cross-membership with #132. It then checks a reason list already fixed by HOLD (`merge_plan.py:121–127,133–136`). The assertion passes even if containment ignores the base filter. The probe below gives the stacked #133 a commit list containing the approved integration PR #119's head; #119 stays READY with #133 stacked and becomes NEEDS RULING when only #133's base changes to development.
+  - Affected scope: The negative V5 witness for excluding stacks from containment (`PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md:234`); the runtime result in the probe is correct.
+  - Falsifier: Add a cross-membership case to the existing manual checker. Compare the integration target's exact verdict and pin when the containing PR is stacked and when its base matches integration. With the source-base exclusion removed in memory, the stacked case must fail.
+
+**Closed findings**
+
+- [Pass] The seeded uppercase fixture binds `"ab" * 20` to the list, approval and commits and uses the uppercase token in the comment (`check_gh1904.py:167,180–181`). The exact verdict and pins and the removed-comment flip are asserted at :197,211–215,229–239. The receipt records the flip at `check-output.txt:42`; the matcher normalizes tokens in `merge_plan.py:22,103–112`.
+- [Pass] V1 now compares the full list of reasons for all 23 PRs (`check_gh1904.py:280–288`). The checker records revision and base per case (:27–33,51–55), and `provenance.jsonl:1–95` identifies the 95-case run as `a529350d306b6803846968628a5d1483cb299a98`.
+- [Pass] The unavailable-coordinator message now names the local fallback, consistent with the root reset and forecast lookup (`merge_cleanup.py:568–569,979–983,3484–3485,3504–3522`; Plan:154–162). V10b puts the malformed record only in the passed primary and checks the message and unreadable-record result (`check_gh1904.py:371–378`, `check-output.txt:103`).
+- [Pass] The capability probe runs with `-B` (`merge-prepare/SKILL.md:39–43`), and the literal CLI `--plan` still disables cache writes before local imports (`merge_cleanup.py:13–30`).
+
+**Verification coverage**
+
+V1 exact row set, verdicts and reasons at `check_gh1904.py:280–288`; V2 stale-to-current flip at :192,229,237; V3 exact fixture outcomes and receipt-removal flips at :193–215,238–239; V4 waiting, closure and consumer order at :219,240,261–269; V5 positive containment and its removal at :208,241, with the negative gap above; V6 draft with a live pin, zero READY, and all-waiting at :221,271–278; V7 unusable, empty and moved detail plus borrowed containment at :203–204,216; V8 six CI outcomes at :160–166,204–206; V9 calls, inventory, sentinel rewrite and cache controls at :222–225,290–314; V10 and V10b refusals, cap, early dispatch and record controls at :317–335,355–378; V11 nonempty byte equality and a keyed group at :338–353; V12 incomplete JSON and a successful retry at :217–218,382–396.
+
+`check-output.txt:98` records 939-byte legacy output in both modes. Prior source comparison is in Round 2. The early return remains ahead of writers (`merge_cleanup.py:4077–4082`), stdout is restored in `finally` (:3586–3598), and the fixed-queue consumer order loop removes pins monotonically (`merge_plan.py:168–187`, `merge_cleanup.py:913–934,3552–3556`). The separate forecast and shared proposal remain scoped to Delivery 1 (`merge_cleanup.py:3567–3583`, `merge-prepare/SKILL.md:87–96`).
+
+[Unverified — needs clone run] Final-revision live smoke and regression gate. `check-output.txt:108` and `provenance.jsonl:1–95` are Producer replay receipts. V13/V14 in :96–97 are for `488c8f297`. No phase gate is specified for this reviewer turn, and no credit is taken for a future push gate.
+
+**Focused probe** (exit 0; subprocess paths replaced in memory)
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" PYTHONPATH=skills/2-daily/merge-cleanup/scripts
+python3 - <<'PY'
+from pathlib import Path
+from unittest.mock import patch
+import merge_cleanup as c, merge_plan as m
+a, b = 'ab'*20, 'cd'*20
+moved = a[:10] + 'ef'*15
+row = dict(number=119, headRefOid=a, baseRefName='development', statusCheckRollup=[dict(status='COMPLETED', conclusion='SUCCESS')])
+def detail(head, commits, receipt=False):
+    return dict(headRefOid=head, commits=[dict(oid=x) for x in commits], reviews=[dict(author=dict(login='bob'), state='APPROVED', commit=dict(oid=head))],
+                comments=[dict(author=dict(login='carol'), body=f'PASS (0 Blockers)\nHead reviewed: {head}')] if receipt else [])
+def run(rows, details):
+    with patch.object(c, 'fetch_open_prs_with_retry', return_value=rows), patch.object(c, '_plan_detail', side_effect=lambda _, n, h: (details[n], '')), patch.object(c, '_plan_repair_history', return_value=''), patch.object(c, 'group_proposal', return_value=({}, {})):
+        return c.build_plan(Path('.'), 'development')[1]
+p = run([row], {119: detail(a, [a], receipt=True)})
+print(p['rows'][0]['verdict'], p['pins'], 'full SHA in Markdown/JSON:', a in m.render_markdown(p), a in m.render_json(p))
+live = [dict(row, headRefOid=moved)]
+with patch.object(c, 'log_err'):
+    print('moved head accepted with abbreviated / full pin:', bool(c.verify_selection(Path('.'), 'development', {119:a[:10]}, live)), bool(c.verify_selection(Path('.'), 'development', {119:a}, live)))
+stack = dict(row, number=133, headRefOid=b, baseRefName='parent')
+details = {119: detail(a, [a]), 133: detail(b, [a,b])}
+for base in ('parent', 'development'):
+    q = run([row, dict(stack, baseRefName=base)], details)
+    print('V5 source base', base, [(r['pr'], r['verdict'], r['reasons']) for r in q['rows']])
+PY
+```
+
+```text
+NEEDS RULING [] full SHA in Markdown/JSON: False True
+moved head accepted with abbreviated / full pin: True False
+V5 source base parent [(119, 'READY', ['approved on the current head by bob']), (133, 'HOLD', ["is based on 'parent', not 'development'"])]
+V5 source base development [(119, 'NEEDS RULING', ['head contained in #133']), (133, 'READY', ['approved on the current head by bob'])]
+```
+
+Handing off to Producer (claude-a) to correct the caller-cleared pin instructions and the V5 witness, subject to the host's third-review decision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
