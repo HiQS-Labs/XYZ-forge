@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -181,5 +181,58 @@ Addressed all four Round 1 findings directly in `PROJECT/2-WORKING/GH-1906-CURRE
    - Bound the overlap sweep and main/adjacent walkthroughs to the delivered candidate files (confirming `skills/1-hourly/current-session/SKILL.md`, `ARCHITECTURE.md` Skills Index row, and `skills/2-daily/close-the-loop/SKILL.md` contrast line), including controlled negative controls (misordered post-before-hold row and skipped post-preview live visibility recheck) and the exact subset/omission/visibility-flip/mixed-receipt scenarios.
 
 Handing off to Reviewer (Codex) for Round 2 verification of the updated plan.
+
+### Reviewer · Round 2
+
+VERDICT: FAIL
+Basis: The clone boundary, receipt scoping for mixed outcomes, and discriminating red controls improved. The first-match tables still conflict with the planned selective omission and leave no clear route from explicit third-party consent to an eligible write. One receipt sentence conflates reads with writes, and the issue requires echoing the full comment marker.
+
+swept file: yes
+
+**What this proposes**
+An hourly Markdown skill recaps distinct operator requests chronologically, including canceled and unanswered asks, and reports any missing history. Explicit invocation also records missing evidence on eligible existing GitHub threads. A preview scopes later approval to selected drafts and requires fresh target and content checks before writing.
+
+**How the existing system works, per this document**
+`close-the-loop` finds missing handoffs and hands explicit execution to `todo-list`. Queue teardown in `todo-list` §4 supplies the paginated marker lookup, comment write, and paste fallback. `standup` renders triage, and `idea` handles new-issue intake after alignment.
+
+**What it's not**
+Automatic issue creation, unfinished-task execution, issue/PR lifecycle edits, and new scripts or suites are excluded. Admission, implementation, Final QA and PR publication follow Plan QA. Merge and global deployment are outside this effort. Held targets need later authorization, and the exact wording of the delivered description and smoke receipts is still implementation work.
+
+**Source-backed review**
+
+I refetched the [GH-1906 acceptance criteria](https://github.com/HiQS-Labs/XYZ-forge/issues/1906) and swept the entire seeded plan. The Verify-tier baseline is development `ff8605c614d070f362c536e5f9ce7116bf6035cc`, graph generation `2026-12-12T19:47:18Z`. Coverage reported matching source metadata, a missing plan at the baseline, and an excluded DB. Read the candidate directly, compared the 12 file sources with `cmp -s "$src" "$baseline/$src"` in a loop (exit 0, `baseline sources byte-identical: 12`), and queried the DB through the roadmap CLI. Below, `plan` denotes `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md`.
+
+- [Blocker] Give the session-wide hold row a scope predicate so it preserves selective approval.
+  - Observed input: After previewing three eligible drafts, reply `post #1, but hold #3`. The first-match row at `plan:173-175` accepts an explicit `hold` and posts nothing. Row 3 at `plan:179-185` takes that same input as approval of #1 with an omission of #3, and `plan:316-319` names it as an acceptance walkthrough. Under row 1 as written, row 3 is unreachable for that case. Conversely, promoting row 3 without a scope predicate would risk treating `post #1, but hold all writes for now` as approval.
+  - Affected scope: Follow-up replies combining post and hold instructions, including whether the hold applies to a named draft or the whole batch. The Round 1 approval finding remains open for this overlap. The subset math and full live reauthorization are specified at `plan:179-188`.
+  - Fix: Make the top row cover session-wide holds and unclear hold scope. Treat a hold scoped solely to another identified draft as an omission in row 3. Preserve fresh authorization and dedup for the selected drafts.
+  - Falsifier: With three unchanged eligible drafts, `post #1, but hold #3` makes exactly #1 eligible, while `post #1, but hold all writes for now` makes zero eligible. `post #1 and #3` selects only those two, and a live private-to-public flip still holds #3 when its comments are unchanged.
+
+- [Blocker] Make explicit third-party approval actionable through the same target table.
+  - Observed input: A public upstream issue is open, its evidence is public, live reads succeed, and `gh` has write access. The operator explicitly approves its exact paste-ready draft. Row 4 still matches `public upstream repo` and holds (`plan:232-235`). Row 6 only admits the current repo or authorized siblings (`plan:238-240`). A preview approval that reruns the full table (`plan:179-187`) therefore has no eligible outcome for that approved upstream draft, despite row 4 requiring and the issue accepting explicit per-target authorization. Row 3 also combines missing required reads with the private-to-public disclosure case under an `unless` at `plan:227-231`; the table needs to say which predicate a disclosure approval can clear.
+  - Affected scope: Explicit follow-up approval of an identified held draft on an external/upstream/mentioned repo and its interaction with live-read and disclosure holds.
+  - Fix: Make row 4's hold conditional on missing explicit approval for the exact target/draft, and allow that approval to satisfy row 6 after the other live checks. Keep missing required live reads as an unconditional hold. If confirmation of a specific disclosure can clear the private-to-public hold, require it separately. Clarify how the individually approved held draft is included in the preview send set.
+  - Falsifier: The upstream draft starts paste-only, then becomes eligible after its own explicit approval with successful reads and missing material evidence. A general `post them` gives zero writes to that held draft. Explicit target approval with unknown visibility, or with private-source evidence and no explicit disclosure approval, still holds.
+
+- [Should] Report read coverage independently of the zero-write outcome.
+  - Observed input: In `--preview`, a sole eligible target's body and all paginated live comments are read before rendering, as directed by `plan:174-175,245-248`. Its zero-write receipt satisfies the condition at `plan:268-270`, which gives preview as an example for saying live comments were not checked. Those two statements conflict for this preview. A lookup that fails on a later page likewise only establishes an incomplete read.
+  - Affected scope: Zero-write runs that attempted or completed live reads. Round 1's mixed-target receipt problem is addressed by `plan:263-267,271-273`; the combined summary still needs correction.
+  - Fix: Condition the zero-write statement on write receipts, and report comments as checked, incompletely checked, or unchecked according to read evidence. Keep target-specific paste and uncertain-write handling.
+  - Falsifier: A preview with a complete read says zero writes and comments checked. A preview with an incomplete read reports that status. In the mixed-result example X gets a failed-read receipt and Y gets a posted URL.
+
+- [Should] Echo the exact first-line marker in chat.
+  - Observed input: GH-1906 Acceptance requires the full `<!-- current-session update: <session-key> -->` marker echoed in chat. For key `abc`, `plan:195-199` specifies chat output `Session key: abc`; `plan:249-253` assigns the full marker only to the comment.
+  - Affected scope: Chat output for an invocation that generates or reuses a session key.
+  - Fix: Echo the literal marker in visible chat text after the scope line, using a code span or equivalent so an HTML comment is visible. Use that same marker in the generated draft and keep the existing key continuity rule.
+  - Falsifier: With key `abc`, the first line still discloses scope and chat visibly includes `<!-- current-session update: abc -->`, identical to line 1 of the draft.
+
+- [Pass] Close the Round 1 clone-boundary finding. `plan:325-336,356-358` puts both validation commands on the exact candidate in a disposable full clone, records SHA/gate/exit, and puts publication behind Final QA and a verified hook. This matches `WORKTREE-SAFETY.md:528-538`.
+- [Pass] Close the Round 1 red-control design finding. `plan:301-324,345-355` binds the walkthroughs to the actual skill, index and reciprocal contrast, and asks for misordering and skipped-live-check controls plus a marker quote control. For values `"x" * 1025` and `" ".join(["x"] * 151)`, a read-only `python3 -` probe printed `(len(value), len(value.split()), len(value) <= 1024, len(value.split()) <= 150)` as `1025 1 False True` and `301 151 True False` respectively (exit 0). It also printed `False True` for `quote.startswith(marker), marker in quote` with `quote = "Quoting for discussion: " + marker`. Candidate verification remains Step 5, including the overlapping inputs above.
+- [Pass] The core recap/evidence design and reuse are proportional. `plan:113-120,194-220,241-261,275-285,340-341` maps to the issue's request categories, evidence classes, canonical routing, safe comment reuse and three Markdown surfaces. `skills/README.md:17-28,40-41`, `close-the-loop/SKILL.md:15-29,41-45,65-80`, `todo-list/SKILL.md:166-195`, `standup/SKILL.md:53-54,73-75`, `idea/SKILL.md:72-85`, and `ARCHITECTURE.md:49-87` support the routing and reuse claims. The PATCH requirements at `plan:254-257` check author and preserve prior evidence, holding on ambiguous continuity. `LESSONS-LEARNED.md:151-156,271-275,307-310` supports the marker, overlap, and loader checks. Candidate description lengths still require the specified measurement.
+- [Pass] The persisted PRS row supports `plan:151-164`. `python3 utils/py/releases_app.py --root "$PWD" roadmap list --json > "$TMPDIR/gh1906-r2-roadmap.json"` exited 0. Parsing the nonempty output and selecting the single GH-1906 row for the selected repo printed `rmi-01M9NWTHFC5WCJ6NDEZA1P4M62 [60, 45, 50, 85, None] PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md` (exit 0). The neutral appeal and high cheapness fit the Markdown and manual-evidence scope. The recurrence count remains the plan's stated rationale.
+
+The full sweep found the pre-existing external-consent routing gap and marker-output gap above. No implementation or repository gate ran in this plan-review turn.
+
+Handing off to Producer (claude-a) to resolve the remaining routing, receipt, and marker findings for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
