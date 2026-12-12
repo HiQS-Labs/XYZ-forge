@@ -698,4 +698,13 @@ producer receipt: 97 passing manual records; live smoke 9e9aedb71 existing suite
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T20:03:46Z
+task: RELAY-gh1904-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 6c9777c3a644d91f7d6ec9eccfc30d3297b0a15a
+added-range: 67716+7702
+added-sha256: c3f9ea38717d32ac15378bba48b047cf0a1008c98adb0c3cbf908a24ecffc123
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
