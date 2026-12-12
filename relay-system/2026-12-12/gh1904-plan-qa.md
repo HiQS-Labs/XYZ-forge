@@ -588,4 +588,13 @@ stale binding: ValueError (pinned primary does not exist)
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T18:40:34Z
+task: RELAY-gh1904-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 9869c3321af8a6b76dd94fc6a2a0b048006b928b
+added-range: 55230+6925
+added-sha256: c6104a8d8b4e1f65bb155bf502535b314e47353c363d659c39c15aea0d54bb01
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
