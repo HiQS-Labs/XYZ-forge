@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -111,5 +111,55 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: FAIL
+Basis: The full plan covers the intended feature and reuses the right skills. Its preview approval path leaves the approved set and live authorization checks underspecified, and its verification sequence places one validation invocation outside the disposable-clone boundary.
+
+swept file: yes
+
+**What this proposes**
+The plan adds an hourly /current-session skill that recaps every distinct operator request in order, with outcomes and issue/PR numbers. An explicit invocation posts missing session evidence to existing eligible GitHub threads by default, while preview and recap-only requests stay in chat. The skill reports history gaps and retains evidence when it refreshes a comment across compaction.
+
+**How the existing system works, per this document**
+close-the-loop identifies unfinished commitments and handoffs, and its explicit execution mode hands off to todo-list. todo-list §4 already owns idempotent GitHub comment closeout at queue teardown. standup renders triage with a fixed line cap, and idea handles new issue intake after operator alignment.
+
+**What it's not**
+New issues, task execution, issue/PR lifecycle edits, a parallel collector, and new test suites are outside the design. Implementation, admission, final QA and PR publication follow plan approval, with merge and global deployment outside this task. The concrete session-key construction is left to implementation. Write authority depends on the invocation and the target, with per-target authorization required for held external targets.
+
+**Source-backed review**
+
+I fetched the [GH-1906 acceptance criteria](https://github.com/HiQS-Labs/XYZ-forge/issues/1906). The indexed development checkout reports base `ff8605c614d070f362c536e5f9ce7116bf6035cc`, generation `2026-12-12T19:47:18Z`. Verify tier for the named sources. Coverage found matching metadata for the baseline sources and a missing base path for the seeded plan. A read-only byte comparison found the baseline sources identical to their relay-worktree copies. I read the full seeded plan in the worktree.
+
+- [Blocker] Bind follow-up approval to the selected drafts and rerun target authorization before any write.
+  - Observed input: Preview three eligible drafts, then reply `post #1 and #3`. The plan recognizes that wording, but describes the send set as the previewed eligible targets minus any struck by the operator (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:179-182`). With no explicit strike, that formula includes #2. The same row specifies a live **comment** recheck as its concrete check, while target eligibility depends on repo visibility, authorized repo binding, and issue/PR state (`:213-228)). For instance, a private sibling becomes public between preview and approval while its comment list stays unchanged. The private-to-public hold applies even though the prescribed comment comparison sees no change.
+  - Affected scope: Follow-up approval after a preview, including a subset, explicit omissions, and drift in a target's binding, visibility, auth, state, or eligible content.
+  - Fix: Define the send set as the operator-approved draft IDs intersected with the previewed set, minus explicit omissions. Before sending, re-resolve those targets and rerun the full first-match target checks and live dedup. Hold unconfirmed or newly disallowed targets, and re-preview materially changed drafts. Keep the same hold/stop ordering when classifying an approval. For the target table, make unknown live visibility or other required read results a hold for that target and make clear that per-target consent for a held repo cannot override the independent visibility rule.
+  - Falsifier: With three unchanged eligible drafts and `post #1 and #3`, exactly #1 and #3 can write. Repeat with #3 flipping from private to public and unchanged comments. #1 can write, #3 is held, #2 remains untouched. An explicit `post #1, but hold #3` likewise gives no #3 write. Run as manual instruction walks against the candidate.
+
+- [Should] Keep the receipt accurate when only one target fails.
+  - Observed input: An invocation has authorized targets X and Y. X's live lookup fails but Y's lookup and post succeed. The plan tells the agent to state that nothing was posted and live comments were unchecked, and also to continue independent targets (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:250-256`). Y's successful post contradicts the blanket statement.
+  - Affected scope: A mixed-result run with a failed or unavailable read/write for one target and a successful independent target.
+  - Fix: Scope the degraded statement and paste block to the affected target, distinguish an unchecked read from an uncertain write, and use a session-wide zero-write statement only when the receipts support it.
+  - Falsifier: X gets its failed-lookup receipt and paste-ready draft, Y gets the posted URL, and the recap contains no blanket zero-write claim.
+
+- [Blocker] Put every `validate.sh` invocation on the disposable full-clone side of the plan.
+  - Observed input: The ordered step puts `./validate.sh --auto` alongside PDDA, and puts only the subsequent Small/pre-push gate in a separate disposable qualification clone (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:297-299`). The plan starts from a valued task clone (`:43`). `AGENTS.md:17-18` prohibits running `validate.sh` there, and `WORKTREE-SAFETY.md:528-538` requires bringing the exact commit into a dedicated full clone first.
+  - Affected scope: Iterative and final `validate.sh` commands, including the automatic classifier path.
+  - Fix: Keep standalone PDDA where allowed and explicitly run each `validate.sh` command from a separate disposable full clone. Tie the qualifying result to the exact final candidate and retain the actual selected gate and exit.
+  - Falsifier: A cold implementer following Step 6 verbatim reaches the dedicated full clone before either `validate.sh` command. The final receipt identifies the candidate revision passed to Final QA and publication.
+
+- [Should] Make the red controls fail independently and bind the walkthroughs to the delivered files.
+  - Observed input: The plan calls for one over-limit synthetic string (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:284-287,309-315`). A fixture that breaches both bounds stays red after either single bound is removed. Read-only Python checks of `"x"*1025`, `" ".join(["x"]*151)`, and `" ".join(["abcdefghij"]*151)` exited 0 and printed `1025 1 char_ok=False word_ok=True`, `301 151 char_ok=True word_ok=False`, and `1660 151 char_ok=False word_ok=False`, respectively. The staple marker check is already discriminating: `("Quoting for discussion: "+marker).startswith(marker)` returned False and `marker in ("Quoting for discussion: "+marker)` returned True in that same probe.
+  - Affected scope: Manual evidence for either description ceiling and for precedence checks that could otherwise pass by quoting rules from the plan.
+  - Fix: Run separate character-only and word-only reject cases through the same measurement used on both actual YAML fields. Bind the main/adjacent and overlap receipts to the final candidate. Require the new skill, index row and reciprocal contrast to be present. Record a controlled misordering or skipped post-preview reclassification whose walkthrough yields a wrong write, followed by the same walkthrough on the candidate.
+  - Falsifier: Removing either bound makes its corresponding fixture unexpectedly pass. Reordering the post row ahead of the hold row or skipping the live visibility recheck changes the expected hold into a write on the recorded overlap input.
+
+- [Pass] Mode-before-skill and lean scope are grounded. `skills/README.md:17-28,40-41` supports both the layout and reuse criteria. `close-the-loop/SKILL.md:15-29,41-45,68-80` covers missing handoffs and explicit execution, `todo-list/SKILL.md:166-175` owns queue teardown, and `standup/SKILL.md:53-54,73-75` caps and renders triage. `idea/SKILL.md:45,72-85` supports the issue-intake redirect. The plan excludes new suites/scripts at `:307-308` and calls for the index and contrast updates at `:258-268`. Recap scope, chronology and original requests, issue/PR identifiers, orphan routing, and evidence classes map to `:188-212,214-216`.
+- [Pass] Reuse and PATCH integrity are specified at plan level. `todo-list/SKILL.md:182-191` supplies the paginated first-line lookup and clean-miss rule. The plan adds live dedup, authenticated author verification, prior-evidence preservation, and a hold on ambiguous continuity at `:229-248`, and refers to the existing review discipline at `:200-203`. The planned reciprocal description fits on paper: parsing the baseline frontmatter with `yaml.safe_load(doc.split("---",2)[1])["description"]` and measuring `len(value), len(value.split())` exited 0, yielding `591 79` for the baseline and `713 96` with the proposed sentence (`close-the-loop/SKILL.md:3-10`, plan `:265-268`). Candidate descriptions and smoke results remain implementation evidence.
+- [Pass] PRS rating matches the persisted row and is proportionate to the three-document envelope (`plan:151-164,276-283`). `python3 utils/py/releases_app.py roadmap list --json > "$TMPDIR/gh1906-roadmap.json"` exited 0, and decoding the nonempty JSON for the single selected-repo row with issue number 1906 exited 0 and printed `rmi-01M9NWTHFC5WCJ6NDEZA1P4M62 [60, 45, 50, 85, None]`. Priority and severity reflect a requested, recoverable workflow gap, appeal is neutral, and cheapness reflects Markdown plus manual evidence. The recurrence count is a rationale in the plan; the ledger query establishes the persisted rating, not historical counts.
+
+No additional pre-existing defect found in the plan sweep. No implementation or repository gate ran in this plan-review turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
