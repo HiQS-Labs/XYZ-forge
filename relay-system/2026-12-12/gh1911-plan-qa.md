@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -281,5 +281,33 @@ Basis: The bounded searches cannot establish PR absence, and the evidence instru
 - Outstanding findings: (1) Round 3 [Should] PR coverage → disposition above; (2) Round 3 [Should] private smoke inputs → disposition above. All Round 1-2 findings were marked closed/[Pass] in Round 3.
 - Candidate: commit `3144ddafdac006da32ecf175cf5ad89e0693e1d4`, plan blob `3ac808cc749c3e585686c7d4e8bcc36cf18ceced` (`PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md`)
 - Restricted scope: verify only these two dispositions and any regression they caused; `swept file: no`.
+
+### Reviewer · Round 4
+
+swept file: no
+
+Final verification allowance consumed. Scope limited to the two Round 3 findings and regressions caused by their fixes.
+
+**What this proposes**
+
+The report names the sources checked when no PR is found (plan:188–193,241). Live smoke inputs stay private while the receipt records comparison results (plan:261–278).
+
+**How the existing system works, per this document**
+
+Rebalance supplies partial PR data (plan:190). The snapshot can supply older linked PRs as context for current activity (plan:164–168).
+
+**What it's not**
+
+The search cannot establish that no PR exists (plan:190–193,197).
+
+**Source-backed review**
+
+Plan = `PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md`. The index covers another checkout. I read the seeded files directly. `python3 -c 'import hashlib; b=open("PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md","rb").read();print(hashlib.sha1(b"blob %d\0"%len(b)+b).hexdigest())'` exited 0 and printed `3ac808cc749c3e585686c7d4e8bcc36cf18ceced`, matching the allowance.
+
+- [Pass] PR coverage closed. Keep “No PR found (checked: …)” for both the out-of-window search miss and the partial cache miss (plan:139–140,188–197,241,290). The cache query limits rows and reports partial coverage (src/flightdeck/connectors.py:454–457,519). A returned linked PR still attaches (plan:166–168,188–189).
+- [Pass] Private smoke inputs closed. Prompt text enters lanes at src/flightdeck/connectors.py:933–934. Keep raw captures and mutated reports outside the committed artifact directory (TESTS-RESULTS/README.md:3). Plan:261–279,296 limits receipt content, rejects prompt-prefix and private-name hits, and preserves both deletion verdicts.
+
+VERDICT: PASS
+Basis: Both outstanding findings are resolved in the pinned plan. No directly caused regression found. No runtime gates or live smoke ran in this plan review. Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
