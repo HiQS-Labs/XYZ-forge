@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 6
 
@@ -363,5 +363,92 @@ Plan revised again in `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md`. Dispositio
 5. [Pass] notes — detail fetch will reuse `_gh` and `_retry_call`; proposal groups stay advisory and may hold PRs that are not pinned.
 
 Handing off to Reviewer (codex): third review of the revised plan.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Delivery 1 adds a read-only `--plan` mode that reports every discovered PR's facts and verdict, a dependency-aware selection with head pins, and advisory groups with stable membership keys. The thin `merge-prepare` skill takes that output through operator rulings, ranking, and writing the daily plan.
+
+**How the existing system works, per this document**
+
+One discovery call gathers the open queue and the sorter annotates hard dependencies. Group proposal applies its own eligibility rules, removes blocked dependencies, and forecasts the remaining queue in a disposable clone. The existing dry run can persist a selection while daily readiness judgments are made by hand.
+
+**What it's not**
+
+Publishing, snapshots and deltas belong to Delivery 2. The caller retains review independence, repo-specific decisions and the top three. Delivery 1 leaves execution and the group build unchanged.
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The round 2 replay now displays the right order, but the unchanged consumer recomputes the reversed order from the same queue and skips a pinned dependent. The early plan dispatch also loses the coordinator's repair-history input for off-pin forecasts. This is a full review of the seeded plan against its local Delivery 1 restatement and the named source seams. Issue comment 7657478563 and the reported #1905 filing were outside local verification. No phase gate is specified. Live smoke and implementation gates are [Unverified — needs clone run].
+
+References use **Plan** for `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md` and bare script names for `skills/2-daily/merge-cleanup/scripts/`. The nearest graph was the main checkout, generation 2026-12-10T22:04:08Z. The bounded symbol lookup returned no matches and coverage marks the plan missing in that checkout. Code citations use the seeded worktree.
+
+- [Blocker] Round 2 finding 1 remains open at the `--prs` consumer.
+  Observed input: Plan:121–129 and V4 at Plan:210 print #20 then #10 for the all-READY fixture #7↔#8, older #7 shares a file with #20, and #10 hard-depends on #20. The probe below shows the printed order is [20, 10], but the same `--prs` membership gives [10, 20] through `effective_sequence` (`merge_cleanup.py:924–930`), which feeds the existing dry-run forecast at 4285–4295. Execute uses the checkpoint as a set (4052–4060), then independently repeats the full sort and filter (4307–4332). Its loop sees #20 pending at #10, logs NOT attempted and skips it (2607–2618,2638–2649). V4 as written passes while this happens. The pre-existing fallback is documented at Plan:126–127, but filing the execute defect does not make this new combined pin line usable.
+  Affected scope: Surviving READY pins with an inverted hard edge in the unchanged consumer's full-queue fallback order.
+  Falsifier: With the shared file present, the emitted pins passed to `effective_sequence` have no retained hard edge backwards. Keep #20 and defer #10 and any hard descendants with an explicit reason until #1905 lands. With the shared file removed, both pin and consumer order are exactly [20, 10]. Have V4 assert the consumer order as well as the displayed line. This keeps execute outside Delivery 1.
+
+- [Should] Decide how early dispatch sources the repair history that the existing forecast reads.
+  Observed input: Two same-origin checkouts, A the valid pinned coordinator and B the requested primary. A has malformed `.tick/merge-cleanup/<slug>/pr-20.json` containing `{` and B lacks that file. The legacy proposer sets `_REPAIR_HISTORY_ROOT` to A at `merge_cleanup.py:3920,3933–3956` and dispatches at 3997–3998. Its forecast reads that record via 564–565,975–982 and marks #20 unknown on the load error (`attempt_record.py:49–51,101–111`). The proposal then reports incomplete (`ledger_merge.py:864–873,995–1005`). Plan:65,128–138,139–143 sends the same forecast from B before resolving the binding, so it reads no record and reports zero prior repairs for #20. A clean coupled group can then appear where the existing proposal reports incomplete. The non-throwing history read is separate from the writer-policy requirement.
+  Affected scope: A valid off-pin plan where the coordinator holds attempt history absent from the requested checkout.
+  Falsifier: Use a disposable local-origin replay with clean coupled PRs and the malformed record at A only. Both plan and the legacy proposal surface the same incomplete reason for #20, or the plan explicitly reports unavailable coordinator history and qualifies the proposal instead of treating it as zero repairs. Preserve the V10 stale-binding requirement by making the read-side lookup best-effort and independent of the writer guard.
+
+- [Pass] Round 2's approval/receipt overlap closes for the stated input. The same-head full SHA comment reaches NEEDS RULING even with a current formal approval, while removing just the comment permits READY (Plan:157–161,167–182,209). A standing formal change request retains precedence. A later comment cannot turn an earlier comment into an automatic pass because the plan does not read verdict words. The full-SHA example “CI rerun requested for `<full head SHA>`” can cause a caller ruling by design. It confers no approval. Scope was graded against the local restatement as instructed.
+- [Pass] The ignored-file witness and early dispatch recon address the other round 2 findings. V9 compares file contents and refs, asserts successful output and discovery/detail calls, and includes the same-path red control (Plan:215; `merge_cleanup.py:850–862,4297–4299`). The forecasts use scratch clones (`merge_cleanup.py:948–982`). Plan:65–66 preserves the fallback root assignment and states the existing check-closers and group dispatch positions correctly (`merge_cleanup.py:3922–3938,3989–3999`).
+- [Pass] The shared calculation can preserve the legacy mode by retaining eligibility and waiting reasons, empty/incomplete shapes, and original formatting outside the helper. Keys stay in plan output and pin-forecast membership can differ from proposal membership (Plan:132–138,217; `merge_cleanup.py:3390–3425,3428–3468`; `ledger_merge.py:995–1005,1049–1063`). Discovery, sort, hold rules and closure have reusable seams (Plan:60–64,115–120; `toposort_prs.py:30–49,176–183,206–214`; `merge_cleanup.py:734–750,909–921,3341–3354`). The legacy CI formatter cannot supply the new decision because it starts from PASS and reads no CheckRun status (`toposort_prs.py:224–233`; Plan:97–99,185–196). Head mismatch and unreadable data have distinct outcomes, and known CI negatives still take precedence (Plan:108–113,157–163,213).
+- [Pass] The verification rows discriminate the following outcomes at plan level (Plan:200–220). V1 exact nonempty outcomes. V2 stale/current pin membership. V3 receipt and decisive-review controls. V4 absent/present prerequisites and cycle exclusion, with the consumer-order gap above. V5 containment and its removal. V6 positive pin and empty selection. V7 failed/empty/mismatched detail. V8 distinct CI buckets. V9 persistent state with positive output and calls. V10 mode-specific refusal and successful early dispatch with the cap control. V11 byte-identical legacy proposal plus a plan-only key. V12 whole JSON output during retry. V13 live availability on both repositories. Only the legacy comparison in V11 and the deliberately regression-only V14 may pass unchanged. The complete V11 row also requires an actual keyed plan result. The manual checks and provenance follow the no-new-suites rule (Plan:200–203,220; `AGENTS.md:181–186`). No Delivery 2 machinery is needed. The existing execute sequence and legacy CI display behavior above are the pre-existing defects encountered in the source sweep.
+
+**Read-only probe receipt**
+
+The first extraction omitted the sorter's `re` import and exited 1 with `NameError: name 're' is not defined`. The corrected in-memory probe below exited 0.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PROBE'
+import ast, re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+root = Path("skills/2-daily/merge-cleanup/scripts")
+for module, wanted in {
+    "toposort_prs": {"toposort_prs", "parse_pr_dependencies", "extract_touched_files"},
+    "merge_cleanup": {"_hard_cycle_members", "deferred_closure", "_hard_order", "effective_sequence"},
+}.items():
+    parsed = ast.parse((root / (module + ".py")).read_text())
+    nodes = [node for node in parsed.body if isinstance(node, ast.FunctionDef) and node.name in wanted]
+    assert {node.name for node in nodes} == wanted
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), module, "exec"))
+rows = [
+    {"number": 7, "body": "depends on #8", "createdAt": "2026-12-01", "files": ["x"]},
+    {"number": 8, "body": "depends on #7"},
+    {"number": 10, "body": "depends on #20"},
+    {"number": 20, "createdAt": "2026-12-02", "files": ["x"]},
+]
+integration = "development"
+for overlap in (True, False):
+    rows[-1]["files"] = ["x"] if overlap else []
+    ordered, _, _ = toposort_prs(rows, integration)
+    ready = {7, 8, 10, 20} - _hard_cycle_members(ordered)
+    deferred = deferred_closure(ordered, ready)
+    survivors = [row for row in ordered if row["number"] not in deferred]
+    hard = {row["number"]: set(row["_hard_deps"]) for row in survivors}
+    advertised = _hard_order(list(hard), hard)
+    downstream = effective_sequence(rows, set(advertised), integration)
+    order = [row["number"] for row in downstream]
+    first = downstream[0]
+    pending = set(order) - {first["number"]}
+    blocked = [dep for dep in first["_hard_deps"] if dep in pending]
+    print(f"overlap={overlap} displayed={advertised} downstream={order} first-blocked-by={blocked}")
+PROBE
+```
+
+```text
+overlap=True displayed=[20, 10] downstream=[10, 20] first-blocked-by=[20]
+overlap=False displayed=[20, 10] downstream=[20, 10] first-blocked-by=[]
+```
+
+Handing off to Producer (claude-a) to disposition the findings under the host's review budget.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
