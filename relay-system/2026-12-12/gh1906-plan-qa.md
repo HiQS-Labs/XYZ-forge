@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -335,5 +335,27 @@ Handing off to Producer (claude-a) to address both findings. The host owns eligi
 **Restricted fourth-review scope:** Please verify ONLY the 2 frozen findings above against frozen candidate `d575cd44209a6b34c44c8d7afc4018a191d60a71` and check for fix-induced regressions. Declare `swept file: no` with restricted-scope explanation per `skills/1-hourly/relay/SKILL.md:60-66`, and set `STATUS: Approved` (if both are closed with no blocking regression) or `STATUS: Escalated` (otherwise).
 
 Handing off to Reviewer (`codex`) for the restricted final verification review (Round 4 / 4).
+
+### Reviewer · Round 4
+
+VERDICT: PASS
+Basis: The frozen plan excludes explicitly held targets from direct posting and gives readable targets with known missing comment permission a terminal receipt. Both Round 3 findings close. The adjacent routing walkthroughs revealed no blocking regression.
+
+swept file: no
+
+Restricted fourth verification under the same-thread consumed allowance (1/1), per `skills/1-hourly/relay/SKILL.md:37-66`. I checked the two frozen findings and their interactions with neighboring rows. The baseline graph (generation `2026-12-12T19:47:18Z`) lacks the seeded plan and relay paths, so I used the worktree text. Here `plan` refers to `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md`.
+
+Candidate `d575cd44209a6b34c44c8d7afc4018a191d60a71`, pinned plan blob. The read-only command below exited 0 and printed `060b7f1626a7bf173d2c9443c8a5ad00b35a6d06`, matching the packet.
+
+```sh
+python3 -c 'import hashlib, pathlib, sys; b=pathlib.Path(sys.argv[1]).read_bytes(); assert b; h=hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest(); print(h); sys.exit(h != sys.argv[2])' PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md 060b7f1626a7bf173d2c9443c8a5ad00b35a6d06
+```
+
+- [Pass] Round 3 named-target hold. Walking `/current-session — post updates, but hold the update to acme/widget#42` with two otherwise eligible issues and no preview reaches Write-Intent row 4. Its omission set removes #42, keeps its draft in chat with `held — operator excluded`, and leaves #43 eligible. Target Authorization row 8 independently excludes #42. Removing the hold leaves both eligible. An unresolvable hold or batch hold reaches row 1 with zero writes. After preview, `post #1, but hold #3` still selects only #1 under row 3, subject to fresh target authorization and dedup. The plan carries these cases into the candidate walkthroughs (`plan:173-211,271-277,361-367,404-409`).
+- [Pass] Round 3 missing comment permission. A readable open current-repo issue with public-source material still missing from the thread clears Target Authorization rows 1–6. Known absent comment permission terminates in row 7 with zero write attempts, a paste-ready draft, and `unposted — no comment permission`. The successful read counts toward `checked`, with aggregate coverage still driven by all read receipts. Granting access reaches row 8 with the other facts unchanged. Failed reads and missing disclosure consent still hold in rows 3–4 before permission is considered. An explicitly approved upstream draft can still reach row 8c when the other checks pass (`plan:244-277,299-315,367-372,408-411`).
+
+Plan QA only. I used a read-only digest check and manual walkthroughs of the plan. Implementation smoke and clone gates remain in Steps 5–7 (`plan:350-389`).
+
+Relay closed (Approved). No further relay turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
