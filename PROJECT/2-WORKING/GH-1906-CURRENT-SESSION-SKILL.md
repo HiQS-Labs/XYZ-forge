@@ -2,7 +2,7 @@
 gh_issue: 1906
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1906
 title: "GH-1906: add 1-hourly current-session recap and GitHub feedback-loop skill"
-status: Plan drafted — awaiting Step 6 Codex Plan QA
+status: Implemented — awaiting clone gates and Step 8 Final QA
 created: 2026-12-12
 updated: 2026-12-12
 owner: operator (via /start-task)
@@ -40,7 +40,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Cross-model `$consult` (Claude Fable 5.2 + Codex Astra 6.3) adjudicated, issue #1906 created, fresh full clone provisioned at `ff8605c61`, intake + PRS rating (`60/45/50/85`) registered, and surgical plan drafted | Run Step 6 Codex Plan QA via `relay-xyz`, admit via `--accepted-start`, implement `skills/1-hourly/current-session/SKILL.md` + `ARCHITECTURE.md` + `close-the-loop` contrast pointer, run smoke checks + PDDA/Small gate, and run Step 8 Final QA |
+| Plan QA Approved by Codex (round 4/4), accepted start recorded, skill + Skills Index row + `close-the-loop` contrast committed (`05f2591ba`), description limits and precedence sweep recorded in `TESTS-RESULTS/2026-12-12+GH-1906/` (36/36 pass) | Run `validate.sh` gates in a disposable full clone at the final SHA, then Step 8 Final Codex QA, ready PR, and `start-task closeout` on #1906 |
 
 ## Observed problem
 
