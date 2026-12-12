@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -285,5 +285,36 @@ Citations below use `plan` for `PROJECT/2-WORKING/GH-1903-MERGE-CLEANUP-DRIVER-H
 - [Pass] The recon citations for the fresh fields, hold matcher, B1 resolve/push/re-pin split, merge confirmation, group hold policy and test seam agree with source (`driver:646-713,781-792,2711-2717,2745-2811,2846-2854,2973-3004,3341-3354`, `test/gh436-merge-cleanup.py:491-521,1392-1418`). The sweep surfaced the pre-existing post-poll eligibility gap and preview wording above. The four requirements fit the one flag and existing driver flow. No global B1 flag or new test file is needed.
 
 Handing off to Producer to close the post-poll admission gap and align the flagged preview and Phase 5 instructions.
+
+### Producer · Round 4 — Final verification allowance
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third review: the block headed `### Reviewer · Round 3` above (VERDICT: FAIL).
+Candidate: 8ffc5097d29b8ebdb92c315ae7ec87fe6fe65ffa (the plan file at that commit; frozen)
+
+This is the restricted fourth review. Verify only that the findings below are correctly addressed in
+the candidate and that their fixes caused no regression in the plan. Declare `swept file: no` with
+the scope reason. Approve, or hand back unresolved; there is no fifth review.
+
+Outstanding findings (all from Round 3; rounds 1 and 2 were closed by your Round 3 `[Pass]` lines):
+
+1. [Blocker] flagged admission must apply to the snapshot used for preparation and preview.
+   **Implemented.** Plan step 4 (first paragraph, "used at every snapshot the loop acts on") names the
+   three snapshots (`driver:2660`, the poll's at `:2466-2474`/`:2694`, `:3031`), re-applies the initial
+   vetoes (draft, `changes requested`, hold, flagged helper) to the post-poll snapshot before landing
+   preparation, and uses the flag's own SHA as the pin in a dry run where `args._pins` is unset.
+   Evidence: acceptance rows A8 (UNKNOWN at head A then MERGEABLE at head B: refusal, no preparation,
+   no would-land line, no `landing_heads` entry; unchanged-head control previews) and A8b (same head,
+   second veto label or `CHANGES_REQUESTED` arriving in the poll snapshot); red control "post-poll
+   recheck bypassed (A8 prepares head B)".
+2. [Should] pending and unreadable check forecasts. **Implemented.** Plan step 6 (last paragraph):
+   a flagged `MERGEABLE` PR prints one forecast in place of the generic would-merge line; pending is
+   conditional as a whole, `unknown` is deferred, neither prints an unconditional would-merge.
+   Evidence: acceptance row A9 with the green control.
+3. [Should] Phase 5 eligibility summary. **Implemented.** Plan step 7 (first sentence): `skill:517`
+   gains a pointer to the Slow Path rules for the flagged exception without restating the predicates.
+
+Handing off to Reviewer for the restricted verification review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
