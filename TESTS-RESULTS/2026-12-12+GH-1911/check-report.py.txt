@@ -1,0 +1,59 @@
+"""GH-1911 smoke comparison: snapshot witness -> digest JSON -> saved Markdown. Exit 1 on any failure."""
+import json,re,sys,time
+from datetime import datetime
+snap=json.load(open(sys.argv[1])); dig=json.load(open(sys.argv[2])); md=open(sys.argv[3]).read().splitlines()
+fails=[]
+def ts(v):
+    try: return datetime.fromisoformat(str(v).replace("Z","+00:00")).timestamp()
+    except Exception: return 0
+since=ts(dig["window"]["since"])
+# (a) independent input witness: newest in-window T3 lane with no issue/PR/branch/parent refs
+wit=None
+for r in snap["repos"]:
+    for l in r["lanes"]:
+        if l.get("source_ref")=="t3_code" and ts(l.get("last_prompt_at"))>=since and not (l.get("issue") or l.get("issues") or l.get("prs") or l.get("pr_targets") or l.get("parent_thread_id")) and (l.get("branch") in (None,"","main","master","development")):
+            if not wit or ts(l["last_prompt_at"])>ts(wit[1]["last_prompt_at"]): wit=(r["id"],l)
+if not wit: fails.append("no witness lane found")
+else:
+    wkey=f"thread:{wit[1].get('t3_thread_id') or wit[1].get('session_id')}"
+    wrepo=wit[0]
+# parse markdown
+md_keys=set(); cur=None; seg=None; segs={}; dup=[]
+for line in md:
+    if line.startswith("## "): cur=line[3:].strip(); seg=None; continue
+    m=re.match(r"^### .* · `([^`]+)`$",line) or re.match(r"^- .* · `([^`]+)` — (.+)$",line)
+    if m and cur:
+        seg=(cur,m.group(1))
+        if seg in md_keys: dup.append(seg)
+        md_keys.add(seg); segs[seg]={"summary":False,"pr":0}
+        if line.startswith("- "):
+            segs[seg]["summary"]=bool(m.group(2).split("PR:")[0].strip()); segs[seg]["pr"]=m.group(2).count("PR:"); seg=None
+        continue
+    if line.startswith("### ") or line.startswith("# "): seg=None; continue
+    if seg and line.strip():
+        if line.startswith("PR: "): segs[seg]["pr"]+=1
+        else: segs[seg]["summary"]=True
+json_keys={(r["name"],s["key"]) for r in dig["repos"] for s in r["segments"]}
+name_of={r["repo_id"]:r["name"] for r in dig["repos"]}
+if wit:
+    if (name_of.get(wrepo),wkey) not in json_keys: fails.append("(a) witness missing from digest JSON")
+    if (name_of.get(wrepo),wkey) not in md_keys: fails.append("(a) witness missing from report")
+if json_keys-md_keys: fails.append(f"(b) {len(json_keys-md_keys)} digest segment(s) missing from report")
+if md_keys-json_keys: fails.append(f"(b) {len(md_keys-json_keys)} report segment(s) not in digest")
+bad=[k for k,v in segs.items() if not (v["summary"] and v["pr"]==1)]
+if bad: fails.append(f"(c) {len(bad)} segment(s) lack a summary or do not have exactly one PR line")
+if dup: fails.append(f"(b) {len(dup)} duplicate segment heading(s) in report")
+ro=dig.get("read_order",[])
+if not ("t3_code" in ro and all(ro.index("t3_code")<ro.index(x) for x in ("rebalance","clio") if x in ro)): fails.append("(d) read_order does not put t3_code before rebalance and clio")
+if not any(l.strip()=="## Trajectory" for l in md): fails.append("(c) no Trajectory section")
+else:
+    i=[l.strip() for l in md].index("## Trajectory")
+    if not any(l.strip() for l in md[i+1:]): fails.append("(c) empty Trajectory")
+labels={}
+for r in dig["repos"]:
+    for s in r["segments"]: labels.setdefault((r["name"],s["label"]),[]).append(s["key"])
+dupes=sum(1 for v in labels.values() if len(v)>1)
+print(f"segments json={len(json_keys)} report={len(md_keys)} equal-label-groups={dupes} witness={'yes' if wit else 'no'}")
+for f in fails: print("FAIL",f)
+print("VERDICT", "FAIL" if fails else "PASS")
+sys.exit(1 if fails else 0)
