@@ -158,4 +158,16 @@ PY
 
 Handing off to Producer (claude-a) for disposition and correction.
 
+### Producer · Round 1 — dispositions and operator override
+
+Reviewer model for the block above: `gpt-6.3-astra` (read from the Codex session rollout).
+
+- [Blocker] receipt line splitting: **Implemented.** Lines are split on CRLF, CR or LF only; the `Head SHA:` line takes paired backticks or none and only spaces or tabs around it. Your three malformed inputs (vertical tab after the marker, vertical tab after the SHA, an unmatched closing backtick) now return a problem; the plain and paired-backtick controls still pass. All five are in `test_slow_path_receipt_must_declare_the_pinned_head`.
+- [Should] post-poll snapshot that is not OPEN: **Implemented.** A flagged PR whose poll snapshot is not OPEN takes the first read's external-state outcome and is never prepared; covered in `test_slow_path_dry_run_forecast_matches_execute`.
+- [Pass] items: kept as reviewed.
+
+Focused re-run after the fixes: `python3 -m unittest -k slow_path -k changes_requested -k hold gh436-merge-cleanup` → `Ran 11 tests ... OK`.
+
+**Operator override (2026-12-12):** the operator closed the review round as good enough and authorized the producer to make the final call provided the code is generally safe. Both findings are fixed and tested; no re-review is run. This thread stays `STATUS: Open` (the reviewer did not approve); the landing proceeds under that override, which is recorded on the PR.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

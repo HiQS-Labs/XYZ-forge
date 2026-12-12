@@ -1499,7 +1499,11 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         stale = self._receipt(self.B40, extra=f"Previously reviewed: {self.A40}")
         template = self._receipt(self.A40, marker="SHA-Bound Slow Path Receipt (TEMPLATE — not issued)")
         two_heads = self._receipt(self.A40, extra=f"Head SHA: {self.B40}")
-        for bodies in ([stale], [template], [two_heads], [f"mentions {self.A40} only"], []):
+        vtab_marker = f"SHA-Bound Slow Path Receipt\x0b(TEMPLATE — not issued)\nHead SHA: {self.A40}"
+        vtab_head = f"SHA-Bound Slow Path Receipt\nHead SHA: {self.A40}\x0b(TEMPLATE — not issued)"
+        odd_tick = f"SHA-Bound Slow Path Receipt\nHead SHA: {self.A40}`"
+        for bodies in ([stale], [template], [two_heads], [f"mentions {self.A40} only"], [],
+                       [vtab_marker], [vtab_head], [odd_tick]):
             rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(), bodies)
             self.assertEqual(rc, 3, bodies)
             self.assertFalse(merged.called)
@@ -1591,6 +1595,11 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
             seq = iter([self._held(mergeable="UNKNOWN"), late])
             rc, _, _, _ = self._slow_path(lambda n, repo: next(seq), good, execute=False, prep=prep)
             self.assertEqual((rc, prep.called), (3, False))
+        # A poll snapshot that is no longer OPEN is never prepared, even though nothing on it is a veto.
+        prep.reset_mock()
+        seq = iter([self._held(mergeable="UNKNOWN"), self._open(7, state="CLOSED")])
+        rc, _, _, _ = self._slow_path(lambda n, repo: next(seq), good, execute=False, prep=prep)
+        self.assertFalse(prep.called)
         # A9: pending is conditional, unreadable is deferred, neither is an unconditional would-merge.
         for state, expect in (("pending", "once its required checks pass"), ("unknown", "no landing forecast")):
             rc, _, _, logs = self._slow_path(lambda n, repo: self._held(), good, execute=False,

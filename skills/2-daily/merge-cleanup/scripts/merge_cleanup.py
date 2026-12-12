@@ -71,7 +71,7 @@ _TITLE_HOLD_RE = re.compile(r"\b(do\.?\s?not\.?\s?merge|do-not-merge|dnm|wip|hol
 # GH-1903: the one hold a --slow-path-receipt landing may pass, and the receipt comment's two checked fields.
 SLOW_PATH_HOLD = "hold: slow-path"
 SLOW_PATH_RECEIPT_MARKER = "SHA-Bound Slow Path Receipt"
-_RECEIPT_HEAD_RE = re.compile(r"^\s*Head SHA:\s*`?([0-9a-fA-F]{40})`?\s*$")
+_RECEIPT_HEAD_RE = re.compile(r"^[ \t]*Head SHA:[ \t]*(?:`([0-9a-fA-F]{40})`|([0-9a-fA-F]{40}))[ \t]*$")
 HOSTED_WAIT_ENV = "MERGE_CLEANUP_HOSTED_WAIT_S"
 HOSTED_POLL_ENV = "MERGE_CLEANUP_HOSTED_POLL_S"
 # GH-629: the run for a just-pushed head can take a few seconds to appear in `gh run list`; an
@@ -823,10 +823,12 @@ def slow_path_receipt_problem(pr_num: int, head: str, repo_path: Path) -> str:
         return "PR comments unreadable (unusable output)"
     for comment in comments:
         body = (comment.get("body") if isinstance(comment, dict) else "") or ""
-        lines = [ln for ln in body.splitlines() if ln.strip()]
-        if not lines or lines[0].strip().lstrip("#").strip(" *\t") != SLOW_PATH_RECEIPT_MARKER:
+        # Only CR/LF end a line: str.splitlines() also splits on \x0b, \x0c and others, which would let
+        # trailing text hide behind a control character on the marker or the head line.
+        lines = [ln for ln in re.split(r"\r\n|\r|\n", body) if ln.strip(" \t")]
+        if not lines or lines[0].strip(" \t").lstrip("#").strip(" *\t") != SLOW_PATH_RECEIPT_MARKER:
             continue
-        heads = [m.group(1).lower() for m in map(_RECEIPT_HEAD_RE.match, lines) if m]
+        heads = [(m.group(1) or m.group(2)).lower() for m in map(_RECEIPT_HEAD_RE.match, lines) if m]
         if heads == [head.lower()]:
             return ""
     return f"no '{SLOW_PATH_RECEIPT_MARKER}' comment declares `Head SHA: {head}`"
@@ -2810,6 +2812,11 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 continue
             # GH-1903: the poll above can substitute a newer snapshot; it takes the same vetoes as the
             # first read before anything is prepared from it.
+            if p_num in receipts and info.get("state") != "OPEN":
+                # A flagged PR is prepared only from a snapshot the gate waived; a poll snapshot that is
+                # no longer OPEN takes the first read's external-state outcome instead.
+                _note_external_state(p_num, info, batch, track)
+                continue
             gate = (slow_path_gate(p_num, info, " after the mergeability poll")
                     if info.get("state") == "OPEN" else "")
             if gate == "stop":
