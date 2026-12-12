@@ -64,6 +64,23 @@ for rev in (False, True):
     d = run([lane("a", t3_thread_id="P"), lane("b", t3_thread_id="P", issue=8), lane("c", parent_thread_id="P", parent_prompt_id="b")], reverse=rev)
     check("child pointed at the issue:8 prompt lands in issue:8" + tag, where(d, "prompt c") == ["issue:8"])
 
+    # R8: an unlinked PR named by a PR-only lane and by an issue lane resolves to that issue in any order
+    d = run([lane("a", issue=7, prs=[9]), lane("b", prs=[9])], prs=[{"number": 9, "state": "open", "updated_at": week}], reverse=rev)
+    segs = d["repos"][0]["segments"]
+    check("PR-only lane joins the issue its PR's other lane names" + tag, [g["key"] for g in segs] == ["issue:7"] and where(d, "prompt b") == ["issue:7"] and [p["number"] for p in segs[0]["prs"]] == [9])
+    # R9: nested reference-free children follow exact parents to the resolved key
+    d = run([lane("a", t3_thread_id="A", issue=7), lane("b", t3_thread_id="B", parent_thread_id="A", parent_prompt_id="a"),
+             lane("c", t3_thread_id="C", parent_thread_id="B", parent_prompt_id="b")], reverse=rev)
+    check("grandchild follows the parent chain to issue:7" + tag, where(d, "prompt b") == ["issue:7"] and where(d, "prompt c") == ["issue:7"])
+    d = run([lane("a", t3_thread_id="A", issue=7), lane("b", t3_thread_id="B", parent_thread_id="A", parent_prompt_id="a"),
+             lane("c", t3_thread_id="C", parent_thread_id="B", parent_prompt_id="b", issue=8)], reverse=rev)
+    check("grandchild with its own issue:8 stays there" + tag, where(d, "prompt c") == ["issue:8"])
+
+d = run([lane("b", prs=[9])], prs=[{"number": 9, "state": "open", "updated_at": week}])
+check("a lone PR-only lane keeps pr:9 with #9", [(g["key"], g["pr_status"]) for g in d["repos"][0]["segments"]] == [("pr:9", "open")])
+d = run([lane("x", t3_thread_id="X", parent_thread_id="Y", parent_prompt_id="y"), lane("y", t3_thread_id="Y", parent_thread_id="X", parent_prompt_id="x")])
+check("a parent cycle terminates", len(d["repos"][0]["segments"]) >= 1)
+
 old9 = [{"number": 9, "state": "open", "updated_at": week}]
 for form in ({"pr_targets": [{"repo_id": R, "number": 9}]}, {"issues": [7, 9]}, {"prs": [9]}):
     d = run([lane("a", issue=7, **form)], prs=old9)

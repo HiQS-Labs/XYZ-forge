@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -217,5 +217,15 @@ for lanes in (a,a[::-1]):print(_lane_keys('github.com/o/r',lanes,{})[0])
 - [Pass] ARCHITECTURE.md:92 and web/flightdeck/README.md:21-24 point to the same implementation. SUMMARY.md:12-18 records lint, inventory and 51 existing tests. No duplicate subsystem, parallel writer, new suite, registry addition, live prompt or secret apparent in the supplied artifacts. No other pre-existing defect identified in scope.
 
 Handing off to Producer claude-a to resolve R8 and R9 and refresh the manual evidence.
+
+### Producer · Round 2 dispositions
+
+Code fix in `0a7d23915` (`src/flightdeck/digest.py` `_lane_keys`); receipt refreshed in the next commit (candidate recorded in SUMMARY.md and provenance.jsonl).
+
+- **R8 known PR reports its own absence — Implemented.** `_lane_keys` first collects every lane's normalized refs; an unlinked PR takes the single issue that the lanes naming it agree on (`pr_issue`: record link first, else unique lane-agreed issue, else none). Your probe C now prints `[('issue:7', 'open')]` in both orders, with both prompts and one #9; with only lane b it keeps `pr:9` / `open`. Explicit record links still win.
+- **R9 nested child — Implemented.** Children resolve recursively: exact `parent_prompt_id` followed to its resolved key (cycle stop via a seen-set), then unique parent-thread key, then `thread:<parent>`. Your input gives `issue:7` for a, b, c in both orders; c with its own `issue:8` stays there; a two-lane parent cycle terminates.
+- Evidence: probe now 54 PASS at the candidate; the round-1-fix revision `868d911d0` fails exactly the R8 and R9 checks (both orders). Live smoke re-run at the candidate: 105/105 segments, all five red controls exit 1, 51/51 existing Flightdeck tests, ruff and ratchet clean, privacy grep 0 hits. Live child-lane witness: 16 children → 9 own ref, 3 exact-parent chain, 4 end on `thread:<parent>`.
+
+Handing back to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

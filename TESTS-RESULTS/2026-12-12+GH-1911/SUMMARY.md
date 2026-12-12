@@ -1,7 +1,7 @@
 # GH-1911 smoke receipt — `/flightdeck` digest skill
 
-Manual check (GH-1088), no suite (GH-831). Candidate code: `f515b0949db965dc7b748969b9042754a3c185d8`.
-That revision includes the final-QA round 1 fixes; this receipt replaces the earlier one recorded at `5176658a1`.
+Manual check (GH-1088), no suite (GH-831). Candidate code: `0a7d239159cd1f32628680c240b4fe80b99a8fd7`.
+That revision includes the final-QA round 1 and round 2 fixes; this receipt replaces the earlier ones recorded at `5176658a1` and `f515b0949`.
 The checks ran on the operator's Mac against live local data.
 
 **Privacy boundary:** raw snapshot JSON, digest JSON, the saved report and the red-control copies stay in
@@ -26,12 +26,12 @@ The run followed `skills/2-daily/flightdeck/SKILL.md` Steps 1, 3, 4 and 5 from t
    `topology`/`continuity` unavailable (not configured); `github_prs` ok and `github_issues` ok, both uncapped.
    The snapshot was `truncated: true` (aggregator caps), and the report header says so.
 3. `read_order` is observed from the snapshot's source order: `t3_code, rebalance, clio, git_pulse, topology, continuity`.
-4. The digest has 10 repos and 106 segments. 54 segments have prompts, commits or PRs; 52 are issue-update-only and
+4. The digest has 10 repos and 105 segments. 53 segments have prompts, commits or PRs; 52 are issue-update-only and
    use the compact form. 11 segments are GitHub-only, and 1 repo was seen only through GitHub (gap-fill).
-5. Report: `~/.flightdeck/reports/2026-12-12-1425.md`, printed in chat. Each segment has exactly one `PR:` line.
+5. Report: `~/.flightdeck/reports/2026-12-12-1430.md`, printed in chat. Each segment has exactly one `PR:` line.
 6. Comparison (`check-report.py.txt`):
-   `python3 check_report.py ~/.flightdeck/smoke/2026-12-12/snapshot.json ~/.flightdeck/smoke/2026-12-12/digest.json ~/.flightdeck/reports/2026-12-12-1425.md`
-   → exit 0, `segments json=106 report=106 equal-label-groups=2 witness=yes`, `VERDICT PASS`. It checks:
+   `python3 check_report.py ~/.flightdeck/smoke/2026-12-12/snapshot.json ~/.flightdeck/smoke/2026-12-12/digest.json ~/.flightdeck/reports/2026-12-12-1430.md`
+   → exit 0, `segments json=105 report=105 equal-label-groups=2 witness=yes`, `VERDICT PASS`. It checks:
    - (a) an **input witness** taken from the raw snapshot without using the digest: the newest in-window T3 lane
      with no issue, PR, branch or parent reference. Its `thread:` key must be in both the JSON and the report.
    - (b) one-to-one `(repo, key)` between the JSON and the Markdown, with no duplicate headings.
@@ -46,7 +46,7 @@ The run followed `skills/2-daily/flightdeck/SKILL.md` Steps 1, 3, 4 and 5 from t
 |---|---|---|---|
 | 1 | Witness removed from **both** digest JSON and report copy | 1 | "(a) witness missing from digest JSON", "(a) witness missing from report" |
 | 2 | One PR-less work segment removed from the report copy only | 1 | "(b) 1 digest segment(s) missing from report" |
-| 3 | Digest rebuilt from `snapshot(order=None)` (dashboard default, T3 read last) | 1 | "(d) read_order does not put t3_code before rebalance and clio" (observed order `rebalance, clio, git_pulse, topology, continuity, t3_code`) |
+| 3 | Digest rebuilt from `snapshot(order=None)` (dashboard default, T3 read last) | 1 | "(d) read_order does not put t3_code before rebalance and clio" (observed order `rebalance, clio, git_pulse, topology, continuity, t3_code`; (b) mismatches also appear because this rebuild skips GitHub) |
 | 4 | One `PR:` line duplicated in the report copy | 1 | "(c) 1 segment(s) lack a summary or do not have exactly one PR line" |
 | 5 | One segment heading block duplicated in the report copy | 1 | "(b) 1 duplicate segment heading(s) in report" |
 
@@ -54,12 +54,12 @@ The run followed `skills/2-daily/flightdeck/SKILL.md` Steps 1, 3, 4 and 5 from t
 
 These were computed from the raw snapshot with the digest's own `_lane_keys`:
 
-- 10 `issue:` segments hold 2 or more in-window lanes. One repo (`7640ec77`) has segments with 2, 5 and 2 lanes.
+- 9 `issue:` segments hold 2 or more in-window lanes. One repo (`7640ec77`) has segments with 2, 5 and 2 lanes.
 - 16 in-window T3 child lanes (with `parent_thread_id`):
   - 9 carry their own issue, PR or branch reference.
-  - 5 have no reference and take the key of their exact parent prompt.
+  - 3 have no reference and follow their exact parent-prompt chain to an issue, PR or branch key.
   - 0 take a unique key from the parent thread.
-  - 2 fall back to `thread:<parent>`.
+  - 4 end on `thread:<parent>`, either because the exact parent prompt is itself unkeyed or because of the fallback.
 
 ## Grouping rules — in-memory probe
 
@@ -67,7 +67,7 @@ These were computed from the raw snapshot with the digest's own `_lane_keys`:
 at the segment that actually holds a given prompt, not just at the set of keys. It also asserts that the input
 snapshot is not mutated.
 
-- **At the candidate:** exit 0, 38 `PASS`, `VERDICT PASS`. Checks, run in both lane orders where order matters:
+- **At the candidate:** exit 0, 54 `PASS`, `VERDICT PASS`. Checks, run in both lane orders where order matters:
   - A child of the `issue:7` prompt lands in `issue:7`.
   - A child of an unkeyed parent prompt follows that prompt to `thread:P`.
   - A child pointed at the `issue:8` prompt lands in `issue:8`.
@@ -77,16 +77,20 @@ snapshot is not mutated.
   - A newer GitHub row refreshes cached PR state. An older row cannot overwrite it.
   - A milestone event is not reported as a commit.
   - An empty-subject commit still renders as `issue:7`.
+  - (R8) A PR-only lane joins the issue that another lane naming the same unlinked PR gives. A lone PR-only lane keeps `pr:9`.
+  - (R9) A grandchild follows the parent chain to `issue:7`, while one with its own `issue:8` stays there.
+  - A parent cycle terminates.
 - **Red control at the pre-fix revision `8543733f8`**: the code was extracted with `git archive` into a scratch folder,
   and the same probe ran from there. Exit 1. It failed on "child of an unkeyed parent prompt follows it to thread:P"
   (both orders), "unlinked PR 9 named via pr_targets/issues attaches to issue:7" and "newer GitHub row refreshes cached
   PR state". It then crashed with `IndexError` on the milestone input. These are the final-QA round 1 findings R1-R4.
+- **Red control at the round-1-fix revision `868d911d0`**: exit 1 on "PR-only lane joins the issue its PR's other lane names" and "grandchild follows the parent chain to issue:7" (both orders). These are the round 2 findings R8 and R9.
 
 ## Adjacent paths
 
 | Path | Command | Exit / result |
 |---|---|---|
-| `--hours 1` | `python3 -m src.flightdeck.digest --hours 1` | 0; 0 segments with activity older than the window (earlier run: 7 repos, 30 segments) |
+| `--hours 1` | `python3 -m src.flightdeck.digest --hours 1` | 0; 6 repos, 39 segments, 0 with activity older than the window |
 | Rebalance absent | `FLIGHTDECK_REBALANCE_DB=/nonexistent/rebalance.db python3 -m src.flightdeck.digest --no-github` | 0; `rebalance` unavailable; `read_order` starts `t3_code, rebalance, clio`; no `github_*` source |
 | `gh` missing | `PATH=/usr/bin:/bin python3 -m src.flightdeck.digest` | 0; `github_prs`/`github_issues` `read failed`; connector data intact |
 | Private export only | `python3 -m src.flightdeck.digest --no-github --snapshot-out ./snap.json` | 2, "--snapshot-out must be inside ~/.flightdeck"; no file created |
