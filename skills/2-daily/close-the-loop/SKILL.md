@@ -79,6 +79,6 @@ execute", "close the loop and make a todo-list", or "find what we forgot and wor
 2. Filter to `confirmed pending` items (plus any `possible` items the user explicitly included),
    preserving the recommended execution order and existing authorization scope. Re-check current
    state and reuse existing issues/docs/workflows rather than creating duplicates.
-3. Immediately load and execute [`todo-list`](../todo-list/SKILL.md)
+3. Immediately load and execute [`todo-list`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md)
    (`skills/2-daily/todo-list/SKILL.md`) using that numbered list as the input to its Section 1
    (including its non-blocking skip/park ladder and end-of-sequence blocked/deferred reminder).

@@ -29,15 +29,20 @@ Neighbours: unfinished commitments and missing downstream handoffs belong to
 ## Write intent (first match wins; holds come before posts)
 
 1. **Session-wide hold or preview** — `--preview`, `--hold`, "preview first", "dry run", "don't
-   post yet", "hold all writes", "post #1, but hold all writes for now", or any hold whose scope or
-   target cannot be mapped reliably. Run Part 1, read live state where available, draft exact
-   comments, **post nothing**, wait for a go-ahead. A clear hold naming only specific, resolvable
-   draft IDs or targets inside a posting request ("post #1, but hold #3", "post updates, but hold
-   the update to acme/widget#42") is not session-wide; it is an explicit omission under row 3 or 4.
-2. **Recap-only wording** — "just recap", "summary only", or bare "recap this session" without
+   post yet", "hold all writes", "post #1, but hold all writes for now", any hold whose scope or
+   target cannot be mapped reliably, or an approval whose preview, draft ID or target cannot be
+   resolved to exactly one draft (for example two outstanding previews that both have a `#1`).
+   Run Part 1, read live state where available, draft exact comments, **post nothing**, and ask
+   which draft or scope is meant. A clear hold naming only specific, resolvable draft IDs or
+   targets inside a posting request ("post #1, but hold #3", "post updates, but hold the update to
+   acme/widget#42") is not session-wide; it is an explicit omission under row 3 or 4.
+2. **Recap-only wording** — "just recap" or "summary only" anywhere in the request (even alongside
+   `/current-session` or a mention of GitHub), or bare "recap this session" without
    `/current-session` and without naming GitHub updates. Run Part 1, list proposed updates, **post
    nothing**.
-3. **Approval after a preview** — send set = `(selected ∩ previewed) \ explicit omissions`.
+3. **Approval of one unambiguous preview** — the approval must bind to exactly one preview shown in
+   this conversation, with every named draft ID mapping to one draft in it (otherwise row 1).
+   Send set = `(selected ∩ previewed) \ explicit omissions`.
    - General approval ("go ahead", "post them") selects every previewed eligible draft and never
      sweeps in a row-5 external draft or a row-4 disclosure hold.
    - Selective approval ("post #1 and #3", "post #1, but hold #3") selects only the named drafts;
@@ -93,23 +98,28 @@ to the right repo; failed lookups mean unverified, not absent). Classify each it
 2. **Ambiguous repo or number** (`owner/repo#N` unresolved) — hold; name the ambiguity.
 3. **A required live read failed, or repo visibility / issue state is unknown** — hold. No consent
    of any kind overrides a missing live read.
-4. **Private-source finding, public target** (same org included) without separate, explicit
-   disclosure approval for that exact target and draft — hold and ask. Row-5 approval alone never
+4. **Public target, and the finding or any context in the draft came from a private repo** (same
+   org included) without separate, explicit disclosure approval for that exact target and draft —
+   hold and ask. Removing the private context instead clears this row. Row-5 approval alone never
    clears this row.
-5. **Third-party, public upstream, or merely read/mentioned repo** (not established this session
-   as an authorized work target; org membership is not authorization) without explicit approval
-   for that exact target and draft — hold and render `Paste to owner/repo#N`. General approval
-   never clears this row.
+5. **Third-party, public upstream, or merely read/mentioned/linked repo** (not explicitly
+   established this session as an authorized work target; org membership or a link in chat is not
+   authorization) without explicit approval for that exact target and draft — hold and render
+   `Paste to owner/repo#N`. General approval never clears this row.
 6. **Issue closed or PR merged, and no material missing evidence still matters** — skip
    (`closed — no material missing evidence`).
-7. **Rows 1–6 cleared, but the authenticated `gh` account is known to lack comment permission**
-   (locked conversation, archived repo, missing permission in metadata) — do not attempt a write;
-   render the paste-ready draft and receipt `unposted — no comment permission` (read coverage
-   stays `checked`).
-8. **Eligible** — a confirmed issue/PR that cleared rows 1–7, not omitted by an operator hold,
-   in (a) the current repo, (b) a sibling repo established this session as an authorized work
-   target, or (c) a row-5 repo with explicit per-target approval (plus row-4 disclosure approval
-   when it applies). Post, or draft only when Write intent says hold.
+7. **Comment-write access not established.** Rows 1–6 cleared, but:
+   - the authenticated `gh` account is known to lack comment permission (locked conversation,
+     archived repo, missing permission in metadata) — do not attempt a write; render the
+     paste-ready draft and receipt `unposted — no comment permission`; or
+   - access cannot be determined from the live reads — do not attempt a write; render the
+     paste-ready draft and receipt `held — comment access unknown`.
+   Read coverage stays `checked` in both cases.
+8. **Eligible** — a confirmed issue/PR that cleared rows 1–7 **with comment-write access
+   established**, not omitted by an operator hold, in (a) the current repo, (b) a sibling repo
+   explicitly established this session as an authorized work target, or (c) a row-5 repo with
+   explicit per-target approval (plus row-4 disclosure approval when it applies). Post, or draft
+   only when Write intent says hold.
 
 ### Routing and dedup
 
@@ -118,12 +128,16 @@ to the right repo; failed lookups mean unverified, not absent). Classify each it
   Never cross-post the same prose to both.
 - Read the live body and **all** comments first (`--paginate`), including `start-task closeout`,
   `todo-list closeout` and human comments. Drop anything already recorded. If nothing new remains,
-  make **zero writes** and report `already recorded`; never post a "nothing new" comment.
+  make **zero writes** and report `already recorded`; never post a "nothing new" comment. Dedup is
+  per entry: an earlier closeout on the target drops only what it already says, so genuinely new
+  evidence still gets this skill's own comment.
 
 ### Comment mechanics
 
-Follow [`todo-list` §4](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md#4-close-the-loop-on-github)
-with these differences:
+Reuse only the lookup, create/PATCH and paste mechanics of
+[`todo-list` §4](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md#4-close-the-loop-on-github)
+(its steps 3–4). Its target scope and "no second comment after a `start-task closeout`" rule do
+not apply here; target selection and dedup are this skill's own (above). Differences:
 
 - First line of every comment: `<!-- current-session update: <session-key> -->` (the Part 1
   marker, byte for byte). Then short sections as needed: **Findings**, **Decisions**, **Evidence**,
