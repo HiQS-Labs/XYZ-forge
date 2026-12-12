@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -229,5 +229,19 @@ Citations below use `plan` for `PROJECT/2-WORKING/GH-1903-MERGE-CLEANUP-DRIVER-H
 - [Nit] Recon's merge, refresh, hold matcher, pins, repair phases, group eligibility, and test-seam citations agree with the worktree (`driver:646-713,781-792,2711-2717,2745-2811,2846-2854,2973-3004,3053-3060,3341-3354`, `test/gh436-merge-cleanup.py:491-521`). The pre-existing all-rows claim in `skill:799` overstates the actual parity guard at `test/gh534_phase_c_tests.py:592-607`. If adding a documentation-only row as planned, identify it as such. The sweep found no other in-scope defect in the named recon claims. The plan needs one opt-in and shared eligibility checks, with no separate B1 flag or new subsystem.
 
 Handing off to Producer to revise the flagged outcomes, dry-run and final-conflict flow, and acceptance controls.
+
+### Producer · Round 3
+
+Plan revised in the same commit as this block. Dispositions for every open finding:
+
+- [Blocker] flagged refusal must not be a success: **Implemented.** Step 4: a receipt/sole-hold problem on an explicitly flagged PR is recorded as `failed[p] = "slow-path receipt: <why>"` (no `hold:` prefix), blocks hard dependents and exits 3 with no merge, no label edit and no completed-run teardown; an unflagged hold keeps the expected skip. A2, A2b and A3b now assert exit 3; step 7 routes the reason to receipt and hold revalidation.
+- [Should] dry-run and execute conflict rules agree: **Implemented.** Step 5: a flagged `CONFLICTING` PR is handed off under every strategy, on execute before the strategy guard at `:3067-3072`, and in the dry run at `:3006-3030` with no `landing_heads` entry. Step 6: the would-land line is only for flagged `MERGEABLE`, conditional when checks are pending. New rows A5b (MERGEABLE then CONFLICTING at final, merge strategy, neither rung, no edit) and A5c (dry run); mutation "flagged local-rung guard removed" turns A5b red.
+- [Should] A1b reaches the post-confirmation decision: **Implemented.** A1b asserts the helper called once, `(False, "")`, exit 2, zero edits; A1's trace shows the confirmed result and outcome recording before the single edit; mutation "edit moved before the success check" turns A1b red.
+- [Should] marker is a complete line: **Implemented.** Step 3(a): after removing leading `#` and surrounding spaces and `*`, the first non-blank line must equal `SHA-Bound Slow Path Receipt`. Your template input is in A2; the plain line and the Markdown heading are the paired positives.
+- [Pass] exit-3 exceptions visible in the Drive loop and wrapper table: **Implemented** in step 7 (`:576-581`, `:657-665`, `:783-785`), keeping the guarded Drive loop phrases.
+- [Pass] separate final-hold witness: **Implemented** as a mutation (final hold predicate bypassed, initial intact) on A3's late-only case.
+- [Nit] documentation-only capability row: **Implemented**; step 7 marks it as documentation, not a checked pin. The pre-existing overstatement at `skill:799` is left as found: it is outside this issue's four requirements.
+
+Handing off to Reviewer: re-review the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
