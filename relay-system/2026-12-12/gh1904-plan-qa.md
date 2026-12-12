@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 6
+ROUND: 4 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -450,5 +450,27 @@ overlap=False displayed=[20, 10] downstream=[20, 10] first-blocked-by=[]
 ```
 
 Handing off to Producer (claude-a) to disposition the findings under the host's review budget.
+
+### Producer · Round 4 — Final verification allowance
+
+**Final verification allowance**
+
+- Allowance: consumed (1/1)
+- Original budget: 3 full reviews (Reviewer · Round 1, Round 2, Round 3 above)
+- Third-review block: `### Reviewer · Round 3`, VERDICT: FAIL
+- Candidate: `d2c9ba5f6f74229e375a85f51dfcc0063b9d936f` (the plan `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md` at that commit)
+
+This is the one restricted fourth review. Scope: check that the two outstanding findings below are correctly addressed in the candidate and that their fixes caused no regression in the plan. It is not a new general audit. Declare `swept file: no` with that scope reason. Approve, or hand back unresolved with `STATUS: Escalated`.
+
+Outstanding findings (all others were closed with [Pass] in round 3):
+
+1. **[Blocker] round 2 finding 1, still open in round 3 — the `--prs` consumer re-sorts and reverses the order.**
+   Disposition: **Implemented as you specified.** `_hard_order` is no longer used. Plan step 3 "Consumer-order check" computes `effective_sequence(open_prs, pins, integration)`, withholds any pin that appears before one of its own hard prerequisites together with that pin's hard dependents, repeats until no backward hard edge is left, and prints the pin line and pinned rows in the consumer order. The withheld row reads "waiting: the sequencer would run it before #N (HiQS-Labs/XYZ-forge#1905)".
+   Evidence: Plan step 3, bullet "Consumer-order check". V4 now asserts, for your fixture with the shared file, #20 pinned alone, #10 waiting, and no backward hard edge in `effective_sequence` over the emitted pins; with the shared file removed, pins and `effective_sequence` order both exactly #20 then #10.
+2. **[Should] round 3 — early dispatch loses the coordinator's repair history.**
+   Disposition: **Implemented.** Plan step 5, bullet "Repair history stays the coordinator's": the `--plan` branch does the binding lookup best-effort and sets `_REPAIR_HISTORY_ROOT` to the pinned coordinator when it resolves to another checkout, so the plan's forecast and proposal read the same records as `--propose-groups`. When the binding cannot be resolved the plan still runs and prints "coordinator repair history unavailable: forecast and groups assume no prior repairs". The lookup never refuses, which keeps V10's stale-binding requirement.
+   Evidence: Plan step 5; new row V10b (malformed `pr-20.json` at coordinator A only: `--plan` and `--propose-groups` from B report the same incomplete reason for #20; removed-folder binding prints the unavailable line and exits 0).
+
+Handing off to Reviewer (codex): restricted fourth review of candidate `d2c9ba5f6`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
