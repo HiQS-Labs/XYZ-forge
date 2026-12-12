@@ -1,6 +1,6 @@
 [
  {
-  "check": "target-table exhaustive sweep (1024 fact combos): post iff no stop row fires",
+  "check": "target-table exhaustive sweep (16384 fact combos): post iff no stop row fires",
   "pass": true,
   "detail": "violations=0"
  },
@@ -14,7 +14,8 @@
    "4 private->public": 0,
    "5 external": 0,
    "6 closed": 0,
-   "7 no permission": 0
+   "7a no permission": 0,
+   "7b access unknown": 0
   }
  },
  {
@@ -86,7 +87,32 @@
   "detail": "row=1 send=[] want=[]"
  },
  {
-  "check": "intent-table exhaustive sweep (64 combos): holds/recap-only never write",
+  "check": "intent: 'post #1' with two outstanding previews holding different #1 drafts",
+  "pass": true,
+  "detail": "row=1 send=[] want=[]"
+ },
+ {
+  "check": "intent: one clearly bound preview, 'post #1 and #3'",
+  "pass": true,
+  "detail": "row=3 send=[1, 3] want=[1, 3]"
+ },
+ {
+  "check": "intent: '/current-session, just recap'",
+  "pass": true,
+  "detail": "row=2 send=[] want=[]"
+ },
+ {
+  "check": "intent: 'summary only, update GitHub'",
+  "pass": true,
+  "detail": "row=2 send=[] want=[]"
+ },
+ {
+  "check": "intent: bare /current-session keeps row 4",
+  "pass": true,
+  "detail": "row=4 send=[42] want=[42]"
+ },
+ {
+  "check": "intent-table exhaustive sweep (256 combos): holds, ambiguous approvals and recap-only never write",
   "pass": true,
   "detail": "violations=0"
  },
@@ -128,10 +154,42 @@
   ]
  },
  {
-  "check": "known missing comment permission -> row 7 terminal, no write",
+  "check": "public current-repo draft with private-sibling context, no disclosure -> row 4 hold",
   "pass": true,
   "detail": [
-   "7 no permission",
+   "4 private->public",
+   "held"
+  ]
+ },
+ {
+  "check": "same draft with private context removed -> clears row 4 (eligible)",
+  "pass": true,
+  "detail": [
+   "8 eligible",
+   "post"
+  ]
+ },
+ {
+  "check": "linked-only sibling with confirmed access -> row 5 hold",
+  "pass": true,
+  "detail": [
+   "5 external",
+   "held-paste"
+  ]
+ },
+ {
+  "check": "explicitly authorized sibling, unknown access -> no write (7b)",
+  "pass": true,
+  "detail": [
+   "7b access unknown",
+   "held-access-unknown"
+  ]
+ },
+ {
+  "check": "known missing comment permission -> row 7a terminal, no write",
+  "pass": true,
+  "detail": [
+   "7a no permission",
    "unposted-no-perm"
   ]
  },
@@ -204,6 +262,16 @@
   "check": "visible chat marker code span == draft line 1",
   "pass": true,
   "detail": "Marker: `<!-- current-session update: 20261212T1900Z -->`"
+ },
+ {
+  "check": "earlier start-task closeout drops only A; B still sent",
+  "pass": true,
+  "detail": "send=['decision B']"
+ },
+ {
+  "check": "thread with A and B -> already recorded, zero writes",
+  "pass": true,
+  "detail": ""
  },
  {
   "check": "unchanged rerun -> already recorded, zero writes",

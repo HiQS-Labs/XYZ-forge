@@ -1,7 +1,7 @@
 # GH-1906 — `current-session` candidate verification (plan Steps 4–5)
 
-- **Candidate commit:** `05f2591ba4ccb3f6b3aea20ecc440f508663d79a`
-- **Skill blob:** `skills/1-hourly/current-session/SKILL.md` = `5d20087193efc85fb73878c3bc05086fe6157dbe`
+- **Candidate commit:** `ea513684c2b932a762aae2e8fe6372449f7d622a` (after final QA round 1 fixes; first candidate was `05f2591ba`)
+- **Skill blob:** `skills/1-hourly/current-session/SKILL.md` = `04bcf2680e371b103eff029394777d4aa03a6b78`
 - **Recorded:** 2026-12-12, by Claude Opus 5.5 (took over the task clone from Gemini 4 Neon / agy after its quota ran out)
 - **Scope:** Markdown-only skill. No `test/` suite, `validate.sh` entry or executable script added (GH-831).
   The sweep model is kept as `sweep-model.py.txt` for audit only; it is not wired into any gate.
@@ -10,7 +10,7 @@
 
 | Input | Chars | Words | Char bound | Word bound |
 |---|---|---|---|---|
-| `current-session` description | 806 | 119 | pass | pass |
+| `current-session` description (unchanged by r1 fixes) | 806 | 119 | pass | pass |
 | `close-the-loop` description (with new contrast line) | 711 | 96 | pass | pass |
 | Red control, char-only (`"x" * 1025`) | 1025 | 1 | **fail** | pass |
 | Red control, word-only (`" ".join(["x"] * 151)`) | 301 | 151 | pass | **fail** |
@@ -19,15 +19,27 @@ Each red control fails only the ceiling it targets, so the checker catches both 
 
 ## Step 5 — precedence sweep and walkthroughs
 
-`sweep-model.py.txt` encodes both first-match tables exactly as written in the candidate skill
-(Write intent rows 1–4; Target authorization rows 1–8) and walks the plan's scenarios.
-Result: **36 checks, 36 pass, 0 fail** (`sweep-results.json`, exit 0).
+`sweep-model.py.txt` encodes both first-match tables as written in the candidate skill
+(Write intent rows 1–4; Target authorization rows 1–8 with row 7 split into known denial and
+unknown access) and walks the plan's scenarios. Result: **47 checks, 47 pass, 0 fail**
+(`sweep-results.json`, exit 0). Round 1 of final QA found the first model (36 checks) treated
+"no known denial" as a grant and let "/current-session, just recap" write; both are corrected and
+covered below.
 
-- **Exhaustive overlap sweep, Target authorization:** all 1,024 combinations of the ten target
-  facts — a post happens if and only if no hold/stop row (1–7) or operator omission fires.
-  Pairwise: zero combinations where any stop row fires and row 8 still posts.
-- **Exhaustive sweep, Write intent:** all 64 utterance combinations — a session-wide or
-  unresolvable hold, or recap-only wording, never yields a write.
+- **Exhaustive overlap sweep, Target authorization:** all 16,384 combinations of the fourteen
+  target facts — a post happens if and only if no hold/stop row (1–7) or operator omission fires.
+  Pairwise: zero combinations where any stop row (1–7b) fires and row 8 still posts.
+- **Exhaustive sweep, Write intent:** all 256 utterance combinations — a session-wide or
+  unresolvable hold, an ambiguous approval, or recap-only wording never yields a write.
+- **Final QA r1 falsifiers (all pass):** "post #1" with two outstanding previews holding
+  different #1 drafts → zero writes; one bound preview + "post #1 and #3" → exactly {#1, #3};
+  "/current-session, just recap" and "summary only, update GitHub" → row 2, nothing sent; bare
+  `/current-session` → row 4; public current-repo draft carrying private-sibling context → row 4
+  hold, eligible once the context is removed; linked-only sibling with confirmed access → row 5
+  hold; authorized sibling with unknown comment access → `held — comment access unknown`, no
+  write; known denial → row 7 `unposted — no comment permission`; earlier `start-task closeout`
+  holding decision A → only new decision B is sent, and a thread with A and B → `already
+  recorded`.
 - **Negative controls (broken order writes, candidate holds):**
   - NEG-A: row 8 moved ahead of row 4 → private-source finding posts to a public repo; candidate holds.
   - NEG-B: approval reuses the preview verdict without the live recheck → posts after a
