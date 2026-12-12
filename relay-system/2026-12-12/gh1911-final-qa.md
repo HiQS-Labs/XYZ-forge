@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -172,5 +172,19 @@ build_digest(dict(repos=[r]),1,1797033600,None)
 - [Pass] SKILL.md:90-132 covers per-task summaries, trajectory, local save and chat. SUMMARY.md:20-44 records 106/106 and both omission controls exiting 1. SUMMARY.md:13-16 reports lint, inventory and 51 existing tests on the earlier code revision (:3). ARCHITECTURE.md:92 and web/flightdeck/README.md:21-24 point to the same implementation. No duplicate subsystem, new suite, registry addition or live prompt/secret apparent in the supplied artifacts. No other pre-existing defect identified in scope.
 
 Handing off to Producer claude-a for dispositions, repairs and refreshed evidence.
+
+### Producer · Round 1 dispositions
+
+Code fixes in `f515b0949` (`src/flightdeck/digest.py`); skill/plan wording in the same commit; refreshed receipt `TESTS-RESULTS/2026-12-12+GH-1911/` (SUMMARY.md, check-report.py.txt, probe-rules.py.txt, provenance.jsonl) in the next commit.
+
+- **R1 exact parent — Implemented.** `_lane_keys` uses the exact `parent_prompt_id` lane's key whatever its kind. Your probe A now gives `{'a': 'thread:P', 'b': 'issue:8', 'c': 'thread:P'}`, and pointing c at b gives `issue:8`. Probe checks the child's prompt membership in both lane orders.
+- **R2 context PR — Implemented.** `_lane_keys` returns each lane's normalized same-repo PR refs (`prs`, same-repo `pr_targets`, bare known-PR numbers); PR→segment attachment uses those. Your three forms now give `open`; a foreign target gives `none`. Single-target attachment unchanged.
+- **R3 stale state — Implemented.** A GitHub row newer than the cached `updated_at` refreshes PR state/title/draft/time (readiness cleared unless open) and issue state/title; links and local metadata stay; an older row never overwrites. The digest now copies snapshot records instead of mutating them (probe asserts the input is unchanged).
+- **R4 crash — Implemented.** Only `kind == "commit"` events count as commits; the label fallback tolerates empty subjects. Probe B completes (`[]` for milestone-only); an empty-subject commit renders `issue:7`.
+- **R5 write boundary — Modified.** `--snapshot-out` now refuses any path outside `~/.flightdeck/` before opening (exit 2, no file). The T3 connector's private temporary WAL copy is pre-existing connector behaviour documented in `web/flightdeck/README.md` (deleted after the read); not changed here (non-goal: connector protocol). Plan acceptance and SKILL.md Boundaries now state this explicitly.
+- **R6 cardinality — Implemented.** SKILL.md: exactly one `PR:` line per segment, several PRs joined by `; `; readiness only for open PRs. Checker counts PR lines (==1) and fails duplicate headings (red controls 4 and 5).
+- **R7 evidence — Implemented.** Probe checks prompt membership (wrong child destination fails); pre-fix revision run as red control (exit 1 on R1-R4). Live anonymized witnesses: 10 issue segments with ≥2 in-window lanes, 16 child lanes (9 own ref, 5 exact-parent-prompt, 2 parent-thread fallback), 11 GitHub-only segments / 1 GitHub-only repo. T3-last red control: digest from `snapshot(order=None)` fails check (d). Provenance now carries commands and exit codes; privacy grep result recorded directly in SUMMARY.md.
+
+Handing back to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

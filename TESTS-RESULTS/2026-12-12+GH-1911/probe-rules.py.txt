@@ -1,30 +1,86 @@
-import json, time
+"""GH-1911 manual probe of digest grouping rules on synthetic input (no live data). Exit 1 on failure.
+
+Run from the repo root: PYTHONPATH=. python3 TESTS-RESULTS/2026-12-12+GH-1911/probe-rules.py.txt
+"""
+import json
+import sys
+import time
 from datetime import datetime, timezone
+
 from src.flightdeck.digest import build_digest
-now = time.time(); iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()
+
+now = time.time()
+iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()  # noqa: E731
 R = "github.com/o/r"
-def lane(i, **kw): return {"id": i, "repo_id": R, "source_ref": "t3_code", "last_prompt_at": iso(now - 600), "task": f"prompt {i}", **kw}
-snap = {"snapshot_id": "x", "truncated": False, "sources": [{"id": "t3_code", "availability": "ok"}, {"id": "rebalance", "availability": "ok"}],
- "repos": [{"id": R, "aliases": ["O/R"], "issues": [{"number": 7, "title": "Issue seven", "state": "open", "updated_at": iso(now - 7 * 86400)}],
-  "prs": [{"number": 9, "issue": 7, "state": "open", "title": "PR nine", "updated_at": iso(now - 7 * 86400)},
-          {"number": 10, "issue": 99, "state": "open", "title": "Old unrelated", "updated_at": iso(now - 7 * 86400)}],
-  "events": [],
-  "lanes": [lane("t3:a", t3_thread_id="P", issue=7, issues=[7]),
-            lane("t3:b", t3_thread_id="P", issue=8, issues=[8]),
+week = iso(now - 7 * 86400)
+fails = []
+
+
+def lane(i, **kw):
+    return {"id": i, "repo_id": R, "source_ref": "t3_code", "last_prompt_at": iso(now - 600), "task": f"prompt {i}", **kw}
+
+
+def where(d, text):
+    """Segment key holding a prompt with this text (membership, not just key sets)."""
+    return [g["key"] for r in d["repos"] for g in r["segments"] if any(p["text"] == text for p in g["prompts"])]
+
+
+def check(name, ok):
+    print(("PASS " if ok else "FAIL ") + name)
+    if not ok:
+        fails.append(name)
+
+
+def run(lanes, prs=(), issues=(), events=(), github=None, reverse=False):
+    snap = {"snapshot_id": "x", "truncated": False,
+            "sources": [{"id": "t3_code", "availability": "ok"}, {"id": "rebalance", "availability": "ok"}],
+            "repos": [{"id": R, "aliases": ["O/R"], "issues": list(issues), "prs": list(prs), "events": list(events), "lanes": list(lanes)}]}
+    if reverse:
+        snap["repos"][0]["lanes"].reverse()
+    before = json.dumps(snap, sort_keys=True)
+    d = build_digest(snap, 24, now, github)
+    check("input snapshot not mutated", json.dumps(snap, sort_keys=True) == before)
+    return d
+
+
+for rev in (False, True):
+    tag = " (lanes reversed)" if rev else ""
+    base = [lane("t3:a", t3_thread_id="P", issue=7, issues=[7]), lane("t3:b", t3_thread_id="P", issue=8, issues=[8]),
             lane("t3:c", t3_thread_id="C", parent_thread_id="P", parent_prompt_id="t3:a"),
-            lane("t3:d", t3_thread_id="D", prs=[9]),
-            lane("t3:e", t3_thread_id="E", issues=[9])]}]}
-for order in (False, True):
-    s = json.loads(json.dumps(snap))
-    if order: s["repos"][0]["lanes"].reverse()
-    d = build_digest(s, 24, now, None)
+            lane("t3:d", t3_thread_id="D", prs=[9]), lane("t3:e", t3_thread_id="E", issues=[9])]
+    prs = [{"number": 9, "issue": 7, "state": "open", "title": "PR nine", "updated_at": week},
+           {"number": 10, "issue": 99, "state": "open", "title": "Old unrelated", "updated_at": week}]
+    d = run(base, prs=prs, issues=[{"number": 7, "title": "Issue seven", "state": "open", "updated_at": week}], reverse=rev)
+    check("child of the issue:7 prompt lands in issue:7" + tag, where(d, "prompt t3:c") == ["issue:7"])
+    d2 = run(base[3:], prs=prs, reverse=rev)  # separate run: segments keep only their 3 newest prompts
+    check("PR-only lane and bare #9 land in issue:7" + tag, where(d2, "prompt t3:d") == ["issue:7"] and where(d2, "prompt t3:e") == ["issue:7"])
     segs = {g["key"]: g for g in d["repos"][0]["segments"]}
-    checks = {
-      "child folds into exact parent prompt issue:7": "thread:C" not in segs and "thread:P" not in segs,
-      "PR-only lane and bare #9 join issue:7": set(segs) == {"issue:7", "issue:8"},
-      "older open PR 9 attached once as context": [p["number"] for p in segs["issue:7"]["prs"]] == [9],
-      "activity times not moved by context PR": segs["issue:7"]["first_at"] >= iso(now - 3600)[:10],
-      "old unrelated PR 10 creates no segment": all(10 not in [p["number"] for p in g["prs"]] for g in segs.values()),
-      "absence wording source list": segs["issue:8"]["pr_status"] == "none" and segs["issue:8"]["pr_checked"] == ["t3_code", "rebalance"],
-    }
-    print("lane order reversed" if order else "lane order as given", "->", "PASS" if all(checks.values()) else "FAIL", {k: v for k, v in checks.items() if not v})
+    check("week-old open PR 9 attached once, as context" + tag, [p["number"] for g in segs.values() for p in g["prs"]] == [9] and segs["issue:7"]["pr_status"] == "open")
+    check("context PR does not move activity times" + tag, segs["issue:7"]["first_at"] >= iso(now - 3600))
+    check("absence lists ok sources" + tag, segs["issue:8"]["pr_status"] == "none" and segs["issue:8"]["pr_checked"] == ["t3_code", "rebalance"])
+    # exact parent prompt wins even when its key is a thread key; pointing at b follows b
+    d = run([lane("a", t3_thread_id="P"), lane("b", t3_thread_id="P", issue=8), lane("c", parent_thread_id="P", parent_prompt_id="a")], reverse=rev)
+    check("child of an unkeyed parent prompt follows it to thread:P" + tag, where(d, "prompt c") == ["thread:P"])
+    d = run([lane("a", t3_thread_id="P"), lane("b", t3_thread_id="P", issue=8), lane("c", parent_thread_id="P", parent_prompt_id="b")], reverse=rev)
+    check("child pointed at the issue:8 prompt lands in issue:8" + tag, where(d, "prompt c") == ["issue:8"])
+
+old9 = [{"number": 9, "state": "open", "updated_at": week}]
+for form in ({"pr_targets": [{"repo_id": R, "number": 9}]}, {"issues": [7, 9]}, {"prs": [9]}):
+    d = run([lane("a", issue=7, **form)], prs=old9)
+    check(f"unlinked PR 9 named via {list(form)[0]} attaches to issue:7", d["repos"][0]["segments"][0]["pr_status"] == "open")
+d = run([lane("a", issue=7, pr_targets=[{"repo_id": "github.com/x/y", "number": 9}])], prs=old9)
+check("foreign-repo PR target attaches nothing", d["repos"][0]["segments"][0]["pr_status"] == "none")
+
+gh = {"prs": [{"repository": {"nameWithOwner": "o/r"}, "number": 9, "state": "merged", "updatedAt": iso(now - 60)}], "issues": []}
+d = run([], prs=old9, github=gh)
+check("newer GitHub row refreshes cached PR state", d["repos"][0]["segments"][0]["pr_status"] == "merged")
+gh_old = {"prs": [{"repository": {"nameWithOwner": "o/r"}, "number": 9, "state": "open", "updatedAt": iso(now - 7200)}], "issues": []}
+d = run([lane("a", issue=7, prs=[9])], prs=[{"number": 9, "state": "merged", "is_merged": 1, "updated_at": iso(now - 600)}], github=gh_old)
+check("older GitHub row cannot overwrite newer cache", d["repos"][0]["segments"][0]["pr_status"] == "merged")
+d = run([], events=[{"kind": "milestone", "issues": [7], "occurred_at": iso(now - 60)}])
+check("non-commit event is not reported as a commit", d["repos"] == [])
+d = run([], events=[{"kind": "commit", "issues": [7], "occurred_at": iso(now - 60), "summary": ""}])
+check("empty-subject commit still renders issue:7", [g["key"] for g in d["repos"][0]["segments"]] == ["issue:7"])
+
+print("VERDICT", "FAIL" if fails else "PASS")
+sys.exit(1 if fails else 0)
