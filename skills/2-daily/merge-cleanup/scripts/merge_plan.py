@@ -19,7 +19,7 @@ CI_PASS = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 COMMIT_LIST_CAP = 100  # at or past this many commits the list may be truncated: containment is unknown
 # ponytail: gh gives a review/comment author's login only, so bots are named here; add a login when one shows up.
 BOT_LOGINS = {"coderabbitai", "github-actions", "dependabot", "copilot-pull-request-reviewer"}
-_FULL_SHA = re.compile(r"\b[0-9a-f]{40}\b")
+_FULL_SHA = re.compile(r"\b[0-9a-fA-F]{40}\b")  # receipts spell a SHA in either case
 
 
 def ci_bucket(rollup: Any) -> str:
@@ -67,7 +67,8 @@ def review_facts(head: str, detail: Optional[Dict[str, Any]], unusable: str = ""
     """Review evidence for one PR. `detail` is the usable `gh pr view` result, or None with `unusable`
     naming why (a failed read, or a head that moved): then nothing is inferred, present or absent."""
     facts: Dict[str, Any] = {"usable": detail is not None, "unusable": unusable, "approvals": [], "stale": [],
-                             "changes_requested": [], "receipts": [], "commits": [], "commits_capped": False}
+                             "changes_requested": [], "receipts": [], "commits": [], "commits_capped": False,
+                             "other_reviews": []}
     if detail is None:
         return facts
     pr_author = _login(detail)
@@ -80,12 +81,16 @@ def review_facts(head: str, detail: Optional[Dict[str, Any]], unusable: str = ""
         who = _login(r)
         if not who or who == pr_author or _is_bot(r):
             continue
-        if str(r.get("state") or "").upper() in ("APPROVED", "CHANGES_REQUESTED"):
+        state = str(r.get("state") or "").upper()
+        if state in ("APPROVED", "CHANGES_REQUESTED"):
             decisive[who] = r
+        else:  # COMMENTED, DISMISSED, PENDING: listed as a fact, never counted
+            facts["other_reviews"].append({"author": who, "state": state,
+                                           "sha": str((r.get("commit") or {}).get("oid") or "")})
     for who, r in sorted(decisive.items()):
         sha = str((r.get("commit") or {}).get("oid") or "")
         if str(r.get("state")).upper() == "CHANGES_REQUESTED":
-            facts["changes_requested"].append(who)
+            facts["changes_requested"].append(who + (" on the current head" if sha == head else f" @ {sha[:10]}"))
         elif sha == head:
             facts["approvals"].append(who)
         else:
@@ -95,13 +100,13 @@ def review_facts(head: str, detail: Optional[Dict[str, Any]], unusable: str = ""
     for c in detail.get("comments") or []:
         if _is_bot(c):
             continue
-        named = set(_FULL_SHA.findall(str(c.get("body") or ""))) & known
+        named = {t.lower() for t in _FULL_SHA.findall(str(c.get("body") or ""))} & {k.lower() for k in known}
         if len(named) != 1:  # none, or two or more PR commits: an ordinary comment
             continue
         sha = named.pop()
         entry = {"author": _login(c), "sha": sha, "line": _first_line(str(c.get("body") or "")),
                  "url": str(c.get("url") or "")}
-        if sha == head:
+        if sha == head.lower():
             facts["receipts"].append(entry)
         else:
             facts["stale"].append(dict(entry, kind="receipt"))
@@ -109,13 +114,14 @@ def review_facts(head: str, detail: Optional[Dict[str, Any]], unusable: str = ""
 
 
 def contained_in(rows: List[Dict[str, Any]], integration: str) -> Dict[int, int]:
-    """{A: B} when A's head is among B's commits and both are based on the integration branch. A stacked
-    child is based on its parent's branch, so a stack is never reported. Fact only: it holds nothing."""
+    """{A: B} when A's head is among B's commits and both are based on the integration branch (two PRs with
+    the same head contain each other). A stacked child is based on its parent's branch, so a stack is never
+    reported. Fact only: it holds nothing."""
     out: Dict[int, int] = {}
     based = [r for r in rows if r["base"] == integration and r["head"]]
     for a in based:
         for b in based:
-            if a["pr"] == b["pr"] or a["head"] == b["head"]:
+            if a["pr"] == b["pr"]:
                 continue
             fb = b["facts"]
             if fb["usable"] and not fb["commits_capped"] and a["head"] in fb["commits"]:
@@ -138,7 +144,7 @@ def verdict(ci: str, facts: Dict[str, Any], hold_reason: str, contained_by: Opti
     if facts["usable"]:
         if facts["changes_requested"]:
             reasons.append("changes requested (" + ", ".join(facts["changes_requested"]) + ")")
-        if not facts["approvals"] and not facts["receipts"]:
+        if not facts["approvals"] and not facts["receipts"] and not facts["changes_requested"]:
             if facts["stale"]:
                 covered = sorted({s["sha"][:10] for s in facts["stale"] if s["sha"]})
                 reasons.append("stale review only, covered " + ", ".join(covered))
@@ -205,6 +211,9 @@ def _evidence(facts: Dict[str, Any]) -> str:
         bits.append(f"{len(facts['receipts'])} receipt(s) on the head by "
                     + ", ".join(sorted({r["author"] for r in facts["receipts"]})))
     bits += sorted({f"stale {s['kind']} by {s['author']} @ {s['sha'][:10]}" for s in facts["stale"]})
+    if facts["other_reviews"]:
+        bits.append(f"{len(facts['other_reviews'])} uncounted review(s): " + ", ".join(sorted(
+            {f"{o['author']} {o['state']}" for o in facts["other_reviews"]})))
     return "; ".join(bits) or "none"
 
 
@@ -220,15 +229,18 @@ def render_markdown(plan: Dict[str, Any]) -> str:
            "The script reports facts and mechanical verdicts. It does not judge whether a review is independent "
            "or cross-model, and it reads no verdict from a comment: rule on every NEEDS RULING row.", ""]
     out += [f"Note: {n}" for n in plan["notes"]]
-    out += ["", "| Seq | PR | Verdict | Reasons | Head | CI | Evidence |", "|---|---|---|---|---|---|---|"]
+    out += ["", "| Seq | PR | Verdict | Reasons | After | Head | CI | Evidence |", "|---|---|---|---|---|---|---|---|"]
     for i, r in enumerate(rows, 1):
         reasons = "; ".join(r["reasons"]) + (f"; {r['waiting']}" if r.get("waiting") else "")
-        out.append(f"| {i} | #{r['pr']} {_cell(r['title'][:50])} | {r['verdict']} | {_cell(reasons)} | "
+        after = ", ".join(f"#{d}" for d in r["hard_deps"]) or "-"
+        out.append(f"| {i} | #{r['pr']} {_cell(r['title'][:50])} | {r['verdict']} | {_cell(reasons)} | {after} | "
                    f"{r['head'][:10]} | {r['ci']} | {_cell(_evidence(r['facts']))} |")
     out.append("")
     if plan["pins"]:
         out.append("Pinned for --execute: --prs " + ",".join(f"{p['pr']}@{p['sha']}" for p in plan["pins"]))
         out.append("The plan goes stale when the integration branch or any pinned head moves; re-run it before merging.")
+    elif counts[READY]:
+        out.append(f"no pins: every READY PR ({counts[READY]}) is waiting on a prerequisite; see its row")
     else:
         out.append("no READY PRs: nothing to pin")
     if plan.get("forecast"):

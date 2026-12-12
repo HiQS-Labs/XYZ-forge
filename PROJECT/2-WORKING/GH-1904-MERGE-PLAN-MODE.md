@@ -100,8 +100,9 @@ Revised after plan QA round 1 (`relay-system/2026-12-12/gh1904-plan-qa.md`).
    - `review_facts(pr, detail)` → counted reviews (current, stale), standing changes-requested, receipt
      candidates (author, the one SHA named, current or stale, first non-empty line), and `readable`.
    - `contained_in(prs, details, integration)` → for two integration-based PRs, `A` is contained in `B`
-     when `A`'s head SHA is in `B`'s commit list. Unknown when `B` reports 100 or more commits or `B`'s
-     detail is unusable.
+     when `A`'s head SHA is in `B`'s commit list. Two PRs with the same head therefore contain each
+     other, and both go to the caller (final QA round 1, finding 6). Unknown when `B` reports 100 or
+     more commits or `B`'s detail is unusable.
    - `verdict(pr, facts, hold_reason, contained)` → state and reasons, per [Verdict rules](#verdict-rules).
    - `render_markdown(...)` and `render_json(...)`.
 2. **Per-PR detail fetch in `merge_cleanup.py`.**
@@ -133,6 +134,10 @@ Revised after plan QA round 1 (`relay-system/2026-12-12/gh1904-plan-qa.md`).
      the existing forecast when 3 or more PRs are pinned, and the group proposal.
    - All diagnostics (`log`, retry notices, forecast progress) go to stderr while the plan runs, so
      stdout is exactly one Markdown document or one JSON value.
+   - The driver sets `sys.dont_write_bytecode` before its local imports when `--plan` is on the
+     command line, so the read-only run leaves no `__pycache__` beside the driver either.
+   - When READY PRs exist but none can be pinned, the pin line says so ("no pins: every READY PR (N)
+     is waiting…"); "no READY PRs" is printed only when there are none.
 4. **Group proposal reuse.** Move the proposal calculation of `run_propose_groups` (eligibility, cycle
    exclusion, deferral, hard order, waiting list, forecast with `propose_files`) into one helper that
    takes the ordered full queue. `run_propose_groups` keeps its own fetch, cap check, printing and exit
@@ -179,11 +184,14 @@ Evidence rules:
 
 - **Counted review:** a GitHub review whose author is neither the PR author nor a bot. A reviewer's
   latest `APPROVED` or `CHANGES_REQUESTED` review, by the order GitHub returns, is their decisive one.
-  `COMMENTED` and `DISMISSED` reviews are listed, not counted. An approval is current when its commit is
+  `COMMENTED` and `DISMISSED` reviews are listed (`other_reviews` in the facts, a count in the
+  evidence column), not counted. A change request names the reviewer and the commit it covered
+  ("on the current head" or `@ <sha>`); a PR with a change request is not also reported as having
+  "no review". An approval is current when its commit is
   the head. A change request stands whatever commit it covered, as GitHub treats it; it outranks another
   reviewer's approval.
-- **Receipt candidate:** a non-bot PR comment in which the 40-character hex tokens that are commits of
-  this PR name exactly one commit. That commit is the reviewed SHA: current when it is the head, stale
+- **Receipt candidate:** a non-bot PR comment in which the 40-character hex tokens (either letter
+  case) that are commits of this PR name exactly one commit. That commit is the reviewed SHA: current when it is the head, stale
   otherwise. Abbreviated SHAs, comments naming two or more PR commits and comments naming none are
   ordinary comments. **The script reads no verdict word from a comment.** Receipt formats on real PRs
   vary too much for a mechanical pass or block reading (plan QA round 1, finding 2), so a current-head
@@ -217,7 +225,7 @@ numbers, states and reasons, not just an exit code.
 
 | # | Check | What a wrong or empty implementation fails on |
 |---|---|---|
-| V1 | Saved, non-empty LTVera queue behind plan #1557. Expected state and reasons written per PR before the run; differences from the hand plan are limited to named caller rulings (independence, the body approval line, standing holds). | A missing row, a wrong state or a wrong reason. |
+| V1 | (Amended in final QA round 1: the saved queue is committed redacted as `queue-redacted.json`, with per-PR expectations in `queue-expected.json`; see the receipt README.) Saved, non-empty LTVera queue behind plan #1557. Expected state and reasons written per PR before the run; differences from the hand plan are limited to named caller rulings (independence, the body approval line, standing holds). | A missing row, a wrong state or a wrong reason. |
 | V2 | All gates green; only approval covers an older head → NOT READY "stale review only", not pinned. Same input with the approval's commit set to the head → READY and pinned. | A stale check that never or always fires. |
 | V3 | Usable detail, green CI: (a) current-head receipt candidate, no approval → NEEDS RULING naming author and first line; (b) "LGTM on abcdef0; rerun CI" → ordinary comment, NOT READY no evidence; (c) comment naming two PR commits → ordinary comment; (d) change request from one reviewer plus approval from another → NOT READY; (e) one reviewer's change request followed by their approval on the head → READY; (f) counted approval on the head plus a comment `BLOCK (1)` / `Head reviewed: <full head SHA>` → NEEDS RULING, not pinned; the same input with that comment removed → READY and pinned. | Counting any SHA mention; reading verdict words; wrong review order. |
 | V4 | Green, approved #8 hard-depends on NOT READY #7 → #8 in the sequence "waiting on #7", absent from pins. Flip only #7 to READY → pins are exactly #7 then #8. #7 and #8 both READY in a cycle → neither pinned, an unrelated READY PR still pinned. Mixed fallback, all READY: #7↔#8 cycle, #20 shares a file with older #7, #10 depends on #20 → #20 is pinned alone, #10 reads "waiting: the sequencer would run it before #20 (#1905)", and `effective_sequence` over the emitted pins has no backward hard edge. With the shared file removed → pins and `effective_sequence` order are both exactly #20 then #10. | Filtering before the closure; pinning a cycle; a pin line the consuming run would reorder and skip. |

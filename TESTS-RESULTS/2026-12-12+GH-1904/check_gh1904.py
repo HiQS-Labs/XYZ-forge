@@ -22,6 +22,7 @@ SCRIPT, BASE_SCRIPT = H / REL / "merge_cleanup.py", BASE / REL / "merge_cleanup.
 T = Path(tempfile.mkdtemp(prefix="gh1904-check-")).resolve()
 OUT, PROV = open(HERE / "check-output.txt", "w"), open(HERE / "provenance.jsonl", "w")
 RESULTS = []
+sys.dont_write_bytecode = True  # this checker imports the driver; it must not leave caches beside it
 sys.path.insert(0, str(H / REL))
 
 
@@ -107,12 +108,16 @@ class Fixture:
         sh(["git", "-C", str(w), "push", "-q", "origin", f"HEAD:refs/pull/{n}/head", f"HEAD:refs/heads/b{n}"])
         return head
 
-    def run(self, prs, details, args=("--plan", "--plan-format", "json"), script=None, primary=None, fail_list_once=False):
+    def run(self, prs, details, args=("--plan", "--plan-format", "json"), script=None, primary=None, fail_list_once=False,
+            bytecode_guard=True):
         self.state.write_text(json.dumps({"prs": prs, "details": {str(k): v for k, v in details.items()},
                                           "fail_list_once": fail_list_once}))
         self.log.write_text("")
         env = dict(os.environ, MERGE_CLEANUP_GH_BIN=str(HERE / "gh_stub.py"), GH_STUB_STATE=str(self.state),
-                   GH_STUB_LOG=str(self.log), PYTHONDONTWRITEBYTECODE="1")
+                   GH_STUB_LOG=str(self.log))
+        env.pop("PYTHONDONTWRITEBYTECODE", None)
+        if bytecode_guard:
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
         r = subprocess.run([sys.executable, str(script or SCRIPT), "--primary", str(primary or self.primary), *args],
                            capture_output=True, text=True, env=env)
         calls = [json.loads(l) for l in self.log.read_text().splitlines()]
@@ -149,7 +154,9 @@ def main():
          row(117, rollup=[{"status": "COMPLETED", "conclusion": "WEIRD"}]),
          row(118, rollup=[{"status": "COMPLETED", "conclusion": "SUCCESS"}, {"status": "COMPLETED", "conclusion": "NEUTRAL"},
                           {"status": "COMPLETED", "conclusion": "SKIPPED"}, {"state": "SUCCESS"}]),
-         row(121, body="depends on #122"), row(122), row(131), row(132), row(133, base="b132")]
+         row(119), row(120), row(123),
+         row(121, body="depends on #122"), row(122), row(131), row(132), row(133, base="b132"), row(134),
+         row(135, head=sha(777)), row(136, head=sha(777))]
     D = {101: approved(101),
          102: detail(102, reviews=[("bob", "APPROVED", old)], commits=[old, sha(102)]),
          103: detail(103, comments=[("alice", f"Review receipt\nHead reviewed: {sha(103)}")]),
@@ -158,7 +165,12 @@ def main():
          106: detail(106, reviews=[("carol", "CHANGES_REQUESTED", sha(106)), ("bob", "APPROVED", sha(106))]),
          107: detail(107, reviews=[("carol", "CHANGES_REQUESTED", sha(107)), ("carol", "APPROVED", sha(107))]),
          108: detail(108, reviews=[("bob", "APPROVED", sha(108))], comments=[("alice", f"BLOCK (1)\nHead reviewed: {sha(108)}")]),
-         109: approved(109), 110: "FAIL", 111: detail(111), 112: approved(112, head=sha(999)),
+         109: approved(109), 110: "FAIL", 111: detail(111),
+         112: detail(112, head=sha(999), reviews=[("bob", "APPROVED", sha(999))], commits=[sha(134), sha(999)]),
+         119: detail(119, reviews=[("bob", "APPROVED", sha(119))], comments=[("carol", f"BLOCK (1)\nHead reviewed: {sha(119).upper()}")]),
+         120: detail(120, reviews=[("carol", "CHANGES_REQUESTED", sha(120))]),
+         123: detail(123, reviews=[("carol", "CHANGES_REQUESTED", sha(123001))], commits=[sha(123001), sha(123)]),
+         134: approved(134), 135: approved(135, head=sha(777)), 136: approved(136, head=sha(777)),
          113: approved(113), 114: approved(114), 115: approved(115), 116: approved(116), 117: approved(117),
          118: approved(118), 121: approved(121), 122: detail(122),
          131: approved(131), 132: detail(132, reviews=[("bob", "APPROVED", sha(132))], commits=[sha(131), sha(132)]),
@@ -170,7 +182,12 @@ def main():
             103: ("NEEDS RULING", "receipt on the current head by alice: Review receipt"),
             104: ("NOT READY", "no review or receipt on the current head"),
             105: ("NOT READY", "no review or receipt on the current head"),
-            106: ("NOT READY", "changes requested (carol)"), 107: ("READY", "approved on the current head by carol"),
+            106: ("NOT READY", "changes requested (carol on the current head)"),
+            119: ("NEEDS RULING", "receipt on the current head by carol: BLOCK (1)"),
+            120: ("NOT READY", "changes requested (carol on the current head)"),
+            123: ("NOT READY", "changes requested (carol @ " + sha(123001)[:10] + ")"),
+            134: ("READY", "approved on the current head by bob"),
+            135: ("NEEDS RULING", "head contained in #136"), 136: ("NEEDS RULING", "head contained in #135"), 107: ("READY", "approved on the current head by carol"),
             108: ("NEEDS RULING", "receipt on the current head by alice: BLOCK (1)"), 109: ("HOLD", "is a draft"),
             110: ("NEEDS RULING", "review data unreadable"), 111: ("NOT READY", "no review or receipt on the current head"),
             112: ("NEEDS RULING", "head moved during the read"), 113: ("NOT READY", "CI absent"),
@@ -184,7 +201,10 @@ def main():
         ok = got[n]["verdict"] == state and got[n]["reasons"] == [reason]
         check(f"V1-V8 #{n}", ok, f"{got[n]['verdict']} {got[n]['reasons']} (want {state} [{reason!r}])")
     pins = [p["pr"] for p in plan["pins"]]
-    check("V1 pins", sorted(pins) == [101, 107, 118, 132], f"pins={pins}")
+    check("V1 pins", sorted(pins) == [101, 107, 118, 132, 134], f"pins={pins}")
+    check("V7 no containment borrowed from an unusable detail", got[134]["verdict"] == "READY" and 134 in pins, f"#134 {got[134]['reasons']}")
+    check("V12 incomplete proposal is in the JSON", bool(plan["proposal"] and plan["proposal"].get("incomplete")),
+          str((plan["proposal"] or {}).get("incomplete"))[:120])
     check("V4 waiting child", got[121]["waiting"] == "waiting on #122" and 121 not in pins, f"#121 waiting={got[121]['waiting']!r}")
     check("V5 stacked child has no containment reason", "contained" not in " ".join(got[133]["reasons"]), str(got[133]["reasons"]))
     check("V6 draft row with a positive pin in the same run", got[109]["verdict"] == "HOLD" and 101 in pins, f"pins={pins}")
@@ -240,6 +260,20 @@ def main():
     check("V6 zero READY", r6.returncode == 0 and "no READY PRs: nothing to pin" in r6.stdout and "--prs" not in r6.stdout.split("Group proposals")[0],
           f"rc={r6.returncode}")
 
+    rw, _ = f.run([row(7), row(8, body="depends on #7")], {7: detail(7), 8: approved(8)}, args=("--plan",))
+    check("V6 a READY PR that is only waiting is not reported as zero READY",
+          "no pins: every READY PR (1) is waiting" in rw.stdout and "no READY PRs" not in rw.stdout and "waiting on #7" in rw.stdout, f"rc={rw.returncode}")
+
+    say("== V1: redacted replay of a real 23-PR queue (the private repository behind the hand plan)")
+    saved = json.loads((HERE / "queue-redacted.json").read_text())
+    expected = json.loads((HERE / "queue-expected.json").read_text())
+    rq, _ = f.run(saved["prs"], saved["details"])
+    _, gq = rows_of(rq)
+    check("V1 replay row count", len(gq) == len(expected) == 23, f"{len(gq)} rows, {len(expected)} expected")
+    for n, (state, needle) in sorted(expected.items(), key=lambda kv: int(kv[0])):
+        r_ = gq[int(n)]
+        check(f"V1 replay #{n}", r_["verdict"] == state and needle in "; ".join(r_["reasons"]), f"{r_['verdict']} (want {state}, reason contains {needle!r})")
+
     say("== V9: nothing persistent is written")
     tick = f.primary / ".tick" / "merge-cleanup" / "local" / "selection-development.json"
     tick.parent.mkdir(parents=True)
@@ -251,6 +285,20 @@ def main():
     tick.write_text('{"sentinel": 2}\n')
     check("V9 red control: a same-name byte change is seen", tree_hash(f.primary) != before, "hash differs after rewriting the sentinel")
     tick.write_text('{"sentinel": 1}\n')
+    import shutil
+
+    def caches(root):
+        return sorted(str(p.relative_to(root)) for d in (root / REL, root / "utils" / "py") for p in d.rglob("__pycache__"))
+
+    for root in (H, BASE):
+        for d in (root / REL, root / "utils" / "py"):
+            for c in list(d.rglob("__pycache__")):
+                shutil.rmtree(c)
+    rnb, _ = f.run(A, D, args=("--plan",), bytecode_guard=False)
+    check("V9 no bytecode cache beside the driver, with no caller-set guard", rnb.returncode == 0 and len(rnb.stdout) > 500 and not caches(H)
+          and tree_hash(f.primary) == before, f"caches={caches(H)}")
+    f.run(A, D, args=("--propose-groups",), script=BASE_SCRIPT, bytecode_guard=False)
+    check("V9 red control: an unguarded run of the base driver does leave caches", bool(caches(BASE)), f"{len(caches(BASE))} cache dir(s) in the base checkout")
 
     say("== V10: refusals, early dispatch, discovery cap")
     for extra in (["--execute"], ["--prs", "101"], ["--landing-plan", "direct"], ["--build"], ["--propose-groups"],

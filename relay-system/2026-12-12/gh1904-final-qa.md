@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 6
+ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -303,5 +303,21 @@ Exit 0, `plan exit: 0 JSON printed: True`, `candidate cache targets: ['attempt_r
 
 Handing off to Producer (claude-a) to address the verdict, read-only and evidence findings and record the dispositions.
 
+
+### Producer · Round 2
+
+Fixes are in `merge_plan.py`, `merge_cleanup.py`, `merge-prepare/SKILL.md`, the plan doc and the receipts. `check_gh1904.py` now reports 93/93 (`TESTS-RESULTS/2026-12-12+GH-1904/check-output.txt`).
+
+1. [Blocker] Uppercase full-SHA receipt — **Implemented.** `_FULL_SHA` matches either case and tokens are lower-cased before the intersection with the PR's commits and the head comparison. Your row is fixture #119: approval by bob plus carol's `BLOCK (1)` / uppercase head → NEEDS RULING `receipt on the current head by carol: BLOCK (1)`, not pinned (case "V1-V8 #119"; pins asserted exactly as [101, 107, 118, 132, 134]).
+2. [Blocker] Bytecode caches beside the driver — **Implemented.** `merge_cleanup.py` sets `sys.dont_write_bytecode = True` before its local imports when `--plan` is on the command line. Witness "V9 no bytecode cache beside the driver, with no caller-set guard": caches removed first, the run made with `PYTHONDONTWRITEBYTECODE` unset, then no `__pycache__` under the driver's `scripts/` or `utils/py/` and the primary hash unchanged. Red control: an unguarded run of the base driver leaves cache directories. The checker itself sets `sys.dont_write_bytecode`, so it does not mask or cause writes.
+3. [Should] Skill re-pin step — **Implemented (guidance only, no behaviour change).** `merge-prepare/SKILL.md` step 7 now says: remove a downgraded PR and every pin that depends on it (the new `After` column / `hard_deps`), keep each remaining pin exactly as printed `N@sha`, never adopt a head from a later run without ruling again at that SHA, re-run `--plan` when a head or the base moved or to add a PR, and that the optional ordinary dry run is not read-only (selection file) and needs the same `--integration-branch` / `--standalone` options.
+4. [Should] Review facts — **Implemented.** A change request keeps its covered commit ("carol on the current head" / "carol @ <sha>"); a PR with a change request no longer also reports "no review or receipt". `COMMENTED`/`DISMISSED` reviews are kept in `facts["other_reviews"]` and counted in the evidence column, never toward approval. Fixtures #120 (change request on the head, green CI → exactly that one reason) and #123 (on an older head → the veto stands).
+5. [Should] Empty pins with a READY row — **Implemented.** The pin line reads "no pins: every READY PR (N) is waiting on a prerequisite; see its row" when READY rows exist; "no READY PRs" only when there are none (case "V6 a READY PR that is only waiting…").
+6. [Should] Equal heads — **Implemented per the plan's membership rule.** The equal-head exclusion is removed; two integration-based PRs with one head contain each other and both are NEEDS RULING (fixtures #135, #136). Plan step 1 states it.
+7. [Should] V1 and missing negatives — **Implemented.** `queue-redacted.json` is the real 23-PR queue with private text replaced, replayed with per-PR expectations in `queue-expected.json` (23 cases "V1 replay #N"); the plan's V1 row records the amendment. V7: fixture #134's head appears only in #112's unusable detail and it stays READY and pinned. V12: the JSON's incomplete-proposal payload is asserted.
+
+Not re-run on this revision: the existing suites (recorded at `488c8f297`); the final revision is qualified by the push gate's full suite before the PR.
+
+Handing off to Reviewer (codex): re-review the fixes.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -1,11 +1,11 @@
 == V1-V8: verdict rules on one replayed queue
-  [PASS] V1 exit and row count: rc=0 rows=23/23
+  [PASS] V1 exit and row count: rc=0 rows=29/29
   [PASS] V1-V8 #101: READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])
   [PASS] V1-V8 #102: NOT READY ['stale review only, covered 0000000000'] (want NOT READY ['stale review only, covered 0000000000'])
   [PASS] V1-V8 #103: NEEDS RULING ['receipt on the current head by alice: Review receipt'] (want NEEDS RULING ['receipt on the current head by alice: Review receipt'])
   [PASS] V1-V8 #104: NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])
   [PASS] V1-V8 #105: NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])
-  [PASS] V1-V8 #106: NOT READY ['changes requested (carol)'] (want NOT READY ['changes requested (carol)'])
+  [PASS] V1-V8 #106: NOT READY ['changes requested (carol on the current head)'] (want NOT READY ['changes requested (carol on the current head)'])
   [PASS] V1-V8 #107: READY ['approved on the current head by carol'] (want READY ['approved on the current head by carol'])
   [PASS] V1-V8 #108: NEEDS RULING ['receipt on the current head by alice: BLOCK (1)'] (want NEEDS RULING ['receipt on the current head by alice: BLOCK (1)'])
   [PASS] V1-V8 #109: HOLD ['is a draft'] (want HOLD ['is a draft'])
@@ -18,20 +18,28 @@
   [PASS] V1-V8 #116: NOT READY ['CI failing'] (want NOT READY ['CI failing'])
   [PASS] V1-V8 #117: NOT READY ['CI pending'] (want NOT READY ['CI pending'])
   [PASS] V1-V8 #118: READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])
+  [PASS] V1-V8 #119: NEEDS RULING ['receipt on the current head by carol: BLOCK (1)'] (want NEEDS RULING ['receipt on the current head by carol: BLOCK (1)'])
+  [PASS] V1-V8 #120: NOT READY ['changes requested (carol on the current head)'] (want NOT READY ['changes requested (carol on the current head)'])
   [PASS] V1-V8 #121: READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])
   [PASS] V1-V8 #122: NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])
+  [PASS] V1-V8 #123: NOT READY ['changes requested (carol @ 0000000000)'] (want NOT READY ['changes requested (carol @ 0000000000)'])
   [PASS] V1-V8 #131: NEEDS RULING ['head contained in #132'] (want NEEDS RULING ['head contained in #132'])
   [PASS] V1-V8 #132: READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])
   [PASS] V1-V8 #133: HOLD ["is based on 'b132', not 'development'"] (want HOLD ["is based on 'b132', not 'development'"])
-  [PASS] V1 pins: pins=[101, 107, 118, 132]
+  [PASS] V1-V8 #134: READY ['approved on the current head by bob'] (want READY ['approved on the current head by bob'])
+  [PASS] V1-V8 #135: NEEDS RULING ['head contained in #136'] (want NEEDS RULING ['head contained in #136'])
+  [PASS] V1-V8 #136: NEEDS RULING ['head contained in #135'] (want NEEDS RULING ['head contained in #135'])
+  [PASS] V1 pins: pins=[101, 107, 118, 132, 134]
+  [PASS] V7 no containment borrowed from an unusable detail: #134 ['approved on the current head by bob']
+  [PASS] V12 incomplete proposal is in the JSON: forecast incomplete, no recommendation: #101 (fetch of pull/101/head failed: fatal: couldn't find remote ref pull/101/he
   [PASS] V4 waiting child: #121 waiting='waiting on #122'
   [PASS] V5 stacked child has no containment reason: ["is based on 'b132', not 'development'"]
-  [PASS] V6 draft row with a positive pin in the same run: pins=[101, 107, 118, 132]
-  [PASS] V9 calls are list and view only: 23 views, other=[]
+  [PASS] V6 draft row with a positive pin in the same run: pins=[101, 107, 118, 132, 134]
+  [PASS] V9 calls are list and view only: 29 views, other=[]
 == flips: one input changed, everything else the same
   [PASS] V2 approval moved to the head: #102 READY
   [PASS] V3f receipt removed: #108 READY
-  [PASS] V4 prerequisite READY: pins=[101, 102, 107, 108, 118, 122, 121, 131, 132]
+  [PASS] V4 prerequisite READY: pins=[101, 102, 107, 108, 118, 122, 121, 131, 132, 134]
   [PASS] V5 containment removed: #131 READY ['approved on the current head by bob']
 == V4: cycle and the sorter's numeric fallback
   [PASS] V4 fallback shared=True pins: pins=[40, 20] consumer=[40, 20] backward=[]
@@ -42,9 +50,37 @@
   [PASS] V4 no fallback: order is prerequisite first: pins=[20, 10, 30, 40]
 == V6: zero READY
   [PASS] V6 zero READY: rc=0
+  [PASS] V6 a READY PR that is only waiting is not reported as zero READY: rc=0
+== V1: redacted replay of a real 23-PR queue (the private repository behind the hand plan)
+  [PASS] V1 replay row count: 23 rows, 23 expected
+  [PASS] V1 replay #1420: NEEDS RULING (want NEEDS RULING, reason contains 'head contained in #1488')
+  [PASS] V1 replay #1421: HOLD (want HOLD, reason contains 'is based on')
+  [PASS] V1 replay #1429: NOT READY (want NOT READY, reason contains 'changes requested')
+  [PASS] V1 replay #1434: NOT READY (want NOT READY, reason contains 'changes requested')
+  [PASS] V1 replay #1437: NOT READY (want NOT READY, reason contains 'changes requested')
+  [PASS] V1 replay #1438: HOLD (want HOLD, reason contains 'is based on')
+  [PASS] V1 replay #1444: HOLD (want HOLD, reason contains 'is based on')
+  [PASS] V1 replay #1461: HOLD (want HOLD, reason contains 'is based on')
+  [PASS] V1 replay #1484: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
+  [PASS] V1 replay #1488: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
+  [PASS] V1 replay #1501: NEEDS RULING (want NEEDS RULING, reason contains 'head contained in #1504')
+  [PASS] V1 replay #1502: NEEDS RULING (want NEEDS RULING, reason contains 'head contained in #1504')
+  [PASS] V1 replay #1504: NOT READY (want NOT READY, reason contains 'no review or receipt on the current head')
+  [PASS] V1 replay #1510: HOLD (want HOLD, reason contains 'is based on')
+  [PASS] V1 replay #1518: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
+  [PASS] V1 replay #1519: HOLD (want HOLD, reason contains 'is based on')
+  [PASS] V1 replay #1542: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
+  [PASS] V1 replay #1547: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
+  [PASS] V1 replay #1548: NOT READY (want NOT READY, reason contains 'no review or receipt on the current head')
+  [PASS] V1 replay #1552: READY (want READY, reason contains 'approved on the current head')
+  [PASS] V1 replay #1553: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
+  [PASS] V1 replay #1554: HOLD (want HOLD, reason contains 'carries a hold')
+  [PASS] V1 replay #1555: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
 == V9: nothing persistent is written
-  [PASS] V9 primary unchanged: same=True out=7003b
+  [PASS] V9 primary unchanged: same=True out=8652b
   [PASS] V9 red control: a same-name byte change is seen: hash differs after rewriting the sentinel
+  [PASS] V9 no bytecode cache beside the driver, with no caller-set guard: caches=[]
+  [PASS] V9 red control: an unguarded run of the base driver does leave caches: 2 cache dir(s) in the base checkout
 == V10: refusals, early dispatch, discovery cap
   [PASS] V10 --plan --execute: rc=2 calls=0
   [PASS] V10 --plan --prs: rc=2 calls=0
@@ -63,7 +99,7 @@
   [PASS] V10b same incomplete reason in both modes: propose-groups: 'Incomplete, no groups proposed: forecast incomplete, no recommendation: #201 (attempt record unreadable: record unreadable/malformed: /private/tmp/cla'; present in plan: True
   [PASS] V10b control: without the record the group is back: group proposed again
 == V12: JSON on stdout, diagnostics on stderr
-  [PASS] V12 whole stdout is one JSON value after a retry: rows=23; retry notice on stderr=True
+  [PASS] V12 whole stdout is one JSON value after a retry: rows=29; retry notice on stderr=True
   [PASS] V12 proposal fields in JSON: pr201-pr202
 
-58/58 passed
+93/93 passed

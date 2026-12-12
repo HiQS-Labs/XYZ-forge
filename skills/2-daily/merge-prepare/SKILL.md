@@ -64,10 +64,20 @@ never a criterion: ledger and changelog edits make every PR conflict.
 6. **Top 3 and the ASK.** Rank the three PRs most critical to the release target. Any of them without
    a cross-model review on its current head cannot be READY: name it in an ASK line at the top of the
    plan with the exact request to send. Do not start the review yourself.
-7. **Sequence.** Take the order and the `Pinned for --execute: --prs N@sha,...` line as printed, minus
-   any PR you downgraded. A row marked `waiting` is not pinned for the stated reason; do not add it.
-   If you changed the READY set, run the ordinary dry run (`--prs <your list> --prs-only`) on the same
-   clone to re-pin and re-forecast your list.
+7. **Sequence.** Use the `Pinned for --execute: --prs N@sha,...` line as printed, in its order. A row
+   marked `waiting` is not pinned for the stated reason; do not add it.
+   - **If you downgraded a pinned PR,** remove it **and** every pinned PR that depends on it (the
+     `After` column, `hard_deps` in JSON), transitively. The script cannot see your ruling, so the
+     printed line still contains them.
+   - **Keep each remaining pin exactly as printed (`N@sha`).** That SHA is the head whose facts you
+     ruled on. Never replace it with a head printed by a later run without ruling on that PR again at
+     the new SHA: the ordinary dry run re-pins a moved head to the live one and only notes it.
+   - **If a head or the integration branch moved, or you want to add a PR,** run `--plan` again and
+     rule again. Do not patch the old plan.
+   - A forecast for your narrowed list is optional: the ordinary dry run
+     (`--prs N@sha,... --prs-only`, with the same `--integration-branch` and `--standalone` options)
+     prints it. That dry run is not read-only: it saves a selection file under the clone's `.tick/`
+     unless the clone differs from a pinned Jog primary. In the disposable plan clone that is harmless.
 8. **Groups.** Use the printed group proposals and their `key:` values so a group keeps its name from
    day to day. Name each group by feature and pick the three sub-systems its QA sweep should cover,
    saying why. Propose only; create no branch.

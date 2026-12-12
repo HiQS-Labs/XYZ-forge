@@ -14,6 +14,9 @@ import json
 import re
 import os
 import sys
+
+if "--plan" in sys.argv[1:]:  # GH-1904: a read-only plan leaves no bytecode cache beside the driver either
+    sys.dont_write_bytecode = True
 import argparse
 import subprocess
 import shutil
