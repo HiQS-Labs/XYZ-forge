@@ -31,7 +31,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon on `ff8605c614d0` and this plan. | Codex plan review, then implementation in `scripts/merge_cleanup.py`, `SKILL.md` and `test/gh436-merge-cleanup.py`. |
+| Recon on `ff8605c614d0`, this plan, and plan review round 1 (changes requested, all dispositioned). | Codex plan review round 2, then implementation in `scripts/merge_cleanup.py`, `SKILL.md` and `test/gh436-merge-cleanup.py`. |
 
 ## Problem
 
@@ -56,12 +56,15 @@ All paths are `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` unless nam
 - **Head pin:** `--prs N@sha` pins the head; the loop defers a PR whose live head is not the pin at
   `:2711-2717` and again at `:3053-3060`.
 - **In-process ledger repair (B1):** when the landing merge conflicts in overlay mode the loop reserves
-  a repair slot and calls `resolve_ledger_conflict(clone, execute=not dry_run)` (`:2755-2811`). A
-  successful repair pushes a new head to the PR branch and re-pins to it. For a Slow Path PR that new
-  head is not the head the receipt covers. Standalone mode already hands a conflict off instead
+  a repair slot and calls `resolve_ledger_conflict(clone, execute=not dry_run)` (`:2755-2811`), which
+  resolves locally; the loop then validates and pushes the repaired head to the PR branch
+  (`:2846-2854`) and re-pins only after the new head's checks and a base/head revalidation
+  (`:2973-3004`). For a Slow Path PR that new head is not the head the receipt covers. B1 is the only
+  push to a PR's own head in the loop. Standalone mode already hands a conflict off instead
   (`:2745-2754`).
-- **Merge call:** `execute_pr_merge` (`:646-697`) runs `gh pr merge N --<strategy> --match-head-commit <pin>`
-  and counts a landing only when GitHub reads `MERGED` with a merge commit. GitHub itself does not read
+- **Merge call:** `execute_pr_merge` (`:646-697`) runs `gh pr merge N --<strategy>`, adding
+  `--match-head-commit <pin>` when a match head is set (`:663-666`; the landing loop always sets it,
+  `:3110-3115`), and counts a landing only when GitHub reads `MERGED` with a merge commit. GitHub itself does not read
   the hold label: the label is a veto only because this driver skips on it. The alternative rung,
   `land_via_local_merge` (`:1381`, used at `:3083-3109`), lands the pinned head from the clone when GitHub
   reads `CONFLICTING` but the local merge is clean; it does not change the PR head.
@@ -69,12 +72,16 @@ All paths are `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` unless nam
   retargeting (`:771`).
 - **Existing test seam:** `test/gh436-merge-cleanup.py` drives the loop through `_drive_phase5` with
   scripted `refresh_values` (`test_held_predecessor_blocks_its_hard_dependent` `:1392`,
-  `test_late_hold_label_prevents_the_merge` `:1406`). `test/gh534_phase_c_tests.py::TestParityGuard`
-  requires every script-owned capability row in `SKILL.md` to pin a test method.
+  `test_late_hold_label_prevents_the_merge` `:1406`, whose late marker is a title marker). The seam
+  stubs the landing preparation as clean, stubs the merge helper and raises on unexpected GitHub calls
+  (`:491-521`). `test/gh534_phase_c_tests.py::TestParityGuard`
+  checks test pins only for the rows named in that module's `REQUIRED_CAPABILITIES` (`:592-607`); a new
+  row is documentation, not a checked pin.
 - **Skill text:** Slow Path section `SKILL.md:59-86`; capability table and provenance table further down.
 
-Untraced: the hosted `wave-reconcile.yml` path and the group build were not traced further than
-confirming they never call the two loop veto sites with the new flag.
+Untraced: the hosted `wave-reconcile.yml` path. The group build (`run_group_build`, `:3544`) was read
+only far enough to see that it selects members through `group_eligibility_problem` and never enters
+the landing loop's veto sites.
 
 ## Triangulate Routing
 
@@ -113,72 +120,97 @@ checks at the two existing veto sites, with no new module, no new record type an
 Decisions the reviewer should challenge are marked **Decision**.
 
 1. **`reviewDecision` in the fresh read.** Add `reviewDecision` to the `refresh_pr` field list.
-   **Decision:** the refusal applies to every PR, not only flagged ones. At the first eligibility check
-   and inside `_final_eligibility_veto`, a PR whose `reviewDecision` is `CHANGES_REQUESTED` is not
-   merged: logged as `changes requested`, recorded in `failed` under that reason (a real handoff, exit 3,
-   not an expected skip), and its hard dependents are blocked like any other failed predecessor. A
-   missing or empty field (repositories without reviews, older fixtures) is not a refusal.
-2. **The flag.** `--slow-path-receipt N@<sha>` (repeatable). Parse-time refusals (`parser.error`):
-   the SHA is not 40 hex; N is not in `--prs`; the `--prs` pin for N is absent or differs; `--standalone`
-   is not excluded (the flag works in both modes). The parsed map is stored on `args` beside `_pins`.
+   **Decision:** the refusal applies to every PR the direct landing loop evaluates, flagged or not. It
+   does not reach group-build members: `group_eligibility_problem` reads the discovery list, a member's
+   review state is not the aggregate PR's, and changing group policy is outside the issue (the existing
+   group hold veto is untouched). In the loop, at the first eligibility check (before any landing
+   preparation) and at final eligibility, a PR whose `reviewDecision` is `CHANGES_REQUESTED` is not
+   merged. It has its own outcome branch, separate from the `hold:` handling: logged as
+   `changes requested`, `failed[p] = "changes requested"` (a real handoff, exit 3, not an expected
+   skip), hard dependents blocked. A missing or empty field is not a refusal. Draft and hold rows keep
+   their existing outcomes.
+2. **The flag.** `--slow-path-receipt N@<sha>` (repeatable). Parse-time refusals (`parser.error`, each
+   with its own message): the SHA is not 40 hex; N is not in `--prs`; the `--prs` pin for N is absent or
+   differs. It works in overlay and standalone mode. The parsed map is stored on `args` beside `_pins`.
 3. **Receipt check, one helper** `slow_path_receipt_problem(pr_num, head, repo_path) -> str` (empty
-   string means the receipt is present). It runs `gh pr view N --json comments` and requires at least
-   one comment whose body contains the marker line `SHA-Bound Slow Path Receipt` and the full 40-hex
-   `head`. A failed or unparsable read is a problem (fail closed), never a pass. **Decision:** the driver
-   checks only marker plus head; who posted it and whether the review was good stay with the caller
-   recipe and the repository's policy.
-4. **Waiving the veto for a flagged PR, at both veto sites.** New helper
-   `slow_path_only_hold(info) -> Optional[str]`: returns the label name when every hold-token label on
-   the PR contains `slow-path` and the title carries no hold marker; otherwise `None`. At each veto site,
-   when `hold_label(info)` is set and the PR is flagged: land only if `slow_path_only_hold` names a label,
-   the live head equals the flag's SHA, and `slow_path_receipt_problem` is empty. Any miss keeps today's
-   skip, with the reason logged (`hold: <label> (slow-path receipt: <why>)`). A flagged PR that carries no
-   hold at all is refused too (`slow-path receipt given but the PR is not held`): the flag never lands a
-   PR that someone un-held by hand outside the driver.
-5. **No repair of a flagged PR.** In the `prep["merge_rc"] != 0` branch, a flagged PR takes the same
-   handoff the standalone branch takes (conflict set printed, `failed[p] = "handoff"`), before any repair
-   slot is reserved and before `resolve_ledger_conflict` is called. This is the `--no-b1` requirement,
-   scoped to the flagged PR instead of a global switch. The local-merge rung stays available: it lands the
-   pinned head unchanged, so the receipt still covers what lands.
-6. **Clearing the hold.** The merge call is unchanged and runs with the label still on the PR. After the
-   landing is counted (`_MERGED_THIS_RUN.add`), a flagged PR gets one
-   `gh pr edit N --remove-label <label>`; a failure is a `log_warn` naming the label to remove by hand and
-   never changes the exit code, because the PR is already merged. In a dry run the loop prints
-   `[DRY RUN] PR #N: held Slow Path PR; --execute would land it under the receipt at <sha10> and remove
-   '<label>' after the merge`.
-7. **`SKILL.md`.** In the Slow Path section replace the universal handoff (step 6, last bullet) and the
-   continuation boundary (step 7): after the receipt and the read-only readiness check, and with the
-   operator's explicit `--closes` confirmation, the caller runs the ordinary dry run and then
-   `--prs N@H --slow-path-receipt N@H --closes <set|none> --execute`. The caller still never removes the
-   label itself and never lands a held PR without the flag. Human-Mandatory Floor and Human Baseline
-   routes keep the handoff. Add the capability row (owner `script`, pinned to the new test) and the
-   provenance row; add one CLI usage example.
-8. **Tests, in `test/gh436-merge-cleanup.py` beside `test_late_hold_label_prevents_the_merge`.**
+   string means a receipt for `head` is present). It runs `gh pr view N --json comments` and requires at
+   least one comment where (a) the first non-blank line, with leading `#` and spaces removed, starts
+   with `SHA-Bound Slow Path Receipt`, and (b) exactly one line of the form `Head SHA: <40 hex>`
+   (backticks around the SHA allowed, nothing else on the line) exists and its SHA equals `head`. A
+   comment that merely mentions `head` elsewhere, quotes a template, or declares another head does not
+   count. A failed or unparsable read is a problem (fail closed). **Decision:** two fields only; who
+   posted it and whether the review was good stay with the recipe and the repository's policy.
+4. **One shared eligibility helper, used at both veto sites.**
+   `slow_path_landing_problem(info, receipt_sha, repo_path) -> str` returns empty only when all hold:
+   the PR's hold-token labels (by the existing `HOLD_LABEL_TOKENS` rule) are exactly one label whose
+   name, lowercased and stripped, is `hold: slow-path`; the title carries no hold marker (existing
+   regex); the live head equals `receipt_sha`; and `slow_path_receipt_problem` is empty. Any second
+   veto label (`blocked: slow-path`, `hold: slow-path human signoff`, `do-not-merge`), a title marker,
+   or no hold label at all is a problem. Both sites call it for a flagged PR whether or not
+   `hold_label` is truthy, so a flagged PR that someone un-held by hand is refused, not landed. A
+   problem keeps the existing hold skip outcome with the reason appended
+   (`hold: <label> (slow-path receipt: <why>)`). An unflagged PR takes the unchanged path.
+5. **No repair and no local rung for a flagged PR.** In the `prep["merge_rc"] != 0` branch a flagged PR
+   is handed off (conflict set printed, `failed[p] = "handoff"`) before any repair slot is reserved and
+   before `resolve_ledger_conflict` is called. This is the `--no-b1` requirement, scoped to the flagged
+   PR; no global switch. A flagged PR that GitHub reads `CONFLICTING` at final eligibility is handed
+   off the same way instead of entering `land_via_local_merge`, so the flagged path has exactly one
+   landing rung, `execute_pr_merge` at the pinned head.
+6. **Clearing the hold.** The merge call is unchanged and runs with the label on. Only after
+   `execute_pr_merge` returns a confirmed landing and `_record_merge_outcome` has run does a flagged PR
+   get one `gh pr edit N --remove-label "hold: slow-path"` (the canonical label name as it appears on the
+   PR). An unsuccessful or unconfirmed merge issues no label edit. A failed removal is a `log_warn`
+   that names the label to remove by hand on the already-merged PR and does not change the exit code.
+   The dry-run line (`held Slow Path PR; --execute would land it under the receipt at <sha10> and remove
+   the hold after the merge`) is printed only on the existing would-land branch, never where the dry run
+   already predicts no landing.
+7. **`SKILL.md`.** Slow Path section: line 61 says the driver skips held PRs unless the flag and a valid
+   receipt are given; the Human-Mandatory Floor and Human Baseline routes (line 65-66) keep a human
+   approval and say the human lands through the same flagged command rather than removing the label by
+   hand; step 6's last bullet and step 7 become the driver path: after the receipt (now with a
+   `Head SHA: <H>` line and the marker as its first line) and the readiness check, and with the
+   operator's explicit `--closes` confirmation, run the dry run and then
+   `--prs N@H --slow-path-receipt N@H --closes <set|none> --execute`. Nobody removes an open PR's hold by
+   hand; the only manual removal is on a PR already confirmed `MERGED` after a removal warning. Exits:
+   `changes requested` goes to the human who requested them, not the repair ladder; a flagged conflict
+   handoff needs a new head, a new review, a new receipt and a fresh pin. Add one CLI usage example, a
+   capability row (owner `script`, documentation only) and a provenance row.
+8. **Tests, in `test/gh436-merge-cleanup.py` beside `test_late_hold_label_prevents_the_merge`**, with
+   the flag supplied as parsed arguments at the loop seam, comments and label edits stubbed at the
+   `_gh` seam, and one shared ordered action trace.
 
 ## Bounded Test Scope & Acceptance Checks (GH-831 Compliant)
 
-Each check names what an unchanged driver does, so a pass cannot come from the old behaviour.
+Each row names what the unchanged loop does with the same input and what the check observes.
 
-| # | Check (existing suite, new method) | Unchanged driver | Required |
+| # | Input | Unchanged loop | Required observation |
 |---|---|---|---|
-| A1 | flagged PR, sole `hold: slow-path` label, receipt comment for the pinned head | skipped, no merge | merged once; `pr edit --remove-label` issued after the merge call, never before |
-| A2 | same, but no receipt comment, or a receipt for another SHA | skipped | not merged; label never touched |
-| A3 | flagged PR with a second hold label (`do-not-merge`) or a title hold marker | skipped | not merged |
-| A4 | unflagged PR, `reviewDecision: CHANGES_REQUESTED` at the final refresh only | merged | not merged, exit 3 |
-| A5 | flagged PR whose landing merge conflicts | B1 repair runs | handoff; `resolve_ledger_conflict` not called |
-| A6 | held PR without the flag (existing tests `:1392`, `:1406`) | skipped | still skipped, unchanged assertions |
-| A7 | `TestParityGuard` + `TestGh623DriveLoopDocContract` | pass | pass with the new capability row |
+| A1 | flagged, sole `hold: slow-path`, canonical receipt for the pin | hold skip, no merge | merge helper called once; exactly one `--remove-label` in the trace, after the confirmed merge |
+| A1b | as A1, merge helper returns not-landed | hold skip | no label edit in the trace |
+| A2 | as A1 but the only receipt declares `Head SHA:` of another head and mentions the pin elsewhere | hold skip | not merged, reason names the receipt; paired with A1 (same input, good receipt, merges) |
+| A2b | valid receipt at the first read, gone at the final read | hold skip | not merged; no label edit |
+| A3 | flagged, labels `hold: slow-path` + `hold: slow-path human signoff`; and `blocked: slow-path` alone; and sole label plus title `DNM: human signoff`; and a second veto arriving only at the final refresh | hold skip | each not merged, no label edit; reason names the hold |
+| A3b | flagged, no hold label | merged | not merged |
+| A4 | unflagged, `CHANGES_REQUESTED` at the final refresh only | merged | not merged, exit 3 |
+| A4b | unflagged, `CHANGES_REQUESTED` at the first refresh | merged | not merged, exit 3, landing preparation never called |
+| A4c | flagged with a valid receipt and `CHANGES_REQUESTED` | hold skip | not merged, reason `changes requested`, exit 3 |
+| A5 | flagged, valid receipt, overlay mode, preparation returns a conflict | hold skip | `failed` reason `handoff`, no repair slot reserved, resolver not called |
+| A6 | held, unflagged (existing `:1392`, `:1406`) | skip | unchanged assertions: preservation only |
+| A7 | `TestParityGuard` + `TestGh623DriveLoopDocContract` | pass | pass: doc compatibility only, admission not acceptance |
 
-Red control: A1 and A4 are run once against the unmodified driver in the disposable clone and must
-fail; the output is recorded under `TESTS-RESULTS/2026-12-12+GH-1903/`. Smoke (manual, recorded there):
-the real CLI dry run on a live open PR number with and without the flag (main path), and the parse-time
-refusal for a short SHA (adjacent path). No hosted PR is merged by the smoke.
+Red controls, run in the disposable clone and recorded under `TESTS-RESULTS/2026-12-12+GH-1903/` with
+provenance: the new methods run against the unmodified driver (A1, A3b, A4, A4b must fail on the
+decision, not on argument parsing); then, on the new driver, three single-predicate mutations each
+turn the named check red: final-site receipt check disabled (A2b), sole-label rule relaxed to
+substring (A3), flagged conflict handoff disabled (A5 reaches the resolver). Smoke (manual, same
+folder): the real CLI dry run on an open PR with and without the flag, and the parse-time refusals,
+asserting the specific message for a short SHA rather than an unknown option. The smoke merges nothing.
 
-Test non-scope: no live GitHub mutation test, no fuzzing, no new suite.
+Test non-scope: no live GitHub mutation test, no fuzzing, no new suite or registry entry.
 
 ## Dependencies, Risks & Rollback
 
-- **Risk: the `CHANGES_REQUESTED` refusal is a behaviour change for every landing.** It only ever stops a
+- **Risk: the `CHANGES_REQUESTED` refusal is a behaviour change for every direct landing.** It only ever stops a
   merge; it is the same class as the draft and hold vetoes. Called out in the PR body.
 - **Risk: a repository that blocks merging on the label through a required check.** `gh pr merge` then
   fails, nothing lands and the hold stays: fail closed.

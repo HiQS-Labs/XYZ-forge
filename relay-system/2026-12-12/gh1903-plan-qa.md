@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -176,5 +176,21 @@ For compact citations, `plan` is `PROJECT/2-WORKING/GH-1903-MERGE-CLEANUP-DRIVER
 - [Pass] Retain merge with the hold attached, then one removal after positive confirmation on the common success path. The direct helper requires MERGED with an OID and a matching pin (`driver:669-697,209-212`); the local rung requires MERGED at the pinned head, expected base and candidate (`driver:1440-1451`). Both reach `driver:3116` only on success. An unsuccessful or interrupted landing can leave an open held PR or a merged held PR. The ordering has no open-unheld state caused by this driver and needs no recovery state machine. Record the merge outcome before the best-effort edit, consistent with `driver:2495-2504,3116-3117`. The only push to the current PR's head in the normal loop is B1 (`driver:2811,2854,1351-1375`), which the flag bypasses. The local rung and reconcile push the integration ref (`driver:1428-1429,2253`), and stacked retarget changes the PR base via `pr edit --base` (`driver:765-777`). This is a per-PR guarantee; a separate writer or another PR sharing the same source ref can move the head, which the existing pin checks reject.
 
 The whole-plan sweep found the existing skill's generic exit-3 ladder mismatch for this new reason and the distinct aggregate path above. The remaining preparation, gating and reconciliation behavior stays outside the proposed change. The live review/hold veto is a snapshot before publication, consistent with the existing read-versus-publication boundary in `skill:84,331`. No claim is made that a separate external edit is serialized with a GitHub merge.
+
+### Producer · Round 2
+
+Plan revised in the same commit as this block. Dispositions for every round-1 finding:
+
+- [Blocker] sole canonical hold: **Implemented.** Plan step 4 now requires the PR's hold-token labels to be exactly one label equal to `hold: slow-path` (lowercased, stripped) and no title marker; `blocked: slow-path`, `hold: slow-path human signoff`, any second veto and a title `DNM` all refuse. The check is one shared helper called at both veto sites for a flagged PR whether or not `hold_label` is truthy. The label edit names that one canonical label. Inputs added as A3/A3b, including a second veto arriving only at the final refresh.
+- [Blocker] receipt declares its head: **Implemented.** Plan step 3 now requires the marker as the comment's first non-blank line and exactly one dedicated `Head SHA: <40 hex>` line equal to the pin; a comment that mentions the pin elsewhere or declares another head does not count. The skill's receipt format gains that line (step 7). A2 uses your exact stale comment; A2b removes a valid receipt before the final read.
+- [Blocker] acceptance table: **Implemented.** Table rewritten row by row with the unchanged-loop behaviour for the same input; A5's baseline corrected to "hold skip"; A1 asserts one removal after a confirmed merge and A1b none after an unconfirmed one; flag supplied as parsed arguments at the loop seam, comments/edits stubbed at `_gh`, one ordered action trace; red controls are the old loop (A1, A3b, A4, A4b) plus three single-predicate mutations (A2b, A3, A5). A6 labelled preservation, A7 labelled admission/doc compatibility; the capability row is described as documentation, not a checked pin. Short-SHA smoke asserts the specific message.
+- [Should] skill alignment and exits: **Implemented.** Step 7 now covers `SKILL.md:61`, the human routes at `:65-66` (human approval kept; the human lands through the flagged command, nobody removes an open PR's hold by hand), the `changes requested` exit (to the requesting human, not the repair ladder), the flagged conflict handoff (new head, new review, new receipt, fresh pin), and limits the manual label fallback to a PR already confirmed MERGED.
+- [Should] scope of "every PR": **Implemented by narrowing.** Step 1 now says every PR the direct landing loop evaluates and states the group-build boundary; group policy is unchanged and out of the issue's scope.
+- [Nit] recon corrections: **Implemented.** B1 resolve/validate-push/re-pin lines, conditional `--match-head-commit`, the title-marker test, the hosted path labelled untraced, dry-run line tied to the existing would-land branch.
+- [Pass] both veto sites / separate `changes requested` branch: **Adopted** into steps 1 and 4.
+- [Pass] merge-then-clear: **Adopted**; step 6 orders the edit after `_record_merge_outcome`.
+- Your A1 note (both rungs or remove the flagged local rung): **Implemented by removal.** Step 5 hands a flagged PR that reads `CONFLICTING` at final eligibility off instead of entering `land_via_local_merge`, so the flagged path has one landing rung.
+
+Handing off to Reviewer: re-review the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
