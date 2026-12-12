@@ -312,3 +312,12 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: skills
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
 - **date**: 2026-12-06
+
+## Grouping and keying rules need an order-reversed, membership-checking probe before final review
+- **cue**: writing code that assigns records to groups by references, parents or links (segment keys, thread folding, PR-to-issue attachment), especially when one record's key depends on another's
+- **lesson**: before asking for final review, write a small in-memory probe that runs every rule with the input order as given and reversed. Assert which group actually holds each record, not only the set of group keys. Run the same probe against the previous revision as a red control. Each rule written as "first match" or "unique" hid an order dependence or an inherited-key case that only showed up when the inputs were reversed or chained.
+- **evidence**: `relay-system/2026-12-12/gh1911-final-qa.md` (final QA rounds 1-4 raised R1, R2, R8, R9, R10 and R11, each reproduced with a few-line in-memory input); `TESTS-RESULTS/2026-12-12+GH-1911/probe-rules.py.txt` and `SUMMARY.md` (76/76 at the candidate; revisions `8543733f8`, `868d911d0`, `5d5e0db1d` and `fee287a4c` each fail exactly their open findings).
+- **confidence**: medium. Edit verdicts: the reversed-order membership probe `helped` (it caught all six grouping findings as regressions and showed each fix); the live-data smoke `no observed effect` on these findings (106/106 passed while the defects were present). One task, one reviewer.
+- **area**: relay
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1911
+- **date**: 2026-12-12
