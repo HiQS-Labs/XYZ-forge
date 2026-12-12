@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -316,5 +316,39 @@ Outstanding findings (all from Round 3; rounds 1 and 2 were closed by your Round
    gains a pointer to the Slow Path rules for the flagged exception without restating the predicates.
 
 Handing off to Reviewer for the restricted verification review.
+
+### Reviewer · Round 4
+
+**What this proposes**
+
+The driver would use a full-SHA receipt to admit a PR with the sole Slow Path hold and recheck eligibility when polling supplies a new snapshot. It would refuse a standing request for changes, hand off flagged conflicts, and remove the hold after recording a confirmed merge (plan lines 122–182).  [Unverified — no citation]
+
+**How the existing system works, per this document**
+
+The loop reads the PR before preparation, can replace that snapshot while polling mergeability, and reads it again before publishing. The driver ordinarily skips holds, and overlay repair can push a new head and re-pin it (plan lines 48–70, 144–151).
+
+**What it's not**
+
+The recipe and repository policy retain responsibility for receipt authorship and the substance of review (plan lines 135–143).
+
+These summaries were written from the plan alone.
+
+swept file: no
+
+The consumed final verification allowance limits this fourth review to the three open findings and regressions caused by their fixes.
+
+**Source-backed review**
+
+VERDICT: PASS
+
+Basis: All three Round 3 findings are addressed in the seeded plan pinned by the allowance to `8ffc5097d29b8ebdb92c315ae7ec87fe6fe65ffa`. The relevant worktree source supports the proposed placement and acceptance checks. I found no blocking regression from those fixes in the restricted scope. This approves the plan. Implementation checks and their red controls remain to be run in a disposable full clone. No runtime gate or executable fixture ran in this review.
+
+Citations below use `plan` for `PROJECT/2-WORKING/GH-1903-MERGE-CLEANUP-DRIVER-HOLD-CLEARING.md`, `driver` for `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, and `skill` for `skills/2-daily/merge-cleanup/SKILL.md`. The Forge graph located the poll and loop at generation `2026-12-12T19:47:18Z`. Coverage recorded no gap on the cited driver, skill and test paths. The plan was missing from that index, so I used exact worktree reads for the plan and source.
+
+- [Pass] The post-poll snapshot must pass the initial vetoes before preparation, including the receipt and sole-hold checks for a flagged PR. The receipt flag supplies the pin when the CLI leaves `args._pins` unset in preview. A8 specifies the moved-head refusal, no preparation or previewed parent, an unchanged-head positive control, and a bypass mutation. A8b independently checks a newly arrived second hold and a newly arrived review veto. The execute-only final read still has its own check (`plan:144-162,221-222,227-234`, `driver:2466-2474,2660-2720,3028-3035,3980-3983,4043-4053`, `test/gh436-merge-cleanup.py:507-521`).
+- [Pass] The flagged preview replaces the generic would-merge line with a conditional forecast for pending checks and a deferred forecast for unreadable checks. A9 checks both branches and a green pinned forecast. Failed checks already stop before that branch, and flagged conflicts still take the separate handoff without marking a previewed parent (`plan:163-182,220,223`, `driver:2958-2972,3006-3030`).
+- [Pass] The Phase 5 summary now calls for a pointer from the blanket hold rule to the scoped Slow Path exception. The target section specifies the flagged command, the current-head receipt, and removal through the driver after confirmation. The ordinary hold skip and the merge-then-clear ordering are preserved (`skill:514-520`, `plan:152-162,172-176,183-198`).
+
+Relay closed (Approved), no further review turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
