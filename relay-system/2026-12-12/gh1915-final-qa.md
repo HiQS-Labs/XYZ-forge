@@ -72,7 +72,7 @@ ROUND: 1 / 3
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the diff `git diff cd6d0df3d..HEAD` on branch `fix/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12`: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` (new guard right after `parser.parse_args()` in `main()`), `skills/2-daily/merge-cleanup/SKILL.md` (Prerequisites line), the plan `PROJECT/2-WORKING/GH-1915-MERGE-CLEANUP-PY39-POSTMERGE.md`, and evidence `TESTS-RESULTS/2026-12-12+GH-1915/` (README.md, probe-output.json, provenance.jsonl). Plan QA: `relay-system/2026-12-12/gh1915-plan-qa.md` (Approved round 1; two optional probe-wording nits adopted). Requirements: issue HiQS-Labs/XYZ-forge#1915 Acceptance.
+- Artifact under review: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` (new guard right after `parser.parse_args()` in `main()`). The change is the diff from commit cd6d0df3d to HEAD: also `skills/2-daily/merge-cleanup/SKILL.md` (Prerequisites line), the plan `PROJECT/2-WORKING/GH-1915-MERGE-CLEANUP-PY39-POSTMERGE.md`, and evidence `TESTS-RESULTS/2026-12-12+GH-1915/` (README.md, probe-output.json, provenance.jsonl). Plan QA: `relay-system/2026-12-12/gh1915-plan-qa.md` (Approved round 1; two optional probe-wording nits adopted). Requirements: issue HiQS-Labs/XYZ-forge#1915 Acceptance.
 - Reviewer: codex   ·   Producer: claude-a
 - Started: 2026-12-12
 - Definition of Done: #1915 Acceptance: (1) under Python < 3.10 the script refuses before Phase 4/5 and before any remote write, dry-run and --execute alike, naming the interpreter and the PATH fix; (2) >= 3.10 unchanged; (3) covered by an existing suite or a recorded manual check, no new suite (GH-831).
