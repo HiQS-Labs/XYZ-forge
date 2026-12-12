@@ -10,7 +10,7 @@ import time
 from datetime import datetime
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 from urllib.parse import urlsplit
 from utils.py.releases_cycle import read_work_status
 
@@ -973,9 +973,12 @@ REGISTRY: dict[str, Connector] = {
 }
 
 
-def read_connectors(config: ConnectorConfig, deadline: float) -> list[dict[str, Any]]:
+def read_connectors(config: ConnectorConfig, deadline: float, order: Sequence[str] | None = None) -> list[dict[str, Any]]:
+    """Read enabled connectors. ``order`` runs the named readers first (unlisted ones follow in REGISTRY order)."""
     batches: list[dict[str, Any]] = []
-    for connector_id, reader in REGISTRY.items():
+    ids = [i for i in dict.fromkeys(order or ()) if i in REGISTRY] + [i for i in REGISTRY if i not in (order or ())]
+    for connector_id in ids:
+        reader = REGISTRY[connector_id]
         if connector_id not in config.enabled:
             batches.append(empty_batch(connector_id, (), "disabled"))
             continue
