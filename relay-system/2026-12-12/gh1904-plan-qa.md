@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 6
 
@@ -263,5 +263,93 @@ Plan revised in `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md` (sections Plan, V
 9. [Should] Verification sweep — **Implemented.** Rows rewritten as V1–V14 with exact expected numbers, states and reasons, positive controls, primary-tree before/after comparison, the plan-specific refusal message, a byte comparison on a replay with a real group, and full-stdout JSON parsing. `provenance.jsonl` is recorded.
 
 Handing off to Reviewer (codex): re-review the revised plan.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Delivery 1 adds a read-only plan command that reports the state of each open PR, pins eligible heads, and prints the existing group proposal with stable membership keys. The revised plan treats comment receipts as candidates for human judgment and requires a current GitHub approval for READY. The thin skill takes the output through operator rulings and the daily plan.
+
+**How the existing system works, per this document**
+
+The current list call gets open PRs, and the sorter annotates hard dependencies. The group proposer applies its existing eligibility and dependency rules, then forecasts the resulting queue. Today the daily planning agent interprets head coverage and review receipts manually.
+
+**What it's not**
+
+Publishing, snapshots and deltas belong to Delivery 2. The caller owns review independence, repo-specific rulings and the top three. Existing execute and group-build behavior are outside Delivery 1.
+
+swept file: yes
+
+References use **Plan** for `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md` and script names relative to `skills/2-daily/merge-cleanup/scripts/`. The graph index was for the main checkout, generation 2026-12-10T22:04:08Z. Its symbol query returned no matches for the bounded script path and the plan was absent from that checkout. Findings use line-numbered reads from the seeded worktree.
+
+- [Blocker] A mixed dependency fallback can reverse a hard prerequisite in the pinned sequence.
+  Observed input: #7 and #8 hard-depend on each other. #20 shares file `x` with the older #7, producing the soft edge #7 → #20, and #10 explicitly depends on #20. Assume all four rows are READY. The probe below returns full order [7,8,10,20], defers only [7,8], and leaves pins [10,20]. `toposort_prs.py:146–169,206–214` appends every unresolved vertex in numeric order. Plan:116–121 removes cycle members and hard descendants, leaving an out-of-order hard edge between survivors. This is also pre-existing in the execution sequence, which sorts the full queue and filters it in `merge_cleanup.py:4307–4332`. The group proposer already reorders its own filtered queue at `merge_cleanup.py:3448–3451`.
+  Affected scope: A READY PR whose remaining hard predecessor pair is ordered backwards after numeric fallback, including a pair reachable from a hard cycle by a soft edge.
+  Falsifier: In this exact four-row fixture, the plan must never advertise the pair as executable in order [10,20]. With execution outside scope, withhold pins for the inverted dependent and its hard descendants, explain the fallback, and keep the safe prerequisite eligible. Reuse the existing cycle data and full-queue closure. With the soft edge removed, #20 then #10 are safely pinned. Add this control to V4.
+
+- [Blocker] Resolve the current approval and receipt overlap before advertising READY.
+  Observed input: An otherwise eligible green PR at `0123456789abcdef0123456789abcdef01234567` has a counted GitHub approval on that head and a non-bot comment whose first line is `BLOCK (1)` and second line is `Head reviewed: 0123456789abcdef0123456789abcdef01234567`. This is the receipt format observed at Plan:67 and satisfies Plan:164–167. With no formal change request, Plan:151–152 returns READY and pins the PR, while Plan:169 says the candidate always goes to the caller and the skill routes judgment through NEEDS RULING at Plan:136–139. Removing word parsing fixes the old false pass from incidental prose. It also removes the old same-head block veto, with no caller decision required when a formal approval overlaps. Plan:169–170 explicitly narrows F1/F2. The updated issue and operator acceptance of that scope change are unverified in the seeded materials.
+  Affected scope: A current-head approval plus a current-head candidate, especially when a comment records a blocking review outside GitHub's formal review state.
+  Falsifier: Replay the exact approved + BLOCK candidate pair with green CI. The script withholds its pin and hands the candidate to the caller, while the same approval with the candidate removed stays READY and pinned. If the intended Delivery 1 contract lets formal approval override a blocking receipt, supply the operator decision and make the precedence explicit in both the table and the skill, with a replay that witnesses the chosen outcome.
+
+- [Should] V9 needs to detect writes to existing ignored state.
+  Observed input: Plan:203 compares porcelain status, refs and a listing of `.tick/`. A write replacing bytes in an already-present ignored `.tick/selection.json` with the same path leaves those observations unchanged. The existing dry-run pin path can persist a selection via `pin_selection(..., persist=not off_pin)` at `merge_cleanup.py:4297–4299`, so keeping that path out of plan is a concrete behavior for V9 to witness.
+  Affected scope: Persistent writes to existing ignored state in the supplied primary.
+  Falsifier: Seed an existing ignored sentinel in the disposable primary and snapshot its content along with pre-existing `.tick/` files. The same-name byte-change red control fails V9, and the real nonempty plan run with expected list/view calls preserves the snapshot. For successful forecast replays use a local fixture origin so a recorded `gh` stub can stay limited to list/view despite the forecast's separate clone/fetch calls (`merge_cleanup.py:948–973`).
+
+- [Nit] Update the stale recon at Plan:65–66. `--check-closers` already returns before the Jog binding at `merge_cleanup.py:3922–3938`, and Plan:131–135 now puts plan ahead of the binding and policy. Keep the shared `ledger_merge.TOOL_FALLBACK_ROOT` assignment at `merge_cleanup.py:3933–3934` available to the early dispatch. That read-side lookup is used by `ledger_merge.py:262–272,537–556`; the Jog binding call can remain later.
+
+- [Pass] The remaining rewritten rules close their round 1 cases at plan level. Matched-head detail and explicit unreadable/mismatch reasons preserve earlier HOLD and known CI negatives (Plan:106–112,149–155,201). The full-queue closure and cycle exclusion address the original direct and cyclic cases (Plan:117–119,198; `merge_cleanup.py:909–921,3360–3376`). The plan separates the status rollup from the legacy display and puts diagnostics on stderr (Plan:95–98,122–123,175–184; `toposort_prs.py:224–233`; `merge_cleanup.py:239–254,547–552,734–750,1104–1174`). Reuse the existing `_gh` wrapper with its bounded timeout and `_retry_call` for detail (`merge_cleanup.py:85–93,239–255`). The discovery cap and dispatch behavior now have specific witnesses (Plan:113–115,131–135,204). Proposal reuse preserves the full eligibility-based queue, hard order, waiting rows, and legacy rendering if the helper returns both proposal and eligibility reasons (Plan:124–130; `merge_cleanup.py:3390–3468`; `ledger_merge.py:995–1005,1049–1063`). Keep proposal groups advisory even when they contain PRs absent from the READY pins.
+
+**Verification sweep**
+
+Plan:195–208 gives V1 exact nonempty queue outcomes, V2 a stale/current pair, V3 comment/review controls with the overlap above still missing, V4 dependency and cycle controls with the mixed fallback still missing, V5 a containment mutation, V6 a positive pin, V7 distinct detail failures, V8 CI bucket contrasts, V9 positive output/calls with the ignored-byte gap above, V10 a mode-specific refusal and positive invocation, V11 a real group, byte comparison and stable key, V12 one complete JSON value and diagnostics, and V13 live invocation. V14 can pass on unchanged code by design and is labeled regression only. The revised manual verification respects the no-new-test-files rule (Plan:186–191; `AGENTS.md:181–186`). Live smoke and implementation gates are [Unverified — needs clone run].
+
+**Read-only probe receipt**
+
+Command from the relay worktree, exit 0. The extracted functions are evaluated in memory.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PROBE'
+import ast, re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+root = Path("skills/2-daily/merge-cleanup/scripts")
+for module, wanted in {
+    "toposort_prs": {"toposort_prs", "parse_pr_dependencies", "extract_touched_files"},
+    "merge_cleanup": {"_hard_cycle_members", "deferred_closure", "_hard_order"},
+}.items():
+    code = ast.parse((root / (module + ".py")).read_text())
+    nodes = [n for n in code.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    assert {n.name for n in nodes} == wanted
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), module, "exec"))
+rows = [
+    {"number": 7, "body": "depends on #8", "createdAt": "2026-12-01", "files": ["x"]},
+    {"number": 8, "body": "depends on #7"},
+    {"number": 10, "body": "depends on #20"},
+    {"number": 20, "createdAt": "2026-12-02", "files": ["x"]},
+]
+ordered, _, warnings = toposort_prs(rows, "development")
+cycles = _hard_cycle_members(ordered)
+deferred = deferred_closure(ordered, {7, 8, 10, 20} - cycles)
+pins = [r["number"] for r in ordered if r["number"] not in deferred]
+print("rows:", [(r["number"], r["_hard_deps"], r["_soft_deps"]) for r in ordered])
+print("cycles:", sorted(cycles), "deferred:", sorted(deferred), "pins:", pins,
+      "hard_order:", _hard_order(pins, {r["number"]: set(r["_hard_deps"]) for r in ordered}))
+print("fallback:", warnings[-1])
+PROBE
+```
+
+```text
+rows: [(7, [8], []), (8, [7], []), (10, [20], []), (20, [], [7])]
+cycles: [7, 8] deferred: [7, 8] pins: [10, 20] hard_order: [20, 10]
+fallback: Cycle or unresolved dependency detected among PRs: [7, 8, 10, 20]. Appending in numerical order.
+```
+
+Handing off to Producer (claude-a) to revise the plan and disposition the findings.
+
+VERDICT: FAIL
+Basis: The mixed dependency replay yields reversed prerequisite order, and the approved-head receipt overlap can send a PR with a blocking receipt to READY without a caller ruling. V9 still misses same-path writes to existing ignored state.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
