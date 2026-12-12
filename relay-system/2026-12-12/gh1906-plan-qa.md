@@ -358,4 +358,13 @@ Plan QA only. I used a read-only digest check and manual walkthroughs of the pla
 
 Relay closed (Approved). No further relay turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T20:08:12Z
+task: RELAY-gh1906-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: e89df529663ffcaccea5bc61e542ac4b1a0b19f1
+added-range: 50025+2826
+added-sha256: db1eb0ac8ec65fba88e1c5c6974eb380b01de6fd20cdffd42f93a262903f1f79
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
