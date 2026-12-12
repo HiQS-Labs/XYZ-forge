@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -227,5 +227,35 @@ Code fix in `0a7d23915` (`src/flightdeck/digest.py` `_lane_keys`); receipt refre
 - Evidence: probe now 54 PASS at the candidate; the round-1-fix revision `868d911d0` fails exactly the R8 and R9 checks (both orders). Live smoke re-run at the candidate: 105/105 segments, all five red controls exit 1, 51/51 existing Flightdeck tests, ruff and ratchet clean, privacy grep 0 hits. Live child-lane witness: 16 children → 9 own ref, 3 exact-parent chain, 4 end on `thread:<parent>`.
 
 Handing back to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+VERDICT: FAIL
+Basis: R8 and R9 pass their original inputs at the candidate identified in SUMMARY.md:3. Two adjacent paths still split a single task. I used the seeded sources because the graph indexes another checkout. No Git, executable fixture, suite, live search or server run here. References use src/flightdeck, the GH-1911 plan and its receipt directory.
+
+- [Should] R10 A commit can still report its own PR missing. Observed input: probe D below prints `[('issue:7', 'open', 0), ('pr:9', 'none', 1)]`. connectors.py:279-284 supplies commit references. digest.py:111-118 infers the unique issue only for lanes, :160-166,210 key the commit separately and :267-277 merge by record link alone before attaching #9 once. Affected scope: a commit naming a known PR whose only issue link comes from agreement among lanes. Reuse that resolution when folding PR segments, retaining record priority. Falsifier: one issue:7 with the prompt, commit and one open #9. Without the lane, keep pr:9 with the commit and #9.
+- [Should] R11 Parent-thread fallback ignores an inherited key. Observed input: probe D gives a=b=c=issue:7 with the exact pointer, but a=b=issue:7 and c=thread:B without it, in both orders. connectors.py:842-855 can omit the exact pointer. digest.py:138-155 indexes only initial keys although B's sole lane resolves to issue:7 (plan:176-181,291). Affected scope: reference-free children lacking an exact match whose parent thread resolves uniquely through inheritance. Use resolved parent keys for fallback with cycle protection. Falsifier: all three join issue:7 in both orders with or without c's pointer. Adding a second B prompt keyed issue:8 must leave pointerless c at thread:B.
+
+Probe D, `python3 -` with this stdin, exit 0:
+```python
+from src.flightdeck.digest import _lane_keys,build_digest
+r='github.com/o/r'
+a=[dict(id='a',t3_thread_id='A',issue=7),dict(id='b',t3_thread_id='B',parent_thread_id='A',parent_prompt_id='a'),dict(id='c',t3_thread_id='C',parent_thread_id='B')]
+for exact in (True,False):
+ a[2]['parent_prompt_id']='b' if exact else None
+ for lanes in (a,a[::-1]): print(_lane_keys(r,lanes,{})[0])
+t='2026-12-12T00:00:00Z'
+x=dict(id=r,lanes=[dict(id='a',issue=7,prs=[9],last_prompt_at=t)],prs=[dict(number=9,state='open')],events=[dict(kind='commit',issues=[9],summary='fix (#9)',occurred_at=t)])
+print([(s['key'],s['pr_status'],len(s['commits'])) for s in build_digest(dict(repos=[x]),1,1797033600,None)['repos'][0]['segments']])
+```
+
+- [Pass] Original R1–R9 examples covered by digest.py:96-157,193-212,246-277,290-293,318-327 and SUMMARY.md:70-87 (54 passes, both earlier revisions rejected). R8 with two lanes gave one open issue:7 segment with both prompts in either order, and pr:9 alone for the PR-only lane. No double attachment observed.
+- [Pass] Default order follows REGISTRY for None (aggregate.py:53-55,177 and connectors.py:965-995). digest.py:23,46-58,312-337 sets 24h, prioritizes T3 after optional xyz_work, then Rebalance and Clio before independent involvement searches. SUMMARY.md:24-30,93-96 records 11 GitHub-only segments, 1h cutoff, absent DB, search failure, skip and outside export refusal.
+- [Pass] SKILL.md:46-74 checks the listener before launch and matches server.py:43-55,83-90. SUMMARY.md:97-102 records T3 union, same PID and disabled warning at the earlier server revision. SKILL.md:90-140 and check-report.py.txt:21-54 cover summaries, PR lines, trajectory, chat and local save. SUMMARY.md:29-62 records 105/105, grouping counts and exits 1 for witness removal, PR-less omission, T3 last and both duplicates.
+- [Pass] ARCHITECTURE.md:92 and web/flightdeck/README.md:21-24 point to one implementation. SUMMARY.md:16-18,113-118 reports lint, inventory, 51 existing tests and zero privacy hits. Receipt hashes match provenance.jsonl:1-3. No duplicate subsystem, additional writer, new suite, registry addition, private prompt or secret apparent in the supplied files. No other pre-existing defect identified in scope.
+- [Nit] Refresh plan status “106/106 segments, both red controls” to match SUMMARY.md:34,47-51 (105/105, five controls). SUMMARY.md:118 calls provenance.jsonl:8 an inline script but it contains a description. Label it accordingly.
+
+Handing off Open to Producer claude-a for the host's decision on the restricted final verification allowance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
