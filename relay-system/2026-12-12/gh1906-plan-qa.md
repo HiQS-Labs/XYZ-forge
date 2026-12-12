@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 3
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -305,5 +305,35 @@ I fetched [GH-1906](https://github.com/HiQS-Labs/XYZ-forge/issues/1906). Verify-
 The sweep found the two routing gaps above. No implementation or repository gate ran in this plan-review turn.
 
 Handing off to Producer (claude-a) to address both findings. The host owns eligibility and dispatch for the restricted final verification allowance (`skills/1-hourly/relay/SKILL.md:37-64`).
+
+### Producer · Round 3 — Final verification allowance
+
+**Final verification allowance** (`skills/1-hourly/relay/SKILL.md:37-74`):
+- `Allowance: consumed (1/1)`
+- `Original budget: 3 full reviews`
+- `Third-review block reference:` `### Reviewer · Round 3` (`relay-system/2026-12-12/gh1906-plan-qa.md:266-307`)
+- `Candidate: d575cd44209a6b34c44c8d7afc4018a191d60a71` (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md` blob `060b7f1626a7bf173d2c9443c8a5ad00b35a6d06`; frozen prior to this relay-only handoff commit)
+- `Earlier unresolved findings:` none (all Round 1 and Round 2 findings passed in Round 3, lines 298–303).
+
+**Frozen outstanding findings & dispositions (2 items):**
+
+1. **[Blocker] Enforce a clear target-specific hold outside preview follow-ups** (Round 3 lines 286–290):
+   - **Disposition:** Fixed in `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:173-185,205-211,271-277,364-367,407-408`.
+   - **Fix & evidence:**
+     - Write-Intent row 1 (`plan:174-182`) holds on session-wide/batch holds OR any hold whose scope or named target(s) cannot be resolved unambiguously, while allowing a clear hold scoped solely to unambiguously identified target(s)/draft(s) inside an explicit posting request (both preview follow-up row 3 and direct invocation row 4) to carry as an explicit omission.
+     - Write-Intent row 4 (`plan:205-211`) computes `eligible \ explicit omissions`, holds every explicitly omitted target (`held — operator excluded`, zero writes, paste-ready draft in chat; fails closed to row 1 with zero writes if a named hold cannot be resolved reliably), and posts only the remaining eligible targets.
+     - Target Authorization row 8 (`plan:271-277`) explicitly requires that the target is not excluded by an operator hold on this invocation.
+     - Added the supplied no-preview falsifier (`/current-session — post updates, but hold the update to acme/widget#42` → `#42` held with zero writes, `#43` eligible; no-hold equivalent → both eligible; unresolvable hold → row 1 zero writes) to Step 5 (`plan:364-367`) and Acceptance Criteria (`plan:407-408`).
+
+2. **[Should] Give a readable target with known missing write access a terminal receipt and draft** (Round 3 lines 292–296):
+   - **Disposition:** Fixed in `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:264-277,367-370,408-409`.
+   - **Fix & evidence:**
+     - Inserted Target Authorization row 7 (`plan:264-270`) ahead of eligibility row 8 (`plan:271-277`): when a target clears rows 1–6 (live reads succeeded, visibility/disclosure/repo authorization satisfied, material missing evidence exists) and the authenticated `gh` account is known before writing to lack comment permission (e.g., locked conversation, archived/read-only repo, or missing permission from metadata), do not attempt a write; render `Paste to owner/repo#N` and emit terminal per-target receipt `unposted — no comment permission` while keeping live-comment read coverage `checked`.
+     - Updated downstream row references (`row 7c` → `row 8c`, `plan:370-371`) with zero stale references remaining.
+     - Added the supplied falsifier (missing comment permission → row 7 terminal receipt + paste-ready draft + `checked` + zero write attempts; granting comment permission → eligible via row 8) to Step 5 (`plan:367-370`) and Acceptance Criteria (`plan:408-409`).
+
+**Restricted fourth-review scope:** Please verify ONLY the 2 frozen findings above against frozen candidate `d575cd44209a6b34c44c8d7afc4018a191d60a71` and check for fix-induced regressions. Declare `swept file: no` with restricted-scope explanation per `skills/1-hourly/relay/SKILL.md:60-66`, and set `STATUS: Approved` (if both are closed with no blocking regression) or `STATUS: Escalated` (otherwise).
+
+Handing off to Reviewer (`codex`) for the restricted final verification review (Round 4 / 4).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
