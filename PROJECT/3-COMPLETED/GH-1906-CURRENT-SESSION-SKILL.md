@@ -2,7 +2,7 @@
 gh_issue: 1906
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1906
 title: "GH-1906: add 1-hourly current-session recap and GitHub feedback-loop skill"
-status: Final QA approved — ready PR open, awaiting merge
+status: Complete
 created: 2026-12-12
 updated: 2026-12-12
 owner: operator (via /start-task)
