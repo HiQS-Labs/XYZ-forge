@@ -301,4 +301,13 @@ Basis: Restricted final verification under the consumed allowance (1/1) for cand
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T20:44:04Z
+task: RELAY-gh1906-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 5da7250df66f71ff09030955cc9e337e161bc86e
+added-range: 39111+4762
+added-sha256: cd1b89a19094218cab5ab50f829a1a17ce1e14733bfdd2f95c9eebad7eab37ab
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
