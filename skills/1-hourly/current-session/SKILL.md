@@ -30,8 +30,10 @@ Neighbours: unfinished commitments and missing downstream handoffs belong to
 
 1. **Session-wide hold or preview** — `--preview`, `--hold`, "preview first", "dry run", "don't
    post yet", "hold all writes", "post #1, but hold all writes for now", any hold whose scope or
-   target cannot be mapped reliably, or an approval whose preview, draft ID or target cannot be
-   resolved to exactly one draft (for example two outstanding previews that both have a `#1`).
+   target cannot be mapped reliably, an approval that cannot be bound to exactly one preview, or an
+   approval in which any individual named draft ID or target is ambiguous within that preview (for
+   example two outstanding previews that both have a `#1`). Approving several drafts, or all of
+   them, from one bound preview is not ambiguous; that is row 3.
    Run Part 1, read live state where available, draft exact comments, **post nothing**, and ask
    which draft or scope is meant. A clear hold naming only specific, resolvable draft IDs or
    targets inside a posting request ("post #1, but hold #3", "post updates, but hold the update to
