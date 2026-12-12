@@ -1,0 +1,256 @@
+---
+title: merge-cleanup read-only --plan mode and thin merge-prepare skill (Delivery 1)
+status: In progress — final QA Approved; PR ready, awaiting merge
+created: 2026-12-12
+updated: 2026-12-12
+owner: Noel Saw
+gh_issue: 1904
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1904
+report_url: https://github.com/HiQS-Labs/XYZ-forge/issues/1904
+doc_type: feature
+branch: feat/XYZ-forge-gh1904-merge-plan-mode-2026-12-12
+effort: 3
+complexity: 3
+risk: 2
+phases: 4
+goal: >
+  `merge_cleanup.py --plan` prints, read-only, every open PR with readiness facts, one of four mechanical
+  verdicts and its reasons, the merge sequence, the pinned `--prs` line for READY PRs and the existing
+  group proposal with a stable key. A thin `merge-prepare` skill owns the caller's judgment steps.
+non_goals:
+  - Delivery 2 of #1904 (`--publish`, the plan issue, the snapshot and delta)
+  - Any change to `--execute`, pins, batch records, teardown or the group build
+  - Judging whether a review is independent or cross-model; top-3 ranking; milestones; linked issues
+  - Moving code or prose out of merge-cleanup
+  - New test files, suites or validate.sh entries (AGENTS.md, GH-831)
+---
+
+# GH-1904 — merge-cleanup read-only `--plan` mode (Delivery 1)
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Delivery 1 built: `merge_plan.py`, `--plan` / `--plan-format`, `merge-prepare/SKILL.md`, doc rows. Plan QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-plan-qa.md`). Final QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-final-qa.md`), attested at `6c9777c3a`. Manual checks 97/97 and live smoke on two repositories (`TESTS-RESULTS/2026-12-12+GH-1904/README.md`). | Merge the PR. Then Delivery 2 of #1904 (`--publish`, snapshot, delta), not started. HiQS-Labs/XYZ-forge#1905 (sequencer fallback order) is separate. |
+
+## Table of contents
+
+- [Problem summary](#problem-summary)
+- [Recon](#recon)
+- [Preflight bet check](#preflight-bet-check)
+- [Plan](#plan)
+- [Verdict rules](#verdict-rules)
+- [CI rule](#ci-rule)
+- [Verification](#verification)
+- [Rating](#rating)
+
+## Problem summary
+
+The daily "Merge plan" issue for XYZ-forge and LTVera-Pandas is mostly hand work. In all nine daily plans
+read for #1904, the per-PR verdict, the check that a review covers the current head, the staging groups
+and the unknowns were worked out by the agent; `merge_cleanup.py` supplied only the order and the pin
+line. The full evidence table (E1–E12) is in the issue body and is not repeated here.
+
+## Recon
+
+All paths under `skills/2-daily/merge-cleanup/scripts/`, read at `ff8605c61`.
+
+| Seam | Finding |
+|---|---|
+| `toposort_prs.py:30 fetch_open_prs` | One `gh pr list`. No `reviews`, `comments`, `commits`, `reviewDecision` or `author`. Honors `MERGE_CLEANUP_GH_BIN`, so saved output can be replayed. |
+| `toposort_prs.py:85 toposort_prs` | Returns every open PR ordered, with `_hard_deps`. |
+| `merge_cleanup.py:909 deferred_closure` | Drops PRs that hard-depend on a PR outside an eligible set. Reused for "waiting on #N". |
+| `merge_cleanup.py:3341 group_eligibility_problem` | Draft, fork, other base, hold label, missing head. Reused as the HOLD rule. |
+| `merge_cleanup.py:3428 run_propose_groups` | Fetch, sort, eligibility, deferral, forecast with `propose_files`, print. Already covers NOT READY PRs, because eligibility ignores reviews. No group key. |
+| `merge_cleanup.py:3922-3959` | `--check-closers` returns first. Then the primary path is resolved, `ledger_merge.TOOL_FALLBACK_ROOT` is set (`:3933-3934`, read by `ledger_merge.py:262-272,537-556`), and the Jog primary binding runs. `--plan` branches after the `TOOL_FALLBACK_ROOT` assignment and before the binding. |
+| `merge_cleanup.py:3997` | `--propose-groups` returns after the binding and the merge-policy parse, before Phase 0 and the checkout scan. |
+| `merge_cleanup.py:4297-4299` | The ordinary dry run can persist a selection file (`pin_selection(..., persist=not off_pin)`). `--plan` never calls it. |
+| Live sample, LTVera #1542 | `reviews[].commit.oid` is filled. Review receipts are ordinary PR comments naming a full head SHA with a verdict word in the first lines ("BLOCK (1)", "PASS (0 Blockers)"). They are posted from the operator's account, which in XYZ-forge is also the PR author's account. Fix announcements also name a SHA but carry no verdict word. `statusCheckRollup` entries are `CheckRun` with `status` and `conclusion`. |
+| Skill registration | The last new skill (`review-merged-xyz`, `689eb2f5d`) needed its `SKILL.md` and one `ARCHITECTURE.md` line. |
+
+Untraced: how `gh pr view --json commits` behaves past 100 commits. Containment is reported as unknown
+for a PR at that size rather than guessed.
+
+Triangulate (applied inline, skill file not loaded): recon above; disproof — the consult showed
+`latestReviews` has no commit id and that same-account receipts cannot prove independence, both now in
+the rules; smallest — Delivery 1 only, no GitHub write, no new fetch path for other modes.
+
+## Preflight bet check
+
+- **Outcome sought:** the daily run reads verdicts and reasons from one command instead of deriving them
+  from raw PR pages.
+- **Smallest viable bet:** a pure module that turns PR data into facts, verdicts and text, plus about
+  60 lines in `merge_cleanup.py` to fetch and dispatch. **Not built:** the plan issue writer, snapshot,
+  delta, review-quality judgment, a config key for receipt patterns.
+- **Alternatives rejected:** a section in the merge-cleanup `SKILL.md` telling the agent how to judge
+  readiness (keeps the hand work); a separate script with its own PR discovery (second copy of the sort
+  and grouping).
+- **Rollback / containment:** additive mode and a new file. Reverting the commits removes it. No data,
+  ledger or schema change.
+
+## Plan
+
+Extends the existing read-only planning path (`run_propose_groups`). No new writer of any kind.
+Revised after plan QA round 1 (`relay-system/2026-12-12/gh1904-plan-qa.md`).
+
+1. **`merge_plan.py` (new, pure, no subprocess).**
+   - `ci_bucket(rollup)` → `pass | fail | pending | none`, per [CI rule](#ci-rule). The existing display
+     reader in `toposort_prs.py:224-233` shows PASS for an empty rollup, a running check and a cancelled
+     one; it keeps its own contract and is not reused or changed.
+   - `review_facts(pr, detail)` → counted reviews (current, stale), standing changes-requested, receipt
+     candidates (author, the one SHA named, current or stale, first non-empty line), and `readable`.
+   - `contained_in(prs, details, integration)` → for two integration-based PRs, `A` is contained in `B`
+     when `A`'s head SHA is in `B`'s commit list. Two PRs with the same head therefore contain each
+     other, and both go to the caller (final QA round 1, finding 6). Unknown when `B` reports 100 or
+     more commits or `B`'s detail is unusable.
+   - `verdict(pr, facts, hold_reason, contained)` → state and reasons, per [Verdict rules](#verdict-rules).
+   - `render_markdown(...)` and `render_json(...)`.
+2. **Per-PR detail fetch in `merge_cleanup.py`.**
+   `gh pr view N --json headRefOid,author,reviewDecision,reviews,comments,commits` through
+   `MERGE_CLEANUP_GH_BIN`, with the existing transient-retry rule. The detail is **usable** only when
+   the read succeeded and its `headRefOid` equals the head from the list call. Otherwise the PR's
+   review data is "unreadable" (failed read) or "head moved during the read" (mismatch): it supplies
+   no review evidence, no absence-of-evidence reason and no containment claim. The existing
+   `gh pr list` call is untouched.
+3. **`run_plan(primary, integration, fmt)` beside `run_propose_groups`.**
+   - Fetch. A list at the 1,000-PR discovery cap is reported incomplete and exits 2 with no pins, as
+     `--propose-groups` does (`merge_cleanup.py:3437-3440`).
+   - `toposort_prs` over the full queue. Facts and verdicts for every row.
+   - Pins: `ready` = READY rows minus `_hard_cycle_members(all_ordered)`; then
+     `deferred_closure(all_ordered, ready)` with the **full** ordered queue as the first argument. A READY
+     row left out is shown "waiting on #N" (or "in a hard-dependency cycle") and is not pinned.
+   - **Consumer-order check.** The run that consumes the pin line re-sorts the full queue itself:
+     `effective_sequence(open_prs, pins, integration)` (`merge_cleanup.py:924-930`) feeds the dry-run
+     forecast, and `--execute` repeats the same sort and filter (`:4307-4332`). When the queue holds a
+     cycle, `toposort_prs` falls back to numeric order for every unresolved row
+     (`toposort_prs.py:206-214`), which can put a dependent ahead of its prerequisite; the execute loop
+     then skips that dependent (`:2607-2618`). So the plan computes that same consumer order for its
+     pins and withholds any pin that appears before one of its own hard prerequisites, together with
+     that pin's hard dependents, repeating until no backward hard edge is left. A withheld row reads
+     "waiting: the sequencer would run it before #N (HiQS-Labs/XYZ-forge#1905)". The pin line and the
+     pinned rows are printed in the consumer order, so what is shown is what a later run will do.
+     `_hard_order` is not used. Fixing the fallback itself is #1905, outside this change.
+   - Output: the verdict table, the full sequence with verdicts, `--prs N@sha,...` (or "no READY PRs"),
+     the existing forecast when 3 or more PRs are pinned, and the group proposal.
+   - All diagnostics (`log`, retry notices, forecast progress) go to stderr while the plan runs, so
+     stdout is exactly one Markdown document or one JSON value.
+   - The driver sets `sys.dont_write_bytecode` before its local imports when `--plan` is on the
+     command line, so the read-only run leaves no `__pycache__` beside the driver either.
+   - When READY PRs exist but none can be pinned, the pin line says so ("no pins: every READY PR (N)
+     is waiting…"); "no READY PRs" is printed only when there are none.
+4. **Group proposal reuse.** Move the proposal calculation of `run_propose_groups` (eligibility, cycle
+   exclusion, deferral, hard order, waiting list, forecast with `propose_files`) into one helper that
+   takes the ordered full queue. `run_propose_groups` keeps its own fetch, cap check, printing and exit
+   codes, so its output stays byte-identical. `--plan` formats the same proposal itself and adds
+   `key: pr<a>-pr<b>-…` (sorted member numbers) to each group; the legacy formatter is not changed. The
+   proposal and the pin forecast are separate calculations because their member sets differ. A proposal
+   that is incomplete prints its reason and the plan still exits 0.
+5. **Dispatch.** `--plan` and `--plan-format md|json`. Argument validation refuses `--plan` (exit 2,
+   with a `--plan`-specific message) alongside every flag `--propose-groups` refuses, plus
+   `--propose-groups` and `--checkout`. The `--plan` branch runs right after argument validation and
+   primary path resolution, **before** the writer guard on the Jog primary binding and the merge-policy
+   parse, so a stale primary binding or an unusable `.merge-cleanup.json` (both writer concerns) cannot
+   stop a read-only plan.
+   - **Repair history stays the coordinator's.** The forecast reads per-PR repair records from
+     `_REPAIR_HISTORY_ROOT`, which the ordinary path points at the pinned Jog primary when `--primary`
+     differs from it (`merge_cleanup.py:3920,3933-3956`, read at `:564-565,975-982`). The `--plan` branch
+     does the same lookup best-effort: when the binding resolves to another checkout it sets
+     `_REPAIR_HISTORY_ROOT` to it, so the plan's forecast and proposal read the same records as
+     `--propose-groups` and report the same incomplete reason. When the binding cannot be resolved, the
+     plan still runs and prints "coordinator repair history unavailable (the pinned primary cannot be
+     resolved): the forecast and groups read this checkout's own repair records, if it has any" above
+     both blocks. That is what the code does: the history root stays the passed primary (final QA
+     round 2, finding 4). A fresh plan clone has no such records. The lookup never refuses and never warns about `--execute`.
+6. **Docs.** `skills/2-daily/merge-prepare/SKILL.md` (checks the driver's help lists `--plan`, else one
+   line and stop; then the caller steps: rule on NEEDS RULING rows and on independence, apply
+   repository-specific rules and standing holds, rank the top 3 and write the ASK, name groups and their
+   QA sweeps, consult on code conflicts, write the plan issue by hand until Delivery 2). One pointer
+   paragraph, the two flags in the CLI list and one capability row in the merge-cleanup `SKILL.md`. One
+   `ARCHITECTURE.md` line.
+
+## Verdict rules
+
+Evaluated in this order; the first state that applies wins.
+
+| State | Reasons |
+|---|---|
+| HOLD | The first `group_eligibility_problem` (draft, fork, not based on the integration branch, hold label, no head SHA). That helper returns one reason, and so does this row. |
+| NOT READY | Every reason that applies: CI failing; CI pending; CI absent; and, **only when the detail is usable**: changes requested (GitHub decision `CHANGES_REQUESTED`, or a counted reviewer whose latest decisive review is a change request); no evidence on the current head, worded "stale review only, covered `<sha>`" when older evidence exists and "no review or receipt on the current head" otherwise. |
+| NEEDS RULING | Every reason that applies: review data unreadable; head moved during the read; a receipt candidate on the current head, with or without a counted approval; head contained in #N. |
+| READY | None of the above: usable detail, CI passing, a counted approval on the current head, and no receipt candidate on the current head. |
+
+So a PR with failing CI and unreadable review data is NOT READY for the CI alone, and a green PR with
+unreadable review data is NEEDS RULING, never "no review".
+
+Evidence rules:
+
+- **Counted review:** a GitHub review whose author is neither the PR author nor a bot. A reviewer's
+  latest `APPROVED` or `CHANGES_REQUESTED` review, by the order GitHub returns, is their decisive one.
+  `COMMENTED` and `DISMISSED` reviews are listed (`other_reviews` in the facts, a count in the
+  evidence column), not counted. A change request names the reviewer and the commit it covered
+  ("on the current head" or `@ <sha>`); a PR with a change request is not also reported as having
+  "no review". An approval is current when its commit is
+  the head. A change request stands whatever commit it covered, as GitHub treats it; it outranks another
+  reviewer's approval.
+- **Receipt candidate:** a non-bot PR comment in which the 40-character hex tokens (either letter
+  case) that are commits of this PR name exactly one commit. That commit is the reviewed SHA: current when it is the head, stale
+  otherwise. Abbreviated SHAs, comments naming two or more PR commits and comments naming none are
+  ordinary comments. **The script reads no verdict word from a comment.** Receipt formats on real PRs
+  vary too much for a mechanical pass or block reading (plan QA round 1, finding 2), so a current-head
+  candidate always goes to the caller with its author and first line. This narrows #1904's F1 and F2,
+  which proposed a closed list of verdict words; the issue is updated to match
+  (issue comment 7657478563). A candidate is never overridden by an approval: a comment such as
+  `BLOCK (1)` / `Head reviewed: <head>` beside a formal approval still goes to the caller (plan QA
+  round 2, finding 2). Letting an approval outrank an earlier receipt would be an operator decision
+  and is not taken here.
+- Conflict state is never read.
+
+### CI rule
+
+Read from each `statusCheckRollup` entry: a check run's `status` and `conclusion`, or a status
+context's `state`. Precedence, first match wins:
+
+1. **none** — the rollup is empty.
+2. **fail** — any conclusion or state in `FAILURE`, `TIMED_OUT`, `CANCELLED`, `ACTION_REQUIRED`,
+   `STARTUP_FAILURE`, `STALE`, `ERROR`.
+3. **pending** — any check run whose `status` is not `COMPLETED`, or any state in `PENDING`, `EXPECTED`.
+4. **pass** — everything left (`SUCCESS`, `NEUTRAL`, `SKIPPED`).
+
+An entry with an unrecognised value counts as **pending**, so an unknown result is never read as a pass.
+
+## Verification
+
+No new test file or suite. Manual checks, recorded under `TESTS-RESULTS/2026-12-12+GH-1904/` with the
+commands, output, a verdict and `provenance.jsonl`. GitHub is replayed by a small stub named by
+`MERGE_CLEANUP_GH_BIN` that serves saved JSON and logs every call. Each replay asserts exact PR
+numbers, states and reasons, not just an exit code.
+
+| # | Check | What a wrong or empty implementation fails on |
+|---|---|---|
+| V1 | (Amended in final QA round 1: the saved queue is committed redacted as `queue-redacted.json`, with per-PR expectations in `queue-expected.json`; see the receipt README.) Saved, non-empty LTVera queue behind plan #1557. Expected state and reasons written per PR before the run; differences from the hand plan are limited to named caller rulings (independence, the body approval line, standing holds). | A missing row, a wrong state or a wrong reason. |
+| V2 | All gates green; only approval covers an older head → NOT READY "stale review only", not pinned. Same input with the approval's commit set to the head → READY and pinned. | A stale check that never or always fires. |
+| V3 | Usable detail, green CI: (a) current-head receipt candidate, no approval → NEEDS RULING naming author and first line; (b) "LGTM on abcdef0; rerun CI" → ordinary comment, NOT READY no evidence; (c) comment naming two PR commits → ordinary comment; (d) change request from one reviewer plus approval from another → NOT READY; (e) one reviewer's change request followed by their approval on the head → READY; (f) counted approval on the head plus a comment `BLOCK (1)` / `Head reviewed: <full head SHA>` → NEEDS RULING, not pinned; the same input with that comment removed → READY and pinned. | Counting any SHA mention; reading verdict words; wrong review order. |
+| V4 | Green, approved #8 hard-depends on NOT READY #7 → #8 in the sequence "waiting on #7", absent from pins. Flip only #7 to READY → pins are exactly #7 then #8. #7 and #8 both READY in a cycle → neither pinned, an unrelated READY PR still pinned. Mixed fallback, all READY: #7↔#8 cycle, #20 shares a file with older #7, #10 depends on #20 → #20 is pinned alone, #10 reads "waiting: the sequencer would run it before #20 (#1905)", and `effective_sequence` over the emitted pins has no backward hard edge. With the shared file removed → pins and `effective_sequence` order are both exactly #20 then #10. | Filtering before the closure; pinning a cycle; a pin line the consuming run would reorder and skip. |
+| V5 | Green, approved, integration-based PR whose head is in another integration-based PR's commits → NEEDS RULING "head contained in #N". Remove that SHA from the other list → READY. Stacked child → no containment reason. | A fold rule that holds stacks or never fires. |
+| V6 | Draft → HOLD row with its reason, exit 0, with one READY PR pinned in the same run. Separate run with zero READY → exit 0, "no READY PRs". | An always-empty pin line; a refusal on drafts. |
+| V7 | Failed detail read on a green PR → NEEDS RULING "review data unreadable". Successful empty detail → NOT READY "no review or receipt". List head A with detail head B → NEEDS RULING "head moved", no pin, no containment from it. | Treating unreadable as empty; borrowing evidence across heads. |
+| V8 | Rollups: empty → none; one failure and one running → fail; one running → pending; cancelled → fail; unknown value → pending; all success/neutral/skipped → pass. | Reusing the display reader; unknown read as pass. |
+| V9 | Disposable primary seeded with an ignored `.tick/merge-cleanup/<slug>/selection-development.json` sentinel and cloned from a local fixture origin, so the forecast's own clone and fetch need no network. Before and after the run: a SHA-256 of every file in the primary outside `.git/objects`, plus all refs. Non-empty plan output; the stub log holds the expected `pr list` and `pr view` calls and nothing else. Red control: changing the sentinel's bytes under the same name makes the comparison fail. | A run that does nothing; a same-path rewrite of ignored state; a hidden write. |
+| V10 | One at a time, with a positive control on the same primary: `--plan` with `--execute`, `--prs`, `--landing-plan`, `--build`, `--propose-groups`, `--checkout` → exit 2 with the `--plan` message and no stub call. A stale Jog binding and a malformed `.merge-cleanup.json` → the plan still prints. A 1,000-row list → incomplete, exit 2, no pins. | The old parser's unknown-flag exit; dispatch placed too late. |
+| V10b | Two same-origin disposable checkouts, A the pinned coordinator and B the `--primary`. A holds a malformed `.tick/merge-cleanup/<slug>/pr-20.json` (`{`), B has none; clean coupled PRs on a local fixture origin. `--plan` from B and `--propose-groups` from B report the same incomplete reason for #20. With the binding pointing at a removed folder, the plan prints the "coordinator repair history unavailable" line and still exits 0. | Reading zero repairs where the coordinator has history; a refusal on a stale binding. |
+| V11 | `--propose-groups` before the refactor (at `ff8605c61`) and after, on a replay with a real group and a waiting row: non-empty and byte-identical. Same replay under `--plan` shows that group with its `key:`. | Step 4 changing the legacy mode; a dropped key. |
+| V12 | `--plan-format json` after a forced transient retry: all of stdout parses as one value with the expected rows, reasons, sequence, pins and proposal; the retry notice is on stderr. Saved successful and failed forecasts show both group outcomes. | Diagnostics on stdout; an empty JSON object. |
+| V13 | Smoke: live `--plan` from a fresh clone of XYZ-forge (main path) and of LTVera-Pandas (no overlay, 20+ PRs). | A mode that only works on saved data. |
+| V14 | Existing suites: `test/gh436-merge-cleanup.py` and the gate selected for the final diff. Regression only; it proves nothing about the new mode. | A break in other modes. |
+
+## Rating
+
+`rated 60/35/50/55` (pri/sev/appeal/effort), 2026-12-12.
+
+- **Severity 35:** no defect and no data at risk. The cost is daily agent time and plans that differ
+  from day to day (duplicate issues #1556/#1557, group names changing across four plans).
+- **Priority 60:** recurs every day in two repositories (9 of 9 plans hand-computed), and the operator
+  asked for it directly.
+- **Appeal 50:** neutral; none stated.
+- **Effort 55:** one new pure module, one dispatch branch, one small refactor, three doc edits.
+- Recurrence window: 2026-12-06 to 2026-12-12, nine daily plans. No earlier window compared; trend unknown.
