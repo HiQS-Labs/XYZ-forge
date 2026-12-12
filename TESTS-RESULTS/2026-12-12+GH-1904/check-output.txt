@@ -33,15 +33,17 @@
   [PASS] V7 no containment borrowed from an unusable detail: #134 ['approved on the current head by bob']
   [PASS] V12 incomplete proposal is in the JSON: forecast incomplete, no recommendation: #101 (fetch of pull/101/head failed: fatal: couldn't find remote ref pull/101/he
   [PASS] V4 waiting child: #121 waiting='waiting on #122'
-  [PASS] V5 stacked child has no containment reason: ["is based on 'b132', not 'development'"]
+  [PASS] V5 a stacked PR carrying #101's head does not make #101 contained: #101 ['approved on the current head by bob']; #133 ["is based on 'b132', not 'development'"]
   [PASS] V6 draft row with a positive pin in the same run: pins=[101, 107, 118, 132, 134]
   [PASS] V9 calls are list and view only: 29 views, other=[]
 == flips: one input changed, everything else the same
   [PASS] V2 approval moved to the head: #102 READY
   [PASS] V3f receipt removed: #108 READY
   [PASS] V3 uppercase receipt removed: #119 READY
-  [PASS] V4 prerequisite READY: pins=[101, 102, 107, 108, 118, 119, 122, 121, 131, 132, 134]
+  [PASS] V4 prerequisite READY: pins=[102, 107, 108, 118, 119, 122, 121, 131, 132, 133, 134]
   [PASS] V5 containment removed: #131 READY ['approved on the current head by bob']
+  [PASS] V5 same carrier, now based on the integration branch: #101 is contained: #101 NEEDS RULING ['head contained in #133']
+  [PASS] Markdown rows carry the full 40-character head: full SHA of #103 and #119 present in the table
 == V4: cycle and the sorter's numeric fallback
   [PASS] V4 fallback shared=True pins: pins=[40, 20] consumer=[40, 20] backward=[]
   [PASS] V4 fallback shared=True cycle members: #7 'in a hard-dependency cycle'
@@ -78,7 +80,7 @@
   [PASS] V1 replay #1554: HOLD ['carries a hold (hold: slow-path)'] (want HOLD ['carries a hold (hold: slow-path)'])
   [PASS] V1 replay #1555: NEEDS RULING ['receipt on the current head by user-2: redacted comment'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment'])
 == V9: nothing persistent is written
-  [PASS] V9 primary unchanged: same=True out=8652b
+  [PASS] V9 primary unchanged: same=True out=9522b
   [PASS] V9 red control: a same-name byte change is seen: hash differs after rewriting the sentinel
   [PASS] V9 no bytecode cache beside the driver, with no caller-set guard: caches=[]
   [PASS] V9 red control: an unguarded run of the base driver does leave caches: 2 cache dir(s) in the base checkout
@@ -92,7 +94,7 @@
   [PASS] V10 control: the base parser does not know --plan: rc=2
   [PASS] V10 malformed .merge-cleanup.json: rc=0
   [PASS] V10 stale Jog binding: rc=0
-revision under test: a529350d306b6803846968628a5d1483cb299a98; base control: ff8605c614d070f362c536e5f9ce7116bf6035cc
+revision under test: 9e9aedb7181a65325df95c36507e477296458903; base control: ff8605c614d070f362c536e5f9ce7116bf6035cc
   [PASS] V10 discovery cap: rc=2 stdout=0b
 == V11: --propose-groups is unchanged; --plan adds the key
   [PASS] V11 legacy output byte-identical: 939b vs 939b; group and waiting row present
@@ -105,4 +107,4 @@ revision under test: a529350d306b6803846968628a5d1483cb299a98; base control: ff8
   [PASS] V12 whole stdout is one JSON value after a retry: rows=29; retry notice on stderr=True
   [PASS] V12 proposal fields in JSON: pr201-pr202
 
-95/95 passed
+97/97 passed
