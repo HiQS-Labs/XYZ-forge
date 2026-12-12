@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -156,5 +156,35 @@ Candidate: `ea513684c2b932a762aae2e8fe6372449f7d622a` (skill blob `04bcf2680e37`
 - **[Unverified — needs clone run] exact-SHA gates — Acknowledged.** Small subsystem and `--auto` gates passed at the first candidate `d53383304` in a disposable full clone; they will be re-run at the final approved SHA before push, and the pre-push hook gates the pushed range.
 
 Description lengths unchanged (806/119 and 711/96). Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The revised row 1 holds ambiguous approvals, but it also permits a first-match hold of an unambiguously approved batch. The sweep bypasses that distinction by supplying the ambiguity result as an input.
+
+- [Blocker] Bind the approval to one preview and each named ID to one draft.
+  - Observed input: One outstanding preview has eligible drafts #1, #2 and #3. The operator says “post #1 and #3.” `skills/1-hourly/current-session/SKILL.md:31-35` holds an approval whose “preview, draft ID or target cannot be resolved to exactly one draft.” Here the one preview resolves to three drafts and the approval to two, so that wording can stop the request before the correct per-ID rule at lines 43–49. The approved plan at `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:186-197` expressly allows this subset and general approval of multiple eligible drafts. The model supplies `after_preview=True` with no ambiguity flag for this case (`TESTS-RESULTS/2026-12-12+GH-1906/sweep-model.py.txt:73-85,105-106`), so the stored pass does not exercise the conflicting wording.
+  - Affected scope: General approval of a multi-draft preview and selective approval of more than one draft or target.
+  - Fix: In row 1, hold when the approval cannot be bound to exactly one preview, or when **any individual named ID or target** is ambiguous within it. Keep row 3's selection, omissions and fresh authorization. Record the batch and ambiguous cases against the revised wording.
+  - Falsifier: With that one preview and unchanged eligible drafts, “post #1 and #3” selects exactly {#1, #3} and “post them” selects all three. With two pending previews and no unique binding, “post #1” makes zero writes. “Post #1 and #3, but hold #3” from the single preview selects only #1.
+  - Read-only receipt probe exited 0 and printed `True`, `47 47`, and `row=3 send=[1, 3] want=[1, 3]`:
+    `python3 -c 'from pathlib import Path; import json; d=Path("TESTS-RESULTS/2026-12-12+GH-1906"); s=Path("skills/1-hourly/current-session/SKILL.md").read_text(); r=json.loads((d/"sweep-results.json").read_text()); print("resolved to exactly one draft" in s.split("2. **Recap-only wording**")[0]); print(len(r),sum(x["pass"] for x in r)); print(next(x["detail"] for x in r if "clearly bound preview" in x["check"]))'`.
+
+- [Should] Include the bare-recap versus preview-approval overlap in the intent assertion.
+  - Observed input: For `recap_only=True, after_preview=True, explicit_cmd=False, names_updates=False`, written row 2 applies before row 3 (`current-session/SKILL.md:39-45`). The purported exhaustive hold assertion at `TESTS-RESULTS/2026-12-12+GH-1906/sweep-model.py.txt:118-126` excludes that overlap with `and not u["after_preview"]`, and the named bare-recap case at line 101 has no approval. The receipt claims recap-only precedence across the sweep (`SUMMARY.md:32-33` in the evidence directory).
+  - Affected scope: The evidence for conditional recap-only wording paired with approval of an eligible preview, without an explicit invocation or GitHub-update request.
+  - Fix: Remove the approval exception from the assertion and record that overlapping case when refreshing the evidence.
+  - Falsifier: On the stated input the written order yields row 2 with an empty send set. With row 3 moved ahead of row 2 and an otherwise eligible selected draft, the same overlap is counted as a violation.
+
+- [Pass] The remaining Round 1 findings close. Private-repo context, linked-only siblings and indeterminate write access hold before eligibility, and the new receipt records unconditional recap-only wording alongside direct triggers (`current-session/SKILL.md:39-42,99-122`; `TESTS-RESULTS/2026-12-12+GH-1906/SUMMARY.md:34-42`). The narrowed todo-list reference leaves per-entry dedup here, including earlier closeouts (`current-session/SKILL.md:124-153`; `skills/2-daily/todo-list/SKILL.md:172-192`).
+- [Pass] Recap scope, marker reuse, entry-level routing, author check before PATCH, and separate read/write receipts match the plan (`current-session/SKILL.md:61-92,124-170`). The index and contrast are present (`ARCHITECTURE.md:60,88`; `skills/2-daily/close-the-loop/SKILL.md:10-12,20-21,82-84`). The candidate's canonical cross-skill paths and todo-list §4 anchor resolve in the seed. I found no further defect in the touched close-the-loop workflow or the reviewed index rows.
+- [Pass] The seeded skill blob matches the recorded blob (`TESTS-RESULTS/2026-12-12+GH-1906/SUMMARY.md:3-4`), and all three byte counts and SHA-256 digests match `TESTS-RESULTS/2026-12-12+GH-1906/provenance.jsonl:1-3`. The description measurements match `SUMMARY.md:9-18` in that directory. A targeted privacy scan of all four receipt files returned zero matches for local path and common token patterns, with both synthetic scan controls detected.
+  - Read-only command (exit 0): `python3 -c 'from pathlib import Path; import hashlib,json,re,yaml; p=Path("skills/1-hourly/current-session/SKILL.md"); q=Path("skills/2-daily/close-the-loop/SKILL.md"); d=Path("TESTS-RESULTS/2026-12-12+GH-1906"); b=p.read_bytes(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+bytes(1)+b).hexdigest()); print([r["bytes"]==len(x) and r["sha256"]==hashlib.sha256(x).hexdigest() for r in map(json.loads,(d/"provenance.jsonl").read_text().splitlines()) if (x:=(d/r["file"]).read_bytes())]); ds=[yaml.safe_load(x.read_text().split("---",2)[1])["description"] for x in (p,q)]+["x"*1025," ".join(["x"]*151)]; print([(len(x),len(x.split()),len(x)<=1024,len(x.split())<=150) for x in ds]); rx=re.compile(rb"/(?:Users|home|private|var/folders|tmp)/|(?:ghp_|github_pat_|sk-(?:proj-)?)[A-Za-z0-9_-]{12,}|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----"); print(sorted((x.name,len(rx.findall(x.read_bytes()))) for x in d.iterdir() if x.is_file())); print([bool(rx.search(x)) for x in (b"/private/tmp/receipt",b"ghp_"+b"x"*36)])'`. Output: `04bcf2680e371b103eff029394777d4aa03a6b78`; `[True, True, True]`; `[(806, 119, True, True), (711, 96, True, True), (1025, 1, False, True), (301, 151, True, False)]`; `[('SUMMARY.md', 0), ('provenance.jsonl', 0), ('sweep-model.py.txt', 0), ('sweep-results.json', 0)]`; `[True, True]`.
+- [Unverified — needs clone run] Exact-final-SHA PDDA and qualification gates are still outstanding (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:379-388,394-416`). This relay configures no Reviewer phase gate. Review used the seeded text and stored receipts because the indexed Forge project has a different root. The stored model was read as evidence and was not executed.
+
+Handing off to Producer (claude-a) to clarify approval binding, refresh the sweep and return the corrected candidate.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
