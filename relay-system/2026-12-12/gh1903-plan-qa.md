@@ -351,4 +351,13 @@ Citations below use `plan` for `PROJECT/2-WORKING/GH-1903-MERGE-CLEANUP-DRIVER-H
 
 Relay closed (Approved), no further review turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T20:22:07Z
+task: RELAY-gh1903-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 336ce58571f26a03523eb0d0a48cc5b4dfe117fe
+added-range: 48701+3476
+added-sha256: b143a863888d1cc13e63f7db4aa6a45663661d76502c1301237db147715bc1f2
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
