@@ -101,7 +101,7 @@ Sources: T3 Code <state> · Rebalance <state> · Clio <state> · GitHub <state>
 
 ### <segment label> · `<segment key>`
 <1–3 sentences: what moved — the ask in the prompts, commits landed, issue/PR state changes.>
-PR: #<n> (<state>[, draft][, <readiness>]) <url>        ← one line per PR, or exactly:
+PR: #<n> (<state>[, draft][, <readiness>]) <url>[; #<n> (…) <url>]   ← all PRs on one line, or exactly:
 PR: No PR found (checked: <pr_checked joined with ", ">)
 
 ## Trajectory
@@ -117,7 +117,8 @@ Rules:
   each, under a final `### Issue updates only` heading in that repo, still with their key, a short
   summary and the PR line:
   `- <label> · `<key>` — <≤15-word summary>. PR: No PR found (checked: …)`
-- Every segment gets a non-empty summary and at least one `PR:` line. `pr_status: none` always
+- Every segment gets a non-empty summary and exactly one `PR:` line (several PRs share that line,
+  separated by `; `). Show `readiness` only for open PRs. `pr_status: none` always
   renders as "No PR found (checked: …)", never "no PR exists": the sources are bounded.
 - `misc` segments summarize unlinked commits; a `thread:` segment is a conversation with no issue,
   PR or branch reference yet. Say so plainly.
@@ -133,7 +134,10 @@ private repo names and prompt text.
 
 ## Boundaries
 
-- Read-only over local data and `gh search`; the only writes are under `~/.flightdeck/`.
+- Read-only over local data and `gh search`; the skill's own writes are under `~/.flightdeck/`
+  (the digest's `--snapshot-out` refuses any path outside it). The existing T3 Code connector reads a
+  live database through a private temporary copy that it deletes after the read; that is unchanged
+  connector behaviour, not a report output.
 - No scheduler, no cache, no new connector. Data gaps are reported, not filled by guessing.
 - The dashboard itself is documented in
   [`web/flightdeck/README.md`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/web/flightdeck/README.md).

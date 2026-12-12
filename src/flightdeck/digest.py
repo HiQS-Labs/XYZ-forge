@@ -13,6 +13,7 @@ import time
 from collections import defaultdict
 from dataclasses import replace
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from .aggregate import FlightdeckAggregator, _timestamp
@@ -92,9 +93,10 @@ def _display_name(repo: dict[str, Any]) -> str:
     return plain
 
 
-def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, dict[str, Any]]) -> dict[str, str]:
-    """Two-pass segment key per lane id (plan step 4)."""
+def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, dict[str, Any]]) -> tuple[dict[str, str], dict[str, list[int]]]:
+    """Two-pass segment key per lane id (plan step 4), plus each lane's normalized same-repo PR refs."""
     own: dict[str, str] = {}
+    lane_prs: dict[str, list[int]] = {}
     for lane in lanes:
         refs = [n for n in [lane.get("issue"), *(lane.get("issues") or [])] if isinstance(n, int)]
         prs = [n for n in refs if n in prs_by_num] + list(lane.get("prs") or []) + [
@@ -113,6 +115,7 @@ def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, 
         else:
             key = f"thread:{lane.get('t3_thread_id') or lane.get('session_id') or lane.get('id')}"
         own[str(lane.get("id"))] = key
+        lane_prs[str(lane.get("id"))] = prs
     by_thread: dict[str, set[str]] = defaultdict(set)
     for lane in lanes:
         tid = lane.get("t3_thread_id") or lane.get("session_id")
@@ -124,13 +127,13 @@ def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, 
         if not own[lid].startswith("thread:") or not parent:
             continue
         prompt_key = own.get(str(lane.get("parent_prompt_id")))
-        if prompt_key and not prompt_key.startswith("thread:"):
+        if prompt_key:  # the exact parent prompt wins, whatever its key
             final[lid] = prompt_key
         elif len(by_thread.get(str(parent), ())) == 1:
             final[lid] = next(iter(by_thread[str(parent)]))
         else:
             final[lid] = f"thread:{parent}"
-    return final
+    return final, lane_prs
 
 
 def _event_key(event: dict[str, Any], prs_by_num: dict[int, dict[str, Any]]) -> str:
@@ -159,11 +162,11 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
     for repo in snapshot.get("repos", []):
         rid = str(repo.get("id"))
         out = repos.setdefault(rid, _Repo(rid, _display_name(repo)))
-        prs_by_num = {**gh_prs.get(rid, {}), **{p["number"]: p for p in repo.get("prs", []) if isinstance(p.get("number"), int)}}
-        issues_by_num = {i["number"]: i for i in repo.get("issues", []) if isinstance(i.get("number"), int)}
+        prs_by_num = {**gh_prs.get(rid, {}), **{p["number"]: dict(p) for p in repo.get("prs", []) if isinstance(p.get("number"), int)}}
+        issues_by_num = {i["number"]: dict(i) for i in repo.get("issues", []) if isinstance(i.get("number"), int)}
         context_prs[rid], context_issues[rid] = prs_by_num, issues_by_num
         lanes = repo.get("lanes", [])
-        keys = _lane_keys(rid, lanes, prs_by_num)
+        keys, lane_prs = _lane_keys(rid, lanes, prs_by_num)
         pr_lane_key = lane_pr_keys.setdefault(rid, {})
         for lane in lanes:
             at = _timestamp(lane.get("last_prompt_at"))
@@ -177,11 +180,11 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
             title = lane.get("thread_title")
             if title and title not in seg["threads"]:
                 seg["threads"].append(title)
-            for n in lane.get("prs") or []:
+            for n in lane_prs[str(lane.get("id"))]:
                 pr_lane_key.setdefault(n, key)
         for event in repo.get("events", []):
             at = _timestamp(event.get("occurred_at"))
-            if at < since:
+            if at < since or event.get("kind") != "commit":
                 continue
             seg = out.seg(_event_key(event, prs_by_num))
             out.touch(seg, at, str(event.get("source_ref") or "unknown"))
@@ -214,10 +217,17 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
             number, at = row.get("number"), _timestamp(row.get("updatedAt"))
             if kind == "issues":
                 out.touch(out.seg(f"issue:{number}"), at, "github")
-                context_issues.setdefault(rid, {}).setdefault(number, {"number": number, "title": row.get("title"),
-                                                                       "state": row.get("state"), "url": row.get("url")})
+                known = context_issues.setdefault(rid, {}).get(number)
+                if not known or at > _timestamp(known.get("updated_at")):  # newer GitHub state wins
+                    context_issues[rid][number] = {**(known or {}), "number": number, "title": row.get("title") or (known or {}).get("title"),
+                                                   "state": row.get("state"), "url": row.get("url"), "updated_at": row.get("updatedAt")}
                 continue
             existing = context_prs.setdefault(rid, {}).get(number)
+            if existing and at > _timestamp(existing.get("updated_at")):  # newer GitHub state wins; links stay
+                state = str(row.get("state") or "").lower()
+                existing.update({"state": state, "is_merged": state == "merged", "title": row.get("title") or existing.get("title"),
+                                 "is_draft": row.get("isDraft", existing.get("is_draft")), "updated_at": row.get("updatedAt"),
+                                 "readiness": existing.get("readiness") if state == "open" else None})
             fresh = gh_prs.get(rid, {}).get(number) or {**row, "updated_at": row.get("updatedAt"), "issue": None}
             linked = (existing or {}).get("issue") or fresh.get("issue")
             if not existing:
@@ -258,7 +268,8 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
             commits = [{**c, "at": _iso(c["at"])} for c in sorted(seg["commits"], key=lambda c: -c["at"])[:5]]
             label = ((issue or {}).get("title") or (prs[0]["title"] if prs else None) or _first(seg["threads"])
                      or (prompts[0]["text"][:80] if prompts else None)
-                     or ("Unlinked commits" if key == "misc" else commits[0]["summary"].splitlines()[0][:80] if commits else key))
+                     or ("Unlinked commits" if key == "misc" else None)
+                     or ((commits[0]["summary"].splitlines() or [""])[0][:80] if commits else None) or key)
             segments.append({"key": key, "label": label,
                              "sources": sorted(seg["sources"], key=lambda s: SOURCE_RANK.get(s, 9)),
                              "first_at": _iso(seg["first_at"]), "last_at": _iso(seg["last_at"]),
@@ -283,11 +294,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.hours <= 0:
         parser.error("--hours must be positive")
+    private_root = (Path.home() / ".flightdeck").resolve()
+    if args.snapshot_out and private_root not in Path(args.snapshot_out).expanduser().resolve().parents:
+        parser.error(f"--snapshot-out must be inside {private_root} (it holds private prompt text)")
     base = ConnectorConfig.from_environment()
     config = replace(base, enabled=base.enabled | {"t3_code"})
     snapshot = FlightdeckAggregator(config).snapshot(timeout=30, order=READ_ORDER)
     if args.snapshot_out:
-        with open(args.snapshot_out, "w", encoding="utf-8") as handle:
+        Path(args.snapshot_out).expanduser().parent.mkdir(parents=True, exist_ok=True)
+        with open(Path(args.snapshot_out).expanduser(), "w", encoding="utf-8") as handle:
             json.dump(snapshot, handle)
     now = time.time()
     github: dict[str, Any] | None = None

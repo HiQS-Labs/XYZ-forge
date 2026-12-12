@@ -293,7 +293,7 @@ Parameters: `--hours N` (default 24), `--serve` (also launch the dashboard), `--
 - [ ] GitHub gap-fill adds the operator's PRs/issues from repos without Rebalance data, each search degrades to a visible `read failed` source without failing the run, and `--no-github` makes no call.
 - [ ] `--serve` starts the existing server with `t3_code` unioned into the connector set (also under an explicit `FLIGHTDECK_CONNECTORS`), never starts or replaces a second one on the same port, and warns when a running server lacks `t3_code`.
 - [ ] Digest `read_order` shows `t3_code` before `rebalance` and `clio` (GitHub after the snapshot), including with the Rebalance DB absent; the dashboard's default order is unchanged (existing flightdeck tests).
-- [ ] Nothing is written outside `~/.flightdeck/`; nothing is posted to GitHub; the committed smoke receipt contains no prompt text or private repo names (grep check above).
+- [ ] The digest and skill write nothing persistent outside `~/.flightdeck/` (`--snapshot-out` refuses other paths; the existing T3 connector's private temporary WAL copy, documented in `web/flightdeck/README.md`, is unchanged); nothing is posted to GitHub; the committed smoke receipt contains no prompt text or private repo names (grep check above).
 - [ ] Inventory ratchet, ruff and existing flightdeck tests stay green; no new test files (GH-831).
 
 Test non-scope: no new suites, fixtures or registry entries; no fuzzing of the grouping rules.
@@ -304,4 +304,5 @@ Test non-scope: no new suites, fixtures or registry entries; no fuzzing of the g
 - `read_order` reports the observed order from the snapshot's `sources` array instead of a computed list.
 - The skill renders issue-update-only segments (no prompts, commits or PRs) as one compact bullet each, so a 100+ segment day stays readable. Every segment still has its key, a summary and a PR line.
 - Known limitations (upstream, not changed here): T3 files threads under the project they started in; squash-merge `(#N)` subjects read as issue refs; aggregator caps can cut older prompts. All three are listed in the smoke receipt.
+- Final QA round 1 fixes: the exact parent prompt's key wins even when it is a `thread:` key; PR attachment uses each lane's normalized same-repo PR refs (explicit, `pr_targets`, bare known-PR numbers); a newer GitHub search row refreshes cached PR/issue state (an older row never overwrites); only `commit` events count as commits; untitled labels never crash on empty subjects; the digest copies snapshot records instead of mutating them; `--snapshot-out` is confined to `~/.flightdeck/`; the report has exactly one `PR:` line per segment.
 
