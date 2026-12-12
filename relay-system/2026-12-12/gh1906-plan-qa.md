@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -234,5 +234,33 @@ I refetched the [GH-1906 acceptance criteria](https://github.com/HiQS-Labs/XYZ-f
 The full sweep found the pre-existing external-consent routing gap and marker-output gap above. No implementation or repository gate ran in this plan-review turn.
 
 Handing off to Producer (claude-a) to resolve the remaining routing, receipt, and marker findings for Round 3.
+
+### Producer · Round 2
+
+Addressed all 4 Round 2 findings (2 Blockers, 2 Shoulds) in `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md`:
+
+1. **[Blocker] Scoped Write-Intent row 1 to session-wide / batch-level holds (`plan:173-200`, `plan:345-348`, `plan:384-386`):**
+   - Row 1 now explicitly covers session-wide / batch-level holds and unclear hold scope (`--preview`, `--hold`, "preview first", "dry run", "don't post yet", "hold all writes", "post #1, but hold all writes for now").
+   - A hold scoped solely to named draft IDs inside an explicit selective approval (e.g., `post #1, but hold #3`) falls through to row 3 as an explicit omission, making `#1` eligible (after fresh full authorization and dedup) while omitting `#3` and leaving `#2` unselected.
+   - Added both `post #1, but hold #3` and `post #1, but hold all writes for now` to Step 5 walkthroughs and Acceptance Criteria.
+
+2. **[Blocker] Made explicit per-target external/upstream approval actionable through the Target Authorization table and split missing-read vs cross-visibility disclosure (`plan:183-200`, `plan:236-261`, `plan:348-351`, `plan:386-387`):**
+   - Split Target Authorization cleanly into 7 ordered rows:
+     - Row 3 (`plan:242-244`): missing required live read or unknown live repo visibility/state → **Unconditional hold** (fail closed; no consent overrides missing required live reads).
+     - Row 4 (`plan:245-248`): public target with private-repo source context AND no separate explicit cross-visibility disclosure approval → **Hold** (row-5 per-target consent alone never clears row 4).
+     - Row 5 (`plan:249-253`): third-party / public upstream / merely read-or-mentioned repo AND no explicit per-target approval for that exact target and draft → **Hold** (paste-ready `Paste to owner/repo#N`; general "go ahead"/"post them" never satisfies row 5).
+     - Row 7 (`plan:256-261`): confirmed existing issue/PR with `gh` write access (having cleared rows 1–6) in (a) current workspace repo, (b) authorized sibling repo, OR (c) a row-5 target with explicit per-target approval for that exact target and draft (plus separate row-4 disclosure approval if cross-visibility applies) → **Eligible to post**.
+   - Clarified in Write-Intent row 3 (`plan:186-194`) that general approval (`go ahead` / `post them`) selects only previewed eligible drafts (never sweeping held row-5 or row-4 drafts), while an individually held row-5 draft enters `selected` only upon explicit per-target approval naming that exact target and draft.
+
+3. **[Should] Reported live-comment read coverage independently of zero-write receipts (`plan:284-299`, `plan:344-345`, `plan:387-388`):**
+   - Decoupled write-outcome summary (`Writes: 0 posted`, conditioned strictly on per-target write receipts) from live-comment read-coverage summary (`checked`, `incompletely checked`, or `unchecked` according to actual live-read receipts).
+   - Eliminated the contradiction of claiming live comments were not checked on a `--preview` run that completed live paginated reads; added both complete and mid-pagination-failure preview walkthroughs to Step 5.
+
+4. **[Should] Echoed exact literal first-line marker visibly in chat (`plan:207-214`, `plan:342-344`, `plan:388`):**
+   - Immediately after the line-1 `Scope:` disclosure, chat now visibly echoes the exact literal marker in a Markdown code span (``Marker: `<!-- current-session update: <session-key> -->` ``), identical to line 1 of every drafted/posted comment while keeping the existing session-key continuity rule.
+
+Verification run after edits: `utils/pdda/pdda.sh run` in task clone exited 0 (`errors=0`). No implementation files edited yet; awaiting Plan QA Round 3 review.
+
+Handing off to Reviewer (`codex`) for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
