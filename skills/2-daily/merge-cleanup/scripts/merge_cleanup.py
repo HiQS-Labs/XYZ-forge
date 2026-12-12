@@ -14,6 +14,9 @@ import json
 import re
 import os
 import sys
+
+if "--plan" in sys.argv[1:]:  # GH-1904: a read-only plan leaves no bytecode cache beside the driver either
+    sys.dont_write_bytecode = True
 import argparse
 import subprocess
 import shutil
@@ -56,6 +59,7 @@ from scan_clones import GH_BIN_ENV
 import attempt_record
 import batch_record
 import ledger_merge
+import merge_plan
 from ledger_merge import (
     LEDGER_DUMP,
     pre_merge_ledger_gate,
@@ -3425,20 +3429,10 @@ def format_group_proposals(prop: Dict[str, Any], integration: str, primary: Path
     return "\n".join(out)
 
 
-def run_propose_groups(primary_repo: Path, integration: str) -> int:
-    """`--propose-groups`: read-only. Lists open PRs, keeps dependencies on every open PR visible, then proposes
-    groups from the landing forecast's own clone and frozen base. Writes no selection, batch, issue, comment,
-    branch or ledger row."""
-    try:
-        open_prs = fetch_open_prs_with_retry(str(primary_repo))
-    except FetchError as exc:
-        log_err(f"PR discovery failed after {RETRY_ATTEMPTS} attempts: {exc}")
-        return 2
-    if len(open_prs) >= DISCOVERY_LIMIT:  # a truncated list could hide a prerequisite
-        log_err(f"Incomplete, no groups proposed: discovery returned {len(open_prs)} open PRs (the {DISCOVERY_LIMIT}-PR cap), "
-                "so a dependency on an unlisted PR cannot be ruled out")
-        return 2
-    all_ordered, _, _ = toposort_prs(open_prs, integration)
+def group_proposal(primary_repo: Path, integration: str, all_ordered: List[Dict[str, Any]],
+                   standalone: bool = False) -> Tuple[Dict[str, Any], Dict[int, str]]:
+    """The group proposal for an ordered full queue: (proposal, why each open PR is not eligible). Shared by
+    `--propose-groups` and `--plan` (GH-1904), which each do their own fetch, printing and exit code."""
     by_num = {int(p["number"]): p for p in all_ordered}
     not_eligible = {n: why for n, p in by_num.items() if (why := group_eligibility_problem(p, integration))}
     for n in sorted(_hard_cycle_members(all_ordered)):
@@ -3457,15 +3451,151 @@ def run_propose_groups(primary_repo: Path, integration: str) -> int:
             waiting.append({"pr": n, "reason": "hard-depends on " + ", ".join(
                 f"#{d} ({'not eligible: ' + not_eligible[d] if d in not_eligible else 'waiting'})" for d in pre)})
     if queue:
-        fc = build_landing_forecast(primary_repo, integration, queue,
+        fc = build_landing_forecast(primary_repo, integration, queue, standalone=standalone,
                                     propose_files={int(p["number"]): extract_touched_files(p) for p in queue})
         prop = fc["proposal"]
     else:
         prop = {"base_sha": "", "groups": [], "direct": [], "held": [], "waiting": [], "incomplete": None,
                 "incomplete_parts": []}
     prop["waiting"] = waiting + list(prop.get("waiting") or [])
+    return prop, not_eligible
+
+
+def run_propose_groups(primary_repo: Path, integration: str) -> int:
+    """`--propose-groups`: read-only. Lists open PRs, keeps dependencies on every open PR visible, then proposes
+    groups from the landing forecast's own clone and frozen base. Writes no selection, batch, issue, comment,
+    branch or ledger row."""
+    try:
+        open_prs = fetch_open_prs_with_retry(str(primary_repo))
+    except FetchError as exc:
+        log_err(f"PR discovery failed after {RETRY_ATTEMPTS} attempts: {exc}")
+        return 2
+    if len(open_prs) >= DISCOVERY_LIMIT:  # a truncated list could hide a prerequisite
+        log_err(f"Incomplete, no groups proposed: discovery returned {len(open_prs)} open PRs (the {DISCOVERY_LIMIT}-PR cap), "
+                "so a dependency on an unlisted PR cannot be ruled out")
+        return 2
+    all_ordered, _, _ = toposort_prs(open_prs, integration)
+    prop, not_eligible = group_proposal(primary_repo, integration, all_ordered)
     print(format_group_proposals(prop, integration, primary_repo, not_eligible))
     return 0
+
+
+PLAN_DETAIL_FIELDS = "headRefOid,author,reviewDecision,reviews,comments,commits"
+PLAN_NO_COORDINATOR = ("coordinator repair history unavailable (the pinned primary cannot be resolved): the forecast "
+                       "and groups read this checkout's own repair records, if it has any")
+
+
+def _plan_detail(primary_repo: Path, number: int, head: str) -> Tuple[Optional[Dict[str, Any]], str]:
+    """GH-1904: one PR's review data for `--plan`: (detail, '') when the read succeeded AND it describes the
+    head the list call reported; else (None, why). An unusable read is never taken as "no review"."""
+    res = _retry_call(lambda: _gh(["pr", "view", str(number), "--json", PLAN_DETAIL_FIELDS], primary_repo),
+                      f"PR #{number} review data")
+    if res.returncode != 0:
+        return None, "review data unreadable"
+    try:
+        detail = json.loads(res.stdout)
+    except json.JSONDecodeError:
+        return None, "review data unreadable"
+    if not isinstance(detail, dict) or not head or detail.get("headRefOid") != head:
+        return None, "head moved during the read"
+    return detail, ""
+
+
+def _plan_repair_history(primary_repo: Path) -> str:
+    """GH-1904: point the forecast's repair-history reads at the pinned Jog coordinator, best-effort. Returns a
+    note when the binding cannot be resolved. Never refuses: the pin guards writes, and a plan writes nothing."""
+    global _REPAIR_HISTORY_ROOT
+    _REPAIR_HISTORY_ROOT = None
+    try:
+        policy_paths = ledger_merge.harness_paths_module(primary_repo)
+        if not (policy_paths and hasattr(policy_paths, "primary_root")):
+            return ""
+        pinned = policy_paths.primary_root(str(primary_repo))
+    except ValueError as exc:
+        if "primary is not pinned" in str(exc):
+            return ""
+        return PLAN_NO_COORDINATOR
+    except (OSError, RuntimeError, subprocess.CalledProcessError):
+        return PLAN_NO_COORDINATOR
+    if str(primary_repo) != pinned:
+        _REPAIR_HISTORY_ROOT = Path(pinned)
+    return ""
+
+
+def build_plan(primary_repo: Path, integration: str, standalone: bool = False) -> Tuple[int, Optional[Dict[str, Any]]]:
+    """GH-1904: (exit code, plan). Reads only; every diagnostic it triggers goes through log()/log_err()."""
+    notes = [n for n in [_plan_repair_history(primary_repo)] if n]
+    try:
+        open_prs = fetch_open_prs_with_retry(str(primary_repo))
+    except FetchError as exc:
+        log_err(f"PR discovery failed after {RETRY_ATTEMPTS} attempts: {exc}")
+        return 2, None
+    if len(open_prs) >= DISCOVERY_LIMIT:
+        log_err(f"Incomplete, no plan and no pins: discovery returned {len(open_prs)} open PRs (the {DISCOVERY_LIMIT}-PR "
+                "cap), so the queue may be truncated")
+        return 2, None
+    all_ordered, _, sort_warnings = toposort_prs(open_prs, integration)
+    notes += [f"sorter: {w}" for w in sort_warnings if "Cycle or unresolved" in w]  # collisions are soft edges, not news
+    rows: List[Dict[str, Any]] = []
+    for p in all_ordered:
+        n, head = int(p["number"]), str(p.get("headRefOid") or "")
+        detail, unusable = _plan_detail(primary_repo, n, head)
+        rows.append({"pr": n, "title": str(p.get("title") or ""), "url": str(p.get("url") or ""), "head": head,
+                     "base": str(p.get("baseRefName") or ""), "draft": bool(p.get("isDraft")),
+                     "hard_deps": sorted(int(d) for d in p.get("_hard_deps") or []),
+                     "ci": merge_plan.ci_bucket(p.get("statusCheckRollup")),
+                     "hold": group_eligibility_problem(p, integration),
+                     "facts": merge_plan.review_facts(head, detail, unusable)})
+    contained = merge_plan.contained_in(rows, integration)
+    for r in rows:
+        r["verdict"], r["reasons"] = merge_plan.verdict(r["ci"], r["facts"], r["hold"], contained.get(r["pr"]))
+    ready = {r["pr"] for r in rows if r["verdict"] == merge_plan.READY}
+    hard = {r["pr"]: set(r["hard_deps"]) for r in rows}
+    order, why = merge_plan.choose_pins(
+        ready, _hard_cycle_members(all_ordered), hard,
+        lambda pins: [int(p["number"]) for p in effective_sequence(open_prs, pins, integration)])
+    by_row = {r["pr"]: r for r in rows}
+    for r in rows:
+        r["pinned"], r["waiting"] = r["pr"] in order, why.get(r["pr"], "")
+    if any("XYZ-forge#1905" in w for w in why.values()):
+        notes.append("the sorter fell back to numeric order (a hard-dependency cycle is in the queue); a READY PR it "
+                     "would run before its own prerequisite is withheld from the pins")
+    plan: Dict[str, Any] = {"integration": integration, "rows": rows, "notes": notes,
+                            "sequence": [r["pr"] for r in rows],
+                            "pins": [{"pr": n, "sha": by_row[n]["head"]} for n in order],
+                            "forecast": None, "proposal": None, "proposal_text": ""}
+    by_num = {int(p["number"]): p for p in all_ordered}
+    if len(order) >= 3:
+        try:
+            fc = build_landing_forecast(primary_repo, integration, [by_num[n] for n in order], standalone=standalone)
+            plan["forecast"] = format_landing_forecast(fc, integration, inline_pins=True)
+        except Exception as exc:  # advisory: a forecast fault never costs the plan
+            plan["forecast"] = f"Landing forecast: incomplete ({exc})"
+    try:
+        prop, not_eligible = group_proposal(primary_repo, integration, all_ordered, standalone=standalone)
+        for g in prop.get("groups") or []:
+            g["key"] = merge_plan.group_key(g["members"])
+        plan["proposal"] = dict(prop, not_eligible=not_eligible)
+        plan["proposal_text"] = merge_plan.keyed_proposal_text(
+            format_group_proposals(prop, integration, primary_repo, not_eligible), prop)
+    except Exception as exc:  # advisory, as above
+        plan["proposal_text"] = f"Group proposals: incomplete ({exc})"
+    return 0, plan
+
+
+def run_plan(primary_repo: Path, integration: str, fmt: str, standalone: bool = False) -> int:
+    """`--plan` (GH-1904): read-only. Prints one Markdown document or one JSON value on stdout; every
+    diagnostic goes to stderr. Writes no selection, batch, issue, comment, branch or ledger row."""
+    out = sys.stdout
+    sys.stdout = sys.stderr  # log() prints to stdout; keep stdout to the one document
+    try:
+        code, plan = build_plan(primary_repo, integration, standalone)
+    finally:
+        sys.stdout = out
+    if plan is None:
+        return code
+    out.write(merge_plan.render_json(plan) if fmt == "json" else merge_plan.render_markdown(plan))
+    return code
 
 
 def _group_members_problems(open_prs: List[Dict[str, Any]], pins: Dict[int, str], integration: str
@@ -3889,6 +4019,12 @@ def main():
     parser.add_argument("--propose-groups", action="store_true",
                         help="Read-only (GH-1894): propose landing groups from the open PR queue (shared files outside the "
                              "ledger, dependencies, the landing forecast's fold) with the exact next commands; writes nothing")
+    parser.add_argument("--plan", action="store_true",
+                        help="Read-only (GH-1904): print every open PR with readiness facts and a mechanical verdict "
+                             "(READY, NEEDS RULING, NOT READY, HOLD), the sequence, the pinned --prs line for READY PRs "
+                             "and the group proposal with stable keys; writes nothing. See the merge-prepare skill")
+    parser.add_argument("--plan-format", choices=["md", "json"], default="md",
+                        help="With --plan: Markdown (default) or one JSON value on stdout; diagnostics go to stderr")
     parser.add_argument("--build", action="store_true",
                         help="GH-1894, opt-in (\"group_build\": true in .merge-cleanup.json): fold an approved pinned group "
                              "(--prs N@sha,... --landing-plan group --landing-reason --closes --execute) into one gated "
@@ -3903,6 +4039,15 @@ def main():
                                 or args.teardown_only or args.retire_published_pr is not None
                                 or args.check_closers is not None or args.marker or args.show_merge_policy or args.group_name):
         parser.error("--propose-groups is read-only; pass it with --primary (and optionally --integration-branch) only")
+    if args.plan and (args.execute or args.prs or args.landing_plan or args.build or args.resume or args.batch
+                      or args.reconcile_pr or args.record_sweep or args.scan_only or args.prs_only
+                      or args.teardown_only or args.retire_published_pr is not None or args.checkout
+                      or args.check_closers is not None or args.marker or args.show_merge_policy or args.group_name
+                      or args.propose_groups):
+        parser.error("--plan is read-only; pass it with --primary (and optionally --integration-branch, "
+                     "--plan-format, --standalone) only")
+    if args.plan_format != "md" and not args.plan:
+        parser.error("--plan-format is only used with --plan")
     if args.group_name and not args.build:
         parser.error("--group-name is only used with --build")
     if args.build:
@@ -3932,6 +4077,8 @@ def main():
     try:
         primary_repo = Path(args.primary).expanduser().resolve()
         ledger_merge.TOOL_FALLBACK_ROOT = primary_repo
+        if args.plan:  # GH-1904: read-only, so it runs before the Jog primary guard and the merge-policy parse
+            return run_plan(primary_repo, args.integration_branch, args.plan_format, args.standalone)
         policy_paths = ledger_merge.harness_paths_module(primary_repo)
         if policy_paths and hasattr(policy_paths, "primary_root"):
             try:
