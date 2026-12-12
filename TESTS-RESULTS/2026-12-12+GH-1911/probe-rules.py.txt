@@ -83,6 +83,14 @@ for rev in (False, True):
     check("pointerless grandchild joins the parent thread's resolved issue:7" + tag, where(d, "prompt c") == ["issue:7"])
     d = run(abc + [lane("b2", t3_thread_id="B", issue=8)], reverse=rev)
     check("pointerless grandchild stays thread:B when B's keys disagree" + tag, where(d, "prompt c") == ["thread:B"])
+    # R11 round 4: parent thread resolving to {issue:7, thread:A} is disagreement -> thread:B
+    mixed = [lane("a", t3_thread_id="A", issue=7), lane("a2", t3_thread_id="A"),
+             lane("b", t3_thread_id="B", parent_thread_id="A", parent_prompt_id="a"),
+             lane("b2", t3_thread_id="B", parent_thread_id="A", parent_prompt_id="a2"), lane("c", t3_thread_id="C", parent_thread_id="B")]
+    d = run(mixed, reverse=rev)
+    check("pointerless grandchild stays thread:B when B resolves to an issue and a thread key" + tag, where(d, "prompt c") == ["thread:B"])
+    d = run(mixed[:4] + [lane("c", t3_thread_id="C", parent_thread_id="B", parent_prompt_id="b")], reverse=rev)
+    check("grandchild pointed at b still joins issue:7" + tag, where(d, "prompt c") == ["issue:7"])
     # R10: a commit naming an unlinked PR follows the lane-agreed issue
     d = run([lane("a", issue=7, prs=[9])], prs=[{"number": 9, "state": "open"}],
             events=[{"kind": "commit", "issues": [9], "summary": "fix (#9)", "occurred_at": iso(now - 60)}], reverse=rev)

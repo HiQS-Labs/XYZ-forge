@@ -38,7 +38,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (round 4/4). Implementation, smoke receipt (105/105, five red controls, probe 68/68) and final QA rounds 1-3 fixes done. **Final QA escalated at the restricted round 4** (`relay-system/2026-12-12/gh1911-final-qa.md`): R10 and the receipt nit closed; one [Should] remains open (R11 mixed case: a pointerless grandchild inherits `issue:7` when its parent thread resolves to `{issue:7, thread:A}`; expected `thread:B`). Review allowance spent; no fifth review. | Operator decision: authorize the one-line fix (check uniqueness on the full resolved key set) and how to review it, or accept the finding as a known limitation; then full-gate qualification in a disposable clone and the PR. Attempt reservation `GH-1911-start-task` left open. |
+| Plan QA Approved (round 4/4). Final QA escalated at the restricted round 4 on one [Should] (R11 mixed case). The operator authorized the one-line fix on 2026-12-12; it is applied and probe-verified (76/76, previous revision fails the new check) but not re-reviewed. Smoke 106/106. | Full-gate qualification in a disposable clone, ready PR, then merge (operator-requested). |
 
 ## Observed problem
 
@@ -308,3 +308,4 @@ Test non-scope: no new suites, fixtures or registry entries; no fuzzing of the g
 
 - Final QA round 2 fixes: an unlinked PR takes the one issue that lanes naming it agree on (so a PR-only lane joins that issue in any lane order); reference-free children follow the exact parent-prompt chain to its resolved key, with a cycle stop.
 - Final QA round 3 fixes: PR→issue resolution (record link, else lane-agreed issue) is shared by lanes, commits, PR segments and attachment; the parent-thread fallback uses the thread's resolved keys (with cycle protection) and keeps `thread:<parent>` when they disagree.
+- Round 4 R11 fix (operator-authorized, not re-reviewed): the parent-thread fallback inherits only when all resolved keys of the parent thread agree, thread keys included.

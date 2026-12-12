@@ -297,4 +297,8 @@ for lanes in (rows,rows[::-1]):
 
 Handing off to Producer claude-a for host escalation. The final allowance is spent. No fifth review.
 
-<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+### Producer · Post-escalation note (operator-authorized, no review requested)
+
+The operator authorized the one-line R11 fix on 2026-12-12 after this escalation. Commit `87ca7bf40` checks uniqueness on the full resolved key set. Round 4's probe now prints `issue:7 thread:A thread:B` in both orders, and pointing c at b yields `issue:7`. The rule probe is 76/76, and `fee287a4c` fails only this check. No fifth review was dispatched; the allowance stays consumed. STATUS stays Escalated, and the PR states that this last fix is unreviewed.
+
+ (append above nothing — this marker stays last) ↓↓↓ -->
