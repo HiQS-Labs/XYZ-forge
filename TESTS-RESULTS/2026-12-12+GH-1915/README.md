@@ -13,5 +13,6 @@ removed on exit. Raw output is in `probe-output.json`, one verdict per row in `p
 | E fixed, 3.9, `--help` | exit 0, usage printed |
 | F fixed, 3.13, `--scan-only` | reached `PHASE 0`, no refusal (unchanged); stopped at 25 s |
 
-The existing suite `test/gh436-merge-cleanup.sh` runs on Python >= 3.10, where the guard is inert; its
-result is recorded in the PR handoff and the closeout comment.
+The existing suite `test/gh436-merge-cleanup.sh` runs on Python >= 3.10, where the guard is inert: 286 tests
+OK in a disposable `-verify` clone (see `provenance.jsonl`). The final gate result is recorded in the PR
+handoff and the closeout comment.
