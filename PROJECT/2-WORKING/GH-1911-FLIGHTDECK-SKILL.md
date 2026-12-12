@@ -38,7 +38,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex (round 4/4 restricted, `relay-system/2026-12-12/gh1911-plan-qa.md`); digest module, reader-order parameter, skill, index row and README shipped; smoke receipt `TESTS-RESULTS/2026-12-12+GH-1911/SUMMARY.md` (105/105 segments, all five red controls fail as expected, rule probe 68/68 with earlier revisions failing, 51/51 existing Flightdeck tests); final QA rounds 1-3 fixes applied | Final Codex QA verification (restricted round 4), then full-gate qualification in a disposable clone and the ready PR |
+| Plan QA Approved (round 4/4). Implementation, smoke receipt (105/105, five red controls, probe 68/68) and final QA rounds 1-3 fixes done. **Final QA escalated at the restricted round 4** (`relay-system/2026-12-12/gh1911-final-qa.md`): R10 and the receipt nit closed; one [Should] remains open (R11 mixed case: a pointerless grandchild inherits `issue:7` when its parent thread resolves to `{issue:7, thread:A}`; expected `thread:B`). Review allowance spent; no fifth review. | Operator decision: authorize the one-line fix (check uniqueness on the full resolved key set) and how to review it, or accept the finding as a known limitation; then full-gate qualification in a disposable clone and the PR. Attempt reservation `GH-1911-start-task` left open. |
 
 ## Observed problem
 
