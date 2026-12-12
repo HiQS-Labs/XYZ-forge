@@ -38,7 +38,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake (issue #1911, ledger row `rated 45/20/50/70`), fresh clone, recon and this plan | Codex plan QA via relay-xyz, then implementation |
+| Plan QA Approved by Codex (round 4/4 restricted, `relay-system/2026-12-12/gh1911-plan-qa.md`); digest module, reader-order parameter, skill, index row and README shipped; smoke receipt `TESTS-RESULTS/2026-12-12+GH-1911/SUMMARY.md` (106/106 segments, both red controls fail as expected, 51/51 existing Flightdeck tests) | Final Codex QA, then full-gate qualification in a disposable clone and the ready PR |
 
 ## Observed problem
 
@@ -297,3 +297,11 @@ Parameters: `--hours N` (default 24), `--serve` (also launch the dashboard), `--
 - [ ] Inventory ratchet, ruff and existing flightdeck tests stay green; no new test files (GH-831).
 
 Test non-scope: no new suites, fixtures or registry entries; no fuzzing of the grouping rules.
+
+## Implementation notes (2026-12-12)
+
+- Smoke on live data surfaced three grouping fixes, all inside `digest.py` and within the plan's rules: a bare `#N` that is a known PR (snapshot or GitHub) is a PR reference, not an issue; `pr:` segments merge into their PR's linked issue; untitled segments are labelled by their latest commit subject.
+- `read_order` reports the observed order from the snapshot's `sources` array instead of a computed list.
+- The skill renders issue-update-only segments (no prompts, commits or PRs) as one compact bullet each, so a 100+ segment day stays readable. Every segment still has its key, a summary and a PR line.
+- Known limitations (upstream, not changed here): T3 files threads under the project they started in; squash-merge `(#N)` subjects read as issue refs; aggregator caps can cut older prompts. All three are listed in the smoke receipt.
+

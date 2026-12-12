@@ -1,0 +1,30 @@
+import json, time
+from datetime import datetime, timezone
+from src.flightdeck.digest import build_digest
+now = time.time(); iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()
+R = "github.com/o/r"
+def lane(i, **kw): return {"id": i, "repo_id": R, "source_ref": "t3_code", "last_prompt_at": iso(now - 600), "task": f"prompt {i}", **kw}
+snap = {"snapshot_id": "x", "truncated": False, "sources": [{"id": "t3_code", "availability": "ok"}, {"id": "rebalance", "availability": "ok"}],
+ "repos": [{"id": R, "aliases": ["O/R"], "issues": [{"number": 7, "title": "Issue seven", "state": "open", "updated_at": iso(now - 7 * 86400)}],
+  "prs": [{"number": 9, "issue": 7, "state": "open", "title": "PR nine", "updated_at": iso(now - 7 * 86400)},
+          {"number": 10, "issue": 99, "state": "open", "title": "Old unrelated", "updated_at": iso(now - 7 * 86400)}],
+  "events": [],
+  "lanes": [lane("t3:a", t3_thread_id="P", issue=7, issues=[7]),
+            lane("t3:b", t3_thread_id="P", issue=8, issues=[8]),
+            lane("t3:c", t3_thread_id="C", parent_thread_id="P", parent_prompt_id="t3:a"),
+            lane("t3:d", t3_thread_id="D", prs=[9]),
+            lane("t3:e", t3_thread_id="E", issues=[9])]}]}
+for order in (False, True):
+    s = json.loads(json.dumps(snap))
+    if order: s["repos"][0]["lanes"].reverse()
+    d = build_digest(s, 24, now, None)
+    segs = {g["key"]: g for g in d["repos"][0]["segments"]}
+    checks = {
+      "child folds into exact parent prompt issue:7": "thread:C" not in segs and "thread:P" not in segs,
+      "PR-only lane and bare #9 join issue:7": set(segs) == {"issue:7", "issue:8"},
+      "older open PR 9 attached once as context": [p["number"] for p in segs["issue:7"]["prs"]] == [9],
+      "activity times not moved by context PR": segs["issue:7"]["first_at"] >= iso(now - 3600)[:10],
+      "old unrelated PR 10 creates no segment": all(10 not in [p["number"] for p in g["prs"]] for g in segs.values()),
+      "absence wording source list": segs["issue:8"]["pr_status"] == "none" and segs["issue:8"]["pr_checked"] == ["t3_code", "rebalance"],
+    }
+    print("lane order reversed" if order else "lane order as given", "->", "PASS" if all(checks.values()) else "FAIL", {k: v for k, v in checks.items() if not v})

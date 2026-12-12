@@ -1,0 +1,3 @@
+{"recorded": "2026-12-12T22:21:12+00:00", "candidate": "5176658a15abef1b3e7105bdc3263049b9f3242e", "file": "SUMMARY.md", "bytes": 6393, "sha256": "a3707b8bcaa238ca32c982d6ca85dffd77a9ac1a4a4cfa559b7a160b30250a32", "command": null, "exit_code": null}
+{"recorded": "2026-12-12T22:21:12+00:00", "candidate": "5176658a15abef1b3e7105bdc3263049b9f3242e", "file": "check-report.py.txt", "bytes": 3142, "sha256": "806c842fe2d6ca041fa036c9b32af54421ef5ce8bdde239bb838454a985bf089", "command": null, "exit_code": null}
+{"recorded": "2026-12-12T22:21:12+00:00", "candidate": "5176658a15abef1b3e7105bdc3263049b9f3242e", "file": "probe-rules.py.txt", "bytes": 2266, "sha256": "b7530320f81ea4e3a41a926fbc7eefd479061a497b640bb0cca9003ddc2acee3", "command": null, "exit_code": null}
