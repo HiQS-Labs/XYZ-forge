@@ -5,7 +5,7 @@ import json
 import time
 from collections import defaultdict
 from datetime import datetime
-from typing import Any
+from typing import Any, Sequence
 
 from . import SCHEMA_VERSION
 from .connectors import read_connectors
@@ -50,9 +50,9 @@ class FlightdeckAggregator:
         self.boot_id = hashlib.sha256(f"{time.time_ns()}".encode()).hexdigest()[:12]
         self.sequence = 0
 
-    def snapshot(self, timeout: float = 6.0) -> dict[str, Any]:
+    def snapshot(self, timeout: float = 6.0, order: Sequence[str] | None = None) -> dict[str, Any]:
         deadline = time.monotonic() + timeout
-        batches = read_connectors(self.config, deadline)
+        batches = read_connectors(self.config, deadline, order)
         repos: dict[str, dict[str, Any]] = {}
         events: dict[str, dict[str, Any]] = {}
         lanes: dict[str, dict[str, Any]] = {}
