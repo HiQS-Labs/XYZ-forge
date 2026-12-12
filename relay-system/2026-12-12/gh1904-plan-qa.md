@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -133,5 +133,119 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+Delivery 1 adds a read-only `merge_cleanup.py --plan` mode that gathers facts about every open PR and prints a mechanical verdict with reasons. It presents the merge order, eligible head pins, and the existing group proposal with stable membership keys. The thin `merge-prepare` skill walks the caller through rulings, prioritization, and writing the daily plan.
+
+**How the existing system works, per this document**
+
+The existing list call supplies the queue, and the sorter annotates hard dependencies. The group mode applies its own eligibility and dependency checks, then forecasts groups, while the daily planning agent evaluates reviews and receipts by hand. The document says group mode returns before checkout scanning and that the Jog warning precedes mode dispatch.
+
+**What it's not**
+
+Delivery 2 owns publishing, snapshots and deltas. Review independence, the top three, and repo-specific decisions remain with the caller. Execute behavior and group builds are outside the change.
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: Reviewed the whole seeded plan against its local Delivery 1 restatement and checked the named source seams. As written, the plan can recommend pins with cyclic prerequisites, treat incidental comments as approvals, and hide unreadable review data. The JSON and read-only verification also need stronger witnesses. No phase gate is configured in this turn. The live smoke and implementation gates remain [Unverified — needs clone run].
+
+References below use **Plan** for `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md` and bare script names for files under `skills/2-daily/merge-cleanup/scripts/`.
+
+- [Blocker] Separate missing evidence from an unreadable evidence source.  
+  Observed input: An otherwise eligible PR with passing CI and a failed detail read has no known current evidence. Plan:101–103 marks the fetch unreadable, but Plan:124–132 can select the earlier “no review or receipt” NOT READY reason before reaching NEEDS RULING. V6-style empty data and a failed read therefore look alike.  
+  Affected scope: Otherwise eligible PRs with unreadable review detail and no independently known NOT READY reason.  
+  Falsifier: The same green PR with a failed detail read and then with a successful empty review response gives NEEDS RULING / “review data unreadable” and NOT READY / “no review or receipt,” respectively. Gate the absence inference on a successful read. Explicitly retain the earlier HOLD and known CI failure behavior.
+
+- [Blocker] Require the verdict and SHA to identify the same review receipt.  
+  Observed input: For head `abcdef0…`, the exact Plan:138–142 regexes mark “LGTM on abcdef0; rerun CI before merging.” as pass and “Fix at abcdef0 addresses the prior BLOCK on 1111111.” as block (probe below). With green CI and no other evidence, the former can pin a conditional remark and the latter can veto the new head based on an old one. A seven-character token can also resolve to both `abcdef011…` and `abcdef022…` under the stated current/stale prefix rules.  
+  Affected scope: Free-form SHA mentions, quoted/conditional verdict words, multi-SHA comments and ambiguous abbreviated SHAs.  
+  Falsifier: Both prose examples stay informational, an ambiguous abbreviation supplies no current evidence, and a receipt matching the observed leading `PASS (0 Blockers)` or `BLOCK (1)` form with one unambiguously identified reviewed SHA changes the corresponding head's verdict. Constrain recognition to the observed receipt header and associate its reviewed SHA with that verdict. Preserve raw comments as facts.
+
+- [Blocker] Specify the full discovered queue as the first closure argument and exclude hard cycles from pin eligibility.  
+  Observed input: The exact helper returns `[7,8]` with full rows and eligible `{8}` when #8 depends on ineligible #7, but returns `[]` if passed only READY rows. It also returns `[]` when both #7 and #8 are READY and depend on each other (probe below). Plan:105–107 can therefore emit both as pins despite having no valid order. `toposort_prs.py:206–214` appends cycle members in numeric order. The old proposer explicitly removes them at `merge_cleanup.py:3441–3451`.  
+  Affected scope: READY rows with ineligible hard prerequisites or with hard cycles in their prerequisite chain.  
+  Falsifier: A green #8 is absent from pins and says it is waiting on non-READY #7. An all-green #7↔#8 cycle and its hard descendants are absent with reasons, while an unrelated green PR stays pinned. Reuse the existing cycle helper before `deferred_closure(all_ordered, eligible)`; preserve the full sequence for display.
+
+- [Should] Bind PR detail to the list head before using it for verdicts and containment.  
+  Observed input: The list collects `headRefOid` and CI together in `toposort_prs.py:30–39`. The later read in Plan:101–104 omits `headRefOid`, although it supplies unversioned `reviewDecision` and the commit list used at Plan:97–98. For replayed list head A with green CI, detail from head B after an update can still return an old approval at A and a newer decision about B. The plan can label A READY while borrowing review state from B and can report containment from B against A's row.  
+  Affected scope: List/detail pairs with a different head or an unusable head in the detail response. This mismatch can be represented directly as two saved responses.  
+  Falsifier: Replay list A/detail B and show the row cannot supply a READY pin or a containment claim from B. Replay matching A/A with green CI and current approval and show the pin remains. Request the detail head and treat mismatches as unknown evidence, with an explicit reason.
+
+- [Should] Define CI rollup precedence and use JSON-safe diagnostics.  
+  Observed input: Plan:93–94 names four buckets but supplies no mapping. The existing inline reader at `toposort_prs.py:224–233` displays PASS on an empty rollup, an active CheckRun with empty conclusion, and a cancelled CheckRun (probe below). Blind extraction would defeat Plan:130. Separately, a canned first attempt returning “connection reset” followed by success reaches stdout logging through `merge_cleanup.py:239–254,547–548,734–749`; the forecast also calls that retry helper at `merge_cleanup.py:952–967`. Suppressing the Jog warning in Plan:113–114 does not make stdout one JSON value.  
+  Affected scope: Non-success/empty rollups and JSON output after a transient retry.  
+  Falsifier: Manual replays discriminate passing, failing, active and absent rollups, including a mixed failing/active case, and parse the entire stdout after a retry while retaining the diagnostic on stderr. Document the relevant CheckRun and status-context fields plus precedence. Share rollup normalization where semantics agree, or document the existing display's different contract. The execution helpers use a different source, `gh pr checks --json name,bucket` (`merge_cleanup.py:1104–1174`).
+
+- [Should] Put exclusive plan dispatch ahead of the existing mode-specific paths and state the discovery-cap behavior.  
+  Observed input: Plan:64 says the Jog warning precedes every mode, but `--check-closers` returns first at `merge_cleanup.py:3922–3931`. Plan:65,113–114 place plan beside group dispatch, after the primary guard and merge-policy parse. A configured Jog path pointing to a removed folder raises from `utils/py/harness_paths.py:165–174` and returns 2 at `merge_cleanup.py:3943–3959` before any warning can be skipped. A malformed `.merge-cleanup.json` also returns 2 ahead of that seam (`merge_cleanup.py:574–588,3989–3998`). The proposer guard at `merge_cleanup.py:3901–3905` also omits `--checkout`, which can divert dispatch at 3960–3969. Finally, Plan:17,105 promise every open PR, whereas the list caps at 1000 (`toposort_prs.py:30–35`) and the proposer already refuses that boundary (`merge_cleanup.py:3437–3440`).  
+  Affected scope: Plan mode on otherwise readable repos with stale primary binding or unusable writer policy, mixed mode switches, and saturated discovery.  
+  Falsifier: A valid plan invocation with a stale primary binding still prints the plan; mixed `--plan --propose-groups` and `--plan --checkout PATH` exit 2 at argument validation; a 1000-row replay is explicitly incomplete and emits no pins. Specify the plan-only branch after argument validation and basic path resolution. Keep the legacy proposer dispatch and cap behavior intact.
+
+- [Pass] Verdict precedence is deliberate for explicit negatives. Under Plan:124–142, an outstanding changes request wins over another reviewer's current approval. With no other negative and a non-author same-head PASS after a BLOCK, the newer receipt wins; reversing timestamps reverses that outcome. Retain both cases as manual witnesses and define “latest” from the returned chronology rather than incidental iteration order. Also clarify that HOLD reports the first reason when reusing `group_eligibility_problem` (early returns at `merge_cleanup.py:3341–3354`), or amend Plan:124–125's promise to list every matching reason.
+
+- [Pass] A proposal calculation helper can preserve output. The existing list/retry, sorter and hold rule match Plan:59–63 (`toposort_prs.py:30–49,175–183,206–214`; `merge_cleanup.py:734–750,3341–3354,3428–3468)). Pass the ordered full queue into the shared calculation and keep legacy printing and exit codes at their current seams. Preserve cycle exclusion, hard ordering, waiting-list prepend and both incomplete forms (`merge_cleanup.py:3418–3424,3442–3467`; `ledger_merge.py:995–1005,1049–1063`). Restricting the shared proposal to READY, adding stable keys to the legacy formatter, or merging its queue with the pin forecast when membership differs changes existing output. Keep the proposal advisory and the original build path separate. The inline CI formatter discrepancy above is the pre-existing behavior the plan would encounter. No Delivery 2 work is needed. Issue-only evidence is outside the local review.
+
+#### Verification sweep
+
+- [Should] Tighten the existing rows with manual replay and retained `provenance.jsonl` (Plan:145–163, `AGENTS.md:140–147,181–186`).  
+  Observed input: V6's zero-ready draft accepts an always-empty pins renderer. V7 accepts an invocation that makes no calls, and checking only GitHub calls and `.tick` leaves repository writes elsewhere unobserved. The forecast intentionally creates a temporary clone and fetches refs in it (`merge_cleanup.py:948–973`), so the accurate guarantee is no persistent changes or remote writes. V9 equality accepts an unchanged legacy mode or two empty captures. V10 parsing accepts `{}`. V11 can pass unchanged because it is a regression gate.  
+  Affected scope: The manual acceptance evidence for the new mode and the legacy refactor.  
+  Falsifier: A no-op emitter, empty capture, missing expected call, dropped stable key, or mutated persisted file fails at least one identified row. Use these discriminators:
+  - **V1** Pin a nonempty saved input and specific expected mechanical outcomes. Compare PR numbers, verdicts and reasons; bound “caller-owned” exceptions to named judgment cases.
+  - **V2** Keep the older-head/current-head mutation with all other gates green and assert both verdict and pin membership.
+  - **V3** Keep the three distinct receipt cases and add the same-head recency pair, the conditional/old-block examples and the changes-requested/approved overlap.
+  - **V4** Assert the child is present in the sequence with the waiting reason and absent from pins. Flip only the prerequisite to READY and assert both exact pins in order. Add the small cyclic case above.
+  - **V5** Require green CI and approval on the contained integration PR. Remove just its SHA from the other verified commit list and require READY. Assert no containment reason for the stacked control, which may legitimately be HOLD.
+  - **V6** Assert the row, its draft reason and exit 0; pair the empty case with one eligible positive pin outside the draft row.
+  - **V7** Require successful nonempty output plus the expected list/view calls, and compare primary-tree state including any pre-existing `.tick` contents and local refs before/after. Temporary forecast activity belongs outside the primary.
+  - **V8** Run conflicts one at a time and require the plan-specific argument diagnostic and no discovery; exit 2 alone passes on the old parser's unknown `--plan` flag. Use the same primary on a positive control.
+  - **V9** Check successful, nonempty baseline and candidate stdout on a fixture with an actual group and an excluded or waiting row; compare bytes. Exercise fallback separately and assert stable keys on the same proposal only in plan output.
+  - **V10** Require complete stdout to parse with the expected rows, reasons, sequence, pin and proposal fields, alongside the two live smokes. Use a saved successful and failed forecast to witness both group outcomes; a live queue need not contain a group.
+  - **V11** Keep the existing suite and final-diff gate for regression coverage. Existing pin and primary checks include `test/gh436-merge-cleanup.py:1645,1851,1885`; new acceptance value comes from the manual replays above.
+
+#### Read-only probe receipt
+
+Executed the following command from the relay worktree. It reads the plan and extracts three pure source functions into memory. Exit 0.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+python3 - <<'PY'
+import ast, re
+from pathlib import Path
+from typing import Any, Dict, List, Set
+root = Path("skills/2-daily/merge-cleanup/scripts")
+for name, names in [("merge_cleanup", {"deferred_closure", "_hard_cycle_members"}), ("toposort_prs", {"format_pr_table"})]:
+    nodes = [n for n in ast.parse((root / (name + ".py")).read_text()).body if isinstance(n, ast.FunctionDef) and n.name in names]
+    assert len(nodes) == len(names)
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), name, "exec"))
+rows = [{"number": 7, "_hard_deps": [8]}, {"number": 8, "_hard_deps": [7]}]
+print("cycle:", sorted(deferred_closure(rows, {7, 8})), sorted(_hard_cycle_members(rows)))
+print("full / filtered:", sorted(deferred_closure(rows, {8})), sorted(deferred_closure(rows[1:], {8})))
+for rollup in ([], [{"status": "IN_PROGRESS", "conclusion": ""}], [{"status": "COMPLETED", "conclusion": "CANCELLED"}]):
+    print("rollup:", repr(rollup), format_pr_table([{"number": 7, "statusCheckRollup": rollup}]).splitlines()[-1].split("|")[7].strip())
+doc = Path("PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md")
+block, passed = re.findall(r"\x60([^\x60]+)\x60", doc.read_text().splitlines()[140])
+for body in ("PASS abcdef0", "LGTM on abcdef0; rerun CI before merging.", "Fix at abcdef0 addresses the prior BLOCK on 1111111."):
+    print("receipt:", repr(body), bool(re.search(block, body)), bool(re.search(passed, body)))
+PY
+```
+
+```text
+cycle: [] [7, 8]
+full / filtered: [7, 8] []
+rollup: [] PASS
+rollup: [{'status': 'IN_PROGRESS', 'conclusion': ''}] PASS
+rollup: [{'status': 'COMPLETED', 'conclusion': 'CANCELLED'}] PASS
+receipt: 'PASS abcdef0' False True
+receipt: 'LGTM on abcdef0; rerun CI before merging.' False True  [Unverified — no citation]
+receipt: 'Fix at abcdef0 addresses the prior BLOCK on 1111111.' True False
+```
+
+Handing off to Producer (claude-a) to revise the plan and disposition the findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
