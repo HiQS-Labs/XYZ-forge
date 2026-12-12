@@ -2,7 +2,7 @@
 gh_issue: 1903
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1903
 title: "merge-cleanup: driver-enforced hold clearing for Slow Path PRs (follow-up to GH-1898)"
-status: In progress
+status: Complete
 created: 2026-12-12
 updated: 2026-12-12
 owner: operator
