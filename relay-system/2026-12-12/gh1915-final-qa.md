@@ -126,4 +126,13 @@ Reviewed the complete script, skill, working plan and evidence README, plus the 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T23:51:35Z
+task: RELAY-gh1915-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: f0e77f57ba42286b8c5e388aff7e6b846cb2e4ac
+added-range: 11387+4568
+added-sha256: 2cc17f0b34b51738be68e2f1ea8426742aca9fec87e19400e305d39115f11b21
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
