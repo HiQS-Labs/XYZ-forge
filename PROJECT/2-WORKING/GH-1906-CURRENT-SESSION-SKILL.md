@@ -171,12 +171,15 @@ parallel, adjudicated blind before revealing `key.json`:
   session feedback loops"), preview/hold opt-out, non-overlap with `standup` / `close-the-loop`, and
   no auto-creation of new issues.
 - **Invocation & Write-Intent Precedence Table (first-match, hold/read-only before post):**
-  1. Session-wide / batch-level hold or preview, OR any hold whose scope is unclear (`--preview`,
-     `--hold`, "preview first", "dry run", "don't post yet", "hold all writes", "post #1, but hold
-     all writes for now") → Run Part 1 + read live state where available + draft exact comments;
-     **post nothing**; wait for explicit go-ahead. A hold scoped solely to one or more named draft
-     IDs inside an explicit selective approval (e.g., `post #1, but hold #3`) is **not** a
-     session-wide hold; it is treated as an explicit omission under row 3.
+  1. Session-wide / batch-level hold or preview, OR any hold whose scope or named target(s) cannot
+     be resolved unambiguously (`--preview`, `--hold`, "preview first", "dry run", "don't post
+     yet", "hold all writes", "post #1, but hold all writes for now", or a named-target hold that
+     cannot be mapped reliably) → Run Part 1 + read live state where available + draft exact
+     comments; **post nothing**; wait for explicit go-ahead. A clear hold scoped solely to
+     unambiguously identified draft ID(s) or target(s) inside an explicit posting request (e.g.,
+     `post #1, but hold #3` after a preview, or `/current-session — post updates, but hold the
+     update to acme/widget#42`) is **not** a session-wide hold; it is carried as an explicit
+     omission under row 3 or row 4.
   2. Recap-only phrasing ("just recap", "summary only", or bare "recap this session" without
      `/current-session` and without naming GitHub updates) → Run Part 1 + list proposed updates;
      **post nothing** (never write silently on casual recap wording).
@@ -187,20 +190,25 @@ parallel, adjudicated blind before revealing `key.json`:
        only — it **never** sweeps held row-5 external/upstream paste drafts or row-4
        private-to-public disclosure holds.
      - Selective approval ("post #1 and #3", "post #1, but hold #3") sets `selected` strictly to
-       the explicitly approved draft IDs, and treats any hold scoped solely to named draft IDs
-       (e.g., `hold #3`) as an explicit omission (never posting unselected or omitted drafts).
+       the explicitly approved draft IDs, and treats any clear hold scoped solely to named draft
+       IDs (e.g., `hold #3`) as an explicit omission (never posting unselected or omitted drafts).
      - An individually held row-5 external/upstream draft enters `selected` **only** when the
        operator gives explicit per-target approval naming that exact target and draft (and if
        row 4 private-to-public disclosure also applies, separate explicit disclosure approval).
      - Before writing any target in the send set, re-resolve `owner/repo#N` and rerun the **full**
        first-match Target Authorization table (binding, live reads & repo visibility, disclosure
-       consent, per-target consent, auth, issue/PR state) plus live body/comment deduplication.
-       Hold any unconfirmed, ambiguous, or newly disallowed target (e.g., a private sibling repo
-       that flipped to public with unchanged comments), and re-preview any materially changed draft
-       or session where new work occurred between preview and approval.
-  4. Explicit `/current-session` (without hold/preview flags) or natural language naming GitHub
-     updates ("recap this session and update the issues/PRs") → Run Part 1 and post eligible Part 2
-     updates by default.
+       consent, per-target consent, comment-write permission, issue/PR state) plus live
+       body/comment deduplication. Hold any unconfirmed, ambiguous, or newly disallowed target
+       (e.g., a private sibling repo that flipped to public with unchanged comments), and
+       re-preview any materially changed draft or session where new work occurred between preview
+       and approval.
+  4. Explicit `/current-session` (without session-wide hold/preview flags) or natural language
+     naming GitHub updates ("recap this session and update the issues/PRs", including with a clear
+     named-target hold such as `/current-session — post updates, but hold the update to
+     acme/widget#42`) → Run Part 1, compute the send set as `eligible \ explicit omissions`, hold
+     every explicitly omitted target (`held — operator excluded`, zero writes, paste-ready draft
+     kept in chat; if a named hold cannot be resolved reliably, fail closed to row 1 and post
+     nothing), and post the remaining eligible Part 2 updates by default.
   - Note: explicit boundary routes — "what did we leave unfinished?" → `close-the-loop`; "where are
     we?" / "what's open?" → `standup`.
 - **Part 1 — Plain-English Session Recap:**
@@ -253,12 +261,20 @@ parallel, adjudicated blind before revealing `key.json`:
        row 5.
     6. Target issue is closed or PR is merged, and no material missing evidence still matters →
        **Skip** (`closed — no material missing evidence`).
-    7. Target is a confirmed existing issue/PR with `gh` write access (having cleared rows 1–6) in
-       (a) the current workspace repo, (b) a sibling repo explicitly established as an authorized
-       work target this session, OR (c) a row-5 external/upstream/mentioned repo for which the
-       operator gave explicit per-target approval for that exact target and draft (plus separate
-       row-4 disclosure approval whenever private-source evidence targets a public repo) →
-       **Eligible to post** (or preview if in hold mode).
+    7. Target cleared rows 1–6 (live reads succeeded, visibility/disclosure/repo authorization
+       satisfied, material missing evidence exists), **and** the authenticated `gh` account is
+       known before writing to lack comment permission on the target (e.g., locked conversation,
+       archived/read-only repo, or missing comment permission from repo/issue metadata) → **Do not
+       attempt a write**; render paste-ready draft (`Paste to owner/repo#N`) and emit terminal
+       per-target receipt `unposted — no comment permission` (keeping live-comment read coverage as
+       `checked`).
+    8. Target is a confirmed existing issue/PR (having cleared rows 1–7 with comment-write access
+       and not excluded by an operator hold on this invocation) in (a) the current workspace repo,
+       (b) a sibling repo explicitly established as an authorized work target this session, OR (c)
+       a row-5 external/upstream/mentioned repo for which the operator gave explicit per-target
+       approval for that exact target and draft (plus separate row-4 disclosure approval whenever
+       private-source evidence targets a public repo) → **Eligible to post** (or preview if in hold
+       mode).
   - **Canonical Routing & Live Deduplication:**
     - One canonical target per finding (issue = durable decisions, requirements, recon,
       recommendations; PR = implementation-specific test results, review findings/dispositions on a
@@ -345,13 +361,19 @@ parallel, adjudicated blind before revealing `key.json`:
      `checked`) vs mid-pagination failure (`incompletely checked`), followed by subset approval
      `post #1 and #3`, scoped omission `post #1, but hold #3` (only `#1` eligible), batch hold
      `post #1, but hold all writes for now` (zero writes), and private→public visibility flip on
-     `#3` with unchanged comments; public upstream paste-only draft → general `post them` (zero
-     writes) → explicit per-target approval (eligible via row 7c) vs explicit target approval with
-     unknown visibility (row 3 hold) or private-source evidence without separate disclosure
-     approval (row 4 hold); bare "recap this session" hold; mixed-result run (target X lookup
-     fails, target Y posts — no blanket zero-write claim); unchanged rerun / already-recorded
-     dedupe; compacted session + author-safe PATCH preservation; orphan finding → `/idea`; and the
-     `startswith` vs `contains` marker red control.
+     `#3` with unchanged comments; no-preview direct invocation with named-target hold
+     (`/current-session — post updates, but hold the update to acme/widget#42` → `#42` held with
+     zero writes while `#43` is eligible, vs no hold where both are eligible, vs unresolvable hold
+     failing closed to row 1 with zero writes); readable target with known missing comment
+     permission (row 7 terminal receipt `unposted — no comment permission` + paste-ready draft +
+     comments `checked` + zero write attempts, vs granting comment permission making it eligible
+     via row 8); public upstream paste-only draft → general `post them` (zero writes) → explicit
+     per-target approval (eligible via row 8c) vs explicit target approval with unknown visibility
+     (row 3 hold) or private-source evidence without separate disclosure approval (row 4 hold);
+     bare "recap this session" hold; mixed-result run (target X lookup fails, target Y posts — no
+     blanket zero-write claim); unchanged rerun / already-recorded dedupe; compacted session +
+     author-safe PATCH preservation; orphan finding → `/idea`; and the `startswith` vs `contains`
+     marker red control.
    -> expect `SUMMARY.md` + `provenance.jsonl` committed cleanly with zero local absolute paths or
    secrets.
 6. **Run PDDA (task clone) and ALL `validate.sh` gates in a separate disposable full clone:**
@@ -383,10 +405,11 @@ parallel, adjudicated blind before revealing `key.json`:
     and skipped-visibility-recheck negative controls) proving hold/stop/visibility always wins.
   - Candidate-bound main-path and adjacent-path instruction walkthroughs (including subset approval
     `post #1 and #3`, scoped omission `post #1, but hold #3` vs batch hold `post #1, but hold all
-    writes for now`, private→public flip, explicit per-target upstream approval vs general `post
-    them` / unknown visibility / unapproved private-to-public disclosure, preview read-coverage
-    reporting `checked` vs `incompletely checked`, visible literal marker echo, and mixed-result
-    per-target receipts) recorded under `TESTS-RESULTS/2026-12-12+GH-1906/` with
+    writes for now`, no-preview named-target hold (`hold acme/widget#42`), readable target with
+    known missing comment permission (row 7 terminal receipt + paste-ready draft), private→public
+    flip, explicit per-target upstream approval vs general `post them` / unknown visibility /
+    unapproved private-to-public disclosure, preview read-coverage reporting `checked` vs
+    `incompletely checked`, visible literal marker echo, and mixed-result per-target receipts) recorded under `TESTS-RESULTS/2026-12-12+GH-1906/` with
     `provenance.jsonl`.
   - Every `validate.sh` invocation (`./validate.sh --auto` and `--sequential --subsystem small` /
     pre-push gate) runs strictly in a separate disposable full qualification clone at the exact
