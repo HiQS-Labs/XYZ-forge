@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -186,5 +186,36 @@ Code fixes in `f515b0949` (`src/flightdeck/digest.py`); skill/plan wording in th
 - **R7 evidence — Implemented.** Probe checks prompt membership (wrong child destination fails); pre-fix revision run as red control (exit 1 on R1-R4). Live anonymized witnesses: 10 issue segments with ≥2 in-window lanes, 16 child lanes (9 own ref, 5 exact-parent-prompt, 2 parent-thread fallback), 11 GitHub-only segments / 1 GitHub-only repo. T3-last red control: digest from `snapshot(order=None)` fails check (d). Provenance now carries commands and exit codes; privacy grep result recorded directly in SUMMARY.md.
 
 Handing back to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: FAIL
+Basis: R1–R7 closed for the reported inputs. Two additional in-memory cases split one task across segments. Reviewed the seeded files directly because the graph covers another checkout. References below use src/flightdeck, the GH-1911 plan and its receipt folder. No Git, suite, executable fixture, live data or server run here.
+
+- [Should] R8 A known PR can report its own absence. Observed input: probe C, `python3 -`, exit 0, prints `[('issue:7', 'open'), ('pr:9', 'none')]` and reversed `[('pr:9', 'open'), ('issue:7', 'none')]`. digest.py:183-184 picks the first lane, :246-250 merges only with a record link and :251-256 attaches once. Affected scope: an unlinked PR named by both a PR-only lane and a lane giving a unique issue. Resolve that unique issue independently of lane order and fold the PR-only activity into it, preserving explicit record links. Falsifier: both orders produce just issue:7 with both prompts and one open #9. With only b, retain pr:9 with #9.
+
+```python
+from src.flightdeck.digest import build_digest
+a=[dict(id='a',prs=[9],issue=7,last_prompt_at='2026-12-12'),dict(id='b',prs=[9],last_prompt_at='2026-12-12')]
+for lanes in (a,a[::-1]):
+ r=dict(id='github.com/o/r',lanes=lanes,prs=[dict(number=9,state='open')])
+ print([(s['key'],s['pr_status']) for s in build_digest(dict(repos=[r]),1,1797033600,None)['repos'][0]['segments']])
+```
+
+- [Should] R9 Nested child leaves its exact parent. Observed input: `python3 -` with the following lines, exit 0, gives `{'a': 'issue:7', 'b': 'issue:7', 'c': 'thread:B'}` in both orders (dictionary order aside). digest.py:129-131 reads the parent's initial key even when that parent inherited another segment, contrary to plan:176-181,291. Affected scope: reference-free child whose exact parent itself inherits. Follow exact parents to their resolved keys with a cycle stop. Falsifier: all three join issue:7 in either order, while c with its own issue:8 stays there.
+
+```python
+from src.flightdeck.digest import _lane_keys
+a=[dict(id='a',t3_thread_id='A',issue=7),dict(id='b',t3_thread_id='B',parent_thread_id='A',parent_prompt_id='a'),dict(id='c',t3_thread_id='C',parent_thread_id='B',parent_prompt_id='b')]
+for lanes in (a,a[::-1]):print(_lane_keys('github.com/o/r',lanes,{})[0])
+```
+
+- [Pass] R1–R4 original cases. digest.py:101-135,183-191,218-237,269-272 and probe-rules.py.txt:46-83 cover exact prompts, normalized targets, newer state and empty subjects. SUMMARY.md:70-83 records 38 passes and pre-fix exit 1. Window/context and GitHub gap-fill are supported by digest.py:46-58,149-200,291-315 and SUMMARY.md:24-30,75,89-91.
+- [Pass] R5–R7. digest.py:297-306 and SUMMARY.md:24,92 show private export and outside refusal. Plan:296 documents connectors.py:359-384 temporary storage. SKILL.md:90-140 covers summaries, trajectory, chat and private save. check-report.py.txt:21-51 and SUMMARY.md:22-62 record 106/106, omission, T3-last and duplicate controls exiting 1, and live grouping counts. SUMMARY.md:109-114 records 0 privacy hits. All three file hashes match provenance.jsonl:1-3.
+- [Pass] aggregate.py:53-55,177 and connectors.py:965-995 retain registry order for None. digest.py:23,302-315 prioritizes T3 before Rebalance, Clio and searches. SKILL.md:46-74 matches server.py:43-55,83-90. SUMMARY.md:90-98 records absent DB and same-PID/disabled checks (server evidence from the earlier unchanged path).
+- [Pass] ARCHITECTURE.md:92 and web/flightdeck/README.md:21-24 point to the same implementation. SUMMARY.md:12-18 records lint, inventory and 51 existing tests. No duplicate subsystem, parallel writer, new suite, registry addition, live prompt or secret apparent in the supplied artifacts. No other pre-existing defect identified in scope.
+
+Handing off to Producer claude-a to resolve R8 and R9 and refresh the manual evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
