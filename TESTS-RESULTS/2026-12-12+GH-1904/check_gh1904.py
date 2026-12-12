@@ -185,7 +185,7 @@ def main():
          113: approved(113), 114: approved(114), 115: approved(115), 116: approved(116), 117: approved(117),
          118: approved(118), 121: approved(121), 122: detail(122),
          131: approved(131), 132: detail(132, reviews=[("bob", "APPROVED", sha(132))], commits=[sha(131), sha(132)]),
-         133: approved(133)}
+         133: detail(133, reviews=[("bob", "APPROVED", sha(133))], commits=[sha(101), sha(133)])}  # a stack that carries #101's head
     say("== V1-V8: verdict rules on one replayed queue")
     r, calls = f.run(A, D)
     plan, got = rows_of(r)
@@ -217,7 +217,8 @@ def main():
     check("V12 incomplete proposal is in the JSON", bool(plan["proposal"] and plan["proposal"].get("incomplete")),
           str((plan["proposal"] or {}).get("incomplete"))[:120])
     check("V4 waiting child", got[121]["waiting"] == "waiting on #122" and 121 not in pins, f"#121 waiting={got[121]['waiting']!r}")
-    check("V5 stacked child has no containment reason", "contained" not in " ".join(got[133]["reasons"]), str(got[133]["reasons"]))
+    check("V5 a stacked PR carrying #101's head does not make #101 contained", got[101]["verdict"] == "READY" and 101 in pins,
+          f"#101 {got[101]['reasons']}; #133 {got[133]['reasons']}")
     check("V6 draft row with a positive pin in the same run", got[109]["verdict"] == "HOLD" and 101 in pins, f"pins={pins}")
     views = sorted(int(c[2]) for c in calls if c[:2] == ["pr", "view"])
     other = [c for c in calls if c[:2] not in (["pr", "list"], ["pr", "view"]) and c != ["--version"]]
@@ -231,7 +232,8 @@ def main():
     D2[119] = approved(119, head="ab" * 20)
     D2[122] = approved(122)
     D2[132] = approved(132)
-    r2, _ = f.run(A, D2)
+    A2 = [dict(p, baseRefName="development") if p["number"] == 133 else p for p in A]
+    r2, _ = f.run(A2, D2)
     plan2, got2 = rows_of(r2)
     pins2 = [p["pr"] for p in plan2["pins"]]
     check("V2 approval moved to the head", got2[102]["verdict"] == "READY" and 102 in pins2, f"#102 {got2[102]['verdict']}")
@@ -239,6 +241,11 @@ def main():
     check("V3 uppercase receipt removed", got2[119]["verdict"] == "READY" and 119 in pins2, f"#119 {got2[119]['verdict']}")
     check("V4 prerequisite READY", 122 in pins2 and 121 in pins2 and pins2.index(122) < pins2.index(121), f"pins={pins2}")
     check("V5 containment removed", got2[131]["verdict"] == "READY" and 131 in pins2, f"#131 {got2[131]['verdict']} {got2[131]['reasons']}")
+    check("V5 same carrier, now based on the integration branch: #101 is contained", got2[101]["verdict"] == "NEEDS RULING"
+          and got2[101]["reasons"] == ["head contained in #133"] and 101 not in pins2, f"#101 {got2[101]['verdict']} {got2[101]['reasons']}")
+    md, _ = f.run(A, D, args=("--plan",))
+    check("Markdown rows carry the full 40-character head", ("| " + sha(103) + " |") in md.stdout and ("| " + "ab" * 20 + " |") in md.stdout,
+          "full SHA of #103 and #119 present in the table")
 
     say("== V4: cycle and the sorter's numeric fallback")
     import merge_cleanup as mc

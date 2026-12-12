@@ -76,10 +76,14 @@ never a criterion: ledger and changelog edits make every PR conflict.
      rule again. Do not patch the old plan.
    - **A PR you ruled READY from NEEDS RULING is not in the printed line, and a re-run will not add
      it:** the script reads GitHub, not your ruling, so the row stays NEEDS RULING. List it in the plan
-     under "Caller-cleared" as `#N@<the head SHA from its row>` with the reason and the review you
-     relied on. It lands only when the operator names it explicitly to `/merge-cleanup`
-     (`--prs N@sha`, dry run first), which checks its prerequisites, order, required checks and that
-     the head has not moved. Do not splice it into the script's pin line.
+     under "Caller-cleared" as `#N@<full head SHA>` with the reason and the review you relied on. Copy
+     the **complete 40-character SHA** from the row's `Head` column (JSON: `head`) of the same plan
+     output you ruled on. Never shorten it: a pin is matched by prefix, so a short one would also
+     accept a different commit that starts the same way. It lands only when the operator names it
+     explicitly to `/merge-cleanup` (`--prs N@<full sha>`, dry run first), which checks its
+     prerequisites, order, required checks and that the head has not moved. If that dry run reports
+     the pin no longer matches, or prints a different head, the PR changed after your ruling: rule
+     again on a fresh plan; do not adopt the new head. Do not splice it into the script's pin line.
    - A forecast for your narrowed list is optional: the ordinary dry run
      (`--prs N@sha,... --prs-only`, with the same `--integration-branch` and `--standalone` options)
      prints it. That dry run is not read-only: it saves a selection file under the clone's `.tick/`

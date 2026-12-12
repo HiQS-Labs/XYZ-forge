@@ -234,7 +234,7 @@ def render_markdown(plan: Dict[str, Any]) -> str:
         reasons = "; ".join(r["reasons"]) + (f"; {r['waiting']}" if r.get("waiting") else "")
         after = ", ".join(f"#{d}" for d in r["hard_deps"]) or "-"
         out.append(f"| {i} | #{r['pr']} {_cell(r['title'][:50])} | {r['verdict']} | {_cell(reasons)} | {after} | "
-                   f"{r['head'][:10]} | {r['ci']} | {_cell(_evidence(r['facts']))} |")
+                   f"{r['head']} | {r['ci']} | {_cell(_evidence(r['facts']))} |")  # the full SHA: a caller pins from it
     out.append("")
     if plan["pins"]:
         out.append("Pinned for --execute: --prs " + ",".join(f"{p['pr']}@{p['sha']}" for p in plan["pins"]))
