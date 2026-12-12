@@ -56,3 +56,5 @@
 {"kind": "manual_check", "issue": 1904, "case": "V10b control: without the record the group is back", "ok": true, "detail": "group proposed again"}
 {"kind": "manual_check", "issue": 1904, "case": "V12 whole stdout is one JSON value after a retry", "ok": true, "detail": "rows=23; retry notice on stderr=True"}
 {"kind": "manual_check", "issue": 1904, "case": "V12 proposal fields in JSON", "ok": true, "detail": "pr201-pr202"}
+{"kind": "manual_check", "issue": 1904, "date": "2026-12-12", "commit": "488c8f297", "case": "V14 existing suites in a disposable verify clone", "ok": true, "detail": "gh436 OK; gh645 OK; gh674 exit 0; gh589 39/0; gh620 28/0; gh534 a 46 OK, b 72 OK, c 129 OK; clone identity unchanged"}
+{"kind": "manual_check", "issue": 1904, "date": "2026-12-12", "commit": "488c8f297", "case": "V13 live smoke", "ok": true, "detail": "XYZ-forge fresh clone: exit 0, 0 open PRs; private overlay-less repo --standalone md+json: exit 0, 23 PRs (0 READY, 9 NEEDS RULING, 6 NOT READY, 8 HOLD), 2 keyed groups, empty stderr"}

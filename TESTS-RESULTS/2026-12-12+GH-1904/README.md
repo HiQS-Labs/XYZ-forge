@@ -51,4 +51,19 @@ No difference was a script error.
 
 ## Existing suites
 
-Recorded below after the run in a disposable full clone.
+Run at `488c8f297` in a disposable full clone (`XYZ-forge-gh1904-merge-plan-mode-2026-12-12-verify`, canonical
+origin). HEAD, `core.bare` and origin were identical before and after. Regression only: these prove the
+other modes still work, not that the new mode is right.
+
+| Suite | Result |
+|---|---|
+| `test/gh436-merge-cleanup.sh` | exit 0, OK |
+| `test/gh645-merge-cleanup-xyz-tools.sh` | exit 0, OK |
+| `test/gh674-merge-cleanup-hosted-lookup.sh` | exit 0 |
+| `test/gh589-xyz-mini-sync.sh` | 39 passed, 0 failed |
+| `test/gh620-skills-army-mini-sync.sh` | 28 passed, 0 failed |
+| `test/gh534_phase_a_tests.py` | 46 tests, OK |
+| `test/gh534_phase_b_tests.py` | 72 tests, OK |
+| `test/gh534_phase_c_tests.py` (includes the SKILL.md parity guard) | 129 tests, OK |
+
+An earlier attempt of this run executed nothing (its log folder did not exist) and is not evidence.

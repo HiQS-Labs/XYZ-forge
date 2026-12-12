@@ -1,6 +1,6 @@
 ---
 title: merge-cleanup read-only --plan mode and thin merge-prepare skill (Delivery 1)
-status: In progress — plan revised after plan QA round 3
+status: In progress — built and verified, awaiting final QA
 created: 2026-12-12
 updated: 2026-12-12
 owner: Noel Saw
@@ -31,7 +31,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Issue #1904 filed with evidence from 10 merge-batch and 9 plan issues and a two-advisor consult. Recon and this plan written at `development@ff8605c61`. | Codex plan QA, then build steps 1–6. |
+| Plan QA Approved on the restricted fourth review (`relay-system/2026-12-12/gh1904-plan-qa.md`, allowance consumed). Built in `488c8f297`: `merge_plan.py`, `--plan` / `--plan-format`, `merge-prepare/SKILL.md`, doc rows. Manual checks 58/58, live smoke on two repositories, existing suites green (`TESTS-RESULTS/2026-12-12+GH-1904/README.md`). | Codex final QA, then the push gate and the PR. Delivery 2 (`--publish`, snapshot, delta) is not started. |
 
 ## Table of contents
 
