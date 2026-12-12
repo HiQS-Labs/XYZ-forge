@@ -1,6 +1,6 @@
 ---
 title: merge-cleanup read-only --plan mode and thin merge-prepare skill (Delivery 1)
-status: In progress — plan revised after plan QA round 1
+status: In progress — plan revised after plan QA round 3
 created: 2026-12-12
 updated: 2026-12-12
 owner: Noel Saw
@@ -118,13 +118,17 @@ Revised after plan QA round 1 (`relay-system/2026-12-12/gh1904-plan-qa.md`).
    - Pins: `ready` = READY rows minus `_hard_cycle_members(all_ordered)`; then
      `deferred_closure(all_ordered, ready)` with the **full** ordered queue as the first argument. A READY
      row left out is shown "waiting on #N" (or "in a hard-dependency cycle") and is not pinned.
-   - The surviving pins are then ordered with the existing `_hard_order(pins, hard deps among pins)`,
-     as the group proposer does at `merge_cleanup.py:3448-3451`. `toposort_prs` falls back to numeric
-     order for every unresolved row when the queue holds a cycle (`toposort_prs.py:206-214`), which can
-     put a dependent ahead of its prerequisite among the survivors (plan QA round 2, finding 1). The
-     `--prs` line and the pinned rows of the sequence use the corrected order, and a note says the
-     fallback happened. The same fallback inside `--execute` (`merge_cleanup.py:4307-4332`) is outside
-     this change and is filed as HiQS-Labs/XYZ-forge#1905.
+   - **Consumer-order check.** The run that consumes the pin line re-sorts the full queue itself:
+     `effective_sequence(open_prs, pins, integration)` (`merge_cleanup.py:924-930`) feeds the dry-run
+     forecast, and `--execute` repeats the same sort and filter (`:4307-4332`). When the queue holds a
+     cycle, `toposort_prs` falls back to numeric order for every unresolved row
+     (`toposort_prs.py:206-214`), which can put a dependent ahead of its prerequisite; the execute loop
+     then skips that dependent (`:2607-2618`). So the plan computes that same consumer order for its
+     pins and withholds any pin that appears before one of its own hard prerequisites, together with
+     that pin's hard dependents, repeating until no backward hard edge is left. A withheld row reads
+     "waiting: the sequencer would run it before #N (HiQS-Labs/XYZ-forge#1905)". The pin line and the
+     pinned rows are printed in the consumer order, so what is shown is what a later run will do.
+     `_hard_order` is not used. Fixing the fallback itself is #1905, outside this change.
    - Output: the verdict table, the full sequence with verdicts, `--prs N@sha,...` (or "no READY PRs"),
      the existing forecast when 3 or more PRs are pinned, and the group proposal.
    - All diagnostics (`log`, retry notices, forecast progress) go to stderr while the plan runs, so
@@ -139,8 +143,17 @@ Revised after plan QA round 1 (`relay-system/2026-12-12/gh1904-plan-qa.md`).
 5. **Dispatch.** `--plan` and `--plan-format md|json`. Argument validation refuses `--plan` (exit 2,
    with a `--plan`-specific message) alongside every flag `--propose-groups` refuses, plus
    `--propose-groups` and `--checkout`. The `--plan` branch runs right after argument validation and
-   primary path resolution, **before** the Jog primary binding and the merge-policy parse, so a stale
-   primary binding or an unusable `.merge-cleanup.json` (both writer concerns) cannot stop a read-only plan.
+   primary path resolution, **before** the writer guard on the Jog primary binding and the merge-policy
+   parse, so a stale primary binding or an unusable `.merge-cleanup.json` (both writer concerns) cannot
+   stop a read-only plan.
+   - **Repair history stays the coordinator's.** The forecast reads per-PR repair records from
+     `_REPAIR_HISTORY_ROOT`, which the ordinary path points at the pinned Jog primary when `--primary`
+     differs from it (`merge_cleanup.py:3920,3933-3956`, read at `:564-565,975-982`). The `--plan` branch
+     does the same lookup best-effort: when the binding resolves to another checkout it sets
+     `_REPAIR_HISTORY_ROOT` to it, so the plan's forecast and proposal read the same records as
+     `--propose-groups` and report the same incomplete reason. When the binding cannot be resolved, the
+     plan still runs and prints "coordinator repair history unavailable: forecast and groups assume no
+     prior repairs" above both blocks. The lookup never refuses and never warns about `--execute`.
 6. **Docs.** `skills/2-daily/merge-prepare/SKILL.md` (checks the driver's help lists `--plan`, else one
    line and stop; then the caller steps: rule on NEEDS RULING rows and on independence, apply
    repository-specific rules and standing holds, rank the top 3 and write the ASK, name groups and their
@@ -207,13 +220,14 @@ numbers, states and reasons, not just an exit code.
 | V1 | Saved, non-empty LTVera queue behind plan #1557. Expected state and reasons written per PR before the run; differences from the hand plan are limited to named caller rulings (independence, the body approval line, standing holds). | A missing row, a wrong state or a wrong reason. |
 | V2 | All gates green; only approval covers an older head → NOT READY "stale review only", not pinned. Same input with the approval's commit set to the head → READY and pinned. | A stale check that never or always fires. |
 | V3 | Usable detail, green CI: (a) current-head receipt candidate, no approval → NEEDS RULING naming author and first line; (b) "LGTM on abcdef0; rerun CI" → ordinary comment, NOT READY no evidence; (c) comment naming two PR commits → ordinary comment; (d) change request from one reviewer plus approval from another → NOT READY; (e) one reviewer's change request followed by their approval on the head → READY; (f) counted approval on the head plus a comment `BLOCK (1)` / `Head reviewed: <full head SHA>` → NEEDS RULING, not pinned; the same input with that comment removed → READY and pinned. | Counting any SHA mention; reading verdict words; wrong review order. |
-| V4 | Green, approved #8 hard-depends on NOT READY #7 → #8 in the sequence "waiting on #7", absent from pins. Flip only #7 to READY → pins are exactly #7 then #8. #7 and #8 both READY in a cycle → neither pinned, an unrelated READY PR still pinned. Mixed fallback, all READY: #7↔#8 cycle, #20 shares a file with older #7, #10 depends on #20 → pins are exactly #20 then #10 with the fallback note; with the shared file removed, still #20 then #10. | Filtering before the closure; pinning a cycle; a dependent pinned ahead of its prerequisite. |
+| V4 | Green, approved #8 hard-depends on NOT READY #7 → #8 in the sequence "waiting on #7", absent from pins. Flip only #7 to READY → pins are exactly #7 then #8. #7 and #8 both READY in a cycle → neither pinned, an unrelated READY PR still pinned. Mixed fallback, all READY: #7↔#8 cycle, #20 shares a file with older #7, #10 depends on #20 → #20 is pinned alone, #10 reads "waiting: the sequencer would run it before #20 (#1905)", and `effective_sequence` over the emitted pins has no backward hard edge. With the shared file removed → pins and `effective_sequence` order are both exactly #20 then #10. | Filtering before the closure; pinning a cycle; a pin line the consuming run would reorder and skip. |
 | V5 | Green, approved, integration-based PR whose head is in another integration-based PR's commits → NEEDS RULING "head contained in #N". Remove that SHA from the other list → READY. Stacked child → no containment reason. | A fold rule that holds stacks or never fires. |
 | V6 | Draft → HOLD row with its reason, exit 0, with one READY PR pinned in the same run. Separate run with zero READY → exit 0, "no READY PRs". | An always-empty pin line; a refusal on drafts. |
 | V7 | Failed detail read on a green PR → NEEDS RULING "review data unreadable". Successful empty detail → NOT READY "no review or receipt". List head A with detail head B → NEEDS RULING "head moved", no pin, no containment from it. | Treating unreadable as empty; borrowing evidence across heads. |
 | V8 | Rollups: empty → none; one failure and one running → fail; one running → pending; cancelled → fail; unknown value → pending; all success/neutral/skipped → pass. | Reusing the display reader; unknown read as pass. |
 | V9 | Disposable primary seeded with an ignored `.tick/merge-cleanup/<slug>/selection-development.json` sentinel and cloned from a local fixture origin, so the forecast's own clone and fetch need no network. Before and after the run: a SHA-256 of every file in the primary outside `.git/objects`, plus all refs. Non-empty plan output; the stub log holds the expected `pr list` and `pr view` calls and nothing else. Red control: changing the sentinel's bytes under the same name makes the comparison fail. | A run that does nothing; a same-path rewrite of ignored state; a hidden write. |
 | V10 | One at a time, with a positive control on the same primary: `--plan` with `--execute`, `--prs`, `--landing-plan`, `--build`, `--propose-groups`, `--checkout` → exit 2 with the `--plan` message and no stub call. A stale Jog binding and a malformed `.merge-cleanup.json` → the plan still prints. A 1,000-row list → incomplete, exit 2, no pins. | The old parser's unknown-flag exit; dispatch placed too late. |
+| V10b | Two same-origin disposable checkouts, A the pinned coordinator and B the `--primary`. A holds a malformed `.tick/merge-cleanup/<slug>/pr-20.json` (`{`), B has none; clean coupled PRs on a local fixture origin. `--plan` from B and `--propose-groups` from B report the same incomplete reason for #20. With the binding pointing at a removed folder, the plan prints the "coordinator repair history unavailable" line and still exits 0. | Reading zero repairs where the coordinator has history; a refusal on a stale binding. |
 | V11 | `--propose-groups` before the refactor (at `ff8605c61`) and after, on a replay with a real group and a waiting row: non-empty and byte-identical. Same replay under `--plan` shows that group with its `key:`. | Step 4 changing the legacy mode; a dropped key. |
 | V12 | `--plan-format json` after a forced transient retry: all of stdout parses as one value with the expected rows, reasons, sequence, pins and proposal; the retry notice is on stderr. Saved successful and failed forecasts show both group outcomes. | Diagnostics on stdout; an empty JSON object. |
 | V13 | Smoke: live `--plan` from a fresh clone of XYZ-forge (main path) and of LTVera-Pandas (no overlay, 20+ PRs). | A mode that only works on saved data. |
