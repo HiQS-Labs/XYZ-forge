@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .aggregate import FlightdeckAggregator, _timestamp
-from .connectors import REGISTRY, canonical_github_key, work_references
+from .connectors import canonical_github_key, work_references
 from .contract import ConnectorConfig, repo_key
 
 READ_ORDER = ("xyz_work", "t3_code", "rebalance", "clio")
@@ -257,7 +257,8 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
                     prompts.append({**p, "at": _iso(p["at"])})
             commits = [{**c, "at": _iso(c["at"])} for c in sorted(seg["commits"], key=lambda c: -c["at"])[:5]]
             label = ((issue or {}).get("title") or (prs[0]["title"] if prs else None) or _first(seg["threads"])
-                     or (prompts[0]["text"][:80] if prompts else None) or ("Unlinked commits" if key == "misc" else key))
+                     or (prompts[0]["text"][:80] if prompts else None)
+                     or ("Unlinked commits" if key == "misc" else commits[0]["summary"].splitlines()[0][:80] if commits else key))
             segments.append({"key": key, "label": label,
                              "sources": sorted(seg["sources"], key=lambda s: SOURCE_RANK.get(s, 9)),
                              "first_at": _iso(seg["first_at"]), "last_at": _iso(seg["last_at"]),
@@ -267,10 +268,10 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
         segments.sort(key=lambda s: s["last_at"], reverse=True)
         result_repos.append({"repo_id": rid, "name": out.name, "last_activity": segments[0]["last_at"], "segments": segments})
     result_repos.sort(key=lambda r: r["last_activity"], reverse=True)
-    read_order = [i for i in READ_ORDER if i in REGISTRY] + [i for i in REGISTRY if i not in READ_ORDER]
     return {"generated_at": _iso(now), "snapshot_id": snapshot.get("snapshot_id"),
             "window": {"hours": hours, "since": _iso(since)}, "sources": sources,
-            "read_order": [i for i in read_order if any(s["id"] == i and s.get("availability") != "disabled" for s in sources)],
+            # snapshot sources are appended in actual read order (connectors.read_connectors)
+            "read_order": [s.get("id") for s in snapshot.get("sources", []) if s.get("availability") != "disabled"],
             "truncated": bool(snapshot.get("truncated")), "repos": result_repos}
 
 

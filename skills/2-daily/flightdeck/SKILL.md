@@ -113,6 +113,10 @@ Rules:
 
 - Repos in digest order; inside each, every segment in digest order. Do not drop, merge or rename
   segments; the key in each heading must match the digest.
+- **Issue-update-only segments** (no `prompts`, no `commits`, no `prs`) render compactly, one bullet
+  each, under a final `### Issue updates only` heading in that repo, still with their key, a short
+  summary and the PR line:
+  `- <label> · `<key>` — <≤15-word summary>. PR: No PR found (checked: …)`
 - Every segment gets a non-empty summary and at least one `PR:` line. `pr_status: none` always
   renders as "No PR found (checked: …)", never "no PR exists": the sources are bounded.
 - `misc` segments summarize unlinked commits; a `thread:` segment is a conversation with no issue,
