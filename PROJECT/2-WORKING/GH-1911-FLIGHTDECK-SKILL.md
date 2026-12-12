@@ -132,11 +132,12 @@ rate limits and the 100-repo snapshot cap (reported, not hidden).
                {"id": "github_prs", ...}, {"id": "github_issues", ...} ],
   "read_order": ["xyz_work"?, "t3_code", "rebalance", "clio", ...],   # actual reader order
   "truncated": bool,
-  "repos": [ { "repo_id", "name", "last_activity", "pr_coverage": "full" | "partial",
+  "repos": [ { "repo_id", "name", "last_activity",
       "segments": [ { "key", "label", "sources": [...], "first_at", "last_at",
           "issue": {number, title, state, url} | null,
           "prs": [ {number, title, state, draft, merged, readiness, url, updated_at} ],
-          "pr_status": "open" | "merged" | "closed" | "none" | "none-partial",
+          "pr_status": "open" | "merged" | "closed" | "none",
+          "pr_checked": ["t3_code", "rebalance", "github_prs", ...]   # sources that were ok
           "prompts": [ {at, agent, source, text<=240} ]  (newest 3),
           "commits": [ {at, summary, sha7} ]  (newest 5),
           "threads": [ thread titles ] } ] } ] }
@@ -185,12 +186,11 @@ rate limits and the 100-repo snapshot cap (reported, not hidden).
    task. Repo heading: `owner/name`, or the `local/<slug>` id when no GitHub alias exists
    (`contract.py:39-47`, `aggregate.py:73-79`).
 5. **PR attachment and status:** attach every PR (in-window or context) linked to the segment.
-   `pr_status` = open if any open, else merged, else closed, else `none`. **PR coverage per repo**
-   is `full` only when the snapshot is not `truncated` and either `github_prs` is `ok` with fewer
-   than 100 results (not capped), or `rebalance` is `ok` and the repo carries the `rebalance`
-   source ref (Rebalance is the connector that inventories PRs). Otherwise `partial` — e.g. a
-   T3-only repo under `--no-github`. With partial coverage, `none` becomes `none-partial` and the
-   report says "No PR found (coverage partial)" instead of claiming none exists.
+   `pr_status` = open if any open, else merged, else closed, else `none`. Every available PR
+   source is bounded (Rebalance caches a capped, partial set, `connectors.py:454-457,519`; the
+   GitHub search sees only items updated in the window), so the digest never claims a PR does not
+   exist: `none` always renders as "No PR found (checked: <pr_checked>)", where `pr_checked` lists
+   the sources that were `ok`. No extra searches are added to prove absence.
 6. **GitHub gap-fill** (skipped entirely with `--no-github`, no `gh` call made): two searches,
    each recorded as its own source entry (`github_prs`, `github_issues`) with `ok` or
    `read failed` + error, so a partial failure is visible and the run still exits 0:
@@ -238,8 +238,8 @@ Parameters: `--hours N` (default 24), `--serve` (also launch the dashboard), `--
    failed sources, read order); then per repo `## <owner/name>` (or `local/<slug>`), per segment
    `### <label> · \`<key>\`` (the key keeps equal labels distinct and lets the smoke trace it) with
    a non-empty 1-3 sentence plain-English summary of what moved (from prompts, commits, issue/PR state) and one
-   PR line: `PR #N (<state>, <readiness>) <url>`, `No PR yet`, or `No PR found (coverage
-   partial)` for `none-partial`. Every digest segment appears; none are merged or dropped. End with `## Trajectory`: 3-6
+   PR line: `PR #N (<state>, <readiness>) <url>` or `No PR found (checked: <sources>)`. Every
+   digest segment appears; none are merged or dropped. End with `## Trajectory`: 3-6
    sentences on where effort concentrated, what is converging toward merge, what stalled
    (activity but no PR), and context switching. Summaries are grounded in the digest only; no
    invented status.
@@ -258,19 +258,25 @@ Parameters: `--hours N` (default 24), `--serve` (also launch the dashboard), `--
 2. Add GitHub gap-fill. Verify: a run with `gh` shows `github_prs`/`github_issues` `ok` and at least one segment whose `sources` include `github`; a run with `PATH` stripped of `gh` shows both `read failed` and still exits 0 with connector data; `--no-github` shows no github source and makes no `gh` call.
 3. Write `skills/2-daily/flightdeck/SKILL.md`, Skills Index row, README paragraph.
 4. Focused checks: existing `test/flightdeck/test_flightdeck.py` (unchanged module behavior), skills lint used by the docs route, `utils/pdda/pdda.sh run`.
-5. Smoke (GH-1088), receipts under `TESTS-RESULTS/2026-12-12+GH-1911/` (manual check, no suite):
+5. Smoke (GH-1088), manual check, no suite. **Privacy boundary:** raw snapshot JSON, digest
+   JSON, report copies and red-control copies stay in `~/.flightdeck/smoke/2026-12-12/` (private,
+   never committed). The committed receipt under `TESTS-RESULTS/2026-12-12+GH-1911/` holds only the
+   commands (with home paths replaced by `~`), exit statuses, counts, keys with repo ids replaced by
+   short SHA-256 prefixes, check verdicts and `provenance.jsonl`; no prompt text, titles or private
+   repo names. Before commit, grep the receipt for the witness prompt's first 30 chars and every
+   non-public repo name from the digest; any hit fails the receipt.
    - **Main path:** invoke the committed skill file (`skills/2-daily/flightdeck/SKILL.md`) end to end
      for 24h. Save the raw snapshot JSON and the digest JSON. A one-off comparison command recorded
      in the receipt (a) picks an **input witness** from the raw snapshot independently of the
      digest: an in-window lane with no issue/PR refs (e.g. this session's own T3 thread), computes
      its expected key, and fails unless that `(repo, key)` is in the digest JSON and its heading is
-     in the saved Markdown; (b) extracts every `(repo, key)` from the JSON and every `## repo` /
+     in the saved Markdown (the receipt records only the hashed key); (b) extracts every `(repo, key)` from the JSON and every `## repo` /
      `### … · key` heading from the Markdown and fails unless they match one-to-one; (c) fails if
      any segment lacks a non-empty summary or a PR line, or `## Trajectory` is missing. **Red
      controls**, recorded: removing the witness segment from both the digest JSON and the report
      copy fails check (a); removing one PR-less segment from the report copy only fails (b); two
      segments with equal labels but distinct keys pass intact.
-   - **Grouping witness:** quote one repo where ≥2 lanes share an `issue:` segment, and a T3 child
+   - **Grouping witness:** record (hashed keys and lane counts only) one repo where ≥2 lanes share an `issue:` segment, and a T3 child
      lane (with `parent_thread_id`) that landed in its parent's segment, if present in live data
      (else say so).
    - **Adjacent paths:** `--serve` twice (second call starts nothing, same PID); `--serve` with
@@ -281,13 +287,13 @@ Parameters: `--hours N` (default 24), `--serve` (also launch the dashboard), `--
 ## Acceptance Criteria & Verification Scope
 
 - [ ] The skill file exists and is the thing invoked in the smoke (a missing skill fails the main path).
-- [ ] Every digest segment appears in the saved report with a summary and exactly one PR line (`PR #N ...`, `No PR yet` or `No PR found (coverage partial)`), plus a Trajectory section. Rejection: the JSON↔Markdown comparison fails on the red-control copy with a PR-less segment removed.
+- [ ] Every digest segment appears in the saved report with a summary and exactly one PR line (`PR #N ...` or `No PR found (checked: …)`), plus a Trajectory section. Rejection: the JSON↔Markdown comparison fails on the red-control copy with a PR-less segment removed.
 - [ ] Segments are grouped repo → task: lanes naming the same issue in one repo land in one segment; a reference-free T3 child joins its parent's segment. Witness: smoke receipt.
 - [ ] Window honored: no activity older than `--hours`; older PRs appear only as context on in-window segments. Witness: `--hours 1` run.
 - [ ] GitHub gap-fill adds the operator's PRs/issues from repos without Rebalance data, each search degrades to a visible `read failed` source without failing the run, and `--no-github` makes no call.
 - [ ] `--serve` starts the existing server with `t3_code` unioned into the connector set (also under an explicit `FLIGHTDECK_CONNECTORS`), never starts or replaces a second one on the same port, and warns when a running server lacks `t3_code`.
 - [ ] Digest `read_order` shows `t3_code` before `rebalance` and `clio` (GitHub after the snapshot), including with the Rebalance DB absent; the dashboard's default order is unchanged (existing flightdeck tests).
-- [ ] Nothing is written outside `~/.flightdeck/`; nothing is posted to GitHub.
+- [ ] Nothing is written outside `~/.flightdeck/`; nothing is posted to GitHub; the committed smoke receipt contains no prompt text or private repo names (grep check above).
 - [ ] Inventory ratchet, ruff and existing flightdeck tests stay green; no new test files (GH-831).
 
 Test non-scope: no new suites, fixtures or registry entries; no fuzzing of the grouping rules.
