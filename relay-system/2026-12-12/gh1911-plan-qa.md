@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -181,5 +181,19 @@ References below use plan = PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md, relay
 
 VERDICT: FAIL
 Basis: The plan reuses the right subsystem, but its proposed commands and grouping rules conflict with the required source order, authored scope, T3 enablement and segment coverage. No additional pre-existing plan defects found in the sweep. This is plan review only. No runtime suite or server was run. Handing off to Producer claude-a for revisions.
+
+### Producer · Round 1 dispositions
+
+All edits are in `PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md` (Design Specification digest steps 1-7, skill step 2-4, Ordered Implementation step 2 and 5, Acceptance).
+
+- **B1 GitHub fields/ownership — Modified.** Implemented: `isDraft` dropped from the issue search (now `isPullRequest`, PRs filtered out); `--no-github` forwarded by the skill and makes no `gh` call; each search is its own source entry (`github_prs`, `github_issues`) so a partial failure is visible; exact `updatedAt` cutoff re-applied after the date-granular search. Declined the switch to `--author=@me`: the operator's 2026-12-12 answer to "GitHub scope" was the option described as "PRs/issues you authored, commented on, or reviewed ... across every org", i.e. involvement. The plan now cites that decision next to the command. relay:106 summarized it as "own PRs/issues"; the operator's option text governs.
+- **B2 T3-first order — Modified.** Reader order is sequential under one deadline (`connectors.py:975-992`) and the merged snapshot carries no read-order signal, so the requirement is applied where it is observable: report source order and evidence precedence (T3 → Rebalance → Clio → GitHub; T3 prompts before Clio at equal recency). Reordering `REGISTRY` would change dashboard behaviour (non-goal). The one observable effect of order, deadline starvation of a late reader, is covered by a 30 s digest timeout and by surfacing any `unavailable`/`TimeoutError` source in the header. Missing Rebalance DB → `unavailable`, run continues.
+- **B3 T3 on launch/reuse — Implemented.** `t3_code` is unioned into the effective set even under an explicit `FLIGHTDECK_CONNECTORS` (server and digest); `mkdir -p ~/.flightdeck` first; bounded 20 s startup poll; liveness and reuse read `/flightdeck.json` `sources[]`; a running server without `t3_code` gets a distinct warning with the PID lookup and is never replaced; `unavailable` reported separately. Smoke adds a `FLIGHTDECK_CONNECTORS=clio` launch.
+- **S1 parent/PR identity — Implemented.** Two-pass keying: a reference-free child (`thread:` only, has `parent_thread_id`) inherits the parent thread's resolved issue/PR/branch key; same-repo `pr_targets` count as PR refs, foreign targets ignored; precedence issue > PR > branch > thread stated.
+- **S2 activity vs. context — Implemented.** Window selects activity only; PR/issue context is looked up in the full snapshot without changing activity times or creating old-only segments; exact cutoff applied to GitHub results; `none-partial` → "No PR found (coverage partial)" when `truncated` or a source is not `ok`.
+- **S3 smoke rejects lost work — Implemented.** Main path invokes the committed skill; a one-off comparison recorded in the receipt matches JSON `(repo, segment)` pairs one-to-one with report headings + PR lines and requires `## Trajectory`; red control deletes a PR-less segment from a copy and must fail. Manual receipt only, no suite (GH-831).
+- **Nit local/<slug> — Implemented.** Heading falls back to the `local/<slug>` id.
+
+Handing back to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -140,33 +140,54 @@ rate limits and the 100-repo snapshot cap (reported, not hidden).
           "threads": [ thread titles ] } ] } ] }
 ```
 
-1. **Config:** `ConnectorConfig.from_environment()`. If `FLIGHTDECK_CONNECTORS` is unset, add
-   `t3_code` with `dataclasses.replace` (the digest is local stdout, so the README's reason for
-   keeping T3 off — an unauthenticated HTTP endpoint — does not apply). An explicit
-   `FLIGHTDECK_CONNECTORS` is respected unchanged.
-2. **Snapshot:** `FlightdeckAggregator(config).snapshot(timeout=20)`; copy `sources` and
-   `truncated` through so gaps are visible.
-3. **Window:** keep lanes by `last_prompt_at`, events by `occurred_at`, PRs/issues by
-   `updated_at`, all `>= now - hours`. Unparseable timestamps are dropped.
-4. **Segment key per repo**, first match wins:
-   `issue:<N>` (lane/event/PR `issue` or first of `issues`; a PR with no issue but a lane naming it
-   joins that lane's key) → `pr:<N>` → `branch:<name>` (lane `branch`, ignoring default branches
-   `main`/`master`/`development`) → `thread:<parent_thread_id or t3_thread_id or session_id>`
-   (T3 child lanes fold into the parent thread) → `misc` (unlinked commits).
-   Label: issue title if known, else PR title, else thread title, else first 80 chars of the task.
-5. **PR attachment:** every in-window PR whose `issue`/`issues` match a segment's issue attaches
-   to it; otherwise it becomes its own `pr:<N>` segment. Also attach out-of-window **open** PRs
-   linked to an in-window issue segment, so "is there a PR yet" is answered even if the PR was
-   opened earlier. `pr_status` = open if any open, else merged, else closed, else `none`.
-6. **GitHub gap-fill** (skipped with `--no-github` or when `gh` is missing / fails; the failure is
-   recorded as a `github` source with `availability: "read failed"` and the error): `gh search prs
-   --involves=@me --updated ">=<since-date>" --limit 100 --json
-   repository,number,title,state,url,updatedAt,isDraft,body` and the same for `gh search issues`.
-   Repo key via `canonical_github_key`; PR→issue links via `work_references(title + body, repo)`.
-   Items merge into the matching repo/segment (dedup by repo+number); new repos/segments are
-   created with `sources: ["github"]`. Body text is used for linking only and never emitted.
+1. **Config:** `ConnectorConfig.from_environment()`, then always union `t3_code` into `enabled`
+   with `dataclasses.replace` (also when `FLIGHTDECK_CONNECTORS` is set; the operator asked for
+   T3 as the first source). The digest prints to local stdout only, so the README's reason for
+   keeping T3 off — an unauthenticated HTTP endpoint (`web/flightdeck/README.md:13-16`) — does not apply.
+2. **Snapshot:** `FlightdeckAggregator(config).snapshot(timeout=30)`; copy `sources` and
+   `truncated` through so gaps are visible. **Source order** (requirement 1) is the order the
+   report presents and prefers evidence: T3 Code → Rebalance → Clio (→ Git Pulse) → GitHub. The
+   registry reads sequentially under one deadline (`connectors.py:975-992`); reader I/O order is not
+   visible in the merged output, so it is left unchanged (non-goal: no REGISTRY change). The one
+   observable effect — a late reader starved by the deadline — is covered by the longer timeout
+   and by reporting any `unavailable`/`TimeoutError` source in the header. A missing Rebalance DB
+   is reported `unavailable` and the run continues ("if it exists").
+3. **Activity vs. context:** the window (`>= now - hours`, exact timestamp) selects **activity**:
+   lanes by `last_prompt_at`, events by `occurred_at`, PRs/issues by `updated_at`. Unparseable
+   timestamps are dropped. PR/issue **context** (titles, state, linked PRs) is looked up in the
+   whole snapshot, not just the window, so an older open PR still answers "is there a PR yet"
+   for an in-window segment without changing its activity times or creating an old-only segment.
+4. **Segment key per repo**, two passes. Pass 1 computes each lane's own key, first match wins:
+   `issue:<N>` (`issue`, else first of `issues`) → `pr:<N>` (first of `prs`, else first
+   `pr_targets` entry whose `repo_id` equals this repo; foreign-repo targets are ignored) →
+   `branch:<name>` (ignoring `main`/`master`/`development`) → `thread:<t3_thread_id or session_id>`.
+   Pass 2: a lane whose own key is only `thread:` and that has a `parent_thread_id` takes the key
+   of that parent thread's lanes when they resolved to an issue/PR/branch (so a reference-free T3
+   child joins its parent's `issue:7`); otherwise it uses `thread:<parent_thread_id>`. Events key
+   by first of `issues`, else `misc` (unlinked commits). A PR with an `issue` joins `issue:<N>`;
+   a PR whose number a lane names joins that lane's key; otherwise `pr:<N>`. Conflicting references
+   on one lane resolve by the first-match order above (issue beats PR).
+   Label: issue title if known, else PR title, else T3 thread title, else first 80 chars of the
+   task. Repo heading: `owner/name`, or the `local/<slug>` id when no GitHub alias exists
+   (`contract.py:39-47`, `aggregate.py:73-79`).
+5. **PR attachment and status:** attach every PR (in-window or context) linked to the segment.
+   `pr_status` = open if any open, else merged, else closed, else `none`. When `none` and coverage
+   is partial (`truncated`, or any enabled source not `ok`), emit `pr_status: "none-partial"` so
+   the report says "No PR found (coverage partial)" instead of claiming none exists.
+6. **GitHub gap-fill** (skipped entirely with `--no-github`, no `gh` call made): two searches,
+   each recorded as its own source entry (`github_prs`, `github_issues`) with `ok` or
+   `read failed` + error, so a partial failure is visible and the run still exits 0:
+   `gh search prs --involves=@me --updated ">=<since-date>" --limit 100 --json repository,number,title,state,url,updatedAt,isDraft,body`
+   and `gh search issues --involves=@me --updated ">=<since-date>" --limit 100 --json repository,number,title,state,url,updatedAt,isPullRequest,body`
+   (issue results with `isPullRequest` true are dropped; `isDraft` is not requested for issues).
+   `--involves` is the operator's 2026-12-12 choice ("PRs/issues you authored, commented on, or
+   reviewed"), not `--author`. The search is date-granular, so results are filtered again on the
+   exact `updatedAt` cutoff. Repo key via `canonical_github_key`; PR→issue links via
+   `work_references(title + body, repo)`. Items merge into the matching repo/segment (dedup by
+   repo+number); new repos/segments get `sources: ["github"]`. Body text is used for linking only
+   and never emitted.
 7. **Order:** repos by `last_activity` desc; segments by `last_at` desc; repos with no in-window
-   segment are omitted.
+   segment are omitted. Inside a segment, prompts list T3 before Clio at equal recency.
 
 ### `skills/2-daily/flightdeck/SKILL.md` (new)
 
@@ -176,18 +197,28 @@ Parameters: `--hours N` (default 24), `--serve` (also launch the dashboard), `--
 1. **Locate Forge** (flat deployed copies cannot assume `../../..`): `XYZ_REPO` env → the skill's
    own `../../..` when it contains `src/flightdeck/aggregate.py` → `~/.claude/skills/relay-xyz/find-harness.sh --root`
    → current git toplevel. Stop with a clear message if none has `src/flightdeck/`.
-2. **`--serve`:** if `curl -fsS http://127.0.0.1:${FLIGHTDECK_PORT:-8768}/flightdeck/` already
-   answers, report the URL and do not start a second server. Otherwise, from the Forge root,
-   start `FLIGHTDECK_CONNECTORS=${FLIGHTDECK_CONNECTORS:-rebalance,clio,git_pulse,topology,continuity,t3_code} python3 -m src.flightdeck.server`
-   in the background with output to `~/.flightdeck/server.log`, wait for that URL to
-   answer, and report `http://127.0.0.1:<port>/flightdeck/` plus how to stop it (the PID).
-   (Note: T3 prompt text is then readable by any local process on loopback, per the operator's
-   2026-12-12 decision.)
-3. **Digest:** run `python3 -m src.flightdeck.digest --hours N` from the Forge root.
+2. **`--serve`:** port `P=${FLIGHTDECK_PORT:-8768}`.
+   - If `curl -fsS -m 15 http://127.0.0.1:$P/flightdeck.json` answers, do **not** start or replace
+     anything. Read its `sources[]`: if `t3_code` is `disabled`, warn "a server is already running
+     on P without T3 Code; stop it (PID from `lsof -nP -iTCP:$P -sTCP:LISTEN`) and rerun --serve";
+     if `unavailable`, report that distinctly. Report the URL either way.
+   - Otherwise `mkdir -p ~/.flightdeck`, compute the effective set as
+     `${FLIGHTDECK_CONNECTORS:-rebalance,clio,git_pulse,topology,continuity}` plus `,t3_code` when
+     not already listed, and from the Forge root start
+     `FLIGHTDECK_CONNECTORS=<set> python3 -m src.flightdeck.server --port $P` in the background
+     (the host's native background mechanism, output to `~/.flightdeck/server.log`). Poll
+     `/flightdeck.json` for up to 20 s; on success confirm `t3_code` is `ok` in its sources and
+     report `http://127.0.0.1:$P/flightdeck/` plus the PID to stop it. On timeout report failure
+     with the last log lines; do not retry with a different port.
+   - Note in the reply: T3 prompt text is then readable by any local process on loopback, per the
+     operator's 2026-12-12 decision.
+3. **Digest:** run `python3 -m src.flightdeck.digest --hours N [--no-github]` from the Forge root
+   (`--no-github` forwarded when given).
 4. **Write the report** (Markdown): a header with window, sources and any gaps (`truncated`,
    failed sources); then per repo `## <owner/name>`, per segment `### <label>` with a 1-3
    sentence plain-English summary of what moved (from prompts, commits, issue/PR state) and one
-   PR line: `PR #N (<state>, <readiness>) <url>` or `No PR yet`. End with `## Trajectory`: 3-6
+   PR line: `PR #N (<state>, <readiness>) <url>`, `No PR yet`, or `No PR found (coverage
+   partial)` for `none-partial`. Every digest segment appears; none are merged or dropped. End with `## Trajectory`: 3-6
    sentences on where effort concentrated, what is converging toward merge, what stalled
    (activity but no PR), and context switching. Summaries are grounded in the digest only; no
    invented status.
@@ -202,18 +233,32 @@ Parameters: `--hours N` (default 24), `--serve` (also launch the dashboard), `--
 ## Ordered Implementation Plan
 
 1. Write `src/flightdeck/digest.py` per the spec. Verify: `python3 -m src.flightdeck.digest --hours 24 --no-github | python3 -m json.tool` succeeds on live data; `ruff check src/flightdeck/digest.py` clean; `python3 utils/pdda/check_inventory_ratchet.py --check` passes.
-2. Add GitHub gap-fill. Verify: a run with `gh` shows a `github` source `ok` and at least one segment whose `sources` include `github`; a run with `PATH` stripped of `gh` shows `github` `read failed` and still exits 0 with connector data.
+2. Add GitHub gap-fill. Verify: a run with `gh` shows `github_prs`/`github_issues` `ok` and at least one segment whose `sources` include `github`; a run with `PATH` stripped of `gh` shows both `read failed` and still exits 0 with connector data; `--no-github` shows no github source and makes no `gh` call.
 3. Write `skills/2-daily/flightdeck/SKILL.md`, Skills Index row, README paragraph.
 4. Focused checks: existing `test/flightdeck/test_flightdeck.py` (unchanged module behavior), skills lint used by the docs route, `utils/pdda/pdda.sh run`.
-5. Smoke (GH-1088), receipts under `TESTS-RESULTS/2026-12-12+GH-1911/`: main path = follow the skill end to end for 24h (report written, every segment has a summary and a PR line); adjacent path = `--serve` twice (second call detects the running server and starts nothing) plus `--hours 1` (small or empty window renders "no activity" cleanly).
+5. Smoke (GH-1088), receipts under `TESTS-RESULTS/2026-12-12+GH-1911/` (manual check, no suite):
+   - **Main path:** invoke the committed skill file (`skills/2-daily/flightdeck/SKILL.md`) end to end
+     for 24h. Save the digest JSON. A one-off comparison command recorded in the receipt extracts
+     every `(repo, segment key)` from the JSON and every segment heading + PR line from the saved
+     Markdown, and fails unless they match one-to-one, every segment has a PR line, and a
+     `## Trajectory` section exists. **Red control:** the same command run on a copy of the report
+     with one PR-less segment deleted must fail; recorded in the receipt.
+   - **Grouping witness:** quote one repo where ≥2 lanes share an `issue:` segment, and a T3 child
+     lane (with `parent_thread_id`) that landed in its parent's segment, if present in live data
+     (else say so).
+   - **Adjacent paths:** `--serve` twice (second call starts nothing, same PID); `--serve` with
+     `FLIGHTDECK_CONNECTORS=clio` (server sources show `clio` and `t3_code` enabled); `--hours 1`
+     (small or empty window renders cleanly; no activity older than 1h; any older PR appears only
+     as context on an in-window segment).
 
 ## Acceptance Criteria & Verification Scope
 
-- [ ] Every segment in the report has a summary and exactly one PR line (`PR #N ...` or `No PR yet`). Red control: a segment from a lane with no linked PR renders `No PR yet`, not omitted.
-- [ ] Segments are grouped repo → task: lanes naming the same issue in one repo land in one segment; a T3 child thread folds into its parent's segment. Witness: smoke receipt shows a repo with ≥2 lanes in one issue segment.
-- [ ] Window honored: nothing older than `--hours` appears except open PRs attached to an in-window issue. Witness: `--hours 1` run.
-- [ ] GitHub gap-fill adds the operator's PRs/issues from repos without Rebalance data and degrades to a visible `read failed` source without failing the run.
-- [ ] `--serve` starts the existing server with `t3_code` enabled and never starts a second one on the same port.
+- [ ] The skill file exists and is the thing invoked in the smoke (a missing skill fails the main path).
+- [ ] Every digest segment appears in the saved report with a summary and exactly one PR line (`PR #N ...`, `No PR yet` or `No PR found (coverage partial)`), plus a Trajectory section. Rejection: the JSON↔Markdown comparison fails on the red-control copy with a PR-less segment removed.
+- [ ] Segments are grouped repo → task: lanes naming the same issue in one repo land in one segment; a reference-free T3 child joins its parent's segment. Witness: smoke receipt.
+- [ ] Window honored: no activity older than `--hours`; older PRs appear only as context on in-window segments. Witness: `--hours 1` run.
+- [ ] GitHub gap-fill adds the operator's PRs/issues from repos without Rebalance data, each search degrades to a visible `read failed` source without failing the run, and `--no-github` makes no call.
+- [ ] `--serve` starts the existing server with `t3_code` unioned into the connector set (also under an explicit `FLIGHTDECK_CONNECTORS`), never starts or replaces a second one on the same port, and warns when a running server lacks `t3_code`.
 - [ ] Nothing is written outside `~/.flightdeck/`; nothing is posted to GitHub.
 - [ ] Inventory ratchet, ruff and existing flightdeck tests stay green; no new test files (GH-831).
 
