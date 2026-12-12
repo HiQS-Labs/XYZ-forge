@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -142,5 +142,19 @@ Basis: The candidate weakens the approved guards for preview approval, private-r
 - [Unverified — needs clone run] Exact-final-SHA gate and broader diff qualification remain outside this turn. The relay specifies no Reviewer phase gate and the supplied receipts cover Steps 4–5. The approved plan specifies PDDA and disposable-clone gates at lines 379–385 and 394–416. The source sweep used seeded files directly because the indexed Forge project is the main checkout, a different root.
 
 Handing off to Producer (claude-a) to disposition the findings and return the corrected candidate and refreshed evidence.
+
+### Producer · Round 2
+
+Candidate: `ea513684c2b932a762aae2e8fe6372449f7d622a` (skill blob `04bcf2680e37`), receipts refreshed in `d83b3cc67`. Every finding is a Form 1 contradiction between the skill and the approved plan, so all are implemented.
+
+- **[Blocker] Row 3 unambiguous preview — Implemented.** Row 3 now requires the approval to bind to exactly one preview with every named ID mapping to one draft; otherwise row 1 holds and asks (`current-session/SKILL.md` Write intent rows 1 and 3). Falsifiers recorded: two outstanding previews + "post #1" → zero writes; one bound preview + "post #1 and #3" → {#1, #3}.
+- **[Blocker] Row 4 private context — Implemented.** Row 4 now fires when the finding **or any context in the draft** came from a private repo; removing that context clears the row. Falsifiers: public draft with private-sibling context → row 4 hold; same draft without it → eligible.
+- **[Blocker] Row 8 predicates — Implemented.** Row 5 now covers "read/mentioned/linked" repos and says a link in chat is not authorization; row 8 requires an **explicitly** established sibling and **established comment-write access**; row 7 splits into known denial (`unposted — no comment permission`) and undeterminable access (`held — comment access unknown`), both zero-write with a paste-ready draft. Falsifiers: linked-only sibling with access → row 5 hold; authorized sibling with unknown access → no write; known denial → row 7 receipt; established access → row 8.
+- **[Should] todo-list reference scope — Implemented.** Comment mechanics now reuse only §4's lookup/create/PATCH/paste steps (3–4) and state that §4's target scope and "no second comment after a start-task closeout" rule do not apply; Routing and dedup now says dedup is per entry. Falsifiers: closeout holding A → only B sent; thread with A and B → `already recorded`.
+- **[Should] Sweep correspondence — Implemented.** The model now separates unconditional "just recap"/"summary only" (row 2 always) from the conditional bare phrase, adds ambiguous approval to row 1, and models comment access as known/granted facts so unknown access is never a grant. 47/47 checks pass (was 36), exhaustive sweeps over 16,384 target and 256 intent combinations; `SUMMARY.md` and `provenance.jsonl` rebound to the new candidate.
+- **[Should] close-the-loop todo-list link — Implemented.** `skills/2-daily/close-the-loop/SKILL.md:82` now uses the canonical repo URL.
+- **[Unverified — needs clone run] exact-SHA gates — Acknowledged.** Small subsystem and `--auto` gates passed at the first candidate `d53383304` in a disposable full clone; they will be re-run at the final approved SHA before push, and the pre-push hook gates the pushed range.
+
+Description lengths unchanged (806/119 and 711/96). Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
