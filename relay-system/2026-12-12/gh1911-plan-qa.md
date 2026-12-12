@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -149,5 +149,37 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes**
+
+The digest groups recent work by repo and task, then fills gaps with GitHub search (plan:125–169). The skill summarizes each segment, includes PR-less work and a trajectory, prints and saves the report, and can launch the dashboard (plan:173–195).
+
+**How the existing system works, per this document**
+
+The aggregator combines connector data into repo snapshots with lanes, issues, PRs and events (plan:55–64). The plan describes a capped live snapshot and an opt-in T3 reader controlled through immutable configuration (plan:65–71). A loopback server already serves the dashboard (plan:72–73).
+
+**What it's not**
+
+UI changes, new connectors, scheduling and GitHub publication are excluded (plan:16–22).
+
+**Source-backed review**
+
+References below use plan = PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md, relay = this file, Python basenames under src/flightdeck/. I read the seeded files directly because the indexed clone differs. I saw the ROUTER.md opening alongside the relay before Step A. I wrote the paraphrase before inspecting Flightdeck sources.
+
+- [Pass] Keep the one-shot module beside the aggregator. The snapshot includes the listed collections plus snapshot_id (aggregate.py:143–149,173–181). Frozen config supports replacement (contract.py:72–80,104–109). A missing Rebalance path becomes unavailable and iteration continues (contract.py:63–64, connectors.py:391–395,978–992). Local digest output avoids the HTTP exposure described in web/flightdeck/README.md:13–16. The skill depth and locator order fit skills/README.md:3,17 and skills/2-daily/file-xyz-bug/find-xyz.sh:16–20. The proposed module adds neither loose scripts nor direct SQLite calls (plan:74–76,104–111, utils/pdda/check_inventory_ratchet.py:50–62,65–85).
+- [Blocker] Fix GitHub fields and ownership. Observed input: plan:161–165 copies isDraft to issues and uses involvement despite relay:106. `gh search issues --help | sed -n '/^JSON FIELDS/,+3p' | grep -w isDraft` exited 1 (no match). `gh search issues --help | grep -E 'author |involves |isPullRequest'` exited 0 with “Filter by author”, “Filter based on involvement of user” and “id, isLocked, isPullRequest, labels, number, repository, state, title,”. Affected scope: both searches across orgs. Use --author=@me, omit isDraft on issues, forward --no-github at plan:186 and expose partial search failures. Falsifier: an authored issue and PR both appear, a comment-only contribution to another author's item does not, and disabling search makes no gh call.
+- [Blocker] Specify T3-first scanning. Observed input: relay:98–99 requires T3 first. Plan:143–148 calls aggregate.py:53–55 once. connectors.py:965–984 iterates Rebalance and Clio before T3 regardless of the enabled set's order (contract.py:105–109). Affected scope: default digest. Define how to achieve the required order through existing readers, or obtain agreement to prioritize evidence after collection instead. Falsifier: record actual reader order showing T3 → Rebalance → Clio before GitHub, including when Rebalance is absent.
+- [Blocker] Check T3 on launch and reuse. Observed input: with FLIGHTDECK_CONNECTORS=clio, plan:179–183 preserves clio alone (contract.py:104–109, server.py:89), contradicting plan:216. Even a default server serves static HTML at /flightdeck/ (server.py:52–64, contract.py:18). Affected scope: explicit settings, existing listeners and first launch. Create the log directory first, union t3_code into the effective server set, bound startup waiting and inspect /flightdeck.json sources (server.py:43–47, aggregate.py:177, connectors.py:979–981). Report disabled or unavailable distinctly without replacing a running process. Falsifier: clio-only launch enables both, repeat retains the PID, and a pre-existing disabled server yields a clear warning.
+- [Should] Resolve parent and PR identities before fallback grouping. Observed input: plan:151–158 vs :213 sends parent t3_thread_id=P, issue=7 to issue:7 and its reference-free child parent_thread_id=P to thread:P (connectors.py:924–948). Qualified PR 9 can appear only in pr_targets, outside prs (connectors.py:857–858,917–919,945–947). Affected scope: linked lanes. Resolve the parent prompt's key where available, honor repo-qualified targets and define precedence for conflicting references. Falsifier: the linked pair shares issue:7, a same-repo target attaches PR 9 once and a foreign target never absorbs local PR 9.
+- [Should] Separate activity from PR context. Observed input: plan:149–150 discards yesterday's open PR for today's active issue before :158–160 can attach it. The date-only search at :162–168 runs after filtering, so a 09:00 update passes a same-day search at noon with --hours 1 despite :214. Affected scope: cached open PRs and GitHub additions. Retain a context lookup, normalize updatedAt, apply the exact cutoff to both sources and avoid claiming complete PR absence when coverage is partial (aggregate.py:149–160,178–188). Falsifier: only the linked older open PR survives as context, without changing activity times or creating an old-only segment.
+- [Should] Make the manual smoke reject lost work. Observed input: plan:204–208,212–214 checks rendered segments and a positive example. Dropping the sole PR-less lane upstream leaves every remaining PR line valid. Existing tests and JSON parsing cannot establish skill delivery (plan:204,207, AGENTS.md:143–146). Affected scope: final acceptance. Require the actual skill file and invocation, trace known input keys through JSON to chat and saved Markdown, and check trajectory (plan:187–195). Falsifier: a missing skill or deliberately omitted PR-less key fails the comparison, the intact report passes. Retain that manual evidence without a new suite (AGENTS.md:181–186).
+- [Nit] Correct plan:64,188 to allow local/<slug> and preserve it as the heading when no unique alias exists (contract.py:39–47, aggregate.py:73–79).
+
+VERDICT: FAIL
+Basis: The plan reuses the right subsystem, but its proposed commands and grouping rules conflict with the required source order, authored scope, T3 enablement and segment coverage. No additional pre-existing plan defects found in the sweep. This is plan review only. No runtime suite or server was run. Handing off to Producer claude-a for revisions.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
