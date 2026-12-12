@@ -38,7 +38,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex (round 4/4 restricted, `relay-system/2026-12-12/gh1911-plan-qa.md`); digest module, reader-order parameter, skill, index row and README shipped; smoke receipt `TESTS-RESULTS/2026-12-12+GH-1911/SUMMARY.md` (106/106 segments, both red controls fail as expected, 51/51 existing Flightdeck tests) | Final Codex QA, then full-gate qualification in a disposable clone and the ready PR |
+| Plan QA Approved by Codex (round 4/4 restricted, `relay-system/2026-12-12/gh1911-plan-qa.md`); digest module, reader-order parameter, skill, index row and README shipped; smoke receipt `TESTS-RESULTS/2026-12-12+GH-1911/SUMMARY.md` (105/105 segments, all five red controls fail as expected, rule probe 68/68 with earlier revisions failing, 51/51 existing Flightdeck tests); final QA rounds 1-3 fixes applied | Final Codex QA verification (restricted round 4), then full-gate qualification in a disposable clone and the ready PR |
 
 ## Observed problem
 
@@ -307,3 +307,4 @@ Test non-scope: no new suites, fixtures or registry entries; no fuzzing of the g
 - Final QA round 1 fixes: the exact parent prompt's key wins even when it is a `thread:` key; PR attachment uses each lane's normalized same-repo PR refs (explicit, `pr_targets`, bare known-PR numbers); a newer GitHub search row refreshes cached PR/issue state (an older row never overwrites); only `commit` events count as commits; untitled labels never crash on empty subjects; the digest copies snapshot records instead of mutating them; `--snapshot-out` is confined to `~/.flightdeck/`; the report has exactly one `PR:` line per segment.
 
 - Final QA round 2 fixes: an unlinked PR takes the one issue that lanes naming it agree on (so a PR-only lane joins that issue in any lane order); reference-free children follow the exact parent-prompt chain to its resolved key, with a cycle stop.
+- Final QA round 3 fixes: PR→issue resolution (record link, else lane-agreed issue) is shared by lanes, commits, PR segments and attachment; the parent-thread fallback uses the thread's resolved keys (with cycle protection) and keeps `thread:<parent>` when they disagree.

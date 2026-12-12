@@ -76,6 +76,22 @@ for rev in (False, True):
              lane("c", t3_thread_id="C", parent_thread_id="B", parent_prompt_id="b", issue=8)], reverse=rev)
     check("grandchild with its own issue:8 stays there" + tag, where(d, "prompt c") == ["issue:8"])
 
+    # R11: pointerless grandchild uses the parent thread's resolved key; disagreement keeps thread:B
+    abc = [lane("a", t3_thread_id="A", issue=7), lane("b", t3_thread_id="B", parent_thread_id="A", parent_prompt_id="a"),
+           lane("c", t3_thread_id="C", parent_thread_id="B")]
+    d = run(abc, reverse=rev)
+    check("pointerless grandchild joins the parent thread's resolved issue:7" + tag, where(d, "prompt c") == ["issue:7"])
+    d = run(abc + [lane("b2", t3_thread_id="B", issue=8)], reverse=rev)
+    check("pointerless grandchild stays thread:B when B's keys disagree" + tag, where(d, "prompt c") == ["thread:B"])
+    # R10: a commit naming an unlinked PR follows the lane-agreed issue
+    d = run([lane("a", issue=7, prs=[9])], prs=[{"number": 9, "state": "open"}],
+            events=[{"kind": "commit", "issues": [9], "summary": "fix (#9)", "occurred_at": iso(now - 60)}], reverse=rev)
+    segs = d["repos"][0]["segments"]
+    check("commit naming lane-linked PR 9 lands in issue:7 with one #9" + tag,
+          [(g["key"], g["pr_status"], len(g["commits"])) for g in segs] == [("issue:7", "open", 1)])
+
+d = run([], prs=[{"number": 9, "state": "open"}], events=[{"kind": "commit", "issues": [9], "summary": "fix (#9)", "occurred_at": iso(now - 60)}])
+check("commit naming PR 9 with no lane keeps pr:9 with #9", [(g["key"], g["pr_status"], len(g["commits"])) for g in d["repos"][0]["segments"]] == [("pr:9", "open", 1)])
 d = run([lane("b", prs=[9])], prs=[{"number": 9, "state": "open", "updated_at": week}])
 check("a lone PR-only lane keeps pr:9 with #9", [(g["key"], g["pr_status"]) for g in d["repos"][0]["segments"]] == [("pr:9", "open")])
 d = run([lane("x", t3_thread_id="X", parent_thread_id="Y", parent_prompt_id="y"), lane("y", t3_thread_id="Y", parent_thread_id="X", parent_prompt_id="x")])
