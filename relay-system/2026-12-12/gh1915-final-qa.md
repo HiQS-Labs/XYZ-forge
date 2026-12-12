@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -106,5 +106,24 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+Reviewed the complete script, skill, working plan and evidence README, plus the raw probe/provenance records. No additional blocking pre-existing defect was found in the reviewed files. This is source/manual-evidence approval, not a claim that the final gate has run.
+
+- [Pass] The implementation follows the approved plan: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:4201-4209` places the version comparison immediately after parsing, returns 2 through existing `log_err`, exempts `--standalone`, and names `sys.executable`, the active version and the PATH remedy. It precedes check-closers, plan, policy/pin resolution and every later remote operation. The actual 3.9 probes below also demonstrate that imports and parser construction reach the guard without a 3.9 exception.
+- [Pass] Independent narrow probe (no suite, fixture or Git command): after `export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"; mkdir -p "$TMPDIR"`, ran `/usr/bin/python3 -` with a Python harness calling `subprocess.run([sys.executable, str(Path('skills/2-daily/merge-cleanup/scripts/merge_cleanup.py').resolve()), '--primary', '/nonexistent-gh1915-review', *flags], capture_output=True, text=True)` for `flags=['--scan-only']` and `flags=['--execute','--prs','999999999']`. Harness asserted actual Python `(3,9)`, each return code 2, empty stdout, exactly one stderr line, and interpreter, `3.9.6`, and `first on PATH` in that line. Harness exit **0**; both child exits **2**; decisive stderr: `merge-cleanup: ERROR — merge-cleanup needs Python >= 3.10 (the post-merge reconcile fails on older versions, after the merge); this run is /Library/Developer/CommandLineTools/usr/bin/python3 3.9.6. Put a Python >= 3.10 python3 first on PATH (for example PATH="$HOME/.cache/xyz-forge-test-venv/bin:$PATH") and re-run. Only --standalone runs on 3.9.` No primary lookup or later mode ran.
+- [Pass] Retained red/green evidence distinguishes the unfixed candidate: `TESTS-RESULTS/2026-12-12+GH-1915/README.md` rows A/B/C and `probe-output.json` named rows A/B/C show base stdout containing `PHASE 0` versus fixed empty stdout and the exact new diagnostic. The base cannot satisfy the B/C diagnostic assertions merely by exiting 2 for some unrelated reason. D records standalone continuing to its own `Python >= 3.9` prerequisites, E records help success, F records 3.13 reaching Phase 0. The comparison is false on >=3.10 and leaves the existing downstream flow intact (`merge_cleanup.py:4204`). `provenance.jsonl` final row records existing `test/gh436-merge-cleanup.sh`, exit 0, `Ran 286 tests in 362.050s, OK`; this is producer-recorded clone evidence, not a suite rerun by this reviewer. No later gate is assumed.
+- [Pass] The prerequisite correction is consistent with `README.md:288`, `skills/2-daily/merge-cleanup/STANDALONE.md:27`, and `merge_cleanup.py:2044`. Search of the merge-cleanup directory found no remaining default-mode 3.9 prerequisite; the remaining 3.9 mentions describe standalone. The implementation adds no helper/module or parallel writer; manual evidence uses the existing GH-831 route. The source change is the minimal startup check described in the plan. The whole base-to-head changed-path inventory was not independently queried because this turn forbids Git; the packet explicitly declares ledger/intake/relay files intentional.
+- [Pass] The retained 70/72/50/88 rationale remains proportionate (`PROJECT/2-WORKING/GH-1915-MERGE-CLEANUP-PY39-POSTMERGE.md`, “Rating”): stopped reconciliation after an irreversible merge, known recovery, one reported incident, neutral appeal, and a very small fix. No evidence here warrants changing those values.
+- [Nit, optional] `TESTS-RESULTS/2026-12-12+GH-1915/provenance.jsonl:1` labels red-control A with candidate `commit: 14c3f5d70639`, while README row A explicitly identifies tested base `cd6d0df3d`. Prefer recording the actual tested base in that row (or separate candidate/tested revision fields). The README and raw Phase 0 output already disambiguate the red control, so this metadata clarification does not block this bounded fix.
+
+**VERDICT: PASS**
+
+**Basis:** The early guard meets the default-mode refusal requirement in both dry-run and execute, and independent actual-3.9 probes corroborate the retained evidence. Standalone keeps its established exception and >=3.10 skips the new branch. No blocking findings; final delivery/gate evidence remains the owning workflow's responsibility.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
