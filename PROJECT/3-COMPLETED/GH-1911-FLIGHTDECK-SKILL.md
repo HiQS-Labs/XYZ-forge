@@ -2,7 +2,7 @@
 gh_issue: 1911
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1911
 title: "GH-1911: add /flightdeck cross-repo activity digest skill with optional --serve"
-status: Active (2-WORKING)
+status: Complete
 created: 2026-12-12
 updated: 2026-12-12
 owner: operator (via /start-task)
