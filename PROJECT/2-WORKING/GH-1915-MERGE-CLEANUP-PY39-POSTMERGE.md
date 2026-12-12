@@ -1,6 +1,6 @@
 ---
 title: merge-cleanup runs under Python 3.9 and only fails after the merge
-status: "Active (2-WORKING) — plan QA pending"
+status: "Active (2-WORKING) — plan QA Approved (round 1); implementing"
 created: 2026-12-12
 updated: 2026-12-12
 owner: start-task
@@ -32,7 +32,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake registered (GH-1915 roadmap row, rated 70/72/50/88), recon done, 3.9 red control observed at base `cd6d0df3d`: the unfixed script enters Phase 0 and starts the clone scan with no refusal. | Plan QA (Codex relay), then the edit, smoke and final QA. |
+| Intake registered (GH-1915 roadmap row, rated 70/72/50/88), recon done, 3.9 red control observed at base `cd6d0df3d`: the unfixed script enters Phase 0 and starts the clone scan with no refusal. | Plan QA Approved by Codex in round 1 (`relay-system/2026-12-12/gh1915-plan-qa.md`, attested at `27585634e`); two optional probe-wording nits adopted below. Next: the edit, smoke and final QA. |
 
 ## Symptom
 
@@ -68,7 +68,7 @@ Recon read the call path end to end (items 1-4); the mechanism needs to exist (t
 2. `skills/2-daily/merge-cleanup/SKILL.md` Prerequisites: replace "Python: 3.9 or newer." with "Python: 3.10 or newer (the post-merge `wave_reconcile.py` chain needs it; README toolchain floor). Older Python is refused at startup, before anything is fetched or merged, except under `--standalone`, which needs only 3.9. Fix: put a 3.10+ `python3` first on PATH."
 3. Verification (manual, `TESTS-RESULTS/2026-12-12+GH-1915/` with `provenance.jsonl`, no new suite):
    - Red control (base commit, or the file with the guard removed): 3.9 `--scan-only` is not refused (observed above).
-   - 3.9 green-of-the-fix: `/usr/bin/python3 merge_cleanup.py --primary <path> --scan-only` → exit 2, stderr names `/usr/bin/python3` and `3.9.6`, no `Phase 0` output (Phase 0 is the first thing the unfixed script prints, so its absence shows nothing ran). Also `--execute` form with a bogus `--prs`: exit 2, same message.
+   - 3.9 green-of-the-fix: `/usr/bin/python3 merge_cleanup.py --primary <path> --scan-only` → exit 2, stderr is exactly the one refusal line naming `/usr/bin/python3` and `3.9.6`, and stdout is empty (the unfixed script prints its Merge-policy/Phase 0 lines and may call GitHub before them, so empty stdout plus the exact diagnostic, with the guard sitting right after `parse_args()`, is the witness). Also the `--execute` form with a syntactically valid nonexistent PR (`--prs 999999999`; a malformed value fails in argparse before the guard): exit 2, same message.
    - 3.9 `--standalone --scan-only`: not refused by the new guard (adjacent path; its own GH-1662 prerequisites row still applies).
    - 3.13 (venv) `--scan-only`: unchanged, reaches Phase 0.
    - Existing suite on the final commit under the venv: `bash test/gh436-merge-cleanup.sh` (and the `gh534_phase_*` suites the issue names) pass unchanged; they run on >= 3.10 so the guard is inert there, which is the "unchanged" evidence.
@@ -82,7 +82,7 @@ Recon read the call path end to end (items 1-4); the mechanism needs to exist (t
 
 ## Reversibility and blast radius
 
-Easy. One guard at startup plus one doc line. A wrong guard could only refuse a run that would have failed after the merge anyway (default mode) or, if the exemption were wrong, refuse a legitimate standalone run; the exemption is the existing `args.standalone`. Consumers vendoring `.xyz/` get the guard on their next re-vendor.
+Easy. One guard at startup plus one doc line. It intentionally refuses every default-mode run on 3.9, read-only ones included (they share the README floor, and the issue's own probe names `--scan-only`). A wrong guard could only refuse a run that would have failed after the merge anyway (default mode) or, if the exemption were wrong, refuse a legitimate standalone run; the exemption is the existing `args.standalone`. Consumers vendoring `.xyz/` get the guard on their next re-vendor.
 
 ## Acceptance (from #1915)
 
