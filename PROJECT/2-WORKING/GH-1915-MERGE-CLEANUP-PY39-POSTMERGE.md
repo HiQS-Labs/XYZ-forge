@@ -1,6 +1,6 @@
 ---
 title: merge-cleanup runs under Python 3.9 and only fails after the merge
-status: "Active (2-WORKING) — plan QA Approved (round 1); implementing"
+status: "Active (2-WORKING) — PR ready; awaiting merge (plan QA and final QA Approved, round 1 each)"
 created: 2026-12-12
 updated: 2026-12-12
 owner: start-task
@@ -32,7 +32,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake registered (GH-1915 roadmap row, rated 70/72/50/88), recon done, 3.9 red control observed at base `cd6d0df3d`: the unfixed script enters Phase 0 and starts the clone scan with no refusal. | Plan QA Approved by Codex in round 1 (`relay-system/2026-12-12/gh1915-plan-qa.md`, attested at `27585634e`); two optional probe-wording nits adopted below. Next: the edit, smoke and final QA. |
+| Intake registered (GH-1915 roadmap row, rated 70/72/50/88), recon done, 3.9 red control observed at base `cd6d0df3d`: the unfixed script enters Phase 0 and starts the clone scan with no refusal. | Plan QA Approved by Codex in round 1 (`relay-system/2026-12-12/gh1915-plan-qa.md`, attested at `27585634e`); two optional probe-wording nits adopted below. The edit and smoke are done; final QA Approved by Codex in round 1 (`relay-system/2026-12-12/gh1915-final-qa.md`, attested at `f0e77f57b`). Next: gate, push and PR. |
 
 ## Symptom
 
@@ -86,9 +86,9 @@ Easy. One guard at startup plus one doc line. It intentionally refuses every def
 
 ## Acceptance (from #1915)
 
-- [ ] Under Python < 3.10 (default mode), `merge_cleanup.py` refuses before Phase 4/5 and before any remote write, in dry-run and `--execute` alike, naming the interpreter and how to fix PATH.
-- [ ] Under Python >= 3.10, behavior is unchanged (dry run, landing, reconcile).
-- [ ] The refusal is covered by a recorded manual check (no new test suite, GH-831).
+- [x] Under Python < 3.10 (default mode), `merge_cleanup.py` refuses before Phase 4/5 and before any remote write, in dry-run and `--execute` alike, naming the interpreter and how to fix PATH.
+- [x] Under Python >= 3.10, behavior is unchanged (dry run, landing, reconcile).
+- [x] The refusal is covered by a recorded manual check (no new test suite, GH-831).
 
 ## Lessons Learned
 
