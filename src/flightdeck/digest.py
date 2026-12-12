@@ -154,8 +154,8 @@ def _lane_keys(repo_id: str, lanes: list[dict[str, Any]], prs_by_num: dict[int, 
             return resolve(prompt, seen)
         # otherwise the parent thread's resolved keys, if they agree on one non-thread key
         keys = {resolve(x, seen) for x in thread_lanes.get(str(parent), []) if x not in seen}
-        keys = {k for k in keys if not k.startswith("thread:")}
-        return next(iter(keys)) if len(keys) == 1 else f"thread:{parent}"
+        only = next(iter(keys)) if len(keys) == 1 else None  # all resolved keys must agree, thread keys included
+        return only if only and not only.startswith("thread:") else f"thread:{parent}"
 
     pr_issues = {n: i for n in set(prs_by_num) | set(lane_issues_by_pr) if (i := pr_issue(n))}
     return {lid: resolve(lid, frozenset()) for lid in own}, lane_prs, pr_issues
