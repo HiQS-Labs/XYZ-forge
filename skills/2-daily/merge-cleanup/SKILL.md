@@ -372,6 +372,18 @@ Decide direct vs group when the PR set is chosen, not when `--execute` is first 
 - Blind spots, printed with every forecast: it is text-level (B1 is not run, so "potentially B1-eligible" can still hand off), it cannot see the reconcile commits written after each landing, and a B1 repair pushes a new head that must pass its checks again before it lands. A passes plan adds an explicit warning that pass 1 is forecast against the frozen base only: reconcile commits move the base, so even a pass-1 PR touching the ledger or changelog can still need a B1 repair. When two members' branches share commits that are not on the base (stacked lanes, or a lane carrying an earlier lane's preparation commits), a further line names them: after the earlier one is squash-merged, GitHub can mark the later one CONFLICTING while local merge-tree stays clean, and re-setting its PR base does not clear that. Merging the integration branch into the later branch does, and that gives a new head, fresh checks and a re-pin. The forecast cannot simulate the squash itself.
 - **Jog precondition.** Any dry run with `--prs` also checks, read-only, whether the Jog primary pin is missing while a listed PR maps to an open Jog row (it closes the issue, or its branch names `gh<N>`). If so it prints a warning naming those PRs. Without a pin, the post-merge Jog step refuses (`rule=jog-primary`) and `--execute` stops with exit 2 after the first such merge. Pin the primary before you execute.
 
+#### Planning before a landing: `--plan` and `/merge-prepare` (GH-1904)
+
+`merge_cleanup.py --primary <fresh clone> --plan` is read-only and prints one document: every open PR with
+readiness facts (CI on the head, reviews and the commit each covered, review-receipt comments that name one
+PR commit by full SHA) and a mechanical verdict (READY, NEEDS RULING, NOT READY or HOLD), the sequence, the
+`--prs N@sha,...` line for READY PRs and the group proposals below with a stable `key:` per group.
+`--plan-format json` prints the same as one JSON value. It returns before the Jog primary guard, the
+merge-policy parse, Phase 0 and the checkout scan, writes nothing (no selection file, batch, issue or
+comment) and is refused with every other mode. The verdict is advice for the caller: `--execute` does not
+read it. The judgment steps (ruling on NEEDS RULING rows, review independence, the top 3, feature groups)
+are in [`/merge-prepare`](../merge-prepare/SKILL.md); use that skill for a daily plan, and this one to land it.
+
 #### Group proposals and the opt-in group build (GH-1894)
 
 The goal is fewer PRs waiting for review: one review per coherent group instead of one per member.
@@ -830,6 +842,7 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | landing-forecast | 4 | script | manual checks, `TESTS-RESULTS/2026-11-13+GH-1452/` and `TESTS-RESULTS/2026-11-14+GH-1470/` |
 | group-proposals | 4 | script | manual check, `TESTS-RESULTS/2026-12-08+GH-1894/` |
 | group-build | 5 | script | manual check, `TESTS-RESULTS/2026-12-08+GH-1894/` |
+| plan-readiness | 4 | script | manual check, `TESTS-RESULTS/2026-12-12+GH-1904/` |
 | batch-issue-threshold | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-issue-resume-append | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-sweep-record | 5 | script | manual check, `TESTS-RESULTS/2026-10-14+GH-1064/` |
@@ -838,7 +851,7 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | slow-path-ai-recipe | 4-5 | caller | — |
 | slow-path-receipt-landing | 5 | script | documentation only (not a parity-guard pin): `test/gh436-merge-cleanup.py` `test_slow_path_*`, `test_changes_requested_is_never_merged` |
 
-CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
+CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--plan`, `--plan-format`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
 
 ## CLI Usage
 
@@ -928,6 +941,9 @@ python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/D
 # 11. Propose landing groups from the open queue (read-only, GH-1894)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --propose-groups
 
+# 11b. Read-only plan: every open PR with a verdict, the sequence, pins and groups (GH-1904)
+python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$TMPDIR/merge-plan-XYZ-forge-$(date +%F)" --plan
+
 # 12. Build an approved group into one gated branch and one aggregate PR (needs "group_build": true)
 python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary "$HOME/Documents/GH Repos/XYZ-forge" --prs 783@<sha>,811@<sha> --landing-plan group --landing-reason "Both change the relay turn contract" --build --closes none --execute
 
@@ -987,13 +1003,14 @@ Issue tags were moved out of the headings and rule text above (GH-1690); this ta
 | CI-heavy repositories: plan merge groups before qualification (GH-1066) | GH-1066 |
 | Required Landing Decision Checkpoint | GH-1066, GH-1158 |
 | Planning-time landing forecast | GH-1158, GH-1452, GH-1470 |
+| Planning before a landing: `--plan` and `/merge-prepare` (GH-1904) | GH-1904 |
 | Group proposals and the opt-in group build (GH-1894) | GH-1894 |
 | Phase 5: Safe Execution & Post-Merge Reconciliation | #444, #510, GH-623, GH-736, GH-789, GH-851, GH-852, #854 (D5), GH-1064, GH-1127, #1131, GH-1656 |
 | Drive loop — how an agent runs this skill end to end | GH-623, GH-1064, GH-1127, GH-1452, GH-1470, GH-1475 |
 | Continuation contract — do not hand back reversible steps | GH-985, GH-1383, GH-1475, GH-1606 |
 | Batch issue protocol — script-owned record, for queues of two or more | GH-564, GH-831, GH-944, GH-1064 (moved the record from caller prose into the script), GH-1066, GH-1127, #1131, GH-1383 |
-| Capability table (parity guard) | GH-1064, GH-1452, GH-1470, GH-1662, GH-1894 |
-| CLI Usage | GH-623, GH-1066, GH-1894 |
+| Capability table (parity guard) | GH-1064, GH-1452, GH-1470, GH-1662, GH-1894, GH-1904 |
+| CLI Usage | GH-623, GH-1066, GH-1894, GH-1904 |
 | Automatic retirement after ready PR publication | GH-722, GH-970, GH-1193, GH-1493 |
 | Jog post-merge completion | GH-1108 (delivery 1), GH-1470 |
 | Slow Path AI recipe mode — caller-owned pre-landing review & receipt handoff | GH-1898, GH-1903 |
