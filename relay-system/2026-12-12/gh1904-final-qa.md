@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 6
 
@@ -319,5 +319,172 @@ Fixes are in `merge_plan.py`, `merge_cleanup.py`, `merge-prepare/SKILL.md`, the 
 Not re-run on this revision: the existing suites (recorded at `488c8f297`); the final revision is qualified by the push gate's full suite before the PR.
 
 Handing off to Reviewer (codex): re-review the fixes.
+
+### Round 2 · Reviewer · codex
+
+VERDICT: FAIL
+
+Basis: The literal CLI cache guard and the uppercase receipt handling work in focused probes. The committed case labeled uppercase still passes with the original matcher. The saved V1 replay also accepts extra reasons, and two paths disagree with the operator guidance about which heads and repair records the plan uses.
+
+swept file: no
+
+Reviewed the entire new plan module and preparation skill, the manual checker and its receipts, the approved plan dispositions, plus the driver's dispatch, proposal, forecast, review-detail and sequence paths and the changed merge-cleanup skill sections. The full legacy driver and skill did not receive a line-by-line audit. The nearest graph project was the separate development checkout at `ff8605c61` (coverage generation `2026-12-12T19:47:18Z`), with candidate-only paths missing. Used its exact baseline proposer snippet and read the seeded candidate directly. The pre-existing numeric fallback remains #1905; no other pre-existing defect was established in the paths inspected.
+
+Paths below abbreviate `skills/2-daily/merge-cleanup/scripts/` and `TESTS-RESULTS/2026-12-12+GH-1904/` for Python and receipt filenames respectively. “Plan” means `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md`.
+
+- [Should] Give the uppercase receipt regression a SHA with hex letters. Round 1's runtime defect is fixed. Its evidence is still open.
+  - Observed input: `check_gh1904.py:49–50,157,170,186,201–204` supplies #119's head with `sha(119)`, which ends in `77` and has no letters. Its uppercase and lowercase spellings are identical. Restoring the lowercase-only matcher in memory left #119 NEEDS RULING. The same input shape with `'ab' * 20` became READY under the mutation and NEEDS RULING on the seeded source (`merge_plan.py:22,103–112,155–165`). The recorded PASS at `check-output.txt:21` cannot catch this regression.
+  - Affected scope: The #119 witness and its exact pins assertion.
+  - Falsifier: Use a head with letters consistently in the row, approval and commit list, and put its uppercase form in the comment. The old matcher must fail the #119 verdict/pin assertions, the current matcher must pass them, and removing the comment must restore READY and the pin.
+
+- [Should] Compare the full saved V1 reason list. Round 1 finding 7 is closed for borrowed containment and the incomplete proposal payload (`check_gh1904.py:169,203–207`). The replay exists, but its reason comparison remains partial.
+  - Observed input: The local replay returned `23 23` for matching rows versus total. Appending a spurious reason to the first row still returned `23 23` with the exact predicate in `check_gh1904.py:267–275`. Plan:221–228 requires exact reasons and detection of a wrong reason.
+  - Affected scope: The 23 saved PR expectations in `queue-expected.json` and the receipt's claim of per-row verification.
+  - Falsifier: A replay with an added, dropped or replaced reason fails the affected row. Capture the complete expected reason lists, or explicitly amend the check's scope and receipt to say these are substring witnesses. Identify the revision actually exercised when refreshing the receipts. The 93 manual records currently omit it (`check_gh1904.py:42–46`, `provenance.jsonl:1,93–95`).
+
+- [Should] Explain how a caller-cleared PR reaches the landing selection. The round 1 guidance for removing a PR and its dependents while preserving reviewed pins is fixed (`merge-prepare/SKILL.md:67–79`).
+  - Observed input: Green development #103, no formal approval, independent current-head comment `PASS (0 Blockers)\nHead reviewed: <ab repeated 20 times>`, no dependencies. Step 4 permits the caller to rule it READY, but step 7 sends additions back through the same mechanical plan (`merge-prepare/SKILL.md:56–63,67–76`). In-memory `build_plan` called twice returned `plan 1 0 NEEDS RULING []` and `plan 2 0 NEEDS RULING []`: a caller decision is never part of the inputs (`merge_cleanup.py:3538–3564`, `merge_plan.py:155–165`).
+  - Affected scope: Caller upgrades where facts remain mechanically NEEDS RULING, including the recurring cross-model receipt case described in the receipt README.
+  - Falsifier: Walk #103 through both skills with its unchanged, manually cleared head. The preparation output names it as a caller-cleared candidate at that SHA and routes it through the existing landing workflow's explicit selection and verification, with prerequisites and order checked there. The driver's mechanical pin line remains intact, and the instructions explain why a rerun cannot import the caller's ruling.
+
+- [Should] Align the unavailable-coordinator note with the repair records actually read.
+  - Observed input: Point a stale Jog pin at a removed checkout and pass a primary that holds its own attempt record. `harness_paths.py:165–174` raises for the stale binding. `merge_cleanup.py:3502–3517` prints “forecast and groups assume no prior repairs” while leaving the history root unset. `:568–569,979–983` then read the passed primary's record, which can supply a nonzero count or make a forecast incomplete if malformed. A patched binding probe returned the note and selected `/fixture/primary` as the history root. This contradicts Plan:154–161.
+  - Affected scope: Unavailable coordinator binding with local attempt records in the supplied primary. Fresh disposable primaries usually have no such records.
+  - Falsifier: Adapt V10b with a missing coordinator and a malformed record only in the passed primary. Keep exit 0 and either actually skip those records with the specified assumption or make the note and Plan state that the forecast falls back to local history.
+
+**Other checks**
+
+- [Pass] The literal `--plan` startup guard precedes local imports (`merge_cleanup.py:13–30`). With `sys.dont_write_bytecode=False` on entry, subprocess fixture responses, and a scratch cache prefix, the prior round's inline `runpy.run_path` cache probe exited 0 and returned `--plan exit 0 JSON True local cache targets []` when given the literal flag and `--plan-format json`. V9 now removes existing cache dirs, removes the child env guard and measures the driver and primary (`check_gh1904.py:111–123,277–301`, `check-output.txt:79–83`). The capability probe in `merge-prepare/SKILL.md:39–43` uses a separate `--help` invocation, so it can create import caches unless run with `-B`. The feature command itself stays guarded.
+- [Pass] Current and older change-request reasons keep the commit association and avoid claiming absence; informational reviews are retained and rendered (`merge_plan.py:79–99,144–152,214–217`, `check-output.txt:22,25`). Equal-head PRs with usable commit evidence contain each other and stay out of pins (`merge_plan.py:116–129`, `check-output.txt:30–32`). Zero surviving pins with READY rows now has separate wording (`merge_plan.py:239–245`, `check-output.txt:51–53`).
+- [Pass] Legacy proposer source at baseline `ff8605c61:merge_cleanup.py:3428–3468` and the replacement at `merge_cleanup.py:3432–3480` preserve queue filtering, eligibility, closure, hard order, waiting rows, forecast inputs and print/exit paths. The explicit `standalone=False` equals the former forecast default (`:937–949`). The legacy CLI still gains a possible `merge_plan` import cache (`:18–30,59–68`). V11 recorded 939 bytes with a real group and waiting row in both modes (`check-output.txt:95–97`).
+- [Pass] Dispatch returns at `merge_cleanup.py:4075–4079`, ahead of the policy and ordinary Phase 0, batch and selection paths. The reachable CLI subprocesses are discovery/detail reads and temporary forecast clone/fetch operations (`toposort_prs.py:30–49`, `merge_cleanup.py:93–97,953–986,3486–3519`). There is no selection, batch, issue, comment or persistent tick writer in that path. `run_plan` restores stdout in `finally` and renders afterward (`:3584–3596`). A simulated exception printed `exception path: stdout restored / diagnostic` in the probe below. Discovery errors/cap intentionally return without a document (`:3523–3534`); an unexpected escaping exception or output write failure can also prevent delivery. Forecast and proposal exceptions become advisory output (`:3565–3581`).
+- [Pass] The fixed-queue consumer order is a filter of the same full sorted queue (`merge_cleanup.py:913–934,3550–3557`); each repeat discards at least one pin, and every dependent of a dropped pin is excluded on the next pass (`merge_plan.py:168–187`). A pin with a backward hard edge cannot remain safely present under that fixed order. The [40,20] and [20,10,30,40] controls are retained (`check-output.txt:45–50`).
+- [Pass] The shared eligibility helper yields the first HOLD reason (`merge_cleanup.py:3345–3358`, `merge_plan.py:133–165)); the CI reader keeps failure precedence and treats unknown valid entry values as pending (`merge_plan.py:25–45`). A custom bot whose author is exposed only as a plain unlisted login would be indistinguishable from a person here, and a review list whose supplied order disagrees with chronology uses the supplied order. Those remain the agreed limitations of the login filter and GitHub-order rule (`merge_plan.py:20–21,48–55,79–99`). No change to the verdict contract requested.
+- [Pass] The shared forecast/proposer paths preserve the separate input sets, and the new functions render the plan and stable keys (`merge_cleanup.py:3565–3581`, `merge_plan.py:190–203,224–255`). The new capability row and pointer describe Delivery 1 (`merge-cleanup/SKILL.md:370–380,839,847`, `ARCHITECTURE.md:96`); Delivery 2 remains manual issue work in the preparation skill (`merge-prepare/SKILL.md:86–90`). The two YAML-folded descriptions from `yaml.safe_load(path.read_text().split('---',2)[1])['description']` measured 535 characters/84 words and 658 characters/91 words respectively, exit 0.
+
+**V1–V12 discriminating assertions**
+
+| Row | Assertion in `check_gh1904.py` or gap |
+|---|---|
+| V1 | :267–275 requires the saved queue's 23 rows, each keyed PR and state plus a reason substring. Extra or missing secondary reasons can pass. |
+| V2 | :181–204,216–225 requires #102 stale and excluded, then READY and pinned. |
+| V3 | :161–170,181–204,219–226 requires exact receipt and review reasons, pins, and the removed-comment flip. #119's case-specific mutation escapes. |
+| V4 | :208,227,233–256 requires the waiting child, positive prerequisite-first pin order, both cycle members withheld, and no backward edge in the consumer order. |
+| V5 | :176–177,197–209,221–228 requires containment and the flipped READY pin. The stacked child assertion checks the reason under HOLD, so HOLD can mask a stray containment fact. The same-base predicate is visible in `merge_plan.py:121–127`. |
+| V6 | :210,258–265 requires a draft plus a positive pin, then no READY and an all-waiting output as distinct cases. |
+| V7 | :169,189–194,201–205 distinguishes unreadable, empty and moved detail and requires #134 READY and pinned even though its head appears in the unusable #112 detail. |
+| V8 | :150–156,193–202 requires the six CI outcomes, including unknown and failure-over-running, with exact reasons. |
+| V9 | :211–214,277–301 requires read-only GH calls, nonempty output, inventory equality and the sentinel rewrite and cache red controls. |
+| V10 / V10b | :303–322,341–356 requires refusal with no calls, early success and cap refusal, reference to the coordinator's malformed record, and group restoration when removed. It does not exercise the stale-binding plus local-record combination. |
+| V11 | :324–339 requires the legacy output to match byte for byte with a group and waiting row, while the plan includes the key. |
+| V12 | :206–207,359–373 requires incomplete proposal data and valid full stdout JSON after retry, with retry on stderr and expected key/members in successful proposal output. |
+
+The 93-case run is a Producer receipt (`check-output.txt:105`). V13/V14 receipts are for `488c8f297` (`provenance.jsonl:94–95`), and final-revision live and suite results are [Unverified — needs clone run]. This turn ran no fixture or phase gate.
+
+**Focused probe receipts**
+
+All commands used `export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" PYTHONPATH=skills/2-daily/merge-cleanup/scripts`. The decisive uppercase control (exit 0):
+
+```bash
+python3 - <<'PY'
+import ast, re
+from pathlib import Path
+from unittest.mock import patch
+import merge_plan as m
+p = Path('TESTS-RESULTS/2026-12-12+GH-1904/check_gh1904.py')
+tree = ast.parse(p.read_text())
+ns = {}
+exec(compile(ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef)
+                         and n.name in ('sha', 'detail')], []), '<fixture helpers>', 'exec'), ns)
+h = ns['sha'](119)
+def state(h):
+    d = ns['detail'](119, head=h, reviews=[('bob', 'APPROVED', h)],
+                     comments=[('carol', f'BLOCK (1)\nHead reviewed: {h.upper()}')])
+    return m.verdict('pass', m.review_facts(h, d), '', None)[0]
+with patch.object(m, '_FULL_SHA', re.compile(r'\b[0-9a-f]{40}\b')):
+    print('lowercase-only mutation at #119:', h, state(h), 'alphabetic input:', state('ab'*20))
+print('current implementation with alphabetic input:', state('ab'*20))
+PY
+```
+
+`lowercase-only mutation at #119: 0000000000000000000000000000000000000077 NEEDS RULING alphabetic input: READY`; `current implementation with alphabetic input: NEEDS RULING`.
+
+Saved-replay predicate, exit 0. The one-row mutation was in memory:
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+from unittest.mock import patch
+import merge_cleanup as c
+p = Path('TESTS-RESULTS/2026-12-12+GH-1904')
+q = json.loads((p/'queue-redacted.json').read_text())
+expect = json.loads((p/'queue-expected.json').read_text())
+def detail(_, n, h):
+    d = q['details'].get(str(n))
+    if not isinstance(d, dict): return None, 'review data unreadable'
+    if d['headRefOid'] != h: return None, 'head moved during the read'
+    return d, ''
+with patch.object(c, 'fetch_open_prs_with_retry', return_value=q['prs']), patch.object(c, '_plan_detail', side_effect=detail), patch.object(c, '_plan_repair_history', return_value=''), patch.object(c, 'group_proposal', return_value=({}, {})):
+    rc, plan = c.build_plan(Path('.'), 'development')
+rows = plan['rows']
+def check(rs):
+    return sum(r['verdict'] == expect[str(r['pr'])][0]
+               and expect[str(r['pr'])][1] in '; '.join(r['reasons']) for r in rs)
+print('redacted replay:', rc, check(rows), len(rows))
+rows[0]['reasons'].append('spurious reason')
+print('after injecting spurious reason:', check(rows), len(rows))
+PY
+```
+
+`redacted replay: 0 23 23`; `after injecting spurious reason: 23 23`.
+
+Caller-ruling and stdout probe (the first inline Python command exited 0; following optional description parser in the same shell invocation exited 1 and was rerun successfully with YAML parsing):
+
+```bash
+python3 - <<'PY'
+import contextlib, io
+from pathlib import Path
+from unittest.mock import patch
+import merge_cleanup as c
+h = 'ab' * 20
+row = dict(number=103, baseRefName='development', headRefOid=h, statusCheckRollup=[dict(status='COMPLETED', conclusion='SUCCESS')])
+detail = dict(author=dict(login='alice'), commits=[dict(oid=h)], comments=[dict(author=dict(login='carol'), body=f'PASS (0 Blockers)\nHead reviewed: {h}')])
+with patch.object(c, 'fetch_open_prs_with_retry', return_value=[row]), patch.object(c, '_plan_detail', return_value=(detail, '')), patch.object(c, '_plan_repair_history', return_value=''), patch.object(c, 'group_proposal', return_value=({}, {})):
+    for pass_number in (1, 2):
+        rc, p = c.build_plan(Path('.'), 'development')
+        print('plan', pass_number, rc, p['rows'][0]['verdict'], p['pins'])
+def fail(*args):
+    print('diagnostic')
+    raise RuntimeError('probe')
+out, err = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), patch.object(c, 'build_plan', side_effect=fail):
+    try: c.run_plan(Path('.'), 'development', 'json')
+    except RuntimeError: print('stdout restored')
+print('exception path:', out.getvalue().strip(), '/', err.getvalue().strip())
+PY
+```
+
+`plan 1 0 NEEDS RULING []`; `plan 2 0 NEEDS RULING []`; `exception path: stdout restored / diagnostic`.
+
+Stale binding check (exit 0, run as part of the scratch cache probe):
+
+```bash
+python3 - <<'PY'
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+import merge_cleanup as c
+def stale(_):
+    raise ValueError('pinned primary does not exist: /fixture/gone')
+with patch.object(c.ledger_merge, 'harness_paths_module', return_value=SimpleNamespace(primary_root=stale)):
+    print('stale binding:', c._plan_repair_history(Path('/fixture/primary')))
+    print('reads records from:', c.repair_history_root(Path('/fixture/primary')))
+PY
+```
+
+`stale binding: coordinator repair history unavailable: forecast and groups assume no prior repairs`; `reads records from: /fixture/primary`.
+
+Handing off to Producer (claude-a) to correct the evidence and operator guidance and record dispositions.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
