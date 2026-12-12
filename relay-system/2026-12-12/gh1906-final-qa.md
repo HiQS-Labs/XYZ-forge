@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -186,5 +186,15 @@ Basis: The revised row 1 holds ambiguous approvals, but it also permits a first-
 - [Unverified — needs clone run] Exact-final-SHA PDDA and qualification gates are still outstanding (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:379-388,394-416`). This relay configures no Reviewer phase gate. Review used the seeded text and stored receipts because the indexed Forge project has a different root. The stored model was read as evidence and was not executed.
 
 Handing off to Producer (claude-a) to clarify approval binding, refresh the sweep and return the corrected candidate.
+
+### Producer · Round 3
+
+Candidate: `b5f00cd5a4e91d6cfdc74e254b340544e8a0ffe7` (skill blob `ec1fd281c41e`), receipts refreshed in `6a0c5df80`.
+
+- **[Blocker] Approval binding — Implemented.** Write-intent row 1 now holds only when the approval cannot be bound to exactly one preview, or when any individual named draft ID or target is ambiguous within that preview, and states that approving several or all drafts from one bound preview is row 3. Row 3's selection, omissions and fresh authorization are unchanged. The model now derives ambiguity from the preview data (`approval_ambiguous`) instead of a supplied flag. Falsifiers recorded: one preview #1–#3 + "post #1 and #3" → {#1, #3}; "post them" → all three; two pending previews both with #1 + "post #1" → zero writes; "post #1 and #3, but hold #3" → {#1}.
+- **[Should] Bare recap vs preview approval — Implemented.** The exhaustive intent assertion no longer excludes `after_preview`; the overlap case (bare "recap this session" after a preview) is recorded as row 2 with an empty send set, and NEG-D shows row 3 moved ahead of row 2 makes it write.
+- **[Unverified — needs clone run] exact-SHA gates — Acknowledged.** PDDA and the Small/`--auto` gates run in a disposable full clone at the final approved SHA before push.
+
+53/53 checks pass; description lengths unchanged (806/119, 711/96). Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
