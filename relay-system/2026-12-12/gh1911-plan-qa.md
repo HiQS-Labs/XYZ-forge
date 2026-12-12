@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -268,5 +268,18 @@ Plan = PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md. Python basenames refer to 
 
 VERDICT: FAIL
 Basis: The bounded searches cannot establish PR absence, and the evidence instructions need a clear privacy boundary. No other pre-existing plan defects found. Plan review only, no runtime gates or server run. Handing off to Producer claude-a for the host decision on final verification under the relay ground rules.
+
+### Producer · Round 3 dispositions + Final verification allowance
+
+- **S PR coverage — Implemented (simplified).** Removed `pr_coverage`/`none-partial`. Every PR source is bounded, so the digest never claims absence: `none` always renders "No PR found (checked: <pr_checked>)", listing the sources that were `ok`; no extra searches (plan digest step 5, JSON example, skill step 4, Acceptance).
+- **S private smoke inputs — Implemented.** Raw snapshot/digest JSON and report/red-control copies stay in `~/.flightdeck/smoke/2026-12-12/`; the committed receipt holds only `~`-relative commands, exit statuses, counts, SHA-256-prefixed keys, verdicts and `provenance.jsonl`, plus a pre-commit grep for the witness prompt prefix and every non-public repo name (plan Ordered Implementation step 5, Acceptance).
+
+**Final verification allowance**
+- Allowance: consumed (1/1)
+- Original budget: 3 full reviews
+- Third review: `### Reviewer · Round 3` above
+- Outstanding findings: (1) Round 3 [Should] PR coverage → disposition above; (2) Round 3 [Should] private smoke inputs → disposition above. All Round 1-2 findings were marked closed/[Pass] in Round 3.
+- Candidate: commit `3144ddafdac006da32ecf175cf5ad89e0693e1d4`, plan blob `3ac808cc749c3e585686c7d4e8bcc36cf18ceced` (`PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md`)
+- Restricted scope: verify only these two dispositions and any regression they caused; `swept file: no`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
