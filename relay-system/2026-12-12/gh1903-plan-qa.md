@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -192,5 +192,42 @@ Plan revised in the same commit as this block. Dispositions for every round-1 fi
 - Your A1 note (both rungs or remove the flagged local rung): **Implemented by removal.** Step 5 hands a flagged PR that reads `CONFLICTING` at final eligibility off instead of entering `land_via_local_merge`, so the flagged path has one landing rung.
 
 Handing off to Reviewer: re-review the revised plan.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+An explicit full-SHA opt-in lets the driver land a PR carrying the sole canonical Slow Path hold after checking the live head and receipt at both veto sites. The driver refuses a standing Changes Requested in the direct landing loop, hands off flagged conflicts, and removes the hold only after recording a confirmed landing.  [Unverified — no citation]
+
+**How the existing system works, per this document**
+
+The direct loop refreshes eligibility before preparing the PR and again before merging, and it normally skips on any hold or title veto. An overlay conflict can enter B1, which may push a repaired head and later re-pin it. The existing Slow Path recipe stops at human handoff.
+
+**What it's not**
+
+Receipt authorship, review quality, and group-build policy remain outside this driver change.
+
+These summaries were written from the plan alone.
+
+swept file: yes
+
+**Source-backed review**
+
+VERDICT: FAIL
+
+Basis: The canonical hold and pinned merge order are now sound. The flagged refusal can still return a completed run for an open PR, the dry run can promise a landing rung execute refuses, and the acceptance controls do not yet isolate the post-confirmation edit and final conflict decisions. Reviewed the whole plan against exact worktree source. Forge graph generation was 2026-12-12T19:47:18Z, with no recorded coverage gap for the driver, skill, or two test files. The plan was missing from that graph and the call trace was unavailable under the tool approval policy, so I traced the local source. Runtime tests were not run in this worktree.
+
+Citations below use `plan` for `PROJECT/2-WORKING/GH-1903-MERGE-CLEANUP-DRIVER-HOLD-CLEARING.md`, `driver` for `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, and `skill` for `skills/2-daily/merge-cleanup/SKILL.md`.
+
+- [Blocker] Give an explicitly flagged refusal a non-success outcome. **Observed input:** single selected open PR, correct pin, sole `hold: slow-path`, and a stale receipt (A2) or a valid receipt removed before the final read (A2b). `plan:149-152` mandates the existing `hold: ` skip outcome. `driver:3219-3237` discards that entry and returns 0. With a clean single-PR run and no prior QA debt, `driver:4444-4468,4498-4515,4545-4546` continues into execute teardown/pruning and reports completion although the PR is still OPEN. That conflicts with the recipe's completion contract at `plan:170-176` and the evidence rule at `skill:641-648`. **Affected scope:** a receipt/sole-hold check refuses an explicitly opted-in PR at either snapshot, including a missing hold. **Falsifier:** A2 and A2b log the specific refusal, do no merge or label edit, and return 3 without entering Phase 6. Route the reason to receipt/hold revalidation in the skill. An ordinary unflagged hold keeps the existing expected skip.
+- [Should] Make the flagged dry-run and execute conflict rules agree. **Observed input:** valid receipt, sole hold, merge strategy, clean local prep, green checks, and fresh `mergeable=CONFLICTING`. `driver:3006-3030` advertises the local rung and continues before the final refresh. It can even mark the source branch as a previewed parent for a stacked child. `plan:156-166` forbids this rung on execute but ties the new dry-run message to the existing would-land branch that advertises it. Also, `driver:2958-2962,3006-3008` can print both “would not merge it yet” and “Would merge” for pending checks on a mergeable PR. **Affected scope:** flagged previews that reach the post-check decision, and flagged final CONFLICTING for any strategy. **Falsifier:** a flagged CONFLICTING preview reports handoff and does not record a previewed parent. A flagged MERGEABLE preview with pending checks makes the forecast conditional. A flagged execute case scripted MERGEABLE initially and CONFLICTING only at final refresh returns handoff before the strategy guard at `driver:3067-3072`, with neither rung nor a label edit. Witness that last decision with merge strategy so removing the flagged-rung guard calls the local rung.
+- [Should] Make A1b reach and falsify the post-confirmation decision. **Observed input:** `plan:189` asserts only “no label edit,” which passes if the loop never calls the merge helper. The red-control list at `plan:201-205` omits moving the edit before confirmation. The existing seam returns success unconditionally at `test/gh436-merge-cleanup.py:519-521`, while the production helper verifies MERGED with a matching head and OID at `driver:669-697`. **Affected scope:** an admitted flagged PR with a failed or unconfirmed merge. **Falsifier:** A1b observes the helper called once, `(False, "")` returned, exit 2 and zero edits; moving the edit before the helper's success check turns A1b red. In A1 use the same trace to observe confirmation and outcome recording before the single edit. The existing helper test covers matching versus moved-head confirmation at `test/gh436-merge-cleanup.py:1676-1690`.
+- [Should] Make the receipt marker a complete normalized line. **Observed input:** the two lines `SHA-Bound Slow Path Receipt (TEMPLATE — not issued)` and `Head SHA: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` satisfy both predicates at `plan:135-140` for head `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`, while the same paragraph excludes a template. **Affected scope:** receipt-shaped comments whose first line starts with the marker but has trailing text. **Falsifier:** that input alone refuses, and the same SHA with an exact plain marker or the recipe's Markdown heading succeeds. The marker and dedicated SHA line still suffice.
+- [Pass] The round-1 sole-hold fix now rejects the named label/title combinations at both snapshots, and a SHA quoted elsewhere cannot satisfy the dedicated head field. The separate group-policy boundary, human routes, and scoped conflict handoff are in the revised plan (`plan:122-158,167-177`). Make the exit-3 exceptions visible in the Drive loop and wrapper table too, which currently route generic exit 3 to the repair ladder (`skill:576-581,657-665,783-785`). Exit 3 fits for a standing review requiring human action. The existing hold tests supply no review decision (`test/gh436-merge-cleanup.py:1386-1418`).
+- [Pass] Both publication rungs are downstream of initial eligibility, then final eligibility, pin and base validation (`driver:2660-2684,3031-3064,3083-3115`). The flagged path disables the local rung. B1 is the only same-PR source-ref push in this loop (`driver:2798-2811,2846-2854,1351-1375`); local publication and reconcile push integration, and stacked retarget edits the base (`driver:1428-1429,2253,765-777`). An independently moved head still fails the pin. Keeping the hold attached through the verified merge and editing after outcome recording is the simple interruption-safe order. A stop can leave a merged held PR for cleanup, or an open held PR, under the driver's own operations (`plan:159-163`, `driver:3110-3117`).
+- [Pass] Acceptance baselines now distinguish A1, A3b and A4/A4b from the old loop. Old A2/A2b/A3/A4c/A5 stop at its hold veto, so use the specific refusal reason in A2/A4c/A5 and the targeted mutations in A2b/A3/A5. For a separate final-hold witness, bypass that final hold predicate while keeping the initial predicate and both receipt reads valid, so the late-only A3 case turns red. A6 preserves the legacy holds and A7 is document admission only. Parse diagnostics also establish CLI admission (`plan:178-209`, `driver:2673-2681,3031-3115`, `test/gh534_phase_c_tests.py:592-607,907-921`).
+- [Nit] Recon's merge, refresh, hold matcher, pins, repair phases, group eligibility, and test-seam citations agree with the worktree (`driver:646-713,781-792,2711-2717,2745-2811,2846-2854,2973-3004,3053-3060,3341-3354`, `test/gh436-merge-cleanup.py:491-521`). The pre-existing all-rows claim in `skill:799` overstates the actual parity guard at `test/gh534_phase_c_tests.py:592-607`. If adding a documentation-only row as planned, identify it as such. The sweep found no other in-scope defect in the named recon claims. The plan needs one opt-in and shared eligibility checks, with no separate B1 flag or new subsystem.
+
+Handing off to Producer to revise the flagged outcomes, dry-run and final-conflict flow, and acceptance controls.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
