@@ -182,6 +182,21 @@ rec("granting permission -> row 8 eligible", authorize(base)[1] == "post", autho
 rec("orphan finding -> untracked (route /idea)", authorize(dict(base, tracked=False))[1] == "untracked", authorize(dict(base, tracked=False)))
 rec("closed, no material evidence -> skip", authorize(dict(base, closed_no_material=True))[1] == "skipped", authorize(dict(base, closed_no_material=True)))
 
+# ---- Canonical routing (SKILL.md "Routing and dedup") ----
+PR_KINDS = {"test_result", "review_finding", "review_disposition"}
+ISSUE_KINDS = {"decision", "requirement", "recon", "recommendation"}
+def route(kind, revision_specific, issue, pr):
+    if pr and revision_specific and kind in PR_KINDS:
+        return {pr}
+    if kind in ISSUE_KINDS or not pr:
+        return {issue}
+    return {pr}
+r = route("review_finding", True, 42, 73)
+rec("r3: pending review finding on PR #73 @abc1234 (parent #42) -> #73 only", r == {73}, f"targets={sorted(r)}")
+r = route("requirement", False, 42, 73)
+rec("r3: separate durable requirement -> #42 only", r == {42}, f"targets={sorted(r)}")
+rec("r3: no finding routes to both issue and PR", all(len(route(k, s, 42, 73)) == 1 for k in PR_KINDS | ISSUE_KINDS for s in (True, False)), "")
+
 # ---- Receipts: mixed result + read coverage ----
 def summarize(receipts):
     writes = sum(1 for r in receipts if r["write"] in ("posted", "updated"))

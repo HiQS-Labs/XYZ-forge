@@ -1,7 +1,7 @@
 # GH-1906 — `current-session` candidate verification (plan Steps 4–5)
 
-- **Candidate commit:** `b5f00cd5a4e91d6cfdc74e254b340544e8a0ffe7` (after final QA round 2 fix; earlier candidates `05f2591ba`, `ea513684c`)
-- **Skill blob:** `skills/1-hourly/current-session/SKILL.md` = `ec1fd281c41e1536ebf5774e3ba612ebb4384f4b`
+- **Candidate commit:** `a7a6ed57ce66a4f4d397d1da517a033ede2a47c8` (after final QA round 3 fix; earlier candidates `05f2591ba`, `ea513684c`, `b5f00cd5a`)
+- **Skill blob:** `skills/1-hourly/current-session/SKILL.md` = `1e0014da16b975836e9877ad57244f683a5ea03c`
 - **Recorded:** 2026-12-12, by Claude Opus 5.5 (took over the task clone from Gemini 4 Neon / agy after its quota ran out)
 - **Scope:** Markdown-only skill. No `test/` suite, `validate.sh` entry or executable script added (GH-831).
   The sweep model is kept as `sweep-model.py.txt` for audit only; it is not wired into any gate.
@@ -21,7 +21,7 @@ Each red control fails only the ceiling it targets, so the checker catches both 
 
 `sweep-model.py.txt` encodes both first-match tables as written in the candidate skill
 (Write intent rows 1–4; Target authorization rows 1–8 with row 7 split into known denial and
-unknown access) and walks the plan's scenarios. Result: **53 checks, 53 pass, 0 fail**
+unknown access) and walks the plan's scenarios. Result: **56 checks, 56 pass, 0 fail**
 (`sweep-results.json`, exit 0). Round 1 of final QA found the first model (36 checks) treated
 "no known denial" as a grant and let "/current-session, just recap" write; both are corrected and
 covered below. Round 2 found the model supplied approval ambiguity as an input flag and skipped
@@ -39,6 +39,9 @@ overlap is asserted.
   pending previews both holding a #1 + "post #1" → zero writes; one preview + "post #1 and #3,
   but hold #3" → {#1}; bare "recap this session" after a preview → row 2, nothing sent. NEG-D:
   row 3 moved ahead of row 2 makes that last case write; the candidate order does not.
+- **Final QA r3 routing (all pass):** a pending review finding on PR #73 at one revision (parent
+  issue #42) routes to #73 only; a separate durable requirement routes to #42 only; no finding kind
+  routes to both.
 - **Final QA r1 falsifiers (all pass):** "post #1" with two outstanding previews holding
   different #1 drafts → zero writes; one bound preview + "post #1 and #3" → exactly {#1, #3};
   "/current-session, just recap" and "summary only, update GitHub" → row 2, nothing sent; bare

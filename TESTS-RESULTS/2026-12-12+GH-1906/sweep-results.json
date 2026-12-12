@@ -248,6 +248,21 @@
   ]
  },
  {
+  "check": "r3: pending review finding on PR #73 @abc1234 (parent #42) -> #73 only",
+  "pass": true,
+  "detail": "targets=[73]"
+ },
+ {
+  "check": "r3: separate durable requirement -> #42 only",
+  "pass": true,
+  "detail": "targets=[42]"
+ },
+ {
+  "check": "r3: no finding routes to both issue and PR",
+  "pass": true,
+  "detail": ""
+ },
+ {
   "check": "mixed run: X lookup fails, Y posts -> no blanket zero-write claim",
   "pass": true,
   "detail": "writes=1 coverage=incompletely checked"
