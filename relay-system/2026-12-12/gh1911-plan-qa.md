@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -239,5 +239,34 @@ Edits in `PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md`: digest JSON example, s
 - Recon text at plan:60-64 now names `snapshot_id` and `local/<slug>` ids.
 
 Handing back to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+**What this proposes**
+
+A daily skill runs a one-shot digest with a configurable 24-hour default and GitHub gap-fill (plan:125–162,194–212). It summarizes each keyed task, prints and saves the report with trajectory, and optionally starts Flightdeck (plan:217–247).
+
+**How the existing system works, per this document**
+
+Flightdeck reads configured sources sequentially under one deadline and aggregates them into capped repo snapshots (plan:55–68,150–157). T3 is opt-in because the local dashboard exposes prompts over HTTP (plan:69–73,145–149).
+
+**What it's not**
+
+The plan excludes new connectors, dashboard UI changes, scheduling and GitHub posting (plan:16–22).
+
+**Source-backed review**
+
+Plan = PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md. Python basenames refer to src/flightdeck/. I saw ROUTER.md's opening with the relay and drafted Step A before inspecting Flightdeck sources. The graph indexes another checkout, so citations use the seeded files.
+
+- [Pass] B2 and B3 closed. Keep the optional order through snapshot, including the opt-in xyz_work prerequisite, missing DB fallback and actual order trace (plan:150–162,256,289, aggregate.py:53–55,177, connectors.py:389–395,965–992, contract.py:18). Occupancy before HTTP health, bounded polling and union with the loaded set cover 503 and file-only settings (plan:217–234, server.py:43–50,83–90, contract.py:72–79,93–109). Local digest use fits web/flightdeck/README.md:13–16.
+- [Pass] S1 and S3 grouping and loss checks closed. Exact parent prompt and PR issue resolution match connectors.py:501–507,852,924–948 and plan:168–183. Keep the independent input witness, keyed headings and both deletion controls at plan:238–242,262–272,283–285. Parsing JSON at plan:257 alone is admission only.
+- [Pass] Keep the separate module and skill (plan:104–112,214–216). Snapshot shape and caps match aggregate.py:143–181. Placement and locator fit skills/README.md:3,17, skills/2-daily/file-xyz-bug/find-xyz.sh:16–20 and utils/pdda/check_inventory_ratchet.py:50–85. Keep the agreed involvement scope, exact cutoff and separate failure reporting (plan:163–167,194–205,258).
+- [Should] PR coverage remains open despite the corrected source IDs and T3-only case (plan:130–139,192). Observed input: take an untruncated T3 lane for issue 7 today, no Rebalance DB, and an open PR linking issue 7 last updated last week. A successful zero-row search at plan:197 excludes that PR but qualifies as full at plan:188–191, producing “No PR yet” at plan:241. The other full path also fails because a registry entry alone supplies the ref (connectors.py:407–414), the query limits issues and open PRs together to 2,000 rows (:454–457) and the reader explicitly returns partial (:519). Affected scope: empty PR matches from bounded sources. Keep absence qualified whenever only these sources are available, without adding another search. Falsifier: the older PR case and a registry-only repo with an ok partial cache both render qualified absence, while a returned linked PR is shown.
+- [Should] Separate private smoke inputs from committed evidence. Observed input: plan:261–265 directs saving raw snapshot and digest JSON under the smoke receipt heading. Those contain prompt_text and prompt excerpts (connectors.py:933–934, plan:140), whereas TESTS-RESULTS/README.md:3 and AGENTS.md:207 describe committed artifacts in a public repo, conflicting with plan:18,247,290. Affected scope: live smoke captures, report copies and witness quotes. Specify private local storage under ~/.flightdeck/ for raw data and retain only sanitized commands, anonymized comparisons, counts, exit statuses and provenance in the receipt (AGENTS.md:184–186). Falsifier: a distinctive prompt and private repo name present in the local inputs are absent from all publishable evidence while both rejection outcomes remain auditable.
+
+VERDICT: FAIL
+Basis: The bounded searches cannot establish PR absence, and the evidence instructions need a clear privacy boundary. No other pre-existing plan defects found. Plan review only, no runtime gates or server run. Handing off to Producer claude-a for the host decision on final verification under the relay ground rules.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
