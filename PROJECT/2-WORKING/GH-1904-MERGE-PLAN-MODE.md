@@ -62,8 +62,9 @@ All paths under `skills/2-daily/merge-cleanup/scripts/`, read at `ff8605c61`.
 | `merge_cleanup.py:909 deferred_closure` | Drops PRs that hard-depend on a PR outside an eligible set. Reused for "waiting on #N". |
 | `merge_cleanup.py:3341 group_eligibility_problem` | Draft, fork, other base, hold label, missing head. Reused as the HOLD rule. |
 | `merge_cleanup.py:3428 run_propose_groups` | Fetch, sort, eligibility, deferral, forecast with `propose_files`, print. Already covers NOT READY PRs, because eligibility ignores reviews. No group key. |
-| `merge_cleanup.py:3935-3957` | The Jog primary warning prints before any mode dispatch. |
-| `merge_cleanup.py:3997` | `--propose-groups` returns before Phase 0 and the checkout scan. `--plan` goes beside it. |
+| `merge_cleanup.py:3922-3959` | `--check-closers` returns first. Then the primary path is resolved, `ledger_merge.TOOL_FALLBACK_ROOT` is set (`:3933-3934`, read by `ledger_merge.py:262-272,537-556`), and the Jog primary binding runs. `--plan` branches after the `TOOL_FALLBACK_ROOT` assignment and before the binding. |
+| `merge_cleanup.py:3997` | `--propose-groups` returns after the binding and the merge-policy parse, before Phase 0 and the checkout scan. |
+| `merge_cleanup.py:4297-4299` | The ordinary dry run can persist a selection file (`pin_selection(..., persist=not off_pin)`). `--plan` never calls it. |
 | Live sample, LTVera #1542 | `reviews[].commit.oid` is filled. Review receipts are ordinary PR comments naming a full head SHA with a verdict word in the first lines ("BLOCK (1)", "PASS (0 Blockers)"). They are posted from the operator's account, which in XYZ-forge is also the PR author's account. Fix announcements also name a SHA but carry no verdict word. `statusCheckRollup` entries are `CheckRun` with `status` and `conclusion`. |
 | Skill registration | The last new skill (`review-merged-xyz`, `689eb2f5d`) needed its `SKILL.md` and one `ARCHITECTURE.md` line. |
 
@@ -117,6 +118,13 @@ Revised after plan QA round 1 (`relay-system/2026-12-12/gh1904-plan-qa.md`).
    - Pins: `ready` = READY rows minus `_hard_cycle_members(all_ordered)`; then
      `deferred_closure(all_ordered, ready)` with the **full** ordered queue as the first argument. A READY
      row left out is shown "waiting on #N" (or "in a hard-dependency cycle") and is not pinned.
+   - The surviving pins are then ordered with the existing `_hard_order(pins, hard deps among pins)`,
+     as the group proposer does at `merge_cleanup.py:3448-3451`. `toposort_prs` falls back to numeric
+     order for every unresolved row when the queue holds a cycle (`toposort_prs.py:206-214`), which can
+     put a dependent ahead of its prerequisite among the survivors (plan QA round 2, finding 1). The
+     `--prs` line and the pinned rows of the sequence use the corrected order, and a note says the
+     fallback happened. The same fallback inside `--execute` (`merge_cleanup.py:4307-4332`) is outside
+     this change and is filed as HiQS-Labs/XYZ-forge#1905.
    - Output: the verdict table, the full sequence with verdicts, `--prs N@sha,...` (or "no READY PRs"),
      the existing forecast when 3 or more PRs are pinned, and the group proposal.
    - All diagnostics (`log`, retry notices, forecast progress) go to stderr while the plan runs, so
@@ -148,8 +156,8 @@ Evaluated in this order; the first state that applies wins.
 |---|---|
 | HOLD | The first `group_eligibility_problem` (draft, fork, not based on the integration branch, hold label, no head SHA). That helper returns one reason, and so does this row. |
 | NOT READY | Every reason that applies: CI failing; CI pending; CI absent; and, **only when the detail is usable**: changes requested (GitHub decision `CHANGES_REQUESTED`, or a counted reviewer whose latest decisive review is a change request); no evidence on the current head, worded "stale review only, covered `<sha>`" when older evidence exists and "no review or receipt on the current head" otherwise. |
-| NEEDS RULING | Every reason that applies: review data unreadable; head moved during the read; a receipt candidate on the current head and no counted approval; head contained in #N. |
-| READY | None of the above: usable detail, CI passing, and a counted approval on the current head. |
+| NEEDS RULING | Every reason that applies: review data unreadable; head moved during the read; a receipt candidate on the current head, with or without a counted approval; head contained in #N. |
+| READY | None of the above: usable detail, CI passing, a counted approval on the current head, and no receipt candidate on the current head. |
 
 So a PR with failing CI and unreadable review data is NOT READY for the CI alone, and a green PR with
 unreadable review data is NEEDS RULING, never "no review".
@@ -167,7 +175,11 @@ Evidence rules:
   ordinary comments. **The script reads no verdict word from a comment.** Receipt formats on real PRs
   vary too much for a mechanical pass or block reading (plan QA round 1, finding 2), so a current-head
   candidate always goes to the caller with its author and first line. This narrows #1904's F1 and F2,
-  which proposed a closed list of verdict words; the issue is updated to match.
+  which proposed a closed list of verdict words; the issue is updated to match
+  (issue comment 7657478563). A candidate is never overridden by an approval: a comment such as
+  `BLOCK (1)` / `Head reviewed: <head>` beside a formal approval still goes to the caller (plan QA
+  round 2, finding 2). Letting an approval outrank an earlier receipt would be an operator decision
+  and is not taken here.
 - Conflict state is never read.
 
 ### CI rule
@@ -194,13 +206,13 @@ numbers, states and reasons, not just an exit code.
 |---|---|---|
 | V1 | Saved, non-empty LTVera queue behind plan #1557. Expected state and reasons written per PR before the run; differences from the hand plan are limited to named caller rulings (independence, the body approval line, standing holds). | A missing row, a wrong state or a wrong reason. |
 | V2 | All gates green; only approval covers an older head → NOT READY "stale review only", not pinned. Same input with the approval's commit set to the head → READY and pinned. | A stale check that never or always fires. |
-| V3 | Usable detail, green CI: (a) current-head receipt candidate, no approval → NEEDS RULING naming author and first line; (b) "LGTM on abcdef0; rerun CI" → ordinary comment, NOT READY no evidence; (c) comment naming two PR commits → ordinary comment; (d) change request from one reviewer plus approval from another → NOT READY; (e) one reviewer's change request followed by their approval on the head → READY. | Counting any SHA mention; reading verdict words; wrong review order. |
-| V4 | Green, approved #8 hard-depends on NOT READY #7 → #8 in the sequence "waiting on #7", absent from pins. Flip only #7 to READY → pins are exactly #7 then #8. #7 and #8 both READY in a cycle → neither pinned, an unrelated READY PR still pinned. | Filtering before the closure; pinning a cycle. |
+| V3 | Usable detail, green CI: (a) current-head receipt candidate, no approval → NEEDS RULING naming author and first line; (b) "LGTM on abcdef0; rerun CI" → ordinary comment, NOT READY no evidence; (c) comment naming two PR commits → ordinary comment; (d) change request from one reviewer plus approval from another → NOT READY; (e) one reviewer's change request followed by their approval on the head → READY; (f) counted approval on the head plus a comment `BLOCK (1)` / `Head reviewed: <full head SHA>` → NEEDS RULING, not pinned; the same input with that comment removed → READY and pinned. | Counting any SHA mention; reading verdict words; wrong review order. |
+| V4 | Green, approved #8 hard-depends on NOT READY #7 → #8 in the sequence "waiting on #7", absent from pins. Flip only #7 to READY → pins are exactly #7 then #8. #7 and #8 both READY in a cycle → neither pinned, an unrelated READY PR still pinned. Mixed fallback, all READY: #7↔#8 cycle, #20 shares a file with older #7, #10 depends on #20 → pins are exactly #20 then #10 with the fallback note; with the shared file removed, still #20 then #10. | Filtering before the closure; pinning a cycle; a dependent pinned ahead of its prerequisite. |
 | V5 | Green, approved, integration-based PR whose head is in another integration-based PR's commits → NEEDS RULING "head contained in #N". Remove that SHA from the other list → READY. Stacked child → no containment reason. | A fold rule that holds stacks or never fires. |
 | V6 | Draft → HOLD row with its reason, exit 0, with one READY PR pinned in the same run. Separate run with zero READY → exit 0, "no READY PRs". | An always-empty pin line; a refusal on drafts. |
 | V7 | Failed detail read on a green PR → NEEDS RULING "review data unreadable". Successful empty detail → NOT READY "no review or receipt". List head A with detail head B → NEEDS RULING "head moved", no pin, no containment from it. | Treating unreadable as empty; borrowing evidence across heads. |
 | V8 | Rollups: empty → none; one failure and one running → fail; one running → pending; cancelled → fail; unknown value → pending; all success/neutral/skipped → pass. | Reusing the display reader; unknown read as pass. |
-| V9 | Non-empty output and the expected `pr list` and `pr view` calls in the stub log, nothing else. Primary tree compared before and after: `git status --porcelain`, all refs, and a listing of `.tick/`. (The forecast's temporary clone under the temp root is expected and outside the primary.) | A run that does nothing; a hidden write. |
+| V9 | Disposable primary seeded with an ignored `.tick/merge-cleanup/<slug>/selection-development.json` sentinel and cloned from a local fixture origin, so the forecast's own clone and fetch need no network. Before and after the run: a SHA-256 of every file in the primary outside `.git/objects`, plus all refs. Non-empty plan output; the stub log holds the expected `pr list` and `pr view` calls and nothing else. Red control: changing the sentinel's bytes under the same name makes the comparison fail. | A run that does nothing; a same-path rewrite of ignored state; a hidden write. |
 | V10 | One at a time, with a positive control on the same primary: `--plan` with `--execute`, `--prs`, `--landing-plan`, `--build`, `--propose-groups`, `--checkout` → exit 2 with the `--plan` message and no stub call. A stale Jog binding and a malformed `.merge-cleanup.json` → the plan still prints. A 1,000-row list → incomplete, exit 2, no pins. | The old parser's unknown-flag exit; dispatch placed too late. |
 | V11 | `--propose-groups` before the refactor (at `ff8605c61`) and after, on a replay with a real group and a waiting row: non-empty and byte-identical. Same replay under `--plan` shows that group with its `key:`. | Step 4 changing the legacy mode; a dropped key. |
 | V12 | `--plan-format json` after a forced transient retry: all of stdout parses as one value with the expected rows, reasons, sequence, pins and proposal; the retry notice is on stderr. Saved successful and failed forecasts show both group outcomes. | Diagnostics on stdout; an empty JSON object. |

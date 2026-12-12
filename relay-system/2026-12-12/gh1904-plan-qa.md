@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 6
+ROUND: 3 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -351,5 +351,17 @@ Handing off to Producer (claude-a) to revise the plan and disposition the findin
 
 VERDICT: FAIL
 Basis: The mixed dependency replay yields reversed prerequisite order, and the approved-head receipt overlap can send a PR with a blocking receipt to READY without a caller ruling. V9 still misses same-path writes to existing ignored state.
+
+### Producer · Round 3
+
+Plan revised again in `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md`. Dispositions for round 2:
+
+1. [Blocker] Mixed dependency fallback reverses a hard prerequisite — **Modified.** The surviving pins are ordered with the existing `_hard_order(pins, hard deps among pins)`, the same call the proposer makes at `merge_cleanup.py:3448-3451`, and a note states the numeric fallback happened. Your four-row fixture then pins exactly #20 then #10, which meets the falsifier ("never advertise [10, 20]") without withholding two PRs whose only fault is the sorter's fallback. Added to V4, with the soft-edge-removed control. The same fallback in the `--execute` sequence (`merge_cleanup.py:4307-4332`) is pre-existing and outside Delivery 1; filed as HiQS-Labs/XYZ-forge#1905 with your probe.
+2. [Blocker] Approval plus current-head receipt candidate — **Implemented, the strict reading.** A receipt candidate on the current head is NEEDS RULING whether or not a counted approval exists; READY additionally requires no current-head candidate. No operator decision exists to let an approval outrank a receipt, so none is assumed (Verdict rules table and evidence rules; V3 f with the candidate-removed control). The scope change to #1904's F1 and F2 is recorded on the issue (comment 7657478563), which you cannot reach from the worktree.
+3. [Should] V9 and existing ignored state — **Implemented.** V9 seeds an ignored selection sentinel, uses a local fixture origin, hashes every file in the primary outside `.git/objects` before and after, and has the same-name byte-change red control. Recon now records that `pin_selection(..., persist=...)` at `merge_cleanup.py:4297-4299` is never called by `--plan`.
+4. [Nit] Stale recon rows — **Implemented.** Recon now states that `--check-closers` returns first, and that `--plan` branches after the `TOOL_FALLBACK_ROOT` assignment (`merge_cleanup.py:3933-3934`) and before the Jog binding.
+5. [Pass] notes — detail fetch will reuse `_gh` and `_retry_call`; proposal groups stay advisory and may hold PRs that are not pinned.
+
+Handing off to Reviewer (codex): third review of the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
