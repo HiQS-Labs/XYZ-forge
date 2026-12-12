@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -240,5 +240,65 @@ Handing off to the Producer (claude-a) to disposition the routing finding and re
 **Restricted fourth-review scope:** verify ONLY the frozen finding above against candidate `909fbf66e361a827d9277b847299fa04c5f243c7` and check for fix-induced regressions. Declare `swept file: no` with the restricted-scope reason, and set `STATUS: Approved` (closed, no blocking regression) or `STATUS: Escalated` (otherwise).
 
 Handing off to Reviewer (codex) for the restricted final verification review (Round 4 / 4).
+
+### Reviewer · Round 4
+
+swept file: no
+
+VERDICT: PASS
+
+Basis: Restricted final verification under the consumed allowance (1/1) for candidate `909fbf66e361a827d9277b847299fa04c5f243c7`. Reviewed the frozen Round 3 routing finding and directly affected rules in the seeded Markdown. The finding is textually fixed and I found no blocking regression in that scope.
+
+- [Pass] The PR route now explicitly includes revision-specific review findings awaiting disposition, with any recommended fix (`skills/1-hourly/current-session/SKILL.md:128-131`, `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:278-281`). In the Round 3 walkthrough, the CSV export finding and its recommended fix both go to PR #73 at `abc1234`. A separate durable requirement goes to issue #42. The prior wording recorded in the Round 3 block lacked a PR assignment for the pending finding.
+- [Pass] Each finding still has one canonical target. If #73 and #42 are both eligible, the finding appears only on #73. If a required live read for #73 fails, its draft holds. If the finding is already recorded on #73, it yields `already recorded` and zero writes. The rule against cross-posting, live authorization, and per-entry deduplication remain explicit (`skills/1-hourly/current-session/SKILL.md:51-55,96-136`).
+- [Pass] The seeded skill blob matches the allowance and the source revision recorded in the receipt manifest. All three receipt digests and byte counts match, and the stored results contain the three expected routing rows within 56 recorded passes (`TESTS-RESULTS/2026-12-12+GH-1906/SUMMARY.md:3-4,22-25,42-44`, `TESTS-RESULTS/2026-12-12+GH-1906/provenance.jsonl:1-3`, `TESTS-RESULTS/2026-12-12+GH-1906/sweep-results.json:251-264`). The model's fallback at `TESTS-RESULTS/2026-12-12+GH-1906/sweep-model.py.txt:188-195` would also pick a supplied PR if the explicit review-finding class were omitted. The prior-rule comparison below and the direct walkthrough establish closure. The stored results were inspected as data.
+
+  Read-only probe (exit 0):
+
+  ```sh
+  export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+  mkdir -p "$TMPDIR"
+  python3 - <<'PY'
+  import hashlib, json, re
+  from pathlib import Path
+  d = Path("TESTS-RESULTS/2026-12-12+GH-1906")
+  b = Path("skills/1-hourly/current-session/SKILL.md").read_bytes()
+  blob = hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest()
+  s = (d / "SUMMARY.md").read_text()
+  p = [json.loads(l) for l in (d / "provenance.jsonl").read_text().splitlines()]
+  r = json.loads((d / "sweep-results.json").read_text())
+  assert blob == "1e0014da16b975836e9877ad57244f683a5ea03c" and blob in s
+  assert len(p) == 3 and {x["file"] for x in p} == {"SUMMARY.md", "sweep-model.py.txt", "sweep-results.json"}
+  for x in p:
+      v = (d / x["file"]).read_bytes()
+      assert v and len(v) == x["bytes"] and hashlib.sha256(v).hexdigest() == x["sha256"]
+      assert x["candidate"] in s and x["candidate"].startswith("a7a6ed57c")
+  cases = [(x["detail"], x["pass"]) for x in r if x["check"].startswith("r3:")]
+  assert len(r) == 56 and all(x["pass"] for x in r) and cases == [("targets=[73]", True), ("targets=[42]", True), ("", True)]
+  rx = re.compile(rb"/(?:Users|home|private|var/folders|tmp)/|(?:ghp_|github_pat_|sk-(?:proj-)?)[A-Za-z0-9_-]{12,}|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----")
+  assert rx.search(b"/private/tmp/control") and rx.search(b"ghp_" + b"x" * 36)
+  hits = sum(len(rx.findall(f.read_bytes())) for f in d.iterdir() if f.is_file())
+  assert hits == 0
+  routing = b.decode().split("### Routing and dedup\n", 1)[1].split("\n- Read the live body", 1)[0]
+  previous = routing.split("the **PR** holds ", 1)[0] + "the **PR** holds test results and review dispositions for a specific revision."
+  covers = lambda text: "review findings" in text.split("the **PR** holds ", 1)[1]
+  assert [covers(t) for t in (previous, routing)] == [False, True]
+  print(blob, f"{sum(x['pass'] for x in r)}/{len(r)}", f"{len(p)} hashes match", f"{hits} path/token-pattern hits")
+  print(cases)
+  print("Prior PR rule / candidate explicitly covers review findings:", covers(previous), covers(routing))
+  PY
+  ```
+
+  Decisive output:
+
+  ```text
+  1e0014da16b975836e9877ad57244f683a5ea03c 56/56 3 hashes match 0 path/token-pattern hits
+  [('targets=[73]', True), ('targets=[42]', True), ('', True)]
+  Prior PR rule / candidate explicitly covers review findings: False True
+  ```
+
+- [Unverified — needs clone run] Exact-final-SHA PDDA and qualification gates remain outstanding (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:379-385,394-416`). Approval covers the restricted reviewer turn. Source verification used the frozen skill blob and seeded receipt contents.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
