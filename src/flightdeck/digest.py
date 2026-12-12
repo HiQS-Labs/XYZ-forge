@@ -43,8 +43,8 @@ def _pr_record(pr: dict[str, Any]) -> dict[str, Any]:
             "url": pr.get("url"), "updated_at": pr.get("updated_at") or pr.get("updatedAt")}
 
 
-def gh_search(kind: str, since: float) -> list[dict[str, Any]]:
-    """The operator's PRs or issues (involves=@me) updated since ``since``; raises on failure."""
+def gh_search(kind: str, since: float) -> tuple[list[dict[str, Any]], bool]:
+    """The operator's PRs or issues (involves=@me) updated since ``since``, and whether the raw search hit its limit."""
     if not shutil.which("gh"):
         raise FileNotFoundError("gh not on PATH")
     fields = "repository,number,title,state,url,updatedAt,body," + ("isDraft" if kind == "prs" else "isPullRequest")
@@ -54,8 +54,9 @@ def gh_search(kind: str, since: float) -> list[dict[str, Any]]:
     if proc.returncode != 0:
         raise RuntimeError((proc.stderr or proc.stdout).strip()[:300] or f"gh exit {proc.returncode}")
     rows = json.loads(proc.stdout or "[]")
+    capped = len(rows) >= GH_LIMIT  # judged on the raw response, before the exact-cutoff filter below
     # The search is date-granular; apply the exact cutoff here.
-    return [row for row in rows if _timestamp(row.get("updatedAt")) >= since and not (kind == "issues" and row.get("isPullRequest"))]
+    return [row for row in rows if _timestamp(row.get("updatedAt")) >= since and not (kind == "issues" and row.get("isPullRequest"))], capped
 
 
 class _Repo:
@@ -172,7 +173,13 @@ def _event_key(event: dict[str, Any], prs_by_num: dict[int, dict[str, Any]], pr_
 def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dict[str, Any] | None) -> dict[str, Any]:
     since = now - hours * 3600
     gh_prs: dict[str, dict[int, dict[str, Any]]] = defaultdict(dict)
-    for row in (github or {}).get("prs") if isinstance((github or {}).get("prs"), list) else []:
+    gh_rows: dict[str, list[dict[str, Any]] | str] = {}
+    gh_capped: dict[str, bool] = {}
+    for kind, entry in (github or {}).items():  # (rows, capped) from gh_search, plain rows, or an error string
+        rows = entry[0] if isinstance(entry, tuple) else entry
+        gh_rows[kind] = rows
+        gh_capped[kind] = bool(entry[1]) if isinstance(entry, tuple) else isinstance(rows, list) and len(rows) >= GH_LIMIT
+    for row in gh_rows.get("prs") if isinstance(gh_rows.get("prs"), list) else []:
         rid = canonical_github_key((row.get("repository") or {}).get("nameWithOwner"), row.get("url"))
         if rid and isinstance(row.get("number"), int):
             linked = _first(work_references(f"{row.get('title') or ''}\n{row.get('body') or ''}", rid)["issues"])
@@ -228,9 +235,9 @@ def build_digest(snapshot: dict[str, Any], hours: float, now: float, github: dic
     for kind in ("prs", "issues"):
         if github is None:
             continue
-        entry = github[kind]
+        entry = gh_rows[kind]
         sources.append({"id": f"github_{kind}", "availability": "ok" if isinstance(entry, list) else "read failed",
-                        **({"error": entry} if isinstance(entry, str) else {"count": len(entry), "capped": len(entry) >= GH_LIMIT})})
+                        **({"error": entry} if isinstance(entry, str) else {"count": len(entry), "capped": gh_capped[kind]})})
         if not isinstance(entry, list):
             continue
         for row in entry:

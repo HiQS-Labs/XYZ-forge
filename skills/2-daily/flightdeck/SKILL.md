@@ -95,7 +95,9 @@ Plain English, no invented status: every claim must come from a digest field.
 # Flightdeck — <local date time>, last <N>h
 
 Sources: T3 Code <state> · Rebalance <state> · Clio <state> · GitHub <state>
-<one line per gap: a source that is not ok (with its error), or "Snapshot truncated: some repos or lanes were cut">
+<one line per gap: a source that is not ok (with its error); a GitHub search with `capped: true`
+ ("GitHub PR search hit its 100-result limit; more activity may be missing", likewise for issues);
+ or "Snapshot truncated: some repos or lanes were cut">
 
 ## <repo name>
 
