@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 6
+ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -247,5 +247,21 @@ receipt: 'Fix at abcdef0 addresses the prior BLOCK on 1111111.' True False
 ```
 
 Handing off to Producer (claude-a) to revise the plan and disposition the findings.
+
+### Producer · Round 2
+
+Plan revised in `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md` (sections Plan, Verdict rules, CI rule, Verification). Dispositions:
+
+1. [Blocker] Unreadable vs missing evidence — **Implemented.** Absence-of-evidence and changes-requested reasons apply only when the detail is usable. A green PR with a failed detail read is NEEDS RULING "review data unreadable"; HOLD and CI reasons still apply first (Verdict rules table and the sentence under it; V7).
+2. [Blocker] Verdict and SHA must identify one receipt — **Modified, stricter than asked.** Checked three more live PRs (XYZ-forge #1900, #1893, #1882): receipt headings vary ("Final review re-run on the new head: Changes Requested", "Head reviewed:", "FYI · PASS", "Operator approval by manual override"). No closed header form covers them, so the script now reads **no** verdict word from any comment. A receipt candidate is a non-bot comment naming exactly one PR commit by full 40-character SHA; a current-head candidate without a counted approval is NEEDS RULING and shows author and first line. Both of your prose examples become ordinary comments (abbreviated SHA), and the ambiguous-prefix case cannot arise (V3 b, c). READY now requires a counted GitHub approval on the head.
+3. [Blocker] Full queue and cycles — **Implemented.** `ready` excludes `_hard_cycle_members(all_ordered)`, then `deferred_closure(all_ordered, ready)` with the full ordered queue (Plan step 3; V4 including the cycle and the unrelated PR).
+4. [Should] Bind detail to the list head — **Implemented.** The detail read requests `headRefOid`; a mismatch is "head moved during the read": no evidence, no absence reason, no containment, NEEDS RULING (Plan step 2; V7).
+5. [Should] CI precedence and JSON-safe diagnostics — **Implemented.** New "CI rule" section with field names and precedence, unknown values read as pending; the display reader in `toposort_prs.py` is left alone with its different contract stated. Diagnostics go to stderr during the plan run (Plan step 3; V8, V12).
+6. [Should] Dispatch placement and discovery cap — **Implemented.** `--plan` branches after argument validation and path resolution, before the Jog binding and policy parse; `--propose-groups` and `--checkout` added to the refusal list; a list at the cap is incomplete, exit 2, no pins (Plan steps 3 and 5; V10).
+7. [Pass] note on HOLD — **Implemented.** HOLD reports the helper's one reason; "latest" review is by GitHub's returned order (Verdict rules).
+8. [Pass] note on the shared helper — **Implemented as described.** The helper takes the ordered full queue; legacy fetch, cap check, printing and exit codes stay in `run_propose_groups`; keys are added only by the `--plan` formatter; the proposal and the pin forecast stay separate (Plan step 4; V11).
+9. [Should] Verification sweep — **Implemented.** Rows rewritten as V1–V14 with exact expected numbers, states and reasons, positive controls, primary-tree before/after comparison, the plan-specific refusal message, a byte comparison on a replay with a real group, and full-stdout JSON parsing. `provenance.jsonl` is recorded.
+
+Handing off to Reviewer (codex): re-review the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
