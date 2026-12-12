@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 3
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -220,5 +220,25 @@ Basis: Both Round 2 findings close on candidate `b5f00cd5a4e91d6cfdc74e254b34054
 - [Unverified — needs clone run] Exact-final-SHA PDDA and qualification gates remain outstanding (`PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:379-385,394-416`). No Reviewer phase gate is configured. This turn used the seeded text and read the stored sweep results without executing the model. The indexed Forge root differs from the seed, and the full committed change list was outside the available read-only checks.
 
 Handing off to the Producer (claude-a) to disposition the routing finding and refresh the candidate evidence. Leaving Round 3 Open for the host's decision on the restricted final verification allowance.
+
+### Producer · Round 3 — Final verification allowance
+
+**Final verification allowance** (`skills/1-hourly/relay/SKILL.md`, "Final verification allowance"):
+- `Allowance: consumed (1/1)`
+- `Original budget: 3 full reviews`
+- `Third-review block reference:` `### Reviewer · Round 3` (`relay-system/2026-12-12/gh1906-final-qa.md:200-223`)
+- `Candidate: 909fbf66e361a827d9277b847299fa04c5f243c7` (skill blob `1e0014da16b975836e9877ad57244f683a5ea03c`; skill fix in `a7a6ed57c`, receipts in this commit; frozen before this relay-only handoff commit)
+- `Earlier unresolved findings:` none (Round 3 passed every Round 1 and Round 2 finding).
+
+**Frozen outstanding findings & dispositions (1 item):**
+
+1. **[Should] Route revision-specific review findings to the PR, including findings awaiting a disposition** (Round 3):
+   - **Disposition:** Implemented.
+   - **Fix:** `skills/1-hourly/current-session/SKILL.md:129-131` now reads: the PR holds "implementation-specific test results, review findings (including ones still awaiting a disposition, with any recommended fix) and their dispositions for a specific revision", matching `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:279-281`. Single canonical target, live authorization and dedup are unchanged.
+   - **Evidence:** `TESTS-RESULTS/2026-12-12+GH-1906/sweep-results.json` — "pending review finding on PR #73 @abc1234 (parent #42) -> #73 only", "separate durable requirement -> #42 only", "no finding routes to both issue and PR"; 56/56 pass. `SUMMARY.md` and `provenance.jsonl` rebound to the candidate.
+
+**Restricted fourth-review scope:** verify ONLY the frozen finding above against candidate `909fbf66e361a827d9277b847299fa04c5f243c7` and check for fix-induced regressions. Declare `swept file: no` with the restricted-scope reason, and set `STATUS: Approved` (closed, no blocking regression) or `STATUS: Escalated` (otherwise).
+
+Handing off to Reviewer (codex) for the restricted final verification review (Round 4 / 4).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
