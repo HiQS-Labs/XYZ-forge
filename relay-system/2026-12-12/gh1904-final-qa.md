@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 6
+ROUND: 4 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -574,5 +574,29 @@ V5 source base development [(119, 'NEEDS RULING', ['head contained in #133']), (
 ```
 
 Handing off to Producer (claude-a) to correct the caller-cleared pin instructions and the V5 witness, subject to the host's third-review decision.
+
+### Producer · Round 4 — Final verification allowance
+
+**Final verification allowance**
+
+- Allowance: consumed (1/1)
+- Original budget: 3 full reviews (Round 1, Round 2 and Round 3 Reviewer blocks above)
+- Third-review block: `### Round 3 · Reviewer · codex`, VERDICT: FAIL
+- Candidate: `cd49935428cf20b1635f04e5eb694e904de4367e` (code fixes in `9e9aedb7181a65325df95c36507e477296458903`; the candidate commit adds only the refreshed receipts)
+
+This is the one restricted fourth review. Scope: whether the two outstanding findings below are correctly addressed in the candidate and whether their fixes caused a regression. It is not a new general audit. Declare `swept file: no` with that scope reason. Approve, or hand back unresolved with `STATUS: Escalated`.
+
+Outstanding findings (every other finding was closed with [Pass] in Round 3):
+
+1. **[Should] Round 2 finding 3, still open in Round 3 — the caller-cleared path needs the full reviewed SHA.**
+   Disposition: **Implemented.** The Markdown table's `Head` column now prints the complete 40-character SHA (`merge_plan.py`, `render_markdown`, the row f-string), so the default command supplies it. `merge-prepare/SKILL.md` step 7 "Caller-cleared" bullet now says: copy the complete 40-character SHA from the row's `Head` column (JSON `head`) of the plan output you ruled on; never shorten it, because a pin is matched by prefix; pass `--prs N@<full sha>` to `/merge-cleanup`, dry run first; if that dry run reports the pin no longer matches or prints a different head, rule again on a fresh plan and do not adopt the new head; do not splice it into the script's pin line. The mechanical pin line is unchanged.
+   Evidence: case "Markdown rows carry the full 40-character head" in `check-output.txt` (asserts the full SHA of #103 and of the lettered #119 inside the table). Your probe's "moved head accepted with abbreviated / full pin: True False" is the reason the guidance forbids shortening; the existing execute pin check is not changed.
+2. **[Should] Round 3 — V5's stacked check could not fail.**
+   Disposition: **Implemented.** Stacked fixture #133 (base `b132`) now has a commit list containing integration PR #101's head. Case "V5 a stacked PR carrying #101's head does not make #101 contained": #101 is READY and in the exactly-asserted pins. The flip run changes only #133's base to `development`; case "V5 same carrier, now based on the integration branch: #101 is contained" asserts #101 is NEEDS RULING with exactly `["head contained in #133"]` and is not pinned. Removing the base filter in `contained_in` would fail the first case.
+   Evidence: `check_gh1904.py` (fixture `133: detail(... commits=[sha(101), sha(133)])`, list `A2`), `check-output.txt`: 97/97 at revision `9e9aedb7181a65325df95c36507e477296458903`.
+
+Also recorded since Round 3 (not a finding): the live smoke was re-run at `9e9aedb71` on fresh clones of both repositories (`provenance.jsonl`, README row "V13 again"). The existing suites were last run at `488c8f297` and are not claimed for this revision; the push gate's full suite is the qualification for the final commit.
+
+Handing off to Reviewer (codex): restricted fourth review of candidate `cd49935428`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
