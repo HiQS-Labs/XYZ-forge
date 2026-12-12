@@ -100,6 +100,14 @@ lane orders, and pointing c at b still yields `issue:7`. The probe covers both c
 re-ran: 106/106; red controls 2 and 4 exit 1; ruff, ratchet and 51/51 existing tests pass. Red controls 1, 3 and 5
 were last run at `fee287a4c`; this fix does not touch the code paths they exercise. No fifth review was run.
 
+## CodeRabbit follow-up (PR #1914)
+
+Fix at `3b6551a84`, also not re-reviewed by Codex. `gh_search` now judges `capped` on the raw response, before the
+exact-time filter. Before the fix, a search that returned 100 rows and then lost one to the filter reported
+`capped: false`. The skill's report header now warns when a GitHub search hit its limit. Check: a synthetic 99-row
+result from a capped search reports `count 99, capped True`, and 99 plain rows report `capped False`. The live run
+exits 0, the probe passes 76/76, the 51 existing tests pass, and the ratchet is clean.
+
 ## Adjacent paths
 
 | Path | Command | Exit / result |
