@@ -2,7 +2,7 @@
 gh_issue: 1906
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1906
 title: "GH-1906: add 1-hourly current-session recap and GitHub feedback-loop skill"
-status: Implemented — awaiting clone gates and Step 8 Final QA
+status: Final QA approved — ready PR open, awaiting merge
 created: 2026-12-12
 updated: 2026-12-12
 owner: operator (via /start-task)
@@ -40,7 +40,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex (round 4/4), accepted start recorded, skill + Skills Index row + `close-the-loop` contrast committed (`05f2591ba`), description limits and precedence sweep recorded in `TESTS-RESULTS/2026-12-12+GH-1906/` (36/36 pass) | Run `validate.sh` gates in a disposable full clone at the final SHA, then Step 8 Final Codex QA, ready PR, and `start-task closeout` on #1906 |
+| Final Codex QA Approved (restricted round 4/4 after three full reviews; `relay-system/2026-12-12/gh1906-final-qa.md`), skill fixes for every QA finding committed (skill blob `1e0014da16b9`), precedence sweep 56/56 in `TESTS-RESULTS/2026-12-12+GH-1906/`, gates re-run in a disposable full clone at the final SHA | Operator review and merge of the ready PR; then deploy the skill via skills-army-hq |
 
 ## Observed problem
 
