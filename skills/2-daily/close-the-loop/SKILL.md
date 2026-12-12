@@ -7,7 +7,9 @@ description: >-
   next actions. Use for /close-the-loop, "what did we leave unfinished", or "check this
   conversation for follow-up holes". Report-only by default; when invoked with --execute
   (or "close the loop and run the todo list" / "close the loop and execute"), chains the
-  confirmed-pending list directly into skills/2-daily/todo-list/SKILL.md.
+  confirmed-pending list directly into skills/2-daily/todo-list/SKILL.md. For a plain-English
+  recap of all session requests with GitHub feedback updates posted by default, use
+  /current-session.
 ---
 
 # Close the loop
@@ -15,6 +17,8 @@ description: >-
 Find unfinished commitments and missing handoffs between what this session learned or decided,
 where it was recorded, and what the next execution step needs. A gap can exist even when nobody
 explicitly promised the missing update. Return candidates; do not execute them or create records by default (see `## Execute mode` below).
+For a plain-English recap of all session requests with GitHub feedback updates posted by default,
+use [`current-session`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/current-session/SKILL.md).
 
 ## Review
 
@@ -75,6 +79,6 @@ execute", "close the loop and make a todo-list", or "find what we forgot and wor
 2. Filter to `confirmed pending` items (plus any `possible` items the user explicitly included),
    preserving the recommended execution order and existing authorization scope. Re-check current
    state and reuse existing issues/docs/workflows rather than creating duplicates.
-3. Immediately load and execute [`todo-list`](../todo-list/SKILL.md)
+3. Immediately load and execute [`todo-list`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md)
    (`skills/2-daily/todo-list/SKILL.md`) using that numbered list as the input to its Section 1
    (including its non-blocking skip/park ladder and end-of-sequence blocked/deferred reminder).
