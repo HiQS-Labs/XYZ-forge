@@ -254,3 +254,7 @@ numbers, states and reasons, not just an exit code.
 - **Appeal 50:** neutral; none stated.
 - **Effort 55:** one new pure module, one dispatch branch, one small refactor, three doc edits.
 - Recurrence window: 2026-12-06 to 2026-12-12, nine daily plans. No earlier window compared; trend unknown.
+
+## Merge evidence
+
+- PR #1907 merged 2026-12-12 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

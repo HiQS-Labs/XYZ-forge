@@ -297,6 +297,9 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1828 Decision authority by blast radius — `unrated`
 - #1050 marathon memory telemetry: no false low-swap warning on hosts with no swap — `unrated`
 - #544 Local-gate-before-push: retire hosted CI for the private phase, enforce the gate at the push boundary — `unrated`
+- #1912 merge-cleanup: the word "hold" anywhere in a PR title is read as a hold marker — `needs-contract`
+- #1911 feat(skills): add /flightdeck cross-repo activity digest skill with optional --serve — `needs-doc`
+- #1910 pre-push: fetch the integration branch before falling back to the full gate on a stale tracking ref — `needs-doc`
 - #1905 merge-cleanup: a hard-dependency cycle elsewhere in the queue can sequence a dependent PR ahead of its prerequisite — `needs-doc`
 - #1897 roadmap render shows a stale marker: raw_text keeps 🆕 after status changes (70 rows) — `needs-doc`
 - #1892 Ledger rethink: keep roadmap_items for planning intent, read done-ness from GitHub once per run — `needs-doc`
@@ -424,9 +427,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1103 Merge batch 2026-10-16 — HiQS-Labs-XYZ-forge — #1101, #1102 — `needs-doc`
 - #1096 Preserve accepted-start status metadata across canonical B1 replay — `needs-doc`
 - #1095 radar: include milestone PRs in combined release analysis without double-counting — `needs-doc`
-- #1094 Merge batch 2026-10-15 — HiQS-Labs/XYZ-forge — #1085, #1091 — `needs-doc`
-- #1092 relay and radar: a reviewer that may not measure a claim can still approve the artifact, and an umbrella can be called solved on absence alone — `needs-doc`
-- #1086 Merge batch 2026-10-15 — HiQS-Labs-XYZ-forge — #1053, #1082 — `needs-doc`
 
 ## How to fire a lane
 
