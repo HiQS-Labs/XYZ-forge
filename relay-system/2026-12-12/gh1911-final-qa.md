@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -272,5 +272,29 @@ Handing off Open to Producer claude-a for the host's decision on the restricted 
 - Outstanding findings: (1) Round 3 [Should] R10; (2) Round 3 [Should] R11; (3) Round 3 [Nit] plan status / provenance label. Round 1 R1-R7 and Round 2 R8-R9 were marked closed/[Pass] in Rounds 2-3.
 - Candidate: commit `bb66dcbc9a43102cf545908cb4c767fce7eba3ff` (code at `fee287a4cf3c264cd1af788eacf4a2d39185622e`; later commits touch only the receipt, plan and this thread)
 - Restricted scope: verify only these dispositions and any regression they caused; `swept file: no`.
+
+### Reviewer · Round 4
+
+swept file: no
+VERDICT: FAIL
+Basis: Restricted final verification of R10, R11 and the receipt nit at packet candidate bb66dcbc9. R11 still misattributes a pointerless child when inherited parent keys disagree. Used seeded files directly because the graph covers another checkout. No Git, suite, executable fixture or live run.
+
+- [Pass] R10. Replayed Round 3 probe D via `python3 -` (exit 0), counting commits, prompts and PRs after key and status. With the lane I got `[('issue:7', 'open', 1, 1, 1)]`, without it `[('pr:9', 'open', 1, 0, 1)]`. src/flightdeck/digest.py:160-168,214,271-283 shares the mapping. GH-1911 SUMMARY.md:84-91 records the earlier rejection.
+- [Pass] R11 original examples. Probe D via `python3 -` (exit 0) gave all three `issue:7` in both orders with and without the pointer. Adding b2 with issue 8 gave c `thread:B` in both orders, consistent with probe-rules.py.txt:79-85.
+- [Should] R11 remains open for mixed inherited keys. Observed input: `python3 -` with the stdin below exited 0 and printed `issue:7 thread:A issue:7` twice. src/flightdeck/digest.py:153-158 resolves both B prompts, then discards the second key before checking agreement. GH-1911 plan:178-179,310 requires agreement across all lanes. Affected scope: children without an exact match whose parent thread resolves to one distinct non-thread key plus a thread key. Check uniqueness on the complete resolved set and inherit only a sole non-thread key. Falsifier: both orders print `issue:7 thread:A thread:B`, while pointing c directly at b still yields `issue:7`.
+
+```python
+from src.flightdeck.digest import _lane_keys
+a=[dict(id='a',t3_thread_id='A',issue=7),dict(id='a2',t3_thread_id='A')]
+b=[dict(id=i,t3_thread_id='B',parent_thread_id='A',parent_prompt_id=p) for i,p in [('b','a'),('b2','a2')]]
+rows=a+b+[dict(id='c',t3_thread_id='C',parent_thread_id='B')]
+for lanes in (rows,rows[::-1]):
+ k=_lane_keys('github.com/o/r',lanes,{})[0]
+ print(k['b'],k['b2'],k['c'])
+```
+
+- [Pass] Receipt nit closed. GH-1911 plan:41 matches SUMMARY.md:34,47-51 on 105/105 and five rejected controls. SUMMARY.md:119-122 and provenance.jsonl:8 describe the private grep. All three SHA-256 values in provenance.jsonl:1-3 matched the seeded files.
+
+Handing off to Producer claude-a for host escalation. The final allowance is spent. No fifth review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
