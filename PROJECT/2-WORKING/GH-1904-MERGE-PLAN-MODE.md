@@ -1,6 +1,6 @@
 ---
 title: merge-cleanup read-only --plan mode and thin merge-prepare skill (Delivery 1)
-status: In progress — built and verified, awaiting final QA
+status: In progress — final QA Approved; PR ready, awaiting merge
 created: 2026-12-12
 updated: 2026-12-12
 owner: Noel Saw
@@ -31,7 +31,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved on the restricted fourth review (`relay-system/2026-12-12/gh1904-plan-qa.md`, allowance consumed). Built in `488c8f297`: `merge_plan.py`, `--plan` / `--plan-format`, `merge-prepare/SKILL.md`, doc rows. Manual checks 58/58, live smoke on two repositories, existing suites green (`TESTS-RESULTS/2026-12-12+GH-1904/README.md`). | Codex final QA, then the push gate and the PR. Delivery 2 (`--publish`, snapshot, delta) is not started. |
+| Delivery 1 built: `merge_plan.py`, `--plan` / `--plan-format`, `merge-prepare/SKILL.md`, doc rows. Plan QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-plan-qa.md`). Final QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-final-qa.md`), attested at `6c9777c3a`. Manual checks 97/97 and live smoke on two repositories (`TESTS-RESULTS/2026-12-12+GH-1904/README.md`). | Merge the PR. Then Delivery 2 of #1904 (`--publish`, snapshot, delta), not started. HiQS-Labs/XYZ-forge#1905 (sequencer fallback order) is separate. |
 
 ## Table of contents
 
