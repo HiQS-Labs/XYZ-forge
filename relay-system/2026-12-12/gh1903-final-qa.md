@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 2
 
@@ -117,5 +117,45 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: FAIL
+Basis: The receipt parser accepts a template disclaimer on the marker line. The same malformed comment can satisfy all three reads.
+swept file: yes
+
+Compared all three seeded files with ff8605c614d0 using a read-only packed-object comparison. The graph covered a different checkout. No additional pre-existing landing defects found in scope. Suite results are producer evidence only (TESTS-RESULTS/2026-12-12+GH-1903/README.md:7-22). No suite or live landing run here.
+
+- [Blocker] Q3/Q5. Observed input: With H = 40 lowercase a's, `SHA-Bound Slow Path Receipt\x0b(TEMPLATE — not issued)\nHead SHA: H` returned `''` (waiver). The vertical tab is literal. `merge_cleanup.py:826-831` uses Python splitlines(), which treats it as a new line. The same trick hides trailing text on the SHA line, and :74 accepts an unmatched closing backtick. This violates SKILL.md:78 and GH-1903 plan:135-142. Affected scope: flagged PRs whose only matching comment has these malformed fields. The waiver reaches :2708-2713 and :3263. Fix by splitting only on CRLF, CR or LF and requiring either paired backticks or none. Falsifier: the three malformed examples below must return a nonempty problem while the plain control and paired-backtick form still return `''`.
+- [Should] Q1. Observed input: the extracted post-poll branch below reached preparation with `gate = ''` for a CLOSED, MERGEABLE snapshot with no labels and an unchanged pin. Unlike :2785-2787, merge_cleanup.py:2813-2834 skips the gate without stopping. Affected scope: flagged post-poll reads without OPEN state or a hold marker. A valid first read, this poll result and a subsequently OPEN, held, valid final read can reach :3263 with only two waivers (:3172-3179, :3193-3207). This is a branch probe, not evidence of a live GitHub state transition. Require a waiver before preparing a flagged PR. Falsifier: that snapshot must stop before preparation even if the final read would pass, while an OPEN held control with a receipt proceeds.
+- [Pass] Q1/Q2. First and final OPEN reads require waiver for a flagged landing (:2775-2787, :3172-3207). Conflict paths stop before repair and the local rung (:2859-2876, :3211-3218, :3235). Both execute success paths require MERGED and an OID (:674-700), then recording precedes the sole clear call (:3262-3270). Keep this order.
+- [Pass] Q4. No other unflagged landing change found. The original title expression and hold skip accounting remain (:69-70, :787-798, :2715-2721, :3372-3378). Review refusal and the post-poll recheck are at :2702-2707 and :2813-2820. Existing suite coverage includes test/gh436-merge-cleanup.py:1537-1549.
+
+Shared read-only probe, exit 0. All four tails printed `''` as the problem, then `reached preparation, gate = ''`.
+
+```sh
+python3 - <<'PY'
+import re,json,types
+from pathlib import Path
+s=Path("skills/2-daily/merge-cleanup/scripts/merge_cleanup.py").read_text().splitlines()
+def part(a,b): return "\n".join(s[a-1:b])
+exec(part(69,74)+"\n"+part(787,849))
+h="a"*40
+snap=dict(number=7,labels=[SLOW_PATH_HOLD],headRefOid=h)
+for tail in ["\nHead SHA: "+h,"\nHead SHA: "+h+"\x0b(TEMPLATE — not issued)", "\nHead SHA: "+h+chr(96),"\x0b(TEMPLATE — not issued)\nHead SHA: "+h]:
+ body=SLOW_PATH_RECEIPT_MARKER+tail
+ _gh=lambda *_: types.SimpleNamespace(returncode=0,stdout=json.dumps(dict(comments=[dict(body=body)])))
+ print(repr(tail),repr(slow_path_landing_problem(snap,h,None)))
+import textwrap
+p_num=7
+receipts={7:h}
+args=types.SimpleNamespace(_pins=receipts)
+info=dict(number=7,labels=[],headRefOid=h,mergeable="MERGEABLE",state="CLOSED")
+exec("def poll():\n    for _ in [0]:\n"+textwrap.indent(textwrap.dedent(part(2813,2831)),"        ")+"\n        print('reached preparation, gate =',repr(gate))")
+poll()
+PY
+```
+
+Handing off to Producer (claude-a) for disposition and correction.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
