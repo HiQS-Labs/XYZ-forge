@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -96,5 +96,51 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The candidate weakens the approved guards for preview approval, private-repo context, and target eligibility. Its comment-mechanics reference also imports a conflicting dedup rule, and the sweep does not cover the omitted predicates.
+
+- [Blocker] Write-intent row 3 omits the requirement for an unambiguous preview.
+  - Observed input: Two outstanding previews contain different #1 drafts, then the operator says "post #1". `skills/1-hourly/current-session/SKILL.md:40-49` matches "Approval after a preview" and selects the named draft, with no requirement to establish which preview the operator approved. The live target checks can pass for either draft. `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:186-204` requires an unambiguous preview before computing any approved send set.
+  - Affected scope: Approvals whose preview, draft IDs, or selected target cannot be resolved uniquely.
+  - Fix: Restore the unambiguous-preview predicate and explicitly hold and clarify on ambiguity, so an ambiguous approval cannot fall through to default posting.
+  - Falsifier: With #1 pointing at two different pending drafts, "post #1" makes zero writes. With one clearly bound preview and unchanged, eligible #1 and #3, "post #1 and #3" selects exactly those two.
+
+- [Blocker] Target row 4 protects private-source findings but omits private-repo context included in a draft.
+  - Observed input: An open public current-repo issue has an otherwise eligible draft whose test result is public, but whose explanation quotes a relevant design decision learned from a private sibling. No separate disclosure approval exists. `skills/1-hourly/current-session/SKILL.md:86-87,96-98,109-112` strips unrelated private context and gates "Private-source finding", leaving a public finding with relevant private context a plausible row-8 write. `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:253-256` expressly holds when the finding **or context** comes from a private repo.
+  - Affected scope: Public-target drafts containing private-repo context alongside otherwise public evidence.
+  - Fix: Restore both finding and context as inputs to row 4, and retain the separate approval for the exact target and draft.
+  - Falsifier: This draft holds at row 4 without disclosure approval. The same public result with the private context removed clears row 4, subject to the remaining checks.
+
+- [Blocker] Target row 8 drops the affirmative eligibility predicates for sibling authorization and comment-write access.
+  - Observed input: An open private sibling issue has successful metadata and comment reads. Its repo was linked in chat as a reference, with no instruction to work there. The metadata provides no determination of the authenticated account's comment-write access. `skills/1-hourly/current-session/SKILL.md:99-112` omits "linked" from row 5, "explicitly" from the sibling authorization in row 8, and "with comment-write access" from row 8. Taken independently, a linked-only repo can be treated as authorized, and an otherwise authorized repo with undetermined access can reach "Post" because row 7 only matches known lack of permission. `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:257-275` explicitly covers linked-only repos, requires explicit sibling authorization, and predicates row 8 on comment-write access.
+  - Affected scope: Sibling repos only linked in chat and readable targets whose comment-write access has not been established.
+  - Fix: Restore the plan predicates. Give indeterminate access a hold outcome without conflating it with row 7's known-denial receipt.
+  - Falsifier: With confirmed access, linked-only sibling still holds at row 5 until the appropriate authorization exists. With an explicitly authorized sibling and unknown access, no write is attempted. Known denial yields row 7's paste-ready receipt, and established access with the other guards clear permits row 8.
+
+- [Should] Narrow the todo-list reference to comment mechanics so an earlier closeout does not suppress genuinely new evidence.
+  - Observed input: The same session's `start-task closeout` on issue #42 contains decision A. A later accepted decision B is absent from the issue and its comments. `skills/1-hourly/current-session/SKILL.md:119-126` calls for entry-level dedup, then says to follow todo-list §4 "with these differences" without exempting §4 step 1. `skills/2-daily/todo-list/SKILL.md:168-175` restricts scope to a todo run and says a start-task closeout gets no second comment. Applying that rule drops B, contrary to `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md:278-290`.
+  - Affected scope: Eligible session targets with earlier closeouts or with no todo-list run.
+  - Fix: Import the lookup, change, and paste mechanics only. Keep target selection and entry-level dedup in current-session.
+  - Falsifier: In the #42 example, A is dropped and only B is sent on the authorized posting path. A thread already containing A and B yields `already recorded` and zero writes.
+
+- [Should] Correct the sweep's correspondence to the written rules and refresh the candidate receipts.
+  - Observed input: Set `recap_only=True, explicit_cmd=True` for "/current-session, just recap" with eligible #42. `skills/1-hourly/current-session/SKILL.md:37-39,51-54` makes "just recap" a row-2 match before row 4. `TESTS-RESULTS/2026-12-12+GH-1906/sweep-model.py.txt:71-88` instead reaches row 4 and sends #42. Its exhaustive check at lines 107-117 excludes this overlap while `SUMMARY.md:23-30` claims the model matches the candidate exactly and recap-only wording never writes. The target sweep at model lines 6-18,129-136 also treats no known denial as a grant, so it cannot witness the row-8 access check separately.
+  - Affected scope: The approved candidate-bound overlap and permission receipts, especially explicit recap-only wording paired with a posting trigger and permission grants versus unknown access.
+  - Fix: Separate unconditional "just recap"/"summary only" from the conditional bare recap phrase in the model. Cover the concrete inputs above and regenerate the result and provenance against the revised candidate.
+  - Falsifier: "/current-session, just recap" and "summary only, update GitHub" pick row 2 with empty send sets. Bare `/current-session` retains row 4. A readable target with unknown access stays held while established access is independently represented.
+
+- [Should] Bring the pre-existing todo-list reference in the touched close-the-loop skill into the relay's canonical-link requirement. `skills/2-daily/close-the-loop/SKILL.md:82` uses `../todo-list/SKILL.md`, which resolves in the source checkout and depends on the sibling skill being installed when used from an app. Point it to the canonical repo URL for todo-list, as the new reciprocal link does at close-the-loop line 21. No other pre-existing defect found in the swept close-the-loop workflow.
+- [Pass] Recap scope, visible marker, chronology and outcome rules match the plan (`current-session/SKILL.md:56-69`). Observed/unverified evidence and sensitive-data rules, canonical issue/PR routing, anchored marker search, author-checked preservation before PATCH, failure scoping, and separate coverage/write receipts are present (`current-session/SKILL.md:73-87,114-121,128-156`). The new index row and reciprocal contrast are present (`ARCHITECTURE.md:60,88`, `skills/2-daily/close-the-loop/SKILL.md:10-12,20-21`).
+- [Pass] Description lengths and separate red controls (`current-session/SKILL.md:1-13`, `close-the-loop/SKILL.md:1-13`, `TESTS-RESULTS/2026-12-12+GH-1906/SUMMARY.md:9-18`). Read-only command `python3 -c 'from pathlib import Path; from yaml import safe_load; ds=[safe_load(next(Path("skills").glob(f"*/{s}/SKILL.md")).read_text().split("---",2)[1])["description"] for s in ("current-session","close-the-loop")]+["x"*1025," ".join(["x"]*151)]; print([(len(d),len(d.split()),len(d)<=1024,len(d.split())<=150) for d in ds])'` exited 0 and printed `[(806, 119, True, True), (711, 96, True, True), (1025, 1, False, True), (301, 151, True, False)]`.
+- [Pass] Candidate skill blob and receipt integrity (`TESTS-RESULTS/2026-12-12+GH-1906/SUMMARY.md:3-4`, `provenance.jsonl:1-3` in the same directory). Read-only command `python3 -c 'import hashlib,json; from pathlib import Path; d=Path("TESTS-RESULTS/2026-12-12+GH-1906"); rows=[json.loads(l) for l in (d/"provenance.jsonl").read_text().splitlines()]; b=Path("skills/1-hourly/current-session/SKILL.md").read_bytes(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+bytes(1)+b).hexdigest(),[(r["file"],len(x)==r["bytes"] and hashlib.sha256(x).hexdigest()==r["sha256"]) for r in rows if (x:=(d/r["file"]).read_bytes())],sum(r["pass"] for r in json.loads((d/"sweep-results.json").read_text())))'` exited 0 and printed `5d20087193efc85fb73878c3bc05086fe6157dbe [('SUMMARY.md', True), ('sweep-model.py.txt', True), ('sweep-results.json', True)] 36`. This checks the stored result count and tracked receipt contents. It leaves the model discrepancy above open.
+- [Unverified — needs clone run] Exact-final-SHA gate and broader diff qualification remain outside this turn. The relay specifies no Reviewer phase gate and the supplied receipts cover Steps 4–5. The approved plan specifies PDDA and disposable-clone gates at lines 379–385 and 394–416. The source sweep used seeded files directly because the indexed Forge project is the main checkout, a different root.
+
+Handing off to Producer (claude-a) to disposition the findings and return the corrected candidate and refreshed evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
