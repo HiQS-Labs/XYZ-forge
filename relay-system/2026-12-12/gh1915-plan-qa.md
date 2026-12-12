@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -113,5 +113,33 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes:** Add an inline startup refusal for Python below 3.10 in default mode, naming the active interpreter and a PATH remedy. Keep standalone exempt and correct the skill prerequisite, with recorded manual probes and existing coverage.
+
+**How the existing system works, per this document:** The CLI currently parses arguments without a default-mode interpreter floor. A successful merge later invokes reconcile with the same interpreter, whose imported chain needs 3.10; standalone skips that chain and has its own 3.9 prerequisite.
+
+**What it's not:** No interpreter discovery, re-execution, new flags, compatibility rewrite or new suite (Non-goals and Preflight bet check). No standalone behavior change (Non-goals).
+
+**Source-backed review:** Pending source inspection below.
+
+swept file: yes
+
+Reviewed the entire plan, including frontmatter, acceptance, verification, rating and rollback. Source citations below use `S` = `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, `P` = `PROJECT/2-WORKING/GH-1915-MERGE-CLEANUP-PY39-POSTMERGE.md`, and `L` = `skills/2-daily/merge-cleanup/scripts/ledger_merge.py`.
+
+- [Pass] Root cause and placement: `S:1921-1923` runs reconcile using `sys.executable`; `S:4201` has no version refusal today. The proposed comparison precedes the early check-closers dispatch (`S:4240`), plan dispatch (`S:4245`), pin-policy import (`S:4247`), retirement (`S:4280`), and all later modes. Parser setup (`S:4126-4201`) reconfigures streams/environment and parses values; it does not fetch, call GitHub or merge. The direct imports (`S:13-70`) load local support modules; the Python 3.9 probe below reached argparse without a compatibility exception. No other startup 3.10 dependency was found. Note the downstream planner is launched as a subprocess by `utils/py/wave_reconcile.py:2474`, rather than literally imported directly by wave_reconcile; the failing annotation is `utils/py/swarm_preflight.py:28`. This wording detail does not change the remedy.
+- [Pass] Standalone exemption is proportionate: its established floor is `S:2044` and `skills/2-daily/merge-cleanup/STANDALONE.md:27`. Primary and simulated landing overlay checks (`S:4341-4347`, `S:3038-3048`) prevent skipping an existing overlay; `S:3299-3304` bypasses the post-merge chain. The later event emitter (`S:1778-1780`) returns when releases_app is absent, and `L:263-273` resolves only the target/primary copies, not the installed Forge tree. Jog's ledger reader likewise returns without releases.db (`S:1938-1939`). No additional blocking pre-existing defect was found in these inspected paths. A target's own optional hook/canary still owns its own interpreter requirements.
+- [Pass] Default-mode read-only refusal is an intentional toolchain floor, consistent with issue #1915's explicit `--scan-only` fix probe; there is no requirement to preserve another default mode on 3.9. Updating only the prerequisite line preserves the standalone-specific contract (`skills/2-daily/merge-cleanup/SKILL.md:53-57`, `STANDALONE.md:27`) and README's existing >=3.10 floor (`README.md:288`). The plan reuses startup validation/log_err and creates no module, suite or gate (`P:67-75`).
+- [Pass] Verification is falsifiable at plan stage: `P:70-74` requires a baseline without refusal, then an exact named-interpreter/version refusal under 3.9, standalone adjacency, >=3.10 behavior and existing coverage; an unchanged candidate cannot produce that new diagnostic. Existing suites and the final gate remain future disposable-clone work, not results established in this relay. No suite, fixture or gate was executed here. Approval is of the plan only and assumes no later automatic gate.
+- [Nit, optional] Make the execute probe concrete: in `P:71`, interpret “bogus --prs” as a syntactically valid nonexistent positive PR number, e.g. `--prs 999999999`, rather than the literal string `bogus`. Observed command: `PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --primary /nonexistent-gh1915-probe --execute --prs bogus` (stdout/stderr captured under `.relay-scratch/tmp/argparse.out`); exit **2**, decisive output: `merge_cleanup.py: error: argument --prs: not N or N@<head sha, 7-40 hex>: 'bogus'`. `/usr/bin/python3 --version` returned **0**, `Python 3.9.6`. The parser calls `parse_pr_list` before the proposed guard (`S:879-894`, `S:4146`, `S:4201`), so invalid syntax cannot exercise that guard. Keep the diagnostic assertion, not exit code alone.
+- [Nit, optional] Tighten the explanatory wording of `P:71`: Phase 0 is not the first output (`S:4323`, `S:4336`), and early GitHub discovery can precede its banner (`S:4366-4369` versus `S:4481`). Absence of that banner alone cannot prove no work ran. The early guard's source placement plus its exact diagnostic establishes the refusal; optionally record a subprocess-call sentinel if independently measuring zero calls. No new test machinery is needed.
+- [Pass] Rating matches the issue's PRS proposal (70/72/50/88), known recovery and one-version-check effort (`P:43`; issue #1915 “PRS proposal”). Easy reversibility and reverting the small addition are reasonable (`P:63`, `P:85`). Qualify the blast-radius sentence as an intentional refusal of all default modes on 3.9: read-only modes do not themselves merge, although sharing the floor is appropriate.
+
+**VERDICT: PASS**
+
+**Basis:** The inline guard and documented standalone exception meet the stated acceptance with minimal mechanism. The optional wording/probe clarifications above do not require a design change. Implementation and its retained final-commit evidence still need the planned final QA.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the owning workflow.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
