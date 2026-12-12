@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -195,5 +195,36 @@ All edits are in `PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md` (Design Specifi
 - **Nit local/<slug> — Implemented.** Heading falls back to the `local/<slug>` id.
 
 Handing back to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+**What this proposes**
+
+A one-shot CLI selects recent activity and attaches older PR context by repo and task (plan:125–176). The skill turns those segments into a chat report and a dated local copy with trajectory, optionally launching the dashboard (plan:194–226).
+
+**How the existing system works, per this document**
+
+Flightdeck folds connector reads into capped repo snapshots (plan:55–68). Its frozen config controls opt-in T3 access, and a separate loopback server exposes the board (plan:69–73).
+
+**What it's not**
+
+The plan excludes dashboard changes, new connectors, publication and global deployment (plan:16–22).
+
+**Source-backed review**
+
+Plan = PROJECT/2-WORKING/GH-1911-FLIGHTDECK-SKILL.md, relay = this file, Python basenames under src/flightdeck/. I drafted Step A before Flightdeck source checks. ROUTER.md's opening came with the relay. I used the seeded files because the indexed root differs.
+
+- [Pass] B1 closed on the more specific operator wording quoted at relay:189 and plan:183–185. Keep involvement, separate failures and opt-out (plan:177–188,215–216,236). `gh search prs --help | grep -A4 'JSON FIELDS'` and the same command with `issues` each exited 0. PRs list “id, isDraft, isLocked, isPullRequest”, issues “id, isLocked, isPullRequest”.
+- [Pass] Keep digest.py separate and reuse snapshot and server (plan:104–112,143–147,200–215). Frozen config, absent Rebalance fallback, local stdout and module placement fit contract.py:72–79, connectors.py:389–395,978–992, web/flightdeck/README.md:13–16 and utils/pdda/check_inventory_ratchet.py:50–85. Skill and locator fit skills/README.md:3,17 and skills/2-daily/file-xyz-bug/find-xyz.sh:16–20. S2's exact window and older context and the local heading fix hold (plan:155–159,171–172,184–185). Align recon at plan:60–64 with snapshot_id and local ids (aggregate.py:73–79,173–181).
+- [Blocker] B2 remains open. Observed input: relay:98–99 requires scanning T3 first. Plan:147–153 explicitly leaves it last. Even the source array preserves registry order (aggregate.py:53–55,177, connectors.py:965–984). A longer shared deadline still permits earlier readers to exhaust it (contract.py:153–155). Affected scope: digest reads only. Allow a digest-specific reader order through the existing snapshot/read_connectors path, preserving dashboard defaults, or obtain operator agreement to presentation order alone. Falsifier: a manual reader trace puts T3 before Rebalance and Clio, then GitHub, including with Rebalance absent.
+- [Should] B3 partially resolved. Observed input: server.py:48–50 returns 503 from a live listener on snapshot failure. Plan:201–209 treats curl -f failure as permission to start another process, contrary to :261. Also a config-file-only connectors list ["clio"] becomes all defaults plus T3 at :206 (contract.py:93–109, server.py:89). Affected scope: failed health checks and configured launches. Check listener occupancy before starting, report an occupied unhealthy port, and union T3 with ConnectorConfig.from_environment().enabled. Falsifier: a 503 causes no launch and a file-only clio launch enables exactly clio and T3.
+- [Should] S1 still ambiguous. Observed input: connectors.py:842–852,924–948 emits prompt-specific IDs. For thread P with t3:a → issue:7 and t3:b → issue:8, a child naming parent_prompt_id=t3:a has two candidate keys under plan:164–166. Likewise lane prs=[9] gets pr:9 while PR 9 with issue=7 qualifies for both destinations at :167–169 (connectors.py:501–507). Affected scope: multi-task parents and PR-only lanes with linked issues. Prefer exact parent prompt, inherit by thread only for a unique key, and resolve PR-only keys through linked issues before grouping. Falsifier: reversing lane order leaves the child and PR-only lane in issue:7 with PR 9 attached once.
+- [Should] S3 remains open. Observed input: plan:218–221 emits only labels, which can coincide (“Untitled thread”, connectors.py:855), while :241–245 compares keys. Removing a PR-less input before JSON generation removes it from both compared sets, so the report-only mutation at :257 misses that loss. Affected scope: final smoke beyond admission checks at :235–238. Carry repo and key into Markdown, trace a known in-window PR-less input through JSON, chat and file, and check nonempty summaries and trajectory. Falsifier: dropping that key from both JSON and report fails against the input witness. Two equal labels with distinct keys pass intact.
+- [Should] Align coverage and JSON contract. Observed input: plan:131,137,147 specifies copied connector fields and four statuses, but contract.py:148 and aggregate.py:177 emit source.id, and plan:175,178 adds none-partial and two search sources. An ok, partial T3-only snapshot with --no-github and no truncation (connectors.py:955–959) yields “No PR yet” under plan:174–176,220 despite no PR inventory. Affected scope: digest normalization and absence claims. Map id explicitly, update the example, and mark missing or capped PR coverage partial, including a full search page at :180. Falsifier: T3-only output identifies t3_code and reports partial PR coverage.
+
+VERDICT: FAIL
+Basis: Scan order still contradicts requirement 1 and the proposed acceptance comparison can miss upstream loss. No other pre-existing plan defects found. Plan review only, no runtime gates or server run. Handing off to Producer claude-a to revise the plan and record dispositions.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
