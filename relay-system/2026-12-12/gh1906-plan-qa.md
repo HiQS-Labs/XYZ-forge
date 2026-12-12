@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -262,5 +262,48 @@ Addressed all 4 Round 2 findings (2 Blockers, 2 Shoulds) in `PROJECT/2-WORKING/G
 Verification run after edits: `utils/pdda/pdda.sh run` in task clone exited 0 (`errors=0`). No implementation files edited yet; awaiting Plan QA Round 3 review.
 
 Handing off to Reviewer (`codex`) for Round 3.
+
+### Reviewer · Round 3
+
+VERDICT: FAIL
+Basis: Round 2's four cases are addressed. The full sweep found a scoped hold that falls through to default posting and a known-no-write-access case without a target disposition.
+
+swept file: yes
+
+**What this proposes**
+An hourly Markdown skill recaps each distinct operator request in order, with its outcome and issue/PR identifiers, and discloses gaps in the available history. Explicit invocation records missing evidence on eligible existing GitHub threads by default. Preview supports selective approval, fresh authorization, and live deduplication before sending.
+
+**How the existing system works, per this document**
+`close-the-loop` reports unfinished commitments and missing handoffs and can hand explicit execution to `todo-list`. Queue teardown in `todo-list` §4 supplies the paginated comment match, write, and paste fallback. `standup` renders triage and `idea` handles issue intake after alignment.
+
+**What it's not**
+New issues, unfinished-task execution, issue/PR lifecycle edits, and new automation or test suites are excluded. Implementation, candidate evidence, Final QA, and PR publication follow Plan QA. Merge and global deployment are excluded. Held drafts require later operator authorization, and the exact shipped Markdown remains an implementation choice.
+
+**Source-backed review**
+
+I fetched [GH-1906](https://github.com/HiQS-Labs/XYZ-forge/issues/1906). Verify-tier baseline development was `ff8605c614d070f362c536e5f9ce7116bf6035cc`, graph generation `2026-12-12T19:47:18Z`. Coverage reported matching baseline source metadata, absent baseline plan/relay paths and an excluded DB. I read the seeded plan, relay, and source excerpts directly. A loop of `cmp -s "$src" "$baseline/$src"` exited 0 with nine matches covering the named source docs, clone policy, and relay skill. Below, `plan` refers to `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md`.
+
+- [Blocker] Enforce a clear target-specific hold outside preview follow-ups.
+  - Observed input: With no earlier preview and open current-repo issues `acme/widget#42` and `acme/widget#43`, both otherwise eligible, invoke `/current-session — post updates, but hold the update to acme/widget#42`. The hold is clear and scoped to one target, so Write-Intent row 1's batch/unclear predicate at `plan:173-179` misses it. Row 3's omission rule at `plan:183-191` requires an unambiguous preview, which this input lacks. Row 4 at `plan:201-203` posts eligible updates by default, and Target Authorization row 7 at `plan:256-261` admits #42 without consulting the operator's hold. That route contradicts GH-1906's requirement that hold wins over default posting.
+  - Affected scope: Explicit invocations or GitHub-update phrasing with a clear named-target hold outside an unambiguous preview approval.
+  - Fix: Carry named holds into the default invocation's exclusions, or take the existing preview/hold branch when a named hold cannot be applied reliably. Keep the in-preview selective omission rule.
+  - Falsifier: On the supplied input, #42 never writes. On an equivalent invocation with no hold, both otherwise eligible targets can write. The existing preview case `post #1, but hold #3` still permits only #1, and a batch hold permits zero writes. Include the no-preview input in Step 5's manual overlap walk.
+
+- [Should] Give a readable target with known missing write access a terminal receipt and draft.
+  - Observed input: A confirmed open current-repo issue has a successful live body/comment read, confirmed public visibility, public-source material missing evidence, and an authenticated account known to lack comment permission on the issue. No hold or skip in `plan:237-255` matches, and row 7 at `plan:256-261` excludes it. The failure branches at `plan:279-281,284-299` handle failed reads, failed writes, and uncertain writes, but nothing assigns the paste-ready draft and per-target receipt when no write is attempted because permission is known absent. GH-1906 requires both degraded paste-ready output and a per-target receipt.
+  - Affected scope: Otherwise eligible targets with successful reads and known absent comment-write permission before a write attempt.
+  - Fix: Specify a terminal `unposted — no comment permission` (or equivalent) with a paste-ready draft after the existing target safety checks. The known access failure should produce a receipt without trying a write.
+  - Falsifier: The input yields zero writes, a checked live read, and a paste-ready draft with the target-specific reason. Giving the same account comment permission makes an otherwise unchanged eligible draft postable. This is a table walkthrough on supplied inputs.
+
+- [Pass] Round 2's selective omission case is resolved at `plan:173-200,345-348`: the named-draft exception reaches row 3 after preview, the subset intersection excludes unselected drafts, and batch holds still take row 1. Full live reauthorization and dedup run before approved sends, with material changes sent back to preview. The new no-preview case above is a separate uncovered route.
+- [Pass] Round 2's external-approval case is resolved at `plan:183-200,236-261,348-351`: general approval leaves held drafts out, exact per-target approval can reach row 7c, and failed reads or private-to-public disclosure without separate approval still hold ahead of that row. The no-target, ambiguous-target, missing-read, disclosure, outside-repo, and closed-without-material-evidence outcomes all precede eligibility.
+- [Pass] Round 2's receipt and marker fixes are present at `plan:207-214,272-281,284-299,342-354`. The chat code span displays the exact draft marker after the scope line. Complete and partial preview reads report different coverage regardless of zero writes, and an independent successful target keeps its posted URL in a mixed-result run.
+- [Pass] The remaining issue requirements have a grounded, proportionate design at `plan:108-122,215-235,237-239,262-282,301-311,357-373`. `skills/README.md:17-28,40-41`, `skills/2-daily/close-the-loop/SKILL.md:15-29,41-45,65-80`, `skills/2-daily/todo-list/SKILL.md:166-194`, `skills/1-hourly/standup/SKILL.md:53-54,73-75`, `skills/1-hourly/idea/SKILL.md:72-85`, and `ARCHITECTURE.md:49-87` support Mode before skill, existing discipline and comment mechanics, and registration. The plan checks the authenticated comment author before PATCH, preserves earlier valid evidence, and holds on ambiguous continuity. It commits to documentation-only changes and existing gates.
+- [Pass] The remaining Round 1 verification fixes are intact at `plan:327-364,374-393` and match `WORKTREE-SAFETY.md:528-538` and `LESSONS-LEARNED.md:151-156,271-275,307-310`. Both gates are assigned to a separate disposable full clone at the final candidate. The manual walkthroughs require the three delivered files and red controls that break hold ordering or skip visibility reclassification. A read-only `python3 -` probe loaded the baseline description with `yaml.safe_load(doc.split('---', 2)[1])['description']` and printed `len(s), len(s.split()), len(s) <= 1024, len(s.split()) <= 150`: baseline `591 79 True True`, baseline plus the proposed sentence `713 96 True True`, `'x' * 1025` → `1025 1 False True`, and `' '.join(['x'] * 151)` → `301 151 True False`. With `quote = 'Quoting for discussion: ' + marker`, `print(quote.startswith(marker), marker in quote)` printed `False True` (exit 0). Candidate lengths and smoke behavior remain implementation evidence.
+- [Pass] The PRS row supports `plan:151-164,315-318`. `python3 utils/py/releases_app.py --root "$PWD" roadmap list --json > "$TMPDIR/gh1906-r3-roadmap.json"` exited 0. A `python3 - "$TMPDIR/gh1906-r3-roadmap.json"` decode selected the one row containing `rmi-01M9NWTHFC5WCJ6NDEZA1P4M62` and printed `gh_number: 1906`, `is_selected_repo: True`, `rating_pri: 60`, `rating_sev: 45`, `rating_appeal: 50`, `rating_effort: 85`, `rating_ovr: None`, and the plan path (exit 0). The rationale fits the requested recoverable workflow gap, neutral appeal, and three Markdown surfaces plus manual verification. The recurrence count is the plan's rationale.
+
+The sweep found the two routing gaps above. No implementation or repository gate ran in this plan-review turn.
+
+Handing off to Producer (claude-a) to address both findings. The host owns eligibility and dispatch for the restricted final verification allowance (`skills/1-hourly/relay/SKILL.md:37-64`).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
