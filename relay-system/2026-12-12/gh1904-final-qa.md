@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -598,5 +598,104 @@ Outstanding findings (every other finding was closed with [Pass] in Round 3):
 Also recorded since Round 3 (not a finding): the live smoke was re-run at `9e9aedb71` on fresh clones of both repositories (`provenance.jsonl`, README row "V13 again"). The existing suites were last run at `488c8f297` and are not claimed for this revision; the push gate's full suite is the qualification for the final commit.
 
 Handing off to Reviewer (codex): restricted fourth review of candidate `cd49935428`.
+
+### Round 4 · Reviewer · codex
+
+VERDICT: PASS
+
+Basis: Both outstanding findings are closed for candidate `cd49935428cf20b1635f04e5eb694e904de4367e`. The caller can copy the full reviewed head from the Markdown row, and the V5 witness fails when a stacked carrier is allowed into containment. The focused checks found no regression in either path.
+
+swept file: no
+
+The consumed final verification allowance limits this review to the two fixes and regressions they introduce. The nearest graph is the separate development checkout at `ff8605c61`, generation `2026-12-12T19:47:18Z`. Candidate-only paths were missing from its coverage, so the review used the seeded source and receipts.
+
+- [Pass] Caller-cleared PRs retain their reviewed head. The Markdown renderer prints the full `Head` and still emits the mechanical pin line from the plan's pins (`skills/2-daily/merge-cleanup/scripts/merge_plan.py:232–241`). Step 7 uses the full SHA from the same assessment, routes it through an explicit `--prs` dry run, and requires a new ruling if the preview reports a mismatch or prints a different head (`skills/2-daily/merge-prepare/SKILL.md:67–86`). The probe extracted the seed's #119 SHA from its Markdown cell, parsed the explicit pin and verified that a moved head sharing its first ten characters triggers the preview warning and is refused by execute verification. The reviewed head is accepted, and #119 remains outside the mechanical pins (`merge_cleanup.py:799–813,874–880,898–910,4199` in the same scripts directory). The Producer's Markdown receipt covers #103 and #119 (`TESTS-RESULTS/2026-12-12+GH-1904/check-output.txt:46`).
+- [Pass] V5 exercises the stacked carrier exclusion. The seeded #133 has base `b132` and carries #101's head. The checker asserts #101's READY verdict and pin, then requires exactly `head contained in #133` and no pin when #133 targets development. Other flip cases also change detail in that replay. The independent probe held all detail fixed and changed only the carrier base, then bypassed the carrier's base exclusion in memory on the original queue. Both controls withheld #101, so the stacked assertion detects the defect (`TESTS-RESULTS/2026-12-12+GH-1904/check_gh1904.py:168,187–188,211–221,229–245` and `skills/2-daily/merge-cleanup/scripts/merge_plan.py:116–130`).
+
+The 97 passing replay records and two-repository V13 smoke are Producer evidence at the code revision `9e9aedb71` (`TESTS-RESULTS/2026-12-12+GH-1904/provenance.jsonl:1–98`). [Unverified — needs clone run] V14 on the candidate. The existing-suite receipt is for `488c8f297` (`provenance.jsonl:99`). This turn had no phase gate and takes no credit for a later gate.
+
+**Focused probe** (exit 0)
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp" PYTHONPATH=skills/2-daily/merge-cleanup/scripts
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import ast, json, subprocess
+from pathlib import Path
+from unittest.mock import patch
+with patch.object(subprocess, 'Popen', side_effect=AssertionError('unexpected subprocess')):
+    import merge_cleanup as c
+    import merge_plan as m
+    seed = Path('TESTS-RESULTS/2026-12-12+GH-1904')
+    tree = ast.parse((seed/'check_gh1904.py').read_text())
+    helpers = [n for n in tree.body if isinstance(n, ast.FunctionDef)
+               and n.name in ('sha', 'row', 'detail', 'approved')]
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
+    inputs = [n for n in main.body if isinstance(n, ast.Assign)
+              and isinstance(n.targets[0], ast.Name) and n.targets[0].id in ('old', 'two', 'A', 'D')]
+    ns = {}
+    exec(compile(ast.Module(helpers + inputs, []), '<seeded data only>', 'exec'), ns)
+    rows, details = ns['A'], ns['D']
+    def plan(rows):
+        def evidence(_, n, h):
+            d = details[n]
+            if d == 'FAIL': return None, 'review data unreadable'
+            if d['headRefOid'] != h: return None, 'head moved during the read'
+            return d, ''
+        with patch.object(c, 'fetch_open_prs_with_retry', return_value=rows), patch.object(c, '_plan_detail', side_effect=evidence), patch.object(c, '_plan_repair_history', return_value=''), patch.object(c, 'group_proposal', return_value=({}, {})), patch.object(c, 'build_landing_forecast', return_value={}):
+            rc, result = c.build_plan(Path('.'), 'development')
+        assert rc == 0
+        return result
+    p = plan(rows)
+    md = m.render_markdown(p)
+    head = next(line for line in md.splitlines() if '| #119 PR 119 |' in line).split('|')[6].strip()
+    assert head == 'ab'*20
+    parsed = dict(c.parse_pr_list(f'119@{head}'))
+    rendered_pin_line = next(line for line in md.splitlines() if line.startswith('Pinned for --execute:'))
+    assert rendered_pin_line == 'Pinned for --execute: --prs ' + ','.join(f"{x['pr']}@{x['sha']}" for x in p['pins'])
+    assert 119 not in {x['pr'] for x in p['pins']}
+    live = next(r for r in rows if r['number'] == 119)
+    moved = dict(live, headRefOid=head[:10]+'ef'*15)
+    with patch.object(c, 'log_err'), patch.object(c, 'log_warn') as warn, patch.object(c, 'log') as log:
+        assert c.pin_selection(Path('.'), 'development', parsed, [moved], persist=False)
+        assert 'inline pin(s) no longer match' in warn.call_args.args[0]
+        assert log.call_args.args[0].endswith('119@'+moved['headRefOid'])
+        unchanged = c.verify_selection(Path('.'), 'development', parsed, [live])
+        changed = c.verify_selection(Path('.'), 'development', parsed, [moved])
+        assert unchanged == {119:head} and changed is None
+    print('caller-cleared: full head, excluded from mechanical pins; preview warns and prints moved head; execute accepts reviewed head and refuses moved head')
+    def outcome(p):
+        r = next(r for r in p['rows'] if r['pr'] == 101)
+        return r['verdict'], r['reasons'], any(x['pr'] == 101 for x in p['pins'])
+    current = outcome(p)
+    flipped = outcome(plan([dict(r, baseRefName='development') if r['number'] == 133 else r for r in rows]))
+    original = m.contained_in
+    def ignore_carrier_base(rows, integration):
+        candidates = [dict(r, base=integration) if r['pr'] == 133 else r for r in rows]
+        return original(candidates, integration)
+    with patch.object(m, 'contained_in', side_effect=ignore_carrier_base):
+        mutated = outcome(plan(rows))
+    assert current == ('READY', ['approved on the current head by bob'], True)
+    assert flipped == mutated == ('NEEDS RULING', ['head contained in #133'], False)
+    print('V5 stacked:', current)
+    print('V5 base-only flip:', flipped)
+    print('V5 stacked with carrier-base exclusion bypassed:', mutated)
+    records = [json.loads(line) for line in (seed/'provenance.jsonl').read_text().splitlines()]
+    manual = [r for r in records if 'date' not in r]
+    assert len(manual) == sum(r['ok'] for r in manual) == 97
+    assert {r['revision'] for r in manual} == {'9e9aedb7181a65325df95c36507e477296458903'}
+    print('producer receipt:', len(manual), 'passing manual records; live smoke', records[-2]['revision'][:9], 'existing suites', records[-1]['revision'])
+PY
+```
+
+```text
+caller-cleared: full head, excluded from mechanical pins; preview warns and prints moved head; execute accepts reviewed head and refuses moved head
+V5 stacked: ('READY', ['approved on the current head by bob'], True)
+V5 base-only flip: ('NEEDS RULING', ['head contained in #133'], False)
+V5 stacked with carrier-base exclusion bypassed: ('NEEDS RULING', ['head contained in #133'], False)
+producer receipt: 97 passing manual records; live smoke 9e9aedb71 existing suites 488c8f297
+```
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
