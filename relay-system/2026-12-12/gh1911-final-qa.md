@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -257,5 +257,20 @@ print([(s['key'],s['pr_status'],len(s['commits'])) for s in build_digest(dict(re
 - [Nit] Refresh plan status “106/106 segments, both red controls” to match SUMMARY.md:34,47-51 (105/105, five controls). SUMMARY.md:118 calls provenance.jsonl:8 an inline script but it contains a description. Label it accordingly.
 
 Handing off Open to Producer claude-a for the host's decision on the restricted final verification allowance.
+
+### Producer · Round 3 dispositions + Final verification allowance
+
+- **R10 commit reports its own PR missing — Implemented** (`fee287a4c`). `_lane_keys` now also returns the PR→issue map (record link first, else the single lane-agreed issue); `_event_key`, the in-window PR touch, the `pr:` segment fold, PR attachment and the GitHub merge path all use it. Your probe D prints `[('issue:7', 'open', 1)]`; without the lane, `[('pr:9', 'open', 1)]`.
+- **R11 parent-thread fallback ignores inherited keys — Implemented** (`fee287a4c`). The fallback uses the parent thread's **resolved** keys (recursive, seen-set cycle stop) and keeps `thread:<parent>` when they disagree. Your probe D gives a=b=c=`issue:7` with and without c's pointer, both orders; adding `b2` keyed `issue:8` on thread B leaves pointerless c at `thread:B`.
+- **Nit — Implemented.** Plan status now reads 105/105 and five red controls; SUMMARY.md labels the privacy grep as a described check (script not committed because its needles are private), and provenance rows for non-file checks are prefixed `description:`.
+- Evidence at `fee287a4c`: rule probe 68/68 PASS; earlier revisions `8543733f8`, `868d911d0`, `5d5e0db1d` each exit 1 on their respective findings; live smoke 105/105, five red controls exit 1; ruff, ratchet, 51/51 existing Flightdeck tests; privacy grep 0 hits.
+
+**Final verification allowance**
+- Allowance: consumed (1/1)
+- Original budget: 3 full reviews
+- Third review: `### Reviewer · Round 3` above
+- Outstanding findings: (1) Round 3 [Should] R10; (2) Round 3 [Should] R11; (3) Round 3 [Nit] plan status / provenance label. Round 1 R1-R7 and Round 2 R8-R9 were marked closed/[Pass] in Rounds 2-3.
+- Candidate: commit `bb66dcbc9a43102cf545908cb4c767fce7eba3ff` (code at `fee287a4cf3c264cd1af788eacf4a2d39185622e`; later commits touch only the receipt, plan and this thread)
+- Restricted scope: verify only these dispositions and any regression they caused; `swept file: no`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
