@@ -11,7 +11,7 @@ import os
 import subprocess
 import sys as _sys
 import time
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 from device_config import get_effective_runtime_config
 
 

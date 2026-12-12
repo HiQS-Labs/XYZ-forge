@@ -108,7 +108,7 @@ class ReconcileFallbackNeverForces(unittest.TestCase):
             "    print('usage: wave_reconcile.py [--root ROOT] [--pr PR]')\n"
             f"{flag_line}\n"
             "    sys.exit(0)\n"
-            "known = {'--root', '--pr'}\n"
+            "known = {'--root', '--pr', '--base'}\n"
             "bad = [a for a in sys.argv[1:] if a.startswith('--') and a not in known"
             + (" | {'--force-local-reconcile'}" if advertises else "") + "]\n"
             "if bad:\n"
@@ -126,6 +126,7 @@ class ReconcileFallbackNeverForces(unittest.TestCase):
         self.assertNotIn("--force-local-reconcile", argv)
         self.assertIn(f"--root {self.repo}", argv)
         self.assertIn("--pr 7", argv)
+        self.assertIn("--base development", argv)  # GH-1876: the default integration branch is forwarded
 
     def test_flag_omitted_even_when_the_tool_advertises_it(self):
         self._write_reconciler(advertises=True)

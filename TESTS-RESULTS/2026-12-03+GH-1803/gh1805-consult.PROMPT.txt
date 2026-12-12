@@ -1,0 +1,12 @@
+# Narrow consult: PR #1805 (GH-1803 Flywheel work-directory placement), docs-only skill text
+
+Repo is the current checkout; HEAD is c2c089925c17f0fb3c635acb63d3f1da86aed163. Read the full skills diff:
+`git diff origin/development...HEAD -- skills` (three files: skills/2-daily/flywheel/SKILL.md, skills/1-hourly/kickstart/SKILL.md, skills/2-daily/jog/SKILL.md). Do not review relay-system/, TESTS-RESULTS/ or the plan doc.
+
+Context: a 4-round Codex final QA ended in FAIL on wording-level findings, all since fixed except that the last commit (c2c089925, one line in kickstart/SKILL.md Step 4b terminal rule) has had no independent review. Operational envelope: skill text for an operator-run local workflow; commensurate scope, no new machinery. The change must not widen execution authority.
+
+Questions (answer briefly, cite file:line):
+
+1. Is the one-line change in kickstart/SKILL.md Step 4b's terminal rule ("plus the run-folder audit in Flywheel's closeout and, last, the landing clone's verified-Trash path from Transition 1 when this run created it") consistent with Kickstart Transition 1 and with the closeout section of skills/2-daily/flywheel/SKILL.md (GH-1729)? Name any contradiction between those three places, including the R9 "no reconcile" window wording.
+2. Does anything in the full skills diff WIDEN execution authority beyond what GH-1729 already allows (retire recorded run-created paths to recoverable Trash only, never rm -rf, never the operator's primary, a peer's clone or an unrecorded path)? Look hard at the new "Run folder" bullet that lets closeout Trash a run-created plain folder, and at the new inventory file `<run record>.dirs`. Is that a widening, or the same authority applied to a new kind of recorded path?
+3. List any [Blocker] only if you can give a concrete input that fails under the current text. List Shoulds separately. Do not propose new mechanism.

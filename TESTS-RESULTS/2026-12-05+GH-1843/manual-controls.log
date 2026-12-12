@@ -1,0 +1,5 @@
+safe-final/unsafe-intermediate: clean text merge; runtime contract {"base": true, "A_only": false, "B_only": false, "A_plus_B": true} ; disposition hold A and B absent authorized safe path
+incompatible-final: clean text merge; new consumer missing old_key; disposition hold incompatible selection
+unrelated compatible pair: clean text merge; existing and added consumer pass; disposition caller screen allows pair without extra relay
+fixture SHAs (synthetic, never published): {"base": "86e41239a2b71a746c6dd8f11b48db9970038647", "A": "7d24c1a3459ea7ba70fc6889d6ce2e7c1bce8aa4", "B": "0d239b23fd8f36690d5437260a3919af1ed696da", "C": "93e9cae5088f5b354ae6a6ad42a994f235009967", "D": "f4d8e6a844cd77feb5dc92aa9f0557b97330d707"}
+fixture teardown: owned TemporaryDirectory exited; no synthetic refs in helper clone

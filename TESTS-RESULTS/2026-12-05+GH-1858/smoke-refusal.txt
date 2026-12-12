@@ -1,0 +1,7 @@
+Read-only historical #1809 range; no publication.
+Command: ['python3', 'skills/2-daily/merge-cleanup/scripts/merge_cleanup.py', '--primary', '<task-clone>', '--check-closers', '85b517e965002bab422dd7e95579fedb06564024..b8a6fa5650a46bcee9fb5bbc3f9b6eb1d60c8810', '--prs', '1809@b8a6fa5650a46bcee9fb5bbc3f9b6eb1d60c8810', '--closes', 'none']
+Exit: 2
+merge-cleanup: Landing will close: hiqs-labs/xyz-forge#12,hiqs-labs/xyz-forge#1340
+merge-cleanup: closing keywords in 85b517e965..b8a6fa5650 against 1 pinned member PR(s):
+merge-cleanup:   none
+merge-cleanup: ERROR — closure confirmation required: --closes hiqs-labs/xyz-forge#12,hiqs-labs/xyz-forge#1340 must equal the full landing set (received 'none')

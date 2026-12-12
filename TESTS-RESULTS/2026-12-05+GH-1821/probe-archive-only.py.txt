@@ -1,0 +1,49 @@
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from unittest.mock import patch
+
+import gate_receipt
+
+with tempfile.TemporaryDirectory(prefix='gh1821-', dir=Path.cwd()) as scratch:
+    record = Path(scratch) / '.tick' / 'attempts' / 'demo'
+    record.parent.mkdir(parents=True)
+    row = dict(schema='xyz-attempt@1', id='a' * 32, task='demo',
+               state='active', kind='manual', branch='feat/demo',
+               started='2026-12-04T01:23:45+00:00', target_root=scratch,
+               origin='b' * 64, start_sha='c' * 40)
+    record.write_text('2026-12-03T00:00:00Z\n' + json.dumps(row) + '\n')
+    context = dict(kind='manual', id=row['id'], record=str(record))
+    original = gate_receipt.manual_attempt_start
+
+    def refuse_then_finish(*args):
+        result = original(*args)
+        assert result == (2, None), result
+        subprocess.run([sys.executable, '-c',
+                        'import json, sys; from rtl import lane_attempt_finish; '
+                        'lane_attempt_finish(json.loads(sys.argv[1]), "completed", archive=True)',
+                        json.dumps(context)], check=True, timeout=10)
+        assert not record.exists()
+        return result
+
+    stderr = io.StringIO()
+    with patch.object(sys, 'argv', ['gate_receipt.py', 'attempt-start',
+                      '--repo', scratch, '--task', 'demo']), \
+         patch.dict(os.environ, LANE_MAX_ATTEMPTS='2', XYZ_ATTEMPT_CONTEXT=''), \
+         patch.object(gate_receipt, 'manual_attempt_start', refuse_then_finish), \
+         contextlib.redirect_stderr(stderr):
+        try:
+            gate_receipt.main()
+        except SystemExit as exc:
+            code = exc.code
+    output = stderr.getvalue()
+    print(f'CLI exit={code}\n{output}', end='')
+    if code != 3 or record.exists():
+        sys.exit(2)
+    sys.exit(0 if ('row 1:' in output and 'row 2:' in output)
+             or 'record changed' in output.lower() else 1)

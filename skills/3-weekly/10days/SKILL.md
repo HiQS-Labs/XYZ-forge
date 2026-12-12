@@ -45,6 +45,16 @@ origin sync verification, and robust multi-lane execution containment.
 
 - **Sandbox off for `gh` and `git fetch`/`git push`** — every `gh` call and preflight
   run here fails under the Bash sandbox (TLS/keychain). Run with the sandbox disabled.
+- **Running from a clone other than the operator's primary checkout?** The harness locator
+  tries, in order: `XYZ_HARNESS`, then `XYZ_REPO_ROOT`, then a vendored harness, the
+  repository it is run from, its own location, then a canonical clone. Run from elsewhere it
+  can land on the primary checkout.
+  Set `XYZ_HARNESS` to the harness clone you intend (the run's own clone when it is a harness
+  clone). In every preflight call name both the capture and the tree: an absolute
+  `--project-doc` (a relative path resolves against the harness, not the swept repository) and
+  `--target-root "$MARATHON_CLONE"` (without it preflight checks `SWARM_PREFLIGHT_ROOT` when that
+  is set, otherwise the tree of the clone the tool runs from). Do not use `--gh-issue` there: it looks the capture up in that clone's own
+  `2-WORKING`, where the same number can mean another issue, and it does not see `1-INBOX`.
 - **Auto-fire is intentional here, and only here.** `GUIDING-PRINCIPLES.md` §8 and the
   `start-marathon` skill both say never auto-fire a marathon —
   that default stands everywhere else in this repo. `/10days` was authorized by the
@@ -84,7 +94,8 @@ origin sync verification, and robust multi-lane execution containment.
   each other's commits. Step 7 uses the Agent tool's `isolation: "worktree"` or disposable full
   clones for every parallel lane.
 - **A lane only ever touches its contract's `artifacts` allowlist.** No lane edits
-  the roadmap ledger beyond the intake row/pointer line this skill itself registers in Step 4.
+  the roadmap ledger beyond the intake row/pointer line this skill itself registers in Step 4
+  (executing modes only; `remediate` registers none).
 - **Auto-drafted preflight contracts are a best-effort guess, not a verified fact —
   and the fix for a wrong guess has to land before firing, not in the after-the-fact
   report.** A wrong `artifacts` list makes `marathon-plan.sh`'s wave/collision map
@@ -224,22 +235,28 @@ For every issue number from Step 1:
    ```
    - `bucket: "3-COMPLETED"` → reconcile the current open issue against delivery evidence in Step 3; never exclude on folder location alone.
    - `bucket: "2-WORKING"` with `has_contract: true` → preflight contract exists; route through Step 3 for freshness check.
+   - `bucket: "1-INBOX"` with `has_contract: true` → a capture that carries a contract and has not started; route it through the Step 3 freshness check and reuse it if it is current, instead of writing a second one.
    - `bucket: null` or `has_contract: false` → needs full Step 3 check and contract authoring in Step 4.
 
 2. **PRS Ratings Extraction & Validation (GH-108):**
    Query the canonical ledger for existing ratings; capture frontmatter is a read-back display, not a competing rating source:
    ```bash
-   python3 "$HARNESS/utils/py/releases_app.py" roadmap show <N> 2>/dev/null || true
+   python3 "$HARNESS/utils/py/releases_app.py" roadmap list --json   # once; match rows by issue_url
    ```
+   There is no `roadmap show` subcommand. Run the listing once, then look each issue up by its full `issue_url` (or by `repo_slug` with `gh_number`). The listing spans every repository the ledger tracks, so a number alone can pick another repository's row. An issue with no row has no stored rating.
    - **Validate & Recompute Stored Ratings**:
      - Verify each axis (`rating_pri`, `rating_sev`, `rating_appeal`, `rating_effort`) is an integer in range `[1, 100]`.
      - Always recompute `calc = rating_pri + rating_sev + rating_appeal + rating_effort` (range `[4, 400]`) rather than trusting stored sums.
      - If `rating_ovr` (`ovr`) is present: verify it is an integer in range `[4, 400]`. If malformed or out of range, preserve its value and mark the item HELD for the operator; never clear it automatically.
 
-**Gotcha to carry into Step 3:** `swarm-preflight.sh` fix-probes detect the *bug*, not
-the *fix* (`grep_present` = bug still there, `grep_absent` = fix landed). Read a stale
-doc's own probe definitions before trusting its verdict — don't assume "has a contract"
-means "verdict is current."
+**Gotcha to carry into Step 3:** a `grep_present` probe is a *bug marker*. It reads fixed
+when the defective text is gone from the file, however the repair is written; a missing
+file reads blocked. A `grep_absent` probe is *wording*: it reads fixed only when a chosen
+pattern appears, so it rejects a correct repair worded differently. Write a bug marker, or a
+probe that runs the behavior, and declare the witness receipt the lane must leave. Use
+`grep_absent` only where the issue itself defines those words. Read a stale doc's own probe
+definitions before trusting its verdict — don't assume "has a contract" means "verdict is
+current."
 
 ### 3. Validity / reproducibility / completion / PRS evaluation fan-out (subagents)
 
@@ -247,8 +264,9 @@ For every issue that survives Step 2, spawn subagents (batch in groups of ~5-6 c
 
 - `gh issue view <N> --json title,body,comments,state,labels,url` — read the actual ask, comments, and any operator-posted scores.
 - **Requirement & Blocker Validity Filter:** Apply [`sanity-check`](../../1-hourly/sanity-check/SKILL.md). EXCLUDE requires affirmative evidence of delivery, duplication, supersession or not being a work item. Low risk alone is not exclusion. Unknown reproduction, access, requirements or ownership means HELD with reason and next owner. Apply risk deferral only when explicitly requested for this batch; retain deferred items in Held.
+- **Policy forks are held here, not after research.** When an issue offers alternative routes and does not choose one, return `HELD` with the choice and who makes it. Researching it first spends a research child on an item no contract can be written for. An ordinary implementation choice is not a policy fork; it stays with the builder.
 - **Ledger & PRS cross-check:** read existing ratings and operator overrides by full issue identity. Follow [start-task's rating policy](../../1-hourly/start-task/SKILL.md#task-rating-policy): four 1–100 axes, appeal 50 unless explicitly set by the operator, higher effort score means cheaper. Preserve existing operator values; do not infer appeal from clarity or change scores to improve rank.
-- **Provisional assessment only:** for missing or incomplete ratings return a justified proposal, uncertainty and recurrence evidence/coverage limits. Do not write the ledger, force a rescore or clear an override. Malformed overrides stay HELD for the operator. These Step 3 children do cheap validity triage, not the full medium research checklist for every scanned issue. Only the parent writes a selected item's rating after its real capture exists in Step 4.
+- **Provisional assessment only:** for missing or incomplete ratings return a justified proposal, uncertainty and recurrence evidence/coverage limits. Do not write the ledger, force a rescore or clear an override. Malformed overrides stay HELD for the operator. These Step 3 children do cheap validity triage, not the full medium research checklist for every scanned issue. In an executing mode, only the parent writes a selected item's rating after its real capture exists in Step 4. In `remediate` mode nobody writes it: the draft carries this provisional assessment with `ratings_provisional: true`.
 - `git log --all --oneline -i --grep="#<N>\b" --grep="GH-<N>\b"` — commit evidence.
 - `gh pr list --state merged --search "<N> in:body"` (and `--search "#<N>"`) — merged PR evidence.
 - `gh pr list --state open --search "<N>" --json number,title,state,isDraft,mergeable,reviewDecision,url` — open PR evidence. If an open PR already addresses `#<N>`, classify the issue as `HAS-PR` (do not build a duplicate PR). Route behind/conflicting/failing/stale open PRs to [`pr-minder`](../../2-daily/pr-minder/SKILL.md) and green, review-ready mergeable PRs to [`merge-cleanup`](../../2-daily/merge-cleanup/SKILL.md) (operator-approved landing only; never auto-merge).
@@ -298,18 +316,34 @@ Return one structured verdict per issue:
 
 Step 3 `HAS-PR`, `HELD`, and `EXCLUDE` items do **not** enter execution. For the committed `INCLUDE` survivors (ordered by `ovr` → `calc` → `sev` → `pri`), select one downstream mode — reusing existing owners with zero new queues, runners, or schemas:
 
-1. **`remediate` (prepare-only):** run Step 4 ([`conveyor`](../../1-hourly/conveyor/SKILL.md) RAW research-depth policy, capture synthesis, `Swarm Preflight Contract`, parent-owned `roadmap pickup`, and `swarm-preflight.sh --dry-run` per item) and **stop before execution**. Report ready (exit 0) versus `HELD` items and hand off to `jog`, `start-task`, or `marathon` in Step 8.
+1. **`remediate` (prepare-only):** run Step 4's research ([`conveyor`](../../1-hourly/conveyor/SKILL.md) RAW research-depth policy) and draft each item's capture and `Swarm Preflight Contract` in a scratch file outside every checkout (under `$TMPDIR`), run `swarm-preflight.sh --dry-run` on that draft (absolute `--project-doc`, `--target-root "$MARATHON_CLONE"`), and **stop before execution**. This mode writes nothing to the repository and nothing to the ledger: no capture doc, no doc move, no `roadmap pickup`, `rate` or `repoint`, no commit. Its only write is one comment on each item's tracking issue whose first line is `Research draft from /10days prepare-only — not started; no ledger row.`, followed by the draft capture and contract, the provisional ratings, and the dry-run's exit code and evaluated commit. On a rerun, edit the comment that carries that first line instead of adding another. Ledger rows and committed captures are written only when an executing mode (`serial`, `marathon`, or a hand-off to `jog` or `start-task`) takes the item up, starting from that draft. Report ready (dry-run exit 0) versus `HELD` items, with each research-draft comment's URL, and hand off to `jog`, `start-task`, or `marathon` in Step 8.
 2. **`serial` (JIT prepare → execute one item at a time):** walk selected `INCLUDE` survivors serially in priority order so an unready or blocked item stays `HELD` while independent survivors continue. Two existing execution owners are supported:
    - **Multi-harness (`conveyor` → `jog` / `kickstart`):** prepare each selected item through Step 4 / `conveyor` to `swarm-preflight` exit 0, then enqueue and execute it serially through [`jog`](../../2-daily/jog/SKILL.md) (`--builder codex|agy --reviewer <distinct>`, optionally supervised under [`kickstart`](../../1-hourly/kickstart/SKILL.md)). Preserve `jog`'s strict deterministic admission — never pass raw prose or uncontracted items to `jog_run.py`.
    - **Direct raw-to-PR (`start-task`, including single-harness setups):** execute each selected survivor serially through [`start-task`](../../1-hourly/start-task/SKILL.md) (fresh sibling full clone off `origin/<base>`, capture + PRS rating, grounded recon, surgical implementation, target-repo checks, ready PR against `<base>`, safe clone retirement).
      - **Narrow single-harness exception:** when and only when the operator explicitly selects `10days` `serial` single-harness mode (for example, a Claude-Code-only machine where cross-model review is explicitly deferred to PR review), that operator selection takes precedence over `start-task` Step 6/8's unavailable-reviewer stop rule (`skills/1-hourly/start-task/SKILL.md:235`) **for that run only**, without modifying `start-task` globally. Target-repository mandatory deterministic tests/gates remain non-negotiable. Every PR and issue closeout comment **must** carry `start-task`'s verbatim disclosure (**Independent review did not run.** plus one factual line stating cross-model review is deferred to PR review), must never claim cross-model approval, must never silently substitute headless Claude as a multi-harness builder, and must never auto-merge.
 3. **`marathon` (default — parallel waves):** run Steps 4 → 5 → 6 → 6.5 → 7 as below, strictly over exit-0 preflighted items.
 
+**A preflight run reads the local base branch as committed, not the working tree and not the
+remote.** `swarm-preflight.sh` evaluates each probe in a temporary worktree at the contract's
+`target.ref`, as that ref resolves in the tree being checked: the `--target-root` clone, else
+`SWARM_PREFLIGHT_ROOT` when it is set, else the tool's own clone. A dry-run and Step 6's live run both do this. After a long
+sweep the local `development` can be behind the remote, and the run then describes an older tree
+without saying so in its verdict. It evaluates the branch the contract's `target.ref` names,
+which need not be `$BASE_BRANCH`. Before a preflight run that a claim rests on, fetch in that
+clone, then bring that local branch level with the remote: `git merge --ff-only
+"origin/<branch>"` from the branch itself, or `git fetch origin "<branch>":"<branch>"` from any
+other branch. Run the dry-run with `--format json` and require
+`freshness.evaluated_ref_commit` to equal `git rev-parse "origin/<branch>"`. A live run writes
+the same field to `freshness.json`, but only when it passes readiness: a dry-run or a blocked
+live run writes no file, so read the field from its JSON output. If they differ, the run did not read the remote's
+tree: stop and redo it. If they still differ, leave that branch alone and hold the item for the
+operator, naming both commits. Otherwise cite the commit you checked.
+
 ### 4. Research selected work, then prepare its capture and contract
 
 The parent commits a bounded candidate set from Step 3 in its selection/recon note
 before research. Shortlisting is not committed selection; selection is not admission.
-For each selected unprepared item, consume [Conveyor's research-depth policy](../../1-hourly/conveyor/SKILL.md#research-depth-and-raw-intake): one read-only medium research child by default, deeper investigation on concrete risk/effort evidence, explicit deferral only on request. Record the numeric deadline and remaining authorized budget before dispatch; exhausted budgets forbid launch. Reuse applicable full preparation through the existing `2-WORKING` / `has_contract` freshness route and Steps 5–6. Do not repeat adequate research merely because this is a new sweep.
+For each selected unprepared item, consume [Conveyor's research-depth policy](../../1-hourly/conveyor/SKILL.md#research-depth-and-raw-intake): one read-only medium research child by default, deeper investigation on concrete risk/effort evidence, explicit deferral only on request. Record the numeric deadline and remaining authorized budget before dispatch; exhausted budgets forbid launch. In an executing mode, reuse applicable full preparation through the existing `1-INBOX` / `2-WORKING` `has_contract` freshness route and Steps 5–6. In `remediate` mode, copy a reusable doc into the scratch draft and run only the dry-run described in Step 3.5; Steps 5–6 write a plan and a packet, so `remediate` never runs them. Do not repeat adequate research merely because this is a new sweep.
 
 Research children must not run Conveyor Steps 3–6, write captures or ledger rows,
 publish, or execute. The parent alone synthesizes the capture after research and
@@ -320,8 +354,9 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 
 > **The acceptance criteria are COPIED, never restated (GH-400).** Everything downstream —
 > preflight, the packet, the relay file, the builder, the reviewer — reads this doc; the issue
-> text reaches none of them. So the moment you summarise the acceptance block, your summary *is*
-> the contract and no role left in the pipeline can compare it to anything. Measured case:
+> text itself reaches none of them. So the moment you summarise the acceptance block, your summary *is*
+> the contract for the builder and the reviewer; preflight alone compares it with the issue.
+> Measured case:
 > `rebalance-OS` #202 required a malformed row be *"proven to be either reconciled or surfaced,
 > never silently dropped"*; the capture doc this step wrote asked instead to assert *"the actual
 > current behavior (drop the row)"*; two independent marathon runs then delivered a test named
@@ -330,17 +365,26 @@ belongs to Conveyor; this skill retains its age-window entrypoint.
 > columns is fine — nothing else is). `swarm-preflight` now re-fetches the issue and refuses to
 > emit a packet on unexplained divergence, so a restatement here does not merely risk a wrong
 > build, it hard-fails the lane at Step 6.
+>
+> Only this checklist is inlined into the builder packet, less the dropped items. While the doc
+> has an `## Acceptance` section, a checkbox written anywhere else in it never reaches the
+> builder as a criterion. Without that section preflight inlines up to 25 checkboxes from the
+> whole doc. To add a criterion, put it in this block itself and declare it as an `[added]`
+> entry with its reason: preflight checks each declaration against the block and refuses one
+> that does not match. It checks declarations only when it can read the issue's own
+> `## Acceptance` criteria. When the issue has no such section or cannot be fetched, preflight
+> reports the comparison as `unknown` and checks no declaration; that is not approval.
 
 For each selected item whose research supports preparation:
 
-- **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` through the target repo’s supported lifecycle/repoint procedure if needed. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
-  Refresh displayed frontmatter ratings and override fields from the ledger after pickup below; never write proposed scores as authoritative.
+- **Doc already exists** (1-INBOX, 2-WORKING or 3-COMPLETED): after Step 3 confirms the current ask remains unfinished, reuse the canonical doc and move it to `2-WORKING` through the target repo’s supported lifecycle/repoint procedure if needed. In `remediate` mode leave it where it is and unedited: copy it into the scratch draft and make every change there. Preserve historical delivery evidence and record the remaining or reopened scope; ambiguous identity or scope stays HELD rather than creating a duplicate. Then add a `## Swarm Preflight Contract` block if `has_contract` was false.
+  In an executing mode, refresh displayed frontmatter ratings and override fields from the ledger after pickup below; never write proposed scores as authoritative. In `remediate` mode the ratings stay provisional in the draft.
   **If it has no `## Acceptance` section and the issue does, add one — copied verbatim.**
-- **No doc exists**: author `PROJECT/2-WORKING/GH-<N>-<slug>.md` using this repo's
+- **No doc exists**: author `PROJECT/2-WORKING/GH-<N>-<slug>.md` in an executing mode. In `remediate` mode write it only as the scratch draft, never in the repository. Use this repo's
   standard capture-doc frontmatter (`gh_issue`, `source`, `title`, `status`, `created`,
   `updated`, `owner`, `doc_type`, `rating` (GH-108: `"pri/sev/appeal/effort <pri>/<sev>/<appeal>/<effort> · calc <calc>"`), `rating_ovr` (nullable integer `4–400`), `is_manual_override` (`true|false`), `ratings_provisional: true`, `goal`), where **`source` is the full tracking-issue URL** so a
   reader can diff the doc against the issue it claims to implement in one step. Give it an `## Acceptance` section copied
-  verbatim from the issue's, plus a research-grounded contract. Populate rating display fields only from the post-pickup ledger read-back:
+  verbatim from the issue's, plus a research-grounded contract. In an executing mode, populate rating display fields only from the post-pickup ledger read-back; in `remediate` mode, from Step 3's provisional assessment, with `ratings_provisional: true`:
 
   ```markdown
   ## Swarm Preflight Contract
@@ -372,9 +416,16 @@ For each selected item whose research supports preparation:
   remains context rather than a new linted schema: it preserves the cross-repo provenance while
   keeping the gate's tracking-issue check deterministic.
 
-  For a `runtime:bash`-labeled issue, set the gate to `"XYZ_PYTHON=0 bash validate.sh"` so the
+  For a `runtime:bash`-labeled issue, set the gate to `"env XYZ_PYTHON=0 bash validate.sh"` so the
   lane verifies against the Bash path the bug actually lives on, not the Python default (again, a
   no-op outside `xyz-3-agents-swarm`, where the label is absent).
+
+  **A gate is a program, optionally followed by a script.** Preflight takes the first word as the
+  program: `bash` or `sh` with a script path, a path to an executable, or a program on `PATH`.
+  For `bash` or `sh` it takes the first word after the options as a script that must exist, so
+  `bash -c` with command text, and a leading assignment, are both refused with exit 5. Prefix
+  the assignment with `env`. With `env` first, preflight checks only that `env` is on `PATH`,
+  not the script behind it: confirm that the script exists in the swept tree.
 
   Mark it explicitly in the doc body: *"Contract auto-drafted by /10days from the issue and research receipt — artifacts/lanes not yet operator-verified."* Link the receipt and retain its unknowns; the report in Step 8 must surface every auto-drafted contract by name. Research grounding does not replace preflight, overlap checks or independent review.
 
@@ -401,7 +452,7 @@ For each selected item whose research supports preparation:
   copy-pasted guess? A contract that fails this sniff test is a placeholder — its
   collision map cannot be trusted. Mark it HELD with `needs_contract`, reason and next owner in the Held section; remove it from this run’s Step 5 intersection and fire list.
 
-- **One parent-owned pickup, after the capture exists and before Step 5 or execution dispatch.** Verify the real canonical document path and full issue URL, then preview and apply:
+- **One parent-owned pickup, after the capture exists and before Step 5 or execution dispatch.** Executing modes only: `remediate` skips this step and writes no ledger row. Verify the real canonical document path and full issue URL, then preview and apply:
 
   ```bash
   python3 "$HARNESS/utils/py/releases_app.py" roadmap pickup --issue-num <N> \
@@ -415,7 +466,7 @@ For each selected item whose research supports preparation:
 ### 5. Build and rank the marathon file
 
 ```bash
-"$HARNESS/utils/marathon-plan.sh" --write --deep
+QUEUE_PLAN_ROOT="$MARATHON_CLONE" "$HARNESS/utils/marathon-plan.sh" --write --deep
 ```
 
 `--deep` delegates to `$HARNESS/utils/swarm-preflight.sh --dry-run` per ready item for an
@@ -424,6 +475,15 @@ authoritative freshness verdict while ranking; it does not choose research depth
 `PROJECT/2-WORKING/MARATHON-PLAN-<today>.md` — this is "the marathon file" the
 operator's snippet refers to. Read its Held/Flagged section: anything held here drops
 out of the fire list in Step 6, with the reason already stated by the planner.
+
+`QUEUE_PLAN_ROOT` binds the planner's roadmap and its output folder to the swept clone; without
+it the planner plans the clone it lives in. Its delegated dry-run cannot be bound that way: it
+reads each capture and the tree from the clone the planner lives in, and reports only an exit
+code, never the commit it read. So call the swept clone's own planner when it has one, and
+otherwise drop `--deep` and leave freshness to Step 6. Before dropping an item the planner held
+after a dry-run, recheck it with an explicit dry-run, after levelling the branch as described
+before Step 4:
+`"$HARNESS/utils/swarm-preflight.sh" --project-doc "$DOC" --target-root "$MARATHON_CLONE" --dry-run --format json`.
 
 **`marathon-plan.sh` ranks the ENTIRE ROADMAP ledger, not just this sweep's issues —
 filter its waves down to this run's candidate set and order by effective PRS score before treating anything as fireable:**
@@ -437,8 +497,8 @@ filter its waves down to this run's candidate set and order by effective PRS sco
 ### 6. Preflight the fire list — one issue per invocation
 
 ```bash
-for N in <surviving issue numbers>; do
-  "$HARNESS/utils/swarm-preflight.sh" --gh-issue "$N"
+for DOC in <absolute paths of the surviving issues' capture docs>; do
+  "$HARNESS/utils/swarm-preflight.sh" --project-doc "$DOC" --target-root "$MARATHON_CLONE"
 done
 ```
 
@@ -568,7 +628,11 @@ One final summary, always — even (especially) on a partial or stopped run:
 - **Exclusion Ledger**: affirmative delivery / duplicate / superseded / not-a-work-item evidence.
 - **Held**: unresolved reproduction/access/product decisions, requested risk deferral, research/contract/preflight/planner holds, exhausted budgets and unprocessed selected IDs. Keep reason, evidence, remaining budget and next owner/action. Held is not excluded or dispatched.
 - **Preparation**: selected set, medium/deep/reuse/explicit-deferral decision and source receipt for each item, rating read-back and preserved overrides. Paper checks prove instruction consistency only; real behavior and runtime admission require their own evidence.
-- **Execution Ledger**:
+- **A `remediate` run reports what it prepared, not an execution.** In place of ledger read-back
+  and the Execution Ledger below, give each item's provisional ratings, research-draft comment URL
+  and dry-run outcome (exit code and evaluated commit), and state `not executed`. Executing modes
+  report rating read-back under Preparation and fill in the Execution Ledger.
+- **Execution Ledger** (executing modes):
   - Included and fired issues, with their issue numbers, branch, and final commit(s).
   - Full clone folder path used for execution.
   - Every **auto-drafted contract**, named individually, flagged for operator review.

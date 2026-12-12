@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# GH-1729 manual smoke (no suite): drive the revised start-task / flywheel instructions against the real
+# merge_cleanup.py --retire-published-pr driver. Open non-draft PR #1706 is only the published-head proof for the
+# helpers. Merged PR #1722 supplies a retry-ref fixture: its head is an ANCESTOR of development here (this repo uses
+# merge commits), so it shows the proof commands and negative controls, not a driver flip for a merged-head-only ref.
+# Every move/delete below is guarded by the check the rule requires; a failed check prints PRESERVED and changes nothing.
+set -u
+BASE="<GH-Repos>"
+TASK="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30"
+PRIMARY="$BASE/XYZ-forge"
+DRIVER="$TASK/skills/2-daily/merge-cleanup/scripts/merge_cleanup.py"
+ORIGIN="https://github.com/HiQS-Labs/XYZ-forge.git"
+PR=1706; MPR=1722
+H1="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30-verify"
+H2="$BASE/XYZ-forge-gh1729-checkout-retirement-2026-11-30-gate"
+S="$(mktemp -d "${TMPDIR:-/tmp}/xyz-gh1729.XXXXXX")" && [ -n "$S" ] && [ -d "$S" ] && S="$(cd "$S" && pwd -P)" || { echo "scratch allocation failed: stop before any fixture write"; exit 1; }
+[ "${S#"$(cd "${TMPDIR:-/tmp}" && pwd -P)"/}" != "$S" ] || { echo "scratch root is not under the intended parent: stop"; exit 1; }   # owned scratch root for every fixture below
+TRASH="$HOME/.Trash"
+cd "$BASE" || exit 1
+drv() { (cd "$BASE" && python3 "$DRIVER" --primary "$PRIMARY" --retire-published-pr $PR --checkout "$1" ${2:-}); echo "rc=$?"; }
+entries() { local o; o="$(git -C "$1" worktree list --porcelain)" || return 1; printf '%s\n' "$o" | grep -c '^worktree '; }  # fails on a failed listing
+
+# scratch rule (start-task Step 9): move only after a successful, empty `find` scan; a nested checkout must first pass its own audit
+retire_scratch() { # dir
+  local d="$1" out rc
+  out="$(find "$d" -name .git -print -quit 2>/dev/null)"; rc=$?
+  if [ "$rc" -ne 0 ]; then echo "PRESERVED $d: scan failed (find rc=$rc)"; return 1; fi
+  if [ -n "$out" ]; then echo "PRESERVED $d: checkout inside (${out#$S/}); audit it first"; return 1; fi
+  mv "$d" "$TRASH/xyz-gh1729-smoke-$(basename "$d")-$$" && echo "MOVED TO TRASH $d (scan rc=0, empty)"
+}
+audit_inner() { # nested checkout: every query must succeed; clean tree, unborn HEAD, no refs, no stashes, sole worktree
+  local c="$1" st refs sh we
+  st="$(git -C "$c" status --short)" || { echo "PRESERVED $c: status query failed"; return 1; }
+  refs="$(git -C "$c" for-each-ref)" || { echo "PRESERVED $c: ref query failed"; return 1; }
+  sh="$(git -C "$c" stash list)" || { echo "PRESERVED $c: stash query failed"; return 1; }
+  we="$(entries "$c")" || { echo "PRESERVED $c: worktree listing failed"; return 1; }
+  git -C "$c" rev-parse --verify -q HEAD >/dev/null; hrc=$?
+  sym="$(git -C "$c" symbolic-ref -q HEAD)" || { echo "PRESERVED $c: HEAD is not symbolic or the query failed"; return 1; }
+  echo "inner audit: status=[$st] refs=[$(printf '%s' "$refs" | grep -c . )] stashes=[$(printf '%s' "$sh" | grep -c .)] worktrees=$we HEAD->$sym rev-parse rc=$hrc"
+  case "$hrc" in 1) ;; 0) echo "PRESERVED $c: HEAD has commits (unique or unverified)"; return 1;; *) echo "PRESERVED $c: HEAD query failed (rc=$hrc)"; return 1;; esac
+  if [ -n "$st" ] || [ -n "$refs" ] || [ -n "$sh" ] || [ "$we" != 1 ]; then echo "PRESERVED $c: unique or unverified state"; return 1; fi
+  mv "$c" "$TRASH/xyz-gh1729-smoke-inner-$(basename "$(dirname "$c")")-$$" && echo "MOVED TO TRASH inner checkout after its own audit"
+}
+
+PRJ="$(gh pr view $PR --repo HiQS-Labs/XYZ-forge --json headRefName,headRefOid,state,isDraft)"
+BR="$(python3 -c 'import json,sys;print(json.loads(sys.argv[1])["headRefName"])' "$PRJ")"
+HEAD_SHA="$(python3 -c 'import json,sys;print(json.loads(sys.argv[1])["headRefOid"])' "$PRJ")"
+echo "## proof PR #$PR: $PRJ"
+echo "## merged PR #$MPR: $(gh pr view $MPR --repo HiQS-Labs/XYZ-forge --json state,headRefOid,mergeCommit)"
+
+mk_helper() {
+  git clone -q "$ORIGIN" "$1" || exit 1
+  git -C "$1" fetch -q origin "refs/heads/$BR"
+  git -C "$1" switch -q -c pr-head FETCH_HEAD
+  [ "$(git -C "$1" rev-parse HEAD)" = "$HEAD_SHA" ] || { echo "head mismatch (PR moved)"; exit 1; }
+  git -C "$1" config user.email "smoke@example.invalid"; git -C "$1" config user.name smoke
+}
+
+echo; echo "=== scratch rule: four inputs ==="
+mkdir "$S/eligible"; echo data > "$S/eligible/probe.txt"
+mkdir -p "$S/nested-dirty"; git init -q "$S/nested-dirty/inner"
+git -C "$S/nested-dirty/inner" -c user.email=s@e.invalid -c user.name=s commit -q --allow-empty -m "local-only work"
+DIRTY_SHA="$(git -C "$S/nested-dirty/inner" rev-parse HEAD)"
+mkdir -p "$S/nested-clean"; git init -q "$S/nested-clean/inner"
+echo "--- (1) traversal fails (path missing)"; retire_scratch "$S/does-not-exist"
+echo "--- (2) nested checkout holding local-only work: inner audit fails, nothing moves"
+retire_scratch "$S/nested-dirty"; audit_inner "$S/nested-dirty/inner"; retire_scratch "$S/nested-dirty"
+echo "still in place: $([ -d "$S/nested-dirty/inner/.git" ] && echo inner-yes) $([ -d "$S/nested-dirty" ] && echo enclosing-yes)"
+echo "--- (3) nested clean checkout: enclosing preserved, audit inner, retire it, rescan, then move enclosing"
+retire_scratch "$S/nested-clean"; audit_inner "$S/nested-clean/inner" && retire_scratch "$S/nested-clean"
+echo "--- (4) eligible scratch"; retire_scratch "$S/eligible"
+
+echo; echo "=== H1 (-verify): synthetic repro ref ==="
+mk_helper "$H1"
+git -C "$H1" switch -q -c synthetic-repro-1729
+echo "synthetic" > "$H1/synthetic-repro.txt"; git -C "$H1" add synthetic-repro.txt
+git -C "$H1" commit -q -m "synthetic repro (local only)"
+SYN_SHA="$(git -C "$H1" rev-parse HEAD)"
+echo "manifest entry: refs/heads/synthetic-repro-1729 generated commit $SYN_SHA fixture path synthetic-repro.txt"
+echo "--- proof: rev-list <PR head>..<ref> == recorded generated commits only"
+RL="$(git -C "$H1" rev-list "$HEAD_SHA..synthetic-repro-1729")"; echo "$RL"
+[ "$RL" = "$SYN_SHA" ] || { echo "PRESERVED H1: ref holds unrecorded commits"; exit 1; }
+echo "--- H1 preview BEFORE (expect PRESERVE_UNPUSHED naming the synthetic ref)"
+git -C "$H1" switch -q pr-head
+drv "$H1"
+echo "--- red control: a linked worktree has the ref checked out (rule: preserve before any state change)"
+git -C "$H1" worktree add -q "$S/wt-synth" synthetic-repro-1729
+E1="$(entries "$H1")" || { echo "PRESERVED H1: worktree listing failed"; exit 1; }
+echo "worktree entries: $E1 (>1 => preserve; ref untouched: $(git -C "$H1" rev-parse refs/heads/synthetic-repro-1729 | cut -c1-10))"
+git -C "$H1" worktree remove "$S/wt-synth"
+E1="$(entries "$H1")" || { echo "PRESERVED H1: worktree listing failed"; exit 1; }
+echo "after native worktree remove: entries $E1 => the rule may proceed"
+git -C "$H1" switch -q synthetic-repro-1729
+echo "--- apply the rule: sole worktree, then --no-overwrite-ignore detach, then compare-and-delete"
+E1="$(entries "$H1")" || { echo "PRESERVED H1: worktree listing failed"; exit 1; }
+[ "$E1" = 1 ] || { echo "PRESERVED H1: dependent worktree"; exit 1; }
+git -C "$H1" switch -q --detach --no-overwrite-ignore "$HEAD_SHA" || { echo "SWITCH FAILED: preserve, ref untouched"; exit 1; }
+git -C "$H1" update-ref -d refs/heads/synthetic-repro-1729 "$SYN_SHA"; echo "update-ref rc=$?"
+echo "--- H1 preview AFTER"; drv "$H1"
+echo "--- H1 --execute"; drv "$H1" --execute
+[ -e "$H1" ] && echo "H1 STILL ON DISK" || echo "H1 gone from workspace (recoverable Trash)"
+
+echo; echo "=== H2 (-gate): jog-preserved retry refs ==="
+mk_helper "$H2"
+MJ="$(gh pr view $MPR --repo HiQS-Labs/XYZ-forge --json headRefOid --jq .headRefOid)" || { echo "PRESERVED H2: live PR query failed"; exit 1; }
+git -C "$H2" fetch -q origin development || { echo "PRESERVED H2: fetch of development failed"; exit 1; }
+git -C "$H2" fetch -q origin "refs/pull/$MPR/head" || { echo "PRESERVED H2: fetch of the PR head failed"; exit 1; }
+MHEAD="$(git -C "$H2" rev-parse FETCH_HEAD)" || exit 1
+[ "$MHEAD" = "$MJ" ] || { echo "PRESERVED H2: fetched head $MHEAD != live MERGED PR head $MJ"; exit 1; }
+echo "fetched head matches the live MERGED PR head; reconciliation NOT observed here (this fixture shows the ancestry/attachment checks only)"
+DEV="$(git -C "$H2" rev-parse origin/development)"
+echo "merged PR head $MHEAD ; ancestor of origin/development? $(git -C "$H2" merge-base --is-ancestor "$MHEAD" "$DEV" && echo yes || echo no) (merge-commit repo: ref A is already landed)"
+git -C "$H2" branch "jog-preserved-development-$MHEAD" "$MHEAD"
+git -C "$H2" switch -q --detach "$MHEAD"
+f="$(git -C "$H2" ls-files '*.md' | head -1)"; printf ' \n' >> "$H2/$f"; git -C "$H2" commit -q -am "whitespace-only variant"
+WS_SHA="$(git -C "$H2" rev-parse HEAD)"
+git -C "$H2" branch "jog-preserved-development-$WS_SHA" "$WS_SHA"
+git -C "$H2" switch -q pr-head
+echo "--- H2 preview BEFORE (expect PRESERVE_UNPUSHED naming B)"; drv "$H2"
+retry_ref_delete() { # ref sha tip : the flywheel rule, every query must succeed before the delete
+  local ref="$1" sha="$2" tip="$3" we cur rc
+  git -C "$H2" merge-base --is-ancestor "$sha" "$tip" || { echo "PRESERVED $ref: not an ancestor of the fetched MERGED PR head"; return 1; }
+  we="$(entries "$H2")" || { echo "PRESERVED $ref: worktree listing failed"; return 1; }
+  [ "$we" = 1 ] || { echo "PRESERVED $ref: dependent worktree"; return 1; }
+  cur="$(git -C "$H2" symbolic-ref -q HEAD)"; rc=$?
+  if [ "$rc" -eq 0 ]; then [ "$cur" != "refs/heads/$ref" ] || { echo "PRESERVED $ref: checked out"; return 1; }
+  elif [ "$rc" -ne 1 ]; then echo "PRESERVED $ref: HEAD query failed (rc=$rc)"; return 1; fi   # rc=1 means a confirmed detached HEAD
+  git -C "$H2" update-ref -d "refs/heads/$ref" "$sha" && echo "DELETED $ref (exact ancestry proven, compare-and-delete)"
+}
+echo "--- rule on A (ancestor of the merged PR head) and on B (whitespace variant, NOT an ancestor; git cherry first column: $(git -C "$H2" cherry origin/development "jog-preserved-development-$WS_SHA" | cut -c1-1))"
+retry_ref_delete "jog-preserved-development-$MHEAD" "$MHEAD" "$MHEAD"
+retry_ref_delete "jog-preserved-development-$WS_SHA" "$WS_SHA" "$MHEAD"
+echo "--- H2 preview AFTER (expect still PRESERVE_UNPUSHED, naming only B)"; drv "$H2"
+git -C "$H2" for-each-ref --format='%(refname:short) %(objectname:short)' refs/heads
+echo "--- FIXTURE CLEANUP (not the rule): B is this smoke's own recorded fixture; detach safely, delete it, then retire H2"
+if git -C "$H2" switch -q --detach --no-overwrite-ignore "$HEAD_SHA"; then
+  git -C "$H2" update-ref -d "refs/heads/jog-preserved-development-$WS_SHA" "$WS_SHA"; echo "fixture update-ref rc=$?"
+  echo "--- H2 preview"; drv "$H2"
+  echo "--- H2 --execute"; drv "$H2" --execute
+else echo "detach failed: fixture B left in place"; fi
+[ -e "$H2" ] && echo "H2 STILL ON DISK" || echo "H2 gone from workspace (recoverable Trash)"
+
+echo; echo "=== FIXTURE CLEANUP of the owned scratch root (not the rule) ==="
+echo "nested-dirty/inner is this smoke's own recorded fixture (only commit $DIRTY_SHA): independently re-audit, then move"
+D_ST="$(git -C "$S/nested-dirty/inner" status --short)" && D_RL="$(git -C "$S/nested-dirty/inner" rev-list --all)" && D_SH="$(git -C "$S/nested-dirty/inner" stash list)" && D_HD="$(git -C "$S/nested-dirty/inner" rev-parse HEAD)" && D_WE="$(entries "$S/nested-dirty/inner")" \
+  && [ -z "$D_ST" ] && [ -z "$D_SH" ] && [ "$D_RL" = "$DIRTY_SHA" ] && [ "$D_HD" = "$DIRTY_SHA" ] && [ "$D_WE" = 1 ] \
+  && mv "$S/nested-dirty/inner" "$TRASH/xyz-gh1729-smoke-dirty-fixture-$$" && echo "dirty fixture moved to Trash (clean, sole worktree, only the recorded synthetic commit)" \
+  || echo "PRESERVED dirty fixture: re-audit did not match the recorded state"
+for d in "$S"/*; do [ -d "$d" ] && retire_scratch "$d"; done
+retire_scratch "$S"

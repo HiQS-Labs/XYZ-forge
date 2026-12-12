@@ -1,0 +1,1 @@
+<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-agy-p1-scratch  949c269e2 [smoke/gh1790-base]

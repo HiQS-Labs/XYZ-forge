@@ -1,0 +1,336 @@
+[
+ {
+  "check": "target-table exhaustive sweep (16384 fact combos): post iff no stop row fires",
+  "pass": true,
+  "detail": "violations=0"
+ },
+ {
+  "check": "target-table pairwise: each stop row vs row 8",
+  "pass": true,
+  "detail": {
+   "1 untracked": 0,
+   "2 ambiguous": 0,
+   "3 read failed": 0,
+   "4 private->public": 0,
+   "5 external": 0,
+   "6 closed": 0,
+   "7a no permission": 0,
+   "7b access unknown": 0
+  }
+ },
+ {
+  "check": "NEG-A misordered (row 8 before row 4) writes unintended",
+  "pass": true,
+  "detail": "misordered=('8 eligible', 'post'), candidate=('4 private->public', 'held')"
+ },
+ {
+  "check": "NEG-A candidate holds same facts",
+  "pass": true,
+  "detail": [
+   "4 private->public",
+   "held"
+  ]
+ },
+ {
+  "check": "NEG-B skipped recheck writes after private->public flip",
+  "pass": true,
+  "detail": "stale=post"
+ },
+ {
+  "check": "NEG-B candidate recheck holds",
+  "pass": true,
+  "detail": "fresh=held"
+ },
+ {
+  "check": "intent: default /current-session posts all eligible",
+  "pass": true,
+  "detail": "row=4 send=[1, 2, 3] want=[1, 2, 3]"
+ },
+ {
+  "check": "intent: --preview posts nothing",
+  "pass": true,
+  "detail": "row=1 send=[] want=[]"
+ },
+ {
+  "check": "intent: post #1 and #3",
+  "pass": true,
+  "detail": "row=3 send=[1, 3] want=[1, 3]"
+ },
+ {
+  "check": "intent: post #1, but hold #3",
+  "pass": true,
+  "detail": "row=3 send=[1] want=[1]"
+ },
+ {
+  "check": "intent: post #1, but hold all writes for now",
+  "pass": true,
+  "detail": "row=1 send=[] want=[]"
+ },
+ {
+  "check": "intent: bare 'recap this session'",
+  "pass": true,
+  "detail": "row=2 send=[] want=[]"
+ },
+ {
+  "check": "intent: direct + hold acme/widget#42",
+  "pass": true,
+  "detail": "row=4 send=[43] want=[43]"
+ },
+ {
+  "check": "intent: direct, no hold",
+  "pass": true,
+  "detail": "row=4 send=[42, 43] want=[42, 43]"
+ },
+ {
+  "check": "intent: direct + unresolvable hold fails closed",
+  "pass": true,
+  "detail": "row=1 send=[] want=[]"
+ },
+ {
+  "check": "intent: 'post #1' with two outstanding previews holding different #1 drafts",
+  "pass": true,
+  "detail": "row=1 send=[] want=[]"
+ },
+ {
+  "check": "intent: one clearly bound preview, 'post #1 and #3'",
+  "pass": true,
+  "detail": "row=3 send=[1, 3] want=[1, 3]"
+ },
+ {
+  "check": "intent: '/current-session, just recap'",
+  "pass": true,
+  "detail": "row=2 send=[] want=[]"
+ },
+ {
+  "check": "intent: 'summary only, update GitHub'",
+  "pass": true,
+  "detail": "row=2 send=[] want=[]"
+ },
+ {
+  "check": "intent: bare /current-session keeps row 4",
+  "pass": true,
+  "detail": "row=4 send=[42] want=[42]"
+ },
+ {
+  "check": "intent: one preview {1,2,3}, 'post #1 and #3' -> exactly {1,3}",
+  "pass": true,
+  "detail": "row=3 send=[1, 3] want=[1, 3]"
+ },
+ {
+  "check": "intent: one preview {1,2,3}, 'post them' -> all three",
+  "pass": true,
+  "detail": "row=3 send=[1, 2, 3] want=[1, 2, 3]"
+ },
+ {
+  "check": "intent: two pending previews both with #1, 'post #1' -> zero writes",
+  "pass": true,
+  "detail": "row=1 send=[] want=[]"
+ },
+ {
+  "check": "intent: one preview, 'post #1 and #3, but hold #3' -> {1}",
+  "pass": true,
+  "detail": "row=3 send=[1] want=[1]"
+ },
+ {
+  "check": "intent: bare 'recap this session' after a preview -> row 2, nothing sent",
+  "pass": true,
+  "detail": "row=2 send=[] want=[]"
+ },
+ {
+  "check": "intent-table exhaustive sweep (256 combos): holds, ambiguous approvals and recap-only never write",
+  "pass": true,
+  "detail": "violations=0"
+ },
+ {
+  "check": "NEG-D misordered (row 3 before row 2) writes on bare recap after preview",
+  "pass": true,
+  "detail": "misordered row=3, candidate row=2"
+ },
+ {
+  "check": "NEG-C misordered intent (row 4 before row 1) writes on --preview",
+  "pass": true,
+  "detail": "misordered row=4, candidate row=1"
+ },
+ {
+  "check": "upstream paste-only draft held under general 'post them'",
+  "pass": true,
+  "detail": [
+   "5 external",
+   "held-paste"
+  ]
+ },
+ {
+  "check": "upstream explicit per-target approval -> eligible (8c)",
+  "pass": true,
+  "detail": [
+   "8 eligible",
+   "post"
+  ]
+ },
+ {
+  "check": "upstream approval + unknown visibility -> row 3 hold",
+  "pass": true,
+  "detail": [
+   "3 read failed",
+   "held"
+  ]
+ },
+ {
+  "check": "upstream approval + private source, no disclosure -> row 4 hold",
+  "pass": true,
+  "detail": [
+   "4 private->public",
+   "held"
+  ]
+ },
+ {
+  "check": "public current-repo draft with private-sibling context, no disclosure -> row 4 hold",
+  "pass": true,
+  "detail": [
+   "4 private->public",
+   "held"
+  ]
+ },
+ {
+  "check": "same draft with private context removed -> clears row 4 (eligible)",
+  "pass": true,
+  "detail": [
+   "8 eligible",
+   "post"
+  ]
+ },
+ {
+  "check": "linked-only sibling with confirmed access -> row 5 hold",
+  "pass": true,
+  "detail": [
+   "5 external",
+   "held-paste"
+  ]
+ },
+ {
+  "check": "explicitly authorized sibling, unknown access -> no write (7b)",
+  "pass": true,
+  "detail": [
+   "7b access unknown",
+   "held-access-unknown"
+  ]
+ },
+ {
+  "check": "known missing comment permission -> row 7a terminal, no write",
+  "pass": true,
+  "detail": [
+   "7a no permission",
+   "unposted-no-perm"
+  ]
+ },
+ {
+  "check": "granting permission -> row 8 eligible",
+  "pass": true,
+  "detail": [
+   "8 eligible",
+   "post"
+  ]
+ },
+ {
+  "check": "orphan finding -> untracked (route /idea)",
+  "pass": true,
+  "detail": [
+   "1 untracked",
+   "untracked"
+  ]
+ },
+ {
+  "check": "closed, no material evidence -> skip",
+  "pass": true,
+  "detail": [
+   "6 closed",
+   "skipped"
+  ]
+ },
+ {
+  "check": "r3: pending review finding on PR #73 @abc1234 (parent #42) -> #73 only",
+  "pass": true,
+  "detail": "targets=[73]"
+ },
+ {
+  "check": "r3: separate durable requirement -> #42 only",
+  "pass": true,
+  "detail": "targets=[42]"
+ },
+ {
+  "check": "r3: no finding routes to both issue and PR",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "mixed run: X lookup fails, Y posts -> no blanket zero-write claim",
+  "pass": true,
+  "detail": "writes=1 coverage=incompletely checked"
+ },
+ {
+  "check": "--preview, complete read -> 'Writes: 0 posted', comments checked",
+  "pass": true,
+  "detail": [
+   0,
+   "checked"
+  ]
+ },
+ {
+  "check": "--preview, mid-pagination failure -> incompletely checked",
+  "pass": true,
+  "detail": [
+   0,
+   "incompletely checked"
+  ]
+ },
+ {
+  "check": "no gh -> unchecked",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "startswith matches own comment",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "startswith rejects quoting comment",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "RED contains would wrongly match quoting comment",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "visible chat marker code span == draft line 1",
+  "pass": true,
+  "detail": "Marker: `<!-- current-session update: 20261212T1900Z -->`"
+ },
+ {
+  "check": "earlier start-task closeout drops only A; B still sent",
+  "pass": true,
+  "detail": "send=['decision B']"
+ },
+ {
+  "check": "thread with A and B -> already recorded, zero writes",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "unchanged rerun -> already recorded, zero writes",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "compacted rerun PATCH preserves earlier evidence",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "PATCH refused when author != authenticated user",
+  "pass": true,
+  "detail": "hold target"
+ }
+]

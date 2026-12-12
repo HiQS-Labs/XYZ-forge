@@ -6,6 +6,8 @@
 
 - **Layout C**: `layout-c.html?repo=ltvera` — issues within the selected repo, using the same tall cards and gestures. Each issue shows its agents, last-hour activity, next action and lane-linked PRs. Fewer cards are centered. X zooms out to the same repo and carousel position in B. Escape clears an issue spotlight first, then zooms out on the next press. Workspace folders are explicitly shared repo context; issue ownership is unknown.
 
+- **Liquid Glass prompt timeline**: `liquid-glass.html` — a separate, self-contained GH-1704 concept with one sticky row per repository and one horizontally swipeable glass card per prompt. Cards pair a prompt with its reported outcome and issue/PR evidence. Smaller connected cards show spawned subagent sessions beneath their initiating prompt. Both T3 and IDE/native titles are labeled, with a short native reference for correlation. Each repository row scrolls independently when unlocked; locked mode synchronizes every row and re-locking aligns them to the active row. Repository multi-select, date, three/eight-hour/full-day ranges, keyword search (including child titles/references), arrow navigation and prompt details are interactive. Source pills demonstrate live, stale and unavailable coverage states.
+
 All displayed activity is sample data. Live telemetry and the Swift app are later work.
 
 The current entry links to B and shares `demo-data.js` with it. Frozen A is self-contained. Original `verification.json` describes A at commit `2a8f0c6`; `layout-b-verification.json` describes B and records the shared dependency hash.

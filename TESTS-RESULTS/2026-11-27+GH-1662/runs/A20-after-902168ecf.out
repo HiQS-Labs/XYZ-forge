@@ -1,0 +1,5 @@
+PASS R1-F1 rung: child not previewed as landing :: rc=0 child_would_merge=False child_blocked=True
+PASS R1-F1 nonmerge: child not previewed as landing :: rc=0 child_would_merge=False child_blocked=True
+PASS R1-F1 rung_allowed: child still previewed (conditional kept) :: rc=0 child_would_merge=True child_blocked=False
+PASS R1-F2 f7: dry-run rc differs from the loop without the F7 skip (measured limit, now disclosed) :: with F7 rc=0, without F7 rc=3, dependent handoff reported: with=False without=True
+RESULT PASS

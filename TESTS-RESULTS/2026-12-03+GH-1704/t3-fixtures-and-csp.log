@@ -1,0 +1,8 @@
+PASS css_tokens: defined=66 used=42 unresolved=0 audit_issues=0 neg_control(--card absent)=OK
+PASS csp_inline: timeline.html_matches=0 mockup_neg_control_matches=2
+PASS no_synthetic: timeline_matches=0 mockup_neg_control_matches=5
+PASS fixture_missing_db: availability=unavailable lanes=0
+PASS fixture_schema_v1: availability=unavailable error=t3-schema-drift: unsupported thread-projections version
+PASS fixture_missing_col: availability=unavailable error=t3-schema-drift: incompatible projection schema
+PASS fixture_lineage_isolation_readonly: t3:m-A/m-B run-scoped, m-CA->t3:m-A, m-CU parent_thread_id=t-parent + parent_prompt_id=None, native_title truthful, repo=local/acme-app, bytes_unchanged=True
+PASS fixture_cap_propagation: source.truncated=True source.error=message-cap snapshot.truncated=True coverage=partial

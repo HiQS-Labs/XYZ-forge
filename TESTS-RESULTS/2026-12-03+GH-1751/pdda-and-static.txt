@@ -1,0 +1,93 @@
+# PDDA & Static Checks on candidate_sha=58ca253664be92eda34d0438fb9eb21249d3fdbe
+
+=== bash test/gh308-frozen-twin-guard.sh (exit=0) ===
+== test: gh308-frozen-twin-guard ==
+  PASS: relay-automation/agy-turn.sh is frozen in favor of utils/py/agy-turn.py
+  PASS: relay-automation/aider-turn.sh is frozen in favor of utils/py/aider-turn.py
+  PASS: relay-automation/claude-turn.sh is frozen in favor of utils/py/claude-turn.py
+  PASS: relay-automation/codex-turn.sh is frozen in favor of utils/py/codex-turn.py
+  PASS: relay-automation/pi-turn.sh is frozen in favor of utils/py/pi-turn.py
+  PASS: relay-automation/poll.sh is frozen in favor of utils/py/poll.py
+  PASS: relay-automation/relay-loop.sh is frozen in favor of utils/py/relay_loop.py
+  PASS: relay-automation/relay-drive.sh is frozen in favor of utils/py/relay_drive.py
+  PASS: relay-automation/consult.sh is frozen in favor of utils/py/consult.py
+  PASS: relay-automation/marathon-drive.sh is frozen in favor of utils/py/marathon_drive.py
+  PASS: utils/swarm-preflight.sh is frozen in favor of utils/py/swarm_preflight.py
+  PASS: utils/marathon-plan.sh is frozen in favor of utils/py/marathon_plan.py
+  PASS: marathon-plan is frozen — the GH-308 exception is retired (GH-362)
+  PASS: relay-turn-lib remains the shared Bash dependency, not a twin
+  PASS: range guard blocks a committed frozen-twin edit in a throwaway repo
+  PASS: range guard permits a commit that does not touch a frozen twin
+  PASS: a declared exception for one twin does NOT excuse an undeclared edit to another
+  PASS: the failure names the uncovered file explicitly
+  PASS: fixture reproduces the defect: the old range-scoped rule would have allowed this PR
+  PASS: exceptions covering every edited twin still pass
+  PASS: a single trailer may name several twins
+  PASS: a trailer naming a non-twin path fails and names the bad token
+  PASS: the legacy path-less trailer no longer excuses anything
+  PASS: a trailer with no reason text is rejected
+  PASS: file names inside the reason text are not parsed as coverage claims
+  PASS: strict mode still blocks every frozen-twin edit, declared or not
+  PASS: --allow-exceptions --staged is rejected as a usage error (exit 2)
+  PASS: a range touching no frozen twin passes under --allow-exceptions
+  PASS: the commit that establishes a freeze is not itself a freeze violation [GH-362]
+  PASS: a post-freeze edit in the same range is still blocked [GH-362]
+  PASS: a legacy path-less trailer in the freeze commit does not fail the run [GH-362]
+  PASS: an indented continuation line is folded onto its trailer [GH-362]
+  PASS: a new .sh under utils/ is blocked and named [GH-551]
+  PASS: a declared New-bash-exception covers the added file [GH-551]
+  PASS: a declared exception does not excuse an unnamed second addition [GH-551]
+  PASS: a new .sh outside the guarded trees passes without a trailer [GH-551]
+  PASS: strict mode blocks a new .sh, declared or not [GH-551]
+  PASS: editing an existing non-twin .sh is not treated as an addition [GH-551]
+  gh308-frozen-twin-guard: 38 pass, 0 fail
+
+
+=== bash utils/pdda/pdda.sh run (exit=0) ===
+WARN [pdda-check-issue-doc-sync] releases.db issue #977 cached doc_path 'PROJECT/1-INBOX/GH-977-ROADMAP-UPDATE-KEEPS-RATING.md' differs from PROJECT/2-WORKING/GH-977-ROADMAP-UPDATE-KEEPS-RATING.md — run: issue-doc-sync --fix
+WARN [pdda-check-issue-doc-sync] releases.db issue #1666 cached doc_path 'PROJECT/1-INBOX/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md' differs from PROJECT/2-WORKING/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md — run: issue-doc-sync --fix
+WARN [pdda-check-issue-doc-sync] releases.db issue #1423 cached doc_path 'PROJECT/1-INBOX/GH-1423-RELAY-ATTEST-GITIGNORED.md' differs from PROJECT/2-WORKING/GH-1423-RELAY-ATTEST-GITIGNORED.md — run: issue-doc-sync --fix
+WARN [pdda-check-issue-doc-sync] releases.db issue #1638 cached doc_path 'PROJECT/1-INBOX/GH-1638-RELAY-SEED-DIR-NESTING.md' differs from PROJECT/2-WORKING/GH-1638-RELAY-SEED-DIR-NESTING.md — run: issue-doc-sync --fix
+WARN [pdda-check-issue-doc-sync] releases.db issue #1685 cached doc_path 'PROJECT/1-INBOX/GH-1685-JOG-RETRY-ORDERING.md' differs from PROJECT/2-WORKING/GH-1685-JOG-RETRY-ORDERING.md — run: issue-doc-sync --fix
+SUMMARY [pdda-check-issue-doc-sync] errors=0 warns=71 info=0
+
+== pdda-check-releases ==
+INFO [pdda-check-releases] RELEASES.md RELEASES.md not found — nothing to check
+SUMMARY [pdda-check-releases] errors=0 warns=0 info=1
+
+== pdda-check-governance ==
+WARN [pdda-check-governance] GUIDING-PRINCIPLES.md:65 dead reference 'STATE.md' — no file at STATE.md
+WARN [pdda-check-governance] GUIDING-PRINCIPLES.md:82 dead reference '.tick/STATE.md' — no file at .tick/STATE.md
+WARN [pdda-check-governance] README.md:90 dead reference '.tick/STATE.md' — no file at .tick/STATE.md
+WARN [pdda-check-governance] PROJECT/PDDA.md:54 dead reference 'blank.md' — no file at blank.md
+WARN [pdda-check-governance] PROJECT/PDDA.md:488 dead reference 'blank.md' — no file at blank.md
+WARN [pdda-check-governance] PROJECT/PDDA.md:565 dead reference 'blank.md' — no file at blank.md
+INFO [pdda-check-governance] src/project.js:335 comment reference '.tick/STATE.md' in source tree cites generated/ignored state — exempt from existence check
+WARN [pdda-check-governance] CLAUDE.md:1 governance doc is not referenced anywhere in ROUTER.md — a cold agent following its read order won't discover it
+WARN [pdda-check-governance] utils/pdda/PDDA-INSTALL.md:1 governance doc is not referenced anywhere in ROUTER.md — a cold agent following its read order won't discover it
+SUMMARY [pdda-check-governance] errors=0 warns=8 info=1
+
+== pdda-check-marathon-qa ==
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:78 Wave 1 item pending verification: 'Wave 1 Proof of Done Test Suite Green (record runnable command and passing output)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:79 Wave 1 Post-Build Codex QA Relay item has no receipt citation
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:79 Wave 1 item pending verification: 'Wave 1 Post-Build Codex QA Relay executed (record a committed relay-system receipt after independent review)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:80 Wave 1 item pending verification: 'Wave 1 CodeRabbit / Peer Review findings adjudicated'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:83 Wave 2 item pending verification: 'Wave 2 Proof of Done Test Suite Green (record runnable command and passing output)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:84 Wave 2 Post-Build Codex QA Relay item has no receipt citation
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:84 Wave 2 item pending verification: 'Wave 2 Post-Build Codex QA Relay executed (record a committed relay-system receipt after independent review)'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-2026-09-24-XYZ-FORGE.md:85 Wave 2 item pending verification: 'Wave 2 CodeRabbit / Peer Review findings adjudicated'
+WARN [pdda-check-marathon-qa] PROJECT/2-WORKING/MARATHON-PLAN-GH-497-LEDGER-TRUST.md:1 missing '## Acceptance & Quality Checklist' section
+SUMMARY [pdda-check-marathon-qa] errors=0 warns=9 info=0
+
+== pdda-doc-ready ==
+INFO [pdda-doc-ready] . LLM readiness review skipped (set PDDA_LLM_BIN to a model CLI such as agy/codex/claude to enable)
+SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
+
+PDDA run complete: no errors, 88 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+
+=== python3 -m py_compile utils/py/jog_run.py utils/py/releases_app.py (exit=0) ===
+
+=== mypy availability check ===
+which mypy: not found
+python3 -m mypy (exit=1): /opt/homebrew/opt/python@3.14/bin/python3.14: No module named mypy
+Note: mypy is not installed in this macOS host environment; py_compile passed cleanly.

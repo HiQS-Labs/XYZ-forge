@@ -1,0 +1,5 @@
+--- .git dirs newer than marker under TMPDIR (depth<=3) ---
+--- rtl-wt.* worktrees still present under TMPDIR ---
+--- .git dirs newer than marker under the GH Repos parent (depth<=3, cell clones excluded) ---
+--- .git dirs newer than marker inside the cell clone (depth<=3) ---
+--- 4 other .git entries changed under the temp root or the workspace parent during the run window; they belong to other sessions' checkouts and worktrees and are omitted ---

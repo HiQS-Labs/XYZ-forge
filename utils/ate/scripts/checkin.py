@@ -154,9 +154,9 @@ def summarize_records(records: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def format_table_summary(summary: Dict[str, Any], title: str = "Telemetry Summary") -> str:
     lines = []
-    lines.append(f"==================================================")
+    lines.append("==================================================")
     lines.append(f" {title} (Engine: {summary.get('engine', 'unknown')})")
-    lines.append(f"==================================================")
+    lines.append("==================================================")
     lines.append(f"Total Runs:    {summary.get('n_records', 0)}")
     lines.append(f"Pass Rate:     {summary.get('pass_rate_pct', 0.0)}% ({summary.get('passed', 0)} passed / {summary.get('failed', 0)} failed)")
     
@@ -172,18 +172,18 @@ def format_table_summary(summary: Dict[str, Any], title: str = "Telemetry Summar
 
     cats = summary.get("categories") or {}
     if cats:
-        lines.append(f"Categories:    " + ", ".join(f"{k}: {v}" for k, v in cats.items()))
+        lines.append("Categories:    " + ", ".join(f"{k}: {v}" for k, v in cats.items()))
 
     tool_modes = summary.get("tool_modes") or {}
     if tool_modes:
-        lines.append(f"Tool Modes:    " + ", ".join(f"{k}: {v}" for k, v in tool_modes.items()))
+        lines.append("Tool Modes:    " + ", ".join(f"{k}: {v}" for k, v in tool_modes.items()))
 
     if summary.get("drift_detected"):
-        lines.append(f"⚠ DRIFT:       Repeated failure cluster detected at tail.")
+        lines.append("⚠ DRIFT:       Repeated failure cluster detected at tail.")
     if summary.get("suspicious_pass_count", 0) > 0:
         lines.append(f"⚠ SUSPICIOUS:  {summary['suspicious_pass_count']} record(s) marked 'pass' had non-zero exit or traceback.")
 
-    lines.append(f"==================================================")
+    lines.append("==================================================")
     return "\n".join(lines)
 
 

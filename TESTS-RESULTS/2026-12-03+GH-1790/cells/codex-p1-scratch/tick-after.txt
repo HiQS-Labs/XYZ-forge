@@ -1,0 +1,5 @@
+id:       RELAY-gh1790-codex-p1-scratch
+status:   open
+priority: 0
+paths:    (none)
+handoff-to: codex-rev

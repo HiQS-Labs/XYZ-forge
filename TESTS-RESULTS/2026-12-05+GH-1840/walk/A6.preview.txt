@@ -1,0 +1,5 @@
+| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
+| `XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture3` | standalone_clone | `fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05` | ✅ | 🔥 Active (10874 in 10m) | 0 | 0 | — | **SAFE_REMOVE_CLONE** | 100% clean standalone clone (0 dirty, 0 stashes, 0 unpushed, 0 dependent worktrees) |
+merge-cleanup: [DRY RUN] Would remove verified standalone clone: <WORKSPACE>/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05-smoke-fixture3
+rc=0

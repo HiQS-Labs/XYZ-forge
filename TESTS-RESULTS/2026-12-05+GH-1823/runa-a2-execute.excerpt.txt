@@ -1,0 +1,101 @@
+A2 execute start: 2026-12-05T09:24:52Z
+merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=<RUN>/testbed-primary/.merge-cleanup.json
+merge-cleanup: Operating on primary repo: <RUN>/testbed-primary
+
+================================================================================
+PHASE 0: PRIMARY ON-DISK CHECKOUT
+================================================================================
+
+Primary checkout: <RUN>/testbed-primary
+  branch: development  (integration: development)
+  clean: yes
+  landing: READY
+
+
+================================================================================
+PHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (1 found)
+================================================================================
+
+Scanned roots: <RUN>
+
+| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
+| `testbed-primary` | standalone_clone | `development` | ✅ | 🔥 Active (1 in 10m) | 0 | 0 | 0/0 | **PRIMARY_CHECKOUT** | This is the active primary repository checkout |
+
+### 📋 In-Flight Checkouts & Follow-up Guidance
+
+#### `testbed-primary` (Linked Issue: GH-#15)
+- **Completion Status**: Open task checklists (198 remaining); code incomplete
+- **Actionable Next Step**: Follow up with last author (<author>) in `testbed-primary` to close or finish remaining tasks.
+
+merge-cleanup: PR #8: not in --prs; not sequenced
+================================================================================
+PHASE 4: TOPOLOGICAL PR SEQUENCE (2 open PRs)
+================================================================================
+
+| Seq | PR # | Title | Branch | Base | Draft | Checks | Mergeable | Files |
+|:---:|:---:|---|---|---|:---:|:---:|:---:|:---:|
+| 1 | [#18](https://github.com/HiQS-Labs/xyz-forge-testbed/pull/18) | docs: add A2 head-pin fixture note | `docs/a2-headpin-note` | `development` | no | PASS | MERGEABLE | 1 |
+| 2 | [#16](https://github.com/HiQS-Labs/xyz-forge-testbed/pull/16) | docs: add fixture notes for the gh1823 o | `docs/fixture-note` | `development` | no | PASS | MERGEABLE | 1 |
+
+...[EXCERPT: first 40 + last 60 lines of run-a2-execute.log; the full log lives in the run record outside the repository]...
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1427 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1427 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1475 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1475 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1476 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1476 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1480 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1480 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1580 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1580 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1664 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1664 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1665 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1665 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1685 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1685 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1734 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1734 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1736 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1736 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1738 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1738 --issue-url <url>`)
+merge-cleanup:   gate: roadmap reconcile-state --dry-run: warn: rule=roadmap-issue-identity: GH-1757 has no matching owned issue URL; skipped (fix with `releases roadmap update --issue-num 1757 --issue-url <url>`)
+merge-cleanup: PR #16: pre-merge ledger gate green on ccfb062b92 + origin/development
+merge-cleanup: PR #16: required checks: 1 declared check(s) green
+merge-cleanup: Merging PR #16 via `gh pr merge 16 --merge --match-head-commit ccfb062b92cb7c0793e377c24e5105058326b60b`...
+merge-cleanup: ✅ PR #16 is MERGED as 901b256cf5
+merge-cleanup: Running post-merge reconciliation for PR #16 in <RUN>/testbed-primary...
+merge-cleanup: ✅ local wave_reconcile for PR #16 passed
+merge-cleanup: ✅ RELEASES DB check passed
+merge-cleanup: ✅ pdda issue-doc-sync clean
+merge-cleanup: PR #16: already published at origin/development; no push needed
+merge-cleanup: ✅ PR #16 committed; primary is clean at origin/development
+merge-cleanup: Landing clones removed after a clean run (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-1_17u08d)
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-isn1qft3: HEAD holds a commit no remote has in pr-2-4d3339af-0vu02ntu/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-xcheqpxg: HEAD holds a commit no remote has in verify-a7955e5f
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-ljqfqniy: untracked files or a stash in pr-2-437f3d2c-ukef6027/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-ut_wbrf_: a local branch holds a commit no remote has (or git could not tell) in pr-1-fec3d2a4-y0ggppti/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-eqsvcztd: a local branch holds a commit no remote has (or git could not tell) in pr-1-e6d05675-31em4uii/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-bznr7h5v: HEAD holds a commit no remote has in pr-2-06a84222-tddqufxk/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-rtyfxxg6: HEAD holds a commit no remote has in verify-09584239
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-ta2r_twt: untracked files or a stash in pr-2-3194b1f2-8wvsuys7/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-90a_7fkh: HEAD holds a commit no remote has in verify-05e8dd64
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-3j_ptupr: untracked files or a stash in pr-2-483e9f02-gtuyhre_/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-t5i62sf_: HEAD holds a commit no remote has in pr-2-e7adba11-9gpobqtc/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-fccm0w5m: HEAD holds a commit no remote has in verify-1a6630f5
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-_utdu38o: untracked files or a stash in pr-2-7766ad79-0bm0y4z4/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-bkavgvev: a local branch holds a commit no remote has (or git could not tell) in pr-1-3a0d0da8-zlkd1rcx/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-or074jkg: a local branch holds a commit no remote has (or git could not tell) in pr-1-27247eb1-r6vfjbp3/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-g4yt4_60: HEAD holds a commit no remote has in verify-bc96bbed
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-5b6u1ghd: untracked files or a stash in pr-2-1d58f18d-wbgit_x7/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-mdfsi1oh: HEAD holds a commit no remote has in pr-2-60c9096d-j3zgv_90/repo
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-9van_hpy: HEAD holds a commit no remote has in verify-f2c7c4e5
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-zcyjmb0g: untracked files or a stash in pr-2-e75934f4-2rlp269v/repo
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T; kept 20: merge-cleanup-isn1qft3, merge-cleanup-xcheqpxg, merge-cleanup-ljqfqniy, merge-cleanup-ut_wbrf_, merge-cleanup-eqsvcztd, merge-cleanup-bznr7h5v, merge-cleanup-rtyfxxg6, merge-cleanup-ta2r_twt, merge-cleanup-90a_7fkh, merge-cleanup-3j_ptupr, merge-cleanup-t5i62sf_, merge-cleanup-fccm0w5m, merge-cleanup-_utdu38o, merge-cleanup-bkavgvev, merge-cleanup-or074jkg, merge-cleanup-g4yt4_60, merge-cleanup-5b6u1ghd, merge-cleanup-mdfsi1oh, merge-cleanup-9van_hpy, merge-cleanup-zcyjmb0g
+merge-cleanup: Merged set ⊆ --prs: #16, #18 within #16, #18
+================================================================================
+PHASE 6: SAFE TEARDOWN & RECOVERY PRUNING
+================================================================================
+
+merge-cleanup: Re-inspecting every non-exempt checkout before teardown...
+merge-cleanup: No candidate checkouts qualify for safe removal (all are preserved or active).
+
+================================================================================
+merge-cleanup: Auto-executing post-merge QA regression sweep...
+merge-cleanup:   Command: T=$(mktemp -d) && git clone --no-local '<RUN>/testbed-primary' "$T" && cd "$T" && ( python3 utils/py/releases_app.py check && ./ci-local.sh --fast )
+merge-cleanup: Check clone retained at /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-check-h7hppp8q/repo
+merge-cleanup: ✅ Auto-executed post-merge QA sweep passed.
+merge-cleanup: Merge cleanup run complete with clean post-merge QA sweep.
+A2 execute rc=0
+A2 execute end: 2026-12-05T09:33:29Z

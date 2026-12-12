@@ -1,0 +1,11 @@
+{
+  "prior_reviewed_publication": "e76190f9e3d7b0c29e5944bf225aeaee1c65c65a",
+  "integration_base": "85b517e965002bab422dd7e95579fedb06564024",
+  "identical_bytes": {
+    "skills/2-daily/advance/SKILL.md": true,
+    "skills/2-daily/advance/agents/openai.yaml": true,
+    "skills/1-hourly/handsfree/SKILL.md": true,
+    "ARCHITECTURE.md": true
+  },
+  "original_pr_head_is_ancestor": true
+}

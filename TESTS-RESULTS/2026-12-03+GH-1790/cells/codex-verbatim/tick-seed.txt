@@ -1,0 +1,7 @@
+won: RELAY-gh1790-codex-verbatim claimed by codex-rev
+released: RELAY-gh1790-codex-verbatim
+id:       RELAY-gh1790-codex-verbatim
+status:   open
+priority: 0
+paths:    (none)
+handoff-to: codex-prod

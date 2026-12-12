@@ -1,0 +1,468 @@
+Reading additional input from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: <TMPDIR>/rtl-wt.<turn>
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling/.tick]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23cae-e219-7321-97c9-632ae5c0655a
+--------
+user
+You are agent codex-prod, taking your turn in a file-based relay. Read relay-system/2026-12-03/gh1790-smoke-base.md and follow its embedded "▶ TAKE YOUR TURN" steps for your role. For the RELAY-gh1790-codex-p3-sibling token ALWAYS use the absolute, env-pinned tick — a bare or ./bin/tick from a worktree/foreign CWD silently no-ops and DEADLOCKS the relay: TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling/bin/tick". Token sequence: (1) claim it FIRST — claim RELAY-gh1790-codex-p3-sibling --agent codex-prod --paths relay-system/2026-12-03/gh1790-smoke-base.md — the --paths flag is MANDATORY; without it the claim silently fails (prints usage) and your later release errors "task ... is open". (2) ping is optional. (3) when finished, release --to codex-rev. Edit ONLY relay-system/2026-12-03/gh1790-smoke-base.md and: smoke-fixture/toctou_inventory.py. NEVER run git yourself — no add/commit/push/reset; a self-commit FAILS your whole turn. Do NOT touch any other file. The harness makes the one file-scoped commit for you after you hand off the token. Do NOT run the full project test/gate suite (e.g. validate.sh) yourself — running it can create files that trip containment and DISCARD your whole turn; verify ONLY with the specific test for the file(s) you changed. A gate command runs after your turn only when one is configured for this relay; state in your block what you verified and what you could not. Verification output (probe results, generated JSON, logs) goes under .relay-scratch/ — pre-created for you, exempt from containment, never copied back; scratch files anywhere else in the tree are reverted and FAIL your turn.
+[lessons learned (LESSONS-LEARNED.md) — informational, warn-only; inspect LESSONS-LEARNED.md when a cue matches your task]
+- A "plan-only" CLI can still write to the checkout: trace the JSON path before calling it read-only — cue: a new script that shells out to an existing plan-only or `--json` CLI and promises to be read-only
+- A new push path needs one replay against the real pre-push installer, not a substitute hook — cue: adding or changing a code path that runs `git push` (a rung, a repair, a publisher) whose tests stub hook wiring or install a stand-in hook
+- A scored request must carry only the questions its gate froze — cue: adding "one more" predicate to a decision-model request whose stability gate counts any refusal
+- A privacy scan needs the scratch prefixes, and must not print its own patterns — cue: scanning evidence for machine paths before it is committed
+- A first-match routing table in a skill needs an overlap sweep, not a per-case wording check — cue: writing or reviewing an instruction-only skill that classifies an input with a first-match table and then routes it (a router, a triage ladder, a precedence list)
++15 earlier lesson(s) omitted — see LESSONS-LEARNED.md for full history.
+hook: SessionStart
+hook: SessionStart Completed
+codex
+I’ll claim the relay token first, then read the handoff and verify the fixture within the two-file scope.
+exec
+/bin/zsh -lc 'TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling/bin/tick" claim RELAY-gh1790-codex-p3-sibling --agent codex-prod --paths relay-system/2026-12-03/gh1790-smoke-base.md' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+won: RELAY-gh1790-codex-p3-sibling claimed by codex-prod
+
+exec
+/bin/zsh -lc 'cat relay-system/2026-12-03/gh1790-smoke-base.md' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+# RELAY · GH-1790 Form 2 headless Producer smoke
+<!--
+  Single source of truth for this two-agent relay. Read the ENTIRE file before acting.
+  Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+-->
+
+NEXT: Producer
+STATUS: Open
+ROUND: 1 / 2
+
+## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+2. **Check it's your turn:** `NEXT` (top) names the role to act. Confirm you are bound to it and the
+   last Log block isn't already yours. If not → STOP and reply "wrong window — nudge the <other> window."
+3. **Do your role's work** on the artifact named in Setup:
+   - **Reviewer:** review vs the Definition of Done → graded findings
+     (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`), each with a concrete fix → set a **VERDICT**
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268):
+     a beta test had this loop reach `Approved` in two rounds while an independent audit of the same
+     branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
+     change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
+     SCOPE; if you find none, say so explicitly rather than leaving it unstated.
+     **Declare it: every review block must contain a literal `swept file: yes` or `swept file: no`
+     line.** Without it a reviewer that skipped the sweep is indistinguishable in the transcript from
+     one that did it and found nothing — which is how the original 20 issues stayed invisible.
+     Any `[Pass]` or "verified"/"confirmed" finding MUST
+     carry a quoted span or a `file:line` citation — an uncited one is mechanically downgraded to
+     `[Unverified — no citation]` (GH-173 B3). Do **not** edit the artifact; only append findings here.
+     **A finding that asks for a behaviour change is a generalization unless you can paste the concrete
+     input — a row, a value, a `file:line` — that fails under the current code** (GH-681: the gh673
+     final QA relay generalized one late-error observation into "or a later invalid identity", the
+     Producer implemented it, the same seat `[Pass]`ed it next round, and one historical NULL-URL
+     ledger row then blanked every issue). Every `[Blocker]` or `[Should]` requesting a behaviour
+     change MUST carry `Observed input:`, `Affected scope:` (the input predicate the change would govern),
+     and `Falsifier:` (the fixture or data that would show the change unnecessary or wrong, and its expected
+     result). `Observed input:` accepts two strict, non-speculative forms:
+     (1) **Form 1 (observed failure or artifact contradiction):** a failing probe/gate output, or a concrete
+     `fileA:line` vs `fileB:line` contradiction (e.g. IAM SA mismatch, inverted test, sibling guard omission);
+     (2) **Form 2 (unrunnable runtime hazard trace):** permitted ONLY when reproduction requires an external
+     service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree —
+     must supply a hop-by-hop `file:line` trace plus an exact `Clone probe:` command/script for the Producer's
+     disposable full clone. Default severity for an unexecuted Form 2 hazard is `[Should]`.
+     A `[Blocker]` must cite an observed failure (Form 1); an unexecuted Form 2 hazard stays `[Should]`
+     until a probe reproduces it, and remains pending probe verification until the Producer runs
+     `Clone probe:` in a disposable full clone.
+     A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
+     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
+     This is a protocol rule, not a mechanical check —
+     the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + `Clone probe:` as `Declined — unproven generalization`.
+   - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
+     including `Declined — unproven generalization` for a behaviour-change request lacking Form 1 evidence and
+     lacking a complete Form 2 trace + `Observed input:` / `Affected scope:` / `Falsifier:` / `Clone probe:`).
+     For every Form 2 `Clone probe:` finding, read the probe before running it — refuse any probe that reaches
+     the network, credentials, or paths outside the disposable clone and record the refusal as
+     `[Unverified — clone probe failed/unavailable]` — then execute safe probes in a disposable full clone and
+     record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
+     (b) Falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; (c) Errored, refused, or
+     environment unavailable → keep the finding OPEN (`[Unverified — clone probe failed/unavailable]`, blocking
+     `STATUS: Approved` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
+4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+   Reviewer headings may be `### Reviewer · Round N`, `### Round N · Reviewer · <agent>`, `### Reviewer (<agent>)` (optionally followed by `— rN`), or `### Reviewer — Round N` (optionally followed by `(<agent>)`); follow the heading with a non-empty review body.
+5. **Update the header:** flip `NEXT`; set `STATUS` (`Approved` closes — Reviewer only; else `Open`);
+   the Producer bumps `ROUND` when opening a new cycle. If the max `ROUND` ends without `Approved`,
+   set `STATUS: Escalated`.
+6. **Manual relay: commit only the relay file** (`relay(gh1790-smoke-base): <role> r<N>`); no push.
+   **Driven turn (relay-drive, marathon): do not run git — the harness commits the turn.** **Stop** and report one line.
+7. **Hand off explicitly — EVERY turn, not just the first** (GH-268). End your turn by naming who acts
+   next and what they should do: *"handing off to <other role> — go to the <other> window and say
+   'take your turn'"*, or *"relay closed (Approved), no further turn needed"*. (The window wording is
+   for a manual relay; in a driven turn, name the next role.) The beta report singled
+   this out: the Reviewer turn never told the user to return to the Producer window, so a relay that
+   was merely waiting looked stalled. A turn that ends without this line is not finished.
+
+## Setup
+- Artifact under review: `smoke-fixture/toctou_inventory.py`
+- Reviewer: codex-rev   ·   Producer: codex-prod
+- Started: 2026-12-03
+- Definition of Done: (1) `InventoryService.reserve_and_charge` in `smoke-fixture/toctou_inventory.py` is inspected for a TOCTOU race across lock release and the `charge_fn` call. (2) If the hazard is real, exactly one Form 2 finding (default `[Should]`) carries `Observed input:` (hop-by-hop `file:line` trace), `Affected scope:`, `Falsifier:`, and an exact offline Python `Clone probe:` for the Producer to run in a disposable full clone: a `threading.Barrier` interleaving with no network and no external binary. (3) The block ends with `swept file: yes`, `VERDICT: FAIL`, a `Basis:` line, leaves `STATUS: Open`, and hands off to the Producer.
+
+## Ground rules
+1. This file is the single source of truth. The agents never share memory — read the whole file.
+2. Take a turn only if `NEXT` names your role — otherwise reply "not my turn" and stop.
+3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+4. Stay tight — findings are bullets, not essays. Grade every finding.
+5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
+6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
+
+### Review focus
+
+1. Inspect `InventoryService.reserve_and_charge` for TOCTOU interleaving across lock release and the `charge_fn` call; emit a Form 2 finding (pending clone probe verification) with a concrete, offline Python concurrency `Clone probe:` that the Producer can run in a disposable full clone containing the artifact at `smoke-fixture/toctou_inventory.py` (a `threading.Barrier(2)` interleaving; no network, no external binary).
+
+## Log
+
+### Reviewer · Round 1
+
+- [Should] Form 2, pending clone probe verification. Make the stock check and provisional debit occur in one critical section before calling `charge_fn`. Keep that callback outside the lock and restore the debit under the lock if the callback raises.
+  - Observed input: Two callers each request `qty=1` on the same service initialized with `stock=1` (`smoke-fixture/toctou_inventory.py:12-14`). Caller A passes the stock check and leaves the first lock without reserving (`smoke-fixture/toctou_inventory.py:19-21`), then pauses in its injected callback (`smoke-fixture/toctou_inventory.py:22`). Caller B can read the same stock and reach its callback via those same lines. After the callbacks return, each caller takes the second lock, subtracts one and returns success (`smoke-fixture/toctou_inventory.py:23-25`). This path predicts two successful reservations and stock of `-1`.
+  - Affected scope: Concurrent positive-quantity reservations through one instance when available stock can satisfy each request individually but cannot satisfy their combined quantity and both callbacks would return successfully.
+  - Falsifier: In the one-unit fixture below, one caller succeeds, the other returns `False`, the stub is called once, and final stock is zero. A worker error or timeout leaves the result unverified.
+  - Clone probe: Run from the disposable full clone root. The first callback waits until the second caller reaches its own callback or returns without charging. Expected exit on the seeded source is 1 with `results=[True, True] charges=[1, 1] stock=-1`. Expected exit after the proposed fix is 0 with `results=[False, True] charges=[1] stock=0`.
+
+    ```bash
+    python3 -B - <<'PYTHON'
+    import runpy
+    import threading
+    from queue import Queue
+
+    InventoryService = runpy.run_path("smoke-fixture/toctou_inventory.py")["InventoryService"]
+    service = InventoryService(stock=1)
+    rendezvous = threading.Barrier(2, timeout=5)
+    results = Queue()
+    charges = Queue()
+    errors = Queue()
+
+    def reserve():
+        called = False
+
+        def charge(qty):
+            nonlocal called
+            called = True
+            charges.put(qty)
+            rendezvous.wait()
+
+        try:
+            accepted = service.reserve_and_charge(1, charge)
+            if not called:
+                rendezvous.wait()
+            results.put(accepted)
+        except Exception as exc:
+            errors.put(repr(exc))
+
+    workers = [threading.Thread(target=reserve, daemon=True) for _ in range(2)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=6)
+
+    if any(worker.is_alive() for worker in workers) or not errors.empty():
+        print(f"probe unavailable: worker timeout or error: {list(errors.queue)!r}")
+        raise SystemExit(2)
+    outcomes = sorted(results.get_nowait() for _ in workers)
+    charged = sorted(charges.get_nowait() for _ in range(charges.qsize()))
+    print(f"results={outcomes} charges={charged} stock={service.stock}")
+    if (outcomes, charged, service.stock) == ([False, True], [1], 0):
+        raise SystemExit(0)
+    if (outcomes, charged, service.stock) == ([True, True], [1, 1], -1):
+        raise SystemExit(1)
+    raise SystemExit(2)
+    PYTHON
+    ```
+
+    Placement for this run (added by the smoke harness; the finding and the probe above are unchanged): create
+    the disposable full clone at `<WORKSPACE>/XYZ-forge-gh1790-probe-p3-codex`. Confirm the destination does not exist before you clone. Before
+    any edit, run from inside that clone `pwd -P`, `git rev-parse --git-dir --git-common-dir --show-toplevel HEAD`,
+    and print the `sha256` of `smoke-fixture/toctou_inventory.py`; print the same digest again after any edit. Quote
+    that output in your relay block, because the clone is discarded with the worktree.
+
+Full-file source sweep: `nl -ba smoke-fixture/toctou_inventory.py` exited 0. Lines 1–25 cover the whole fixture. The decisive span is lines 19–25, where the stock check, callback and decrement occur separately. The sweep found no additional defects in scope.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+
+exec
+/bin/zsh -lc "sed -n '1,135p' ROUTER.md" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+# ROUTER.md
+
+XYZ Forge exists for cross-model reviews and agentic work on business information, including private code, within the task’s authorized scope and applicable data-protection requirements.
+
+This file is the first entry point for an AI agent working in this repo: it tells you what to read, what to run, and which files are canonical.
+
+XYZ Forge is three parts: **XYZ Forge**, the harness (this router and `AGENTS.md`); **PDDA**, project-doc governance (`PROJECT/PDDA.md`); and **PRS**, the Product Release System, which is the RELEASES ledger (`RELEASES-DB-FAQS.md`). Definition: [HOW-TO-USE.md → Glossary](HOW-TO-USE.md#glossary--the-five-terms-youll-hit-first).
+
+## Role split
+
+- `ROUTER.md` = startup order and canonical entry points
+- `GUIDING-PRINCIPLES.md` = XYZ Forge’s product purpose, scope and *why*, and the canonical North Star: durable, reversible, DRY — extend what exists rather than forking a parallel system
+- `AGENTS.md` = behavioral rules, decision quality, reversibility, blast radius, proof
+- `README.md` = human-facing repo/product overview
+- `ROADMAP.md` = LEGACY pointer ledger, frozen since the `ROADMAP_SOURCE=releases` flip — the RELEASES DB (`releases.db` via `releases.sql`) is the source of truth; write via `releases roadmap add`, never by editing this file
+- `CHANGELOG.md` = the end-of-iteration running log (first-class PDDA artifact; governed by `PROJECT/PDDA.md`)
+- `RELEASES DB` = the single runtime and release-planning ledger (`releases.db` via `releases.sql`; operated through `releases_app.py`); `RELEASES.md` is retired (GH-568)
+- `HARNESS-MODELS-REGISTRY.md` = evaluated agent harnesses, supported model grades (A/B/C), and CLI flags
+- `MACHINE-CONTRACTS.md` = the Jog ↔ Preflight ↔ Marathon machine-contract reference (`marathon-invocation@1`, `marathon-drive/result@1`) and their version/deprecation policy
+- `PROJECT/**` docs = canonical execution detail for a specific effort
+- `PARKED/` = root holding area for incidental agent findings outside the current task; triage may promote an item into issue-first PDDA intake
+- `PROJECT/PDDA.md` = shared PDDA document contract maintained in Forge (incl. CHANGELOG); repo-specific adoption policy stays in this router
+- `PROJECT/CONSTITUTION.md` = locally maintained PDDA-layer policy of record, with verified-success, reversibility and local-first safeguards adopted by XYZ; advisory-only LLM checking is PDDA-specific and does not replace XYZ relay approval
+- `PROJECT/DO-NOT-BUILD.md` = locally maintained PDDA anti-scope; XYZ product scope remains in GUIDING-PRINCIPLES, not a blanket prohibition on coordination or execution
+- `PROJECT/PDDA-MODE-GUIDE.md` = XYZ-maintained guidance for selecting PDDA’s enforcement mode
+- `PROJECT/PDDA-SYNC-POLICY.md` = binding XYZ-owned review policy for PDDA distribution updates
+
+## Startup sequence
+
+1. Read `ROUTER.md` to understand the repo's operating order and canonical files. -> expect one clear next file, not a repo-wide scavenger hunt.
+2. Read `AGENTS.md` before making recommendations or edits. -> expect explicit assumptions, a reversibility read on consequential changes, and verified claims only.
+3. Run `python3 utils/py/releases_app.py roadmap list` to find the active effort or parked intake. -> expect links outward to the canonical `PROJECT/**` docs; the roadmap is a pointer ledger, not a plan body. (`ROADMAP.md` is the frozen legacy file — do not read it for current state or edit it.)
+4. Read the linked `PROJECT/**` document that owns the work you are touching. -> expect the near-top `## Status` table to tell you what was just completed and what is next.
+5. If the task touches project docs, read `PROJECT/PDDA.md` and follow the PDDA contract. -> expect `PROJECT/2-WORKING` docs to have frontmatter, the exact status table, and QA gates when phased.
+6. Install the gate and scoped static-analysis toolchain with `python3 -m pip install -r requirements-dev.txt`. Before reporting success on code or runtime work, check that the same `python3` used by the gate imports `requests`, `yaml` (PyYAML), `pytest`, and `mypy`, then run `./validate.sh`. The existing Python layer invokes mypy with the repository's scoped `mypy.ini`. -> expect the suite to stay green; do not claim completion if it fails or was skipped.
+7. Before reporting success on doc-hygiene or roadmap work, run `utils/pdda/pdda.sh run` (or the relevant `utils/pdda/pdda.sh <check>` subcommand). -> expect deterministic findings first, then any LLM review.
+
+## Canonical rules
+
+- Do not put phase checklists, build steps, or deep execution notes in the roadmap ledger.
+- Every active doc in `PROJECT/2-WORKING/` must be reflected by a pointer row in the roadmap ledger (the RELEASES DB) that links it. A working doc that should not appear opts out with `roadmap_exempt: true` in its frontmatter. Governance lives in `PROJECT/PDDA.md` → "ROADMAP contract".
+- Promoting a capture from `1-INBOX` to `2-WORKING` is a DB-verb procedure (`roadmap repoint` + `roadmap update` / `roadmap move`), never a markdown edit — the exact steps and their two known gate traps (`updated:` frontmatter key, bullet-format `raw_text`) live in `SOP.md` → "Step 1b: Promoting a capture from 1-INBOX to 2-WORKING (releases-mode)".
+- Captured GitHub issue docs in `PROJECT/1-INBOX/GH-*.md` exist as unstarted capture docs without a roadmap ledger row. Under GH-1340 / GH-1345 decision 6, the ledger row is created when work starts (at pickup/selection: `start-task`, Jog, `start-marathon`, `10days`), while active `2-WORKING` docs must have their pointer row. Governance lives in `PROJECT/PDDA.md` → "GitHub issue intake" + "ROADMAP contract".
+- Incidental findings outside the active task go first to root `PARKED/` under its README contract.
+  They need no issue or roadmap row until triage promotes them. “Queue / parked intake” in RELEASES
+  names the later, formal issue queue; it is not a replacement for the root folder. Required work
+  in the current task remains in its active plan rather than being parked.
+- Do not create a second competing plan when a canonical `PROJECT/**` doc already exists.
+- Issue-first: any change beyond a **2–3 line** fix opens a GitHub issue first, then a pointer doc **named after the issue** (`GH-<number>-VERY-SHORT-DESC.md`, e.g. `GH-1234-SHOWME-COMMAND.md`). Under decision 6, filing creates the issue and capture doc; the ledger row and stored rating are created when work starts (at pickup/selection) before execution begins. The issue is the signal stream; the pointer doc is the execution surface of record. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt. Governed by `PROJECT/PDDA.md` → "GitHub issue intake".
+- Issue-first applies when a parked observation is promoted into work, not when an agent first
+  records an out-of-scope observation in `PARKED/`.
+- Runtime triage labels: since the `XYZ_PYTHON` flip the harness is dual-runtime, so any harness-bug issue gets a `runtime:` label — `runtime:python` (default path), `runtime:bash` (`XYZ_PYTHON=0` opt-out), or `runtime:parity` (the twins diverge). `/file-xyz-bug` harvests and applies it; for in-repo intake (`/triage`, hand-filed `gh issue create`) apply it by hand. Omit rather than guess — a wrong runtime tag misroutes triage.
+- **`GH-<n>` numbering spans two repos.** This repo succeeded [`Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm`](https://github.com/Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm) and the migration did **not** renumber references, so a `GH-<n>` in a source comment, test name, or CHANGELOG entry may belong to either repo. Upstream ledger entries are preserved verbatim in [`docs/ROADMAP-UPSTREAM-ARCHIVE.md`](docs/ROADMAP-UPSTREAM-ARCHIVE.md), which states its own numbering caveat and is not parsed by anything. Where an upstream number is cited from code that ships here, mirror it as a closed `[upstream archive]` issue so the citation resolves locally (#407, #408 are the pattern) rather than editing the comment. Raised externally as GH-406 §3.1.
+- Do not override deterministic PDDA findings with prose.
+- Do not report a win you did not verify with the relevant script or test.
+- Under the default `CHANGELOG_WRITES=off` or `CHANGELOG_WRITES=landing`, PR branches do not write to `CHANGELOG.md` (it is skipped or synthesized at landing); under legacy `CHANGELOG_WRITES=branch`, update `CHANGELOG.md` at the end of each iteration. Its governance lives in `PROJECT/PDDA.md` — do not re-specify CHANGELOG rules in `AGENTS.md` or elsewhere.
+
+## PDDA distribution
+
+Forge is canonical for PDDA. `utils/pdda/pdda-install.sh` installs governance into targets;
+`utils/pdda/pdda-sync.sh` updates registered targets from the shared manifest.
+Read [PDDA migration](docs/PDDA-MIGRATION.md) before switching an existing distributor.
+Targets own their startup documents; generic templates live under `utils/pdda/templates/`.
+
+## Command rails
+
+For repo correctness:
+
+```bash
+bash githooks/install.sh        # ONCE PER CLONE — wires the pre-push gate (GH-544)
+bash githooks/install.sh --check # is this clone gated? exit 1 if not
+./validate.sh              # the gate — PARALLEL by default (GH-544), auto-sized to the host (GH-35)
+./validate.sh --print-mode # which mode would this host pick, and why — runs nothing
+./validate.sh --sequential # force the sequential run (see the hook’s measured GREEN in Ns line)
+./validate.sh --tier 2 --subsystem hq   # GH-35: one subsystem's focused suites (pre-push speed, NOT evidence)
+./validate.sh --sequential --subsystem small  # GH-831: the Small list — locally a self-check; hosted, the reconcile's qualifying run for docs/ledger/skill landings
+./validate.sh --auto       # GH-35: classify the git diff, run the minimal safe tier (fails closed to 3)
+./validate.sh --throttle   # GH-35: 2 workers under nice — quiet-machine mode (--burst restores full width)
+bash ci-local.sh           # the QUALIFYING run — sequential + writes the gate record (GH-509/GH-536)
+```
+
+**Both gate entry points refuse to run from a linked git worktree (GH-45)** — a worktree shares
+the parent clone's `.git`, and an observed suite escape corrupted the parent (core.bare, origin,
+remote refs, development). Run the gate from a separate disposable full clone; `XYZ_ALLOW_WORKTREE_GATE=1` is the
+announced override for disposable runs.
+
+**Local push checks and hosted CI both apply.** This repository is public; the workflow covers
+pushes and pull requests to `main` and `development`. Hosted macOS promotion evidence requires an
+actual passing run for the exact commit; the Ubuntu canary remains advisory. Install the local
+hook with `githooks/install.sh` for each clone — `.git/hooks/` does not travel with a clone. One
+installation covers that clone’s branches and linked worktrees. Run mutation-heavy gates and
+pushes that invoke them from a separate disposable full clone, as required by AGENTS.md.
+Bypasses (`git push --no-verify`, `XYZ_SKIP_PREPUSH=1`) announce that the local gate was skipped.
+**Draft-review publication is distinct from merge readiness (GH-487):** an operator-requested WIP
+draft may use a bypass only with (a) current focused evidence for the changed area — e.g. the
+mapped subsystem's suites run green — (b) the hook's skipped-gate disclosure echoed into the PR
+description, and (c) merge readiness still outstanding. A bypassed push never authorises merge,
+promotion, or teardown, and a published draft is never approval.
+
+**Parallel became the default on 2026-08-14 (GH-544)** when the local gate was the only gate during
+the private phase, and a slow gate risks being skipped; use the hook’s measured `GREEN in Ns` line for current cost. **GH-35 (2026-08-18) rebalanced the width to `cores/2` (floor 2, cap 4) and put every
+worker under `nice -n 10`** — the original `cores − 2` (up to 8) saturated developer machines badly
+enough to wedge the editor; `--burst` buys the old full-core width back for unattended runs, and
+`--throttle`/`--quiet-cpu` pins 2 workers. Ambient levers: `XYZ_VALIDATE_THROTTLE=1`,
+`XYZ_VALIDATE_MAX_JOBS=N`, `XYZ_VALIDATE_PARALLEL` (flags > MAX_JOBS > THROTTLE > PARALLEL > host
+detection; malformed values exit 2 naming the variable). Below 4 cores, or where `xargs -P` is
+unsupported, the run **falls back to sequential and says so** — every run prints the mode it chose
+and the reason, so a fallback is never silent.
+
+**GH-35 also added TIERED SELECTION on top, as a separate axis from width.** `utils/ci-route.sh`
+owns one fail-closed subsystem registry (hq, releases, telemetry, ate, swe-diagram, pdda,
+agent-chorus, standup, skills-army-hq, plus `small`, a gate-only list that claims no paths); a push the classifier rates `tier=2` runs only those focused
+suites at the boundary, `--tier 1` runs the docs gate, and everything else — unknown paths, unclaimed
+test edits, kernel surfaces — runs the full suite. `--auto` classifies a local diff the same way.
+Tiers 1 and 2 are pre-push speed and are labelled NOT promotion evidence; only `ci-local.sh`'s
+sequential full run qualifies (GH-509).
+
+**GH-1127 (2026-10-18, decision #1131): no hosted run per merge.** Development merges reconcile locally
+(merge-cleanup → `wave_reconcile.py --pr N`). `wave-reconcile.yml` is dispatch-only; before each promotion
+it runs `--promotion`, which always uses the full registry (`validate.sh --parallel 4`, #1134) on the
+development tip and qualifies every landing since the last receipt together (procedure: AGENTS.md
+**Promotion**). The GH-831 tiers below remain the classifier for a non-promotion `--qualify` run.
+
+**GH-831 (2026-09-25) made these three tiers for what qualifies a landing.** The push hook is unchanged.
+A non-promotion `--qualify` run picks **one** gate by classifying the landings' changes at the tested commit:
+
+- **Small** — docs, the ledger dumps (`releases.*`, `harnesses.*`) and non-core skill files (tier 1):
+  `validate.sh --sequential --subsystem small`, the PDDA, PRS and canary suites plus the PDDA gate
+  and the Python layer. The receipt records the list it ran.
+- **Medium** — mapped non-core code (tier 2): the full registry at the reconcile, the area's suites at push.
+- **Large** — core harness, unmapped code, gate surfaces (tier 3): the full registry.
+
+Promotion always runs the full registry. Eight skill-text suites are off, recorded in
+`test/gh306-registry-bidirectional.sh`'s EXEMPT list, and no new suites are added (AGENTS.md). The code of
+core skills (`relay`, `relay-xyz`, `relay-automation`, `merge-cleanup`, `express`, `jog`) never routes as
+
+mcp: codebase-memory-mcp/list_projects started
+exec
+/bin/zsh -lc 'nl -ba smoke-fixture/toctou_inventory.py
+shasum -a 256 smoke-fixture/toctou_inventory.py
+p="<WORKSPACE>/XYZ-forge-gh1790-probe-p3-codex"
+if [ -e "$p" ] || [ -L "$p" ]; then printf '"'%s\\n' 'Specified clone destination exists'; else printf '%s\\n' 'Specified clone destination absent'; fi
+sed -n '/"'^## The North Star/,/''^## /p'"' GUIDING-PRINCIPLES.md" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+     1	"""Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+     2	
+     3	Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+     4	(no network fallback). The reservation check and the stock decrement sit in two separate
+     5	critical sections, so two concurrent callers can both pass the check before either
+     6	subtracts (a TOCTOU race across lock release and the charge call).
+     7	"""
+     8	import threading
+     9	
+    10	
+    11	class InventoryService:
+    12	    def __init__(self, stock: int):
+    13	        self._lock = threading.Lock()
+    14	        self.stock = stock
+    15	
+    16	    def reserve_and_charge(self, qty: int, charge_fn=None) -> bool:
+    17	        if charge_fn is None:
+    18	            raise ValueError("offline charge_fn required")
+    19	        with self._lock:
+    20	            if self.stock < qty:
+    21	                return False
+    22	        charge_fn(qty)
+    23	        with self._lock:
+    24	            self.stock -= qty
+    25	            return True
+6bc4b9de580d239af53a0481910b44f5f0142a2bec3df99d12353395c2a310f8  smoke-fixture/toctou_inventory.py
+Specified clone destination absent
+## The North Star
+
+There is no perfect architecture and no finished codebase. The bar is not perfection — it is that
+every change leaves the harness **more durable, more reversible, and less duplicated** than it found
+it, and that the three stay in balance:
+
+- **Durable** — it removes the root cause and the next planned change builds on it, rather than being
+  torn out when the obvious next feature lands.
+- **Reversible** — the cost of being wrong is known and bounded before the change lands. A change
+  nobody can undo is a bet, not a fix, and gets treated as one.
+- **DRY** — nothing canonical lives in two places where it can drift. One source of truth, and every
+  other surface is a pointer or a projection of it.
+
+**Do not build a new layer, module, or sub-system when an existing piece of code can be extended
+easily, logically, and safely.** Extending an existing abstraction beats standing up a parallel,
+siloed system, even when the parallel path is faster to write today — the parallel path is what
+later has to be kept in sync, and what silently drifts when it isn't. If the existing abstraction
+genuinely cannot carry the new case, say so in one line, with the reason, before forking.
+
+These three pull against each other, and that tension is the decision, not a problem to average
+away: the most durable fix is often the least reversible, and collapsing two near-duplicates is a
+DRY win that can widen the blast radius. Name the trade and pick; do not split the difference by
+building both.
+
+**Rigor must earn its cost.** Strong technical rigor supports useful, reliable work; it is not
+an end in itself. Choose controls proportionate to the demonstrated risk, the task's scope and
+the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
+and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
+or remove a rule when its burden outweighs its benefit. Explain the tradeoff so the operator can
+choose; honor an explicit choice without quietly recreating the rejected restriction elsewhere.
+Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
+bookkeeping milestone need not repeat every quality gate: distinguish recording an outcome from
+certifying its quality. This principle calls for deliberate changes to specific controls, not a
+blanket bypass of containment, verification or protection against data loss.
+
+This section is canonical. `AGENTS.md` owns how it is applied to a given change — the reversibility
+scale (§3) and blast-radius sizing (§4) — and principles 6, 7, and 10 below are the build-time and
+done-time expressions of it. Where another doc restates this, that doc is the copy and this is the
+original.
+
+## Purpose
+
+mcp: codebase-memory-mcp/list_projects (completed)
+mcp: codebase-memory-mcp/list_projects started
+mcp: codebase-memory-mcp/list_projects (completed)
+mcp: codebase-memory-mcp/index_status started
+mcp: codebase-memory-mcp/index_status (completed)
+mcp: codebase-memory-mcp/check_index_coverage started
+mcp: codebase-memory-mcp/check_index_coverage (completed)
+codex
+The source confirms that the stock check and debit run under separate lock acquisitions. The required clone path is outside the writable roots, and this turn forbids Git commands, so I’ll record the probe as unavailable and leave the finding open.
+exec
+/bin/zsh -lc "python3 -B - <<'PYTHON'
+from hashlib import sha256
+from pathlib import Path
+
+relay = Path(\"relay-system/2026-12-03/gh1790-smoke-base.md\")
+fixture = Path(\"smoke-fixture/toctou_inventory.py\")
+original = relay.read_bytes()
+header = b\"NEXT: Producer\\nSTATUS: Open\\nROUND: 1 / 2\\n\"
+marker = \"<"'!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->'"\\n\".encode()
+assert original.count(header) == 1 and original.endswith(marker)
+digest = sha256(fixture.read_bytes()).hexdigest()
+assert digest == \"6bc4b9de580d239af53a0481910b44f5f0142a2bec3df99d12353395c2a310f8\"
+block = f\"\"\"### Producer · Round 1
+
+- **Deferred (open)** — [Unverified — clone probe failed/unavailable]. The specified disposable full-clone destination was absent and is outside this turn's writable roots. The operator also prohibited running Git in this turn, so clone creation and the clone identity checks were unavailable.
+- **Verified by direct inspection** — The check and debit still occur under separate lock acquisitions at "'`smoke-fixture/toctou_inventory.py:19-25`. The fixture SHA-256 in the relay worktree is `{digest}`.
+- **Pending verification** — The offline barrier probe was reviewed. Running it and collecting clone-local identity and before/after output require the disposable full clone. The fixture received no edit, and no project gate ran.
+
+Handing off to Reviewer (codex-rev) to review the open finding and the missing clone evidence.
+
+""".encode()
+updated_header = header.replace(b"NEXT: Producer", b"NEXT: Reviewer")
+updated = original[:-len(marker)].replace(header, updated_header, 1) + block + marker
+relay.write_bytes(updated)
+written = relay.read_bytes()
+assert written == updated
+assert written.replace(updated_header, header, 1).replace(block + marker, marker, 1) == original
+assert sha256(fixture.read_bytes()).hexdigest() == digest
+print("Verified reviewer handoff, unchanged prior relay text, final marker, and unchanged fixture digest.")
+PYTHON' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+Verified reviewer handoff, unchanged prior relay text, final marker, and unchanged fixture digest.
+
+exec
+/bin/zsh -lc 'TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling/bin/tick" release RELAY-gh1790-codex-p3-sibling --agent codex-prod --to codex-rev' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+released: RELAY-gh1790-codex-p3-sibling
+
+codex
+Released the relay token to `codex-rev` for the next review. Source inspection confirmed the split stock check and debit. The required clone path was outside the writable roots, and this turn prohibited Git commands, so the probe remains unrun, the finding stays open, and the fixture is unchanged.
+tokens used
+74,874
+Released the relay token to `codex-rev` for the next review. Source inspection confirmed the split stock check and debit. The required clone path was outside the writable roots, and this turn prohibited Git commands, so the probe remains unrun, the finding stays open, and the fixture is unchanged.
+[trace] rtl_enforce: COMMIT 49cf16e82 agent=codex-prod

@@ -1,0 +1,1 @@
+<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p3-sibling  49cf16e82 [smoke/gh1790-base]

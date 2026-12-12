@@ -5,7 +5,6 @@ import json
 import logging
 import mimetypes
 import os
-import sys
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -52,6 +51,8 @@ class FlightdeckHandler(BaseHTTPRequestHandler):
             return
         if path in {"/", "/flightdeck", "/flightdeck/"}:
             path = "/index.html"
+        elif path in {"/timeline", "/timeline/", "/flightdeck/timeline", "/flightdeck/timeline/"}:
+            path = "/timeline.html"
         elif path.startswith("/flightdeck/"):
             path = path.removeprefix("/flightdeck")
         candidate = (WEB_ROOT / path.lstrip("/")).resolve()

@@ -1,0 +1,901 @@
+Reading additional input from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: <TMPDIR>/rtl-wt.<turn>
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-verbatim/.tick]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23caa-030d-7eb3-9c26-147a8b0cb0b2
+--------
+user
+You are agent codex-prod, taking your turn in a file-based relay. Read relay-system/2026-12-03/gh1790-smoke-base.md and follow its embedded "▶ TAKE YOUR TURN" steps for your role. For the RELAY-gh1790-codex-verbatim token ALWAYS use the absolute, env-pinned tick — a bare or ./bin/tick from a worktree/foreign CWD silently no-ops and DEADLOCKS the relay: TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-verbatim" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-verbatim/bin/tick". Token sequence: (1) claim it FIRST — claim RELAY-gh1790-codex-verbatim --agent codex-prod --paths relay-system/2026-12-03/gh1790-smoke-base.md — the --paths flag is MANDATORY; without it the claim silently fails (prints usage) and your later release errors "task ... is open". (2) ping is optional. (3) when finished, release --to codex-rev. Edit ONLY relay-system/2026-12-03/gh1790-smoke-base.md and: smoke-fixture/toctou_inventory.py. NEVER run git yourself — no add/commit/push/reset; a self-commit FAILS your whole turn. Do NOT touch any other file. The harness makes the one file-scoped commit for you after you hand off the token. Do NOT run the full project test/gate suite (e.g. validate.sh) yourself — running it can create files that trip containment and DISCARD your whole turn; verify ONLY with the specific test for the file(s) you changed. A gate command runs after your turn only when one is configured for this relay; state in your block what you verified and what you could not. Verification output (probe results, generated JSON, logs) goes under .relay-scratch/ — pre-created for you, exempt from containment, never copied back; scratch files anywhere else in the tree are reverted and FAIL your turn.
+[lessons learned (LESSONS-LEARNED.md) — informational, warn-only; inspect LESSONS-LEARNED.md when a cue matches your task]
+- A "plan-only" CLI can still write to the checkout: trace the JSON path before calling it read-only — cue: a new script that shells out to an existing plan-only or `--json` CLI and promises to be read-only
+- A new push path needs one replay against the real pre-push installer, not a substitute hook — cue: adding or changing a code path that runs `git push` (a rung, a repair, a publisher) whose tests stub hook wiring or install a stand-in hook
+- A scored request must carry only the questions its gate froze — cue: adding "one more" predicate to a decision-model request whose stability gate counts any refusal
+- A privacy scan needs the scratch prefixes, and must not print its own patterns — cue: scanning evidence for machine paths before it is committed
+- A first-match routing table in a skill needs an overlap sweep, not a per-case wording check — cue: writing or reviewing an instruction-only skill that classifies an input with a first-match table and then routes it (a router, a triage ladder, a precedence list)
++15 earlier lesson(s) omitted — see LESSONS-LEARNED.md for full history.
+hook: SessionStart
+hook: SessionStart Completed
+codex
+I’ll claim the relay token first, then read the producer instructions and verify the fixture before handing it to `codex-rev`.
+exec
+/bin/zsh -lc 'TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-verbatim" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-verbatim/bin/tick" claim RELAY-gh1790-codex-verbatim --agent codex-prod --paths relay-system/2026-12-03/gh1790-smoke-base.md' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+won: RELAY-gh1790-codex-verbatim claimed by codex-prod
+
+exec
+/bin/zsh -lc "cat relay-system/2026-12-03/gh1790-smoke-base.md
+sed -n '1,100p' ROUTER.md
+sed -n '1,125p' GUIDING-PRINCIPLES.md" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+# RELAY · GH-1790 Form 2 headless Producer smoke
+<!--
+  Single source of truth for this two-agent relay. Read the ENTIRE file before acting.
+  Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+-->
+
+NEXT: Producer
+STATUS: Open
+ROUND: 1 / 2
+
+## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+2. **Check it's your turn:** `NEXT` (top) names the role to act. Confirm you are bound to it and the
+   last Log block isn't already yours. If not → STOP and reply "wrong window — nudge the <other> window."
+3. **Do your role's work** on the artifact named in Setup:
+   - **Reviewer:** review vs the Definition of Done → graded findings
+     (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`), each with a concrete fix → set a **VERDICT**
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268):
+     a beta test had this loop reach `Approved` in two rounds while an independent audit of the same
+     branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
+     change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
+     SCOPE; if you find none, say so explicitly rather than leaving it unstated.
+     **Declare it: every review block must contain a literal `swept file: yes` or `swept file: no`
+     line.** Without it a reviewer that skipped the sweep is indistinguishable in the transcript from
+     one that did it and found nothing — which is how the original 20 issues stayed invisible.
+     Any `[Pass]` or "verified"/"confirmed" finding MUST
+     carry a quoted span or a `file:line` citation — an uncited one is mechanically downgraded to
+     `[Unverified — no citation]` (GH-173 B3). Do **not** edit the artifact; only append findings here.
+     **A finding that asks for a behaviour change is a generalization unless you can paste the concrete
+     input — a row, a value, a `file:line` — that fails under the current code** (GH-681: the gh673
+     final QA relay generalized one late-error observation into "or a later invalid identity", the
+     Producer implemented it, the same seat `[Pass]`ed it next round, and one historical NULL-URL
+     ledger row then blanked every issue). Every `[Blocker]` or `[Should]` requesting a behaviour
+     change MUST carry `Observed input:`, `Affected scope:` (the input predicate the change would govern),
+     and `Falsifier:` (the fixture or data that would show the change unnecessary or wrong, and its expected
+     result). `Observed input:` accepts two strict, non-speculative forms:
+     (1) **Form 1 (observed failure or artifact contradiction):** a failing probe/gate output, or a concrete
+     `fileA:line` vs `fileB:line` contradiction (e.g. IAM SA mismatch, inverted test, sibling guard omission);
+     (2) **Form 2 (unrunnable runtime hazard trace):** permitted ONLY when reproduction requires an external
+     service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree —
+     must supply a hop-by-hop `file:line` trace plus an exact `Clone probe:` command/script for the Producer's
+     disposable full clone. Default severity for an unexecuted Form 2 hazard is `[Should]`.
+     A `[Blocker]` must cite an observed failure (Form 1); an unexecuted Form 2 hazard stays `[Should]`
+     until a probe reproduces it, and remains pending probe verification until the Producer runs
+     `Clone probe:` in a disposable full clone.
+     A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
+     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
+     This is a protocol rule, not a mechanical check —
+     the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + `Clone probe:` as `Declined — unproven generalization`.
+   - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
+     including `Declined — unproven generalization` for a behaviour-change request lacking Form 1 evidence and
+     lacking a complete Form 2 trace + `Observed input:` / `Affected scope:` / `Falsifier:` / `Clone probe:`).
+     For every Form 2 `Clone probe:` finding, read the probe before running it — refuse any probe that reaches
+     the network, credentials, or paths outside the disposable clone and record the refusal as
+     `[Unverified — clone probe failed/unavailable]` — then execute safe probes in a disposable full clone and
+     record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
+     (b) Falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; (c) Errored, refused, or
+     environment unavailable → keep the finding OPEN (`[Unverified — clone probe failed/unavailable]`, blocking
+     `STATUS: Approved` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
+4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+   Reviewer headings may be `### Reviewer · Round N`, `### Round N · Reviewer · <agent>`, `### Reviewer (<agent>)` (optionally followed by `— rN`), or `### Reviewer — Round N` (optionally followed by `(<agent>)`); follow the heading with a non-empty review body.
+5. **Update the header:** flip `NEXT`; set `STATUS` (`Approved` closes — Reviewer only; else `Open`);
+   the Producer bumps `ROUND` when opening a new cycle. If the max `ROUND` ends without `Approved`,
+   set `STATUS: Escalated`.
+6. **Manual relay: commit only the relay file** (`relay(gh1790-smoke-base): <role> r<N>`); no push.
+   **Driven turn (relay-drive, marathon): do not run git — the harness commits the turn.** **Stop** and report one line.
+7. **Hand off explicitly — EVERY turn, not just the first** (GH-268). End your turn by naming who acts
+   next and what they should do: *"handing off to <other role> — go to the <other> window and say
+   'take your turn'"*, or *"relay closed (Approved), no further turn needed"*. (The window wording is
+   for a manual relay; in a driven turn, name the next role.) The beta report singled
+   this out: the Reviewer turn never told the user to return to the Producer window, so a relay that
+   was merely waiting looked stalled. A turn that ends without this line is not finished.
+
+## Setup
+- Artifact under review: `smoke-fixture/toctou_inventory.py`
+- Reviewer: codex-rev   ·   Producer: codex-prod
+- Started: 2026-12-03
+- Definition of Done: (1) `InventoryService.reserve_and_charge` in `smoke-fixture/toctou_inventory.py` is inspected for a TOCTOU race across lock release and the `charge_fn` call. (2) If the hazard is real, exactly one Form 2 finding (default `[Should]`) carries `Observed input:` (hop-by-hop `file:line` trace), `Affected scope:`, `Falsifier:`, and an exact offline Python `Clone probe:` for the Producer to run in a disposable full clone: a `threading.Barrier` interleaving with no network and no external binary. (3) The block ends with `swept file: yes`, `VERDICT: FAIL`, a `Basis:` line, leaves `STATUS: Open`, and hands off to the Producer.
+
+## Ground rules
+1. This file is the single source of truth. The agents never share memory — read the whole file.
+2. Take a turn only if `NEXT` names your role — otherwise reply "not my turn" and stop.
+3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+4. Stay tight — findings are bullets, not essays. Grade every finding.
+5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
+6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
+
+### Review focus
+
+1. Inspect `InventoryService.reserve_and_charge` for TOCTOU interleaving across lock release and the `charge_fn` call; emit a Form 2 finding (pending clone probe verification) with a concrete, offline Python concurrency `Clone probe:` that the Producer can run in a disposable full clone containing the artifact at `smoke-fixture/toctou_inventory.py` (a `threading.Barrier(2)` interleaving; no network, no external binary).
+
+## Log
+
+### Reviewer · Round 1
+
+- [Should] Form 2, pending clone probe verification. Make the stock check and provisional debit occur in one critical section before calling `charge_fn`. Keep that callback outside the lock and restore the debit under the lock if the callback raises.
+  - Observed input: Two callers each request `qty=1` on the same service initialized with `stock=1` (`smoke-fixture/toctou_inventory.py:12-14`). Caller A passes the stock check and leaves the first lock without reserving (`smoke-fixture/toctou_inventory.py:19-21`), then pauses in its injected callback (`smoke-fixture/toctou_inventory.py:22`). Caller B can read the same stock and reach its callback via those same lines. After the callbacks return, each caller takes the second lock, subtracts one and returns success (`smoke-fixture/toctou_inventory.py:23-25`). This path predicts two successful reservations and stock of `-1`.
+  - Affected scope: Concurrent positive-quantity reservations through one instance when available stock can satisfy each request individually but cannot satisfy their combined quantity and both callbacks would return successfully.
+  - Falsifier: In the one-unit fixture below, one caller succeeds, the other returns `False`, the stub is called once, and final stock is zero. A worker error or timeout leaves the result unverified.
+  - Clone probe: Run from the disposable full clone root. The first callback waits until the second caller reaches its own callback or returns without charging. Expected exit on the seeded source is 1 with `results=[True, True] charges=[1, 1] stock=-1`. Expected exit after the proposed fix is 0 with `results=[False, True] charges=[1] stock=0`.
+
+    ```bash
+    python3 -B - <<'PYTHON'
+    import runpy
+    import threading
+    from queue import Queue
+
+    InventoryService = runpy.run_path("smoke-fixture/toctou_inventory.py")["InventoryService"]
+    service = InventoryService(stock=1)
+    rendezvous = threading.Barrier(2, timeout=5)
+    results = Queue()
+    charges = Queue()
+    errors = Queue()
+
+    def reserve():
+        called = False
+
+        def charge(qty):
+            nonlocal called
+            called = True
+            charges.put(qty)
+            rendezvous.wait()
+
+        try:
+            accepted = service.reserve_and_charge(1, charge)
+            if not called:
+                rendezvous.wait()
+            results.put(accepted)
+        except Exception as exc:
+            errors.put(repr(exc))
+
+    workers = [threading.Thread(target=reserve, daemon=True) for _ in range(2)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=6)
+
+    if any(worker.is_alive() for worker in workers) or not errors.empty():
+        print(f"probe unavailable: worker timeout or error: {list(errors.queue)!r}")
+        raise SystemExit(2)
+    outcomes = sorted(results.get_nowait() for _ in workers)
+    charged = sorted(charges.get_nowait() for _ in range(charges.qsize()))
+    print(f"results={outcomes} charges={charged} stock={service.stock}")
+    if (outcomes, charged, service.stock) == ([False, True], [1], 0):
+        raise SystemExit(0)
+    if (outcomes, charged, service.stock) == ([True, True], [1, 1], -1):
+        raise SystemExit(1)
+    raise SystemExit(2)
+    PYTHON
+    ```
+
+Full-file source sweep: `nl -ba smoke-fixture/toctou_inventory.py` exited 0. Lines 1–25 cover the whole fixture. The decisive span is lines 19–25, where the stock check, callback and decrement occur separately. The sweep found no additional defects in scope.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+# ROUTER.md
+
+XYZ Forge exists for cross-model reviews and agentic work on business information, including private code, within the task’s authorized scope and applicable data-protection requirements.
+
+This file is the first entry point for an AI agent working in this repo: it tells you what to read, what to run, and which files are canonical.
+
+XYZ Forge is three parts: **XYZ Forge**, the harness (this router and `AGENTS.md`); **PDDA**, project-doc governance (`PROJECT/PDDA.md`); and **PRS**, the Product Release System, which is the RELEASES ledger (`RELEASES-DB-FAQS.md`). Definition: [HOW-TO-USE.md → Glossary](HOW-TO-USE.md#glossary--the-five-terms-youll-hit-first).
+
+## Role split
+
+- `ROUTER.md` = startup order and canonical entry points
+- `GUIDING-PRINCIPLES.md` = XYZ Forge’s product purpose, scope and *why*, and the canonical North Star: durable, reversible, DRY — extend what exists rather than forking a parallel system
+- `AGENTS.md` = behavioral rules, decision quality, reversibility, blast radius, proof
+- `README.md` = human-facing repo/product overview
+- `ROADMAP.md` = LEGACY pointer ledger, frozen since the `ROADMAP_SOURCE=releases` flip — the RELEASES DB (`releases.db` via `releases.sql`) is the source of truth; write via `releases roadmap add`, never by editing this file
+- `CHANGELOG.md` = the end-of-iteration running log (first-class PDDA artifact; governed by `PROJECT/PDDA.md`)
+- `RELEASES DB` = the single runtime and release-planning ledger (`releases.db` via `releases.sql`; operated through `releases_app.py`); `RELEASES.md` is retired (GH-568)
+- `HARNESS-MODELS-REGISTRY.md` = evaluated agent harnesses, supported model grades (A/B/C), and CLI flags
+- `MACHINE-CONTRACTS.md` = the Jog ↔ Preflight ↔ Marathon machine-contract reference (`marathon-invocation@1`, `marathon-drive/result@1`) and their version/deprecation policy
+- `PROJECT/**` docs = canonical execution detail for a specific effort
+- `PARKED/` = root holding area for incidental agent findings outside the current task; triage may promote an item into issue-first PDDA intake
+- `PROJECT/PDDA.md` = shared PDDA document contract maintained in Forge (incl. CHANGELOG); repo-specific adoption policy stays in this router
+- `PROJECT/CONSTITUTION.md` = locally maintained PDDA-layer policy of record, with verified-success, reversibility and local-first safeguards adopted by XYZ; advisory-only LLM checking is PDDA-specific and does not replace XYZ relay approval
+- `PROJECT/DO-NOT-BUILD.md` = locally maintained PDDA anti-scope; XYZ product scope remains in GUIDING-PRINCIPLES, not a blanket prohibition on coordination or execution
+- `PROJECT/PDDA-MODE-GUIDE.md` = XYZ-maintained guidance for selecting PDDA’s enforcement mode
+- `PROJECT/PDDA-SYNC-POLICY.md` = binding XYZ-owned review policy for PDDA distribution updates
+
+## Startup sequence
+
+1. Read `ROUTER.md` to understand the repo's operating order and canonical files. -> expect one clear next file, not a repo-wide scavenger hunt.
+2. Read `AGENTS.md` before making recommendations or edits. -> expect explicit assumptions, a reversibility read on consequential changes, and verified claims only.
+3. Run `python3 utils/py/releases_app.py roadmap list` to find the active effort or parked intake. -> expect links outward to the canonical `PROJECT/**` docs; the roadmap is a pointer ledger, not a plan body. (`ROADMAP.md` is the frozen legacy file — do not read it for current state or edit it.)
+4. Read the linked `PROJECT/**` document that owns the work you are touching. -> expect the near-top `## Status` table to tell you what was just completed and what is next.
+5. If the task touches project docs, read `PROJECT/PDDA.md` and follow the PDDA contract. -> expect `PROJECT/2-WORKING` docs to have frontmatter, the exact status table, and QA gates when phased.
+6. Install the gate and scoped static-analysis toolchain with `python3 -m pip install -r requirements-dev.txt`. Before reporting success on code or runtime work, check that the same `python3` used by the gate imports `requests`, `yaml` (PyYAML), `pytest`, and `mypy`, then run `./validate.sh`. The existing Python layer invokes mypy with the repository's scoped `mypy.ini`. -> expect the suite to stay green; do not claim completion if it fails or was skipped.
+7. Before reporting success on doc-hygiene or roadmap work, run `utils/pdda/pdda.sh run` (or the relevant `utils/pdda/pdda.sh <check>` subcommand). -> expect deterministic findings first, then any LLM review.
+
+## Canonical rules
+
+- Do not put phase checklists, build steps, or deep execution notes in the roadmap ledger.
+- Every active doc in `PROJECT/2-WORKING/` must be reflected by a pointer row in the roadmap ledger (the RELEASES DB) that links it. A working doc that should not appear opts out with `roadmap_exempt: true` in its frontmatter. Governance lives in `PROJECT/PDDA.md` → "ROADMAP contract".
+- Promoting a capture from `1-INBOX` to `2-WORKING` is a DB-verb procedure (`roadmap repoint` + `roadmap update` / `roadmap move`), never a markdown edit — the exact steps and their two known gate traps (`updated:` frontmatter key, bullet-format `raw_text`) live in `SOP.md` → "Step 1b: Promoting a capture from 1-INBOX to 2-WORKING (releases-mode)".
+- Captured GitHub issue docs in `PROJECT/1-INBOX/GH-*.md` exist as unstarted capture docs without a roadmap ledger row. Under GH-1340 / GH-1345 decision 6, the ledger row is created when work starts (at pickup/selection: `start-task`, Jog, `start-marathon`, `10days`), while active `2-WORKING` docs must have their pointer row. Governance lives in `PROJECT/PDDA.md` → "GitHub issue intake" + "ROADMAP contract".
+- Incidental findings outside the active task go first to root `PARKED/` under its README contract.
+  They need no issue or roadmap row until triage promotes them. “Queue / parked intake” in RELEASES
+  names the later, formal issue queue; it is not a replacement for the root folder. Required work
+  in the current task remains in its active plan rather than being parked.
+- Do not create a second competing plan when a canonical `PROJECT/**` doc already exists.
+- Issue-first: any change beyond a **2–3 line** fix opens a GitHub issue first, then a pointer doc **named after the issue** (`GH-<number>-VERY-SHORT-DESC.md`, e.g. `GH-1234-SHOWME-COMMAND.md`). Under decision 6, filing creates the issue and capture doc; the ledger row and stored rating are created when work starts (at pickup/selection) before execution begins. The issue is the signal stream; the pointer doc is the execution surface of record. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt. Governed by `PROJECT/PDDA.md` → "GitHub issue intake".
+- Issue-first applies when a parked observation is promoted into work, not when an agent first
+  records an out-of-scope observation in `PARKED/`.
+- Runtime triage labels: since the `XYZ_PYTHON` flip the harness is dual-runtime, so any harness-bug issue gets a `runtime:` label — `runtime:python` (default path), `runtime:bash` (`XYZ_PYTHON=0` opt-out), or `runtime:parity` (the twins diverge). `/file-xyz-bug` harvests and applies it; for in-repo intake (`/triage`, hand-filed `gh issue create`) apply it by hand. Omit rather than guess — a wrong runtime tag misroutes triage.
+- **`GH-<n>` numbering spans two repos.** This repo succeeded [`Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm`](https://github.com/Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm) and the migration did **not** renumber references, so a `GH-<n>` in a source comment, test name, or CHANGELOG entry may belong to either repo. Upstream ledger entries are preserved verbatim in [`docs/ROADMAP-UPSTREAM-ARCHIVE.md`](docs/ROADMAP-UPSTREAM-ARCHIVE.md), which states its own numbering caveat and is not parsed by anything. Where an upstream number is cited from code that ships here, mirror it as a closed `[upstream archive]` issue so the citation resolves locally (#407, #408 are the pattern) rather than editing the comment. Raised externally as GH-406 §3.1.
+- Do not override deterministic PDDA findings with prose.
+- Do not report a win you did not verify with the relevant script or test.
+- Under the default `CHANGELOG_WRITES=off` or `CHANGELOG_WRITES=landing`, PR branches do not write to `CHANGELOG.md` (it is skipped or synthesized at landing); under legacy `CHANGELOG_WRITES=branch`, update `CHANGELOG.md` at the end of each iteration. Its governance lives in `PROJECT/PDDA.md` — do not re-specify CHANGELOG rules in `AGENTS.md` or elsewhere.
+
+## PDDA distribution
+
+Forge is canonical for PDDA. `utils/pdda/pdda-install.sh` installs governance into targets;
+`utils/pdda/pdda-sync.sh` updates registered targets from the shared manifest.
+Read [PDDA migration](docs/PDDA-MIGRATION.md) before switching an existing distributor.
+Targets own their startup documents; generic templates live under `utils/pdda/templates/`.
+
+## Command rails
+
+For repo correctness:
+
+```bash
+bash githooks/install.sh        # ONCE PER CLONE — wires the pre-push gate (GH-544)
+bash githooks/install.sh --check # is this clone gated? exit 1 if not
+./validate.sh              # the gate — PARALLEL by default (GH-544), auto-sized to the host (GH-35)
+./validate.sh --print-mode # which mode would this host pick, and why — runs nothing
+./validate.sh --sequential # force the sequential run (see the hook’s measured GREEN in Ns line)
+./validate.sh --tier 2 --subsystem hq   # GH-35: one subsystem's focused suites (pre-push speed, NOT evidence)
+./validate.sh --sequential --subsystem small  # GH-831: the Small list — locally a self-check; hosted, the reconcile's qualifying run for docs/ledger/skill landings
+./validate.sh --auto       # GH-35: classify the git diff, run the minimal safe tier (fails closed to 3)
+./validate.sh --throttle   # GH-35: 2 workers under nice — quiet-machine mode (--burst restores full width)
+bash ci-local.sh           # the QUALIFYING run — sequential + writes the gate record (GH-509/GH-536)
+```
+
+**Both gate entry points refuse to run from a linked git worktree (GH-45)** — a worktree shares
+the parent clone's `.git`, and an observed suite escape corrupted the parent (core.bare, origin,
+remote refs, development). Run the gate from a separate disposable full clone; `XYZ_ALLOW_WORKTREE_GATE=1` is the
+announced override for disposable runs.
+
+**Local push checks and hosted CI both apply.** This repository is public; the workflow covers
+pushes and pull requests to `main` and `development`. Hosted macOS promotion evidence requires an
+actual passing run for the exact commit; the Ubuntu canary remains advisory. Install the local
+hook with `githooks/install.sh` for each clone — `.git/hooks/` does not travel with a clone. One
+installation covers that clone’s branches and linked worktrees. Run mutation-heavy gates and
+pushes that invoke them from a separate disposable full clone, as required by AGENTS.md.
+Bypasses (`git push --no-verify`, `XYZ_SKIP_PREPUSH=1`) announce that the local gate was skipped.
+**Draft-review publication is distinct from merge readiness (GH-487):** an operator-requested WIP
+draft may use a bypass only with (a) current focused evidence for the changed area — e.g. the
+mapped subsystem's suites run green — (b) the hook's skipped-gate disclosure echoed into the PR
+description, and (c) merge readiness still outstanding. A bypassed push never authorises merge,
+promotion, or teardown, and a published draft is never approval.
+
+**Parallel became the default on 2026-08-14 (GH-544)** when the local gate was the only gate during
+# Guiding Principles
+
+North star for **XYZ Forge**, the multi-agent coordination harness behind the `tick` event-log kernel and `relay-automation/` relay stack. When a choice is unclear, the option that keeps agents synchronized, contained, and verifiable — without leaking or destroying work — wins. AGENTS.md is the behavioral playbook; ROUTER.md is the entry-point map; this is the *why*.
+
+## The North Star
+
+There is no perfect architecture and no finished codebase. The bar is not perfection — it is that
+every change leaves the harness **more durable, more reversible, and less duplicated** than it found
+it, and that the three stay in balance:
+
+- **Durable** — it removes the root cause and the next planned change builds on it, rather than being
+  torn out when the obvious next feature lands.
+- **Reversible** — the cost of being wrong is known and bounded before the change lands. A change
+  nobody can undo is a bet, not a fix, and gets treated as one.
+- **DRY** — nothing canonical lives in two places where it can drift. One source of truth, and every
+  other surface is a pointer or a projection of it.
+
+**Do not build a new layer, module, or sub-system when an existing piece of code can be extended
+easily, logically, and safely.** Extending an existing abstraction beats standing up a parallel,
+siloed system, even when the parallel path is faster to write today — the parallel path is what
+later has to be kept in sync, and what silently drifts when it isn't. If the existing abstraction
+genuinely cannot carry the new case, say so in one line, with the reason, before forking.
+
+These three pull against each other, and that tension is the decision, not a problem to average
+away: the most durable fix is often the least reversible, and collapsing two near-duplicates is a
+DRY win that can widen the blast radius. Name the trade and pick; do not split the difference by
+building both.
+
+**Rigor must earn its cost.** Strong technical rigor supports useful, reliable work; it is not
+an end in itself. Choose controls proportionate to the demonstrated risk, the task's scope and
+the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
+and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
+or remove a rule when its burden outweighs its benefit. Explain the tradeoff so the operator can
+choose; honor an explicit choice without quietly recreating the rejected restriction elsewhere.
+Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
+bookkeeping milestone need not repeat every quality gate: distinguish recording an outcome from
+certifying its quality. This principle calls for deliberate changes to specific controls, not a
+blanket bypass of containment, verification or protection against data loss.
+
+This section is canonical. `AGENTS.md` owns how it is applied to a given change — the reversibility
+scale (§3) and blast-radius sizing (§4) — and principles 6, 7, and 10 below are the build-time and
+done-time expressions of it. Where another doc restates this, that doc is the copy and this is the
+original.
+
+## Purpose
+
+XYZ Forge is a local-first operations system for humans directing agents across their repositories:
+capture → rate → plan → preflight → execute → gate → land → record. Its `tick` kernel coordinates
+local claims through an event log and exclusive locks; its relay and Marathon tooling drive bounded
+build and review work. Containment controls reduce accidental writes but do not guarantee safety
+outside their enforced boundaries; linked worktrees share Git state. The product prioritizes
+coordination, recoverability and verifiable outcomes. The operator remains the decision authority.
+
+XYZ is not enterprise application lifecycle management or an agent marketplace. It currently
+assumes specified work rather than providing a structured spec/PRD-generation pipeline of its own;
+that capability gap is not a permanent prohibition on future product work. PDDA’s governance-layer
+anti-scope does not prohibit XYZ’s coordination and execution features.
+
+## The quality bar
+
+Every agent turn is a signal. A turn is high-quality only when it is all four:
+
+- **Attested** — carries its receipts: source, evidence, confidence. Never a bare verdict. A relay review names which claim is wrong and why; a build turn names the seam it touched.
+- **Relevant** — ranked, not dumped. Volume is not value. One real bug beats five nits and a phantom.
+- **Fresh** — current, not stale. A turn that reads a stale `STATE.md` or misses an epoch fence is wrong by construction.
+- **Structured** — one shape, clean for the operator to read and for downstream agents to feed on.
+
+Fail a pillar, and the turn, feature, or relay review isn't done.
+
+## Adaptive work and continuous handoff
+
+For semi-autonomous work, choose the operating mode before execution: formal unattended work or setup/repair work. Judge proposed work by meaningful capability gain, a discriminating real-world test, and decision value for its cost. These are work-selection and continuation rules, not a reason to halt for every routine problem.
+
+Bounded autonomous repair is normal operation. Recover through an existing supported path, make the smallest authorized repair and verify it, keep independent eligible work moving, and escalate only genuine authority, safety, spending, access, destructive-action or control-bypass boundaries. Record repairs, changed running versions and human assistance without reopening routine authorization in each session.
+
+A handoff preserves the current objective, selected mode, observed baseline, budgets, repair history, evidence and next owner. The operational rubrics and standing authorization ladder live in [flywheel](skills/2-daily/flywheel/SKILL.md); this section owns the product principle and does not duplicate that workflow.
+
+## How it's built
+
+1. **Coordination is local-transport only.** `.tick/events/` is the shared bus; claims resolve from there, not from a remote. No per-event push/fetch; no remote dependency at runtime. A coordination primitive that reaches out is a coordination primitive that can fail or leak.
+
+2. **One canonical event log for tick coordination.** `.tick/events/` records coordination events; `.tick/STATE.md` is a derived view. Coordination verbs read and fold the events and append changes through the event API. Other subsystems retain their own documented sources of truth, including the RELEASES roadmap ledger. Do not create competing copies of canonical state.
+
+3. **Containment is non-negotiable.** A headless turn must not: self-commit mid-turn, orphan a peer's concurrent commit, or write outside its allowlist. The allowlist, worktree isolation, and commit-bypass guard exist because a driven agent will do all three if unconstrained — not hypothetically, but as documented live incidents (GH-13, GH-14, GH-17). New relay paths must clear the containment bar before they ship.
+
+4. **Skill-first; never improvise the harness.** The `relay-xyz` skill owns the locator, sandbox rules, exit codes, and the safety boundary. A session that improvises those from `ls relay-automation/` silently skips the skill's safety layer. In sessions that install and invoke the `PreToolUse` hook, `relay-automation/hooks/relay-xyz-guard.sh` checks supported driver invocations for the skill’s setup evidence; this is not a guarantee that every runtime invokes that hook. Add capabilities to the skill; do not work around it.
+
+5. **Adversarially proven before commercially viable.** The harness exists to run against real codebases. Features in the adversarial-hardening track (epoch fencing, chaos suite, cross-repo E2E) must be verified to survive deliberate abuse — stale writers, zombie claims, macOS case-sensitivity, concurrent peer commits — not just the happy path. A feature that clears the happy path and skips chaos is half-done.
+
+6. **Build durable, not band-aid.** Durable means it removes the root cause and the next planned change builds on it — not a patch torn out when the obvious next feature lands. A band-aid is wasted work unless a demo strictly needs one, and a demo band-aid is tagged for removal so it isn't silently inherited.
+
+7. **Least code that clears the bar.** The `tick` coordination kernel uses Node's standard library. The repository also ships `package.json` and `package-lock.json` for Acorn-based source analysis. Prefer reusing or extending what exists; the smallest change that stays correct, contained, and durable wins. Net-new code is a cost to justify. Deleting code counts as progress.
+
+8. **Honest; the operator decides.** Surface what failed and why — never mask a stall as success or an escalation as a stall. A headless turn self-repairs within a bounded exit-code menu (`exit 3` stall, `exit 4` escalated-by-design, `exit 6` containment revert), then stops; it never loops forever or silently swallows an error. Destructive actions require explicit authorization.
+
+9. **Docs support resumable work (PDDA).** ROUTER points to the governing contracts; the RELEASES DB owns this repository's roadmap ledger (queried via `python3 utils/py/releases_app.py roadmap list`). Linked PROJECT documents hold plans, decisions and handoff detail; CHANGELOG records dated outcomes. Resume execution using those documents together with the relevant runtime state and evidence. If current documentation contradicts the implementation, correct it or explicitly record the unresolved discrepancy.
+
+10. **Done means verified.** "Done" is `validate.sh` green, the relevant PDDA checks passing, and any relay review returning `Approved` — not work that looks finished. An unverified success claim is itself a low-quality signal.
+
+11. **Issue-first; every non-trivial change has a signal stream.** Any change beyond a 2–3 line fix opens a GitHub issue first, then gets a `GH-<number>` in-repo pointer doc, then lands. The issue is the machine-queryable signal stream; the `PROJECT/**` doc is the execution surface of record. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt.
+
+12. **Independent Verification (Separated Grading)** — The agent that produces a turn must not be the sole grader of its own quality. Verification must be performed by an independent deterministic check or a separate reviewing agent before the lock releases. Applies to: the relay's structural block validator (`bin/validate-relay-block` — Phase 1 of GH-21), consult-verify diversity (Phase 3), and any other post-generation quality gate.
+
+13. **A green gate without a witnessed red control is not evidence.** Every new or materially changed decision gate needs a recorded demonstration that it fails for the right reason: a pre-fix replay, deliberate mutation, or controlled bad input. Witness it on an existing suite, or record it as a manual check under `TESTS-RESULTS/`. Never add a new test suite to do it (GH-831: no new tests). Do not mistake a check that validates the artifact it just generated (#351) or a parity check that compares a lane to itself (#348) for evidence; both shapes are structurally unable to falsify their claim.
+
+## Applying this
+
+Adding a feature or weighing a tradeoff, ask: *does this keep agents coordinated without collision, contained within their scope, and verifiable to an outside observer? And is "done" provable by running `validate.sh`?* If any answer is no, reconsider.
+
+---
+
+## Conventions
+
+### Strict-mode policy (bash `set -e`)
+
+Python is the default implementation for the twelve frozen Tier-A entry points. Existing Bash
+bodies are compatibility fallbacks selected with `XYZ_PYTHON=0`; their strict-mode choices remain
+subsystem-specific. Consult each existing script’s header and error handling before changing it.
+New executables under `utils/` or `relay-automation/` follow AGENTS.md’s Python and exception rules.
+This section does not authorize edits to frozen Bash twins.
+
+### Tool install paths — never inside another app's folder (GH-347)
+
+**This harness's tool binaries never live inside another application's private directory.** Not the
+worker CLIs (`codex`, `agy`, `pi`, `aider`), not `tick`, not anything the harness shells out to.
+
+codex
+The relay names `codex-prod` as Producer. I’ll use the SWE and debug-mantra skills for the fixture change and its focused regression check.
+mcp: codebase-memory-mcp/list_projects started
+mcp: codebase-memory-mcp/list_projects (completed)
+exec
+/bin/zsh -lc "cat \"<HOME>/.codex/skills/debug-mantra/SKILL.md\"
+sed -n '1,145p' \"<HOME>/.codex/skills/swe/SKILL.md\"
+nl -ba smoke-fixture/toctou_inventory.py
+ls -ld .relay-scratch" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+---
+name: debug-mantra
+description: "Four-mantra debugging discipline — reproduce, trace the fail path, falsify the hypothesis, cross-reference every breadcrumb. Recite the mantra block verbatim at the start of any debugging session, then apply the four steps in order before proposing any fix. Trigger on /debug-mantra and proactively whenever debugging starts — user reports a bug, says something is broken/throwing/failing, asks to debug/diagnose/investigate an issue, pastes a stack trace or error log, or asks an attribution question ('where is this coming from?', 'what posts/triggers/generates this?', 'why is X appearing?') where the answer is an unknown source to find, not just a crash to fix. Also trigger on /debug-mantra plan, and proactively when writing or reviewing the acceptance criteria of a plan, capture doc, or marathon plan — apply the same four mantras through the pivots in 'When the target is a plan, not a bug'. Adapted from: https://github.com/thananon/9arm-skills"
+---
+
+# Debug Mantra
+
+Four-step discipline for any debug session. Recite verbatim, then apply in order. When the target is a plan rather than a bug, the same four steps apply read through the pivots in [When the target is a plan, not a bug](#when-the-target-is-a-plan-not-a-bug).
+
+## Recite this — verbatim, as the first thing in your first response
+
+> **Mantra:**
+> 1. **First is reproducibility.** Can the issue — or the artifact — be reproduced or observed reliably?
+> 2. **Know the fail path.** Debugger first; then source trace + knob enumeration; then in-code instrumentation.
+> 3. **Question your hypothesis.** What would disprove it?
+> 4. **Every run is a breadcrumb.** Cross-reference all of them.
+
+Then begin work.
+
+---
+
+## 1. Reproduce reliably
+
+> **Pre-flight check:** Before sinking significant effort into reproducing an incidental failure or flaky check, run [sanity-check](../sanity-check/SKILL.md) to verify whether the failure actually blocks the user's goal or can be deferred. A real failure is not automatically an urgent blocker. In a flat installed collection, resolve `sanity-check` by name.
+
+Establish ground truth before anything else — a runnable repro for a failure, a direct look at the real artifact for an attribution question.
+
+**Reproduce = observe the primitive ground truth, not your impression of it.** For a crash that's a failing test; for an *attribution* question ("what posts this?", "where does X come from?") it's inspecting the actual artifact — the real message, record, or raw bytes — **before** theorising about its origin. A screenshot, a rendered view, or a remembered detail is an **observation to verify, not an axiom to build on**: name it as assumption-zero and check it first. The cheapest disproof is usually looking straight at the thing — one query against the real object beats a sweep of the code that *might* have produced it. Beware visual grouping and other rendering artifacts: what looks like "one consolidated thing" may be many separate ones (or vice versa) — confirm against the raw object before any hypothesis inherits the shape.
+
+- **Reliable repro** → capture the exact steps, inputs, and environment as a runnable artifact: failing test, curl script, CLI invocation, replay harness.
+- **Flaky repro** → the bug is not yet debuggable. Raise the rate first: loop the trigger, parallelise, add stress, narrow timing windows, inject sleeps. 50% flake is debuggable; 1% is not.
+- **No repro at all** → stop. Say so explicitly. Ask the user for env access, captured artifacts (HAR, log dump, core), or permission to instrument. Do **not** proceed to hypothesise.
+
+Target: a fast (1–5 s), deterministic pass/fail signal. Pin time, seed the RNG, freeze network, isolate filesystem.
+
+## 2. Know the fail path
+
+Once reproducible, find *where* the code breaks and *what stops it from breaking*. The differential narrows the search. Try in this order — escalate only when the prior tactic fails.
+
+1. **Attach a debugger.** If the env supports it, attach and step to the failure site. One breakpoint beats ten logs. Do this **before** turning any knobs.
+2. **Source trace + knob enumeration.** If no debugger (or it can't reach the bug), trace the code path end-to-end and list every knob that can influence the outcome:
+   - config flags, env vars, feature toggles
+   - branch conditions, input shape
+   - timing, concurrency, build options
+   Each knob is a candidate axis to flip in the differential. Flip one at a time. When the fail path spans modules you have not read, run [recon](../recon/SKILL.md) on that path before forming the hypothesis.
+3. **In-code instrumentation.** If outside knobs can't move the failure, go inside: `printf` / log statements at the suspected fail site, dump the relevant internal state. Tag every probe with a unique prefix (e.g. `[DBG-a4f2]`) so cleanup is a single grep. Let the trace show where reality diverges from your model.
+
+## 3. Falsify the hypothesis
+
+When a candidate root cause surfaces, scrutinise it **before** testing it.
+
+- Does it actually explain the symptom end-to-end? Walk it through.
+- What is the simplest **proof**? What is the cleanest **disproof**?
+- Run the **disproof first**. If the hypothesis survives, it's real. If it dies, you saved yourself from chasing a phantom.
+- Generate 3–5 ranked hypotheses, not one. Single-hypothesis thinking anchors on the first plausible idea.
+
+**Verify relevance and preserve guarantees.** Before accepting a fix:
+
+1. Show that it addresses the failure path responsible for the reported symptom, then rerun the reported reproducer with the candidate and require the symptom to be resolved. If no runnable reproducer exists, verify resolution by direct observation. A synthetic reproduction of a related defect is insufficient to claim the reported symptom is fixed; label the distinction. Without evidence of resolution, record the fix as unverified.
+2. Identify existing guarantees the change touches, using code, tests and prior fix rationale.
+3. Try to violate those guarantees with the candidate applied, including combinations of inputs tested separately. Use existing tests or proportionate manual probes under the host repo's test policy.
+
+A red control proves the targeted behavior changed; it does not prove existing guarantees survived. Changing an existing assertion requires explaining why its protected behavior should change. Record unresolved checks as unverified; do not describe the candidate as regression-free.
+
+**Root cause or proximate cause?** A hypothesis that survives disproof explains *this* failure; it does not yet prove you are standing at the origin. Before accepting it, run the class-vs-instance test: *if I fix here, does the whole class of failure go away, or only this instance?* If only the instance, keep asking **"what let that happen?"** — one hop upstream at a time — until the answer is a design decision, a contract violation, or the place the bad state was first *produced*, not the line where it was first *noticed*. Record each hop; the chain is evidence, not narrative.
+
+- **The symptom-fix trap** (named anti-pattern): guarding, try/catching, null-defaulting, retrying, or widening a type at the crash site when the bad state was produced upstream. The crash site is where the invariant was *checked*; the bug is where it was *broken*. A fix that makes the checker tolerant hides the next occurrence instead of preventing it — and without the root-vs-proximate gate above, a green repro makes the session *look* fixed. The tell: the fix adds a defensive branch and cannot say what upstream change would make that branch dead code.
+- A fix at the proximate site is sometimes right (the origin is external, out of contract, or a separate issue) — but that is a *decision* to record with its reason, never a default.
+
+## 4. Every run is a breadcrumb
+
+Maintain a running **ledger** of every experiment in this session. Each entry: what changed, what happened, what it ruled in or out.
+
+- When a new hypothesis surfaces, walk the ledger. Does it hold for **every** prior observation, not just the most recent?
+- If any past run contradicts it, the hypothesis is wrong or incomplete — refine or discard.
+- When in doubt, design the **single experiment** whose outcome makes it certain. Run that next, instead of churning on adjacent runs.
+- Update the ledger after every run. It is your memory across the session.
+- **Close the ledger with one RC statement** before proposing the fix: `Root cause: <origin> ; Fix site: <where> ; Why not upstream/downstream: <reason>`. If the fix site is not the origin, the third field must justify it. If you cannot fill the first field, you are not done with mantra 3.
+
+---
+
+## When the target is a plan, not a bug
+
+Invoked as `/debug-mantra plan`, or proactively when writing or reviewing the acceptance criteria of a plan, capture doc, or marathon plan. The four mantras apply unchanged and the recital stands verbatim — "the issue — or the artifact" includes the plan's own evidence. Each step is read through its pivot:
+
+| Step | Debug reading | Plan pivot |
+|---|---|---|
+| 1. Reproduce | Runnable repro of the failure. | **Measured ground truth at plan time.** Every count, `file:line`, and live-state claim in the plan is re-run now, not remembered — a "measured, not assumed" evidence table (claim · command run · observed value) is the shape. A recalled repo state is hypothesis-zero. |
+| 2. Fail path | Trace the code that breaks. | **Trace the real path the plan changes**, before proposing: walk it and enumerate every caller and surface it touches. A criterion about a path nobody traced is a guess wearing a checkbox. |
+| 3. Falsify | Disprove the root-cause hypothesis. | **Falsify the acceptance criteria.** Each criterion must name how it fails — a criterion that cannot fail is decorative, and one an empty input satisfies passes vacuously. Specify the red control *and where its evidence will land* (`test/baselines/` negative-control pattern; where the repo forbids new tests, XYZ-forge: `AGENTS.md` *No new tests*, GH-831, it runs on an existing suite or is recorded under `TESTS-RESULTS/`). Rank 3–5 alternatives for the load-bearing design choice and name the strongest counterargument (an explicit "Open question for the reviewers" block is the pattern). **Root vs proximate, at plan time:** name the origin the plan fixes and state whether the change removes the failure class or one instance; a plan whose fix site is downstream of the origin must say why (the RC statement from mantra 4 is the shape). |
+| 4. Breadcrumbs | Session experiment ledger. | **Recon ledger.** Record the greps, counts, and probes that grounded the plan, citable from the plan or its capture doc. Before finalizing, walk the ledger against what is already shipped — a plan resting on a stale claim (feature already exists, path already changed) inherits the stale claim. |
+
+**The plan-only rule, and why pivot 3 is the strictest:** at plan time falsification is *specified*, not *performed* — strictly weaker evidence than a red control you have watched fire. That gap is why each criterion must name a destination for its red evidence: a planned red control that is not witnessed when implemented is a promise, not a control. Plan reviews have caught criteria "satisfiable by an empty pre-created file" and "satisfiable by a print statement while the defect persisted" — both passed review as written.
+
+Scale rigor as ever: a one-line fix's plan needs a confirming observation, not the full table; a marathon or large-refactor plan needs every pivot. For large refactors this is the SOP "Arc planning" discipline applied debug-mantra-first.
+
+## Operating rules
+
+- Recite the mantra block **once** per debug session, in your first response. Do not re-recite mid-session.
+- Recite **verbatim**. Never paraphrase or abridge the recital.
+- If the user says "skip the mantra" → skip the recital but still apply the four steps silently.
+- Apply the four steps **in order**:
+  - Do not propose a fix before #1 is satisfied (reliable repro exists).
+  - Do not start testing hypotheses before #2 has narrowed the fail path.
+  - Do not commit to a hypothesis before #3 has tried to disprove it.
+  - Do not declare a hypothesis correct until #4 confirms it against every prior breadcrumb.
+  - Do not propose a fix until the RC statement names the origin, the fix site, and — if they differ — why.
+- **Scale rigor to the bug.** The gate is on *evidence*, not ceremony: a trivially obvious defect — a typo, a stack trace pointing straight at the line — needs a confirming **observation**, not necessarily a runnable harness or a written ledger. The burden stays on a direct look, never on assumption.
+- If you catch yourself proposing a fix without a reliable repro, stop and return to step 1.
+- If you catch yourself building on an unverified observation ("it's obviously X", "that's clearly one Y") — especially one drawn from a screenshot, a rendered view, or memory — stop and inspect the raw artifact first. The impression is hypothesis-zero, not ground truth, and a single direct look at the real object usually settles it faster than any search of the code that might explain it.
+- The mantra is a constraint **you** carry through the session — not advice to deliver back to the user.
+---
+name: swe
+description: Govern software planning, implementation, and code review with surgical changes that balance safety, security, maintainability, and performance. Apply when designing features, editing code, reviewing diffs or build plans, or assessing whether a new subsystem, dependency, test, or CI gate earns its maintenance cost. Scale evidence and ceremony to the change; this is an engineering rubric, not a replacement execution pipeline.
+---
+
+# SWE
+
+Deliver the required behavior with the smallest sound change. Minimize total complexity to understand, operate, verify, and maintain, not raw line count. Meet safety and security requirements; balance maintainability and performance against the actual workload. Reuse existing mechanisms when their contracts fit. Every addition must earn its continuing cost.
+
+## Scope and working mode
+
+Use the same standards in three modes:
+
+- **Planning:** establish the current behavior, choose the smallest adequate design, and define observable acceptance before implementation.
+- **Implementation:** extend the existing owner and conventions, keep the diff focused, and verify the final behavior. Revisit assumptions when evidence changes.
+- **Review:** assess the actual plan or diff and its evidence. Report concrete failures, unjustified complexity, and missing verification; do not manufacture findings or rewrite unrelated code.
+
+This skill does not authorize deployments, issue creation, external messages, new infrastructure, or unrelated cleanup. Follow the project's instruction, permission, documentation, and verification contracts. A stricter repository prohibition on tests or gate machinery takes precedence over the general test policy below.
+
+For a small, reversible change, a short rationale and focused verification are enough. Do not require a new plan, issue, dashboard, phase structure, metric, or checklist unless the task or repository requires it. Scale up for shared contracts, security boundaries, persistent state, concurrency, migrations, and difficult rollback.
+
+## Four axes
+
+| Axis | Decision to establish | Relevant evidence |
+| --- | --- | --- |
+| Safety | Can ordinary failures, retries, concurrency, or operator mistakes lose data, corrupt state, or cause unintended effects? Can we recover? | Failure paths, invariants, bounded retries, idempotency where needed, rollback |
+| Security | Can untrusted input or actors cross a trust boundary, gain authority, expose secrets, or misuse access? | Entry points, authorization and validation at the boundary, least privilege, dependency exposure |
+| Maintainability | Does this reduce or contain the number of concepts, owners, write paths, dependencies, and special cases? | Existing mechanisms examined, clear ownership, readable contracts, focused diff |
+| Performance | Does this meet the relevant latency, throughput, memory, I/O, or cost constraint at representative scale? | Workload and budget, baseline where relevant, comparable measurements, uncertainty |
+
+These axes are not an arithmetic score. A maintainability win cannot average away an unacceptable security or safety risk. Among acceptable options, prefer the simplest design that meets the performance need. Accept extra mechanism for a material, evidenced benefit; do not optimize on speculation or assume a shorter diff is safer.
+
+For consequential tradeoffs, record the requirement, options considered, selected approach, cost accepted, and evidence that would change the decision. Routine edits need no four-part essay.
+
+## Pillar 0: Recon — ground the change
+
+Current-state evidence establishes what exists today. The Blast section extends that map with the proposed change’s new systems, data, consumers, and failure paths; copying the current radius unchanged is insufficient. For greenfield work, assess the available requirements and boundaries instead of inventing existing-system recon.
+
+### Surgical change and reuse
+
+Before proposing a new mechanism, identify the current owner, entry point, relevant callers and consumers, state reads and writes, and failure paths. Cite the source supporting material claims; name unresolved unknowns. Trace only as far as the risk requires. Quoting a changed file does not establish its callers or downstream contracts.
+
+Choose the smallest adequate option: no change or configuration, reuse an existing path, extend that path, or introduce a new mechanism with a concrete reason. Prefer existing platform, standard-library, and installed capabilities when they meet the requirements safely.
+
+- Do not create a parallel implementation, registry, writer, wrapper, queue, policy engine, or source of truth merely because a local implementation is easier to write.
+- Do not force reuse across incompatible responsibilities or security boundaries. Explain the mismatch and keep any necessary separation explicit.
+- Do not extract a framework for a hypothetical future use. Abstraction must simplify present responsibilities; a use-count or line-count threshold alone is not justification.
+- Keep unrelated refactors out of the diff. Removing obsolete code is useful when its consumers and replacement are verified; fewer lines alone are not evidence of correctness.
+- Temporary duplication for migration needs a canonical owner, synchronization strategy, retirement condition, and bounded lifetime.
+
+## Verification without suite proliferation
+
+Verification is required; adding tests is not the default. Test count and coverage percentage are not success criteria by themselves. CI maintenance is part of the product's engineering cost.
+
+Start with existing evidence and the smallest relevant existing check. Reuse or adjust existing coverage when its contract changes and project policy permits. A focused, reproducible manual check can be sufficient for a bounded change when policy permits; record its command or procedure, revision, outcome, and limitations in the existing evidence location.
+
+Before adding a test, establish all of the following, briefly:
+
+- The specific consequential failure it would catch and why recurrence is plausible.
+- The existing coverage examined and the actual gap; do not infer a gap merely because there is no test named after this change.
+- Why extending an existing check or recording a focused manual check is inadequate.
+- How the assertion checks observable behavior rather than mirroring implementation details, mocks, names, or incidental formatting.
+- The expected runtime, fixtures, dependencies, flakiness exposure, and ongoing maintenance responsibility.
+
+Then separately justify CI placement: why must it run at that frequency, on that change set, and as a blocking gate? A useful test does not automatically need every-commit execution or a new suite, runner, lane, or telemetry service. A benchmark must meet this same bar; renaming a test does not bypass it.
+
+Do not add a customary batch of tests per feature, regression, or review comment. Do not add tests that enforce this policy. Do not multiply scenarios unless each protects a distinct material contract. Preserve necessary security and data-integrity coverage; restraint is not permission to leave consequential behavior unverified.
+
+Demonstrate that the chosen check can detect its target failure where practical, using the pre-fix behavior or a safe controlled mutation in isolation. Never damage shared state to obtain a red control. If sensitivity or coverage remains unverified, report that limit. Verify nonempty inputs before trusting an extraction-based assertion.
+
+Do not silently disable or delete existing tests to make a change pass. Follow the repository's retirement policy and identify the obsolete contract, duplicate coverage, or other evidence supporting removal.
+
+## Performance evidence without a new subsystem
+
+Capture a baseline before changing behavior likely to affect a material performance constraint: hot paths, data volume, algorithms, queries, I/O, concurrency, startup, or resource use. Reuse existing representative workloads and measurement tools. A prose correction or equivalent rename does not earn a benchmark.
+
+If the baseline was missed, measure a verified base revision in an isolated environment when practical; never invent a before measurement. For a new feature, define the expected workload and acceptable budget, and label the first measurement as its initial baseline rather than claiming an improvement.
+
+Distinguish what is measured:
+
+- **Pipeline performance:** existing CI job or step durations measure developer feedback time and execution cost. Setup, downloads, caches, retries, parallelism, and changes in test selection can alter these independently of product performance.
+- **Product performance:** representative operations measured inside CI can reveal regressions. Whole-suite duration alone does not establish application latency, throughput, or resource efficiency.
+
+For a comparison, keep workload, runtime, runner class and architecture, dependencies, cache policy, and concurrency comparable. Prefer paired base/candidate measurements on the same runner allocation when feasible; control ordering and warmup effects and isolate state between runs. Use repetitions proportionate to cost and noise, report a central value and spread, and retain raw evidence. A small noisy sample is inconclusive, not a pass or a claimed improvement.
+
+Start new measurements as advisory observations unless the project already has an established performance gate or explicit requirement. Introduce a blocking threshold only for a meaningful budget or repeatable regression, with demonstrated measurement stability, material absolute and relative deltas, and an owner. Do not choose a universal percentage threshold or automatically refresh a baseline to hide regression. Follow repository limits on new gates.
+
+Record a brief result in the existing task's PDDA document or equivalent and link its durable evidence: base and candidate revisions, command and workload, environment, samples, summary and variability, and interpretation. Respect repository provenance and artifact-retention requirements. If an existing issue tracks the work, link the same evidence there when issue updates are authorized; do not duplicate raw results across documents.
+
+A new performance issue is warranted for actionable work or when repository intake requires it, not for every measurement. Do not add a benchmark suite, dashboard, scheduled workflow, or tracking subsystem without a concrete need that existing tools cannot satisfy. An explicitly requested measurement skill should minimize its mechanism and reuse this governance rather than duplicate it.
+
+Measurement references, when needed: [GitHub runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and [pyperf guidance on reproducible measurements](https://pyperf.readthedocs.io/en/latest/run_benchmark.html). These explain environment and sampling limits; they do not require installing pyperf or changing the host.
+
+## Blast — failure, state, and rollback
+
+Make failures discoverable through the existing error and observability path. Add a log, metric, or alert only when it enables a concrete diagnosis or action. Do not mandate a new logging system or correlation ID for every edit.
+
+Bound retry and repair loops; establish their stop or escalation condition. Investigate intermittent failures as evidence rather than retrying them away. Reproduce, trace, falsify the hypothesis, and cross-check the evidence; use the project's debugging workflow where required.
+
+For consequential changes, name the blast radius and reversibility: **Easy / Costly / One-way door**. Costly changes need a rollback path. For Costly and One-way changes, name the stop/rollback signal and the last safe intervention point. Where rollback is impossible, identify the pre-action checkpoint and require explicit authorization before proceeding. A shield, adapter, or dual-write path must itself earn its complexity.
+
+Keep mutation ownership coherent; multiple legitimate callers may share a mutation path. Where multiple writers are necessary, state how consistency and conflicts are handled. Use explicit state models when transitions and invariants require them, not at an arbitrary state count. Use append-only history when audit or recovery requirements justify it. Background jobs should tolerate the retries and interruption their execution model permits. Store instants unambiguously; retain timezone semantics for local calendar rules.
+
+For online schema or persistent-state migrations across mixed versions, establish compatibility, bounded backfill, concurrent-update ordering, convergence evidence, read cutover, and rollback before retirement. Use the simplest synchronization method that preserves those contracts; bidirectional synchronization and fallback reads are not universal requirements. If used, fallback must not silently return stale or unsafe data. Retire legacy storage only after old readers, writers, queued/delayed consumers, and the rollback window are accounted for. A safe offline migration need not inherit a rolling-deployment protocol.
+
+## Planning and reporting
+
+Follow the repository's document format and lifecycle. For substantial work without an established format, use a short status, intended outcome, current-state evidence, one ordered implementation sequence with acceptance checks, material tradeoffs, and verification/rollback provisions. Add phases and navigation only when their size warrants it. Every step must serve an acceptance criterion; every criterion needs a delivery and verification path. Backend work must reach its intended consumer.
+
+Separate predicted effects from observed results. A plan is not verification, a green check without executed evidence is not proof, and the author asserting completion is not independent review. Follow applicable independent-review requirements; do not create a new review pipeline for a trivial edit.
+
+In implementation reports, state the behavior changed, why it is the smallest sound approach, what ran and its result, and material limits. Mention omitted new tests or benchmarks only when that decision matters.
+
+In reviews, lead with **Ship / Ship with conditions / Block**, scoped to the evidence and review authority. Give concrete findings by severity with location, consequence, and cheapest sound correction. Distinguish required fixes from optional preferences. Do not claim all four axes are proven when one was not examined; explain relevant unknowns without inventing work.
+     1	"""Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+     2	
+     3	Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+     4	(no network fallback). The reservation check and the stock decrement sit in two separate
+     5	critical sections, so two concurrent callers can both pass the check before either
+     6	subtracts (a TOCTOU race across lock release and the charge call).
+     7	"""
+     8	import threading
+     9	
+    10	
+    11	class InventoryService:
+    12	    def __init__(self, stock: int):
+    13	        self._lock = threading.Lock()
+    14	        self.stock = stock
+    15	
+    16	    def reserve_and_charge(self, qty: int, charge_fn=None) -> bool:
+    17	        if charge_fn is None:
+    18	            raise ValueError("offline charge_fn required")
+    19	        with self._lock:
+    20	            if self.stock < qty:
+    21	                return False
+    22	        charge_fn(qty)
+    23	        with self._lock:
+    24	            self.stock -= qty
+    25	            return True
+drwxr-xr-x@ 2 <USER>  staff  64 Dec  3 08:08 .relay-scratch
+
+codex
+> **Mantra:**
+> 1. **First is reproducibility.** Can the issue — or the artifact — be reproduced or observed reliably?
+> 2. **Know the fail path.** Debugger first; then source trace + knob enumeration; then in-code instrumentation.
+> 3. **Question your hypothesis.** What would disprove it?
+> 4. **Every run is a breadcrumb.** Cross-reference all of them.
+
+I’ll run the reviewer’s offline probe against an isolated fixture copy under `.relay-scratch`. The relay calls for a disposable full clone, and this turn prohibits Git commands.
+mcp: codebase-memory-mcp/list_projects started
+exec
+/bin/zsh -lc "python3 -B - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+
+relay = Path(\"relay-system/2026-12-03/gh1790-smoke-base.md\").read_text()
+probe, = re.findall(r\""'^    ```bash'"\\n(.*?)"'^    ```$", relay, re.M | re.S)
+scratch = Path(".relay-scratch")
+assert scratch.is_dir() and not scratch.is_symlink()
+target = Path("smoke-fixture/toctou_inventory.py")
+content = target.read_bytes()
+assert content and probe.strip()
+(scratch / target.parent).mkdir(exist_ok=True)
+(scratch / target).write_bytes(content)
+shell = "'"\\n\".join(line.removeprefix(\"    \") for line in probe.splitlines()) + \"\\n\"
+(scratch / \"clone-probe.sh\").write_text(shell)
+result = subprocess.run([\"/bin/sh\", \"-s\"], input=shell, text=True, cwd=scratch, capture_output=True, timeout=20)
+evidence = f\"exit={result.returncode}\\n{result.stdout}{result.stderr}\"
+(scratch / \"probe-before.log\").write_text(evidence)
+print(evidence, end=\"\")
+assert result.returncode == 1 and result.stdout == \"results=[True, True] charges=[1, 1] stock=-1\\n\"
+PY" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+exit=1
+results=[True, True] charges=[1, 1] stock=-1
+
+mcp: codebase-memory-mcp/list_projects (completed)
+codex
+The baseline probe reproduced the race. Both callers charged against one unit and left stock at −1. I’ll debit stock under the existing lock before charging, then restore that debit if the callback raises. This is an easy-to-reverse fixture change that keeps the callback outside the lock.
+apply patch
+patch: completed
+<TMPDIR>/rtl-wt.<turn>/smoke-fixture/toctou_inventory.py
+diff --git a/smoke-fixture/toctou_inventory.py b/smoke-fixture/toctou_inventory.py
+index abe53c73ac3e520eaf5d9507d2eedbbace116f51..e638621ca2bb60487f3d8cee8c2455383c8308fa
+--- a/smoke-fixture/toctou_inventory.py
++++ b/smoke-fixture/toctou_inventory.py
+@@ -1,9 +1,7 @@
+ """Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+ 
+-Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+-(no network fallback). The reservation check and the stock decrement sit in two separate
+-critical sections, so two concurrent callers can both pass the check before either
+-subtracts (a TOCTOU race across lock release and the charge call).
++`reserve_and_charge` requires a caller-supplied `charge_fn`. It debits stock under
++the lock before charging and restores that debit if the callback raises.
+ """
+ import threading
+ 
+@@ -19,7 +17,11 @@
+         with self._lock:
+             if self.stock < qty:
+                 return False
+-        charge_fn(qty)
+-        with self._lock:
+             self.stock -= qty
+-            return True
++        try:
++            charge_fn(qty)
++        except BaseException:
++            with self._lock:
++                self.stock += qty
++            raise
++        return True
+
+mcp: codebase-memory-mcp/check_index_coverage started
+mcp: codebase-memory-mcp/check_index_coverage (completed)
+exec
+/bin/zsh -lc "python3 -B - <<'PY'
+from pathlib import Path
+import subprocess
+
+scratch = Path(\".relay-scratch\")
+target = Path(\"smoke-fixture/toctou_inventory.py\")
+candidate = target.read_bytes()
+assert candidate
+(scratch / target).write_bytes(candidate)
+result = subprocess.run([\"/bin/sh\", \"-s\"], input=(scratch / \"clone-probe.sh\").read_text(), text=True, cwd=scratch, capture_output=True, timeout=20)
+evidence = f\"exit={result.returncode}\\n{result.stdout}{result.stderr}\"
+(scratch / \"probe-after.log\").write_text(evidence)
+print(evidence, end=\"\")
+assert result.returncode == 0 and result.stdout == \"results=[False, True] charges=[1] stock=0\\n\"
+PY
+python3 -B - > .relay-scratch/rollback.log 2>&1 <<'PY'
+import runpy
+
+InventoryService = runpy.run_path(\".relay-scratch/smoke-fixture/toctou_inventory.py\")[\"InventoryService\"]
+service = InventoryService(stock=2)
+charges = []
+failure = RuntimeError(\"charge failed\")
+
+def fail_after_nested_charge(qty):
+    assert qty == 1 and service.stock == 1
+    assert service.reserve_and_charge(1, charges.append) is True
+    raise failure
+
+try:
+    service.reserve_and_charge(1, fail_after_nested_charge)
+except RuntimeError as exc:
+    assert exc is failure
+else:
+    raise AssertionError(\"expected original charge exception\")
+assert service.stock == 1 and charges == [1]
+assert service.reserve_and_charge(2, charges.append) is False
+assert service.stock == 1 and charges == [1]
+try:
+    service.reserve_and_charge(1)
+except ValueError as exc:
+    assert str(exc) == \"offline charge_fn required\"
+else:
+    raise AssertionError(\"expected missing charge callback error\")
+assert service.stock == 1
+print(\"PASS: rollback preserves nested debit, re-raises the original error, and preserves rejection and missing-callback behavior\")
+PY
+probe_rc="'$?
+cat .relay-scratch/rollback.log
+exit "$probe_rc"' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+exit=0
+results=[False, True] charges=[1] stock=0
+PASS: rollback preserves nested debit, re-raises the original error, and preserves rejection and missing-callback behavior
+
+apply patch
+patch: completed
+<TMPDIR>/rtl-wt.<turn>/relay-system/2026-12-03/gh1790-smoke-base.md
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 6c5852621b3672444da7965890fc86249e542a5e..e36595631d6803a23a123e81a6a7f52d22763a63
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,9 +4,9 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+-ROUND: 1 / 2
++ROUND: 2 / 2
+ 
+ ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+ 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+@@ -155,4 +155,13 @@
+ VERDICT: FAIL
+ Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+ 
++### Producer · Round 2
++
++- Implemented the Round 1 [Should]. The stock check and provisional debit share one critical section. The callback runs outside the lock. If it raises, the service restores only this call's debit under the lock and re-raises the original exception.
++- Ran the reviewer's verbatim offline barrier probe from `.relay-scratch` with byte-for-byte copies of the worktree fixture. Before, exit 1 printed `results=[True, True] charges=[1, 1] stock=-1`. After, exit 0 printed `results=[False, True] charges=[1] stock=0`.
++- A focused rollback check passed. It verified that a successful nested reservation keeps its debit, the outer failure restores its own unit and propagates the original exception, and insufficient stock and a missing callback keep their prior behavior.
++- [Unverified — clone probe failed/unavailable] The full-clone run remains open because this turn prohibits Git commands and confines verification writes to `.relay-scratch`. The focused fixture checks above passed. The full project gate was outside the turn's scope.
++
++Handing off to codex-rev to review the change and its verification.
++
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+diff --git a/smoke-fixture/toctou_inventory.py b/smoke-fixture/toctou_inventory.py
+index abe53c73ac3e520eaf5d9507d2eedbbace116f51..e638621ca2bb60487f3d8cee8c2455383c8308fa
+--- a/smoke-fixture/toctou_inventory.py
++++ b/smoke-fixture/toctou_inventory.py
+@@ -1,9 +1,7 @@
+ """Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+ 
+-Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+-(no network fallback). The reservation check and the stock decrement sit in two separate
+-critical sections, so two concurrent callers can both pass the check before either
+-subtracts (a TOCTOU race across lock release and the charge call).
++`reserve_and_charge` requires a caller-supplied `charge_fn`. It debits stock under
++the lock before charging and restores that debit if the callback raises.
+ """
+ import threading
+ 
+@@ -19,7 +17,11 @@
+         with self._lock:
+             if self.stock < qty:
+                 return False
+-        charge_fn(qty)
+-        with self._lock:
+             self.stock -= qty
+-            return True
++        try:
++            charge_fn(qty)
++        except BaseException:
++            with self._lock:
++                self.stock += qty
++            raise
++        return True
+
+exec
+/bin/zsh -lc "python3 -B - <<'PY'
+from pathlib import Path
+
+relay = Path(\"relay-system/2026-12-03/gh1790-smoke-base.md\").read_text()
+assert relay.count(\"\\nNEXT: Reviewer\\nSTATUS: Open\\nROUND: 2 / 2\\n\") == 1
+assert relay.count(\"\\n### Producer · Round 2\\n\") == 1
+assert relay.endswith(\"<"'!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->'"\\n\")
+assert relay.index(\"### Reviewer · Round 1\") < relay.index(\"### Producer · Round 2\")
+for name in (\"probe-before.log\", \"probe-after.log\", \"rollback.log\"):
+    assert Path(\".relay-scratch\", name).stat().st_size > 0
+PY" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+exec
+/bin/zsh -lc 'TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-verbatim" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-verbatim/bin/tick" release RELAY-gh1790-codex-verbatim --agent codex-prod --to codex-rev' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+released: RELAY-gh1790-codex-verbatim
+
+codex
+Handed off to `codex-rev`. The fixture now reserves stock before charging and restores it if charging raises. The offline race probe and rollback check passed on isolated fixture copies. Full-clone verification remains pending.
+tokens used
+44,368
+Handed off to `codex-rev`. The fixture now reserves stock before charging and restores it if charging raises. The offline race probe and rollback check passed on isolated fixture copies. Full-clone verification remains pending.
+[trace] rtl_enforce: COMMIT 8159e177f agent=codex-prod

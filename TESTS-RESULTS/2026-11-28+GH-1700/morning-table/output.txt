@@ -1,0 +1,33 @@
+
+== 2026-11-24  ledger #1592 (OPEN, filed 2026-11-24)  task lines=4  named XYZ-forge issues=8 (of which PRs=0)
+   operator prompts that day: 82; first at 08:06 PT; threads started that day: 3
+   ledger items the operator also named in a prompt that day: 1 of 8 -> [1580]
+      #1580: first named 15 min after the first prompt; now open
+   first XYZ-forge-range number the operator named: (1580, 15.2); in the ledger: True
+   outcomes of the 8 named issues: closed by day+7 = 2; closed now = 2; still open = 6
+
+== 2026-11-26  ledger #1609 (OPEN, filed 2026-11-25)  task lines=1  named XYZ-forge issues=7 (of which PRs=0)
+   operator prompts that day: 37; first at 08:33 PT; threads started that day: 3
+   ledger items the operator also named in a prompt that day: 1 of 7 -> [1315]
+      #1315: first named 635 min after the first prompt; now closed
+   first XYZ-forge-range number the operator named: (1627, 6.5); in the ledger: False
+   outcomes of the 7 named issues: closed by day+7 = 1; closed now = 1; still open = 6
+
+== 2026-11-27  ledger #1610 (OPEN, filed 2026-11-25)  task lines=1  named XYZ-forge issues=10 (of which PRs=0)
+   operator prompts that day: 14; first at 06:58 PT; threads started that day: 0
+   ledger items the operator also named in a prompt that day: 2 of 10 -> [1315, 1400]
+      #1315: first named 0 min after the first prompt; now closed
+      #1400: first named 151 min after the first prompt; now open
+   first XYZ-forge-range number the operator named: (1315, 0.0); in the ledger: True
+   outcomes of the 10 named issues: closed by day+7 = 1; closed now = 1; still open = 9
+
+== 2026-11-28  ledger #1611 (OPEN, filed 2026-11-25)  task lines=3  named XYZ-forge issues=8 (of which PRs=0)
+   operator prompts that day: 59; first at 08:50 PT; threads started that day: 4
+   ledger items the operator also named in a prompt that day: 1 of 8 -> [1400]
+      #1400: first named 0 min after the first prompt; now open
+   first XYZ-forge-range number the operator named: (1400, 0.0); in the ledger: True
+   outcomes of the 8 named issues: closed by day+7 = 3; closed now = 3; still open = 5
+2026-11-24 (ledger #1592): #1580 +15m open false in-ledger | #1221 +93m closed false not-in-ledger | #1197 +93m closed true not-in-ledger | #1217 +122m closed true not-in-ledger | #1115 +122m closed true not-in-ledger | #1185 +163m closed true not-in-ledger
+2026-11-26 (ledger #1609): #1232 +4m closed false not-in-ledger | #1272 +4m closed false not-in-ledger | #1256 +4m closed true not-in-ledger | #1251 +4m closed false not-in-ledger | #1259 +4m closed true not-in-ledger | #1260 +4m closed true not-in-ledger
+2026-11-27 (ledger #1610): #1644 +0m closed true not-in-ledger | #1643 +0m closed true not-in-ledger | #1315 +0m closed false in-ledger | #1651 +151m closed true not-in-ledger | #1652 +151m closed true not-in-ledger | #1400 +151m open false in-ledger
+2026-11-28 (ledger #1611): #1400 +0m open false in-ledger | #1676 +0m closed true not-in-ledger | #1677 +0m closed true not-in-ledger | #1678 +0m closed true not-in-ledger | #1680 +65m closed false not-in-ledger | #1674 +75m closed true not-in-ledger

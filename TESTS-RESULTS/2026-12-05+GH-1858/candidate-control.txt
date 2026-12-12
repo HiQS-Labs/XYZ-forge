@@ -1,0 +1,19 @@
+ELEASES DB check passed
+merge-cleanup: PR #1: already published at origin/development; no push needed
+merge-cleanup: ✅ PR #1 committed; primary is clean at origin/development
+merge-cleanup: Landing clones removed after a clean run (/Users/noelsaw/Documents/GH Repos/XYZ-forge-gh1858-confirm-closers-2026-12-05-verify/temp/fixtures/merge-cleanup-dn_i68l_)
+merge-cleanup: Merged set ⊆ --prs: #1 within #1
+================================================================================
+PHASE 6: SAFE TEARDOWN & RECOVERY PRUNING
+================================================================================
+
+merge-cleanup: Re-inspecting every non-exempt checkout before teardown...
+merge-cleanup: No candidate checkouts qualify for safe removal (all are preserved or active).
+
+================================================================================
+merge-cleanup: Merge cleanup run complete.
+.
+----------------------------------------------------------------------
+Ran 1 test in 30.160s
+
+OK

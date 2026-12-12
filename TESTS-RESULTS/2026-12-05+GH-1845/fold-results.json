@@ -1,0 +1,166 @@
+[
+  {
+    "pr": 1844,
+    "pin": "f17ffb9dc8ca87ad4f37c599f51b84c15f6d3291",
+    "before": "81667da66747a830a2cecae231a21dc67c9ca61d",
+    "merge_base": "81667da66747a830a2cecae231a21dc67c9ca61d",
+    "merge_exit": 0,
+    "conflicts": [],
+    "after": "85bf46a47b96de5d997083ac561d8a57bc9fc41f",
+    "parents": [
+      "81667da66747a830a2cecae231a21dc67c9ca61d",
+      "f17ffb9dc8ca87ad4f37c599f51b84c15f6d3291"
+    ],
+    "tree": "2819a1d2389d119239e1be3bbbc81f4bd20a89d7",
+    "focused_check": "releases check exit 0; empty unmerged index; changed Python AST parsed",
+    "parsed_python": []
+  },
+  {
+    "pr": 1796,
+    "pin": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+    "before": "85bf46a47b96de5d997083ac561d8a57bc9fc41f",
+    "merge_base": "608f3cb86170d4acbf7471e670330f0365ef8486",
+    "merge_exit": 1,
+    "conflicts": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "repair_record": ".tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-1796.json",
+    "repair_index": 0,
+    "after": "4ad9ac06a5f43379b2cc21c07597f2b45154eb2b",
+    "parents": [
+      "85bf46a47b96de5d997083ac561d8a57bc9fc41f",
+      "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72"
+    ],
+    "tree": "0a579e65337185ddf3370824953a5224df571ee9",
+    "focused_check": "releases check exit 0; empty unmerged index; changed Python AST parsed",
+    "parsed_python": [
+      "skills/3-weekly/stale-issues/scripts/stale_issues.py"
+    ]
+  },
+  {
+    "pr": 1798,
+    "pin": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+    "before": "4ad9ac06a5f43379b2cc21c07597f2b45154eb2b",
+    "merge_base": "608f3cb86170d4acbf7471e670330f0365ef8486",
+    "merge_exit": 1,
+    "conflicts": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ],
+    "repair_record": ".tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-1798.json",
+    "repair_index": 0,
+    "after": "e3decc37a89500d17327e43528fb6313883bb5c5",
+    "parents": [
+      "4ad9ac06a5f43379b2cc21c07597f2b45154eb2b",
+      "8ee520d9847d5eca23851fff11b5cea8dc1d53af"
+    ],
+    "tree": "08eeae7cece383f7cb7742154e792c89a34f9114",
+    "focused_check": "releases check exit 0; empty unmerged index; changed Python AST parsed",
+    "parsed_python": []
+  },
+  {
+    "pr": 1800,
+    "pin": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+    "before": "e3decc37a89500d17327e43528fb6313883bb5c5",
+    "merge_base": "608f3cb86170d4acbf7471e670330f0365ef8486",
+    "merge_exit": 1,
+    "conflicts": [
+      "LESSONS-LEARNED.md",
+      "releases.db",
+      "releases.sql"
+    ],
+    "repair_record": ".tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-1800.json",
+    "repair_index": 0,
+    "lessons_proof": {
+      "common_base": "608f3cb86170d4acbf7471e670330f0365ef8486",
+      "base_sha256": "2cfbf702faf332ab47adb78b7e974a381b3070ea6670093964222f8a6da1e22a",
+      "ours_sha256": "f5d4eddcc42434573588aa1cd3bd91889a7cf9e20c0f3119fd5684ef315bab43",
+      "theirs_sha256": "f9d18897674a22a5624348965a5d4b6a6761bec113a501d7625a532ecb3a89a7",
+      "merged_sha256": "2a500989476ef993d8ccbf9c789a5bc04a8906b19f3e9a7550c3a59ff082e09a",
+      "base_prefix_both": true,
+      "incoming_addition_bytes": 1801,
+      "merged_bytes": 29297,
+      "preserved_ours_prefix": true,
+      "incoming_addition_retained": true
+    },
+    "after": "4daec50a60118cae025c8ebf509232789bc09605",
+    "parents": [
+      "e3decc37a89500d17327e43528fb6313883bb5c5",
+      "ef3220f2d5f4e2731445cbcdc8ab379496580acb"
+    ],
+    "tree": "ad55af28763afdfe2315d125209766043e142c7f",
+    "focused_check": "releases check exit 0; empty unmerged index; changed Python AST parsed",
+    "parsed_python": [
+      "TESTS-RESULTS/2026-12-03+GH-1790/controls/fixture-red-control.py"
+    ]
+  },
+  {
+    "pr": 1814,
+    "pin": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+    "before": "4daec50a60118cae025c8ebf509232789bc09605",
+    "merge_base": "e4b653130466e78c183b5e974ec1569050ce92b1",
+    "merge_exit": 1,
+    "conflicts": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "repair_record": ".tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-1814.json",
+    "repair_index": 0,
+    "after": "a1d4d0111b9b3c1f0d61d3e28b9996e2098f48e5",
+    "parents": [
+      "4daec50a60118cae025c8ebf509232789bc09605",
+      "2cca479753d1ccf8ee89a98a10689ba079ca4574"
+    ],
+    "tree": "8ab05c458880fbd6b73075c463b269bc4ee79104",
+    "focused_check": "releases check exit 0; empty unmerged index; changed Python AST parsed",
+    "parsed_python": []
+  },
+  {
+    "pr": 1830,
+    "pin": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+    "before": "a1d4d0111b9b3c1f0d61d3e28b9996e2098f48e5",
+    "merge_base": "c19505a7738a2e4f4aaf3e0cf10b38b42b9ea0a2",
+    "merge_exit": 1,
+    "conflicts": [
+      "LEADERBOARD.md",
+      "releases.db",
+      "releases.sql"
+    ],
+    "repair_record": ".tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-1830.json",
+    "repair_index": 0,
+    "after": "1729e5dd68d6be2d315b75688a81e222bd2ac42e",
+    "parents": [
+      "a1d4d0111b9b3c1f0d61d3e28b9996e2098f48e5",
+      "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50"
+    ],
+    "tree": "7b211a94304b608f51fc0158ecfac08e6bce2a38",
+    "focused_check": "releases check exit 0; empty unmerged index; changed Python AST parsed",
+    "parsed_python": [
+      "utils/py/gate_receipt.py",
+      "utils/py/rtl.py"
+    ]
+  },
+  {
+    "pr": 1839,
+    "pin": "4165e8e80947e72cee0e91549c5b6bb587c9bbde",
+    "before": "1729e5dd68d6be2d315b75688a81e222bd2ac42e",
+    "merge_base": "f10379fcf8582914ab028cd3e5a764d7b00c73f4",
+    "merge_exit": 1,
+    "conflicts": [
+      "releases.db",
+      "releases.sql"
+    ],
+    "repair_record": ".tick/merge-cleanup/HiQS-Labs-XYZ-forge/pr-1839.json",
+    "repair_index": 0,
+    "after": "4ecfc818f1cac0198287a2aedc1d95e858b0cbe3",
+    "parents": [
+      "1729e5dd68d6be2d315b75688a81e222bd2ac42e",
+      "4165e8e80947e72cee0e91549c5b6bb587c9bbde"
+    ],
+    "tree": "bae359c3e81ebd4230ea0c2f7a25cd55a3fc5be0",
+    "focused_check": "releases check exit 0; empty unmerged index; changed Python AST parsed",
+    "parsed_python": []
+  }
+]

@@ -1,0 +1,8 @@
+Auto-merging LESSONS-LEARNED.md
+CONFLICT (content): Merge conflict in LESSONS-LEARNED.md
+warning: Cannot merge binary files: releases.db (HEAD vs. ef3220f2d5f4e2731445cbcdc8ab379496580acb)
+Auto-merging releases.db
+CONFLICT (content): Merge conflict in releases.db
+Auto-merging releases.sql
+CONFLICT (content): Merge conflict in releases.sql
+Automatic merge failed; fix conflicts and then commit the result.

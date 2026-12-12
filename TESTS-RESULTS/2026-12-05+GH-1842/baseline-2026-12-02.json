@@ -1,0 +1,128 @@
+{
+  "since": "2026-12-02",
+  "total": 342,
+  "buckets": {
+    "native_existed": {
+      "calls": 250,
+      "hours": 9.4
+    },
+    "child_should_end": {
+      "calls": 63,
+      "hours": 0.07
+    },
+    "unclassified": {
+      "calls": 17,
+      "hours": 0.64
+    },
+    "no_alternative": {
+      "calls": 12,
+      "hours": 0.02
+    }
+  },
+  "detail": [
+    {
+      "bucket": "child_should_end",
+      "wait_type": "pr_ci",
+      "thread_kind": "child",
+      "calls": 63,
+      "hours": 0.07,
+      "in_thread_with_native_tool": 32
+    },
+    {
+      "bucket": "native_existed",
+      "wait_type": "local_process",
+      "thread_kind": "child",
+      "calls": 115,
+      "hours": 6.35,
+      "in_thread_with_native_tool": 109
+    },
+    {
+      "bucket": "native_existed",
+      "wait_type": "local_process",
+      "thread_kind": "launch",
+      "calls": 40,
+      "hours": 1.35,
+      "in_thread_with_native_tool": 40
+    },
+    {
+      "bucket": "native_existed",
+      "wait_type": "local_process",
+      "thread_kind": "top",
+      "calls": 14,
+      "hours": 0.06,
+      "in_thread_with_native_tool": 9
+    },
+    {
+      "bucket": "native_existed",
+      "wait_type": "other_loop",
+      "thread_kind": "child",
+      "calls": 18,
+      "hours": 1.32,
+      "in_thread_with_native_tool": 18
+    },
+    {
+      "bucket": "native_existed",
+      "wait_type": "other_loop",
+      "thread_kind": "top",
+      "calls": 9,
+      "hours": 0.09,
+      "in_thread_with_native_tool": 6
+    },
+    {
+      "bucket": "native_existed",
+      "wait_type": "pr_ci",
+      "thread_kind": "launch",
+      "calls": 2,
+      "hours": 0.01,
+      "in_thread_with_native_tool": 2
+    },
+    {
+      "bucket": "native_existed",
+      "wait_type": "pr_ci",
+      "thread_kind": "top",
+      "calls": 52,
+      "hours": 0.22,
+      "in_thread_with_native_tool": 33
+    },
+    {
+      "bucket": "no_alternative",
+      "wait_type": "lock",
+      "thread_kind": "child",
+      "calls": 2,
+      "hours": 0.0,
+      "in_thread_with_native_tool": 2
+    },
+    {
+      "bucket": "no_alternative",
+      "wait_type": "settle",
+      "thread_kind": "child",
+      "calls": 9,
+      "hours": 0.02,
+      "in_thread_with_native_tool": 6
+    },
+    {
+      "bucket": "no_alternative",
+      "wait_type": "settle",
+      "thread_kind": "top",
+      "calls": 1,
+      "hours": 0.0,
+      "in_thread_with_native_tool": 1
+    },
+    {
+      "bucket": "unclassified",
+      "wait_type": "other_sleep",
+      "thread_kind": "child",
+      "calls": 16,
+      "hours": 0.64,
+      "in_thread_with_native_tool": 15
+    },
+    {
+      "bucket": "unclassified",
+      "wait_type": "other_sleep",
+      "thread_kind": "top",
+      "calls": 1,
+      "hours": 0.0,
+      "in_thread_with_native_tool": 1
+    }
+  ]
+}

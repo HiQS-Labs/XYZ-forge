@@ -1,0 +1,7 @@
+{
+  "commit": "df1dac2979481d2318db282db0a504d937323137",
+  "sha256": {
+    "core.py": "d78172ad9453f684e04248845482640313f6b3b03b2d0d356d5a5a7aa76ccfc0",
+    "adapters/t3.py": "5e3efa12edda84066e53073b6ce0812cf2e724f4bf3aa4128ddeff1d172dbd5b"
+  }
+}

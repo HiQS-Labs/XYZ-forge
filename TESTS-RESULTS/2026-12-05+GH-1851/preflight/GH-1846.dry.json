@@ -1,0 +1,163 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T04:56:37Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1846-t3-target-limit-15"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1846-T3-TARGET-LIMIT-15.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "1351607fe705a25306e289df9e9a5b4288aa05d9",
+    "suggested_branch": "marathon/gh-1846-t3-target-limit-15-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "python3 -B TESTS-RESULTS/2026-11-29+GH-1712/probe.py",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/task-sync/scripts/adapters/t3.py",
+        "pattern": "len\\(selected\\) > 10"
+      },
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/task-sync/SKILL.md",
+        "pattern": "batches of at most ten|and at most ten explicit target|Within the ten-target budget prioritize"
+      },
+      {
+        "type": "command",
+        "cmd": "python3 -I -B -c 'import copy, sys\nfrom datetime import datetime, timezone, timedelta\nsys.path.insert(0, \"skills/3-weekly/task-sync/scripts\")\nimport core\nfrom adapters.t3 import normalize_snapshot\nnow = datetime.now(timezone.utc)\nat = (now - timedelta(hours=1)).isoformat()\ndef snap(n):\n    ids = [\"t%d\" % i for i in range(n)]\n    rows, reads = [], {}\n    for i, tid in enumerate(ids):\n        row = dict(threadId=tid, projectId=\"project\", title=\"Review task %d\" % i, latestRunId=\"run%d\" % i,\n                   parentThreadId=None, relationshipToParent=None, status=\"completed\")\n        rows.append(row)\n        detail = dict(row, runCount=1, archived=False, activeRunId=None, titleRegeneration=None)\n        run = dict(runId=\"run%d\" % i, ordinal=5, requestedAt=at, startedAt=at, completedAt=at)\n        item = dict(position=0, type=\"user_message\", visibility=\"local\", sourceThreadId=tid, updatedAt=at)\n        reads[tid] = [dict(request=dict(environmentId=\"environment\", threadId=tid, view=\"messages\", limit=100,\n                                        maxCharsPerItem=1, runLimit=5),\n                           response=dict(thread=detail, recentRuns=[run], items=[item], nextPosition=0, hasMore=False))]\n    return dict(captured_at=now.timestamp(), environment_id=\"environment\", selected_thread_ids=ids,\n                list_pages=[dict(request=dict(environmentId=\"environment\", includeSubagents=False, cursor=0, projectId=\"project\"),\n                                 response=dict(projectId=\"project\", currentThreadId=\"self\", total=n, threads=rows, nextCursor=None))],\n                reads=reads)\ndef accepted(snapshot):\n    try:\n        normalize_snapshot(snapshot, \"self\")\n        return True\n    except core.AdapterError:\n        # the adapter refused the snapshot (it wraps the ValueError of the limit check);\n        # anything else is a real fault and must surface\n        return False\n# one fixture: the sixteen-target snapshot, and the same snapshot without its sixteenth target\nfull = snap(16)\nminus = copy.deepcopy(full)\nlast = minus[\"selected_thread_ids\"].pop()\nminus[\"list_pages\"][0][\"response\"][\"threads\"] = [r for r in minus[\"list_pages\"][0][\"response\"][\"threads\"] if r[\"threadId\"] != last]\nminus[\"list_pages\"][0][\"response\"][\"total\"] = 15\nminus[\"reads\"].pop(last)\na, b = accepted(minus), accepted(full)\nprint(\"same fixture without its sixteenth target accepted:\", a, \"| with the sixteenth target rejected:\", b)\nsys.exit(0 if (a and not b) else 1)'",
+        "expect_nonzero": true
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
+      }
+    ],
+    "artifacts": [
+      "skills/3-weekly/task-sync/scripts/adapters/t3.py",
+      "skills/3-weekly/task-sync/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
+    ],
+    "remediation": {
+      "source": "issue#1846",
+      "criteria": "normalize_snapshot accepts exactly 15 selected_thread_ids and rejects 16, all other snapshot safeguards unchanged, and SKILL.md's budget wording says fifteen."
+    },
+    "lanes": {
+      "agy_safe": [
+        "skills/3-weekly/task-sync/scripts/adapters/t3.py",
+        "skills/3-weekly/task-sync/SKILL.md",
+        "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "819e32481ff8d42cb1a16955daafdb1fe8409bb2",
+    "checkout_matches_ref": false,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/task-sync/scripts/adapters/t3.py",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "grep_present",
+        "path": "skills/3-weekly/task-sync/SKILL.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "command",
+        "path": null,
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1846 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "unknown",
+      "cause": "no-issue-section",
+      "detail": "issue #1846 has no '## Acceptance' section \u2014 nothing to copy from",
+      "issue": "1846",
+      "dropped": [],
+      "added": [],
+      "declared": 0
+    },
+    "gaps": [
+      "issue #1846 has no '## Acceptance' section, so the capture doc's criteria are unverified against it"
+    ],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1846 (https://github.com/HiQS-Labs/XYZ-forge/issues/1846)",
+      "issue": "1846",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1846",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 3,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [],
+    "agy_lane": [
+      "skills/3-weekly/task-sync/scripts/adapters/t3.py",
+      "skills/3-weekly/task-sync/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
+    ],
+    "effective_artifacts": [
+      "skills/3-weekly/task-sync/scripts/adapters/t3.py",
+      "skills/3-weekly/task-sync/SKILL.md",
+      "TESTS-RESULTS/2026-12-05+GH-1846/provenance.jsonl"
+    ],
+    "inferred_test_artifacts": [],
+    "inferred_test_helpers": [],
+    "fs_touching_tests": [],
+    "agy_review_default": true,
+    "coupling_warning": null,
+    "parallelizable": true,
+    "single_lane_only": false
+  }
+}

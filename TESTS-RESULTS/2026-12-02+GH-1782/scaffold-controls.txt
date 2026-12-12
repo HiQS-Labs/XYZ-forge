@@ -1,0 +1,8 @@
+restricted-fourth: base MISSING (red control); candidate PRESENT (green)
+consumed-packet: base MISSING (red control); candidate PRESENT (green)
+pinned-candidate: base MISSING (red control); candidate PRESENT (green)
+serious-defect: base MISSING (red control); candidate PRESENT (green)
+unresolved-stop: base MISSING (red control); candidate PRESENT (green)
+no-reset: base MISSING (red control); candidate PRESENT (green)
+ordinary review still requires whole-file sweep, with explicit allowance exception: PRESENT
+closure scope emits swept file: no: PRESENT

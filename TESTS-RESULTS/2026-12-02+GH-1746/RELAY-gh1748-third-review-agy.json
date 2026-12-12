@@ -1,0 +1,20 @@
+{
+  "added_len": 12732,
+  "added_sha256": "7b5fce7030f147c6782537b16cc4a2a2ff8b7d980d629d368c62da78b05a1ce7",
+  "added_start": 2624,
+  "artifact_sha256": null,
+  "attested_at": "2026-12-03T03:00:56Z",
+  "driver_pid": 6803,
+  "gate_run": "undeclared",
+  "isolated": true,
+  "relay_file": "/private/tmp/xyz-pr1748-review.q57Hod/clone/relay-system/2026-12-02/gh1748-third-review-agy.md",
+  "relay_file_rel": "relay-system/2026-12-02/gh1748-third-review-agy.md",
+  "reviewed_head": "53687c5a9f4a7895055c923bdf7aeda24ea6f23f",
+  "reviewer": "agy",
+  "schema": "relay-drive/attest@1",
+  "status": "Approved",
+  "target_repo": "/private/tmp/xyz-pr1748-review.q57Hod/clone",
+  "task": "RELAY-gh1748-third-review-agy",
+  "trailer_sha256": "d74258961d2abfdc8d6c3d61e6175ac5e63369f43b4452eac1b444a6ea481797",
+  "transcript_repo": "/private/tmp/xyz-pr1748-review.q57Hod/clone"
+}

@@ -80,6 +80,8 @@ The promotion procedure is four DB/file steps on the RELEASES DB:
 2. Repoint the parked row: `python3 utils/py/releases_app.py roadmap repoint --issue-num <n> --doc-path PROJECT/2-WORKING/GH-<n>-<SLUG>.md`.
 3. Refresh the row text: `python3 utils/py/releases_app.py roadmap update --issue-num <n> --raw-text '- **GH-<n> · <title>** ...'`
    — the value **must be a markdown bullet starting `- **<title>**`** or the verb refuses.
+   A bullet without a `rated` token keeps the saved rating, including any override (GH-977).
+   On versions before GH-977, carry the existing `rated` token and any `ovr` token into the new bullet.
 4. The views need no separate step (ledger writes auto-refresh the baked HTML; the old
    `roadmap-dashboard.sh` is retired, GH-567). Verify: `releases check` clean + `utils/pdda/pdda.sh run` zero errors. pdda's
    coverage check reads the DB in releases-mode — a promoted doc needs **no** `ROADMAP.md` line.
@@ -266,7 +268,7 @@ An in-flight failing test or runner error is not automatically an urgent blocker
    (`wave_reconcile.py --pr <N> <M>`) rather than one run per merge. Never reconcile locally while a
    dispatched hosted run is in flight; pass
    `--force-local-reconcile` only in emergencies. Task branches must not commit routine view updates
-   (`ROADMAP-DASHBOARD.md`, `LEADERBOARD.md`).
+   (any adopted view; `ROADMAP-DASHBOARD.md` and `LEADERBOARD.md` are retired, GH-567 / GH-727).
 4. **Never write bare `#N` for another repo's issues in a PR body.** The reconciler
    resolves every `#N` against *this* repo and exits 6 when it cannot (GH-301 needed an
    offline-manifest escape mid-reconcile). Cross-repo references are written `GH-N`;

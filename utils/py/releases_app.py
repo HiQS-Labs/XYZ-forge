@@ -3608,6 +3608,10 @@ _ROADMAP_FIELDS = ("gh_number", "title", "section", "position", "status_marker",
 
 
 
+# GH-1762: a title may hold a lone `*` (e.g. `rtl-wt.*`) but never `**`, which would end the bold early.
+_RAW_BOLD_BULLET_RE = re.compile(r'^- \*\*(?:[^\r\n*]|\*(?!\*))+?\*\*')
+
+
 def validate_raw_text(raw_text, issue_num=None):
     """GH-257: validate that raw_text matches the markdown shape the renderer requires.
 
@@ -3621,7 +3625,7 @@ def validate_raw_text(raw_text, issue_num=None):
         refuse("invalid-raw-text",
                "malformed --raw-text: raw_text must be a single line (no newlines permitted)")
     stripped = raw_text.strip()
-    if not re.match(r'^- \*\*[^\r\n*]+?\*\*', stripped):
+    if not _RAW_BOLD_BULLET_RE.match(stripped):
         refuse("invalid-raw-text",
                "malformed --raw-text %r: expected markdown bullet starting with '- **<title>**' "
                "(e.g. '- **GH-%s · <title>** ...')" % (raw_text, str(issue_num) if issue_num else "<num>"))
@@ -4110,6 +4114,7 @@ def cmd_roadmap_update(args):
 
     GH-257 adds raw_text/section updates; GH-424 adds an explicit status marker.
     Marker-only updates preserve raw_text, ratings, section and doc_path.
+    GH-977: raw_text updates replace ratings only when they supply a rating.
     """
     marker = getattr(args, "status_marker", None)  # `move` shares this handler.
     accepted = getattr(args, "accepted_start", False)
@@ -4227,7 +4232,7 @@ def cmd_roadmap_update(args):
             if args.raw_text is not None:
                 updates.append("raw_text = ?")
                 params.append(new_raw_text)
-                if has_rating_cols:
+                if has_rating_cols and rating["rating_pri"] is not None:
                     for c in RATING_COLUMNS:
                         updates.append("%s = ?" % c)
                         params.append(rating[c])
@@ -4575,7 +4580,7 @@ def roadmap_render(conn):
             stripped = raw.strip()
             first_line = stripped.splitlines()[0]
             if first_line.startswith("- **"):
-                if not re.match(r'^- \*\*[^\r\n*]+?\*\*', first_line):
+                if not _RAW_BOLD_BULLET_RE.match(first_line):
                     unparseable.append(gh_label)
                     continue
             elif first_line.startswith("- ["):
@@ -4951,7 +4956,7 @@ def cmd_jog_retry(args):
 
         def mutate(conn):
             _ensure_jog_schema(conn)
-            rows = conn.execute("""SELECT id,global_id,repo_id,gh_number,status
+            rows = conn.execute("""SELECT id,global_id,repo_id,gh_number,status,position
                                    FROM jog_queue WHERE gh_number = ? LIMIT 2""",
                                 (gh_num,)).fetchall()
             if not rows:
@@ -4960,9 +4965,16 @@ def cmd_jog_retry(args):
                 refuse("jog-event-identity",
                        "GH-%d matches multiple repositories; refusing queue mutation" % gh_num)
             row = rows[0]
-            max_pos = conn.execute("SELECT MAX(position) FROM jog_queue WHERE repo_id = ? AND status IN ('pending', 'running')",
-                                   (row["repo_id"],)).fetchone()[0]
-            new_pos = (max_pos or 0) + 1
+            new_pos = row["position"]
+            if row["status"] not in ("pending", "running"):
+                # Terminal rows retain their last position while the active queue can move.
+                max_pos = conn.execute("""SELECT MAX(position) FROM jog_queue
+                                          WHERE repo_id = ? AND status IN ('pending', 'running')""",
+                                       (row["repo_id"],)).fetchone()[0]
+                new_pos = max(1, min(new_pos, (max_pos or 0) + 1))
+                conn.execute("""UPDATE jog_queue SET position = position + 1
+                                WHERE repo_id = ? AND status IN ('pending', 'running') AND position >= ?""",
+                             (row["repo_id"], new_pos))
             conn.execute("""UPDATE jog_queue SET status = 'pending', position = ?, lease_pid = NULL,
                             failure_reason = NULL, updated_at = ? WHERE id = ?""",
                          (new_pos, now_iso(), row["id"]))
@@ -7122,6 +7134,9 @@ def build_parser():
 
     sp_jres = jsub.add_parser("resume", help="reconcile durable Marathon state for an item (spends no token)")
     sp_jres.add_argument("target", help="issue number (e.g. 123 or GH-123)")
+    sp_jres.add_argument("--head-sha", default=None, help="40-hex commit SHA of the triggering check-run event")
+    sp_jres.add_argument("--live-head-sha", default=None, help="40-hex live PR head SHA observed independently by caller")
+    sp_jres.add_argument("--event-id", default=None, help="canonical GitHub check-run identity (check_run:<id>)")
     sp_jres.add_argument("--root", default=argparse.SUPPRESS, help="repository root path")
 
     sp_jrg = jsub.add_parser("retry-gate", help="re-run ONLY the gate against the same head SHA (no builder turn)")

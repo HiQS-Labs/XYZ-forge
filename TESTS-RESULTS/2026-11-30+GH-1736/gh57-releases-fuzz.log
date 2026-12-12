@@ -1,0 +1,52 @@
+== test: gh57-releases-fuzz ==
+-- Scenario 1: concurrent branch divergence and GID-keyed merge
+  PASS: disjoint branch dumps rebuild successfully
+  PASS: ULID GIDs do not collide across concurrent branch writes
+  PASS: rebuild deterministically renumbers physical rowids from GID-keyed dump order
+  PASS: merged receipt chain remains intact after merge-rebuild
+-- Scenario 2: unequal write counts and generation headers
+  PASS: unequal-write union reproduces multiple generation headers
+  PASS: multi-generation dump refuses rebuild
+  PASS: multi-generation dump names rule=dump-multi-generation
+  PASS: multi-generation dump leaves the live DB untouched
+  PASS: releases-merge-resolve rebuilds the manually resolved unequal-write merge
+  PASS: resolver leaves unequal-write merge ledger clean
+-- Scenario 3: duplicate settings and content collision
+  PASS: header-repaired unequal union still carries duplicate settings rows
+  PASS: duplicate settings dump refuses rebuild
+  PASS: duplicate settings dump names rule=dump-duplicate-setting
+  PASS: duplicate settings dump leaves the live DB untouched
+  PASS: fixture contains two differing rows for one release GID
+  PASS: duplicate GID content collision refuses rebuild
+  PASS: duplicate GID content collision names rule=dump-duplicate-gid
+  PASS: duplicate GID content collision leaves the live DB untouched
+-- Scenario 4: crash injection and journal recovery
+  PASS: [pre-commit] injected writer exits 70
+  PASS: [pre-commit] a live journal refuses the next write until check
+  PASS: [pre-commit] check recovers the journal and verifies the trio
+  PASS: [post-commit] injected writer exits 70
+  PASS: [post-commit] a live journal refuses the next write until check
+  PASS: [post-commit] check recovers the journal and verifies the trio
+  PASS: [post-stage] injected writer exits 70
+  PASS: [post-stage] a live journal refuses the next write until check
+  PASS: [post-stage] check recovers the journal and verifies the trio
+  PASS: [mid-rename] injected writer exits 70
+  PASS: [mid-rename] a live journal refuses the next write until check
+  PASS: [mid-rename] check recovers the journal and verifies the trio
+  PASS: [post-rename] injected writer exits 70
+  PASS: [post-rename] a live journal refuses the next write until check
+  PASS: [post-rename] check recovers the journal and verifies the trio
+-- Scenario 5: writer lock contention in git common-dir
+  PASS: writer lock fixture targets the resolved git common-dir
+  PASS: writer contention is refused with the writer-lock rule and exit 4
+  PASS: lock refusal leaves the committed DB unchanged
+  PASS: the same writer succeeds after the common-dir lock is released
+-- Scenario 6: malformed and torn dump protection
+  PASS: torn dump with duplicate repo natural key refuses rebuild
+  PASS: torn dump with duplicate repo natural key names rule=dump-load
+  PASS: torn dump with duplicate repo natural key leaves the live DB untouched
+-- Scenario 7: releases gen is retired (GH-568)
+  PASS: gen refuses as retired
+  PASS: no generated view or drift report is produced
+
+== gh57-releases-fuzz: 42 passed, 0 failed ==

@@ -1,0 +1,5 @@
+  PASS: no file exceeded its baseline pipe-into-quiet-grep inventory
+  INFO: test/gh57-releases-fuzz.sh shrank 1 -> 0 — regenerate the baseline in this PR (GH-139 ratchet)
+  INFO: test/jog-queue.sh shrank 1 -> 0 — regenerate the baseline in this PR (GH-139 ratchet)
+  PASS: baseline has no stale entries
+gh139: 2 passed, 0 failed

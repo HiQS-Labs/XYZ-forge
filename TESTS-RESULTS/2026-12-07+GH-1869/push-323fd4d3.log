@@ -1,0 +1,15 @@
+Retained excerpt: route selection, nonfatal diagnostic and final result; repetitive repository warnings omitted.
+pre-push: docs-only update — running the documentation gate, not validate.sh.
+<gate-checkout>/utils/pdda/pdda.sh: line 692: printf: write error: Broken pipe
+SUMMARY [pdda-local-check-roadmap-issue-state] errors=0 warns=0 info=1
+INFO [pdda-local-check-roadmap-section-duplicates] ROADMAP.md ROADMAP.md not found; nothing to check
+SUMMARY [pdda-local-check-roadmap-section-duplicates] errors=0 warns=0 info=1
+SUMMARY [pdda-local-check-release-milestone] errors=0 warns=0 info=0
+pre-push: documentation gate GREEN in 79s — pushing.
+remote: 
+remote: Create a pull request for 'docs/XYZ-forge-gh1869-triage-route-2026-12-07' on GitHub by visiting:        
+remote:      https://github.com/HiQS-Labs/XYZ-forge/pull/new/docs/XYZ-forge-gh1869-triage-route-2026-12-07        
+remote: 
+To https://github.com/HiQS-Labs/XYZ-forge.git
+ * [new branch]          docs/XYZ-forge-gh1869-triage-route-2026-12-07 -> docs/XYZ-forge-gh1869-triage-route-2026-12-07
+branch 'docs/XYZ-forge-gh1869-triage-route-2026-12-07' set up to track 'origin/docs/XYZ-forge-gh1869-triage-route-2026-12-07'.

@@ -27,10 +27,13 @@ description: >-
    receipt digest with the deployed bytes, exit 0 can carry warnings, and an unexplained missing
    payload stops it before the JSON. Read the warnings and report the four facets in
    *Definition of done* separately.
-4. **Root and canonical are per-device; resolve both before any command.** The collection root
-   is `--root`, else `XYZ_SKILLS_ROOT`, else `~/git-pulse-sync/Deployed Skills`. If that default
-   does not exist on this device, stop and report; never improvise against another path, and
-   never place a symlink at the default (a symlinked root is refused). The canonical forge
+4. **Root and canonical are per-device; resolve both before any command.** Supported on POSIX
+   platforms (macOS and Linux). The collection root is `--root`, else `XYZ_SKILLS_ROOT`, else
+   `~/git-pulse-sync/Deployed Skills`. If that default does not exist on this device (such as a fresh
+   Linux host), initialize it first via `intake.py init` (preview) and `intake.py --apply init` (or
+   `--adopt-existing` to attach in place) before invoking `intake.py add`. If an uninitialized path
+   is encountered without explicit init instruction, stop and report; never improvise against another
+   path, and never place a symlink at the default (a symlinked root is refused). The canonical forge
    checkout is `--canonical`, else `XYZ_FORGE_ROOT`, else `targets.json`'s `canonical`, else the
    checkout this manager was vendored from, which may be hundreds of commits stale. A stale
    canonical makes current skills look `DRIFTED`, and re-vendoring from it **downgrades** them:
@@ -50,9 +53,12 @@ the root in use, and the targets updated or skipped:
 
 - **Payload ↔ source parity** — a whole-folder diff against the verified source revision (the
   drift checker compares `SKILL.md` only).
-- **Receipts** — matching, stale, missing, or source-unverified. There is no supported way to
-  refresh a stale receipt today, so a stale receipt is a valid, reported partial result; never
-  clear it by re-vendoring, remove/re-add, bulk adoption or hand edits.
+- **Receipts** — matching, stale, missing, or source-unverified. For a stale or missing source
+  receipt, preview `intake.py update NAME --source /verified/source/skill` with the resolved
+  `--root`. Matching source/deployed snapshots permit a receipt-only update through the existing
+  writer; see [receipt repair](references/recovery.md#repairing-a-stale-or-missing-source-receipt).
+  A `COPY` preview is a payload update, not receipt-only repair. Never clear a stale receipt by
+  remove/re-add, bulk adoption or hand edits.
 - **Links** — every enabled target's owned links resolve; foreign entries are preserved and named.
 - **App discovery and runtime readiness** — checked per app and reported separately from the
   filesystem state.
@@ -231,6 +237,14 @@ reported as `unrecognized` and never fail.
   recommended place), then the repository `skills-army-hq` itself was vendored from.
   An explicit setting that lacks the checker or `skills/` is an error; no setting at all
   is a `WARN drift check skipped`, never a silent pass.
+- **Stale canonical guard (GH-1605):** Before invoking the checker, `sync.py` checks offline
+  ahead/behind status on the resolved canonical checkout (no network calls). When `behind > 0`,
+  it emits `WARN STALE_CANONICAL_FORGE` citing the checkout, origin, branch, ahead/behind counts,
+  and safe update remedies, skips drift comparison so zero downgrade-risk `DRIFTED` / `intake.py
+  --apply update` commands are printed, and sets `drift.stale_canonical: true` (`skipped:
+  "STALE_CANONICAL_FORGE"`). On `--apply` with an enabled target, it **REFUSES** (exit 2) unless
+  `--allow-drift` is explicitly passed loudly (and recorded in `changelog.md` when a sync
+  transaction occurs).
 - Preview / `--status`: every drifted forge-owned skill is a `WARN DRIFTED <name>` line on
   stderr citing the vendored and canonical paths and the re-vendor command; the JSON result
   carries `warnings` and a `drift` block (`ok`, `drifted`, `unrecognized`, `origin`). Note that

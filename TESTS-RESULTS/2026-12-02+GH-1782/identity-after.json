@@ -1,0 +1,18 @@
+{
+  "rev-parse HEAD": {
+    "rc": 0,
+    "output": "a3c71a56d6156af606470012660153d7761574d5\n"
+  },
+  "config --get core.bare": {
+    "rc": 0,
+    "output": "false\n"
+  },
+  "remote -v": {
+    "rc": 0,
+    "output": "origin\thttps://github.com/HiQS-Labs/XYZ-forge.git (fetch)\norigin\thttps://github.com/HiQS-Labs/XYZ-forge.git (push)\n"
+  },
+  "config --local --get user.email": {
+    "rc": 1,
+    "output": ""
+  }
+}

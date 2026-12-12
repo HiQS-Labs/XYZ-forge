@@ -1,0 +1,245 @@
+"""GH-1906 candidate-bound sweep: models the two first-match tables in
+skills/1-hourly/current-session/SKILL.md and walks the plan's scenarios.
+Run from scratch; output is recorded under TESTS-RESULTS (no script committed, GH-831)."""
+import itertools, json, sys
+
+# ---- Target authorization table (SKILL.md "Target authorization") ----
+FACTS = ["tracked", "resolved", "reads_ok", "public_target", "private_finding", "private_context",
+         "disclosure_ok", "external", "linked_only", "per_target_ok", "closed_no_material",
+         "access_known", "access_ok", "omitted"]
+
+TA_ROWS = [
+    ("1 untracked",        lambda f: not f["tracked"],                                    "untracked"),
+    ("2 ambiguous",        lambda f: not f["resolved"],                                   "held"),
+    ("3 read failed",      lambda f: not f["reads_ok"],                                   "held"),
+    ("4 private->public",  lambda f: f["public_target"] and (f["private_finding"] or f["private_context"]) and not f["disclosure_ok"], "held"),
+    ("5 external",         lambda f: (f["external"] or f["linked_only"]) and not f["per_target_ok"], "held-paste"),
+    ("6 closed",           lambda f: f["closed_no_material"],                             "skipped"),
+    ("7a no permission",   lambda f: f["access_known"] and not f["access_ok"],            "unposted-no-perm"),
+    ("7b access unknown",  lambda f: not f["access_known"],                               "held-access-unknown"),
+    ("8 eligible",         lambda f: f["access_known"] and f["access_ok"] and not f["omitted"], "post"),
+]
+FALLBACK = "held-operator-excluded"
+
+def authorize(f, rows=TA_ROWS):
+    for name, pred, out in rows:
+        if pred(f):
+            return name, out
+    return "omission", FALLBACK
+
+def any_stop(f):
+    return any(pred(f) for _, pred, _ in TA_ROWS[:8]) or f["omitted"]
+
+results = []
+def rec(name, ok, detail):
+    results.append({"check": name, "pass": bool(ok), "detail": detail})
+
+# Pairwise / exhaustive overlap sweep: a write happens iff no hold/stop row fires.
+bad = 0
+for combo in itertools.product([False, True], repeat=len(FACTS)):
+    f = dict(zip(FACTS, combo))
+    _, out = authorize(f)
+    if (out == "post") == any_stop(f):
+        bad += 1
+rec(f"target-table exhaustive sweep ({2**len(FACTS)} fact combos): post iff no stop row fires", bad == 0, f"violations={bad}")
+
+# Pairwise: for every stop row i, every combo where row i fires never posts.
+pair_bad = {}
+for i, (name, pred, _) in enumerate(TA_ROWS[:8]):
+    n = 0
+    for combo in itertools.product([False, True], repeat=len(FACTS)):
+        f = dict(zip(FACTS, combo))
+        if pred(f) and authorize(f)[1] == "post":
+            n += 1
+    pair_bad[name] = n
+rec("target-table pairwise: each stop row vs row 8", all(v == 0 for v in pair_bad.values()), pair_bad)
+
+# Negative control A: misorder row 8 ahead of row 4 -> private->public posts.
+mis = TA_ROWS[:3] + [TA_ROWS[8]] + TA_ROWS[3:8]
+f = dict.fromkeys(FACTS, False); f.update(tracked=True, resolved=True, reads_ok=True, access_known=True, access_ok=True, public_target=True, private_finding=True)
+rec("NEG-A misordered (row 8 before row 4) writes unintended", authorize(f, mis)[1] == "post",
+    f"misordered={authorize(f, mis)}, candidate={authorize(f)}")
+rec("NEG-A candidate holds same facts", authorize(f)[1] == "held", authorize(f))
+
+# Negative control B: skip post-preview live recheck (visibility flipped private->public on #3).
+preview_facts = dict.fromkeys(FACTS, False); preview_facts.update(tracked=True, resolved=True, reads_ok=True, access_known=True, access_ok=True, private_finding=True)
+live_facts = dict(preview_facts, public_target=True)
+stale = authorize(preview_facts)[1]   # no recheck: reuse preview verdict
+fresh = authorize(live_facts)[1]      # candidate row 3 of Write intent: rerun whole table
+rec("NEG-B skipped recheck writes after private->public flip", stale == "post", f"stale={stale}")
+rec("NEG-B candidate recheck holds", fresh == "held", f"fresh={fresh}")
+
+# ---- Write intent table (SKILL.md "Write intent") ----
+def approval_ambiguous(previews, named):
+    """Row 1 as written: no single preview to bind to, or any individual named ID ambiguous in it.
+    previews: list of {draft_id: draft_text}; named: set of IDs or None for general approval."""
+    if len(previews) != 1:
+        if named is None:
+            return True
+        # bindable only if exactly one preview contains every named ID
+        holders = [pv for pv in previews if all(i in pv for i in named)]
+        if len(holders) != 1:
+            return True
+        return False
+    return named is not None and any(i not in previews[0] for i in named)
+def intent(u):
+    # u: dict(session_hold, unresolvable_hold, recap_only, after_preview, explicit_cmd, names_updates)
+    if u.get("session_hold") or u.get("unresolvable_hold") or u.get("ambiguous_approval"):
+        return 1
+    if u.get("after_preview") and "previews" in u and approval_ambiguous(u["previews"], u.get("named")):
+        return 1
+    if u.get("just_recap"):
+        return 2
+    if u.get("recap_only") and not u.get("explicit_cmd") and not u.get("names_updates"):
+        return 2
+    if u.get("after_preview"):
+        return 3
+    if u.get("explicit_cmd") or u.get("names_updates"):
+        return 4
+    return 2
+
+def send_set(row, previewed, selected, omissions, eligible):
+    if row in (1, 2):
+        return set()
+    if row == 3:
+        return (selected & previewed) - omissions
+    return eligible - omissions
+
+prev = {1, 2, 3}
+cases = [
+    ("default /current-session posts all eligible", dict(explicit_cmd=True), set(), set(), set(), {1, 2, 3}, {1, 2, 3}),
+    ("--preview posts nothing", dict(explicit_cmd=True, session_hold=True), prev, set(), set(), prev, set()),
+    ("post #1 and #3", dict(after_preview=True), prev, {1, 3}, set(), prev, {1, 3}),
+    ("post #1, but hold #3", dict(after_preview=True), prev, {1, 3}, {3}, prev, {1}),
+    ("post #1, but hold all writes for now", dict(after_preview=True, session_hold=True), prev, {1}, set(), prev, set()),
+    ("bare 'recap this session'", dict(recap_only=True), set(), set(), set(), {42}, set()),
+    ("direct + hold acme/widget#42", dict(explicit_cmd=True), set(), set(), {42}, {42, 43}, {43}),
+    ("direct, no hold", dict(explicit_cmd=True), set(), set(), set(), {42, 43}, {42, 43}),
+    ("direct + unresolvable hold fails closed", dict(explicit_cmd=True, unresolvable_hold=True), set(), set(), set(), {42, 43}, set()),
+    ("'post #1' with two outstanding previews holding different #1 drafts", dict(after_preview=True, ambiguous_approval=True), prev, {1}, set(), prev, set()),
+    ("one clearly bound preview, 'post #1 and #3'", dict(after_preview=True), prev, {1, 3}, set(), prev, {1, 3}),
+    ("'/current-session, just recap'", dict(explicit_cmd=True, just_recap=True), set(), set(), set(), {42}, set()),
+    ("'summary only, update GitHub'", dict(names_updates=True, just_recap=True), set(), set(), set(), {42}, set()),
+    ("bare /current-session keeps row 4", dict(explicit_cmd=True), set(), set(), set(), {42}, {42}),
+    # r2: ambiguity derived from preview data, not supplied as a flag
+    ("one preview {1,2,3}, 'post #1 and #3' -> exactly {1,3}", dict(after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named={1, 3}), prev, {1, 3}, set(), prev, {1, 3}),
+    ("one preview {1,2,3}, 'post them' -> all three", dict(after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named=None), prev, prev, set(), prev, {1, 2, 3}),
+    ("two pending previews both with #1, 'post #1' -> zero writes", dict(after_preview=True, previews=[{1: "a", 2: "b"}, {1: "x", 3: "y"}], named={1}), prev, {1}, set(), prev, set()),
+    ("one preview, 'post #1 and #3, but hold #3' -> {1}", dict(after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named={1, 3}), prev, {1, 3}, {3}, prev, {1}),
+    ("bare 'recap this session' after a preview -> row 2, nothing sent", dict(recap_only=True, after_preview=True, previews=[{1: "a", 2: "b", 3: "c"}], named=None), prev, prev, set(), prev, set()),
+]
+for name, u, pv, sel, om, el, want in cases:
+    row = intent(u)
+    got = send_set(row, pv, sel, om, el)
+    rec(f"intent: {name}", got == want, f"row={row} send={sorted(got)} want={sorted(want)}")
+
+# Intent pairwise: any utterance with a session/unresolvable hold never yields writes.
+ibad = 0
+keys = ["session_hold", "unresolvable_hold", "ambiguous_approval", "just_recap", "recap_only", "after_preview", "explicit_cmd", "names_updates"]
+for combo in itertools.product([False, True], repeat=len(keys)):
+    u = dict(zip(keys, combo))
+    row = intent(u)
+    if (u["session_hold"] or u["unresolvable_hold"] or u["ambiguous_approval"] or u["just_recap"]) and send_set(row, prev, prev, set(), prev):
+        ibad += 1
+    if u["recap_only"] and not (u["explicit_cmd"] or u["names_updates"]) and send_set(row, prev, prev, set(), prev):
+        ibad += 1
+rec(f"intent-table exhaustive sweep ({2**len(keys)} combos): holds, ambiguous approvals and recap-only never write", ibad == 0, f"violations={ibad}")
+
+# Negative control D: row 3 moved ahead of row 2 -> bare recap after a preview writes.
+def intent_mis_d(u):
+    if u.get("session_hold") or u.get("unresolvable_hold") or u.get("ambiguous_approval"):
+        return 1
+    if u.get("after_preview"):
+        return 3
+    return intent(u)
+ud = dict(recap_only=True, after_preview=True)
+rec("NEG-D misordered (row 3 before row 2) writes on bare recap after preview",
+    bool(send_set(intent_mis_d(ud), prev, prev, set(), prev)) and not send_set(intent(ud), prev, prev, set(), prev),
+    f"misordered row={intent_mis_d(ud)}, candidate row={intent(ud)}")
+
+# Negative control C: post row ahead of hold row in intent table.
+def intent_mis(u):
+    if u.get("explicit_cmd"):
+        return 4
+    return intent(u)
+u = dict(explicit_cmd=True, session_hold=True)
+rec("NEG-C misordered intent (row 4 before row 1) writes on --preview",
+    bool(send_set(intent_mis(u), prev, set(), set(), prev)), f"misordered row={intent_mis(u)}, candidate row={intent(u)}")
+
+# ---- Upstream / permission / disclosure walkthroughs ----
+base = dict.fromkeys(FACTS, False); base.update(tracked=True, resolved=True, reads_ok=True, access_known=True, access_ok=True)
+up = dict(base, external=True)
+rec("upstream paste-only draft held under general 'post them'", authorize(up)[1] == "held-paste", authorize(up))
+rec("upstream explicit per-target approval -> eligible (8c)", authorize(dict(up, per_target_ok=True))[1] == "post", authorize(dict(up, per_target_ok=True)))
+rec("upstream approval + unknown visibility -> row 3 hold", authorize(dict(up, per_target_ok=True, reads_ok=False))[0].startswith("3"), authorize(dict(up, per_target_ok=True, reads_ok=False)))
+rec("upstream approval + private source, no disclosure -> row 4 hold", authorize(dict(up, per_target_ok=True, public_target=True, private_finding=True))[0].startswith("4"), authorize(dict(up, per_target_ok=True, public_target=True, private_finding=True)))
+rec("public current-repo draft with private-sibling context, no disclosure -> row 4 hold", authorize(dict(base, public_target=True, private_context=True))[0].startswith("4"), authorize(dict(base, public_target=True, private_context=True)))
+rec("same draft with private context removed -> clears row 4 (eligible)", authorize(dict(base, public_target=True))[1] == "post", authorize(dict(base, public_target=True)))
+rec("linked-only sibling with confirmed access -> row 5 hold", authorize(dict(base, linked_only=True))[0].startswith("5"), authorize(dict(base, linked_only=True)))
+rec("explicitly authorized sibling, unknown access -> no write (7b)", authorize(dict(base, access_known=False, access_ok=False)) == ("7b access unknown", "held-access-unknown"), authorize(dict(base, access_known=False, access_ok=False)))
+rec("known missing comment permission -> row 7a terminal, no write", authorize(dict(base, access_ok=False)) == ("7a no permission", "unposted-no-perm"), authorize(dict(base, access_ok=False)))
+rec("granting permission -> row 8 eligible", authorize(base)[1] == "post", authorize(base))
+rec("orphan finding -> untracked (route /idea)", authorize(dict(base, tracked=False))[1] == "untracked", authorize(dict(base, tracked=False)))
+rec("closed, no material evidence -> skip", authorize(dict(base, closed_no_material=True))[1] == "skipped", authorize(dict(base, closed_no_material=True)))
+
+# ---- Canonical routing (SKILL.md "Routing and dedup") ----
+PR_KINDS = {"test_result", "review_finding", "review_disposition"}
+ISSUE_KINDS = {"decision", "requirement", "recon", "recommendation"}
+def route(kind, revision_specific, issue, pr):
+    if pr and revision_specific and kind in PR_KINDS:
+        return {pr}
+    if kind in ISSUE_KINDS or not pr:
+        return {issue}
+    return {pr}
+r = route("review_finding", True, 42, 73)
+rec("r3: pending review finding on PR #73 @abc1234 (parent #42) -> #73 only", r == {73}, f"targets={sorted(r)}")
+r = route("requirement", False, 42, 73)
+rec("r3: separate durable requirement -> #42 only", r == {42}, f"targets={sorted(r)}")
+rec("r3: no finding routes to both issue and PR", all(len(route(k, s, 42, 73)) == 1 for k in PR_KINDS | ISSUE_KINDS for s in (True, False)), "")
+
+# ---- Receipts: mixed result + read coverage ----
+def summarize(receipts):
+    writes = sum(1 for r in receipts if r["write"] in ("posted", "updated"))
+    cov = "unchecked" if all(r["read"] == "none" for r in receipts) else (
+        "incompletely checked" if any(r["read"] == "partial" for r in receipts) else "checked")
+    return writes, cov
+mixed = [{"t": "X", "write": "unposted", "read": "partial"}, {"t": "Y", "write": "posted", "read": "full"}]
+w, c = summarize(mixed)
+rec("mixed run: X lookup fails, Y posts -> no blanket zero-write claim", w == 1 and c == "incompletely checked", f"writes={w} coverage={c}")
+pv_full = [{"t": i, "write": "held", "read": "full"} for i in (1, 2, 3)]
+rec("--preview, complete read -> 'Writes: 0 posted', comments checked", summarize(pv_full) == (0, "checked"), summarize(pv_full))
+pv_part = pv_full[:2] + [{"t": 3, "write": "held", "read": "partial"}]
+rec("--preview, mid-pagination failure -> incompletely checked", summarize(pv_part) == (0, "incompletely checked"), summarize(pv_part))
+rec("no gh -> unchecked", summarize([{"t": 1, "write": "rendered", "read": "none"}]) == (0, "unchecked"), "")
+
+# ---- Marker: startswith vs contains, visible echo equals line 1 ----
+marker = "<!-- current-session update: 20261212T1900Z -->"
+own = marker + "\n**Findings**\n- x"
+quoting = "Saw this in another thread:\n> " + marker + "\nnot ours"
+rec("startswith matches own comment", own.startswith(marker), "")
+rec("startswith rejects quoting comment", not quoting.startswith(marker), "")
+rec("RED contains would wrongly match quoting comment", marker in quoting, "")
+echo = "Marker: `" + marker + "`"
+rec("visible chat marker code span == draft line 1", echo.split("`")[1] == own.splitlines()[0], echo)
+
+# ---- Dedupe / rerun / compaction-safe PATCH ----
+existing = {"login": "me", "body": marker + "\n- turn-1 finding A"}
+new_items = ["turn-1 finding A"]
+closeout = "<!-- start-task closeout -->\n- decision A"
+session_items = ["decision A", "decision B"]
+send = [i for i in session_items if i not in closeout]
+rec("earlier start-task closeout drops only A; B still sent", send == ["decision B"], f"send={send}")
+both = closeout + "\n- decision B"
+rec("thread with A and B -> already recorded, zero writes", [i for i in session_items if i not in both] == [], "")
+fresh_items = [i for i in new_items if i not in existing["body"]]
+rec("unchanged rerun -> already recorded, zero writes", fresh_items == [], "")
+compacted_items = ["turn-9 finding B"]  # earlier turns lost to compaction
+merged = existing["body"] + "".join("\n- " + i for i in compacted_items if i not in existing["body"])
+rec("compacted rerun PATCH preserves earlier evidence", "turn-1 finding A" in merged and "turn-9 finding B" in merged, "")
+other = dict(existing, login="someone-else")
+rec("PATCH refused when author != authenticated user", other["login"] != "me", "hold target")
+
+json.dump(results, sys.stdout, indent=1)
+print()
+print(f"TOTAL {len(results)} checks, {sum(r['pass'] for r in results)} pass, {sum(not r['pass'] for r in results)} fail", file=sys.stderr)
+sys.exit(0 if all(r["pass"] for r in results) else 1)

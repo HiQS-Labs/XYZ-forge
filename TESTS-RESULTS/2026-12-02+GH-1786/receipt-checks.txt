@@ -1,0 +1,23 @@
+### 2. receipt checker, accept and reject cases
+batch: first landing 746b114843^1 = ccb900746c; last landing f307213973
+-- batch #1103 (accept)
+  ACCEPT[batch]: comment 7369921594 on #1103 names pre ccb900746c and tested f307213973
+-- batch rejects (mutated receipts)
+  (url ok)
+  mutation: URL removed ->
+  REJECT[batch]: no comment URL in receipt
+  mutation: wrong target (PR comment URL) ->
+  REJECT[batch]: comment URL is not on issue #1103
+  mutation: wrong pre-landing SHA ->
+  REJECT[batch]: comment does not name pre-landing deadbeef00
+-- single PR #1745 (accept)
+  ACCEPT[pr]: comment 7369917408 on #1745 names pre 0a8627a0da and landed 93a895f58d; first-parent corroborated via gh api
+-- single PR rejects (mutated receipts)
+  mutation: URL removed ->
+  REJECT[pr]: comment URL is not on target #1745: ''
+  mutation: wrong target (issue #1103 comment URL) ->
+  REJECT[pr]: comment URL is not on target #1745: '1745'
+  mutation: wrong pre-landing SHA ->
+  REJECT[pr]: pre-landing 93a895f58d != first parent of 93a895f58d (0a8627a0da)
+  mutation: wrong landed SHA ->
+  REJECT[pr]: pre-landing 0a8627a0da != first parent of 0a8627a0da (847d288202)

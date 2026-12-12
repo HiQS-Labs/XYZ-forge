@@ -1,0 +1,8 @@
+do we have duplicate subsystems
+why are there four of these
+these should go through one place
+find the near-duplicates
+is this already implemented somewhere
+we keep reimplementing this
+these paths should share a gateway
+DRY audit

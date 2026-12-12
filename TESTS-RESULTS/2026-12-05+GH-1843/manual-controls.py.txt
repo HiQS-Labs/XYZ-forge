@@ -1,0 +1,40 @@
+# Recorded manual experiment, not a registered test or runtime gate.
+import json, subprocess, tempfile
+from pathlib import Path
+
+def git(root, *args):
+    return subprocess.run(['git', '-C', str(root), *args], text=True, capture_output=True, check=True).stdout.strip()
+
+def observe(tree, producer='producer.json', consumer='consumer.json'):
+    produced=json.loads(git(root, 'show', f'{tree}:{producer}'))
+    key=json.loads(git(root, 'show', f'{tree}:{consumer}'))['reads']
+    return key in produced
+
+# Each fixture's Git state exists only inside this disposable clone's temp root.
+# TemporaryDirectory proves/owns the exact absolute child path and removes its own fixture.
+sandbox=Path('temp').resolve(); sandbox.mkdir(exist_ok=True)
+with tempfile.TemporaryDirectory(prefix='gh1843-manual-', dir=sandbox) as fixture:
+    root=Path(fixture).resolve()
+    assert root.is_relative_to(sandbox) and root != sandbox
+    git(root, 'init', '-q');git(root, 'config', 'user.name', 'Manual fixture');git(root, 'config', 'user.email', 'fixture@example.invalid')
+    (root/'producer.json').write_text('{"old_key": 1}');(root/'consumer.json').write_text('{"reads": "old_key"}')
+    git(root,'add','.');git(root,'commit','-qm','base fixture');base=git(root,'rev-parse','HEAD')
+    (root/'producer.json').write_text('{"new_key": 1}');git(root,'add','.');git(root,'commit','-qm','producer rename');a=git(root,'rev-parse','HEAD')
+    git(root,'switch','-q','--detach',base)
+    (root/'consumer.json').write_text('{"reads": "new_key"}');git(root,'add','.');git(root,'commit','-qm','consumer migration');b=git(root,'rev-parse','HEAD')
+    both=git(root,'merge-tree','--write-tree',a,b).splitlines()[0]
+    states={'base':observe(base),'A_only':observe(a),'B_only':observe(b),'A_plus_B':observe(both)}
+    assert states=={'base':True,'A_only':False,'B_only':False,'A_plus_B':True},states
+    print('safe-final/unsafe-intermediate: clean text merge; runtime contract',json.dumps(states),'; disposition hold A and B absent authorized safe path')
+    git(root,'switch','-q','--detach',base)
+    (root/'new-consumer.json').write_text('{"reads": "old_key"}');git(root,'add','.');git(root,'commit','-qm','new old-key consumer');c=git(root,'rev-parse','HEAD')
+    broken=git(root,'merge-tree','--write-tree',a,c).splitlines()[0]
+    assert not observe(broken,consumer='new-consumer.json')
+    print('incompatible-final: clean text merge; new consumer missing old_key; disposition hold incompatible selection')
+    git(root,'switch','-q','--detach',base)
+    (root/'README.md').write_text('Unrelated editorial change');git(root,'add','.');git(root,'commit','-qm','editorial');d=git(root,'rev-parse','HEAD')
+    safe=git(root,'merge-tree','--write-tree',c,d).splitlines()[0]
+    assert observe(safe) and observe(safe,consumer='new-consumer.json')
+    print('unrelated compatible pair: clean text merge; existing and added consumer pass; disposition caller screen allows pair without extra relay')
+    print('fixture SHAs (synthetic, never published):',json.dumps({'base':base,'A':a,'B':b,'C':c,'D':d}))
+print('fixture teardown: owned TemporaryDirectory exited; no synthetic refs in helper clone')

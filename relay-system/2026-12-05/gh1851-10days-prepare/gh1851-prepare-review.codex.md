@@ -1,0 +1,43 @@
+**Answer:** Request changes on `39cb64383`. The base readings and ledger check out, but several contracts can reject a correct fix, pass without exercising the defect, or give a lane a wider write scope than the capture declares.
+
+## Findings
+
+1. **BLOCKER — GH-1806 would reject its own scoped fix.** `PROJECT/1-INBOX/GH-1806-WAVE-1-DOCS-SWEEP.md:81`, `:114`, `:154`. Removing or repointing either broken link leaves the old target absent, so both `path_absent` probes still report unfixed. The GH-1777 row-ID probe also stays unfixed if the lane honors the issue’s status-table-only instruction. Keep the probes for the broken references, drop the missing-target probes, and remove the GH-1777 row-ID probe unless that edit is separately approved.
+
+2. **SHOULD-FIX — Several probes detect implementation choices or wording.** Each reported unfixed on the base, but a valid fix can leave it there.
+
+   | Location | Failure and smallest fix |
+   |---|---|
+   | `PROJECT/1-INBOX/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md:75` | A successful fallback can run pytest and still explicitly `exit 0`. Check that the wrapper cannot return success when no usable interpreter runs pytest. |
+   | `PROJECT/1-INBOX/GH-1631-CI-LOCAL-TOOLCHAIN-PROBE.md:66` | `ci-local.sh` can call a shared selector without containing `python_probe` or the venv path. Check which interpreter `ci-local.sh` selects. |
+   | `PROJECT/1-INBOX/GH-1686-CLOSEOUT-BODY-SLOT.md:73` | An `AGENTS.md`-based requirements reader and an added-file parser can produce the required body without either `pull_request_template` or `diff-filter=A`. Check the rendered body. |
+   | `PROJECT/1-INBOX/GH-1732-SUITE-TEMP-DIR-LEAKS.md:67` | All six probes require a column-one `export TMPDIR=`. The checklist itself shows an inline export, and an exonerated suite needs no edit. Keep only confirmed leakers and check their outer temp directories. |
+   | `PROJECT/1-INBOX/GH-1754-VENDORED-BUILD-QUEUE-PR.md:72` | `__file__` is one way to find the harness root. Check the documented command in the vendored layout. |
+   | `PROJECT/1-INBOX/GH-1776-SWEEP-TIMEOUT-SUPERSEDE.md:76` | A multiline verdict declaration or a recovery path with no `supersede` token can work. Check the timeout verdict and the subsequent recording on the same batch. |
+   | `PROJECT/1-INBOX/GH-1834-README-FLYWHEEL-SECTION.md:85` | One recovery link satisfies the alternation, and correct handoff prose can omit the exact phrases at lines 90 and 95. Verify each required link and review the handoff wording. |
+   | `PROJECT/1-INBOX/GH-1846-T3-TARGET-LIMIT-15.md:70` and `PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md:100` | A named limit can enforce 15, and an audit can reuse a shared matcher without spelling `Flywheel` in all three files. Check the 15/16 boundary and the opt-in audit on a disposable fixture, respectively. |
+
+3. **BLOCKER — GH-1776 omits a file its gate requires the lane to update.** `PROJECT/1-INBOX/GH-1776-SWEEP-TIMEOUT-SUPERSEDE.md:89`, `:118`. The checklist requires an update to `test/gh436-merge-cleanup.py`, which pins the old timeout behavior at line 1083. Neither the declared artifacts nor the effective dry-run artifacts include it. Add it explicitly and assign its owner. Also declare the required verification receipts and their owner where the checklist requires retaining them but the artifact list omits them, including GH-1623 (`:78`, `:101`), GH-1686 (`:81`, `:109`), GH-1806 (`:118`, `:156`), and GH-1846 (`:78`, `:103`).
+
+4. **SHOULD-FIX — Derived acceptance drops supported options or leaves scope unaccounted for.** GH-1754 requires the code solution even though the issue expressly permits documenting the working vendored invocation. GH-1776 requires same-landing supersession with history and omits the issue’s explicit batch-targeted alternative. GH-1806 omits the later operator addendum and proposes replacing one reminted row ID with another literal. Carry forward the alternatives or record the operator’s selection. For GH-1806, account for the addendum explicitly and resolve the row by issue at use time. `PROJECT/1-INBOX/GH-1754-VENDORED-BUILD-QUEUE-PR.md:42`, `PROJECT/1-INBOX/GH-1776-SWEEP-TIMEOUT-SUPERSEDE.md:44`, `PROJECT/1-INBOX/GH-1806-WAVE-1-DOCS-SWEEP.md:47`, `:153`. [GH-1754](https://github.com/HiQS-Labs/XYZ-forge/issues/1754), [GH-1776](https://github.com/HiQS-Labs/XYZ-forge/issues/1776), [GH-1806 addenda](https://github.com/HiQS-Labs/XYZ-forge/issues/1806#issuecomment-7430465941)
+
+5. **BLOCKER — Preflight expands the writable scope beyond the declared artifacts.** `utils/py/swarm_preflight.py:334`, `:1688`, `:2208`. The generated lane receives inferred tests and helpers as writable artifacts. GH-1834 says “touch README.md only,” yet its dry-run gives the Codex lane unrelated tests. GH-1732 likewise gains `test/_setup.sh` despite its stop-and-refresh rule. Before issuing an execution packet, restrict each lane’s writable paths to its reviewed list and treat inferred dependencies as read-only unless explicitly approved. `PROJECT/1-INBOX/GH-1834-README-FLYWHEEL-SECTION.md:129`, `PROJECT/1-INBOX/GH-1732-SUITE-TEMP-DIR-LEAKS.md:154`
+
+6. **BLOCKER — Several required gates can pass while the reported defect remains.** GH-1631’s gate exercises `validate.sh`, GH-1754’s stages `build_queue.py` without invoking it, and GH-1846’s recorded probe never checks the 15/16 boundary. GH-1794’s literal count can pass on unrelated text, and GH-1732’s bare `validate.sh` does not assert an empty outer temp directory. Make the existing focused replay or planned behavioral witness mandatory alongside each regression gate. `PROJECT/1-INBOX/GH-1631-CI-LOCAL-TOOLCHAIN-PROBE.md:61`, `PROJECT/1-INBOX/GH-1754-VENDORED-BUILD-QUEUE-PR.md:62`, `test/gh280-jog-marathon-adapter.sh:176`, `PROJECT/1-INBOX/GH-1846-T3-TARGET-LIMIT-15.md:60`, `PROJECT/1-INBOX/GH-1794-PLUS-BRACKET-CHECKBOX-GAP.md:62`, `PROJECT/1-INBOX/GH-1732-SUITE-TEMP-DIR-LEAKS.md:62`
+
+7. **SHOULD-FIX — GH-1771 needs explicit authorization for the hosted trial.** `PROJECT/1-INBOX/GH-1771-CHANGELOG-UNION-MERGE-TEST.md:109`. The permission note mentions network access but the step also pushes, opens PRs, and merges on a remote. Name the disposable remote and require explicit authorization for those operations. Keep the hosted result pending until authorized and witnessed. I found no instruction to expose the operator’s machine, merge a Forge PR, or close a tracked issue.
+
+8. **NOTE — Closing-keyword phrases are present in the diff.** `TESTS-RESULTS/2026-12-05+GH-1851/step3-verdicts.jsonl:1`, `:33`, `:83` contain `resolve #926`, `Closes #1704`, and `closes #1848`. These are evidence strings in a JSONL file. If the diff must contain zero such phrases, paraphrase them as neutral references.
+
+## What I checked
+
+- Evaluated every regex and path probe in the 19 changed contracts against the base and HEAD using preflight’s matching semantics. The detailed probe and artifact review covered GH-1623, GH-1631, GH-1686, GH-1732, GH-1754, GH-1771, GH-1776, GH-1794, GH-1803, GH-1806, GH-1834, and GH-1846. I also ran GH-1630’s two read-only command probes on the checkout. Both returned the expected unfixed result.
+- Read the live issue bodies through the GitHub connector after `gh` could not connect. Compared derived acceptance for GH-1623, GH-1631, GH-1732, GH-1754, GH-1776, GH-1794, GH-1806, and GH-1846. Confirmed the copied blocks for GH-1686 and GH-1834, and that GH-1771 carries its first criterion and quotes the second verbatim in the deviation at `PROJECT/1-INBOX/GH-1771-CHANGELOG-UNION-MERGE-TEST.md:44`.
+- Checked every declared `agy_safe` list and the recorded effective Agy lanes. None contains `.tick/`, `src/project.js`, `releases.db`, `releases.sql`, or `CHANGELOG.md`.
+- Confirmed all 18 new rows are in `Queue / parked intake`. Their four integer ratings are within 1–100, all overrides are `NULL`, and the SQL ratings agree with the read-only database. All 612 existing SQL roadmap rows are unchanged. `releases.sql:1129`
+- Confirmed GH-1803’s appended contract covers the remaining opt-in audit. Its Status row correctly records that PR #1805 merged on December 4 UTC. Confirmed GH-1732 explicitly stops the lane for a contract refresh if the bisect finds a leaker outside the six listed suites. `PROJECT/2-WORKING/GH-1803-FLYWHEEL-DIR-PLACEMENT.md:23`, `:83`, `PROJECT/1-INBOX/GH-1732-SUITE-TEMP-DIR-LEAKS.md:154`. [PR #1805](https://github.com/HiQS-Labs/XYZ-forge/pull/1805)
+- Suite execution and post-fix behavior remain unverified in this read-only preparation review.
+
+**Recommendation:** Correct the probes, writable scopes, and behavioral gates, then rerun preflight before admitting any lane.
+
+VERDICT: REQUEST CHANGES

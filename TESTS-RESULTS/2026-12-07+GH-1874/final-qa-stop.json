@@ -1,0 +1,9 @@
+{
+  "exit_code": 4,
+  "invocation_id": "RELAY-gh1874-final-7014-1796691009957",
+  "reason": "review-body-rewritten",
+  "recorded_at": "2026-12-08T00:51:31Z",
+  "relay_task": "RELAY-gh1874-final",
+  "schema": 1,
+  "stop_reason": "review-body-rewritten"
+}

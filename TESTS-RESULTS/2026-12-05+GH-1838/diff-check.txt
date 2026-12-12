@@ -1,0 +1,13 @@
+# Scoped diff checks against origin/development
+$ git diff --numstat origin/development -- skills/1-hourly/unstuck/SKILL.md
+2	0	skills/1-hourly/unstuck/SKILL.md
+$ hunks (expect 1)
+1
+$ removed or changed lines (expect none, rg exit 1)
+exit=1
+$ git diff origin/development --name-only (allowed: skill, this plan doc, relay thread, TESTS-RESULTS/2026-12-05+GH-1838/, releases.db, releases.sql)
+PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md
+relay-system/2026-12-05/gh1838-plan-qa.md
+releases.db
+releases.sql
+skills/1-hourly/unstuck/SKILL.md

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """task_sync — unified IDE task-list grooming (GH-896).
 
-One CLI over per-IDE adapters (zcode, agy, codex, claude, claude-cloud, claude-desktop). Default is dry-run; pass
+One CLI over per-IDE adapters (zcode, agy, codex, claude, claude-cloud, claude-desktop, t3). Default is dry-run; pass
 ``--apply`` to commit. Emits one merged JSON report; per-IDE sections
 stay machine-addressable (the heartbeat consumes ``needs_summary``).
 
@@ -29,14 +29,15 @@ import os
 import sys
 import sqlite3
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import core  # noqa: E402
 
-ADAPTERS = ("zcode", "agy", "codex", "claude", "claude-cloud", "claude-desktop")
+ADAPTERS = ("zcode", "agy", "codex", "claude", "claude-cloud", "claude-desktop", "t3")
 # Read-only planners over a native snapshot; app tools own their mutations.
-PLAN_ONLY = ("codex", "claude-cloud", "claude-desktop")
+PLAN_ONLY = ("codex", "claude-cloud", "claude-desktop", "t3")
 
 SWEEP_KNOBS = ("hours", "all", "pin_hours", "no_pin", "unpin_days", "include_cron", "group")
 
@@ -44,6 +45,8 @@ SWEEP_KNOBS = ("hours", "all", "pin_hours", "no_pin", "unpin_days", "include_cro
 def _build_adapter(name: str, args, apply: bool):
     module_name = {"agy": "antigravity", "claude-cloud": "claude", "claude-desktop": "claude"}.get(name, name)
     module = importlib.import_module(f"adapters.{module_name}")
+    if name == "t3":
+        return module.T3Adapter(args.t3_snapshot, args.exclude_thread, args.t3_timezone, apply=apply)
     if name == "claude-cloud":
         return module.ClaudeCloudAdapter(args.claude_snapshot, args.exclude_thread, apply=apply)
     if name == "claude-desktop":
@@ -183,10 +186,12 @@ def main(argv=None) -> int:
     parser.add_argument("--agy-root", metavar="PATH", default=None,
                         help="override the Antigravity root dir; its electron store is "
                              "<root>/app_storage.json (probes use fixture roots)")
+    parser.add_argument("--t3-snapshot", metavar="PATH", help="fresh native T3 snapshot (planning only)")
+    parser.add_argument("--t3-timezone", metavar="IANA", help="explicit IANA timezone for T3")
     parser.add_argument("--codex-snapshot", metavar="PATH",
                         help="fresh native Codex state + actual turn activity snapshot (planning only)")
     parser.add_argument("--exclude-thread", metavar="ID",
-                        help="Codex heartbeat chat / Claude cloud or Desktop session ID; required to avoid self-grooming")
+                        help="Codex heartbeat chat / Claude cloud or Desktop session ID; excluded there; for T3, identifies the caller and permits its selection")
     parser.add_argument("--claude-root", metavar="PATH", default=None,
                         help="override the Claude Code root (default ~/.claude: projects/ transcripts, "
                              "sessions/ running registry); probes use fixture roots")
@@ -224,7 +229,22 @@ def main(argv=None) -> int:
     if args.group and args.set_title:
         parser.error("--group applies to sweeps only; not valid with --set-title")
 
-    snapshots = {"codex": ("Codex", args.codex_snapshot, "--codex-snapshot"),
+    if "t3" in args.ide:
+        if not args.t3_timezone:
+            parser.error("T3 requires --t3-timezone")
+        try:
+            ZoneInfo(args.t3_timezone)
+        except (ValueError, ZoneInfoNotFoundError):
+            parser.error("T3 --t3-timezone must be a valid IANA timezone")
+        supplied = list(sys.argv[1:] if argv is None else argv)
+        unsupported = ("--all", "--pin", "--no-pin", "--pin-hours", "--include-cron", "--auto-pin")
+        if (args.all or args.include_cron or args.auto_pin or not args.pin
+                or any(a.startswith("--") and any(flag.startswith(a.split("=", 1)[0])
+                       for flag in unsupported) for a in supplied)):
+            parser.error("T3 does not support --all, pin, or cron options")
+
+    snapshots = {"t3": ("T3", args.t3_snapshot, "--t3-snapshot"),
+                 "codex": ("Codex", args.codex_snapshot, "--codex-snapshot"),
                  "claude-cloud": ("Claude cloud", args.claude_snapshot, "--claude-snapshot"),
                  "claude-desktop": ("Claude Desktop", args.desktop_snapshot, "--desktop-snapshot")}
     for name in (n for n in args.ide if n in PLAN_ONLY):

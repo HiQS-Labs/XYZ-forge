@@ -5,7 +5,6 @@ import subprocess
 import time
 import re
 import shlex
-import signal
 
 def usage():
     print("""Usage: relay-automation/relay-loop.sh [--sleep-loop | --background] [--max-ticks N]

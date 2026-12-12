@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "changed_both": true,
+  "classification": {
+    "disjoint": true,
+    "reasons": [],
+    "ours": {
+      "roadmap_items": {
+        "rmi-01M942CERVTM5QAFVQ9KKDWH1Q": "added",
+        "rmi-01M9499EKEEB0ZA1RD6FH3BJXD": "added",
+        "rmi-01M9499V1YCJF37FH7PYJX0CQ2": "added",
+        "rmi-01M949A4Q26438A9CMEK8KBSRQ": "added",
+        "rmi-01M949AE44SYVEZJY7JA70A0V7": "added",
+        "rmi-01M949AT3AT59GH4S0FM391GYT": "added"
+      }
+    },
+    "theirs": {
+      "roadmap_items": {
+        "rmi-01M93GVC98WEDGG5TB970C1STJ": "added"
+      }
+    },
+    "keep": "ours",
+    "replay": [
+      {
+        "op": "add",
+        "row": {
+          "global_id": "rmi-01M93GVC98WEDGG5TB970C1STJ",
+          "repo_gid": "repo-01M0BTBRJ0PZF51EK6PCRJ20FS",
+          "gh_number": "1838",
+          "title": "unstuck Rung 2 owner check",
+          "section": "In progress",
+          "position": "161",
+          "status_marker": "\ud83d\udea7",
+          "complexity": null,
+          "risk": null,
+          "effort": null,
+          "doc_path": "PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md",
+          "issue_url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1838",
+          "raw_text": "- **GH-1838 \u00b7 unstuck owner check and shared wait/re-entry guard** \ud83d\udea7 \u2014 [GH-1838-UNSTUCK-EGM-LITE.md](PROJECT/2-WORKING/GH-1838-UNSTUCK-EGM-LITE.md) \u00b7 [#1838](https://github.com/HiQS-Labs/XYZ-forge/issues/1838)",
+          "first_seen": "2026-12-05T16:33:29Z",
+          "updated_at": "2026-12-05T20:24:18Z",
+          "rating_pri": "55",
+          "rating_sev": "45",
+          "rating_appeal": "50",
+          "rating_effort": "70",
+          "rating_ovr": null,
+          "status_label": "in-progress"
+        }
+      }
+    ],
+    "gen": [
+      3350,
+      3320
+    ]
+  }
+}

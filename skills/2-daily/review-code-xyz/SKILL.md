@@ -20,7 +20,8 @@ forward movement.
 
 **Which review skill:** local diff or branch → this skill. A GitHub PR →
 [`review-pr-xyz`](../review-pr-xyz/SKILL.md), which validates the PR's claims first, reuses this
-skill's Phase 1, 2 and 4 definitions, and only reports (it never pushes fixes). A multi-model
+skill's Phase 1, 2 and 4 definitions, and only reports (it never pushes fixes). Code that has
+already merged (one PR or a batch) → [`review-merged-xyz`](../review-merged-xyz/SKILL.md). A multi-model
 reviewer panel → [`review-xyz`](../review-xyz/SKILL.md).
 
 It coordinates four specialized disciplines into a cohesive review workflow:
@@ -115,10 +116,10 @@ Run the five recon lanes across the touched symbols:
 | Lane | Focus | Review Inquiry & Verification |
 |---|---|---|
 | **Lane A. Entry & Call Paths** | Callers & Dispatch | Trace callers of all modified functions. Did call signatures, parameter defaults, or return types change? Are callers in other modules updated? Check CLI shims, hook registries, plugin dispatch, and event handlers. |
-| **Lane B. State & Data Flow** | Readers & Writers | What state is mutated? Verify the single-writer invariant. Are SQLite locks, file descriptors, transactions, or cache layers handled? Does this introduce competing write paths or dirty reads? **Step N+1:** verify whether an active reader, background reconciler, or UI consumer exists for any state or status being written. |
-| **Lane C. Contracts & Boundaries** | APIs & Protocols | Do changes alter public APIs, CLI flags, JSON schemas, environment variables, or error codes? Check consumers across sibling modules or external repositories. **Step N+1:** verify whether arguments passed into engines/solvers act as constraints or generators to prevent entity duplication. |
+| **Lane B. State & Data Flow** | Readers & Writers | What state is mutated? Verify the single-writer invariant. Are SQLite locks, file descriptors, transactions, or cache layers handled? Does this introduce competing write paths or dirty reads? On surfaces touching locks, DB reads, external I/O, or cache invalidation, check for **TOCTOU interleaving** across lock release / state read / external call boundaries (reproduce via a small throwaway interleaving probe in a disposable clone). **Step N+1:** verify whether an active reader, background reconciler, or UI consumer exists for any state or status being written. |
+| **Lane C. Contracts & Boundaries** | APIs & Protocols | Do changes alter public APIs, CLI flags, JSON schemas, environment variables, or error codes? Check consumers across sibling modules or external repositories, verify **sibling-endpoint guard parity** across related routes/commands (auth, tenant, rate-limit, idempotency guards), and flag **substring/mock-only tests of external dialects or runtimes** (SQL/DDL, browser, CLI) that never validate against a real parser or runtime. **Step N+1:** verify whether arguments passed into engines/solvers act as constraints or generators to prevent entity duplication. |
 | **Lane D. Build, Failure & Tests** | Errors & Coverage | How does this code fail? Trace timeouts, process exits, broken pipes, signal handling (`SIGINT`/`SIGTERM`), and missing input files. What existing test suites cover this seam? **Step N+1:** simulate temporal retry and lease recovery on failure to prevent infinite stuck retry loops. |
-| **Lane E. Centralized Helpers & DRY** | Helpers & Anti-Reinvention | Does this change reinvent functionality that already exists in centralized helpers (e.g. `utils/py/`, canonical CLI shims, standard libraries)? Does it construct a parallel subsystem instead of extending existing modules (violating `GUIDING-PRINCIPLES.md` North Star)? Check for copy-pasted blocks or duplicate helper definitions across the diff. |
+| **Lane E. Centralized Helpers & DRY** | Helpers & Anti-Reinvention | Does this change reinvent functionality that already exists in centralized helpers (e.g. `utils/py/`, canonical CLI shims, standard libraries) or duplicate **native framework/runtime capabilities** of the repo's installed framework or runtime? Does it construct a parallel subsystem instead of extending existing modules (violating `GUIDING-PRINCIPLES.md` North Star)? Check for copy-pasted blocks or duplicate helper definitions across the diff. |
 
 ### Lane E: Centralized Helpers & Anti-Redundancy (DRY) Audit
 
@@ -127,8 +128,8 @@ A diff that works but reinvents existing wheels introduces long-term tech debt, 
 
 Reviewers must audit three anti-redundancy checks:
 1. **Centralized Helper Adherence:**
-   - Did the diff implement custom logic (e.g. subprocess execution, lock management, path/root resolution, JSON parsing, git mutation guards, or date formatting) where a canonical helper already exists in `utils/py/`, `src/`, or shared runtime modules?
-   - Bypassing an established helper in favor of an ad-hoc inline solution is a `[Blocker]`.
+   - Did the diff implement custom logic (e.g. subprocess execution, lock management, path/root resolution, JSON parsing, git mutation guards, or date formatting) where a canonical helper already exists in `utils/py/`, `src/`, or shared runtime modules, or add a custom wrapper layer duplicating **native framework/runtime capabilities** already provided by the repo's installed framework or runtime?
+   - Bypassing an established helper or native framework capability in favor of an ad-hoc inline layer is a `[Blocker]`.
 2. **Parallel Subsystem / Reinvention Trap:**
    - Does the change build parallel shadow machinery instead of extending established subsystems (e.g. custom telemetry logging instead of `.tick` events, custom runner loops instead of the existing driver)?
    - Standing up a parallel subsystem is an architectural violation and a mandatory `[Blocker]`.
@@ -147,7 +148,7 @@ Reviewers must trace past transparent delegation (forwarding helpers, retry deco
 - **Consumer Behavior & Progress (Lane B):** Verify at `file:line` that deployed consumers not only exist, but actually select the newly written state/value and advance it toward a terminal state or bounded timeout/recovery path (a UI badge or display-only reader alone does not prove progress). Introducing a stranded or unadvancing non-terminal state without a progress owner is a `[Blocker]`. Justified terminal/audit-only writes must be noted as such.
 - **The Retry Hop (Lane D):** Verify at `file:line` how the enclosing caller and temporal retry mechanism behave when an exception is raised or claim held. Introducing an infinite stuck retry loop (e.g. continuous unresolvable retries without backoff/dead-letter) is a `[Blocker]`.
 - **Parameter Role Contract (Lane C):** Verify at `file:line` whether arguments passed into existing engines/solvers act as constraints (filtering) or generators (creating candidates). Passing entities under the assumption of constraint when the callee acts as a generator creates duplicate entities and is a `[Blocker]`.
-- **Rollout Coexistence & Rollback (Lane C):** When persisted formats, status values, or external contracts change, verify backward/forward coexistence across versions and rollback feasibility per SWE migration policy. Introducing breaking schema/state without a stated coexistence or rollback boundary is a `[Blocker]`.
+- **Rollout Coexistence & Rollback (Lane C):** When persisted formats, status values, or external contracts change, verify backward/forward coexistence across versions and rollback feasibility per SWE migration policy, including **warm-state deploy, IAM, and service-account upgrade transitions** (existing rows, live traffic, and live SA bindings during rollout, not only fresh-install assumptions). Introducing breaking schema/state or deploy-identity transitions without a stated coexistence or rollback boundary is a `[Blocker]`.
 
 #### 2. Deep Mode Review (`/review-code-xyz --deep`)
 When review is invoked with `--deep` or for complex cross-service architectural changes, expand review to transitive call chains ($N+2, N+3$), programmatic dataset validation (e.g. running verification scripts over JSON/CSV catalogs), and distributed failure matrices (worker crash / clock skew). Reserve deep mode for broader transitive analysis, not for finishing an ordinary check hidden behind one wrapper.
@@ -188,12 +189,15 @@ When reviewing a bug fix, apply the four debug mantras rigorously:
    - Run the test suite: **Did the test turn RED?**
    - If the test still passes when the fix is broken, the test is decorative and reports confidence
      it never earned. This is a mandatory `[Blocker]`.
+   - **Bounded Mutation Scope (3–5 high-leverage mutations):** Focus mutations on (1) the core fix/refusal branch, (2) any touched lock or safety guard, and (3) any touched wiring/lifespan registration — bounded to 3–5 surgical mutations rather than exhaustive fuzzing.
+   - **Test-Honesty Body Audit (mandatory):** Inspect the body of every new or changed test to confirm it exercises the real seam named in its title rather than mocking or stubbing away the behavior under test; a mocked-out test body is a `[Blocker]`.
    - In a repo that forbids new tests (XYZ-forge: `AGENTS.md` *No new tests*, GH-831), where no existing suite
      covers the fix, a manual red control recorded under `TESTS-RESULTS/` satisfies this mantra. It mutates
      the fix and records the failing result.
-4. **Mantra 4 — Cross-reference breadcrumbs:**
+4. **Mantra 4 — Cross-reference breadcrumbs & Historical-Invariant Test-Inversion Check:**
    - Walk recent `CHANGELOG.md` entries and git history. Does this fix repeat a previously failed
      pattern or reopen a settled architectural decision?
+   - Inspect every modified, weakened, or deleted existing test in the diff: silently inverting or weakening a previously asserted historical invariant without explicit issue/requirement authorization is a `[Blocker]`.
 
 ### 2. Testing Features (Acceptance Criteria & Boundary Invariants)
 
@@ -210,7 +214,26 @@ When reviewing a new feature or enhancement:
 3. **Negative Controls & Boundary Stress:**
    - Test invalid CLI arguments, malformed configuration files, and nonexistent paths.
    - Test concurrency and lock contention (e.g. parallel runs of `./validate.sh` or concurrent database access).
-   - Test idempotency: does running the feature twice in succession produce identical, safe results without duplicate records or side effects?
+   - Test idempotency and **multi-invocation resume-key stability**: does running the feature twice in succession produce identical, safe results without duplicate records or side effects, and do time- or state-derived resume keys, cursors, and watermarks stay deterministic across sequential invocations rather than resetting on wall-clock timestamps?
+
+### 3. Asynchronous Callbacks That Mutate State
+
+When the diff touches a state-mutating asynchronous callback or its owner's lifecycle, probe
+the callback's lifetime: start the operation, delay its response, replace the owning context,
+then deliver the original callback. Verify the obsolete response cannot mutate the replacement,
+**even when business identifiers match**.
+Also retain a valid same-owner completion case; closing a view is not necessarily replacing its
+owner. Inspect the actual callback capture and delivery when generated or registered wiring is
+involved: a direct handler call alone does not prove that wiring carries the required identity.
+
+Record which transitions ran through real entry points/runtime and which were modeled. If a busy
+lock prevents replacement, record that result; do not silently clear the lock to make the sequence
+possible. A separate probe may model lock release or bypass a guard, but must disclose that step
+and qualify its result as handler-level evidence. It does not establish an ordinary browser/user
+path through the full sequence. Keep reachability unverified unless separately demonstrated;
+that limit does not erase an observed handler defect. Report the scope and limits under Surface
+Checks Triggered and Unknowns. Use the existing isolation and target-repo test policy; this check
+does not require a new browser harness or test suite.
 
 ---
 
@@ -267,6 +290,11 @@ four autonomous tripwires:
 4. **False Completion Detection:** About to report "LGTM" or "Approved" when acceptance tests were
    skipped, unmutated, or unverified. *Reject completion until evidence is collected.*
 
+Tripwires 1-3 fire only when no valid wait covers the affected work; a required failed check or false
+completion still fires during a wait. Under an owning workflow, any write or dispatch the moves below
+select, including an `Easy` adaptation from the Autonomous Action Rail used for this recovery, follows
+the owner check in [`/unstuck`](../../1-hourly/unstuck/SKILL.md). The canonical wait check there governs.
+
 **The Five Unstuck Rungs during Review:**
 - *Rung 1: Freeze the cogs.* Do not invent new review frameworks, extra wrappers, or meta-analysis.
 - *Rung 2: Re-anchor the finish line.* State the observable deliverable: "Verified review report with
@@ -276,8 +304,9 @@ four autonomous tripwires:
 - *Rung 4: Choose one foundational action.* Apply the **No Bandages / No Painkillers Law**: do not
   silence type checks (`@ts-ignore`, `# noqa`), suppress asserts, or bypass gates. Apply the cleanest
   foundational fix.
-- *Rung 5: Act once, verify movement, and re-drive.* Execute the move, check that the milestone
-  advanced, and resume.
+- *Rung 5: Act once, verify movement, and return control.* Execute the move (after the owner check when
+  it writes or dispatches under an owning workflow), check that the milestone advanced, and return
+  control through the owning workflow's own recovery path (see `/unstuck` Rung 5).
 
 ### 3. The Workhorse Defect Resolution Ladder ([`/workhorse`](../workhorse/SKILL.md))
 
@@ -345,12 +374,17 @@ Every `/review-code-xyz` report follows this structure:
   - Consumer Hop: Active reader/poller verified at `src/worker.py:110` (no orphaned state).
   - Retry Hop: Next-cycle recovery verified at `src/scheduler.py:75` (no infinite stuck retry loop).
   - Parameter Role: Verified argument acts as constraint (no entity duplication).
+- **Surface Checks Triggered:**
+
+  | Triggering path or seam | Check (`file:line` in Phase 1 or 2) | Evidence, or why unverified |
+  |:---|:---|:---|
+  | `test/gh123_regression.py` (existing test modified) | `skills/2-daily/review-code-xyz/SKILL.md:199` | Assertion at `:40` weakened; the issue authorizes it (#123) |
 
 ---
 
 ### 🔬 Meticulous Testing & Verification Evidence
 - **Ground Truth Repro:** Verified regression test `test/gh123_regression.py` fails without fix.
-- **Mutation Falsification:** Mutated guard at `src/core.py:88`; verified test went **RED** (exit code 1).
+- **Mutation Falsification:** Ran 3–5 bounded high-leverage mutations (e.g. core guard at `src/core.py:88`, lock/wiring seam if touched) + Test-Honesty body audit; verified tests went **RED** (exit code 1) and exercise real seams.
 - **Negative Controls:** Tested empty input and invalid flags; verified appropriate errors.
 - **Reversible Adaptations Executed:** [Detail any `Easy` autonomous fixes applied during review].
 
@@ -371,6 +405,15 @@ Every `/review-code-xyz` report follows this structure:
 #### ✅ Verified Passes
 - `src/core.py:88` — Thread-safe atomic update verified with concurrent worker test. `[Pass]`
 ```
+
+**Surface Checks Triggered** records which surface-triggered checks the diff set off, so a reader can tell
+"checked" from "never looked". It defines no checks and lists no classes: the triggers live in Phase 1
+(Lanes A–E, Step N+1) and Phase 2.
+- One row per triggered check: the triggering path or seam, the check (a `file:line` anchor in Phase 1 or 2),
+  and the evidence, or why it stays unverified.
+- When nothing triggers, print one line instead of the table: `Surface checks triggered: none`.
+- When Phase 1 ended the review early (`review-pr-xyz`), print `Surface checks: not run, review ended at Phase 1`
+  instead of the section.
 
 ### 3. Verdict Delivery: Post to GitHub AND Render On-Screen (mandatory — both, every run)
 

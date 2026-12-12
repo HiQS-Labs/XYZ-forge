@@ -1,0 +1,560 @@
+{
+ "cutoff": "2026-11-20T00:12:26+00:00",
+ "rows": {
+  "1344": {
+   "created": "2026-11-05",
+   "unchecked": 6,
+   "checked": 0,
+   "comments": 3,
+   "last_comment": "2026-11-06",
+   "prs": 2,
+   "merged_prs": [
+    1350,
+    1457
+   ],
+   "last_link": "2026-11-13",
+   "commit_hits": 17,
+   "last_activity": "2026-11-13T21:34",
+   "quiet_days": 6,
+   "A": false,
+   "B": false
+  },
+  "1353": {
+   "created": "2026-11-07",
+   "unchecked": 4,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 2,
+   "merged_prs": [
+    1351,
+    1355
+   ],
+   "last_link": "2026-11-07",
+   "commit_hits": 0,
+   "last_activity": "2026-11-07T22:29",
+   "quiet_days": 12,
+   "A": false,
+   "B": true
+  },
+  "1356": {
+   "created": "2026-11-07",
+   "unchecked": 8,
+   "checked": 0,
+   "comments": 23,
+   "last_comment": "2026-11-08",
+   "prs": 3,
+   "merged_prs": [
+    1324,
+    1357,
+    1361
+   ],
+   "last_link": "2026-11-08",
+   "commit_hits": 9,
+   "last_activity": "2026-11-08T06:59",
+   "quiet_days": 11,
+   "A": false,
+   "B": true
+  },
+  "1358": {
+   "created": "2026-11-07",
+   "unchecked": 17,
+   "checked": 0,
+   "comments": 7,
+   "last_comment": "2026-11-08",
+   "prs": 8,
+   "merged_prs": [
+    1324,
+    1370,
+    1372,
+    1377,
+    1378,
+    1379,
+    1388,
+    1416
+   ],
+   "last_link": "2026-11-11",
+   "commit_hits": 10,
+   "last_activity": "2026-11-15T03:04",
+   "quiet_days": 4,
+   "A": false,
+   "B": false
+  },
+  "1359": {
+   "created": "2026-11-07",
+   "unchecked": 8,
+   "checked": 0,
+   "comments": 1,
+   "last_comment": "2026-11-08",
+   "prs": 2,
+   "merged_prs": [
+    1364,
+    1516
+   ],
+   "last_link": "2026-11-17",
+   "commit_hits": 1,
+   "last_activity": "2026-11-17T19:30",
+   "quiet_days": 2,
+   "A": false,
+   "B": false
+  },
+  "1360": {
+   "created": "2026-11-07",
+   "unchecked": 10,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 1,
+   "last_activity": "2026-11-07T23:31",
+   "quiet_days": 12,
+   "A": false,
+   "B": true
+  },
+  "1366": {
+   "created": "2026-11-08",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 2,
+   "last_comment": "2026-11-08",
+   "prs": 1,
+   "merged_prs": [
+    1368
+   ],
+   "last_link": "2026-11-08",
+   "commit_hits": 7,
+   "last_activity": "2026-11-08T05:13",
+   "quiet_days": 11,
+   "A": true,
+   "B": true
+  },
+  "1374": {
+   "created": "2026-11-08",
+   "unchecked": 5,
+   "checked": 8,
+   "comments": 1,
+   "last_comment": "2026-11-08",
+   "prs": 2,
+   "merged_prs": [
+    1377,
+    1416
+   ],
+   "last_link": "2026-11-11",
+   "commit_hits": 0,
+   "last_activity": "2026-11-15T03:04",
+   "quiet_days": 4,
+   "A": false,
+   "B": false
+  },
+  "1376": {
+   "created": "2026-11-08",
+   "unchecked": 9,
+   "checked": 0,
+   "comments": 3,
+   "last_comment": "2026-11-09",
+   "prs": 2,
+   "merged_prs": [
+    1378,
+    1388
+   ],
+   "last_link": "2026-11-09",
+   "commit_hits": 28,
+   "last_activity": "2026-11-09T16:34",
+   "quiet_days": 10,
+   "A": false,
+   "B": true
+  },
+  "1400": {
+   "created": "2026-11-10",
+   "unchecked": 13,
+   "checked": 10,
+   "comments": 15,
+   "last_comment": "2026-11-17",
+   "prs": 7,
+   "merged_prs": [
+    1403,
+    1404,
+    1491,
+    1514,
+    1521
+   ],
+   "last_link": "2026-11-17",
+   "commit_hits": 26,
+   "last_activity": "2026-11-19T18:33",
+   "quiet_days": 0,
+   "A": false,
+   "B": false
+  },
+  "1409": {
+   "created": "2026-11-10",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 2,
+   "last_comment": "2026-11-10",
+   "prs": 2,
+   "merged_prs": [
+    1413,
+    1494
+   ],
+   "last_link": "2026-11-16",
+   "commit_hits": 19,
+   "last_activity": "2026-11-16T19:02",
+   "quiet_days": 3,
+   "A": true,
+   "B": false
+  },
+  "1414": {
+   "created": "2026-11-11",
+   "unchecked": 0,
+   "checked": 9,
+   "comments": 1,
+   "last_comment": "2026-11-12",
+   "prs": 4,
+   "merged_prs": [
+    1415,
+    1416,
+    1445,
+    1492
+   ],
+   "last_link": "2026-11-15",
+   "commit_hits": 6,
+   "last_activity": "2026-11-15T19:34",
+   "quiet_days": 4,
+   "A": true,
+   "B": false
+  },
+  "1418": {
+   "created": "2026-11-11",
+   "unchecked": 17,
+   "checked": 0,
+   "comments": 3,
+   "last_comment": "2026-11-12",
+   "prs": 2,
+   "merged_prs": [
+    1420,
+    1442
+   ],
+   "last_link": "2026-11-12",
+   "commit_hits": 0,
+   "last_activity": "2026-11-15T03:18",
+   "quiet_days": 4,
+   "A": false,
+   "B": false
+  },
+  "1423": {
+   "created": "2026-11-11",
+   "unchecked": 3,
+   "checked": 0,
+   "comments": 1,
+   "last_comment": "2026-11-12",
+   "prs": 1,
+   "merged_prs": [
+    1424
+   ],
+   "last_link": "2026-11-12",
+   "commit_hits": 2,
+   "last_activity": "2026-11-12T02:10",
+   "quiet_days": 7,
+   "A": false,
+   "B": false
+  },
+  "1427": {
+   "created": "2026-11-12",
+   "unchecked": 5,
+   "checked": 0,
+   "comments": 1,
+   "last_comment": "2026-11-12",
+   "prs": 3,
+   "merged_prs": [
+    1431,
+    1432,
+    1433
+   ],
+   "last_link": "2026-11-12",
+   "commit_hits": 14,
+   "last_activity": "2026-11-12T06:43",
+   "quiet_days": 7,
+   "A": false,
+   "B": false
+  },
+  "1435": {
+   "created": "2026-11-12",
+   "unchecked": 6,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 0,
+   "last_activity": "2026-11-12T05:41",
+   "quiet_days": 7,
+   "A": false,
+   "B": false
+  },
+  "1458": {
+   "created": "2026-11-13",
+   "unchecked": 4,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 0,
+   "last_activity": "2026-11-13T22:45",
+   "quiet_days": 6,
+   "A": false,
+   "B": false
+  },
+  "1473": {
+   "created": "2026-11-15",
+   "unchecked": 5,
+   "checked": 0,
+   "comments": 1,
+   "last_comment": "2026-11-15",
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 0,
+   "last_activity": "2026-11-15T02:29",
+   "quiet_days": 4,
+   "A": false,
+   "B": false
+  },
+  "1474": {
+   "created": "2026-11-15",
+   "unchecked": 11,
+   "checked": 0,
+   "comments": 14,
+   "last_comment": "2026-11-15",
+   "prs": 3,
+   "merged_prs": [
+    1105,
+    1491,
+    1521
+   ],
+   "last_link": "2026-11-17",
+   "commit_hits": 0,
+   "last_activity": "2026-11-19T18:33",
+   "quiet_days": 0,
+   "A": false,
+   "B": false
+  },
+  "1475": {
+   "created": "2026-11-15",
+   "unchecked": 22,
+   "checked": 0,
+   "comments": 3,
+   "last_comment": "2026-11-15",
+   "prs": 2,
+   "merged_prs": [
+    1478,
+    1490
+   ],
+   "last_link": "2026-11-15",
+   "commit_hits": 30,
+   "last_activity": "2026-11-15T16:01",
+   "quiet_days": 4,
+   "A": false,
+   "B": false
+  },
+  "1480": {
+   "created": "2026-11-15",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 1,
+   "merged_prs": [
+    1494
+   ],
+   "last_link": "2026-11-15",
+   "commit_hits": 0,
+   "last_activity": "2026-11-16T18:30",
+   "quiet_days": 3,
+   "A": true,
+   "B": false
+  },
+  "1483": {
+   "created": "2026-11-15",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 1,
+   "merged_prs": [
+    1494
+   ],
+   "last_link": "2026-11-15",
+   "commit_hits": 0,
+   "last_activity": "2026-11-16T18:30",
+   "quiet_days": 3,
+   "A": true,
+   "B": false
+  },
+  "1499": {
+   "created": "2026-11-16",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 0,
+   "last_activity": "2026-11-16T18:54",
+   "quiet_days": 3,
+   "A": false,
+   "B": false
+  },
+  "1508": {
+   "created": "2026-11-17",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 0,
+   "last_activity": "2026-11-17T04:35",
+   "quiet_days": 2,
+   "A": false,
+   "B": false
+  },
+  "1517": {
+   "created": "2026-11-17",
+   "unchecked": 2,
+   "checked": 0,
+   "comments": 2,
+   "last_comment": "2026-11-17",
+   "prs": 1,
+   "merged_prs": [
+    1514
+   ],
+   "last_link": "2026-11-17",
+   "commit_hits": 0,
+   "last_activity": "2026-11-19T18:20",
+   "quiet_days": 0,
+   "A": false,
+   "B": false
+  },
+  "1518": {
+   "created": "2026-11-17",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 2,
+   "merged_prs": [
+    1514
+   ],
+   "last_link": "2026-11-19",
+   "commit_hits": 3,
+   "last_activity": "2026-11-20T00:10",
+   "quiet_days": 0,
+   "A": true,
+   "B": false
+  },
+  "1519": {
+   "created": "2026-11-17",
+   "unchecked": 2,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 4,
+   "last_activity": "2026-11-19T23:56",
+   "quiet_days": 0,
+   "A": false,
+   "B": false
+  },
+  "1520": {
+   "created": "2026-11-17",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 1,
+   "last_comment": "2026-11-17",
+   "prs": 1,
+   "merged_prs": [
+    1514
+   ],
+   "last_link": "2026-11-17",
+   "commit_hits": 0,
+   "last_activity": "2026-11-19T18:20",
+   "quiet_days": 0,
+   "A": true,
+   "B": false
+  },
+  "1522": {
+   "created": "2026-11-18",
+   "unchecked": 4,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 0,
+   "last_activity": "2026-11-18T16:31",
+   "quiet_days": 1,
+   "A": false,
+   "B": false
+  },
+  "1527": {
+   "created": "2026-11-19",
+   "unchecked": 0,
+   "checked": 0,
+   "comments": 1,
+   "last_comment": "2026-11-19",
+   "prs": 1,
+   "merged_prs": [],
+   "last_link": "2026-11-19",
+   "commit_hits": 10,
+   "last_activity": "2026-11-20T00:12",
+   "quiet_days": 0,
+   "A": false,
+   "B": false
+  },
+  "1528": {
+   "created": "2026-11-19",
+   "unchecked": 5,
+   "checked": 0,
+   "comments": 0,
+   "last_comment": null,
+   "prs": 0,
+   "merged_prs": [],
+   "last_link": null,
+   "commit_hits": 0,
+   "last_activity": "2026-11-19T23:01",
+   "quiet_days": 0,
+   "A": false,
+   "B": false
+  }
+ },
+ "ruleA_flagged": [
+  1366,
+  1409,
+  1414,
+  1518
+ ],
+ "ruleB_flagged": [
+  1353,
+  1356,
+  1360,
+  1366,
+  1376
+ ],
+ "red_controls": {
+  "RC-A1 #1414 (9 of 9 checked, merged PR) is flagged": true,
+  "RC-A2 #1376 (merged PR, 0 of 9 checked) is NOT flagged": true,
+  "RC-B1 cutoff +10d flips the three never-touched that were quiet for under 10 days at the real cutoff": true,
+  "RC-B2 no issue younger than 10 days is flagged at the real cutoff": true,
+  "RC-B3 forcing a rule onto built issue #1423 turns the built clause red": true
+ }
+}

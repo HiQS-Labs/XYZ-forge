@@ -1,0 +1,151 @@
+{
+  "schema": "swarm-preflight/run-candidate@1",
+  "generated_at": "2026-12-06T04:54:59Z",
+  "mode": "project-doc",
+  "candidate": {
+    "slug": "gh-1771-changelog-union-merge-test"
+  },
+  "provenance": {
+    "source_docs": [
+      "<SWEEP>/PROJECT/1-INBOX/GH-1771-CHANGELOG-UNION-MERGE-TEST.md"
+    ],
+    "issues": [],
+    "target_root": "<SWEEP>",
+    "branch": "docs/XYZ-forge-gh1851-10days-prepare-2026-12-05",
+    "commit": "1351607fe705a25306e289df9e9a5b4288aa05d9",
+    "suggested_branch": "marathon/gh-1771-changelog-union-merge-test-2026-12-06",
+    "branch_ready": false,
+    "skip_branch_prompt": false
+  },
+  "contract": {
+    "target": {
+      "repo": ".",
+      "ref": "development"
+    },
+    "gate": "bash utils/pdda/pdda.sh run",
+    "round_cap": null,
+    "fix_probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+      }
+    ],
+    "artifacts": [
+      "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+      "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+    ],
+    "artifacts_new": [
+      "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+      "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+    ],
+    "remediation": {
+      "source": "issue#1771",
+      "criteria": "A recorded disposable-repo test result (works / does not work / partially) for CHANGELOG.md merge=union: the red control, the local merge and B1's interaction are run offline. The hosted GitHub leg is NOT authorized: a lane does not push, open PRs or merge on any remote without the operator's explicit per-run authorization naming that remote. The lane records the hosted leg as pending. The item is done only with a witnessed hosted result or the operator's recorded acceptance of the local-only result. The .gitattributes rule change stays decision-gated on the LTVera maintainers."
+    },
+    "lanes": {
+      "agy_safe": [
+        "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+        "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+        "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+      ],
+      "orchestrator_only": []
+    }
+  },
+  "freshness": {
+    "fetch_ok": true,
+    "upstream": null,
+    "ahead": 0,
+    "behind": 0,
+    "dirty": true,
+    "stale_index_lock": false,
+    "stale_index_lock_path": null,
+    "stale_index_lock_warning": null,
+    "evaluated_ref": "development",
+    "evaluated_ref_commit": "819e32481ff8d42cb1a16955daafdb1fe8409bb2",
+    "checkout_matches_ref": false,
+    "head_behind_ref": 0,
+    "candidate_state": "ready",
+    "probes": [
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+        "verdict": "unfixed"
+      },
+      {
+        "type": "path_absent",
+        "path": "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log",
+        "verdict": "unfixed"
+      }
+    ]
+  },
+  "readiness": {
+    "ready": true,
+    "next_action": null,
+    "unscoped_index_only": [],
+    "issue_state": {
+      "status": "OPEN",
+      "closed_at": null,
+      "detail": "issue #1771 is OPEN"
+    },
+    "frozen_artifacts": [],
+    "acceptance_fidelity": {
+      "status": "match",
+      "cause": null,
+      "detail": "2 issue criteria reconciled: 2 deviation(s) declared and accounted for",
+      "issue": "1771",
+      "dropped": [],
+      "added": [],
+      "declared": 2
+    },
+    "gaps": [],
+    "source_url": {
+      "status": "ok",
+      "detail": "source: resolves to issue #1771 (https://github.com/HiQS-Labs/XYZ-forge/issues/1771)",
+      "issue": "1771",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/issues/1771",
+      "slug": "HiQS-Labs/XYZ-forge"
+    },
+    "acceptance_inline": {
+      "criteria": 2,
+      "scope": "acceptance-section",
+      "over_cap": 0,
+      "lossless": true
+    }
+  },
+  "lane_plan": {
+    "orchestrator_owned": [],
+    "codex_lane": [],
+    "agy_lane": [
+      "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+      "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+    ],
+    "effective_artifacts": [
+      "TESTS-RESULTS/2026-12-05+GH-1771/SUMMARY.md",
+      "TESTS-RESULTS/2026-12-05+GH-1771/provenance.jsonl",
+      "TESTS-RESULTS/2026-12-05+GH-1771/local-merge-trial.log"
+    ],
+    "inferred_test_artifacts": [],
+    "inferred_test_helpers": [],
+    "fs_touching_tests": [],
+    "agy_review_default": true,
+    "coupling_warning": "all artifacts share one top-level dir; treat as coupled",
+    "parallelizable": false,
+    "single_lane_only": true
+  }
+}

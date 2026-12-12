@@ -1,0 +1,11 @@
+# GH-1746 smoke (docs-only; no suite, GH-831). Both paths are MANUAL reads; exit/outcome = PASS/FAIL below.
+main path: open skills/1-hourly/start-task/SKILL.md from its top; Workflow list item 9 starts at line 388; the new rule starts at line 403
+  (15 lines below the item heading, inside the same list item), so an agent following item 9 reaches it before
+  "Query the emitted PR". Outcome: PASS.
+adjacent path: the instructions that bound closing still agree with the new keyword rule:
+  skills/1-hourly/start-task/SKILL.md:421 "Do not close issues or run post-merge reconciliation prematurely" (the agent does not close; the keyword
+  acts at merge, stated in the rule itself);
+  skills/1-hourly/start-task/SKILL.md:448 "Never close or relabel here" (closeout comment);
+  skills/2-daily/todo-list/SKILL.md:193 "Never close, reopen or relabel an issue here".
+  The new text adds only the PR-body keyword and the closeout record of the form used, which closes nothing. Outcome: PASS, no contradiction.
+refreshed 2026-12-02 (round 2): line numbers recomputed on candidate sha256 11f39dfcb45d5e624869e1defbab714b3f7ed9cb6ee2d13f9ef811252e894352; item 9 at 388 and the rule at 403 unchanged, "Query the emitted PR" now at 416.

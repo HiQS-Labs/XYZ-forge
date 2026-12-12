@@ -1,0 +1,12 @@
+{
+  "A": {
+    "advisor": "claude",
+    "answer_file": "answer-A.md",
+    "file": "pr1809-sanity.claude.md"
+  },
+  "B": {
+    "advisor": "codex",
+    "answer_file": "answer-B.md",
+    "file": "pr1809-sanity.codex.md"
+  }
+}

@@ -1,0 +1,24 @@
+['--ide', 'zcode,t3', '--apply', '--t3-snapshot', 'x', '--t3-timezone', 'UTC', '--exclude-thread', 'self']: exit 2
+usage: task_sync.py [-h] [--ide IDE] [--apply] [--doctor]
+                    [--set-title TASK_ID TITLE] [--zcode-db PATH]
+                    [--agy-root PATH] [--t3-snapshot PATH]
+                    [--t3-timezone IANA] [--codex-snapshot PATH]
+                    [--exclude-thread ID] [--claude-root PATH]
+                    [--claude-snapshot PATH] [--desktop-snapshot PATH]
+                    [--hours HOURS] [--all] [--pin] [--no-pin]
+                    [--pin-hours PIN_HOURS] [--unpin-days N] [--include-cron]
+                    [--group NAME] [--auto-pin]
+task_sync.py: error: T3 plans only: apply titles/pins via native tools; --apply/--set-title/--unpin-days/--group unsupported
+
+['--ide', 't3', '--t3-snapshot', 'x', '--t3-timezone', 'Invalid/Zone', '--exclude-thread', 'self']: exit 2
+usage: task_sync.py [-h] [--ide IDE] [--apply] [--doctor]
+                    [--set-title TASK_ID TITLE] [--zcode-db PATH]
+                    [--agy-root PATH] [--t3-snapshot PATH]
+                    [--t3-timezone IANA] [--codex-snapshot PATH]
+                    [--exclude-thread ID] [--claude-root PATH]
+                    [--claude-snapshot PATH] [--desktop-snapshot PATH]
+                    [--hours HOURS] [--all] [--pin] [--no-pin]
+                    [--pin-hours PIN_HOURS] [--unpin-days N] [--include-cron]
+                    [--group NAME] [--auto-pin]
+task_sync.py: error: T3 --t3-timezone must be a valid IANA timezone
+

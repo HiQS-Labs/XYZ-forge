@@ -128,6 +128,8 @@ printf '# suite that writes a stray file at run time (TOCTOU probe)\nprintf stra
 printf '# suite that rewrites a qualified path (content TOCTOU probe)\nprintf suite-mutated > utils/py/foo.py\n' > "$FX/test/gh999-content-drift.sh"
 printf '# suite that replaces the untracked git-metadata hook\nprintf "#!/bin/sh\\nexit 0\\n" > .git/hooks/pre-push\nchmod +x .git/hooks/pre-push\n' > "$FX/test/gh999-hook-drift.sh"
 printf '# unregistered suite\n' > "$FX/test/gh999b-unreg.sh"
+# GH-1649: the real route classifier, so skill admission is decided by the repo's own ci-route.sh.
+cp "$HERE/../utils/ci-route.sh" "$FX/utils/ci-route.sh"
 # Use the real installer contract with a tiny fixture gate. A foreign executable
 # hook must not satisfy `install.sh --check`.
 # This is a dependency stub for Express's contract, not evidence for attempt admission.
@@ -427,14 +429,33 @@ python3 "$DRIVER" --root "$FX" check --issue 999 --docs-only >/dev/null 2>"$ERR"
   && bad "unattested skill must refuse under --docs-only" \
   || { check_rule skill-unattested "$ERR" && ok "unattested skill refuses with rule=skill-unattested (GH-1348)" || bad "unattested skill rule wrong: $(cat "$ERR")"; }
 
-# (b) Execution-authority skill file under --docs-only refuses with rule=docs-only
+# (b) GH-1649: a docs-routed skill is admitted by ci-route, not refused by name; unattested it refuses for review
 new_task_branch
 mkdir -p "$FX/skills/2-daily/express"
 printf '# Express\nDescription here\n' > "$FX/skills/2-daily/express/SKILL.md"
 git -C "$FX" add -A && git -C "$FX" commit -qm "feat: express skill update"
 python3 "$DRIVER" --root "$FX" check --issue 999 --docs-only >/dev/null 2>"$ERR" \
-  && bad "execution authority skill must refuse under --docs-only" \
-  || { check_rule docs-only "$ERR" && ok "execution authority skill refuses with rule=docs-only (GH-1348)" || bad "execution authority skill rule wrong: $(cat "$ERR")"; }
+  && bad "unattested express skill must refuse under --docs-only" \
+  || { check_rule skill-unattested "$ERR" && ok "docs-routed express skill is admitted, unattested refuses skill-unattested (GH-1649)" || bad "express skill rule wrong: $(cat "$ERR")"; }
+
+# (b2) GH-1649: a skill that ci-route sends to the full gate refuses --docs-only and names the covering lane
+new_task_branch
+mkdir -p "$FX/skills/2-daily/merge-cleanup"
+printf '# Merge cleanup\nDescription here\n' > "$FX/skills/2-daily/merge-cleanup/SKILL.md"
+git -C "$FX" add -A && git -C "$FX" commit -qm "feat: merge-cleanup skill update"
+python3 "$DRIVER" --root "$FX" check --issue 999 --docs-only >/dev/null 2>"$ERR" \
+  && bad "full-route skill must refuse under --docs-only" \
+  || { check_rule docs-only "$ERR" && grep -q "routes to the full gate" "$ERR" && grep -q "gh436-merge-cleanup" "$ERR" \
+       && ok "full-route merge-cleanup skill refuses --docs-only, pointing at gh436 (GH-1649)" || bad "full-route skill refusal wrong: $(cat "$ERR")"; }
+
+# (b3) GH-1649: the code hotfix lane also requires the skill attestation
+new_task_branch
+mkdir -p "$FX/skills/2-daily/close-the-loop"
+printf '# Close the loop\nDescription here\n' > "$FX/skills/2-daily/close-the-loop/SKILL.md"
+git -C "$FX" add -A && git -C "$FX" commit -qm "feat: skill docs via code hotfix lane"
+python3 "$DRIVER" --root "$FX" check --issue 999 --suite test/gh999-demo.sh >/dev/null 2>"$ERR" \
+  && bad "unattested skill must refuse in the code hotfix lane" \
+  || { check_rule skill-unattested "$ERR" && ok "unattested skill refuses skill-unattested in the code hotfix lane (GH-1649)" || bad "code-lane skill rule wrong: $(cat "$ERR")"; }
 
 # (c) Non-SKILL.md file under skills/ under --docs-only refuses with rule=docs-only
 new_task_branch

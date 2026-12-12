@@ -1,0 +1,4 @@
+FIRSTHAND_COUNT=2
+ECHOED_COUNT=2
+ECHOED `<integration>..<head>`
+ECHOED `closingIssuesReferences`

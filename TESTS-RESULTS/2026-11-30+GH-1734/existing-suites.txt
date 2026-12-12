@@ -1,0 +1,5 @@
+# existing suites on fix 5fe457763 (clean env)
+gh441-gate-env-contract: gh441-gate-env-contract: 18 pass, 0 fail
+gh307-gate-env-scrub: gh307-gate-env-scrub: 12 pass, 0 fail
+gh217-gate-env-plan-outside: gh217-gate-env-plan-outside: 4 passed, 0 failed
+lane-attempt-cap: lane-attempt-cap: 26 pass, 0 fail

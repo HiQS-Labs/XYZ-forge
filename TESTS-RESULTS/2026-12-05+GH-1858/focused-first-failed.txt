@@ -1,0 +1,49 @@
+
+======================================================================
+ERROR: test_group_confirmation_uses_member_union_and_rechecks_body_without_head_change (gh534_phase_b_tests.TestPhase5EndToEnd.test_group_confirmation_uses_member_union_and_rechecks_body_without_head_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 548, in test_group_confirmation_uses_member_union_and_rechecks_body_without_head_change
+    pin = st["prs"]["1"]["headRefOid"]
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'headRefOid'
+
+======================================================================
+ERROR: test_squash_and_rebase_confirm_body_links_and_final_body_edits (gh534_phase_b_tests.TestPhase5EndToEnd.test_squash_and_rebase_confirm_body_links_and_final_body_edits) (strategy='rebase')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 525, in test_squash_and_rebase_confirm_body_links_and_final_body_edits
+    self.branch(f"feat/{strategy}", 1, lambda r: (r / f"{strategy}.txt").write_text("x"))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 268, in branch
+    w = self.clone(f"w-{number}")
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 261, in clone
+    subprocess.run(["git", "clone", "-q", str(self.origin), str(c)], check=True, capture_output=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'clone', '-q', '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534b.3qgwl1gq/origin.git', '/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534b.3qgwl1gq/w-1']' returned non-zero exit status 128.
+
+======================================================================
+FAIL: test_squash_and_rebase_confirm_body_links_and_final_body_edits (gh534_phase_b_tests.TestPhase5EndToEnd.test_squash_and_rebase_confirm_body_links_and_final_body_edits) (strategy='squash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 531, in test_squash_and_rebase_confirm_body_links_and_final_body_edits
+    self.assertIn("closure confirmation required", self.err)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'closure confirmation required' not found in 'merge-cleanup: WARNING — PRE-FLIGHT: githooks/install.sh is missing in the primary, so every landing clone refuses (GH-1576); declare --standalone only for a repository without the XYZ overlay\nmerge-cleanup: ERROR — REFUSING to merge: no usable dry-run pin at /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534b.3qgwl1gq/primary/.tick/merge-cleanup/gh534b.3qgwl1gq-origin/selection-development.json (FileNotFoundError). Run the same command without --execute first, or pass the `--prs N@sha` list it prints.\n'
+
+======================================================================
+FAIL: test_stacked_preview_only_reports_the_childs_new_closer (gh534_phase_b_tests.TestPhase5EndToEnd.test_stacked_preview_only_reports_the_childs_new_closer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<verify-clone>/test/gh534_phase_b_tests.py", line 633, in test_stacked_preview_only_reports_the_childs_new_closer
+    self.assertIn(f"PR #2: --execute would refuse to land — unintended closing keyword: example/repo#1333 in {child[:10]}.", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PR #2: --execute would refuse to land — unintended closing keyword: example/repo#1333 in 89202821eb.' not found in "merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)\nmerge-cleanup: Operating on primary repo: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534b.iyq89lft/primary\nmerge-cleanup: Running in SAFE DRY-RUN mode. Pass --execute to apply changes.\n\n================================================================================\nPHASE 0: PRIMARY ON-DISK CHECKOUT\n================================================================================\n\nPrimary checkout: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534b.iyq89lft/primary\n  branch: development  (integration: development)\n  clean: yes\n  landing: READY\n\n\n================================================================================\nPHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (0 found)\n================================================================================\n\nScanned roots: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534b.iyq89lft/no-roots\n\n| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |\n|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|\n\nmerge-cleanup: --prs pinned for --execute (/private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534b.iyq89lft/primary/.tick/merge-cleanup/gh534b.iyq89lft-origin/selection-development.json): #1 @ 9d206d4dbe, #2 @ 89202821eb\nmerge-cleanup: Pinned for --execute: --prs 1@9d206d4dbedaf6eed92efc26f411739376bc1a1f,2@89202821ebbb9f47a0b279e933e9bb82958f5fff\n================================================================================\nPHASE 4: TOPOLOGICAL PR SEQUENCE (2 open PRs)\n================================================================================\n\n| Seq | PR # | Title | Branch | Base | Draft | Checks | Mergeable | Files |\n|:---:|:---:|---|---|---|:---:|:---:|:---:|:---:|\n| 1 | [#1](https://example.invalid/pr/1) | PR 1 | `feat/parent` | `development` | no | PASS | MERGEABLE | 0 |\n| 2 | [#2](https://example.invalid/pr/2) | PR 2 | `feat/child` | `feat/parent` | no | PASS | MERGEABLE | 0 |\n\n================================================================================\nPHASE 5: EXECUTING PR MERGES & RECONCILIATION\n================================================================================\n\nmerge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)\nmerge-cleanup: Landing will close: example/repo#1340\nmerge-cleanup: PR #1: closing keyword for example/repo#1340 in 9d206d4dbe is also in the PR\nmerge-cleanup: [DRY RUN] PR #1: --execute would refuse to land — closure confirmation required: --closes example/repo#1340 must equal the full landing set (received 'none')\nmerge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)\nmerge-cleanup: [DRY RUN] PR #2: would NOT land in this run — depends on #1 (closure confirmation required: --closes example/repo#1340 must equal the full landing set (received 'none'))\nmerge-cleanup: Landing clones removed after a clean run (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-9f_nhmp_)\n================================================================================\nPHASE 6: SAFE TEARDOWN & RECOVERY PRUNING\n================================================================================\n\nmerge-cleanup: Re-inspecting every non-exempt checkout before teardown...\nmerge-cleanup: No candidate checkouts qualify for safe removal (all are preserved or active).\n\n================================================================================\nmerge-cleanup: Merge cleanup run complete.\n"
+
+----------------------------------------------------------------------
+Ran 71 tests in 846.613s
+
+FAILED (failures=2, errors=2)

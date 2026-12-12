@@ -1,0 +1,8 @@
+Step R execute start: 2026-12-05T09:55:41Z
+merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=<RUN>/testbed-primary/.merge-cleanup.json
+merge-cleanup: Operating on primary repo: <RUN>/testbed-primary
+merge-cleanup: ERROR — REFUSING to merge: the --prs selection no longer matches the dry run:
+merge-cleanup: ERROR —   - #20 head moved ed16a88b2a -> 2c35f6d703
+merge-cleanup: ERROR — Re-run the dry run to re-pin (drop merged or closed PRs from --prs), then --execute.
+Step R execute rc=2
+Step R execute end: 2026-12-05T09:55:42Z

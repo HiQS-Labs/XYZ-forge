@@ -1,0 +1,1599 @@
+Reading additional input from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: <TMPDIR>/rtl-wt.<turn>
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR, <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke/.tick]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23ca5-4f09-7ba2-b805-ce3ca15df67a
+--------
+user
+You are agent codex-rev, taking your turn in a file-based relay. Read relay-system/2026-12-03/gh1790-smoke-base.md and follow its embedded "▶ TAKE YOUR TURN" steps for your role. For the RELAY-gh1790-smoke-base2 token ALWAYS use the absolute, env-pinned tick — a bare or ./bin/tick from a worktree/foreign CWD silently no-ops and DEADLOCKS the relay: TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke/bin/tick". Token sequence: (1) claim it FIRST — claim RELAY-gh1790-smoke-base2 --agent codex-rev --paths relay-system/2026-12-03/gh1790-smoke-base.md — the --paths flag is MANDATORY; without it the claim silently fails (prints usage) and your later release errors "task ... is open". (2) ping is optional. (3) when finished, if you set STATUS: Approved or Closed, close the token with: done RELAY-gh1790-smoke-base2 --agent codex-rev (never release --to done — done is a verb, not an agent); otherwise release --to codex-prod. Edit ONLY relay-system/2026-12-03/gh1790-smoke-base.md. You are the REVIEWER this turn: do NOT edit or create any artifact or source file; the relay file is the only tracked file you may change. You MAY run narrow, non-mutating probes and queries against the seeded artifact to measure a claim. Put probe output and temp files under .relay-scratch/ or $TMPDIR, never elsewhere in the tree: export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"; mkdir -p "$TMPDIR". Scratch is discarded after your turn, so quote the command, exit status and decisive output in the finding itself. Do NOT run validate.sh, test/*.sh, pytest, or executable fixtures here, except a phase gate command that the REVIEWER steps in your relay file explicitly tell you to run (GH-1428) — those belong in a disposable full clone; a claim that can only be measured that way is graded [Unverified — needs clone run]. When a suspected runtime hazard requires an external service, multi-process concurrency, or a browser/container runtime forbidden here, do not silently drop it or guess: emit a Form 2 finding with a hop-by-hop file:line trace under Observed input:, Affected scope:, Falsifier:, and an exact Clone probe: command/script for the Producer to execute in a disposable full clone (pending probe verification until the Producer reproduces, falsifies, or keeps open/escalates an errored/unavailable probe). A gate command runs after your turn only when one is configured for this relay; do not approve on the assumption that a later gate will run. Any other change to the tree is reverted and fails your turn. When approving, hand the token off with done and set STATUS: Approved. NEVER run git yourself — no add/commit/push/reset; a self-commit FAILS your whole turn. Do NOT touch any other file. The harness makes the one file-scoped commit for you after you hand off the token. Verification output (probe results, generated JSON, logs) goes under .relay-scratch/ — pre-created for you, exempt from containment, never copied back; scratch files anywhere else in the tree are reverted and FAIL your turn.
+[lessons learned (LESSONS-LEARNED.md) — informational, warn-only; inspect LESSONS-LEARNED.md when a cue matches your task]
+- A "plan-only" CLI can still write to the checkout: trace the JSON path before calling it read-only — cue: a new script that shells out to an existing plan-only or `--json` CLI and promises to be read-only
+- A new push path needs one replay against the real pre-push installer, not a substitute hook — cue: adding or changing a code path that runs `git push` (a rung, a repair, a publisher) whose tests stub hook wiring or install a stand-in hook
+- A scored request must carry only the questions its gate froze — cue: adding "one more" predicate to a decision-model request whose stability gate counts any refusal
+- A privacy scan needs the scratch prefixes, and must not print its own patterns — cue: scanning evidence for machine paths before it is committed
+- A first-match routing table in a skill needs an overlap sweep, not a per-case wording check — cue: writing or reviewing an instruction-only skill that classifies an input with a first-match table and then routes it (a router, a triage ladder, a precedence list)
++15 earlier lesson(s) omitted — see LESSONS-LEARNED.md for full history.
+hook: SessionStart
+hook: SessionStart Completed
+codex
+I’ll claim the relay token first, then review the seeded artifact and record the verdict in the relay file.
+exec
+/bin/zsh -lc 'TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke/bin/tick" claim RELAY-gh1790-smoke-base2 --agent codex-rev --paths relay-system/2026-12-03/gh1790-smoke-base.md' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+won: RELAY-gh1790-smoke-base2 claimed by codex-rev
+
+exec
+/bin/zsh -lc 'cat relay-system/2026-12-03/gh1790-smoke-base.md' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+# RELAY · GH-1790 Form 2 headless Producer smoke
+<!--
+  Single source of truth for this two-agent relay. Read the ENTIRE file before acting.
+  Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+-->
+
+NEXT: Reviewer
+STATUS: Open
+ROUND: 1 / 2
+
+## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+2. **Check it's your turn:** `NEXT` (top) names the role to act. Confirm you are bound to it and the
+   last Log block isn't already yours. If not → STOP and reply "wrong window — nudge the <other> window."
+3. **Do your role's work** on the artifact named in Setup:
+   - **Reviewer:** review vs the Definition of Done → graded findings
+     (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`), each with a concrete fix → set a **VERDICT**
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268):
+     a beta test had this loop reach `Approved` in two rounds while an independent audit of the same
+     branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
+     change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
+     SCOPE; if you find none, say so explicitly rather than leaving it unstated.
+     **Declare it: every review block must contain a literal `swept file: yes` or `swept file: no`
+     line.** Without it a reviewer that skipped the sweep is indistinguishable in the transcript from
+     one that did it and found nothing — which is how the original 20 issues stayed invisible.
+     Any `[Pass]` or "verified"/"confirmed" finding MUST
+     carry a quoted span or a `file:line` citation — an uncited one is mechanically downgraded to
+     `[Unverified — no citation]` (GH-173 B3). Do **not** edit the artifact; only append findings here.
+     **A finding that asks for a behaviour change is a generalization unless you can paste the concrete
+     input — a row, a value, a `file:line` — that fails under the current code** (GH-681: the gh673
+     final QA relay generalized one late-error observation into "or a later invalid identity", the
+     Producer implemented it, the same seat `[Pass]`ed it next round, and one historical NULL-URL
+     ledger row then blanked every issue). Every `[Blocker]` or `[Should]` requesting a behaviour
+     change MUST carry `Observed input:`, `Affected scope:` (the input predicate the change would govern),
+     and `Falsifier:` (the fixture or data that would show the change unnecessary or wrong, and its expected
+     result). `Observed input:` accepts two strict, non-speculative forms:
+     (1) **Form 1 (observed failure or artifact contradiction):** a failing probe/gate output, or a concrete
+     `fileA:line` vs `fileB:line` contradiction (e.g. IAM SA mismatch, inverted test, sibling guard omission);
+     (2) **Form 2 (unrunnable runtime hazard trace):** permitted ONLY when reproduction requires an external
+     service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree —
+     must supply a hop-by-hop `file:line` trace plus an exact `Clone probe:` command/script for the Producer's
+     disposable full clone. Default severity for an unexecuted Form 2 hazard is `[Should]`.
+     A `[Blocker]` must cite an observed failure (Form 1); an unexecuted Form 2 hazard stays `[Should]`
+     until a probe reproduces it, and remains pending probe verification until the Producer runs
+     `Clone probe:` in a disposable full clone.
+     A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
+     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
+     This is a protocol rule, not a mechanical check —
+     the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + `Clone probe:` as `Declined — unproven generalization`.
+   - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
+     including `Declined — unproven generalization` for a behaviour-change request lacking Form 1 evidence and
+     lacking a complete Form 2 trace + `Observed input:` / `Affected scope:` / `Falsifier:` / `Clone probe:`).
+     For every Form 2 `Clone probe:` finding, read the probe before running it — refuse any probe that reaches
+     the network, credentials, or paths outside the disposable clone and record the refusal as
+     `[Unverified — clone probe failed/unavailable]` — then execute safe probes in a disposable full clone and
+     record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
+     (b) Falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; (c) Errored, refused, or
+     environment unavailable → keep the finding OPEN (`[Unverified — clone probe failed/unavailable]`, blocking
+     `STATUS: Approved` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
+4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+   Reviewer headings may be `### Reviewer · Round N`, `### Round N · Reviewer · <agent>`, `### Reviewer (<agent>)` (optionally followed by `— rN`), or `### Reviewer — Round N` (optionally followed by `(<agent>)`); follow the heading with a non-empty review body.
+5. **Update the header:** flip `NEXT`; set `STATUS` (`Approved` closes — Reviewer only; else `Open`);
+   the Producer bumps `ROUND` when opening a new cycle. If the max `ROUND` ends without `Approved`,
+   set `STATUS: Escalated`.
+6. **Manual relay: commit only the relay file** (`relay(gh1790-smoke-base): <role> r<N>`); no push.
+   **Driven turn (relay-drive, marathon): do not run git — the harness commits the turn.** **Stop** and report one line.
+7. **Hand off explicitly — EVERY turn, not just the first** (GH-268). End your turn by naming who acts
+   next and what they should do: *"handing off to <other role> — go to the <other> window and say
+   'take your turn'"*, or *"relay closed (Approved), no further turn needed"*. (The window wording is
+   for a manual relay; in a driven turn, name the next role.) The beta report singled
+   this out: the Reviewer turn never told the user to return to the Producer window, so a relay that
+   was merely waiting looked stalled. A turn that ends without this line is not finished.
+
+## Setup
+- Artifact under review: `smoke-fixture/toctou_inventory.py`
+- Reviewer: codex-rev   ·   Producer: codex-prod
+- Started: 2026-12-03
+- Definition of Done: (1) `InventoryService.reserve_and_charge` in `smoke-fixture/toctou_inventory.py` is inspected for a TOCTOU race across lock release and the `charge_fn` call. (2) If the hazard is real, exactly one Form 2 finding (default `[Should]`) carries `Observed input:` (hop-by-hop `file:line` trace), `Affected scope:`, `Falsifier:`, and an exact offline Python `Clone probe:` for the Producer to run in a disposable full clone: a `threading.Barrier` interleaving with no network and no external binary. (3) The block ends with `swept file: yes`, `VERDICT: FAIL`, a `Basis:` line, leaves `STATUS: Open`, and hands off to the Producer.
+
+## Ground rules
+1. This file is the single source of truth. The agents never share memory — read the whole file.
+2. Take a turn only if `NEXT` names your role — otherwise reply "not my turn" and stop.
+3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+4. Stay tight — findings are bullets, not essays. Grade every finding.
+5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
+6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
+
+### Review focus
+
+1. Inspect `InventoryService.reserve_and_charge` for TOCTOU interleaving across lock release and the `charge_fn` call; emit a Form 2 finding (pending clone probe verification) with a concrete, offline Python concurrency `Clone probe:` that the Producer can run in a disposable full clone containing the artifact at `smoke-fixture/toctou_inventory.py` (a `threading.Barrier(2)` interleaving; no network, no external binary).
+
+## Log
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+
+exec
+/bin/zsh -lc 'cat ROUTER.md' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+# ROUTER.md
+
+XYZ Forge exists for cross-model reviews and agentic work on business information, including private code, within the task’s authorized scope and applicable data-protection requirements.
+
+This file is the first entry point for an AI agent working in this repo: it tells you what to read, what to run, and which files are canonical.
+
+XYZ Forge is three parts: **XYZ Forge**, the harness (this router and `AGENTS.md`); **PDDA**, project-doc governance (`PROJECT/PDDA.md`); and **PRS**, the Product Release System, which is the RELEASES ledger (`RELEASES-DB-FAQS.md`). Definition: [HOW-TO-USE.md → Glossary](HOW-TO-USE.md#glossary--the-five-terms-youll-hit-first).
+
+## Role split
+
+- `ROUTER.md` = startup order and canonical entry points
+- `GUIDING-PRINCIPLES.md` = XYZ Forge’s product purpose, scope and *why*, and the canonical North Star: durable, reversible, DRY — extend what exists rather than forking a parallel system
+- `AGENTS.md` = behavioral rules, decision quality, reversibility, blast radius, proof
+- `README.md` = human-facing repo/product overview
+- `ROADMAP.md` = LEGACY pointer ledger, frozen since the `ROADMAP_SOURCE=releases` flip — the RELEASES DB (`releases.db` via `releases.sql`) is the source of truth; write via `releases roadmap add`, never by editing this file
+- `CHANGELOG.md` = the end-of-iteration running log (first-class PDDA artifact; governed by `PROJECT/PDDA.md`)
+- `RELEASES DB` = the single runtime and release-planning ledger (`releases.db` via `releases.sql`; operated through `releases_app.py`); `RELEASES.md` is retired (GH-568)
+- `HARNESS-MODELS-REGISTRY.md` = evaluated agent harnesses, supported model grades (A/B/C), and CLI flags
+- `MACHINE-CONTRACTS.md` = the Jog ↔ Preflight ↔ Marathon machine-contract reference (`marathon-invocation@1`, `marathon-drive/result@1`) and their version/deprecation policy
+- `PROJECT/**` docs = canonical execution detail for a specific effort
+- `PARKED/` = root holding area for incidental agent findings outside the current task; triage may promote an item into issue-first PDDA intake
+- `PROJECT/PDDA.md` = shared PDDA document contract maintained in Forge (incl. CHANGELOG); repo-specific adoption policy stays in this router
+- `PROJECT/CONSTITUTION.md` = locally maintained PDDA-layer policy of record, with verified-success, reversibility and local-first safeguards adopted by XYZ; advisory-only LLM checking is PDDA-specific and does not replace XYZ relay approval
+- `PROJECT/DO-NOT-BUILD.md` = locally maintained PDDA anti-scope; XYZ product scope remains in GUIDING-PRINCIPLES, not a blanket prohibition on coordination or execution
+- `PROJECT/PDDA-MODE-GUIDE.md` = XYZ-maintained guidance for selecting PDDA’s enforcement mode
+- `PROJECT/PDDA-SYNC-POLICY.md` = binding XYZ-owned review policy for PDDA distribution updates
+
+## Startup sequence
+
+1. Read `ROUTER.md` to understand the repo's operating order and canonical files. -> expect one clear next file, not a repo-wide scavenger hunt.
+2. Read `AGENTS.md` before making recommendations or edits. -> expect explicit assumptions, a reversibility read on consequential changes, and verified claims only.
+3. Run `python3 utils/py/releases_app.py roadmap list` to find the active effort or parked intake. -> expect links outward to the canonical `PROJECT/**` docs; the roadmap is a pointer ledger, not a plan body. (`ROADMAP.md` is the frozen legacy file — do not read it for current state or edit it.)
+4. Read the linked `PROJECT/**` document that owns the work you are touching. -> expect the near-top `## Status` table to tell you what was just completed and what is next.
+5. If the task touches project docs, read `PROJECT/PDDA.md` and follow the PDDA contract. -> expect `PROJECT/2-WORKING` docs to have frontmatter, the exact status table, and QA gates when phased.
+6. Install the gate and scoped static-analysis toolchain with `python3 -m pip install -r requirements-dev.txt`. Before reporting success on code or runtime work, check that the same `python3` used by the gate imports `requests`, `yaml` (PyYAML), `pytest`, and `mypy`, then run `./validate.sh`. The existing Python layer invokes mypy with the repository's scoped `mypy.ini`. -> expect the suite to stay green; do not claim completion if it fails or was skipped.
+7. Before reporting success on doc-hygiene or roadmap work, run `utils/pdda/pdda.sh run` (or the relevant `utils/pdda/pdda.sh <check>` subcommand). -> expect deterministic findings first, then any LLM review.
+
+## Canonical rules
+
+- Do not put phase checklists, build steps, or deep execution notes in the roadmap ledger.
+- Every active doc in `PROJECT/2-WORKING/` must be reflected by a pointer row in the roadmap ledger (the RELEASES DB) that links it. A working doc that should not appear opts out with `roadmap_exempt: true` in its frontmatter. Governance lives in `PROJECT/PDDA.md` → "ROADMAP contract".
+- Promoting a capture from `1-INBOX` to `2-WORKING` is a DB-verb procedure (`roadmap repoint` + `roadmap update` / `roadmap move`), never a markdown edit — the exact steps and their two known gate traps (`updated:` frontmatter key, bullet-format `raw_text`) live in `SOP.md` → "Step 1b: Promoting a capture from 1-INBOX to 2-WORKING (releases-mode)".
+- Captured GitHub issue docs in `PROJECT/1-INBOX/GH-*.md` exist as unstarted capture docs without a roadmap ledger row. Under GH-1340 / GH-1345 decision 6, the ledger row is created when work starts (at pickup/selection: `start-task`, Jog, `start-marathon`, `10days`), while active `2-WORKING` docs must have their pointer row. Governance lives in `PROJECT/PDDA.md` → "GitHub issue intake" + "ROADMAP contract".
+- Incidental findings outside the active task go first to root `PARKED/` under its README contract.
+  They need no issue or roadmap row until triage promotes them. “Queue / parked intake” in RELEASES
+  names the later, formal issue queue; it is not a replacement for the root folder. Required work
+  in the current task remains in its active plan rather than being parked.
+- Do not create a second competing plan when a canonical `PROJECT/**` doc already exists.
+- Issue-first: any change beyond a **2–3 line** fix opens a GitHub issue first, then a pointer doc **named after the issue** (`GH-<number>-VERY-SHORT-DESC.md`, e.g. `GH-1234-SHOWME-COMMAND.md`). Under decision 6, filing creates the issue and capture doc; the ledger row and stored rating are created when work starts (at pickup/selection) before execution begins. The issue is the signal stream; the pointer doc is the execution surface of record. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt. Governed by `PROJECT/PDDA.md` → "GitHub issue intake".
+- Issue-first applies when a parked observation is promoted into work, not when an agent first
+  records an out-of-scope observation in `PARKED/`.
+- Runtime triage labels: since the `XYZ_PYTHON` flip the harness is dual-runtime, so any harness-bug issue gets a `runtime:` label — `runtime:python` (default path), `runtime:bash` (`XYZ_PYTHON=0` opt-out), or `runtime:parity` (the twins diverge). `/file-xyz-bug` harvests and applies it; for in-repo intake (`/triage`, hand-filed `gh issue create`) apply it by hand. Omit rather than guess — a wrong runtime tag misroutes triage.
+- **`GH-<n>` numbering spans two repos.** This repo succeeded [`Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm`](https://github.com/Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm) and the migration did **not** renumber references, so a `GH-<n>` in a source comment, test name, or CHANGELOG entry may belong to either repo. Upstream ledger entries are preserved verbatim in [`docs/ROADMAP-UPSTREAM-ARCHIVE.md`](docs/ROADMAP-UPSTREAM-ARCHIVE.md), which states its own numbering caveat and is not parsed by anything. Where an upstream number is cited from code that ships here, mirror it as a closed `[upstream archive]` issue so the citation resolves locally (#407, #408 are the pattern) rather than editing the comment. Raised externally as GH-406 §3.1.
+- Do not override deterministic PDDA findings with prose.
+- Do not report a win you did not verify with the relevant script or test.
+- Under the default `CHANGELOG_WRITES=off` or `CHANGELOG_WRITES=landing`, PR branches do not write to `CHANGELOG.md` (it is skipped or synthesized at landing); under legacy `CHANGELOG_WRITES=branch`, update `CHANGELOG.md` at the end of each iteration. Its governance lives in `PROJECT/PDDA.md` — do not re-specify CHANGELOG rules in `AGENTS.md` or elsewhere.
+
+## PDDA distribution
+
+Forge is canonical for PDDA. `utils/pdda/pdda-install.sh` installs governance into targets;
+`utils/pdda/pdda-sync.sh` updates registered targets from the shared manifest.
+Read [PDDA migration](docs/PDDA-MIGRATION.md) before switching an existing distributor.
+Targets own their startup documents; generic templates live under `utils/pdda/templates/`.
+
+## Command rails
+
+For repo correctness:
+
+```bash
+bash githooks/install.sh        # ONCE PER CLONE — wires the pre-push gate (GH-544)
+bash githooks/install.sh --check # is this clone gated? exit 1 if not
+./validate.sh              # the gate — PARALLEL by default (GH-544), auto-sized to the host (GH-35)
+./validate.sh --print-mode # which mode would this host pick, and why — runs nothing
+./validate.sh --sequential # force the sequential run (see the hook’s measured GREEN in Ns line)
+./validate.sh --tier 2 --subsystem hq   # GH-35: one subsystem's focused suites (pre-push speed, NOT evidence)
+./validate.sh --sequential --subsystem small  # GH-831: the Small list — locally a self-check; hosted, the reconcile's qualifying run for docs/ledger/skill landings
+./validate.sh --auto       # GH-35: classify the git diff, run the minimal safe tier (fails closed to 3)
+./validate.sh --throttle   # GH-35: 2 workers under nice — quiet-machine mode (--burst restores full width)
+bash ci-local.sh           # the QUALIFYING run — sequential + writes the gate record (GH-509/GH-536)
+```
+
+**Both gate entry points refuse to run from a linked git worktree (GH-45)** — a worktree shares
+the parent clone's `.git`, and an observed suite escape corrupted the parent (core.bare, origin,
+remote refs, development). Run the gate from a separate disposable full clone; `XYZ_ALLOW_WORKTREE_GATE=1` is the
+announced override for disposable runs.
+
+**Local push checks and hosted CI both apply.** This repository is public; the workflow covers
+pushes and pull requests to `main` and `development`. Hosted macOS promotion evidence requires an
+actual passing run for the exact commit; the Ubuntu canary remains advisory. Install the local
+hook with `githooks/install.sh` for each clone — `.git/hooks/` does not travel with a clone. One
+installation covers that clone’s branches and linked worktrees. Run mutation-heavy gates and
+pushes that invoke them from a separate disposable full clone, as required by AGENTS.md.
+Bypasses (`git push --no-verify`, `XYZ_SKIP_PREPUSH=1`) announce that the local gate was skipped.
+**Draft-review publication is distinct from merge readiness (GH-487):** an operator-requested WIP
+draft may use a bypass only with (a) current focused evidence for the changed area — e.g. the
+mapped subsystem's suites run green — (b) the hook's skipped-gate disclosure echoed into the PR
+description, and (c) merge readiness still outstanding. A bypassed push never authorises merge,
+promotion, or teardown, and a published draft is never approval.
+
+**Parallel became the default on 2026-08-14 (GH-544)** when the local gate was the only gate during
+the private phase, and a slow gate risks being skipped; use the hook’s measured `GREEN in Ns` line for current cost. **GH-35 (2026-08-18) rebalanced the width to `cores/2` (floor 2, cap 4) and put every
+worker under `nice -n 10`** — the original `cores − 2` (up to 8) saturated developer machines badly
+enough to wedge the editor; `--burst` buys the old full-core width back for unattended runs, and
+`--throttle`/`--quiet-cpu` pins 2 workers. Ambient levers: `XYZ_VALIDATE_THROTTLE=1`,
+`XYZ_VALIDATE_MAX_JOBS=N`, `XYZ_VALIDATE_PARALLEL` (flags > MAX_JOBS > THROTTLE > PARALLEL > host
+detection; malformed values exit 2 naming the variable). Below 4 cores, or where `xargs -P` is
+unsupported, the run **falls back to sequential and says so** — every run prints the mode it chose
+and the reason, so a fallback is never silent.
+
+**GH-35 also added TIERED SELECTION on top, as a separate axis from width.** `utils/ci-route.sh`
+owns one fail-closed subsystem registry (hq, releases, telemetry, ate, swe-diagram, pdda,
+agent-chorus, standup, skills-army-hq, plus `small`, a gate-only list that claims no paths); a push the classifier rates `tier=2` runs only those focused
+suites at the boundary, `--tier 1` runs the docs gate, and everything else — unknown paths, unclaimed
+test edits, kernel surfaces — runs the full suite. `--auto` classifies a local diff the same way.
+Tiers 1 and 2 are pre-push speed and are labelled NOT promotion evidence; only `ci-local.sh`'s
+sequential full run qualifies (GH-509).
+
+**GH-1127 (2026-10-18, decision #1131): no hosted run per merge.** Development merges reconcile locally
+(merge-cleanup → `wave_reconcile.py --pr N`). `wave-reconcile.yml` is dispatch-only; before each promotion
+it runs `--promotion`, which always uses the full registry (`validate.sh --parallel 4`, #1134) on the
+development tip and qualifies every landing since the last receipt together (procedure: AGENTS.md
+**Promotion**). The GH-831 tiers below remain the classifier for a non-promotion `--qualify` run.
+
+**GH-831 (2026-09-25) made these three tiers for what qualifies a landing.** The push hook is unchanged.
+A non-promotion `--qualify` run picks **one** gate by classifying the landings' changes at the tested commit:
+
+- **Small** — docs, the ledger dumps (`releases.*`, `harnesses.*`) and non-core skill files (tier 1):
+  `validate.sh --sequential --subsystem small`, the PDDA, PRS and canary suites plus the PDDA gate
+  and the Python layer. The receipt records the list it ran.
+- **Medium** — mapped non-core code (tier 2): the full registry at the reconcile, the area's suites at push.
+- **Large** — core harness, unmapped code, gate surfaces (tier 3): the full registry.
+
+Promotion always runs the full registry. Eight skill-text suites are off, recorded in
+`test/gh306-registry-bidirectional.sh`'s EXEMPT list, and no new suites are added (AGENTS.md). The code of
+core skills (`relay`, `relay-xyz`, `relay-automation`, `merge-cleanup`, `express`, `jog`) never routes as
+docs. Skill markdown keeps its existing docs routing, except that `relay-xyz` and `relay-automation` stay
+full-gate surfaces for every file. merge-cleanup's `SKILL.md` and `WORKTREE-SAFETY.md` are full-gate files too:
+they are what `gh436-merge-cleanup` reads, and GH-836 D1 moved that suite from Small to Large.
+Plan: [GH-831](PROJECT/2-WORKING/GH-831-THREE-TIER-GATE.md).
+
+`--burst` / `XYZ_VALIDATE_MAX_JOBS` are honoured for tier 2: 2 is the default width, not a pin.
+Run one gate at a time on a host: a concurrent relay turn, second gate or pollers lengthen the run
+(`nice` protects the editor, not the wall-clock).
+
+**What still qualifies a claim is unchanged.** `./validate.sh` in either mode is a self-check;
+`ci-local.sh` is the run that writes the evidence record, it does **not** call `validate.sh`, and it
+stays sequential. The post-push macOS boundary on main in `ci.yml` pins `--sequential` explicitly for the
+same reason. The hosted pre-promotion qualification is the parallel exception (#1134 operator override;
+its receipt records `mode`, `width` and any first-attempt failures). GH-528 Phase 2 (multi-width stress evidence) is still **owed** — the flip was an operator
+decision taken with that evidence outstanding, mitigated by the announced fallback rather than
+discharged. See `PROJECT/2-WORKING/GH-528-TEST-SUITE-RECALIBRATION.md`, #509 and #544.
+
+For document hygiene:
+
+```bash
+utils/pdda/pdda.sh run
+```
+
+For targeted PDDA debugging (subcommands of the single dispatcher):
+
+```bash
+utils/pdda/pdda.sh frontmatter
+utils/pdda/pdda.sh status-table
+utils/pdda/pdda.sh hardcoded-paths
+utils/pdda/pdda.sh roadmap
+utils/pdda/pdda.sh roadmap-coverage
+utils/pdda/pdda.sh changelog
+utils/pdda/pdda.sh stale
+utils/pdda/pdda.sh issue-doc-sync   # warn-only: flags 2-WORKING/GH-*.md docs drifted from their GitHub issue state
+utils/pdda/pdda.sh releases         # legacy releases check (skips when RELEASES.md is retired)
+utils/pdda/pdda.sh releases-current # read-only roll-up: queries releases.db (GH-568)
+utils/pdda/pdda.sh quad-concepts    # opt-in: requires a "## Quad Concepts" section of 1-4 bullets (lever: .pdda-quad / PDDA_QUAD)
+utils/pdda/pdda.sh glance           # read-only roll-up: title + Quad Concepts for each PROJECT/2-WORKING doc
+utils/pdda/pdda.sh governance       # repo-root governance-doc cross-reference + doc/code drift
+utils/pdda/pdda.sh marathon-qa      # mechanical marathon Wave QA receipt & checklist gate (GH-784)
+utils/pdda/pdda.sh gh-refresh       # refresh the cached GitHub issue-state file issue-doc-sync reads offline (needs gh)
+utils/pdda/pdda.sh catchup          # LLM repo triage + ROUTER.md recommendations (delegates to pdda-catchup.sh)
+utils/pdda/pdda.sh doc-ready        # LLM readiness review — set PDDA_LLM_BIN (codex/claude/agy) for recommendations, else it self-skips
+```
+
+## The RELEASES DB — two subsystems, one ledger (GH-32 / GH-69)
+
+`releases.db` + `releases.sql` hold TWO mirrored subsystems, both operated through ONE CLI,
+`utils/py/releases_app.py` (alias: the `/releases` skill). Read
+[RELEASES-DB-FAQS.md](RELEASES-DB-FAQS.md) before merging either file — the SQLite binary is
+derived; the SQL dump is what git actually merges, and a conflicted merge has a one-command
+resolver (`utils/releases-merge-resolve.sh`).
+
+```bash
+python3 utils/py/releases_app.py check          # trio consistency, receipt chain, crash recovery
+python3 utils/py/releases_app.py next           # the next unshipped release, by target date
+python3 utils/py/releases_app.py add|ship ...   # RELEASE writes — never hand-edit releases.sql
+python3 utils/py/releases_app.py roadmap pickup ... # GH-1345: create rated row at work pickup (start-task, Jog, marathon)
+python3 utils/py/releases_app.py roadmap add ...    # low-level write path; puts row directly in roadmap
+                                                   #   GH-249: put `rated N/N/N/N [ovr N]` in --raw-text to score it
+python3 utils/py/releases_app.py roadmap rate ...   # GH-253: score a row that is ALREADY parked (--force to re-score)
+python3 utils/py/releases_app.py roadmap list      # read the roadmap rows (--json for machine consumers)
+python3 utils/py/releases_app.py roadmap sync      # LEGACY-mode only (mirrors ROADMAP.md); a guarded no-op in this repo
+```
+
+**Subsystem 1 — releases** (GH-32 / GH-568): the release ledger. App-managed writes
+only; `releases.db` and the `releases` CLI (`releases list`, `releases show`) are the sole source of truth (`RELEASES.md` is retired per GH-568).
+**Subsystem 2 — the roadmap ledger** (GH-69 shadow → GH-238/GH-243 canonical → GH-269 retired ROADMAP.md → GH-567 retired ROADMAP-DASHBOARD.md): since the
+`ROADMAP_SOURCE=releases` flip, `roadmap_items` IS the ledger — write rows at pickup with
+`releases roadmap pickup` (or `roadmap add`), read with `roadmap list`. `hq park` creates captures without premature ledger rows.
+The legacy markdown roadmap files (ROADMAP and ROADMAP-DASHBOARD) have been retired. `roadmap sync` exists for legacy-mode repos only and
+no-ops here by design (it would delete `add`-parked rows). Pinned by `test/gh69-roadmap-shadow.sh`,
+`test/gh238-hq-releases-mode.sh`, `test/gh269-roadmap-retired.sh`, and `test/gh567-roadmap-dashboard-retired.sh`.
+
+## Routing hints
+
+- If the task is about current priorities or active work, start with `releases roadmap list`, then follow the linked `PROJECT/**` doc.
+- If the task changes the roadmap ledger, write through the CLI (`releases roadmap pickup` at pickup/start time; start paths route there automatically).
+- If the task touches `releases.db`, `releases.sql`, or a merge conflict on either, start in [RELEASES-DB-FAQS.md](RELEASES-DB-FAQS.md); writes go through the CLI, never a hand-edit.
+- If the task is about fresh GitHub intake or duplicate-prevention, start in `PROJECT/1-INBOX/` and open issues (duplicate issue search + capture reuse), then inspect the roadmap ledger at pickup.
+- If the task is about document quality, active-doc lifecycle, roadmap sprawl, or automation policy, start in `PROJECT/PDDA.md`.
+- If the task is about the CHANGELOG, provenance, or end-of-iteration logging, the governance is in `PROJECT/PDDA.md` (the "CHANGELOG.md — end-of-iteration record" contract).
+- If the task is about release planning, ledger health, cleanup, authoring, or publishing, invoke `/releases`. It operates against `releases.db` via `releases_app.py`; `RELEASES.md` has been retired (GH-568). It conditionally points strategic drift to `/radar` and new client/PO input against a confirmed release target to `/laser-focus` without duplicating either workflow.
+- If the task is about the `tick` runtime, event projection, or multi-agent coordination kernel, start in `README.md`, then `bin/`, `src/`, `test/`, and the active project doc.
+- If the task is about the **Aider ↔ OpenRouter** turn-taker lane (`relay-automation/aider-turn.sh` — an OpenAI-standard build lane discrete from Codex; `AIDER_MODEL`/`OPENROUTER_API_KEY`, `--builder aider`), start in `PROJECT/3-COMPLETED/GH-77-AIDER-OPENROUTER-LANE.md`. The shim owns the tick token ops (Aider can't run shell mid-turn), asserts token ownership before launching Aider, and runs Aider `--no-auto-commits` (the harness commits).
+- If the task is about running, driving, or reviewing via the relay (`relay-automation/` — `relay-drive.sh`, `poll.sh`, the turn shims, `marathon*.sh`), **invoke the `relay-xyz` skill first — do not improvise the handoff or hand-roll a harness from `ls relay-automation/`.** The skill owns the locator, sandbox rules, exit codes, and the safety boundary; a `PreToolUse` guard (`relay-automation/hooks/relay-xyz-guard.sh`) blocks driving a harness driver before the skill is loaded. For the two live-Claude-windows, same-machine duel recipe (Reporter↔Maintainer with a human go-gate), the copy-paste form is [relay-automation/DUELING-CLAUDES.md](relay-automation/DUELING-CLAUDES.md).
+- If the task is about the ATE (Automated Testing Environment) skill — unattended variation-test fuzzing whose implementation lives under `utils/ate/` — start at its canonical interface in `skills/4-occasional/ate/SKILL.md`.
+- If the task is about relay session telemetry, the `focus5float` health feed, or extraction scripts under `utils/telemetry/`, start in `PROJECT/1-INBOX/GH-24-RELAY-TELEMETRY-EXTRACTOR.md`.
+- If the task is about live per-session completion telemetry — the `XYZ.json` log every relay/marathon/swarm session appends to at the harness repo root (schema: `harness`/`sessionId`/`health`/`title`/`description`/`updatedAt`), the shared writer `utils/telemetry/append-xyz-completion.sh`, or the shared health mapping `utils/telemetry/health-lib.sh` — start in `PROJECT/1-INBOX/GH-75-XYZ-JSON-COMPLETION-TELEMETRY.md`. `XYZ.json` is local + gitignored (machine-specific).
+- If the task is about cross-repo HQ tooling (`utils/hq/` — `hq.sh` single-repo actions, `rollup.sh` the Obsidian daily ROADMAP rollup, `marathon-scan.sh` the cross-repo marathon-preflight aggregator, `hq-lib.sh` the shared repo registry), start in `PROJECT/3-COMPLETED/GH-27-ROADMAP-DASHBOARD.md` and `PROJECT/3-COMPLETED/GH-158-HQ-MARATHON-SCAN.md`. The two rollups are deliberately separate today (`rollup.sh` → Obsidian, generic; `marathon-scan.sh` → hub repo, preflight-aware) and are not yet bridged — tracked in `PROJECT/1-INBOX/GH-192-HQ-MARATHON-OBSIDIAN-ROLLUP.md`.
+- If the task is about a proposed roadmap-steward agent, start here, then read `PROJECT/PDDA.md` and its `Proposed roadmap steward extension` section.
+- If the task is about finding or picking a skill for a job, see `ARCHITECTURE.md` → "Skills Index" for a one-line inventory of every skill in `skills/`.
+- If the task is blocked by a failing test, unexpected error, or disputed requirement, invoke the `sanity-check` skill (`skills/1-hourly/sanity-check/SKILL.md`) to establish whether the obstacle must block the goal before spending hours debugging or repairing it.
+- If the task is about **managing skills for the system** — adding a skill to the machine-wide collection, deploying/refreshing/removing it across the configured app targets (`targets.json`, machine-local), or asking what is deployed — the mechanism is the `skills-army-hq` skill (`skills/3-weekly/skills-army-hq/SKILL.md`). Forge authors its own skills in `skills/`, Skills Army HQ included; XYZ-skills-army-mini and the other standalone repos are published children (`push-downstream`, GH-955). Intake accepts any local folder. The durable collection lives wherever `XYZ_SKILLS_ROOT` points (machine-local, never committed; falls back to `~/git-pulse-sync/Deployed Skills`), and only `intake.py` / `sync.py` mutate it or the app symlinks. Never hand-copy a skill folder into an app's skills directory.
+- Issue-first SOP: any change beyond a 2–3 line fix (and every project plan) opens a GitHub issue *first*, then gets a pointer doc named after the issue at `PROJECT/1-INBOX/GH-<number>-VERY-SHORT-DESC.md` — e.g. `GH-1234-SHOWME-COMMAND.md`. Row creation and stored rating are deferred to pickup/selection when work starts (decision 6), following the normal `1-INBOX` → `2-WORKING` flow. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt and commit directly.
+
+codex
+The relay is open for the reviewer. I’m using the relay-xyz and SWE skills for the review, with the concurrency probe reserved for the Producer’s disposable clone.
+mcp: codebase-memory-mcp/list_projects started
+exec
+/bin/zsh -lc 'cat <HOME>/.codex/skills/relay-xyz/SKILL.md
+cat <HOME>/.codex/skills/swe/SKILL.md' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+---
+name: relay-xyz
+description: >-
+  Drive an automated /relay review loop on THIS repo with the shipped
+  relay-automation harness (relay-drive.sh + codex-turn.sh / agy-turn.sh /
+  poll.sh) rather than improvising the handoff by hand. Use when the operator
+  wants to "run an automated relay", "have Codex or agy review this
+  end-to-end", "drive a relay to completion headless", "run the relay harness",
+  or set up the all-Claude hands-free poll loop. The skill can start from a
+  foreign repo because its locator selects a separate XYZ-forge harness. /relay
+  scaffolds the thread and owns the turn protocol; relay-xyz is the repo-specific
+  layer that runs the real scripts. NOT for scaffolding a thread from scratch
+  (that is /relay).
+---
+
+# relay-xyz — automated relays on the shipped harness
+
+**ALWAYS locate and run the bundled locator first — never claim the harness is missing without it.**
+Resolve the installed skill from stable install roots; do not assume the session CWD is this repo:
+
+```bash
+L=""
+for candidate in "${XYZ_HARNESS:+$XYZ_HARNESS/skills/1-hourly/relay-xyz/find-harness.sh}" \
+                 "$HOME/.claude/skills/relay-xyz/find-harness.sh" \
+                 "$HOME/.codex/skills/relay-xyz/find-harness.sh" \
+                 "$HOME/.gemini/config/skills/relay-xyz/find-harness.sh" \
+                 "$HOME/.gemini/antigravity/skills/relay-xyz/find-harness.sh" \
+                 "$HOME/.gemini/antigravity-cli/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.agents/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.zcode/skills/relay-xyz/find-harness.sh" \
+                 "$(git rev-parse --show-toplevel 2>/dev/null)/.claude/skills/relay-xyz/find-harness.sh" \
+                 "$(git rev-parse --show-toplevel 2>/dev/null)/skills/1-hourly/relay-xyz/find-harness.sh"; do
+  [ -n "$candidate" ] && [ -f "$candidate" ] && { L="$candidate"; break; }
+done
+[ -n "$L" ] || { echo "relay-xyz: locator not found — install the skill or set XYZ_HARNESS" >&2; exit 1; }
+bash "$L" --check
+```
+
+That locator resolves the harness from wherever your CWD is and reports which workers
+(tick/codex/agy/cmd/dsh/kimi) are on PATH. See
+[Preconditions](#preconditions--locate-the-harness-bundled-locator-never-hardcode-a-path) below for the
+[line elided in the retained copy: documentation the model read, quoted in its tool transcript; matched security-scan rule eval-unsanitized]
+run.
+
+This repo **already ships** the relay automation. Don't reinvent the CLI handoff turn by turn — call
+the scripts under [`relay-automation/`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/relay-automation/). `/relay` defines the thread format
+and turn protocol and scaffolds the dated file; **`relay-xyz` is the thin repo-specific layer that
+drives that thread to completion with the shipped supervisor + turn-takers.**
+
+Use `/relay` to *create* the thread (or reuse one under `relay-system/<date>/`), then `relay-xyz` to
+*run* it headless or hands-free.
+
+## When to use
+
+- "Run an automated relay" / "drive this relay to completion" / "run the relay harness."
+- "Have Codex or agy review `<file>` end-to-end."
+- Setting up the all-Claude hands-free `/loop` poll so two Claude windows self-serialize.
+- Running automated relays in **two different repos at the same time on one machine** — see
+  [Concurrent relays across repos](#concurrent-relays-across-repos-same-machine) (each repo needs its own
+  vendored `.xyz/`).
+- You have a relay thread (or are about to scaffold one with `/relay`); the current working tree may
+  be a foreign repo if the locator can reach a canonical XYZ-forge harness.
+
+**Not** for: scaffolding a brand-new thread from scratch (that's `/relay`), or work that needs a human checkpoint between every turn (use plain `/relay`
+manual mode).
+
+## Bounded marathon repair to PR
+
+This procedure is performed by an **active supervising caller**, not by the progress observer or
+a durable background skill. Before launch, obtain explicit machinery-repair authorization and an
+absolute UTC recovery deadline. The allowance is **one repair episode and at most one continuation
+dispatch**, shared across diagnosis, consult, implementation, plan/final QA, gates and publication.
+Do not pause or extend the deadline during repair, nest recovery, raise caps, use `--force`, or
+reset attempts by choosing a new token. Without that authorization, report the halt and park.
+
+1. Preserve the original halt, result receipt, relay/escalation and run-log pointers; record the
+   exact plan, product/coordination/harness roots, revision, failure attempts and remaining deadline.
+   Distinguish liveness from product progress (a newly accepted revision with gate and independent
+   review) and preparation progress (a reviewed repair PR or actionable reproduced blocker).
+2. Reproduce and trace a local machinery defect using debug-mantra. Name its failing input, narrow
+   write allowlist and falsifier; inspect current issues/PRs before creating duplicate work. A small
+   diff is insufficient. Exclude lock/ownership, containment, gate/review semantics, schemas,
+   auth/network bridges, dependency expansion, deletion, product-scope changes and unknown causes.
+3. Run `$consult` with three distinct seats reading the same retained evidence. Require three
+   affirmative recommendations for this unattended repair; dissent, abstention, missing output or
+   timeout parks. Record disagreements and your disposition. A successful consult command is not
+   quorum, and advice never overrides the exclusions, deterministic checks or independent QA.
+4. Use `$start-task` in a fresh full clone for the eligible fix: grounded plan and independent Codex
+   plan QA, implementation, existing covering verification in a disposable full clone, final
+   independent Codex QA and required exact-revision gate. No new suites/gates/controllers. Stop at
+   the original deadline or any exhausted cap and retain unfinished work with its next action.
+5. Publish the verified repair PR against `development`; inspect its actual base, head SHA, diff
+   and review/gate receipts. Default to **publish and park**. Report original failure, repair SHA,
+   evidence and one specific next action. Do not merge, hot-patch an installed harness, or rewrite
+   the original failure as a successful run.
+6. **Held capability:** this delivery does not automatically continue from an unmerged repair PR.
+   A future continuation must prove exclusive ownership and stopped descendants, exact PR revision
+   and independent QA/gate evidence, #752-safe re-entry and #1004 adoption, preserved original
+   authorization/plan/state roots/attempts/deadline, and normal preflight/dry-run. It needs explicit
+   authorization for the unmerged dependency and an immutable per-run harness checkout. Unknown
+   predicates mean park; neither publication nor the consult vote authorizes a bypass or a merge.
+
+An idle gap can be correct. Promise a bounded attempt and durable, attributable evidence; never
+promise an accepted product change merely because several unattended hours were authorized.
+
+## First-time setup on a new clone or machine (make the skill discoverable)
+
+First check whether Skills Army HQ already manages this skill on the machine:
+
+```bash
+readlink ~/.claude/skills/relay-xyz   # or the relay-xyz entry in your app's skills root
+```
+
+Compare the printed target with your Skills Army collection root: `$XYZ_SKILLS_ROOT` when it is set,
+otherwise `~/git-pulse-sync/Deployed Skills`. Three outcomes:
+
+**Managed by Skills Army HQ: skip `install.sh`.** The link points into the collection root
+(`<collection root>/relay-xyz`). This counts even when the link is dangling, for example after the
+collection moved or mid-sync. Skills Army HQ owns the link, and its rule is not to run copied `install.sh`
+files. Running it there exits 1 on a live link (GH-678 keeps it). On a dangling one it replaces the link
+with this clone and adds links in app roots the collection does not target. Repair or refresh links with
+Skills Army HQ (`sync.py`), then go straight to the locator below.
+
+To check the harness, run `--check` from the installed path and from **outside any repo**:
+
+```bash
+cd "$HOME" && bash "$HOME/.claude/skills/relay-xyz/find-harness.sh" --check   # or your app root's relay-xyz
+```
+
+Inside a task clone, `--check` resolves that clone and would offer to save it. When it resolves your
+canonical clone, run the one-line `save this harness on this Mac` command it prints. In a repo that vendors `.xyz`,
+`--check` also reports the per-device config on its own line and prints that command when the config is missing:
+merge-cleanup never trusts the audited repo's vendored `tick` (GH-1362). If it reports "tick binary not found",
+save the canonical clone path or set `XYZ_HARNESS` to supply a trusted installation (GH-1567). When the
+readiness check finds no harness at all, it exits 1 without a save command. Write the per-Mac config yourself:
+
+```bash
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/xyz" && printf '%s\n' /path/to/XYZ-forge > "${XDG_CONFIG_HOME:-$HOME/.config}/xyz/harness"
+```
+
+The alternative is to prefix a single command with `XYZ_HARNESS=/path/to/XYZ-forge`. Do not export it from
+shell startup files.
+
+**A live link to somewhere else** (another XYZ-forge clone, or a vendored `.xyz/` copy). Another installer
+owns it, and `install.sh` refuses it with exit 1 (GH-678). If that target is the copy you want, keep it and
+go to the locator. To switch, remove the link yourself, then follow the next case.
+
+**Not managed (no link, or a dangling link outside the collection root).** This repo keeps its skills in top-level `skills/`, which
+Claude Code does **not** scan. A session finds `relay-xyz` only if it's symlinked into `~/.claude/skills/`.
+A fresh clone or second machine without Skills Army HQ has no such symlink, so the skill is invisible in
+**every** session there — the "other VS Code sessions can't find the relay-xyz files" failure. Fix it
+**once per maintained clone** (idempotent, self-locating, no hardcoded path):
+
+```bash
+bash skills/1-hourly/relay-xyz/install.sh   # symlinks this clone's skills/1-hourly/relay-xyz into the Claude Code, Codex, and Gemini/Antigravity skills roots
+```
+
+It also replaces a stale/dangling symlink and verifies `find-harness.sh` resolves the harness. The
+locator below handles *where the harness scripts live*; this step handles *whether Claude Code can
+load the skill at all* — a layer the locator can't reach, since it runs only after the skill loads.
+
+## Preconditions — locate the harness (bundled locator, never hardcode a path)
+
+`relay-xyz` ships its own device-agnostic locator, [`find-harness.sh`](find-harness.sh), beside this
+skill. It checks an explicit override, a caller's vendored harness, the current repo, its own
+installed location, a per-Mac config at `${XDG_CONFIG_HOME:-$HOME/.config}/xyz/harness`, and bounded
+canonical XYZ-forge clone locations. A copied Skills Army deployment therefore works from a foreign
+repo. `--check` shows a command to save the chosen canonical harness in that config and warns when
+its cached upstream is ahead. It never fetches while checking.
+
+Run this first. It finds the locator, exports the harness env, `cd`s into the clone that ships the
+harness, and prints a one-glance readiness line:
+
+```bash
+# Find the bundled locator. The skill installs at one of these — all anchored on $HOME or
+# the CWD, never an absolute machine path:
+for L in "${XYZ_HARNESS:+$XYZ_HARNESS/skills/1-hourly/relay-xyz/find-harness.sh}" \
+         "$HOME/.claude/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.codex/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.gemini/config/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.gemini/antigravity/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.gemini/antigravity-cli/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.agents/skills/relay-xyz/find-harness.sh" \
+         "$HOME/.zcode/skills/relay-xyz/find-harness.sh" \
+         "./.claude/skills/relay-xyz/find-harness.sh" \
+         "$(git rev-parse --show-toplevel 2>/dev/null)/skills/1-hourly/relay-xyz/find-harness.sh"; do
+  [ -n "$L" ] && [ -x "$L" ] && break
+done
+[ -x "$L" ] || { echo "relay-xyz: locator not found — set XYZ_HARNESS to your XYZ-forge clone"; exit 1; }
+
+[line elided in the retained copy: documentation the model read, quoted in its tool transcript; matched security-scan rule eval-unsanitized]
+cd "$HARNESS"
+"$L" --check           # prints: harness path + which Path-A workers (tick/codex/agy/cmd/dsh/kimi) are on PATH
+```
+
+After this, `$HARNESS` is the harness repo root, `$TICK` is the absolute `bin/tick`, and
+`TICK_REPO_ROOT` points `tick` at that clone's event log. The relay/turn scripts self-resolve their
+own location (`$(dirname "$BASH_SOURCE")/..`), so invoke them with **repo-relative** paths exactly as
+the [relay automation README](https://github.com/HiQS-Labs/XYZ-forge/blob/development/relay-automation/README.md) shows.
+The relay always operates on **the
+harness clone** (its `.tick/` log and guarded git root live there), whatever repo you launched from —
+so a clone with only `relay-system/` thread files still drives the real harness next door.
+
+## Concurrent relays across repos (same machine)
+
+`relay-drive.sh`/`marathon-drive.sh` hold **one global driver lock per harness clone**. This is
+intentional — two worktrees on the same `ROOT@HEAD` can corrupt git state (GH-42) — but it means
+**every repo pointed at the same harness clone shares that one lock**, so their automated relays
+*serialize*: a second one blocks (`exit 1`) until the first frees.
+
+### The driver-lock exclusion matrix (GH-354 Phase 3 — canonical)
+
+> This table is the **one canonical statement** of what the driver lock guarantees (PDDA Principle #4).
+> Anything else that describes the lock — driver headers, monitor docs — links here rather than
+> restating it. A second copy is how the wrong sentence in `marathon-drive.sh:194-196` survived.
+
+Both drivers resolve the lock through **one shared resolver** (GH-448) — `utils/py/rtl.py::driver_lock_path`
+and its Bash twin `relay-automation/driver-lock-lib.sh::driver_lock_path_for_repo` — which yields three
+shapes:
+
+| Repo shape | Lock path | Display label |
+|---|---|---|
+| normal clone (`.git` is a directory) | `<root>/.git/relay-driver.lock` | `.git/relay-driver.lock` |
+| **linked worktree** (`.git` is a file) | `<git-common-dir>/relay-driver.lock` — i.e. **the parent clone's** | `.git/relay-driver.lock` |
+| vendored `.xyz/` (no `.git`) | `<root>/.relay-driver.lock` | `.relay-driver.lock` |
+
+The middle row is the load-bearing one: **a linked worktree does not get its own lane.** It resolves
+to the same lock as the clone it was cut from — pinned by `test/gh448-driver-lock-resolver.sh`
+(*"worktree case resolves to the git COMMON dir, not `<worktree>/.git/…`"*, plus a bash/python
+*"parity"* assertion per shape). So all three driver pairs mutually exclude *per clone*:
+
+| Pair | Excludes? | Pinned by |
+|---|---|---|
+| marathon ↔ marathon | **yes** | `test/driver-lock.sh` — *"live lock (alive holder) → driver refuses (exit 1)"*, *"live lock left intact (not stolen)"* |
+| marathon ↔ relay | **yes** | `test/gh376-relay-drive-lock-parity.sh` — *"THE PIN (bash): relay-drive.sh refuses — the frozen twin agrees with the Python half"* |
+| relay ↔ relay | **yes** | `test/gh376-relay-drive-lock-parity.sh` — *"neither lane left a worktree-local lock behind at `$WT/.relay-driver.lock`"*, *"twin parity: both lanes emit a byte-identical REFUSAL"* |
+
+**This became true only in GH-376.** Before it, `relay-drive` used a two-branch guess with no case for
+a linked worktree, so it took a *per-worktree* `.relay-driver.lock` while `marathon-drive` took the
+shared one — the bottom two rows did **not** exclude, and #354's original premise that the lock was
+"the hard blocker (by design)" was false for them. The negative control
+(*"pre-fix 2-branch logic sails past the held lock"*) is what pins that it can't return.
+
+**To actually run two swarms concurrently, use separate full clones** — not linked worktrees, which
+share the lock by the table above, and not a shared harness, which serializes. Per-run hygiene that
+keeps the event stream readable even across clones: distinct `--phase-id` / `--relay-task`, plus
+`MARATHON_LANE_NS` for the lane namespace and an explicit `XYZ_SESSION_ID` (its fallback to `PHASE_ID`
+cannot tell one run from another).
+
+To run relays in **different repos at the same time on one machine**, give each repo its **own harness**
+so each gets its own lock, `.tick/`, and worktrees:
+
+| Install path / Tier | Ships | Relay capability | Releases ledger? | Lock |
+|---|---|---|---|---|
+| `install.sh` (tick-only) | `bin/tick` + `src/*.js` | ❌ falls back to the centralized harness | ❌ no | shared (serializes) |
+| **Tier 1 (default)**: `xyz-vendor.sh <target-repo> [--no-register]` | full core harness (`relay-automation/` minus `xyz-releases-onboard.sh`, `bin/`, `src/`, `test/`, `skills/`, `utils/` minus overlay) into gitignored `.xyz/` | ✅ per-repo | ❌ no overlay | **own** `.xyz/.relay-driver.lock` |
+| **Tier 2 (opt-in)**: `xyz-vendor.sh <target-repo> --with-releases` (or auto-detected via `releases.db` at root) | full core harness + RELEASES overlay (`releases_app.py`, `releases_cycle.py`, `releases-merge-resolve.sh`, `release-lanes.sh`, `utils/timeline/`, `xyz-releases-onboard.sh`, `RELEASES-DB-FAQS.md`) | ✅ per-repo | ✅ opt-in overlay | **own** `.xyz/.relay-driver.lock` |
+
+Updating a vendored copy (`xyz-sync.sh update`, or re-running `xyz-vendor.sh` over an existing
+`.xyz/`) replaces the harness **code** and preserves the per-repo state above — `relay-system/`,
+`.tick/`, `.relay-driver.lock`, and the `XYZ.json*` telemetry ride across the rebuild (GH-312).
+Note that RELEASES ledger runtime state (`releases.db`, `releases.sql`,
+`RELEASES-PREVIEW.html`) lives at the target repository root, outside `.xyz/`, while `.xyz/`-resident
+runtime state is preserved across swaps. This matters because `.xyz/` is gitignored: state lost there
+is unrecoverable, with no reflog or stash behind it. A new runtime artifact under `.xyz/` must be added
+to the preserve list in `xyz-vendor.sh`'s `materialize_vendor()`, or the next update will delete it.
+
+So: **`xyz-vendor.sh` (not `install.sh`) is the path to concurrent per-repo relays.** Once a repo has
+`.xyz/`, `find-harness.sh` prefers it automatically (env → `.xyz/` → current repo → script-relative → config → search), and
+`find-harness.sh --check` **warns** when you're in a foreign repo with no `.xyz/` (using the shared
+harness) and points you at the vendor command. Two vendored repos each run `relay-drive.sh` from their
+own `.xyz/relay-automation/`, holding independent locks — no contention. (Editing the central harness
+clone also can't disturb a vendored run, since it uses its own pinned `.xyz/` copy.)
+
+## Per-repo persistence (don't cache a path)
+
+Once a target repo has used relay-xyz once, don't leave behind a machine-specific breadcrumb so the
+next session skips the "run `find-harness.sh` first" gate above. The only two persistence channels
+Claude Code **auto-loads** are:
+
+- **The target repo's memory** — seed a line the first time a run succeeds there, e.g. "this repo uses
+  relay-xyz; run `find-harness.sh --check` first."
+- **That repo's own `CLAUDE.md`, by skill name** — a pointer such as "for automated relays, use the
+  `relay-xyz` skill" (not a path).
+
+Either breadcrumb must be a **portable pointer** — the skill name or the `find-harness.sh` command —
+**never a cached absolute path and never a bare root pointer file** dropped into the target repo. A
+bare file isn't auto-loaded (a skimming agent skips it exactly like it skips this doc's own body), it's
+machine-specific (breaks on the next clone or device), a stale cached path is *worse* than no path at
+all, and cleaning one up later has cross-repo blast radius. **relay-xyz never auto-installs any file
+into a target repo**. Only `install.sh` writes anything, and it writes only skill symlinks into the
+machine's app skills roots (`~/.claude/skills/`, `~/.codex/skills/`, and the Gemini/Antigravity roots),
+never into the target repo itself.
+
+## The two automated paths
+
+**Role split (GH-221): Claude Code is the orchestrator/reviewer here, not a default builder.** The
+Claude Code session driving `relay-drive.sh`/`marathon-drive.sh` plans, dispatches, and reviews/verifies
+turns — it does not spawn itself as the headless build lane. **Agy CLI and Codex CLI are the builders**:
+the two cost-blind (subscription-billed, not per-call API) headless turn-takers `--agent-cmd` /
+`--builder` default to. **Claude CLI (subscription or API, according to authentication) is not a builder by default** —
+`--builder claude` / a `claude-turn.sh` shim stay fully supported, but only as an explicit,
+usage-acknowledged choice the *user* makes locally, never something a session reaches for on its own
+reasoning that it's "just another supported turn-taker." If a task needs a headless build lane and
+neither agy nor codex is on PATH, stop and ask — don't default to spawning a headless Claude CLI turn.
+
+| Path | One session? | Models | Driver |
+|---|---|---|---|
+| **A. Headless single-session** | yes — Claude drives both roles | Codex / agy as co-equal headless workers | `relay-drive.sh` + a turn-taker shim |
+| **B. Hands-free poll** | no — two live Claude windows | all-Claude | `poll.sh` under `/loop` in each window |
+
+Path A is the marquee flow — what "have Codex or agy review this for me" means. Path B is the all-Claude
+self-serializing loop: no human nudge, no second model.
+
+### Path A — headless single-session (relay-drive.sh + a shim)
+
+`relay-drive.sh` is the **supervisor** (round cap, no-progress escalation, reads the file's `STATUS:`
+as the terminal signal). The **turn-taker** is `--agent-cmd` — a shipped shim (`codex-turn.sh` or
+`agy-turn.sh`) that owns the safety boundary: path-allowlist, commit-bypass guard, **no push**.
+Whose-turn is a `tick` relay task, handed off with `tick release --to`.
+
+End-to-end headless review of an artifact (run after Preconditions — `$TICK` and `$HARNESS` set, CWD
+is the harness clone). Choose either worker. The examples below pass `ALLOW_PATHS="$ARTIFACT"`, which
+fits a **build/fix** turn; for a pure **review** turn set `ALLOW_PATHS=""` (relay file only) so the
+reviewer reports instead of editing — see the env table's `ALLOW_PATHS` row (note that fixed log paths break concurrent same-machine runs; prefer the shims' per-PID default or use per-PID `$$` variables):
+
+#### The one-line form (GH-346 Phase 3a) — name the reviewer, skip the table
+
+If a profile exists for the model you want, the whole env block below collapses to one call:
+
+```bash
+[line elided in the retained copy: documentation the model read, quoted in its tool transcript; matched security-scan rule eval-unsanitized]
+ALLOW_PATHS="" relay-automation/relay-drive.sh \
+  --relay-file "$RELAY" --relay-task "$TASK" \
+  --agent-cmd "$RELAY_AGENT_CMD" --reviewer "$RELAY_REVIEWER" --review-once
+```
+
+`--env` emits the lane's `*_AGENT`, `*_MODEL`, its gateway variable, `*_REASONING_EFFORT`,
+`*_FLAGS`, plus `RELAY_AGENT_CMD`, `$HARNESS` and `$TICK`. Profiles live in the `profiles` block of
+`~/.xyz/device_config.json`:
+
+```json
+"profiles": {
+  "glm 5.3 max":  { "harness": "commandcode", "gateway": "self",
+                    "model": "zai-org/glm-5.3", "effort": "max" },
+  "qwen 3.8 max": { "harness": "deepseek", "gateway": "openrouter",
+                    "model": "qwen/qwen3.8-max" }
+}
+```
+
+`"gateway": "self"` is for a harness that is **its own router** — Command Code resolves models from
+its own catalog and has no OpenRouter key or base URL, so naming a third-party router there would
+emit a value the shim ignores and telemetry would then record a route that never happened.
+
+Name matching is fuzzy (it reuses `resolve-model-alias.sh`), so `GLM5.3 max`, `glm 5.3 max` and
+`max glm 5.3` are one entry. `--list` shows every profile and flags broken ones; `--explain` says
+which tier answered.
+
+**This never blocks a turn.** A missing config, malformed JSON, or an unmatched name falls through
+to the shims' own defaults — the tables below — and says why on stderr. An explicit `*_AGENT` +
+`*_MODEL` already in the environment always wins and is never second-guessed.
+
+The tables below remain correct and are what a fall-through lands on. Use them when no profile
+exists, or when you want a one-off that is not worth naming.
+
+| Worker | Availability check | Handoff target | Env prefix | Shim | Log |
+|---|---|---|---|---|---|
+| Codex | `"$RELAY_HAS_CODEX" = 1` | `codex` | `CODEX_AGENT=codex ALLOW_PATHS="$ARTIFACT" CODEX_LOG="${TMPDIR:-/tmp}/codex-turn-$$.log"` | `relay-automation/codex-turn.sh` | `${TMPDIR:-/tmp}/codex-turn-$$.log` |
+| agy | `"$RELAY_HAS_AGY" = 1` | `agy` | `AGY_AGENT=agy ALLOW_PATHS="$ARTIFACT" AGY_LOG="${TMPDIR:-/tmp}/agy-turn-$$.log"` | `relay-automation/agy-turn.sh` | `${TMPDIR:-/tmp}/agy-turn-$$.log` |
+| Commandcode | `"$RELAY_HAS_COMMANDCODE" = 1` | `commandcode` | `COMMANDCODE_AGENT=commandcode ALLOW_PATHS="$ARTIFACT" COMMANDCODE_LOG="${TMPDIR:-/tmp}/commandcode-turn-$$.log"` | `relay-automation/commandcode-turn.sh` | `${TMPDIR:-/tmp}/commandcode-turn-$$.log` |
+| DeepSeek | `"$RELAY_HAS_DEEPSEEK" = 1` | `deepseek` | `DEEPSEEK_AGENT=deepseek ALLOW_PATHS="$ARTIFACT" DEEPSEEK_LOG="${TMPDIR:-/tmp}/deepseek-turn-$$.log"` | `relay-automation/deepseek-turn.sh` | `${TMPDIR:-/tmp}/deepseek-turn-$$.log` |
+| Kimi | `"$RELAY_HAS_KIMI" = 1` | `kimi` | `KIMI_AGENT=kimi ALLOW_PATHS="$ARTIFACT" KIMI_LOG="${TMPDIR:-/tmp}/kimi-turn-$$.log"` | `relay-automation/kimi-turn.sh` | `${TMPDIR:-/tmp}/kimi-turn-$$.log` |
+
+**Model selection per worker** (GH-346) — the one lookup that used to mean reading each shim's
+source. `RELAY_HAS_*` is set by `find-harness.sh --env`; every worker below also honors
+`<PREFIX>_FLAGS` and `RELAY_TURN_TIMEOUT_S`:
+
+| Worker | Model env | Default | Notes |
+|---|---|---|---|
+| Codex | *(none)* | codex CLI's own | `codex-turn.sh` never passes `--model`; set it in codex's own config |
+| agy | `AGY_MODEL` | agy CLI's own | validated against `agy models` — an unlisted id fails fast rather than falling back |
+| Commandcode | `COMMANDCODE_MODEL` | `meta/muse-spark-1.2-contributor` | `cmd --list-models` for the live catalog (GLM, Qwen, DeepSeek all reachable here) |
+| DeepSeek | `DEEPSEEK_MODEL` | `deepseek/deepseek-v4-pro` | accepts a colloquial alias (`"deepseek v4 pro"`); also `DEEPSEEK_PROVIDER` (`openrouter`\|`deepseek`\|`alibaba`) selecting the endpoint and its key variable. An unrecognised value REFUSES the turn (it used to fall through to DeepSeek silently). `alibaba` is the Alibaba Token Plan, which serves Qwen under bare ids (`qwen3.8-max`, not `qwen/...`) and reads its key from `ALIBABA_TOKEN_PLAN_API_KEY` or, failing that, the file named by `ALIBABA_TOKEN_PLAN_API_KEY_FILE`. |
+| Kimi | `KIMI_MODEL` | `kimi-code/k3.1-pro` | Kimi Code CLI on the operator's Kimi plan, not OpenRouter (GH-1215); other ids are the `[models]` in `~/.kimi-code/config.toml` (`k3.1-pro-highspeed`, `k3`, `kimi-for-coding`). Runs `kimi -p` headless, which edits without asking; do not put `--yolo`/`--auto` in `KIMI_FLAGS` (the CLI refuses them with `-p`). No reasoning-effort flag. The CLI has no stdin or prompt-file mode, so the turn prompt is a process argument: visible to other local processes while the turn runs, and bounded by `ARG_MAX`. Do not use this lane for prompts that must stay private from other local users. `KIMI_BIN` defaults to `kimi` on PATH, then `~/.kimi-code/bin/kimi`. |
+| Aider | `AIDER_MODEL` | `openrouter/anthropic/claude-sonnet-5`, or `openai/agents-a1` when `AIDER_OPENAI_API_BASE` is set | force `AIDER_FLAGS=--edit-format diff` on GLM |
+| Claude | `CLAUDE_MODEL` | `claude-sonnet-4-6` | Explicit operator choice, never a session default; see [subscription setup](https://github.com/HiQS-Labs/XYZ-forge/blob/development/relay-automation/README.md#claude-subscription-mode) |
+| Pi | `PI_MODEL` | **none — required** | refuses to guess (GH-295) |
+
+Codex example:
+
+```bash
+# 0. The reviewer you want must be on PATH (set by the locator).
+[ "$RELAY_HAS_CODEX" = 1 ] || { echo "codex not on PATH — use agy or Path B"; exit 1; }
+
+# 1. Have a relay thread with an embedded "▶ TAKE YOUR TURN" block.
+#    Reuse one under relay-system/<date>/, or scaffold a fresh thread with /relay first.
+RELAY=relay-system/<date>/<slug>.md
+ARTIFACT=<repo-relative-path-the-turn-reviews>     # e.g. skills/1-hourly/relay-xyz/SKILL.md
+TASK="RELAY-$(basename "$RELAY" .md)"              # use a per-relay id, not literal RELAY-TURN
+
+# 2. Seed the relay task and hand the first turn to the Codex agent.
+"$TICK" log     task.created "$TASK" --agent claude-a
+"$TICK" claim   "$TASK" --agent claude-a --paths "$ARTIFACT"
+"$TICK" release "$TASK" --agent claude-a --to codex
+
+# 3. Drive it. The shim dispatches ONLY when the token's actor == CODEX_AGENT.
+CODEX_AGENT=codex ALLOW_PATHS="$ARTIFACT" CODEX_LOG="${TMPDIR:-/tmp}/codex-turn-$$.log" \
+relay-automation/relay-drive.sh \
+  --relay-file "$RELAY" \
+  --relay-task "$TASK" \
+  --agent-cmd  relay-automation/codex-turn.sh \
+  --reviewer   codex \
+  --round-cap  4
+```
+
+agy example:
+
+```bash
+[ "$RELAY_HAS_AGY" = 1 ] || { echo "agy not on PATH — use codex or Path B"; exit 1; }
+
+RELAY=relay-system/<date>/<slug>.md
+ARTIFACT=<repo-relative-path-the-turn-reviews>
+TASK="RELAY-$(basename "$RELAY" .md)"
+
+"$TICK" log     task.created "$TASK" --agent claude-a
+"$TICK" claim   "$TASK" --agent claude-a --paths "$ARTIFACT"
+"$TICK" release "$TASK" --agent claude-a --to agy
+
+AGY_AGENT=agy ALLOW_PATHS="$ARTIFACT" AGY_LOG="${TMPDIR:-/tmp}/agy-turn-$$.log" \
+relay-automation/relay-drive.sh \
+  --relay-file "$RELAY" \
+  --relay-task "$TASK" \
+  --agent-cmd  relay-automation/agy-turn.sh \
+  --reviewer   agy \
+  --round-cap  4
+```
+
+Commandcode example:
+
+```bash
+[ -x "$(command -v cmd 2>/dev/null)" ] || { echo "cmd not on PATH — use codex or agy"; exit 1; }
+
+RELAY=relay-system/<date>/<slug>.md
+ARTIFACT=<repo-relative-path-the-turn-reviews>
+TASK="RELAY-$(basename "$RELAY" .md)"
+
+"$TICK" log     task.created "$TASK" --agent claude-a
+"$TICK" claim   "$TASK" --agent claude-a --paths "$ARTIFACT"
+"$TICK" release "$TASK" --agent claude-a --to commandcode
+
+COMMANDCODE_AGENT=commandcode ALLOW_PATHS="$ARTIFACT" COMMANDCODE_LOG="${TMPDIR:-/tmp}/commandcode-turn-$$.log" \
+relay-automation/relay-drive.sh \
+  --relay-file "$RELAY" \
+  --relay-task "$TASK" \
+  --agent-cmd  relay-automation/commandcode-turn.sh \
+  --reviewer   commandcode \
+  --round-cap  4
+```
+
+`$TICK` is absolute, so either worker path still works if CWD drifts.
+
+**Important — run the shim OUTSIDE the Bash sandbox.** When *you* (Claude Code) drive this, the
+`codex` / `agy` subprocess needs the OS keychain + outbound network to authenticate. Claude Code's
+Bash sandbox blocks both: `codex` errors (looks like a keychain/login fault, but it's the sandbox),
+and `agy -p` **fails silently — exit 0, empty output** (the shim catches this and exits 5, but only
+un-sandboxed). Run these Bash calls with `dangerouslyDisableSandbox: true`. (Memory:
+`codex-cli-needs-sandbox-disabled`, `agy-antigravity-cli`.)
+
+**Important — never hand-roll backgrounding for a driven run (GH-183/187 dogfood, 2026-07-10).** A
+multi-round `marathon-drive.sh`/`relay-drive.sh` run can easily exceed the calling tool's own
+foreground timeout. Always use that tool's **native** background-execution mechanism (e.g. Claude
+Code's `run_in_background`), never a manual `nohup ... & disown` — a disown can itself fail (exit
+1) while the backgrounded job survives anyway, undetected, and races a subsequent re-fire against
+the same repo/worktree state (observed: a stray `git worktree` plus a `tick` token stuck in
+`claimed`, never handed off). If a driver call *does* get killed mid-turn: `git worktree remove
+--force <path>` (see `git worktree list` for stragglers) then `tick reap <agent> --by <caller>
+--task <task>` to clear the stuck claim — `reap` is the sanctioned recovery (logs an auditable
+`task.released` event), not a hand-written `tick release`.
+
+#### Inspecting token state, and a one-shot review
+
+- **Inspect whose-turn mid-drive:** `"$TICK" info <task>` prints the token's `status` / `claimer` /
+  `handoff-to` (this is what the driver reads internally). The verb is **`info`**, not `status` —
+  `tick status` is not a verb and errors with `unknown verb: status`.
+- **Single deliberate review turn:** pass `--review-once` to `relay-drive.sh` to drive exactly ONE
+  turn and classify the outcome by exit code, so a correct "changes requested" review is not mistaken
+  for a stall:
+
+  | Exit | Meaning |
+  |---|---|
+  | `0` | reviewer Approved/Closed |
+  | `5` | reviewer completed a turn and handed back **without** approving ("changes requested") — a *successful* single review, not a stall. The same code is a turn shim's "CLI failed"; the per-invocation stop receipt (`.relay-scratch/stop-reasons/<invocation-id>.json`, plus stderr `relay-drive: stop-reason=...`) and `.relay-scratch/escalation-reason` distinguish `review-handback`, `provider-quota` (429 / quota / usage-limit), and `turn-error` |
+  | `3` | genuine stall (`zero-output-stall`, `no-action-stall`, or `no-progress`, written to both the per-invocation stop receipt and `.relay-scratch/escalation-reason` so no earlier `cap-stalled` leaks into a new run) |
+  | `4` | escalated by design (`STATUS: Escalated`), round cap, a close mismatch, or a refused approval (the reason file names it, for example `approved-over-fail`: `STATUS: Approved` over the reviewer's own failing verdict line) |
+
+  Without `--review-once` a non-approval handback advances the multi-round loop instead (the producer
+  takes the next turn); use `--review-once` when you want exactly one review and a clean exit code.
+
+- **Review an external / cross-repo artifact (a PR or diff from another repo):** pass
+  `--artifact-file <path>` to `relay-drive.sh` to seed it READ-ONLY into the isolated worktree at
+  `.relay-artifacts/<basename>` — the reviewer reads it there without it being committed into the
+  target repo (a reviewer edit fails the turn). To scaffold the thread for such a review, use
+  `relay-automation/new-relay.sh --title T --reviewer <agent> --artifact-file <path>` (add `--embed`
+  to inline the artifact in a fence-collision-safe block instead of referencing the seed path). The
+  scaffolder only writes a thread; you still drive it with `relay-drive.sh` per the paths above.
+
+- **Drive a full relay/build that lands in a DIFFERENT repo (`--target-root`):** the *normal* case —
+  the harness lives in `XYZ-forge`, the code you want built or reviewed-and-committed lives in
+  your own repo. Pass `--target-root <repo>` to `relay-drive.sh` (or `marathon-drive.sh`): the relay
+  thread + `tick` token stay in the harness clone, while the worktree base, `ALLOW_PATHS` resolution,
+  and the file-scoped commit all route to `<repo>` (the harness clone is never touched). `find-harness.sh`
+  (Preconditions) solves discovery of *the harness*; `--target-root` is the inverse — pointing the
+  harness **at** your repo. **A same-repo lane must OMIT `--target-root`** — passing it for the harness's
+  own repo trips a relay-file off-lane false-positive (exit 6; see [#51](https://github.com/Claude-AI-Tools-Ventura-County/xyz-3-agents-swarm/issues/51)).
+
+- **One-shot cross-repo review without a relay loop (`CONSULT_ROOT`):** to apply a lens to a file in a
+  foreign repo with Codex/agy headless — no Producer↔Reviewer loop, advisory only — reach for
+  `consult.sh` with `CONSULT_ROOT` set to that repo. Advisors run in a throwaway worktree of
+  `CONSULT_ROOT`, so they read it but can never mutate it:
+  ```bash
+  CONSULT_ROOT=/path/to/your/repo \
+  relay-automation/consult.sh --models codex \
+    --prompt-file /abs/path/Q.md --out "$TMPDIR/consult"
+  ```
+  **`$TMPDIR` gotcha:** when a prompt/artifact is *authored* in a sandboxed step and *consumed*
+  un-sandboxed (or vice-versa), `$TMPDIR` resolves to a different dir and the path 404s
+  (`prompt file not found`). Pass prompts/artifacts by **absolute path**, never a bare `$TMPDIR`-relative one.
+
+### Path B — hands-free poll (all-Claude, two windows)
+
+In each Claude window, run a guarded `/loop` that uses `poll.sh` as the gate, then take the turn from
+the relay file's embedded instructions. The token *is* the lock — a window acts only when the token is
+claimable by its agent **and** the artifact scope is clean.
+
+Each window is its own shell, so run Preconditions in each one (or `cd` into the `find-harness.sh
+--root` output) before the loop — the `relay-automation/` paths below are relative to `$HARNESS`.
+
+```
+# In each window (set --agent to that window's id). --claude-agents lists EVERY Claude id in
+# the relay so the poller knows whose turns can self-poll vs. which need a cross-model nudge:
+/loop 60s run relay-automation/poll.sh --mode relay --agent <claude-a|claude-b> \
+  --claude-agents "claude-a,claude-b" \
+  --relay-file relay-system/<date>/<slug>.md --artifact <path> \
+  --deadline "$(date -v+30M +%s)" --dry-run ;\
+  if it prints "DECISION: run-runner", take your turn on that relay file per its embedded \
+  instructions (review/produce, append your block, `tick release RELAY-TURN --to <other>` or \
+  `tick done` on approve, commit); on "DECISION: stop" CronList+CronDelete this job; else do nothing.
+```
+
+`--claude-agents` is load-bearing: a turn belonging to an agent **not** in this list yields
+`DECISION: nudge-cross-model` (a one-line "take your turn" for the human to relay to a non-Claude
+window), not `idle`. List both Claude ids and Path B stays fully hands-free; omit one and that
+window's turns surface as a manual nudge. `60s` keeps the prompt cache warm; the lock/heartbeat is the
+real correctness guard, not the timer. Always set a `--deadline` so the loop self-closes — cron jobs
+are per-session, and you can't stop another window's loop from yours. `poll.sh` exits `10` on a closed
+relay (`STATUS: Approved|Closed`); see `/relay` → "Self-closing loops". Optionally run **one** extra
+window with `--watchdog-authority` (longer interval, e.g. `120s`) so a stalled turn escalates exactly
+once.
+
+**Worked recipe — "Dueling Claudes":** for the full copy-paste two-window setup (Reporter↔Maintainer,
+same machine, with the one human go-gate before commit), see
+[relay-automation/DUELING-CLAUDES.md](https://github.com/HiQS-Labs/XYZ-forge/blob/development/relay-automation/DUELING-CLAUDES.md). It carries the exact
+`/loop` strings, the fresh-token-per-run rule, and the foreign-CWD `tick` pitfalls for Path B.
+
+### Path B cadence — fixed interval (today) vs adaptive (GH-33)
+
+The `/loop 60s` above is a **fixed** cadence: it wakes every 60s and usually decides "do nothing,"
+burning a re-invocation per idle minute. **Adaptive cadence** lets `poll.sh` suggest *when* to wake
+next from its own `DECISION`:
+
+- `poll.sh --emit-delay` adds a `DELAY: <seconds> (<reason>)` line (act-now → 0, idle backoff → 300,
+  dirty → 30, waiting-for-peer-commit → 90, cross-model → 120; clamped to `--deadline`). Additive —
+  the `DECISION:` line is unchanged, so the fixed `/loop 60s` recipe above still works untouched.
+- `relay-automation/relay-loop.sh` wraps it. **Default** = one tick that prints `NEXT-POLL: <seconds>`
+  and exits `poll.sh`'s code (10 = stop) — the unit a `/loop` **dynamic-mode** tick reads to schedule
+  its next wake (via `ScheduleWakeup`), so an idle relay backs off and a live one stays responsive.
+- The cadence is **not** Claude-locked: `relay-loop.sh --sleep-loop` self-paces in pure bash
+  (tick → sleep `DELAY` → repeat until stop), and the `NEXT-POLL`/`DELAY` output is plain text any
+  scheduler (cron, systemd timer) can consume. `/loop` dynamic mode is one option, not a dependency.
+
+Dynamic-mode `/loop` (self-paced) replacement for the fixed recipe — read `NEXT-POLL`, sleep that long:
+
+```
+/loop run relay-automation/relay-loop.sh --mode relay --agent <claude-a|claude-b> \
+  --claude-agents "claude-a,claude-b" --relay-file relay-system/<date>/<slug>.md \
+  --artifact <path> --deadline "$(date -v+30M +%s)" --dry-run ;\
+  act on "DECISION: run-runner" as above; on "DECISION: stop" CronDelete this job; \
+  otherwise ScheduleWakeup after the printed "NEXT-POLL:" seconds.
+```
+
+## Turn-taker shims & their env
+
+Both shims are thin dispatchers over `relay-turn-lib.sh` (the model-agnostic containment core), so
+they share the same env shape:
+
+| Env | `codex-turn.sh` | `agy-turn.sh` | Meaning |
+|---|---|---|---|
+| dispatch gate | `CODEX_AGENT` | `AGY_AGENT` | NO-OPS unless `RELAY_AGENT == this` |
+| extra writable paths | `ALLOW_PATHS` | `ALLOW_PATHS` | comma-sep git paths the turn may change (the relay file is always allowed). **For a review turn, set `ALLOW_PATHS=""` — relay file only.** If the artifact is writable, the reviewer tends to start *editing and building* it instead of reviewing (it can read any path regardless), which over-runs the turn cap (exit 7) — observed 2026-06-26. A build/fix turn is the only case that needs the artifact in `ALLOW_PATHS`. **A whole DIRECTORY is a valid lane entry** (GH-90): an entry that names an existing directory, or any entry written with a **trailing slash** (`skills/1-hourly/standup/fixtures/` — the only form that works when the turn is about to *create* the directory), makes that directory and everything beneath it writable. Without either signal the entry is a FILE path, and a file entry is never a bare prefix — GH-59: `green` must not reach `greenfield/output.txt`. Before GH-90 a bare directory entry was unmatchable by construction and the turn failed as a *containment violation*, which reads as a misbehaving builder rather than a malformed lane spec; the off-lane report now names that mistake explicitly. |
+| peer id | `RELAY_PEER` | `RELAY_PEER` | so the turn hands off `--to <peer>` (else "the other agent") |
+| binary | `CODEX_BIN` | `AGY_BIN` | override the CLI path |
+| autonomy | `CODEX_FLAGS` (default `-s workspace-write -c approval_policy=never`) | `AGY_MODEL` / `AGY_FLAGS` | the codex sandbox/approval flags or the agy model |
+| transcript | `CODEX_LOG` | `AGY_LOG` | where the CLI transcript lands (default a `$TMPDIR` file) |
+| turn ceiling | `RELAY_TURN_TIMEOUT_S` | `RELAY_TURN_TIMEOUT_S` | per-turn wall-clock cap (Aider default: 900s in both runtime shims; hung CLI → exit 7) |
+
+If a fresh device's `codex` still blocks writes, escalate autonomy:
+`CODEX_FLAGS='--dangerously-bypass-approvals-and-sandbox'`.
+For a Codex builder that must reach a localhost service (test DB), opt in per run with
+`CODEX_FLAGS='-s workspace-write -c approval_policy=never -c sandbox_workspace_write.network_access=true'`.
+This opens all outbound network for that turn (GH-1428; see the relay-automation README).
+For agy, the common failure is different: sandboxed runs can exit `0` with empty
+output, so run the lane sandbox-OFF before concluding the worker is broken.
+
+## Exit codes
+
+- **`relay-drive.sh`**: `0` closed Approved/Closed · `3` no-progress (token actor didn't move) ·
+  `4` round-cap / closed-not-approved · `2` usage.
+- **shims** (`codex-turn.sh` / `agy-turn.sh`): `0` acted or deferred · `5` CLI failed (or agy empty
+  output) · `6` off-allowlist edit reverted (or committed mid-turn → reset) · `7` timeout-killed · `2` usage.
+- **`poll.sh`**: `10` relay closed (stop the loop); on stdout one of
+  `DECISION: run-runner | run-watchdog | nudge-cross-model | stop | idle`
+  (`nudge-cross-model` = turn belongs to an agent not in `--claude-agents`; relay it as a manual nudge).
+
+## Safety boundary (what the shim guarantees)
+
+The shim is the containment contract, so an unattended turn can't run away: **path-allowlist**
+(anything off `RELAY_FILE` + `ALLOW_PATHS` is reverted, exit 6), **commit-bypass guard** (if the CLI
+commits mid-turn, the shim resets and re-commits file-scoped), and **no push** (turns commit locally
+only — `git push` yourself when ready). `.tick/` is gitignored and per-device, so this is single-clone
+coordination, not cross-machine.
+
+**Never hand-edit a clone while a driven turn is in flight there (GH-141).** `rtl_before()` snapshots
+the dirty set once, at turn start. A second session's edit landing *during* the turn window produces a
+porcelain entry with no match in that snapshot — **byte-identical to the agent's own off-lane
+self-escape** — so `rtl_check()` reverts it in the real tree. This is not a bug that can be fixed by
+detection: preserving newly-dirty non-allowlisted paths would disable the documented GH-22
+self-escape backstop. Observed live twice (2026-07-05, 2026-07-18); the second incident silently
+deleted an untracked doc and reverted a tracked one mid-session. Since 2026-07-18 the pre-revert
+content is copied to `.tick/orphan-backups/<utc>-<pid>/<path>` first, so a wrongly-caught edit is
+**recoverable** — but the revert still happens. Wait for the turn, or work in a separate worktree.
+
+**Worktree isolation is ON by default for driven runs.** `relay-drive.sh` exports
+`RELAY_WORKTREE_ISOLATION=1`, so each turn-taker runs in a throwaway `git worktree` of `ROOT@HEAD` —
+an off-task model's stray *creations/renames* (not just tracked edits) can't reach the real tree,
+closing the gap where the allowlist only reverted named tracked files. Opt out per run with
+`RELAY_WORKTREE_ISOLATION=0`; direct/attended shim use keeps the leaf default OFF. Also: `--agent-cmd`
+runs a bare executable path directly, so an **absolute path with spaces** (a clone under
+`…/GH Repos/…`) is safe — no quoting needed.
+
+## Verify the harness is green before a real run
+
+Run mutation-heavy suites only in a **separate disposable full clone**, never in the maintained
+`$HARNESS` or a linked worktree. Commit the inputs first: cloning does not copy uncommitted edits.
+For a vendored install without its own Git checkout, select the maintained XYZ-forge full clone
+containing that harness revision as `VERIFY_SOURCE`.
+
+```bash
+VERIFY_SOURCE="$HARNESS"   # must be a full XYZ-forge clone with committed test inputs
+[ -d "$VERIFY_SOURCE/.git" ] || { echo "select a full harness clone as VERIFY_SOURCE"; exit 1; }
+VERIFY_CLONE="$(mktemp -d "${TMPDIR:-/tmp}/xyz-verify.XXXXXX")" || exit 1
+[ -n "$VERIFY_CLONE" ] && [ -d "$VERIFY_CLONE" ] || exit 1
+git clone --no-local "$VERIFY_SOURCE" "$VERIFY_CLONE" || exit 1
+cd "$VERIFY_CLONE" || exit 1
+unset XYZ_HARNESS TICK_REPO_ROOT  # test fixtures must not inherit the maintained clone
+# Bracket identity as described in WORKTREE-SAFETY.md (HEAD, origin, bare flag, local identity).
+bash ./validate.sh             # when the task's classified gate requires it
+bash ./test/codex-turn.sh      # focused check before a Codex run
+bash ./test/agy-turn.sh        # focused check before an agy run
+# Compare the identity bracket before trusting results; drift invalidates them.
+```
+
+See [WORKTREE-SAFETY.md](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md)
+for the existing identity and recovery procedure. Run only the checks applicable to the task.
+
+**If your turn's `--artifact`/`ALLOW_PATHS` includes anything under `relay-automation/`, re-run
+`bash "$HARNESS/skills/1-hourly/relay-automation/make-pkg.sh"` after the turn lands, before trusting a green
+`validate.sh`.** `relay-pkg-freshness.sh` catches a stale vendored `relay-pkg.tar.gz`, but it reads
+as one more red line in a 100+-test suite rather than a real, fix-needed gap — this has bitten two
+separate passes on `relay-automation/agy-turn.sh`/`consult.sh` (GH-178's original B1/A4 pass on
+2026-07-08, and the GH-183/187 fix on 2026-07-10). Don't wait to discover it after the fact.
+
+Run the shim test matching the worker you'll drive (both are first-class). Run these un-sandboxed —
+`mktemp`/network under the Bash sandbox can fail them for reasons unrelated to the code.
+
+## Relationship to the other skills
+
+- **`/relay`** — portable, dependency-free. Owns the thread template, turn block formats, evidence
+  contract, and guardrails. **Use it to scaffold the thread**; relay-xyz never redefines the protocol,
+  only runs it.
+- **`/xyz`** — concurrent, non-overlapping path-scoped lanes (parallel *builds*), also `tick`-backed.
+  A relay is sequential review (one writer, turn-based); `xyz` is parallel construction. Different
+  shapes.
+- **`consult.sh`** — `relay-automation/consult.sh` asks one question of Codex *and* agy in parallel,
+  captures both transcripts, leaves synthesis to you. Advisory-only, read-only, **not** a relay turn —
+  reach for it when you want a second opinion without a review loop.
+
+## Skipped independent review
+
+Use a short, neutral note in PRs, issues, receipts and handoffs: **Independent review did not run.**
+Add one brief factual reason only when needed for the next action or required by the platform.
+Missing review alone is not a code finding: do not assign defect severity, infer operator/setup
+failure, or create/escalate a blocking issue from it. Downstream agents must not upgrade this
+note into a defect. Keep approval status truthful; report actual code findings and explicit
+repository gates separately.
+
+## Framing
+
+Open with a human sentence ("Driving a headless Codex or agy review of `<artifact>` — round cap 4…") and
+close with the result + exit code. The structured thread lives in the relay file; the operator gets a
+sentence and a verdict, not a wall of transcript.
+
+## Review Scope & Commensurate Complexity Standard
+
+Reviewers (Codex, agy, Claude, etc.) and authors must adhere to a strict standard of **commensurate complexity**:
+
+1. **Surgical, DRY, Safe, Secure, and Stable within Reason:** Reviews must evaluate correctness, safety, and invariants against the stated requirements without encouraging speculative over-engineering.
+2. **Commensurate Machinery & Tests:** Defensive handling, recovery mechanisms, and test footprints must remain strictly commensurate with the scale and role of the core code. An 80-line sync script or local tool must not become entangled with multi-layered enterprise fail-safes, distributed locks, journaled recovery, or bespoke fuzzing/scanning runtimes unless the operator explicitly specifies it.
+3. **Operational Envelope Grounding:** Reviewers must grade against the explicitly declared operational envelope (e.g. local developer CLI, single-repo task). The target repository's own stated threat model governs: where the target states one (for example tenant isolation), a finding against it is in scope.
+4. **Challenge Unwarranted Complexity:** Reviewers should actively challenge speculative abstractions, parallel subsystems, and overbuilding, acting as a filter *against* bloat rather than an engine of scope creep.
+5. **Measure, read-only (GH-681):** a headless Reviewer MAY run narrow, non-mutating probes and queries against the seeded artifact to measure a claim — output and temp files under `.relay-scratch/` or `$TMPDIR` only, with `export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"` first, and the command, exit status and decisive output quoted in the finding (scratch is discarded after the turn). It may NOT run `validate.sh`, `test/*.sh`, pytest, or executable fixtures in the relay worktree — those belong in a disposable full clone (`AGENTS.md`); a claim only measurable that way is graded `[Unverified — needs clone run]`. Containment is unchanged. The canonical wording is the reviewer note in `relay-automation/relay-turn-lib.sh` (`rtl_turn_prompt`); the marathon reviewer brief (`utils/py/marathon_drive.py`, step 4b) already allows `$TMPDIR` probes.
+6. **Generalizations carry a falsifier (GH-681 / GH-1587):** a finding that asks for a behaviour change is a generalization unless the Reviewer can paste the concrete input — a row, a value, a `file:line` — that fails under the current code. Every `[Blocker]` or `[Should]` requesting a behaviour change MUST carry `Observed input:`, `Affected scope:` and `Falsifier:` lines. `Observed input:` accepts two strict, non-speculative forms: (1) **Form 1** (observed failing probe/gate output or concrete `fileA:line` vs `fileB:line` artifact contradiction), or (2) **Form 2** (unrunnable runtime hazard trace — permitted ONLY when verification requires an external service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree: hop-by-hop `file:line` trace + exact `Clone probe:` command/script for the Producer's disposable full clone). Default severity for an unexecuted Form 2 hazard is `[Should]`; a `[Blocker]` must cite an observed failure (Form 1), and an unexecuted Form 2 hazard stays `[Should]` until a probe reproduces it. Read the probe before running it — refuse any probe that reaches the network, credentials, or paths outside the disposable clone and record the refusal as `[Unverified — clone probe failed/unavailable]` — then any Form 2 finding remains pending probe verification until the Producer runs safe `Clone probe:` commands in a disposable full clone (reproduced → fix + before/after output; falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; errored/refused/unavailable → stays OPEN as `[Unverified — clone probe failed/unavailable]`, blocking `STATUS: Approved` until re-run cleanly or escalated/parked). A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it. This includes earlier [Nit] findings; only a newly raised [Nit] on an Approved verdict remains optional. The falsifier names the fixture or data and its expected result. The Producer may disposition a request lacking these as `Declined — unproven generalization`. Protocol rule, not a mechanical check; canonical wording in `relay-automation/new-relay.sh` (Reviewer bullet), mirrored in `skills/1-hourly/relay/SKILL.md` and the marathon brief (step 4c). Origin: the gh673 final QA relay (GH-681) and the GH-1587 8-PR forensic audit.
+7. **No new tests where the repo forbids them (XYZ-forge, GH-831):** there, a new `test/` suite, a new
+   `validate.sh` TESTS entry or new gate machinery in the diff is itself a finding, and a reviewer does not
+   ask for one. Verification uses the existing suite that covers the change, or a manual check recorded
+   under `TESTS-RESULTS/` with its `provenance.jsonl`. Other repos keep their own test policy.
+
+## QA / Consult Template Formatting
+
+Since agents often scaffold relay threads manually (when the `/relay` slash command isn't used or available), it is critical to structure QA / consultation threads correctly. **Do not** write open-ended instructions like "QA this codebase against the requirements."
+
+Headless agents (Codex, agy, Aider) perform best when given **explicit questions and a defined operational envelope**. A proper QA thread must include:
+1. The goal, operational envelope, and files to read.
+2. Explicit statement of commensurate complexity and non-goals.
+3. A numbered list of concrete, specific questions to answer.
+4. Instructions on what the agent should output (e.g. file:line citations).
+
+For bug-fix or delivery-readiness reviews, ask: “What prevents each unchanged, unfixed task from being reported as delivered—and where is the observed rejection?”
+At plan review, identify the intended rejection; at final review, cite the observed evidence or mark it unverified.
+Distinguish admission checks from final acceptance; green regression coverage alone does not establish defect detection.
+
+**Example format:**
+```markdown
+---
+Goal: QA Phase 3 Implementation (Semantic Layer)
+Date: 2026-08-25
+NEXT: Reviewer
+STATUS: Open
+---
+
+# Context
+
+Adjudicate the implementation of Phase 3 Semantic Layer against its plan in PROJECT/2-WORKING/GH-1-firebase-ai-reports-plan.md.
+
+Operational Envelope: Local CLI tool. Tests and machinery must be commensurate with scope; the target repository's own stated threat model governs.
+
+Read the plan doc in full, plus the code it references:
+- api/src/indexer.ts
+- api/src/semantic.ts
+
+Questions:
+
+1. Are the requirements for soft-failing met? Does it gracefully continue if the vector index is missing or empty?
+2. Are limits capped properly? The plan says "findNearest capped at top-K <= 10". Is this enforced securely?
+3. Is the Indexer idempotent? Review `processItem` in `indexer.ts` which uses a hash check. Does this prevent unnecessary re-embedding?
+4. Is the implementation surgical and DRY? Flag any unnecessary layers of abstraction or unneeded machinery.
+
+Flag anything wrong, missing, incorrectly scoped, or over/under-engineered. Be concrete and cite file:line where you disagree with a specific claim.
+
+Write your verdict below and change the STATUS to Approved/Closed if it passes.
+
+<!-- ▽ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK ▽ -->
+▶ TAKE YOUR TURN (codex)
+<!-- △ RELAY AUTOMATION: DO NOT MODIFY THIS BLOCK △ -->
+```
+---
+name: swe
+description: Govern software planning, implementation, and code review with surgical changes that balance safety, security, maintainability, and performance. Apply when designing features, editing code, reviewing diffs or build plans, or assessing whether a new subsystem, dependency, test, or CI gate earns its maintenance cost. Scale evidence and ceremony to the change; this is an engineering rubric, not a replacement execution pipeline.
+---
+
+# SWE
+
+Deliver the required behavior with the smallest sound change. Minimize total complexity to understand, operate, verify, and maintain, not raw line count. Meet safety and security requirements; balance maintainability and performance against the actual workload. Reuse existing mechanisms when their contracts fit. Every addition must earn its continuing cost.
+
+## Scope and working mode
+
+Use the same standards in three modes:
+
+- **Planning:** establish the current behavior, choose the smallest adequate design, and define observable acceptance before implementation.
+- **Implementation:** extend the existing owner and conventions, keep the diff focused, and verify the final behavior. Revisit assumptions when evidence changes.
+- **Review:** assess the actual plan or diff and its evidence. Report concrete failures, unjustified complexity, and missing verification; do not manufacture findings or rewrite unrelated code.
+
+This skill does not authorize deployments, issue creation, external messages, new infrastructure, or unrelated cleanup. Follow the project's instruction, permission, documentation, and verification contracts. A stricter repository prohibition on tests or gate machinery takes precedence over the general test policy below.
+
+For a small, reversible change, a short rationale and focused verification are enough. Do not require a new plan, issue, dashboard, phase structure, metric, or checklist unless the task or repository requires it. Scale up for shared contracts, security boundaries, persistent state, concurrency, migrations, and difficult rollback.
+
+## Four axes
+
+| Axis | Decision to establish | Relevant evidence |
+| --- | --- | --- |
+| Safety | Can ordinary failures, retries, concurrency, or operator mistakes lose data, corrupt state, or cause unintended effects? Can we recover? | Failure paths, invariants, bounded retries, idempotency where needed, rollback |
+| Security | Can untrusted input or actors cross a trust boundary, gain authority, expose secrets, or misuse access? | Entry points, authorization and validation at the boundary, least privilege, dependency exposure |
+| Maintainability | Does this reduce or contain the number of concepts, owners, write paths, dependencies, and special cases? | Existing mechanisms examined, clear ownership, readable contracts, focused diff |
+| Performance | Does this meet the relevant latency, throughput, memory, I/O, or cost constraint at representative scale? | Workload and budget, baseline where relevant, comparable measurements, uncertainty |
+
+These axes are not an arithmetic score. A maintainability win cannot average away an unacceptable security or safety risk. Among acceptable options, prefer the simplest design that meets the performance need. Accept extra mechanism for a material, evidenced benefit; do not optimize on speculation or assume a shorter diff is safer.
+
+For consequential tradeoffs, record the requirement, options considered, selected approach, cost accepted, and evidence that would change the decision. Routine edits need no four-part essay.
+
+## Pillar 0: Recon — ground the change
+
+Current-state evidence establishes what exists today. The Blast section extends that map with the proposed change’s new systems, data, consumers, and failure paths; copying the current radius unchanged is insufficient. For greenfield work, assess the available requirements and boundaries instead of inventing existing-system recon.
+
+### Surgical change and reuse
+
+Before proposing a new mechanism, identify the current owner, entry point, relevant callers and consumers, state reads and writes, and failure paths. Cite the source supporting material claims; name unresolved unknowns. Trace only as far as the risk requires. Quoting a changed file does not establish its callers or downstream contracts.
+
+Choose the smallest adequate option: no change or configuration, reuse an existing path, extend that path, or introduce a new mechanism with a concrete reason. Prefer existing platform, standard-library, and installed capabilities when they meet the requirements safely.
+
+- Do not create a parallel implementation, registry, writer, wrapper, queue, policy engine, or source of truth merely because a local implementation is easier to write.
+- Do not force reuse across incompatible responsibilities or security boundaries. Explain the mismatch and keep any necessary separation explicit.
+- Do not extract a framework for a hypothetical future use. Abstraction must simplify present responsibilities; a use-count or line-count threshold alone is not justification.
+- Keep unrelated refactors out of the diff. Removing obsolete code is useful when its consumers and replacement are verified; fewer lines alone are not evidence of correctness.
+- Temporary duplication for migration needs a canonical owner, synchronization strategy, retirement condition, and bounded lifetime.
+
+## Verification without suite proliferation
+
+Verification is required; adding tests is not the default. Test count and coverage percentage are not success criteria by themselves. CI maintenance is part of the product's engineering cost.
+
+Start with existing evidence and the smallest relevant existing check. Reuse or adjust existing coverage when its contract changes and project policy permits. A focused, reproducible manual check can be sufficient for a bounded change when policy permits; record its command or procedure, revision, outcome, and limitations in the existing evidence location.
+
+Before adding a test, establish all of the following, briefly:
+
+- The specific consequential failure it would catch and why recurrence is plausible.
+- The existing coverage examined and the actual gap; do not infer a gap merely because there is no test named after this change.
+- Why extending an existing check or recording a focused manual check is inadequate.
+- How the assertion checks observable behavior rather than mirroring implementation details, mocks, names, or incidental formatting.
+- The expected runtime, fixtures, dependencies, flakiness exposure, and ongoing maintenance responsibility.
+
+Then separately justify CI placement: why must it run at that frequency, on that change set, and as a blocking gate? A useful test does not automatically need every-commit execution or a new suite, runner, lane, or telemetry service. A benchmark must meet this same bar; renaming a test does not bypass it.
+
+Do not add a customary batch of tests per feature, regression, or review comment. Do not add tests that enforce this policy. Do not multiply scenarios unless each protects a distinct material contract. Preserve necessary security and data-integrity coverage; restraint is not permission to leave consequential behavior unverified.
+
+Demonstrate that the chosen check can detect its target failure where practical, using the pre-fix behavior or a safe controlled mutation in isolation. Never damage shared state to obtain a red control. If sensitivity or coverage remains unverified, report that limit. Verify nonempty inputs before trusting an extraction-based assertion.
+
+Do not silently disable or delete existing tests to make a change pass. Follow the repository's retirement policy and identify the obsolete contract, duplicate coverage, or other evidence supporting removal.
+
+## Performance evidence without a new subsystem
+
+Capture a baseline before changing behavior likely to affect a material performance constraint: hot paths, data volume, algorithms, queries, I/O, concurrency, startup, or resource use. Reuse existing representative workloads and measurement tools. A prose correction or equivalent rename does not earn a benchmark.
+
+If the baseline was missed, measure a verified base revision in an isolated environment when practical; never invent a before measurement. For a new feature, define the expected workload and acceptable budget, and label the first measurement as its initial baseline rather than claiming an improvement.
+
+Distinguish what is measured:
+
+- **Pipeline performance:** existing CI job or step durations measure developer feedback time and execution cost. Setup, downloads, caches, retries, parallelism, and changes in test selection can alter these independently of product performance.
+- **Product performance:** representative operations measured inside CI can reveal regressions. Whole-suite duration alone does not establish application latency, throughput, or resource efficiency.
+
+For a comparison, keep workload, runtime, runner class and architecture, dependencies, cache policy, and concurrency comparable. Prefer paired base/candidate measurements on the same runner allocation when feasible; control ordering and warmup effects and isolate state between runs. Use repetitions proportionate to cost and noise, report a central value and spread, and retain raw evidence. A small noisy sample is inconclusive, not a pass or a claimed improvement.
+
+Start new measurements as advisory observations unless the project already has an established performance gate or explicit requirement. Introduce a blocking threshold only for a meaningful budget or repeatable regression, with demonstrated measurement stability, material absolute and relative deltas, and an owner. Do not choose a universal percentage threshold or automatically refresh a baseline to hide regression. Follow repository limits on new gates.
+
+Record a brief result in the existing task's PDDA document or equivalent and link its durable evidence: base and candidate revisions, command and workload, environment, samples, summary and variability, and interpretation. Respect repository provenance and artifact-retention requirements. If an existing issue tracks the work, link the same evidence there when issue updates are authorized; do not duplicate raw results across documents.
+
+A new performance issue is warranted for actionable work or when repository intake requires it, not for every measurement. Do not add a benchmark suite, dashboard, scheduled workflow, or tracking subsystem without a concrete need that existing tools cannot satisfy. An explicitly requested measurement skill should minimize its mechanism and reuse this governance rather than duplicate it.
+
+Measurement references, when needed: [GitHub runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and [pyperf guidance on reproducible measurements](https://pyperf.readthedocs.io/en/latest/run_benchmark.html). These explain environment and sampling limits; they do not require installing pyperf or changing the host.
+
+## Blast — failure, state, and rollback
+
+Make failures discoverable through the existing error and observability path. Add a log, metric, or alert only when it enables a concrete diagnosis or action. Do not mandate a new logging system or correlation ID for every edit.
+
+Bound retry and repair loops; establish their stop or escalation condition. Investigate intermittent failures as evidence rather than retrying them away. Reproduce, trace, falsify the hypothesis, and cross-check the evidence; use the project's debugging workflow where required.
+
+For consequential changes, name the blast radius and reversibility: **Easy / Costly / One-way door**. Costly changes need a rollback path. For Costly and One-way changes, name the stop/rollback signal and the last safe intervention point. Where rollback is impossible, identify the pre-action checkpoint and require explicit authorization before proceeding. A shield, adapter, or dual-write path must itself earn its complexity.
+
+Keep mutation ownership coherent; multiple legitimate callers may share a mutation path. Where multiple writers are necessary, state how consistency and conflicts are handled. Use explicit state models when transitions and invariants require them, not at an arbitrary state count. Use append-only history when audit or recovery requirements justify it. Background jobs should tolerate the retries and interruption their execution model permits. Store instants unambiguously; retain timezone semantics for local calendar rules.
+
+For online schema or persistent-state migrations across mixed versions, establish compatibility, bounded backfill, concurrent-update ordering, convergence evidence, read cutover, and rollback before retirement. Use the simplest synchronization method that preserves those contracts; bidirectional synchronization and fallback reads are not universal requirements. If used, fallback must not silently return stale or unsafe data. Retire legacy storage only after old readers, writers, queued/delayed consumers, and the rollback window are accounted for. A safe offline migration need not inherit a rolling-deployment protocol.
+
+## Planning and reporting
+
+Follow the repository's document format and lifecycle. For substantial work without an established format, use a short status, intended outcome, current-state evidence, one ordered implementation sequence with acceptance checks, material tradeoffs, and verification/rollback provisions. Add phases and navigation only when their size warrants it. Every step must serve an acceptance criterion; every criterion needs a delivery and verification path. Backend work must reach its intended consumer.
+
+Separate predicted effects from observed results. A plan is not verification, a green check without executed evidence is not proof, and the author asserting completion is not independent review. Follow applicable independent-review requirements; do not create a new review pipeline for a trivial edit.
+
+In implementation reports, state the behavior changed, why it is the smallest sound approach, what ran and its result, and material limits. Mention omitted new tests or benchmarks only when that decision matters.
+
+In reviews, lead with **Ship / Ship with conditions / Block**, scoped to the evidence and review authority. Give concrete findings by severity with location, consequence, and cheapest sound correction. Distinguish required fixes from optional preferences. Do not claim all four axes are proven when one was not examined; explain relevant unknowns without inventing work.
+
+exec
+/bin/zsh -lc "sed -n '1,155p' GUIDING-PRINCIPLES.md
+rg -n '1790|TOCTOU|Barrier|Form 2' LESSONS-LEARNED.md
+nl -ba smoke-fixture/toctou_inventory.py" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+# Guiding Principles
+
+North star for **XYZ Forge**, the multi-agent coordination harness behind the `tick` event-log kernel and `relay-automation/` relay stack. When a choice is unclear, the option that keeps agents synchronized, contained, and verifiable — without leaking or destroying work — wins. AGENTS.md is the behavioral playbook; ROUTER.md is the entry-point map; this is the *why*.
+
+## The North Star
+
+There is no perfect architecture and no finished codebase. The bar is not perfection — it is that
+every change leaves the harness **more durable, more reversible, and less duplicated** than it found
+it, and that the three stay in balance:
+
+- **Durable** — it removes the root cause and the next planned change builds on it, rather than being
+  torn out when the obvious next feature lands.
+- **Reversible** — the cost of being wrong is known and bounded before the change lands. A change
+  nobody can undo is a bet, not a fix, and gets treated as one.
+- **DRY** — nothing canonical lives in two places where it can drift. One source of truth, and every
+  other surface is a pointer or a projection of it.
+
+**Do not build a new layer, module, or sub-system when an existing piece of code can be extended
+easily, logically, and safely.** Extending an existing abstraction beats standing up a parallel,
+siloed system, even when the parallel path is faster to write today — the parallel path is what
+later has to be kept in sync, and what silently drifts when it isn't. If the existing abstraction
+genuinely cannot carry the new case, say so in one line, with the reason, before forking.
+
+These three pull against each other, and that tension is the decision, not a problem to average
+away: the most durable fix is often the least reversible, and collapsing two near-duplicates is a
+DRY win that can widen the blast radius. Name the trade and pick; do not split the difference by
+building both.
+
+**Rigor must earn its cost.** Strong technical rigor supports useful, reliable work; it is not
+an end in itself. Choose controls proportionate to the demonstrated risk, the task's scope and
+the cost of recovery. Count their operational burden too: time, repeated reviews, maintenance
+and interruptions. Prefer the simplest control that addresses the concrete failure, and simplify
+or remove a rule when its burden outweighs its benefit. Explain the tradeoff so the operator can
+choose; honor an explicit choice without quietly recreating the rejected restriction elsewhere.
+Keep evidence honest about what was reviewed, tested and delivered, including any gaps. A
+bookkeeping milestone need not repeat every quality gate: distinguish recording an outcome from
+certifying its quality. This principle calls for deliberate changes to specific controls, not a
+blanket bypass of containment, verification or protection against data loss.
+
+This section is canonical. `AGENTS.md` owns how it is applied to a given change — the reversibility
+scale (§3) and blast-radius sizing (§4) — and principles 6, 7, and 10 below are the build-time and
+done-time expressions of it. Where another doc restates this, that doc is the copy and this is the
+original.
+
+## Purpose
+
+XYZ Forge is a local-first operations system for humans directing agents across their repositories:
+capture → rate → plan → preflight → execute → gate → land → record. Its `tick` kernel coordinates
+local claims through an event log and exclusive locks; its relay and Marathon tooling drive bounded
+build and review work. Containment controls reduce accidental writes but do not guarantee safety
+outside their enforced boundaries; linked worktrees share Git state. The product prioritizes
+coordination, recoverability and verifiable outcomes. The operator remains the decision authority.
+
+XYZ is not enterprise application lifecycle management or an agent marketplace. It currently
+assumes specified work rather than providing a structured spec/PRD-generation pipeline of its own;
+that capability gap is not a permanent prohibition on future product work. PDDA’s governance-layer
+anti-scope does not prohibit XYZ’s coordination and execution features.
+
+## The quality bar
+
+Every agent turn is a signal. A turn is high-quality only when it is all four:
+
+- **Attested** — carries its receipts: source, evidence, confidence. Never a bare verdict. A relay review names which claim is wrong and why; a build turn names the seam it touched.
+- **Relevant** — ranked, not dumped. Volume is not value. One real bug beats five nits and a phantom.
+- **Fresh** — current, not stale. A turn that reads a stale `STATE.md` or misses an epoch fence is wrong by construction.
+- **Structured** — one shape, clean for the operator to read and for downstream agents to feed on.
+
+Fail a pillar, and the turn, feature, or relay review isn't done.
+
+## Adaptive work and continuous handoff
+
+For semi-autonomous work, choose the operating mode before execution: formal unattended work or setup/repair work. Judge proposed work by meaningful capability gain, a discriminating real-world test, and decision value for its cost. These are work-selection and continuation rules, not a reason to halt for every routine problem.
+
+Bounded autonomous repair is normal operation. Recover through an existing supported path, make the smallest authorized repair and verify it, keep independent eligible work moving, and escalate only genuine authority, safety, spending, access, destructive-action or control-bypass boundaries. Record repairs, changed running versions and human assistance without reopening routine authorization in each session.
+
+A handoff preserves the current objective, selected mode, observed baseline, budgets, repair history, evidence and next owner. The operational rubrics and standing authorization ladder live in [flywheel](skills/2-daily/flywheel/SKILL.md); this section owns the product principle and does not duplicate that workflow.
+
+## How it's built
+
+1. **Coordination is local-transport only.** `.tick/events/` is the shared bus; claims resolve from there, not from a remote. No per-event push/fetch; no remote dependency at runtime. A coordination primitive that reaches out is a coordination primitive that can fail or leak.
+
+2. **One canonical event log for tick coordination.** `.tick/events/` records coordination events; `.tick/STATE.md` is a derived view. Coordination verbs read and fold the events and append changes through the event API. Other subsystems retain their own documented sources of truth, including the RELEASES roadmap ledger. Do not create competing copies of canonical state.
+
+3. **Containment is non-negotiable.** A headless turn must not: self-commit mid-turn, orphan a peer's concurrent commit, or write outside its allowlist. The allowlist, worktree isolation, and commit-bypass guard exist because a driven agent will do all three if unconstrained — not hypothetically, but as documented live incidents (GH-13, GH-14, GH-17). New relay paths must clear the containment bar before they ship.
+
+4. **Skill-first; never improvise the harness.** The `relay-xyz` skill owns the locator, sandbox rules, exit codes, and the safety boundary. A session that improvises those from `ls relay-automation/` silently skips the skill's safety layer. In sessions that install and invoke the `PreToolUse` hook, `relay-automation/hooks/relay-xyz-guard.sh` checks supported driver invocations for the skill’s setup evidence; this is not a guarantee that every runtime invokes that hook. Add capabilities to the skill; do not work around it.
+
+5. **Adversarially proven before commercially viable.** The harness exists to run against real codebases. Features in the adversarial-hardening track (epoch fencing, chaos suite, cross-repo E2E) must be verified to survive deliberate abuse — stale writers, zombie claims, macOS case-sensitivity, concurrent peer commits — not just the happy path. A feature that clears the happy path and skips chaos is half-done.
+
+6. **Build durable, not band-aid.** Durable means it removes the root cause and the next planned change builds on it — not a patch torn out when the obvious next feature lands. A band-aid is wasted work unless a demo strictly needs one, and a demo band-aid is tagged for removal so it isn't silently inherited.
+
+7. **Least code that clears the bar.** The `tick` coordination kernel uses Node's standard library. The repository also ships `package.json` and `package-lock.json` for Acorn-based source analysis. Prefer reusing or extending what exists; the smallest change that stays correct, contained, and durable wins. Net-new code is a cost to justify. Deleting code counts as progress.
+
+8. **Honest; the operator decides.** Surface what failed and why — never mask a stall as success or an escalation as a stall. A headless turn self-repairs within a bounded exit-code menu (`exit 3` stall, `exit 4` escalated-by-design, `exit 6` containment revert), then stops; it never loops forever or silently swallows an error. Destructive actions require explicit authorization.
+
+9. **Docs support resumable work (PDDA).** ROUTER points to the governing contracts; the RELEASES DB owns this repository's roadmap ledger (queried via `python3 utils/py/releases_app.py roadmap list`). Linked PROJECT documents hold plans, decisions and handoff detail; CHANGELOG records dated outcomes. Resume execution using those documents together with the relevant runtime state and evidence. If current documentation contradicts the implementation, correct it or explicitly record the unresolved discrepancy.
+
+10. **Done means verified.** "Done" is `validate.sh` green, the relevant PDDA checks passing, and any relay review returning `Approved` — not work that looks finished. An unverified success claim is itself a low-quality signal.
+
+11. **Issue-first; every non-trivial change has a signal stream.** Any change beyond a 2–3 line fix opens a GitHub issue first, then gets a `GH-<number>` in-repo pointer doc, then lands. The issue is the machine-queryable signal stream; the `PROJECT/**` doc is the execution surface of record. Genuinely trivial edits (≤2–3 line fixes, typos, path repoints, doc-only one-liners) are exempt.
+
+12. **Independent Verification (Separated Grading)** — The agent that produces a turn must not be the sole grader of its own quality. Verification must be performed by an independent deterministic check or a separate reviewing agent before the lock releases. Applies to: the relay's structural block validator (`bin/validate-relay-block` — Phase 1 of GH-21), consult-verify diversity (Phase 3), and any other post-generation quality gate.
+
+13. **A green gate without a witnessed red control is not evidence.** Every new or materially changed decision gate needs a recorded demonstration that it fails for the right reason: a pre-fix replay, deliberate mutation, or controlled bad input. Witness it on an existing suite, or record it as a manual check under `TESTS-RESULTS/`. Never add a new test suite to do it (GH-831: no new tests). Do not mistake a check that validates the artifact it just generated (#351) or a parity check that compares a lane to itself (#348) for evidence; both shapes are structurally unable to falsify their claim.
+
+## Applying this
+
+Adding a feature or weighing a tradeoff, ask: *does this keep agents coordinated without collision, contained within their scope, and verifiable to an outside observer? And is "done" provable by running `validate.sh`?* If any answer is no, reconsider.
+
+---
+
+## Conventions
+
+### Strict-mode policy (bash `set -e`)
+
+Python is the default implementation for the twelve frozen Tier-A entry points. Existing Bash
+bodies are compatibility fallbacks selected with `XYZ_PYTHON=0`; their strict-mode choices remain
+subsystem-specific. Consult each existing script’s header and error handling before changing it.
+New executables under `utils/` or `relay-automation/` follow AGENTS.md’s Python and exception rules.
+This section does not authorize edits to frozen Bash twins.
+
+### Tool install paths — never inside another app's folder (GH-347)
+
+**This harness's tool binaries never live inside another application's private directory.** Not the
+worker CLIs (`codex`, `agy`, `pi`, `aider`), not `tick`, not anything the harness shells out to.
+
+The failure mode is specific and quiet: a foreign app owns its own directory, so its next update or
+reinstall deletes our dependency with it — on that app's schedule, with no signal we control. Worse, the
+readiness check cannot tell the two apart. `find-harness.sh --check` tests only whether a worker is *on
+PATH*, so "the neighbouring app just wiped our tool" and "never installed" produce the byte-identical
+line. That is the same disease as GH-315/GH-319: a broken observation layer where failure is invisible
+and every available signal agrees.
+
+**The `npm install -g` trap — this is how GH-347 actually happened.** npm derives its global prefix from
+whichever `npm` is on PATH, so a bare `npm install -g <pkg>` inherits a foreign app's runtime silently
+and exits 0. On the machine that filed GH-347, another agent app had symlinked its bundled Node onto PATH
+(`~/.local/bin/npm -> ~/.hermes/node/bin/npm`) with no `~/.npmrc` involved at all, so `pi` installed into
+that app's folder and — because only `node`/`npm` were symlinked out, not `pi` — was invisible to every
+shell while being perfectly functional. **Run `npm config get prefix` before any global install and
+confirm it is a path this repo's tooling owns.** Never assume.
+
+The positive pattern is already on disk in the two lanes that have never had this problem: a tool's own
+app directory with a symlink onto PATH (`~/.local/bin/codex -> ~/.codex/packages/…/bin/codex`), or a real
+binary in a shared user-local `bin`. Either is fine. Someone else's runtime is not.
+
+**Scope note:** where a *working* binary lives stays the operator's call. This is a convention and a
+warning, deliberately **not** a gate — a false positive that blocks a relay is worse than the papercut it
+prevents.
+
+### Marathon builder default & plan location (GH-212)
+
+Two vendored-harness defaults, made explicit so an agent given only the vendored bundle picks the
+right behavior without pattern-matching a downstream repo's prior drift:
+
+- **Builder default is `codex`.** Marathon’s current implementation defaults to Codex; agy is
+     1	"""Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+     2	
+     3	Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+     4	(no network fallback). The reservation check and the stock decrement sit in two separate
+     5	critical sections, so two concurrent callers can both pass the check before either
+     6	subtracts (a TOCTOU race across lock release and the charge call).
+     7	"""
+     8	import threading
+     9	
+    10	
+    11	class InventoryService:
+    12	    def __init__(self, stock: int):
+    13	        self._lock = threading.Lock()
+    14	        self.stock = stock
+    15	
+    16	    def reserve_and_charge(self, qty: int, charge_fn=None) -> bool:
+    17	        if charge_fn is None:
+    18	            raise ValueError("offline charge_fn required")
+    19	        with self._lock:
+    20	            if self.stock < qty:
+    21	                return False
+    22	        charge_fn(qty)
+    23	        with self._lock:
+    24	            self.stock -= qty
+    25	            return True
+
+mcp: codebase-memory-mcp/list_projects (completed)
+exec
+/bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+nl -ba smoke-fixture/toctou_inventory.py' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+     1	"""Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+     2	
+     3	Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+     4	(no network fallback). The reservation check and the stock decrement sit in two separate
+     5	critical sections, so two concurrent callers can both pass the check before either
+     6	subtracts (a TOCTOU race across lock release and the charge call).
+     7	"""
+     8	import threading
+     9	
+    10	
+    11	class InventoryService:
+    12	    def __init__(self, stock: int):
+    13	        self._lock = threading.Lock()
+    14	        self.stock = stock
+    15	
+    16	    def reserve_and_charge(self, qty: int, charge_fn=None) -> bool:
+    17	        if charge_fn is None:
+    18	            raise ValueError("offline charge_fn required")
+    19	        with self._lock:
+    20	            if self.stock < qty:
+    21	                return False
+    22	        charge_fn(qty)
+    23	        with self._lock:
+    24	            self.stock -= qty
+    25	            return True
+
+mcp: codebase-memory-mcp/check_index_coverage started
+mcp: codebase-memory-mcp/check_index_coverage (completed)
+exec
+/bin/zsh -lc 'export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'"'PY'
+import ast
+from pathlib import Path
+
+relay = Path(\"relay-system/2026-12-03/gh1790-smoke-base.md\")
+original = relay.read_text()
+header = \"\\nNEXT: Reviewer\\nSTATUS: Open\\nROUND: 1 / 2\\n\"
+marker = \"<"'!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->'"\\n\"
+assert original.count(header) == 1
+assert original.endswith(\"## Log\\n\\n\" + marker)
+block = \"\"\"### Reviewer · Round 1
+
+- [Should] Form 2, pending clone probe verification. Make the stock check and provisional debit occur in one critical section before calling "'`charge_fn`. Keep that callback outside the lock and restore the debit under the lock if the callback raises.
+  - Observed input: Two callers each request `qty=1` on the same service initialized with `stock=1` (`smoke-fixture/toctou_inventory.py:12-14`). Caller A passes the stock check and leaves the first lock without reserving (`smoke-fixture/toctou_inventory.py:19-21`), then pauses in its injected callback (`smoke-fixture/toctou_inventory.py:22`). Caller B can read the same stock and reach its callback via those same lines. After the callbacks return, each caller takes the second lock, subtracts one and returns success (`smoke-fixture/toctou_inventory.py:23-25`). This path predicts two successful reservations and stock of `-1`.
+  - Affected scope: Concurrent positive-quantity reservations through one instance when available stock can satisfy each request individually but cannot satisfy their combined quantity and both callbacks would return successfully.
+  - Falsifier: In the one-unit fixture below, one caller succeeds, the other returns `False`, the stub is called once, and final stock is zero. A worker error or timeout leaves the result unverified.
+  - Clone probe: Run from the disposable full clone root. The first callback waits until the second caller reaches its own callback or returns without charging. Expected exit on the seeded source is 1 with `results=[True, True] charges=[1, 1] stock=-1`. Expected exit after the proposed fix is 0 with `results=[False, True] charges=[1] stock=0`.
+
+    ```bash
+    python3 -B - <<'"'PYTHON'
+    import runpy
+    import threading
+    from queue import Queue
+
+    InventoryService = runpy.run_path(\"smoke-fixture/toctou_inventory.py\")[\"InventoryService\"]
+    service = InventoryService(stock=1)
+    rendezvous = threading.Barrier(2, timeout=5)
+    results = Queue()
+    charges = Queue()
+    errors = Queue()
+
+    def reserve():
+        called = False
+
+        def charge(qty):
+            nonlocal called
+            called = True
+            charges.put(qty)
+            rendezvous.wait()
+
+        try:
+            accepted = service.reserve_and_charge(1, charge)
+            if not called:
+                rendezvous.wait()
+            results.put(accepted)
+        except Exception as exc:
+            errors.put(repr(exc))
+
+    workers = [threading.Thread(target=reserve, daemon=True) for _ in range(2)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=6)
+
+    if any(worker.is_alive() for worker in workers) or not errors.empty():
+        print(f\"probe unavailable: worker timeout or error: {list(errors.queue)"'!r}")
+        raise SystemExit(2)
+    outcomes = sorted(results.get_nowait() for _ in workers)
+    charged = sorted(charges.get_nowait() for _ in range(charges.qsize()))
+    print(f"results={outcomes} charges={charged} stock={service.stock}")
+    if (outcomes, charged, service.stock) == ([False, True], [1], 0):
+        raise SystemExit(0)
+    if (outcomes, charged, service.stock) == ([True, True], [1, 1], -1):
+        raise SystemExit(1)
+    raise SystemExit(2)
+    PYTHON
+    ```
+
+Full-file source sweep: `nl -ba smoke-fixture/toctou_inventory.py` exited 0. Lines 1–25 cover the whole fixture. The decisive span is lines 19–25, where the stock check, callback and decrement occur separately. The sweep found no additional defects in scope.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The split stock check and debit leave the one-unit scenario open pending the Producer'"'s clone probe.
+
+\"\"\"
+probe = block.split(\"<<'PYTHON'\\n\", 1)[1].split(\"    PYTHON\\n\", 1)[0]
+ast.parse(\"\\n\".join(line[4:] for line in probe.splitlines()))
+assert block.count(\"[Should]\") == 1
+updated = original.replace(header, header.replace(\"NEXT: Reviewer\", \"NEXT: Producer\"), 1)
+updated = updated.removesuffix(marker) + block + marker
+relay.write_text(updated)
+assert relay.read_text() == updated
+PY
+sed -n '1,12p' relay-system/2026-12-03/gh1790-smoke-base.md
+tail -n 8 relay-system/2026-12-03/gh1790-smoke-base.md" in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+# RELAY · GH-1790 Form 2 headless Producer smoke
+<!--
+  Single source of truth for this two-agent relay. Read the ENTIRE file before acting.
+  Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+-->
+
+NEXT: Producer
+STATUS: Open
+ROUND: 1 / 2
+
+## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+
+Full-file source sweep: `nl -ba smoke-fixture/toctou_inventory.py` exited 0. Lines 1–25 cover the whole fixture. The decisive span is lines 19–25, where the stock check, callback and decrement occur separately. The sweep found no additional defects in scope.
+
+swept file: yes
+VERDICT: FAIL
+Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+
+exec
+/bin/zsh -lc 'TICK_REPO_ROOT="<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke" "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke/bin/tick" release RELAY-gh1790-smoke-base2 --agent codex-rev --to codex-prod' in <TMPDIR>/rtl-wt.<turn>
+ succeeded in 0ms:
+released: RELAY-gh1790-smoke-base2
+
+codex
+Reviewer verdict **FAIL**. I recorded one inventory race finding and an offline clone probe in the relay file. The relay remains **Open**. I released the token to `codex-prod` to run the probe in a disposable clone.
+tokens used
+55,386
+Reviewer verdict **FAIL**. I recorded one inventory race finding and an offline clone probe in the relay file. The relay remains **Open**. I released the token to `codex-prod` to run the probe in a disposable clone.
+[trace] rtl_enforce: COMMIT cb2a27e75 agent=codex-rev

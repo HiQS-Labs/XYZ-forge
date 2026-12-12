@@ -1,0 +1,48 @@
+== test: gh778-review-code-skill ==
+  workdir: /var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/tick-gh778-review-code-skill.XXXXXX.mz0N2qoVSU
+== test: gh778-review-code-skill ==
+  PASS: skills/2-daily/review-code-xyz/SKILL.md exists
+  PASS: skills/2-daily/review-code-xyz/install.sh exists
+  PASS: install.sh is executable
+  PASS: old review-code folder is gone (GH-1060)
+  PASS: frontmatter has name: review-code-xyz
+  PASS: frontmatter has description
+  PASS: recital block present
+  PASS: /recon integrated
+  PASS: /debug-mantra integrated
+  PASS: /workhorse integrated
+  PASS: /unstuck integrated
+  PASS: PR targets hand off to review-pr-xyz
+  PASS: mutation check rule present
+  PASS: empty input guard rule present
+  PASS: symptom-fix trap audit present
+  PASS: reversibility matrix present
+  PASS: GH-1587 pin present in review-code-xyz: TOCTOU interleaving
+  PASS: GH-1587 pin present in review-code-xyz: sibling-endpoint guard parity
+  PASS: GH-1587 pin present in review-code-xyz: warm-state deploy, IAM, and service-account upgrade transitions
+  PASS: GH-1587 pin present in review-code-xyz: native framework/runtime capabilities
+  PASS: GH-1587 pin present in review-code-xyz: Bounded Mutation Scope (3–5 high-leverage mutations)
+  PASS: GH-1587 pin present in review-code-xyz: Test-Honesty Body Audit
+  PASS: GH-1587 pin present in review-code-xyz: Historical-Invariant Test-Inversion Check
+  PASS: GH-1587 pin present in review-code-xyz: multi-invocation resume-key stability
+  PASS: GH-1587 contract checker passes on review-code-xyz
+  PASS: GH-1587 pin present in review-pr-xyz: Test-invariance / historical-invariant claim
+  PASS: finding category \[Blocker\] present
+  PASS: finding category \[Should\] present
+  PASS: finding category \[Nit\] present
+  PASS: finding category \[Pass\] present
+  PASS: ARCHITECTURE.md has review-code-xyz link
+  PASS: ARCHITECTURE.md 2-daily count matches disk (28)
+  PASS: installer refuses live foreign link
+  PASS: installer replaces dangling link
+  PASS: negative control: mutation successfully detected missing recital
+  PASS: negative control: contract checker rejected removal of TOCTOU interleaving
+  PASS: negative control: contract checker rejected removal of sibling-endpoint guard parity
+  PASS: negative control: contract checker rejected removal of warm-state deploy, IAM, and service-account upgrade transitions
+  PASS: negative control: contract checker rejected removal of native framework/runtime capabilities
+  PASS: negative control: contract checker rejected removal of Bounded Mutation Scope (3–5 high-leverage mutations)
+  PASS: negative control: contract checker rejected removal of Test-Honesty Body Audit
+  PASS: negative control: contract checker rejected removal of Historical-Invariant Test-Inversion Check
+  PASS: negative control: contract checker rejected removal of multi-invocation resume-key stability
+  PASS: negative control: contract checker rejected removal of review-pr-xyz test-invariance row
+  gh778-review-code-skill: 44 pass, 0 fail

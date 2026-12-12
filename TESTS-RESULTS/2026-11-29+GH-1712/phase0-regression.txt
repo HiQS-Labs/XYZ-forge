@@ -1,0 +1,4 @@
+PASS synthetic planner, retry, drift, date, unicode, inventory and sidebar
+PASS failed/truncated/stale inventory; no-CAS interleaving overwrote manual edit
+PASS isolated future/naive/missing activity, never-active skip, offset-sensitive DST
+PASS emoji budget, all exclusions, failed/drifting reads, lifecycle recheck, keyed sidebar

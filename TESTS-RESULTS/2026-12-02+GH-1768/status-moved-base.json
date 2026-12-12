@@ -1,0 +1,58 @@
+{
+  "attempts": {
+    "landing_clone": "<scratchpad>/walk/landing",
+    "note": null,
+    "scanned_records": 0,
+    "stale_attempts": []
+  },
+  "current_item": null,
+  "final_qa": {
+    "development_head": "dddddddddddddddddddddddddddddddddddddddd",
+    "final_qa_sha": null,
+    "final_qa_verdict": null,
+    "handback_allowed": true,
+    "later_landings": [],
+    "latest_landing_sha": null,
+    "reason": "no canonical GATE: final-QA recorded (0 landings in run)",
+    "recommended_action": "handback-ready-no-landings",
+    "rerun_required": false,
+    "status": "missing",
+    "target_head": "dddddddddddddddddddddddddddddddddddddddd"
+  },
+  "interventions": [],
+  "items_done": [],
+  "landing_clone_mismatch_warning": null,
+  "landing_clone_pinned": "<scratchpad>/walk/landing",
+  "liveness": {
+    "advisory": null,
+    "newest_log": null,
+    "newest_log_age_seconds": null,
+    "ownership": {
+      "children": "unknown",
+      "lock": "unknown",
+      "owner": "unknown",
+      "owner_pid": null,
+      "owner_pid_live": null,
+      "sessions": "unknown"
+    },
+    "quiet_seconds": 120,
+    "stale_seconds": 600,
+    "state": "unknown"
+  },
+  "prs": {
+    "error": "skipped (--skip-prs)",
+    "items": [],
+    "note": "derived PR hygiene summary only; not a merge-readiness approval engine"
+  },
+  "record_errors": [],
+  "record_valid": true,
+  "record_version": 1,
+  "schema": 1,
+  "stop_reason": {
+    "attribution": "none",
+    "source": null,
+    "stop_reason": "none",
+    "unattributed_shared_file_present": false
+  },
+  "unapplied_amendments": []
+}

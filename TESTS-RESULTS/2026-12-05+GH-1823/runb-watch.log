@@ -1,0 +1,145 @@
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+* vendored smoke gate (blocking on development + main) (ID 145635289348)
+  ✓ Set up job
+  * Check out repo
+  * Prepare git environment
+  * Pin judge files to PR base (GH-1409)
+  * Inventory ratchet (GH-777,
+  * Verify automatic wave reconciliation (GH-421)
+  * Frozen Bash twin guard (GH-308)
+  * Vendor harness into scratch repo and run vendored suites
+  * Post Check out repo
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+* vendored smoke gate (blocking on development + main) (ID 145635289348)
+  ✓ Set up job
+  * Check out repo
+  * Prepare git environment
+  * Pin judge files to PR base (GH-1409)
+  * Inventory ratchet (GH-777,
+  * Verify automatic wave reconciliation (GH-421)
+  * Frozen Bash twin guard (GH-308)
+  * Vendor harness into scratch repo and run vendored suites
+  * Post Check out repo
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+* vendored smoke gate (blocking on development + main) (ID 145635289348)
+  ✓ Set up job
+  ✓ Check out repo
+  ✓ Prepare git environment
+  * Pin judge files to PR base (GH-1409)
+  * Inventory ratchet (GH-777,
+  * Verify automatic wave reconciliation (GH-421)
+  * Frozen Bash twin guard (GH-308)
+  * Vendor harness into scratch repo and run vendored suites
+  * Post Check out repo
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+* vendored smoke gate (blocking on development + main) (ID 145635289348)
+  ✓ Set up job
+  ✓ Check out repo
+  ✓ Prepare git environment
+  ✓ Pin judge files to PR base (GH-1409)
+  ✓ Inventory ratchet (GH-777,
+  * Verify automatic wave reconciliation (GH-421)
+  * Frozen Bash twin guard (GH-308)
+  * Vendor harness into scratch repo and run vendored suites
+  * Post Check out repo
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+* vendored smoke gate (blocking on development + main) (ID 145635289348)
+  ✓ Set up job
+  ✓ Check out repo
+  ✓ Prepare git environment
+  ✓ Pin judge files to PR base (GH-1409)
+  ✓ Inventory ratchet (GH-777,
+  * Verify automatic wave reconciliation (GH-421)
+  * Frozen Bash twin guard (GH-308)
+  * Vendor harness into scratch repo and run vendored suites
+  * Post Check out repo
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+* vendored smoke gate (blocking on development + main) (ID 145635289348)
+  ✓ Set up job
+  ✓ Check out repo
+  ✓ Prepare git environment
+  ✓ Pin judge files to PR base (GH-1409)
+  ✓ Inventory ratchet (GH-777,
+  ✓ Verify automatic wave reconciliation (GH-421)
+  ✓ Frozen Bash twin guard (GH-308)
+  * Vendor harness into scratch repo and run vendored suites
+  * Post Check out repo
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ vendored smoke gate (blocking on development + main) in 37s (ID 145635289348)
+  ✓ Set up job
+  ✓ Check out repo
+  ✓ Prepare git environment
+  ✓ Pin judge files to PR base (GH-1409)
+  ✓ Inventory ratchet (GH-777,
+  ✓ Verify automatic wave reconciliation (GH-421)
+  ✓ Frozen Bash twin guard (GH-308)
+  ✓ Vendor harness into scratch repo and run vendored suites
+  ✓ Post Check out repo
+  ✓ Complete job
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+✓ docs/fixture-note CI HiQS-Labs/xyz-forge-testbed#20 · 47506730189
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ vendored smoke gate (blocking on development + main) in 37s (ID 145635289348)
+  ✓ Set up job
+  ✓ Check out repo
+  ✓ Prepare git environment
+  ✓ Pin judge files to PR base (GH-1409)
+  ✓ Inventory ratchet (GH-777,
+  ✓ Verify automatic wave reconciliation (GH-421)
+  ✓ Frozen Bash twin guard (GH-308)
+  ✓ Vendor harness into scratch repo and run vendored suites
+  ✓ Post Check out repo
+  ✓ Complete job
+- promotion boundary (macOS — the platform we ship to) (ID 145635290448)
+- portability canary (ubuntu — advisory, never breakage) (ID 145635321303)
+watch exit=0 at 2026-12-05T10:06:28Z

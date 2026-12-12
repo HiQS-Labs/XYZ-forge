@@ -16,12 +16,19 @@ Per-field annotations:
   lanes        Optional artifact assignments for agent capabilities. Keep sensitive/shared paths
                under orchestrator_only; leave agy_safe empty when no special routing is needed.
 
+  prepared_commit
+               Optional (GH-1664). The full 40-hex SHA of the integration ref the preparation's recon
+               and probes were grounded at. When present, Jog refuses admission before the lease if
+               any cited path (artifacts, non-command fix_probes paths) changed between this commit and
+               target.ref; a Conveyor refresh rewrites it. Omit it and no staleness check applies.
+
   fix_probes   (CRITICAL FIELD) A list of probes that determine whether the fix is still required.
                POLARITY: Probes detect the **bug**, NOT the fix.
                - path_absent: The required file is missing (it should exist after the fix).
                - path_present: The unwanted file is present (it should be removed by the fix).
                - grep_present: The bug evidence (string/regex) is still in the file.
                - grep_absent: The fix marker has not yet landed in the file.
+               Patterns are regexes matched per line (`re.M`): `^` and `$` anchor to a line, and `\A`/`\Z` to the whole file (GH-1580).
                - command: A command whose exit code indicates the bug is still present.
 
                WARNING: Inverting the polarity (for example, probing for the fix rather than the

@@ -1,0 +1,16 @@
+{
+  "schema": "jog/receipt-bundle@1",
+  "issue": 1623,
+  "execution_id": "gh1623-exec1",
+  "repository": "xyz.primary.repo-7640ec7706729605e696547d",
+  "base_branch": "development",
+  "head_branch": "marathon/gh-1623-skills-army-hq-wrapper-2026-12-05",
+  "pr_number": 1863,
+  "result": "marathon-result.json",
+  "gate_receipt": "gate-receipt.json",
+  "files": {
+    "marathon-result.json": "0f1d5306d65a1c1c8b02e0ca86a511bf0438f368d3d11c5b16101dcb85bc6411",
+    "gate-receipt.json": "9bc8c4d0f659ac34d179e3188af47db7b193326257957778c4af600fb3ba294a",
+    "provenance.jsonl": "176744df1397e34cff087bdc4b1e561ceff293a39c87426ac8fd6844e516c867"
+  }
+}

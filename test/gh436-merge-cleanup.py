@@ -7,6 +7,8 @@ Tests:
 3. Git checkout inspection & disposition classification.
 """
 
+import contextlib
+import io
 import json
 import os
 import sys
@@ -15,7 +17,24 @@ import subprocess
 import shutil
 import unittest
 import unittest.mock as mock
+import atexit
 from pathlib import Path
+
+# GH-1625: run the whole suite (and the gh534 phase modules it imports) in its own temp dir, so fixture
+# landings never leave merge-cleanup-*/merge-check-* folders in the real temp dir and production
+# prune_retained_scratch never lists it. Must run before merge_cleanup and the phase modules import.
+_INHERITED_TMP = Path(tempfile.gettempdir()).resolve()
+_SUITE_TMP = Path(tempfile.mkdtemp(prefix="gh436-suite-tmp-", dir=_INHERITED_TMP)).resolve()
+os.environ["TMPDIR"] = str(_SUITE_TMP)
+tempfile.tempdir = None
+
+
+def _remove_suite_tmp(path=_SUITE_TMP, parent=_INHERITED_TMP):
+    if path.parent == parent and path.name.startswith("gh436-suite-tmp-") and path.is_dir():
+        shutil.rmtree(path, ignore_errors=True)
+
+
+atexit.register(_remove_suite_tmp)
 
 # Add skill scripts to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills" / "2-daily" / "merge-cleanup" / "scripts"))
@@ -30,11 +49,8 @@ from scan_clones import (
     inspect_driver_lock,
     inspect_file_activity,
     inspect_completion_confidence,
-    derive_agent_followup,
     resolve_canonical_issue,
-    format_issue_marker_body,
-    DEFAULT_SAFE_ROOTS,
-    DEFAULT_NEVER_DELETE
+    format_issue_marker_body
 )
 import merge_cleanup
 # GH-1576: merge-cleanup refuses to push from a clone whose `githooks/install.sh --check` fails. This
@@ -45,7 +61,6 @@ import scan_clones
 from merge_cleanup import prune_dangling_skill_symlinks
 from toposort_prs import (
     parse_pr_dependencies,
-    extract_touched_files,
     toposort_prs
 )
 
@@ -60,9 +75,11 @@ class TestMergeCleanupSafety(unittest.TestCase):
         self.assertFalse(_within(Path("/a"), parent))
 
     def test_safe_deletable_path_boundaries(self):
-        safe_root = Path("/tmp/test_safe_root")
+        base = Path(tempfile.mkdtemp(prefix="gh436-bounds-")).resolve()  # GH-1625: not a fixed /tmp path
+        self.addCleanup(shutil.rmtree, base, True)
+        safe_root = base / "test_safe_root"
         safe_root.mkdir(parents=True, exist_ok=True)
-        never_delete = {Path("/tmp/test_safe_root"), Path.home(), Path("/")}
+        never_delete = {safe_root, Path.home(), Path("/")}
 
         child = safe_root / "repo_clone"
         child.mkdir(parents=True, exist_ok=True)
@@ -81,7 +98,7 @@ class TestMergeCleanupSafety(unittest.TestCase):
         self.assertFalse(ok)
 
         # Path outside safe roots
-        outside = Path("/tmp/outside_repo")
+        outside = base / "outside_repo"
         outside.mkdir(parents=True, exist_ok=True)
         ok, msg = is_safe_deletable_path(outside, safe_roots=[safe_root], never_delete=never_delete)
         self.assertFalse(ok)
@@ -393,8 +410,34 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
             ["--primary", str(self.primary), "--integration-branch", "main", "--scan-only"], landing_ready=True)
         self.assertEqual(insp.call_args.kwargs.get("integration_branch"), "main")
 
+    def test_standalone_preview_preserves_exclude_and_execute_adds_rule_once(self):
+        # GH-1692: --prs triggers the ignore preflight even in a standalone dry run.
+        subprocess.run(["git", "-C", str(self.primary), "config", "core.excludesFile", os.devnull], check=True)
+        exclude = self.primary / ".git" / "info" / "exclude"
+        exclude.parent.mkdir(exist_ok=True)
+        before = b"*.local"  # Preserve a hand-edited file with no trailing newline.
+        exclude.write_bytes(before)
+        argv = ["--primary", str(self.primary), "--root", str(self.primary), "--standalone", "--prs", "42"]
+        with mock.patch.object(merge_cleanup, "standalone_prerequisites", return_value=([], [])), \
+             mock.patch.object(merge_cleanup, "warn_gh_version_if_needed"), \
+             mock.patch.object(merge_cleanup, "pin_selection", return_value=True), \
+             mock.patch.object(merge_cleanup, "jog_primary_precondition", return_value=None), \
+             mock.patch.object(merge_cleanup, "preflight_warnings", return_value=[]), \
+             mock.patch.object(merge_cleanup, "prune_dangling_skill_symlinks"), \
+             mock.patch.object(merge_cleanup, "log") as log:
+            rc, _, _ = self._run_main(argv, landing_ready=True)
+            self.assertEqual(rc, 0)
+            self.assertEqual(exclude.read_bytes(), before)
+            self.assertTrue(any("would add /.tick/" in call.args[0] for call in log.call_args_list))
+
+            for _ in range(2):
+                rc, _, _ = self._run_main(argv + ["--scan-only", "--execute"], landing_ready=True)
+                self.assertEqual(rc, 0)
+                self.assertEqual(exclude.read_bytes(), before + b"\n/.tick/\n")
+
     def _drive_phase5(self, argv, landing_ready=True, prs=None, fetch_rc=0, verdicts=None,
-                      ff_rc=0, final_fetch_rc=0, checkouts=None, refresh_values=None, checks=None, fetch=None):
+                      ff_rc=0, final_fetch_rc=0, checkouts=None, refresh_values=None, checks=None, fetch=None,
+                      gh_hook=None, prep=None, merge_effect=None):
         """Drive main() through a NONEMPTY Phase 5, capturing the git commands it issues.
 
         Phase 5's tail calls `prune_dangling_skill_symlinks(dry_run=False)`, which walks the REAL
@@ -441,6 +484,30 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         scanned = [] if checkouts is None else checkouts
         # GH-1226: a merging --execute needs --prs and a dry-run pin. Orchestration tests name every
         # PR and stand in for the pin (its own behaviour is in the end-to-end suite and the manual check).
+        # GH-1858: these orchestration fixtures have no closing links. Supply the actual API
+        # response at the same GitHub transport seam mocked by the helper tests below; leave
+        # pr_closing_refs and the fail-closed confirmation guard live. The landing "clone" is
+        # deliberately only a directory, so gh must never try to infer a repo from its cwd.
+        if "--closes" not in argv:
+            argv = argv + ["--closes", "none"]
+
+        def fake_gh(args, cwd, timeout=180):
+            if gh_hook is not None:  # GH-1903: a test's own GitHub seam (PR comments, label edits)
+                hooked = gh_hook(args)
+                if hooked is not None:
+                    return hooked
+            if args == ["--version"]:
+                return subprocess.CompletedProcess(args, 0, "gh version 2.18.0\n", "")
+            if args[:2] in (["label", "create"], ["issue", "create"], ["issue", "view"], ["issue", "edit"]):
+                # Batch records remain local: the directory fixture has no GitHub repository.
+                return subprocess.CompletedProcess(args, 1, "", "fixture has no GitHub repository")
+            if args[:2] != ["api", "graphql"] or not any("closingIssuesReferences" in a for a in args):
+                raise AssertionError(f"unexpected GitHub call in orchestration fixture: {args}")
+            response = {"data": {"repository": {"nameWithOwner": "fixture/repo", "pullRequest": {
+                "closingIssuesReferences": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+            }}}}
+            return subprocess.CompletedProcess(args, 0, json.dumps(response), "")
+
         merging = "--execute" in argv and not {"--teardown-only", "--scan-only", "--prs-only"} & set(argv)
         if merging and prs and "--prs" not in argv:
             argv = argv + ["--prs", ",".join(str(p["number"]) for p in prs)]
@@ -451,13 +518,15 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
              mock.patch.object(merge_cleanup, "prune_dangling_skill_symlinks") as pruner, \
              mock.patch.object(merge_cleanup, "inspect_primary_landing", **insp_kwargs) as insp, \
              mock.patch.object(merge_cleanup, "run_git", side_effect=fake_git), \
+             mock.patch.object(merge_cleanup, "_gh", side_effect=fake_gh), \
              mock.patch.object(merge_cleanup, "refresh_pr", refresh), \
              mock.patch.object(merge_cleanup, "verify_selection", side_effect=lambda primary, branch, listed, open_prs: {n: "a" * 40 for n in listed}), \
              mock.patch.object(merge_cleanup, "required_checks_state",
                                **({"side_effect": checks} if checks else {"return_value": ("ok", "no required checks")})), \
-             mock.patch.object(merge_cleanup, "prepare_landing_clone", side_effect=lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""}), \
+             mock.patch.object(merge_cleanup, "prepare_landing_clone", side_effect=prep or (lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""})), \
              mock.patch.object(merge_cleanup, "pre_merge_ledger_gate", return_value={"green": True, "failures": [], "diagnostics": []}), \
-             mock.patch.object(merge_cleanup, "execute_pr_merge", return_value=(True, "f" * 40)) as merged, \
+             mock.patch.object(merge_cleanup, "execute_pr_merge",
+                               **({"side_effect": merge_effect} if merge_effect else {"return_value": (True, "f" * 40)})) as merged, \
              mock.patch.object(merge_cleanup, "run_post_merge_reconcile") as reconcile, \
              mock.patch.object(merge_cleanup, "teardown_checkout") as teardown, \
              mock.patch.object(merge_cleanup, "scan_directories", return_value=scanned), \
@@ -756,14 +825,26 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         batch_record.save(rec)
         return rec
 
+    _real_policy = staticmethod(merge_cleanup.resolve_merge_policy)
+
+    def _per_batch_policy(self, repo, *rest):
+        # An adopted batch recomputes its sweep inputs from the repo policy after landing.
+        policy = dict(self._real_policy(repo, *rest))
+        policy["qualification"] = {"full_suite": "per_batch", "sweep_command": "echo green"}
+        return policy
+
     def test_plain_rerun_one_pr_queue_surfaces_owed_qa_as_exit_4(self):
         # GH-1140/#1084 Major: a QA-pending batch this run never adopted must surface at final
         # status — here a one-PR queue (select_batch returns None at <2) after a prior landing.
         self._seed_qa_pending_batch()
-        rc, _, _, _, _ = self._drive_phase5(
-            ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
-            prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
+        with mock.patch.object(merge_cleanup, "log") as lg:
+            rc, _, _, _, _ = self._drive_phase5(
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
         self.assertEqual(rc, 4)
+        # GH-1780: the surfaced batch is labelled as not this run's, not offered as its verdict target.
+        status = [c.args[0] for c in lg.call_args_list if c.args and "STATUS: landed, QA pending" in str(c.args[0])]
+        self.assertTrue(status and all("did not adopt" in m for m in status), status)
 
     def test_auto_sweep_clean_records_verdict_and_exits_0(self):
         # GH-1383: Auto-execute the post-merge regression sweep by default on clean run
@@ -773,12 +854,166 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         import batch_record
         batch_record.save(batch)
 
-        with mock.patch("merge_cleanup.run_auto_sweep", return_value=0) as m_sweep:
+        # GH-1757: the batch must be this run's; here it is named explicitly with --resume --batch.
+        with mock.patch("merge_cleanup.run_auto_sweep", return_value=0) as m_sweep, \
+             mock.patch.object(merge_cleanup, "resolve_merge_policy", side_effect=self._per_batch_policy):
             rc, _, _, _, _ = self._drive_phase5(
-                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute",
+                 "--resume", "--batch", "batch-20261017T000000Z-41"],
                 prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
             self.assertEqual(rc, 0)
             m_sweep.assert_called_once()
+
+    def test_auto_sweep_never_records_on_a_batch_this_run_did_not_adopt(self):
+        # GH-1757 defect 2: a fresh one-PR landing must not auto-sweep (and record `clean` on) an
+        # unrelated QA-pending batch; it surfaces it as exit 4 and leaves the record untouched.
+        batch = self._seed_qa_pending_batch()
+        batch["sweep_inputs"] = {"command": "echo 'all tests green'", "deferred": False}
+        batch["_sweep_touched"] = True
+        import batch_record
+        batch_record.save(batch)
+        before = Path(batch["path"]).read_text()
+        with mock.patch("merge_cleanup.run_auto_sweep", return_value=0) as m_sweep:
+            rc, _, merged, _, _ = self._drive_phase5(
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
+        self.assertEqual(rc, 4)
+        merged.assert_called_once()
+        m_sweep.assert_not_called()
+        self.assertEqual(Path(batch["path"]).read_text(), before)
+
+    def test_resume_refuses_a_batch_planning_none_of_the_queue(self):
+        # GH-1757 defect 1: --resume --execute must not adopt (extend, re-pin, sweep) another run's
+        # batch; it refuses before the first merge, naming the batch, and writes nothing.
+        batch = self._seed_qa_pending_batch()
+        before = Path(batch["path"]).read_text()
+        with mock.patch("merge_cleanup.run_auto_sweep") as m_sweep, \
+             mock.patch.object(merge_cleanup, "log_err") as err:
+            rc, _, merged, _, teardown = self._drive_phase5(
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute", "--resume"],
+                prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
+        self.assertEqual(rc, 2)
+        merged.assert_not_called()
+        teardown.assert_not_called()
+        m_sweep.assert_not_called()
+        self.assertTrue(any("batch-20261017T000000Z-41" in c.args[0] for c in err.call_args_list))
+        self.assertEqual(Path(batch["path"]).read_text(), before)
+
+    def test_resume_with_an_empty_queue_refuses_unless_the_batch_is_named(self):
+        # GH-1757 defect 1: an empty effective queue (every listed PR deferred) owns no batch.
+        import argparse
+        batch = self._seed_qa_pending_batch()
+        before = Path(batch["path"]).read_text()
+        args = argparse.Namespace(execute=True, teardown_only=False, resume=True, batch="",
+                                  integration_branch="development", landing_plan=None, _pins=None)
+        with self.assertRaises(merge_cleanup.BatchRefused):
+            merge_cleanup.select_batch(Path(self.primary), args, [])
+        self.assertEqual(Path(batch["path"]).read_text(), before)
+        args.batch = "20261017T000000Z-41"
+        self.assertEqual(merge_cleanup.select_batch(Path(self.primary), args, [])["path"], batch["path"])
+        args.batch = "batch-nope"
+        with self.assertRaises(merge_cleanup.BatchRefused):
+            merge_cleanup.select_batch(Path(self.primary), args, [])
+
+    def test_batch_is_refused_with_a_restored_group_plan(self):
+        # GH-1757 review r2: a group plan restored on --resume must not silently ignore --batch.
+        import batch_record
+        rec_dir = batch_record._dir(Path(self.primary), "")
+        rec_dir.mkdir(parents=True, exist_ok=True)
+        rows = [{"pos": i + 1, "pr": n, "title": "t", "files": ["z"], "hard": [], "soft": {}} for i, n in enumerate((7, 8, 9))]
+        batch_record.save({"schema": 1, "repo": "", "integration": "development", "created": "t", "issue": None,
+                           "issue_url": "", "issue_error": "", "planned": rows,
+                           "landing_plan": {"decision": "group", "reason": "r", "prs": [7, 8, 9]},
+                           "outcomes": {str(n): {"status": "unattempted"} for n in (7, 8, 9)},
+                           "landed_order": [], "sweep_inputs": {}, "verdict": None,
+                           "path": str(rec_dir / "batch-20261018T000000Z-7.json")})
+        prs = [{"number": n, "baseRefName": "development", "title": "t", "files": [], "body": ""} for n in (7, 8, 9)]
+        with mock.patch.object(batch_record, "new") as new:
+            rc, _, merged, _, _ = self._drive_phase5(
+                ["--primary", str(self.primary), "--execute", "--resume", "--batch", "batch-20261018T000000Z-7"], prs=prs)
+        self.assertEqual(rc, 2)
+        new.assert_not_called()
+        merged.assert_not_called()
+
+    def test_batch_is_refused_where_it_would_be_ignored(self):
+        # GH-1757 review r1: --batch outside the --resume landing path is a usage error, not a no-op.
+        for extra in ([], ["--resume", "--record-sweep", "v.txt"], ["--resume", "--reconcile-pr", "7"],
+                      ["--resume", "--landing-plan", "group", "--landing-reason", "r"],
+                      ["--resume", "--scan-only"], ["--resume", "--prs-only"], ["--resume", "--teardown-only"],
+                      ["--resume", "--show-merge-policy"], ["--record-sweep", "v.txt", "--show-merge-policy"]):
+            with mock.patch.object(sys, "argv", ["merge_cleanup.py", "--primary", str(self.primary),
+                                                 "--execute", "--batch", "x"] + extra), \
+                 mock.patch.object(merge_cleanup, "record_sweep") as rec, \
+                 self.assertRaises(SystemExit) as cm:
+                merge_cleanup.main()
+            self.assertEqual(cm.exception.code, 2, extra)
+            rec.assert_not_called()
+
+    def _seed_sweep_batches(self):
+        # GH-1780: the newest QA-pending batch by name (#41), an older one (#42) and a finished one (#43, verdict covers it).
+        import batch_record
+        newest = self._seed_qa_pending_batch()
+        rec_dir = Path(newest["path"]).parent
+        def rec(n, verdict):
+            return {"schema": 1, "repo": "", "integration": "development", "created": "t", "issue": n,
+                    "issue_url": f"u{n}", "issue_error": "",
+                    "planned": [{"pos": 1, "pr": n, "title": "t", "files": ["z"], "hard": [], "soft": {}}],
+                    "outcomes": {str(n): {"status": "merged", "merge_oid": "c" * 40, "reconcile": "ok"}},
+                    "landed_order": [n], "sweep_inputs": {}, "verdict": verdict,
+                    "path": str(rec_dir / f"batch-2026101{n - 40}T000000Z-{n}.json")}
+        older, done = rec(42, None), rec(43, {"value": "clean", "covers": [43], "at": "t", "body": "ok"})
+        batch_record.save(older)
+        batch_record.save(done)
+        return newest, older, done
+
+    def _record_sweep(self, *extra):
+        vf = Path(self.primary) / "v.txt"
+        vf.write_text("verdict: clean\nran the Small suite in a throwaway clone\n")
+        argv = ["merge_cleanup.py", "--primary", str(self.primary), "--integration-branch", "development",
+                "--record-sweep", str(vf), *extra]
+        with mock.patch.object(sys, "argv", argv), mock.patch.object(merge_cleanup.batch_record, "update") as upd, \
+             mock.patch.object(merge_cleanup, "log_err") as err, mock.patch.object(merge_cleanup, "log"):
+            rc = merge_cleanup.main()
+        return rc, upd, " ".join(c.args[0] for c in err.call_args_list)
+
+    def test_record_sweep_without_batch_records_nothing_and_lists_candidates(self):
+        # GH-1780: it used to record on the newest QA-pending batch, which may be another run's.
+        newest, older, done = self._seed_sweep_batches()
+        before = {b["path"]: Path(b["path"]).read_text() for b in (newest, older, done)}
+        rc, upd, err = self._record_sweep()
+        self.assertEqual(rc, 2)
+        upd.assert_not_called()
+        self.assertEqual({p: Path(p).read_text() for p in before}, before)
+        self.assertIn("batch-20261017T000000Z-41", err)
+        self.assertIn("batch-20261012T000000Z-42", err)
+        self.assertNotIn("20261013T000000Z-43", err)  # a batch with a covering verdict is not a candidate
+
+    def test_record_sweep_records_on_exactly_the_named_batch(self):
+        import batch_record
+        newest, older, _ = self._seed_sweep_batches()
+        rc, upd, _ = self._record_sweep("--batch", "batch-20261012T000000Z-42")  # not the newest, #41 is
+        self.assertEqual(rc, 0)
+        upd.assert_called_once()
+        self.assertTrue(merge_cleanup.batch_record.is_batch(upd.call_args.args[0], "20261012T000000Z-42"))
+        self.assertFalse(batch_record.qa_pending(json.loads(Path(older["path"]).read_text())))
+        self.assertTrue(batch_record.qa_pending(json.loads(Path(newest["path"]).read_text())))
+
+    def test_qa_pending_line_names_the_batch_and_its_integration_branch(self):
+        # GH-1780 review r2: the rendered command must work as written for a non-default branch.
+        for integration, flag in (("development", ""), ("main", " --integration-branch main")):
+            rec = dict(self._seed_qa_pending_batch(), integration=integration)
+            self.assertIn(f"--primary <path>{flag} --record-sweep <file> --batch batch-20261017T000000Z-41`",
+                          merge_cleanup.batch_record.script_block(rec))
+
+    def test_record_sweep_refuses_a_missing_or_not_qa_pending_batch(self):
+        newest, older, done = self._seed_sweep_batches()
+        before = {b["path"]: Path(b["path"]).read_text() for b in (newest, older, done)}
+        for batch, said in (("batch-20991231T000000Z-9", "no merge batch"), ("batch-20261013T000000Z-43", "not QA pending")):
+            rc, upd, err = self._record_sweep("--batch", batch)
+            self.assertEqual(rc, 2, batch)
+            upd.assert_not_called()
+            self.assertIn(said, err)
+            self.assertEqual({p: Path(p).read_text() for p in before}, before)
 
     def test_no_auto_sweep_flag_defers_and_exits_4(self):
         # GH-1383: --no-auto-sweep skips auto-execution and preserves exit 4
@@ -803,9 +1038,11 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         import batch_record
         batch_record.save(batch)
 
-        with mock.patch("merge_cleanup.run_auto_sweep", return_value=4) as m_sweep:
+        with mock.patch("merge_cleanup.run_auto_sweep", return_value=4) as m_sweep, \
+             mock.patch.object(merge_cleanup, "resolve_merge_policy", side_effect=self._per_batch_policy):
             rc, _, _, _, _ = self._drive_phase5(
-                ["--primary", str(self.primary), "--integration-branch", "development", "--execute"],
+                ["--primary", str(self.primary), "--integration-branch", "development", "--execute",
+                 "--resume", "--batch", "batch-20261017T000000Z-41"],
                 prs=[{"number": 7, "baseRefName": "development", "title": "t", "files": [], "body": ""}])
             self.assertEqual(rc, 4)
             m_sweep.assert_called_once()
@@ -1187,6 +1424,201 @@ class TestMergeCleanupOrchestration(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertFalse(merged.called)
         self.assertTrue(self.pruner.called)
+
+    # --- GH-1903: --slow-path-receipt (driver-enforced Slow Path hold clearing) -------------------
+    A40, B40 = "a" * 40, "b" * 40
+    SP = [{"name": "hold: slow-path"}]
+
+    @staticmethod
+    def _receipt(head, marker="## SHA-Bound Slow Path Receipt", extra=""):
+        return f"{marker}\n\nHead SHA: `{head}`\n{extra}"
+
+    def _slow_path(self, refresh, bodies, execute=True, flagged=True, **kw):
+        """Drive one PR (#7) through the loop with a scripted comment list and one ordered action trace.
+        `bodies` is a list of comment bodies, or a callable returning that list per comments read."""
+        trace, logs = [], []
+        shutil.rmtree(Path(self.temp_dir) / "sentinel-home", ignore_errors=True)  # one test drives the loop repeatedly
+
+        def gh_hook(args):
+            if args[:3] == ["pr", "view", "7"] and args[-1] == "comments":
+                trace.append("comments")
+                got = bodies() if callable(bodies) else bodies
+                return subprocess.CompletedProcess(args, 0, json.dumps({"comments": [{"body": b} for b in got]}), "")
+            if args[:3] == ["pr", "edit", "7"] and "--remove-label" in args:
+                trace.append(("edit", args[args.index("--remove-label") + 1]))
+                return subprocess.CompletedProcess(args, 0, "", "")
+            return None
+
+        merge_effect = kw.pop("merge_effect", None) or (lambda *a, **k: (True, "f" * 40))
+
+        def merging(*a, **k):
+            trace.append("merge")
+            return merge_effect(*a, **k)
+
+        argv = ["--primary", str(self.primary), "--integration-branch", "development", "--prs", f"7@{self.A40}"]
+        argv += ["--slow-path-receipt", f"7@{self.A40}"] if flagged else []
+        argv += ["--execute"] if execute else []
+        argv += kw.pop("extra_argv", [])
+        real_record = merge_cleanup._record_merge_outcome
+        with mock.patch.object(merge_cleanup, "_record_merge_outcome",
+                               side_effect=lambda *a, **k: (trace.append("recorded"), real_record(*a, **k))[1]), \
+             mock.patch.object(merge_cleanup, "_sleep"), \
+             mock.patch.object(merge_cleanup, "log", side_effect=logs.append), \
+             mock.patch.object(merge_cleanup, "log_err", side_effect=logs.append):
+            rc, _, merged, _, _ = self._drive_phase5(
+                argv, prs=[{"number": 7, "baseRefName": "development", "title": "Critical: x", "files": [], "body": "",
+                            "headRefOid": self.A40, "headRefName": "feat/x"}],
+                refresh_values=refresh, gh_hook=gh_hook, merge_effect=merging, **kw)
+        return rc, merged, trace, "\n".join(str(m) for m in logs)
+
+    def _held(self, **over):
+        return self._open(7, labels=over.pop("labels", self.SP), title=over.pop("title", "Critical: x"), **over)
+
+    def test_slow_path_receipt_lands_held_pr_and_clears_hold_after_merge(self):
+        # A1: the unchanged loop skips this held PR. Plain-line and heading markers both count.
+        for marker in ("SHA-Bound Slow Path Receipt", "## SHA-Bound Slow Path Receipt"):
+            rc, merged, trace, _ = self._slow_path(lambda n, repo: self._held(),
+                                                   [self._receipt(self.A40, marker)])
+            self.assertEqual(rc, 0)
+            self.assertEqual(merged.call_count, 1)
+            edits = [t for t in trace if isinstance(t, tuple)]
+            self.assertEqual(edits, [("edit", "hold: slow-path")])
+            self.assertLess(trace.index("merge"), trace.index("recorded"))
+            self.assertLess(trace.index("recorded"), trace.index(edits[0]))  # only after the confirmed landing
+
+    def test_slow_path_unconfirmed_merge_never_touches_the_hold(self):
+        # A1b: the merge helper is reached and reports no landing; the hold stays.
+        rc, merged, trace, _ = self._slow_path(lambda n, repo: self._held(), [self._receipt(self.A40)],
+                                               merge_effect=lambda *a, **k: (False, ""))
+        self.assertEqual((rc, merged.call_count), (2, 1))
+        self.assertFalse([t for t in trace if isinstance(t, tuple)])
+
+    def test_slow_path_receipt_must_declare_the_pinned_head(self):
+        # A2: a receipt for another head that mentions the pin, and a template marker line, both refuse
+        # with exit 3 (not a completed run). A2b: a receipt valid at the first read and gone at the last.
+        stale = self._receipt(self.B40, extra=f"Previously reviewed: {self.A40}")
+        template = self._receipt(self.A40, marker="SHA-Bound Slow Path Receipt (TEMPLATE — not issued)")
+        two_heads = self._receipt(self.A40, extra=f"Head SHA: {self.B40}")
+        vtab_marker = f"SHA-Bound Slow Path Receipt\x0b(TEMPLATE — not issued)\nHead SHA: {self.A40}"
+        vtab_head = f"SHA-Bound Slow Path Receipt\nHead SHA: {self.A40}\x0b(TEMPLATE — not issued)"
+        odd_tick = f"SHA-Bound Slow Path Receipt\nHead SHA: {self.A40}`"
+        for bodies in ([stale], [template], [two_heads], [f"mentions {self.A40} only"], [],
+                       [vtab_marker], [vtab_head], [odd_tick]):
+            rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(), bodies)
+            self.assertEqual(rc, 3, bodies)
+            self.assertFalse(merged.called)
+            self.assertFalse([t for t in trace if isinstance(t, tuple)])
+            self.assertIn("slow-path receipt", logs)
+            self.assertFalse(self.pruner.called)  # Phase 6 teardown is not entered
+        reads = []
+
+        def vanishing():
+            reads.append(1)
+            return [self._receipt(self.A40)] if len(reads) < 3 else []  # first read, poll re-read, final read
+
+        rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(), vanishing)
+        self.assertEqual((rc, merged.called, len(reads)), (3, False, 3))
+        self.assertIn("at final eligibility", logs)
+
+    def test_slow_path_receipt_waives_only_the_sole_canonical_hold(self):
+        # A3: any second veto, a look-alike label or a title marker refuses. A3b: no hold at all refuses.
+        good = [self._receipt(self.A40)]
+        for over in ({"labels": self.SP + [{"name": "hold: slow-path human signoff"}]},
+                     {"labels": [{"name": "blocked: slow-path"}]},
+                     {"labels": self.SP + [{"name": "do-not-merge"}]},
+                     {"title": "Critical: x (DNM: human signoff)"},
+                     {"labels": []}):
+            rc, merged, trace, logs = self._slow_path(lambda n, repo, o=over: self._held(**o), good)
+            self.assertEqual((rc, merged.called), (3, False), over)
+            self.assertFalse([t for t in trace if isinstance(t, tuple)])
+        # a second veto that arrives only at the final refresh
+        seq = iter([self._held(), self._held(labels=self.SP + [{"name": "do-not-merge"}])])
+        rc, merged, _, logs = self._slow_path(lambda n, repo: next(seq), good)
+        self.assertEqual((rc, merged.called), (3, False))
+        self.assertIn("at final eligibility", logs)
+
+    def test_changes_requested_is_never_merged(self):
+        # A4/A4b: unflagged and otherwise green; the unchanged loop merges both. A4c: flagged with a valid receipt.
+        seq = iter([self._open(7), self._open(7, reviewDecision="CHANGES_REQUESTED")])
+        rc, merged, _, logs = self._slow_path(lambda n, repo: next(seq), [], flagged=False)
+        self.assertEqual((rc, merged.called), (3, False))
+        self.assertIn("at final eligibility", logs)
+        prep = mock.Mock(side_effect=lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""})
+        rc, merged, _, _ = self._slow_path(lambda n, repo: self._open(7, reviewDecision="CHANGES_REQUESTED"), [],
+                                           flagged=False, prep=prep)
+        self.assertEqual((rc, merged.called, prep.called), (3, False, False))
+        rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(reviewDecision="CHANGES_REQUESTED"),
+                                                  [self._receipt(self.A40)])
+        self.assertEqual((rc, merged.called, trace), (3, False, []))
+        self.assertIn("CHANGES_REQUESTED", logs)
+
+    def test_slow_path_conflict_is_handed_off_never_repaired(self):
+        # A5: the landing merge conflicts in overlay mode -> handoff before any repair slot or resolver.
+        conflict = lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 1, "error": ""}
+        with mock.patch.object(merge_cleanup, "resolve_ledger_conflict") as resolver, \
+             mock.patch.object(merge_cleanup.attempt_record, "reserve") as reserve, \
+             mock.patch.object(merge_cleanup.ledger_merge, "extract_conflict_set", return_value=(True, {"x.py"}, "")):
+            rc, merged, trace, logs = self._slow_path(lambda n, repo: self._held(), [self._receipt(self.A40)],
+                                                      prep=conflict)
+        self.assertEqual((rc, merged.called, resolver.called, reserve.called), (3, False, False, False))
+        self.assertIn("never repaired in place", logs)
+        # A5b: MERGEABLE at the first read, CONFLICTING only at the final read, merge strategy -> no rung at all.
+        seq = iter([self._held(), self._held(mergeable="CONFLICTING")])
+        with mock.patch.object(merge_cleanup, "land_via_local_merge") as local_rung:
+            rc, merged, trace, logs = self._slow_path(lambda n, repo: next(seq), [self._receipt(self.A40)],
+                                                      extra_argv=["--strategy", "merge"])
+        self.assertEqual((rc, merged.called, local_rung.called), (3, False, False))
+        self.assertFalse([t for t in trace if isinstance(t, tuple)])
+
+    def test_slow_path_dry_run_forecast_matches_execute(self):
+        good = [self._receipt(self.A40)]
+        # A5c: a CONFLICTING flagged PR previews as a handoff, never as a landing.
+        rc, _, _, logs = self._slow_path(lambda n, repo: self._held(mergeable="CONFLICTING"), good, execute=False)
+        self.assertIn("would hand it off", logs)
+        self.assertNotIn("Would merge", logs)
+        # A8: the mergeability poll substitutes a snapshot at another head -> refused before preparation.
+        prep = mock.Mock(side_effect=lambda pr, primary, branch, wd: {"clone": wd, "merge_rc": 0, "error": ""})
+        seq = iter([self._held(mergeable="UNKNOWN"), self._held(headRefOid=self.B40)])
+        rc, _, _, logs = self._slow_path(lambda n, repo: next(seq), good, execute=False, prep=prep)
+        self.assertEqual((rc, prep.called), (3, False))
+        self.assertIn("after the mergeability poll", logs)
+        self.assertNotIn("would land", logs)
+        # A8 control: the same poll with the head unchanged previews the landing.
+        seq = iter([self._held(mergeable="UNKNOWN"), self._held()])
+        rc, _, _, logs = self._slow_path(lambda n, repo: next(seq), good, execute=False)
+        self.assertEqual(rc, 0)
+        self.assertIn(f"would land it under the receipt at {self.A40[:10]}", logs)
+        # A8b: a second veto, or a review veto, that arrives with the poll snapshot.
+        for late in (self._held(labels=self.SP + [{"name": "do-not-merge"}]),
+                     self._held(reviewDecision="CHANGES_REQUESTED")):
+            prep.reset_mock()
+            seq = iter([self._held(mergeable="UNKNOWN"), late])
+            rc, _, _, _ = self._slow_path(lambda n, repo: next(seq), good, execute=False, prep=prep)
+            self.assertEqual((rc, prep.called), (3, False))
+        # A poll snapshot that is no longer OPEN is never prepared, even though nothing on it is a veto.
+        prep.reset_mock()
+        seq = iter([self._held(mergeable="UNKNOWN"), self._open(7, state="CLOSED")])
+        rc, _, _, _ = self._slow_path(lambda n, repo: next(seq), good, execute=False, prep=prep)
+        self.assertFalse(prep.called)
+        # A9: pending is conditional, unreadable is deferred, neither is an unconditional would-merge.
+        for state, expect in (("pending", "once its required checks pass"), ("unknown", "no landing forecast")):
+            rc, _, _, logs = self._slow_path(lambda n, repo: self._held(), good, execute=False,
+                                             checks=lambda *a, **k: (state, "ci"))
+            self.assertIn(expect, logs)
+            self.assertNotIn("Would merge", logs)
+
+    def test_slow_path_receipt_flag_parse_refusals(self):
+        base = ["merge_cleanup.py", "--primary", str(self.primary)]
+        for extra, msg in ((["--prs", f"7@{self.A40}", "--slow-path-receipt", "7@abc1234"], "full 40-hex"),
+                           (["--prs", "8", "--slow-path-receipt", f"7@{self.A40}"], "is not in --prs"),
+                           (["--prs", "7", "--slow-path-receipt", f"7@{self.A40}"], "must pin #7"),
+                           (["--prs", f"7@{self.B40}", "--slow-path-receipt", f"7@{self.A40}"], "must pin #7")):
+            err = io.StringIO()
+            with mock.patch.object(sys, "argv", base + extra), contextlib.redirect_stderr(err), \
+                 self.assertRaises(SystemExit) as stop:
+                merge_cleanup.main()
+            self.assertEqual(stop.exception.code, 2)
+            self.assertIn(msg, err.getvalue())
 
 class TestDanglingSymlinkPrune(unittest.TestCase):
     """Phase 6 prune missed two whole classes of dangling link (fixed 2026-09-05).
@@ -1587,6 +2019,178 @@ class TestBatchRecordStaleState(unittest.TestCase):
             batch_record.refresh_row(rec, 1, [])  # a failed lookup never blanks the row
             disk = json.loads(open(rec["path"]).read())
             self.assertEqual(disk["planned"][0]["files"], ["a", "b"])
+
+
+class TestPinnedPrimaryOnlyGuardsWrites(unittest.TestCase):
+    """GH-1797: a plan-only dry run from a fresh clone is not refused by the Jog primary pin (GH-1108);
+    a run that can write still is, and an off-pin plan persists no selection snapshot."""
+
+    def setUp(self):
+        self.clone = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.clone, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", "-b", "development", str(self.clone)], check=True)
+
+    def _main(self, extra, pinned="/elsewhere/real-primary"):
+        policy = mock.Mock(primary_root=mock.Mock(return_value=pinned))
+        ready = {"path": str(self.clone), "integration_branch": "development", "current_branch": "development",
+                 "is_clean": True, "dirty_count": 0, "on_integration_branch": True, "unpushed_on_integration": 0,
+                 "can_ff": True, "operation_in_progress": "", "evidence_complete": True, "landing_ready": True,
+                 "blockers": []}
+        with mock.patch.object(sys, "argv", ["merge_cleanup.py", "--primary", str(self.clone), *extra]), \
+             mock.patch.object(merge_cleanup.ledger_merge, "harness_paths_module", return_value=policy), \
+             mock.patch.object(merge_cleanup, "inspect_primary_landing", return_value=ready), \
+             mock.patch.object(merge_cleanup, "scan_directories", return_value=[]), \
+             mock.patch.object(merge_cleanup, "fetch_open_prs", return_value=[]), \
+             mock.patch.object(merge_cleanup, "warn_gh_version_if_needed"), \
+             mock.patch.object(merge_cleanup, "preflight_warnings", return_value=[]), \
+             mock.patch.object(merge_cleanup, "pin_selection", return_value=True) as pin, \
+             mock.patch.object(merge_cleanup, "log_warn") as warn, \
+             mock.patch.object(merge_cleanup, "log_err") as err, \
+             mock.patch("builtins.print"):
+            rc = merge_cleanup.main()
+        pin_warnings = [c.args[0] for c in warn.call_args_list if "pinned Jog primary" in c.args[0]]
+        return rc, pin_warnings, " ".join(c.args[0] for c in err.call_args_list), pin
+
+    def test_dry_run_with_unpinned_primary_warns_once_and_proceeds(self):
+        for extra in (["--prs-only"], ["--scan-only"], ["--prs-only", "--prs", "42"]):
+            rc, warned, errors, pin = self._main(extra)
+            self.assertEqual(rc, 0, extra)
+            self.assertEqual(len(warned), 1, extra)
+            self.assertIn("a real run (--execute) would refuse here", warned[0])
+            self.assertNotIn("pinned Jog primary", errors)
+        self.assertIs(pin.call_args.kwargs["persist"], False)  # the --prs case: inline pins only
+        # Repair history (attempt records) is read from the pinned coordinator, not the fresh clone.
+        self.assertEqual(merge_cleanup.attempt_record.record_path(merge_cleanup.repair_history_root(self.clone), "o/r", 7),
+                         merge_cleanup.attempt_record.record_path(Path("/elsewhere/real-primary"), "o/r", 7))
+
+    def test_matching_primary_still_persists_the_selection(self):
+        rc, warned, _, pin = self._main(["--prs-only", "--prs", "42"], pinned=str(self.clone))
+        self.assertEqual((rc, warned), (0, []))
+        self.assertIs(pin.call_args.kwargs["persist"], True)
+        self.assertEqual(merge_cleanup.repair_history_root(self.clone), self.clone)  # reset per run
+
+    def test_writing_runs_with_unpinned_primary_are_still_refused(self):
+        for extra in (["--execute"], ["--execute", "--prs-only"], ["--record-sweep", "/dev/null"],
+                      ["--scan-only", "--marker"]):
+            rc, _, errors, _ = self._main(extra)
+            self.assertEqual(rc, 2, extra)
+            self.assertIn("--primary differs from the pinned Jog primary: /elsewhere/real-primary", errors)
+
+    def test_off_pin_split_forecast_prints_pass_one_with_inline_heads(self):
+        # Round-4 blocker: a bare `--prs 7,8,9` would verify against whatever snapshot the pinned primary holds.
+        fc = {"recommendation": "direct", "reason": "t", "passes": [[7, 8, 9], [10, 11]],
+              "prs": {str(n): {"head": c * 40} for n, c in zip((7, 8, 9, 10, 11), "abcde")}}
+        out = merge_cleanup.format_landing_forecast(fc, "development", inline_pins=True)
+        self.assertIn(f"pass 1: --prs 7@{'a' * 40},8@{'b' * 40},9@{'c' * 40}   ", out)
+        self.assertIn("pass 2: --prs 10,11   ", out)  # pass 2 still re-pins in a fresh dry run
+        self.assertIn("pass 1: --prs 7,8,9   ", merge_cleanup.format_landing_forecast(fc, "development"))
+
+    def test_off_pin_selection_writes_no_snapshot(self):
+        open_prs = [{"number": 42, "headRefOid": "a" * 40}]
+        with mock.patch.object(merge_cleanup, "origin_url", return_value="https://github.com/o/r"), \
+             mock.patch.object(merge_cleanup, "log_warn") as warn, \
+             mock.patch.object(merge_cleanup, "log") as log:
+            self.assertTrue(merge_cleanup.pin_selection(self.clone, "development", {42: "b" * 7}, open_prs,
+                                                        persist=False))
+        self.assertFalse((self.clone / ".tick").exists())
+        self.assertEqual(log.call_args.args[0], "Pinned for --execute: --prs 42@" + "a" * 40)  # the documented label
+        self.assertIn("inline pin(s) no longer match", warn.call_args.args[0])  # a moved head still warns
+
+
+class TestVendoredHostHookPolicy(unittest.TestCase):
+    """GH-1753: a vendored host with no githooks/install.sh (BinoidCBD/LTVera-Pandas) follows its own hook
+    policy, as Jog does (jog_run._require_gate_wired); the same scripts run from a Forge checkout keep the
+    GH-1576 refusal. Each probe runs in a subprocess so the module-wide gate stub above does not apply and
+    `harness_paths.is_vendored` sees the real layout: the scripts are copied into `<host>/.xyz/`. The Forge
+    probes run with XYZ_VENDORED=1 and XYZ_HARNESS=<host>/.xyz set, so an environment override cannot widen
+    the exemption; the vendored probes run with both unset."""
+
+    PROBE = r'''
+import json, sys
+from pathlib import Path
+scripts, kickstart, clone, what = sys.argv[1:5]
+sys.path[:0] = [scripts, kickstart]
+import merge_cleanup as mc
+clone = Path(clone)
+if what == "default-mode":
+    out = {"gate": mc.gate_unwired_reason(clone), "preflight": mc.default_mode_preflight(clone)}
+elif what == "post-merge-push":
+    out = {"pushed": mc.commit_and_push_phase5_writes(0, clone, "main", commit_msg="post-merge write")}
+else:
+    import run_record
+    try:
+        run_record._require_gate_wired(clone)
+        out = {"refusal": ""}
+    except ValueError as exc:
+        out = {"refusal": str(exc)}
+print(json.dumps(out))
+'''
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="gh1753-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        repo = Path(__file__).resolve().parent.parent
+        self.forge = (repo / "skills" / "2-daily" / "merge-cleanup" / "scripts",
+                      repo / "skills" / "1-hourly" / "kickstart" / "scripts")
+        xyz = self.tmp / "host" / ".xyz"
+        self.vendored = (xyz / "skills" / "2-daily" / "merge-cleanup" / "scripts",
+                         xyz / "skills" / "1-hourly" / "kickstart" / "scripts")
+        shutil.copytree(self.forge[0], self.vendored[0], ignore=shutil.ignore_patterns("__pycache__"))
+        self.vendored[1].mkdir(parents=True)
+        shutil.copy2(self.forge[1] / "run_record.py", self.vendored[1] / "run_record.py")
+        (xyz / "utils" / "py").mkdir(parents=True)
+        shutil.copy2(repo / "utils" / "py" / "harness_paths.py", xyz / "utils" / "py" / "harness_paths.py")
+        self.env = {k: v for k, v in os.environ.items() if k not in ("XYZ_VENDORED", "XYZ_HARNESS")}
+        self.env.update(GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+        self.origin = self.tmp / "origin.git"
+        seed = self.tmp / "seed"
+        for argv in (["init", "-q", "--bare", "-b", "main", str(self.origin)],
+                     ["init", "-q", "-b", "main", str(seed)]):
+            subprocess.run(["git", *argv], check=True, capture_output=True)
+        (seed / "README.md").write_text("host without githooks/\n")
+        for argv in (["add", "-A"], ["commit", "-q", "-m", "seed"], ["push", "-q", str(self.origin), "main"]):
+            subprocess.run(["git", "-C", str(seed), *argv], check=True, capture_output=True, env=self.env)
+
+    def probe(self, vendored: bool, what: str):
+        clone = self.tmp / f"clone-{'v' if vendored else 'f'}-{what}"
+        subprocess.run(["git", "clone", "-q", str(self.origin), str(clone)], check=True, capture_output=True)
+        self.assertFalse((clone / "githooks").exists())
+        (clone / "reconcile.txt").write_text("post-merge write\n")
+        scripts, kickstart = self.vendored if vendored else self.forge
+        env = dict(self.env) if vendored else dict(self.env, XYZ_VENDORED="1", XYZ_HARNESS=str(self.tmp / "host" / ".xyz"))
+        p = subprocess.run([sys.executable, "-c", self.PROBE, str(scripts), str(kickstart), str(clone), what],
+                           capture_output=True, text=True, env=env, timeout=120)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(p.stdout.strip(), p.stderr)
+        return json.loads(p.stdout.strip().splitlines()[-1]), p.stderr
+
+    def origin_tip(self):
+        return subprocess.run(["git", "--git-dir", str(self.origin), "rev-parse", "main"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_default_mode_preflight_follows_vendored_host_policy(self):
+        got, _ = self.probe(True, "default-mode")
+        self.assertEqual(got["gate"], "")
+        self.assertFalse([w for w in got["preflight"] if "GH-1576" in w], got["preflight"])
+        got, _ = self.probe(False, "default-mode")
+        self.assertIn("githooks/install.sh is missing", got["gate"])
+        self.assertTrue([w for w in got["preflight"] if "GH-1576" in w], got["preflight"])
+
+    def test_post_merge_push_follows_vendored_host_policy(self):
+        before = self.origin_tip()
+        got, err = self.probe(False, "post-merge-push")
+        self.assertIs(got["pushed"], False)
+        self.assertIn("refusing to push post-merge writes", err)
+        self.assertEqual(self.origin_tip(), before)
+        got, err = self.probe(True, "post-merge-push")
+        self.assertIs(got["pushed"], True, err)
+        self.assertNotEqual(self.origin_tip(), before)
+
+    def test_run_record_push_follows_vendored_host_policy(self):
+        got, _ = self.probe(True, "run-record")
+        self.assertEqual(got["refusal"], "")
+        got, _ = self.probe(False, "run-record")
+        self.assertIn("refusing push: githooks/install.sh is missing", got["refusal"])
 
 
 if __name__ == "__main__":

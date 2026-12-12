@@ -1,0 +1,13 @@
+# registered suite: bash test/gh436-merge-cleanup.sh at f83147dad (gate clone, unsandboxed, GH-177)
+
+================================================================================
+PHASE 5: EXECUTING PR MERGES & RECONCILIATION
+================================================================================
+
+..................merge-cleanup: [DRY RUN] Would remove verified standalone clone: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-_5jdn1ph/gh534.15a5_4li/sibling
+.merge-cleanup: ERROR — Safety violation on /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh436-suite-tmp-_5jdn1ph/gh534.i21npdk_/foreign-clone: not a checkout of the primary's repository
+----------------------------------------------------------------------
+Ran 253 tests in 613.394s
+
+OK
+exit 0

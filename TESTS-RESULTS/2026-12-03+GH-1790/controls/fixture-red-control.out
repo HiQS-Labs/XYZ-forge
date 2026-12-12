@@ -1,0 +1,6 @@
+results= [True, True] charges= [1, 1] stock= -1
+Traceback (most recent call last):
+  File "<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke/temp/fixture-red-control.py", line 13, in <module>
+    assert sorted(results) == [False, True] and len(charges) == 1 and svc.stock == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

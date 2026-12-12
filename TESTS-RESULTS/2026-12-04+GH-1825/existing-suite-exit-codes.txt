@@ -1,0 +1,5 @@
+gh778-review-code-skill rc=0
+gh798-status-skill rc=0
+path-integrity rc=0
+gh620-skills-army-mini-sync rc=0
+gh589-xyz-mini-sync rc=0

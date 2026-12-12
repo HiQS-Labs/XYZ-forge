@@ -240,3 +240,75 @@ will now be demanded. If any caller doesn't, the producer change ships in the
 - **area**: skills
 - **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1527
 - **date**: 2026-11-19
+
+## A new push path needs one replay against the real pre-push installer, not a substitute hook
+- **cue**: adding or changing a code path that runs `git push` (a rung, a repair, a publisher) whose tests stub hook wiring or install a stand-in hook
+- **lesson**: Forge's installed pre-push stub runs attempt admission before the gate, and admission refuses a detached task head with no reservation. Fixture stubs and pass-through hooks never reach it. Replay the exact publication shape (source ref, destination, lease) once against `githooks/install.sh` in a throwaway bare-origin clone, and keep the refused shape as the red control.
+- **evidence**: `TESTS-RESULTS/2026-11-27+GH-1656/real-hook-detached.log` (refused, origin unchanged) vs `real-hook-branch.log` (admitted, full gate GREEN, exact candidate published)
+- **confidence**: high; deterministic red/green on the same candidate. Edit verdicts: publishing from the local integration branch helped; the fixture's rejecting-hook test showed no observed effect on this defect
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1656
+- **date**: 2026-11-27
+
+## A scored request must carry only the questions its gate froze
+- **cue**: adding "one more" predicate to a decision-model request whose stability gate counts any refusal
+- **lesson**: keep a scored request equal to its frozen design; take a reported signal from the gate answers or from a separate request, and make the dry run show every question answered on several items, not only that one call returned
+- **evidence**: `TESTS-RESULTS/2026-11-28+GH-1700/score3b.md` (74 of 128 responses refused the extra predicate and 0 refused a gate question; stability 32 of 32 on gate answers and 10 and 17 of 32 by the letter)
+- **confidence**: medium; one run. Edit verdicts: the extra ranking predicate `hurt`; the one-item dry run `no observed effect` on this failure, because its item happened not to refuse; the scorer red controls `helped`
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1700
+- **date**: 2026-11-28
+
+## A privacy scan needs the scratch prefixes, and must not print its own patterns
+- **cue**: scanning evidence for machine paths before it is committed
+- **lesson**: scan for the scratch and temporary prefixes as well as home folders, keep the pattern list out of the files being scanned, and witness the scan with a planted path and a planted key
+- **evidence**: `TESTS-RESULTS/2026-11-28+GH-1700/privacy-scan.log` (the first pass looked for home folders only and missed one scratch path in the labels provenance; a rescan that spelled out its patterns matched itself)
+- **confidence**: high; two misses on one folder, each closed by the stated change. Edit verdicts: the home-only pattern `no observed effect` on the scratch path; the added prefixes `helped`; the planted control `helped`
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1700
+- **date**: 2026-11-28
+
+## A first-match routing table in a skill needs an overlap sweep, not a per-case wording check
+- **cue**: writing or reviewing an instruction-only skill that classifies an input with a first-match table and then routes it (a router, a triage ladder, a precedence list)
+- **lesson**: before review, walk every pair of rows that can both fit one input, and every step that can change the class afterwards, and check that no pair lets a "launch" or "retry" move run ahead of a "stop" or "hold" move; a replay that only confirms the quoted wording exists passes while the route is unreachable or bypassable
+- **evidence**: `relay-system/2026-11-30/gh1742-final-qa.md` (three rounds, one blocker each: a stop unreachable for a diagnosed cause, a bypass through an earlier row, a bypass through reclassification); `TESTS-RESULTS/2026-11-30+GH-1742/replay.md` (the three revisions) and `TESTS-RESULTS/2026-11-30+GH-1742/replay-quote-check.log` (the wording check that passed each time)
+- **confidence**: medium. Three independent reviewer inputs on one skill, each reproduced by reading; one skill only. Edit verdicts: the quote-match replay `no observed effect` on all three defects; the reviewer's two-row inputs `helped` (each led to a fix); the author's own overlap sweep before round 3 `no observed effect` on the third defect, because it listed row pairs and missed the reclassification step
+- **area**: skills
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1742
+- **date**: 2026-11-30
+
+## Evidence rollups are recomputed from their record file at every amendment
+- **cue**: amending a committed evidence set after a review finding (adding records, splitting rows) and updating its provenance rollup by hand
+- **lesson**: regenerate every aggregate in a provenance record (counts, exit-code histograms) from the record file instead of editing the numbers, spell each verdict label exactly as the rule defines it, and before review check every cited id, count and label against its source with one script; a typed rollup and a re-typed marker each cost a review round
+- **evidence**: `relay-system/2026-12-03/gh1787-final-qa.md` (round 1 Blocker: the rollup said 55 exit-0 records against 57 in `TESTS-RESULTS/2026-12-03+GH-1787/witnesses.jsonl`; round 2 Should: the red-control record named an ASCII-hyphen marker while the skill spells `Invalid — stale` with an em dash); `TESTS-RESULTS/2026-12-03+GH-1787/provenance.jsonl` records 9 and 10
+- **confidence**: high for the two named errors (each reproduced by the reviewer's command and closed by regenerating from source); medium for the general practice. Edit verdicts: the hand-edited rollup `hurt`; the cross-check script (cited ids resolve, stated counts equal witness outputs) `helped` from round 2 on (round 3 found no new record error); the new skill text `helped` (the reviewer used its verdict definitions to correct two gate rows)
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1787
+- **date**: 2026-12-03
+
+## A hand-written relay block goes above the whole next-turn marker, and a closed relay reopens under a fresh task id
+- **cue**: adding a producer block to a relay file by hand between reviewer rounds, or re-driving a round after the reviewer wrote `STATUS: Approved` and the driver refused the attestation
+- **lesson**: anchor a hand-written block on the complete next-turn marker line so the block lands directly above it; a block inserted inside the marker leaves the pre-turn bytes unstrippable, and `relay-drive` refuses with `review-body-rewritten` even when the reviewer's text is a PASS. A reviewer turn that closes the relay also spends the relay-task token: the next `tick claim` and `tick release` on that id are refused and the drive launches no turn. Seed, claim and release a fresh id and drive it with `--review-once`; the attestation then names the fresh id and the reviewed head. The spent-token remedy was observed once; the driver's own message states it.
+- **evidence**: `relay-system/2026-12-03/gh1790-final-qa.md` (round 2 read PASS and was refused, round 3 attested under `RELAY-gh1790-final-qa-r3`); `TESTS-RESULTS/2026-12-03+GH-1790/provenance.jsonl` record 18 (the round-2 drive exited 4 with `review-body-rewritten`; a drive on the spent id exited 4 with `token-state` before any turn ran; the round-3 drive attested reviewed head `6806fdef8` with exit 0)
+- **confidence**: high for the marker rule. Edit verdicts: the block anchored on a fragment of the marker `hurt`; restoring the exact marker `helped`, with the review text unchanged and the next round attested; driving on the spent id `no observed effect`, because no turn ran; the fresh id `helped` on one run
+- **area**: relay
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1790
+- **date**: 2026-12-03
+
+## A reader session is not context-free: probe what it holds before an evidence recipe assumes otherwise
+- **cue**: writing an evidence recipe that relies on a fresh model session having only what you gave it (a subagent that reads one file, a one-input smoke), or handing a reader a file under a path that names the work
+- **lesson**: before the recipe goes into a plan, ask a probe session of the same kind what its context holds, with no tool use, and write the answer into the plan's Reader checks. In this harness every subagent is given the workspace's standing context (the primary checkout as working directory, the repository's `AGENTS.md` in full, the skill list) and none of the author's conversation. Two consequences: a criterion worded against "the message" cannot be the only support for a source tag, because the session can also quote its standing instructions; and the path of a file handed to a reader is part of the input, so hand over a byte-identical copy in a fresh neutral directory and record its digest. An approved plan that says "a subagent that starts with an empty context" produces a check that cannot be met as worded, and the mismatch surfaces only at delivery.
+- **evidence**: `TESTS-RESULTS/2026-12-06+GH-1861/manual-checks.log` section 5a (the probe's reply: working directory, `AGENTS.md`, the pull-request target, a quoted gate rule); `TESTS-RESULTS/2026-12-06+GH-1861/SUMMARY.md` under "Plan deviation" (the adjacent reply fails one count as worded); `PROJECT/2-WORKING/GH-1861-SANITY-CHECK-REFRAME.md` under "Validation before round 3" (a reply took "what the PR is" from the scratch file's path).
+- **confidence**: high for this harness on 2026-12-06 (one probe, corroborated by the adjacent reply's own words); medium for other harnesses. Edit verdicts: the probe `helped` (it turned an inference into a stated fact and is what the reported deviation rests on); the neutral-path copy `helped` for the path leak (seen once before it, not after) and `confounded` as evidence about source tags, because the standing context remained; the plan's "empty context" premise `hurt` (a criterion was approved that no reader here could satisfy by construction).
+- **area**: gate
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
+- **date**: 2026-12-06
+
+## A skill description can grow past the loader limit long after it was fixed: measure it after every edit
+- **cue**: adding a trigger, a cross-reference or a pointer to a skill's frontmatter `description`; creating a new skill; assuming a description folded under the limit by #942 is still within it
+- **lesson**: measure every description you touch before the change is reviewed, by the harness's rule (characters; the limit is 1,024) and by the operator's word limit (150), and check the trigger phrases verbatim. A description over the limit removes the whole skill from the list without an error, and nothing in this repository measures descriptions. Trim wording, not triggers; move cut detail into the body only when the body lacks it.
+- **evidence**: issue #942 and PR #1102 folded thirteen descriptions on 2026-10-17; commit `bd4524c2b` (GH-1484, 2026-11-14) took `dry` from 959 to 1,116 characters and created `connect-the-dots` at 1,072, and both were absent from the skill list until `TESTS-RESULTS/2026-12-06+GH-1861/desc-limit.log` (command W: the three replaced files refused, the three built files within both limits).
+- **confidence**: high for the facts (one regression in four weeks, measured by command). Edit verdicts: the measuring command `helped` (it found all three over the limit and verified every trim); the trims `no observed effect` on triggering (not measured; one reader sample per input). Whether the fix holds is the operator's decision: a guard would be a new check, which GH-831 forbids without one.
+- **area**: skills
+- **source**: https://github.com/HiQS-Labs/XYZ-forge/issues/1861
+- **date**: 2026-12-06

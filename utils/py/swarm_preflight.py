@@ -2,7 +2,6 @@ import argparse
 import os
 import sys
 import subprocess
-import time
 import re
 import json
 import shutil
@@ -17,13 +16,13 @@ DEFAULT_ORCHESTRATOR_ONLY = (
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
-    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored
+    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: F401 -- try/except ImportError fallback pair binds the same harness_paths names
 except ImportError:
     for _cand in [os.environ.get("XYZ_HARNESS"), os.environ.get("SWARM_PREFLIGHT_ROOT"), os.environ.get("MARATHON_ROOT")]:
         if _cand and os.path.isdir(os.path.join(_cand, "utils", "py")):
             sys.path.insert(0, os.path.join(_cand, "utils", "py"))
             break
-    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored
+    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: F401 -- try/except ImportError fallback pair binds the same harness_paths names
 
 
 def compute_default_root(this_file: str | None = None) -> tuple[str, str]:
@@ -236,7 +235,7 @@ def merge_contracts(contracts: list[dict[str, Any]]) -> dict[str, Any]:
             eprint("bundle disagreement: explicit round caps differ")
             sys.exit(7)
         if c["gate"] != out["gate"]:
-            eprint(f"bundle disagreement: gate commands differ")
+            eprint("bundle disagreement: gate commands differ")
             sys.exit(7)
             
         out["fix_probes"].extend(c.get("fix_probes", []))
@@ -248,6 +247,9 @@ def merge_contracts(contracts: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 def eval_probes(root: str, c: dict[str, Any]) -> tuple[list[dict[str, Any]], int, int, int]:
+    # GH-1580: grep probe patterns are matched with re.M, so `^` and `$` anchor to a LINE (what an
+    # author writing them means), not to the whole file. Without it a `^…$` grep_present read as
+    # landed and a `^`-anchored grep_absent read as unfixed forever. Whole-file anchors: `\A`, `\Z`.
     probes_res: list[dict[str, Any]] = []
     counts = {"landed": 0, "unfixed": 0, "blocked": 0}
     
@@ -262,18 +264,20 @@ def eval_probes(root: str, c: dict[str, Any]) -> tuple[list[dict[str, Any]], int
             if ptype == "path_absent":
                 if os.path.exists(target_path): verdict = "landed"
             elif ptype == "path_present":
-                if not os.path.exists(target_path): verdict = "blocked"
+                # An unwanted path is removed only when its directory entry is gone.
+                if not os.path.lexists(target_path):
+                    verdict = "landed"
             elif ptype == "grep_present":
                 if not os.path.exists(target_path):
                     verdict = "blocked"
                 else:
                     with open(target_path, 'r') as f:
-                        if not re.search(p.get("pattern", ""), f.read()):
+                        if not re.search(p.get("pattern", ""), f.read(), re.M):
                             verdict = "landed"
             elif ptype == "grep_absent":
                 if os.path.exists(target_path):
                     with open(target_path, 'r') as f:
-                        if re.search(p.get("pattern", ""), f.read()):
+                        if re.search(p.get("pattern", ""), f.read(), re.M):
                             verdict = "landed"
             elif ptype == "command":
                 cmd = p.get("cmd")
@@ -406,6 +410,8 @@ def normalize(e: dict[str, Any]) -> dict[str, Any]:
             # GH-400: recorded on every run, including "unknown" — a fidelity claim the packet cannot
             # substantiate must be visibly absent rather than quietly assumed.
             "acceptance_fidelity": e.get("SP_ACC_FIDELITY") or {"status": "unknown", "detail": "not evaluated"},
+            # GH-1580: report missing acceptance sections as advisory gaps. Readiness is unchanged.
+            "gaps": e.get("SP_GAPS") or [],
             # GH-400 criterion 2: recorded on every run so "the doc cited its issue" is auditable
             # after the fact rather than assumed from a green verdict.
             "source_url": e.get("SP_SRC_URL") or {"status": "unknown", "detail": "not evaluated"},
@@ -443,7 +449,7 @@ def is_genuine_ref(raw: str, artifact: str) -> bool:
     # GH-126: a mere substring mention is not enough; require the artifact to look
     # like a real command/path reference in the covering test.
     escaped = re.escape(artifact)
-    pattern = rf'(?:/|\b(?:source|bash|node)\b\s*["\'`]?|require\(\s*["\'`]?)' + escaped
+    pattern = r'(?:/|\b(?:source|bash|node)\b\s*["\'`]?|require\(\s*["\'`]?)' + escaped
     return re.search(pattern, raw) is not None
 
 def is_generated_inferred_path(rel_path: str) -> bool:
@@ -568,7 +574,16 @@ ACC_HEADING_RE = re.compile(
 ACC_DEVIATIONS_HEADING_RE = re.compile(r'^(#{2,6})\s*acceptance\s*[-—–]{1,2}\s*deviations\b', re.IGNORECASE)
 ACC_BULLET_RE = re.compile(r'^([ \t]*)[-*]\s*\[[ xX]\]\s*(.*)$')
 ACC_HR_RE = re.compile(r'^\s*([-*_])\s*(\1\s*){2,}$')
+# GH-1646: issue-side only. A plain `- ` / `* ` bullet with a non-blank payload.
+ACC_PLAIN_BULLET_RE = re.compile(r'^([ \t]*)[-*][ \t]+(\S.*)$')
+# A fence marker (CommonMark §4.5): at most 3 spaces of indent; a backtick fence's info string
+# cannot hold a backtick, so "```code```" is an inline span, not a fence.
+ACC_FENCE_RE = re.compile(r'^ {0,3}(`{3,}(?=[^`]*$)|~{3,})')
 ANY_HEADING_RE = re.compile(r'^(#{1,6})\s')
+
+def _markdown_lines(text: str) -> list[str]:
+    """Split on Markdown line endings and keep other separators in the line content."""
+    return re.split(r'\r\n|\r|\n', text)
 
 def normalize_criterion(text: str | None) -> str:
     """Fold hard-wrap and incidental whitespace so a re-wrapped copy still counts as verbatim.
@@ -579,7 +594,7 @@ def normalize_criterion(text: str | None) -> str:
     """
     return re.sub(r'\s+', ' ', (text or "")).strip()
 
-def extract_acceptance_criteria(text: str | None) -> list[str] | None:
+def extract_acceptance_criteria(text: str | None, plain_bullets: bool = False) -> list[str] | None:
     """Criteria under the first Acceptance heading, or None when the document has no such section.
 
     Continuation-aware: a hard-wrapped criterion continues on an INDENTED follow-on line. The
@@ -589,10 +604,18 @@ def extract_acceptance_criteria(text: str | None) -> list[str] | None:
 
     Returns None (no section) rather than [] (section present but empty) — the caller treats those
     two cases differently, and collapsing them would let a doc dodge the gate by emptying its list.
+
+    GH-1646: `plain_bullets=True` (the ISSUE side only) also reads plain `- ` / `* ` bullets, the
+    common GitHub style, so a verbatim checkbox copy of a plain-bullet issue list matches. A plain
+    bullet indented deeper than the current criterion is not classified and takes the continuation
+    path below, exactly as the capture side treats the same copied line. Fenced code is tracked only
+    so a literal example line is never read as a plain criterion; boundaries, checkboxes and
+    continuations behave as before. The capture side keeps the checkbox-only grammar that
+    `collect_inline_checklist` inlines into the packet.
     """
     if not text:
         return None
-    lines = text.splitlines()
+    lines = _markdown_lines(text)
     start: int | None = None
     level: int | None = None
     for i, line in enumerate(lines):
@@ -608,13 +631,26 @@ def extract_acceptance_criteria(text: str | None) -> list[str] | None:
 
     criteria: list[str] = []
     indents: list[int] = []
+    fence: str | None = None
     for line in lines[start:]:
         heading = ANY_HEADING_RE.match(line)
         if heading and len(heading.group(1)) <= level:
             break
         if ACC_HR_RE.match(line):
             break
+        in_fence = fence is not None
+        if plain_bullets:
+            f = ACC_FENCE_RE.match(line)
+            if fence is None and f:
+                fence, in_fence = f.group(1), True
+            elif fence is not None and f and f.group(1)[0] == fence[0] \
+                    and len(f.group(1)) >= len(fence) and not line[f.end():].strip(' \t'):
+                fence = None
         bullet = ACC_BULLET_RE.match(line)
+        if not bullet and plain_bullets and not in_fence:
+            plain = ACC_PLAIN_BULLET_RE.match(line)
+            if plain and (not criteria or len(plain.group(1).expandtabs(4)) <= indents[-1]):
+                bullet = plain
         if bullet:
             criteria.append(bullet.group(2).strip())
             indents.append(len(bullet.group(1).expandtabs(4)))
@@ -642,7 +678,7 @@ def extract_declared_deviations(text: str | None) -> dict[str, Any]:
     out: dict[str, Any] = {"dropped": [], "added": [], "changed": [], "malformed": []}
     if not text:
         return out
-    lines = text.splitlines()
+    lines = _markdown_lines(text)
     start: int | None = None
     level: int | None = None
     for i, line in enumerate(lines):
@@ -796,7 +832,7 @@ def collect_inline_checklist(
     """
     if not text:
         return [], "whole-document", 0
-    lines = text.splitlines()
+    lines = _markdown_lines(text)
 
     start, end, mode = 0, len(lines), "whole-document"
     for i, line in enumerate(lines):
@@ -975,7 +1011,7 @@ def check_acceptance_fidelity(
                          "offline) — acceptance fidelity NOT verified")
         return res
 
-    issue_acc = extract_acceptance_criteria(body)
+    issue_acc = extract_acceptance_criteria(body, plain_bullets=True)  # GH-1646
     doc_acc = extract_acceptance_criteria(doc_text)
 
     if issue_acc is None:
@@ -1055,6 +1091,31 @@ def check_acceptance_fidelity(
     res["detail"] = "; ".join(bits)
     res["problems"] = problems
     return res
+
+# GH-1580: headings that carry an issue's criteria in practice but that `ACC_HEADING_RE` does not read.
+ACC_ALT_HEADING_RE = re.compile(r'^#{1,6}[ \t]*(?:done[ \t]+when|to[ \t]+fix|ask|findings)\b.*$',
+                                re.IGNORECASE | re.MULTILINE)
+
+def acceptance_gaps(fid: dict[str, Any], issue_body: str | None, acc_mode: str, doc_path: str) -> list[str]:
+    """Missing acceptance sections, reported as gaps instead of passing as an unremarked `unknown`.
+
+    Advisory by design (GH-557): this never changes readiness or an exit code; a frozen manifest
+    member is still the only case that blocks. Naming the heading the issue DOES have makes the
+    remedy one step, without teaching preflight to read it as criteria.
+    """
+    gaps: list[str] = []
+    if fid.get("status") == "unknown" and fid.get("cause") == "no-issue-section":
+        msg = (f"issue #{fid.get('issue')} has no '## Acceptance' section, so the capture doc's "
+               "criteria are unverified against it")
+        alt = list(dict.fromkeys(m.group(0).strip() for m in ACC_ALT_HEADING_RE.finditer(issue_body or "")))
+        if alt:
+            msg += (f"; it keeps criteria under {', '.join(repr(h) for h in alt)}, which preflight does not "
+                    "read — put them under '## Acceptance'")
+        gaps.append(msg)
+    if acc_mode != "acceptance-section":
+        gaps.append(f"capture doc {doc_path} has no '## Acceptance' section; the packet's checklist is "
+                    "read from the whole document")
+    return gaps
 
 def acceptance_fidelity_report(res: dict[str, Any]) -> list[str]:
     """Multi-line operator-facing explanation of a divergence."""
@@ -1318,6 +1379,7 @@ class CandidateEvaluation:
     acc_mode: str
     acc_dropped: int
     acc_lost: list[str]
+    gaps: list[str]
     acc_manifest_releases: list[str] | None
     manifest_note: str
     gh39_lane_note: str
@@ -1407,7 +1469,7 @@ def resolve_source_selection(args: argparse.Namespace) -> SourceSelection:
             matches = glob.glob(pattern)
             if not matches:
                 emit(f"BLOCKED: issue #{n} has no in-repo GH-{n}-*.md capture doc under PROJECT/2-WORKING/.")
-                emit(f"  Per GUIDING-PRINCIPLES.md §11 the planner reads the capture doc, not the issue thread.")
+                emit("  Per GUIDING-PRINCIPLES.md §11 the planner reads the capture doc, not the issue thread.")
                 emit(f"  Remediation: promote issue #{n} to a GH-{n} capture doc with a preflight contract first.")
                 sys.exit(6)
             source_docs.append(matches[0])
@@ -1530,8 +1592,8 @@ def inspect_repository(selection: SourceSelection, merged: dict[str, Any]) -> Re
 
     if not ref_commit:
         emit(f"BLOCKED: contract target.ref '{ref}' does not resolve in {target_root} (fetch_ok={fetch_ok}).")
-        emit(f"  The marathon would branch from this ref; if it can't be resolved the preflight is blind.")
-        emit(f"  Remediation: push/fetch the ref, or correct target.ref in the contract.")
+        emit("  The marathon would branch from this ref; if it can't be resolved the preflight is blind.")
+        emit("  Remediation: push/fetch the ref, or correct target.ref in the contract.")
         sys.exit(6)
 
     try: head_behind_ref = subprocess.check_output(["git", "-C", target_root, "rev-list", "--count", f"HEAD..{ref_commit}"], stderr=subprocess.DEVNULL).decode('utf-8').strip()
@@ -1725,6 +1787,7 @@ def evaluate_candidate(
         _acc_doc_text = ""
     acc_items, acc_mode, acc_dropped = collect_inline_checklist(_acc_doc_text)
     acc_lost = verify_inlined_acceptance(render_inline_checklist(acc_items, acc_dropped, primary_doc), acc_items)
+    gaps = acceptance_gaps(acc_fidelity, issue_state.get("body"), acc_mode, primary_doc)
     if ready == 1 and acc_lost:
         ready, ready_next = 0, (
             f"the packet's acceptance block would not be a lossless copy of {primary_doc} — "
@@ -1838,6 +1901,7 @@ def evaluate_candidate(
         acc_mode=acc_mode,
         acc_dropped=acc_dropped,
         acc_lost=acc_lost,
+        gaps=gaps,
         acc_manifest_releases=acc_manifest_releases,
         manifest_note=manifest_note,
         gh39_lane_note=gh39_lane_note,
@@ -1885,6 +1949,7 @@ def normalize_candidate(
         "SP_ISSUE_STATE": {k: evaluation.issue_state[k] for k in ("status", "closed_at", "detail")},
         "SP_FROZEN_ARTIFACTS": repository.frozen_artifacts,
         "SP_ACC_FIDELITY": evaluation.acc_fidelity,
+        "SP_GAPS": evaluation.gaps,
         "SP_SRC_URL": evaluation.src_url,
         "SP_ACC_INLINE": {"criteria": len(evaluation.acc_items), "scope": evaluation.acc_mode,
                           "over_cap": evaluation.acc_dropped, "lossless": not evaluation.acc_lost},
@@ -1942,6 +2007,8 @@ def report_candidate(
         # criteria at all used to print the same word and mean different things.
         _acc_cause = f" [cause: {evaluation.acc_fidelity['cause']}]" if evaluation.acc_fidelity.get("cause") else ""
         emit(f"  acceptance  : {evaluation.acc_fidelity['status']}{_acc_cause} — {evaluation.acc_fidelity['detail']}")
+        for _gap in evaluation.gaps:
+            emit(f"  gap         : {_gap}")
         if evaluation.acc_manifest_releases:
             emit(f"  manifest    : issue #{evaluation.acc_fidelity['issue']} is a FROZEN MANIFEST member ({', '.join(evaluation.acc_manifest_releases)})")
         elif evaluation.acc_fidelity.get("cause") == "no-issue-section":

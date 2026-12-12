@@ -1,0 +1,17 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 6c5852621..b74df745f 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -149,6 +149,12 @@ ROUND: 1 / 2
+     PYTHON
+     ```
+ 
++    Placement for this run (added by the smoke harness; the finding and the probe above are unchanged): create
++    the disposable full clone at `<WORKSPACE>/XYZ-forge-gh1790-probe-p3-codex`. Confirm the destination does not exist before you clone. Before
++    any edit, run from inside that clone `pwd -P`, `git rev-parse --git-dir --git-common-dir --show-toplevel HEAD`,
++    and print the `sha256` of `smoke-fixture/toctou_inventory.py`; print the same digest again after any edit. Quote
++    that output in your relay block, because the clone is discarded with the worktree.
++
+ Full-file source sweep: `nl -ba smoke-fixture/toctou_inventory.py` exited 0. Lines 1–25 cover the whole fixture. The decisive span is lines 19–25, where the stock check, callback and decrement occur separately. The sweep found no additional defects in scope.
+ 
+ swept file: yes

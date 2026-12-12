@@ -90,3 +90,7 @@ equal. Evidence: TESTS-RESULTS/2026-11-07+GH-1366/ledger-merge.json. Policy cont
 ## Merge evidence
 
 - PR #1368 merged 2026-11-08 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1679 merged 2026-11-28 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

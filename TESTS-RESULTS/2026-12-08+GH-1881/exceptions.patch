@@ -1,0 +1,41 @@
+diff --git a/utils/py/swarm_preflight.py b/utils/py/swarm_preflight.py
+index bf78861ea..b5d1c28a2 100644
+--- a/utils/py/swarm_preflight.py
++++ b/utils/py/swarm_preflight.py
+@@ -16,13 +16,13 @@ DEFAULT_ORCHESTRATOR_ONLY = (
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ try:
+-    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored
++    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: F401 -- try/except ImportError fallback pair binds the same harness_paths names
+ except ImportError:
+     for _cand in [os.environ.get("XYZ_HARNESS"), os.environ.get("SWARM_PREFLIGHT_ROOT"), os.environ.get("MARATHON_ROOT")]:
+         if _cand and os.path.isdir(os.path.join(_cand, "utils", "py")):
+             sys.path.insert(0, os.path.join(_cand, "utils", "py"))
+             break
+-    from harness_paths import repo_root, is_vendored
++    from harness_paths import harness_home, repo_root, resolve_tool, is_vendored  # noqa: F401 -- try/except ImportError fallback pair binds the same harness_paths names
+ 
+ 
+ def compute_default_root(this_file: str | None = None) -> tuple[str, str]:
+diff --git a/utils/py/work_connectors/__init__.py b/utils/py/work_connectors/__init__.py
+index 91eea7991..a365bafe4 100644
+--- a/utils/py/work_connectors/__init__.py
++++ b/utils/py/work_connectors/__init__.py
+@@ -28,7 +28,6 @@ import sqlite3
+ import subprocess
+ import sys
+ import time
+-from typing import Any, Dict, List, Optional, Tuple
+ 
+ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ try:
+@@ -141,7 +140,7 @@ def events_after(conn, last_id, limit=500):
+ 
+ def label_events_after(conn, last_id, db_path, limit=500):
+     """Labels alone receive qualified current state; raw board protocol is frozen."""
+-    from releases_app import (_has_column, _origin_repo_identity, resolve_roadmap_identity,
++    from releases_app import (_origin_repo_identity, resolve_roadmap_identity,
+                               latest_owned_lifecycle, load_work_evidence)
+     conn.row_factory = sqlite3.Row
+     source = load_work_evidence(db_path)

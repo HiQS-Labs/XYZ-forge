@@ -1,0 +1,52 @@
+{
+  "schema": "marathon-drive/result@1",
+  "execution_id": "gh1673-exec1",
+  "generated_at": "2026-12-01T05:11:33Z",
+  "outcome": "approved",
+  "reason": "approved, gate passed",
+  "exit_code": 0,
+  "approval_preserved": false,
+  "issue": "1673",
+  "phase": "gh-1673-checkpoint-push-reservation",
+  "lane": "gh-1673-checkpoint-push-reservation",
+  "token": "MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN",
+  "attempt": {
+    "count": 1,
+    "max": 2
+  },
+  "builder": "codex",
+  "reviewer": "agy",
+  "target_repo": {
+    "path": "/Users/noelsaw/flywheel-runD2-clones/exec",
+    "origin_url": "https://github.com/HiQS-Labs/XYZ-forge.git"
+  },
+  "base_branch": "development",
+  "head_branch": "marathon/gh-1673-checkpoint-push-reservation-2026-11-30",
+  "head_sha": "f56758bce049eaf15ac351cc166f68a5a1c3c177",
+  "reviewed_candidate": "f56758bce049eaf15ac351cc166f68a5a1c3c177",
+  "reviewed_head": "677ff5debb95e88d0e0a73ad7750ee89283faec6",
+  "added_sha256": "b9baca9b89c9b5ba191339a10b523d5f0f1f3ad7b079f9a70b8393092829c720",
+  "attest_path": "/Users/noelsaw/flywheel-runD2-clones/exec/.git/relay-attest/MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN.json",
+  "branch_redirect": true,
+  "gate": {
+    "cmd": "bash test/gh280-jog-marathon-adapter.sh",
+    "result": "green",
+    "exit": 0,
+    "receipt_path": "/Users/noelsaw/flywheel-runD2-clones/exec/.xyz/receipts/f56758bce049eaf15ac351cc166f68a5a1c3c177.json"
+  },
+  "acceptance": {
+    "checked": false,
+    "unmet_count": 0
+  },
+  "pr": {
+    "number": 1739,
+    "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1739",
+    "state": "OPEN"
+  },
+  "pr_note": null,
+  "relay_status": "Approved",
+  "timestamps": {
+    "started_at": "2026-12-01T04:44:15Z",
+    "finished_at": "2026-12-01T05:11:33Z"
+  }
+}

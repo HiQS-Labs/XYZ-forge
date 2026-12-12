@@ -1,0 +1,49 @@
+# Consult: plan review for GH-1714, round 2 (advisory, read-only)
+
+In round 1 you reviewed a plan and asked for changes (your answer: A1 cannot pass on the unmodified base; --save-inputs is incomplete for --daily-goals; narrow the title shapes; keep the closed-list order; update the read-only claim and the receipt folder placement; tighten A2, A3, A4, A6; refuse a non-empty folder). The plan was revised. Advisory only and read-only: do not modify, create or delete any file; do not run validate.sh, anything under test/, or any driver; do not write to GitHub. You may read files in this worktree, including skills/1-hourly/kickstart/scripts/build_queue.py.
+### Producer · Round 2 (ZCode, author)
+
+Round 1 asked for changes from Codex, from an Agy consult and from a text-only read by GLM-5.3-Flash. They agreed, and all findings were accepted. The plan is revised below as revision 2; the issue carries the same text.
+
+| Finding | Disposition |
+|---|---|
+| Blocker: A1 compared with a stale baseline | Accepted. A1 now runs the base router, taken from the build base `b82a45bd5`, and the candidate on the same frozen inputs and arguments. |
+| Blocker: the capture missed daily-goals evidence | Accepted. The capture is written once at the end of the run and holds every supplemental issue row the run resolved, the exact goals object, the resolved owner and slug, and both override lists. |
+| Should: the three shapes were too broad | Accepted. Each shape is confined to the observed record syntax, and six work titles are red controls. |
+| Should: the receipt write boundary | Accepted. Refusals come before any write; the folder must be empty; an `--out` that aliases a capture file is refused; the folder sits under `temp/` or outside the checkout. |
+| Should: A3, A4 and A6 did not discriminate | Accepted. A3 lists every moved ID. A4 has refusal, completeness, work-title, hold-precedence and mutation controls. A6 asserts outcomes. |
+| Pass: keep the closed-list order; gh280 imports; small scope | Kept as advised. |
+| Agy: the capture folder could dirty a clean clone; a stale `daily_goals.json` | Accepted: the folder's placement is stated, and a non-empty folder is refused. |
+
+## 2. Change, on one seam
+
+1. **`--save-inputs <folder>`** in `build_queue.py`.
+   - *Refusals, each before anything is written:* with any replay input flag (offline replay); when the folder is not empty or is an existing file; when `--out` resolves to one of the capture files.
+   - *Written once, at the end of a live run, after every fetch:* `pr_minder.json` and `pr_meta.json` as fetched; `issues.json` as fetched **plus every supplemental issue row the run resolved by number** (daily-goals selection and closing-target safety), OPEN and CLOSED, deduplicated by number, a failed lookup left missing so the replay takes the same fail-closed path; `daily_goals.json`, the exact goals object, when a daily-goals issue scoped the run; `replay.json` with `as_of`, `since_days`, the resolved `owner`, the resolved `repo_slug`, both override lists and the daily-goals number.
+   - *Where it lives:* under `temp/` or outside the checkout, never where it could dirty a clean run, publication or checkpoint clone. A capture holds issue and pull-request bodies and comments. It is local evidence, cited by hash, and is not committed unreviewed.
+2. **Three title shapes** added to `OUT_OF_SCOPE`, each confined to the observed record syntax:
+   - `^flywheel arc (?:daily ledger — \d{4}-\d{2}-\d{2} — |— (?:engineering batch — |run [a-z] — |day \d+ — run [a-z]: ))`
+   - `^merge sequence \d{4}-\d{2}-\d{2}:\s+#\d+(?:,\s*#\d+)*$`
+   - `^high-value automation fix candidates$`
+
+   The order of the closed list does not change. A record outside these shapes stays parked and is added when observed. A record whose title carries a file extension, or a `documentation` or `bug` label, still lands in bucket F or E: a recorded, accepted limit.
+3. **Docstring and skill text.** The router's docstring says it is read-only on the repository and GitHub and writes nothing except `--out` and `--save-inputs`, names the added shapes in its rules list, and states what a capture holds and how to replay it. The replay synopsis also gains the required `--repo-slug` and the conditional daily-goals inputs. In the Kickstart skill, the two commands that build the queue for a new run pass `--save-inputs <folder under temp/>`, on a path distinct from the queue file; a resume reuses the record and builds nothing. The six router line citations in that file are recomputed.
+
+## 3. Acceptance
+
+A manual receipt with `provenance.jsonl` under `TESTS-RESULTS/<date>+GH-1714/`. No new suite (GH-831). Build base `b82a45bd5`.
+
+- **A1, nothing else moved.** The committed 2026-11-19 inputs, with the committed arguments, run through the base router (taken from the build base) and through the candidate. → expect: `cmp` exit 0. The committed `queue-replay-1.md` is historical evidence only; the base router already prints differently from it.
+- **A2, the capture replays.** Two live runs, one unscoped and one with `--daily-goals`, each with `--save-inputs` into a fresh empty folder. → expect: four files, five with `daily_goals.json`; a replay from each folder reproduces its live queue byte for byte; the repository is untouched (`git status`, `FETCH_HEAD` and refs unchanged).
+- **A3, which issues move.** A frozen bundle that holds the record titles: the live capture if they are still open, else the 2026-11-19 inputs with the nine record rows added (title, a date inside the window, no labels). Base router against candidate on the same bundle. → expect: exactly the record IDs move from "Needs the operator" to "Not queued", each listed by number and title, and no other line changes.
+- **A4, red controls.**
+  - *Capture refusals.* `--save-inputs` with a replay flag exits non-zero and writes nothing. The same for a non-empty folder, and for an `--out` that aliases a capture file.
+  - *Capture completeness.* With one supplemental row removed from a scoped capture, the replay is no longer byte-identical.
+  - *Work titles stay parked.* "Flywheel arc — add a checkpoint recovery command", "Flywheel arc — fix the checkpoint journal replay after rebase", "Merge sequence 2026-11-26: fix merge ordering", "jog: implement the shortlisted fix candidates", "conveyor: deduplicate stale fix candidates" and "jog: sync the daily ledger after landing".
+  - *Hold beats the record rule.* A synthetic issue with a hold (`after #N`) and a ledger title stays parked, with its hold reason.
+  - *Mutation.* One record title changed into a work title in a scratch copy leaves that issue parked and moves nothing else.
+- **A5.** `test/gh280-jog-marathon-adapter.sh` passes in a disposable clone.
+- **A6, smoke.** The two documented launch forms, read once from the skill's entry point: exit 0, non-empty queue sections, the exact saved file set. The scoped run record is validated by the existing command, and the documented resume lines are unchanged.
+
+Questions: (1) Is each of your round 1 findings resolved by revision 2? Answer per finding. (2) Is anything in revision 2 new and wrong? Cite file:line. (3) For the first title shape, does it match all seven Flywheel-arc record titles and none of the six work titles? (4) Is the capture written at the right point to hold every supplemental issue row a --daily-goals run resolves? End with READY / FIX THEN BUILD / NOT READY and a CONFIDENCE line.
+

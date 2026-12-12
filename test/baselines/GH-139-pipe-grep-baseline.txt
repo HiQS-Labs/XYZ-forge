@@ -16,10 +16,8 @@
 1 test/gh401-dry-run-no-mutation.sh
 13 test/gh460-pipe-buffer-sigpipe.sh
 5 test/gh484-phase-dir-default.sh
-1 test/gh57-releases-fuzz.sh
 1 test/gh69-roadmap-shadow.sh
 1 test/gh75-dashboard.sh
-1 test/jog-queue.sh
 1 test/marathon-drive.sh
 1 test/pdda-local-checks.sh
 1 test/synthetic/gh131-marathon-target-root.sh

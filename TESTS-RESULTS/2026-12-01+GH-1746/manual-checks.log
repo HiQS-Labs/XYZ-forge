@@ -1,0 +1,51 @@
+# GH-1746 manual checks (no new test, GH-831)
+recorded: 2026-12-01   base: 4f6df7a0b69f43212f4764793dd0e583f5b62ec9 (origin/development)   candidate SKILL.md sha256: e2ddbb732a1402357e106bddc177ad07c03cc1946dc4840bc18b5817903fdaeb
+method: manual read-through (steps marked MANUAL) plus one executable marker count (step marked EXEC).
+MANUAL: read Step 9 of skills/1-hourly/start-task/SKILL.md from its entry point as an agent about to write a PR body; for each case state the form chosen and
+quote the Step 9 sentence that decides it.
+
+## Candidate: decision cases (MANUAL)
+case a  issue with an Approved final-review statement, from a reviewer of a different model family with both identities recorded, that the PR covers the whole issue (e.g. #1746, no Acceptance section; quote refreshed 2026-12-02)
+        -> `Closes #1746`        deciding sentence: "only when the issue map shows it fully delivered and either proof holds: the Step 8 final review's Approved verdict, from a reviewer chosen and recorded as [merge-cleanup](../../2-daily/merge-cleanup/SKILL.md) Step 5 requires of an independent reviewer (a same-model orchestrator comment never counts), states the PR covers the whole of #N"
+case b  partial delivery of a same-repo issue (e.g. this PR for #1340, whose other tasks stay open)
+        -> `Refs #1340` + one line on what stays open and where   deciding sentence: "Otherwise write `Refs #N` plus one line on what stays open and where"
+case c  nonempty Acceptance checklist, every item checked, no review assertion
+        -> `Closes #N`           deciding sentence: "or #N has a nonempty `## Acceptance` checklist with every item checked"
+case d  Acceptance section empty or missing, no review assertion
+        -> `Refs #N` + one line  deciding sentences: "(an empty or missing list is not proof)" then "Otherwise write `Refs #N` plus one line on what stays open and where"
+case e  author wants to say a PR does not finish an issue
+        -> write "leaves #N open", never "does not close #N"   deciding sentence: "never "does not close #N" (GitHub still closes on it; write "leaves #N open")"
+case f  (revised 2026-12-02) tracked issue lives in another repository, HiQS-Labs/XYZ-forge#1340, task fully delivered with proof a or c but no reviewed #1328 P5 evidence (quote refreshed 2026-12-02)
+        -> `Refs HiQS-Labs/XYZ-forge#1340` + the remaining-work line; "leaves HiQS-Labs/XYZ-forge#1340 open"   deciding sentences: "for an issue HiQS-Labs/XYZ-forge#1328 P5 names, both also require that P5's own condition, read as written in #1328 (its order and per-issue conditions included), is met" then "Otherwise write `Refs #N` plus one line on what stays open and where", with "In every form `#N` is the issue's identity from the issue map (`OWNER/REPO#N` for an issue in another repository)"
+case f2 tracked issue lives in another repository and neither proof holds (the final-QA round 1 case: a PR in BinoidCBD/LTVera-Pandas
+        mapping HiQS-Labs/XYZ-forge#1340)
+        -> `Refs HiQS-Labs/XYZ-forge#1340` + the remaining-work line; "leaves HiQS-Labs/XYZ-forge#1340 open" when stated;
+        identity stays distinct from any local #1340.   deciding sentences: "Otherwise write `Refs #N` plus one line on what stays open and where" with "In every form `#N` is the issue's identity from the issue map (`OWNER/REPO#N` for an issue in another repository)" ("in every form")
+case g  author fears the keyword closes the issue before review
+        -> it acts only at merge into the default branch   sentence: "GitHub acts on the keyword only when the PR merges into the default branch, so it closes nothing early"
+case h  closeout comment content
+        -> names the form used per issue   sentence: "the closeout comment records which form each issue used"
+case i  (added 2026-12-02) P5 umbrella (#1333) whose Step 8 Approved verdict, from an independent reviewer per merge-cleanup Step 5, says the PR covers the whole issue, but no P5 receipt (Tasks 1-12 merged, each with PR, merge SHA and a `TESTS-RESULTS/` check)
+        -> `Refs #1333` + one line naming the missing P5 evidence; "leaves #1333 open"   deciding sentences: "for an issue HiQS-Labs/XYZ-forge#1328 P5 names, both also require that P5's own condition, read as written in #1328 (its order and per-issue conditions included), is met" then "Otherwise write `Refs #N` plus one line on what stays open and where"
+case j  (added 2026-12-02) non-umbrella issue whose Step 8 Approved verdict says the PR covers the whole issue, but the reviewer ran on the author's model family (e.g. Opus author, Sonnet reviewer), or its model identity is unrecorded, or it is only an orchestrator comment, and no checked Acceptance list
+        -> `Refs #N` + one line ("no independent review"); "leaves #N open"   deciding sentences: "the Step 8 final review's Approved verdict, from a reviewer chosen and recorded as [merge-cleanup](../../2-daily/merge-cleanup/SKILL.md) Step 5 requires of an independent reviewer (a same-model orchestrator comment never counts), states the PR covers the whole of #N" (not met) then "Otherwise write `Refs #N` plus one line on what stays open and where"
+case k  (added 2026-12-02, round 2) P5 umbrella #1333; reviewed evidence shows Tasks 1-12 merged with PR, merge SHA and a provenanced `TESTS-RESULTS/` check, and a G4 proof holds, but #1340 is still open
+        -> `Refs #1333` + one line ("#1328 P5 closes #1340 first"); "leaves #1333 open"   deciding sentences: "for an issue HiQS-Labs/XYZ-forge#1328 P5 names, both also require that P5's own condition, read as written in #1328 (its order and per-issue conditions included), is met" (P5 reads "Close #1340, then #1333", so its order is not met) then "Otherwise write `Refs #N` plus one line on what stays open and where"
+case l  (added 2026-12-02, round 2) P5 umbrella #1329; a G4 proof holds. Expected result derived from P5's literal text "Close #1329 only after every batch-protocol idea is marked adopted or declined in #1298's batch 2 report":
+        l1 every batch-protocol idea in #1298's batch 2 report is marked adopted or declined -> `Closes #1329`
+        l2 any idea is unmarked, or the batch 2 report does not exist yet -> `Refs #1329` + one line naming the unmarked ideas or missing report; "leaves #1329 open"
+        deciding sentences: "for an issue HiQS-Labs/XYZ-forge#1328 P5 names, both also require that P5's own condition, read as written in #1328 (its order and per-issue conditions included), is met" (the per-issue condition for #1329 is the batch 2 report, not the Tasks 1-12 evidence) then, for l2, "Otherwise write `Refs #N` plus one line on what stays open and where"
+note (2026-12-02, round 2): candidate SKILL.md sha256 is now 11f39dfcb45d5e624869e1defbab714b3f7ed9cb6ee2d13f9ef811252e894352 (supersedes 452c4574… and the header value)
+verdict: PASS (every case answered by one quoted sentence, the partial foreign route included)
+
+## Red control (EXEC): marker count on base Step 9 and on the candidate
+command (path as argv[1]): python3 -c 'import sys; from pathlib import Path; s=Path(sys.argv[1]).read_text().split("\n9. **Open or update the ready PR and hand off.**",1)[1].split("\n## Task rating policy",1)[0]; assert "dependencies and remaining limitations." in s; print(len(s), [(p,s.count(p)) for p in ("Closes #","Refs #","leaves #N open","does not close #N")])' <path>
+base file = `git show origin/development:skills/1-hourly/start-task/SKILL.md` saved under $TMPDIR; candidate = the file at the branch head
+base       exit 0: 10460 [('Closes #', 0), ('Refs #', 0), ('leaves #N open', 0), ('does not close #N', 0)]
+candidate  exit 0: 11611 [('Closes #', 1), ('Refs #', 1), ('leaves #N open', 1), ('does not close #N', 1)]
+Output form: (Step 9 span length in chars, [(marker, count)]). The assert proves the span was found and nonempty.
+base read-through (MANUAL): no sentence in Step 9 decides any of cases a-l, matching the zero counts, so the check cannot pass on
+the unchanged text. A marker count alone can pass wording that keeps the tokens but misroutes a case (final QA round 1 found
+exactly that for the foreign partial route), which is why the decision cases above are the primary check.
+verdict: RED on base (all of a-l unanswered), GREEN on candidate
+note: 'does not close #N' appears once in the candidate, inside the ban itself (case e); it is skill prose, not a PR body.

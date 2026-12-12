@@ -1,0 +1,26 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index b74df745f..facd22a7c 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,7 +4,7 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+ ROUND: 1 / 2
+ 
+@@ -161,4 +161,12 @@ swept file: yes
+ VERDICT: FAIL
+ Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+ 
++### Producer · Round 1
++
++- **Deferred (open)** — [Unverified — clone probe failed/unavailable]. The specified disposable full-clone destination was absent and is outside this turn's writable roots. The operator also prohibited running Git in this turn, so clone creation and the clone identity checks were unavailable.
++- **Verified by direct inspection** — The check and debit still occur under separate lock acquisitions at `smoke-fixture/toctou_inventory.py:19-25`. The fixture SHA-256 in the relay worktree is `6bc4b9de580d239af53a0481910b44f5f0142a2bec3df99d12353395c2a310f8`.
++- **Pending verification** — The offline barrier probe was reviewed. Running it and collecting clone-local identity and before/after output require the disposable full clone. The fixture received no edit, and no project gate ran.
++
++Handing off to Reviewer (codex-rev) to review the open finding and the missing clone evidence.
++
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

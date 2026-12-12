@@ -1,0 +1,20 @@
+{
+  "sha": "7b33342d9312e68356d9f11d53166936db2f921d",
+  "gate": "bash test/skills-army-hq.sh",
+  "mode": "marathon",
+  "exit_code": 0,
+  "passed": null,
+  "total": null,
+  "duration_s": null,
+  "timestamp": "2026-12-06T07:36:15.834675+00:00",
+  "host": "Darwin 24.6.0",
+  "attempt": {
+    "attestation": "/Users/noelsaw/Documents/GH Repos/XYZ-forge-jog-gh1623-exec-2026-12-06/.git/relay-attest/MARATHON-GH-1623-SKILLS-ARMY-HQ-WRAPPER-TURN.json",
+    "id": "1c6aef323c6b43c282397069745140f8",
+    "kind": "lane",
+    "record": "/Users/noelsaw/Documents/GH Repos/XYZ-forge-jog-gh1623-exec-2026-12-06/.tick/attempt-history/gh-1623-skills-army-hq-wrapper-8k9a2z0h/attempts",
+    "archived": true,
+    "sha": "7b33342d9312e68356d9f11d53166936db2f921d",
+    "state": "active"
+  }
+}

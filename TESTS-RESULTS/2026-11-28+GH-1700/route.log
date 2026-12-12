@@ -1,0 +1,39 @@
+== path inventory: GitHub PR #1703 at 5334b24c266712aceed56a8501b23890c8a06fac
+LESSONS-LEARNED.md
+TESTS-RESULTS/2026-11-28+GH-1700/SUMMARY.md
+TESTS-RESULTS/2026-11-28+GH-1700/first-look/provenance.jsonl
+TESTS-RESULTS/2026-11-28+GH-1700/first-look/receipt.json
+TESTS-RESULTS/2026-11-28+GH-1700/labels/provenance.jsonl
+TESTS-RESULTS/2026-11-28+GH-1700/labels/reconciled-labels.md
+TESTS-RESULTS/2026-11-28+GH-1700/manual-check.md
+TESTS-RESULTS/2026-11-28+GH-1700/morning-table/first_named.py
+TESTS-RESULTS/2026-11-28+GH-1700/morning-table/morning_slice.py
+TESTS-RESULTS/2026-11-28+GH-1700/morning-table/mornings.md
+TESTS-RESULTS/2026-11-28+GH-1700/morning-table/output.txt
+TESTS-RESULTS/2026-11-28+GH-1700/privacy-scan.log
+TESTS-RESULTS/2026-11-28+GH-1700/provenance.jsonl
+TESTS-RESULTS/2026-11-28+GH-1700/route.log
+TESTS-RESULTS/2026-11-28+GH-1700/score3b.md
+TESTS-RESULTS/2026-11-28+GH-1700/score3b.py
+TESTS-RESULTS/2026-11-28+GH-1700/step3a.json
+TESTS-RESULTS/2026-11-28+GH-1700/step3a.md
+TESTS-RESULTS/2026-11-28+GH-1700/step3a.py
+TESTS-RESULTS/2026-11-28+GH-1700/step3b-as-run.diff
+TESTS-RESULTS/2026-11-28+GH-1700/step3b-dry-run.receipt.json
+TESTS-RESULTS/2026-11-28+GH-1700/step3b-run-1.receipt.json
+TESTS-RESULTS/2026-11-28+GH-1700/step3b.py
+TESTS-RESULTS/2026-11-28+GH-1700/suites-and-gate.log
+relay-system/2026-11-28/gh1700-final-qa.md
+
+== bash utils/ci-route.sh push: the PR inventory above, with CI_BASE=b697479905a90c9850afa333314edcf06db97c3d
+docs_only=true
+pdda_needed=true
+full_required=false
+changed_tests=
+route=docs
+tier=1
+tier2_subsystems=
+tier2_tests=
+tier_reason=docs-only
+
+The earlier pre-push full-suite run was on 6232ce8899, when the branch still carried the ledger row.

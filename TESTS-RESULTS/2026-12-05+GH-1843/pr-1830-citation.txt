@@ -1,0 +1,19 @@
+PR #1830 skills/2-daily/workhorse/SKILL.md
+333:    - If paused or externally blocked, report the accurate unfinished state and precise resumption
+334:      requirement instead of claiming completion.
+335: **Forge qualification accounting:** before a standalone implementation episode qualifies
+336: or publishes, use the existing `gate_receipt.py attempt-start --repo TASK --accounting-root
+337: PRIMARY --task GH-N-workhorse --env` command and retain the returned context. Resolve PRIMARY
+338: from the run's maintained checkout, not the disposable gate clone. Pass the same reference to
+339: full verification clones; do not copy/reset counters. A parent-supplied lane or
+340: `MERGE_CLEANUP_RECORD` reservation is reused and validated, never double-booked. Finish only
+341: an owned manual reservation as the explicit last step right after the final intended push
+342: succeeds (`attempt-finish --outcome completed`; a rejected or failed push stays consumed),
+343: or mark a stopped failed episode failed without clearing its budget. Diagnosis/review alone
+344: is not a build fire. Missing/exhausted context stops qualification and points to the existing
+345: booking command; it does not authorize a new identity, silent reset or bypass.
+346: 
+347: 5. **Re-Entry & Autonomous Loop:**
+348:    - **Direct invocation:** re-read the run checklist on resume, reconcile it with the request, and
+349:      continue feasible required work. `[!]` records a blocker; `[-]` is not an escape from required scope.
+350:    - **Parent orchestrator or batch queue** (`merge-cleanup`, `jog`, `marathon`, `/10days`): record the

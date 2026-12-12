@@ -9,7 +9,6 @@ import os
 import random
 import subprocess
 import sys
-import shlex
 
 def gen_path_canonicalization(r):
     # Spaces, symlinks, relative, absolute

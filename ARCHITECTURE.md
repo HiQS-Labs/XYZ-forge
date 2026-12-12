@@ -52,12 +52,16 @@ _the in-task loop: intake, recon, planning discipline, review relays, the ledger
 
 | Skill | Purpose |
 |---|---|
+| [8-minutes](skills/1-hourly/8-minutes/SKILL.md) | Supervise session-family work with bounded 8-minute wakes and scoped retirement; optionally observe a factory batch. |
+| [anti-stall](skills/1-hourly/anti-stall/SKILL.md) | Name which kind of stall a session is in and route it to the one existing skill or contract that owns the way out. |
 | [better-options](skills/1-hourly/better-options/SKILL.md) | Falsify the apparent option set, then surface smaller viable alternatives. |
 | [consult](skills/1-hourly/consult/SKILL.md) | One-shot cross-model second opinion (Codex + agy in parallel), reconciled. |
 | [conveyor](skills/1-hourly/conveyor/SKILL.md) | Refine existing issues into grounded capture plans, Preflight Contracts and rated, published pickup packets. |
+| [current-session](skills/1-hourly/current-session/SKILL.md) | Plain-English recap of every operator request this session, then post missing findings, decisions and test results to their existing issues/PRs (preview/hold on request). |
+| [triage](skills/1-hourly/triage/SKILL.md) | Thin `/triage` entry point to conveyor preparation; hands off to start-task or Jog. |
 | [debug-mantra](skills/1-hourly/debug-mantra/SKILL.md) | Debug by reproducing, tracing the fail path, falsifying, and cross-referencing evidence. |
 | [five](skills/1-hourly/five/SKILL.md) | 5-and-5 decision checksum over a plan/feature/fix — five load-bearing decisions + five explicit non-goals, each cited. |
-| [handsfree](skills/1-hourly/handsfree/SKILL.md) | Wake the current agent every 10 minutes to advance an authorized task, with a 3-hour deadline and native scheduler cleanup. |
+| [handsfree](skills/1-hourly/handsfree/SKILL.md) | Advance authorized work through bounded native check-ins (default 10 minutes/3 hours), with caller overrides and verified cancellation. |
 | [idea](skills/1-hourly/idea/SKILL.md) | File a GitHub issue directly with operator alignment, targeted recon, architectural sketch, and EGM paraphrase-first consult review; zero disk footprint, no HQ or ledger. |
 | [kickstart](skills/1-hourly/kickstart/SKILL.md) | Codify the operator's assisted factory pattern with an observer parent delegating an outer-loop child. |
 | [ponytail](skills/1-hourly/ponytail/SKILL.md) | Forces the simplest/minimal solution (YAGNI lens) for a given change. |
@@ -65,7 +69,7 @@ _the in-task loop: intake, recon, planning discipline, review relays, the ledger
 | [relay](skills/1-hourly/relay/SKILL.md) | Scaffold and run the portable file-based Producer/Reviewer protocol. |
 | [relay-automation](skills/1-hourly/relay-automation/SKILL.md) | Tick-backed automation library behind the `/relay` review loop. |
 | [relay-xyz](skills/1-hourly/relay-xyz/SKILL.md) | Drive an automated relay review loop with the shipped harness. |
-| [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Assess whether a claimed problem or blocker is real, consequential, and worth fixing now. |
+| [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Three modes: is a claimed problem or blocker real and worth fixing now; does each step of a plan change goal state; and what is this work for, in plain words, before a handback. |
 | [standup](skills/1-hourly/standup/SKILL.md) | Session-scoped triage — what's open, rotting, or off-plan. |
 | [start-task](skills/1-hourly/start-task/SKILL.md) | Carry one or more issues through governed intake, grounded planning, relay QA, execution, and ready PRs. |
 | [swe](skills/1-hourly/swe/SKILL.md) | Surgical planning, implementation, and review balancing safety, security, maintainability, and performance. |
@@ -78,22 +82,26 @@ _landing, queueing and driving work; multi-session and multi-repo coordination._
 
 | Skill | Purpose |
 |---|---|
+| [advance](skills/2-daily/advance/SKILL.md) | Continue an authorized campaign for counted steps or to traceable completion, with bounded native continuation. |
 | [agent-chorus](skills/2-daily/agent-chorus/SKILL.md) | Start/join a local multi-agent discussion thread over a six-digit ID (AgentChorus, formerly Agent2Agent). |
 | [ci-debug](skills/2-daily/ci-debug/SKILL.md) | Debug failing CI pipelines and pre-push gates in safe full-clone isolation via debug-mantra, recon, and ponytail. |
-| [close-the-loop](skills/2-daily/close-the-loop/SKILL.md) | Report possible forgotten follow-ups from the current conversation, with evidence and next actions. |
+| [close-the-loop](skills/2-daily/close-the-loop/SKILL.md) | Report possible forgotten follow-ups from the current conversation, with evidence and next actions; report-only (for a session recap that posts GitHub updates, see current-session). |
 | [daily-planner](skills/2-daily/daily-planner/SKILL.md) | Adapt the weekly plan to daily outcomes using the shared planning engine. |
 | [express](skills/2-daily/express/SKILL.md) | Explicit hotfix or documentation fast lane — existing covering suite or PDDA docs gate, bounded direct development landing, commit-bound receipts and reconciliation. |
 | [file-xyz-bug](skills/2-daily/file-xyz-bug/SKILL.md) | File a bug against the xyz harness from any repo/session. |
 | [flywheel](skills/2-daily/flywheel/SKILL.md) | Drive real work through existing intake, Jog, review, recovery and landing skills with bounded autonomous repair and explicit continuation. |
 | [hq](skills/2-daily/hq/SKILL.md) | Multi-repo command center — resolve a project name and act across repos. |
 | [jog](skills/2-daily/jog/SKILL.md) | Capture and execute an immediate serial task queue one item at a time. |
+| [laser-focus](skills/2-daily/laser-focus/SKILL.md) | Lock the release target (mandatory ledger gate), optionally freeze a consult-checked 100% goal list, then place client/PO input: align now, defer, park or decide. |
 | [merge-cleanup](skills/2-daily/merge-cleanup/SKILL.md) | Land open PRs in dependency order, reconcile, and tear down clones/worktrees that are proven landed. |
+| [merge-prepare](skills/2-daily/merge-prepare/SKILL.md) | Read-only merge plan before any landing: per-PR readiness facts and a mechanical verdict from `merge_cleanup.py --plan`, then the caller's rulings, top 3, sequence and groups. |
 | [phase-qa](skills/2-daily/phase-qa/SKILL.md) | Add phase-appropriate QA checks to plans and review completed phases. |
 | [pr-minder](skills/2-daily/pr-minder/SKILL.md) | One manual remediation pass over open PRs on an author-activity age ladder (nudge, repair, decide, retire); never merges or closes. |
 | [prs-backfill](skills/2-daily/prs-backfill/SKILL.md) | Backfill and keep current PRS four-axis ratings on registered unrated rows — scripted packets, agent rating, independent review, hash-approved writes via `roadmap rate`. |
 | [relay-to-issue](skills/2-daily/relay-to-issue/SKILL.md) | Turn a finished relay thread into a checklist-style GitHub issue. |
 | [releases](skills/2-daily/releases/SKILL.md) | Read/author/publish the releases.db planning ledger. |
 | [review-code-xyz](skills/2-daily/review-code-xyz/SKILL.md) | Meticulous ground-truth review of a local diff or branch using recon, debug-mantra, and workhorse/unstuck ladders (fixes reversible issues). |
+| [review-merged-xyz](skills/2-daily/review-merged-xyz/SKILL.md) | Report-only post-merge regression review of a landed PR or batch: rank cross-PR suspects, test against the pre-landing base, end in a go / no-go for pre-deployment QA. |
 | [review-pr-xyz](skills/2-daily/review-pr-xyz/SKILL.md) | Report-only GitHub PR review: validate the PR's claims first, then recon + debug-mantra, post graded findings. |
 | [review-xyz](skills/2-daily/review-xyz/SKILL.md) | Multi-model, worktree-isolated code review; posts to GitHub PRs. |
 | [start-marathon](skills/2-daily/start-marathon/SKILL.md) | Review intake and plans, prepare collision-safe lanes, and dry-run the marathon. |
@@ -102,6 +110,7 @@ _landing, queueing and driving work; multi-session and multi-repo coordination._
 | [workhorse](skills/2-daily/workhorse/SKILL.md) | Disciplined end-to-end resolution ladder: triage intake, ground truth, plan, build, verify. |
 | [xyz](skills/2-daily/xyz/SKILL.md) | Coordinate concurrent agents on non-overlapping lanes via `tick`. |
 | [xyz-mod](skills/2-daily/xyz-mod/SKILL.md) | Read-only Claude Code mod: `/xyz-status` prints hosted runs, tick claims and marathon/relay drivers with no model turn. |
+| [yesterday-today](skills/2-daily/yesterday-today/SKILL.md) | Refresh today's planned-work ledger issue from yesterday's: verify each claim against GitHub, read feedback, keep the goal header and % estimate, then one independent low-effort review. |
 | [next-steps-mod](skills/2-daily/next-steps-mod/SKILL.md) | Claude Code mod: every answer ends with a `Next:`/`Also:` block, drawn as one-press buttons above the prompt, the top one as the Tab suggestion, plus `/next-steps`; auto-loads from the Skills Army HQ link. |
 
 ### `3-weekly` — Weekly
@@ -123,6 +132,7 @@ _cadence reviews, cleanup sweeps, collection and publishing maintenance._
 | [radar](skills/3-weekly/radar/SKILL.md) | Per-repo strategic compass — Run/Grow/Transform flow, defect clustering. |
 | [skills-army-hq](skills/3-weekly/skills-army-hq/SKILL.md) | Manage durable local skill copies, a catalog, backups and owned global app symlinks. Canonical here; published to XYZ-skills-army-mini via `push-downstream` (GH-955). |
 | [sop](skills/3-weekly/sop/SKILL.md) | Catch SOP / runbook / lessons-learned docs up to recent events; recon, propose additive diffs, apply only on approval. |
+| [stale-issues](skills/3-weekly/stale-issues/SKILL.md) | Find open issues whose work already merged: script pass, then read-only Haiku agents, then Sonnet/Opus QA that closes with evidence; umbrella and tracker issues stay report-only. |
 | [task-sync](skills/3-weekly/task-sync/SKILL.md) | Unified IDE task-list grooming (GH-896): one core + per-IDE adapters (ZCode, Antigravity, native Codex planner) date-stamp titles with last-activity mm-dd, write last-action descriptions, manage pins; dry-run default, doctor, one 15-minute heartbeat, Skills Army HQ-deployable. |
 | [weekly-planner](skills/3-weekly/weekly-planner/SKILL.md) | Dual-horizon weekly planning and team orchestration skill built around XYZ Forge PRS (releases.db) and PDDA, with zero-dependency markdown fallback, 2nd-pass adversarial conflict audit, and shared engine with daily-planner. |
 | [weekly-shipped](skills/3-weekly/weekly-shipped/SKILL.md) | Summarize what shipped to main over the last week, user-impact framed. |
@@ -493,7 +503,7 @@ flowchart TD
     end
 
     subgraph views["Derived views at the repo root — all opt-in"]
-        V2["LEADERBOARD.md<br/>adopted in this repo"]
+        V2["LEADERBOARD.md<br/>not adopted here (GH-727)"]
         V3["RELEASES-PREVIEW.html<br/>not adopted here"]
         V4["LEADERBOARD.html<br/>not adopted here"]
     end
@@ -531,11 +541,14 @@ flowchart TD
 
 Previously, `ROADMAP-DASHBOARD.md` was an asymmetric, required root Markdown view enforced by a
 pre-push staleness guard and `router_audit.py`. Under GH-567, `ROADMAP-DASHBOARD.md` and its staleness
-machinery were retired to eliminate merge collisions and synchronization churn.
+machinery were retired to eliminate merge collisions and synchronization churn. Under GH-727 the
+committed `LEADERBOARD.md` was retired the same way: the file was deleted and its generator kept.
+`bash utils/leaderboard.sh` now prints the ranked Markdown to stdout when no root copy exists.
 
-All remaining views (`LEADERBOARD.md`, `RELEASES-PREVIEW.html`, `LEADERBOARD.html`) are strictly opt-in.
-Delete one and every consumer stops refreshing it; run its generator and commit the result and every
-consumer resumes. That is why retiring or adding a view is a deletion or addition rather than a refactor.
+All remaining views (`LEADERBOARD.md`, `RELEASES-PREVIEW.html`, `LEADERBOARD.html`) are strictly opt-in,
+and none is adopted in this repo. Delete one and every consumer stops refreshing it. Render it to the
+repo root and commit it (for the Markdown view, `LEADERBOARD_OUTPUT=LEADERBOARD.md bash
+utils/leaderboard.sh`), and every consumer resumes. That is why retiring or adding a view is a deletion or addition rather than a refactor.
 Roadmap queries are now served on-demand via `python3 utils/py/releases_app.py roadmap list`.
 
 ### Two ways the gate used to leak, and how they were closed (GH-474)

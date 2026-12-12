@@ -1,0 +1,35 @@
+# Anchor and evidence checks (read-only), base e4b653130 + working tree
+--- skills/2-daily/review-code-xyz/SKILL.md:119
+| **Lane C. Contracts & Boundaries** | APIs & Protocols | Do changes alter public APIs, CLI flags, JSON schemas, environment variables, or error codes
+--- skills/2-daily/review-code-xyz/SKILL.md:192
+   - **Test-Honesty Body Audit (mandatory):** Inspect the body of every new or changed test to confirm it exercises the real seam named in its title r
+--- skills/2-daily/review-code-xyz/SKILL.md:199
+   - Inspect every modified, weakened, or deleted existing test in the diff: silently inverting or weakening a previously asserted historical invarian
+--- empty-evidence guard: anchored lines nonempty
+line 119 nonempty
+line 192 nonempty
+line 199 nonempty
+--- PR1588 base start-task old wording count (expect 0):
+0
+--- PR1588 base start-task new wording (expect :291):
+291:   When the route requires the full gate, run `ci-local.
+--- PR1588 base ARCHITECTURE heading (expect :75, no count):
+75:### `2-daily` — A few times a day
+--- PR1588 merge: gh615 lines 33-34
+  grep -q "run \`ci-local.sh --fast\` on the final approved commit" "$t" || return 1
+  grep -q "that is the one full-gate run (GH-1518)" "$t" || return 1
+--- PR1588 merge: marathon_drive.py Clone probe lines (expect 3184,3189,3190 region):
+3184:   an exact `Clone probe:` command/script for the Builder's disposable full
+3189:   pending probe verification until the Builder executes safe `Clone probe:
+--- PR1588 diff: Clone probe in new-relay.sh / relay-turn-lib.sh (count of added lines):
+6
+--- PR1805 file list (grep for code paths, expect none):
+no .py/.sh/.js paths
+--- Surface checks section present in schema:
+skills/2-daily/review-code-xyz/SKILL.md:351:- **Surface Checks Triggered:**
+skills/2-daily/review-code-xyz/SKILL.md:383:**Surface Checks Triggered** records which surface-triggered checks the diff set off, so a reade
+skills/2-daily/review-code-xyz/SKILL.md:388:- When nothing triggers, print one line instead of the table: `Surface checks triggered: none`.
+skills/2-daily/review-code-xyz/SKILL.md:389:- When Phase 1 ended the review early (`review-pr-xyz`), print `Surface checks: not run, review 
+skills/2-daily/review-pr-xyz/SKILL.md:151:  passes every check*); negative controls, idempotency, and the checks the report's Surface Checks
+--- Phase 3 'where relevant' gone:
+0

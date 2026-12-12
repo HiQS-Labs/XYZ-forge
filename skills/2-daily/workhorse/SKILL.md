@@ -73,17 +73,26 @@ When `/workhorse` is invoked on a large or ambiguous problem, intake typically a
 1. **Atomic Decomposition:** Extract individual, falsifiable items from the dump. Do not attempt a single omnibus fix for multiple disjoint problems.
 2. **Severity/Priority Ranking:** Order the items (P0 critical / blockers → P1 core fixes → P2 polish / optimizations).
 3. **Queue Segmentation:**
-   - **Run Checklist (durable active queue, GH-911):** Write the active items to
-     `<repo-root>/.workhorse/${CLAUDE_SESSION_ID}.md` and add `.workhorse/` to `.git/info/exclude`
-     (repo-local; never committed). If the session id was not substituted (non-Claude harnesses), use a
-     UTC timestamp slug instead. One line per item, highest priority first:
+   - **Run Checklist (durable active queue, GH-911):** Immediately after the recital on direct invocation,
+     create or reopen the run checklist before diagnosis or other task work. In Claude use
+     `<repo-root>/.workhorse/${CLAUDE_SESSION_ID}.md`, where `<repo-root>` is a root the Stop hook
+     checks: the Git root of the session's working directory (never a task clone you `cd` into),
+     or `CLAUDE_PROJECT_DIR` when it is set. In Codex use the original task repository root
+     (`git rev-parse --show-toplevel`) and `<repo-root>/.workhorse/${CODEX_THREAD_ID}.md` when the
+     runtime supplies a UUID.
+     Otherwise use a UTC timestamp slug and record the exact path in the durable task handoff.
+     From the chosen root, add `.workhorse/` to the exclude file located by
+     `git rev-parse --git-path info/exclude` (repo-local; never committed).
+     On repeat invocation read the existing file before updating it; keep completed rows
+     and their evidence while reconciling the latest request. One line per item, highest priority first:
      - `- [ ] W1 P0 <atomic item> — <acceptance check>` open
      - `- [x] <item> — <acceptance check> — evidence: <path, commit, URL, or quoted output>` verified done
      - `- [-]` optional/out-of-scope or explicitly user-deferred, with its reason and pointer
      - `- [!]` blocked, with the exact blocker or decision the operator must supply
 
      This file, not the conversation, is the record of unfinished work. On resume or after compaction,
-     re-read it before acting. In Claude Code, the skill's Stop hook refuses to end the turn while it has
+     reopen that exact file under the original root and read it before acting. If a fallback
+     locator is missing, recover it from the handoff or ask the operator. Never select by recency. In Claude Code, the skill's Stop hook refuses to end the turn while it has
      a `- [ ]` line or a `- [x]` line without an `evidence:` pointer. That hook is Claude-only and checks
      that evidence was recorded, not that it is true; a fabricated pointer still passes it. Claude and
      Codex follow the contract below.
@@ -338,7 +347,8 @@ PRIMARY --task GH-N-workhorse --env` command and retain the returned context. Re
 from the run's maintained checkout, not the disposable gate clone. Pass the same reference to
 full verification clones; do not copy/reset counters. A parent-supplied lane or
 `MERGE_CLEANUP_RECORD` reservation is reused and validated, never double-booked. Finish only
-an owned manual reservation after intended publication (`attempt-finish --outcome completed`),
+an owned manual reservation as the explicit last step right after the final intended push
+succeeds (`attempt-finish --outcome completed`; a rejected or failed push stays consumed),
 or mark a stopped failed episode failed without clearing its budget. Diagnosis/review alone
 is not a build fire. Missing/exhausted context stops qualification and points to the existing
 booking command; it does not authorize a new identity, silent reset or bypass.

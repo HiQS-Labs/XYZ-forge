@@ -1,0 +1,5 @@
+b060c1761 Noel Saw 2026-12-03 08:11:29 -0800 relay(RELAY-gh1790-codex-p1-scratch): codex-prod turn (codex headless; no push)
+--- status ---
+--- diff stat ---
+ relay-system/2026-12-03/gh1790-smoke-base.md | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)

@@ -1,0 +1,25 @@
+$ step 2.2: compose the run record from headers + queue output, then validate
+OK v1 landing_clone=/path/to/landing amendments=0 unresolved=0 interventions=0 gates=0
+rc=0
+
+$ step 6.3(a)/8.2: PARENT_NOTE for the pending hosted run blocks resume until its APPLIED
+PARENT_NOTE: SWEEP-47 <ts> hosted run 47 pending for #101 #102
+run_record: unresolved PARENT_NOTE SWEEP-47 (state=pending)
+check-amendments rc=2 (expected 2)
+APPLIED: SWEEP-47 → applied adopted hosted run 47 and its wait <ts>
+OK amendments=1 unresolved=0
+check-amendments rc=0 (expected 0)
+
+$ step 6.3 failed run: GATE red line is accepted
+GATE: wave-reconcile head abcdef1 full red (duration not recorded)
+rc=0
+OK v1 landing_clone=/path/to/landing amendments=1 unresolved=0 interventions=0 gates=1
+rc=0
+
+$ step 5.2: eval "$(cmd)" masks the exit code; a plain assignment keeps it
+eval status=0
+assignment status=3 bytes=0
+
+$ step 5.4 field names: run_record checkpoint JSON keys (source read, RR:610-625)
+"head_sha"
+"push_status"

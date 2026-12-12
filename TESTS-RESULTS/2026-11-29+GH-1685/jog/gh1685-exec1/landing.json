@@ -1,0 +1,18 @@
+{
+  "issue": 1685,
+  "queue_gid": "jog-01M8JZ5W4DF2QDNRKY3FEKVMHV",
+  "execution_id": "gh1685-exec1",
+  "pr_number": 1702,
+  "merged_sha": "d8f04f2f3a527e397953e04ad4ea3326b0fd2f2c",
+  "approved_head_sha": "0530e4631f2f98bc9ec2b92077876f42d173461d",
+  "landed_head_sha": "96cd356b0900e96ba2df52207153c0e786fa339e",
+  "reviewed_head_sha": "304ceb7749c0b781b73ed4a9ed7ec8bd5fbf5cf1",
+  "reviewed_candidate_sha": "0530e4631f2f98bc9ec2b92077876f42d173461d",
+  "tested_head_sha": "0530e4631f2f98bc9ec2b92077876f42d173461d",
+  "completion_policy": "merged-pr",
+  "hosted_reconcile": null,
+  "local_reconcile": {
+    "doc_path": "PROJECT/2-WORKING/GH-1685-JOG-RETRY-ORDERING.md",
+    "pr_number": 1702
+  }
+}

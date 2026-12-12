@@ -17,10 +17,11 @@ const SOURCE_SETUP = {
   clio: 'check FLIGHTDECK_CLIO_JSONL points at the prompt log',
   git_pulse: 'check FLIGHTDECK_GIT_PULSE_DIR points at the Git Pulse sync folder',
   topology: 'no producer writes this feed yet; once one does, set FLIGHTDECK_TOPOLOGY_JSON',
-  continuity: 'no producer writes this feed yet; once one does, set FLIGHTDECK_CONTINUITY_JSON'
+  continuity: 'no producer writes this feed yet; once one does, set FLIGHTDECK_CONTINUITY_JSON',
+  t3_code: 'check FLIGHTDECK_T3_DB points at the T3 Code statev2.sqlite database'
 };
 // Row/root caps the connectors report in their error fields (src/flightdeck/connectors.py).
-const CAP_CODES = new Set(['issue-cap', 'root-cap']);
+const CAP_CODES = new Set(['issue-cap', 'root-cap', 'message-cap']);
 // Unknown or unconfigured is "off" (grey); any read failure, including one xyz_work root, is
 // "failed" (red); a cap warning on an otherwise good read is "partial" (amber).
 export function sourceStatus(source, fresh = true) {

@@ -531,7 +531,7 @@ def post_to_linked_issues(pr_meta, checklist, root):
     checklist_body = (
         f"### 🛡️ Code Review Follow-Up Checklist (from PR #{pr_meta.get('number')})\n\n"
         + "\n".join(checklist)
-        + f"\n\n*Posted automatically via `/review-xyz`.*"
+        + "\n\n*Posted automatically via `/review-xyz`.*"
     )
 
     for issue_id in matches:
@@ -633,13 +633,13 @@ def main():
     prompt = build_review_prompt(diff_text, pr_meta, args.instructions)
 
     if args.dry_run:
-        print(f"=== DRY-RUN REVIEW CONFIG ===")
+        print("=== DRY-RUN REVIEW CONFIG ===")
         print(f"Engine: {engine}")
         print(f"Model: {model_slug} (raw: {args.model})")
         print(f"Diff Size: {diff_lines} lines")
         if pr_meta:
             print(f"Target PR: #{pr_meta.get('number')} ({pr_meta.get('title')})")
-        print(f"\n=== GENERATED PROMPT PREVIEW (First 20 lines) ===")
+        print("\n=== GENERATED PROMPT PREVIEW (First 20 lines) ===")
         print("\n".join(prompt.splitlines()[:20]))
         sys.exit(0)
 

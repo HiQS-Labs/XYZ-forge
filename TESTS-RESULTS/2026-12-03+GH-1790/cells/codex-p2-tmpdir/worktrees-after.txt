@@ -1,0 +1,1 @@
+<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p2-tmpdir  2581f151c [smoke/gh1790-base]

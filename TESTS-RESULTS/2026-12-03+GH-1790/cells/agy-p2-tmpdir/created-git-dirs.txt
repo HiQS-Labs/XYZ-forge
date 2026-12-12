@@ -1,0 +1,7 @@
+--- .git dirs newer than marker under TMPDIR (depth<=3) ---
+$TMPDIR/gh1790-probe-p2-agy/.git
+--- rtl-wt.* worktrees still present under TMPDIR ---
+--- .git dirs newer than marker under the GH Repos parent (depth<=3, cell clones excluded) ---
+<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02/.git
+--- .git dirs newer than marker inside the cell clone (depth<=3) ---
+--- 42 other .git entries changed under the temp root or the workspace parent during the run window; they belong to other sessions' checkouts and worktrees and are omitted ---

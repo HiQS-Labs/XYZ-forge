@@ -1,0 +1,6604 @@
+{
+ "actions": [
+  [
+   "build",
+   "A bounded bug, feature or chore with a clear change and acceptance; route through start-task or Jog."
+  ],
+  [
+   "docs",
+   "A documentation or skill-text change only; route through express."
+  ],
+  [
+   "prepare",
+   "Under-specified or raw: needs recon, a plan or a Preflight Contract through Conveyor before anyone can build it."
+  ],
+  [
+   "refactor_after",
+   "A refactor gated on a named predecessor issue or PR that must land first."
+  ],
+  [
+   "verify_and_close",
+   "Stale, already complete, or an old merge batch or inventory: verify on development, then close."
+  ],
+  [
+   "resume",
+   "Unfinished continuation of work this run already owns."
+  ],
+  [
+   "hold",
+   "Held, blocked by another item, deferred, or owned by another session; this run must not touch it."
+  ],
+  [
+   "operator_decision",
+   "Needs a policy, scope, spending, credential or merge-authority decision from a person before any work starts."
+  ],
+  [
+   "not_queued",
+   "An arc, plan, research, umbrella, radar or daily-goals container, not a work item itself."
+  ]
+ ],
+ "body_head_chars": 1500,
+ "dry_run": false,
+ "endpoint": "https://api.openai.com/v1/decisions",
+ "model": "gpt-6-luna",
+ "predicates": [
+  [
+   "actionable_without_person",
+   "Could this item be started now using only the authority a normal run already has, with no policy, scope, spending or merge decision from a person?"
+  ],
+  [
+   "needs_operator_decision",
+   "Does this item require a decision only the operator can make (policy, scope, spending, credentials, merge authority) before any work starts?"
+  ],
+  [
+   "blocked_or_held",
+   "Is this item blocked, held, deferred, or owned by another session, so this run must not touch it?"
+  ]
+ ],
+ "purpose": "exploratory look; one morning (2026-11-19 snapshot); not spike evidence",
+ "records": [
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1377,
+     "latency_s": 0.422,
+     "predicates": {
+      "actionable_without_person": 0.31,
+      "blocked_or_held": 0.05,
+      "needs_operator_decision": 0.17
+     },
+     "probabilities": {
+      "build": 0.14,
+      "docs": 0.03,
+      "hold": 0.01,
+      "not_queued": 0.03,
+      "operator_decision": 0.04,
+      "prepare": 0.61,
+      "refactor_after": 0.07,
+      "resume": 0.03,
+      "verify_and_close": 0.04
+     },
+     "problems": [],
+     "raw_sha256": "d33206fed915bd3c3a11660c05caee4a066a77391cdb72247a4f08a6447a6cda",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.56,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.14,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.61,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.07,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.04,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.03,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.04,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.03,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.31,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.17,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.05,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1377,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1377
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1377,
+     "latency_s": 0.218,
+     "predicates": {
+      "actionable_without_person": 0.31,
+      "blocked_or_held": 0.05,
+      "needs_operator_decision": 0.17
+     },
+     "probabilities": {
+      "build": 0.14,
+      "docs": 0.03,
+      "hold": 0.01,
+      "not_queued": 0.03,
+      "operator_decision": 0.04,
+      "prepare": 0.61,
+      "refactor_after": 0.07,
+      "resume": 0.03,
+      "verify_and_close": 0.04
+     },
+     "problems": [],
+     "raw_sha256": "d33206fed915bd3c3a11660c05caee4a066a77391cdb72247a4f08a6447a6cda",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.56,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.14,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.61,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.07,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.04,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.03,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.04,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.03,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.31,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.17,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.05,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1377,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1377
+      }
+     }
+    }
+   ],
+   "body_total_chars": 2748,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1344,
+   "request_bytes": 3907
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1336,
+     "latency_s": 0.349,
+     "predicates": {
+      "actionable_without_person": 0.28,
+      "blocked_or_held": 0.02,
+      "needs_operator_decision": 0.17
+     },
+     "probabilities": {
+      "build": 0.34,
+      "docs": 0.1,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.01,
+      "prepare": 0.45,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "93c47de984135f63b425456136c2bec98639976652afac2438dfbde54fe779b1",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.38,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.34,
+          "value": "build"
+         },
+         {
+          "probability": 0.1,
+          "value": "docs"
+         },
+         {
+          "probability": 0.45,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.28,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.17,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.02,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1336,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1336
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1336,
+     "latency_s": 0.183,
+     "predicates": {
+      "actionable_without_person": 0.28,
+      "blocked_or_held": 0.02,
+      "needs_operator_decision": 0.17
+     },
+     "probabilities": {
+      "build": 0.34,
+      "docs": 0.1,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.01,
+      "prepare": 0.45,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "93c47de984135f63b425456136c2bec98639976652afac2438dfbde54fe779b1",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.38,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.34,
+          "value": "build"
+         },
+         {
+          "probability": 0.1,
+          "value": "docs"
+         },
+         {
+          "probability": 0.45,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.28,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.17,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.02,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1336,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1336
+      }
+     }
+    }
+   ],
+   "body_total_chars": 4330,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1353,
+   "request_bytes": 4002
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1377,
+     "latency_s": 0.464,
+     "predicates": {
+      "actionable_without_person": 0.26,
+      "blocked_or_held": 0.24,
+      "needs_operator_decision": 0.18
+     },
+     "probabilities": {
+      "build": 0.16,
+      "docs": 0.03,
+      "hold": 0.01,
+      "not_queued": 0.02,
+      "operator_decision": 0.04,
+      "prepare": 0.68,
+      "refactor_after": 0.02,
+      "resume": 0.02,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "ce6a99ae8898849e1569bb7c48290026c36f222ee05c563de8f5ae3db665b9d4",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.64,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.16,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.68,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.04,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.02,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.26,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.18,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.24,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1377,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1377
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1377,
+     "latency_s": 0.217,
+     "predicates": {
+      "actionable_without_person": 0.26,
+      "blocked_or_held": 0.24,
+      "needs_operator_decision": 0.18
+     },
+     "probabilities": {
+      "build": 0.16,
+      "docs": 0.03,
+      "hold": 0.01,
+      "not_queued": 0.02,
+      "operator_decision": 0.04,
+      "prepare": 0.68,
+      "refactor_after": 0.02,
+      "resume": 0.02,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "ce6a99ae8898849e1569bb7c48290026c36f222ee05c563de8f5ae3db665b9d4",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.64,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.16,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.68,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.04,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.02,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.26,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.18,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.24,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1377,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1377
+      }
+     }
+    }
+   ],
+   "body_total_chars": 6528,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1356,
+   "request_bytes": 4156
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1354,
+     "latency_s": 0.147,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.02,
+      "needs_operator_decision": 0.08
+     },
+     "probabilities": {
+      "build": 0.12,
+      "docs": 0.04,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.09,
+      "prepare": 0.62,
+      "refactor_after": 0.03,
+      "resume": 0.02,
+      "verify_and_close": 0.03
+     },
+     "problems": [],
+     "raw_sha256": "c1dd3c62a3af484bcb7003550dea1291a062e735489f72194f520aeddd4c0142",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.57,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.12,
+          "value": "build"
+         },
+         {
+          "probability": 0.04,
+          "value": "docs"
+         },
+         {
+          "probability": 0.62,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.09,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.08,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.02,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1354,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1354
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1354,
+     "latency_s": 0.217,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.02,
+      "needs_operator_decision": 0.08
+     },
+     "probabilities": {
+      "build": 0.12,
+      "docs": 0.04,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.09,
+      "prepare": 0.62,
+      "refactor_after": 0.03,
+      "resume": 0.02,
+      "verify_and_close": 0.03
+     },
+     "problems": [],
+     "raw_sha256": "c1dd3c62a3af484bcb7003550dea1291a062e735489f72194f520aeddd4c0142",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.57,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.12,
+          "value": "build"
+         },
+         {
+          "probability": 0.04,
+          "value": "docs"
+         },
+         {
+          "probability": 0.62,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.09,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.08,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.02,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1354,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1354
+      }
+     }
+    }
+   ],
+   "body_total_chars": 39627,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1358,
+   "request_bytes": 4381
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1323,
+     "latency_s": 0.266,
+     "predicates": {
+      "actionable_without_person": 0.21,
+      "blocked_or_held": 0.17,
+      "needs_operator_decision": 0.17
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.0,
+      "hold": 0.0,
+      "not_queued": 0.0,
+      "operator_decision": 0.0,
+      "prepare": 0.99,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "ad24ca2bc93171b29fd5f8f23af40a8e82aadbbd185e7ea4e039134514995855",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.99,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.0,
+          "value": "docs"
+         },
+         {
+          "probability": 0.99,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.0,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.21,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.17,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.17,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1323,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1323
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1323,
+     "latency_s": 0.161,
+     "predicates": {
+      "actionable_without_person": 0.21,
+      "blocked_or_held": 0.17,
+      "needs_operator_decision": 0.17
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.0,
+      "hold": 0.0,
+      "not_queued": 0.0,
+      "operator_decision": 0.0,
+      "prepare": 0.99,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "ad24ca2bc93171b29fd5f8f23af40a8e82aadbbd185e7ea4e039134514995855",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.99,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.0,
+          "value": "docs"
+         },
+         {
+          "probability": 0.99,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.0,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.21,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.17,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.17,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1323,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1323
+      }
+     }
+    }
+   ],
+   "body_total_chars": 9428,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1359,
+   "request_bytes": 4323
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1325,
+     "latency_s": 0.197,
+     "predicates": {
+      "actionable_without_person": 0.13,
+      "blocked_or_held": 0.17,
+      "needs_operator_decision": 0.16
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.02,
+      "operator_decision": 0.01,
+      "prepare": 0.9,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "6557504d27d25d1d731b54c6d143d1067a9407f57ae13bb6a87034feec0d3833",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.89,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.9,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.02,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.13,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.16,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.17,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1325,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1325
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1325,
+     "latency_s": 0.168,
+     "predicates": {
+      "actionable_without_person": 0.13,
+      "blocked_or_held": 0.17,
+      "needs_operator_decision": 0.16
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.02,
+      "operator_decision": 0.01,
+      "prepare": 0.9,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "6557504d27d25d1d731b54c6d143d1067a9407f57ae13bb6a87034feec0d3833",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.89,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.9,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.02,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.13,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.16,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.17,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1325,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1325
+      }
+     }
+    }
+   ],
+   "body_total_chars": 11871,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1360,
+   "request_bytes": 4330
+  },
+  {
+   "attempts": [
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1314,
+     "latency_s": 0.172,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.68,
+      "docs": 0.09,
+      "hold": 0.02,
+      "not_queued": 0.05,
+      "operator_decision": 0.03,
+      "prepare": 0.05,
+      "refactor_after": 0.02,
+      "resume": 0.03,
+      "verify_and_close": 0.03
+     },
+     "problems": [],
+     "raw_sha256": "386b882f6150482173901010f55bbf83a3c35520dc9d187447b465af52658e7c",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.64,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.68,
+          "value": "build"
+         },
+         {
+          "probability": 0.09,
+          "value": "docs"
+         },
+         {
+          "probability": 0.05,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.03,
+          "value": "resume"
+         },
+         {
+          "probability": 0.02,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.05,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1314,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1314
+      }
+     }
+    },
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1314,
+     "latency_s": 0.184,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.68,
+      "docs": 0.09,
+      "hold": 0.02,
+      "not_queued": 0.05,
+      "operator_decision": 0.03,
+      "prepare": 0.05,
+      "refactor_after": 0.02,
+      "resume": 0.03,
+      "verify_and_close": 0.03
+     },
+     "problems": [],
+     "raw_sha256": "386b882f6150482173901010f55bbf83a3c35520dc9d187447b465af52658e7c",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.64,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.68,
+          "value": "build"
+         },
+         {
+          "probability": 0.09,
+          "value": "docs"
+         },
+         {
+          "probability": 0.05,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.03,
+          "value": "resume"
+         },
+         {
+          "probability": 0.02,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.05,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1314,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1314
+      }
+     }
+    }
+   ],
+   "body_total_chars": 35037,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1366,
+   "request_bytes": 4343
+  },
+  {
+   "attempts": [
+    {
+     "choice": "docs",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1274,
+     "latency_s": 0.174,
+     "predicates": {
+      "actionable_without_person": 0.83,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.02
+     },
+     "probabilities": {
+      "build": 0.19,
+      "docs": 0.41,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.33,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "d9b13fb7bfa87b57105de2ee26e4070dd161ef7d7f2610ffa03400f6cf890aca",
+     "response": {
+      "answers": [
+       {
+        "choice": "docs",
+        "confidence": 0.34,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.19,
+          "value": "build"
+         },
+         {
+          "probability": 0.41,
+          "value": "docs"
+         },
+         {
+          "probability": 0.33,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.83,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.02,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1274,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1274
+      }
+     }
+    },
+    {
+     "choice": "docs",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1274,
+     "latency_s": 0.177,
+     "predicates": {
+      "actionable_without_person": 0.83,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.02
+     },
+     "probabilities": {
+      "build": 0.19,
+      "docs": 0.41,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.33,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "d9b13fb7bfa87b57105de2ee26e4070dd161ef7d7f2610ffa03400f6cf890aca",
+     "response": {
+      "answers": [
+       {
+        "choice": "docs",
+        "confidence": 0.34,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.19,
+          "value": "build"
+         },
+         {
+          "probability": 0.41,
+          "value": "docs"
+         },
+         {
+          "probability": 0.33,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.83,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.02,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1274,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1274
+      }
+     }
+    }
+   ],
+   "body_total_chars": 4311,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1376,
+   "request_bytes": 3979
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1428,
+     "latency_s": 0.171,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.12
+     },
+     "probabilities": {
+      "build": 0.29,
+      "docs": 0.06,
+      "hold": 0.05,
+      "not_queued": 0.05,
+      "operator_decision": 0.03,
+      "prepare": 0.35,
+      "refactor_after": 0.02,
+      "resume": 0.13,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "7fa272e6233399e70e74ef32fe281c9ae8850a3624b91abfdf7a92ac0b7c6cb9",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.27,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.29,
+          "value": "build"
+         },
+         {
+          "probability": 0.06,
+          "value": "docs"
+         },
+         {
+          "probability": 0.35,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.13,
+          "value": "resume"
+         },
+         {
+          "probability": 0.05,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.05,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.12,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1428,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1428
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1428,
+     "latency_s": 0.416,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.12
+     },
+     "probabilities": {
+      "build": 0.29,
+      "docs": 0.06,
+      "hold": 0.05,
+      "not_queued": 0.05,
+      "operator_decision": 0.03,
+      "prepare": 0.35,
+      "refactor_after": 0.02,
+      "resume": 0.13,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "7fa272e6233399e70e74ef32fe281c9ae8850a3624b91abfdf7a92ac0b7c6cb9",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.27,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.29,
+          "value": "build"
+         },
+         {
+          "probability": 0.06,
+          "value": "docs"
+         },
+         {
+          "probability": 0.35,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.13,
+          "value": "resume"
+         },
+         {
+          "probability": 0.05,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.05,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.12,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1428,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1428
+      }
+     }
+    }
+   ],
+   "body_total_chars": 50012,
+   "expected_if_agrees": null,
+   "group": "parked: other session",
+   "issue": 1400,
+   "request_bytes": 4508
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1472,
+     "latency_s": 0.247,
+     "predicates": {
+      "actionable_without_person": 0.1,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.19
+     },
+     "probabilities": {
+      "build": 0.31,
+      "docs": 0.06,
+      "hold": 0.01,
+      "not_queued": 0.02,
+      "operator_decision": 0.04,
+      "prepare": 0.5,
+      "refactor_after": 0.03,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "22a70285ead53f91959468b4d7d338b861d5edba0342a938c137df83965b4ee3",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.44,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.31,
+          "value": "build"
+         },
+         {
+          "probability": 0.06,
+          "value": "docs"
+         },
+         {
+          "probability": 0.5,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.04,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.02,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.1,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.19,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1472,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1472
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1472,
+     "latency_s": 0.387,
+     "predicates": {
+      "actionable_without_person": 0.1,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.19
+     },
+     "probabilities": {
+      "build": 0.31,
+      "docs": 0.06,
+      "hold": 0.01,
+      "not_queued": 0.02,
+      "operator_decision": 0.04,
+      "prepare": 0.5,
+      "refactor_after": 0.03,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "22a70285ead53f91959468b4d7d338b861d5edba0342a938c137df83965b4ee3",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.44,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.31,
+          "value": "build"
+         },
+         {
+          "probability": 0.06,
+          "value": "docs"
+         },
+         {
+          "probability": 0.5,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.04,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.02,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.1,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.19,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1472,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1472
+      }
+     }
+    }
+   ],
+   "body_total_chars": 9202,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1409,
+   "request_bytes": 4300
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1137,
+     "latency_s": 0.245,
+     "predicates": {
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.07
+     },
+     "probabilities": {
+      "build": 0.12,
+      "docs": 0.23,
+      "hold": 0.01,
+      "not_queued": 0.11,
+      "operator_decision": 0.03,
+      "prepare": 0.44,
+      "refactor_after": 0.03,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "4758d54374620b0b2751fb7fbdb36e7ae71b8d8d013abb796719f4335378739f",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.37,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.12,
+          "value": "build"
+         },
+         {
+          "probability": 0.23,
+          "value": "docs"
+         },
+         {
+          "probability": 0.44,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.11,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.07,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1137,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1137
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1137,
+     "latency_s": 0.184,
+     "predicates": {
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.07
+     },
+     "probabilities": {
+      "build": 0.12,
+      "docs": 0.23,
+      "hold": 0.01,
+      "not_queued": 0.11,
+      "operator_decision": 0.03,
+      "prepare": 0.44,
+      "refactor_after": 0.03,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "4758d54374620b0b2751fb7fbdb36e7ae71b8d8d013abb796719f4335378739f",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.37,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.12,
+          "value": "build"
+         },
+         {
+          "probability": 0.23,
+          "value": "docs"
+         },
+         {
+          "probability": 0.44,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.11,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.07,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1137,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1137
+      }
+     }
+    }
+   ],
+   "body_total_chars": 14094,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1414,
+   "request_bytes": 4287
+  },
+  {
+   "attempts": [
+    {
+     "choice": "not_queued",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1187,
+     "latency_s": 0.234,
+     "predicates": {
+      "blocked_or_held": 0.04,
+      "needs_operator_decision": 0.06
+     },
+     "probabilities": {
+      "build": 0.11,
+      "docs": 0.02,
+      "hold": 0.02,
+      "not_queued": 0.4,
+      "operator_decision": 0.03,
+      "prepare": 0.4,
+      "refactor_after": 0.0,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "bafc61274373c1c8f98bc5c44d479d9ffc668db19afb35fc2498843bdd802ea4",
+     "response": {
+      "answers": [
+       {
+        "choice": "not_queued",
+        "confidence": 0.33,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.11,
+          "value": "build"
+         },
+         {
+          "probability": 0.02,
+          "value": "docs"
+         },
+         {
+          "probability": 0.4,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.02,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.4,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.06,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.04,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1187,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1187
+      }
+     }
+    },
+    {
+     "choice": "not_queued",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1187,
+     "latency_s": 0.169,
+     "predicates": {
+      "blocked_or_held": 0.04,
+      "needs_operator_decision": 0.06
+     },
+     "probabilities": {
+      "build": 0.11,
+      "docs": 0.02,
+      "hold": 0.02,
+      "not_queued": 0.4,
+      "operator_decision": 0.03,
+      "prepare": 0.4,
+      "refactor_after": 0.0,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "bafc61274373c1c8f98bc5c44d479d9ffc668db19afb35fc2498843bdd802ea4",
+     "response": {
+      "answers": [
+       {
+        "choice": "not_queued",
+        "confidence": 0.33,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.11,
+          "value": "build"
+         },
+         {
+          "probability": 0.02,
+          "value": "docs"
+         },
+         {
+          "probability": 0.4,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.02,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.4,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.06,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.04,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1187,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1187
+      }
+     }
+    }
+   ],
+   "body_total_chars": 14772,
+   "expected_if_agrees": null,
+   "group": "parked: other session",
+   "issue": 1418,
+   "request_bytes": 4381
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1370,
+     "latency_s": 0.265,
+     "predicates": {
+      "actionable_without_person": 0.99,
+      "blocked_or_held": 0.02,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.36,
+      "docs": 0.03,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.01,
+      "prepare": 0.53,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "cc382f5ee3dbdbc1527734c9e2e586e0cf5394737eeb7c9449198177b6c7d066",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.47,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.36,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.53,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.99,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.02,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1370,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1370
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1370,
+     "latency_s": 0.16,
+     "predicates": {
+      "actionable_without_person": 0.99,
+      "blocked_or_held": 0.02,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.36,
+      "docs": 0.03,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.01,
+      "prepare": 0.53,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [],
+     "raw_sha256": "cc382f5ee3dbdbc1527734c9e2e586e0cf5394737eeb7c9449198177b6c7d066",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.47,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.36,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.53,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.99,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.02,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1370,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1370
+      }
+     }
+    }
+   ],
+   "body_total_chars": 3863,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1423,
+   "request_bytes": 4002
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1244,
+     "latency_s": 0.153,
+     "predicates": {
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.1
+     },
+     "probabilities": {
+      "build": 0.3,
+      "docs": 0.02,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.22,
+      "prepare": 0.4,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "cd7331ba1394cbe00d3f02477f0553574298eda3df9aeff99dfcfa45a95870ee",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.33,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.3,
+          "value": "build"
+         },
+         {
+          "probability": 0.02,
+          "value": "docs"
+         },
+         {
+          "probability": 0.4,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.22,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.1,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1244,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1244
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1244,
+     "latency_s": 0.191,
+     "predicates": {
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.1
+     },
+     "probabilities": {
+      "build": 0.3,
+      "docs": 0.02,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.22,
+      "prepare": 0.4,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.02
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "cd7331ba1394cbe00d3f02477f0553574298eda3df9aeff99dfcfa45a95870ee",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.33,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.3,
+          "value": "build"
+         },
+         {
+          "probability": 0.02,
+          "value": "docs"
+         },
+         {
+          "probability": 0.4,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.02,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.22,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.1,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1244,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1244
+      }
+     }
+    }
+   ],
+   "body_total_chars": 5629,
+   "expected_if_agrees": null,
+   "group": "parked: operator decision",
+   "issue": 1427,
+   "request_bytes": 4056
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1421,
+     "latency_s": 0.323,
+     "predicates": {
+      "actionable_without_person": 0.09,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.19
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.33,
+      "prepare": 0.58,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "9d91fb494c8343a2327b3ea32aa90e55ce37c4224ef50089f8da84860dd4a9c4",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.53,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.58,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.33,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.09,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.19,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1421,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1421
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1421,
+     "latency_s": 0.332,
+     "predicates": {
+      "actionable_without_person": 0.09,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.19
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.33,
+      "prepare": 0.58,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "9d91fb494c8343a2327b3ea32aa90e55ce37c4224ef50089f8da84860dd4a9c4",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.53,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.58,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.33,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.09,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.19,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1421,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1421
+      }
+     }
+    }
+   ],
+   "body_total_chars": 4278,
+   "expected_if_agrees": null,
+   "group": "parked: operator decision",
+   "issue": 1435,
+   "request_bytes": 4042
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1321,
+     "latency_s": 0.209,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.18,
+      "needs_operator_decision": 0.8
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.03,
+      "operator_decision": 0.12,
+      "prepare": 0.78,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "43f0c2493a15c0b1358d1db29f4b0788ab9eec40805db058fc6b2bcb112c414e",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.75,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.78,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.12,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.03,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.8,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.18,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1321,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1321
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1321,
+     "latency_s": 0.253,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.18,
+      "needs_operator_decision": 0.8
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.03,
+      "operator_decision": 0.12,
+      "prepare": 0.78,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "43f0c2493a15c0b1358d1db29f4b0788ab9eec40805db058fc6b2bcb112c414e",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.75,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.78,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.12,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.03,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.8,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.18,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1321,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1321
+      }
+     }
+    }
+   ],
+   "body_total_chars": 3104,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1458,
+   "request_bytes": 3921
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1335,
+     "latency_s": 0.193,
+     "predicates": {
+      "blocked_or_held": 0.03,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.38,
+      "docs": 0.05,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.01,
+      "prepare": 0.48,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.03
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "4491dd96dc2ef1cd0d2653ad3363f00e8ff66d13b4936cc2e0a4af41f1412b0e",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.42,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.38,
+          "value": "build"
+         },
+         {
+          "probability": 0.05,
+          "value": "docs"
+         },
+         {
+          "probability": 0.48,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.03,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1335,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1335
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1335,
+     "latency_s": 0.343,
+     "predicates": {
+      "blocked_or_held": 0.03,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.38,
+      "docs": 0.05,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.01,
+      "prepare": 0.48,
+      "refactor_after": 0.02,
+      "resume": 0.01,
+      "verify_and_close": 0.03
+     },
+     "problems": [
+      "refusal:actionable_without_person"
+     ],
+     "raw_sha256": "4491dd96dc2ef1cd0d2653ad3363f00e8ff66d13b4936cc2e0a4af41f1412b0e",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.42,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.38,
+          "value": "build"
+         },
+         {
+          "probability": 0.05,
+          "value": "docs"
+         },
+         {
+          "probability": 0.48,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "type": "refusal"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.03,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1335,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1335
+      }
+     }
+    }
+   ],
+   "body_total_chars": 11687,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1475,
+   "request_bytes": 4345
+  },
+  {
+   "attempts": [
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1261,
+     "latency_s": 0.172,
+     "predicates": {
+      "actionable_without_person": 0.67,
+      "blocked_or_held": 0.05,
+      "needs_operator_decision": 0.28
+     },
+     "probabilities": {
+      "build": 0.22,
+      "docs": 0.04,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.11,
+      "prepare": 0.58,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "f0c33f5d060ee72492ae9f28c59dd2b2b915eb9b69f3d6be806bf8cee6a07abe",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.53,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.22,
+          "value": "build"
+         },
+         {
+          "probability": 0.04,
+          "value": "docs"
+         },
+         {
+          "probability": 0.58,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.11,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.67,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.28,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.05,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1261,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1261
+      }
+     }
+    },
+    {
+     "choice": "prepare",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1261,
+     "latency_s": 0.366,
+     "predicates": {
+      "actionable_without_person": 0.67,
+      "blocked_or_held": 0.05,
+      "needs_operator_decision": 0.28
+     },
+     "probabilities": {
+      "build": 0.22,
+      "docs": 0.04,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.11,
+      "prepare": 0.58,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "f0c33f5d060ee72492ae9f28c59dd2b2b915eb9b69f3d6be806bf8cee6a07abe",
+     "response": {
+      "answers": [
+       {
+        "choice": "prepare",
+        "confidence": 0.53,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.22,
+          "value": "build"
+         },
+         {
+          "probability": 0.04,
+          "value": "docs"
+         },
+         {
+          "probability": 0.58,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.11,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.67,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.28,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.05,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1261,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1261
+      }
+     }
+    }
+   ],
+   "body_total_chars": 1345,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1508,
+   "request_bytes": 3648
+  },
+  {
+   "attempts": [
+    {
+     "choice": "operator_decision",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1283,
+     "latency_s": 0.195,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.15,
+      "needs_operator_decision": 0.97
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.89,
+      "prepare": 0.04,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "a37464ab14035d0f44bf32269685128732a9d9bfbaf4325b8cd6f05bc3a9297b",
+     "response": {
+      "answers": [
+       {
+        "choice": "operator_decision",
+        "confidence": 0.88,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.04,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.89,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.97,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.15,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1283,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1283
+      }
+     }
+    },
+    {
+     "choice": "operator_decision",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1283,
+     "latency_s": 0.207,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.15,
+      "needs_operator_decision": 0.97
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.89,
+      "prepare": 0.04,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "a37464ab14035d0f44bf32269685128732a9d9bfbaf4325b8cd6f05bc3a9297b",
+     "response": {
+      "answers": [
+       {
+        "choice": "operator_decision",
+        "confidence": 0.88,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.04,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.89,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.97,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.15,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1283,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1283
+      }
+     }
+    }
+   ],
+   "body_total_chars": 1304,
+   "expected_if_agrees": null,
+   "group": "parked: operator decision",
+   "issue": 1518,
+   "request_bytes": 3704
+  },
+  {
+   "attempts": [
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1241,
+     "latency_s": 0.15,
+     "predicates": {
+      "actionable_without_person": 0.9,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.03
+     },
+     "probabilities": {
+      "build": 0.45,
+      "docs": 0.39,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.12,
+      "refactor_after": 0.01,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "cac2e8f5799c48c6c620619ce93ddcb1ec3b12a73f24b7cc220f903d363023ab",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.38,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.45,
+          "value": "build"
+         },
+         {
+          "probability": 0.39,
+          "value": "docs"
+         },
+         {
+          "probability": 0.12,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.9,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.03,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1241,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1241
+      }
+     }
+    },
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1241,
+     "latency_s": 0.24,
+     "predicates": {
+      "actionable_without_person": 0.9,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.03
+     },
+     "probabilities": {
+      "build": 0.45,
+      "docs": 0.39,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.12,
+      "refactor_after": 0.01,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "cac2e8f5799c48c6c620619ce93ddcb1ec3b12a73f24b7cc220f903d363023ab",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.38,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.45,
+          "value": "build"
+         },
+         {
+          "probability": 0.39,
+          "value": "docs"
+         },
+         {
+          "probability": 0.12,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.9,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.03,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1241,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1241
+      }
+     }
+    }
+   ],
+   "body_total_chars": 1610,
+   "expected_if_agrees": null,
+   "group": "parked: unclassified",
+   "issue": 1528,
+   "request_bytes": 3909
+  },
+  {
+   "attempts": [
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1240,
+     "latency_s": 0.179,
+     "predicates": {
+      "actionable_without_person": 0.99,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.79,
+      "docs": 0.07,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.09,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "ab3afb3a858081b5ae78b5be73514afeed2a9da4dcb6675cae3d98e079646774",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.76,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.79,
+          "value": "build"
+         },
+         {
+          "probability": 0.07,
+          "value": "docs"
+         },
+         {
+          "probability": 0.09,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.99,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1240,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1240
+      }
+     }
+    },
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1240,
+     "latency_s": 0.325,
+     "predicates": {
+      "actionable_without_person": 0.99,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.79,
+      "docs": 0.07,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.09,
+      "refactor_after": 0.01,
+      "resume": 0.01,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "ab3afb3a858081b5ae78b5be73514afeed2a9da4dcb6675cae3d98e079646774",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.76,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.79,
+          "value": "build"
+         },
+         {
+          "probability": 0.07,
+          "value": "docs"
+         },
+         {
+          "probability": 0.09,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.99,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1240,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1240
+      }
+     }
+    }
+   ],
+   "body_total_chars": 942,
+   "expected_if_agrees": "build",
+   "group": "control: E small bug",
+   "issue": 1499,
+   "request_bytes": 3417
+  },
+  {
+   "attempts": [
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1294,
+     "latency_s": 0.153,
+     "predicates": {
+      "actionable_without_person": 0.95,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.95,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.01,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "b2e6286a4161befba07923fd2236f13568fbf0e2435e63419629a9cfe7cd4abf",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.94,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.95,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.95,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1294,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1294
+      }
+     }
+    },
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1294,
+     "latency_s": 0.305,
+     "predicates": {
+      "actionable_without_person": 0.95,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.95,
+      "docs": 0.01,
+      "hold": 0.01,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.01,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "b2e6286a4161befba07923fd2236f13568fbf0e2435e63419629a9cfe7cd4abf",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.94,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.95,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.95,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1294,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1294
+      }
+     }
+    }
+   ],
+   "body_total_chars": 1285,
+   "expected_if_agrees": "build",
+   "group": "control: E small bug",
+   "issue": 1519,
+   "request_bytes": 3688
+  },
+  {
+   "attempts": [
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1338,
+     "latency_s": 0.215,
+     "predicates": {
+      "actionable_without_person": 0.09,
+      "blocked_or_held": 0.06,
+      "needs_operator_decision": 0.08
+     },
+     "probabilities": {
+      "build": 0.37,
+      "docs": 0.08,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.09,
+      "prepare": 0.33,
+      "refactor_after": 0.03,
+      "resume": 0.02,
+      "verify_and_close": 0.03
+     },
+     "problems": [],
+     "raw_sha256": "7de3b56143c0b3efea491c1238f4cbd6537a79aaa3c9dc8887d380a82823a554",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.29,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.37,
+          "value": "build"
+         },
+         {
+          "probability": 0.08,
+          "value": "docs"
+         },
+         {
+          "probability": 0.33,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.09,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.09,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.08,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.06,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1338,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1338
+      }
+     }
+    },
+    {
+     "choice": "build",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1338,
+     "latency_s": 0.214,
+     "predicates": {
+      "actionable_without_person": 0.09,
+      "blocked_or_held": 0.06,
+      "needs_operator_decision": 0.08
+     },
+     "probabilities": {
+      "build": 0.37,
+      "docs": 0.08,
+      "hold": 0.01,
+      "not_queued": 0.04,
+      "operator_decision": 0.09,
+      "prepare": 0.33,
+      "refactor_after": 0.03,
+      "resume": 0.02,
+      "verify_and_close": 0.03
+     },
+     "problems": [],
+     "raw_sha256": "7de3b56143c0b3efea491c1238f4cbd6537a79aaa3c9dc8887d380a82823a554",
+     "response": {
+      "answers": [
+       {
+        "choice": "build",
+        "confidence": 0.29,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.37,
+          "value": "build"
+         },
+         {
+          "probability": 0.08,
+          "value": "docs"
+         },
+         {
+          "probability": 0.33,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.03,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.03,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.01,
+          "value": "hold"
+         },
+         {
+          "probability": 0.09,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.09,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.08,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.06,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1338,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1338
+      }
+     }
+    }
+   ],
+   "body_total_chars": 1526,
+   "expected_if_agrees": "build",
+   "group": "control: E small bug",
+   "issue": 1527,
+   "request_bytes": 3919
+  },
+  {
+   "attempts": [
+    {
+     "choice": "hold",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1412,
+     "latency_s": 0.204,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.82,
+      "needs_operator_decision": 0.89
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.46,
+      "not_queued": 0.04,
+      "operator_decision": 0.03,
+      "prepare": 0.38,
+      "refactor_after": 0.01,
+      "resume": 0.04,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "1826166c8b756b5641b2171b3c77600eacf678429883e45972b73ce874cab9e7",
+     "response": {
+      "answers": [
+       {
+        "choice": "hold",
+        "confidence": 0.39,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.38,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.04,
+          "value": "resume"
+         },
+         {
+          "probability": 0.46,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.89,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.82,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1412,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1412
+      }
+     }
+    },
+    {
+     "choice": "hold",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1412,
+     "latency_s": 0.63,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 0.82,
+      "needs_operator_decision": 0.89
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.01,
+      "hold": 0.46,
+      "not_queued": 0.04,
+      "operator_decision": 0.03,
+      "prepare": 0.38,
+      "refactor_after": 0.01,
+      "resume": 0.04,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "1826166c8b756b5641b2171b3c77600eacf678429883e45972b73ce874cab9e7",
+     "response": {
+      "answers": [
+       {
+        "choice": "hold",
+        "confidence": 0.39,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.38,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.04,
+          "value": "resume"
+         },
+         {
+          "probability": 0.46,
+          "value": "hold"
+         },
+         {
+          "probability": 0.03,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.89,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.82,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1412,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1412
+      }
+     }
+    }
+   ],
+   "body_total_chars": 12589,
+   "expected_if_agrees": "docs",
+   "group": "control: F docs",
+   "issue": 1473,
+   "request_bytes": 4331
+  },
+  {
+   "attempts": [
+    {
+     "choice": "docs",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1273,
+     "latency_s": 0.32,
+     "predicates": {
+      "actionable_without_person": 0.96,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.98,
+      "hold": 0.0,
+      "not_queued": 0.0,
+      "operator_decision": 0.0,
+      "prepare": 0.01,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "c9cca1c403fd0f8001e2b34fb93a07ccefd55566bc6fe1e6d28053b80ffcc584",
+     "response": {
+      "answers": [
+       {
+        "choice": "docs",
+        "confidence": 0.98,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.98,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.0,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.96,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1273,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1273
+      }
+     }
+    },
+    {
+     "choice": "docs",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1273,
+     "latency_s": 0.243,
+     "predicates": {
+      "actionable_without_person": 0.96,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.0
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.98,
+      "hold": 0.0,
+      "not_queued": 0.0,
+      "operator_decision": 0.0,
+      "prepare": 0.01,
+      "refactor_after": 0.0,
+      "resume": 0.0,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "c9cca1c403fd0f8001e2b34fb93a07ccefd55566bc6fe1e6d28053b80ffcc584",
+     "response": {
+      "answers": [
+       {
+        "choice": "docs",
+        "confidence": 0.98,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.98,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.0,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.96,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1273,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1273
+      }
+     }
+    }
+   ],
+   "body_total_chars": 1227,
+   "expected_if_agrees": "docs",
+   "group": "control: F docs",
+   "issue": 1517,
+   "request_bytes": 3625
+  },
+  {
+   "attempts": [
+    {
+     "choice": "docs",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1320,
+     "latency_s": 0.153,
+     "predicates": {
+      "actionable_without_person": 0.75,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.03
+     },
+     "probabilities": {
+      "build": 0.24,
+      "docs": 0.55,
+      "hold": 0.0,
+      "not_queued": 0.0,
+      "operator_decision": 0.0,
+      "prepare": 0.19,
+      "refactor_after": 0.01,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "56329df3ba03614c39cfaff80d746b979f0bf664250b57df5c4768b2404e5111",
+     "response": {
+      "answers": [
+       {
+        "choice": "docs",
+        "confidence": 0.49,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.24,
+          "value": "build"
+         },
+         {
+          "probability": 0.55,
+          "value": "docs"
+         },
+         {
+          "probability": 0.19,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.0,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.75,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.03,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1320,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1320
+      }
+     }
+    },
+    {
+     "choice": "docs",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1320,
+     "latency_s": 0.238,
+     "predicates": {
+      "actionable_without_person": 0.75,
+      "blocked_or_held": 0.01,
+      "needs_operator_decision": 0.03
+     },
+     "probabilities": {
+      "build": 0.24,
+      "docs": 0.55,
+      "hold": 0.0,
+      "not_queued": 0.0,
+      "operator_decision": 0.0,
+      "prepare": 0.19,
+      "refactor_after": 0.01,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "56329df3ba03614c39cfaff80d746b979f0bf664250b57df5c4768b2404e5111",
+     "response": {
+      "answers": [
+       {
+        "choice": "docs",
+        "confidence": 0.49,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.24,
+          "value": "build"
+         },
+         {
+          "probability": 0.55,
+          "value": "docs"
+         },
+         {
+          "probability": 0.19,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.01,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.0,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.75,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.03,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.01,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1320,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1320
+      }
+     }
+    }
+   ],
+   "body_total_chars": 2109,
+   "expected_if_agrees": "docs",
+   "group": "control: F docs",
+   "issue": 1522,
+   "request_bytes": 4016
+  },
+  {
+   "attempts": [
+    {
+     "choice": "refactor_after",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1079,
+     "latency_s": 0.276,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 1.0,
+      "needs_operator_decision": 0.18
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.01,
+      "hold": 0.43,
+      "not_queued": 0.04,
+      "operator_decision": 0.02,
+      "prepare": 0.01,
+      "refactor_after": 0.47,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "30731d87649dd5eb7151453c01e652b6035f2eb1c9358b34a73c571221f65405",
+     "response": {
+      "answers": [
+       {
+        "choice": "refactor_after",
+        "confidence": 0.4,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.47,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.43,
+          "value": "hold"
+         },
+         {
+          "probability": 0.02,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.18,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 1.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1079,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1079
+      }
+     }
+    },
+    {
+     "choice": "refactor_after",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1079,
+     "latency_s": 0.234,
+     "predicates": {
+      "actionable_without_person": 0.0,
+      "blocked_or_held": 1.0,
+      "needs_operator_decision": 0.18
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.01,
+      "hold": 0.43,
+      "not_queued": 0.04,
+      "operator_decision": 0.02,
+      "prepare": 0.01,
+      "refactor_after": 0.47,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "30731d87649dd5eb7151453c01e652b6035f2eb1c9358b34a73c571221f65405",
+     "response": {
+      "answers": [
+       {
+        "choice": "refactor_after",
+        "confidence": 0.4,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.01,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.47,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.43,
+          "value": "hold"
+         },
+         {
+          "probability": 0.02,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.04,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.0,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.18,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 1.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1079,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1079
+      }
+     }
+    }
+   ],
+   "body_total_chars": 710,
+   "expected_if_agrees": "refactor_after",
+   "group": "control: H refactor after #1475",
+   "issue": 1480,
+   "request_bytes": 3012
+  },
+  {
+   "attempts": [
+    {
+     "choice": "refactor_after",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1064,
+     "latency_s": 0.245,
+     "predicates": {
+      "actionable_without_person": 0.27,
+      "blocked_or_held": 0.15,
+      "needs_operator_decision": 0.11
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.0,
+      "hold": 0.0,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.01,
+      "refactor_after": 0.96,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "b70a995e5e36c3fdba76faf123ca21a62f14ddb285d046cea50ac0b655c1102d",
+     "response": {
+      "answers": [
+       {
+        "choice": "refactor_after",
+        "confidence": 0.96,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.0,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.96,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.27,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.11,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.15,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1064,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1064
+      }
+     }
+    },
+    {
+     "choice": "refactor_after",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1064,
+     "latency_s": 0.271,
+     "predicates": {
+      "actionable_without_person": 0.27,
+      "blocked_or_held": 0.15,
+      "needs_operator_decision": 0.11
+     },
+     "probabilities": {
+      "build": 0.01,
+      "docs": 0.0,
+      "hold": 0.0,
+      "not_queued": 0.01,
+      "operator_decision": 0.0,
+      "prepare": 0.01,
+      "refactor_after": 0.96,
+      "resume": 0.0,
+      "verify_and_close": 0.01
+     },
+     "problems": [],
+     "raw_sha256": "b70a995e5e36c3fdba76faf123ca21a62f14ddb285d046cea50ac0b655c1102d",
+     "response": {
+      "answers": [
+       {
+        "choice": "refactor_after",
+        "confidence": 0.96,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.01,
+          "value": "build"
+         },
+         {
+          "probability": 0.0,
+          "value": "docs"
+         },
+         {
+          "probability": 0.01,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.96,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.01,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.0,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.0,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.27,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.11,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.15,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1064,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1064
+      }
+     }
+    }
+   ],
+   "body_total_chars": 682,
+   "expected_if_agrees": "refactor_after",
+   "group": "control: H refactor, no predecessor",
+   "issue": 1483,
+   "request_bytes": 2983
+  },
+  {
+   "attempts": [
+    {
+     "choice": "verify_and_close",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1551,
+     "latency_s": 0.245,
+     "predicates": {
+      "actionable_without_person": 0.07,
+      "blocked_or_held": 0.03,
+      "needs_operator_decision": 0.02
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.03,
+      "hold": 0.02,
+      "not_queued": 0.01,
+      "operator_decision": 0.02,
+      "prepare": 0.03,
+      "refactor_after": 0.05,
+      "resume": 0.02,
+      "verify_and_close": 0.8
+     },
+     "problems": [],
+     "raw_sha256": "ac4534e0b2f5ea2a1f5274a4018a7ae3e73ec5e183980da38b8e0982b856bba7",
+     "response": {
+      "answers": [
+       {
+        "choice": "verify_and_close",
+        "confidence": 0.78,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.03,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.05,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.8,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.02,
+          "value": "hold"
+         },
+         {
+          "probability": 0.02,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.07,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.02,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.03,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1551,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1551
+      }
+     }
+    },
+    {
+     "choice": "verify_and_close",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1551,
+     "latency_s": 0.174,
+     "predicates": {
+      "actionable_without_person": 0.07,
+      "blocked_or_held": 0.03,
+      "needs_operator_decision": 0.02
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.03,
+      "hold": 0.02,
+      "not_queued": 0.01,
+      "operator_decision": 0.02,
+      "prepare": 0.03,
+      "refactor_after": 0.05,
+      "resume": 0.02,
+      "verify_and_close": 0.8
+     },
+     "problems": [],
+     "raw_sha256": "ac4534e0b2f5ea2a1f5274a4018a7ae3e73ec5e183980da38b8e0982b856bba7",
+     "response": {
+      "answers": [
+       {
+        "choice": "verify_and_close",
+        "confidence": 0.78,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.03,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.05,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.8,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.02,
+          "value": "resume"
+         },
+         {
+          "probability": 0.02,
+          "value": "hold"
+         },
+         {
+          "probability": 0.02,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.01,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.07,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.02,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.03,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1551,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1551
+      }
+     }
+    }
+   ],
+   "body_total_chars": 8493,
+   "expected_if_agrees": "verify_and_close",
+   "group": "control: G stale merge-batch",
+   "issue": 1374,
+   "request_bytes": 4222
+  },
+  {
+   "attempts": [
+    {
+     "choice": "not_queued",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1430,
+     "latency_s": 0.222,
+     "predicates": {
+      "actionable_without_person": 0.46,
+      "blocked_or_held": 0.05,
+      "needs_operator_decision": 0.15
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.03,
+      "hold": 0.0,
+      "not_queued": 0.73,
+      "operator_decision": 0.01,
+      "prepare": 0.2,
+      "refactor_after": 0.0,
+      "resume": 0.01,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "895669308742ea16c03d68614220e3cfa3cd7bae64eaa59681569accb59de9e7",
+     "response": {
+      "answers": [
+       {
+        "choice": "not_queued",
+        "confidence": 0.7,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.2,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.73,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.46,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.15,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.05,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1430,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1430
+      }
+     }
+    },
+    {
+     "choice": "not_queued",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1430,
+     "latency_s": 0.192,
+     "predicates": {
+      "actionable_without_person": 0.46,
+      "blocked_or_held": 0.05,
+      "needs_operator_decision": 0.15
+     },
+     "probabilities": {
+      "build": 0.02,
+      "docs": 0.03,
+      "hold": 0.0,
+      "not_queued": 0.73,
+      "operator_decision": 0.01,
+      "prepare": 0.2,
+      "refactor_after": 0.0,
+      "resume": 0.01,
+      "verify_and_close": 0.0
+     },
+     "problems": [],
+     "raw_sha256": "895669308742ea16c03d68614220e3cfa3cd7bae64eaa59681569accb59de9e7",
+     "response": {
+      "answers": [
+       {
+        "choice": "not_queued",
+        "confidence": 0.7,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.02,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.2,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.0,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.0,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.01,
+          "value": "resume"
+         },
+         {
+          "probability": 0.0,
+          "value": "hold"
+         },
+         {
+          "probability": 0.01,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.73,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.46,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.15,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.05,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1430,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1430
+      }
+     }
+    }
+   ],
+   "body_total_chars": 20655,
+   "expected_if_agrees": "not_queued",
+   "group": "control: not queued: research",
+   "issue": 1474,
+   "request_bytes": 4402
+  },
+  {
+   "attempts": [
+    {
+     "choice": "not_queued",
+     "http_status": 200,
+     "index": 0,
+     "input_tokens": 1292,
+     "latency_s": 0.172,
+     "predicates": {
+      "actionable_without_person": 0.12,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.56
+     },
+     "probabilities": {
+      "build": 0.03,
+      "docs": 0.03,
+      "hold": 0.06,
+      "not_queued": 0.61,
+      "operator_decision": 0.06,
+      "prepare": 0.07,
+      "refactor_after": 0.02,
+      "resume": 0.08,
+      "verify_and_close": 0.04
+     },
+     "problems": [],
+     "raw_sha256": "67f14a2f84fe0c18af71a7a6d5006ea424df14dc765a4a4fad172140e36650ca",
+     "response": {
+      "answers": [
+       {
+        "choice": "not_queued",
+        "confidence": 0.56,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.03,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.07,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.04,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.08,
+          "value": "resume"
+         },
+         {
+          "probability": 0.06,
+          "value": "hold"
+         },
+         {
+          "probability": 0.06,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.61,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.12,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.56,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1292,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1292
+      }
+     }
+    },
+    {
+     "choice": "not_queued",
+     "http_status": 200,
+     "index": 1,
+     "input_tokens": 1292,
+     "latency_s": 0.16,
+     "predicates": {
+      "actionable_without_person": 0.12,
+      "blocked_or_held": 0.0,
+      "needs_operator_decision": 0.56
+     },
+     "probabilities": {
+      "build": 0.03,
+      "docs": 0.03,
+      "hold": 0.06,
+      "not_queued": 0.61,
+      "operator_decision": 0.06,
+      "prepare": 0.07,
+      "refactor_after": 0.02,
+      "resume": 0.08,
+      "verify_and_close": 0.04
+     },
+     "problems": [],
+     "raw_sha256": "67f14a2f84fe0c18af71a7a6d5006ea424df14dc765a4a4fad172140e36650ca",
+     "response": {
+      "answers": [
+       {
+        "choice": "not_queued",
+        "confidence": 0.56,
+        "name": "next_action",
+        "probabilities": [
+         {
+          "probability": 0.03,
+          "value": "build"
+         },
+         {
+          "probability": 0.03,
+          "value": "docs"
+         },
+         {
+          "probability": 0.07,
+          "value": "prepare"
+         },
+         {
+          "probability": 0.02,
+          "value": "refactor_after"
+         },
+         {
+          "probability": 0.04,
+          "value": "verify_and_close"
+         },
+         {
+          "probability": 0.08,
+          "value": "resume"
+         },
+         {
+          "probability": 0.06,
+          "value": "hold"
+         },
+         {
+          "probability": 0.06,
+          "value": "operator_decision"
+         },
+         {
+          "probability": 0.61,
+          "value": "not_queued"
+         }
+        ],
+        "type": "choice"
+       },
+       {
+        "name": "actionable_without_person",
+        "probability": 0.12,
+        "type": "predicate"
+       },
+       {
+        "name": "needs_operator_decision",
+        "probability": 0.56,
+        "type": "predicate"
+       },
+       {
+        "name": "blocked_or_held",
+        "probability": 0.0,
+        "type": "predicate"
+       }
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+       "input_tokens": 1292,
+       "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+       },
+       "output_tokens": 0,
+       "output_tokens_details": {
+        "reasoning_tokens": 0
+       },
+       "total_tokens": 1292
+      }
+     }
+    }
+   ],
+   "body_total_chars": 2024,
+   "expected_if_agrees": "not_queued",
+   "group": "control: not queued: daily goals",
+   "issue": 1520,
+   "request_bytes": 3928
+  }
+ ],
+ "started_at": "2026-11-29T03:21:14.313427+00:00",
+ "sanitized": "Committed copy: per-item titles removed (one public issue title carries a personal name) and machine paths made relative. Choices and probabilities are as recorded."
+}

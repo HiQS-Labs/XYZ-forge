@@ -1,0 +1,42 @@
+GH-1700 suites and gate, run in the disposable verification clone on 2026-11-28 (shell sandbox off).
+
+Earlier runs on the checkpoint 7f7dd4c93: PDDA run complete with no errors (54 warnings, all in other docs).
+  ci-local.sh --fast refused there: 'gate-attempt: REFUSED, qualification candidate differs from the live task HEAD', because the task head had moved. It was re-run on the final head below.
+  test/codex-turn.sh (the focused Codex shim check, run there before the review): 43 pass, 0 fail.
+
+=== final head ===
+verify HEAD=9ccc86e57 task HEAD=9ccc86e57 bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git
+SUMMARY [pdda-check-frontmatter] errors=0 warns=0 info=0
+SUMMARY [pdda-check-status-table] errors=0 warns=0 info=0
+SUMMARY [pdda-check-hardcoded-paths] errors=0 warns=0 info=0
+SUMMARY [pdda-check-roadmap] errors=0 warns=0 info=1
+SUMMARY [pdda-check-roadmap-coverage] errors=0 warns=0 info=143
+SUMMARY [pdda-check-changelog] errors=0 warns=0 info=1
+SUMMARY [pdda-stale-working-docs] errors=0 warns=0 info=0
+SUMMARY [pdda-check-issue-doc-sync] errors=0 warns=37 info=0
+SUMMARY [pdda-check-releases] errors=0 warns=0 info=1
+SUMMARY [pdda-check-governance] errors=0 warns=8 info=1
+SUMMARY [pdda-check-marathon-qa] errors=0 warns=9 info=0
+SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
+PDDA run complete: no errors, 54 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+SUMMARY [pdda-local-check-completed-status] errors=0 warns=33 info=0
+SUMMARY [pdda-local-check-roadmap-issue-state] errors=0 warns=0 info=1
+SUMMARY [pdda-local-check-roadmap-section-duplicates] errors=0 warns=0 info=1
+SUMMARY [pdda-local-check-release-milestone] errors=0 warns=0 info=0
+SKIP: frozen twin guard — CI runs it on pull_request only. Pass --base <ref> to run it.
+=== npm ci + acorn-extract
+after: HEAD=9ccc86e57 bare=false changed=0
+
+─── ci-local summary ───
+  + prerequisites
+  + shellcheck tracked scripts
+  + bash syntax
+  + node syntax
+  + settings JSON
+  + PDDA deterministic gate
+  + npm ci + acorn-extract
+
+ci-local: all steps passed
+Green on the shipping platform, with the full suite — including the one hosted ubuntu skips.
+NOT a promotion qualification: this run is self-reported. Promotion needs a hosted macOS run
+for this exact commit (GH-509 §6) — a clean machine, and evidence you did not produce.

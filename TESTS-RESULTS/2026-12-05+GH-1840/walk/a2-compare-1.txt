@@ -1,0 +1,14 @@
+H 3c7f26cc4b776e2131e65fc5c45bff0c6d86fdd7
+REFS
+  refs/heads/fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05 ed18ca654b4a575065270f52ff166ff7348bc6b7 commit :: checked-out branch
+  refs/remotes/origin/HEAD 9cae4abbccf11d61fd7cbd2a574e08122f725aae commit :: origin recovers (fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05)
+  refs/remotes/origin/development 85b517e965002bab422dd7e95579fedb06564024 commit :: origin recovers (development)
+  refs/remotes/origin/fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05 9cae4abbccf11d61fd7cbd2a574e08122f725aae commit :: origin recovers (fix/XYZ-forge-gh1840-smoke-helper-retirement-2026-12-05)
+  refs/tags/0.9.0 a076b1b117a68252dc3d9d1c4901b0c31fcb4db3 commit :: origin-advertised tag
+STATUS (v2)
+  1 .M N... 100644 100644 100644 6596a776e12f6ff6cef98bf89d8474d0f555eb63 6596a776e12f6ff6cef98bf89d8474d0f555eb63 README.md
+COMMITS
+  ed18ca654b4a575065270f52ff166ff7348bc6b7 smoke fixture turn commit
+ITEMS
+  working:README.md [snapshot] -> identical; working blob edf86a5feaed22fe40be70e857f52e82870cf450 mode 100644; index 100644 6596a776e12f6ff6cef98bf89d8474d0f555eb63 0	README.md
+  commit:ed18ca654b4a575065270f52ff166ff7348bc6b7 [patch] -> identical; commit ed18ca654b4a575065270f52ff166ff7348bc6b7

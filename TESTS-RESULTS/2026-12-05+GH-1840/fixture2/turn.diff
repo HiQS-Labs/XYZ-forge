@@ -1,0 +1,15 @@
+diff --git a/fixture/out2.txt b/fixture/out2.txt
+new file mode 100644
+index 000000000..583f87cb6
+--- /dev/null
++++ b/fixture/out2.txt
+@@ -0,0 +1 @@
++smoke output 2
+diff --git a/fixture/tool.sh b/fixture/tool.sh
+new file mode 100644
+index 000000000..4163036ef
+--- /dev/null
++++ b/fixture/tool.sh
+@@ -0,0 +1,2 @@
++#!/bin/sh
++echo hi

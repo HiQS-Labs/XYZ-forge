@@ -1,0 +1,15 @@
+# Marker search: red control at the base, then the head (git grep; exit codes read directly)
+base = origin/development f10379fcf8582914ab028cd3e5a764d7b00c73f4; head = 31a2e97db43aa501182d231e14ba551d8b68fb8b
+$ git grep -n -F -e 'Before naming the milestone, use Rung 1 and current evidence' origin/development -- skills/1-hourly/unstuck/SKILL.md
+exit=1  (expected 1: marker absent at base)
+$ git grep -n -F -e 'Before naming the milestone, use Rung 1 and current evidence' HEAD -- skills/1-hourly/unstuck/SKILL.md
+HEAD:skills/1-hourly/unstuck/SKILL.md:88:Before naming the milestone, use Rung 1 and current evidence to briefly restate the latest authoriz
+exit=0  (expected 0: marker present at head; re-read with git grep -q: 0)
+$ control that the search reads the target: milestone sentence at base
+origin/development:skills/1-hourly/unstuck/SKILL.md:88:State the nearest observable milestone in one sentence. It must d
+exit=0  (expected 0; re-read with git grep -q: 0)
+$ order at head: Rung 2 heading, new paragraph, milestone sentence, Rung 3 heading
+HEAD:skills/1-hourly/unstuck/SKILL.md:86:### Rung 2 — Re-anchor the finish line
+HEAD:skills/1-hourly/unstuck/SKILL.md:88:Before naming the milestone, use Rung 1 and current evidenc
+HEAD:skills/1-hourly/unstuck/SKILL.md:90:State the nearest observable milestone in one sentence. It 
+HEAD:skills/1-hourly/unstuck/SKILL.md:98:### Rung 3 — Test the claimed blocker

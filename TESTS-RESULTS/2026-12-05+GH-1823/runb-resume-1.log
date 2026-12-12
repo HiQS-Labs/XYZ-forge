@@ -1,0 +1,6 @@
+resume 1 (fresh event) start: 2026-12-05T10:06:52Z
+usage: releases [-h] [--root ROOT]
+                {init,import,add,update,migrate,baseline,ship,manifest,marathon,list,show,next,gen,check,reconcile,dashboard,settings,work,roadmap,project,jog} ...
+releases: error: unrecognized arguments: --head-sha 2c35f6d703ef81acbb665fb099f284f2a66f2555 --live-head-sha 2c35f6d703ef81acbb665fb099f284f2a66f2555 --event-id check_run:145635289348
+resume 1 rc=2
+resume 1 end: 2026-12-05T10:06:52Z

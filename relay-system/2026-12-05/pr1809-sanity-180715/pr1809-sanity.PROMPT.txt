@@ -1,0 +1,27 @@
+# Sanity check: is HiQS-Labs/XYZ-forge PR #1809 worth finishing, is the latest review valid, and can the operator cap and approve it manually?
+
+You are advising the operator (Noel), who owns this repo and writes its rules. Answer three questions in order. Be blunt; "stop" is an acceptable answer.
+
+## Background (facts, verify what you can in the repo)
+
+- Incident (issue #1785): during a batch landing, a commit message in a PR contained closing-keyword prose ("closes #1340" style). GitHub closed issue #1340 when the commit reached the default branch, even though the PR itself left #1340 open. It was noticed and reopened by hand. One known occurrence.
+- PR #1809 adds a guard to `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` (read the current version on this tree for context; the PR is not merged here). Before publishing a landing, it scans the commit messages in `<integration>..<head>` for closing keywords and refuses if any names an issue the PR title/body does not also close. Preview, --execute, the local-merge rung and group mode all call it. To decide what counts as a closer it implements its own CommonMark-ish code stripping (code spans, fences, indented code) on both the commit side and the PR side.
+- Size: 20 files, +2486/-15 (runtime +~330 lines, tests +~320, the rest evidence/docs). Registered suite now 265 tests, green.
+- Review history: 4 Codex relay rounds (all found real matcher defects, each fixed, never approved, hit the 4-round cap). Then a Codex Sol review of round-4 head found 2 Blockers + 1 Should (indented code authorizes a closer; backticks spanning a heading hide a real closer; CRLF leaves a fence open). Round 5 fixed the exact examples. A Codex Sol re-review of round 5 (head acd82cb2c) says do not ship:
+  - B1 partly closed: tab/space mixed indentation (`" \tCloses #1340"`) and code nested in a list item (`"-     Closes #1340"`) in a PR body still authorize a closer.
+  - B2 partly closed: setext headings (`===` underline) and an indented backtick line in a commit message still hide a genuine closer.
+  - S1 closed.
+  - N1 new Blocker (regression): block-quote continuation lines or a non-interrupting `2.` line now expose closers inside valid inline code spans.
+  - N2 new Should (regression): genuine closers in list continuation paragraphs are now discarded as indented code (over-refusal).
+  The reviewer verified each case with real-Git fixture publication probes and GitHub's `POST /markdown` renderer.
+- Failure directions: "PUBLISH when it should refuse" = an unintended issue closure can still happen (the original incident, recoverable by reopening). "REFUSE when it should publish" = a landing stops; the operator rewords a commit or PR body and re-runs.
+- Coordinator's proposed redesign (evaluate it, do not assume it is right): drop the Markdown parser. PR side: use GitHub's own `closingIssuesReferences` for the PR as the authorized set. Commit side: refuse any closing keyword + `#N` / issue URL in any commit message unless N is in that set, with no code stripping (over-refuses backticked examples; operator rewords).
+- Governance: the Flywheel review cap is 4 rounds, and the orchestrator may override at the cap. The operator may lift the PR's "withheld" hold and approve manually. Required safety nets the operator keeps: the gate, tests, merge.
+
+## Questions
+
+1. **Is the goal worth pursuing at all?** Weigh one recoverable incident against the cost so far (5 rounds, +2.5k lines, an ever-growing hand-rolled Markdown parser in a landing tool). Would a cheaper control suffice (e.g. a post-landing check that reopens wrongly closed issues, a warning instead of a refusal, or a convention)? Give a yes/no and the one reason that decides it.
+2. **If yes, is the round-5 review feedback valid and proportionate?** For each of B1-remaining, B2-remaining, N1, N2: is it a real risk in practice for this repo's commit/PR writing, or an edge case not worth blocking on? Is "Blocker" the right grade for any PUBLISH-direction gap given the failure is a reopenable issue closure? Is the proposed redesign sound, and does `closingIssuesReferences` actually cover what GitHub will close on merge?
+3. **Can the operator manually cap the review loop and approve?** Under what conditions is it reasonable to land #1809 as-is (or with the redesign) without a further review round: what must be true, and what residual risk should be recorded? Or should it be parked/closed?
+
+End with one recommendation: STOP (park/close), LAND-AS-IS with manual cap, or REDESIGN then land, plus the minimum checks before landing.

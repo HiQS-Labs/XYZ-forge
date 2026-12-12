@@ -1,0 +1,4 @@
+positive: ordered git patch-id --stable and rev-list exit 0; both landing patches match
+negative: same subjects, different ordered patch ids, so rebase range is unknown by the rebase rule
+false squash: both name-only diffs exit 0 and say same.txt, yet ^1 range omits +mode=regression
+batch input: finalize_sweep_inputs starts at first landing ^1 and its diff also omits +mode=regression

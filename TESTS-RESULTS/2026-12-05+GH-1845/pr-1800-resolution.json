@@ -1,0 +1,20 @@
+{
+  "resolved": true,
+  "handoff": false,
+  "reason": "resolved through the writer path; merge commit 4daec50a60",
+  "log": [
+    "classification: keep=ours generation ours/theirs=(3332, 3274) replay=1 op(s)",
+    "check --rebuild on the kept side: rc=0",
+    "roadmap add GH-1790: rc=0 ",
+    "roadmap rate GH-1790 70/60/50/85: rc=0 ",
+    "roadmap update GH-1790 (section/marker): rc=0 ",
+    "roadmap accepted-start GH-1790 (rmi-01M949A4Q26438A9CMEK8KBSRQ): rc=0 ",
+    "releases-merge-resolve.sh: rc=0",
+    "removed verified rebuild backup: releases.db.bak"
+  ],
+  "commit": "4daec50a60118cae025c8ebf509232789bc09605",
+  "conflict_set": [
+    "releases.db",
+    "releases.sql"
+  ]
+}

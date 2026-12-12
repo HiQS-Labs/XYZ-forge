@@ -37,7 +37,7 @@ CALLER_SECTIONS = (
     "## Problems\n\n",
     "## Ad-hoc fixes & pivots\n\n",
     "## Findings\n\n",
-    "## Regression sweep (debug-mantra)\n- [ ] <!-- analysis with evidence; a clean sweep records what ran -->\n\n",
+    "## Regression sweep (debug-mantra)\n- [ ] <!-- post-merge review (/review-merged-xyz): summary and link to its report comment; a clean sweep records what ran -->\n\n",
     "## Post-deployment carry-overs\n- [ ] <!-- verbatim items, attributed to #PR / #issue -->\n",
 )
 
@@ -270,9 +270,8 @@ def find_unfinished(primary: Path, origin: str, integration: str, prs: List[int]
     return None
 
 
-def unfinished_batches(primary: Path, origin: str, integration: str) -> List[Dict[str, Any]]:
-    """All unfinished batches (QA pending or continuable) for this repo + integration, newest
-    first. (GH-1154 follow-up: a resume-time recovery pass for unrecorded merges would iterate these.)"""
+def all_batches(primary: Path, origin: str, integration: str) -> List[Dict[str, Any]]:
+    """Every batch record for this repo + integration, newest first, finished or not."""
     d = _dir(primary, origin)
     out = []
     for path in sorted(d.glob("batch-*.json"), reverse=True):
@@ -283,13 +282,24 @@ def unfinished_batches(primary: Path, origin: str, integration: str) -> List[Dic
         if not isinstance(rec, dict) or rec.get("integration") != integration or rec.get("repo") != origin:
             continue
         rec["path"] = str(path)
-        if qa_pending(rec) or continuable(rec):
-            out.append(rec)
+        out.append(rec)
     return out
 
 
+def unfinished_batches(primary: Path, origin: str, integration: str) -> List[Dict[str, Any]]:
+    """All unfinished batches (QA pending or continuable) for this repo + integration, newest
+    first. (GH-1154 follow-up: a resume-time recovery pass for unrecorded merges would iterate these.)"""
+    return [rec for rec in all_batches(primary, origin, integration) if qa_pending(rec) or continuable(rec)]
+
+
+def is_batch(rec: Dict[str, Any], batch_id: str) -> bool:
+    """GH-1757/GH-1780: a batch is named by its record stem, with or without the `batch-` prefix."""
+    return Path(rec["path"]).stem in (batch_id, f"batch-{batch_id}")
+
+
 def set_outcome(rec: Dict[str, Any], pr: int, status: Optional[str] = None,
-                merge_oid: Optional[str] = None, reconcile: Optional[str] = None) -> None:
+                merge_oid: Optional[str] = None, reconcile: Optional[str] = None,
+                rung: Optional[str] = None, rung_oid: Optional[str] = None) -> None:
     o = rec["outcomes"].setdefault(str(pr), {"status": "unattempted"})
     touched = set(o.get("_touched") or [])
     if status is not None and o.get("status") != "merged":  # GH-1074: a merge is never downgraded
@@ -301,6 +311,10 @@ def set_outcome(rec: Dict[str, Any], pr: int, status: Optional[str] = None,
     if reconcile is not None:
         o["reconcile"] = reconcile
         touched.add("reconcile")
+    for k, v in (("rung", rung), ("rung_oid", rung_oid)):  # GH-1656: the landing rung and the commit it published
+        if v is not None:
+            o[k] = v
+            touched.add(k)
     o["_touched"] = sorted(touched)  # GH-1140: these fields are intentional THIS turn — the
     if status == "merged" and pr not in rec.setdefault("landed_order", []):  # save merge applies
         rec["landed_order"].append(pr)                                       # them, carried values do not
@@ -377,8 +391,11 @@ def script_block(rec: Dict[str, Any]) -> str:
         hard = ", ".join(f"#{d}" for d in row["hard"]) or "—"
         soft = "; ".join(f"#{k}: {', '.join(v)}" for k, v in row["soft"].items()) or "—"
         oid = (o.get("merge_oid") or "")[:10] or "—"
+        status = o.get("status", "unattempted")
+        if status == "merged" and o.get("rung") and o.get("rung_oid") and o.get("rung_oid") == o.get("merge_oid"):
+            status = f"merged ({o['rung']} rung)"  # GH-1656: only for the exact commit the rung published
         lines.append(f"| {row['pos']} | #{row['pr']} {_cell(row['title'])} | {hard} | {_cell(soft)} | "
-                     f"{_cell(o.get('status', 'unattempted'))} | {oid} | {_cell(o.get('reconcile') or '—')} |")
+                     f"{_cell(status)} | {oid} | {_cell(o.get('reconcile') or '—')} |")
     s = rec.get("sweep_inputs") or {}
     lines += ["", "## Sweep inputs"]
     if not s:
@@ -418,7 +435,9 @@ def script_block(rec: Dict[str, Any]) -> str:
         if v:
             lines.append(f"- Earlier verdict **{v['value']}** covered {', '.join('#%d' % n for n in v['covers'])}; "
                          "later landings need a new one.")
-        lines.append("- **QA pending** — record one with `merge_cleanup.py --primary <path> --record-sweep <file>`.")
+        batch_id = Path(rec["path"]).stem if rec.get("path") else "<batch id>"
+        branch = f" --integration-branch {rec['integration']}" if rec.get("integration") not in (None, "", "development") else ""
+        lines.append(f"- **QA pending** — record one with `merge_cleanup.py --primary <path>{branch} --record-sweep <file> --batch {batch_id}`.")
     lines.append(END)
     return "\n".join(lines) + "\n"
 

@@ -193,10 +193,13 @@ PR-WORTHY work carries the requirement for its eventual merge method; cherry-pic
 work creates new IDs, so name the source commits and backup rather than claiming original IDs
 were preserved. Cleanup re-reads the primary's policy and fresh safety evidence before acting.
 Historical content equivalence never becomes a blanket authorization to remove a checkout.
+Before handing transcript-bearing hunks to a publishable PR, apply merge-cleanup's
+[transcript parking precheck](../../2-daily/merge-cleanup/SKILL.md#committed-documentation-parking--caller-owned-before-executing-phase-0)
+to the candidate. On refusal keep those hunks in the verified local backup.
 
 | Verdict | Handoff |
 |---|---|
-| PR-WORTHY | Fresh full clone from `origin/<integration>`, cherry-pick the named hunks/tests (never push the stale branch as-is — its base is typically dozens of commits old), final QA per repo policy, one PR naming the issues. |
+| PR-WORTHY | Fresh full clone from `origin/<integration>`, cherry-pick the named hunks/tests (never push the stale branch as-is — its base is typically dozens of commits old), final QA per repo policy, one PR naming the issues. It lands through `/merge-cleanup` and gets the post-merge review ([`review-merged-xyz`](../../2-daily/review-merged-xyz/SKILL.md)) like any other landing; this skill chains nothing itself. |
 | NEEDS-OWNER | Comment on the linked issue: clone name, backup zip path, what is missing. |
 | SUPERSEDED / ABANDON-CANDIDATE | Hand the list to `/merge-cleanup … --teardown-only --execute` (fresh inspection, Trash only). Never `rm -rf`; never move a clone by hand. |
 | HOLD | Name the PR; re-run after it lands. |

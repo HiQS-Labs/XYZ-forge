@@ -1,0 +1,5 @@
+FIRSTHAND_COUNT=3
+ECHOED_COUNT=3
+ECHOED `checks_state`
+ECHOED `wait_for_checks`
+ECHOED `wave-reconcile.yml`

@@ -1,0 +1,8 @@
+jog: reclaiming stale relay-driver.lock (holder pid none not running).
+resume entered=True exit=0; wake entered=True exit=0
+Traceback (most recent call last):
+  File "<stdin>", line 15, in <module>
+  File "TESTS-RESULTS/2026-11-27+GH-1653/final-qa-r3-probe-wake.sh", line 58, in <module>
+    assert not b_inside.is_set() and b.exitcode in (2, 4)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

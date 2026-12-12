@@ -1,0 +1,22 @@
+## Red control: candidate + 'import fractions' in utils/py/fuzz_inputs.py
+ utils/py/fuzz_inputs.py | 1 +
+ 1 file changed, 1 insertion(+)
+E       AssertionError: F401 [*] `fractions` imported but unused
+E          --> utils/py/fuzz_inputs.py:2:8
+FAILED test/test_python_layer.py::test_ruff_lint - AssertionError: F401 [*] `...
+============================== 1 failed in 0.14s ===============================
+pytest-exit=1
+## Restored (candidate as committed)
+============================== 1 passed in 0.10s ===============================
+pytest-exit=0
+## Smoke main path 1: swarm_preflight --help
+exit=0
+## Smoke main path 2: direct work_connectors package import
+loaded work_connectors work_connectors
+exit=0
+## Smoke adjacent path: XYZ_HARNESS fallback (copied script, no adjacent harness_paths, python -E)
+swarm_preflight.py
+exit=0
+## Negative for the adjacent path: same copy without XYZ_HARNESS must fail to import
+ModuleNotFoundError: No module named 'harness_paths'
+exit=1

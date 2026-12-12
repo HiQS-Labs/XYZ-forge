@@ -1,0 +1,62 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- ~/.cache/xyz-forge-test-venv/bin/python3
+rootdir: ~/Documents/GH Repos/XYZ-forge-gh1880-ruff-lint-gate-2026-12-08-verify
+configfile: pytest.ini
+collecting ... collected 22 items / 21 deselected / 1 selected
+
+test/test_python_layer.py::test_ruff_lint FAILED                         [100%]
+
+=================================== FAILURES ===================================
+________________________________ test_ruff_lint ________________________________
+
+    def test_ruff_lint():
+        # GH-1880: lint-only gate with the root ruff.toml (py310 floor, syntax + selected correctness rules).
+        result = subprocess.run(
+            [sys.executable, "-m", "ruff", "check", "--no-cache",
+             "--config", os.path.join(REPO_ROOT, "ruff.toml"), REPO_ROOT],
+            cwd=REPO_ROOT, text=True, capture_output=True,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: invalid-syntax: Cannot use an escape sequence (backslash) in f-strings on Python 3.10 (syntax was added in Python 3.12)
+E            --> skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416:58
+E             |
+E         414 |                     if not summary:
+E         415 |                         summary = tc.get("name", "Tool call")
+E         416 |                     return f"[Tool] {str(summary).strip('\'\"')}"
+E             |                                                          ^
+E         417 |
+E         418 |             step_type = entry.get("type")
+E             |
+E         
+E         invalid-syntax: Cannot use an escape sequence (backslash) in f-strings on Python 3.10 (syntax was added in Python 3.12)
+E            --> skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416:60
+E             |
+E         414 |                     if not summary:
+E         415 |                         summary = tc.get("name", "Tool call")
+E         416 |                     return f"[Tool] {str(summary).strip('\'\"')}"
+E             |                                                            ^
+E         417 |
+E         418 |             step_type = entry.get("type")
+E             |
+E         
+E         invalid-syntax: Cannot reuse outer quote character in f-strings on Python 3.10 (syntax was added in Python 3.12)
+E            --> skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416:61
+E             |
+E         414 |                     if not summary:
+E         415 |                         summary = tc.get("name", "Tool call")
+E         416 |                     return f"[Tool] {str(summary).strip('\'\"')}"
+E             |                                                             ^
+E         417 |
+E         418 |             step_type = entry.get("type")
+E             |
+E         
+E         Found 3 errors.
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['~/.cache/xyz-forge-test-venv/bin/python3', '-m', 'ruff', 'check', '--no-cache', '--config', '~/Documents/GH Repos/XYZ-forge-gh1880-ruff-lint-gate-2026-12-08-verify/ruff.toml', '~/Documents/GH Repos/XYZ-forge-gh1880-ruff-lint-gate-2026-12-08-verify'], returncode=1, stdout='invalid-syntax: Cannot use an escape sequence (backslash) in f-strings on Python 3.10 (syntax was added in Python 3.12)\n   --> skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416:58\n    |\n414 |                     if not summary:\n415 |                         summary = tc.get("name", "Tool call")\n416 |                     return f"[Tool] {str(summary).strip(\'\\\'\\"\')}"\n    |                                                          ^\n417 |\n418 |             step_type = entry.get("type")\n    |\n\ninvalid-syntax: Cannot use an escape sequence (backslash) in f-strings on Python 3.10 (syntax was added in Python 3.12)\n   --> skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416:60\n    |\n414 |                     if not summary:\n415 |                         summary = tc.get("name", "Tool call")\n416 |                     return f"[Tool] {str(summary).strip(\'\\\'\\"\')}"\n    |                                                            ^\n417 |\n418 |             step_type = entry.get("type")\n    |\n\ninvalid-syntax: Cannot reuse outer quote character in f-strings on Python 3.10 (syntax was added in Python 3.12)\n   --> skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416:61\n    |\n414 |                     if not summary:\n415 |                         summary = tc.get("name", "Tool call")\n416 |                     return f"[Tool] {str(summary).strip(\'\\\'\\"\')}"\n    |                                                             ^\n417 |\n418 |             step_type = entry.get("type")\n    |\n\nFound 3 errors.\n', stderr='').returncode
+
+test/test_python_layer.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_python_layer.py::test_ruff_lint - AssertionError: invalid-sy...
+======================= 1 failed, 21 deselected in 0.20s =======================
+red_rc=1

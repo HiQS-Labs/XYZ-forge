@@ -160,6 +160,12 @@ esac
 # ---------------------------------------------------------------------------
 echo "-- C: kill a phase mid-run; assert what survives"
 
+# GH-1726: the killed turns below create rtl-wt.* worktrees, .seedsig sidecars, claude-turn-shadow.* and
+# marathon-adjudicated.* under the inherited TMPDIR. Aim them at a sibling of $A inside $WORK, which the
+# shared trap removes; a TMPDIR inside the repo would make relay-turn-lib relocate the worktree.
+mkdir -p "$WORK/rtl-tmp"
+export TMPDIR="$WORK/rtl-tmp"
+
 # A phase that never finishes. The stub blocks, the driver is signalled, and the question is whether
 # anything durable is left behind naming what was happening.
 DRIVE="$ROOT_DIR/relay-automation/marathon-drive.sh"

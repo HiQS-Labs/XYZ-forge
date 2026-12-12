@@ -1,0 +1,51 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0
+rootdir: /private/tmp/claude-501/gh1753-gate
+configfile: pytest.ini
+plugins: hypothesis-6.167.1, anyio-4.13.0
+collected 244 items / 241 deselected / 3 selected
+
+test/gh436-merge-cleanup.py FFF                                          [100%]
+
+=================================== FAILURES ===================================
+_ TestVendoredHostHookPolicy.test_default_mode_preflight_follows_vendored_host_policy _
+
+self = <gh436-merge-cleanup.TestVendoredHostHookPolicy testMethod=test_default_mode_preflight_follows_vendored_host_policy>
+
+    def test_default_mode_preflight_follows_vendored_host_policy(self):
+        got, _ = self.probe(True, "default-mode")
+        self.assertEqual(got["gate"], "")
+        self.assertFalse([w for w in got["preflight"] if "GH-1576" in w], got["preflight"])
+        got, _ = self.probe(False, "default-mode")
+>       self.assertIn("githooks/install.sh is missing", got["gate"])
+E       AssertionError: 'githooks/install.sh is missing' not found in ''
+
+test/gh436-merge-cleanup.py:1712: AssertionError
+_ TestVendoredHostHookPolicy.test_post_merge_push_follows_vendored_host_policy _
+
+self = <gh436-merge-cleanup.TestVendoredHostHookPolicy testMethod=test_post_merge_push_follows_vendored_host_policy>
+
+    def test_post_merge_push_follows_vendored_host_policy(self):
+        before = self.origin_tip()
+        got, err = self.probe(False, "post-merge-push")
+>       self.assertIs(got["pushed"], False)
+E       AssertionError: True is not False
+
+test/gh436-merge-cleanup.py:1718: AssertionError
+_ TestVendoredHostHookPolicy.test_run_record_push_follows_vendored_host_policy _
+
+self = <gh436-merge-cleanup.TestVendoredHostHookPolicy testMethod=test_run_record_push_follows_vendored_host_policy>
+
+    def test_run_record_push_follows_vendored_host_policy(self):
+        got, _ = self.probe(True, "run-record")
+        self.assertEqual(got["refusal"], "")
+        got, _ = self.probe(False, "run-record")
+>       self.assertIn("refusing push: githooks/install.sh is missing", got["refusal"])
+E       AssertionError: 'refusing push: githooks/install.sh is missing' not found in ''
+
+test/gh436-merge-cleanup.py:1729: AssertionError
+=========================== short test summary info ============================
+FAILED test/gh436-merge-cleanup.py::TestVendoredHostHookPolicy::test_default_mode_preflight_follows_vendored_host_policy
+FAILED test/gh436-merge-cleanup.py::TestVendoredHostHookPolicy::test_post_merge_push_follows_vendored_host_policy
+FAILED test/gh436-merge-cleanup.py::TestVendoredHostHookPolicy::test_run_record_push_follows_vendored_host_policy
+====================== 3 failed, 241 deselected in 1.60s =======================

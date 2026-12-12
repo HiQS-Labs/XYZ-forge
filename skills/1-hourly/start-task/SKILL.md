@@ -30,7 +30,7 @@ Ask only for missing scope, a consequential unresolved decision, or a real block
 do not repeat permission questions already answered. Merge and deployment remain
 separate actions unless the operator includes them. Successful PR-ready publication
 authorizes automatic retirement of this workflow's task checkout and disposable helpers
-through merge-cleanup's published-PR mode (Step 9), without waiting for merge. Preserve
+through Step 9's published-PR mode or its scoped helper procedure, without waiting for merge. Preserve
 anything local-only, active, depended on, or unverifiable; this is not a broad clone sweep.
 
 ---
@@ -47,17 +47,36 @@ repository gates separately.
 ## Recite this — verbatim, as the first thing in your first response
 
 > **Start-Task Discipline:**
-> 1. **Resolve intake & isolate in a fresh clone (Steps 1–3).** Verify the canonical remote/issue, provision a fresh full clone with a task branch off `origin/development`, register the PDDA capture doc in `1-INBOX`, and record 4-axis RELEASES task ratings.
+> 1. **Resolve intake & isolate in a fresh clone (Steps 1–3).** Verify the canonical remote/issue, provision a fresh full clone and task branch under the target policy, and record intake and task ratings under that repo’s governance.
 > 2. **Ground in recon & draft a surgical plan (Steps 4–5).** Trace live entry points, state writes, and blast radius before proposing changes; design the leanest DRY plan that extends existing subsystems with falsifiable acceptance checks.
 > 3. **Pre-implementation plan QA (Step 6).** Run a Codex relay review on the plan, adjudicate findings against ground-truth evidence, and iterate until approved before writing production code.
 > 4. **Execute & deterministically verify (Step 7).** Build the reviewed scope, commit structured checkpoints, and execute all required test suites and repo gates in safe isolation, then smoke-run the change on its main path and one adjacent path.
-> 5. **Final relay QA, ready PR & retire published checkouts (Steps 8–9).** Run final Codex relay QA on the completed diff and test evidence; upon approval, push through the pre-push gate, open the PR against `development`, and retire safe, fully published task checkouts through merge-cleanup without waiting for merge.
+> 5. **Final relay QA, ready PR & retire published checkouts (Steps 8–9).** Run final Codex relay QA on the completed diff and test evidence; upon approval, apply the target’s qualification policy before pushing, open the PR against its integration branch, and audit all task and disposable helper checkouts. Retire safe checkouts without waiting for merge, including on resume after hosted CI turns green, and report the checkout audit line in the handoff.
 >
 > **Overall Goal:** Issue implemented to spec, validated through double-relay QA (plan + final), and submitted as a verified, conflict-free PR ready for merge.
 
 Then begin work.
 
 ---
+
+## Target repository qualification
+
+Choose the qualification policy once from the verified canonical target repository
+in Step 1. Apply it during clone provisioning, final verification and every push.
+
+- **XYZ Forge (`HiQS-Labs/XYZ-forge`):** In each fresh full clone, run
+  `bash githooks/install.sh` and then `bash githooks/install.sh --check` before
+  beginning work (GH-549). Run the check immediately before every push (GH-1576).
+  A nonzero exit blocks work or push at that checkpoint until the hook is repaired
+  and the check passes. Never use `--no-verify` or `XYZ_SKIP_PREPUSH` to get past it.
+- **Consumer repositories:** Resolve the target's required hooks and qualification
+  commands from its startup instructions and CI, including when it vendors Forge
+  in `.xyz/`. Run any target-required hook setup during provisioning and follow the
+  target's own pre-push policy. Run its verified qualification commands on the final
+  revision and record their results. If no applicable gate is documented, ask the
+  operator to decide which checks are required before proceeding. Forge's hook
+  installer and attempt accounting apply only to Forge. Failed or skipped checks
+  must be recorded as such, and required checks must pass before delivery.
 
 ## Workflow
 
@@ -96,10 +115,17 @@ Then begin work.
 3. **Provision isolated work and register intake before implementation.** Create
    a fresh **full clone from the canonical remote**, verify origin and base SHA,
    and create the task branch under repo policy. In XYZ Forge the branch is cut
-   off `origin/development`. Provisioning runs `bash githooks/install.sh` and then
-   `bash githooks/install.sh --check` in the new clone before any other work (hooks do not
-   travel with a clone, GH-549); a failing check stops the task there (GH-1576).
-   Preserve the primary checkout and other sessions.
+   off `origin/development`. Apply [target repository qualification](#target-repository-qualification)
+   for provisioning before beginning work. Preserve the primary checkout and other sessions.
+   Keep a running **Checkout Manifest** with the task plan (in durable handoff state for
+   simple tasks). For a tracked plan, reference the manifest by task ID and keep its live
+   entries in private handoff state outside the checkouts. Record each created or reused
+   checkout's absolute path, including linked worktrees. On resume reconcile entries with
+   sibling clones, Git's worktree list and any recorded external helper locations.
+   Also list every task-created scratch directory outside a clone (for example
+   `mktemp -d /tmp/xyz-gh<N>.*`) by absolute path, and any synthetic repro ref made in a
+   `-verify`/`-gate` helper by ref name, every generated commit SHA and fixture path the moment
+   it is created (GH-1729).
    **Clone and branch names are a formula, not a choice (GH-970).** Resolve the
    tracking issue first, so the number is known before anything is named:
    - Folder: `<repo-name>-gh<issue>-<very-short-desc>-<yyyy-mm-dd>`, e.g.
@@ -120,8 +146,9 @@ Then begin work.
      gate or verification clone for the task is `<folder>-gate` / `<folder>-verify`,
      in the same location. A helper keeps the canonical origin (clone the task clone,
      then `git remote set-url origin <origin URL>`), or Step 9 retirement preserves it (GH-1493).
+     A smoke cell clone is `<folder>-smoke-<cell>`, in the same location, with the same canonical origin (GH-1840).
    - Before creating anything, list `<repo-name>-gh<issue>-*` siblings, ignoring
-     `-gate`/`-verify` helpers (never resume implementation in a helper). Exactly
+     `-gate`/`-verify`/`-smoke-*` helpers (never resume implementation in a helper). Exactly
      one task clone → this is a resume (below). Two or more task clones, or only
      helpers → inspect each (branch, remote branch, PR, HEAD), reconcile, and ask
      the operator if it stays ambiguous; never pick one arbitrarily. Never create a
@@ -131,9 +158,9 @@ Then begin work.
    and live HEAD commit rather than duplicating clones, creating redundant branches, or
    overwriting valid working state. On transport drops or reconnects, ascertain remote execution
    state before retrying mutations.
-   Create any missing issue first. Where PDDA applies, capture it in `1-INBOX`,
-   park its roadmap entry immediately, then promote it through the documented
-   lifecycle before execution. Read `PROJECT/PDDA.md` and the repo's RELEASES
+   Create any missing issue first. Follow the target's intake lifecycle. In Forge,
+   capture it in `1-INBOX`, then use the rated pickup operation described below at
+   selection and promote the capture before execution. Read `PROJECT/PDDA.md` and the repo's RELEASES
    documentation for actual verbs and formats. Use the existing CLI to write
    the DB, dump, and generated views; never hand-edit them or add another write
    path. Check registration by reading back the issue, doc pointer, and ledger.
@@ -157,12 +184,19 @@ Then begin work.
    Record observations, file/symbol references, base SHA, relevant probes, and
    what the findings change in the canonical project plan. For documentation-only
    work, trace the instruction/consumer path; do not manufacture runtime recon.
-   Honor explicit `/debug-mantra` and `/ponytail` tags by loading those skills
-   (an installation may name the latter `ponytail-refined`). Use debug-mantra's
-   plan pivot when available for acceptance criteria. If an explicitly requested
-   skill cannot be located, report that dependency instead of claiming it ran.
-   `workhorse` is available for deeper diagnosis/design; invoking this lifecycle
-   does not require its entire consult ladder on every routine task.
+   Before Step 5, run [`triangulate`](../triangulate/SKILL.md) on the plan, reusing
+   the recon above. Its routing (Step 0a) decides whether and which lenses apply,
+   its Step 0b decides whether the mechanism needs to exist at all, and its evidence
+   floor (Step 2) decides how much proof to buy. If its Step 0b rules the mechanism
+   out, or its disproof kills the plan's load-bearing belief, revise the plan or stop
+   before Step 5. Record its routing line or outcome in the plan (for a simple change
+   with no written plan, in the task notes). Explicit `/debug-mantra` and `/ponytail`
+   tags still load those skills (an installation may name the latter
+   `ponytail-refined`); use debug-mantra's plan pivot when available for acceptance
+   criteria. If an explicitly requested skill cannot be located, report that
+   dependency instead of claiming it ran. `workhorse` is available for deeper
+   diagnosis/design; invoking this lifecycle does not require its entire consult
+   ladder on every routine task.
 
 5. **Write a surgical plan for anything beyond a simple change.** A simple change
    is obvious, local, reversible, and requires no design decision or uncertain
@@ -222,7 +256,13 @@ Then begin work.
    Identify the artifact or behavior each acceptance check observes and why its success
    establishes the requested outcome, rather than merely successful execution.
    Does the plan extend the existing subsystem and writer? Are blast radius,
-   dependency ordering, rollback, and falsifiable checks sufficient? Are per-task
+   dependency ordering, rollback, and falsifiable checks sufficient?
+   Include **Surface-triggered QA questions** matching the surfaces touched by the change:
+   concurrency/locking/cache boundaries → TOCTOU interleaving across lock release and external I/O;
+   deploys/IAM/sibling routes → warm-state upgrade coexistence and sibling-endpoint guard parity;
+   modified or new tests → Test-Honesty body audit (real seam vs mocked away) and historical-invariant test-inversion check;
+   time- or state-derived cursors/watermarks → multi-invocation resume-key stability;
+   new wrapper layers → native framework/runtime capability anti-reinvention check. Are per-task
    ratings grounded, recurrence claims supported, appeal neutral unless the user
    set it, and user overrides preserved? Give the reviewer the requirements and
    source paths, not just a summary of your design. Explicitly state the
@@ -233,7 +273,12 @@ Then begin work.
    repo principles via `/ponytail`. Reject unneeded machinery with a documented
    disposition (`Disposition: Rejected (Out of Scope / Ponytail)`). Record every
    disposition, revise, and re-review until Approved within the relay's configured
-   cap (default three review rounds for this workflow). Unresolved blockers,
+   cap (default three full review rounds for this workflow), with the relay protocol’s
+   **Final verification allowance**: after addressing the third review, the host may automatically
+   dispatch one restricted fourth review using relay-xyz’s single-review recipe. Record the consumed
+   allowance, frozen candidate, outstanding findings and evidence in the same thread. This applies
+   independently to plan QA and final QA; it is not a fourth general audit. Unresolved blockers
+   after that fourth review,
    unavailable reviewers, containment failures or exhausted caps stop that group's
    implementation; record the exact failure and next action, and post the Step 9
    issue closeout for that group. Do not silently
@@ -258,9 +303,13 @@ Then begin work.
    to disposable full qualification clones. If a parent already supplied a valid lane or
    merge-repair context, reuse/admit it instead of booking a second budget. Missing or
    exhausted accounting is a refusal, never permission to rename the task or reset history.
-   After all intended publication checkpoints, finish a standalone manual reservation with
+   Make the finish the explicit last step, run immediately after the final intended push
+   succeeds (checkpoint pushes keep the reservation open; a rejected or failed push stays
+   consumed): finish a standalone manual reservation with
    `gate_receipt.py attempt-finish --repo TASK --outcome completed`; a stopped failed episode
-   uses `--outcome failed` and retains its consumed count. Clear only the completed owned
+   uses `--outcome failed` and retains its consumed count. A published but unfinished row
+   keeps counting against the budget (list rows: `gate_receipt.py attempt-status --task T
+   --accounting-root PRIMARY`). Clear only the completed owned
    `XYZ_ATTEMPT_CONTEXT` from the caller environment before unrelated administrative work.
    Standard harnesses own their own
    reservation/completion lifecycle; do not manually finish a parent's record. Read-only
@@ -276,24 +325,38 @@ Then begin work.
    plan as you go. Commit coherent checkpoints to the group's branch. Revisit
    plan QA if new evidence materially changes scope, architecture, or risk.
    Apply tiered verification discipline: during iterative implementation and
-   relay review loops, run ONLY the focused target test suite (`bash test/<target-test>.sh`
-   or `./validate.sh --auto`). Do NOT re-run full qualifying test gates between
-   review rounds when tweaking text or minor points. Select the final gate from
-   the actual changed paths against the integration base, using the repo's existing
-   classifier and push-hook route. In XYZ Forge, when `utils/ci-route.sh` routes the
-   changed paths as docs (most `*.md`/`*.txt`, including most skill instructions), use
-   the deterministic documentation gate (`utils/pdda/pdda.sh run`), not `ci-local.sh` or
-   the full `validate.sh` suite. The classifier decides, not the file extension: some
-   Markdown is a full-gate surface (for example `WORKTREE-SAFETY.md` and
-   `skills/*/merge-cleanup/SKILL.md`) and follows the full route.
-   Include both sides of renames and deletions; a changed script, test, DB, or other
-   non-doc path must follow its classified tier rather than being called docs-only.
-   When the route requires the full gate, run `ci-local.sh --fast` on the final approved commit and then push: the pre-push hook runs the full `./validate.sh` suite, and that is the one full-gate run (GH-1518). Do not also run full `ci-local.sh` or `./validate.sh` before the push; that runs the same suite twice on the same commit.
-   **Every push, first or later, is preceded immediately by `bash githooks/install.sh --check` (GH-1576).** An unwired clone pushes with no hook at all, so a nonzero exit stops the push: run `bash githooks/install.sh`, re-check, and only then push. Never use `--no-verify` or `XYZ_SKIP_PREPUSH` to get past it. The kickstart, jog, express and merge-cleanup push steps run the same check themselves and refuse.
-   That hand-off holds only when both of these are true: that check passes, and this push is the branch's first, so the hook classifies the whole PR diff against the integration base. The hook classifies only the pushed range; once the branch is on the remote, a docs-only final push routes `docs` and the full suite never runs. If either is false, run full `./validate.sh` once on the final approved commit before pushing. Its receipt (`utils/py/gate_receipt.py`) lets the hook reuse that run instead of repeating it.
-   In XYZ Forge, mutation-heavy suites run in a **separate disposable full clone**,
-   never a valued task clone or linked worktree. Verify its repository identity
-   before and after the run; drift invalidates its evidence. Retain required
+   relay review loops, run ONLY the focused target test suite. Do NOT re-run full qualifying test gates between
+   review rounds when tweaking text or minor points. Run the required qualification
+   on the final approved revision.
+   - **Consumer repositories:** Use the [target repository qualification](#target-repository-qualification)
+     commands and any pre-push policy resolved for that repo.
+   - **XYZ Forge:** For focused verification, use `bash test/<target-test>.sh`
+     or `./validate.sh --auto`. Select the final gate from the actual changed
+     paths against the integration base using the existing classifier. Include
+     both sides of renames and deletions. A docs route uses `utils/pdda/pdda.sh run`.
+     A script, test or DB change, and protected Markdown such as
+     `WORKTREE-SAFETY.md` or `skills/*/merge-cleanup/SKILL.md`, follow the classified route.
+     After final review approval (Step 8), qualify the exact approved commit.
+     When the full gate is required on the first push, run `ci-local.sh --fast`,
+     then push from the disposable qualification clone in Step 9 so its installed
+     hook runs the full `./validate.sh` suite once (GH-1518). The hook decides
+     its route at push time and can fall back to the full gate (GH-1537). On a later
+     push whose final diff requires the full gate, run `./validate.sh` once on the
+     approved commit in the same clone you will push from so its hook can reuse the
+     exact-commit receipt (`utils/py/gate_receipt.py`).
+   In XYZ Forge, use a **separate disposable full clone** whenever a direct gate or
+   a push will run mutation-heavy suites. Record gate, verify and smoke clones in the Checkout Manifest.
+   For each smoke cell also record its base commit, its `TESTS-RESULTS/` receipt directory, its
+   placeholder substitutions (private values stay in handoff state), and a typed **receipt map**
+   pairing each output the run leaves in the cell with the receipt file that holds it: `snapshot`
+   (a full copy of a file's working bytes) or `patch` (a local commit's
+   `git show --format= --binary --no-textconv --no-ext-diff <commit>` output). For example: relay
+   file → `relay-after.md` (snapshot), turn commit → `turn.diff` (patch). Step 9 uses it (GH-1840). Build synthetic repro commits in a
+   throwaway repo that the probe script creates and tears down in its own `EXIT` trap on a
+   canonicalized, non-empty path (`WORKTREE-SAFETY.md` §3), not on a helper clone's tracked branch,
+   and commit the command, output and verdict as the durable evidence under `TESTS-RESULTS/`
+   (GH-1729). Verify HEAD, `core.bare`, remotes and
+   local `user.email` before and after the run. Drift invalidates its evidence. Retain required
    provenance with the PR. Failed/skipped checks remain failed/skipped; fix within
    scope or mark the group blocked. Do not pass dependents on a failing prerequisite.
    **Smoke the change before final QA (GH-1088).** Suites prove nothing regressed;
@@ -303,8 +366,13 @@ Then begin work.
    invocation, empty or already-done input). Record the commands, observed output and
    verdict as a manual check under `TESTS-RESULTS/<date>+GH-<n>/` with provenance; this
    adds no suite or test (GH-831). Mutating runs use a disposable full clone, as above.
-   For documentation-only work, read the changed instruction once from its consumer's
-   entry point, or skip with a one-line reason. A smoke failure is a defect to fix (or
+   When changing shared provisioning or qualification instructions, use Forge and
+   one representative consumer as the two smoke paths (GH-1594). Walk the changed
+   instructions from target identification through the push decision in fresh full
+   clones. Check that an unwired Forge clone is refused and a consumer without Forge
+   hooks reaches its own qualification commands. Exercise those commands and retain
+   the receipts. For other documentation-only work, read the changed instruction
+   once from its consumer's entry point, or skip with a one-line reason. A smoke failure is a defect to fix (or
    a blocker to record) before final QA. The receipt is evidence for the reviewer; it
    never replaces or counts as the independent review (step 6). GH-1064's resume and
    rerun defects (#1074, #1084) passed suites and an approved review; one run past the
@@ -321,24 +389,59 @@ Then begin work.
    substantiate the claims. In a repo that forbids new tests (XYZ-forge: `AGENTS.md` *No new tests*, GH-831),
    a new test file or registry entry in the diff is a finding. A textual review does not replace deterministic tests.
    Keep author and reviewer roles separate, adjudicate each finding against stated
-   requirements (rejecting speculative scope creep with `/ponytail`), apply
+   requirements (rejecting speculative scope creep with `/ponytail`), read any Form 2
+   reviewer `Clone probe:` before running it (refuse any probe that reaches the
+   network, credentials, or paths outside the disposable clone and record the refusal
+   as `[Unverified — clone probe failed/unavailable]`), then execute safe probes in a
+   disposable full clone listed in the Checkout Manifest (recording either a fix with before/after probe output,
+   `Declined — falsified by clone probe: <cmd → exit + output>`, or keeping the
+   finding OPEN as `[Unverified — clone probe failed/unavailable]` and blocking
+   `STATUS: Approved` until re-run cleanly or escalated/parked when the probe errors,
+   is refused, or the runtime is unavailable), apply
    surgical fixes and rerun affected focused checks and review within the bounded
-   loop. Prevent review thrashing: the 3-round cap is a binding budget; do not
-   extend review cycles for speculative edge cases when core acceptance criteria
-   are green. Require Approved and passing applicable gates for the final artifact
+   loop. Use three full review rounds plus at most the canonical relay **Final verification
+   allowance** described in Step 6. The fourth review verifies dispositions and directly fix-induced
+   regressions; serious newly noticed defects still block approval. It cannot trigger a fifth review,
+   another repair/review cycle, a consult fallback, or a new thread/token to reset the budget.
+   Failed reviews and explicit escalations stop rather than qualifying for this allowance.
+   Prevent review thrashing; do not extend cycles for speculative edge cases. Require Approved and passing applicable gates for the final artifact
    revision. Changes after approval must receive appropriate fresh verification/review;
-   do not reuse stale approval for a changed implementation. Treat a nonzero driver
-   exit, empty output or missing verdict as a failed review, even if a transcript
-   sounds positive. Preserve a resumable blocked state when review cannot complete,
+   do not reuse stale approval for a changed implementation. Classify single-review exits using
+   relay-xyz's per-invocation stop receipt: exit 5 with `review-handback` and a substantive verdict
+   is a completed changes-requested review, eligible within the first three rounds. It is never
+   approval, and a fourth nonapproval still escalates and stops. Provider/dispatch errors (including
+   exit 5 with `provider-quota` or `turn-error`), empty output, missing verdicts and other nonzero
+   failures stop the group even if a transcript sounds positive. Preserve a resumable blocked state when review cannot complete,
    and continue independent groups.
 
 9. **Open or update the ready PR and hand off.** Inspect the final diff for scope
-   and accidental files, run `bash githooks/install.sh --check` and push through the repository's required gate (a failing check means no push), and open the
-   PR against its active integration branch (`development` in XYZ Forge). Reuse
+   and accidental files. After final review approval, apply
+   [target repository qualification](#target-repository-qualification) before pushing.
+   For every Forge push, use a separate disposable full clone with the exact
+   approved commit, verified canonical origin and the same attempt context. This
+   keeps a full-gate fallback isolated even when the final diff routes to docs.
+   Record the push clone and any later CI-remediation checkout in the Checkout Manifest.
+   Install the hook there during provisioning and check it immediately before
+   pushing. Compare clone identity before and after the hook runs as in Step 7.
+   After required gates pass, open the ready PR against the target's integration
+   branch (`development` in XYZ Forge). Reuse
    an existing PR for the branch. If a network interruption occurs during PR creation,
    query `gh pr list --head <branch>` to verify whether the PR was registered before
    re-executing. Include the problem/result, issue mapping,
    relevant validation and relay evidence, dependencies and remaining limitations.
+   For each tracked issue, write `Closes #N` only when the issue map shows it fully delivered
+   and either proof holds: the Step 8 final review's Approved verdict, from a reviewer chosen
+   and recorded as [merge-cleanup](../../2-daily/merge-cleanup/SKILL.md) Step 5 requires of an
+   independent reviewer (a same-model orchestrator comment never counts), states the PR covers
+   the whole of #N, or #N has a nonempty `## Acceptance` checklist with every item checked (an
+   empty or missing list is not proof); for an issue HiQS-Labs/XYZ-forge#1328 P5 names, both
+   also require that P5's own condition, read as written in #1328 (its order and per-issue
+   conditions included), is met (#1328 G4/P5/C1); GitHub acts on the keyword only when the PR merges into the
+   default branch, so it closes nothing early. Otherwise write `Refs #N` plus one line on what
+   stays open and where, never "does not close #N" (GitHub still closes on it; write
+   "leaves #N open"). In every form `#N` is the issue's identity from the issue map
+   (`OWNER/REPO#N` for an issue in another repository), and the closeout comment records
+   which form each issue used.
    Query the emitted PR to verify its base, head SHA, scope and readiness; verify
    hosted checks for that SHA when required by the repo. A configured workflow is
    not a completed run. A blocked group may have a clearly labelled draft when
@@ -357,6 +460,14 @@ Then begin work.
    - **Public evidence:** use repo-relative paths to committed `TESTS-RESULTS/` receipts, stable IDs, or public issue/PR/commit links. Never paste DB narratives, transcripts, credentials, hostnames or absolute paths.
    - **ATE/fuzz evidence (Phase 6a):** it counts only after semantic replay, and the cited record must show the predicate and the clean/failing controls. A raw cluster, or a replay matched only by digest or exit code, is `confounded`.
    Report each issue/group's PR or blocker and QA/gate result.
+   **Checkout Retirement Audit (every exit).** Reconcile every manifest path before final
+   handoff and before posting the final closeout comment. On any early exit (for example, existing fix
+   confirmed in Step 1, blocked plan QA, draft PR or operator pivot), retire verified-clean
+   disposable helpers (manifest smoke cells only under the smoke-cell rule below) and preserve WIP with the reason and next resume or retirement action.
+   For a ready PR, defer retirement only while hosted checks run or fixes are in flight.
+   Record `Checkouts preserved: <paths> (awaiting hosted CI)` in the interim handoff and name the next action. If checks finish red and repair stops, audit as blocked.
+   On PR-watch or resume, including after a later CI-fix push, verify green checks on the
+   current PR head, then re-enter retirement below and update the closeout comment before final handback.
    **Close the loop on each tracked issue** with one comment, using the procedure in
    [`todo-list` §4](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/todo-list/SKILL.md#4-close-the-loop-on-github)
    (`skills/2-daily/todo-list/SKILL.md` here) with marker `<!-- start-task closeout: <branch> -->`:
@@ -364,21 +475,29 @@ Then begin work.
    what stays open. The next step is "awaiting merge" only for a verified ready PR. A group
    that stops earlier (plan QA unresolved, gate blocked, deferred) posts at that stop with
    its actual blocker and resume action. Never close or relabel here. Put the comment URL
-   (or `unposted`) in the handoff. Then
-   complete automatic published-checkout retirement (GH-1059), rather than ending
-   with a reminder (GH-690):
+   (or `unposted`) in the handoff. Both the marked comment and final operator handoff must
+   include the audit result: `Checkouts retired: <paths>` and/or
+   `Checkouts preserved: <path> (<exact reason + next action>)` for every manifest entry.
+   Use unique checkout folder names or task-relative labels in GitHub comments and absolute
+   paths only in the private handoff. If no checkout was created or reused, write `NONE_CREATED`; like `NO_ENTRY`, this result is mandatory.
+
+   **Retire the recorded checkouts (GH-1059):**
    - Retain required plans, code, review receipts and verification evidence in the PR;
      push every intended local checkpoint and verify the exact live PR/branch head.
      A published draft, failed/skipped required gate, or unfinished review is not PR-ready.
-   - Identify only the task checkout and gate/verify helpers created by this workflow.
+   - Limit retirement to task-owned checkouts in the manifest.
      Resolve the protected primary separately as an absolute path; never infer it from a disposable clone.
      Preserve remaining local-only evidence, stashes, unrelated refs, peer claims/processes,
-     dependent worktrees and unknown safety state. Do not sweep other task folders.
+     dependent worktrees and unknown safety state, except a manifest smoke cell the operator
+     approves under the smoke-cell rule below. Do not sweep other task folders.
    - Release only this workflow's completed claims and stop its own finished processes.
      Leave peer sessions untouched. Change the execution directory to the maintained
      primary or another directory outside every retiring checkout.
-   - Resolve a verified merge-cleanup driver supporting `--retire-published-pr` (the
-     current reviewed task revision or an updated installed/maintained copy). Preview
+   - Set `$CLEANUP_DRIVER` to the first driver outside the retiring checkouts whose help lists `--retire-published-pr`.
+     Check in order: the current Forge repo's `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`;
+     then `merge-cleanup/scripts/merge_cleanup.py` under `~/.claude/skills/`, `~/.codex/skills/`,
+     `~/.gemini/config/skills/` then the skills-army-hq Deployed Skills collection; then the same
+     repo-relative script in the maintained local XYZ-forge primary clone. Preview
      the command below, repeating `--checkout` for exact task-owned helper paths, then
      add `--execute` for candidates the fresh inspection can retire. The mode proves
      live canonical origin/PR/head publication and reuses existing safety/removal paths;
@@ -390,10 +509,99 @@ Then begin work.
      # Apply the same exact scope with --execute; the driver re-inspects before removal.
      ```
 
-   - Full clones go to recoverable Trash; linked worktrees use native Git removal
+     Add `--integration-branch <branch>` when the target's integration branch is not `development`.
+
+   - **Manifest smoke cells (GH-1840).** Never pass a manifest smoke cell to the `--execute`
+     batch, the early-exit retirement or the out-of-scope fallback below. Give it a driver
+     **preview only**, then this rule; it is an operator decision on a valued clone
+     (`WORKTREE-SAFETY.md`, "Safety model"). Every kept cell goes in the closeout with its receipt path and
+     the exact reason. The GitHub comment uses the task-relative cell label with labels and counts
+     only; the exact path, comparison, content identities, approval and Trash path go in the
+     private handoff. Any failed command, unexpected output or doubt below keeps the cell.
+     1. **Live head, every pass.** `gh pr view <N> --json state,isDraft,isCrossRepository,headRefName,headRefOid`
+        shows an open, non-draft, same-origin PR, and `git ls-remote <canonical origin> refs/heads/<headRefName>`
+        prints the same full SHA `H`. Fetch `H` into the task clone (`git -C <task clone> fetch <canonical origin> <H>`;
+        `git -C <task clone> cat-file -e <H>^{commit}`). Read receipts only as `git -C <task clone> show <H>:<receipt path>`.
+        A failure keeps every smoke cell.
+     2. **Preview.** The single-cell preview prints exactly one scan row and exits 1 (deliberate
+        preserve) or 0 (`SAFE_REMOVE_CLONE`). A `PRESERVED <path>:` admission line, a missing or extra
+        row, or another exit is binding. The disposition must be `SAFE_REMOVE_CLONE`, `PRESERVE_DIRTY`
+        or `PRESERVE_UNPUSHED`, and "Refs to preserve" must be a number: `unknown` means the cell's
+        own provenance query failed, which a dirty verdict masks. `1 (incomplete proof)` is accepted
+        only when the ref inventory (step 5) shows the checked-out branch as the cell's only local
+        ref outside `refs/remotes/` and origin-advertised tags: the unfinished landing search then
+        concerns that branch alone, and step 6 shows each of its commits. Any other count with
+        `(incomplete proof)` is binding.
+     3. **Read-only.** Run every Git command against the cell as
+        `GIT_OPTIONAL_LOCKS=0 git -c core.fsmonitor=false -C <cell> ...`; never fetch in, write objects
+        to, or refresh the index of the cell. Patches always use `--no-textconv --no-ext-diff`.
+     4. **Hidden state** (binding on failure): `.git` is a directory; `worktree list --porcelain`
+        lists only the cell; `stash list` is empty; every status entry is a regular file.
+     5. **Ref inventory.** List every `for-each-ref --format='%(refname) %(objectname) %(objecttype)' refs/`
+        line, plus a detached `HEAD`. Related refs are only: the checked-out branch;
+        `refs/remotes/origin/<X>` when `git -C <task clone> ls-remote --refs <canonical origin> refs/heads/<X>`
+        advertises `R`, `R` and the ref's object are in the task clone, and
+        `git -C <task clone> merge-base --is-ancestor <object> <R>` exits 0 (`origin/HEAD` is checked as
+        its target); a tag whose exact name and unpeeled object ID origin advertises
+        (`ls-remote --refs --tags`). Any other ref (unadvertised tag even at `<base>`, `refs/notes/*`,
+        another branch, `refs/stash`, anything else) keeps the cell, with the ref named.
+     6. **Comparison** (decision support, not proof). Show `H`;
+        `status --porcelain=v2 --untracked-files=all --ignored`, every entry; every commit in
+        `log --format='%H %s' HEAD --not <base>`. A local-only merge commit
+        (`rev-list --merges HEAD --not <base>` non-empty) is binding. For each item: a `snapshot`
+        is compared with the working bytes, and a differing staged blob (`show :<path>`) is reported
+        separately; a `patch` is compared with `show --format= --binary --no-textconv --no-ext-diff <commit>`.
+        Compare byte-for-byte after applying only the recorded placeholder substitutions to the cell
+        side. Labels: `identical`, `differs`, `differs (mode)` (working mode differs from index or
+        `HEAD`, per the v2 `mH`/`mI`/`mW` fields), `missing at H` (`git -C <task clone> cat-file -e <H>:<path>`
+        exits non-zero with no other error), `not in receipt` (no map entry). Summarise nothing away.
+     7. **Approval record.** For every item shown, record its identity: a working or untracked
+        file's `hash-object --no-filters -- <path>` (no `-w`) plus working mode (`100644`/`100755`);
+        a staged entry's `ls-files -s -- <path>` mode and blob; a commit's full SHA; each ref's name
+        and object ID. With `H` and the disposition, this is the approval record.
+     8. **Per-cell yes.** Show the comparison and the exact path; ask yes or no for that cell.
+        Silence, a general approval or an earlier approval is a no: keep it as
+        "kept: awaiting operator review".
+     9. **Recheck, then Trash.** On yes, repeat steps 1-7 at once. Move the cell to recoverable Trash
+        only when the disposition, `H`, the items, their labels and every identity equal the approval
+        record, the CWD is outside the cell, and the path matches the manifest. Any change keeps the
+        cell and re-presents the refreshed comparison for a new answer.
+
+   - For a disposable helper outside the published-PR mode's scope (another repo's smoke
+     clone or a probe/repro outside `primary_safe_roots`), independently
+     verify ownership, CWD outside it, no live processes, a clean tree (including untracked
+     files), and no unique or unpushed commits on HEAD or local refs against its canonical
+     remote. Check for stashes, local evidence, peer claims, driver locks and dependent
+     worktrees. Preserve linked worktrees with ignored files. Only after verifying all
+     checks and the exact task-owned path, move a full clone to recoverable Trash or run
+     plain `git worktree remove` for a linked worktree. Preserve on any uncertainty;
+     a driver safety refusal is binding, except `PRESERVE_DIRTY`/`PRESERVE_UNPUSHED` on a
+     manifest smoke cell the operator approves under the smoke-cell rule.
+   - **Scratch directories and verified-synthetic repro refs (GH-1729).** Audit every manifest
+     scratch directory in the same pass. Move one to recoverable Trash only when its exact recorded
+     path resolves (no symlink alias) to an absolute directory under the task's scratch root that
+     matches its manifest entry, is not the current directory or an ancestor of it, has no live
+     process, and `find <dir> -name .git -print -quit` exits 0 and prints nothing. A nonzero `find`
+     exit or any printed path means a checkout may be inside: leave the directory in place until that
+     checkout has passed its own audit. Otherwise preserve it with the reason. A `-verify`/`-gate`
+     helper that the preview preserves as `PRESERVE_UNPUSHED` solely for a synthetic repro ref is
+     cleared only when all of these hold: the helper has no linked worktree and no other worktree has
+     the ref checked out (`git worktree list --porcelain` shows only the helper itself); the ref and
+     its SHA are in the manifest and unchanged; `git rev-list <PR head SHA>..<ref>` lists exactly the
+     manifest-recorded generated commits and nothing else, and they touch only the recorded fixture
+     paths; and the evidence they produced is committed under `TESTS-RESULTS/` at the live PR head
+     verified on canonical origin. Check all of that before changing any state. Then, only if the
+     helper's own HEAD is on the ref, run `git switch --detach --no-overwrite-ignore <PR head SHA>`;
+     if that fails, stop and preserve with the reason, leaving ref and files untouched. Remove only
+     that ref by compare-and-delete (`git update-ref -d refs/heads/<ref> <recorded SHA>`, never
+     `git branch -D`), record ref and SHA in the audit, and re-run the preview so the driver's fresh
+     inspection decides. Any other unpushed commit, a mismatch or doubt preserves the helper with
+     the exact reason; real unpushed work is never discarded.
+   - Full clones go to recoverable Trash; linked worktrees use native `git worktree remove`
      (which updates the parent's worktree metadata). Report the actual retired paths
      or the exact preservation reason and next action. An older driver, failed query,
-     live session or local-only evidence means preserve; never fall back to a manual
+     live session or local-only evidence means preserve (except a manifest smoke cell the operator
+     approves under the smoke-cell rule); never fall back to a manual
      recursive remover, force flag or a fabricated safe disposition. Retrying later
      must repeat live publication and safety checks. Merge/reconciliation remain a
      separate handoff when requested; a missing local clone does not mean shipped.

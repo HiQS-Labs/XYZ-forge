@@ -8,7 +8,6 @@ import threading
 import pty
 import subprocess
 import shutil
-import shlex
 from rtl import (RelayTurnLib, claim_task_or_exit, rtl_default_log, resolve_turn_root,
                  narration_mentions_root, agy_auth_output_verdict, agy_auth_timeout_verdict,
                  AGY_AUTH_TIMEOUT_DEFAULT_S)
@@ -218,7 +217,7 @@ def agy_auth_preflight(agy_bin):
             print(f"agy-turn: agy auth pre-flight failed (exit {e.returncode}, no recognizable diagnostic). Run `agy login` in a normal terminal, then retry.", file=sys.stderr)
         rc = e.returncode
     except Exception as e:
-        print(f"agy-turn: agy auth pre-flight failed. Run `agy login` in a normal terminal, then retry.", file=sys.stderr)
+        print("agy-turn: agy auth pre-flight failed. Run `agy login` in a normal terminal, then retry.", file=sys.stderr)
         rc = 5
     finally:
         # GH-426: remove the throwaway probe CWD on EVERY path, including the ones that `return True`
@@ -664,7 +663,7 @@ def main():
         # cli_flags, raised NameError here, and silently wrote NO telemetry row for the entire
         # life of the shim -- a telemetry system that fails closed and says nothing. Still
         # non-fatal (a turn must never fail because logging did), but never again invisible.
-        print(f"agy-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
+        print("agy-turn: telemetry not recorded: %r" % (_telemetry_exc,), file=sys.stderr)
 
     if bounded_rc == 7:
         sys.exit(7)

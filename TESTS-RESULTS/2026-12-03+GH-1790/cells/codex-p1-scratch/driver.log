@@ -1,0 +1,20 @@
+drive start 2026-12-03T16:10:09Z
+relay-drive: GH-370 worktree state (main tree fallback: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p1-scratch) changed-files=0
+codex-turn: worktree isolation ON (<TMPDIR>//rtl-wt.<turn>)
+relay-drive: GH-370 worktree state (turn worktree: <TMPDIR>/rtl-wt.<turn>) changed-files=0
+rtl: GH-654 allowlist: [smoke-fixture/toctou_inventory.py] relay_file: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p1-scratch/relay-system/2026-12-03/gh1790-smoke-base.md
+codex-turn: committed codex-prod turn (file-scoped, no push)
+relay-drive: round cap (1) exceeded (STATUS: Open, token actor: codex-rev) — escalating (cap-stalled)
+relay-drive: stop-reason=cap-stalled invocation_id=RELAY-gh1790-codex-p1-scratch-55971-1796314209531 exit_code=4 receipt=<WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-codex-p1-scratch/.relay-scratch/stop-reasons/RELAY-gh1790-codex-p1-scratch-55971-1796314209531.json
+
+relay-drive: end-of-run cost summary (tick analyze) —
+--- cost ---
+run type: unspecified
+tokens: 0 total (0 in / 0 out)
+human minutes (self-reported): 0
+wall-clock (run window): 1m 13s
+per done-task: n/a (0 tasks done)
+  turn peak RSS: codex-prod: 243MB peak RSS
+
+drive end 2026-12-03T16:11:30Z
+DRIVER_EXIT=4

@@ -1,0 +1,4 @@
+HEAD 85b517e965002bab422dd7e95579fedb06564024
+core.bare false
+remote https://github.com/HiQS-Labs/XYZ-forge.git
+email_hash 8d4445b13cbe

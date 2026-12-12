@@ -1,0 +1,9 @@
+E       AssertionError: 0 != 4
+test/gh436-merge-cleanup.py:851: AssertionError
+E       AssertionError: 4 != 2
+test/gh436-merge-cleanup.py:866: AssertionError
+E       AttributeError: module 'merge_cleanup' has no attribute 'BatchRefused'
+test/gh436-merge-cleanup.py:880: AttributeError
+FAILED test/gh436-merge-cleanup.py::TestMergeCleanupOrchestration::test_auto_sweep_never_records_on_a_batch_this_run_did_not_adopt
+FAILED test/gh436-merge-cleanup.py::TestMergeCleanupOrchestration::test_resume_refuses_a_batch_planning_none_of_the_queue
+FAILED test/gh436-merge-cleanup.py::TestMergeCleanupOrchestration::test_resume_with_an_empty_queue_refuses_unless_the_batch_is_named

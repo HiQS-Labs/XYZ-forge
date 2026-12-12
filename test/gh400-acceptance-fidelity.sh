@@ -506,6 +506,130 @@ res="$(check "$WORK/arrow-doc.md" 306)"
 [ "${res%%|*}" = "match" ] && pass "C19 a [changed] entry survives an arrow inside the criterion text" \
   || fail "C19 arrow inside criterion text broke the declaration: $res"
 
+# ── Case 20 (GH-1646): plain-bullet issue Acceptance ───────────────────────────────────────────────
+# GitHub issues commonly write `## Acceptance` as plain `- ` bullets. The issue side read only
+# checkboxes, so that list parsed as present-but-empty and a VERBATIM checkbox copy read `diverged`
+# (exit 5) unless every criterion was declared `[added]` (#792's workaround). The capture side stays
+# checkbox-only. fid <issue-body-file> <capture-body-file> → "<status>|<dropped json>|<added json>"
+fid() {
+  python3 - "$1" "$2" <<'PYEOF'
+import json, os, sys
+sys.path.insert(0, os.environ["SP_PY_DIR"])
+from swarm_preflight import check_acceptance_fidelity
+issue = open(sys.argv[1]).read()
+doc = os.path.join(os.path.dirname(sys.argv[2]), "fid-doc.md")
+with open(doc, "w") as f:
+    f.write("---\ngh_issue: 1646\n---\n" + open(sys.argv[2]).read())
+r = check_acceptance_fidelity(doc, "1646", ".", issue_details={"body": issue})
+print(f"{r['status']}|{json.dumps(r['dropped'])}|{json.dumps(r['added'])}")
+PYEOF
+}
+c20() {  # c20 <label> <issue> <capture> <expected "status|dropped|added">
+  local got; got="$(fid "$2" "$3")"
+  [ "$got" = "$4" ] && pass "C20 $1" || fail "C20 $1: expected '$4', got '$got'"
+}
+D20="$WORK/c20"; mkdir -p "$D20"
+cat >"$D20/plain.md" <<'EOF'
+## Acceptance
+
+- The parser rejects a negative timeout.
+* A nested detail stays with its criterion:
+  - the detail line.
+- A hard-wrapped criterion continues
+  on an indented line.
+
+---
+
+*footer*
+EOF
+cat >"$D20/plain-copy.md" <<'EOF'
+## Acceptance
+
+- [ ] The parser rejects a negative timeout.
+- [ ] A nested detail stays with its criterion:
+      - the detail line.
+- [ ] A hard-wrapped criterion continues on an indented line.
+EOF
+c20 "a verbatim checkbox copy of a plain-bullet issue list matches" "$D20/plain.md" "$D20/plain-copy.md" 'match|[]|[]'
+head -n 5 "$D20/plain-copy.md" >"$D20/plain-partial.md"
+c20 "dropping a plain-bullet criterion is reported as dropped" "$D20/plain.md" "$D20/plain-partial.md" \
+  'diverged|["A hard-wrapped criterion continues on an indented line."]|[]'
+
+printf '## Acceptance\n- [ ] First\n  - detail\n- Second\n' >"$D20/mixed.md"
+printf '## Acceptance\n- [ ] First\n  - detail\n- [ ] Second\n' >"$D20/mixed-copy.md"
+printf '## Acceptance\n- [ ] First\n  - detail\n' >"$D20/mixed-partial.md"
+c20 "mixed checkbox + plain sibling: full copy matches" "$D20/mixed.md" "$D20/mixed-copy.md" 'match|[]|[]'
+c20 "mixed checkbox + plain sibling: omitted sibling is dropped" "$D20/mixed.md" "$D20/mixed-partial.md" 'diverged|["Second"]|[]'
+
+printf '## Acceptance\n-  [ ]\n- First\n' >"$D20/padded.md"
+printf '## Acceptance\n- [ ] First\n' >"$D20/first.md"
+c20 "a padded empty task marker is not a criterion" "$D20/padded.md" "$D20/first.md" 'match|[]|[]'
+printf '## Acceptance\n  - [ ] First\n\t- detail\n- [ ] Last\n' >"$D20/tab.md"
+c20 "verbatim tab-indented nesting still matches itself" "$D20/tab.md" "$D20/tab.md" 'match|[]|[]'
+
+# Literal example output inside a fence is never a plain criterion (valid closers only, CommonMark).
+printf '## Acceptance\n- [ ] First\n\n```text\n- example output\n```\n' >"$D20/fence.md"
+printf '## Acceptance\n- [ ] First\n\n```text\n~~~\n- example output\n```\n' >"$D20/fence-tilde.md"
+printf '## Acceptance\n- [ ] First\n\n````\n```\n- example output\n````\n' >"$D20/fence-long.md"
+printf '## Acceptance\n\n~~~text\n    ~~~\n- example output\n~~~\n\n- [ ] First\n' >"$D20/fence-indent.md"
+printf '## Acceptance\n- [ ] First\n\n~~~text\n~~~\302\240\n- example output\n~~~\n' >"$D20/fence-nbsp.md"
+printf '## Acceptance\n- [ ] First\n\n~~~text\n~~~\342\200\250\n- example output\n~~~\n' >"$D20/fence-u2028.md"
+for f in fence fence-tilde fence-long fence-indent fence-nbsp fence-u2028; do
+  c20 "fenced example text is not a criterion ($f)" "$D20/$f.md" "$D20/first.md" 'match|[]|[]'
+done
+printf '## Acceptance\n- [ ] Alpha\342\200\250beta\n- [ ] Second\n' >"$D20/u2028-checkbox.md"
+c20 "a U+2028 inside a checkbox criterion still matches its verbatim copy" "$D20/u2028-checkbox.md" "$D20/u2028-checkbox.md" 'match|[]|[]'
+printf '## Acceptance\n- [ ] Alpha\n- [ ] Second\n' >"$D20/u2028-truncated.md"
+c20 "dropping text after a U+2028 diverges" "$D20/u2028-checkbox.md" "$D20/u2028-truncated.md" \
+  'diverged|["Alpha beta"]|["Alpha"]'
+printf '## Acceptance\n- [ ] First\n\n```inline code```\n\n- Second\n' >"$D20/inline.md"
+printf '## Acceptance\n- [ ] First\n- [ ] Second\n' >"$D20/two.md"
+c20 "an inline code span does not open a fence (full copy)" "$D20/inline.md" "$D20/two.md" 'match|[]|[]'
+c20 "an inline code span does not open a fence (partial copy)" "$D20/inline.md" "$D20/first.md" 'diverged|["Second"]|[]'
+
+# Case 21 (GH-1666): a verbatim match also passed when both parsers truncated the same
+# criterion. Check the full criterion, the packet's raw line, and a deviation containing
+# a second marker on the same Markdown line.
+if python3 - <<'PYEOF'
+import os
+import sys
+
+sys.path.insert(0, os.environ["SP_PY_DIR"])
+from swarm_preflight import (
+    collect_inline_checklist,
+    extract_acceptance_criteria,
+    extract_declared_deviations,
+)
+
+# These are all the extra boundaries recognized by str.splitlines().
+for code_point in (0x0B, 0x0C, 0x1C, 0x1D, 0x1E, 0x85, 0x2028, 0x2029):
+    separator = chr(code_point)
+    criterion = f"Alpha{separator}beta"
+    issue = f"## Acceptance\r\n- {criterion}\r- Second\n"
+    capture = f"## Acceptance\r\n- [ ] {criterion}\r- [ ] Second\n"
+    assert extract_acceptance_criteria(issue, plain_bullets=True) == [
+        "Alpha beta", "Second"
+    ], hex(code_point)
+    assert extract_acceptance_criteria(capture) == ["Alpha beta", "Second"], hex(code_point)
+    items, _, _ = collect_inline_checklist(capture)
+    assert items == [
+        ("Alpha beta", [f"- [ ] {criterion}"]),
+        ("Second", ["- [ ] Second"]),
+    ], (hex(code_point), items)
+
+    deviations = extract_declared_deviations(
+        "## Acceptance — deviations from the issue\n"
+        f"- [added] Alpha{separator}- [added] beta — reason: R\n"
+    )
+    assert deviations["added"] == [("Alpha - [added] beta", "R")], (hex(code_point), deviations)
+    assert not deviations["malformed"], (hex(code_point), deviations)
+PYEOF
+then
+  pass "C21 acceptance readers preserve non-CR/LF separators within Markdown lines"
+else
+  fail "C21 an acceptance reader lost content or split at a non-CR/LF separator"
+fi
+
 echo "  gh400-acceptance-fidelity: $PASS pass, $FAIL fail"
 [ "$FAIL" -eq 0 ] || exit 1
 exit 0

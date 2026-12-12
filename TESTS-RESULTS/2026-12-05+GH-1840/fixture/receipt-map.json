@@ -1,0 +1,6 @@
+{"cell": "smoke-fixture", "base": "56d956eaf0b77965e458929f2c51cb5f17c53288",
+ "placeholders": [],
+ "map": [
+  {"item": "working:README.md", "type": "snapshot", "receipt": "TESTS-RESULTS/2026-12-05+GH-1840/fixture/README-after.md"},
+  {"item": "commit:ed18ca654b4a575065270f52ff166ff7348bc6b7", "type": "patch", "receipt": "TESTS-RESULTS/2026-12-05+GH-1840/fixture/turn.diff"}
+ ]}

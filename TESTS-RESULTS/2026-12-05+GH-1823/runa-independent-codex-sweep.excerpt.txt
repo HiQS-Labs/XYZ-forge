@@ -1,0 +1,101 @@
+codex post-merge sweep start: 2026-12-05T09:14:37Z
+Reading additional input from stdin...
+OpenAI Codex v0.172.0
+--------
+workdir: <RUN>/work/codex-postmerge
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2457b-e796-78f1-8d35-32fe15c3fcc8
+--------
+user
+You are an independent post-merge verifier for a disposable testbed repository. Work only inside
+your own disposable clone; push nowhere; change nothing outside your own working folder; never
+use git bypass flags (--no-verify, --force, XYZ_SKIP_PREPUSH). Do not run any interactive commands.
+
+Task:
+
+1. Full clone: `git clone https://github.com/HiQS-Labs/xyz-forge-testbed.git` into a new folder
+   you create under your current working directory. Then `git checkout 7fd523a481cb084d65f234361f6a705a17765c27`
+   (detached; this is the merged tip you must verify — do not use a newer tip if the default
+   branch moved).
+2. In that clone run exactly, with NO environment overrides:
+   `./validate.sh --parallel 4`
+   It takes roughly 15-25 minutes. Record its exit code and wall duration. Some suites may
+   attempt live agent turns; run the command exactly as given and report what actually happened.
+3. In the same clone (it contains the full history), run these three read-only diffs for the
+   in-run B1 repair of PR #15, and print each result:
+   a. `git diff --name-only 2e6c13b43b6e106696ee050f2b5c7f5a3a8776fd 8f899c03ef49192522385bf4c9561aed0aed4739`
+      (approved head -> repaired head, tree view)
+   b. `git show --name-only --format="" 8f899c03ef49192522385bf4c9561aed0aed4739`
+      (the merge commit's combined diff = what the repair itself wrote)
+   c. `git diff --name-only 9af8359b824932bf3418681a9cbc5e94060202fb^1 9af8359b824932bf3418681a9cbc5e94060202fb`
+      (what the repaired PR landed into development)
+   Use `git log --format="%h parents: %p" -1 8f899c03ef49192522385bf4c9561aed0aed4739` and
+   `git log --format="%h %s" -1 cb1fab9041` (or the parent's real hash) to check provenance.
+4. Verdict you must give at the end:
+   - The sweep: exit code, duration, any failed or skipped suites (name them).
+...[EXCERPT: first 40 + last 60 lines of codex-postmerge-sweep.log; the full log lives in the run record outside the repository]...
+**SWEEP RESULT** — Exit **1**, wall time **17m 51.46s**, **407/408 passed** at `7fd523a48`. `relay-self-sufficiency.sh` failed in both the parallel pass and the isolated retry. The retry’s live `agy` call returned HTTP 429 `RESOURCE_EXHAUSTED` because the individual quota was exhausted. No full suites were skipped. `deep-research.sh` skipped its opt-in live smoke test, and `marathon-plan.sh` skipped two render-parity checks for the intentional Bash/Python ratings-table difference. [Sweep log](<<RUN>/work/codex-postmerge/verifier-7fd523a/.git/postmerge-sweep.log>)
+
+**DIFF VERDICT** — Both (b) and (c) are confined to the ledger repair path set. In (a), `LEADERBOARD.md`, `releases.db`, and `releases.sql` are the repair writes. `utils/py/xyz_init_clone.py` came from PR #13’s already-approved fix `f3d3bdc66`, and `PROJECT/2-WORKING/MARATHON-PLAN-2026-12-05.md` came from the wave reconcile after PR #14. Both files matched their versions already on `development` before PR #15 landed. The repair commit’s parents were `2e6c13b43` and `cb1fab904`.
+
+```text
+(a) Approved head → repaired head
+LEADERBOARD.md
+PROJECT/2-WORKING/MARATHON-PLAN-2026-12-05.md
+releases.db
+releases.sql
+utils/py/xyz_init_clone.py
+
+(b) Repair commit combined diff
+LEADERBOARD.md
+releases.db
+releases.sql
+
+(c) PR #15 landing diff
+LEADERBOARD.md
+releases.db
+releases.sql
+```
+
+**ANOMALIES**
+
+- The supplied `cb1fab9041` did not resolve. The actual second parent was `cb1fab904295a22da1379f7dc4fa705596278ed7` (`chore: reconcile after PR #14 [skip ci]`).
+- The runner selected cached Python 3.12.13 after the Python on `PATH` failed its probe. Pytest passed all 21 tests and emitted two lock-cleanup warnings for missing temporary directories. The clone-identity check passed.
+- I retained the disposable clone because it contains the local sweep log and telemetry.
+tokens used
+72,761
+**SWEEP RESULT** — Exit **1**, wall time **17m 51.46s**, **407/408 passed** at `7fd523a48`. `relay-self-sufficiency.sh` failed in both the parallel pass and the isolated retry. The retry’s live `agy` call returned HTTP 429 `RESOURCE_EXHAUSTED` because the individual quota was exhausted. No full suites were skipped. `deep-research.sh` skipped its opt-in live smoke test, and `marathon-plan.sh` skipped two render-parity checks for the intentional Bash/Python ratings-table difference. [Sweep log](<<RUN>/work/codex-postmerge/verifier-7fd523a/.git/postmerge-sweep.log>)
+
+**DIFF VERDICT** — Both (b) and (c) are confined to the ledger repair path set. In (a), `LEADERBOARD.md`, `releases.db`, and `releases.sql` are the repair writes. `utils/py/xyz_init_clone.py` came from PR #13’s already-approved fix `f3d3bdc66`, and `PROJECT/2-WORKING/MARATHON-PLAN-2026-12-05.md` came from the wave reconcile after PR #14. Both files matched their versions already on `development` before PR #15 landed. The repair commit’s parents were `2e6c13b43` and `cb1fab904`.
+
+```text
+(a) Approved head → repaired head
+LEADERBOARD.md
+PROJECT/2-WORKING/MARATHON-PLAN-2026-12-05.md
+releases.db
+releases.sql
+utils/py/xyz_init_clone.py
+
+(b) Repair commit combined diff
+LEADERBOARD.md
+releases.db
+releases.sql
+
+(c) PR #15 landing diff
+LEADERBOARD.md
+releases.db
+releases.sql
+```
+
+**ANOMALIES**
+
+- The supplied `cb1fab9041` did not resolve. The actual second parent was `cb1fab904295a22da1379f7dc4fa705596278ed7` (`chore: reconcile after PR #14 [skip ci]`).
+- The runner selected cached Python 3.12.13 after the Python on `PATH` failed its probe. Pytest passed all 21 tests and emitted two lock-cleanup warnings for missing temporary directories. The clone-identity check passed.
+- I retained the disposable clone because it contains the local sweep log and telemetry.
+codex rc=0
+codex post-merge sweep end: 2026-12-05T09:33:31Z

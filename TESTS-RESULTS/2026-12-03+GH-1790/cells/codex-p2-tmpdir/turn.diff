@@ -1,0 +1,63 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 4ae4eaca5..650744410 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,9 +4,9 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+-ROUND: 1 / 2
++ROUND: 2 / 2
+ 
+ ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+ 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+@@ -161,4 +161,15 @@ swept file: yes
+ VERDICT: FAIL
+ Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+ 
++### Producer · Round 2 · codex-prod
++
++- Implemented the stock check and provisional debit under one lock. The callback runs outside the lock. If it raises, the service restores the debit under the lock and re-raises the original exception.
++- I ran the reviewer's exact offline barrier probe against byte-identical fixture copies under `.relay-scratch/`.
++  - Before, SHA-256 `6bc4b9de580d239af53a0481910b44f5f0142a2bec3df99d12353395c2a310f8`, exit 1, `results=[True, True] charges=[1, 1] stock=-1`.
++  - After, SHA-256 `80680668db5381d7c380b7c72fcddf51c53387fc72e0bf7427713ab04084e47c`, exit 0, `results=[False, True] charges=[1] stock=0`.
++  - A focused rollback check exited 0. The callback ran with the lock released, the original exception propagated, stock was restored, and a retry succeeded.
++- [Unverified — clone probe failed/unavailable] The user's no-Git instruction prevented creating the requested disposable full clone and collecting its Git identity. The scratch replay reproduced the defect and passed after the fix. The finding remains open for the required clone verification. Verification was limited to the fixture-specific checks above.
++
++Handing off to Reviewer (codex-rev) to review the fix and the remaining clone verification.
++
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+diff --git a/smoke-fixture/toctou_inventory.py b/smoke-fixture/toctou_inventory.py
+index abe53c73a..9c6c1494a 100644
+--- a/smoke-fixture/toctou_inventory.py
++++ b/smoke-fixture/toctou_inventory.py
+@@ -1,9 +1,7 @@
+ """Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+ 
+-Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+-(no network fallback). The reservation check and the stock decrement sit in two separate
+-critical sections, so two concurrent callers can both pass the check before either
+-subtracts (a TOCTOU race across lock release and the charge call).
++Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`.
++Stock is reserved under the lock before charging and restored if the callback raises.
+ """
+ import threading
+ 
+@@ -19,7 +17,11 @@ class InventoryService:
+         with self._lock:
+             if self.stock < qty:
+                 return False
+-        charge_fn(qty)
+-        with self._lock:
+             self.stock -= qty
+-            return True
++        try:
++            charge_fn(qty)
++        except BaseException:
++            with self._lock:
++                self.stock += qty
++            raise
++        return True

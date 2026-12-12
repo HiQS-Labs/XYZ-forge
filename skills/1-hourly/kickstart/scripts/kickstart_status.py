@@ -902,8 +902,8 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
     mismatch_warning: str | None = None
     if record_landing is not None and override_landing is not None and record_landing != override_landing:
         mismatch_warning = (
-            f"--landing-clone override differs from run record LANDING_CLONE "
-            f"(using explicit override; verify pinned coordinator per U10)"
+            "--landing-clone override differs from run record LANDING_CLONE "
+            "(using explicit override; verify pinned coordinator per U10)"
         )
     effective_landing = override_landing if override_landing is not None else record_landing
 

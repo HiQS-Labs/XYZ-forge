@@ -1,0 +1,5 @@
+Observed before fix at 7cd54f8d, controlled archived read record:
+pre-fix archived recheck: requested rename calls= 1
+AssertionError: archived target was renamed
+exit_code=1
+Reproduction: create proposal from active row using preview; set archived=True on fresh Mock row; apply proposal; assert calls==0.

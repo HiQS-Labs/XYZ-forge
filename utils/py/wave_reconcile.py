@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from harness_paths import github_slug_from_origin, harness_home, harness_tool, is_vendored, repo_root, resolve_tool
+from harness_paths import github_slug_from_origin, harness_tool
 
 
 class ReconcileError(Exception):
@@ -322,11 +322,41 @@ def pull_upstream(repo_root, branch="development"):
         time.sleep(wait)
 
 
-def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
-    """Linked issue state, or None when unknowable (GH-202).
+def _rest_confirms_issue_missing(repo_root, issue_num):
+    """Disambiguate the GraphQL miss from transfers and inaccessible issues."""
+    # gh api and gh issue view share the current repository or GH_REPO.
+    issue_api = "repos/{owner}/{repo}/issues"
+    try:
+        result = subprocess.run(
+            ["gh", "api", f"{issue_api}/{issue_num}"],
+            cwd=repo_root, capture_output=True, text=True, check=False,
+        )
+        if result.returncode != 1:
+            return False
+        error = json.loads(result.stdout)
+        if not isinstance(error, dict):
+            return False
+        status_and_message = (error.get("status"), error.get("message"))
+        if status_and_message == ("410", "This issue was deleted"):
+            return True
+        if status_and_message != ("404", "Not Found"):
+            return False
 
-    None means PROMOTE as before — backward-compatible for offline manifests that
-    carry no issue list; only a positively-OPEN issue suppresses promotion.
+        # GitHub can mask missing permissions as 404. Check issue access in the same repo.
+        listing = subprocess.run(
+            ["gh", "api", f"{issue_api}?per_page=1", "--jq", "type"],
+            cwd=repo_root, capture_output=True, text=True, check=False,
+        )
+        return listing.returncode == 0 and listing.stdout.strip() == "array"
+    except (OSError, ValueError):
+        return False
+
+
+def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
+    """Linked issue state, NOT_FOUND for confirmed absence, or None for legacy offline input.
+
+    None preserves merge behavior for legacy offline manifests that carry no issue list.
+    A confirmed missing issue has no lifecycle writes.
     Offline manifests may declare {"issues": [{"number": N, "state": "OPEN"}]}.
     """
     if offline_manifest:
@@ -346,7 +376,12 @@ def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
         die(f"gh issue view #{issue_num} could not run ({exc}); refusing to guess issue state — "
             f"fix gh access or pass --offline with an issues[] manifest", code=6)
     if r.returncode != 0:
-        die(f"gh issue view #{issue_num} failed (exit {r.returncode}): {r.stderr.strip()}; "
+        diagnostic = r.stderr.strip()
+        unresolved = f"GraphQL: Could not resolve to an issue or pull request with the number of {issue_num}. (repository.issue)"
+        if r.returncode == 1 and diagnostic == unresolved and _rest_confirms_issue_missing(repo_root, issue_num):
+            log(f"  Issue #{issue_num} is missing on GitHub — leaving issue artifacts untouched")
+            return "NOT_FOUND"
+        die(f"gh issue view #{issue_num} failed (exit {r.returncode}): {diagnostic}; "
             f"refusing to guess issue state — fix gh access or pass --offline with an issues[] manifest", code=6)
     try:
         import json as _json
@@ -358,7 +393,8 @@ def fetch_issue_state(repo_root, issue_num, offline_manifest=None):
 def _may_terminalize_issue(issue_state, force_promote, is_merged=False, is_open=False):
     """Terminal writer authority: a confirmed CLOSED issue, an explicit --force-promote, or a
     MERGED closer whose issue is not positively OPEN (the GH-202 contract: an offline manifest
-    without an issues[] entry means "promote as before"; live mode already dies on a gh failure).
+    without an issues[] entry means "promote as before"). This decision follows the caller's
+    missing-issue guard.
     A declined (unmerged) PR is never terminal authority on its own (GH-646)."""
     return force_promote or issue_state == "CLOSED" or (is_merged and not is_open)
 
@@ -381,7 +417,7 @@ def record_merge_evidence(doc_path, pr_meta, dry_run=False, journal=None):
             f.write(note)
 
 
-def fetch_pr_metadata(repo_root, pr_id, offline_manifest=None, dry_run=False):
+def fetch_pr_metadata(repo_root, pr_id, offline_manifest=None, dry_run=False, base="development"):
     """Fetch merged PR metadata from GitHub or offline manifest."""
     if offline_manifest:
         for entry in offline_manifest.get("prs", []):
@@ -410,7 +446,7 @@ def fetch_pr_metadata(repo_root, pr_id, offline_manifest=None, dry_run=False):
                 "title": f"Preview PR #{pr_id}",
                 "state": "MERGED",
                 "mergedAt": datetime.now().isoformat() + "Z",
-                "baseRefName": "development",
+                "baseRefName": base,  # GH-1876: the preview targets the run's base
                 "headRefOid": None,
                 "commits": [],
                 "body": f"Closes #{pr_id}",
@@ -1097,6 +1133,19 @@ def doc_issue_number(path):
     return int(match[1]) if match else None
 
 
+def _issue_doc_candidates(directories):
+    """{issue number: [documents declaring it]}, supporting recon/phase documents excluded."""
+    candidates = {}
+    for directory in directories:
+        for path in sorted(Path(directory).glob("*.md")):
+            if path.name.startswith(("recon-", "MARATHON-PLAN-")):
+                continue
+            number = doc_issue_number(path)
+            if number is not None:
+                candidates.setdefault(number, []).append(path)
+    return candidates
+
+
 def issue_doc_index(directories):
     """Index once; primary issue docs outrank supporting recon/phase documents.
 
@@ -1111,14 +1160,7 @@ def issue_doc_index(directories):
                                "SELECT gh_number, doc_path FROM roadmap_items"):
             if row["gh_number"] is not None and row["doc_path"]:
                 hints.setdefault(int(row["gh_number"]), set()).add(Path(row["doc_path"]).name)
-    candidates = {}
-    for directory in directories:
-        for path in sorted(Path(directory).glob("*.md")):
-            if path.name.startswith(("recon-", "MARATHON-PLAN-")):
-                continue
-            number = doc_issue_number(path)
-            if number is not None:
-                candidates.setdefault(number, []).append(path)
+    candidates = _issue_doc_candidates(directories)
     result = {}
     for number, paths in candidates.items():
         primary = [p for p in paths if re.match(rf"^(?:GH-)?{number}(?:-|\.md$)", p.name, re.I)]
@@ -1137,6 +1179,14 @@ def find_issue_doc(repo_root, issue_num, folders=None):
     path = issue_doc_index(Path(repo_root, "PROJECT", f) for f in folders).get(int(issue_num))
     return str(path) if path else None
 
+
+
+def find_issue_doc_candidates(repo_root, issue_num, folders=None):
+    """Every document declaring this issue, so a caller can tell an absent capture (empty list)
+    from an unresolved/ambiguous one (find_issue_doc returns None while this is non-empty)."""
+    folders = folders if folders is not None else ("2-WORKING", "1-INBOX", "3-COMPLETED", "4-MISC")
+    found = _issue_doc_candidates(Path(repo_root, "PROJECT", f) for f in folders)
+    return [str(p) for p in found.get(int(issue_num), [])]
 
 
 def find_active_doc_for_issue(repo_root, issue_num):
@@ -1720,7 +1770,7 @@ def update_roadmap_entry(repo_root, issue_num, landing, ship_date, is_merged=Tru
                 return False
             row = qualified[0]
             raw_text = row["raw_text"] or ""
-            title_match = re.search(r"^-\s+\*\*([^*]+)\*\*", raw_text)
+            title_match = re.search(r"^-\s+\*\*((?:[^*]|\*(?!\*))+?)\*\*", raw_text)
             title_part = title_match.group(1).strip() if title_match else f"GH-{issue_num} · {row['title']}"
             rest = raw_text.split("—", 1)[1] if "—" in raw_text else " " + (
                 raw_text[title_match.end():].strip() if title_match else raw_text)
@@ -2186,7 +2236,7 @@ def changelog_catchup_candidates(repo_root, repo_slug, cutover_dt, offline_manif
     return candidates
 
 
-def reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=False, dry_run=False, journal=None, offline_manifest=None):
+def reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=False, dry_run=False, journal=None, offline_manifest=None, base="development"):
     """GH-1487: Post-landing changelog reconciliation.
 
     When CHANGELOG_WRITES=landing, synthesizes dated changelog entries from merged PR descriptions
@@ -2203,7 +2253,7 @@ def reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=
         if kind != "pr":
             continue
         meta = metadata.get(("pr", str(val)))
-        if not meta or meta.get("state") != "MERGED" or meta.get("baseRefName") != "development":
+        if not meta or meta.get("state") != "MERGED" or meta.get("baseRefName") != base:  # GH-1876
             continue
         sha = (meta.get("mergeCommit") or {}).get("oid", "")
         if not re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -2681,8 +2731,9 @@ def main():
     parser.add_argument(
         "--base",
         default="development",
-        help="Integration branch for direct --commit landings (GH-1144; express passes its resolved base). "
-             "PR, catch-up and qualification flows are development-only and keep this default.",
+        help="Integration branch for plain --pr and direct --commit landings (GH-1144, GH-1876; express and "
+             "merge-cleanup pass their resolved base). Catch-up, qualification and promotion flows are "
+             "development-only and keep this default.",
     )
     parser.add_argument(
         "--skip-branch-check",
@@ -2826,6 +2877,7 @@ def main():
 
         with ReconcilerLock(lock_file):
             reconciled_issues = set()
+            confirmed_missing_issues = set()
             repo_slug = github_slug_from_origin(repo_root)  # GH-429: URL-form closers, this repo only
             metadata = {}
             # GH-684: landings named on the command line (or manifest) fail closed as before; only the
@@ -2882,7 +2934,8 @@ def main():
                 elif landing_kind == "commit":
                     pr_meta = fetch_commit_metadata(repo_root, landing_id, offline_manifest, base=args.base)
                 else:
-                    pr_meta = fetch_pr_metadata(repo_root, landing_id, offline_manifest, dry_run=args.dry_run)
+                    pr_meta = fetch_pr_metadata(repo_root, landing_id, offline_manifest, dry_run=args.dry_run,
+                                                base="development" if args.catch_up else args.base)  # GH-1876
                 # GH-1487: keep what this loop fetched so reconcile_changelog (after the loop) sees a plain
                 # `--pr N` landing; owner ranks above were computed before the loop and are unaffected.
                 metadata.setdefault((landing_kind, landing_id), pr_meta)
@@ -2909,7 +2962,7 @@ def main():
                 # PRs least likely to be scrutinized: ones with no linked issue at all.
                 if args.require_receipts:
                     check_provenance_receipts(repo_root, pr_meta)
-                reconciled_issues.update(linked_issues)
+                reconciled_issues.update(set(linked_issues) - confirmed_missing_issues)
                 log(f"  {landing} closes {linked_issues}; references {mentioned_issues}")
                 # GH-271: mentions never act on their own. --force-promote is the one
                 # explicit operator override that widens the action set past closers.
@@ -2924,8 +2977,12 @@ def main():
                     if owner and owner[1] != (landing_kind, landing_id):
                         log(f"  GH-{issue_num} lifecycle belongs to newer PR #{owner[1][1]}; retaining this landing's qualification")
                         continue
-                    doc_path = find_active_doc_for_issue(repo_root, issue_num)
                     issue_state = fetch_issue_state(repo_root, issue_num, offline_manifest)
+                    if issue_state == "NOT_FOUND":
+                        confirmed_missing_issues.add(issue_num)
+                        reconciled_issues.discard(issue_num)
+                        continue
+                    doc_path = find_active_doc_for_issue(repo_root, issue_num)
                     fm = parse_doc_frontmatter(doc_path) if doc_path else {}
                     is_multiphase = (
                         fm.get("umbrella") in ("true", "1", "yes")
@@ -3025,7 +3082,8 @@ def main():
             # Global roadmap cleanups
             fix_mangled_roadmap_entries(repo_root, dry_run=args.dry_run, journal=journal)
 
-            reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=args.catch_up, dry_run=args.dry_run, journal=journal, offline_manifest=offline_manifest)
+            reconcile_changelog(repo_root, landing_items, metadata, repo_slug, catch_up=args.catch_up, dry_run=args.dry_run, journal=journal, offline_manifest=offline_manifest,
+                                base="development" if args.catch_up else args.base)  # GH-1876: catch-up stays development-only
 
             # GH-421: skip downstream regeneration only when there was genuinely nothing to
             # act on this run (catch-up mode found no new PRs, and no --pr/--marathon target

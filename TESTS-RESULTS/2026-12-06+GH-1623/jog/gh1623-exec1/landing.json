@@ -1,0 +1,18 @@
+{
+  "issue": 1623,
+  "queue_gid": "jog-01M9540MCZXAMMEWW1CTK5883K",
+  "execution_id": "gh1623-exec1",
+  "pr_number": 1863,
+  "merged_sha": "059bccab07918e6da60e82347018674132a84b32",
+  "approved_head_sha": "7b33342d9312e68356d9f11d53166936db2f921d",
+  "landed_head_sha": "1d7443340b99468445066237f3db13b6df3e6ea8",
+  "reviewed_head_sha": "7cad7ae0fd3202aefd63ad788d7329e272086fa2",
+  "reviewed_candidate_sha": "7b33342d9312e68356d9f11d53166936db2f921d",
+  "tested_head_sha": "7b33342d9312e68356d9f11d53166936db2f921d",
+  "completion_policy": "merged-pr",
+  "hosted_reconcile": null,
+  "local_reconcile": {
+    "doc_path": "PROJECT/2-WORKING/GH-1623-SKILLS-ARMY-HQ-WRAPPER.md",
+    "pr_number": 1863
+  }
+}

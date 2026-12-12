@@ -1,0 +1,16 @@
+{
+  "schema": "jog/receipt-bundle@1",
+  "issue": 1685,
+  "execution_id": "gh1685-exec1",
+  "repository": "xyz.primary.repo-7640ec7706729605e696547d",
+  "base_branch": "development",
+  "head_branch": "marathon/gh-1685-jog-retry-ordering-2026-11-28",
+  "pr_number": 1702,
+  "result": "marathon-result.json",
+  "gate_receipt": "gate-receipt.json",
+  "files": {
+    "marathon-result.json": "f348118a290ace5cbbab1dc68532db6106f616c2ee98417622413b2028a4782b",
+    "gate-receipt.json": "b4758368bf6a846510b8604f18e77dbc33e02046ba47adb5e64699c303099a8d",
+    "provenance.jsonl": "eac24ed449cb865c7b660437219e80047a69188cfe6d8ca7a04ecc8baa4c5ff0"
+  }
+}

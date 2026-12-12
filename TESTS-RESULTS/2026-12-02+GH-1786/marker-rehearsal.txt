@@ -1,0 +1,6 @@
+### 1. marker-block byte identity (rehearsal on a copy of live issue #1103; the live body is NOT edited)
+marker span bytes: before=    2735 after=    2735 sha256=20dc17a0cb167b82/20dc17a0cb167b82
+PASS: cmp marker spans identical
+link occurrences in after-body: 1
+PASS: link sits in ## Regression sweep section
+PASS (negative control): an edit inside the markers makes cmp fail

@@ -1,0 +1,41 @@
+## Critical: 4
+  invalid-syntax      3  e.g. skills/3-weekly/task-sync/scripts/adapters/antigravity.py:416 Cannot use an escape sequence (backslash) in f-strings on Python 3.10 (syntax was added in
+  PLE2502             1  e.g. utils/py/fuzz_engine.py:70 Contains control characters that can permit obfuscated code
+  top files: skills/3-weekly/task-sync/scripts/adapters/antigravity.py (3), utils/py/fuzz_engine.py (1)
+## High: 99
+  F811               47  e.g. skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:66 Redefinition of unused `json` from line 13: `json` redefined here
+  B023               25  e.g. skills/2-daily/pr-minder/scripts/pr_minder.py:458 Function definition does not bind loop variable `lab`
+  E722               24  e.g. skills/4-occasional/rpr/scan.py:259 Do not use bare `except`
+  B017                1  e.g. test/gh436-merge-cleanup.py:1646 Do not assert blind exception: `Exception`
+  F522                1  e.g. utils/py/express.py:885 `.format` call has unused named argument(s): suite
+  B006                1  e.g. utils/py/relay_loop.py:116 Do not use mutable data structures for argument defaults
+  top files: utils/py/wave_reconcile.py (45), utils/py/swarm_preflight.py (12), utils/py/relay_drive.py (10), test/gh534_phase_b_tests.py (8)
+## Medium: 155
+  F401               54  e.g. extract_artifacts.py:3 `json` imported but unused
+  E402               29  e.g. addons/paperclip-dashboard/preview.py:16 Module level import not at top of file
+  F841               23  e.g. skills/3-weekly/task-sync/scripts/adapters/antigravity.py:234 Local variable `annotation_writes` is assigned to but never used
+  B904               20  e.g. skills/2-daily/agent-chorus/scripts/agent_chorus.py:950 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from N
+  B007               14  e.g. skills/1-hourly/kickstart/scripts/kickstart_status.py:142 Loop control variable `lineno` not used within loop body
+  B905               13  e.g. skills/2-daily/merge-cleanup/scripts/ledger_merge.py:118 `zip()` without an explicit `strict=` parameter
+  PLE2515             2  e.g. skills/1-hourly/standup/triage.py:173 Invalid unescaped character zero-width-space, use "\u200B" instead
+  top files: test/gh436-merge-cleanup.py (15), utils/py/releases_app.py (11), skills/2-daily/agent-chorus/scripts/agent_chorus_bridge.py (6), utils/py/work_connectors/__init__.py (6)
+## Low: 461
+  E701              220  e.g. utils/py/agy-turn.py:158 Multiple statements on one line (colon)
+  E702              147  e.g. skills/3-weekly/skills-army-hq/scripts/intake.py:708 Multiple statements on one line (semicolon)
+  E741               52  e.g. skills/2-daily/merge-cleanup/scripts/backup_clones.py:159 Ambiguous variable name: `l`
+  F541               30  e.g. skills/1-hourly/kickstart/scripts/kickstart_status.py:905 f-string without any placeholders
+  E731                9  e.g. skills/2-daily/merge-cleanup/scripts/ledger_merge.py:932 Do not assign a `lambda` expression, use a `def`
+  B009                1  e.g. skills/2-daily/agent-chorus/scripts/agent_chorus_bridge.py:284 Do not call `getattr` with a constant attribute value. It is not any safer than normal pro
+  B010                1  e.g. skills/2-daily/agent-chorus/scripts/agent_chorus_bridge.py:756 Do not call `setattr` with a constant attribute value. It is not any safer than normal pro
+  E401                1  e.g. skills/3-weekly/stale-issues/scripts/stale_issues.py:7 Multiple imports on one line
+  top files: utils/py/poll.py (84), utils/py/swarm_preflight.py (60), utils/py/relay_drive.py (31), utils/py/marathon_drive.py (30)
+## Quick wins (safe autofix): 89
+  F401               48
+  F541               30
+  F841                3
+  PLE2515             2
+  F811                2
+  B009                1
+  B010                1
+  E401                1
+  F522                1

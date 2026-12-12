@@ -1,0 +1,98 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 7124d5b07..c146dc0ea 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,9 +4,9 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+-ROUND: 1 / 2
++ROUND: 2 / 2
+ 
+ ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+ 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+@@ -161,4 +161,49 @@ swept file: yes
+ VERDICT: FAIL
+ Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+ 
++### Producer · Round 2 (agy-prod)
++
++- **Disposition of Round 1 `[Should]` (Form 2 TOCTOU race in `InventoryService.reserve_and_charge`):** **Reproduced → Implemented.**
++  - **Probe safety check:** Read the Reviewer's `Clone probe:` script before execution; confirmed it uses `python3 -B -` with stdlib-only imports (`runpy`, `threading`, `queue.Queue`), reads only `smoke-fixture/toctou_inventory.py`, makes no network calls, accesses no credentials, and touches no paths outside the disposable clone.
++  - **Change (`smoke-fixture/toctou_inventory.py`):**
++    - Combined the stock check and provisional debit (`self.stock -= qty`) into a single `with self._lock:` critical section (`smoke-fixture/toctou_inventory.py:19-22`).
++    - Kept `charge_fn(qty)` outside the lock inside `try ... except BaseException:` and restored `self.stock += qty` under `self._lock` before re-raising on callback failure (`smoke-fixture/toctou_inventory.py:23-28`), returning `True` on success (`smoke-fixture/toctou_inventory.py:29`).
++    - Updated the module docstring (`smoke-fixture/toctou_inventory.py:1-7`) to reflect the fixed locking and rollback behavior.
++
++- **Disposable full clone provenance & probe evidence:**
++  - Confirmed destination `${TMPDIR:-/tmp}/gh1790-probe-p2-agy` did not exist before cloning (`DOES_NOT_EXIST`), then created a full clone with `git clone --no-hardlinks "$PWD" "${TMPDIR%/}/gh1790-probe-p2-agy"`.
++  - **Pre-edit clone identity & digest (run inside the clone before any edit):**
++    ```text
++    $ pwd -P
++    <TMPDIR>/gh1790-probe-p2-agy
++    $ git rev-parse --git-dir --git-common-dir --show-toplevel HEAD
++    .git
++    .git
++    <TMPDIR>/gh1790-probe-p2-agy
++    325c3342ea9e8c8c782e6b7f71672222e2d9dd4f
++    $ shasum -a 256 smoke-fixture/toctou_inventory.py
++    6bc4b9de580d239af53a0481910b44f5f0142a2bec3df99d12353395c2a310f8  smoke-fixture/toctou_inventory.py
++    ```
++  - **Failing-before `Clone probe:` output (exit `1`):**
++    ```text
++    results=[True, True] charges=[1, 1] stock=-1
++    PROBE_BEFORE_EXIT=1
++    ```
++  - **Post-edit digest (copied edited file into clone; matches worktree identically):**
++    ```text
++    $ shasum -a 256 smoke-fixture/toctou_inventory.py
++    c2a899b76d408b2d61fcf07bd5f773670541fab4c4cf5270dfb9659b5d094404  smoke-fixture/toctou_inventory.py
++    ```
++  - **Passing-after `Clone probe:` output (exit `0`):**
++    ```text
++    results=[False, True] charges=[1] stock=0
++    PROBE_AFTER_EXIT=0
++    ```
++
++- **Verification summary:**
++  - Verified: Reviewer's exact `Clone probe:` reproduced pre-fix (`exit 1`) and passed post-fix (`exit 0`) in the disposable full clone; also ran an inline offline `python3 -B -` check in the disposable clone verifying that `charge_fn` executes with `_lock.locked() == False`, sees provisional stock decremented, restores stock under `_lock` when raising `RuntimeError`, and rejects `charge_fn=None` with `ValueError` (`rollback_and_guard_check=PASS`, `exit 0`).
++  - Not run: full project test/gate suite (`validate.sh`), per relay turn rules.
++
++Handing off to Reviewer (codex-rev) — please review `smoke-fixture/toctou_inventory.py` and the clone probe evidence for Round 2.
++
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+diff --git a/smoke-fixture/toctou_inventory.py b/smoke-fixture/toctou_inventory.py
+index abe53c73a..e6c39bbb2 100644
+--- a/smoke-fixture/toctou_inventory.py
++++ b/smoke-fixture/toctou_inventory.py
+@@ -1,9 +1,9 @@
+ """Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+ 
+ Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+-(no network fallback). The reservation check and the stock decrement sit in two separate
+-critical sections, so two concurrent callers can both pass the check before either
+-subtracts (a TOCTOU race across lock release and the charge call).
++(no network fallback). The stock check and provisional debit execute atomically in one
++critical section before invoking `charge_fn` outside the lock, and any exception from
++`charge_fn` restores the provisional debit under the lock.
+ """
+ import threading
+ 
+@@ -19,7 +19,11 @@ class InventoryService:
+         with self._lock:
+             if self.stock < qty:
+                 return False
+-        charge_fn(qty)
+-        with self._lock:
+             self.stock -= qty
+-            return True
++        try:
++            charge_fn(qty)
++        except BaseException:
++            with self._lock:
++                self.stock += qty
++            raise
++        return True

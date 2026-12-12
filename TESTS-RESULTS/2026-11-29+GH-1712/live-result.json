@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-29",
+  "kind": "Phase 1 bounded live smoke",
+  "environmentVersion": "0.1.7",
+  "scope": "one previously authorized disposable top-level thread; raw snapshots private",
+  "old": "Task Sync disposable live rename check",
+  "proposed": "11-29 Task Sync disposable live rename check",
+  "activity": "2026-11-29T19:13:06.810000+00:00",
+  "rename": {
+    "threadId": "mcp:launch:1f7378921b0d4e4ed1fdfe31905ccd142928689d3070759bf129c407872cf39c",
+    "action": "rename",
+    "commandId": "command:mcp:c1efe023-55dc-4be4-b1c6-bce19d383c23:thread-update:mcp%3Alaunch%3A1f7378921b0d4e4ed1fdfe31905ccd142928689d3070759bf129c407872cf39c:rename:e3c9407a4f1bffa816f275285931a2de74900cacfefa0b21f1775ec0615ceb94",
+    "sequence": 352211,
+    "title": "11-29 Task Sync disposable live rename check",
+    "titleRegeneration": null,
+    "linkedPullRequest": null,
+    "updatedAt": "2026-11-29T19:53:55.391Z"
+  },
+  "undo": {
+    "threadId": "mcp:launch:1f7378921b0d4e4ed1fdfe31905ccd142928689d3070759bf129c407872cf39c",
+    "action": "rename",
+    "commandId": "command:mcp:c1efe023-55dc-4be4-b1c6-bce19d383c23:thread-update:mcp%3Alaunch%3A1f7378921b0d4e4ed1fdfe31905ccd142928689d3070759bf129c407872cf39c:rename:f86da6bf8dec45a20d8ba1134818f1a7189d0cae0fede0dc47e1b20e9dcbe6fa",
+    "sequence": 352241,
+    "title": "Task Sync disposable live rename check",
+    "titleRegeneration": null,
+    "linkedPullRequest": null,
+    "updatedAt": "2026-11-29T19:54:10.336Z"
+  },
+  "nativeReadback": true,
+  "sidebarAXRename": true,
+  "rerunProposals": 0,
+  "nativeRestore": true,
+  "sidebarAXRestore": true,
+  "metadataRollback": false
+}

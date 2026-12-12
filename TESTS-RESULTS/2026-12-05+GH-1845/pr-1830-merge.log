@@ -1,0 +1,8 @@
+Auto-merging LEADERBOARD.md
+CONFLICT (content): Merge conflict in LEADERBOARD.md
+warning: Cannot merge binary files: releases.db (HEAD vs. ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50)
+Auto-merging releases.db
+CONFLICT (content): Merge conflict in releases.db
+Auto-merging releases.sql
+CONFLICT (content): Merge conflict in releases.sql
+Automatic merge failed; fix conflicts and then commit the result.

@@ -1,0 +1,9 @@
+{
+  "exit_code": 5,
+  "invocation_id": "RELAY-gh1790-smoke-base2-80124-1796313792339",
+  "reason": "review-handback",
+  "recorded_at": "2026-12-03T16:04:33Z",
+  "relay_task": "RELAY-gh1790-smoke-base2",
+  "schema": 1,
+  "stop_reason": "review-handback"
+}

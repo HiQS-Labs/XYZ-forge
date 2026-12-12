@@ -78,7 +78,7 @@ ROUND: 1 / $ROUND_CAP
 3. **Do your role's work** on the artifact named in Setup:
    - **Reviewer:** review vs the Definition of Done → graded findings
      (\`[Blocker]\`/\`[Should]\`/\`[Nit]\`/\`[Pass]\`), each with a concrete fix → set a **VERDICT**
-     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268):
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268), except the restricted fourth review under the Final verification allowance in the relay skill:
      a beta test had this loop reach \`Approved\` in two rounds while an independent audit of the same
      branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
      change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
@@ -94,17 +94,32 @@ ROUND: 1 / $ROUND_CAP
      final QA relay generalized one late-error observation into "or a later invalid identity", the
      Producer implemented it, the same seat \`[Pass]\`ed it next round, and one historical NULL-URL
      ledger row then blanked every issue). Every \`[Blocker]\` or \`[Should]\` requesting a behaviour
-     change MUST carry three lines: \`Observed input:\` (the failing input you saw), \`Affected scope:\`
-     (the input predicate the change would govern), \`Falsifier:\` (the fixture or data that would show
-     the change unnecessary or wrong, and its expected result).
-     A \`[Blocker]\` must cite an observed failure.
+     change MUST carry \`Observed input:\`, \`Affected scope:\` (the input predicate the change would govern),
+     and \`Falsifier:\` (the fixture or data that would show the change unnecessary or wrong, and its expected
+     result). \`Observed input:\` accepts two strict, non-speculative forms:
+     (1) **Form 1 (observed failure or artifact contradiction):** a failing probe/gate output, or a concrete
+     \`fileA:line\` vs \`fileB:line\` contradiction (e.g. IAM SA mismatch, inverted test, sibling guard omission);
+     (2) **Form 2 (unrunnable runtime hazard trace):** permitted ONLY when reproduction requires an external
+     service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree —
+     must supply a hop-by-hop \`file:line\` trace plus an exact \`Clone probe:\` command/script for the Producer's
+     disposable full clone. Default severity for an unexecuted Form 2 hazard is \`[Should]\`.
+     A \`[Blocker]\` must cite an observed failure (Form 1); an unexecuted Form 2 hazard stays \`[Should]\`
+     until a probe reproduces it, and remains pending probe verification until the Producer runs
+     \`Clone probe:\` in a disposable full clone.
      A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
      This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
      This is a protocol rule, not a mechanical check —
-     the Producer may disposition a request lacking these as \`Declined — unproven generalization\`.
+     the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + \`Clone probe:\` as \`Declined — unproven generalization\`.
    - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
-     including \`Declined — unproven generalization\` for a behaviour-change request that carries no
-     \`Observed input:\` / \`Affected scope:\` / \`Falsifier:\`), make the change, then add new work.
+     including \`Declined — unproven generalization\` for a behaviour-change request lacking Form 1 evidence and
+     lacking a complete Form 2 trace + \`Observed input:\` / \`Affected scope:\` / \`Falsifier:\` / \`Clone probe:\`).
+     For every Form 2 \`Clone probe:\` finding, read the probe before running it — refuse any probe that reaches
+     the network, credentials, or paths outside the disposable clone and record the refusal as
+     \`[Unverified — clone probe failed/unavailable]\` — then execute safe probes in a disposable full clone and
+     record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
+     (b) Falsified → \`Declined — falsified by clone probe: <cmd → exit + output>\`; (c) Errored, refused, or
+     environment unavailable → keep the finding OPEN (\`[Unverified — clone probe failed/unavailable]\`, blocking
+     \`STATUS: Approved\` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
 4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
    Reviewer headings may be \`### Reviewer · Round N\`, \`### Round N · Reviewer · <agent>\`, \`### Reviewer (<agent>)\` (optionally followed by \`— rN\`), or \`### Reviewer — Round N\` (optionally followed by \`(<agent>)\`); follow the heading with a non-empty review body.
 5. **Update the header:** flip \`NEXT\`; set \`STATUS\` (\`Approved\` closes — Reviewer only; else \`Open\`);
@@ -153,6 +168,15 @@ EOF
 - Definition of Done: _<fill in the acceptance criteria the Reviewer grades against>_
 
 ## Ground rules
+For a host-supervised three-review budget, the canonical **Final verification allowance** in the
+relay skill permits one restricted fourth review. The host first appends a same-thread consumed
+allowance packet pinning the candidate and outstanding findings/dispositions/evidence. That packet
+overrides the full-sweep and max-round rules for this turn: verify those fixes and directly caused
+regressions only; declare \`swept file: no\` with the scope reason. A serious newly noticed defect
+still blocks approval. Third-review changes requested hands back Open for the host decision;
+unresolved fourth sets Escalated and stops. Failures do not qualify or replenish the allowance.
+No fifth review or reset through another thread/token/invocation; do not stack factory extensions.
+
 1. This file is the single source of truth. The agents never share memory — read the whole file.
 2. Take a turn only if \`NEXT\` names your role — otherwise reply "not my turn" and stop.
 3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.

@@ -413,7 +413,8 @@ class AntigravityAdapter:
                         summary = args.get("toolAction")
                     if not summary:
                         summary = tc.get("name", "Tool call")
-                    return f"[Tool] {str(summary).strip('\'\"')}"
+                    quotes = "'\""  # GH-1880: a backslash inside an f-string expression is a SyntaxError before Python 3.12
+                    return f"[Tool] {str(summary).strip(quotes)}"
 
             step_type = entry.get("type")
             raw_content = entry.get("content", "")

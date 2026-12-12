@@ -1,0 +1,9 @@
+# bash test/gh436-merge-cleanup.sh @ 4828bdfcd, disposable full clone, macOS darwin, unsandboxed (tail; full log not retained)
+..................merge-cleanup: [DRY RUN] Would remove verified standalone clone: $TMPDIR/gh436-suite-tmp-9nlfx039/gh534.kgb4has8/sibling
+.merge-cleanup: ERROR — Safety violation on $TMPDIR/gh436-suite-tmp-9nlfx039/gh534.4nxaruqe/foreign-clone: not a checkout of the primary's repository
+.......
+----------------------------------------------------------------------
+Ran 244 tests in 540.391s
+
+OK
+bash test/gh436-merge-cleanup.sh  233.95s user 263.65s system 91% cpu 9:00.91 total

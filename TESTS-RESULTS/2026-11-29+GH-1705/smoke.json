@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "stale digest preview: receipt_only=true; will RECORD source",
+    "apply: receipt matches source; payload modes/mtime/bytes/links unchanged; no new backup",
+    "adjacent rerun: Unchanged",
+    "permission mismatch control: identical bytes, mode 0600 differs; will COPY, not receipt-only; nothing applied"
+  ],
+  "result": "pass",
+  "identity": "HEAD, core.bare, remotes and local user.email unchanged before/after"
+}

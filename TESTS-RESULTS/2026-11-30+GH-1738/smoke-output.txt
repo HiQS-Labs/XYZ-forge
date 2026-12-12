@@ -1,0 +1,70 @@
+# main path
+== main
+  rc=0 stdout_bytes=   39936 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development 7416947a issues=75 {'HOLD': 24, 'SWEPT': 0, 'UMBRELLA': 11, 'T1': 0, 'T2': 22, 'NONE': 18} truncated=['issues'
+  repo=github.com/BinoidCBD/LTVera-Pandas base=development base_sha=7416947a counts={'HOLD': 24, 'SWEPT': 0, 'UMBRELLA': 11, 'T1': 0, 'T2': 22, 'NONE': 18} truncated=['issues', 'merged_prs'] skipped=[] rows=75
+  #1348 NONE open_pr=[] ev=[]
+  #1344 HOLD open_pr=[1345] ev=[]
+# adjacent A: rerun with --only (HOLD 1334, T2 1285, closed 1299)
+== only
+  rc=0 stdout_bytes=    1123 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development 7416947a issues=2 {'HOLD': 1, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 0} truncated=['merged_prs']
+  repo=github.com/BinoidCBD/LTVera-Pandas base=development base_sha=7416947a counts={'HOLD': 1, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 0} truncated=['merged_prs'] skipped=[1299] rows=2
+  #1334 HOLD open_pr=[1336, 1333] ev=[]
+  #1285 T2 open_pr=[] ev=[('pr', 1286, 'de784fb3')]
+# adjacent A2: all-closed input is a valid empty result, distinct from a failed read
+== allclosed
+  rc=0 stdout_bytes=     355 stderr_first_line=stale-issues: BinoidCBD/LTVera-Pandas@development 7416947a issues=0 {'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs']
+  repo=github.com/BinoidCBD/LTVera-Pandas base=development base_sha=7416947a counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 0, 'NONE': 0} truncated=['merged_prs'] skipped=[1299, 1250] rows=0
+# red: Forge checkout with the sample repo (expect rc 2, no stdout)
+== red_identity
+  rc=2 stdout_bytes=       0 stderr_first_line=stale-issues: checkout <task-clone> is not github.com/BinoidCBD/LTVera-Pandas (origin: github.com/HiQS-Labs/XYZ-forge)
+# red: same owner/name on another host (expect rc 2 before any log read); SCP-style github.com origin passes identity (rc 1 from the missing ref, not 2)
+== red_host
+  rc=2 stdout_bytes=       0 stderr_first_line=stale-issues: checkout <raw>/hostchk is no
+== ok_scp_identity
+  rc=1 stdout_bytes=       0 stderr_first_line=stale-issues: git -C <raw>/hostchk log fai
+# red: wrong repo slug (expect rc!=0, no stdout)
+== red_slug
+  rc=1 stdout_bytes=       0 stderr_first_line=stale-issues: gh repo view BinoidCBD/no-such-repo-gh1738 failed: GraphQL: Could not resolve to a Repository with the name 'BinoidCBD/no-such-repo-gh1738'. (repo
+# red: open-PR list capped (expect rc 3, no stdout)
+== red_cap
+  rc=3 stdout_bytes=       0 stderr_first_line=stale-issues: open-PR list hit its limit (1); an omitted PR could be the one holding an issue
+# red: --only with a number that does not exist (expect rc!=0, not an empty success)
+== red_missing
+  rc=1 stdout_bytes=       0 stderr_first_line=stale-issues: gh issue view 99999999 failed: GraphQL: Could not resolve to an issue or pull request with the number of 99999999. (repository.issue)
+# receipt: the script has no gh write verb
+  gh calls: ['"repo", "view"', '"issue", "view"', '"issue", "list"', '"pr", "list"', '"pr", "list"']
+  write verbs present: False
+# in-process probe: evidence for every PR, host-qualified -R targets (probe-evidence-selector.py)
+  eleven-PR fixture: bucket=T1 closes_kw=[60] pr_entries=11
+  edit to the closing PR (60) changes the evidence: True
+  JSON repo: github.com/o/r | every -R target: ['github.com/o/r']
+# red: sandboxed TLS failure (run inside the Bash sandbox, outside cases.sh; expect rc!=0, no stdout)
+== red_tls
+  rc=1 stdout_bytes=0 stderr_first_line=stale-issues: gh repo view BinoidCBD/LTVera-Pandas failed: Post "https://api.github.com/graphql": tls: failed to verify certificate: x509: OSStatus -26276
+# reference-matching probe on the shipped REF_RE / CLOSE_RE (slug o/r; python3 -I, module loaded from the script)
+  ok  'Fixes GH-12' for 12 -> counts
+  ok  'feat/gh12-fix' for 12 -> counts
+  ok  'XYZ-forge-gh12-x' for 12 -> counts
+  ok  'see #12.' for 12 -> counts
+  ok  'o/r#12' for 12 -> counts
+  ok  '#120' for 12 -> does not count
+  ok  '#12abc' for 12 -> does not count
+  ok  'other/repo#12' for 12 -> does not count
+  ok  'high5' for 5 -> does not count
+  ok  'abc#12' for 12 -> does not count
+  ok  'Fixes #12abc' for 12 -> does not count
+  ok  'resolved: #12' for 12 -> counts
+  ok  'Part of #12' for 12 -> does not count
+  ok  'Refs #12' for 12 -> does not count
+  ok  'Refs https://github.com/o/r/issues/12' for 12 -> counts
+  ok  'Refs https://github.com/other/r/issues/12' for 12 -> does not count
+  ok  'Fixes https://github.com/o/r/issues/12' for 12 -> counts
+  ok  'Fixes https://github.com/other/r/issues/12' for 12 -> does not count
+  ok  'see https://github.com/o/r/issues/12#issuecomment-5' for 12 -> counts
+  ok  'https://github.com/o/r/pull/12' for 12 -> does not count
+  ok  'https://github.com/o/r/issues/120' for 12 -> does not count
+  ok  'Fixes o/r#12' for 12 -> counts
+  ok  'Refs https://github.example/o/r/issues/12' for 12 -> does not count
+  ok  'Fixes https://github.example/o/r/issues/12' for 12 -> does not count
+  ok  'Refs other/r#12' for 12 -> does not count
+  cases=25 bad=0

@@ -1,0 +1,9 @@
+{
+  "exit_code": 3,
+  "invocation_id": "RELAY-gh1790-agy-p3-sibling-19471-1796315017295",
+  "reason": "no-progress",
+  "recorded_at": "2026-12-03T16:29:14Z",
+  "relay_task": "RELAY-gh1790-agy-p3-sibling",
+  "schema": 1,
+  "stop_reason": "no-progress"
+}

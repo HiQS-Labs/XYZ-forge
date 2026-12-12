@@ -1,0 +1,18 @@
+{
+  "issue": 1666,
+  "queue_gid": "jog-01M8FKHHE4D0364YMQ7V2M4NPW",
+  "execution_id": "gh1666-exec1",
+  "pr_number": 1676,
+  "merged_sha": "8ac2767882681c9d3aab9f349382ac7f468cd685",
+  "approved_head_sha": "90b5f0abe163fe8479fed1b26ff709b8afe49301",
+  "landed_head_sha": "bf0f48ef23fdb10748c7559604d4271a3c778adf",
+  "reviewed_head_sha": "f800470df218215eac4569a924a05bd59deb9e2a",
+  "reviewed_candidate_sha": "90b5f0abe163fe8479fed1b26ff709b8afe49301",
+  "tested_head_sha": "90b5f0abe163fe8479fed1b26ff709b8afe49301",
+  "completion_policy": "merged-pr",
+  "hosted_reconcile": null,
+  "local_reconcile": {
+    "doc_path": "PROJECT/2-WORKING/GH-1666-ACCEPTANCE-MARKDOWN-LINE-MODEL.md",
+    "pr_number": 1676
+  }
+}

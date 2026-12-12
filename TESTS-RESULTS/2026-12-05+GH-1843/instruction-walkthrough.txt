@@ -1,0 +1,10 @@
+Base Drive-loop screen link present: False
+Candidate Drive-loop screen link present: True
+Manual walk: fresh pair -> dry run/pins -> step 2 -> assess base/A/B/A+B -> hold unsafe A and B -> no execute.
+Adjacent walk: unrelated compatible pair -> same screen -> pre-execution run summary -> reviewed pair may execute without extra mandatory relay.
+Narrowing walk: fresh pair with A held and independent B safe -> keep original pins/finding/narrowed B pin in existing run summary -> fresh dry run -> B only; no new batch issue required.
+Publication walk: unchanged reviewed pair -> driver creates batch -> copy completed assessment into caller strategy section; failed publication retains review/run summary and chat.
+These are instruction walkthroughs, not executed remote merges or measured model compliance.
+Authority walk: disjoint-file A+C with incompatible originating requirements and zero spent repair slots -> step 2 and continuation decision list both require operator choice before repair, holding affected pins; ordinary mechanically resolvable conflict still uses the existing bounded repair ladder.
+Direct-three walk: A+C+D -> exact-set dry run -> step 2 detects incompatible A+C -> step 5 whole-batch independent review -> hold A+C; D remains only a compatibility candidate under existing authorization/pins/review. Compatible three-member selection may use direct with actual reviewed contract/intermediate/rollback rationale, never disjoint files alone.
+Fresh-three recording walk: compatible three-member selection with no batch -> exact-set dry run -> step 2 assessment -> step 5 records identities, all pinned inputs, groups/order, checkpoints, rollback and dispositions in relay plus existing pre-execution review/run summary -> execute only after review -> transfer to correct caller strategy section when created. Missing/failed issue publication retains summary/chat without waiving review or changing schema. Existing batch continuation stays with its own record.

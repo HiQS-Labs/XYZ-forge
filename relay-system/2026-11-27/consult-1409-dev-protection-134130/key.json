@@ -1,0 +1,12 @@
+{
+  "A": {
+    "advisor": "codex",
+    "answer_file": "answer-A.md",
+    "file": "consult-1409-dev-protection.codex.md"
+  },
+  "B": {
+    "advisor": "kimi",
+    "answer_file": "answer-B.md",
+    "file": "consult-1409-dev-protection.kimi.md"
+  }
+}

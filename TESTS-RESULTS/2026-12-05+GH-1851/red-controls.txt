@@ -1,0 +1,197 @@
+# Red controls for the gates this run added (2026-12-05, macOS darwin, base 85b517e965002bab422dd7e95579fedb06564024)
+
+## RC1. The spec audit must refuse an inverted probe
+Control: the real fix-marker probe of GH-1818 (grep_absent, marker absent today) with its type flipped to grep_present. An absent string read as grep_present means 'landed'.
+flipped probe: {"type": "grep_present", "path": "skills/2-daily/merge-cleanup/scripts/batch_record.py", "pattern": "shlex\\.quote\\([^)]*integration"}
+audit #1818: REFUSE
+  probe grep_present  skills/2-daily/merge-cleanup/scripts/batch_record.py         landed
+  PROBLEM: probe is not 'bug present' on the baseline: grep_present skills/2-daily/merge-cleanup/scripts/batch_record.py -> landed
+exit code: 1 (non-zero expected)
+Note: a first attempt at this control was mis-built. Its hand-escaped pattern matched nothing, so it read as a legitimately absent marker and passed. The control above flips a real probe instead.
+
+## RC2. The spec audit must refuse a gate that starts with prose
+audit #1818: REFUSE
+  PROBLEM: gate does not start with a command on PATH: 'manual'
+
+## RC3. Preflight must refuse a gate it cannot read (seen live on first drafts, not staged)
+GH-1754 first draft: gate began with the word 'manual' -> preflight exit 5, next_action: command 'manual' not found in PATH
+GH-1732 first draft: gate began with bash -c -> preflight exit 5, next_action: gate script not found under target_root
+Both captures were regenerated with script-shaped gates and then passed (exit 0).
+
+## RC4. The acceptance self-check must detect an altered criterion
+criteria before: 3 | after the edit: 3 | identical: False
+result: change detected, so the generator's assertion would fail
+
+## RC5. Preflight must refuse a rewritten acceptance criterion
+altered criterion 2 of the capture on disk
+preflight exit on the altered capture: 5 (exit 5 expected)
+fidelity: diverged | detail: 1 issue criterion(a) missing from the doc with no declared deviation; 1 doc criterion(a) absent from the issue with no declared deviation
+
+# After the round-1 review (2026-12-05 PST). Each control was executed by evidence_r2.py; output as produced.
+
+## RC6. The GH-1846 boundary probe must fail before the change and pass after it
+Control: the contract's own command probe (normalize_snapshot called with 15 and with 16 selected ids) on the base, then
+against a throwaway copy of the adapter whose limit is patched from 10 to 15. The clone is not modified.
+base (limit 10): 15 accepted: False 16 accepted: False
+exit code: 1 (non-zero expected: bug present)
+patched copy (limit 15): 15 accepted: True 16 accepted: False
+exit code: 0 (zero expected: fixed)
+
+## RC7. The GH-1623 fail-closed probe must fail before the change and pass after it
+Control: the contract's own command probe (a python3 on PATH that cannot import pytest, a HOME with no gate venv) on the
+base wrapper, then against a throwaway copy of the wrapper whose skip branch exits 1 instead of 0.
+base wrapper: the wrapper exits 0 without running pytest, so the probe exits 1 (non-zero expected: bug present)
+patched copy: the wrapper exits non-zero, so the probe exits 0 (zero expected: fixed)
+happy path on the base with the healthy interpreter: bash test/skills-army-hq.sh exits 0 (zero expected: unchanged)
+
+## RC8. The GH-1834 link probe must fail on the base README and pass where every named link resolves
+Control: the contract's command probe on the base README, then in a fixture holding all 11 linked files.
+base README: skill links missing from README.md: 8
+exit code: 1 (non-zero expected: 8 named skills not linked)
+fixture with all links: skill links missing from README.md: 0
+exit code: 0 (zero expected)
+
+## RC9. The new GH-1794 gate must fail before the change and pass after it
+Control: the gate reads the two checkbox regexes from the counting line and applies them to `+ [ ] Verify` and `+ [x] Verify`.
+On the base, then against a throwaway copy whose two bullet classes read `[-*+]`. The earlier gate counted characters.
+base: plus-bullet counted as unchecked: 0 as ticked: 0
+exit code: 1 (non-zero expected: bug present)
+patched copy: plus-bullet counted as unchecked: 1 as ticked: 1
+exit code: 0 (zero expected: fixed)
+
+## RC10. The spec audit must refuse a probe that pins the fix's wording
+Control: the pre-review GH-1776 spec, whose three grep_absent probes the round-1 review flagged, through the amended audit.
+PROBLEM: fix-shape probe pins the fix's wording (grep_absent): VERDICTS = .*"timeout"
+PROBLEM: fix-shape probe pins the fix's wording (grep_absent): verdict: timeout
+PROBLEM: fix-shape probe pins the fix's wording (grep_absent): (?i)supersede
+exit code: 1 (non-zero expected); no final spec written
+
+# After the round-2 review (2026-12-05 PST). Each control was executed by evidence_r3.py; output as produced.
+
+## RC11. The round-3 probes and gate, each both ways
+Control: record/tooling/test_r3_probes.py runs every probe on the base and against a patched throwaway copy of
+its target. The clone is not modified.
+ok  want=1                          got=1  1623 base (prints SKIPPED, exits 0)  | 
+ok  want=0                          got=0  1623 patched copy (skip branch exits 1)  | 
+ok  want=0                          got=0  1623 healthy interpreter through the shim (pytest runs and passes)  | 
+ok  want=1                          got=1  1834 base README  | named skills not linked from the Flywheel section by a resolving link: 8
+ok  want=0                          got=0  1834 fixture: ./ links and a reference definition inside the section  | named skills not linked from the Flywheel section by a resolving link: 0
+ok  want=1                          got=1  1834 fixture: ../ links from the root README (broken)  | named skills not linked from the Flywheel section by a resolving link: 11
+ok  want=1                          got=1  1834 fixture: valid links outside the Flywheel section  | named skills not linked from the Flywheel section by a resolving link: 11
+ok  want=1                          got=1  1806 base README (2 broken links)  | broken repo-relative links in relay-automation/README.md: 2
+ok  want=0                          got=0  1806 fixture repointed  | broken repo-relative links in relay-automation/README.md: 0
+ok  want=1                          got=1  1806 fixture two still broken  | broken repo-relative links in relay-automation/README.md: 2
+ok  want=1                          got=1  1794 gate on base  | plus unchecked: False plus ticked: False dash and star still counted: True non-task counted: False
+ok  want=0                          got=0  1794 gate on a patched copy (patched, double-quoted, one line)  | plus unchecked: True plus ticked: True dash and star still counted: True non-task counted: False
+ok  want=0                          got=0  1794 gate on a patched copy (patched, single-quoted and wrapped)  | plus unchecked: True plus ticked: True dash and star still counted: True non-task counted: False
+ok  want=1                          got=1  1846 base (limit 10)  | 15 accepted: False 16 accepted: False
+ok  want=0                          got=0  1846 patched copy (limit 15)  | 15 accepted: True 16 accepted: False
+ok  want=1                          got=1  1846 patched copy, snapshot missing a field (the adapter refuses it: reads red, not fixed)  | 15 accepted: False 16 accepted: False
+ok  want=nonzero-with-traceback     got=1  1846 patched copy, an unrelated exception (must surface, not read as fixed)  | RuntimeError: unrelated
+cases: 17 unexpected: 0
+
+## RC12. The GH-1630 status-table probe reads fixed only when it has positively verified the table
+Control: the command probe on the base doc (header and first row differ in cell count), on a copy with the row reflowed to
+two cells, and on a doc with no Status heading. The earlier form raised on a moved heading, and a raise read as fixed.
+base (mismatch): exit 0 (zero expected: unfixed)
+reflowed copy: exit 1 (non-zero expected: landed)
+no Status heading: exit 0 (zero expected: cannot verify, so not fixed)
+
+## RC13. The spec audit refuses the wording probe GH-1818 carried before this round
+PROBLEM: fix-shape probe pins the fix's wording (grep_absent): shlex\.quote\([^)]*integration
+exit code: 1 (non-zero expected); no final spec written
+
+# After the round-3 review (2026-12-05 PST). Each control was executed by evidence_r4.py; output as produced.
+
+## RC14. The round-4 probes and gate, each both ways
+Control: record/tooling/test_r4_probes.py runs every probe and the gate in the checkout and against patched
+throwaway copies of its target, including the counterexamples the round-3 review described. The clone is
+not modified.
+ok  want=1                          got=1  1834 base README  | named skills not linked from the Flywheel section by a resolving link: 8
+ok  want=0                          got=0  1834 fixture: ./ links, and references defined at the bottom of the document  | named skills not linked from the Flywheel section by a resolving link: 0
+ok  want=1                          got=1  1834 fixture: reference definitions that point outside the repository  | named skills not linked from the Flywheel section by a resolving link: 5
+ok  want=1                          got=1  1834 fixture: valid links outside the section, unused definitions inside  | named skills not linked from the Flywheel section by a resolving link: 11
+ok  want=1                          got=1  1834 fixture: no Flywheel heading  | no Flywheel heading in README.md
+ok  want=1                          got=1  1806 base README (2 missing destinations)  | links the issue names whose destination is missing: 2
+ok  want=0                          got=0  1806 fixture: both repointed  | links the issue names whose destination is missing: 0
+ok  want=1                          got=1  1806 fixture: one still missing  | links the issue names whose destination is missing: 1
+ok  want=0                          got=0  1806 fixture: repointed, with an unrelated broken link added  | links the issue names whose destination is missing: 0
+ok  want=1                          got=1  1806 fixture: destination written on the next line, still missing  | links the issue names whose destination is missing: 2
+ok  want=0                          got=0  1806 fixture: both links removed  | links the issue names whose destination is missing: 0
+ok  want=1                          got=1  1794 gate on base  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [False, False, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched, double-quoted, one line  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched, single-quoted and wrapped  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched with the equivalent tick class [Xx]  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=1                          got=1  1794 gate on a copy: corrected literals added but unused, the live regexes unchanged  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [False, False, True, True, True]
+ok  want=0                          got=0  1794 gate on a copy: patched with the pattern split into summed literals  | plus unchecked, plus ticked, star unchecked, star ticked, non-task excluded: [True, True, True, True, True]
+ok  want=1                          got=1  1846 base (limit 10)  | same fixture without its sixteenth target accepted: False | with the sixteenth target rejected: False
+ok  want=0                          got=0  1846 patched copy (limit 15)  | same fixture without its sixteenth target accepted: True | with the sixteenth target rejected: False
+ok  want=1                          got=1  1846 patched copy, the smaller snapshot missing a field (refused: red, not fixed)  | same fixture without its sixteenth target accepted: False | with the sixteenth target rejected: False
+ok  want=nonzero-with-traceback     got=1  1846 patched copy, an unrelated exception (must surface)  | RuntimeError: unrelated
+ok  want=1                          got=1  1630 status table on the base doc  | status table verified: False
+ok  want=0                          got=0  1630 status table: reflowed to two cells  | status table verified: True
+ok  want=1                          got=1  1630 status table: no Status heading  | status table verified: False
+ok  want=1                          got=1  1630 status table: three prose lines under the heading  | status table verified: False
+ok  want=0                          got=0  1630 status table: a three-column table  | status table verified: True
+ok  want=1                          got=1  1630 status table: doc missing  | the GH-1476 doc cannot be read
+cases: 27 unexpected: 0
+
+## RC15. The spec audit refuses the wording probe GH-1818 carried before round 2
+PROBLEM: fix-shape probe pins the fix's wording (grep_absent): shlex\.quote\([^)]*integration
+exit code: 1 (non-zero expected); no final spec written
+
+# re-witnessed at development tip 819e32481 (2026-12-06 UTC). Each control was executed by evidence_r5.py; output as produced.
+
+## RC16. Every probe reads the bug as present at development's tip
+Control: preflight evaluates a contract's probes in a temporary worktree at the contract's target.ref, never in the
+checkout. The clone's local development branch was fast-forwarded to origin/development with a plain fetch, then all
+20 dry-runs were run twice, the second time after each capture's scope section had been rewritten from the first.
+GH-1623 exit 0 ready True probes 1 unfixed 1 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1630 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1631 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1665 exit 0 ready True probes 1 unfixed 1 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1686 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1723 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1732 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1754 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1763 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1771 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1776 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1789 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1794 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1799 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1803 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1806 exit 0 ready True probes 8 unfixed 8 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1818 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1820 exit 0 ready True probes 2 unfixed 2 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1834 exit 0 ready True probes 3 unfixed 3 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+GH-1846 exit 0 ready True probes 4 unfixed 4 landed 0 blocked 0 evaluated 819e32481ff8d42cb1a16955daafdb1fe8409bb2 behind 0 both_runs_agree True
+Result: 20 of 20 ready with no probe landed or blocked, every one evaluated at 819e32481ff8d42cb1a16955daafdb1fe8409bb2.
+Files the contracts name as artifacts or probe targets that differ between this branch and that tip: 0 (none: the branch adds documents, evidence and ledger rows only)
+
+## RC17. Re-check after merging development at 1236155ed (takeover session, 2026-12-06)
+Control: development moved 10+ commits after RC16 and changed two skill files that #1771, #1776, #1789, #1803 and #1834 cite
+(skills/1-hourly/start-task/SKILL.md, skills/2-daily/merge-cleanup/SKILL.md). The local development branch was fast-forwarded with
+a plain fetch, origin/development merged in (ledger union via utils/releases-merge-resolve.sh, check clean, no row from either
+parent lost), and all 20 dry-runs re-run once: bash utils/swarm-preflight.sh --project-doc <capture> --dry-run.
+GH-1623 ready (exit 0) | candidate ready
+GH-1630 ready (exit 0) | candidate ready
+GH-1631 ready (exit 0) | candidate ready
+GH-1665 ready (exit 0) | candidate ready
+GH-1686 ready (exit 0) | candidate ready
+GH-1723 ready (exit 0) | candidate ready
+GH-1732 ready (exit 0) | candidate ready
+GH-1754 ready (exit 0) | candidate ready
+GH-1763 ready (exit 0) | candidate ready
+GH-1771 ready (exit 0) | candidate ready
+GH-1776 ready (exit 0) | candidate ready
+GH-1789 ready (exit 0) | candidate ready
+GH-1794 ready (exit 0) | candidate ready
+GH-1799 ready (exit 0) | candidate ready
+GH-1803 ready (exit 0) | candidate ready
+GH-1806 ready (exit 0) | candidate ready
+GH-1818 ready (exit 0) | candidate ready
+GH-1820 ready (exit 0) | candidate ready
+GH-1834 ready (exit 0) | candidate ready
+GH-1846 ready (exit 0) | candidate ready
+Result: 20 of 20 ready (exit 0), candidate state ready (no probe landed or blocked), every one probed at development 1236155ed.

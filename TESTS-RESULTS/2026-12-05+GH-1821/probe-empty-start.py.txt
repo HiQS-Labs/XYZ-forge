@@ -1,0 +1,71 @@
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+import gate_receipt
+
+child = """
+import json, sys
+from unittest.mock import patch
+import rtl
+
+root, branch, previous = sys.argv[1:]
+if previous:
+    rtl.lane_attempt_finish(json.loads(previous), 'completed', archive=True)
+sha = ('a' if not previous else 'b') * 40
+with patch.object(rtl, 'attempt_origin', return_value='c' * 64), patch.object(
+    rtl, 'attempt_git', side_effect=[branch, sha] * 2
+):
+    first, first_ctx = rtl.lane_attempt_reserve(root, 'demo', root, kind='manual')
+    second, second_ctx = rtl.lane_attempt_reserve(root, 'demo', root, kind='manual')
+assert (first, second) == (1, 2)
+print(json.dumps([first_ctx, second_ctx]))
+"""
+
+with tempfile.TemporaryDirectory(prefix='gh1821-empty-', dir=Path.cwd()) as root:
+    record = Path(root) / '.tick' / 'attempts' / 'demo'
+    reserve = gate_receipt.manual_attempt_start
+
+    def book_pair(branch, previous=''):
+        return json.loads(subprocess.check_output(
+            [sys.executable, '-c', child, root, branch, previous],
+            text=True, timeout=10, cwd=root,
+        ))
+
+    def interleave(*args):
+        assert not record.exists()
+        original = book_pair('feat/original')
+        result = reserve(*args)
+        assert result[:2] == (2, None), result
+        replacement = book_pair('feat/replacement', json.dumps(original[-1]))
+        assert len({item['id'] for item in original + replacement}) == 4
+        assert [json.loads(line)['id'] for line in record.read_text().splitlines()] == [
+            item['id'] for item in replacement
+        ]
+        return result
+
+    stderr = io.StringIO()
+    code = None
+    argv = ['gate_receipt.py', 'attempt-start', '--repo', root, '--task', 'demo']
+    with (patch.object(sys, 'argv', argv),
+          patch.dict(os.environ, LANE_MAX_ATTEMPTS='2', XYZ_ATTEMPT_CONTEXT=''),
+          patch.object(gate_receipt, 'manual_attempt_start', interleave),
+          patch.object(gate_receipt, 'attempt_tip_note', return_value='tip=unavailable'),
+          contextlib.redirect_stderr(stderr)):
+        try:
+            gate_receipt.main()
+        except SystemExit as exc:
+            code = exc.code
+    output = stderr.getvalue()
+    print(f'CLI exit={code}\n{output}', end='')
+    if code != 3 or 'exhausted after 2' not in output:
+        sys.exit(2)
+    if 'branch=feat/replacement' in output:
+        sys.exit(1)
+    sys.exit(0 if output.count('branch=feat/original') == 2 or 'record changed' in output else 2)

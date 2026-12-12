@@ -1,0 +1,11 @@
+$ python3 equivalence: old strip expression vs new quotes-local, 8 samples
+"'x'" -> [Tool] x
+'"y"' -> [Tool] y
+'z' -> [Tool] z
+'\'"q"\'' -> [Tool] q
+'' -> [Tool] 
+'Tool call' -> [Tool] Tool call
+42 -> [Tool] 42
+None -> [Tool] None
+equivalence ok on 8 samples
+exit=0

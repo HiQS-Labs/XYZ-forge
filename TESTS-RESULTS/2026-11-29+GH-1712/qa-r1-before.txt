@@ -1,0 +1,7 @@
+PASS native-shaped forward paging, ordinal gaps, request IDs, fresh recheck and explicit empty selection
+PASS malformed/failed coverage rejection, forbidden reads, never-active skip and hours accounting
+UNREJECTED final-QA repros: malformed excluded preview, malformed excluded recheck, ignored extra busy page, cross-environment list, cross-environment read, cross-environment recheck, later-page run timestamp NOT-A-DATE, later-page run timestamp 2026-11-29T20:05:11.057635+00:00, missing item type, non-list empty inventory, boolean list cursor, boolean read cursor
+Traceback (most recent call last):
+  File "/Users/noelsaw/Documents/GitHub/XYZ-forge-gh1712-t3-native-workflow-2026-11-29/TESTS-RESULTS/2026-11-29+GH-1712/probe.py", line 131, in <module>
+    assert not failures, failures
+AssertionError: ['malformed excluded preview', 'malformed excluded recheck', 'ignored extra busy page', 'cross-environment list', 'cross-environment read', 'cross-environment recheck', 'later-page run timestamp NOT-A-DATE', 'later-page run timestamp 2026-11-29T20:05:11.057635+00:00', 'missing item type', 'non-list empty inventory', 'boolean list cursor', 'boolean read cursor']

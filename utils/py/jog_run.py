@@ -25,7 +25,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import signal
 import sqlite3
 import subprocess
@@ -36,10 +35,10 @@ from pathlib import Path
 
 # Ensure utils/py is in sys.path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from harness_paths import (harness_home, repo_root, is_vendored, resolve_tool,
-                           primary_config_key, require_primary, github_slug_from_origin,
+from harness_paths import (harness_home, is_vendored, resolve_tool,
+                           primary_config_key, github_slug_from_origin,
                            LEDGER_REPAIR_PATHS)  # noqa: E402
-from rtl import driver_lock_path  # noqa: E402
+from rtl import driver_lock_path, DriverLock, DriverLockBusy, DriverLockUnknownOwner  # noqa: E402
 import relay_attest  # noqa: E402  GH-505/GH-509: validated reader of relay-drive/attest@1
 from releases_app import (  # noqa: E402
     _ensure_jog_schema,
@@ -675,12 +674,18 @@ def run_marathon_phase(root, gh_num, gid, builder, reviewer, auto_merge=False, m
         # A rebuild must not be satisfied by the attempt it retries (GH-491): dispatch on a
         # FRESH suffixed token in the same family. The spent token's history stays untouched —
         # Tick events are append-only and prior execution records are never deleted.
-        prior_record, prior_receipt = _jog_latest_receipt(root, gid)
+        _, prior_receipt = _jog_latest_receipt(root, gid)
         prior_token = (prior_receipt or {}).get("token")
-        if prior_token:
-            argv += ["--relay-task", f"{prior_token}-{len(state['executions'])}"]
+        if not prior_token:
+            # A crash can leave the original token done without writing the receipt.
+            phase = argv[argv.index("--phase-id") + 1] if "--phase-id" in argv else "p1"
+            prior_token = f"MARATHON-{phase.upper()}-TURN"
+        argv += ["--relay-task", f"{prior_token}-{len(state['executions'])}"]
     argv += ["--execution-id", exec_id]
+    _jog_set_aside_stale_result(invocation["result_path"])
     record["result_path"] = _ledger_rel_path(root, gid, invocation["result_path"])
+    # GH-1633: the instant before the drive starts; a receipt older than this was not written by it.
+    record["dispatched_epoch"] = time.time()
     # PR #281 review B4: persist the result path BEFORE dispatch — a crash mid-drive otherwise
     # orphans a receipt that was actually written (the ledger's newest record still says null).
     jog_save_state(root, gid, state)
@@ -716,7 +721,8 @@ def run_marathon_phase(root, gh_num, gid, builder, reviewer, auto_merge=False, m
     if receipt.get("outcome") == "approved":
         try:
             record["committed_receipt"] = publish_jog_receipt(
-                target, receipt, invocation["result_path"], base_ref="development")
+                target, receipt, invocation["result_path"], base_ref="development",
+                accounting_root=root)
             record["published_head"] = _git(target, "rev-parse", "HEAD").decode().strip()
         except (ContractError, OSError, subprocess.CalledProcessError) as exc:
             record["status"] = "receipt-publication-failed"
@@ -769,19 +775,170 @@ def _jog_exec_dir(root, gid, record):
         os.path.join(_jog_state_paths(root, gid)[0], record.get("execution_id", "exec"))
 
 
+_RESUME_SHA_RE = re.compile(r"\A[0-9a-fA-F]{40}\Z")
+_RESUME_EVENT_ID_RE = re.compile(r"\Acheck_run:[1-9][0-9]*\Z")
+_RESUME_ELIGIBLE_STATUSES = ("pending", "running", "parked")
+
+
+def _parse_resume_event_args(args):
+    """GH-1751 (OL-15): validate optional event-admission flags before acquiring lock."""
+    if args is None:
+        return None
+    raw_head = getattr(args, "head_sha", None)
+    raw_live = getattr(args, "live_head_sha", None)
+    raw_event = getattr(args, "event_id", None)
+    if raw_head is None and raw_live is None and raw_event is None:
+        return None
+    if raw_head is None or raw_live is None or raw_event is None:
+        raise ContractError(
+            "event admission requires all three flags: --head-sha, --live-head-sha, --event-id"
+        )
+    head_sha = raw_head.strip() if isinstance(raw_head, str) else ""
+    live_head_sha = raw_live.strip() if isinstance(raw_live, str) else ""
+    event_id = raw_event if isinstance(raw_event, str) else ""
+    if not _RESUME_SHA_RE.fullmatch(head_sha):
+        raise ContractError(f"invalid --head-sha {raw_head!r}: expected 40-hex commit SHA")
+    if not _RESUME_SHA_RE.fullmatch(live_head_sha):
+        raise ContractError(f"invalid --live-head-sha {raw_live!r}: expected 40-hex commit SHA")
+    if not _RESUME_EVENT_ID_RE.fullmatch(event_id):
+        raise ContractError(f"invalid --event-id {raw_event!r}: expected check_run:<positive-int>")
+    return (head_sha.lower(), live_head_sha.lower(), event_id)
+
+
+def _jog_load_resume_events(root, gid):
+    """GH-1751 (OL-15): load and validate <root>/.tick/jog/<gid>/resume-events.json."""
+    base, _ = _jog_state_paths(root, gid)
+    path = os.path.join(base, "resume-events.json")
+    if not os.path.exists(path):
+        return {"resume_events": []}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError) as exc:
+        raise ContractError(f"resume events unreadable at {path}: {exc}") from exc
+    if not isinstance(doc, dict) or not isinstance(doc.get("resume_events"), list):
+        raise ContractError(f"invalid resume events at {path}; expected object with resume_events list")
+    for entry in doc["resume_events"]:
+        if (not isinstance(entry, dict)
+                or not isinstance(entry.get("event_id"), str)
+                or not _RESUME_EVENT_ID_RE.fullmatch(entry["event_id"])
+                or not isinstance(entry.get("head_sha"), str)
+                or not _RESUME_SHA_RE.fullmatch(entry["head_sha"])
+                or entry["head_sha"] != entry["head_sha"].lower()
+                or entry.get("decision") not in ("accepted", "refused")
+                or not isinstance(entry.get("reason"), str)
+                or not entry["reason"].strip()):
+            raise ContractError(f"invalid resume_events entry at {path}; preserve it before recovery")
+    return doc
+
+
+def _jog_save_resume_events(root, gid, doc):
+    """GH-1751 (OL-15): atomic write of <root>/.tick/jog/<gid>/resume-events.json under lock."""
+    _require_jog_primary(root)
+    base, _ = _jog_state_paths(root, gid)
+    path = os.path.join(base, "resume-events.json")
+    tmp = path + f".tmp.{os.getpid()}"
+    try:
+        os.makedirs(base, exist_ok=True)
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(doc, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, path)
+    except OSError as exc:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise ContractError(f"failed to persist resume events at {path}: {exc}") from exc
+
+
 def jog_resume(root, gh_num, args=None):
-    """`jog resume <GH>` — reconcile existing durable state, spend nothing.
+    """`jog resume <GH>` — reconcile existing durable state; spends no build turn.
 
     Reconciliation only: a valid terminal receipt is re-projected idempotently (no dispatch,
-    no token); a dispatched execution without a receipt parks the row (the operator chooses
-    retry-build); anything else is reported. Resume never fires Marathon on its own — a new
-    fire is always the explicit retry-build decision."""
+    no token); an approved receipt not yet published is published, which books one gate
+    attempt (GH-1653); a dispatched execution without a receipt parks the row (the operator
+    chooses retry-build); anything else is reported. Resume never fires Marathon on its own —
+    a new fire is always the explicit retry-build decision. Holds the supervisor lock like the
+    retry verbs (GH-1653); supervised recovery, which already holds it, calls the locked body."""
     _require_jog_primary(root)
-    gid = jog_resolve_ledger_gid(root, gh_num)
-    if not gid:
-        print(f"jog: GH-{gh_num} is not in the jog queue")
-        sys.exit(2)
-    state = jog_load_state(root, gid)
+    event = _parse_resume_event_args(args)
+    supervisor_lock = JogSupervisorLock(root, conservative=True)
+    supervisor_lock.acquire()
+    try:
+        return _jog_resume_locked(root, gh_num, args, _event=event)
+    finally:
+        supervisor_lock.release()
+
+
+def _jog_resume_locked(root, gh_num, args=None, _event=None):
+    _require_jog_primary(root)
+    if _event is not None:
+        head_sha, live_head_sha, event_id = _event
+        try:
+            conn = connect(os.path.join(root, "releases.db"), readonly=True)
+            try:
+                rows = conn.execute(
+                    "SELECT global_id, status FROM jog_queue WHERE gh_number = ? LIMIT 2",
+                    (gh_num,),
+                ).fetchall()
+            finally:
+                conn.close()
+        except (sqlite3.Error, OSError) as exc:
+            raise ContractError(f"cannot read jog queue for GH-{gh_num}: {exc}") from exc
+        if len(rows) != 1 or rows[0]["status"] not in _RESUME_ELIGIBLE_STATUSES:
+            raise ContractError(
+                f"GH-{gh_num} has no unique active jog queue row eligible for event admission"
+            )
+        gid = rows[0]["global_id"]
+        events_doc = _jog_load_resume_events(root, gid)
+        resume_events = events_doc["resume_events"]
+        recorded_at = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        refusal_reason = None
+        if head_sha != live_head_sha:
+            refusal_reason = "stale_head"
+        elif any(
+            e.get("decision") == "accepted"
+            and e.get("head_sha") == head_sha
+            and e.get("event_id") == event_id
+            for e in resume_events
+        ):
+            refusal_reason = "duplicate_event"
+        if refusal_reason is not None:
+            resume_events.append({
+                "event_id": event_id,
+                "head_sha": head_sha,
+                "live_head_sha": live_head_sha,
+                "decision": "refused",
+                "reason": refusal_reason,
+                "recorded_at": recorded_at,
+            })
+            _jog_save_resume_events(root, gid, events_doc)
+            print(
+                f"jog: resume GH-{gh_num} refused ({refusal_reason}): "
+                f"event {event_id} head {head_sha[:12]} live {live_head_sha[:12]}"
+            )
+            return 3
+        _, state_path = _jog_state_paths(root, gid)
+        if os.path.lexists(state_path) and not os.path.isfile(state_path):
+            raise ContractError(f"invalid execution state at {state_path}; preserve it before recovery")
+        state = jog_load_state(root, gid)
+        resume_events.append({
+            "event_id": event_id,
+            "head_sha": head_sha,
+            "live_head_sha": live_head_sha,
+            "decision": "accepted",
+            "reason": "admitted",
+            "recorded_at": recorded_at,
+        })
+        _jog_save_resume_events(root, gid, events_doc)
+        print(f"jog: resume GH-{gh_num} admitted event {event_id} at {head_sha[:12]}")
+    else:
+        gid = jog_resolve_ledger_gid(root, gh_num)
+        if not gid:
+            print(f"jog: GH-{gh_num} is not in the jog queue")
+            sys.exit(2)
+        state = jog_load_state(root, gid)
     executions = state.get("executions") or []
     if not executions:
         print(f"jog: GH-{gh_num} has no marathon execution state — run `releases jog run "
@@ -814,8 +971,23 @@ def jog_resume(root, gh_num, args=None):
             target = _execution_root(root, invocation["target_root"])
             publication["committed_receipt"] = publish_jog_receipt(
                 target, receipt, _ledger_abs_path(root, gid, publication.get("result_path")),
-                base_ref="development")
+                base_ref="development", accounting_root=root)
             publication["published_head"] = _git(target, "rev-parse", "HEAD").decode().strip()
+        elif (receipt.get("outcome") == "approved" and publication.get("committed_receipt")
+              and _jog_live_publication_row(jog_publication_record(root, gh_num),
+                                            f"GH-{gh_num}-jog-publish")):
+            # GH-1653: a saved publication whose attempt finish was interrupted. Only a pending
+            # row reaches the execution clone or origin; a failure here never blocks projection.
+            try:
+                invocation = load_marathon_invocation(invocation_path)
+                target = _execution_root(root, invocation["target_root"])
+                head = _git(target, "rev-parse", "HEAD").decode().strip()
+                jog_settle_publication_attempt(
+                    target, root, gh_num, receipt.get("head_branch") or "",
+                    head_is_bundle=bool(publication.get("published_head")) and head == publication["published_head"],
+                    need_published=False)
+            except (ContractError, OSError) as exc:
+                print(f"jog: GH-{gh_num} receipt published; attempt accounting pending: {exc}", file=sys.stderr)
         action, reason = jog_project_marathon_outcome(
             root, gh_num, receipt,
             execution_id=latest.get("execution_id"), result_path=latest.get("result_path"))
@@ -864,8 +1036,9 @@ def jog_retry_gate(root, gh_num, args):
         sys.exit(2)
     # GH-300 (B2): retry verbs dispatch marathon-drive exactly like the run executor, so
     # they hold the same supervisor lock — a retry fired beside a live drive is precisely
-    # the concurrency the lock exists to prevent (GH-42 / GH-354).
-    supervisor_lock = JogSupervisorLock(root)
+    # the concurrency the lock exists to prevent (GH-42 / GH-354). GH-1653: conservative,
+    # like resume, so an initializing owner is refused rather than reclaimed.
+    supervisor_lock = JogSupervisorLock(root, conservative=True)
     supervisor_lock.acquire()
     try:
         return _jog_retry_gate_locked(root, gh_num, args)
@@ -1058,7 +1231,8 @@ def _jog_retry_gate_locked(root, gh_num, args):
         raise ContractError("gate retry changed execution clone ledger")
     if new_receipt.get("outcome") == "approved":
         gate_retries[-1]["committed_receipt"] = publish_jog_receipt(
-            invocation["target_root"], new_receipt, result_path, base_ref="development")
+            invocation["target_root"], new_receipt, result_path, base_ref="development",
+            accounting_root=root)
         gate_retries[-1]["published_head"] = _git(invocation["target_root"], "rev-parse", "HEAD").decode().strip()
         jog_save_state(root, gid, state)
     action, reason = jog_project_marathon_outcome(
@@ -1084,7 +1258,7 @@ def jog_retry_build(root, gh_num, args):
         print(f"jog: {error}", file=sys.stderr)
         sys.exit(2)
     # GH-300 (B2): same supervisor lock as the run executor — see jog_retry_gate.
-    supervisor_lock = JogSupervisorLock(root)
+    supervisor_lock = JogSupervisorLock(root, conservative=True)
     supervisor_lock.acquire()
     try:
         return _jog_retry_build_locked(root, gh_num, args)
@@ -1108,12 +1282,34 @@ def _jog_retry_build_locked(root, gh_num, args):
     finally:
         conn.close()
 
+    exec_root = _execution_root(root, getattr(args, "target_root", None))
+    _, prior_receipt = _jog_latest_receipt(root, gid)
+    branch = _git(exec_root, "branch", "--show-current").decode().strip()
+    # A receipt-backed rebuild stays on its existing lane; publication uses that branch.
+    if not (prior_receipt and branch and branch not in ("development", "main", "master")
+            and prior_receipt.get("head_branch") == branch
+            and os.path.realpath(prior_receipt["target_repo"].get("path") or "") == exec_root):
+        _jog_align_target(exec_root)
+        _validate_execution_target(root, exec_root)
+    held = hold_refusal(exec_root, gh_num) or stale_evidence_refusal(exec_root, gh_num)
+    if isinstance(held, HoldDeferred):  # GH-1727: quota/transient lookup failure: no park, no lease, exit 2
+        print(f"jog: retry-build GH-{gh_num} not started — {held}", file=sys.stderr)
+        sys.exit(2)
+    if held:  # GH-1476 holds / GH-1664 stale evidence: same refusal as `jog run`, before the lease
+        jog_set_status(root, gh_num, "parked", failure_reason=held)
+        print(f"jog: retry-build GH-{gh_num} → parked — {held}")
+        return 0
     jog_acquire_lease(root, gh_num, os.getpid())
+    _, err = _jog_promote_if_inbox(root, exec_root, gh_num)
+    if err:
+        jog_set_status(root, gh_num, "parked", failure_reason=err)
+        print(f"jog: retry-build GH-{gh_num} → parked — {err}")
+        return 0
     action, reason = run_marathon_phase(
         root, gh_num, gid,
         builder=getattr(args, "builder", "agy"), reviewer=args.reviewer,
         auto_merge=getattr(args, "auto_merge", False), mode="retry-build",
-        target_root=getattr(args, "target_root", None))
+        target_root=exec_root)
     jog_set_status(root, gh_num, action, failure_reason=reason)
     print(f"jog: retry-build GH-{gh_num} → {action} — {reason}")
     return 0 if action in ("completed", "parked") else 1
@@ -1165,7 +1361,8 @@ def _require_gate_wired(clone):
                             + (chk.stderr or chk.stdout).strip())
 
 
-def publish_jog_receipt(target, receipt, result_path, base_ref=None, pr=None, push=True):
+def publish_jog_receipt(target, receipt, result_path, base_ref=None, pr=None, push=True,
+                        accounting_root=None):
     """Publish exact terminal evidence on the existing lane; never touch its ledger."""
     from gate_receipt import check_receipt
     issue, execution = str(receipt["issue"]), receipt["execution_id"]
@@ -1220,15 +1417,141 @@ def publish_jog_receipt(target, receipt, result_path, base_ref=None, pr=None, pu
             _landing_tail_proof(target, receipt["head_sha"], live_head,
                                 f"refs/remotes/origin/{manifest['base_branch']}", rel)
         _git(target, "add", "--", *paths)
-        if subprocess.run(["git", "-C", target, "diff", "--cached", "--quiet"], capture_output=True).returncode:
+        needs_commit = bool(subprocess.run(["git", "-C", target, "diff", "--cached", "--quiet"],
+                                           capture_output=True).returncode)
+        if needs_commit:
             # Refuse to sweep a pre-existing staged path into the evidence commit.
             staged = set(_git(target, "diff", "--cached", "--name-only", "-z").decode().split("\0")) - {""}
             if staged != set(paths):
                 raise ContractError("receipt publication has unrelated staged changes")
-            _git(target, "commit", "-m", f"jog: publish {execution} approved execution receipts")
         _require_gate_wired(target)
-        _git(target, "push", "origin", f"HEAD:refs/heads/{branch}")
+        _jog_publish_under_attempt(
+            target, accounting_root or target, issue, branch,
+            bundle_committed=not needs_commit and live_head != receipt["head_sha"],
+            commit=(lambda: _git(target, "commit", "-m",
+                                 f"jog: publish {execution} approved execution receipts"))
+            if needs_commit else None)
     return rel
+
+
+def _jog_remote_ref(target, branch):
+    """Exact live lane ref: SHA, or None when absent; a transport failure refuses."""
+    proc = subprocess.run(["git", "-C", target, "ls-remote", "origin", f"refs/heads/{branch}"],
+                          capture_output=True)
+    if proc.returncode:
+        raise ContractError(f"cannot read live lane ref {branch}: "
+                            f"{proc.stderr.decode(errors='replace').strip()}")
+    wanted = f"refs/heads/{branch}"
+    for line in proc.stdout.decode().splitlines():
+        fields = line.split()
+        if len(fields) == 2 and fields[1] == wanted:  # exact refname; ls-remote also glob-matches suffixes
+            return fields[0]
+    return None
+
+
+def _jog_live_publication_row(record, key):
+    """The live last row when it is this key's manual publication reservation, else None."""
+    try:
+        with open(record) as stream:
+            lines = [line for line in stream.read().splitlines() if line.strip()]
+        row = json.loads(lines[-1]) if lines else None
+    except (OSError, ValueError):
+        return None
+    if isinstance(row, dict) and row.get("kind") == "manual" and row.get("task") == key:
+        return row
+    return None
+
+
+def jog_publication_record(accounting_root, issue):
+    """Canonical live record of GH-<n>-jog-publish under the coordinator accounting root."""
+    return os.path.join(os.path.realpath(accounting_root), ".tick", "attempts", f"GH-{issue}-jog-publish")
+
+
+def jog_settle_publication_attempt(target, accounting_root, issue, branch, head_is_bundle,
+                                   need_published=True):
+    """GH-1653: close a publication reservation an interrupted finish left live.
+
+    A completed row whose archive failed is archived as-is, read and renamed under the
+    canonical attempt lock. An active row is finished as completed only when HEAD is the
+    committed bundle and the exact live lane ref equals it (the receipt is already
+    published). Returns True when the receipt is already published (the remote is only
+    queried when need_published or an active row needs the proof). Never books or pushes;
+    without proof an active row stays a consumed attempt."""
+    from gate_receipt import manual_attempt_finish
+    from rtl import ATTEMPT_CONTEXT_ENV, archive_lane_attempts, lane_attempt_lock
+    key = f"GH-{issue}-jog-publish"
+    record = jog_publication_record(accounting_root, issue)
+    published = None
+
+    def is_published():
+        nonlocal published
+        if published is None:
+            head = _git(target, "rev-parse", "HEAD").decode().strip()
+            published = bool(head_is_bundle) and _jog_remote_ref(target, branch) == head
+        return published
+
+    saved = os.environ.pop(ATTEMPT_CONTEXT_ENV, None)
+    try:
+        row = _jog_live_publication_row(record, key)
+        if row and row.get("state") == "completed":
+            with lane_attempt_lock(record):
+                current = _jog_live_publication_row(record, key)
+                if current and current.get("id") == row["id"] and current.get("state") == "completed":
+                    archive_lane_attempts(record, _locked=True)
+        elif row and row.get("state") == "active" and row.get("branch") == branch and is_published():
+            # Bound to the reserved branch: the exact-ref proof covers only that lane.
+            # lane_attempt_finish re-takes the lock and refuses a superseded row.
+            manual_attempt_finish(target, {"kind": "manual", "record": record, "id": row["id"]},
+                                  "completed")
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        raise ContractError(f"publication accounting for {key} cannot be settled: {exc}") from exc
+    finally:
+        os.environ.pop(ATTEMPT_CONTEXT_ENV, None)
+        if saved is not None:
+            os.environ[ATTEMPT_CONTEXT_ENV] = saved
+    return is_published() if need_published else bool(published)
+
+
+def _jog_publish_under_attempt(target, accounting_root, issue, branch, bundle_committed, commit):
+    """GH-1653: book, push and finish the receipt push through gate_receipt's manual writer.
+
+    The key GH-<n>-jog-publish is the canonical publication identity: retries and restarts
+    draw on the same LANE_MAX_ATTEMPTS budget, a failed push keeps its consumed row, and an
+    exhausted budget refuses. The pre-push gate is unchanged; it admits this reservation."""
+    from gate_receipt import manual_attempt_start, manual_attempt_finish
+    from rtl import ATTEMPT_CONTEXT_ENV
+    if jog_settle_publication_attempt(target, accounting_root, issue, branch, bundle_committed):
+        print(f"jog: GH-{issue} receipt already published on {branch}; no attempt booked")
+        return
+    key = f"GH-{issue}-jog-publish"
+    saved = os.environ.get(ATTEMPT_CONTEXT_ENV)
+    try:
+        try:
+            count, context = manual_attempt_start(target, key, accounting_root)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            raise ContractError(f"gate-attempt reservation for {key} refused: {exc}") from exc
+        if context is None:
+            raise ContractError(f"gate-attempt budget exhausted after {count} consumed rounds for {key}; "
+                                "publication not attempted")
+        try:
+            if commit is not None:
+                commit()
+            _git(target, "push", "origin", f"HEAD:refs/heads/{branch}",
+                 env={**os.environ, ATTEMPT_CONTEXT_ENV: json.dumps(context)})
+        except BaseException:
+            try:
+                manual_attempt_finish(target, context, "failed")
+            except Exception:  # noqa: BLE001 — the row stays consumed either way
+                pass
+            raise
+        try:
+            manual_attempt_finish(target, context, "completed")
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            print(f"jog: GH-{issue} receipt pushed; attempt accounting pending: {exc}", file=sys.stderr)
+    finally:
+        os.environ.pop(ATTEMPT_CONTEXT_ENV, None)
+        if saved is not None:
+            os.environ[ATTEMPT_CONTEXT_ENV] = saved
 
 
 def _committed_jog_receipt(root, gh_num, pr_number=None):
@@ -1542,75 +1865,32 @@ def jog_land(root, gh_num, pr_arg=None):
     return 0
 
 
-class JogSupervisorLock:
-    """Outer driver lock supervisor ensuring exclusive execution on the clone."""
+class JogSupervisorLock(DriverLock):
+    """Apply Jog's admission and exit policy to the shared driver lock."""
 
     def __init__(self, root, conservative=False):
-        self.root = root
-        self.lock_dir, self.lock_label = driver_lock_path(root)
-        self.acquired = False
+        super().__init__(*driver_lock_path(root))
         self.conservative = conservative
 
     def acquire(self):
         try:
-            os.mkdir(self.lock_dir)
-            self.acquired = True
-        except OSError:
-            holder = ""
-            pid_file = os.path.join(self.lock_dir, "pid")
-            if os.path.isfile(pid_file):
-                try:
-                    with open(pid_file, "r") as f:
-                        holder = f.read().strip()
-                except Exception:
-                    pass
-
-            if self.conservative and (not holder.isdigit() or int(holder) <= 0):
-                raise ContractError(f"driver lock owner is unknown or initializing: {self.lock_label}")
-            is_running = False
-            if holder and holder.isdigit():
-                try:
-                    os.kill(int(holder), 0)
-                    is_running = True
-                except OSError:
-                    pass
-
-            if is_running:
-                print(
-                    f"jog: another driver is active in this repo (pid {holder}, lock: {self.lock_label}).\n"
-                    f"jog: Concurrent runs in the same clone are unsafe (GH-42 / GH-354).",
+            super().acquire(
+                conservative=self.conservative,
+                on_stale=lambda holder: print(
+                    f"jog: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).",
                     file=sys.stderr,
-                )
-                sys.exit(4)
-
-            print(
-                f"jog: reclaiming stale relay-driver.lock (holder pid {holder or 'none'} not running).",
-                file=sys.stderr,
+                ),
             )
-            try:
-                shutil.rmtree(self.lock_dir)
-                os.mkdir(self.lock_dir)
-                self.acquired = True
-            except Exception as exc:
-                print(f"jog: could not acquire relay-driver.lock: {exc}", file=sys.stderr)
-                sys.exit(4)
-
-        try:
-            with open(os.path.join(self.lock_dir, "pid"), "w") as f:
-                f.write(f"{os.getpid()}\n")
-        except Exception:
-            pass
-
-        os.environ["RELAY_DRIVER_LOCKED"] = "1"
-
-    def release(self):
-        if self.acquired:
-            try:
-                if os.path.exists(self.lock_dir):
-                    shutil.rmtree(self.lock_dir)
-            except Exception:
-                pass
-            self.acquired = False
+        except DriverLockUnknownOwner as exc:
+            raise ContractError(str(exc)) from exc
+        except DriverLockBusy as exc:
+            print(f"jog: {exc}\n"
+                  "jog: Concurrent runs in the same clone are unsafe (GH-42 / GH-354).",
+                  file=sys.stderr)
+            sys.exit(4)
+        except (OSError, ValueError, OverflowError) as exc:
+            print(f"jog: could not acquire relay-driver.lock: {exc}", file=sys.stderr)
+            sys.exit(4)
 
 
 def lint_probe(root, probe_cmd):
@@ -1639,6 +1919,297 @@ def find_issue_doc(root, gh_num):
     """Use reconciliation's canonical issue identity resolver."""
     from wave_reconcile import find_issue_doc as resolve_issue_doc
     return resolve_issue_doc(root, gh_num)
+
+
+_DEFER_PREFIX = "hold-check-deferred: "
+
+
+class HoldDeferred(str):
+    """GH-1727: a hold check that could not be answered for a transient reason (quota, timeout,
+    network). A non-empty str, so `hold_refusal(...) or stale_evidence_refusal(...)` still chains;
+    callers test the type and stop WITHOUT parking or leasing the row."""
+
+
+def _is_issue_url(url):
+    """True for `https://github.com/<owner>/<repo>/issues/<n>` by its route segment (a repo named
+    `issues` or a PR URL must not match, as a bare `"/issues/" in url` would)."""
+    parts = str(url).split("/")
+    return len(parts) >= 6 and parts[5] == "issues"
+
+
+_GH_DEFERRABLE = ("rate_limited", "timeout", "network")
+_GH_REASON_RANK = ("auth", "rate_limited", "timeout", "network", "other")  # strongest first
+_GH_REASON_PATTERNS = (  # first match wins; `gh` prints these on stderr
+    ("rate_limited", re.compile(r"rate limit|RATE_LIMIT|HTTP 429", re.I)),
+    ("auth", re.compile(r"HTTP 401|gh auth login|authentication", re.I)),
+    ("network", re.compile(r"dial tcp|no such host|i/o timeout|tls:|connection (refused|reset)|"
+                           r"error connecting|network is unreachable", re.I)),
+)
+
+
+def _gh_failure_reason(text):
+    """Classify a failed `gh` call from its output; unmatched text is `other` (fails closed)."""
+    for reason, pattern in _GH_REASON_PATTERNS:
+        if pattern.search(text or ""):
+            return reason
+    return "other"
+
+
+def _gh_run_json(cmd, target):
+    """One `gh` call as (parsed JSON or None, failure reason or None)."""
+    try:
+        r = subprocess.run(cmd, cwd=target, capture_output=True, text=True, timeout=45)
+    except subprocess.TimeoutExpired:
+        return None, "timeout"
+    except Exception:
+        return None, "other"
+    if r.returncode != 0:
+        return None, _gh_failure_reason(r.stderr + r.stdout)
+    try:
+        return json.loads(r.stdout), None
+    except ValueError:
+        return None, "other"
+
+
+_GH_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})")
+
+
+def _is_timestamp(value):
+    """A real, full, timezone-qualified ISO timestamp (what GitHub emits), nothing looser."""
+    if not isinstance(value, str) or _GH_TIMESTAMP.fullmatch(value) is None:
+        return False
+    try:
+        _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))  # rejects Feb 30, hour 25, ...
+        return True
+    except ValueError:
+        return False
+
+
+def _gh_rest_issue(value):
+    """GH-1727: a REST issue/PR payload in the GraphQL shape the hold check reads, or None when
+    it is malformed (the caller then falls back to GraphQL). `state` is open/closed; a merged PR
+    is `MERGED` only with positive evidence (`pull_request.merged_at`); `url` is `html_url`, never
+    the API URL (a closed-unmerged PR's API URL contains `/issues/` and would count as done)."""
+    if not isinstance(value, dict) or value.get("state") not in ("open", "closed") or "body" not in value:
+        return None
+    labels, body = value.get("labels"), value["body"]
+    if (not isinstance(labels, list) or not all(isinstance(x, dict) and isinstance(x.get("name"), str) for x in labels)
+            or not (body is None or isinstance(body, str)) or not isinstance(value.get("html_url"), str)):
+        return None
+    pr = value.get("pull_request")
+    if pr is not None and not (isinstance(pr, dict) and (pr.get("merged_at") is None or _is_timestamp(pr["merged_at"]))):
+        return None  # a PR object whose merge timestamp is neither null nor a parseable timestamp is malformed
+    state = "MERGED" if isinstance(pr, dict) and pr.get("merged_at") else value["state"].upper()
+    return {"state": state, "body": body or "", "labels": labels, "url": value["html_url"]}
+
+
+def _gh_issue_json(target, number, fields):
+    """GH-1727: `(issue dict, None, "")` or `(None, reason, reset_hint)`. Reads over REST first
+    (its own quota), falls back to `gh issue view --json` (GraphQL). Both failing reports the
+    strongest reason (auth > rate_limited > timeout > network > other); a successful fallback
+    always wins. `reset_hint` is `; resets <UTC>` for a rate_limited reason when known."""
+    failed = []  # (reason, quota resource) per failed attempt
+    slug = github_slug_from_origin(target)
+    if slug:
+        value, reason = _gh_run_json(["gh", "api", f"repos/{slug}/issues/{number}"], target)
+        issue = _gh_rest_issue(value) if reason is None else None
+        if issue is not None:
+            return issue, None, ""
+        failed.append((reason or "other", "core"))  # a malformed REST success is a failed read
+    value, reason = _gh_run_json(["gh", "issue", "view", str(number), "--json", fields], target)
+    if reason is None and isinstance(value, dict):
+        return value, None, ""
+    failed.append((reason or "other", "graphql"))
+    reason = min((r for r, _ in failed), key=_GH_REASON_RANK.index)
+    hint = _gh_reset_hint([res for r, res in failed if r == "rate_limited"]) if reason == "rate_limited" else ""
+    return None, reason, hint
+
+
+def _gh_reset_hint(resources):
+    """`; resets <UTC>` for the earliest exhausted quota window among `resources`, else ''.
+    Best effort: one bounded `gh api rate_limit` (not counted against quota); never raises."""
+    try:
+        r = subprocess.run(["gh", "api", "rate_limit"], capture_output=True, text=True, timeout=10)
+        windows = json.loads(r.stdout)["resources"]
+        resets = [int(windows[x]["reset"]) for x in resources if int(windows[x]["remaining"]) == 0]
+        return "; resets " + _dt.datetime.fromtimestamp(min(resets), _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if resets else ""
+    except Exception:
+        return ""
+
+
+def _admission_captures(target, gh_num):
+    """Every capture this issue's admission could execute, sorted (shared by the pre-lease checks).
+
+    Preflight (`swarm_preflight.py` --gh-issue) takes the first GH-N-*.md in 2-WORKING, the
+    resolver may prefer another capture when several declare the issue: include every capture
+    either could execute (any inbox copy Jog would promote, and the canonical find_issue_doc pick),
+    so a refusal in any of them refuses. Raises on an unreadable tree; callers refuse.
+    """
+    from wave_reconcile import find_issue_doc_candidates
+    docs = set(find_issue_doc_candidates(target, gh_num, ("2-WORKING", "1-INBOX")))
+    docs |= set(glob.glob(os.path.join(target, "PROJECT", "2-WORKING", f"GH-{gh_num}-*.md")))
+    selected = find_issue_doc(target, gh_num)  # the canonical selector also reaches 3-COMPLETED/4-MISC
+    if selected:
+        docs.add(selected)
+    return sorted(docs)
+
+
+def hold_refusal(target, gh_num):
+    """GH-1476 (holds only): why this task must not start, or None when no hold applies.
+
+    Reads the live issue and the capture/preparation document through Kickstart's existing
+    `issue_hold_reason` (status:held label, HELD: line, Blocked by #N, active/conditional
+    `after #N`). The recognizer's conditional `after #N` needs the open referenced numbers:
+    every number its own AFTER pattern finds in the issue body and capture is looked up once,
+    and anything not confirmed done (open, closed-unmerged PR, lookup failure) is open.
+    A check that cannot be made refuses: "hold-check-unavailable: ...", never a pass.
+    GH-1727: a quota/timeout/network failure (issue or dependency lookup) is not a hold: it returns
+    a `HoldDeferred` ("hold-check-deferred: ...") that callers must not park. A hold the issue or
+    capture already shows (label, HELD:, Blocked by) is definitive and parks even when a dependency
+    lookup would have been deferred, so those are decided first with no references resolved.
+    """
+    import importlib.util
+    path = Path(__file__).resolve().parents[2] / "skills" / "1-hourly" / "kickstart" / "scripts" / "build_queue.py"
+    try:
+        spec = importlib.util.spec_from_file_location("jog_hold_rules", path)
+        rules = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rules)
+    except Exception as exc:
+        return f"hold-check-unavailable: hold rules not loadable ({type(exc).__name__})"
+
+    def deferred(reason, hint, what):
+        return HoldDeferred(f"{_DEFER_PREFIX}{reason} reading {what}; GH-{gh_num} not started; no row changed{hint}")
+
+    issue, reason, hint = _gh_issue_json(target, gh_num, "body,labels,state")
+    if issue is None:
+        if reason in _GH_DEFERRABLE:
+            return deferred(reason, hint, f"issue #{gh_num}")
+        return "hold-check-unavailable: live issue lookup failed"
+    if (not isinstance(issue.get("body"), str) or not isinstance(issue.get("labels"), list)
+            or not all(isinstance(lab, dict) and isinstance(lab.get("name"), str) for lab in issue["labels"])):
+        return "hold-check-unavailable: live issue response incomplete"
+    captures = []
+    try:
+        for doc in _admission_captures(target, gh_num):
+            text = Path(doc).read_text(encoding="utf-8")
+            if text.startswith("---") and len(text.split("---", 2)) >= 3:
+                text = text.split("---", 2)[2]
+            captures.append(text)
+    except Exception:
+        return "hold-check-unavailable: capture document unreadable"
+    try:
+        bodies = (issue["body"], *captures)
+        definitive = any(rules.issue_hold_reason(x, set())  # holds that need no reference resolved
+                         for x in (issue, *({"body": text, "labels": []} for text in captures)))
+        refs = set() if definitive else {
+            int(n) for text in bodies for n in rules.AFTER.findall(rules._sanitize_body(text))}
+        open_refs = set()
+        for n in refs:
+            dep, dep_reason, dep_hint = _gh_issue_json(target, n, "state,url")
+            if dep is None and dep_reason in _GH_DEFERRABLE:
+                return deferred(dep_reason, dep_hint, f"dependency #{n}")
+            dep = dep or {}
+            done = dep.get("state") == "MERGED" or (dep.get("state") == "CLOSED" and _is_issue_url(dep.get("url")))
+            if not done:
+                open_refs.add(n)
+        reason = rules.issue_hold_reason(issue, open_refs)
+        if reason:
+            return f"hold: issue {reason}"
+        for text in captures:
+            reason = rules.issue_hold_reason({"body": text, "labels": []}, open_refs)
+            if reason:
+                return f"hold: capture {reason}"
+    except Exception as exc:
+        return f"hold-check-unavailable: hold rules failed ({type(exc).__name__})"
+    return None
+
+
+def stale_evidence_refusal(target, gh_num, deadline=None):
+    """GH-1664 (OL-10): why a prepared packet's cited evidence is stale, or None when it is not.
+
+    A capture's Swarm Preflight Contract may record `prepared_commit`: the full SHA of the
+    integration ref its recon and probes were grounded at (Conveyor writes it; a refresh rewrites
+    it). Cited evidence is the contract's stripped `artifacts` plus every non-command
+    `fix_probes[].path` (literal, as Preflight reads them). If any changed between `prepared_commit`
+    and `target.ref`, admission refuses and names the paths. Live admission and target-aware
+    dry-run both resolve the ref after the same fetch Preflight runs.
+    Every capture `_admission_captures` lists is checked. A capture recording no
+    `prepared_commit` makes no freshness claim and is skipped with a note (legacy captures admit as
+    before). A recorded one that cannot be checked refuses: "stale-check-unavailable: ...".
+    Git runs through `_jog_process`, so a supervised `deadline` bounds it the way it bounds Preflight
+    (ContractError at the deadline, before any lease).
+    """
+    try:
+        docs = _admission_captures(target, gh_num)
+    except Exception:
+        return "stale-check-unavailable: capture document unreadable"
+
+    def git(*args):
+        try:
+            return _jog_process(["git", "-C", target, *args], deadline=deadline,
+                                capture_output=True, text=True)
+        except (OSError, ValueError) as exc:  # e.g. a NUL byte in a contract-supplied ref or path
+            return subprocess.CompletedProcess(args, 125, "", f"{type(exc).__name__}: {exc}")
+
+    fetched = False
+    for doc in docs:
+        rel = os.path.relpath(doc, target)
+        try:
+            text = Path(doc).read_text(encoding="utf-8")
+        except OSError:
+            return f"stale-check-unavailable: capture {rel} unreadable"
+        # Same heading rule and line splitting as swarm_preflight.extract_contract (splitlines).
+        if not any(re.match(r'^#{1,6}\s+.*preflight\s+contract', line, re.IGNORECASE)
+                   for line in text.splitlines()):
+            continue  # no contract: Preflight refuses it after the lease, as before
+        try:
+            from swarm_preflight import extract_contract
+            contract = extract_contract(doc)
+        except (SystemExit, Exception):
+            continue  # malformed contract: Preflight's exit 3 parks it, as before
+        if not isinstance(contract, dict):
+            continue
+        if "prepared_commit" not in contract:
+            print(f"jog: GH-{gh_num} stale-evidence check skipped for {rel}: no prepared_commit recorded")
+            continue
+        prepared = contract["prepared_commit"]
+        if not isinstance(prepared, str) or not re.fullmatch(r"[0-9a-f]{40}", prepared):
+            return f"stale-check-unavailable: {rel} prepared_commit is not a full 40-hex commit SHA"
+        tgt = contract.get("target")
+        ref = tgt.get("ref") if isinstance(tgt, dict) else None
+        if not isinstance(ref, str) or not ref.strip():
+            return f"stale-check-unavailable: {rel} has no contract target.ref"
+        if not fetched:
+            if git("fetch", "--prune", "--quiet").returncode != 0:
+                return f"stale-check-unavailable: fetch failed in {target}"
+            fetched = True
+        ref_commit = git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").stdout.strip()
+        if not ref_commit:
+            return f"stale-check-unavailable: target.ref {ref!r} does not resolve in {target}"
+        if git("rev-parse", "--verify", "--quiet", f"{prepared}^{{commit}}").returncode != 0:
+            return f"stale-check-unavailable: prepared_commit {prepared[:12]} not found in {target}"
+        paths = []
+        for a in contract.get("artifacts") or []:
+            a = a.strip() if isinstance(a, str) else ""
+            if a and a not in paths:
+                paths.append(a)
+        for probe in contract.get("fix_probes") or []:
+            p = probe.get("path") if isinstance(probe, dict) and probe.get("type") != "command" else None
+            if isinstance(p, str) and p and p not in paths:
+                paths.append(p)
+        if not paths:
+            continue
+        icase = git("config", "--bool", "core.ignorecase").stdout.strip() == "true"
+        magic = ":(literal,icase)" if icase else ":(literal)"
+        diff = git("diff", "--name-only", prepared, ref_commit, "--", *(magic + p for p in paths))
+        if diff.returncode != 0:
+            return f"stale-check-unavailable: git diff failed in {target}"
+        changed = sorted({line for line in diff.stdout.splitlines() if line.strip()})
+        if changed:
+            shown = ", ".join(changed[:10]) + (f" (+{len(changed) - 10} more)" if len(changed) > 10 else "")
+            return (f"stale-evidence: cited paths changed since prepared_commit {prepared[:12]} "
+                    f"(target.ref {ref} at {ref_commit[:12]}) in {rel}: {shown}")
+    return None
 
 
 def extract_probes_from_doc(doc_path):
@@ -1852,6 +2423,16 @@ def promote_contract_to_working(root, gh_num, doc_path, interactive=True, primar
     return new_doc_path, None
 
 
+def _jog_promote_if_inbox(root, target, gh_num):
+    doc_path = find_issue_doc(target, gh_num)
+    if doc_path and "/PROJECT/1-INBOX/" in doc_path:
+        print(f"jog: promoting 1-INBOX contract for GH-{gh_num} to 2-WORKING...")
+        return promote_contract_to_working(
+            target, gh_num, doc_path, interactive=sys.stdin.isatty(), primary=root
+        )
+    return doc_path, None
+
+
 def run_single_phase_drive(root, gh_num, builder="agy", reviewer=None, simulate=False):
     """Execute a single-phase drive for a task using relay-drive.
 
@@ -2032,6 +2613,9 @@ def _merge_reviewed_pr(root, pr_num, record, expected_candidate=None):
     """
     if record is None:
         return False, "merge refused: no valid reviewer attestation for this task (GH-505)"
+    if record.get("status") == relay_attest.ADJUDICATED:
+        # GH-1637: a consult tie-break is not a reviewer approval; landing it is the operator's call.
+        return False, "merge refused: consult-adjudicated lane (not a reviewer approval) awaits the operator's merge (GH-1637)"
     done, why = _token_done(root, record["task"])
     if not done:
         return False, f"merge refused: {why} (GH-505)"
@@ -2115,7 +2699,7 @@ def handle_landing_boundary(root, gh_num, auto_merge=False, reviewer=None, simul
         return False, "parked", "awaiting-landing (unattended run without --auto-merge)"
 
     print(f"\n[jog] Task GH-{gh_num} completed drive pass.")
-    resp = input(f"Confirm merge into development and advance to next item? [Y/n] ").strip().lower()
+    resp = input("Confirm merge into development and advance to next item? [Y/n] ").strip().lower()
     if resp in ("n", "no"):
         print(f"jog: operator paused merge for GH-{gh_num}; parking item in awaiting-landing state.")
         return False, "parked", "awaiting-landing (operator paused merge)"
@@ -2519,21 +3103,125 @@ def _jog_result_identity(receipt, gh_num, execution_id):
         raise ContractError("result receipt does not match the selected issue/execution")
 
 
-def _jog_task_local_failure(root, target, gh_num, gid, prior_executions):
-    """Reason when the execution just projected failed only because its own gate ran red, else None.
+def _jog_set_aside_stale_result(path):
+    """Keep, never delete: a receipt already at this execution's result path was not written by the
+    drive about to start (ordinal execution ids can reuse a path), so move it out of the way. After
+    the drive returns, a file at `path` can then only have been written by that drive (GH-1633)."""
+    # Only a regular file (or a link to one) is a receipt; anything else, such as a directory, stays in
+    # place so Marathon's own invalid-result-path refusal still fires.
+    if os.path.isfile(path):
+        os.replace(path, f"{path}.prior-{time.time_ns()}")
 
-    Fail closed: anything but a valid, identity-matched `pre-advance-failed` receipt whose gate
-    ran and exited nonzero (never the resource guard's 108) is treated as a shared stop."""
+
+def _jog_projected_receipt(root, gh_num, gid, prior_executions, status, outcome):
+    """(latest execution record, its receipt) for the execution just projected, else None.
+
+    Only the one execution this wake just ran counts, and its receipt must load and match the
+    selected issue and execution id; anything else is a shared stop for the caller."""
     try:
         executions = jog_load_state(root, gid).get("executions") or []
         latest = executions[-1] if executions else {}
-        if (len(executions) != prior_executions + 1 or latest.get("status") != "projected-failed"
-                or latest.get("outcome") != "escalated"):
+        if (len(executions) != prior_executions + 1 or latest.get("status") != status
+                or latest.get("outcome") != outcome):
             return None
         receipt = load_marathon_result(_ledger_abs_path(root, gid, latest.get("result_path")))
         _jog_result_identity(receipt, gh_num, latest.get("execution_id"))
     except (ContractError, OSError, TypeError, ValueError, AttributeError):
         return None
+    # The receipt on disk must still be the one Jog projected: it recorded the outcome and reason at
+    # projection time, so a file rewritten afterwards cannot reclassify the execution (GH-1633).
+    if latest.get("reason") != receipt.get("reason"):
+        return None
+    return latest, receipt
+
+
+def _jog_no_gate_no_pr(receipt):
+    """True only for a receipt that EXPLICITLY records no gate run and no PR, and a real clone path.
+
+    MACHINE-CONTRACTS.md: PR fields are all-null when no PR exists and the gate block carries an
+    explicit null exit when it never ran. An absent block or key, an empty `{}`, a falsey number such as 0,
+    or an empty clone path is a partial receipt and is never read as task-local."""
+    gate, pr, repo = receipt.get("gate"), receipt.get("pr"), receipt.get("target_repo")
+    if not all(isinstance(block, dict) for block in (gate, pr, repo)):
+        return False
+    return (gate.get("result") == "not-run" and "exit" in gate and gate["exit"] is None
+            and all(key in pr and pr[key] is None for key in ("number", "url", "state"))
+            and isinstance(repo.get("path"), str) and bool(repo["path"].strip()))
+
+
+def _jog_receipt_is_current(root, gid, latest, drive_exit):
+    """True when the receipt at this execution's result path was written by the drive this wake just ran.
+
+    Execution ids are ordinal and a reused output directory can still hold an older receipt, and
+    Marathon keeps its exit status when writing the new receipt fails. So the drive's own exit status
+    must be the expected one AND the receipt file must be newer than the dispatch instant Jog recorded
+    (older files at the path are also set aside before dispatch by `_jog_set_aside_stale_result`)."""
+    dispatched = latest.get("dispatched_epoch")
+    try:
+        written = os.stat(_ledger_abs_path(root, gid, latest.get("result_path"))).st_mtime
+    except (OSError, TypeError, ValueError):
+        return False
+    return not (latest.get("drive_exit") != drive_exit or isinstance(dispatched, bool)
+                or not isinstance(dispatched, (int, float)) or written < dispatched)
+
+
+def _jog_review_cap_stalled(root, target, gh_num, gid, prior_executions):
+    """Reason when the execution just projected stalled at its reviewer round cap, else None.
+
+    Operator decision (#1610, 2026-11-26): an identity-matched, current `cap-stalled` receipt
+    (escalated, exit 4, gate not run, no PR, same execution clone) is a task-local outcome: the row stays
+    `failed` with its reason and receipt, is never retried by the wake, and the next ready row starts.
+    Anything else stays a shared stop."""
+    found = _jog_projected_receipt(root, gh_num, gid, prior_executions, "projected-failed", "escalated")
+    if not found:
+        return None
+    latest, receipt = found
+    if not _jog_receipt_is_current(root, gid, latest, 4):
+        return None
+    if (receipt.get("outcome") != "escalated" or receipt.get("reason") != "cap-stalled"
+            or receipt.get("exit_code") != 4 or receipt.get("approval_preserved")
+            or not _jog_no_gate_no_pr(receipt)
+            or os.path.realpath((receipt.get("target_repo") or {}).get("path") or "")
+            != os.path.realpath(target)):
+        return None
+    return f"{receipt['reason']}, exit 4; result: {latest.get('result_path')}"
+
+
+def _jog_lane_exhausted(root, target, gh_num, gid, prior_executions):
+    """Reason when the execution just projected was refused at its native lane-attempt cap, else None.
+
+    Fail closed: only a valid, identity-matched receipt written after this execution was dispatched, by
+    Marathon parking the lane at its cap BEFORE any worker was dispatched (the drive itself exited 8,
+    attempt count at the cap, gate not run, no PR), is task-local. The row stays parked with its receipt
+    and native history untouched; it is never pending again, so it cannot be selected twice."""
+    found = _jog_projected_receipt(root, gh_num, gid, prior_executions, "projected-parked", "parked")
+    if not found:
+        return None
+    latest, receipt = found
+    attempt = receipt.get("attempt") or {}
+    count, cap = attempt.get("count"), attempt.get("max")
+    if not _jog_receipt_is_current(root, gid, latest, 8):
+        return None
+    if (receipt.get("outcome") != "parked" or receipt.get("reason") != "lane parked at the attempt cap"
+            or receipt.get("exit_code") != 8 or receipt.get("approval_preserved")
+            or not all(isinstance(n, int) and not isinstance(n, bool) for n in (count, cap))
+            or count < cap
+            or not _jog_no_gate_no_pr(receipt)
+            or os.path.realpath((receipt.get("target_repo") or {}).get("path") or "")
+            != os.path.realpath(target)):
+        return None
+    return f"{receipt['reason']}, attempts {count}/{cap}; result: {latest.get('result_path')}"
+
+
+def _jog_task_local_failure(root, target, gh_num, gid, prior_executions):
+    """Reason when the execution just projected failed only because its own gate ran red, else None.
+
+    Fail closed: anything but a valid, identity-matched `pre-advance-failed` receipt whose gate
+    ran and exited nonzero (never the resource guard's 108) is treated as a shared stop."""
+    found = _jog_projected_receipt(root, gh_num, gid, prior_executions, "projected-failed", "escalated")
+    if not found:
+        return None
+    latest, receipt = found
     from marathon_drive import GATE_GUARD_KILL_EXIT
     gate = receipt.get("gate") or {}
     gate_exit = gate.get("exit")
@@ -2647,8 +3335,8 @@ def _jog_supervise_recover(root, target):
                     _ledger_abs_path(root, resolved, latest.get("packet_dir")) or "", "marathon-invocation.json"))
                 if os.path.realpath(invocation["target_root"]) != os.path.realpath(target):
                     raise ContractError("recovery target differs from recorded invocation")
-                jog_resume(root, gh_num)
-                print(f"jog: recovered GH-{gh_num} without a new builder or attempt")
+                _jog_resume_locked(root, gh_num)
+                print(f"jog: recovered GH-{gh_num} without a new builder turn")
             except ContractError as exc:
                 jog_set_status(root, gh_num, "parked", failure_reason=f"supervision held: {exc}")
                 print(f"jog: GH-{gh_num} held: {exc}")
@@ -2724,11 +3412,11 @@ def jog_run_main(args=None):
         print(f"jog: releases.db not found at {db_path}", file=sys.stderr)
         sys.exit(1)
 
-    # Hermetic --dry-run: zero Jog ledger/queue/state writes, zero Jog locks or leases.
+    # Dry-run writes no Jog ledger/queue/state and takes no Jog locks or leases.
     if getattr(args, "dry_run", False):
         print(f"jog: [dry-run] simulating queue execution (root: {root})")
-        # GH-1426: with --target-root, also validate the target (no primary pin — read-only
-        # dry-run is documented not to need one) and run preflight's own --dry-run per item.
+        # GH-1426: with --target-root, validate the target without a primary pin, then check
+        # admission and run preflight per item. Both may fetch in the execution clone.
         dry_target = getattr(args, "target_root", None)
         if dry_target:
             try:
@@ -2741,7 +3429,7 @@ def jog_run_main(args=None):
                 sys.exit(2)
         if dry_target:
             print("jog: [dry-run] not verified: live provider capacity, gate environment/services, "
-                  "remote freshness or checkpoint recovery eligibility")
+                  "primary/checkpoint remote freshness or checkpoint recovery eligibility")
         failed = False
         conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
@@ -2761,9 +3449,17 @@ def jog_run_main(args=None):
             for idx, r in enumerate(rows):
                 if max_t is not None and idx >= max_t:
                     break
-                print(f"  {r['position']}. GH-{r['gh_number']} (builder={args.builder}, auto_merge={args.auto_merge})")
+                gh_num = r["gh_number"]
+                print(f"  {r['position']}. GH-{gh_num} (builder={args.builder}, auto_merge={args.auto_merge})")
                 if dry_target:
-                    status, summary = _dry_run_preflight(dry_target, r['gh_number'])
+                    refusal = hold_refusal(dry_target, gh_num) or stale_evidence_refusal(
+                        dry_target, gh_num, deadline=deadline,
+                    )
+                    if refusal:
+                        print(f"     {refusal}")
+                        failed = True
+                        continue
+                    status, summary = _dry_run_preflight(dry_target, gh_num)
                     print(f"     preflight: {summary}")
                     failed = failed or status != 0
         finally:
@@ -2827,6 +3523,7 @@ def jog_run_main(args=None):
                 jog_reconcile_cold_start(root, reconciled)
 
         tasks_processed = 0
+        deferred_stop = None  # GH-1727: a HoldDeferred that stopped this wake before any lease
         while True:
             if deadline is not None and time.monotonic() >= deadline:
                 print("jog: stopped at supervision dispatch deadline; publication/cleanup retain their own clocks")
@@ -2875,6 +3572,24 @@ def jog_run_main(args=None):
             gh_num = row["gh_number"]
             att = row["attempt_count"] + 1
 
+            # GH-1476 (holds only): a hold in the issue or capture, or unfinished work it comes
+            # after, refuses BEFORE the lease (no attempt), promotion and any execution record.
+            # --simulate starts no worker, so it is not gated. GH-1664: so does stale cited evidence.
+            held = None if simulate else (hold_refusal(target, gh_num)
+                                          or stale_evidence_refusal(target, gh_num, deadline=deadline))
+            if isinstance(held, HoldDeferred):  # GH-1727: no park, no lease, no count; stop the wake
+                print(f"jog: GH-{gh_num} not started: {held}", file=sys.stderr)
+                deferred_stop = held
+                break
+            if held:
+                print(f"jog: GH-{gh_num} not started: {held}; parking item.")
+                jog_set_status(root, gh_num, "parked", failure_reason=held)
+                if checkpoint or supervised:
+                    tasks_processed += 1
+                if checkpoint:
+                    break
+                continue
+
             # Acquire lease via perform_write
             jog_acquire_lease(root, gh_num, os.getpid(),
                               expected_global_id=row["global_id"] if supervised else None)
@@ -2885,19 +3600,13 @@ def jog_run_main(args=None):
             print(f"jog: processing GH-{gh_num} (attempt {att}) at position {row['position']}")
             print(f"{'=' * 60}")
 
-            doc_path = find_issue_doc(target, gh_num)
-            if doc_path and "/PROJECT/1-INBOX/" in doc_path:
-                print(f"jog: promoting 1-INBOX contract for GH-{gh_num} to 2-WORKING...")
-                promoted_path, err = promote_contract_to_working(
-                    target, gh_num, doc_path, interactive=sys.stdin.isatty(), primary=root
-                )
-                if err:
-                    print(f"jog: contract promotion failed: {err}")
-                    jog_set_status(root, gh_num, "parked", failure_reason=err)
-                    if checkpoint:
-                        break
-                    continue
-                doc_path = promoted_path
+            doc_path, err = _jog_promote_if_inbox(root, target, gh_num)
+            if err:
+                print(f"jog: contract promotion failed: {err}")
+                jog_set_status(root, gh_num, "parked", failure_reason=err)
+                if checkpoint:
+                    break
+                continue
 
             # GH-280 Phase 5: the DEFAULT Marathon executor — Jog leases the row, delegates
             # execution to the reviewed one-phase driver through the structured contracts, and
@@ -2935,9 +3644,16 @@ def jog_run_main(args=None):
                         if result.get("outcome") == "approved" and (result.get("pr") or {}).get("number"):
                             print(f"jog: GH-{gh_num} published awaiting approval; continuing independent pending work.")
                             continue
-                if action == "failed":
-                    local = supervised and _jog_task_local_failure(
+                    exhausted = supervised and _jog_lane_exhausted(
                         root, target, gh_num, ledger_gid, prior_executions)
+                    if exhausted:
+                        print(f"jog: GH-{gh_num} lane exhausted ({exhausted}); retained parked without "
+                              "retry; continuing independent pending work.")
+                        continue
+                if action == "failed":
+                    local = supervised and (
+                        _jog_task_local_failure(root, target, gh_num, ledger_gid, prior_executions)
+                        or _jog_review_cap_stalled(root, target, gh_num, ledger_gid, prior_executions))
                     if local:
                         print(f"jog: GH-{gh_num} failed task-locally ({local}); retained without "
                               "retry; continuing independent pending work.")
@@ -3025,6 +3741,10 @@ def jog_run_main(args=None):
             except ContractError as exc:
                 print(f"jog: checkpoint held: {exc}", file=sys.stderr)
                 sys.exit(2)
+        if deferred_stop:  # after finish(): earlier owned work publishes; a publication stop wins above
+            detail = deferred_stop[len(_DEFER_PREFIX):]
+            print(f"jog: {'checkpoint ' if checkpoint else ''}held: hold check deferred: {detail}", file=sys.stderr)
+            sys.exit(2)
     finally:
         _cleanup()
 

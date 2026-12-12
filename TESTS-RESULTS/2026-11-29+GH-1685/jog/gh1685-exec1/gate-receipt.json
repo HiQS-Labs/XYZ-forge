@@ -1,0 +1,21 @@
+{
+  "sha": "0530e4631f2f98bc9ec2b92077876f42d173461d",
+  "gate": "validate.sh",
+  "mode": "parallel",
+  "exit_code": 0,
+  "passed": 408,
+  "total": 408,
+  "duration_s": null,
+  "timestamp": "2026-11-29T06:57:39.226387+00:00",
+  "host": "Darwin 24.6.0",
+  "attempt": {
+    "attestation": "/Users/noelsaw/flywheel-runC-exec/.git/relay-attest/MARATHON-GH-1685-JOG-RETRY-ORDERING-TURN.json",
+    "id": "aa6547405d6a48159e88073a7519e48e",
+    "kind": "lane",
+    "record": "/Users/noelsaw/flywheel-runC-exec/.tick/attempt-history/gh-1685-jog-retry-ordering-gn7egik5/attempts",
+    "archived": true,
+    "sha": "0530e4631f2f98bc9ec2b92077876f42d173461d",
+    "state": "active"
+  },
+  "scope": "full"
+}

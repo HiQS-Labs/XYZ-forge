@@ -164,6 +164,8 @@ Inspect Section 2 of `temp/planner/DAILY-LEDGER-<date>.md` (`already_checked_out
   - `local-device-only` — local git branches, clean/dirty linked git worktrees (`git worktree list --porcelain`), and active `.tick` claims read via canonical `TICK_REPO_ROOT=<root> tick claims --json` (read-only; if `.tick/events` is corrupt or `tick` fails, `coverage` reports `tick claims` as `failed`/`unavailable` rather than guessing in Python).
 - De-conflict any item flagged under `### ⚠️ Checkout Collisions Detected` before selecting today's active queue.
 
+For an explicitly requested factory watch, pass the selected batch and existing identities by reference to `/8-minutes factory`. Daily Planner retains selection; unrelated findings return to intake.
+
 #### Step 3: Bounded `/recon` & `/debug-mantra` on Top Candidate Items
 
 Before publishing your daily claim comment or starting implementation:

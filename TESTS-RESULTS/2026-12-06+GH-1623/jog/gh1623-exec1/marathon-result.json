@@ -1,0 +1,52 @@
+{
+  "schema": "marathon-drive/result@1",
+  "execution_id": "gh1623-exec1",
+  "generated_at": "2026-12-06T07:36:20Z",
+  "outcome": "approved",
+  "reason": "approved, gate passed",
+  "exit_code": 0,
+  "approval_preserved": false,
+  "issue": "1623",
+  "phase": "gh-1623-skills-army-hq-wrapper",
+  "lane": "gh-1623-skills-army-hq-wrapper",
+  "token": "MARATHON-GH-1623-SKILLS-ARMY-HQ-WRAPPER-TURN",
+  "attempt": {
+    "count": 1,
+    "max": 2
+  },
+  "builder": "codex",
+  "reviewer": "agy",
+  "target_repo": {
+    "path": "/Users/noelsaw/Documents/GH Repos/XYZ-forge-jog-gh1623-exec-2026-12-06",
+    "origin_url": "https://github.com/HiQS-Labs/XYZ-forge.git"
+  },
+  "base_branch": "development",
+  "head_branch": "marathon/gh-1623-skills-army-hq-wrapper-2026-12-05",
+  "head_sha": "7b33342d9312e68356d9f11d53166936db2f921d",
+  "reviewed_candidate": "7b33342d9312e68356d9f11d53166936db2f921d",
+  "reviewed_head": "7cad7ae0fd3202aefd63ad788d7329e272086fa2",
+  "added_sha256": "d6466e898a9672699f5ac25e7ff4cc5eeca65153cf28c7c37af3a4086aa2e071",
+  "attest_path": "/Users/noelsaw/Documents/GH Repos/XYZ-forge-jog-gh1623-exec-2026-12-06/.git/relay-attest/MARATHON-GH-1623-SKILLS-ARMY-HQ-WRAPPER-TURN.json",
+  "branch_redirect": true,
+  "gate": {
+    "cmd": "bash test/skills-army-hq.sh",
+    "result": "green",
+    "exit": 0,
+    "receipt_path": "/Users/noelsaw/Documents/GH Repos/XYZ-forge-jog-gh1623-exec-2026-12-06/.xyz/receipts/7b33342d9312e68356d9f11d53166936db2f921d.json"
+  },
+  "acceptance": {
+    "checked": false,
+    "unmet_count": 0
+  },
+  "pr": {
+    "number": 1863,
+    "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1863",
+    "state": "OPEN"
+  },
+  "pr_note": null,
+  "relay_status": "Approved",
+  "timestamps": {
+    "started_at": "2026-12-06T07:29:28Z",
+    "finished_at": "2026-12-06T07:36:20Z"
+  }
+}

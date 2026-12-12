@@ -1,0 +1,38 @@
+## Scope replay  base=95946ce88e9d0987826e86616aea418e3a880486 candidate=d9cffd1e2a2a2f52d45fc921921d0615fb98232f  ruff 0.17.6
+$ git diff --stat (base -> planned config)
+ ruff.toml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+$ python3 -m ruff check --no-cache --fix .
+Found 86 errors (78 fixed, 8 remaining).
+$ git apply TESTS-RESULTS/2026-12-08+GH-1881/exceptions.patch
+exit=0
+$ git diff --exit-code <replay> <candidate> -- . :(exclude)PROJECT/2-WORKING/GH-1881-RUFF-QUICK-WINS.md :(exclude)TESTS-RESULTS/2026-12-08+GH-1881 :(exclude,glob)relay-system/2026-12-08/gh1881-*.md :(exclude)releases.db :(exclude)releases.sql
+exit=0
+## Negative control (a): candidate + swarm_preflight.py:14 (the DEFAULT_ORCHESTRATOR_ONLY "bin/" entry; line 15 on base) -> "other/"
+ utils/py/swarm_preflight.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ utils/py/swarm_preflight.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit=1
+## Negative control (b): candidate + one-line edit to PROJECT/PDDA.md
+ PROJECT/PDDA.md | 1 +
+ 1 file changed, 1 insertion(+)
+exit=1
+## Negative control (c): candidate + ruff.toml target-version py310 -> py311 (Ruff stays green)
+All checks passed!
+ ruff.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+exit=1
+## Ledger row scope: changed INSERT rows in releases.sql, base..candidate (table + first 3 values)
+--- generation: 3461
++-- generation: 3465
+- settings generation 3461 2026-12-08T19:29:01Z
++ settings generation 3465 2026-12-08T20:39:59Z
++ roadmap_items rmi-01M9BNF1Y2VS8EV6DEAAN9Y4RE repo-01M0BTBRJ0PZF51EK6PCRJ20FS 1881
++ op_receipts roadmap-pickup rmi-01M9BNF1Y2VS8EV6DEAAN9Y4RE 2026-12-08T20:28:03Z
++ op_receipts roadmap-repoint rmi-01M9BNF1Y2VS8EV6DEAAN9Y4RE 2026-12-08T20:28:04Z
++ op_receipts roadmap-update rmi-01M9BNF1Y2VS8EV6DEAAN9Y4RE 2026-12-08T20:28:04Z
++ op_receipts roadmap-update rmi-01M9BNF1Y2VS8EV6DEAAN9Y4RE 2026-12-08T20:39:59Z
++ work_events wev-01M9BNF1Z8BS1SBBFR7Q958JBB repo-01M0BTBRJ0PZF51EK6PCRJ20FS 1881
++ work_events wev-01M9BNF2BNVPM3QZGJP0FJAWR8 repo-01M0BTBRJ0PZF51EK6PCRJ20FS 1881
++ work_events wev-01M9BP4X0VWN93M8WGF0QFBFR5 repo-01M0BTBRJ0PZF51EK6PCRJ20FS 1881

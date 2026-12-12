@@ -1,0 +1,20 @@
+Independent review request (read-only, advisory). Repo: XYZ-forge, branch docs/XYZ-forge-gh1828-agent-decision-authority-2026-12-04. Review commit HEAD (`git diff HEAD~1 HEAD`) which remediates draft PR #1829 after an earlier Codex review.
+
+Hard rule for this change: every fix must NARROW or clarify agent authority, never widen it. It edits AGENTS.md (Semi-autonomous work), GUIDING-PRINCIPLES.md, README.md, skills/1-hourly/kickstart/SKILL.md line ~742 (a disclosure line only), and adds PROJECT/1-INBOX/GH-1828-DECISION-AUTHORITY.md.
+
+Findings that were to be fixed:
+1. High, AGENTS.md retry bullet: approver unnamed; could read as agents raising their own caps; R2 three-round limit must stay distinct; a higher tool cap needs an explicit operator grant.
+2. Medium, GUIDING-PRINCIPLES.md North Star: consult tie-break must be limited to choices already within the run's authority.
+3. Medium, AGENTS.md R4 mirror: must keep "in-scope" (adopted R4 text: "A run whose supervisor makes routine in-scope recovery through an already-deployed mechanism, with its behavior and limits set in the acceptance criteria beforehand, is unattended, reported as supervisor-repaired. Any other agent repair, a harness change mid-run, or human help is agent-assisted or human-assisted, never unattended, and re-qualifies the affected claims.").
+4. Medium, Kickstart handback Disclosures line must name supervisor-repaired recoveries.
+5. Low, README / Principle 8 summaries must align with the canonical rule.
+6. Low, GH-1828 pointer doc added (provenance.jsonl is added in a later commit).
+
+Questions (cite file:line):
+1. Does any changed sentence WIDEN agent authority anywhere, even by ambiguity? Quote it.
+2. Is each of findings 1-5 fully resolved? Say which are not and why.
+3. Does the Kickstart SKILL.md edit change only a disclosure and no execution authority?
+4. Does the new pointer doc contradict AGENTS.md or the adopted R4 text?
+5. Is anything over-engineered or inconsistent with the repo's doc style?
+
+Output: a verdict line (Approved / Changes requested), then numbered findings with severity [Blocker]/[Should]/[Nit] and file:line.

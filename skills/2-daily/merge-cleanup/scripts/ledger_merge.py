@@ -733,7 +733,10 @@ def _merge_tree(clone: Path, a: str, b: str, timeout: int) -> Tuple[int, str, Se
     rc 0 = clean, 1 = conflicted, anything else = the simulation did not run (never read as clean)."""
     r = _run(["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", a, b], clone, timeout)
     if r.returncode not in (0, 1):
-        return r.returncode, "", set(), (r.stderr.strip() or r.stdout.strip() or "no output")[:200]
+        err_msg = (r.stderr.strip() or r.stdout.strip() or "no output")[:200]
+        if "usage: git merge-tree" in err_msg or "unknown option" in err_msg:
+            err_msg = f"{err_msg}\ngit merge-tree --write-tree requires git 2.38+ (installed git is older; upgrade git via ppa:git-core/ppa on Ubuntu/Debian)"
+        return r.returncode, "", set(), err_msg
     lines = r.stdout.split("\n")
     tree, paths = lines[0].strip(), set()
     for line in lines[1:]:
@@ -752,6 +755,8 @@ def _split_paths(paths: Set[str], allowed: Set[str]) -> Tuple[List[str], List[st
     return eligible, review
 
 
+STANDALONE_ASSUMPTION = ("standalone mode: there is no B1 (no ledger), so every conflicting path needs review and a "
+                         "conflicting PR is handed off, never repaired")
 PASSES_ASSUMPTION = ("passes plan: pass 1 is forecast against the frozen base only; each landing's reconcile commit "
                      "moves the base, so a pass-1 PR that touches the ledger or changelog can still need a B1 repair")
 STACKED_ASSUMPTION = ("stacked members {pairs}: their branches share commits that are not on the base. After the "
@@ -833,7 +838,8 @@ def _conflict_hubs(order: List[int], prs: Dict[str, Dict[str, Any]], pairs: List
 
 def landing_forecast(clone: Path, base_sha: str, order: List[int], heads: Dict[int, str],
                      unknown: Optional[Dict[int, str]] = None, consumed: Optional[Dict[int, int]] = None,
-                     timeout: int = 120, hard_deps: Optional[Dict[int, Set[int]]] = None) -> Dict[str, Any]:
+                     timeout: int = 120, hard_deps: Optional[Dict[int, Set[int]]] = None,
+                     standalone: bool = False) -> Dict[str, Any]:
     """Conflict forecast for a queue, in `clone` (objects only; no working tree needed).
 
     `heads` maps every PR in `order` to its pinned head, which the caller already fetched and verified
@@ -847,10 +853,13 @@ def landing_forecast(clone: Path, base_sha: str, order: List[int], heads: Dict[i
     GH-1470: when PRs conflict, the conflict hubs are named (`_conflict_hubs`; `hard_deps` maps a PR to
     the queue members it hard-depends on) and the fold is run again over the remaining members. If that
     set folds clean and the set-aside PRs are at most HUB_MAX_SHARE of the queue, `passes` holds the two
-    `--prs` lists of a clean-first landing; the recommendation itself stays `direct`."""
+    `--prs` lists of a clean-first landing; the recommendation itself stays `direct`.
+
+    GH-1662: `standalone` (a repository without the ledger) has no B1, so nothing is repairable: the
+    repair-path set is empty, every conflicting path needs review, and a conflict hands off."""
     unknown = dict(unknown or {})
     consumed = consumed or {}
-    allowed = ledger_repair_paths(clone)
+    allowed = set() if standalone else ledger_repair_paths(clone)
     prs: Dict[str, Dict[str, Any]] = {}
     for n in order:
         prs[str(n)] = {"head": heads.get(n), "repairs_consumed": int(consumed.get(n, 0)),
@@ -961,9 +970,123 @@ def landing_forecast(clone: Path, base_sha: str, order: List[int], heads: Dict[i
     else:
         rec, reason = "direct", "no conflicts found"
     deferrals = sum(1 for n in order if (prs[str(n)]["alone"] or {}).get("conflict"))
-    return {"version": 1, "base_sha": base_sha, "order": list(order), "prs": prs, "pairs": pairs,
-            "pair_unknown": pair_unknown, "repair_deferrals": deferrals,
-            "hubs": hubs, "passes": passes, "recommendation": rec, "reason": reason,
-            "stacked": stacked,
-            "assumptions": list(FORECAST_ASSUMPTIONS) + ([PASSES_ASSUMPTION] if passes else [])
-            + ([STACKED_ASSUMPTION.format(pairs=", ".join(stacked))] if stacked else [])}
+    result = {"version": 1, "base_sha": base_sha, "order": list(order), "prs": prs, "pairs": pairs,
+              "pair_unknown": pair_unknown, "repair_deferrals": deferrals,
+              "hubs": hubs, "passes": passes, "recommendation": rec, "reason": reason,
+              "stacked": stacked,
+              "assumptions": list(FORECAST_ASSUMPTIONS) + ([STANDALONE_ASSUMPTION] if standalone else [])
+              + ([PASSES_ASSUMPTION] if passes else [])
+              + ([STACKED_ASSUMPTION.format(pairs=", ".join(stacked))] if stacked else [])}
+    if standalone:  # GH-1662: a key only a standalone forecast carries, so a Forge snapshot is byte-identical
+        result["standalone"] = True
+    return result
+
+
+def propose_groups(clone: Path, fc: Dict[str, Any], files: Dict[int, Set[str]],
+                   hard_deps: Optional[Dict[int, Set[int]]] = None, timeout: int = 120) -> Dict[str, Any]:
+    """GH-1894: advisory landing groups from a finished `landing_forecast` result, in the same clone.
+
+    Coupling is a hard dependency between queue members, or a shared touched file outside the B1 path set and
+    B1_EXCLUDED (the ledger and changelog files most PRs touch would otherwise couple every PR). Each coupled
+    component sets aside its conflict hubs with `_conflict_hubs` (the forecast's own rule); the rest is re-split,
+    and each part is folded on its own: a part of 2+ members whose every step reads clean is a group, a single
+    member is direct, a conflicting step holds that member (and waits its hard dependents) and the remainder is
+    re-split again. An incomplete forecast, or an unknown fold step, proposes no group for what it covers."""
+    order = [int(n) for n in fc.get("order") or []]
+    prs = fc.get("prs") or {}
+    deps = {n: {int(d) for d in (hard_deps or {}).get(n) or ()} & set(order) for n in order}
+    out: Dict[str, Any] = {"base_sha": fc.get("base_sha") or "", "groups": [], "direct": [], "held": [],
+                           "waiting": [], "incomplete": None, "incomplete_parts": []}
+    if not fc.get("recommendation") and str(fc.get("reason") or "").startswith("forecast incomplete"):
+        out["incomplete"] = fc.get("reason")
+        return out
+    if any(prs[str(n)].get("status") != "ok" for n in order) or fc.get("pair_unknown"):
+        out["incomplete"] = fc.get("reason") or "forecast incomplete"
+        return out
+    excluded = ledger_repair_paths(clone) | B1_EXCLUDED
+    coupled: Dict[Tuple[int, int], List[str]] = {}
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            why = []
+            if a in deps[b]:
+                why.append(f"#{b} depends on #{a}")
+            if b in deps[a]:
+                why.append(f"#{a} depends on #{b}")
+            shared = sorted((set(files.get(a) or ()) & set(files.get(b) or ())) - excluded)
+            if shared:
+                why.append(f"#{a} and #{b} share {', '.join(shared[:5])}{' …' if len(shared) > 5 else ''}")
+            if why:
+                coupled[(a, b)] = why
+    pair_paths = {(p["a"], p["b"]): (p.get("needs_review") or []) + (p.get("b1_eligible") or [])
+                  for p in fc.get("pairs") or []}
+    allowed = ledger_repair_paths(clone)
+
+    def components(members: List[int]) -> List[List[int]]:
+        left, parts = [n for n in order if n in members], []
+        while left:
+            part, stack = [], [left[0]]
+            while stack:
+                n = stack.pop()
+                if n in part:
+                    continue
+                part.append(n)
+                stack += [m for m in left if m not in part and ((n, m) in coupled or (m, n) in coupled)]
+            part.sort(key=order.index)
+            parts.append(part)
+            left = [n for n in left if n not in part]
+        return parts
+
+    def wait_on(removed: Set[int], members: List[int]) -> List[int]:
+        waiting, changed = [], True
+        while changed:
+            changed = False
+            for n in members:
+                if n not in removed and n not in waiting and deps[n] & (removed | set(waiting)):
+                    waiting.append(n)
+                    changed = True
+        return sorted(waiting, key=order.index)
+
+    def settle(part: List[int]) -> None:
+        if len(part) == 1:
+            out["direct"].append(part[0])
+            return
+        fold = _fold(clone, out["base_sha"], part, prs, allowed, timeout)
+        bad = next((n for n in part if fold[n]["state"] != "clean"), None)
+        if bad is None:
+            heads = {n: prs[str(n)]["head"] for n in part}
+            why = [w for (a, b), ws in coupled.items() if a in part and b in part for w in ws]
+            out["groups"].append({"members": list(part), "heads": heads, "coupling": why})
+            return
+        if fold[bad]["state"] != "conflict":
+            out["incomplete_parts"].append({"members": list(part),
+                                            "reason": f"fold did not run at #{bad} ({fold[bad].get('reason') or 'unknown'})"})
+            return
+        paths = (fold[bad].get("needs_review") or []) + (fold[bad].get("b1_eligible") or [])
+        out["held"].append({"pr": bad, "reason": f"conflicts in the group fold on {', '.join(paths) or 'unreadable paths'}"})
+        waits = wait_on({bad}, part)
+        out["waiting"] += [{"pr": n, "reason": f"hard-depends on held #{bad}"} for n in waits]
+        for sub in components([n for n in part if n != bad and n not in waits]):
+            settle(sub)
+
+    for comp in components(order):
+        comp_pairs = [p for p in fc.get("pairs") or [] if p["a"] in comp and p["b"] in comp]
+        hubs = _conflict_hubs(comp, prs, comp_pairs, deps)
+        for n in hubs["base"]:
+            alone = prs[str(n)].get("alone") or {}
+            paths = (alone.get("needs_review") or []) + (alone.get("b1_eligible") or [])
+            out["held"].append({"pr": n, "reason": f"conflicts with the base on {', '.join(paths) or 'unreadable paths'}"})
+        for n in hubs["greedy"]:
+            with_ = [f"#{b if a == n else a} ({', '.join(pp) or 'paths unread'})" for (a, b), pp in pair_paths.items()
+                     if n in (a, b) and a in comp and b in comp]
+            out["held"].append({"pr": n, "reason": "conflicts with " + "; ".join(with_)})
+        aside = set(hubs["base"]) | set(hubs["greedy"])
+        out["waiting"] += [{"pr": n, "reason": "hard-depends on held "
+                            + ", ".join(f"#{d}" for d in sorted(deps[n] & (aside | set(hubs['dependents'])), key=order.index))}
+                           for n in hubs["dependents"]]
+        for part in components(hubs["clean_set"]):
+            settle(part)
+    out["direct"].sort(key=order.index)
+    out["held"].sort(key=lambda h: order.index(h["pr"]))
+    out["waiting"].sort(key=lambda h: order.index(h["pr"]))
+    out["groups"].sort(key=lambda g: order.index(g["members"][0]))
+    return out

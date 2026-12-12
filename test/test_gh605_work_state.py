@@ -2,7 +2,6 @@ import datetime as dt
 import contextlib
 import io
 import json
-import os
 from pathlib import Path
 import shutil
 import sqlite3

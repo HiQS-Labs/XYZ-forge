@@ -1,0 +1,21 @@
+{
+  "resolved": true,
+  "handoff": false,
+  "reason": "resolved through the writer path; merge commit 1729e5dd68",
+  "log": [
+    "classification: keep=ours generation ours/theirs=(3344, 3317) replay=1 op(s)",
+    "check --rebuild on the kept side: rc=0",
+    "roadmap add GH-1821: rc=0 ",
+    "roadmap rate GH-1821 60/55/50/80: rc=0 ",
+    "roadmap update GH-1821 (section/marker): rc=0 ",
+    "roadmap accepted-start GH-1821 (rmi-01M949AT3AT59GH4S0FM391GYT): rc=0 ",
+    "releases-merge-resolve.sh: rc=0",
+    "removed verified rebuild backup: releases.db.bak"
+  ],
+  "commit": "1729e5dd68d6be2d315b75688a81e222bd2ac42e",
+  "conflict_set": [
+    "LEADERBOARD.md",
+    "releases.db",
+    "releases.sql"
+  ]
+}

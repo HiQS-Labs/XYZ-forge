@@ -1,0 +1,11 @@
+== behavior matrix (broken) ==
+  A-only (pre+#1)   check_worker.py PASS
+  A-only (pre+#1)   check_lane.py PASS
+  B-only (pre+#2)   check_worker.py PASS
+  A+B  (tested)    check_worker.py PASS
+  A+B  (tested)    check_lane.py FAIL: AssertionError: priority_lane returned []
+repo=/private/tmp/claude-501/seed-broken-final/repo
+pre=094f344981a6176399a117960f1cb13c8deac8ac
+landedA=e1de0415560d5436ef83eab4b36feab1e49a044e
+landedB=99dc9e7cd2dae73fb445b2f4fba97e1d694cac85
+tested=99dc9e7cd2dae73fb445b2f4fba97e1d694cac85

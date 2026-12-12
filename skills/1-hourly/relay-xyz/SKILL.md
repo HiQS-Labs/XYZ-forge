@@ -128,8 +128,11 @@ cd "$HOME" && bash "$HOME/.claude/skills/relay-xyz/find-harness.sh" --check   # 
 ```
 
 Inside a task clone, `--check` resolves that clone and would offer to save it. When it resolves your
-canonical clone, run the one-line `save this harness on this Mac` command it prints. When it finds no
-harness at all, it exits 1 without a save command. Write the per-Mac config yourself:
+canonical clone, run the one-line `save this harness on this Mac` command it prints. In a repo that vendors `.xyz`,
+`--check` also reports the per-device config on its own line and prints that command when the config is missing:
+merge-cleanup never trusts the audited repo's vendored `tick` (GH-1362). If it reports "tick binary not found",
+save the canonical clone path or set `XYZ_HARNESS` to supply a trusted installation (GH-1567). When the
+readiness check finds no harness at all, it exits 1 without a save command. Write the per-Mac config yourself:
 
 ```bash
 mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/xyz" && printf '%s\n' /path/to/XYZ-forge > "${XDG_CONFIG_HOME:-$HOME/.config}/xyz/harness"
@@ -493,6 +496,34 @@ the same repo/worktree state (observed: a stray `git worktree` plus a `tick` tok
   Without `--review-once` a non-approval handback advances the multi-round loop instead (the producer
   takes the next turn); use `--review-once` when you want exactly one review and a clean exit code.
 
+#### Dispatching the final verification allowance
+
+The [relay protocol](../relay/SKILL.md#final-verification-allowance) owns eligibility, the
+same-thread consumed-allowance packet and restricted scope. For start-task's three full review
+rounds, the host may address round-three findings and dispatch exactly one fourth verification
+review without an operator nudge. Read the whole protocol before applying it; an explicit operator
+limit or a failure/escalation is not permission to extend.
+
+Append the packet to the existing thread and commit the final candidate and review inputs first.
+Use the **existing token**, normally handed back to the host: claim it and release to the same
+reviewer once the packet is ready. If it is not in the expected handback state, stop and investigate;
+do not reap/reseed just to obtain another review. Use the same contained reviewer shim as before:
+
+```bash
+ALLOW_PATHS="" relay-automation/relay-drive.sh \
+  --relay-file "$RELAY" --relay-task "$TASK" \
+  --agent-cmd "$RELAY_AGENT_CMD" --reviewer "$RELAY_REVIEWER" --review-once
+```
+
+`--review-once` ends after that one Reviewer turn, before the driver's convergence extensions or
+consult-at-cap logic. Do not replace it with a raised `--round-cap` or add `--consult-at-cap`.
+The driver cap counts individual **turns**, while the protocol budget counts completed **reviews**.
+Exit 0 with attested approval closes the relay. A nonapproval/failure stops the workflow and retains
+unresolved findings and the consumed allowance; inspect the stop receipt (exit 5 can be completed
+review handback or provider failure), never retry it as a fifth review. This is a protocol allowance,
+not new runtime enforcement; ordinary multi-turn convergence and factory consult policies remain
+unchanged and must not be stacked with it. Installed/deployed skills update separately after landing.
+
 - **Review an external / cross-repo artifact (a PR or diff from another repo):** pass
   `--artifact-file <path>` to `relay-drive.sh` to seed it READ-ONLY into the isolated worktree at
   `.relay-artifacts/<basename>` — the reviewer reads it there without it being committed into the
@@ -715,7 +746,7 @@ Reviewers (Codex, agy, Claude, etc.) and authors must adhere to a strict standar
 3. **Operational Envelope Grounding:** Reviewers must grade against the explicitly declared operational envelope (e.g. local developer CLI, single-repo task). The target repository's own stated threat model governs: where the target states one (for example tenant isolation), a finding against it is in scope.
 4. **Challenge Unwarranted Complexity:** Reviewers should actively challenge speculative abstractions, parallel subsystems, and overbuilding, acting as a filter *against* bloat rather than an engine of scope creep.
 5. **Measure, read-only (GH-681):** a headless Reviewer MAY run narrow, non-mutating probes and queries against the seeded artifact to measure a claim — output and temp files under `.relay-scratch/` or `$TMPDIR` only, with `export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"` first, and the command, exit status and decisive output quoted in the finding (scratch is discarded after the turn). It may NOT run `validate.sh`, `test/*.sh`, pytest, or executable fixtures in the relay worktree — those belong in a disposable full clone (`AGENTS.md`); a claim only measurable that way is graded `[Unverified — needs clone run]`. Containment is unchanged. The canonical wording is the reviewer note in `relay-automation/relay-turn-lib.sh` (`rtl_turn_prompt`); the marathon reviewer brief (`utils/py/marathon_drive.py`, step 4b) already allows `$TMPDIR` probes.
-6. **Generalizations carry a falsifier (GH-681):** a finding that asks for a behaviour change is a generalization unless the Reviewer can paste the concrete input — a row, a value, a `file:line` — that fails under the current code. Every `[Blocker]` or `[Should]` requesting a behaviour change MUST carry `Observed input:`, `Affected scope:` and `Falsifier:` lines; a `[Blocker]` must cite an observed failure. A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it. This includes earlier [Nit] findings; only a newly raised [Nit] on an Approved verdict remains optional. The falsifier names the fixture or data and its expected result. The Producer may disposition a request lacking these as `Declined — unproven generalization`. Protocol rule, not a mechanical check; canonical wording in `relay-automation/new-relay.sh` (Reviewer bullet), mirrored in `skills/1-hourly/relay/SKILL.md` and the marathon brief (step 4c). Origin: the gh673 final QA relay, where a Round-1 `[Blocker]` generalized one late-error observation into a rule that blanks every issue on real data, and the same seat `[Pass]`ed it next round.
+6. **Generalizations carry a falsifier (GH-681 / GH-1587):** a finding that asks for a behaviour change is a generalization unless the Reviewer can paste the concrete input — a row, a value, a `file:line` — that fails under the current code. Every `[Blocker]` or `[Should]` requesting a behaviour change MUST carry `Observed input:`, `Affected scope:` and `Falsifier:` lines. `Observed input:` accepts two strict, non-speculative forms: (1) **Form 1** (observed failing probe/gate output or concrete `fileA:line` vs `fileB:line` artifact contradiction), or (2) **Form 2** (unrunnable runtime hazard trace — permitted ONLY when verification requires an external service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree: hop-by-hop `file:line` trace + exact `Clone probe:` command/script for the Producer's disposable full clone). Default severity for an unexecuted Form 2 hazard is `[Should]`; a `[Blocker]` must cite an observed failure (Form 1), and an unexecuted Form 2 hazard stays `[Should]` until a probe reproduces it. Read the probe before running it — refuse any probe that reaches the network, credentials, or paths outside the disposable clone and record the refusal as `[Unverified — clone probe failed/unavailable]` — then any Form 2 finding remains pending probe verification until the Producer runs safe `Clone probe:` commands in a disposable full clone (reproduced → fix + before/after output; falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; errored/refused/unavailable → stays OPEN as `[Unverified — clone probe failed/unavailable]`, blocking `STATUS: Approved` until re-run cleanly or escalated/parked). A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it. This includes earlier [Nit] findings; only a newly raised [Nit] on an Approved verdict remains optional. The falsifier names the fixture or data and its expected result. The Producer may disposition a request lacking these as `Declined — unproven generalization`. Protocol rule, not a mechanical check; canonical wording in `relay-automation/new-relay.sh` (Reviewer bullet), mirrored in `skills/1-hourly/relay/SKILL.md` and the marathon brief (step 4c). Origin: the gh673 final QA relay (GH-681) and the GH-1587 8-PR forensic audit.
 7. **No new tests where the repo forbids them (XYZ-forge, GH-831):** there, a new `test/` suite, a new
    `validate.sh` TESTS entry or new gate machinery in the diff is itself a finding, and a reviewer does not
    ask for one. Verification uses the existing suite that covers the change, or a manual check recorded

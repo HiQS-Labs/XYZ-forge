@@ -1,0 +1,8 @@
+.merge-cleanup: ERROR — Refusing to tear down task-clone: not a fresh Phase 6 inspection
+...merge-cleanup: [DRY RUN] Would remove verified standalone clone: /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534.ymzjqtya/sibling
+.merge-cleanup: ERROR — Safety violation on /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/gh534.5sxkgfhm/foreign-clone: not a checkout of the primary's repository
+.
+----------------------------------------------------------------------
+Ran 46 tests in 109.501s
+
+OK

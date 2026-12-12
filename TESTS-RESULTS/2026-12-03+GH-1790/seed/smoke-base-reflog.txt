@@ -1,0 +1,6 @@
+cb2a27e75 commit: relay(RELAY-gh1790-smoke-base2): codex-rev turn (codex headless; no push)
+59043114d commit: smoke(GH-1790): re-scaffold Reviewer seed with the #1588 precedent Review focus (attempt 1 emitted no Clone probe)
+5cd065e6f commit: relay(RELAY-gh1790-smoke-base): codex-rev turn (codex headless; no push)
+117779b0f commit: smoke(GH-1790): offline TOCTOU fixture and relay scaffold
+2810357c5 checkout: moving from fix/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02 to smoke/gh1790-base
+2810357c5 clone: from <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02

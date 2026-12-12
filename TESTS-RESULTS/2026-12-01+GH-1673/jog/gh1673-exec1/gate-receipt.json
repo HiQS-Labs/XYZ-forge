@@ -1,0 +1,20 @@
+{
+  "sha": "f56758bce049eaf15ac351cc166f68a5a1c3c177",
+  "gate": "bash test/gh280-jog-marathon-adapter.sh",
+  "mode": "marathon",
+  "exit_code": 0,
+  "passed": null,
+  "total": null,
+  "duration_s": null,
+  "timestamp": "2026-12-01T05:09:32.396158+00:00",
+  "host": "Darwin 24.6.0",
+  "attempt": {
+    "attestation": "/Users/noelsaw/flywheel-runD2-clones/exec/.git/relay-attest/MARATHON-GH-1673-CHECKPOINT-PUSH-RESERVATION-TURN.json",
+    "id": "e402ca5a4eba449ea3bcd9a3d8af249e",
+    "kind": "lane",
+    "record": "/Users/noelsaw/flywheel-runD2-clones/exec/.tick/attempt-history/gh-1673-checkpoint-push-reservation-1qcg4gg7/attempts",
+    "archived": true,
+    "sha": "f56758bce049eaf15ac351cc166f68a5a1c3c177",
+    "state": "active"
+  }
+}

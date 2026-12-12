@@ -1,0 +1,16 @@
+{
+  "schema": "jog/receipt-bundle@1",
+  "issue": 1673,
+  "execution_id": "gh1673-exec1",
+  "repository": "xyz.primary.repo-7640ec7706729605e696547d",
+  "base_branch": "development",
+  "head_branch": "marathon/gh-1673-checkpoint-push-reservation-2026-11-30",
+  "pr_number": 1739,
+  "result": "marathon-result.json",
+  "gate_receipt": "gate-receipt.json",
+  "files": {
+    "marathon-result.json": "ef9567233ee07958cd61cf9384a5a6637e8d4f4fa196dc6c26dff82c68b8ec38",
+    "gate-receipt.json": "7f33ba9e2403af339bf5413fb4d5b491b0673a04c2b14fe3ddb5a4e5f729519f",
+    "provenance.jsonl": "ba81ea1c431091e2f31c067680d373ee3bf3aad912eebaaee77a8d9d0b17eca8"
+  }
+}

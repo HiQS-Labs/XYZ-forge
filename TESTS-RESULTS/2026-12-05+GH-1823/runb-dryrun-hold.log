@@ -1,0 +1,5 @@
+jog: [dry-run] simulating queue execution (root: <RUN>/work/jog-primary)
+jog: [dry-run] not verified: live provider capacity, gate environment/services, primary/checkpoint remote freshness or checkpoint recovery eligibility
+jog: [dry-run] would process 1 pending item(s):
+  1. GH-11 (builder=codex, auto_merge=False)
+     hold: issue body HELD: marker

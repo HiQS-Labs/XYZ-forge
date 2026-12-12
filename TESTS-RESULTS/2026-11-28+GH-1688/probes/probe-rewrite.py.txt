@@ -1,0 +1,35 @@
+import os, runpy, sys, tempfile
+from pathlib import Path
+root = Path.cwd()
+assert (root / ".git").is_dir()
+fixture = root / "TESTS-RESULTS/2026-11-28+GH-1688/rehearsal-gh1688.py.txt"
+with tempfile.TemporaryDirectory(prefix="gh1694-ref-", dir=root) as work:
+    os.environ.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=work + "/empty-config",
+                      GIT_AUTHOR_NAME="Fixture", GIT_AUTHOR_EMAIL="fixture@example.invalid",
+                      GIT_COMMITTER_NAME="Fixture", GIT_COMMITTER_EMAIL="fixture@example.invalid")
+    Path(os.environ["GIT_CONFIG_GLOBAL"]).touch()
+    rev = "50c426ce2069093ddcba061549b9f025238ea738"
+    sys.argv = [str(fixture), rev, str(root), work]
+    src = runpy.run_path(str(fixture))
+    git = src["git"]
+    fx = src["Fx"]("rewrite")
+    fx.admit([9001])
+    fx.owner_publish(fx.primary, "publish first admission")
+    prior = git(fx.primary, "rev-parse", "HEAD")
+    fx.admit([9002])
+    fx.owner_publish(fx.primary, "publish between-wake admission")
+    admitted = git(fx.primary, "rev-parse", "HEAD")
+    git(fx.remote, "update-ref", "refs/heads/development", prior, admitted)
+    git(fx.other, "pull", "--ff-only")
+    fx.app(fx.other, "jog", "add", "9005")
+    fx.owner_publish(fx.other, "advance replacement history")
+    rc, out = fx.wake("jog_acquire_lease(ROOT, 9001, os.getpid())\n"
+                      "jog_set_status(ROOT, 9001, 'completed')\n")
+    print("wake rc:", rc, out)
+    if rc:
+        raise SystemExit(2)
+    assert "published primary checkpoint" in out, out
+    got = src["queue"](fx.landing() / "releases.db")
+    assert "9001" in got and "9005" in got, got
+    print("fresh row 9002:", got.get("9002"))
+    assert "9002" in got, got

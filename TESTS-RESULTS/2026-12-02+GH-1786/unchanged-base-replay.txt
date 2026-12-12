@@ -1,0 +1,18 @@
+### 4. unchanged-base replay: origin/development merge-cleanup/SKILL.md vs the branch
+gh1786-rcpt.krltdD/base-SKILL.md [origin/development]: mentions of review-merged-xyz = 0
+merge-cleanup/SKILL.md [branch]: mentions of review-merged-xyz = 4
+-- entry points on the branch (each must carry the ownership/coverage lead-in or the step 7 pointer):
+22:> 6. **Document and sweep qualifying batches.** When the sequenced queue holds **two or more PRs**, the script opens the `merge-batch` GitHub issue **before the first merge** with the planned order, keeps it
+454:6. **On exit 4** (landed, QA pending), **for a batch this run opened or adopted whose landings no
+456:   GH-1757; go to step 7): for a Small gate, run the printed sweep command in a
+458:   record `verdict: deferred` naming it until its receipt exists. Then run the post-merge review (step 7)
+468:7. **After a verified landing (exit 0 or exit 4), chain [`/review-merged-xyz`](../review-merged-xyz/SKILL.md).**
+516:exit 4 is the script saying that has not happened, so exit 4 is never Done. Verified landings also get the post-merge review (step 7); report its go / no-go with the result. When the batch issue
+524:| 0 | done | apply step 7 to this run's verified landings, then stop; report the result and the review's go / no-go |
+525:| 4 | landed, QA pending (any `--execute` that finds a batch whose sweep verdict is missing) | for a batch this run opened or adopted whose landings no verdict covers (otherwise report only: no sweep, no ve
+549:merely finds is reported (exit 4), never swept or recorded (GH-1757); then, only for this run's own batch whose landings no verdict covers, the caller runs the sweep and records it with `--record-sweep`.
+552:  the `--prs` allowlist is applied, gets a batch. A single-PR run opens no batch of its own, and its landing still gets the post-merge review from its merged PR (drive-loop step 7), but any
+586:- **Automated QA regression sweep:** In `--execute` mode, when a non-deferred local sweep command is declared (e.g. small canary suite in a throwaway clone), `merge_cleanup.py` automatically executes it upo
+590:  that, and a new landing makes an earlier verdict partial again. Exit 2 and 3 take precedence. A verdict that covers every landing, even an automatic `findings` one, needs no second sweep or verdict write;
+-- template string:
+40:    "## Regression sweep (debug-mantra)\n- [ ] <!-- post-merge review (/review-merged-xyz): summary and link to its report comment; a clean sweep records what ran -->\n\n",

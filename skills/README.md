@@ -26,6 +26,9 @@ The per-skill index with a one-line purpose for each is `ARCHITECTURE.md` → "S
   cannot be added as a mode or section of an existing skill. The plan names the existing skills
   checked and why each could not carry it. Example: the plan-wide ceremony audit is `sanity-check`
   Plan mode, not a separate skill, because it asks that skill's question of every step.
+- **Named routing adapters:** `triage` is a thin discoverability entry point to `conveyor`,
+  not a second workflow. Conveyor owns preparation and publication; the adapter forwards
+  inputs and preserves its handoff to start-task/Jog. Keep workflow changes in conveyor.
 - **Refresh only your installed skills and configured app targets after a move.**
   Skills Army HQ app links point at its flat collection and remain valid; refresh each moved
   skill's source receipt with `intake.py --apply update <name> --source <forge>/skills/<tier>/<name>`.

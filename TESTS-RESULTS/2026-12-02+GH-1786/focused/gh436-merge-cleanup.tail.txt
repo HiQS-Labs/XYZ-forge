@@ -1,0 +1,12 @@
+gh798-status-skill rc=0
+  PASS: negative control 8b: mutation successfully detected missing Lane E
+  gh798-status-skill: 21 pass, 0 fail
+----------------------------------------------------------------------
+Ran 249 tests in 625.669s
+
+OK
+gh534_phase_a_tests.py
+gh534_phase_b_tests.py
+gh534_phase_c_tests.py
+
+[exited with code 0]

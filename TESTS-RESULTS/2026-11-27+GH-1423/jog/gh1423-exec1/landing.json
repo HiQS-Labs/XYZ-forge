@@ -1,0 +1,18 @@
+{
+  "issue": 1423,
+  "queue_gid": "jog-01M8FKHHQ4P2S0YA64T0KD6TPX",
+  "execution_id": "gh1423-exec1",
+  "pr_number": 1677,
+  "merged_sha": "3422a277d5cbfce9888f672446da5efcf92b7c55",
+  "approved_head_sha": "9e40a86dbf5044cd0ae606f214c60ffa4ed8195b",
+  "landed_head_sha": "cade2393d5a0371e62c08c53b9545f81db37d40b",
+  "reviewed_head_sha": "3142e35245cefe9a2da6ef0773b3f35bafabf438",
+  "reviewed_candidate_sha": "9e40a86dbf5044cd0ae606f214c60ffa4ed8195b",
+  "tested_head_sha": "9e40a86dbf5044cd0ae606f214c60ffa4ed8195b",
+  "completion_policy": "merged-pr",
+  "hosted_reconcile": null,
+  "local_reconcile": {
+    "doc_path": "PROJECT/2-WORKING/GH-1423-RELAY-ATTEST-GITIGNORED.md",
+    "pr_number": 1677
+  }
+}

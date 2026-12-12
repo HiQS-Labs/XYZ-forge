@@ -1,0 +1,20 @@
+You are verifying the author's response to YOUR round-6 review of PR #1866 (HiQS-Labs/XYZ-forge).
+READ-ONLY: do not edit, create, commit or delete files; no git push; no `gh` writes.
+
+Your round-6 review (verdict: Changes requested, 1 Blocker + 3 Should) is at:
+relay-system/2026-12-08/gh1851-10days-skill-fix/r6-kimi.md
+The author accepted all four findings and changed skills/3-weekly/10days/SKILL.md. The exact diff is:
+/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T//gh1866-r6fix.patch
+The clone is now at head 88f06beb6.
+
+Scope is restricted to this verification:
+1. For each of your four findings, say Resolved or Not resolved, citing the new SKILL.md line(s).
+2. Check that the new sentences are factually correct against source (cite file:line), and that they do not
+   contradict any other passage of SKILL.md about `remediate` or executing modes.
+3. Report only a NEW defect that the patch itself introduced. Do not raise new topics outside the patch,
+   do not reopen items the PR body lists as known and unchanged, and do not propose new tests.
+
+Output in Markdown:
+- `## Finding status` — one line per round-6 finding.
+- `## New defects introduced by the patch` — `[Blocker]`/`[Should]`/`[Nit]` with file:line and evidence, or "None".
+- `## Verdict` — exactly one of: `Approved`, `Approved with nits`, `Changes requested`.

@@ -1,0 +1,67 @@
+# Consult: protect `development` for #1409, or use the merge tool's declared-check gate instead?
+
+You are an independent advisor. Read the cited files in this repository yourself and vote. Advisory
+only; do not edit anything.
+
+## Context
+
+Issue #1409 (Phase 0) asked that the CI check `vendored smoke gate (blocking on development + main)`
+be a *required* check on both `main` and `development`, so a PR whose vendored smoke fails cannot merge.
+`main` is done: branch protection requires that check (enforce_admins=true). `development` was left
+unprotected because `.github/workflows/wave-reconcile.yml:41-47` fails closed when `development` is
+protected ("a protected branch needs a reviewed bot-bypass policy, never an implicit bypass"). The open
+question is whether to write that bot-bypass policy and protect `development`.
+
+**Operational envelope.** Single-maintainer public repo. Every agent (Claude, Codex, etc.) acts under the
+one maintainer account, which is a repo admin. `AGENTS.md` "No new tests" (GH-831): no new suites or gate
+machinery. Grade against real consequences, not enterprise threat models. Name any critical-severity
+argument explicitly with a concrete failure path; if none, say so.
+
+## Coordinator's findings (verify; do not take on trust)
+
+1. **Direct pushes to `development` are the normal workflow, not just the bot.** Of 182 first-parent
+   commits on `origin/development` since 2026-11-13, ~87 are PR merges; the rest are direct pushes:
+   local post-merge reconcile commits by the maintainer account (`chore: reconcile after PR #N`, see
+   `skills/2-daily/merge-cleanup/SKILL.md`), `/express` landings (`utils/py/express.py` "land": direct
+   fast-forward push to the base branch), relay/consult records, and 8 `github-actions[bot]` commits from
+   `wave-reconcile.yml`. GitHub required status checks also reject direct pushes whose commit lacks the
+   passing check, so protecting `development` would break express and local reconcile too, unless the
+   admin account bypasses — and since agents use that same admin account, an admin bypass also lets the
+   agents merge PRs with a failing check. So branch protection on `development` cannot bind the agents
+   without breaking the direct-push workflow.
+2. **`wave-reconcile.yml` is dispatch-only now** (header comment, GH-1127/#1131): run once before each
+   `development -> main` promotion; it pushes as `github-actions[bot]` with `contents: write`.
+3. **`main` already catches it at promotion.** Promotions are PRs into `main`, which requires the check.
+   Worst case of an unprotected `development`: a PR with a red vendored smoke lands on `development`,
+   the post-push CI run on `development` shows red (`ci.yml` runs on push to development), and the next
+   promotion PR is blocked until fixed or reverted. Recoverable; nothing ships to `main`.
+4. **A gate already exists in the tool that actually merges PRs.** `merge_cleanup.py` `checks_state`
+   (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` around 984-1030, GH-1475) reads project policy
+   `qualification.wait_for_checks` from `.merge-cleanup.json`: any declared check that fails blocks the
+   merge; one missing or unfinished is pending. The repo's `.merge-cleanup.json` currently declares no
+   `wait_for_checks`. Adding
+   `"wait_for_checks": ["vendored smoke gate (blocking on development + main)"]` is a one-line config
+   change, no new machinery, no branch protection, and leaves express/reconcile/bot pushes untouched.
+   Gap: a merge made outside merge-cleanup (GitHub UI button, raw `gh pr merge`) is not gated — but an
+   admin-bypass branch protection would have the same gap under a single account.
+5. Note that the `vendored-smoke` pin step (`.github/workflows/ci.yml` around 524-560) runs only on
+   `pull_request`; on push it still runs the suites.
+
+## Proposal — vote on each: YES / NO / YES-WITH-CHANGE (one line of reasoning each)
+
+- **Q1.** Do NOT write a bot-bypass policy and do NOT protect `development`; the protection cannot bind a
+  single-admin-account agent fleet without breaking direct-push landing, and `main` already enforces.
+- **Q2.** Instead add `wait_for_checks: ["vendored smoke gate (blocking on development + main)"]` to
+  `.merge-cleanup.json` so the PR-merging tool refuses a red vendored smoke on `development` PRs.
+- **Q3.** Record #1409's Phase 0 `development` item as satisfied by Q2 + `main` protection, and close it
+  out rather than leaving it blocked.
+- **Q4.** Leave `wave-reconcile.yml:41-47` fail-closed check as is (it remains a correct tripwire if
+  someone protects `development` later).
+
+## Answer format
+
+1. Vote table Q1-Q4.
+2. **Critical-severity argument against:** concrete failure path with `file:line`, or "none found".
+3. Anything the coordinator got wrong or missed, with `file:line` (especially: does `wait_for_checks`
+   actually do what finding 4 claims; does the check name match exactly).
+4. One-paragraph overall recommendation.

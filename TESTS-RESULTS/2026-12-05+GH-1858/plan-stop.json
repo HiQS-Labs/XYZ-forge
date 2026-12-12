@@ -1,0 +1,9 @@
+{
+  "exit_code": 4,
+  "invocation_id": "RELAY-gh1858-plan-qa-80705-1796538781398",
+  "reason": "review-body-rewritten",
+  "recorded_at": "2026-12-06T06:35:41Z",
+  "relay_task": "RELAY-gh1858-plan-qa",
+  "schema": 1,
+  "stop_reason": "review-body-rewritten"
+}

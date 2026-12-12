@@ -1,0 +1,8 @@
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-9van_hpy: HEAD holds a commit no remote has in verify-f2c7c4e5
+merge-cleanup: Keeping /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T/merge-cleanup-zcyjmb0g: untracked files or a stash in pr-2-e75934f4-2rlp269v/repo
+merge-cleanup: Scratch pruning: removed 0 old retained clone folder(s) under /private/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T; kept 5: merge-cleanup-g4yt4_60, merge-cleanup-5b6u1ghd, merge-cleanup-mdfsi1oh, merge-cleanup-9van_hpy, merge-cleanup-zcyjmb0g
+..
+----------------------------------------------------------------------
+Ran 52 tests in 333.112s
+
+OK

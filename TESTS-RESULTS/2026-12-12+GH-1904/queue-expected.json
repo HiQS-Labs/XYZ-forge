@@ -1,0 +1,143 @@
+{
+ "1420": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2: redacted comment",
+   "head contained in #1488"
+  ]
+ ],
+ "1421": [
+  "HOLD",
+  [
+   "is based on 'branch-d5aa93df', not 'development'"
+  ]
+ ],
+ "1429": [
+  "NOT READY",
+  [
+   "changes requested (user-3 on the current head)"
+  ]
+ ],
+ "1434": [
+  "NOT READY",
+  [
+   "changes requested (user-3 on the current head)"
+  ]
+ ],
+ "1437": [
+  "NOT READY",
+  [
+   "changes requested (user-3 on the current head)"
+  ]
+ ],
+ "1438": [
+  "HOLD",
+  [
+   "is based on 'branch-72b3bde1', not 'development'"
+  ]
+ ],
+ "1444": [
+  "HOLD",
+  [
+   "is based on 'branch-d2d53a7e', not 'development'"
+  ]
+ ],
+ "1461": [
+  "HOLD",
+  [
+   "is based on 'branch-7edd261a', not 'development'"
+  ]
+ ],
+ "1484": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2 (latest of 2): redacted comment"
+  ]
+ ],
+ "1488": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-4 (latest of 2): redacted comment"
+  ]
+ ],
+ "1501": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2: redacted comment",
+   "head contained in #1504"
+  ]
+ ],
+ "1502": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2: redacted comment",
+   "head contained in #1504"
+  ]
+ ],
+ "1504": [
+  "NOT READY",
+  [
+   "no review or receipt on the current head"
+  ]
+ ],
+ "1510": [
+  "HOLD",
+  [
+   "is based on 'branch-d559dd12', not 'development'"
+  ]
+ ],
+ "1518": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2: redacted comment"
+  ]
+ ],
+ "1519": [
+  "HOLD",
+  [
+   "is based on 'branch-d2d53a7e', not 'development'"
+  ]
+ ],
+ "1542": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2 (latest of 2): redacted comment"
+  ]
+ ],
+ "1547": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2: redacted comment"
+  ]
+ ],
+ "1548": [
+  "NOT READY",
+  [
+   "no review or receipt on the current head"
+  ]
+ ],
+ "1552": [
+  "READY",
+  [
+   "approved on the current head by user-2"
+  ]
+ ],
+ "1553": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2: redacted comment"
+  ]
+ ],
+ "1554": [
+  "HOLD",
+  [
+   "carries a hold (hold: slow-path)"
+  ]
+ ],
+ "1555": [
+  "NEEDS RULING",
+  [
+   "receipt on the current head by user-2: redacted comment"
+  ]
+ ]
+}

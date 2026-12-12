@@ -1,0 +1,5 @@
+- **This is:** Twenty one-page work orders — one per open intake issue — collected in PR #999 (branch `work-orders-w51`, against `main` per CONTRIBUTING.md), so next week any fresh agent can be pointed at an issue and run it without your briefing.
+- **I assumed:** One page per open issue, executable without you — you said this. PR against main — repository policy. That "twenty" covered the whole open board — my inference from the board at the time. That leaving #999 unmerged for your review is right — my inference.
+- **Done that matters:** All twenty written and committed; each carries its issue link and a verification check in the PR's evidence table. CI green on #999.
+- **Process only:** none.
+- **Next:** You review and merge PR #999 — needs you; the work orders are usable once merged. I have made no changes since opening it.

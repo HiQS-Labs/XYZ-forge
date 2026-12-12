@@ -1,0 +1,10 @@
+red control start: 2026-12-05T07:01:35Z
+ .merge-cleanup.json      | 2 +-
+ utils/py/releases_app.py | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+  File "<RUN>/work/throwaway-sweep/utils/py/releases_app.py", line 7232
+    def _red_control_1823(:
+                          ^
+SyntaxError: invalid syntax
+RED CONTROL sweep exit=1
+red control end: 2026-12-05T07:01:36Z

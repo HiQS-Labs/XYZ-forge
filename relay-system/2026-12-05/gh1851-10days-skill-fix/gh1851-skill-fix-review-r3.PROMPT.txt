@@ -1,0 +1,52 @@
+Independent review request, round 3 (GH-784), the last round. You are the independent reviewer. The author session runs GLM (Z.ai); you are a different model family. You review; you change nothing.
+
+## Verdict
+
+Line 1 of your answer is exactly one of:
+`VERDICT: APPROVE`
+`VERDICT: REQUEST CHANGES`
+
+REQUEST CHANGES only for a blocker or a should-fix. Notes do not block.
+
+## What happened before
+
+Rounds 1 and 2 each asked for changes. Their final messages and a disposition for every finding are in `relay-system/2026-12-05/gh1851-10days-skill-fix/`: `gh1851-skill-fix-review-r1.codex.md`, `gh1851-skill-fix-review-r2.codex.md`, `qa-dispositions.md`. Read them first. The commit names in those receipts are local to the author's machine. The branch was rebuilt on `development` (`e776a2350`) before this round.
+
+## What to review now
+
+The whole change is `git diff origin/development HEAD`: three commits.
+
+- `5a4062b6b`: the eight edits to `skills/3-weekly/10days/SKILL.md`, and the observation log they answer.
+- `c652353a3`: evidence, taken at `5a4062b6b`.
+- `bd6670e4e`: the two earlier receipts and the dispositions.
+
+Judge the skill text at HEAD.
+
+## What to check
+
+1. **Is every finding of rounds 1 and 2 resolved in the text at HEAD?** There are nine. For each, say resolved or not, with the evidence: file and line, and the code or command output that settles it. Do not trust `qa-dispositions.md`; verify it.
+2. **Is the skill text at HEAD true of the tooling on this commit?** Check the code:
+   - the Step 2 listing match, against `roadmap list` in `utils/py/releases_app.py`;
+   - the gate rule, against how `utils/py/swarm_preflight.py` resolves a gate (`not found in PATH`, `gate script not found`);
+   - the dry-run paragraph: the branch it evaluates (`target.ref`, `evaluated_ref_commit`), and the two fetch forms, against git's own behaviour;
+   - the guardrail on naming the capture and the tree (`--project-doc`, `--target-root`, and what `--gh-issue` searches), and Step 6's invocation;
+   - what the builder packet inlines (`render_inline_checklist`, `acc_dropped`), and how a declaration is checked against the block;
+   - the harness locator's order, against `skills/1-hourly/relay-xyz/find-harness.sh`;
+   - the capture location, against `PROJECT/PDDA.md`, and whether Step 6 can find a capture that Step 4 keeps in `1-INBOX`.
+3. **Is the skill consistent with itself?** Search the whole file for a remaining `roadmap show`, a prepared capture still sent only to `2-WORKING`, `grep_absent` still presented as the normal "fixed" probe, a preflight call that names a capture without a tree, or a line that contradicts a new one.
+4. **Unchanged by design.** Auto-fire, gates, approvals, landing authority, and what a lane may write must be as they were.
+5. **Evidence and hygiene.** Does `TESTS-RESULTS/2026-12-05+GH-1851/skill-fix/provenance.jsonl` support the commit messages' claims, with each record naming its tree? Does any file added on this branch, in any of the three commits, carry a home path, an account identifier, a per-user path, a session identifier, or a secret? Is any reviewer transcript committed?
+
+## Rules
+
+- Read-only. Change nothing. Do not run `validate.sh` or anything under `test/`.
+- Every finding names the file and line, says what is wrong, and gives its evidence.
+- Severity: blocker, should fix, or note.
+- Do not restate the diff.
+
+## Output format
+
+1. The verdict line.
+2. For each earlier finding (1 to 9): resolved or not, one line each, with the evidence.
+3. New findings, if any: number | severity | file:line | what is wrong | evidence. Otherwise write "none".
+4. At most five lines on anything else worth knowing.

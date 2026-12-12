@@ -1,0 +1,18 @@
+## red control c1: dashes stripped from --no-auto-sweep on line 569
+FAIL candidate body differs from base + reviewed edits (lines 776 vs 776)
+exit=1
+## red control c2: line 318 'once' -> 'twice'
+FAIL candidate body differs from base + reviewed edits (lines 776 vs 776)
+exit=1
+## red control c5: line 322 'names' -> 'lists' (a wording change not on the allowlist)
+FAIL candidate body differs from base + reviewed edits (lines 776 vs 776)
+exit=1
+## red control c3a: nonexistent base ref, check.py
+FAIL cannot extract base 0000000:skills/2-daily/merge-cleanup/SKILL.md (rc=128)
+exit=1
+## red control c3b: nonexistent base ref, provcheck.py
+FAIL cannot extract base 0000000
+exit=1
+## red control c4: Provenance row for Phase 3 deleted
+sections_with_tags=21 tag_section_pairs=76 missing=[('Phase 3: Git Safety & Worktree Verification', [534, 728])]
+exit=1

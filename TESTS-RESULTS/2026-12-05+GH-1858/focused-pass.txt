@@ -1,0 +1,42 @@
+Command: TMPDIR=<verify>/temp/fixtures python3 -m unittest discover -s test -p gh534_phase_b_tests.py
+Input: dc3966b087c95b2e7325f25b7a317639d35af729
+t)
+  clean: yes
+  landing: READY
+
+
+================================================================================
+PHASE 1-3: CHECKOUT AUDIT & SAFETY STATUS (0 found)
+================================================================================
+
+Scanned roots: <verify-clone>/temp/fixtures/gh534b.68e3sm1d/no-roots
+
+| Directory | Type | Branch | Clean | Activity | Stashes | Refs to preserve | Integration commits (ahead/behind) | Disposition | Reason |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|---|---|
+
+================================================================================
+PHASE 4: TOPOLOGICAL PR SEQUENCE (1 open PRs)
+================================================================================
+
+| Seq | PR # | Title | Branch | Base | Draft | Checks | Mergeable | Files |
+|:---:|:---:|---|---|---|:---:|:---:|:---:|:---:|
+| 1 | [#1](https://example.invalid/pr/1) | PR 1 | `feat/closure` | `development` | no | PASS | MERGEABLE | 0 |
+
+merge-cleanup: Refreshing remote refs before the first merge, then re-checking the primary...
+Primary checkout: <verify-clone>/temp/fixtures/gh534b.68e3sm1d/primary
+  branch: development  (integration: development)
+  clean: yes
+  landing: READY
+
+================================================================================
+PHASE 5: EXECUTING PR MERGES & RECONCILIATION
+================================================================================
+
+merge-cleanup: Merge policy: preserve_commit_history=False; strategy=merge; source=legacy default (no .merge-cleanup.json)
+merge-cleanup: Landing will close: none
+merge-cleanup: Landing clones retained for inspection under <verify-clone>/temp/fixtures/merge-cleanup-q1upga7_
+.
+----------------------------------------------------------------------
+Ran 72 tests in 378.610s
+
+OK

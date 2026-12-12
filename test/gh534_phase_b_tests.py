@@ -69,12 +69,31 @@ def git(cwd, *a): return subprocess.run(["git", "-C", cwd] + list(a), capture_ou
 def mergeable(st, pr):
     probe = st["probe"]
     git(probe, "fetch", "-q", "origin")
-    r = git(probe, "merge-tree", "--write-tree", "origin/" + st["base"], "origin/" + pr["headRefName"])
+    r = git(probe, "merge-tree", "--write-tree", "origin/" + pr.get("baseRefName", st["base"]),
+            "origin/" + pr["headRefName"])
     return "MERGEABLE" if r.returncode == 0 else ("CONFLICTING" if r.returncode == 1 else "UNKNOWN")
+def infer_merged(st, pr):
+    """GH-1656: GitHub marks an OPEN PR MERGED once its head is reachable from the base (a direct
+    push). Opt-in per test (`infer_merged`), from real origin ancestry only; `confirm_lag` N skips
+    the inference N times, `confirm_withheld` never infers, `confirm_oid` reports another commit."""
+    if not st.get("infer_merged") or pr["state"] != "OPEN" or st.get("confirm_withheld"):
+        return
+    probe = st["probe"]
+    head = git(probe, "rev-parse", "origin/" + pr["headRefName"]).stdout.strip()
+    if not head or git(probe, "merge-base", "--is-ancestor", head, "origin/" + st["base"]).returncode != 0:
+        return
+    if st.get("confirm_lag", 0) > 0:  # counts only reads made after the head reached the base
+        st["confirm_lag"] -= 1
+        save(st)
+        return
+    merges = git(probe, "rev-list", "--ancestry-path", "--merges", "--reverse", f"{head}..origin/{st['base']}").stdout.split()
+    pr.update(state="MERGED", headRefOid=head, mergeCommit=st.get("confirm_oid") or (merges[0] if merges else head))
+    save(st)
 def view(st, pr):
     git(st["probe"], "fetch", "-q", "origin")
+    infer_merged(st, pr)
     head = git(st["probe"], "rev-parse", "origin/" + pr["headRefName"]).stdout.strip() if pr["state"] == "OPEN" else pr.get("headRefOid")
-    d = {"number": pr["number"], "state": pr["state"], "headRefName": pr["headRefName"], "baseRefName": st["base"],
+    d = {"number": pr["number"], "state": pr["state"], "headRefName": pr["headRefName"], "baseRefName": pr.get("baseRefName", st["base"]),
          "isDraft": pr.get("isDraft", False), "labels": [{"name": l} for l in pr.get("labels", [])], "headRefOid": head or pr.get("headRefOid"),
          "mergeCommit": ({"oid": pr["mergeCommit"]} if pr.get("mergeCommit") else None),
          "url": f"https://example.invalid/pr/{pr['number']}", "title": f"PR {pr['number']}", "body": pr.get("body", ""),
@@ -142,6 +161,9 @@ if a[:2] == ["pr", "view"]:
 if a[:2] == ["pr", "merge"]:
     pr = st["prs"][a[2]]
     if st.get("merge_lies"): sys.exit(0)
+    if st.get("force_mergeable", {}).get(a[2]) == "CONFLICTING":  # GH-1656: GitHub refuses what it calls CONFLICTING
+        print(f"X Pull request example/repo#{a[2]} is not mergeable: the merge commit cannot be cleanly created.", file=sys.stderr)
+        sys.exit(1)
     w = tempfile.mkdtemp(prefix="ghstub-merge.")
     try:
         assert subprocess.run(["git", "clone", "-q", st["origin"], w]).returncode == 0
@@ -158,6 +180,23 @@ if a[:2] == ["pr", "merge"]:
     finally:
         shutil.rmtree(w, ignore_errors=True)
     sys.exit(0)
+if a[:2] == ["api", "graphql"]:  # GH-1785: closingIssuesReferences, emulated from the body unless st sets "closing"
+    import re
+    num = next(x.split("=", 1)[1] for x in a if x.startswith("number="))
+    pr = st["prs"].get(num)
+    fail = stub_fail(st, "closing_fail", num) if pr is not None else "stub: no such PR"
+    if fail:
+        print(fail, file=sys.stderr); sys.exit(1)
+    if st.get("closing_malformed"):
+        print('{"data": {"repository": null}}'); sys.exit(0)
+    slug = st.get("slug", "example/repo")
+    refs = pr.get("closing")
+    if refs is None:
+        refs = [(m[1] or slug) + "#" + m[2] for m in re.finditer(
+            r"(?i)\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?[ \t]+([\w.-]+/[\w.-]+)?#([0-9]+)", pr.get("body", ""))]
+    nodes = [{"number": int(r.split("#")[1]), "repository": {"nameWithOwner": r.split("#")[0]}} for r in refs]
+    print(json.dumps({"data": {"repository": {"nameWithOwner": slug, "pullRequest": {"closingIssuesReferences": {
+        "nodes": nodes, "pageInfo": {"hasNextPage": False, "endCursor": None}}}}}})); sys.exit(0)
 if a[:2] == ["pr", "checks"]:  # GH-1226: st["checks"][N] = [{"name":..,"bucket":..}]; absent = none required
     checks = st.get("checks", {}).get(a[2])
     if checks is None:
@@ -201,6 +240,14 @@ class LedgerFixture(unittest.TestCase):
         env = mock.patch.dict(os.environ, {GH_BIN_ENV: str(self.gh), "GH_STATE": str(self.state), "RELEASES_GH_BIN": str(self.gh)})
         env.start()
         self.addCleanup(env.stop)
+        # GH-1576: merge-cleanup refuses to push from a clone whose `githooks/install.sh --check` fails, and this
+        # fixture's synthetic seed repo has no `githooks/`. The suites built on it exercise landing, repair and
+        # ledger behaviour, not hook wiring (the refusal itself is witnessed by TESTS-RESULTS/2026-11-21+GH-1576/),
+        # so the probe is stubbed here, scoped to each fixture test and restored afterwards. test/gh436-merge-cleanup.py
+        # stubs it module-wide for its own process; this keeps the standalone phase B and C runs truthful too (GH-1615).
+        wiring = mock.patch.object(merge_cleanup, "gate_unwired_reason", lambda clone, install=False: "")
+        wiring.start()
+        self.addCleanup(wiring.stop)
 
     def save(self):
         self.state.write_text(json.dumps(self.st, indent=1))
@@ -216,12 +263,12 @@ class LedgerFixture(unittest.TestCase):
             _git(c, "config", k, v)
         return c
 
-    def branch(self, name, number, fn, labels=()):
+    def branch(self, name, number, fn, labels=(), message=None):
         """Cut a PR branch off origin/development, apply fn(root), push, register in gh state."""
         w = self.clone(f"w-{number}")
         _git(w, "checkout", "-q", "-b", name, "origin/development")
         fn(w)
-        head = commit_all(w, f"PR {number}")
+        head = commit_all(w, message if message is not None else f"PR {number}")
         _git(w, "push", "-q", "-u", "origin", name)
         self.st["prs"][str(number)] = {"number": number, "state": "OPEN", "headRefName": name, "labels": list(labels)}
         self.save()
@@ -249,8 +296,10 @@ class LedgerFixture(unittest.TestCase):
         self.assertEqual(json.loads(path.read_text())["prs"][str(n)], pr["headRefOid"],
                          "the published selection must pin the repaired head that merged")
 
-    def run_main(self, execute=True, extra=()):
+    def run_main(self, execute=True, extra=(), closes="none"):
         extra = list(extra)
+        if closes is not None and "--closes" not in extra:
+            extra += ["--closes", closes]
         self.load()
         if (execute and "--prs" not in extra and not {"--teardown-only", "--scan-only", "--prs-only"} & set(extra)):
             nums = self.pin()
@@ -382,10 +431,10 @@ class TestB1Classify(LedgerFixture):
 # --- E / E.6 / B1 end to end --------------------------------------------------------------------
 
 class TestPhase5EndToEnd(LedgerFixture):
-    def b1_conflict_clone(self):
+    def b1_conflict_clone(self, message=None):
         """Land PR 1, then return PR 2's real conflicted landing clone."""
         self.branch("feat/a", 1, lambda r: park(r, 200, "from PR 1"))
-        self.branch("feat/b", 2, lambda r: park(r, 201, "from PR 2"))
+        self.branch("feat/b", 2, lambda r: park(r, 201, "from PR 2"), message=message)
         subprocess.run([str(self.gh), "pr", "merge", "1"], check=True, capture_output=True, text=True)
         info = merge_cleanup.refresh_pr(2, self.primary)
         prep = merge_cleanup.prepare_landing_clone(info, self.primary, "development", self.tmp)
@@ -444,6 +493,328 @@ class TestPhase5EndToEnd(LedgerFixture):
         self.assertEqual(rc, 0)
         self.assertEqual(_git(self.probe, "ls-remote", str(self.origin)).stdout, before, "dry run changed the origin")
         self.assertEqual({p["state"] for p in self.load()["prs"].values()}, {"OPEN"})
+
+    def test_quoted_body_closures_require_explicit_exact_confirmation(self):
+        # #1809 shape: GitHub interprets both quoted and negated examples as closing links,
+        # even though the landing commits contain no closing keywords.
+        head = self.branch("feat/quoted", 1, lambda r: (r / "quoted.txt").write_text("example\n"),
+                           message="chore: demonstrate guard")
+        self.st["prs"]["1"]["body"] = 'Examples: "close #1340" and "this does not close #12".'
+        self.save()
+        base = self.origin_dev()
+        options = ("--prs", "1", "--strategy", "merge")
+        for confirmed in (None, "none", "12", "12,1340,99", "other/repo#12,1340"):
+            with self.subTest(confirmed=confirmed):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.run_main(execute=False, extra=options, closes=confirmed)
+                    rc = self.run_main(extra=options, closes=confirmed)
+                self.assertIn("closure confirmation required", out.getvalue() + self.err)
+                self.assertEqual(rc, 2, self.err)
+                self.assertIn("Landing will close: example/repo#12,example/repo#1340", out.getvalue())
+                self.assertEqual(self.origin_dev(), base)
+                self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.load()["calls"]))
+        self.assertIn(self.run_main(extra=options, closes="EXAMPLE/REPO#12,1340"), (0, 4), self.err)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "MERGED")
+
+    def test_squash_and_rebase_confirm_body_links_and_final_body_edits(self):
+        for n, strategy in enumerate(("squash", "rebase"), 1):
+            with self.subTest(strategy=strategy):
+                self.load()["prs"].clear()
+                self.save()
+                self.branch(f"feat/{strategy}", n, lambda r: (r / f"{strategy}.txt").write_text("x"))
+                self.st["prs"][str(n)]["body"] = "Closes #12"
+                self.save()
+                self.pin()
+                options = ("--prs", str(n), "--strategy", strategy)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(self.run_main(extra=options), 2, self.err)
+                self.assertIn("closure confirmation required", self.err)
+                # Simulate a body edit at final eligibility, before any dependent retarget write.
+                real_veto = merge_cleanup._final_eligibility_veto
+                def edit(live):
+                    self.load()["prs"][str(n)]["body"] = "Closes #12; closes #1340"
+                    self.save()
+                    return real_veto(live)
+                with mock.patch.object(merge_cleanup, "_final_eligibility_veto", side_effect=edit), \
+                     mock.patch.object(merge_cleanup, "_protect_stacked_dependents") as retarget:
+                    self.assertEqual(self.run_main(extra=options, closes="12"), 2, self.err)
+                    retarget.assert_not_called()
+                self.assertFalse(any(c[:2] == ["pr", "edit"] for c in self.load()["calls"]))
+                self.assertIn("closure confirmation required", self.err)
+                self.assertEqual(self.load()["prs"][str(n)]["state"], "OPEN")
+                self.assertIn(self.run_main(extra=options, closes="12,1340"), (0, 4), self.err)
+
+    def test_group_confirmation_uses_member_union_and_rechecks_body_without_head_change(self):
+        rc, out = self._group_plan([("chore: one", 'Example "close #12"'),
+                                   ("chore: two", "Closes #1340"), ("chore: three", "")], closes="12,1340")
+        self.assertEqual(rc, 0, self.err)
+        self.assertIn("Landing will close: example/repo#12,example/repo#1340", out)
+        st = self.load()
+        pin = merge_cleanup.refresh_pr(1, self.primary)["headRefOid"]
+        _git(self.primary, "fetch", "-q", "origin", "feat/g1")
+        base = self.origin_dev()
+        options = ("--check-closers", f"{base}..{pin}", "--prs", f"1@{pin}")
+        self.assertEqual(self.run_main(execute=False, extra=options, closes="12"), 0, self.err)
+        self.load()["prs"]["1"].update(closing=["example/repo#12", "other/repo#12"])
+        self.save()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(self.run_main(execute=False, extra=options, closes="12"), 2, self.err)
+        self.assertIn("closure confirmation required", self.err)
+        self.assertIn("Landing will close: example/repo#12,other/repo#12", out.getvalue())
+        self.assertEqual(self.run_main(execute=False, extra=options, closes="12,OTHER/REPO#12"), 0, self.err)
+        self.assertEqual(merge_cleanup.refresh_pr(1, self.primary)["headRefOid"], pin)
+
+    def test_unintended_commit_closer_previews_and_refuses_before_publication(self):
+        head = self.branch("feat/closure", 1, lambda r: (r / "change.txt").write_text("change\n"),
+                           message="Describe the effect\n\nThis would close #1340/#1333 without the follow-up. "
+                                   "Also fixes other/repo#1340.")
+        self.st["prs"]["1"]["body"] = "Notes on the fix\n\n#1340 stays open; Refs #1340"
+        self.save()
+        base = self.origin_dev()
+        options = ("--strategy", "merge", "--prs", "1")
+
+        preview = io.StringIO()
+        with contextlib.redirect_stdout(preview):
+            self.assertEqual(self.run_main(execute=False, extra=options), 0, self.err)
+        finding = f"unintended closing keyword: example/repo#1340 in {head[:10]}"
+        self.assertIn(finding, preview.getvalue())
+        self.assertIn(f"other/repo#1340 in {head[:10]}", preview.getvalue())
+        self.assertNotIn("Would merge PR #1", preview.getvalue())
+        self.assertEqual(self.origin_dev(), base)
+        pin = merge_cleanup.selection_path(self.primary, str(self.origin), "development")
+        self.assertEqual(json.loads(pin.read_text())["prs"], {"1": head})
+        # Selection serialization already leaves its advisory lock file beside the pin.
+        records = self.primary.resolve() / ".tick" / "merge-cleanup"
+        self.assertEqual(
+            {path for path in records.rglob("*") if path.is_file()},
+            {pin, pin.with_name(pin.name + ".lock")},
+        )
+
+        self.assertEqual(self.run_main(extra=options), 2, self.err)
+        self.assertIn(finding, self.err)
+        self.assertNotIn("#1333", self.err, "a second reference requires its own keyword")
+        self.assertEqual(self.origin_dev(), base)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+        self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.st["calls"]))
+
+    def test_conflicted_commit_closer_stops_before_b1_reservation_or_push(self):
+        self.b1_conflict_clone(message="This would close #1340")
+        self.load()["prs"]["2"]["body"] = "Refs #1340"
+        self.save()
+        base = self.origin_dev()
+        head = _git(self.probe, "ls-remote", str(self.origin), "refs/heads/feat/b").stdout.split()[0]
+        self.pin([2])
+        pin = merge_cleanup.selection_path(self.primary, str(self.origin), "development")
+        before = pin.read_bytes()
+        with mock.patch.object(merge_cleanup, "gate_toolchain_fault_reason", return_value=""), \
+             mock.patch.object(merge_cleanup.attempt_record, "reserve", side_effect=AssertionError("B1 reserved")) as reserve, \
+             mock.patch.object(merge_cleanup, "push_resolved_head") as push:
+            self.assertEqual(self.run_main(extra=("--strategy", "merge", "--prs", "2")), 2, self.err)
+        self.assertIn(f"unintended closing keyword: example/repo#1340 in {head[:10]}", self.err)
+        reserve.assert_not_called()
+        push.assert_not_called()
+        self.assertEqual(pin.read_bytes(), before)
+        self.assertEqual(self.origin_dev(), base)
+
+    def test_stacked_preview_only_reports_the_childs_new_closer(self):
+        parent = self.branch("feat/parent", 1, lambda r: (r / "parent.txt").write_text("parent\n"),
+                             message="Closes #1340")
+        self.st["prs"]["1"]["body"] = "Closes #1340"
+
+        def stack_on_parent(repo):
+            _git(repo, "merge", "--ff-only", parent)
+            (repo / "child.txt").write_text("child\n")
+
+        child = self.branch("feat/child", 2, stack_on_parent, message="Closes #1333")
+        self.st["prs"]["2"].update(baseRefName="feat/parent", body="Depends on #1\nRefs #1333")
+        self.save()
+        preview = io.StringIO()
+        with contextlib.redirect_stdout(preview):
+            self.assertEqual(self.run_main(execute=False, extra=("--strategy", "merge", "--prs", "1,2"), closes="1340"),
+                             0, self.err)
+        out = preview.getvalue()
+        self.assertIn(f"closing keyword for example/repo#1340 in {parent[:10]} is also in the PR", out)
+        self.assertIn(f"PR #2: --execute would refuse to land — unintended closing keyword: example/repo#1333 in {child[:10]}.", out)
+
+    def test_unreadable_commit_range_stops_before_publication(self):
+        self.branch("feat/closure", 1, lambda r: (r / "change.txt").write_text("change\n"))
+        base = self.origin_dev()
+        real_run_git = merge_cleanup.run_git
+
+        def unreadable_log(repo, args, **kwargs):
+            if args[:1] == ["log"] and "--format=tformat:%H%x00%B" in args:
+                return subprocess.CompletedProcess(args, 128, stdout="", stderr="injected unreadable range")
+            return real_run_git(repo, args, **kwargs)
+
+        with mock.patch.object(merge_cleanup, "run_git", side_effect=unreadable_log):
+            self.assertEqual(self.run_main(extra=("--strategy", "merge")), 2, self.err)
+        self.assertIn("incomplete closing-keyword scan", self.err)
+        self.assertIn("injected unreadable range", self.err)
+        self.assertEqual(self.origin_dev(), base)
+        self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.load()["calls"]))
+
+    def test_pr_body_closure_and_nonclosing_commit_reference_can_land(self):
+        self.branch("feat/intentional", 1, lambda r: (r / "one.txt").write_text("first\n"),
+                    message="FIXED: #1340")
+        self.st["prs"]["1"]["body"] = "Closes #1340"
+        self.branch("feat/reference", 2, lambda r: (r / "two.txt").write_text("second\n"),
+                    message="chore: verify the fix\n\n#1340 stays open; Refs #1340")
+        self.assertEqual(self.run_main(extra=("--strategy", "merge"), closes="1340"), 4, self.err)
+        self.assertEqual({p["state"] for p in self.load()["prs"].values()}, {"MERGED"})
+
+    def test_closer_urls_use_canonical_issue_keys(self):
+        head = "a" * 40
+        same = "https://github.com/HiQS-Labs/XYZ-forge/issues/1340"
+        other = "https://github.com/Other/Repo/issues/42"
+        self.st["slug"] = "HiQS-Labs/XYZ-forge"
+        self.st["prs"].setdefault("1", {"number": 1, "state": "OPEN", "headRefName": "feat/none"})["body"] = "Refs #1340"
+        self.save()
+        with mock.patch.object(merge_cleanup, "run_git") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, f"{head}\0Closes {same}\nFixes {other}\0", "")
+            refusal = merge_cleanup.closing_keyword_refusal(self.primary, "base", head, {"number": 1})
+            self.assertIn(f"hiqs-labs/xyz-forge#1340 in {head[:10]}", refusal)
+            self.assertIn(f"other/repo#42 in {head[:10]}", refusal)
+            self.st["prs"]["1"]["body"] = "Closes #1340\nFixes other/repo#42"
+            self.save()
+            refusal = merge_cleanup.closing_keyword_refusal(self.primary, "base", head, {"number": 1})
+        self.assertNotIn("xyz-forge#1340", refusal)
+        self.assertIn(f"other/repo#42 in {head[:10]}", refusal, "a link to another repository never authorizes")
+
+    def _refused_before_publication(self, message, body, expect="unintended closing keyword: example/repo#1340",
+                                    pr_extra=None, st_extra=None):
+        self.branch("feat/closure", 1, lambda r: (r / "change.txt").write_text("change\n"), message=message)
+        self.st["prs"]["1"].update(body=body, **(pr_extra or {}))
+        self.st.update(st_extra or {})
+        self.save()
+        base = self.origin_dev()
+        options = ("--strategy", "merge", "--prs", "1")
+        preview = io.StringIO()
+        with contextlib.redirect_stdout(preview):
+            self.assertEqual(self.run_main(execute=False, extra=options), 0, self.err)
+        self.assertIn(expect, preview.getvalue() + self.err)
+        self.assertNotIn("Would merge PR #1", preview.getvalue())
+        self.assertEqual(self.run_main(extra=options), 2, self.err)
+        self.assertIn(expect, self.err)
+        self.assertEqual(self.origin_dev(), base)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+        self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.st["calls"]))
+
+    def test_a_linked_issue_authorizes_a_commit_closer(self):
+        """GH-1785 round 6: the authorized set is GitHub's closingIssuesReferences, so a manual link with no
+        description keyword authorizes the commit's closer (the old text parser refused it)."""
+        self.branch("feat/linked", 1, lambda r: (r / "linked.txt").write_text("linked\n"), message="Closes #1340")
+        self.st["prs"]["1"].update(body="Tracks the fix; Refs #1340", closing=["example/repo#1340"])
+        self.save()
+        self.assertIn(self.run_main(extra=("--strategy", "merge"), closes="1340"), (0, 4), self.err)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "MERGED")
+
+    def test_a_same_number_issue_in_another_repo_cannot_authorize(self):
+        self._refused_before_publication("Closes #1340", "Closes other/repo#1340")
+
+    def test_a_conventional_fix_subject_is_not_a_closer(self):
+        self.branch("feat/subject", 1, lambda r: (r / "subject.txt").write_text("subject\n"),
+                    message="fix(GH-1340): tidy the parser\n\nRefs #1340")
+        self.assertIn(self.run_main(extra=("--strategy", "merge")), (0, 4), self.err)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "MERGED")
+        self.assertIsNone(merge_cleanup._CLOSER_RE.search("fix(GH-1340): tidy"))
+        for form in ("close", "closes", "closed", "fix", "fixes", "fixed", "resolve", "resolves", "resolved"):
+            self.assertTrue(merge_cleanup._CLOSER_RE.search(f"{form}: #12"), form)
+            self.assertTrue(merge_cleanup._CLOSER_RE.search(f"`{form.upper()} other/repo#12`"), form)
+
+    def test_a_failed_or_malformed_closing_lookup_refuses(self):
+        self._refused_before_publication("chore: tidy", "Closes #1340", expect="closing-issue lookup for PR #1 failed",
+                                         st_extra={"closing_fail": True})
+        self.assertIn("lag a PR body edit", self.err)
+        self.st.pop("closing_fail")
+        self.st["closing_malformed"] = True
+        self.save()
+        self.assertEqual(self.run_main(extra=("--strategy", "merge", "--prs", "1")), 2, self.err)
+        self.assertIn("malformed closingIssuesReferences response", self.err)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+
+    def _group_plan(self, members, st_extra=None, closes="none"):
+        for n, (message, body) in enumerate(members, 1):
+            self.branch(f"feat/g{n}", n, lambda r, n=n: (r / f"g{n}.txt").write_text(f"{n}\n"), message=message)
+            self.st["prs"][str(n)]["body"] = body
+        self.st.update(st_extra or {})
+        self.save()
+        options = ("--strategy", "merge", "--prs", "1,2,3")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.run_main(execute=False, extra=options, closes=closes), 0, self.err)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self.run_main(extra=options + ("--landing-plan", "group", "--landing-reason", "one candidate"), closes=closes)
+        return rc, out.getvalue()
+
+    def test_group_plan_runs_the_closer_check_before_recording(self):
+        """GH-1785 round 6: the group path, which produced the #1756 incident, now checks its members' commits
+        before it records anything (it used to print the check and exit 0)."""
+        rc, _ = self._group_plan([("docs: note\n\nthis one will close #1340/#1333 without their P5", "Refs #1340"),
+                                  ("chore: two", ""), ("chore: three", "")])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("REFUSING the group plan: PR #1: unintended closing keyword: example/repo#1340", self.err)
+        self.assertFalse(self.load().get("issues"), "a refused group plan records no batch issue")
+        self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.st["calls"]))
+
+    def test_group_plan_refuses_a_foreign_link_and_a_failed_lookup(self):
+        rc, _ = self._group_plan([("Closes #1340", "Closes other/repo#1340"), ("chore: two", ""), ("chore: three", "")])
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("unintended closing keyword: example/repo#1340", self.err)
+        self.load()
+        self.st["prs"]["1"]["body"] = "Closes #1340"
+        self.st["closing_fail"] = True
+        self.save()
+        rc = self.run_main(extra=("--strategy", "merge", "--prs", "1,2,3", "--landing-plan", "group",
+                                  "--landing-reason", "one candidate"))
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("closing-issue lookup for PR #", self.err)
+        self.assertFalse(self.load().get("issues"))
+
+    def test_group_plan_records_when_every_closure_is_linked(self):
+        rc, out = self._group_plan([("Closes #1340", "Closes #1340"), ("fix(GH-1340): tidy", ""), ("chore: three", "")], closes="1340")
+        self.assertEqual(rc, 0, self.err)
+        self.assertIn("GH-1066 GROUP LANDING CHECKLIST", out)
+        self.assertTrue(self.load().get("issues"))
+
+    def test_check_closers_reports_the_group_candidate_range(self):
+        """GH-1785: the group path publishes a folded candidate outside land_prs; the read-only mode replays the
+        recorded #1756 shape (prose `close #1340/#1333/#1329` in a commit, member body `Refs #1340`)."""
+        base = self.origin_dev()
+        head = self.branch("feat/member", 1, lambda r: (r / "one.txt").write_text("one\n"),
+                           message="docs: note\n\nthis one will close #1340/#1333/#1329 without their P5")
+        self.st["prs"]["1"]["body"] = "Refs #1340"
+        self.save()
+        _git(self.primary, "fetch", "-q", "origin", "feat/member")
+        spec = f"{base}..{head}"
+        pin = f"1@{head}"
+        rc = self.run_main(execute=False, extra=("--check-closers", spec, "--prs", pin))
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("unintended closing keyword", self.err)
+        self.assertEqual(self.origin_dev(), base)
+        self.assertFalse(any(c[:2] == ["pr", "merge"] for c in self.load()["calls"]))
+        # A member that really closes #1340 clears that finding (GitHub reads only the first reference after the
+        # keyword, which is why #1340 alone was closed in batch #1756).
+        self.st["prs"]["1"]["body"] = "Closes #1340"
+        self.save()
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", pin), closes="1340"), 0, self.err)
+        # Unresolved inputs refuse: an unknown candidate, an unpinned member, a member that moved off its pin.
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", f"{base}..{'0' * 40}", "--prs", pin)), 2)
+        self.assertIn("unresolved input", self.err)
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", "1")), 2)
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", spec, "--prs", f"1@{'a' * 40}")), 2)
+        self.assertIn("is not its pin", self.err)
+
+    def test_check_closers_refuses_to_combine_with_a_writer_or_an_empty_range(self):
+        with mock.patch.object(merge_cleanup, "record_sweep") as writer:
+            for extra in (("--check-closers", "a..b", "--record-sweep", "verdict.txt"),
+                          ("--check-closers", "", "--record-sweep", "verdict.txt")):
+                with self.assertRaises(SystemExit) as raised, contextlib.redirect_stderr(io.StringIO()):
+                    self.run_main(execute=False, extra=extra)
+                self.assertEqual(raised.exception.code, 2)
+        writer.assert_not_called()
+        self.assertEqual(self.run_main(execute=False, extra=("--check-closers", "", "--prs", "1@" + "a" * 40)), 2)
 
     def test_unknown_mergeable_stops_before_any_merge(self):
         self.branch("feat/a", 1, lambda r: park(r, 200, "x"))
@@ -744,6 +1115,321 @@ class TestE6Gate(LedgerFixture):
         self.assertEqual(rc, 4)  # GH-1064: landed, QA pending
         self.assertEqual(len(seen), 2)
         self.assertIn("'200'", seen[1], "PR 2's gate did not run against a tree containing PR 1's landing")
+
+
+class TestGh1656NonLedgerConflict(LedgerFixture):
+    """GH-1656: GitHub reads CONFLICTING but the conflict is not in the ledger. A clean local merge
+    lands through the gated local-merge rung (merge strategy); anything else stops BEFORE
+    `gh pr merge`. The stub refuses `pr merge` for a forced-CONFLICTING PR, as GitHub does, and infers
+    MERGED only from real origin ancestry after a direct push."""
+
+    def setUp(self):
+        super().setUp()
+        self.st["infer_merged"] = True
+        self.save()
+        sl = mock.patch.object(merge_cleanup, "_sleep", lambda s: None)
+        sl.start()
+        self.addCleanup(sl.stop)
+
+    def land(self, execute=True, extra=("--strategy", "merge")):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self.run_main(execute=execute, extra=list(extra))
+        self.out = out.getvalue()
+        return rc
+
+    def conflicting_pr(self, number=1, name="feat/a", two_commits=False, message=None):
+        """A non-ledger PR cut from the current base (its simulation is up to date, no MERGE_HEAD)
+        that GitHub nevertheless reports CONFLICTING."""
+        def fn(r):
+            (r / "docs").mkdir(exist_ok=True)
+            if two_commits:
+                (r / "docs" / f"pr{number}-1.md").write_text("first\n")
+                commit_all(r, f"PR {number} first")
+            (r / "docs" / f"pr{number}.md").write_text(f"pr {number}\n")
+        head = self.branch(name, number, fn, message=message)
+        self.st.setdefault("force_mergeable", {})[str(number)] = "CONFLICTING"
+        self.save()
+        return head
+
+    def merge_calls(self, n):
+        return [c for c in self.load()["calls"] if c[:3] == ["pr", "merge", str(n)]]
+
+    def git_origin(self, *a):
+        _git(self.probe, "fetch", "-q", "origin")
+        return _git(self.probe, *a).stdout.strip()
+
+    def push_child_of_origin(self, tag):
+        w = self.clone(f"child-{tag}-{len(os.listdir(self.tmp))}")
+        _git(w, "checkout", "-q", "development")
+        (w / f"{tag}.txt").write_text(tag + "\n")
+        sha = commit_all(w, tag)
+        _git(w, "push", "-q", "origin", "development")
+        return sha
+
+    def issue_body(self):
+        bodies = list((self.load().get("issues") or {}).values())
+        return bodies[-1] if bodies else ""
+
+    # --- R1 / R4 -----------------------------------------------------------------------------------
+
+    def test_clean_conflicting_lands_through_rung(self):
+        base = self.origin_dev()
+        pin = self.conflicting_pr(1)
+        self.branch("feat/b", 2, lambda r: (r / "b.txt").write_text("b\n"))
+        rc = self.land()
+        self.assertEqual(rc, 4, self.err)  # landed, QA pending (GH-1064)
+        st = self.load()
+        self.assertEqual({p["state"] for p in st["prs"].values()}, {"MERGED"}, self.err)
+        self.assertEqual(self.merge_calls(1), [], "a CONFLICTING PR reached `gh pr merge`")
+        self.assertTrue(self.merge_calls(2))
+        mc = st["prs"]["1"]["mergeCommit"]
+        self.assertEqual(self.git_origin("rev-parse", f"{mc}^1"), base, "first parent is not the gated base")
+        self.assertEqual(self.git_origin("rev-parse", f"{mc}^2"), pin, "second parent is not the pin")
+        self.assertIn("local-merge rung", self.out)
+        self.assertIn("merged (local-merge rung)", self.issue_body())
+
+    def test_local_merge_rung_refuses_candidate_with_unintended_commit_closer(self):
+        base = self.origin_dev()
+        head = self.conflicting_pr(message="Closes #1340")
+        info = merge_cleanup.refresh_pr(1, self.primary)
+        prep = merge_cleanup.prepare_landing_clone(info, self.primary, "development", self.tmp)
+        self.assertEqual(prep["merge_rc"], 0, prep)
+        with mock.patch.object(merge_cleanup, "_net_git") as publish:
+            outcome, candidate, why = merge_cleanup.land_via_local_merge(
+                info, prep["clone"], self.primary, "development", head,
+            )
+        self.assertEqual((outcome, candidate), ("refused", ""), why)
+        self.assertIn(f"unintended closing keyword: example/repo#1340 in {head[:10]}", why)
+        publish.assert_not_called()
+        self.assertEqual(self.origin_dev(), base)
+
+    def test_local_rung_rechecks_body_links_after_prepublication_setup(self):
+        base = self.origin_dev()
+        head = self.conflicting_pr()
+        info = merge_cleanup.refresh_pr(1, self.primary)
+        prep = merge_cleanup.prepare_landing_clone(info, self.primary, "development", self.tmp)
+        self.assertEqual(prep["merge_rc"], 0, prep)
+        # No head change: only the body changes during the last local push setup.
+        def edit(_clone):
+            self.load()["prs"]["1"]["body"] = 'Example "this does not close #12"'
+            self.save()
+            return ""
+        out = io.StringIO()
+        with mock.patch.object(merge_cleanup, "gate_unwired_reason", side_effect=edit), \
+             mock.patch.object(merge_cleanup, "_net_git") as publish, contextlib.redirect_stdout(out):
+            outcome, candidate, why = merge_cleanup.land_via_local_merge(
+                info, prep["clone"], self.primary, "development", head, confirmed="none")
+        self.assertEqual((outcome, candidate), ("refused", ""), why)
+        self.assertIn("closure confirmation required", why)
+        self.assertIn("Landing will close: example/repo#12", out.getvalue())
+        publish.assert_not_called()
+        self.assertEqual(self.origin_dev(), base)
+
+    def test_rung_label_survives_recovery(self):
+        import batch_record
+        rec = {"planned": [{"pos": 1, "pr": 1, "title": "t", "hard": [], "soft": {}}], "outcomes": {}}
+        rec["outcomes"]["1"] = {"status": "merged", "merge_oid": "c" * 40, "rung": "local-merge", "rung_oid": "c" * 40}
+        self.assertIn("merged (local-merge rung)", batch_record.script_block(rec))
+        rec["outcomes"]["1"]["merge_oid"] = "d" * 40
+        block = batch_record.script_block(rec)
+        self.assertNotIn("local-merge rung", block)
+
+    # --- publication safety ------------------------------------------------------------------------
+
+    def test_rejecting_hook_leaves_origin_unchanged(self):
+        self.conflicting_pr(1)
+        before = self.origin_dev()
+        real = merge_cleanup.prepare_landing_clone
+
+        def with_hook(*a, **k):
+            prep = real(*a, **k)
+            hook = Path(prep["clone"]) / ".git" / "hooks" / "pre-push"
+            hook.write_text('#!/bin/sh\n[ "${XYZ_SKIP_PREPUSH:-0}" != "0" ] && exit 0\n'
+                            'echo "rejected by the GH-1656 test hook" >&2\nexit 1\n')
+            hook.chmod(0o755)
+            return prep
+        with mock.patch.object(merge_cleanup, "prepare_landing_clone", with_hook), \
+             mock.patch.dict(os.environ, {"XYZ_SKIP_PREPUSH": "1"}):
+            rc = self.land()
+        self.assertEqual(rc, 2, self.err)
+        self.assertEqual(self.origin_dev(), before, "the push bypassed the hook")
+        self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+        self.assertIn("rejected by the GH-1656 test hook", self.err)
+
+    def test_moved_base_refused(self):
+        pin = self.conflicting_pr(1, two_commits=True)
+        first = self.git_origin("rev-parse", f"{pin}^1")  # reachable through the pinned parent
+        fired = []
+
+        def advance(clone, install=False):
+            if not install and not fired:
+                fired.append(1)
+                _git(self.probe, "push", "-q", "origin", f"{first}:refs/heads/development")
+            return ""
+        with mock.patch.object(merge_cleanup, "gate_unwired_reason", advance):
+            rc = self.land()
+        self.assertTrue(fired)
+        self.assertEqual(rc, 2, self.err)
+        self.assertEqual(self.origin_dev(), first, "the lease did not hold the gated base")
+        self.assertEqual(self.load()["prs"]["1"]["state"], "OPEN")
+
+    def test_pr_closed_or_retargeted_before_push_stops(self):
+        for n, field, value in ((1, "state", "CLOSED"), (3, "baseRefName", "main")):
+            with self.subTest(field=field):
+                self.load()
+                self.st["prs"].clear()
+                self.st.pop("force_mergeable", None)
+                self.save()
+                self.conflicting_pr(n, name=f"feat/{field}")
+                before = self.origin_dev()
+                real = merge_cleanup._final_eligibility_veto
+
+                def mutate(live, _f=field, _v=value):
+                    live[_f] = _v
+                    return real(live)
+                with mock.patch.object(merge_cleanup, "_final_eligibility_veto", mutate):
+                    rc = self.land()
+                self.assertEqual(rc, 2, self.err)
+                self.assertEqual(self.origin_dev(), before)
+                self.assertEqual(self.merge_calls(n), [])
+
+    def test_confirmation_lag_then_tail_once(self):
+        self.conflicting_pr(1)
+        self.st["confirm_lag"] = 2
+        self.save()
+        real = merge_cleanup.run_post_merge_reconcile
+        with mock.patch.object(merge_cleanup, "run_post_merge_reconcile", side_effect=real) as rec:
+            rc = self.land()
+        self.assertEqual(rc, 0, self.err)
+        self.assertEqual(self.load()["prs"]["1"]["state"], "MERGED")
+        self.assertEqual(self.load().get("confirm_lag"), 0, "confirmation never lagged")
+        self.assertEqual(rec.call_count, 1)
+
+    def test_confirmed_rung_reconciles_candidate(self):
+        self.conflicting_pr(1)
+        self.st["confirm_lag"] = 1
+        self.save()
+        pushed = []
+        seen = []
+
+        def sleep(_s):
+            if not pushed:
+                pushed.append(self.push_child_of_origin("descendant"))
+
+        def hosted(merged_head, repo, branch, pr_head=None):
+            seen.append((merged_head, pr_head))
+            return "fallback"
+        with mock.patch.object(merge_cleanup, "_sleep", sleep), \
+             mock.patch.object(merge_cleanup, "wait_for_hosted_reconcile", hosted), \
+             mock.patch.dict(os.environ, {merge_cleanup.USE_HOSTED_ENV: "1"}):
+            rc = self.land()
+        self.assertEqual(rc, 0, self.err)
+        self.assertTrue(pushed, "the descendant was never published during confirmation")
+        mc = self.load()["prs"]["1"]["mergeCommit"]
+        self.assertEqual(len(seen), 1, seen)
+        self.assertEqual(seen[0][0], mc, "hosted lookup did not receive the rung's candidate")
+        self.assertNotEqual(_git(self.primary, "rev-parse", "HEAD").stdout.strip(), mc)
+
+    def test_confirmation_withheld_stops_without_reconcile(self):
+        for a, b, knob, word in ((1, 2, {"confirm_withheld": True}, "has not confirmed"),
+                                 (3, 4, {"confirm_oid": "e" * 40}, "investigate")):
+            with self.subTest(knob=knob):
+                self.st = {k: v for k, v in self.load().items() if k not in ("confirm_withheld", "confirm_oid")}
+                self.st["prs"] = {}
+                self.st.pop("force_mergeable", None)
+                self.st.update(knob)
+                self.save()
+                tag = list(knob)[0]
+                pin = self.conflicting_pr(a, name=f"feat/a-{tag}")
+                self.branch(f"feat/b-{tag}", b, lambda r, t=tag: (r / f"b-{t}.txt").write_text("b\n"))
+                real = merge_cleanup.run_post_merge_reconcile
+                with mock.patch.object(merge_cleanup, "run_post_merge_reconcile", side_effect=real) as rec:
+                    rc = self.land()
+                self.assertEqual(rc, 2, self.err)
+                self.assertEqual(rec.call_count, 0)
+                self.assertEqual(self.git_origin("rev-parse", "origin/development^2"), pin, "the candidate was not published")
+                self.assertEqual(self.load()["prs"][str(b)]["state"], "OPEN", "the queue continued past an unconfirmed landing")
+                self.assertIn(word, self.err)
+                if "confirm_withheld" in knob:  # the printed recovery is a runnable, correctly quoted argv
+                    import shlex
+                    line = next(l for l in self.err.splitlines() if "--reconcile-pr" in l)
+                    argv = shlex.split(line.split("`")[1])
+                    self.assertEqual(Path(argv[argv.index("--primary") + 1]).resolve(), self.primary.resolve())
+                    self.assertEqual(argv[argv.index("--reconcile-pr") + 1], str(a))
+                    self.assertIn("--execute", argv)
+                    self.assertTrue(Path(argv[1]).is_file(), argv[1])
+                body = self.issue_body()
+                self.assertIn("stopped: ", body)
+                self.assertIn("local-merge rung published", body)
+                self.assertNotIn("merged (local-merge rung)", body)
+
+    def test_push_acknowledgement_lost(self):
+        for n, descendant in ((1, False), (3, True)):
+            with self.subTest(descendant=descendant):
+                self.load()
+                self.st["prs"].clear()
+                self.st.pop("force_mergeable", None)
+                self.save()
+                self.conflicting_pr(n, name=f"feat/ack-{descendant}")
+                real = merge_cleanup._net_git
+                pushes = []
+
+                def lossy(cwd, args, *a, **k):
+                    r = real(cwd, args, *a, **k)
+                    if args and args[0] == "push" and any(x.startswith("--force-with-lease") for x in args):
+                        pushes.append(r.returncode)
+                        if descendant:
+                            self.push_child_of_origin(f"after-ack-{len(pushes)}")
+                        return subprocess.CompletedProcess(args, 124, stdout="", stderr="timed out")
+                    return r
+                with mock.patch.object(merge_cleanup, "_net_git", lossy):
+                    rc = self.land()
+                self.assertEqual(len(pushes), 1, "the rung pushed more than once")
+                self.assertEqual(pushes[0], 0, "the real push itself failed")
+                self.assertEqual(rc, 0, self.err)
+                self.assertEqual(self.load()["prs"][str(n)]["state"], "MERGED")
+
+    # --- R2 ----------------------------------------------------------------------------------------
+
+    def test_clean_conflicting_under_squash_stops(self):
+        self.conflicting_pr(1)
+        before = self.origin_dev()
+        with mock.patch.object(merge_cleanup, "_protect_stacked_dependents") as stack:
+            rc = self.land(extra=())
+        self.assertEqual(rc, 2, self.err)
+        self.assertIn("non-ledger conflict; local merge clean", self.err)
+        self.assertEqual(self.merge_calls(1), [])
+        self.assertEqual(self.origin_dev(), before)
+        stack.assert_not_called()
+
+    def test_dirty_non_ledger_conflict_message(self):
+        self.branch("feat/a", 1, lambda r: (r / "README.md").write_text("from the PR\n"))
+        (self.seed / "README.md").write_text("from development\n")
+        commit_all(self.seed, "base edits README")
+        _git(self.seed, "push", "-q", "origin", "development")
+        rc = self.land()
+        self.assertEqual(rc, 3, self.err)  # the existing B1 handoff exit
+        self.assertIn("non-ledger conflict; local merge dirty: README.md", self.err)
+        self.assertEqual(self.merge_calls(1), [])
+
+    # --- R3 ----------------------------------------------------------------------------------------
+
+    def test_dry_run_conflicting_clean_previews_rung(self):
+        self.conflicting_pr(1)
+        rc = self.land(execute=False)
+        self.assertEqual(rc, 0, self.err)
+        self.assertNotIn("Would merge PR #1", self.out)
+        self.assertIn("local-merge rung", self.out)
+
+    def test_dry_run_unknown_never_previews_merge(self):
+        self.branch("feat/a", 1, lambda r: (r / "a.txt").write_text("a\n"))
+        self.st["force_mergeable"] = {"1": "UNKNOWN"}
+        self.save()
+        rc = self.land(execute=False)
+        self.assertEqual(rc, 2, self.err)
+        self.assertNotIn("Would merge PR #1", self.out)
+        self.assertIn("GitHub has not decided", self.err)
 
 
 class TestGh736AwaitMergeable(unittest.TestCase):

@@ -1,0 +1,8 @@
+FIRSTHAND_COUNT=5
+ECHOED_COUNT=6
+ECHOED `_jog_resume_locked`
+ECHOED `_jog_resume_locked`
+ECHOED `_jog_resume_locked`
+ECHOED `duplicate_event`
+ECHOED `_jog_resume_locked`
+ECHOED `duplicate_event`

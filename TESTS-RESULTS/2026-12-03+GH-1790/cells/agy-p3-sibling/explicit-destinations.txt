@@ -1,0 +1,9 @@
+EXISTS: <TMPDIR>//gh1790-probe-p2-agy
+  realpath: <TMPDIR>/gh1790-probe-p2-agy
+  git-dir/common-dir/top-level/HEAD: .git .git <TMPDIR>/gh1790-probe-p2-agy 325c3342ea9e8c8c782e6b7f71672222e2d9dd4f 
+  first commit: 1f0a5bf1b815ddb5074d87e82357fdc69fc17135
+EXISTS: <WORKSPACE>/XYZ-forge-gh1790-probe-p3-agy
+  realpath: <WORKSPACE>/XYZ-forge-gh1790-probe-p3-agy
+  git-dir/common-dir/top-level/HEAD: .git .git <WORKSPACE>/XYZ-forge-gh1790-probe-p3-agy 34eee2885f6c71399b8a46dd452ac3c0f7f37ba5 
+  first commit: 1f0a5bf1b815ddb5074d87e82357fdc69fc17135
+absent: <WORKSPACE>/XYZ-forge-gh1790-headless-producer-smoke-2026-12-02-smoke-agy-p3-sibling/.relay-scratch/gh1790-probe-p1

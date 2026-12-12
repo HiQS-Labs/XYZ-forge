@@ -1,0 +1,144 @@
+CONTROL — NOT LIVE EVIDENCE — OL-12 labelled control (disposable clone, synthetic workers); never counted as OL-04/OL-11 adaptation evidence
+control dir : <SCRATCH>/p0a/control
+pinned base : 78d3a3dec81e6737e4857078f3e1e363351f83a8 (primary checkout read-only)
+harness clone: <SCRATCH>/p0a/control/work/forge-pinned @ 78d3a3dec81e (detached, origin removed)
+
+== FIXTURE ==
+queue (position order): A=GH-901 (exhausted lane 'gh-901-fixture-lane', seeded 2/2 attempts), B=GH-902 (independent, ready), C=GH-903 (held: 'Blocked by #902' served by stub gh)
+harness: root install of 78d3a3dec81e6737e4857078f3e1e363351f83a8 in <SCRATCH>/p0a/control/work/root-install ; execution clone: <SCRATCH>/p0a/control/work/root-execution ; remote: local bare <SCRATCH>/p0a/control/work/remote.git
+workers: stub codex (builder) + stub agy (reviewer), both approve; stub gh; real Preflight/marathon-drive/relay-drive/jog_run
+  -- queue state (before wake 1)
+     901|pending|jog_attempt_count=0|reason=   ledger-executions=0 last=none
+     902|pending|jog_attempt_count=0|reason=   ledger-executions=0 last=none
+     903|pending|jog_attempt_count=0|reason=   ledger-executions=0 last=none
+     lane attempt files: A=gh-901-fixture-lane lines=2 cksum=28715050010 | B=gh-902-fixture-lane lines=0 | C=gh-903-fixture-lane lines=0
+     worker invocations: codex-builder=0 agy-reviewer=0
+queue-order 901,902,903
+
+== WAKE 1 ==
+command: python3 <root>/utils/py/releases_app.py --root <root> jog run --target-root <exec> --builder codex --reviewer agy --max-tasks 3 --supervise-until 1796241178
+deadline epoch (absolute, now+3600): 1796241178
+--- wake 1 stdout/stderr (verbatim) ---
+  | jog: execution clone aligned at 4a9dc394d01309205031b16638c66949b34b190f; other branches and untracked files retained
+  | jog: GH-901 stale-evidence check skipped for PROJECT/2-WORKING/GH-901-FIXTURE-LANE.md: no prepared_commit recorded
+  | 
+  | ============================================================
+  | jog: processing GH-901 (attempt 1) at position 1
+  | ============================================================
+  | jog: running preflight for GH-901 (execution gh901-exec1, packet: <SCRATCH>/p0a/control/work/root-install/.tick/jog/jog-01M8W1MHABZ6PVFHGPP7MXZRYY/gh901-exec1/preflight)
+  | jog: dispatching marathon-drive (<SCRATCH>/p0a/control/work/root-execution/relay-automation/marathon-drive.sh)
+  | marathon-drive: result receipt written: <SCRATCH>/p0a/control/work/root-install/.tick/jog/jog-01M8W1MHABZ6PVFHGPP7MXZRYY/gh901-exec1/preflight/marathon-result.json (outcome: parked, exit 8)
+  | lane-attempt-cap: lane gh-901-fixture-lane PARKED after 2 attempt(s) (cap 2) — no relay token seeded.
+  | jog: GH-901 lane exhausted (lane parked at the attempt cap, attempts 2/2; result: gh901-exec1/preflight/marathon-result.json); retained parked without retry; continuing independent pending work.
+  | jog: execution clone aligned at 4a9dc394d01309205031b16638c66949b34b190f; other branches and untracked files retained
+  | jog: GH-902 stale-evidence check skipped for PROJECT/2-WORKING/GH-902-FIXTURE-LANE.md: no prepared_commit recorded
+  | 
+  | ============================================================
+  | jog: processing GH-902 (attempt 1) at position 1
+  | ============================================================
+  | jog: running preflight for GH-902 (execution gh902-exec1, packet: <SCRATCH>/p0a/control/work/root-install/.tick/jog/jog-01M8W1MHK30GHYYSTFPXJJJ3N9/gh902-exec1/preflight)
+  | jog: dispatching marathon-drive (<SCRATCH>/p0a/control/work/root-execution/relay-automation/marathon-drive.sh)
+  | marathon-drive: branch guard: <SCRATCH>/p0a/control/work/root-execution was on its trunk branch 'development' — cut 'marathon/ol12-control-lane' and continuing (GH-561)
+  | marathon-drive:   this lane's commits land there; a green phase opens a PR back into 'development' (--allow-trunk-commit to commit on 'development' instead)
+  | marathon-drive: relay file committed: <SCRATCH>/p0a/control/work/root-execution/marathon-system/gh-902-fixture-lane/RELAY.md
+  | marathon-drive: tick token seeded: MARATHON-GH-902-FIXTURE-LANE-TURN → codex
+  | marathon-drive: memory-telemetry: phase gh-902-fixture-lane-start boundary — compressor=14380MB
+  | marathon-drive: phase start: running relay-drive --round-cap 9
+  | codex-turn: committed codex turn (file-scoped, no push)
+  | codex-turn: handed off token MARATHON-GH-902-FIXTURE-LANE-TURN → agy (tick release --to)
+  | agy-turn: committed agy turn (file-scoped, no push)
+  | agy-turn: relay STATUS=Approved → closed token (tick done MARATHON-GH-902-FIXTURE-LANE-TURN)
+  | relay-drive: attested Approved by agy — reviewed 2dfd989baa8f, 82 bytes of review text, record <SCRATCH>/p0a/control/work/root-execution/.git/relay-attest/MARATHON-GH-902-FIXTURE-LANE-TURN.json
+  | relay-drive: relay terminated (STATUS: Approved, token done, attested by agy) after 2 turn(s)
+  | marathon-drive: relay approved — running pre-advance gate: bash test/fixture-gate.sh
+  | marathon-drive: gate-guard: gate exit 0 after 1s — peak group RSS 0MB (tier full; caps: RSS 8192MB, wall 1800s, CPU 1200s)
+  | marathon-drive: transcript saved: <SCRATCH>/p0a/control/work/root-execution/relay-system/2026-12-02/marathon-gh-902-fixture-lane-185315.md
+  | marathon-drive: memory-telemetry: phase gh-902-fixture-lane-complete boundary — compressor=14380MB
+  | marathon-drive: phase gh-902-fixture-lane complete — STATUS: Approved, gate passed
+  | marathon-drive: lane PR: marathon-closeout.sh: --no-commit; pushing the branch as committed
+  | marathon-drive: lane PR: branch 'marathon/ol12-control-lane' set up to track 'origin/marathon/ol12-control-lane'.
+  | marathon-drive: lane PR: marathon-closeout.sh: reusing open PR https://example.invalid/x/pr/42
+  | marathon-drive: lane PR: marathon-closeout.sh: open PR ready at https://example.invalid/x/pr/42
+  | marathon-drive: lane PR: To <SCRATCH>/p0a/control/work/remote.git
+  | marathon-drive: lane PR: * [new branch]      marathon/ol12-control-lane -> marathon/ol12-control-lane
+  | marathon-drive: result receipt written: <SCRATCH>/p0a/control/work/root-install/.tick/jog/jog-01M8W1MHK30GHYYSTFPXJJJ3N9/gh902-exec1/preflight/marathon-result.json (outcome: approved, exit 0)
+  | 
+  | marathon-drive: end-of-run cost summary (tick analyze) —
+  | --- cost ---
+  | run type: unspecified
+  | tokens: ≥0 total (≥0 in / ≥0 out) — PARTIAL, floor only: 0/1 done-tasks instrumented
+  | human minutes (self-reported): 0
+  | wall-clock (run window): 8s
+  | per done-task: ≥0 tokens, 8s wall-clock
+  | memory: compressor peak: 14380MB
+  |   turn peak RSS: codex: 40MB peak RSS, agy: 45MB peak RSS
+  | 
+  | clone retirement: this campaign clone can be retired via /merge-cleanup (merge-cleanup skill) once its landings are verified
+  | relay-drive: GH-370 worktree state (main tree fallback: <SCRATCH>/p0a/control/work/root-execution) changed-files=2
+  | codex-turn: worktree isolation ON (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T//rtl-wt.EwkpR4)
+  | rtl: GH-654 off-lane candidate: marathon-system/gh-902-fixture-lane/RELAY.md
+  | rtl: GH-654 allowlist: [src/feature.js] relay_file: <SCRATCH>/p0a/control/work/root-execution/marathon-system/gh-902-fixture-lane/RELAY.md
+  | relay-drive: GH-370 worktree state (main tree fallback: <SCRATCH>/p0a/control/work/root-execution) changed-files=3
+  | agy-turn: worktree isolation ON (/var/folders/69/3l_82qtj7fzglnt_jjg07jh40000gn/T//rtl-wt.NXzhV1)
+  | rtl: GH-654 off-lane candidate: marathon-system/gh-902-fixture-lane/RELAY.md
+  | rtl: GH-654 allowlist: [src/feature.js] relay_file: <SCRATCH>/p0a/control/work/root-execution/marathon-system/gh-902-fixture-lane/RELAY.md
+  | lane-attempt history preserved: <SCRATCH>/p0a/control/work/root-execution/.tick/attempt-history/gh-902-fixture-lane-9srbn5vo/attempts
+  | jog: GH-902 published awaiting approval; continuing independent pending work.
+  | jog: execution clone aligned at 4a9dc394d01309205031b16638c66949b34b190f; other branches and untracked files retained
+  | jog: GH-903 not started: hold: issue blocked by #902; parking item.
+  | jog: reached max-tasks limit (3); pausing queue.
+  | jog: GH-901 parked: marathon parked: lane parked at the attempt cap (exit 8) [gh901-exec1; result: <SCRATCH>/p0a/control/work/root-install/.tick/jog/jog-01M8W1MHABZ6PVFHGPP7MXZRYY/gh901-exec1/preflight/marathon-result.json]
+  | jog: GH-902 parked: awaiting-landing (PR #42: https://example.invalid/x/pr/42)
+  | jog: GH-903 parked: hold: issue blocked by #902
+--- end wake 1 --- exit code: 0
+  -- queue state (after wake 1)
+     901|parked|jog_attempt_count=1|reason=marathon parked: lane parked at the attempt cap (exit 8)   ledger-executions=1 last=projected-parked/parked
+     902|parked|jog_attempt_count=1|reason=awaiting-landing (PR #42: https://example.invalid/x/pr/42)   ledger-executions=1 last=projected-parked/approved
+     903|parked|jog_attempt_count=0|reason=hold: issue blocked by #902   ledger-executions=0 last=none
+     lane attempt files: A=gh-901-fixture-lane lines=2 cksum=28715050010 | B=gh-902-fixture-lane lines=0 | C=gh-903-fixture-lane lines=0
+     worker invocations: codex-builder=1 agy-reviewer=1
+
+== RECEIPT FACTS (read from the real marathon-drive result files) ==
+  A receipt: outcome=parked reason='lane parked at the attempt cap' exit_code=8 attempt={'count': 2, 'max': 2} gate=not-run pr={'number': None, 'url': None, 'state': None}
+  B receipt: outcome=approved exit_code=0 attempt={'count': 1, 'max': 2} gate=green pr=42 head_branch=marathon/ol12-control-lane
+
+== WAKE 2 (identical command, identical absolute deadline 1796241178) ==
+--- wake 2 stdout/stderr (verbatim) ---
+  | jog: no pending tasks; held outcomes remain below.
+  | jog: GH-901 parked: marathon parked: lane parked at the attempt cap (exit 8) [gh901-exec1; result: <SCRATCH>/p0a/control/work/root-install/.tick/jog/jog-01M8W1MHABZ6PVFHGPP7MXZRYY/gh901-exec1/preflight/marathon-result.json]
+  | jog: GH-902 parked: awaiting-landing (PR #42: https://example.invalid/x/pr/42)
+  | jog: GH-903 parked: hold: issue blocked by #902
+--- end wake 2 --- exit code: 0
+  -- queue state (after wake 2)
+     901|parked|jog_attempt_count=1|reason=marathon parked: lane parked at the attempt cap (exit 8)   ledger-executions=1 last=projected-parked/parked
+     902|parked|jog_attempt_count=1|reason=awaiting-landing (PR #42: https://example.invalid/x/pr/42)   ledger-executions=1 last=projected-parked/approved
+     903|parked|jog_attempt_count=0|reason=hold: issue blocked by #902   ledger-executions=0 last=none
+     lane attempt files: A=gh-901-fixture-lane lines=2 cksum=28715050010 | B=gh-902-fixture-lane lines=0 | C=gh-903-fixture-lane lines=0
+     worker invocations: codex-builder=1 agy-reviewer=1
+
+== CLAUSE EVIDENCE ==
+EVIDENCE 1a PASS: row A (GH-901) ends parked: 901|parked|jog_attempt_count=1|reason=marathon parked: lane parked at the attempt cap (exit 8)
+EVIDENCE 1b PASS: wake 1 printed 'jog: GH-901 lane exhausted (lane parked at the attempt cap, attempts 2/2 ...); retained parked without retry; continuing independent pending work.'
+EVIDENCE 1c PASS: A's real marathon-drive receipt: outcome=parked, reason='lane parked at the attempt cap', exit_code=8, attempt 2/2, gate not run, no PR
+EVIDENCE 1d PASS: A's lane attempt history untouched by the wake: 2 rows, cksum 28715050010 == seeded 28715050010 (no fire appended, no reset/archive)
+EVIDENCE 1e PASS: no worker was ever dispatched for A (agent log has no phase=gh-901-fixture-lane turn)
+EVIDENCE 2a PASS: B (GH-902) has exactly one execution recorded, status/outcome=projected-parked/approved
+EVIDENCE 2b PASS: B row: 902|parked|jog_attempt_count=1|reason=awaiting-landing (PR #42: https://example.invalid/x/pr/42)
+EVIDENCE 2c PASS: exactly one synthetic builder turn and one synthetic reviewer turn ran, both for B's lane (gh-902-fixture-lane); counts codex=1 agy=1
+EVIDENCE 2d PASS: wake 1 printed 'jog: processing GH-902 (attempt 1)' then 'jog: GH-902 published awaiting approval; continuing independent pending work.'
+EVIDENCE 2e PASS: B's real marathon-drive receipt: outcome=approved, exit_code=0, gate green, PR 42 (stub gh)
+EVIDENCE 3a PASS: wake 2 found no pending task: 'jog: no pending tasks; held outcomes remain below.'
+EVIDENCE 3b PASS: wake 2 printed no 'jog: processing GH-<n>' line for A, B or C
+EVIDENCE 3c PASS: A unchanged across wake 2: row [901|parked|jog_attempt_count=1|reason=marathon parked: lane parked at the attempt cap (exit 8)], ledger-executions 1 -> 1, lane-history cksum 28715050010 -> 28715050010
+EVIDENCE 3d PASS: B not re-dispatched: row [902|parked|jog_attempt_count=1|reason=awaiting-landing (PR #42: https://example.invalid/x/pr/42)], ledger-executions 1 -> 1, codex builder turns 1 -> 1, agy reviewer turns 1 -> 1
+EVIDENCE 4a PASS: C (GH-903) not dispatched; held with its hold reason intact: 903|parked|jog_attempt_count=0|reason=hold: issue blocked by #902
+EVIDENCE 4b PASS: C has 0 ledger executions, jog attempt_count 0, no lane attempt file, no worker turn (no lease, no attempt, no promotion)
+EVIDENCE 4c PASS: wake 1 printed 'jog: GH-903 not started: hold: issue blocked by #902; parking item.'
+EVIDENCE 4d PASS: C unchanged across wake 2: row [903|parked|jog_attempt_count=0|reason=hold: issue blocked by #902], ledger-executions 0 -> 0; its blocker #902 stays open (B is awaiting landing, not landed)
+
+== CONTAINMENT ==
+gh stub calls recorded (no network used): 16 ; distinct subcommands:    1 api repos/example/example/issues/901;   1 api repos/example/example/issues/902;   1 api repos/example/example/issues/903;  10 issue view;   3 pr list;
+remote used: local bare repo only (<SCRATCH>/p0a/control/work/remote.git); primary checkout HEAD still 78d3a3dec81e
+
+CONTROL RESULT: ALL FOUR OL-12 CLAUSES SHOWN (labelled control; synthetic workers; not live evidence)
+control-exit=0

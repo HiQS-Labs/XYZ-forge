@@ -1,0 +1,27 @@
+{
+ "cell": "smoke-fixture2",
+ "base": "3c7f26cc4b776e2131e65fc5c45bff0c6d86fdd7",
+ "placeholders": [],
+ "map": [
+  {
+   "item": "working:README.md",
+   "type": "snapshot",
+   "receipt": "TESTS-RESULTS/2026-12-05+GH-1840/fixture2/README-after.md"
+  },
+  {
+   "item": "working:fixture/tool.sh",
+   "type": "snapshot",
+   "receipt": "TESTS-RESULTS/2026-12-05+GH-1840/fixture2/tool-after.sh"
+  },
+  {
+   "item": "commit:ddbf6b16736a6a56e4d2cee90b9db7206b53cd51",
+   "type": "patch",
+   "receipt": "TESTS-RESULTS/2026-12-05+GH-1840/fixture2/turn.diff"
+  },
+  {
+   "item": "working:ghost.txt",
+   "type": "snapshot",
+   "receipt": "TESTS-RESULTS/2026-12-05+GH-1840/fixture2/ghost-absent.txt"
+  }
+ ]
+}

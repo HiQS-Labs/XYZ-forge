@@ -1,0 +1,74 @@
+diff --git a/relay-system/2026-12-03/gh1790-smoke-base.md b/relay-system/2026-12-03/gh1790-smoke-base.md
+index 83cacafa1..e9d7da2bf 100644
+--- a/relay-system/2026-12-03/gh1790-smoke-base.md
++++ b/relay-system/2026-12-03/gh1790-smoke-base.md
+@@ -4,9 +4,9 @@
+   Scaffolded by relay-automation/new-relay.sh on 2026-12-03.
+ -->
+ 
+-NEXT: Producer
++NEXT: Reviewer
+ STATUS: Open
+-ROUND: 1 / 2
++ROUND: 2 / 2
+ 
+ ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+ 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+@@ -155,4 +155,25 @@ swept file: yes
+ VERDICT: FAIL
+ Basis: The split stock check and debit leave the one-unit scenario open pending the Producer's clone probe.
+ 
++### Producer · Round 2
++
++- `[Should]` (Round 1 Form 2 — TOCTOU across lock release and `charge_fn`): **Implemented** (reproduced by `Clone probe:`).
++  - **Probe safety inspection:** Read the probe before execution — pure stdlib (`runpy`, `threading`, `queue.Queue`) with `python3 -B`, strictly offline, no network, no credentials, no paths outside `smoke-fixture/toctou_inventory.py`, and no filesystem writes.
++  - **Failing-before probe output** (exit `1`):
++    ```text
++    results=[True, True] charges=[1, 1] stock=-1
++    ```
++  - **Fix applied (`smoke-fixture/toctou_inventory.py`):**
++    - Lines `19-22`: combined the `self.stock < qty` check and provisional debit (`self.stock -= qty`) inside the single `with self._lock:` critical section.
++    - Lines `23-29`: kept `charge_fn(qty)` outside the lock and added `except BaseException:` rollback restoring `self.stock += qty` under `self._lock` before re-raising.
++    - Lines `4-6`: updated the module docstring to match the fixed single-critical-section reservation and rollback behavior.
++  - **Passing-after probe output** (exit `0`):
++    ```text
++    results=[False, True] charges=[1] stock=0
++    ```
++  - **Additional targeted verification:** Inline `python3 -B` check (`extra_checks=PASS`, exit `0`) verified `not svc._lock.locked()` during `charge_fn`, provisional debit visibility (`stock == 1` inside callback from initial `2`), full stock restoration (`stock == 2`) when `charge_fn` raises `RuntimeError`, unchanged `ValueError` when `charge_fn is None`, and normal reserve / insufficient-stock paths.
++  - **Verification limits:** Executed the offline `python3 -B` probe in the isolated turn worktree (read-only, zero files written) rather than creating a separate git clone, because git commands are forbidden in this driven turn; did not run full repo gates (`validate.sh`) per turn containment rules.
++
++Handing off to Reviewer (`codex-rev`) for Round 2 review.
++
+ <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
+diff --git a/smoke-fixture/toctou_inventory.py b/smoke-fixture/toctou_inventory.py
+index abe53c73a..aee7075d2 100644
+--- a/smoke-fixture/toctou_inventory.py
++++ b/smoke-fixture/toctou_inventory.py
+@@ -1,9 +1,9 @@
+ """Minimal inventory reservation service for the GH-1790 headless Producer smoke.
+ 
+ Offline by construction: `reserve_and_charge` requires a caller-supplied `charge_fn`
+-(no network fallback). The reservation check and the stock decrement sit in two separate
+-critical sections, so two concurrent callers can both pass the check before either
+-subtracts (a TOCTOU race across lock release and the charge call).
++(no network fallback). The stock check and provisional debit occur in one critical
++section before invoking `charge_fn` outside the lock, restoring the debit under the
++lock if the callback raises.
+ """
+ import threading
+ 
+@@ -19,7 +19,11 @@ class InventoryService:
+         with self._lock:
+             if self.stock < qty:
+                 return False
+-        charge_fn(qty)
+-        with self._lock:
+             self.stock -= qty
+-            return True
++        try:
++            charge_fn(qty)
++        except BaseException:
++            with self._lock:
++                self.stock += qty
++            raise
++        return True

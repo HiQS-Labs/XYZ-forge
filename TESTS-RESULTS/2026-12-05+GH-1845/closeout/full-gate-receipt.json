@@ -1,0 +1,20 @@
+{
+  "sha": "bd5c9781ecdc709b68f4c577d66d67b162632250",
+  "gate": "validate.sh",
+  "mode": "parallel",
+  "exit_code": 0,
+  "passed": 408,
+  "total": 408,
+  "duration_s": null,
+  "timestamp": "2026-12-06T00:07:28.091519+00:00",
+  "host": "Darwin 24.6.0",
+  "attempt": {
+    "kind": "manual",
+    "record": "/Users/noelsaw/Documents/GH Repos/XYZ-forge/.tick/attempts/GH-1845-local-landing",
+    "id": "b27ae7fd9ca245ff81f10287674aca1d",
+    "archived": false,
+    "sha": "bd5c9781ecdc709b68f4c577d66d67b162632250",
+    "state": "active"
+  },
+  "scope": "full"
+}

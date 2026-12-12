@@ -1,0 +1,243 @@
+L22
+  - ' (GH-944, GH-1064, GH-1383).**'
+  + '.**'
+L48
+  - ' (GH-1662)'
+  + ''
+L50
+  - ', GH-1576)'
+  + ')'
+L52
+  - '(GH-1576 stands: without the flag'
+  + '(without the flag'
+L52
+  - 'GH-1656 local-merge rung'
+  + 'local-merge rung'
+L52
+  - '(#landing-without-unrelated-checkout-teardown-gh-1470)'
+  + '(#landing-without-unrelated-checkout-teardown)'
+L93
+  - ' (GH-1159)'
+  + ''
+L98
+  - ' (GH-1383)'
+  + ''
+L99
+  - ' (GH-1475)'
+  + ''
+L105
+  - ' (#1131)'
+  + ''
+L127
+  - ' (GH-1470)'
+  + ''
+L139
+  - ' (GH-1059)'
+  + ''
+L242
+  - ' (GH-1662)'
+  + ''
+L242
+  - 'where GH-970 task clones'
+  + 'where task clones'
+L242
+  - ' (GH-722)'
+  + ''
+L242
+  - ' (GH-534 A.1)'
+  + ''
+L249
+  - 'GH-534 A.4, '
+  + ''
+L250
+  - ' (GH-1597)'
+  + ''
+L256
+  - ' (GH-1226)'
+  + ''
+L259
+  - ' (GH-534 A.3)'
+  + ''
+L264
+  - ' (GH-728):'
+  + ':'
+L273
+  - ' (GH-623):'
+  + ':'
+L274
+  - ' (GH-1662):'
+  + ':'
+L275
+  - ' (GH-623)'
+  + ''
+L277
+  - ' (GH-1226)'
+  + ''
+L287
+  - ' (GH-1226)'
+  + ''
+L290
+  - ' (GH-1606)'
+  + ''
+L290
+  - ' (GH-1627)'
+  + ''
+L291
+  - ' (GH-1475)'
+  + ''
+L300
+  - ' (GH-1158)'
+  + ''
+L310
+  - 'the GH-1066 candidate'
+  + 'the candidate'
+L314
+  - ' (GH-1452, GH-1470)'
+  + ''
+L322
+  - 'GH-1470 also names'
+  + 'the forecast also names'
+L325
+  - 'The GH-1158 decision'
+  + 'The decision'
+L327
+  - ' (GH-1470)'
+  + ''
+L392
+  - ', GH-736)'
+  + ')'
+L392
+  - ', GH-623)'
+  + ')'
+L392
+  - ' (#444)'
+  + ''
+L395
+  - ' (GH-1656)'
+  + ''
+L395
+  - 'the GH-736 poll'
+  + 'the poll'
+L396
+  - ' (GH-789)'
+  + ''
+L397
+  - ' (GH-789)'
+  + ''
+L398
+  - ' (GH-789)'
+  + ''
+L400
+  - ' + GH-623)'
+  + ')'
+L400
+  - ' (GH-1064)'
+  + ''
+L401
+  - ' (GH-623)'
+  + ''
+L402
+  - ' (#510 class)'
+  + ''
+L402
+  - ' (GH-852)'
+  + ''
+L402
+  - ' (GH-851)'
+  + ''
+L405
+  - ' (GH-1127, #1131)'
+  + ''
+L406
+  - ', #854 D5:'
+  + ':'
+L422
+  - ' (GH-623)'
+  + ''
+L434
+  - ' (GH-1452/GH-1470)'
+  + ''
+L454
+  - ' — GH-1064)'
+  + ')'
+L455
+  - ' (GH-1127)'
+  + ''
+L460
+  - '(GH-1475: a successful'
+  + '(a successful'
+L465
+  - ' (GH-985 pattern)'
+  + ''
+L501
+  - ' (GH-1383)'
+  + ''
+L507
+  - ' (GH-1475)'
+  + ''
+L519
+  - ' (GH-1475)'
+  + ''
+L522
+  - ', GH-1606)'
+  + ')'
+L529
+  - ' (GH-944, GH-1064)'
+  + ''
+L531
+  - 'GH-1064 moved the record from caller prose into the script. '
+  + ''
+L533
+  - ' (GH-831)'
+  + ''
+L534
+  - '(GH-1383) '
+  + ''
+L566
+  - ' (GH-1127, #1131)'
+  + ''
+L569
+  - ' (GH-1383)'
+  + ''
+L584
+  - ' (GH-1066)'
+  + ''
+L586
+  - ', GH-564,'
+  + ','
+L587
+  - ' per GH-1127'
+  + ''
+L687
+  - "start-task's GH-970 location"
+  + "start-task's location"
+L687
+  - ' (GH-1193)'
+  + ''
+L688
+  - ' (GH-722)'
+  + ''
+L700
+  - ' (GH-1493)'
+  + ''
+L741
+  - ' (GH-623)'
+  + ''
+L744
+  - ' (GH-1066)'
+  + ''
+L747
+  - '(GH-1066 checklist,'
+  + '(checklist,'
+L763
+  - ' (GH-1108, delivery 1)'
+  + ''
+L766
+  - ' (GH-1470)'
+  + ''
+L444
+  - '#batch-issue-protocol-gh-944-gh-1064--script-owned-record-for-queues-of-two-or-more'
+  + '#batch-issue-protocol--script-owned-record-for-queues-of-two-or-more'
+L413
+  - '#landing-without-unrelated-checkout-teardown-gh-1470'
+  + '#landing-without-unrelated-checkout-teardown'

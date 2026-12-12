@@ -1,0 +1,13 @@
+flywheel anchors present: True True
+jog relative link (../flywheel) resolves in source and in the flat installed layout: True
+kickstart: no relative ../../2-daily links remain anywhere: True
+kickstart: placement links canonical (x2): True | Transition 1 closeout link canonical: True
+kickstart four-clone limit reads as a checkout limit: True
+kickstart R9 landing-clone audit window stated: True
+flywheel: landing clone last stated (checked): True
+flywheel: run folder audited just before the landing clone: True
+flywheel: plain support directories live inside the run folder: True
+flywheel: inventory covers logs/ or scratch/ made on purpose, nested ones audited with the run folder: True True
+flywheel: engine-managed Jog directories stay with the engine: True
+kickstart Transition 1 order (run folder, then landing clone last): True
+kickstart Step 4b terminal rule defers to Transition 1 and Flywheel's closeout routes, no reconcile, run folder before the landing clone last (checked): True

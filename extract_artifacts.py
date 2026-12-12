@@ -1,6 +1,5 @@
 import sys
 import os
-import json
 import requests
 
 if len(sys.argv) < 2:

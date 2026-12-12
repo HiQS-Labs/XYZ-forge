@@ -14,7 +14,6 @@ import json
 import os
 import re
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -29,8 +28,7 @@ import scan_clones  # noqa: E402
 import merge_cleanup  # noqa: E402
 from scan_clones import (  # noqa: E402
     DEFAULT_SAFE_ROOTS, GH_BIN_ENV, LSOF_BIN_ENV, TICK_BIN_ENV,
-    classify_local_refs, inspect_checkout, inspect_open_handles, inspect_tick_claims,
-    is_safe_deletable_path, scan_directories,
+    classify_local_refs, inspect_checkout, inspect_open_handles, is_safe_deletable_path, scan_directories,
 )
 
 TICK = REPO / "bin" / "tick"
@@ -61,7 +59,7 @@ def make_origin_and_clone(tmp, name="clone"):
 
 
 def write_gh_stub(tmp, origin, merged):
-    """A `gh` that answers `repo view` with the fixture origin and `pr list` with `merged`."""
+    """A `gh` with the fixture origin, merged PRs and no closing-issue links."""
     stub = Path(tmp) / "gh"
     data = Path(tmp) / "gh-merged.json"
     data.write_text(json.dumps(merged))
@@ -69,6 +67,9 @@ def write_gh_stub(tmp, origin, merged):
         "#!/usr/bin/env bash\n"
         f"if [ \"$1\" = repo ]; then printf '{{\"url\":\"%s\"}}\\n' '{origin}'; exit 0; fi\n"
         f"if [ \"$1\" = pr ]; then cat '{data}'; exit 0; fi\n"
+        "if [ \"$1\" = api ] && [ \"$2\" = graphql ]; then "
+        "echo '{\"data\":{\"repository\":{\"nameWithOwner\":\"fixture/repo\",\"pullRequest\":{"
+        "\"closingIssuesReferences\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}}}}}'; exit 0; fi\n"
         "echo 'stub: unexpected args' >&2; exit 9\n"
     )
     stub.chmod(0o755)
@@ -571,7 +572,7 @@ class TestA5FreshInspection(unittest.TestCase):
             return True
 
         argv = ["merge_cleanup.py", "--primary", str(self.primary), "--root", str(self.roots), "--execute",
-                "--prs", ",".join(str(p["number"]) for p in prs)]
+                "--prs", ",".join(str(p["number"]) for p in prs), "--closes", "none"]
         with mock.patch.object(sys, "argv", argv), \
              mock.patch.object(merge_cleanup, "verify_selection", side_effect=lambda primary, branch, listed, open_prs: {n: "b" * 40 for n in listed}), \
              mock.patch.object(merge_cleanup, "required_checks_state", return_value=("ok", "no required checks")), \

@@ -1,0 +1,4 @@
+past-deadline check (read-only dry-run) start: 2026-12-05T10:08:47Z --supervise-until 1796465267 (already expired)
+jog: held: supervision deadline already expired; no work started
+rc=2
+end: 2026-12-05T10:08:47Z

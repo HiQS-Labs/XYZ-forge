@@ -1,0 +1,9 @@
+{
+  "kind": "manual source inspection; not model execution",
+  "new_contract_present": {
+    "explicit completion grammar": true,
+    "operator criterion mapping": true,
+    "terminal-before-cancel": true,
+    "cadence caller override": true
+  }
+}

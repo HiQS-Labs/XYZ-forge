@@ -1,0 +1,16 @@
+# inputs at run time (gh issue view, read-only)
+  #1740 OPEN labels=["merge-batch"] title=Merge batch 2026-11-30 — HiQS-Labs/XYZ-forge — #1731, #1730, #1706
+  #1774 OPEN labels=["merge-batch"] title=Merge batch 2026-12-02 — HiQS-Labs-XYZ-forge — #1765, #1772
+  #1749 OPEN labels=[] title=Merge batch 2026-12-01 (b) — HiQS-Labs/XYZ-forge — #1745 (landed), #1748 next
+== unfixed (sha256 7ba76ad2b438e09b): python3 -I <unfixed>.py --repo HiQS-Labs/XYZ-forge --repo-root <task clone> --base development --only 1740,1774,1749
+  rc=0
+  base_sha=608f3cb8 counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 0, 'T1': 0, 'T2': 1, 'NONE': 2} skipped=[]
+  #1774 NONE open_pr=[]
+  #1749 NONE open_pr=[]
+  #1740 T2 open_pr=[]
+== fixed (sha256 a958b67a68cb4211): python3 -I <fixed>.py --repo HiQS-Labs/XYZ-forge --repo-root <task clone> --base development --only 1740,1774,1749
+  rc=0
+  base_sha=608f3cb8 counts={'HOLD': 0, 'SWEPT': 0, 'UMBRELLA': 3, 'T1': 0, 'T2': 0, 'NONE': 0} skipped=[]
+  #1774 UMBRELLA open_pr=[]
+  #1749 UMBRELLA open_pr=[]
+  #1740 UMBRELLA open_pr=[]

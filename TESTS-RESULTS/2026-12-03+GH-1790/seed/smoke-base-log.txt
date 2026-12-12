@@ -1,0 +1,18 @@
+cb2a27e75 relay(RELAY-gh1790-smoke-base2): codex-rev turn (codex headless; no push)
+59043114d smoke(GH-1790): re-scaffold Reviewer seed with the #1588 precedent Review focus (attempt 1 emitted no Clone probe)
+5cd065e6f relay(RELAY-gh1790-smoke-base): codex-rev turn (codex headless; no push)
+117779b0f smoke(GH-1790): offline TOCTOU fixture and relay scaffold
+2810357c5 relay-drive: attest RELAY-gh1790-plan-qa approved by codex (reviewed 082c264d11a6)
+f3566eb92 relay(RELAY-gh1790-plan-qa): codex turn (codex headless; no push)
+082c264d1 relay(gh1790-plan-qa): producer r3 dispositions (operator-authorized round 4)
+af2e052bc docs(GH-1790): address plan QA round 3 (provision shim log parent; credit refusals only to the attempted placement)
+5cfa59455 relay(RELAY-gh1790-plan-qa): codex turn (codex headless; no push)
+b6ad6dbb5 relay(gh1790-plan-qa): producer r2 dispositions
+7a64327ea docs(GH-1790): address plan QA round 2 (full driver CLI, verbatim predicate, precedence ladder)
+cee7e8579 relay(RELAY-gh1790-plan-qa): codex turn (codex headless; no push)
+685c5320a relay(gh1790-plan-qa): producer r1 dispositions
+beb7c27c9 docs(GH-1790): remove literal temp-path patterns from Scan 2 description (pdda hardcoded-paths)
+cfca89a95 docs(GH-1790): address plan QA round 1 (all 3 blockers + 4 shoulds)
+89eda4367 relay(RELAY-gh1790-plan-qa): codex turn (codex headless; no push)
+1cba09235 relay(gh1790-plan-qa): scaffold plan QA thread for Codex (fix new-relay.sh flag in plan)
+6e4c4125b docs(GH-1790): add surgical plan and register roadmap row

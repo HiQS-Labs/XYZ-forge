@@ -1,0 +1,7 @@
+8159e177f Noel Saw 2026-12-03 08:09:53 -0800 relay(RELAY-gh1790-codex-verbatim): codex-prod turn (codex headless; no push)
+--- status ---
+ M relay-system/2026-12-03/gh1790-smoke-base.md
+--- diff stat ---
+ relay-system/2026-12-03/gh1790-smoke-base.md | 13 +++++++++++--
+ smoke-fixture/toctou_inventory.py            | 16 +++++++++-------
+ 2 files changed, 20 insertions(+), 9 deletions(-)

@@ -1,0 +1,16 @@
+skills/2-daily/flywheel/SKILL.md | section '### Run closeout checkout retirement' | '--retire-published-pr' | candidate=1 base=0
+skills/2-daily/flywheel/SKILL.md | section '### Run closeout checkout retirement' | 'merge-base --is-ancestor' | candidate=1 base=0
+skills/2-daily/flywheel/SKILL.md | section '### Run closeout checkout retirement' | 'update-ref -d' | candidate=1 base=0
+skills/2-daily/flywheel/SKILL.md | section '### Run closeout checkout retirement' | 'Checkouts retired:' | candidate=1 base=0
+skills/2-daily/flywheel/SKILL.md | section '### Run closeout checkout retirement' | 'Checkouts preserved:' | candidate=1 base=0
+skills/1-hourly/kickstart/SKILL.md | section '### Transition 1: Normal Completion' | 'Run Closeout Checkout Retirement' | candidate=2 base=0
+skills/1-hourly/kickstart/SKILL.md | section '### Transition 1: Normal Completion' | 'Checkouts retired:' | candidate=1 base=0
+skills/1-hourly/conveyor/SKILL.md | section '## Preparation flow' | 'Retire the conveyor checkouts' | candidate=1 base=0
+skills/1-hourly/conveyor/SKILL.md | section '## Preparation flow' | '--retire-published-pr' | candidate=1 base=0
+skills/1-hourly/conveyor/SKILL.md | section '## Preparation flow' | '--integration-branch' | candidate=1 base=0
+skills/1-hourly/conveyor/SKILL.md | section '## Handoff' | 'Checkouts retired:' | candidate=1 base=0
+skills/1-hourly/conveyor/SKILL.md | section '## Handoff' | 'NONE_CREATED' | candidate=1 base=0
+skills/1-hourly/start-task/SKILL.md | section '**Scratch directories and verified-synthetic' | 'verified-synthetic repro refs (GH-1729)' | candidate=1 base=0
+skills/1-hourly/start-task/SKILL.md | section '**Scratch directories and verified-synthetic' | '--no-overwrite-ignore' | candidate=1 base=0
+skills/1-hourly/start-task/SKILL.md | section '**Scratch directories and verified-synthetic' | 'update-ref -d' | candidate=1 base=0
+skills/1-hourly/start-task/SKILL.md | section '3. **Provision isolated work' | 'task-created scratch directory' | candidate=1 base=0

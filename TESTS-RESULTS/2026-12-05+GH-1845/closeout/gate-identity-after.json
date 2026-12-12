@@ -1,0 +1,6 @@
+{
+  "git rev-parse HEAD": "bd5c9781ecdc709b68f4c577d66d67b162632250\n",
+  "git config --get core.bare": "false\n",
+  "git remote -v": "origin\thttps://github.com/HiQS-Labs/XYZ-forge.git (fetch)\norigin\thttps://github.com/HiQS-Labs/XYZ-forge.git (push)\n",
+  "git config --local --get user.email": ""
+}

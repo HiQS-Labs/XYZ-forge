@@ -1,0 +1,94 @@
+{
+  "as_of": "2026-12-05T21:41:30.931302+00:00",
+  "base": "81667da66747a830a2cecae231a21dc67c9ca61d",
+  "prs": [
+    {
+      "number": 1839,
+      "title": "docs(GH-1838): /unstuck Rung 2 names the owning workflow, its record and recovery path",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1839",
+      "headRefOid": "6ee5a2279357d839a6186c8c32ef8f895ec578e4",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1830,
+      "title": "GH-1821: list attempt-cap rows and close the booking at the final push",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1830",
+      "headRefOid": "ebe85746ca7d9c15e6ae1d9c0f48bf5e2007ab50",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1829,
+      "title": "docs(GH-1828): decision authority by blast radius",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1829",
+      "headRefOid": "0d743f0f0822e25de9eee4262e787789d4881b40",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1824,
+      "title": "docs(GH-1822): merge-cleanup SKILL.md \u2014 fix four places where it disagrees with the code",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1824",
+      "headRefOid": "8fe776063d7698f56c67cb34a9ff99da6cd2e403",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1814,
+      "title": "docs(radar): open reports with a plain-language project overview",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1814",
+      "headRefOid": "2cca479753d1ccf8ee89a98a10689ba079ca4574",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1809,
+      "title": "fix(GH-1785): merge-cleanup refuses a landing whose commit messages close an issue the PR does not (draft, findings open)",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1809",
+      "headRefOid": "b6166924709909847d0911d2933f6723b146c0e3",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1802,
+      "title": "feat(flightdeck): live horizontal prompt timeline + read-only T3 Code connector (GH-1704)",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1802",
+      "headRefOid": "87523e39d3d087382c2e61302412afaaff63c61b",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1800,
+      "title": "docs(GH-1790): record the headless-Producer smoke for Form 2 Clone probe closure",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1800",
+      "headRefOid": "ef3220f2d5f4e2731445cbcdc8ab379496580acb",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1798,
+      "title": "fix(review-pr-xyz): check that cited receipts cover the reviewed head (GH-1787)",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1798",
+      "headRefOid": "8ee520d9847d5eca23851fff11b5cea8dc1d53af",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1796,
+      "title": "fix(GH-1793): stale-issues recognises merge batch trackers",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1796",
+      "headRefOid": "cdb0373eb889a1378b0b90a1e8e0591ffa13ee72",
+      "baseRefName": "development",
+      "isDraft": false
+    },
+    {
+      "number": 1783,
+      "title": "fix(workhorse): recover the Codex CLI checklist on resume",
+      "url": "https://github.com/HiQS-Labs/XYZ-forge/pull/1783",
+      "headRefOid": "795fd3afc5ebecb5a308b551d5f39422164c5c20",
+      "baseRefName": "development",
+      "isDraft": false
+    }
+  ]
+}
