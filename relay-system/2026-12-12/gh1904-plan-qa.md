@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -472,5 +472,120 @@ Outstanding findings (all others were closed with [Pass] in round 3):
    Evidence: Plan step 5; new row V10b (malformed `pr-20.json` at coordinator A only: `--plan` and `--propose-groups` from B report the same incomplete reason for #20; removed-folder binding prints the unavailable line and exits 0).
 
 Handing off to Reviewer (codex): restricted fourth review of candidate `d2c9ba5f6`.
+
+### Reviewer · Round 4
+
+**What this proposes**
+
+Delivery 1 adds a read-only plan that prints PR verdicts, the queue, the pins in the order the consumer will use, and advisory groups with stable keys. It withholds dependencies the consumer would attempt too early and reads the coordinator's repair history when it can resolve the binding.
+
+**How the existing system works, per this document**
+
+The consuming modes sort the full queue and then filter by the selected PR numbers. Numeric fallback can reverse a hard dependency. The legacy group forecast reads repair history from the pinned coordinator for off-pin runs.
+
+**What it's not**
+
+The sequencer repair belongs to #1905, and publishing belongs to Delivery 2.
+
+swept file: no
+
+VERDICT: PASS
+
+Basis: Restricted final verification of the two outstanding findings and effects of their fixes, using the seeded plan identified in the consumed allowance packet as `d2c9ba5f6f74229e375a85f51dfcc0063b9d936f`. Both findings close at plan level. The in-memory replay below uses the current consumer helpers and a model of the proposed pin filter. V4, V10b, the live smoke and implementation gates remain [Unverified — needs clone run]. No phase gate is specified for this turn.
+
+References use **Plan** for `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md` and bare script names for files under `skills/2-daily/merge-cleanup/scripts/`. Graph coverage was from the main checkout, generation `2026-12-10T22:04:08Z`, where the plan was missing. Citations use the seeded worktree.
+
+- [Pass] The pin fix closes the mixed fallback through the actual `--prs` consumer. Plan:118–131 uses the full queue before and after screening for backward hard edges, matching `merge_cleanup.py:909–930,4291–4295,4307–4332`. The original input still yields `[10, 20]` before screening and `[20]` after. Removing the shared file preserves `[20, 10]`. Adding #30 → #10 confirms transitive withholding. V4 now asserts the pin line and the filtered consumer order, so the previous `_hard_order`-only fix fails it (Plan:223; `toposort_prs.py:146–169,206–214`).
+- [Pass] The early dispatch preserves the coordinator input and tolerates a stale binding. Plan:143–156 keeps the writer guard out of the plan path and restores the read-only lookup that sets the legacy root (`merge_cleanup.py:3933–3959`; `utils/py/harness_paths.py:156–174`). Both forecast paths then read the coordinator record through `repair_history_root` (`merge_cleanup.py:564–565,975–982,3459–3467`). The malformed record becomes an unknown forecast entry and an incomplete proposal (`attempt_record.py:49–51,101–111`; `ledger_merge.py:864–873,928–944,995–1005`). V10b detects a lookup that always uses B or still refuses a stale binding (Plan:230).
+- [Nit] When rendering Plan:127–129, use the backward-edge message for #10 and the existing waiting-on reason (Plan:118–120) for transitive #30. In the third replay #30 follows #10 and waits because #10 was withheld.
+
+**Read-only probe receipt**
+
+The command below exited 0. The pin filter is an in-memory replay of the plan, and the binding helper uses canned config.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import ast, json, re, subprocess
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+scripts = Path("skills/2-daily/merge-cleanup/scripts")
+def load(path, names, scope=None):
+    nodes = [node for node in ast.parse(path.read_text()).body
+             if isinstance(node, ast.FunctionDef) and node.name in names]
+    assert {node.name for node in nodes} == set(names)
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), "exec"),
+         globals() if scope is None else scope)
+
+load(scripts / "toposort_prs.py",
+     {"toposort_prs", "parse_pr_dependencies", "extract_touched_files"})
+load(scripts / "merge_cleanup.py",
+     {"_hard_cycle_members", "deferred_closure", "effective_sequence"})
+for overlap, descendant, expected_bad, expected_pins in (
+    (True, False, {10: [20]}, [20]),
+    (False, False, {}, [20, 10]),
+    (True, True, {10: [20]}, [20]),
+):
+    rows = [
+        {"number": 7, "body": "depends on #8", "createdAt": "2026-12-01", "files": ["x"]},
+        {"number": 8, "body": "depends on #7"},
+        {"number": 10, "body": "depends on #20"},
+        {"number": 20, "createdAt": "2026-12-02", "files": ["x"] if overlap else []},
+    ]
+    if descendant:
+        rows.append({"number": 30, "body": "depends on #10"})
+    ordered, _, _ = toposort_prs(rows, "development")
+    numbers = {row["number"] for row in ordered}
+    pins = numbers - deferred_closure(ordered, numbers - _hard_cycle_members(ordered))
+    def consumer(pins):
+        return effective_sequence(rows, pins, "development")
+    def backwards(queue):
+        positions = {row["number"]: i for i, row in enumerate(queue)}
+        return {row["number"]: late for row in queue
+                if (late := [d for d in row["_hard_deps"]
+                             if positions[d] > positions[row["number"]]])}
+    before = consumer(pins)
+    bad = backwards(before)
+    assert bad == expected_bad
+    while bad_now := backwards(consumer(pins)):
+        pins = numbers - deferred_closure(ordered, pins - bad_now.keys())
+    final = consumer(pins)
+    got = [row["number"] for row in final]
+    assert got == expected_pins
+    print(f"overlap={overlap} descendant={descendant}: "
+          f"before={[row['number'] for row in before]} backwards={bad} final={got}")
+
+# Execute the actual binding helper with canned config and the existing scratch directory as
+# its resolved path. No subprocesses are started and no local configuration is read.
+coordinator = str(Path(".relay-scratch/tmp").resolve())
+value = SimpleNamespace(returncode=0, stdout=coordinator + "\n")
+scope = {"os": __import__("os"), "subprocess": SimpleNamespace(run=lambda *a, **kw: value),
+         "primary_config_key": lambda root: "unused-in-probe"}
+load(Path("utils/py/harness_paths.py"), {"primary_root"}, scope)
+assert scope["primary_root"]("B") == coordinator
+print("binding: resolved coordinator")
+value.stdout = coordinator + "/gh1904-absent-coordinator\n"
+try:
+    scope["primary_root"]("B")
+except ValueError as exc:
+    assert str(exc).startswith("pinned primary does not exist:")
+    print("stale binding: ValueError (pinned primary does not exist)")
+else:
+    raise AssertionError("the stale-binding fixture must be nonexistent")
+PY
+```
+
+```text
+overlap=True descendant=False: before=[10, 20] backwards={10: [20]} final=[20]
+overlap=False descendant=False: before=[20, 10] backwards={} final=[20, 10]
+overlap=True descendant=True: before=[10, 20, 30] backwards={10: [20]} final=[20]
+binding: resolved coordinator
+stale binding: ValueError (pinned primary does not exist)
+```
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
