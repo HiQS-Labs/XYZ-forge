@@ -39,7 +39,8 @@
 == flips: one input changed, everything else the same
   [PASS] V2 approval moved to the head: #102 READY
   [PASS] V3f receipt removed: #108 READY
-  [PASS] V4 prerequisite READY: pins=[101, 102, 107, 108, 118, 122, 121, 131, 132, 134]
+  [PASS] V3 uppercase receipt removed: #119 READY
+  [PASS] V4 prerequisite READY: pins=[101, 102, 107, 108, 118, 119, 122, 121, 131, 132, 134]
   [PASS] V5 containment removed: #131 READY ['approved on the current head by bob']
 == V4: cycle and the sorter's numeric fallback
   [PASS] V4 fallback shared=True pins: pins=[40, 20] consumer=[40, 20] backward=[]
@@ -53,29 +54,29 @@
   [PASS] V6 a READY PR that is only waiting is not reported as zero READY: rc=0
 == V1: redacted replay of a real 23-PR queue (the private repository behind the hand plan)
   [PASS] V1 replay row count: 23 rows, 23 expected
-  [PASS] V1 replay #1420: NEEDS RULING (want NEEDS RULING, reason contains 'head contained in #1488')
-  [PASS] V1 replay #1421: HOLD (want HOLD, reason contains 'is based on')
-  [PASS] V1 replay #1429: NOT READY (want NOT READY, reason contains 'changes requested')
-  [PASS] V1 replay #1434: NOT READY (want NOT READY, reason contains 'changes requested')
-  [PASS] V1 replay #1437: NOT READY (want NOT READY, reason contains 'changes requested')
-  [PASS] V1 replay #1438: HOLD (want HOLD, reason contains 'is based on')
-  [PASS] V1 replay #1444: HOLD (want HOLD, reason contains 'is based on')
-  [PASS] V1 replay #1461: HOLD (want HOLD, reason contains 'is based on')
-  [PASS] V1 replay #1484: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
-  [PASS] V1 replay #1488: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
-  [PASS] V1 replay #1501: NEEDS RULING (want NEEDS RULING, reason contains 'head contained in #1504')
-  [PASS] V1 replay #1502: NEEDS RULING (want NEEDS RULING, reason contains 'head contained in #1504')
-  [PASS] V1 replay #1504: NOT READY (want NOT READY, reason contains 'no review or receipt on the current head')
-  [PASS] V1 replay #1510: HOLD (want HOLD, reason contains 'is based on')
-  [PASS] V1 replay #1518: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
-  [PASS] V1 replay #1519: HOLD (want HOLD, reason contains 'is based on')
-  [PASS] V1 replay #1542: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
-  [PASS] V1 replay #1547: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
-  [PASS] V1 replay #1548: NOT READY (want NOT READY, reason contains 'no review or receipt on the current head')
-  [PASS] V1 replay #1552: READY (want READY, reason contains 'approved on the current head')
-  [PASS] V1 replay #1553: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
-  [PASS] V1 replay #1554: HOLD (want HOLD, reason contains 'carries a hold')
-  [PASS] V1 replay #1555: NEEDS RULING (want NEEDS RULING, reason contains 'receipt on the current head')
+  [PASS] V1 replay #1420: NEEDS RULING ['receipt on the current head by user-2: redacted comment', 'head contained in #1488'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment', 'head contained in #1488'])
+  [PASS] V1 replay #1421: HOLD ["is based on 'branch-d5aa93df', not 'development'"] (want HOLD ["is based on 'branch-d5aa93df', not 'development'"])
+  [PASS] V1 replay #1429: NOT READY ['changes requested (user-3 on the current head)'] (want NOT READY ['changes requested (user-3 on the current head)'])
+  [PASS] V1 replay #1434: NOT READY ['changes requested (user-3 on the current head)'] (want NOT READY ['changes requested (user-3 on the current head)'])
+  [PASS] V1 replay #1437: NOT READY ['changes requested (user-3 on the current head)'] (want NOT READY ['changes requested (user-3 on the current head)'])
+  [PASS] V1 replay #1438: HOLD ["is based on 'branch-72b3bde1', not 'development'"] (want HOLD ["is based on 'branch-72b3bde1', not 'development'"])
+  [PASS] V1 replay #1444: HOLD ["is based on 'branch-d2d53a7e', not 'development'"] (want HOLD ["is based on 'branch-d2d53a7e', not 'development'"])
+  [PASS] V1 replay #1461: HOLD ["is based on 'branch-7edd261a', not 'development'"] (want HOLD ["is based on 'branch-7edd261a', not 'development'"])
+  [PASS] V1 replay #1484: NEEDS RULING ['receipt on the current head by user-2 (latest of 2): redacted comment'] (want NEEDS RULING ['receipt on the current head by user-2 (latest of 2): redacted comment'])
+  [PASS] V1 replay #1488: NEEDS RULING ['receipt on the current head by user-4 (latest of 2): redacted comment'] (want NEEDS RULING ['receipt on the current head by user-4 (latest of 2): redacted comment'])
+  [PASS] V1 replay #1501: NEEDS RULING ['receipt on the current head by user-2: redacted comment', 'head contained in #1504'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment', 'head contained in #1504'])
+  [PASS] V1 replay #1502: NEEDS RULING ['receipt on the current head by user-2: redacted comment', 'head contained in #1504'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment', 'head contained in #1504'])
+  [PASS] V1 replay #1504: NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])
+  [PASS] V1 replay #1510: HOLD ["is based on 'branch-d559dd12', not 'development'"] (want HOLD ["is based on 'branch-d559dd12', not 'development'"])
+  [PASS] V1 replay #1518: NEEDS RULING ['receipt on the current head by user-2: redacted comment'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment'])
+  [PASS] V1 replay #1519: HOLD ["is based on 'branch-d2d53a7e', not 'development'"] (want HOLD ["is based on 'branch-d2d53a7e', not 'development'"])
+  [PASS] V1 replay #1542: NEEDS RULING ['receipt on the current head by user-2 (latest of 2): redacted comment'] (want NEEDS RULING ['receipt on the current head by user-2 (latest of 2): redacted comment'])
+  [PASS] V1 replay #1547: NEEDS RULING ['receipt on the current head by user-2: redacted comment'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment'])
+  [PASS] V1 replay #1548: NOT READY ['no review or receipt on the current head'] (want NOT READY ['no review or receipt on the current head'])
+  [PASS] V1 replay #1552: READY ['approved on the current head by user-2'] (want READY ['approved on the current head by user-2'])
+  [PASS] V1 replay #1553: NEEDS RULING ['receipt on the current head by user-2: redacted comment'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment'])
+  [PASS] V1 replay #1554: HOLD ['carries a hold (hold: slow-path)'] (want HOLD ['carries a hold (hold: slow-path)'])
+  [PASS] V1 replay #1555: NEEDS RULING ['receipt on the current head by user-2: redacted comment'] (want NEEDS RULING ['receipt on the current head by user-2: redacted comment'])
 == V9: nothing persistent is written
   [PASS] V9 primary unchanged: same=True out=8652b
   [PASS] V9 red control: a same-name byte change is seen: hash differs after rewriting the sentinel
@@ -91,6 +92,7 @@
   [PASS] V10 control: the base parser does not know --plan: rc=2
   [PASS] V10 malformed .merge-cleanup.json: rc=0
   [PASS] V10 stale Jog binding: rc=0
+revision under test: a529350d306b6803846968628a5d1483cb299a98; base control: ff8605c614d070f362c536e5f9ce7116bf6035cc
   [PASS] V10 discovery cap: rc=2 stdout=0b
 == V11: --propose-groups is unchanged; --plan adds the key
   [PASS] V11 legacy output byte-identical: 939b vs 939b; group and waiting row present
@@ -98,8 +100,9 @@
 == V10b: repair history is read from the pinned coordinator
   [PASS] V10b same incomplete reason in both modes: propose-groups: 'Incomplete, no groups proposed: forecast incomplete, no recommendation: #201 (attempt record unreadable: record unreadable/malformed: /private/tmp/cla'; present in plan: True
   [PASS] V10b control: without the record the group is back: group proposed again
+  [PASS] V10b unavailable coordinator: the note says local records are read, and they are: rc=0
 == V12: JSON on stdout, diagnostics on stderr
   [PASS] V12 whole stdout is one JSON value after a retry: rows=29; retry notice on stderr=True
   [PASS] V12 proposal fields in JSON: pr201-pr202
 
-93/93 passed
+95/95 passed

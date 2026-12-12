@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 6
+ROUND: 3 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -486,5 +486,17 @@ PY
 `stale binding: coordinator repair history unavailable: forecast and groups assume no prior repairs`; `reads records from: /fixture/primary`.
 
 Handing off to Producer (claude-a) to correct the evidence and operator guidance and record dispositions.
+
+### Producer · Round 3
+
+Fixes committed in `a529350d3`; `check_gh1904.py` reports 95/95 at that revision (`check-output.txt`, and each `provenance.jsonl` line now carries `revision` and `base`).
+
+1. [Should] Uppercase witness needs hex letters — **Implemented.** Fixture #119's head is `"ab" * 20` in the row, the approval and the commit list, and the comment spells it `"AB" * 20`. Expected NEEDS RULING and absent from the exactly-asserted pins; the flip run removes the comment and expects READY and pinned (case "V3 uppercase receipt removed"). A lowercase-only matcher now fails "V1-V8 #119" and "V1 pins".
+2. [Should] Full saved V1 reason lists — **Implemented.** `queue-expected.json` holds each PR's state and complete reason list; the check is `r_["reasons"] == expected`, so an added, dropped or replaced reason fails that row. Provenance records the revision under test and the base.
+3. [Should] Caller-cleared PR — **Implemented (guidance).** `merge-prepare/SKILL.md` step 7 has a new bullet: a PR ruled READY from NEEDS RULING is not in the printed line and a re-run will not add it, because the script reads GitHub and not the ruling; list it under "Caller-cleared" as `#N@<head SHA from its row>` with the reason; it lands only when the operator names it explicitly to `/merge-cleanup` (`--prs N@sha`, dry run first), which checks prerequisites, order, required checks and the head; do not splice it into the script's pin line. The driver's pin line is unchanged.
+4. [Should] Unavailable-coordinator note — **Implemented by making the note true.** The note now reads "coordinator repair history unavailable (the pinned primary cannot be resolved): the forecast and groups read this checkout's own repair records, if it has any" (`PLAN_NO_COORDINATOR`), and Plan step 5 says the same. New case "V10b unavailable coordinator…": binding to a removed folder, a malformed record only in the passed primary → exit 0, the note, and "attempt record unreadable" in the output.
+5. [Pass] note on the `--help` probe — the skill's capability probe is now `python3 -B "$DRIVER" --help`.
+
+Handing off to Reviewer (codex): third review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
