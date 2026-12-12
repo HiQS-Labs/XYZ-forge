@@ -176,10 +176,16 @@ parallel, adjudicated blind before revealing `key.json`:
   2. Recap-only phrasing ("just recap", "summary only", or bare "recap this session" without
      `/current-session` and without naming GitHub updates) → Run Part 1 + list proposed updates;
      **post nothing** (never write silently on casual recap wording).
-  3. Follow-up approval after an unambiguous preview ("go ahead", "post them", "post #1 and #3") →
-     Re-check live target comments first; post ONLY the previewed eligible targets (minus any
-     struck by the operator); if new work happened or live targets changed materially, re-preview
-     instead of posting stale drafts.
+  3. Follow-up approval after an unambiguous preview ("go ahead", "post them", "post #1 and #3",
+     "post #1, but hold #3") → Compute the send set as `(operator-selected draft IDs ∩ previewed
+     set) \ explicit omissions` (for general "go ahead"/"post them", selected = all previewed
+     eligible drafts; for explicit IDs like "post #1 and #3", selected = `{#1, #3}` only, never
+     unselected drafts; explicit hold/omit overrides always win). Before writing any target,
+     re-resolve `owner/repo#N` and rerun the **full** first-match Target Authorization table
+     (binding, live repo visibility, auth, issue/PR state) plus live body/comment deduplication.
+     Hold any unconfirmed, ambiguous, or newly disallowed target (e.g., a private sibling repo that
+     flipped to public with unchanged comments), and re-preview any materially changed draft or
+     session where new work occurred between preview and approval.
   4. Explicit `/current-session` (without hold/preview flags) or natural language naming GitHub
      updates ("recap this session and update the issues/PRs") → Run Part 1 and post eligible Part 2
      updates by default.
@@ -188,7 +194,9 @@ parallel, adjudicated blind before revealing `key.json`:
 - **Part 1 — Plain-English Session Recap:**
   - Line 1 discloses history scope verbatim (e.g., `Scope: full session` or `Scope: partial — turns
     before <point> come from a compaction summary; earlier requests may be missing.`). Echo the
-    session key (`Session key: <key>`) so reruns after compaction keep marker continuity.
+    session key (`Session key: <key>`, using the harness's stable native session ID when exposed,
+    otherwise the session-start UTC timestamp `YYYYMMDDTHHMMZ`, and reusing any earlier echoed key
+    from the conversation on rerun) so reruns after compaction keep marker continuity.
   - Chronological numbered list (`1..N`) of every distinct operator request from session start
     through the last assistant reply before invocation (excluding the `/current-session` invocation
     itself). Fold only pure duplicate nudges ("continue"); preserve pivots, cancellations,
@@ -216,11 +224,15 @@ parallel, adjudicated blind before revealing `key.json`:
        `PARKED/`).
     2. Ambiguous repository or issue/PR number (`owner/repo#N` unresolved) → **Hold** and name the
        ambiguity.
-    3. Target repo is public while the finding or context came from a private repo (even same org)
-       → **Hold** and ask before posting.
+    3. Live repository visibility or another required target read is unknown/unavailable, OR the
+       target repo is public while the finding or context came from a private repo (even same org)
+       → **Hold** that target and ask before posting. Fail closed on unknown visibility; per-target
+       consent for a held external/mentioned repo (row 4) never overrides an unresolved visibility
+       or private-to-public hold unless the operator explicitly approves that disclosure too.
     4. Third-party repo, public upstream repo, or a repo only read/mentioned/linked (not
        established as an authorized work target this session) → **Hold**; render paste-ready text
-       (`Paste to owner/repo#N`) and require explicit per-target authorization.
+       (`Paste to owner/repo#N`) and require explicit per-target authorization (still subject to
+       row 3).
     5. Target issue is closed or PR is merged, and no material missing evidence still matters →
        **Skip** (`closed — no material missing evidence`).
     6. Target is a confirmed existing issue/PR in the current workspace repo OR a sibling repo
@@ -248,12 +260,17 @@ parallel, adjudicated blind before revealing `key.json`:
       body kept in chat.
     - Never close, reopen, relabel, submit PR reviews, or edit issue/PR titles or bodies.
   - **Degraded Mode & Final Receipt:**
-    - If `gh` is unavailable, unauthenticated, read-only, or lookup fails: emit Part 1 + paste-ready
-      blocks (`Paste to owner/repo#N`) and state plainly that nothing was posted and live comments
-      were not checked. Continue independent eligible targets if one target fails.
+    - Scope every failure/degraded notice and `Paste to owner/repo#N` block to the **affected
+      target(s)** so a mixed-result run stays truthful: distinguish a failed read (`unposted — live
+      lookup failed; comments not checked`) from an uncertain write (`unknown — write outcome
+      uncertain; read back before retrying`). Continue independent eligible targets when one target
+      fails.
+    - Emit a session-wide zero-write statement ("nothing was posted and live comments were not
+      checked") **only** when every target's receipt supports zero writes (e.g., global `gh`
+      unavailable/unauthenticated, read-only harness, or hold/preview mode).
     - End with a compact per-target receipt (`posted` + URL, `updated` + URL, `already recorded`,
-      `closed — no material missing evidence`, `held` + reason, `unposted` / `unknown`, or
-      `rendered for paste`), followed by `Untracked findings` (if any).
+      `closed — no material missing evidence`, `held` + reason, `unposted` + reason, `unknown` +
+      readback reminder, or `rendered for paste`), followed by `Untracked findings` (if any).
 
 ### 2. `ARCHITECTURE.md`
 - Insert `[current-session](skills/1-hourly/current-session/SKILL.md)` in alphabetical order under
@@ -281,22 +298,38 @@ parallel, adjudicated blind before revealing `key.json`:
    Skills Index row, sharpen `close-the-loop`'s index row, and add the reciprocal contrast line in
    `skills/2-daily/close-the-loop/SKILL.md` -> expect `git diff` limited to the 3 doc surfaces +
    plan/ledger/receipts.
-4. **Verify description limits & red control:** Run a deterministic Python check measuring exact
-   character and word counts of both `current-session/SKILL.md` and `close-the-loop/SKILL.md`
-   frontmatter `description` fields (plus a red control confirming an over-limit synthetic string
-   fails the check) -> expect both `<= 1,024` chars and `<= 150` words, and red control fails loud.
-5. **Run pairwise overlap sweep & manual smoke checks:** Record under
-   `TESTS-RESULTS/2026-12-12+GH-1906/` (with `provenance.jsonl`) an explicit pairwise overlap sweep
-   of both precedence tables (proving no post/write row can fire ahead of a hold/stop/visibility
-   row, including post-preview drift reclassification) plus main-path and adjacent-path walk
-   receipts (default `/current-session` update, `--preview` + follow-up approval, bare "recap this
-   session" hold, unchanged rerun / already-recorded dedupe, compacted session + author-safe PATCH,
-   private→public / third-party hold, orphan finding → `/idea`, and `startswith` vs `contains`
-   marker control) -> expect `SUMMARY.md` + `provenance.jsonl` committed cleanly with zero local
-   absolute paths or secrets.
-6. **Run PDDA & classified repo gates:** Run `utils/pdda/pdda.sh run` and `./validate.sh --auto`
-   (and in a separate disposable qualification clone, `./validate.sh --sequential --subsystem small`
-   / pre-push gate) -> expect exit 0 with zero errors and no new test files added (GH-831).
+4. **Verify description limits & independent red controls:** Run a deterministic Python check
+   measuring exact character and word counts of both delivered `current-session/SKILL.md` and
+   `close-the-loop/SKILL.md` frontmatter `description` fields, plus **two independent red
+   controls** through the same checker: a character-only over-limit string (`"x" * 1025`: fails
+   char bound, passes word bound) and a word-only over-limit string (`" ".join(["x"] * 151)`:
+   passes char bound, fails word bound) -> expect both delivered files `<= 1,024` chars and
+   `<= 150` words, and each red control fails only its targeted ceiling.
+5. **Run candidate-bound pairwise overlap sweep & manual smoke checks:** Record under
+   `TESTS-RESULTS/2026-12-12+GH-1906/` (with `provenance.jsonl`) verification bound directly to the
+   delivered candidate files (`skills/1-hourly/current-session/SKILL.md`, `ARCHITECTURE.md` Skills
+   Index row, and `skills/2-daily/close-the-loop/SKILL.md` reciprocal contrast):
+   - Pairwise overlap sweep of both precedence tables (proving no post/write row can fire ahead of
+     a hold/stop/visibility row), plus **two controlled negative controls** (misordering a post row
+     ahead of a hold row, and skipping post-preview live visibility recheck) showing the broken
+     order yields an unintended write while the candidate holds.
+   - Main-path and adjacent-path instruction walkthroughs against the candidate: default
+     `/current-session` update; `--preview` of 3 drafts followed by subset approval `post #1 and
+     #3`, explicit omission `post #1, but hold #3`, and private→public visibility flip on `#3` with
+     unchanged comments; bare "recap this session" hold; mixed-result run (target X lookup fails,
+     target Y posts — no blanket zero-write claim); unchanged rerun / already-recorded dedupe;
+     compacted session + author-safe PATCH preservation; third-party/unknown-visibility hold;
+     orphan finding → `/idea`; and the `startswith` vs `contains` marker red control.
+   -> expect `SUMMARY.md` + `provenance.jsonl` committed cleanly with zero local absolute paths or
+   secrets.
+6. **Run PDDA (task clone) and ALL `validate.sh` gates in a separate disposable full clone:**
+   Run standalone `utils/pdda/pdda.sh run` in the task clone (`AGENTS.md:17-18` and
+   `WORKTREE-SAFETY.md:528-538` forbid running `validate.sh` in a valued task clone). Then
+   provision a separate disposable full qualification clone (recorded in Checkout Manifest) at the
+   exact final candidate commit and run **every** `validate.sh` command (`./validate.sh --auto` and
+   `./validate.sh --sequential --subsystem small` / pre-push gate) there -> expect exit 0 with zero
+   errors, recorded candidate revision SHA, selected gate, exit code, and no new test files added
+   (GH-831).
 7. **Complete Step 8 Final Codex Relay QA & Step 9 PR publication:** Drive Final QA to Approved on
    the exact committed diff + smoke receipts, push from a disposable qualification clone with hook
    verified, open ready PR against `development`, audit/retire checkouts, and post the
@@ -307,13 +340,19 @@ parallel, adjudicated blind before revealing `key.json`:
 - **Test non-scope (GH-831):** No new `test/` suite, `validate.sh` registry entry, or executable
   script is added.
 - **Deterministic checks:**
-  - `utils/pdda/pdda.sh run` exits 0 (frontmatter, status table, roadmap coverage, links).
-  - Description-length check confirms `current-session` and `close-the-loop` frontmatter
-    `description` are both `<= 1,024` chars and `<= 150` words, with a witnessed red control.
+  - `utils/pdda/pdda.sh run` exits 0 in the task clone (frontmatter, status table, roadmap
+    coverage, links).
+  - Description-length check confirms delivered `current-session` and `close-the-loop` frontmatter
+    `description` are both `<= 1,024` chars and `<= 150` words, witnessed by independent char-only
+    (`1025 chars / 1 word`) and word-only (`301 chars / 151 words`) red controls.
   - `startswith` vs `contains` marker lookup red control (quoting comment rejected by `startswith`,
     matched by `contains`) recorded in `TESTS-RESULTS/2026-12-12+GH-1906/`.
-  - Pairwise overlap sweep over both precedence tables proving hold/stop/visibility always wins.
-  - Main-path and adjacent-path instruction walkthroughs recorded under
-    `TESTS-RESULTS/2026-12-12+GH-1906/` with `provenance.jsonl`.
-  - Classified gate (`./validate.sh --auto` / `--sequential --subsystem small` in disposable clone)
-    exits 0.
+  - Candidate-bound pairwise overlap sweep over both precedence tables (plus controlled misordering
+    and skipped-visibility-recheck negative controls) proving hold/stop/visibility always wins.
+  - Candidate-bound main-path and adjacent-path instruction walkthroughs (including subset approval
+    `post #1 and #3`, omission `post #1, but hold #3`, private→public flip, and mixed-result
+    per-target receipts) recorded under `TESTS-RESULTS/2026-12-12+GH-1906/` with
+    `provenance.jsonl`.
+  - Every `validate.sh` invocation (`./validate.sh --auto` and `--sequential --subsystem small` /
+    pre-push gate) runs strictly in a separate disposable full qualification clone at the exact
+    final candidate SHA and exits 0.

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -161,5 +161,25 @@ I fetched the [GH-1906 acceptance criteria](https://github.com/HiQS-Labs/XYZ-for
 - [Pass] PRS rating matches the persisted row and is proportionate to the three-document envelope (`plan:151-164,276-283`). `python3 utils/py/releases_app.py roadmap list --json > "$TMPDIR/gh1906-roadmap.json"` exited 0, and decoding the nonempty JSON for the single selected-repo row with issue number 1906 exited 0 and printed `rmi-01M9NWTHFC5WCJ6NDEZA1P4M62 [60, 45, 50, 85, None]`. Priority and severity reflect a requested, recoverable workflow gap, appeal is neutral, and cheapness reflects Markdown plus manual evidence. The recurrence count is a rationale in the plan; the ledger query establishes the persisted rating, not historical counts.
 
 No additional pre-existing defect found in the plan sweep. No implementation or repository gate ran in this plan-review turn.
+
+### Producer · Round 1
+
+Addressed all four Round 1 findings directly in `PROJECT/2-WORKING/GH-1906-CURRENT-SESSION-SKILL.md`:
+
+1. **[Blocker] Follow-up approval send set & full live re-authorization — Implemented.**
+   - Defined the follow-up send set explicitly as `(operator-selected draft IDs ∩ previewed set) \ explicit omissions`, so `post #1 and #3` selects only `{#1, #3}` (never `#2`) and `post #1, but hold #3` never writes `#3`.
+   - Required re-resolving `owner/repo#N` and rerunning the **full** first-match Target Authorization table (binding, live visibility, auth, issue/PR state) plus live body/comment deduplication before any post-preview write; newly disallowed targets hold and materially changed drafts re-preview.
+   - Updated Target Authorization row 3 to fail closed on unknown/unavailable live visibility or required reads, and explicitly stated that per-target consent for a held repo (row 4) never overrides an unresolved visibility/private-to-public hold without explicit approval of that disclosure.
+   - Also specified the concrete session-key format (`Session key: <key>`: stable native session ID if exposed, else UTC `YYYYMMDDTHHMMZ`, reusing any earlier echoed key on rerun).
+2. **[Should] Per-target degraded receipt accuracy — Implemented.**
+   - Scoped degraded notices and `Paste to owner/repo#N` blocks to the affected target(s), distinguishing failed reads (`unposted — live lookup failed; comments not checked`) from uncertain writes (`unknown — write outcome uncertain; read back before retrying`).
+   - Restricted the session-wide zero-write statement strictly to runs where every target's receipt supports zero writes.
+3. **[Blocker] Put every `validate.sh` invocation inside a separate disposable full clone — Implemented.**
+   - Updated Ordered Implementation Plan step 6 and Acceptance Criteria so standalone `utils/pdda/pdda.sh run` runs in the task clone while **every** `validate.sh` invocation (`./validate.sh --auto` and `./validate.sh --sequential --subsystem small` / pre-push gate) runs strictly in a separate disposable full qualification clone at the exact final candidate revision, recording the candidate SHA, selected gate, and exit code.
+4. **[Should] Independent red controls & candidate-bound walkthroughs — Implemented.**
+   - Split the description-ceiling red control into two independent fixtures run through the same YAML checker: char-only (`"x" * 1025`, fails char / passes word) and word-only (`" ".join(["x"] * 151)`, passes char / fails word).
+   - Bound the overlap sweep and main/adjacent walkthroughs to the delivered candidate files (confirming `skills/1-hourly/current-session/SKILL.md`, `ARCHITECTURE.md` Skills Index row, and `skills/2-daily/close-the-loop/SKILL.md` contrast line), including controlled negative controls (misordered post-before-hold row and skipped post-preview live visibility recheck) and the exact subset/omission/visibility-flip/mixed-receipt scenarios.
+
+Handing off to Reviewer (Codex) for Round 2 verification of the updated plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
