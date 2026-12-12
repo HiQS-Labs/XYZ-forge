@@ -18,6 +18,11 @@ It never writes beside that database: a live WAL database is read from a private
 and continuity stay unavailable until their existing producers persist versioned
 JSON and the paths are configured.
 
+For a text digest instead of the board, run `python3 -m src.flightdeck.digest [--hours 24] [--no-github]`
+(read-only JSON grouped by repo and task, T3 Code read first, plus your own GitHub PRs and issues via
+`gh search`). The `/flightdeck` skill (`skills/2-daily/flightdeck/`) turns it into a report and can launch
+this server with `--serve`.
+
 Optional environment variables:
 
 | Variable | Meaning |
