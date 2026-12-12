@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -131,5 +131,46 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: Two grouping counterexamples, stale state and a whole-run crash reproduced with in-memory inputs. The receipt also leaves acceptance gaps. I reviewed the seeded files directly (graph indexes a different checkout). No Git, live data, server or suite run here. Paths below use src/flightdeck, the GH-1911 plan and its receipt directory.
+
+- [Should] R1 exact parent loses to a sibling. Observed input: probe A below returns `{'a': 'thread:P', 'b': 'issue:8', 'c': 'issue:8'}`. digest.py:119-132 rejects the exact thread key despite plan:176-181. Affected scope: reference-free child of an unkeyed prompt alongside one keyed sibling. Use the exact prompt key before thread fallback. Falsifier: c must follow a to thread:P in both orders, and follow b to issue:8 if pointed at b.
+- [Should] R2 known context PR disappears. Observed input: probe A prints statuses `none, none, open` respectively. connectors.py:945-948 and digest.py:99-103 recognize three reference forms but digest.py:180-181 only indexes prs for attachment at :241-246. Affected scope: issue-bearing lanes naming an otherwise unlinked PR via same-repo target or known bare number. Reuse normalized local PR refs for attachment. Falsifier: all three attach #9 once to issue:7, a foreign target alone attaches nothing. The final single-target selection itself prevents double attachment.
+
+Probe A, `python3 -` with this stdin, exit 0:
+```python
+from src.flightdeck.digest import _lane_keys,build_digest
+r='github.com/o/r'
+print(_lane_keys(r,[dict(id='a',t3_thread_id='P'),dict(id='b',t3_thread_id='P',issue=8),dict(id='c',parent_thread_id='P',parent_prompt_id='a')],{}))
+t='2026-12-12T00:00:00Z'
+for x in [dict(pr_targets=[dict(repo_id=r,number=9)]),dict(issues=[7,9]),dict(prs=[9])]:
+ d=build_digest(dict(repos=[dict(id=r,lanes=[dict(id='a',issue=7,last_prompt_at=t,**x)],prs=[dict(number=9,state='open',updated_at='2026-12-01')])]),1,1797033600,None)
+ print(x,d['repos'][0]['segments'][0]['pr_status'])
+```
+
+- [Should] R3 stale state. Observed input: probe B prints `open` for a newer merged PR. digest.py:162,215-227 keeps stale snapshot fields even while attributing fresh GitHub activity. Affected scope: overlapping PR/issue identities with a newer GitHub update. Prefer fresher state/title/draft/time while retaining authoritative links and local metadata. Falsifier: #9 renders merged once, an older search row cannot overwrite newer cache state.
+- [Blocker] R4 missing summary stops every repo. Observed input: probe B then exits 1, `IndexError: list index out of range` at digest.py:261. connectors.py:535-567 accepts continuity milestones without summary, aggregate.py:90-100,161-162 forwards them, digest.py:182-188 calls them commits. Affected scope: in-window noncommit events and empty subjects. Restrict commit evidence to commits and fall back to the key on empty text. Falsifier: probe B completes without a fabricated commit, and an empty-subject commit with issues=[7] still renders issue:7.
+
+Probe B, `python3 -` with this stdin:
+```python
+from src.flightdeck.digest import build_digest
+r=dict(id='github.com/o/r',prs=[dict(number=9,state='open',updated_at='2026-12-01')])
+g=dict(prs=[dict(repository=dict(nameWithOwner='o/r'),number=9,state='merged',updatedAt='2026-12-12')],issues=[])
+print(build_digest(dict(repos=[r]),1,1797033600,g)['repos'][0]['segments'][0]['pr_status'])
+r['events']=[dict(kind='milestone',issues=[7],occurred_at='2026-12-12')]
+build_digest(dict(repos=[r]),1,1797033600,None)
+```
+
+- [Should] R5 write boundary. Observed input: plan:296 and SKILL.md:136 versus digest.py:282,289-291, where `--snapshot-out ./snapshot.json` would overwrite a checkout file with private data. Also pre-existing connectors.py:359-368,620 copies live T3 data to system temp. Affected scope: smoke export and live WAL reads. Remove the arbitrary writer or confine it to private smoke storage, and direct skill temporary copies under ~/.flightdeck (or explicitly reconcile temporary storage with the plan). Falsifier: outside export refused before opening, private export works, live WAL scratch stays within the documented boundary.
+- [Should] R6 report cardinality. Observed input: plan:290 requires exactly one PR line, SKILL.md:104,120 requests one per PR, and check-report.py.txt:21-41 collapses duplicate headings and treats PR presence as boolean. Affected scope: two PRs on issue:7, repeated keys or repeated PR lines. List all PRs on one line and count occurrences in the existing manual comparison. Falsifier: two PRs on one line pass, duplicate line or duplicate segment fails, compact bullets still pass.
+- [Should] R7 evidence. Observed input: plan:279-281,291-295 versus SUMMARY.md:23-28,46-59 and probe-rules.py.txt:22-30. Moving c to issue:8 still leaves the same two keys and passes the child check. No live hashed grouping/count witness or absence statement, no GitHub-only segment count, no observed rejection for T3 last (only positive order at SUMMARY.md:26,66). Affected scope: grouping, gap-fill and order proof. Check actual prompt membership, record the requested anonymized witnesses and replay reversed reader priority. Falsifier: wrong child destination and T3-last fail, correct inputs pass. Refresh provenance for the repaired candidate and record privacy grep directly (SUMMARY.md:86-87 points to provenance.jsonl:1-3 containing only hashes and null commands/exits).
+- [Pass] Default order and launch flow. aggregate.py:53-55,177 and connectors.py:965-986 preserve registry iteration for None. digest.py:22,274,280-301 requests T3 first after optional xyz_work, defaults to 24h and isolates searches (:45-57). SKILL.md:46-74 matches server.py:43-55,83-90 and checks occupied ports first. SUMMARY.md:65-73 records 1h, absent DB, skip/failure, same PID and disabled-T3 warning.
+- [Pass] SKILL.md:90-132 covers per-task summaries, trajectory, local save and chat. SUMMARY.md:20-44 records 106/106 and both omission controls exiting 1. SUMMARY.md:13-16 reports lint, inventory and 51 existing tests on the earlier code revision (:3). ARCHITECTURE.md:92 and web/flightdeck/README.md:21-24 point to the same implementation. No duplicate subsystem, new suite, registry addition or live prompt/secret apparent in the supplied artifacts. No other pre-existing defect identified in scope.
+
+Handing off to Producer claude-a for dispositions, repairs and refreshed evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
