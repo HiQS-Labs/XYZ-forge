@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -120,5 +120,57 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+A daily run finds or creates one standing issue and preserves the original body when adopting a handwritten plan. It updates the generated checklist and comments on changes, skipping unchanged runs. Multiple matches require an operator choice before superseded issues close (plan:274–327).
+
+**How the existing system works, per this document**
+
+Delivery 1 prints a plan with pins and keyed groups. Grouping already includes held-back verdicts when eligible, and the batch recorder already uses delimited Markdown. The publisher needs an integration SHA and must keep retry diagnostics off stdout (plan:262–270).
+
+**What it's not**
+
+Scheduling, redeployment and oversized-body recovery are excluded (plan:342–345).
+
+swept file: yes
+
+Whole-file AST and text sweep of the seven artifacts, with targeted source reads for Delivery 2 and its callers. The worktree was unindexed. The pre-existing group formatter contributes to F1. No other pre-existing defect found in the reviewed path. Plan references are to GH-1904-MERGE-PLAN-MODE.md.
+
+VERDICT: FAIL
+
+Basis: Identical grouped queues can produce daily edits and publish local paths. The checklist also violates pinned-first order.
+
+Read-only probe from `skills/2-daily/merge-cleanup/scripts`, exit 0:
+
+```sh
+python3 -B <<'PY'
+import merge_plan as m
+p=dict(integration='dev',integration_sha='f'*40,notes=[],pins=[dict(pr=2,sha='b'*40)],rows=[dict(pr=n,head=h*40,title='x',verdict=v,reasons=['reason'],facts=m.review_facts('',None),ci='pass',hard_deps=[]) for n,h,v in [(1,'a','NOT READY'),(2,'b','READY')]])
+def block(d):
+ return m.plan_block(dict(p,proposal_text='  dry run: merge_cleanup.py --primary /tmp/merge-plan-x-'+d+' --prs 1,2'),d,'First published plan',[])
+a,b=map(block,['2026-12-12','2026-12-13'])
+print(m.parse_snapshot(a)==m.parse_snapshot(b),m.comparable(a)==m.comparable(b))
+print([x[:9] for x in a.splitlines() if x.startswith('- [ ]')])
+print(m.checklist('- [x]\nSee #42 for context'),m.updated_date(a.replace('\n','\r\n')))
+PY
+```
+
+Output: `True False`, `['- [ ] #1 ', '- [ ] #2 ']`, `{42: True} the last plan`.
+
+- [Blocker] F1 — Steps 3–5. Observed input: Same snapshot, different comparable blocks above. merge-prepare/SKILL.md:45–47 changes clone path daily. merge_cleanup.py:3557–3572,3742–3743 embeds it in both commands, merge_plan.py:249,387 publishes it and merge_cleanup.py:3852–3864 edits and comments. Affected scope: any proposed group across fresh paths. Render stable commands with a clone placeholder for the issue only, keeping local paths off GitHub and removing the embedded “nothing was written” (merge_cleanup.py:3558). Falsifier: two dated clones with the same nonempty group must yield identical comparable blocks and zero second-run writes. Changing a member head must still edit.
+- [Should] F2 — Step 5. Observed input: probe lists unpinned #1 before pinned #2. merge_cleanup.py:3703–3706,3721–3729 keeps all rows in sorter order. merge_plan.py:376–386 only annotates membership, contrary to plan:329–330. Affected scope: a non-pin preceding a pin. Emit checklist pins in pin order followed by remaining rows in sequence order. Falsifier: expect #2 then #1 here, each once, with original order retained for zero pins.
+- [Should] F3 — Step 2. Observed input: the probe's empty checked item consumes the next paragraph's #42 because `\s` after the checkbox accepts a newline (merge_plan.py:267,326–328). This can report a false tick or trigger a state lookup (merge_cleanup.py:3867–3868). Affected scope: hand-written adoption with a bare checkbox preceding unrelated references. Use horizontal whitespace within a single line. Falsifier: expect {} above and {42: True} for `- [x] #42`.
+- [Should] F4 — Step 3. Observed input: CRLF version of the identical block returns “the last plan” above. The carriage return defeats the date anchor and first-history newline (merge_plan.py:265–266,321–323,392–394), causing a spurious edit at merge_cleanup.py:3852–3860. Affected scope: marked blocks saved with CRLF. Normalize line endings for comparison and date extraction only. Falsifier: LF and CRLF copies compare equal with date 2026-12-12, a changed checkbox still differs, caller bytes survive.
+- [Pass] Steps 1–4 otherwise. Three capped reads, batch exclusion, validated choice, damaged-target refusal before writes, archive before adoption edit and non-target closes follow plan:274–327 (merge_cleanup.py:3753–3800,3802–3813,3831–3852,3869–3890, merge_plan.py:273–297). Caller headings and dates outside markers never enter comparison (merge_cleanup.py:3847–3852). No duplicate create or wrong close found in the specified single-run envelope.
+- [Pass] Step 6. Both swaps restore stdout in finally, including on exceptions. The document flushes before publication and GitHub output is captured (merge_cleanup.py:98–102,3897–3913,4383–4386). The live stdout banner describes the pre-write document (live-run1.md:1), distinct from the issue banner (merge_plan.py:227–228,387).
+- [Should] F5 — Step 7. Observed input: merge-prepare/SKILL.md:7–8 and merge-cleanup/SKILL.md:386 claim only one issue is written. Creation/adoption force-writes a repository label and choosing #51 also closes #50 (merge_cleanup.py:3833–3836,3870–3875,3882–3886, check_publish.py:223–233). Affected scope: descriptions of publication side effects. Name label creation/update and supersession there. Falsifier: those summaries should predict both writes for adoption with a second candidate. The detailed choice, unattended stop, caller edits and CLI list agree (merge-prepare/SKILL.md:48–69,109–119, merge-cleanup/SKILL.md:389,859).
+- [Should] F6 — Manual evidence. Observed input: plan:356–357,363,365 vs check_publish.py:142–156,243–258,273–279. P2 reuses the same date/path, P3 accepts any “Merge plan 20” title and never checks a group key, P9 splits 20 and 15 noise titles across separate filtered searches (gh_stub.py:74–79), and P11 fails before persistence with no replay (gh_stub.py:93–103). Affected scope: P2/P3/P9/P11 evidence. Exercise a dated grouped replay, assert today's title and stable nonempty key, put 31 newer matches in one search, and replay after a persisted create error in the existing manual checks. Falsifier: date-sensitive writes, head-derived keys, a default-limit title search and duplicate creation on replay must each turn their row red.
+- [Nit] Other assertion limits in check_publish.py: P1 checks only ASK and #1 (136–139), P4c accepts a failed no-write replay (170–171), P5 accepts wrong integration SHAs (183–184), P6 accepts an archive reduced to “## Waves” (194–198), P8 accepts missing candidate dates (228–229), P10 ignores exit codes (263–269), P12 accepts silent success without a document (297–299). Check those values when revisiting the manual evidence. P7 requires refusal, issue number and zero writes for all three layouts (211–219).
+- [Unverified — needs clone run] No suite or executable fixture run here. The supplied check-output.txt:1,49 reports 26/26 at 2dd0e79cb and live-run1.stderr.txt:1 / live-run2.stderr.txt:1 record create then unchanged for #1918. P14 is deferred in README.md:36.
+
+Handing off to Producer (claude-a) to disposition F1–F6 and the assertion note, then return with evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
