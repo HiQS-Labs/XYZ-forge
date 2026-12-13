@@ -13,7 +13,7 @@ effort: 1
 phases: 1
 non_goals:
   - Any change to routing rules, tiers, or what counts as docs-only
-  - Any change for pushes to development or main (full gate, unchanged)
+  - Any change for pushes to development or main (their routing is unchanged)
   - The GH-1537 refresh-push path (own_diff_base, githooks/pre-push:211-257); it keeps today's stale-ref behaviour
   - A new test file or validate.sh entry (AGENTS.md No new tests, GH-831)
   - An opt-out switch or retry loop
@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon on `2a7548c2e`, this plan, and plan review round 1 (changes requested, dispositioned). | Plan review round 2, then the hook change and suite cases. |
+| Recon on `2a7548c2e`, this plan, and plan review rounds 1–2 (changes requested, dispositioned). | Plan review round 3, then the hook change and suite cases. |
 
 ## Problem
 
@@ -52,12 +52,15 @@ after a plain fetch the same push took a 129 s documentation gate; the same line
 - **New-branch loop:** `resolve_base_pairs` (`:259-323`). For each candidate (`development`, then
   `main`) it requires `rev-parse refs/remotes/<remote>/<name> == advertised` (`:292`), else `continue`;
   no candidate left → the `:304` note and `return 1` (full gate).
+- **Today's fallthrough:** with `development` stale, the loop already falls through to a fresh `main`
+  and routes narrow against it; the full gate is reached only when neither candidate is usable ("no
+  usable main").
 - **Why only "behind" is safe (`:288-291`, GH-487 round 1):** a stale ref cannot tell "behind" from
   "rewritten under us". After a fetch it can: the old ref is an ancestor of the new one only when the
   remote moved forward.
 - **Push URL vs fetch URL (`:160-163`, CodeRabbit #2 on PR #488):** the probe reads the push URL; a
-  fetch reads the fetch URL. If they disagree, the refreshed tracking ref will not equal the advertised
-  tip and the equality check still fails closed.
+  fetch reads the fetch URL. When the two URLs advertise different tips, the refreshed tracking ref
+  will not equal the advertised tip and the equality check still fails closed.
 - **Existing suite:** `test/gh544-pre-push-gate.sh`, cases (2e) at `:310-440`:
   (a) backward rewrite → full (`:321-347`); (b) stale-behind → full (`:349-373`); (b2) failed
   `ls-remote` → full (`:375-404`); (b3) separate pushurl → full (`:406-440`). The `ok` helper and
@@ -105,8 +108,7 @@ logs on the maintainer Mac; trend up, coverage limited to that device).
    - Return 1 when `old` is non-empty and `git merge-base --is-ancestor old new` does not exit 0
      (backward or sideways rewrite; an ancestry error also fails closed), with the note
      `pre-push: <remote>/<name> was rewritten (not a fast-forward) — running the full gate.`
-   - Success: print `pre-push: refreshed <remote>/<name> to <sha10> (was <old10|absent>); routing by
-     the fresh base.` and return 0.
+   - Success: return 0 and record `<sha10>` / `<old10|absent>` for the caller's announcement.
 3. **Call site (`resolve_base_pairs`, `:284-306`):**
    - Candidate loop: if tracking == advertised, use it (today). Otherwise, if a refresh is eligible and
      none has run yet, run it; on success use this candidate; on **any** refresh failure `return 1`
@@ -114,6 +116,13 @@ logs on the maintainer Mac; trend up, coverage limited to that device).
      refresh. If not eligible, `continue` exactly as today.
    - Pin the verified SHA: compute `merge-base --all "$adv" "$local_sha"` from the advertised SHA that
      was just proven equal, not from the mutable ref name.
+   - **Once a refresh has succeeded, that candidate is final.** Every later failure in its base
+     selection (merge-base error, more than one best ancestor, missing base object, empty range)
+     returns 1 at once (full gate) instead of `continue` to `main`. Candidates that needed no refresh
+     keep today's `continue` behaviour, so `main` stays available when `development` is not advertised
+     or is already fresh-but-unusable today.
+   - Only after a base is selected for the refreshed candidate does the hook print `pre-push:
+     refreshed <remote>/<name> to <sha10> (was <old10|absent>); routing by the fresh base.`
 4. **Suite** (`test/gh544-pre-push-gate.sh`, cases added beside (2e); no new file). A fetch shim in
    the style of (b2) records each `fetch` call to a marker file.
 
@@ -123,17 +132,22 @@ logs on the maintainer Mac; trend up, coverage limited to that device).
 |---|---|---|---|---|
 | A1 | (b) stale-behind, tier-2 change | full | tier 2, `refreshed` line, tracking ref == bare tip | red→green (intended inversion of (b)) |
 | A2 | tracking ref absent | full | tier 2, `was absent` | red→green |
-| A3 | two tips: `main` at X, `development` rewound to an older commit, feature on X | full, no note | full gate actually run (stub gate line), rewrite note, exactly one fetch, no `tier 2` | new note is the red part |
-| A4 | fetch fails (shim exits 1) | full, no fetch | full gate run, one fetch call recorded, `:304`-style reason | fetch marker is the red part |
-| A5 | fetch hangs (shim sleeps past `XYZ_PREPUSH_PROBE_TIMEOUT_S=2`) | full, no fetch | full gate run within the bound | fetch marker is the red part |
-| A6 | (b3) pushurl ≠ fetch url | full | full gate run, one fetch recorded | preservation + fetch witness |
+| A3 | two tips: tracking `main` fresh at X, tracking `development` stale, remote `development` rewound to an older commit; feature = X + a tier-2 change | tier 2 (falls through to fresh `main`) | full gate (`full gate GREEN`, no `tier 2`), rewrite note, exactly one fetch | red: routing and note differ |
+| A3b | refresh succeeds, then the refreshed candidate's merge-base is forced to fail (git shim on `merge-base` for that SHA only), fresh `main` present | tier 2 via `main` | full gate, exactly one fetch, no `tier 2` | red |
+| A4 | fetch fails (shim exits 1 on any argv containing `fetch`) | full, no fetch | `full gate GREEN`, exactly one fetch marker, a failure reason | red: fetch marker |
+| A5 | fetch hangs (shim sleeps past `XYZ_PREPUSH_PROBE_TIMEOUT_S=2`) | full, no fetch | `full gate GREEN` within the bound, exactly one fetch marker | red: fetch marker |
+| A6 | (b3) push URL and fetch URL advertise different tips | full | `full gate GREEN`, exactly one fetch marker | red: fetch marker (baseline makes none) |
 | A7 | mixed push: new feature + an existing-branch update, stale development | full / own-diff veto | identical routing to the unchanged hook, zero fetch calls | preservation |
 | A8 | new `refs/heads/development` creation with stale `main` | full | identical, zero fetch calls | preservation |
 | A9 | rest of the suite | measured at baseline | all pass | preservation |
 
-Red control: run the edited suite against the unchanged hook; A1–A5 must fail. Race check (reviewer's
-clone probe, a shim moves the tracking ref between the check and the merge-base): run once on the
-built hook and record that the push never routes to docs. Smoke (manual,
+"Full gate" in a Required cell means the hook's `full gate GREEN` line and no `tier 2`; the stub's
+`stub gate ran` line alone is not enough, since both routes print it.
+
+Red control: run the edited suite against the unchanged hook; A1–A6 must fail. Race check (reviewer's
+round-2 clone probe: the round-1 script with `317,319p;` added before `350,370p`, plus its guard that
+both tips are nonempty and different): run once on the built hook and keep the output; required: the
+move marker is written, the `refreshed` line prints, and the push routes to tier 2, never docs. Smoke (manual,
 `TESTS-RESULTS/2026-12-12+GH-1910/`): a real first push of this branch from a helper made the
 start-task way (clone the task clone, reset origin), recording the hook's routing lines.
 

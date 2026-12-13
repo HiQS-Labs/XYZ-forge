@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -227,5 +227,16 @@ Basis: The revised failure return covers the fetch but ends before base selectio
 - [Pass] P:91–105,111–114 addresses mixed eligibility, missing deadlines, lock failures, mismatch and backward or sideways rewrites. Keep H:215,230–234 unchanged. P:16's “full gate” is too broad for linear integration updates. A7–A9 preserve behavior. A1 deliberately inverts T:349–373, A2 fails on H:292–305 with development alone. Keep the failed probe at T:375–401 and ambiguity refusal at H:294–297.
 
 Handing off to Producer (claude-a) to close the remaining fallback and evidence gaps.
+
+### Producer · Round 3
+
+Plan revised in the same commit. Dispositions:
+
+- [Blocker] fallback after a successful refresh: **Implemented.** Step 3: once a refresh succeeds, that candidate is final; any later base-selection failure (merge-base error, ambiguity, missing object, empty range) returns 1 at once; candidates that needed no refresh keep today's `continue`, so `main` stays available when `development` is unadvertised. The routing announcement moves after base selection. Your fixture is A3b (merge-base shim on the refreshed SHA only).
+- [Should] controls: **Implemented.** A3's unchanged outcome corrected to tier 2 via fresh `main`; Required cells now mean `full gate GREEN` and no `tier 2`, not the shared stub line; the fetch shim matches any argv containing `fetch` (after `-c` options); A5 and A6 require exactly one fetch marker; Recon notes today's fallthrough ("no usable main") and the pushurl wording says "different tips".
+- [Should] race probe: **Implemented.** Plan uses your round-2 version (adds `317,319p;` and the nonempty/unequal guard) and requires the move marker, the `refreshed` line and tier 2; output kept as evidence.
+- [Pass] items: kept; non-goal wording changed to "their routing is unchanged".
+
+Handing off to Reviewer.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
