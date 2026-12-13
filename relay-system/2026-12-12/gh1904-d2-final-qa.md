@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -186,5 +186,57 @@ Handing off to Producer (claude-a) to disposition F1–F6 and the assertion note
 - **Nit — Implemented:** P1 all six caller headings, all three rows and no local path; P4c exit 0 and "unchanged"; P5 the exact old → new integration SHAs; P6 the whole archived body; P8 both candidate dates; P10 both exit codes; P12 the document on stdout.
 
 Handing off to Reviewer (codex): round 2.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+One daily command maintains a standing issue. It preserves the old handwritten plan in a comment on adoption and replaces only the generated block thereafter. An operator selects the survivor when several issues qualify (plan:247–260,306–327).
+
+**How the existing system works, per this document**
+
+Delivery 1 already prints the queue, pins and keyed groups. Batch records provide the marker pattern. Reads can retry, and the existing logger uses stdout (plan:262–270).
+
+**What it's not**
+
+Scheduling, redeployment or oversized-body recovery (plan:342–345). Plan citations refer to GH-1904-MERGE-PLAN-MODE.md.
+
+swept file: yes
+
+Whole-file AST and text sweep of all seven artifacts with direct reads of the Delivery 2 paths and callers. No graph index for this worktree. No additional pre-existing defect found in scope.
+
+VERDICT: PASS
+
+Basis: F1–F6 and the prior Nit are closed. The grouped replay changes clone names on the same clock day. I separately varied the actual rendered dates and checked that a checkbox edit still changes the comparison.
+
+Read-only probe from `skills/2-daily/merge-cleanup/scripts`, exit 0:
+
+```sh
+python3 -B <<'PY'
+import merge_plan as m, shlex
+def block(day):
+ path="/tmp/A B/clone-"+day
+ p=dict(primary=path,integration="dev",integration_sha="f"*40,notes=[],pins=[dict(pr=2,sha="b"*40)],rows=[dict(pr=n,head=h*40,title="x",verdict=v,reasons=["r"],facts=m.review_facts("",None),ci="pass",hard_deps=[]) for n,h,v in [(1,"a","NOT READY"),(2,"b","READY")]],proposal_text="--primary "+shlex.quote(path))
+ return m.plan_block(p,day,"First published plan",[])
+a,b=map(block,["2026-12-12","2026-12-13"])
+tail="\r\n### Changes since Monday\r\nUpdated: 2000-01-01"
+old=a.replace("\n","\r\n")+tail
+c=m.comparable
+print(c(m.block_of(old))==c(b),c(a)!=c(b.replace("[ ]","[x]")),m.updated_date(old),m.splice(old,b)==b+tail,"/tmp/" in b)
+print([x.split()[3] for x in b.splitlines() if x.startswith("- [ ]")],m.checklist("- [x]\nSee #42"),m.checklist("- [x] #42"))
+PY
+```
+
+Output: `True True 2026-12-12 True False` and `['#2', '#1'] {} {42: True}`.
+
+- [Pass] Steps 1–4. Capped discovery, batch exclusion, choice validation and target layout checks precede writes. Adoption archives first. Only other candidates close, even on an unchanged choice. No duplicate create, wrong close or refused-layout write found in the stated envelope (merge_cleanup.py:3754–3806,3812–3814,3832–3888, merge_plan.py:274–298).
+- [Pass] F1–F4, steps 2–5. The probe shows stable quoted paths across dates, pins first, single-line tasks and CRLF equivalence. Caller headings and dates stay outside comparison and survive replacement. Unknown integration still forces an update (merge_cleanup.py:3698–3700,3726–3729,3848–3861, merge_plan.py:266–268,292–298,322–329,341–342,375–401).
+- [Pass] Step 6. Both stdout swaps restore in finally. The document flushes before publication and child output is captured. Both flag dependencies are enforced (merge_cleanup.py:98–102,3898–3914,4384–4387).
+- [Pass] F5, step 7. Both summaries now include label writes and supersession. The choice, unattended stop, rulings, changed sections and CLI list match publication (merge-prepare/SKILL.md:4–10,46–72,110–120, merge-cleanup/SKILL.md:386–390,860, merge_cleanup.py:3806–3812,3834–3838,3871–3887).
+- [Pass] F6 and prior Nit. The revised checks cover the named title, path, key, search depth and persisted-create failures (check_publish.py:156–199,291–307,322–335, gh_stub.py:74–79,101–104). The other requested values are asserted at check_publish.py:156–162,215–216,225–231,241–246,276–277,317–319,355–356. P7 still requires exit 2, #44 and no writes (259–267).
+- [Nit] Optional evidence limits. P3 could keep yesterday's title undetected because P1 already sets today's title. Seed an old title before moving the head. P4b checks the checklist annotation alone, so also check the printed pin command. P11's failed-comment case accepts a truncated delta after “#1 head moved”, so compare both SHA prefixes (check_publish.py:161,189–200,211–213,340–343).
+- [Unverified — needs clone run] No suite or executable fixture run here. Supplied evidence reports 32/32 at abb20c0c9 (check-output.txt:1,57). README.md:36–37 describes the live smoke and separate PR gates. Approval does not certify those gates.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
