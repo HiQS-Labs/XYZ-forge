@@ -2612,6 +2612,13 @@ def _note_external_state(p_num: int, info: Dict[str, Any], batch, track) -> None
                                  else f"closed: {str(info.get('state')).lower()} outside this run")
 
 
+def _note_unmerged(p_num: int, info: Dict[str, Any], closed_unmerged: Dict[int, str]) -> None:
+    """GH-1905 final QA: a predecessor seen closed without a merge never lands, so its hard dependents must
+    wait. Kept apart from `failed` so a closed PR alone does not change the run's exit code."""
+    if not (info.get("state") == "MERGED" and (info.get("mergeCommit") or {}).get("oid")):
+        closed_unmerged[p_num] = f"{str(info.get('state') or 'not open').lower()} without merging"
+
+
 def land_prs(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, dry_run: bool,
              batch: Optional[Dict[str, Any]] = None) -> int:
     """Phase 5. With a batch record (GH-1064), every PR's outcome is written to it and to the
@@ -2689,6 +2696,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
     # C: runtime map of predecessor outcomes. toposort only ORDERS; a dependent of a parked or
     # handed-off PR must not be attempted at all.
     failed: Dict[int, str] = {}
+    closed_unmerged: Dict[int, str] = {}  # GH-1905: hard dependents of these wait
     deferred_sync_pending = False
     deferred_sync_prs: Set[int] = set()
     clean = False  # GH-1475 (F1): set only on the single clean return below
@@ -2757,7 +2765,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
             # failed predecessor. Collision edges (`_soft_deps`) decide sequence only — a
             # dependent is attempted anyway and the landing simulation decides; a genuinely
             # conflicting successor hands off on its own merits instead of never being tried.
-            blocked_by = [d for d in pr.get("_hard_deps", []) if d in failed or d in pending]
+            blocked_by = [d for d in pr.get("_hard_deps", []) if d in failed or d in pending or d in closed_unmerged]
             pending.discard(p_num)
             soft_blocked_by = [d for d in pr.get("_soft_deps", []) if d in failed]
             if soft_blocked_by and not blocked_by:
@@ -2765,7 +2773,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 log_err(f"PR #{p_num}: soft predecessor(s) {why_soft} did not land — "
                         f"attempting anyway; the landing simulation decides")
             if blocked_by:
-                why = ", ".join(f"#{d} ({failed.get(d, 'not yet processed')})" for d in blocked_by)
+                why = ", ".join(f"#{d} ({failed.get(d) or closed_unmerged.get(d) or 'not yet processed'})" for d in blocked_by)
                 log_err(f"PR #{p_num}: NOT attempted — depends on {why}")
                 failed[p_num] = f"blocked by {', '.join('#%d' % d for d in blocked_by)}"
                 continue
@@ -2801,6 +2809,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 continue
             if info.get("state") != "OPEN":
                 _note_external_state(p_num, info, batch, track)
+                _note_unmerged(p_num, info, closed_unmerged)
                 continue
             if (info.get("baseRefName") or "") != branch:
                 if dry_run and (info.get("baseRefName") or "") in landing_heads:
@@ -2830,6 +2839,7 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 # A flagged PR is prepared only from a snapshot the gate waived; a poll snapshot that is
                 # no longer OPEN takes the first read's external-state outcome instead.
                 _note_external_state(p_num, info, batch, track)
+                _note_unmerged(p_num, info, closed_unmerged)
                 continue
             gate = (slow_path_gate(p_num, info, " after the mergeability poll")
                     if info.get("state") == "OPEN" else "")

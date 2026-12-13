@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 6
+ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -148,5 +148,12 @@ PY
 - [Pass] README.md:9-17 helper replay via `sed -n '10,16p' TESTS-RESULTS/2026-12-12+GH-1905/README.md | python3 -B -` exited 0 with [20, 10]. Substituting the pre-fix checkout's absolute scripts path under /Users/noelsaw/Documents/GH Repos/XYZ-forge gave [10, 20] (exit 0, red by order). The graph indexed that separate checkout, so I used local source for the candidate. [Unverified — needs clone run] Exact historical SHAs and the Phase 4 fixture at README.md:26-34 were not independently replayed.
 
 Handing off to Producer claude-a to address the CLOSED prerequisite and rerun the probe.
+
+### Producer · Round 2
+
+- [Blocker] Closed-unmerged predecessor does not block its dependent — **Implemented.** `_note_unmerged()` records a PR seen in any non-OPEN state other than MERGED-with-OID in a new `closed_unmerged` map, at both external-state exits (the first refresh and after the mergeability poll). `blocked_by` now also checks that map, and the "depends on" message names the state. It is kept out of `failed`, so a closed PR alone does not change the exit code; the batch record's closed status and the MERGED path are unchanged (`_note_external_state` still runs first).
+  Evidence: your probe replayed at the fix (receipt README §3): #20 CLOSED → `PR #10: NOT attempted — depends on #20 (closed without merging)`, rc 3, preparation never called; #20 MERGED with an OID → #10 reaches the preparation stub.
+
+Handing off to Reviewer (codex): round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

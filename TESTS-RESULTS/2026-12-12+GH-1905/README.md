@@ -41,3 +41,16 @@ The same `hard_ordered()` call orders both the allowlisted queue and the preview
 #1905. With this fix the consuming order never has that shape, so that withholding no longer fires; the guard
 stays as a cheap check. Delivery 1's receipt `TESTS-RESULTS/2026-12-12+GH-1904/` recorded the old behaviour
 at its own revision (case "V4 fallback shared=True"), and is not re-run here.
+
+## 3. A prerequisite closed without merging (found in final QA round 1)
+
+With the order fixed, #20 is processed before #10. If #20 is seen CLOSED (not merged) at the live refresh,
+it used to be skipped without blocking anything, so #10 went on to clone preparation with its prerequisite
+gone. The run now records #20 in a separate `closed_unmerged` map that hard dependents check; a closed PR
+alone still does not change the exit code. The reviewer's probe (`_land_prs_loop` with `prepare_landing_clone`
+stubbed to fail loudly), replayed at the fix:
+
+| #20 state at refresh | Output | Verdict |
+|---|---|---|
+| CLOSED | `PR #10: NOT attempted — depends on #20 (closed without merging)`, exit 3, preparation never called | green |
+| MERGED with a merge OID | `PR #10: unexpected preparation of #10 — stopping` (the stub was reached, as intended) | green |
