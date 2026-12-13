@@ -1,1 +1,1 @@
-{"date": "2026-12-12", "issue": 1910, "by": "claude-opus-5-5", "kind": "manual-check", "files": ["README.md", "red-control-old-hook.txt", "race-probe.sh", "race-probe-output.txt", "race-probe-2.sh", "race-probe-2-output.txt", "red-control-final-review.txt"]}
+{"date": "2026-12-12", "issue": 1910, "by": "claude-opus-5-5", "kind": "manual-check", "files": ["README.md", "red-control-old-hook.txt", "race-probe.sh", "race-probe-output.txt", "race-probe-2.sh", "race-probe-2-output.txt", "red-control-final-review.txt", "red-control-final-review-2.txt"]}

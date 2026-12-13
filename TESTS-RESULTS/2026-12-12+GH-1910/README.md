@@ -33,3 +33,11 @@ Suite after the fix: `115 pass, 0 fail`. Output: `race-probe-2-output.txt`.
 |---|---|
 | Suite with the fixes | `119 pass, 0 fail` |
 | Red control: the new cases (A10 several push URLs, A11 timeout `00`, A12 partial tier-2 path list) against the hook the reviewer saw | `116 pass, 3 fail`, exactly those three: `red-control-final-review.txt` |
+
+## After final review round 2 (escalated at the thread's 2-round cap)
+
+| Check | Result |
+|---|---|
+| Suite with the fixes | `121 pass, 0 fail` |
+| Red control: A10b (several push URLs, fresh tracking) and A13 (second branch's failed base after a refresh) against the reviewed hook | `119 pass, 2 fail`, exactly those two: `red-control-final-review-2.txt` |
+| Fixture allocation guard | every `X="$(mkrepo N)"` in the suite is now followed by `require_fixture "$X"` in the parent shell (18 sites) |

@@ -145,6 +145,7 @@ _adv_main=""
 _tips_state=0   # 0 not probed, 1 verified fresh evidence, 2 unverifiable (failure is cached too)
 _refresh_eligible=0   # GH-1910: 1 only when every pair creates a new non-integration branch
 _refresh_done=0       # GH-1910: at most one refresh per push
+_refreshed_name=""    # GH-1910: the candidate refreshed in this push; its base failures stay final for every later pair
 _refresh_note=""
 
 # Probe the LIVE push destination for the integration tips (shared by the first-push base below and the GH-1537
@@ -163,6 +164,12 @@ probe_integration_tips() {
   # Freshness is proven against the PUSH destination (CodeRabbit #2 on PR #488): a remote may
   # carry a separate pushurl, and `git ls-remote <name>` resolves the FETCH url — which would
   # attest a server the push never touches. Resolve the push URL explicitly and probe that.
+  # GH-1910 final review: git runs this hook once per push URL but always passes the same remote NAME, so with several
+  # push URLs the probe below would certify only the first destination. Refuse to narrow rather than guess which one.
+  if [ "$(git remote get-url --push --all "$_push_remote" 2>/dev/null | grep -c .)" -gt 1 ]; then
+    _base_note="pre-push: '$_push_remote' has several push URLs — the integration tip of each destination cannot be verified here, running the full gate."
+    return 1
+  fi
   _probe_target="$(git remote get-url --push "$_push_remote" 2>/dev/null)" || _probe_target=""
   [ -n "$_probe_target" ] || {
     _base_note="pre-push: cannot resolve a push URL for '$_push_remote' — running the full gate."
@@ -335,11 +342,6 @@ resolve_base_pairs() {
       *) _refresh_eligible=0 ;;
     esac
   done
-  # GH-1910: the freshness probe reads ONE push URL; with several, the others were never checked, so never refresh.
-  if [ "$_refresh_eligible" -eq 1 ] && \
-     [ "$(git remote get-url --push --all "$_push_remote" 2>/dev/null | grep -c .)" -ne 1 ]; then
-    _refresh_eligible=0
-  fi
   if [ "$_lsremote_needed" -eq 1 ]; then
     probe_integration_tips || return 1
   fi
@@ -364,7 +366,9 @@ resolve_base_pairs() {
             [ "$_refresh_eligible" -eq 1 ] && [ "$_refresh_done" -eq 0 ] || continue
             refresh_integration_ref "$cand_name" "$adv" "$_seen" || return 1
             refreshed=1
+            _refreshed_name="$cand_name"
           fi
+          [ "$cand_name" != "$_refreshed_name" ] || refreshed=1   # a later pair reusing the refreshed candidate
           # GH-1910: the base comes from the SHA just proven equal, never a re-read of the mutable ref name.
           mbs="$(git merge-base --all "$adv" "$local_sha" 2>/dev/null)" || {
             [ "$refreshed" -eq 0 ] || { _base_note="pre-push: no usable merge-base with the refreshed $_push_remote/$cand_name — running the full gate."; return 1; }
@@ -380,7 +384,7 @@ resolve_base_pairs() {
             [ "$refreshed" -eq 0 ] || { _base_note="pre-push: no usable merge-base with the refreshed $_push_remote/$cand_name — running the full gate."; return 1; }
             continue
           fi
-          [ "$refreshed" -eq 0 ] || printf '%s\n' "$_refresh_note"
+          [ "$refreshed" -eq 0 ] || [ -z "$_refresh_note" ] || { printf '%s\n' "$_refresh_note"; _refresh_note=""; }
           break
         done
         if [ -z "$base" ]; then

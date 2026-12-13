@@ -116,7 +116,7 @@ NORMAL="refs/heads/main abc123 refs/heads/main def456"
 DELETE="refs/heads/gone 0000000000000000000000000000000000000000 refs/heads/gone def456"
 
 # --- (1) a red gate REFUSES the push ---------------------------------------------------------------
-R_RED="$(mkrepo 1)"
+R_RED="$(mkrepo 1)"; require_fixture "$R_RED" "R_RED repo"   # mkrepo exits only its subshell
 out="$(drive "$R_RED" "$NORMAL")"; rc=$?
 ok "a red gate refuses the push (exit 1)" "[ $rc -eq 1 ]"
 ok "  and says the push was REFUSED" "printf '%s' \"\$out\" | grep 'push REFUSED' >/dev/null"
@@ -126,7 +126,7 @@ ok "  and does not excuse the red merely because hosted CI exists" \
    "printf '%s' \"\$out\" | grep 'Do not use downstream CI' >/dev/null"
 
 # --- (2) a green gate ALLOWS the push --------------------------------------------------------------
-R_OK="$(mkrepo 0)"
+R_OK="$(mkrepo 0)"; require_fixture "$R_OK" "R_OK repo"   # mkrepo exits only its subshell
 out="$(drive "$R_OK" "$NORMAL")"; rc=$?
 ok "a green gate allows the push (exit 0)" "[ $rc -eq 0 ]"
 ok "  and reports the wall-clock it cost" "printf '%s' \"\$out\" | grep -E 'GREEN in [0-9]+s' >/dev/null"
@@ -135,7 +135,7 @@ ok "  and announced the mode before running" "printf '%s' \"\$out\" | grep 'PARA
 # --- (2b) docs-only pushes run PDDA, not the runtime suite ---------------------------------------
 # Use a real commit range. A fake remote SHA must fail closed to full (the normal cases above), while
 # a real ancestor lets the hook hand the changed paths to the shared ci-route classifier.
-R_DOC="$(mkrepo 1)"   # a red validate.sh proves it did NOT run on the docs route
+R_DOC="$(mkrepo 1)"; require_fixture "$R_DOC" "R_DOC repo"   # mkrepo exits only its subshell   # a red validate.sh proves it did NOT run on the docs route
 DOC_BASE="$(git -C "$R_DOC" rev-parse HEAD)"
 printf '# docs-only\n' > "$R_DOC/README.md"
 git -C "$R_DOC" add README.md >/dev/null 2>&1
@@ -151,7 +151,7 @@ out="$(drive "$R_DOC" "$DOC_LINE" PDDA_EXIT=1)"; rc=$?
 ok "a red documentation gate still refuses the docs-only push" "[ $rc -eq 1 ]"
 ok "  and names the documentation gate failure" "printf '%s' \"\$out\" | grep 'documentation gate RED' >/dev/null"
 
-R_CODE="$(mkrepo 0)"
+R_CODE="$(mkrepo 0)"; require_fixture "$R_CODE" "R_CODE repo"   # mkrepo exits only its subshell
 CODE_BASE="$(git -C "$R_CODE" rev-parse HEAD)"
 printf 'console.log("code")\n' > "$R_CODE/tool.js"
 git -C "$R_CODE" add tool.js >/dev/null 2>&1
@@ -168,7 +168,7 @@ ok "  and does NOT take the documentation route" "! printf '%s' \"\$out\" | grep
 # hq-only push dispatches validate.sh --paths-file (the narrow gate). Without the suite, the
 # SAME path change must fall back to the full gate — a registry entry whose suite is missing
 # must never become a zero-test green.
-R_T2="$(mkrepo 0)"
+R_T2="$(mkrepo 0)"; require_fixture "$R_T2" "R_T2 repo"   # mkrepo exits only its subshell
 T2_BASE="$(git -C "$R_T2" rev-parse HEAD)"   # mkrepo's seed commit — the range base
 mkdir -p "$R_T2/utils/hq"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_T2/utils/hq/hq.sh"
@@ -197,7 +197,7 @@ ok "  and validate.sh received the paths file (the hook's only narrow invocation
    "grep -q -- '--paths-file' '$ARGS_T2'"
 ok "  and the gate really ran" "printf '%s' \"\$out\" | grep 'stub gate ran' >/dev/null"
 
-R_T2R="$(mkrepo 1)"   # a RED validate.sh proves the tier-2 route still gates
+R_T2R="$(mkrepo 1)"; require_fixture "$R_T2R" "R_T2R repo"   # mkrepo exits only its subshell   # a RED validate.sh proves the tier-2 route still gates
 T2R_BASE="$(git -C "$R_T2R" rev-parse HEAD)"
 mkdir -p "$R_T2R/utils/hq" "$R_T2R/test"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R_T2R/utils/hq/hq.sh"
@@ -234,7 +234,7 @@ mkorigin() {  # <repo> <branch> -> bare origin carrying <branch> (the repo's cur
 ZEROS="0000000000000000000000000000000000000000"
 
 # The positive case: a feature branch off development, first push, utility-only change.
-R_NB="$(mkrepo 0)"
+R_NB="$(mkrepo 0)"; require_fixture "$R_NB" "R_NB repo"   # mkrepo exits only its subshell
 git -C "$R_NB" branch development
 mkorigin "$R_NB" development
 git -C "$R_NB" checkout -q -b feature
@@ -254,7 +254,7 @@ ok "  and validate.sh received the paths file (the shared narrow invocation)" \
 ok "  and the narrow gate really ran" "printf '%s' \"\$out\" | grep 'stub gate ran' >/dev/null"
 
 # Fail-closed fallbacks. Each must stay on the full gate — a bad base must cost time, never coverage.
-R_NOREMOTE="$(mkrepo 0)"
+R_NOREMOTE="$(mkrepo 0)"; require_fixture "$R_NOREMOTE" "R_NOREMOTE repo"   # mkrepo exits only its subshell
 git -C "$R_NOREMOTE" checkout -q -b feature
 mkdir -p "$R_NOREMOTE/utils/hq"; printf 'x\n' > "$R_NOREMOTE/utils/hq/hq.sh"
 git -C "$R_NOREMOTE" add -A >/dev/null 2>&1; git -C "$R_NOREMOTE" commit -qm work >/dev/null 2>&1
@@ -263,7 +263,7 @@ out="$(drive_as "$R_NOREMOTE" origin "refs/heads/feature $NR_HEAD refs/heads/fea
 ok "a new branch with NO origin/development base evidence falls back to the full gate (GH-487)" \
    "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate' >/dev/null"
 
-R_ORPH="$(mkrepo 0)"
+R_ORPH="$(mkrepo 0)"; require_fixture "$R_ORPH" "R_ORPH repo"   # mkrepo exits only its subshell
 ORB_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$ORB_B" "orphan bare"
 git init -q --bare "$ORB_B"
 git -C "$R_ORPH" remote add origin "$ORB_B"
@@ -319,7 +319,7 @@ bare_dev_tip() {  # <bare> -> sha the bare's development points at
 }
 
 # (a) integration branch rewritten BACKWARD: tracking ref newer than the advertised tip.
-R_RW="$(mkrepo 0)"
+R_RW="$(mkrepo 0)"; require_fixture "$R_RW" "R_RW repo"   # mkrepo exits only its subshell
 RW_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$RW_B" "rewrite bare"
 git init -q --bare "$RW_B"
 git -C "$R_RW" remote add origin "$RW_B"
@@ -349,7 +349,7 @@ ok "  and GH-1910's refresh names the rewrite instead of routing by it" \
    "printf '%s' \"\$out\" | grep 'was rewritten (not a fast-forward' >/dev/null && ! printf '%s' \"\$out\" | grep 'tier 2' >/dev/null"
 
 # (b) stale-behind: the remote moved on after our last fetch — evidence is stale either way.
-R_SB="$(mkrepo 0)"
+R_SB="$(mkrepo 0)"; require_fixture "$R_SB" "R_SB repo"   # mkrepo exits only its subshell
 SB_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$SB_B" "stale-behind bare"
 git init -q --bare "$SB_B"
 git -C "$R_SB" remote add origin "$SB_B"
@@ -396,7 +396,8 @@ if [ -n "\${DIFF_FAIL_N:-}" ] && [ "\${1:-} \${2:-} \${3:-}" = "diff --no-rename
   printf 'd\n' >> "\${FETCH_MARK:?}.diffs"
   [ "\$(grep -c . "\${FETCH_MARK}.diffs")" -ne "\$DIFF_FAIL_N" ] || exit 1
 fi
-if [ -n "\${MB_FAIL_SHA:-}" ] && [ "\${1:-}" = merge-base ] && [ "\${2:-}" = --all ] && [ "\${3:-}" = "\$MB_FAIL_SHA" ]; then exit 128; fi
+if [ -n "\${MB_FAIL_SHA:-}" ] && [ "\${1:-}" = merge-base ] && [ "\${2:-}" = --all ] && [ "\${3:-}" = "\$MB_FAIL_SHA" ] \
+   && { [ -z "\${MB_FAIL_LOCAL:-}" ] || [ "\${4:-}" = "\$MB_FAIL_LOCAL" ]; }; then exit 128; fi
 exec "$REAL_GIT" "\$@"
 FAKE
 chmod +x "$SHIMBIN/git"
@@ -516,6 +517,43 @@ M="$WORK/a10.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD 
 ok "a remote with several push URLs is not refreshed (GH-1910 final review)" \
    "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 0 ]"
 
+# (A10b) several push URLs with a FRESH tracking ref: the probe certified only the first URL, so no narrowing at all
+# (before the final review this routed a docs-only change to the documentation gate for every destination).
+R_MP="$(mkrepo 0)"; require_fixture "$R_MP" "gh1910 multi-push repo"
+git -C "$R_MP" branch development; mkorigin "$R_MP" development
+MP_B2="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$MP_B2" "gh1910 multi-push bare"; git init -q --bare "$MP_B2"
+git -C "$R_MP" remote set-url --add --push origin "$(git -C "$R_MP" remote get-url origin)"
+git -C "$R_MP" remote set-url --add --push origin "$MP_B2"
+git -C "$R_MP" checkout -q -b feature; printf '# r\n' > "$R_MP/README.md"
+git -C "$R_MP" add README.md >/dev/null 2>&1; git -C "$R_MP" commit -qm readme >/dev/null 2>&1
+M="$WORK/a10b.mark"; out="$(drive_as "$R_MP" origin "refs/heads/feature $(git -C "$R_MP" rev-parse HEAD) refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "a remote with several push URLs never narrows, even with fresh tracking (GH-1910 final review r2)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'several push URLs' >/dev/null && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null"
+
+# (A13) TWO new branches: the first refreshes development; the second's base against that refreshed tip fails. That
+# failure is final too — no fallthrough to a fresh main (where ref two alone would read docs).
+R_2B="$(mkrepo 0)"; require_fixture "$R_2B" "gh1910 two-branch repo"
+B2B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$B2B" "gh1910 two-branch bare"
+git init -q --bare "$B2B"; git -C "$R_2B" remote add origin "$B2B"
+git -C "$R_2B" push -q origin HEAD:refs/heads/development 2>/dev/null; git -C "$R_2B" fetch -q origin 2>/dev/null   # tracking dev = S
+MV2="$(mktemp -d "$WORK/mv2.XXXXXX")"; require_fixture "$MV2" "gh1910 two-branch mover"
+git -C "$MV2" init -q; git -C "$MV2" config user.email t@t; git -C "$MV2" config user.name t
+git -C "$MV2" pull -q "$B2B" development 2>/dev/null; printf 'd\n' > "$MV2/d.txt"
+git -C "$MV2" add -A >/dev/null 2>&1; git -C "$MV2" commit -qm D >/dev/null 2>&1
+git -C "$MV2" push -q "$B2B" HEAD:refs/heads/development 2>/dev/null; D2="$(git -C "$MV2" rev-parse HEAD)"   # remote dev = D
+mkdir -p "$MV2/tools"; printf 'x\n' > "$MV2/tools/tool.js"
+git -C "$MV2" add -A >/dev/null 2>&1; git -C "$MV2" commit -qm tool >/dev/null 2>&1
+git -C "$MV2" push -q "$B2B" HEAD:refs/heads/main 2>/dev/null                                                     # main = D + tool.js
+git -C "$R_2B" fetch -q origin main 2>/dev/null                                                                     # tracking main fresh, dev still S
+git -C "$R_2B" checkout -q -b r1 "$D2"; printf '# d\n' > "$R_2B/docs.md"
+git -C "$R_2B" add docs.md >/dev/null 2>&1; git -C "$R_2B" commit -qm r1 >/dev/null 2>&1; R1="$(git -C "$R_2B" rev-parse HEAD)"
+git -C "$R_2B" checkout -q -b r2 origin/main; printf '# r\n' > "$R_2B/README.md"
+git -C "$R_2B" add README.md >/dev/null 2>&1; git -C "$R_2B" commit -qm r2 >/dev/null 2>&1; R2="$(git -C "$R_2B" rev-parse HEAD)"
+M="$WORK/a13.mark"; out="$(drive_as "$R_2B" origin "refs/heads/r1 $R1 refs/heads/r1 $ZEROS
+refs/heads/r2 $R2 refs/heads/r2 $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M" MB_FAIL_SHA="$D2" MB_FAIL_LOCAL="$R2")"; rc=$?
+ok "a later branch's failed base against the refreshed tip takes the full gate, not main (GH-1910 final review r2)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && ! printf '%s' \"\$out\" | grep 'documentation gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 1 ]"
+
 # (A11) a zero timeout spelled '00' is not a deadline: no fetch, full gate.
 mkstale
 M="$WORK/a11.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M" XYZ_PREPUSH_PROBE_TIMEOUT_S=00)"; rc=$?
@@ -538,7 +576,7 @@ ok "a failed tier 2 path-list rebuild refuses the push (GH-1910 final review)" \
 # (b2) a FAILING ls-remote probe must fail closed EVEN IF it emitted a partial ref first: the
 # probe's exit status is authoritative, because partial output (one ref advertised, then the
 # connection died) is indistinguishable from a complete answer unless the status is checked.
-R_LSFAIL="$(mkrepo 0)"
+R_LSFAIL="$(mkrepo 0)"; require_fixture "$R_LSFAIL" "R_LSFAIL repo"   # mkrepo exits only its subshell
 git -C "$R_LSFAIL" branch development
 mkorigin "$R_LSFAIL" development
 git -C "$R_LSFAIL" checkout -q -b feature
@@ -569,7 +607,7 @@ ok "  and names the offline bypass levers (GH-496)" \
 # (b3) a separate pushurl: the freshness probe must address the PUSH destination, not the fetch
 # URL. `git ls-remote <name>` resolves the FETCH url, so a remote whose pushurl disagrees would
 # have its freshness "proven" against a server the push never touches (CodeRabbit #2 on PR #488).
-R_PU="$(mkrepo 0)"
+R_PU="$(mkrepo 0)"; require_fixture "$R_PU" "R_PU repo"   # mkrepo exits only its subshell
 PU_F="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$PU_F" "pushurl fetch bare"
 git init -q --bare "$PU_F"
 git -C "$R_PU" remote add origin "$PU_F"
@@ -604,7 +642,7 @@ ok "  even after GH-1910's one refresh from the fetch url" "[ \$(fetches '$M') -
 # gate against their own verified base. The empty-range fail-closed rule belongs to the NEW-branch
 # arm (a range too small to classify with), not to a ref that carries no delta at all. CodeRabbit
 # round 5 asked this scenario be pinned or the contract revised — this is the pin.
-R_NOOP="$(mkrepo 0)"
+R_NOOP="$(mkrepo 0)"; require_fixture "$R_NOOP" "R_NOOP repo"   # mkrepo exits only its subshell
 git -C "$R_NOOP" branch development
 mkorigin "$R_NOOP" development
 git -C "$R_NOOP" checkout -q -b feature
@@ -620,7 +658,7 @@ ok "a NO-OP integration ref in a mixed push contributes no paths and keeps the n
    "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'tier 2' >/dev/null"
 
 # (c) ambiguous base: criss-cross history gives merge-base --all two equally-best answers.
-R_CC="$(mkrepo 0)"
+R_CC="$(mkrepo 0)"; require_fixture "$R_CC" "R_CC repo"   # mkrepo exits only its subshell
 git -C "$R_CC" checkout -q -b P
 printf 'p\n' > "$R_CC/p.txt"; git -C "$R_CC" add -A >/dev/null 2>&1; git -C "$R_CC" commit -qm P1 >/dev/null 2>&1
 P1="$(git -C "$R_CC" rev-parse HEAD)"
@@ -665,7 +703,7 @@ out="$( cd "$R_RED" && printf '%s\n' "$MIXED" | bash githooks/pre-push 2>&1 )"; 
 ok "a MIXED delete+real push is still gated (exit 1)" "[ $rc -eq 1 ]"
 
 # --- (5) the installer is honest about a clone it has not wired ------------------------------------
-R_I="$(mkrepo 0)"
+R_I="$(mkrepo 0)"; require_fixture "$R_I" "R_I repo"   # mkrepo exits only its subshell
 cp "$INSTALL" "$R_I/githooks/install.sh"
 out="$( cd "$R_I" && bash githooks/install.sh --check 2>&1 )"; rc=$?
 ok "--check reports NOT INSTALLED on a fresh clone (exit 1)" "[ $rc -eq 1 ]"
@@ -751,7 +789,7 @@ realpush() {  # <repo> [env...] -> pushes the current branch; prints output + tr
   printf '%s\nRC=%s\n' "$_o" "$_r"
 }
 
-R_P="$(mkrepo 1)"   # RED gate
+R_P="$(mkrepo 1)"; require_fixture "$R_P" "R_P repo"   # mkrepo exits only its subshell   # RED gate
 cp "$INSTALL" "$R_P/githooks/install.sh"
 git -C "$R_P" add -A >/dev/null 2>&1; git -C "$R_P" commit -qm installer >/dev/null 2>&1
 ( cd "$R_P" && bash githooks/install.sh >/dev/null 2>&1 )
@@ -933,7 +971,7 @@ ok "  and that real repo's origin is still untouched" \
 
 # The positive control: the guard must still ADMIT a legitimate fixture, or it would pass by
 # refusing everything and this whole file would be dead.
-R_G="$(mkrepo 0)"
+R_G="$(mkrepo 0)"; require_fixture "$R_G" "R_G repo"   # mkrepo exits only its subshell
 ( mkremote "$R_G" ) >/dev/null 2>&1; rc=$?
 ok "CONTROL: a legitimate fixture under \$WORK is still admitted (exit 0)" "[ $rc -eq 0 ]"
 ok "  and it really did get its bare origin" \

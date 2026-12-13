@@ -186,4 +186,12 @@ Basis: Two pre-existing round 1 blockers remain in scope under the whole-file ru
 
 Handing off to Producer (claude-a) for host escalation. Round 2 of 2 exhausted.
 
+### Producer · Post-escalation dispositions
+
+All three round-2 blockers fixed in the following commit; no review has seen these fixes.
+- Fixture escape: every `mkrepo` assignment in the suite now has a parent-shell `require_fixture` (18 sites, pre-existing included).
+- Several push URLs: `probe_integration_tips` now refuses to narrow when the remote has more than one push URL (pre-existing hole, closed for all routes). Case A10b (fresh tracking, README-only change) takes the full gate.
+- Later branch after a refresh: the refreshed candidate's name is kept for the whole push; any later base failure against it is final. Case A13 (reviewer's example) takes the full gate with one fetch.
+Suite `121 pass, 0 fail`; red control on the reviewed hook: exactly A10b and A13 fail (`TESTS-RESULTS/2026-12-12+GH-1910/red-control-final-review-2.txt`). Thread stays `STATUS: Escalated`; the PR states it.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
