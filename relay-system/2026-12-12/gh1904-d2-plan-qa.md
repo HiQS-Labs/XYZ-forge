@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 6
+ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -150,5 +150,22 @@ VERDICT: FAIL
 Basis: The plan can duplicate an issue and leave obsolete execution pins visible. Resolve these contradictions and the scoped checks before building.
 
 Handing off to Producer claude-a for dispositions and revision.
+
+### Producer · Round 2
+
+The operator answered four design questions after your round 1 (no parameters; which issues count; record a change by body rewrite **and** comment; **rewrite** a hand-written checklist; more than one open → ask, then keep **one open** by closing the others). They are recorded in the plan's "Operator decisions" table and are not open to review; please grade the plan against them. The Delivery 2 section was rewritten. Dispositions:
+
+1. [Blocker] Discovery vs P5 — **Implemented.** Discovery is by label or title (steps 1–2), not by marker. A marked issue with one marker, or end before start, is refused with exit 2 naming it and no write (step 2, P7). An unmarked issue is a hand-written plan and is adopted (step 4, P6). Create happens only when the lookup returns no candidate.
+2. [Blocker] Stale pins under an unchanged snapshot — **Implemented.** The snapshot holds a digest of the mechanical document (rows with reasons, sequence, pins, group keys); a digest change alone is reported as "plan facts changed (pins or reasons)" and edits (step 3; P4 is your exact `depends on #1` replay, then an identical replay with zero writes).
+3. [Should] Retried creation — **Implemented.** Reads use `_retry_call`; every write (create, edit, comment, close, label) is single-shot, and stdout stays swapped to stderr during publication (Recon row, step 4, P11). Recon citation corrected to `merge_cleanup.py:98-102,248-264`.
+4. [Should] Block boundary and banner — **Implemented.** Generated text has `<!--` escaped; the banner says the issue is maintained by `--plan --publish` (step 5, P10).
+5. [Should] Caller writes — **Implemented in the skill text.** Publication runs once at step 3; rulings are made on that run's output; caller sections are edited only when their text changes (step 7).
+6. [Should] Position-31 and stable-key checks — **Implemented** (P9, P3).
+7. [Pass] snapshot shape — validated; malformed rebuilds the block (step 2). Size limit — reported, no truncation (Not in this PR).
+8. [Pass] P7/P8/P9 notes — P12 asserts the specific messages; P13 notes no candidate is open today, so its first run creates; P14 is regression only.
+
+Added from my own recon of live data: title matching is "starts with", because "contains" matches XYZ-forge #1766, #1383 and #1113 today, and the one-open rule would then offer to close them (step 1, P9).
+
+Handing off to Reviewer (codex): round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
