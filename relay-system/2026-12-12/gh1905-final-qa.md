@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -210,5 +210,18 @@ Handing off to Producer claude-a to cover the unflagged poll path and replay bot
   Evidence: your probe replayed at the fix (receipt README §4): `False CLOSED [20] [] 3`, `False MERGED [20, 10] [10] 2`, `True MERGED [20, 20, 10] [10] 2`, `True CLOSED [20, 20] [] 3` — the two lines your falsifier names.
 
 Handing off to Reviewer (codex): round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+VERDICT: PASS
+Basis: Both earlier blockers are closed. The ordering correction reuses the existing helper and the ordinary poll now handles external closure before preparation. I swept the full module structurally, compared the whole source against the separate indexed checkout, traced the affected paths locally and read the full receipt. No additional pre-existing defect found.
+
+- [Pass] Replayed both Round 2 commands above verbatim under the scratch TMPDIR (each exited 0). The first printed `False CLOSED [20] [] 3`, `False MERGED [20, 10] [10] 2`, `True MERGED [20, 20, 10] [10] 2`, `True CLOSED [20, 20] [] 3`. Only #10 reached the deliberate stop stub, and only after MERGED with an OID. Both CLOSED cases reported “PR #10: NOT attempted — depends on #20 (closed without merging)” (merge_cleanup.py:2615-2619,2768-2779,2810-2813,2838-2844,2866).
+- [Pass] The second printed `[10, 20] [20, 10] [7, 8] [20, 10, 7, 8]` for both input directions. Removing overlap changed only the old filter to `[20, 10]`. No acyclic counterexample exists for unique PR numbers. Filtering a topological order leaves the first remaining PR ready at every step (toposort_prs.py:176-214, merge_cleanup.py:993-1024,3564-3572). For the listed cycle, #7 still waits on pending #8 and #8 on failed #7 (2768-2779). The docstring's guarantee applies to satisfiable dependencies.
+- [Pass] Plan excludes cycle members and uses the repaired consumer order (merge_plan.py:173-184, merge_cleanup.py:3735-3737). Forecast, checkpoint and both Phase 4 branches agree (4455-4457,4642-4646,4681-4689). Batch outcomes and B1 reservations follow PR numbers (2642-2656,2943-2953,4930-4945). No caller regression found.
+- [Pass] `sed -n '10,16p' TESTS-RESULTS/2026-12-12+GH-1905/README.md | python3 -B -` exited 0 with `[20, 10]`. Inserting `sed 's|"skills/|"/Users/noelsaw/Documents/GH Repos/XYZ-forge/skills/|'` before Python gave `[10, 20]` (exit 0, red by sequence). [Unverified — needs clone run] I did not authenticate the historical SHAs or rerun the Phase 4 fixture at README.md:20-34.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
