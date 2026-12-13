@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -117,5 +117,36 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The #1905 ordering repair works. It exposes a pre-existing execution defect on the receipt queue when #20 closes unmerged between discovery and refresh.
+
+- [Blocker] Observed input: README.md:12-15 with #20 now CLOSED and #10 OPEN. In merge_cleanup.py:2760-2761, #20 leaves pending. Lines 2802-2804 and 2601-2612 record a skip without adding it to failed. #10 therefore reaches clone preparation at 2855 despite its unmet prerequisite. The probe below exited 1 with “PR #10: unexpected preparation of #10 — stopping” and “AssertionError: 2”. The stub stopped before any real preparation or merge.
+  Affected scope: In-queue hard dependents of a PR observed CLOSED without merging. Keep that predecessor blocking through the loop at both external-state exits (also 2829-2833), preserving the batch's closed status and the separate MERGED path.
+  Falsifier: The same probe must skip #10 as blocked by #20, never call preparation and return 3. With #20 MERGED and a merge OID, #10 should still reach the stub.
+
+```bash
+{ sed -n '10,15p' TESTS-RESULTS/2026-12-12+GH-1905/README.md; cat <<'PY'
+from types import SimpleNamespace as NS
+m=mc
+q=m.effective_sequence(rows,{10,20},"development")
+m.resolve_merge_policy=lambda *_:dict(strategy="merge",source="probe",preserve_commit_history=True)
+m.check_merge_capability=m.origin_url=m.prune_retained_scratch=lambda *a,**k:None
+m.refresh_pr_with_retry=lambda n,_:dict(number=n,state="CLOSED" if n==20 else "OPEN",baseRefName="development",mergeable="MERGEABLE",headRefOid="a"*40)
+m.prepare_landing_clone=lambda i,*a:dict(error="unexpected preparation of #"+str(i["number"]))
+rc=m._land_prs_loop(q,m.Path.cwd(),NS(strategy="merge",integration_branch="development",_pins={10:"a"*40,20:"a"*40}),False)
+assert rc==3,rc
+PY
+} | python3 -B -
+```
+
+- [Pass] No acyclic counterexample. Kahn emits hard prerequisites first (toposort_prs.py:176-204), filtering preserves that order and the first remaining row is always ready (merge_cleanup.py:993-1024,3553-3561). On README.md:12-15, listing only #7 and #8 keeps [7,8]. Listing all four gives [20,10,7,8]. Neither cycle member can land because the first sees a pending dependency and the second sees a failed one (2760-2771). Qualify the helper docstring at 1018 to cover satisfiable dependencies.
+- [Pass] Forecast, checkpoint refresh, plan pins and both Phase 4 paths use the repaired sequence (merge_cleanup.py:3724-3726,4444-4446,4631-4635,4670-4678). Plan excludes cycles (merge_plan.py:173-178). Batch and B1 operate by PR number (merge_cleanup.py:4919-4934,2902-2942). No other ordering regression found.
+- [Pass] README.md:9-17 helper replay via `sed -n '10,16p' TESTS-RESULTS/2026-12-12+GH-1905/README.md | python3 -B -` exited 0 with [20, 10]. Substituting the pre-fix checkout's absolute scripts path under /Users/noelsaw/Documents/GH Repos/XYZ-forge gave [10, 20] (exit 0, red by order). The graph indexed that separate checkout, so I used local source for the candidate. [Unverified — needs clone run] Exact historical SHAs and the Phase 4 fixture at README.md:26-34 were not independently replayed.
+
+Handing off to Producer claude-a to address the CLOSED prerequisite and rerun the probe.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
