@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -129,5 +129,63 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes** (written from the plan alone)
+
+On a first push with a stale or missing tracking ref, fetch just that branch once under a timeout. Use the refreshed base only if it matches the advertisement and any previous tip is its ancestor.
+
+**How the existing system works, per this document** (written from the plan alone)
+
+The hook probes the push destination for development and main. It tries matching local tracking refs in that order and falls back to full validation if neither yields a usable base.
+
+**What it's not** (written from the plan alone)
+
+No changes to tiers, integration pushes or refresh pushes.
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: A failed refresh can still select a narrower base. The plan also checks one object and then computes the diff from a mutable name. References below use P for `PROJECT/2-WORKING/GH-1910-PREPUSH-FETCH-STALE-REF.md`, H for `githooks/pre-push` and T for `test/gh544-pre-push-gate.sh`. Whole-plan source review, including pre-existing issues below. This worktree was unindexed, so I read the seeded files directly. Runtime outcomes are [Unverified — needs clone run].
+
+- [Blocker] Stop on refresh failure. Observed input: P:93–101 promises full on rewrite but specifies `continue` at H:284–305. Extend T:332–345 with main at X, development rewound to seed, feature at X + HQ. Even after printing “full gate”, the loop can match main, omit dev.txt and classify only HQ (H:330–334). It can even fetch twice if main is stale. Affected scope: both tips advertised, first refresh fails, times out, mismatches or detects a rewrite. Falsifier: run that two-tip fixture with a runnable HQ suite and require one fetch, actual full invocation and no tier 2. Return failure from the resolver with one reason, retain main when development is unadvertised, and avoid a second refresh or fallback through an unusable refreshed base.
+- [Should] Pin the checked SHA. Observed input: H:186–190 caches T, P:91–94 refreshes and checks T, then H:293 resolves the name again. A concurrent local fetch moving it to feature's HQ parent X before that read drops HQ from H:333, leaving only docs. Affected scope: a shared tracking ref changes between check and use. Falsifier: inject that move and still see tier 2 or full, never docs. Use `git merge-base --all "$adv" "$local_sha"` and pass the original tracking read into the helper. A remote advance visible during fetch already fails equality. A later remote change cannot be excluded by a snapshot. Pending probe verification.
+  Clone probe: run in Bash at the disposable candidate clone root, using T's existing helpers and stale fixture (line numbers from this seed). The shim deterministically schedules the competing write.
+
+  ```bash
+  set -eu
+  REPO="$PWD"; HERE="$REPO/test"; HOOK="$REPO/githooks/pre-push"; ROUTER="$REPO/utils/ci-route.sh"
+  mkdir -p temp
+  WORK=$(mktemp -d "$REPO/temp/race.XXXXXX"); export TMPDIR="$WORK"
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
+  source <(sed -n '61,107p;219,234p;350,370p' "$HERE/gh544-pre-push-gate.sh")
+  require_fixture "$R_SB" race
+  export REAL=$(command -v git) X="$SB_HEAD" HIT="$WORK/hit"
+  cd "$R_SB"
+  echo docs >> README.md
+  git add README.md
+  git commit -qm docs
+  mkdir "$WORK/bin"
+  cat >"$WORK/bin/git" <<'SH'
+  #!/bin/bash
+  if [[ "$1 $2" == "merge-base --all" ]]; then
+    "$REAL" update-ref refs/remotes/origin/development "$X" || exit 2
+    echo moved >"$HIT"
+  fi
+  exec "$REAL" "$@"
+  SH
+  chmod +x "$WORK/bin/git"
+  drive_as "$R_SB" origin "refs/heads/feature $(git rev-parse HEAD) refs/heads/feature $ZEROS" PATH="$WORK/bin:$PATH"
+  test -s "$HIT"
+  ```
+- [Should] Preserve destination and mixed-push semantics. Observed input: P:16–17 vs H:278–284,309–315. A new development ref with only stale main advertised enters the proposed helper. Also a new feature followed by an existing merge update can refresh the very tip H:219–234 would veto in reverse order. H:215 only excludes own-diff narrowing, it does not force full for linear updates. Affected scope: integration creations and mixed pushes with existing updates. Falsifier: compare creation against the old hook and drive the mixed pair in both orders with stale development, expecting unchanged integration behavior and the same stale veto. Scope refresh to eligible destinations and preserve pre-fetch evidence for existing updates.
+- [Should] Make the fetch bounded and localize its writes. Observed input: P:92–93,131–133 vs H:168–180 explicitly dropping the alarm without Perl. HTTP limits cannot bound SSH. The proposed command also writes FETCH_HEAD and inherits settings such as fetch.prune=true. Affected scope: missing timer, invalid/zero timeout, configured pruning or submodule recursion. Falsifier: with no timer require no fetch and full, with a sleeping shim require bounded full, and check a sentinel FETCH_HEAD and unrelated refs survive. Fail closed without a positive deadline, disable pruning, submodule recursion and FETCH_HEAD writes, and isolate the explicit refspec from configured mappings. Treat lock denial as fetch failure.
+- [Should] Separate red controls from preservation. Observed input: P:109–124 vs H:292–305 already giving A4 its exact message without fetching. T:346–347 can also match P:96–97's rewrite note alone. Affected scope: A3–A6. Falsifier: unchanged hook must miss A3's note and A4's fetch marker. Record one shim call and assert actual full execution (H:443–454), including timeout and mismatch. A5 and A6 as written are preservation only. Add a fetch witness to A5 if claiming new coverage. Replace the 78 count copied from validate.sh:294 with measured results (`grep -cE '^ *ok ' test/gh544-pre-push-gate.sh` exited 0, printed 102 static sites, not a run count). T:438 already owns b4.
+- [Pass] H:150–198,275–277 supports the cached push probe. P:94–95 rejects backward and sideways non-descendants regardless of commit date, provided ancestry errors fail closed. Distinct URLs can advertise the same SHA (T:414–418), and probe success says nothing about fetch reachability. Qualify P:50,55–59 accordingly.
+- [Pass] A1 intentionally reverses T:349–373. A1 and A2 with development alone fail on H:292–305, A3 fails on its new note alone. Keep T:256–293,321–347,375–436,438–456 and the ambiguous-base guard H:294–297. No new suite needed.
+
+Handing off to Producer (claude-a) to revise the plan and disposition the findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
