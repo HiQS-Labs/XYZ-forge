@@ -143,6 +143,9 @@ _own_note=""
 _adv_dev=""
 _adv_main=""
 _tips_state=0   # 0 not probed, 1 verified fresh evidence, 2 unverifiable (failure is cached too)
+_refresh_eligible=0   # GH-1910: 1 only when every pair creates a new non-integration branch
+_refresh_done=0       # GH-1910: at most one refresh per push
+_refresh_note=""
 
 # Probe the LIVE push destination for the integration tips (shared by the first-push base below and the GH-1537
 # own-diff routing). Call it directly in the parent shell, never inside $(...): the cache and notes are globals.
@@ -194,6 +197,50 @@ pre-push:   (if offline, bypass with 'XYZ_SKIP_PREPUSH=1 git push' or 'git push 
     return 1
   fi
   _tips_state=1
+  return 0
+}
+
+# GH-1910: the first push of a new branch found <remote>/<name> stale or absent. Fetch that one branch once, then accept it
+# only if it now equals the advertised tip AND moved forward (old ref an ancestor of the new one) — "behind" is the safe
+# direction, a rewrite stays the full gate's job. Hard-bounded like the probe; no FETCH_HEAD, prune, tags, submodules or
+# configured refmap, so this one tracking ref is the only thing written. rc 0 = fresh, forward-only; rc 1 = _base_note says why.
+refresh_integration_ref() {  # <name> <advertised sha>
+  local name="$1" adv="$2" ref="refs/remotes/$_push_remote/$1" t="${XYZ_PREPUSH_PROBE_TIMEOUT_S:-30}" old="" new="" _sr
+  _refresh_done=1
+  command -v perl >/dev/null 2>&1 || {
+    _base_note="pre-push: $_push_remote/$name is stale and no bounded fetch is available (perl missing) — running the full gate."
+    return 1
+  }
+  case "$t" in ''|*[!0-9]*|0) _base_note="pre-push: XYZ_PREPUSH_PROBE_TIMEOUT_S='$t' is not a positive number of seconds — not refreshing $_push_remote/$name; running the full gate."; return 1 ;; esac
+  # "Absent" needs positive evidence: show-ref exits 1 only when the ref does not exist; 128 means it exists but names
+  # an object this clone cannot read, which is not absent (the rewrite check below would be skipped).
+  git show-ref --verify --quiet "$ref" 2>/dev/null; _sr=$?
+  case "$_sr" in
+    1) ;;
+    0) old="$(git rev-parse --verify --quiet "$ref^{commit}" 2>/dev/null)" || old="" ;;
+    *) old="" ;;
+  esac
+  if [ "$_sr" -ne 1 ] && [ -z "$old" ]; then
+    _base_note="pre-push: $_push_remote/$name names a commit this clone cannot read — running the full gate."
+    return 1
+  fi
+  if ! GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=30 perl -e 'alarm shift; exec @ARGV' "$t" \
+       git -c fetch.prune=false -c submodule.recurse=false fetch --quiet --no-tags --no-recurse-submodules \
+       --no-write-fetch-head --refmap= "$_push_remote" "+refs/heads/$name:$ref" >/dev/null 2>&1; then
+    _base_note="pre-push: could not refresh $_push_remote/$name (fetch failed or timed out) — running the full gate."
+    return 1
+  fi
+  new="$(git rev-parse --verify --quiet "$ref^{commit}" 2>/dev/null)" || new=""
+  [ -n "$new" ] && [ "$new" = "$adv" ] || {
+    _base_note="pre-push: refreshed $_push_remote/$name reads ${new:0:10} but the push URL advertises ${adv:0:10} — running the full gate."
+    return 1
+  }
+  if [ -n "$old" ] && ! git merge-base --is-ancestor "$old" "$new" 2>/dev/null; then
+    _base_note="pre-push: $_push_remote/$name was rewritten (not a fast-forward from ${old:0:10}) — running the full gate."
+    return 1
+  fi
+  _refresh_note="pre-push: refreshed $_push_remote/$name to ${new:0:10} (was absent); routing by the fresh base."
+  [ -z "$old" ] || _refresh_note="pre-push: refreshed $_push_remote/$name to ${new:0:10} (was ${old:0:10}); routing by the fresh base."
   return 0
 }
 
@@ -265,11 +312,19 @@ resolve_base_pairs() {
   _base_note=""
   [ "${#_real_ref_pairs[@]}" -gt 0 ] || { _base_note="pre-push: no ref pairs to classify — running the full gate."; return 1; }
   local pair local_sha remote_sha dest_ref cand base adv mbs own _rs
-  local _lsremote_needed=0
+  local _lsremote_needed=0 _rd refreshed
+  _refresh_eligible=1
   for pair in "${_real_ref_pairs[@]}"; do
     _rs="${pair#*|}"; _rs="${_rs%%|*}"
+    _rd="${pair##*|}"
     case "$_rs" in
       ''|0000000000000000000000000000000000000000) _lsremote_needed=1 ;;
+      *) _refresh_eligible=0 ;;   # GH-1910: any existing-branch update keeps today's behaviour (no fetch)
+    esac
+    case "$_rd" in
+      refs/heads/development|refs/heads/main|'') _refresh_eligible=0 ;;
+      refs/heads/*) ;;
+      *) _refresh_eligible=0 ;;
     esac
   done
   if [ "$_lsremote_needed" -eq 1 ]; then
@@ -285,19 +340,33 @@ resolve_base_pairs() {
           local cand_name="${cand%%:*}" adv="${cand#*:}"
           [ -n "$adv" ] || continue
           cand="refs/remotes/$_push_remote/$cand_name"
+          refreshed=0
           # Freshness proof: the tracking ref must equal the tip the remote advertises RIGHT NOW.
           # "Behind" and "rewritten under us" are indistinguishable locally, and only the first
           # direction is safe — so any mismatch means stale evidence, which is the full gate's
-          # job (the issue's own contract). A fetch makes the narrow route available again.
-          [ "$(git rev-parse --verify --quiet "$cand^{commit}" 2>/dev/null)" = "$adv" ] || continue
-          mbs="$(git merge-base --all "$cand" "$local_sha" 2>/dev/null)" || { continue; }
+          # job (the issue's own contract). GH-1910: the first push of a new branch fetches that one
+          # branch once instead; any refresh failure is final (no fallthrough to the next candidate).
+          if [ "$(git rev-parse --verify --quiet "$cand^{commit}" 2>/dev/null)" != "$adv" ]; then
+            [ "$_refresh_eligible" -eq 1 ] && [ "$_refresh_done" -eq 0 ] || continue
+            refresh_integration_ref "$cand_name" "$adv" || return 1
+            refreshed=1
+          fi
+          # GH-1910: the base comes from the SHA just proven equal, never a re-read of the mutable ref name.
+          mbs="$(git merge-base --all "$adv" "$local_sha" 2>/dev/null)" || {
+            [ "$refreshed" -eq 0 ] || { _base_note="pre-push: no usable merge-base with the refreshed $_push_remote/$cand_name — running the full gate."; return 1; }
+            continue
+          }
           [ "$(printf '%s\n' "$mbs" | grep -c .)" -eq 1 ] || {
             _base_note="pre-push: ambiguous integration base (multiple best common ancestors with $_push_remote/$cand_name) — running the full gate."
             return 1
           }
           base="$mbs"
-          git cat-file -e "$base^{commit}" 2>/dev/null || { base=""; continue; }
-          [ "$base" != "$local_sha" ] || { base=""; continue; }   # empty range: nothing to classify
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null || [ "$base" = "$local_sha" ]; then   # unreadable base / empty range
+            base=""
+            [ "$refreshed" -eq 0 ] || { _base_note="pre-push: no usable merge-base with the refreshed $_push_remote/$cand_name — running the full gate."; return 1; }
+            continue
+          fi
+          [ "$refreshed" -eq 0 ] || printf '%s\n' "$_refresh_note"
           break
         done
         if [ -z "$base" ]; then

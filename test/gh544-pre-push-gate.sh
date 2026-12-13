@@ -345,6 +345,8 @@ RW_HEAD="$(git -C "$R_RW" rev-parse HEAD)"
 out="$(drive_as "$R_RW" origin "refs/heads/feature $RW_HEAD refs/heads/feature $ZEROS")"; rc=$?
 ok "a BACKWARD-rewritten integration branch fails closed to full (GH-487 round 1)" \
    "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate' >/dev/null"
+ok "  and GH-1910's refresh names the rewrite instead of routing by it" \
+   "printf '%s' \"\$out\" | grep 'was rewritten (not a fast-forward' >/dev/null && ! printf '%s' \"\$out\" | grep 'tier 2' >/dev/null"
 
 # (b) stale-behind: the remote moved on after our last fetch — evidence is stale either way.
 R_SB="$(mkrepo 0)"
@@ -369,8 +371,121 @@ SB_HEAD="$(git -C "$R_SB" rev-parse HEAD)"
 [ "$(bare_dev_tip "$SB_B")" != "$(git -C "$R_SB" rev-parse refs/remotes/origin/development)" ] \
   || { echo "  FAIL: stale-behind fixture is degenerate: advertised tip equals the tracking ref" >&2; exit 1; }
 out="$(drive_as "$R_SB" origin "refs/heads/feature $SB_HEAD refs/heads/feature $ZEROS")"; rc=$?
-ok "a STALE-BEHIND integration branch (fetch needed) fails closed to full (GH-487 round 1)" \
-   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate' >/dev/null"
+# GH-1910 inverts the GH-487 round 1 expectation on purpose: "behind" is the safe direction, so the hook now fetches the
+# one stale branch, proves it moved forward to the advertised tip, and routes by that fresh base instead of the full gate.
+ok "a STALE-BEHIND integration branch is refreshed once and routed narrow (GH-1910; was full under GH-487)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'tier 2 gate GREEN' >/dev/null && ! printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null"
+ok "  and names the refresh" "printf '%s' \"\$out\" | grep 'refreshed origin/development to' >/dev/null"
+ok "  and the tracking ref now equals the advertised tip" \
+   "[ \"\$(git -C '$R_SB' rev-parse refs/remotes/origin/development)\" = \"\$(bare_dev_tip '$SB_B')\" ]"
+
+# --- GH-1910: the refresh's own boundaries. A shim records every git argv containing `fetch` (after any -c options)
+# and can fail it, hang it, or fail one merge-base; everything else is the real git.
+REAL_GIT="${REAL_GIT:-$(command -v git)}"
+SHIMBIN="$WORK/gh1910-bin"; mkdir -p "$SHIMBIN"
+cat > "$SHIMBIN/git" <<FAKE
+#!/usr/bin/env bash
+for a in "\$@"; do
+  if [ "\$a" = fetch ]; then
+    printf 'fetch\n' >> "\${FETCH_MARK:?}"
+    case "\${FETCH_MODE:-real}" in fail) exit 1 ;; hang) exec sleep 20 ;; esac
+    break
+  fi
+done
+if [ -n "\${MB_FAIL_SHA:-}" ] && [ "\${1:-}" = merge-base ] && [ "\${2:-}" = --all ] && [ "\${3:-}" = "\$MB_FAIL_SHA" ]; then exit 128; fi
+exec "$REAL_GIT" "\$@"
+FAKE
+chmod +x "$SHIMBIN/git"
+fetches() { [ -f "$1" ] && grep -c . "$1" || echo 0; }
+# A stale-behind fixture: globals ST_R (repo), ST_B (bare), ST_HEAD (feature with a tier-2 change), ST_TIP (advertised dev).
+# With `main`, the bare and the tracking ref also carry a FRESH main at the seed, so the unchanged hook falls through to it.
+mkstale() {  # [main]
+  ST_R="$(mkrepo 0)"; ST_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$ST_B" "gh1910 stale bare"
+  git init -q --bare "$ST_B"; git -C "$ST_R" remote add origin "$ST_B"
+  git -C "$ST_R" branch development
+  git -C "$ST_R" push -q origin development 2>/dev/null
+  [ "${1:-}" = main ] && git -C "$ST_R" push -q origin HEAD:refs/heads/main 2>/dev/null
+  git -C "$ST_R" fetch -q origin 2>/dev/null
+  local mv; mv="$(mktemp -d "$WORK/stmove.XXXXXX")"; require_fixture "$mv" "gh1910 mover"
+  git -C "$mv" init -q; git -C "$mv" config user.email t@t; git -C "$mv" config user.name t
+  git -C "$mv" pull -q "$ST_B" development 2>/dev/null
+  printf 'moved on\n' > "$mv/moved.txt"; git -C "$mv" add -A >/dev/null 2>&1; git -C "$mv" commit -qm moved-on >/dev/null 2>&1
+  git -C "$mv" push -q "$ST_B" HEAD:refs/heads/development 2>/dev/null
+  ST_TIP="$(git -C "$ST_B" rev-parse refs/heads/development)"
+  git -C "$ST_R" checkout -q -b feature
+  mkdir -p "$ST_R/utils/hq" "$ST_R/test"
+  printf 'x\n' > "$ST_R/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$ST_R/test/hq.sh"
+  git -C "$ST_R" add utils/hq >/dev/null 2>&1; git -C "$ST_R" commit -qm work >/dev/null 2>&1
+  ST_HEAD="$(git -C "$ST_R" rev-parse HEAD)"
+  [ "$ST_TIP" != "$(git -C "$ST_R" rev-parse refs/remotes/origin/development)" ] \
+    || { echo "  FAIL: gh1910 stale fixture is degenerate" >&2; exit 1; }
+}
+
+# (A2) tracking ref ABSENT (the start-task helper-clone shape): refreshed, routed narrow, says "was absent".
+mkstale; git -C "$ST_R" update-ref -d refs/remotes/origin/development
+M="$WORK/a2.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "an ABSENT integration tracking ref is fetched once and routed narrow (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'tier 2 gate GREEN' >/dev/null && printf '%s' \"\$out\" | grep 'was absent' >/dev/null && [ \$(fetches '$M') -eq 1 ]"
+
+# (A2b) the tracking ref EXISTS but names a commit this clone cannot read: not "absent", so no narrow route.
+mkstale; printf '1111111111111111111111111111111111111111\n' > "$ST_R/.git/refs/remotes/origin/development"
+git -C "$ST_R" pack-refs --all 2>/dev/null; printf '1111111111111111111111111111111111111111\n' > "$ST_R/.git/refs/remotes/origin/development"
+M="$WORK/a2b.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "an UNREADABLE tracking ref is not treated as absent: full gate, no fetch (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && printf '%s' \"\$out\" | grep 'cannot read' >/dev/null && [ \$(fetches '$M') -eq 0 ]"
+
+# (A3b) the refresh succeeds but its base is unusable (merge-base forced to fail for the refreshed tip): full, no
+# fallthrough to the fresh main the unchanged hook would have used.
+mkstale main
+M="$WORK/a3b.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M" MB_FAIL_SHA="$ST_TIP")"; rc=$?
+ok "an unusable base after a successful refresh takes the full gate, never main (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && ! printf '%s' \"\$out\" | grep 'tier 2' >/dev/null && [ \$(fetches '$M') -eq 1 ]"
+
+# (A4) the fetch FAILS: full gate, one fetch attempted, reason named.
+mkstale main
+M="$WORK/a4.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M" FETCH_MODE=fail)"; rc=$?
+ok "a FAILED refresh fetch takes the full gate with its reason (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && printf '%s' \"\$out\" | grep 'could not refresh origin/development' >/dev/null && [ \$(fetches '$M') -eq 1 ]"
+
+# (A5) the fetch HANGS: the alarm bounds it, then the full gate.
+mkstale
+M="$WORK/a5.mark"; _t0=$SECONDS
+out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M" FETCH_MODE=hang XYZ_PREPUSH_PROBE_TIMEOUT_S=2)"; rc=$?
+_dt=$((SECONDS - _t0))
+ok "a HUNG refresh fetch is bounded and takes the full gate (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 1 ] && [ $_dt -lt 15 ]"
+
+# (A3) two tips: tracking main FRESH at X, tracking development stale at X, remote development REWOUND to the seed. The
+# unchanged hook falls through to main and routes narrow; the refresh sees the rewrite and takes the full gate.
+R_TT="$(mkrepo 0)"; TT_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$TT_B" "gh1910 two-tip bare"
+git init -q --bare "$TT_B"; git -C "$R_TT" remote add origin "$TT_B"
+TT_SEED="$(git -C "$R_TT" rev-parse HEAD)"
+printf 'dev work\n' > "$R_TT/dev.txt"; git -C "$R_TT" add -A >/dev/null 2>&1; git -C "$R_TT" commit -qm dev-work >/dev/null 2>&1
+git -C "$R_TT" push -q origin HEAD:refs/heads/development HEAD:refs/heads/main 2>/dev/null
+git -C "$R_TT" fetch -q origin 2>/dev/null
+git -C "$TT_B" update-ref refs/heads/development "$TT_SEED"          # THE BACKWARD REWRITE (main stays at X)
+git -C "$R_TT" checkout -q -b feature
+mkdir -p "$R_TT/utils/hq" "$R_TT/test"
+printf 'x\n' > "$R_TT/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_TT/test/hq.sh"
+git -C "$R_TT" add utils/hq >/dev/null 2>&1; git -C "$R_TT" commit -qm work >/dev/null 2>&1
+TT_HEAD="$(git -C "$R_TT" rev-parse HEAD)"
+M="$WORK/a3.mark"; out="$(drive_as "$R_TT" origin "refs/heads/feature $TT_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "a REWOUND development with a fresh main takes the full gate, not main's narrow route (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && ! printf '%s' \"\$out\" | grep 'tier 2' >/dev/null && printf '%s' \"\$out\" | grep 'was rewritten' >/dev/null && [ \$(fetches '$M') -eq 1 ]"
+
+# (A7) a MIXED push (new branch + an existing-branch update) is not eligible: no fetch, today's full gate.
+mkstale
+git -C "$ST_R" push -q origin "$ST_HEAD:refs/heads/older" 2>/dev/null
+M="$WORK/a7.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS
+refs/heads/older $ST_HEAD refs/heads/older $ST_HEAD" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "a MIXED new + existing push is not refreshed and keeps the full gate (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 0 ]"
+
+# (A8) CREATING refs/heads/development itself is not eligible: no fetch.
+mkstale
+M="$WORK/a8.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/main $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "creating an integration branch is not refreshed (GH-1910)" \
+   "[ \$(fetches '$M') -eq 0 ] && ! printf '%s' \"\$out\" | grep 'refreshed origin/' >/dev/null"
 
 # (b2) a FAILING ls-remote probe must fail closed EVEN IF it emitted a partial ref first: the
 # probe's exit status is authoritative, because partial output (one ref advertised, then the
@@ -431,9 +546,10 @@ git -C "$R_PU" add utils/hq >/dev/null 2>&1; git -C "$R_PU" commit -qm work >/de
 PU_HEAD="$(git -C "$R_PU" rev-parse HEAD)"
 [ "$(git -C "$R_PU" ls-remote origin refs/heads/development | cut -f1)" != "$(git -C "$R_PU" ls-remote --push origin refs/heads/development | cut -f1)" ] \
   || { echo "  FAIL: pushurl fixture is degenerate: both urls advertise the same tip" >&2; exit 1; }
-out="$(drive_as "$R_PU" origin "refs/heads/feature $PU_HEAD refs/heads/feature $ZEROS")"; rc=$?
+M="$WORK/a6.mark"; out="$(drive_as "$R_PU" origin "refs/heads/feature $PU_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
 ok "a pushurl that disagrees with the fetch url fails closed to full (GH-487 CodeRabbit #2)" \
-   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate' >/dev/null"
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null"
+ok "  even after GH-1910's one refresh from the fetch url" "[ \$(fetches '$M') -eq 1 ]"
 
 # (b4) pinned contract: in a mixed push, a NO-OP integration ref (development == local) transfers
 # nothing, contributes no paths, and does NOT force the full gate; the other ref's changes still
