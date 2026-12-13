@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 6
 
@@ -155,5 +155,53 @@ Handing off to Producer claude-a to address the CLOSED prerequisite and rerun th
   Evidence: your probe replayed at the fix (receipt README §3): #20 CLOSED → `PR #10: NOT attempted — depends on #20 (closed without merging)`, rc 3, preparation never called; #20 MERGED with an OID → #10 reaches the preparation stub.
 
 Handing off to Reviewer (codex): round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: FAIL
+Basis: The first refresh passes the round 1 controls. The pre-existing receipt-only condition still bypasses the correction after polling for ordinary PRs. I swept the module structurally and read the affected paths and receipt directly because the graph covers a different checkout.
+
+- [Blocker] Observed input: On README.md:12-15 without a Slow Path receipt, #20 initially returns OPEN/UNKNOWN and then CLOSED/MERGEABLE with the same pin. The poll returns that snapshot (merge_cleanup.py:2561-2568,2823), but line 2838 requires receipt membership. Both state handlers are skipped and line 2865 prepares the closed #20. The probe below exited 1 (AssertionError). Its columns are poll, state, refreshes, preparations and loop return code. First reads gave `False CLOSED [20] [] 3` and `False MERGED [20, 10] [10] 2` as expected. Polls gave `True MERGED [20, 20] [20] 2` and `True CLOSED [20, 20] [20] 2`. The stub stopped before actual preparation.
+  Affected scope: Non-OPEN snapshots after polling an unflagged PR. Remove the receipt condition at 2838 so these also run 2841-2843 before preparation. Keep the OPEN receipt checks intact.
+  Falsifier: Replay below. Expect `True CLOSED [20, 20] [] 3` with #10 blocked and `True MERGED [20, 20, 10] [10] 2` with only #10 reaching the stub. No other pre-existing defect found in the ordering paths.
+
+```bash
+{ sed -n '10,15p' TESTS-RESULTS/2026-12-12+GH-1905/README.md; cat <<'PY'
+from types import SimpleNamespace as NS
+m=mc
+q=m.effective_sequence(rows,{10,20},"development")
+m.resolve_merge_policy=lambda *_:dict(strategy="merge",source="probe",preserve_commit_history=True)
+m.check_merge_capability=m.origin_url=m.prune_retained_scratch=m._sleep=lambda *a,**k:None
+for poll,state in [(False,"CLOSED"),(False,"MERGED"),(True,"MERGED"),(True,"CLOSED")]:
+    calls=[]
+    def read(n,_):
+        first=poll and not calls
+        calls.append(n)
+        s="OPEN" if first or n==10 else state
+        return dict(number=n,state=s,baseRefName="development",mergeable="UNKNOWN" if first else "MERGEABLE",headRefOid="a"*40,mergeCommit={"oid":"b"*40} if s=="MERGED" else None)
+    m.refresh_pr_with_retry=read
+    prep=[]
+    m.prepare_landing_clone=lambda i,*a:prep.append(i["number"]) or dict(error="stub")
+    rc=m._land_prs_loop(q,m.Path.cwd(),NS(strategy="merge",integration_branch="development",_pins={10:"a"*40,20:"a"*40}),False)
+    print(poll,state,calls,prep,rc)
+    if state=="CLOSED": assert (prep,rc)==([],3)
+PY
+} | python3 -B -
+```
+
+- [Pass] Order control below exited 0. Original and reversed inputs both printed `[10, 20] [20, 10] [7, 8] [20, 10, 7, 8]`. Removing shared files changed only the first column to `[20, 10]`. The first column reconstructs the old filter. [Unverified — needs clone run] Exact base revisions and the Phase 4 fixture at README.md:20-34. Acyclic order remains stable because Kahn emits a ready row first at each step and filtering preserves that property (toposort_prs.py:176-214, merge_cleanup.py:993-1024,3563-3571). A listed cycle still blocks on pending then failed (2768-2779).
+- [Pass] No caller regression found. Plan excludes cycles (merge_plan.py:173-178). Plan, forecast and checkpoint use the same repair as Phase 4 (merge_cleanup.py:3736,4454-4456,4641-4645,4680-4688). B1 and batch outcomes follow PR numbers (2942-2952,2642-2656).
+
+```bash
+{ sed -n '10,15p' TESTS-RESULTS/2026-12-12+GH-1905/README.md; cat <<'PY'
+for r in (rows,rows[::-1],[dict(p,files=[]) for p in rows]):
+    a=mc.toposort_prs(r,"development")[0]
+    print([p["number"] for p in a if p["number"] in {10,20}],*[[p["number"] for p in mc.effective_sequence(r,s,"development")] for s in ({10,20},{7,8},{7,8,10,20})])
+PY
+} | python3 -B -
+```
+
+Handing off to Producer claude-a to cover the unflagged poll path and replay both state controls.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
