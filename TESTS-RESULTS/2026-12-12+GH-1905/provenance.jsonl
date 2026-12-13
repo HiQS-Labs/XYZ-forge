@@ -1,0 +1,2 @@
+{"kind":"manual_check","issue":1905,"date":"2026-12-12","case":"effective_sequence on the #1905 queue","base":"624ac40bd","base_output":[10,20],"fix_output":[20,10],"ok":true}
+{"kind":"manual_check","issue":1905,"date":"2026-12-12","case":"--prs 10,20 --prs-only sequence table","base":"ff8605c61","base_order":[10,20],"fix_order":[20,10],"ok":true}

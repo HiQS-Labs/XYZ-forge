@@ -1011,7 +1011,17 @@ def effective_sequence(open_prs: List[Dict[str, Any]], listed: Set[int],
     collision edges through unlisted PRs stay visible, then deferrals are applied (GH-1226, GH-1452)."""
     all_ordered, _, _ = toposort_prs(open_prs, integration)
     deferred = deferred_closure(all_ordered, listed)
-    return [p for p in all_ordered if int(p["number"]) not in deferred]
+    return hard_ordered([p for p in all_ordered if int(p["number"]) not in deferred])
+
+
+def hard_ordered(prs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """GH-1905: `prs` with every hard dependency among them ahead of its dependent. toposort_prs appends every
+    unresolved PR in numeric order when the queue holds a cycle, so filtering its output can leave a dependent
+    ahead of its prerequisite; this restores the order with the existing helper and is otherwise stable."""
+    nums = [int(p["number"]) for p in prs]
+    by_num = {int(p["number"]): p for p in prs}
+    hard = {n: {int(d) for d in by_num[n].get("_hard_deps") or []} & set(nums) for n in nums}
+    return [by_num[n] for n in _hard_order(nums, hard)]
 
 
 def build_landing_forecast(primary_repo: Path, integration: str, ordered: List[Dict[str, Any]],
@@ -4657,9 +4667,9 @@ def main():
                         if p_num in args.prs:
                             listed_deferred.add(p_num)
 
-            ordered_prs = [p for p in all_ordered if int(p["number"]) not in deferred_set]
+            ordered_prs = hard_ordered([p for p in all_ordered if int(p["number"]) not in deferred_set])
         else:
-            ordered_prs = all_ordered
+            ordered_prs = hard_ordered(all_ordered)
 
         if merging and getattr(args, "_forecast_cmp", None) is not None and args.landing_plan in ("direct", "group"):
             # GH-1452: the comparison made at the early checkpoint is refreshed against the queue that
