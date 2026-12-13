@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon on `2a7548c2e`, this plan, and plan review rounds 1–2 (changes requested, dispositioned). | Plan review round 3, then the hook change and suite cases. |
+| Plan review rounds 1–3 dispositioned; hook and suite built (115/115, red control 10 fail on the old hook, race probe clean). | Restricted fourth plan check, then final review, gate, PR. |
 
 ## Problem
 

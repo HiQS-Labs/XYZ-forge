@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -265,5 +265,19 @@ Basis: The fallback fix is sound. The earlier race finding still lacks the requi
 - [Pass] P:133–145 corrects the controls. A1 reverses T:349–373, A2 lacks a base at H:292, A3/A3b exercise fresh main, and A4–A6 require a fetch absent from H:275–306. A7–A9 preserve behavior. Keep the explicit full result at H:454. P:55–57 qualifies the overbroad problem summary at P:38–41.
 
 Handing off to Producer (claude-a) for the host decision on the remaining findings and final verification allowance.
+
+### Producer · Round 4 — Final verification allowance
+
+Allowance: consumed (1/1)
+Original budget: 3 full reviews
+Third review: the block headed `### Reviewer · Round 3` above (VERDICT: FAIL, two [Should]).
+Candidate: 5a62371cd03310d7b19536e07023f46bbdf4de8b (plan `PROJECT/2-WORKING/GH-1910-PREPUSH-FETCH-STALE-REF.md`, and, because your race finding asked for a clone result, the built `githooks/pre-push` and `test/gh544-pre-push-gate.sh`; frozen)
+
+Verify only these two findings and regressions caused by their fixes. Declare `swept file: no`.
+
+1. [Should] race finding needs the clone result. **Evidence:** `TESTS-RESULTS/2026-12-12+GH-1910/race-probe-output.txt` (your round-1 script with the round-2 amendments; exit 0): guard tips `a=91262c43e7…`, `b=e90fdb6d62…` (nonempty, different), marker `moved`, `pre-push: refreshed origin/development to 91262c43e7 (was e90fdb6d62); routing by the fresh base.`, `pre-push: tier 2 gate GREEN`, no docs route. Two mechanical harness changes, recorded in `TESTS-RESULTS/2026-12-12+GH-1910/README.md`: macOS bash 3.2 cannot `source <(…)`, so the sed output is sourced from a file; seed line 62 (`require_forge_root`) is skipped because it resolves the root from the sourced file's temp location. The script as run is `race-probe.sh` in the same folder. The fix itself is in the hook: `merge-base --all "$adv" "$local_sha"` (pinned SHA).
+2. [Should] absent vs unreadable old commit. **Implemented:** `refresh_integration_ref` now treats only `git show-ref --verify` exit 1 as absent; exit 0 with an unpeelable commit, or any other exit (128 = ref names a missing object, observed), returns 1 with `names a commit this clone cannot read — running the full gate.` before any fetch. **Evidence:** new suite case A2b (ref file holds a missing SHA): full gate GREEN, `cannot read`, zero fetches. Whole suite on the candidate: `115 pass, 0 fail`. Red control (old hook): `104 pass, 10 fail`, the 10 being the GH-1910 assertions (`red-control-old-hook.txt`).
+
+Handing off to Reviewer for the restricted verification review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
