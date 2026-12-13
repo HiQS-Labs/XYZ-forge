@@ -272,4 +272,13 @@ Basis: Both findings are resolved with no regression found in the restricted sco
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-13T01:50:19Z
+task: RELAY-gh1904-d2-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 5cd50ca885c0148da185966c3f7c5e8b928d99b1
+added-range: 31890+1073
+added-sha256: add9ed6a0a5c122de4b6e12658b748f25b0bfee90c9e7e07f46bd8ca96939826
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
