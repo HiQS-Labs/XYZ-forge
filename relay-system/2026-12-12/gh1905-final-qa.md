@@ -224,4 +224,13 @@ Basis: Both earlier blockers are closed. The ordering correction reuses the exis
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-13T02:13:19Z
+task: RELAY-gh1905-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 00b0a8bcb4a1863e6954e42c645b45748b2f3746
+added-range: 18805+2161
+added-sha256: a261fc184769abe04dcf881d6cbb223f52c4729d2ace74ae20aaf2e073d8af5b
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
