@@ -382,3 +382,7 @@ every call; a local bare origin for `ls-remote`.
 ## Merge evidence
 
 - PR #1907 merged 2026-12-12 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1919 merged 2026-12-13 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
