@@ -1,6 +1,6 @@
 ---
 title: merge-cleanup read-only --plan mode and thin merge-prepare skill (Delivery 1 merged; Delivery 2 --publish)
-status: In progress — Delivery 1 merged (#1907); Delivery 2 plan revised after plan QA round 1 and operator decisions
+status: In progress — Delivery 1 merged (#1907); Delivery 2 final QA Approved, PR ready, awaiting merge
 created: 2026-12-12
 updated: 2026-12-12
 owner: Noel Saw
@@ -30,7 +30,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Delivery 1 merged in #1907 (`095b99da3`). Delivery 2 plan drafted below on `feat/XYZ-forge-gh1904-merge-plan-publish-2026-12-12` off `development@624ac40bd`. | Codex plan QA (gpt-6.3-astra), then build Delivery 2. |
+| Delivery 1 merged in #1907. Delivery 2 built on `feat/XYZ-forge-gh1904-merge-plan-publish-2026-12-12`: plan QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-d2-plan-qa.md`), final QA Approved round 2 (`relay-system/2026-12-12/gh1904-d2-final-qa.md`), manual checks 32/32 and live smoke (#1918 created, then unchanged) in `TESTS-RESULTS/2026-12-12+GH-1904-publish/`. | Push gate and PR; after merge, re-deploy `merge-cleanup` and `merge-prepare` and point the #1766 daily prompt at `/merge-prepare`. |
 
 ## Table of contents
 
