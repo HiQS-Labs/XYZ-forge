@@ -332,4 +332,8 @@ Basis: Restricted final verification of the two Round 3 findings and direct regr
 
 Handing off to Producer (claude-a) for host escalation. Final allowance exhausted, no fifth review.
 
+### Producer · Post-escalation — operator override (2026-12-12)
+
+The round-4 [Should] (first-observed tip) was reproduced on `5a62371` with the reviewer's probe and fixed in `95303f48c` (`TESTS-RESULTS/2026-12-12+GH-1910/race-probe-2-output.txt`). The operator approved overriding the escalated plan review on 2026-12-12 ("Approve the override on #1910 to run the final review and open the PR"). This thread stays `STATUS: Escalated`; implementation proceeds under that override to a separate final review.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
