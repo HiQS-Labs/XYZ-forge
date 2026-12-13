@@ -263,7 +263,7 @@ PUB_START = "<!-- merge-plan:script:start -->"
 PUB_END = "<!-- merge-plan:script:end -->"
 _SNAP = re.compile(r"<!-- merge-plan:snapshot (\{.*?\}) -->", re.S)
 _UPDATED = re.compile(r"^Updated: (\d{4}-\d{2}-\d{2})$", re.M)
-_HISTORY = re.compile(r"^### (?:Changes since .*|First published plan)$.*?(?=^### )", re.M | re.S)
+_HISTORY = re.compile(r"^### (?:Changes since [^\n]*|First published plan)\n.*?(?=^### )", re.M | re.S)
 _TASK = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s.*?#(\d+)\b", re.M)
 TITLE_PREFIXES = ("merge plan", "merge sequence")
 CALLER_SECTIONS = ("\n\n## ASK\n\n## Rulings on NEEDS RULING rows\n\n## Top 3 mission-critical PRs\n\n"
