@@ -1,0 +1,68 @@
+[
+ {
+  "name": "A red control: base, 3.9, --scan-only",
+  "py": "/usr/bin/python3",
+  "cmd": "python3 merge_cleanup.py --primary /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12 --scan-only",
+  "rc": null,
+  "timed_out": true,
+  "ok": true,
+  "why": "base enters Phase 0, no refusal",
+  "stdout_head": "merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12/.merge-cleanup.json\nmerge-cleanup: Operating on primary repo: /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12\nmerge-cleanup: Running in SAFE DRY-RUN mode. Pass --execute to apply changes.\n\n================================================================================\nPHASE 0: PRIMARY ON-DISK CHECKOUT\n================================================================================\n\nPr",
+  "stderr_head": "merge-cleanup: WARNING \u2014 --primary differs from the pinned Jog primary: /Users/noelsaw/Documents/GitHub/XYZ-forge; a real run (--execute) would refuse here\n"
+ },
+ {
+  "name": "B fixed, 3.9, --scan-only",
+  "py": "/usr/bin/python3",
+  "cmd": "python3 merge_cleanup.py --primary /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12 --scan-only",
+  "rc": 2,
+  "timed_out": false,
+  "ok": true,
+  "why": "exit 2, empty stdout, one stderr line naming interpreter+version",
+  "stdout_head": "",
+  "stderr_head": "merge-cleanup: ERROR \u2014 merge-cleanup needs Python >= 3.10 (the post-merge reconcile fails on older versions, after the merge); this run is /Library/Developer/CommandLineTools/usr/bin/python3 3.9.6. Put a Python >= 3.10 python3 first on PATH (for example PATH=\"$HOME/.cache/xyz-forge-test-venv/bin:$PATH\") and re-run. Only --standalone runs on 3.9.\n"
+ },
+ {
+  "name": "C fixed, 3.9, --execute --prs 999999999",
+  "py": "/usr/bin/python3",
+  "cmd": "python3 merge_cleanup.py --primary /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12 --execute --prs 999999999",
+  "rc": 2,
+  "timed_out": false,
+  "ok": true,
+  "why": "exit 2, empty stdout, one stderr line naming interpreter+version",
+  "stdout_head": "",
+  "stderr_head": "merge-cleanup: ERROR \u2014 merge-cleanup needs Python >= 3.10 (the post-merge reconcile fails on older versions, after the merge); this run is /Library/Developer/CommandLineTools/usr/bin/python3 3.9.6. Put a Python >= 3.10 python3 first on PATH (for example PATH=\"$HOME/.cache/xyz-forge-test-venv/bin:$PATH\") and re-run. Only --standalone runs on 3.9.\n"
+ },
+ {
+  "name": "D adjacent: fixed, 3.9, --standalone --scan-only (plain repo)",
+  "py": "/usr/bin/python3",
+  "cmd": "python3 merge_cleanup.py --primary /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/xyz-gh1915.pzu4bmg7/plain --standalone --scan-only",
+  "rc": 0,
+  "timed_out": false,
+  "ok": true,
+  "why": "guard not fired under --standalone (its own prerequisites/refusals still apply)",
+  "stdout_head": "merge-cleanup: Merge policy: preserve_commit_history=False; strategy=squash; source=legacy default (no .merge-cleanup.json)\nmerge-cleanup: Operating on primary repo: /private/var/folders/55/4ncr895946v1jymn1561yy340000gn/T/xyz-gh1915.pzu4bmg7/plain\nmerge-cleanup: Running in SAFE DRY-RUN mode. Pass --execute to apply changes.\nSTANDALONE PREREQUISITES (--standalone: no XYZ overlay assumed)\n  [ok] Python >= 3.9: 3.9.6\n  [ok] git >= 2.38: git version 2.54.0 (Apple Git-157)\n  [ok] gh >= 2.18: gh version 2.101.0 (2026-09-15)\n  [UNMET] origin remote: the primary has none; landing and forecast clones ",
+  "stderr_head": ""
+ },
+ {
+  "name": "E fixed, 3.9, --help",
+  "py": "/usr/bin/python3",
+  "cmd": "python3 merge_cleanup.py --help",
+  "rc": 0,
+  "timed_out": false,
+  "ok": true,
+  "why": "help still works",
+  "stdout_head": "usage: merge_cleanup.py [-h] --primary PRIMARY [--root ROOT] [--prefix PREFIX]\n                        [--exclude EXCLUDE] [--prs N[@SHA][,...]]\n                        [--slow-path-receipt N@SHA]\n                        [--strategy {squash,merge,rebase}] [--closes N,M|none]\n                        [--check-closers BASE..CANDIDATE]\n                        [--show-merge-policy] [--scan-only] [--prs-only]\n                        [--teardown-only]\n                        [--retire-published-pr RETIRE_PUBLISHED_PR]\n                        [--checkout CHECKOUT] [--reconcile-pr RECONCILE_PR]\n       ",
+  "stderr_head": ""
+ },
+ {
+  "name": "F fixed, 3.13, --scan-only",
+  "py": "/Users/noelsaw/.cache/xyz-forge-test-venv/bin/python3",
+  "cmd": "python3 merge_cleanup.py --primary /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12 --scan-only",
+  "rc": null,
+  "timed_out": true,
+  "ok": true,
+  "why": "reaches Phase 0, unchanged",
+  "stdout_head": "merge-cleanup: Merge policy: preserve_commit_history=True; strategy=merge; source=/Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12/.merge-cleanup.json\nmerge-cleanup: Operating on primary repo: /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1915-merge-cleanup-py39-postmerge-2026-12-12\nmerge-cleanup: Running in SAFE DRY-RUN mode. Pass --execute to apply changes.\n\n================================================================================\nPHASE 0: PRIMARY ON-DISK CHECKOUT\n================================================================================\n\nPr",
+  "stderr_head": "merge-cleanup: WARNING \u2014 --primary differs from the pinned Jog primary: /Users/noelsaw/Documents/GitHub/XYZ-forge; a real run (--execute) would refuse here\n"
+ }
+]

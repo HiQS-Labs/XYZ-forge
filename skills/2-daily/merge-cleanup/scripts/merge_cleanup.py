@@ -4199,6 +4199,14 @@ def main():
                              "<integration>-<yyyymmdd>-pr<first>-pr<last>)")
 
     args = parser.parse_args()
+    # GH-1915: the post-merge wave_reconcile chain needs Python >= 3.10 (README floor). Refuse before any
+    # fetch, GitHub call or merge, so a run never lands a PR it cannot reconcile. --standalone skips that chain.
+    if sys.version_info < (3, 10) and not args.standalone:
+        log_err(f"merge-cleanup needs Python >= 3.10 (the post-merge reconcile fails on older versions, after the "
+                f"merge); this run is {sys.executable} {sys.version_info[0]}.{sys.version_info[1]}.{sys.version_info[2]}. "
+                f"Put a Python >= 3.10 python3 first on PATH (for example "
+                f"PATH=\"$HOME/.cache/xyz-forge-test-venv/bin:$PATH\") and re-run. Only --standalone runs on 3.9.")
+        return 2
     if args.propose_groups and (args.execute or args.prs or args.landing_plan or args.build or args.resume or args.batch
                                 or args.reconcile_pr or args.record_sweep or args.scan_only or args.prs_only
                                 or args.teardown_only or args.retire_published_pr is not None
