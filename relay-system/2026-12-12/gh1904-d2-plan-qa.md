@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -118,5 +118,37 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+
+The daily command prints the plan and optionally maintains one labeled issue per repository. It compares a snapshot in the issue with today's queue, reports changes and replaces the managed block only on change. The caller maintains the surrounding sections (Delivery 2 lines 248–250, 279–309).
+
+**How the existing system works, per this document**
+
+Delivery 1 prints rows, pins and keyed proposals and already groups eligible PRs across verdicts. Batch records demonstrate labeled issues with a script-owned region. The old daily issues are handwritten and lack that identity (lines 256–260).
+
+**What it's not**
+
+No local history, per-run comments, automatic retirement of old plans or scheduler deployment (lines 270–274, 311–316).
+
+swept file: yes
+Scope: all of Delivery 2 as assigned. D2 below refers to GH-1904-MERGE-PLAN-MODE.md. No separate pre-existing defect found in that scope.
+
+- [Blocker] Discovery contradicts P5. Observed input: the only open labeled issue #42 has body "ASK: keep" after both markers were deleted. D2:293–297 filters it out and creates another, whereas D2:302,330 require exit 2 naming #42. With only END missing, D2:300 can also return unchanged before validation. Affected scope: labeled results without a valid pair. Falsifier: P5 with either or both markers removed must name #42, exit 2 and log zero writes. Create only on a successful, complete, empty label result. Validate one ordered pair before comparing snapshots and refuse ambiguous bodies.
+- [Blocker] A changed plan can retain stale pins. Observed input: #2 READY, #1 NOT READY, both direct, no groups. Add “depends on #1” to #2's description with both heads fixed. Hard dependencies affect pin selection independently of verdict (merge_cleanup.py:3705–3719,2746–2750, merge_plan.py:168–181,234–241). D2:280–285,300 compares identical snapshots and leaves #2 pinned. Even CI pending → failing leaves NOT READY unchanged (merge_plan.py:138–154). Affected scope: changed rendered facts under stable keys. Falsifier: replay that pair, expect one edit removing #2's pin, then zero on identical replay. Compare a stable digest of the mechanical document too, excluding publication date and delta, and report a facts change when needed.
+- [Should] Avoid replaying creation. Observed input: D2:258,295–297 prescribe retry for every call. A create returning “connection reset” after recording #42 triggers a second create without lookup (merge_cleanup.py:197,223–234,248–264). Affected scope: ambiguous create failures. Falsifier: stub saves #42 then returns 1 with that stderr, expect one create total and rediscovery on rerun. Use single-shot create and surface uncertainty. Correct D2:258 to merge_cleanup.py:98–102,248–264. Keep retry logs on stderr during publication too, since log prints to stdout after restoration (merge_cleanup.py:261–262,556–557,3749–3758 vs D2:304).
+- [Should] Protect the block boundary and correct its banner. Observed input: D2:287 embeds Delivery 1 verbatim. From the scripts directory, `python3 -B -c 'import merge_plan as m; print(m._cell("<!-- merge-plan:script:end -->"))'` → exit 0, output `<!-- merge-plan:script:end -->`. Titles survive unescaped and the first END would cut the block short under the cited pattern (merge_plan.py:220–227,236–237, batch_record.py:487–491). Affected scope: published Markdown containing reserved comments, including receipt text, and the unconditional “Nothing was written” banner. Falsifier: publish that title twice with a head move. Expect exactly one real pair, one snapshot, no stale suffix and no read-only claim in the issue. Escape reserved comments in generated content before wrapping and use publication-aware wording.
+- [Should] Make caller writes conditional. Observed input: identical plans and identical rulings on consecutive days still get caller sections rewritten “each run” (D2:306–308 vs 248–249 and #1904 F6). Step 10 also re-fetches after rulings, so #2 ruled at A can be published at B (merge-prepare/SKILL.md:46–56,72–76,96–100). Affected scope: daily skill runs. Falsifier: identical replay produces zero writes including caller edits, and A → B never attaches A's ruling to B. Run publication once at step 3, rule on that output and only edit changed caller text at step 10.
+- [Should] Restore two explicit #1904 §4 Delivery 2 checks. Observed input: D2:326–334 has neither an issue behind 30 newer open issues nor an assertion on group identity after a member moves. A lookup restricted to 30 unfiltered issues and a SHA-derived key could pass those examples. Affected scope: P2/P3 manual receipts. Falsifier: put the target at position 31 overall, move one member and reverse member order. Require the same issue, zero creates and the same sorted member key (merge_plan.py:190–191).
+
+- [Pass] The grouping conclusion holds for eligible rows, subject to cycles and deferred prerequisites (merge_cleanup.py:3596–3616,3734–3740). The issue-local snapshot fits fresh clones (merge-prepare/SKILL.md:44–45). Treat it as human-editable cache only. For D2:280–282 validate shape including numeric PR keys and normalize JSON keys before comparison. Rebuild malformed data only within valid markers. A valid-looking human edit can still distort history. With up to 999 rows (merge_cleanup.py:3521,3693–3696), the full document plus snapshot may exceed issue capacity. Surface rejection without truncation or fallback creation. No extra state service needed.
+- [Pass] No-op audit (D2:326–334): P1 requires creation and body, P2 requires the unchanged diagnostic, P3 requires an edit and moved SHA, P4 requires all delta lines, P5 requires a named refusal, P6 requires the lower-number edit and warning. P7 can pass an absent flag via argparse exit 2 and unchanged plain mode, so assert the specific missing-plan diagnostic. P8 needs a known changed starting state to force a first write. P9 can catch regressions but cannot establish publication exists. D2:313–315 explicitly leaves #1766 for operational follow-up.
+
+VERDICT: FAIL
+Basis: The plan can duplicate an issue and leave obsolete execution pins visible. Resolve these contradictions and the scoped checks before building.
+
+Handing off to Producer claude-a for dispositions and revision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
