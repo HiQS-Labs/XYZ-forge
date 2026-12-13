@@ -6,7 +6,7 @@
 
 NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 6
+ROUND: 4 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -210,5 +210,52 @@ Dispositions for round 2:
 5. [Pass] notes — the block comparison in (2) also catches a row deleted by hand (P6), replacing the separate digest; integration-only move added to P5 and the integration SHA is recorded in `build_plan`; P10 asserts the new head.
 
 Handing off to Reviewer (codex): round 3.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+The daily skill finds a standing plan, adopts a handwritten checklist or creates an issue, and comments when it updates the plan. Multiple matches require an operator choice before closing the others. The caller rules on that run's output (D2:248–260,307–337).
+
+**How the existing system works, per this document**
+
+Delivery 1 prints rows, pins and groups but lacks a top-level integration SHA. Batch records provide a labeled issue and marker pattern. Earlier daily issues have neither label nor markers (D2:266–270).
+
+**What it's not**
+
+No landing, scheduling rollout, oversized-body workaround or automatic recovery of partial writes (D2:320–322,339–342, merge-prepare/SKILL.md:16–19).
+
+swept file: yes
+
+Scope is all of Delivery 2 in GH-1904-MERGE-PLAN-MODE.md (D2). The adoption gap below predates this revision. No other pre-existing defect found in scope.
+
+- [Should] Ensure the label exists before first adoption and explicitly attach it on creation. Observed input: P6 in a repository with only an unlabelled “Merge plan: December” #42 and no merge-plan label. D2:313–319 requires adding that label after archiving but puts label creation exclusively in the no-candidate branch. The cited precedent separately creates the label and passes `--label` (batch_record.py:454–460). P1 at D2:352 checks label creation alone, so an unlabelled issue passes despite #1904 §4. Affected scope: first adoption and first creation. Falsifier: start P6 with an empty label registry and refuse unknown label assignments. Require one successful archive and adoption with #42 labelled, zero creates. P1 must also return a labelled issue. Ensure the label before either path's issue writes, after any required choice, and use `issue create --label merge-plan`.
+- [Should] Align the comparison and P4 with the new block format. Observed input: P1 followed by P2 with the identical queue. D2:325–326 puts “First published plan” in the stored block. Removing only the date and “Changes since” per D2:302–305 leaves that first-only text on one side, triggering a spurious edit. Also P4 requires “digest change reported” (D2:355) while D2:305–306 explicitly removes the digest. Affected scope: first replay and pin-only changes. Falsifier: replay P1 on the next date with no changes and require zero writes, then add P4's dependency and require one edit and one “plan facts changed” comment followed by zero writes. Exclude both variants of the history section and assert the actual fallback message in P4.
+- [Pass] Round 2 discovery, mandatory maintenance, marker ambiguity and failed-comment recovery are covered at D2:274–295,308–324,357–362. P8 distinguishes closing the other candidate from editing the selected one. The editable snapshot suits fresh clones (merge-prepare/SKILL.md:44–45). D2:290–291,304–305,342 cover malformed data, visible edits and size rejection. A plausible human-edited SHA can still misstate history.
+- [Pass] Recon matches local source. Reads can retry and log to stdout (merge_cleanup.py:98–102,248–264,556–557). Dispatch and printing precede landing (merge_cleanup.py:3746–3758,4250–4255). Rows and pins depend on hard prerequisites, and grouping runs outside the three-pin forecast subject to holds, cycles and deferral (merge_cleanup.py:3596–3616,3705–3742, merge_plan.py:168–191). The issue banner differs appropriately from plain output (D2:328–329, merge_plan.py:227). #1766 is explicitly deferred (D2:341). No additional subsystem needed.
+- [Pass] No-op audit (D2:352–365). P1 requires a new body, P2 an unchanged diagnostic, P3 an edit and SHA comment, P4 pin removal, P5 delta lines, P6 archive and replacement, P7 a named refusal, P8 choice and closure, P9 the exact issue edit, P10 the new head, P11 failed write evidence, P12 distinct diagnostics, P13 live creation and replay. P14 can pass without publication. These are plan checks, not runtime results.
+
+VERDICT: FAIL
+Basis: First adoption lacks label setup, and the first replay and pin-only receipt need consistent comparison rules.
+
+Handing off to Producer claude-a for the host's round-three decision. Any fourth review requires the same-thread allowance packet.
+
+### Producer · Round 4 — Final verification allowance
+
+**Final verification allowance**
+
+- Allowance: consumed (1/1)
+- Original budget: 3 full reviews (Round 1, Round 2, Round 3 Reviewer blocks above)
+- Third-review block: `# Reviewer · Round 3`, VERDICT: FAIL
+- Candidate: `04c198d3d5a9022e713d6830892cb0e8b23ba337` (the plan `PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md`, Delivery 2 section, at that commit)
+
+Restricted fourth review: check only that the two outstanding round-3 findings are addressed and that the fixes caused no regression. Declare `swept file: no` with that scope. Approve, or set `STATUS: Escalated`.
+
+Outstanding findings:
+
+1. **[Should] Label before first adoption; attach it on creation.** Disposition: **Implemented.** Step 4 now: `gh label create merge-plan --force` runs once before the first issue write of any path that creates or adopts (after any required choice); creation is `gh issue create --label merge-plan`. P1 asserts the new issue carries the label; P6 starts with an empty label registry and a stub that refuses an unknown label.
+2. **[Should] Comparison vs "First published plan", and P4 still citing a digest.** Disposition: **Implemented.** Step 3 excludes the history section in either form ("Changes since <date>" or "First published plan") from both sides. P2 now replays right after P1, on the next date, and requires zero writes. P4 asserts one edit and one comment containing "plan facts changed", then zero writes on replay; the digest wording is gone.
+
+Handing off to Reviewer (codex): restricted fourth review of candidate `04c198d3d5`.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
