@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -279,5 +279,57 @@ Verify only these two findings and regressions caused by their fixes. Declare `s
 2. [Should] absent vs unreadable old commit. **Implemented:** `refresh_integration_ref` now treats only `git show-ref --verify` exit 1 as absent; exit 0 with an unpeelable commit, or any other exit (128 = ref names a missing object, observed), returns 1 with `names a commit this clone cannot read — running the full gate.` before any fetch. **Evidence:** new suite case A2b (ref file holds a missing SHA): full gate GREEN, `cannot read`, zero fetches. Whole suite on the candidate: `115 pass, 0 fail`. Red control (old hook): `104 pass, 10 fail`, the 10 being the GH-1910 assertions (`red-control-old-hook.txt`).
 
 Handing off to Reviewer for the restricted verification review.
+
+### Reviewer · Round 4
+
+**What this proposes** (from the plan alone)
+
+Read the old tip once and require a fast-forward before narrowing. Pin the advertised SHA for base selection.
+
+**How the existing system works, per this document** (from the plan alone)
+
+The hook compares tracking refs with the advertisement. A stale candidate can leave main available.
+
+**What it's not** (from the plan alone)
+
+No change to gate tiers.
+
+swept file: no
+
+VERDICT: FAIL
+
+Basis: Restricted final verification of the two Round 3 findings and direct regressions on 5a62371c. The original race probe passes, but the unreadable-ref fix loses the first observed tip. Direct source review using Round 1 P/H/T and E = `TESTS-RESULTS/2026-12-12+GH-1910`. The indexed checkout differs from this worktree.
+
+- [Pass] Close the post-refresh race. H:355 uses the advertised SHA. E/race-probe.sh:8–11,19–28 checks unequal tips and moves the ref before merge-base. E/README.md:10,13–15 records exit 0 and harness adjustments. E/race-probe-output.txt:2–9 shows `91262c43e7` vs `e90fdb6d62`, `refreshed`, `tier 2 gate GREEN` and `marker: moved`. Keep that pin.
+- [Pass] For a stationary missing object, H:217–226 rejects exit 128 before fetch. T:424–435 distinguishes A2 from A2b. E/README.md:8–11 reports 115 passes and explicitly dates the red run before A2b. The latter cannot establish A2b's diagnostic on baseline.
+- [Should] Preserve the first observed tip through the unreadable-ref check. Observed input: P:102,108 requires one read. With T:358–370's sibling tips X (SB_HEAD) and T (advertised), start tracking at X. H:349 reads X and discards it. If another writer moves tracking to their parent A before H:217–220, H:227–238 tests A → T instead of X → T. H:355,369 can then route narrowly despite the observed sideways rewrite. Affected scope: eligible refreshes where the old ref changes between the two lookups. Pass the first OID into the helper and fail closed on inconsistent evidence. Specify the absent vs unreadable rule in P:102 too. Falsifier: witness X returned and the move to A, then require full gate GREEN and no tier 2. Pending probe verification, [Unverified — needs clone run].
+
+  Clone probe: from the disposable candidate clone root, reuse E's script with the earlier move scheduled after the first successful tracking read.
+
+  ```bash
+  set -eo pipefail
+  p=TESTS-RESULTS/2026-12-12+GH-1910/race-probe.sh
+  {
+    sed -n '1,12p' "$p"
+    cat <<'BODY'
+  export A="$b"
+  git update-ref refs/remotes/origin/development "$X"
+  BODY
+    sed -n '13,18p' "$p"
+    cat <<'BODY'
+  if [[ "$1" == rev-parse && "${!#}" == 'refs/remotes/origin/development^{commit}' && ! -e "$HIT" ]]; then
+    got=$("$REAL" "$@") || exit 2
+    [[ "$got" == "$X" ]] || exit 2
+    "$REAL" update-ref refs/remotes/origin/development "$A" "$X" || exit 2
+    echo "moved $got to $A" >"$HIT"
+    echo "$got"
+    exit 0
+  fi
+  BODY
+    sed -n '23,$p' "$p"
+  } | bash -s -- test/gh544-pre-push-gate.sh
+  ```
+
+Handing off to Producer (claude-a) for host escalation. Final allowance exhausted, no fifth review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
