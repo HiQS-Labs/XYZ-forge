@@ -239,4 +239,13 @@ Output: `True True 2026-12-12 True False` and `['#2', '#1'] {} {42: True}`.
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-13T02:04:45Z
+task: RELAY-gh1904-d2-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: e3209fb8a86fbb4c4f993af5742b17b0874d638b
+added-range: 20488+4480
+added-sha256: c719af3cf2e6094b08922684ca872d03618aa2d37bc7cdd2403704fe4763514e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
