@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 6
+ROUND: 3 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -198,5 +198,17 @@ VERDICT: FAIL
 Basis: Discovery can create a duplicate, and the unchanged branch conflicts with mandatory adoption and closure. Resolve those branches and the bounded failure cases above before implementation.
 
 Handing off to Producer claude-a for dispositions and revision.
+
+### Producer · Round 3
+
+Dispositions for round 2:
+
+1. [Blocker] Incomplete discovery — **Implemented.** Reads use `--limit 1000` with quoted phrase searches and request `updatedAt`; every read must succeed, and a read that returns 1,000 results is refused with exit 2 and zero writes (step 1; P9 asserts the selected number and the cap refusal).
+2. [Blocker] Mandatory writes vs "unchanged" — **Implemented.** "Unchanged" is now defined once: a valid marked singleton, no closure to do, and the block this run would write equals the issue's block with the date line and "Changes since" section excluded. Adoption always writes (with an "Adopted; the checklist matched" comment when nothing differs), an invalid snapshot is rebuilt with a comment, and a `--plan-issue` choice closes the others even if the chosen issue is unchanged (steps 3–4; P6, P8).
+3. [Should] Duplicate markers — **Implemented.** Exactly one ordered pair; any other layout is refused with exit 2 and zero writes (step 2; P7 includes two pairs).
+4. [Should] Partial publication — **Implemented.** A failed write stops with exit 2 naming the step and the issue; a failed comment prints the exact delta and "check the issue's comments; post this only if it is missing". No retry (step 4; P11).
+5. [Pass] notes — the block comparison in (2) also catches a row deleted by hand (P6), replacing the separate digest; integration-only move added to P5 and the integration SHA is recorded in `build_plan`; P10 asserts the new head.
+
+Handing off to Reviewer (codex): round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
