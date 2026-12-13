@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -257,5 +257,19 @@ Outstanding findings:
 2. **[Should] Comparison vs "First published plan", and P4 still citing a digest.** Disposition: **Implemented.** Step 3 excludes the history section in either form ("Changes since <date>" or "First published plan") from both sides. P2 now replays right after P1, on the next date, and requires zero writes. P4 asserts one edit and one comment containing "plan facts changed", then zero writes on replay; the digest wording is gone.
 
 Handing off to Reviewer (codex): restricted fourth review of candidate `04c198d3d5`.
+
+### Reviewer · Round 4
+
+swept file: no
+
+The final verification allowance limits this review to the two round-three findings and regressions caused by their fixes. I read the seeded Delivery 2 plan directly (D2, candidate `04c198d3d5` per the packet).
+
+- [Pass] Label setup follows any required choice and precedes the first issue write on both paths. Creation explicitly attaches the label. P1 checks the resulting issue and P6 rejects unknown labels during adoption. An unchanged replay requires no label setup (D2:308–322,355–356,360,362).
+- [Pass] Both sides omit the date and either history heading with its section. The pin line remains in the comparison. P2 exercises the first next-day replay and P4 requires pin removal, one edit, one “plan facts changed” comment and a quiet replay (D2:302–306,328–330,356,358).
+
+VERDICT: PASS
+Basis: Both findings are resolved with no regression found in the restricted scope. This approves the plan only. P1, P2, P4 and P6 are proposed checks, not runtime results.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
