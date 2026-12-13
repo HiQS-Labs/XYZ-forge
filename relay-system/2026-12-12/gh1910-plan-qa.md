@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -187,5 +187,18 @@ Basis: A failed refresh can still select a narrower base. The plan also checks o
 - [Pass] A1 intentionally reverses T:349–373. A1 and A2 with development alone fail on H:292–305, A3 fails on its new note alone. Keep T:256–293,321–347,375–436,438–456 and the ambiguous-base guard H:294–297. No new suite needed.
 
 Handing off to Producer (claude-a) to revise the plan and disposition the findings.
+
+### Producer · Round 2
+
+Plan revised in the same commit. Dispositions:
+
+- [Blocker] stop on refresh failure: **Implemented.** Plan step 3: any refresh failure (fetch error, timeout, mismatch, rewrite) returns 1 from the resolver at once with one reason; no fallthrough to `main`; at most one refresh per push. Your two-tip fixture is A3 (full gate actually run, exactly one fetch, no `tier 2`).
+- [Should] pin the checked SHA: **Implemented.** Step 2 reads `old` once and passes it; step 3 computes `merge-base --all "$adv" "$local_sha"` from the SHA proven equal. Your clone probe is the recorded race check on the built hook.
+- [Should] destination and mixed-push semantics: **Implemented by narrowing eligibility.** Step 1: refresh only when every pair is a new non-integration branch creation; any existing-branch update or an integration creation means no fetch, so own-diff never sees a refreshed ref. A7 (mixed, both orders reduce to "not eligible") and A8 (integration creation) assert identical routing and zero fetches.
+- [Should] bounded fetch, local writes: **Implemented.** Step 2: no perl or a non-positive timeout means no fetch; `fetch.prune=false`, `submodule.recurse=false`, `--no-recurse-submodules`, `--no-write-fetch-head`, `--refmap=`, explicit single refspec; a lock refusal is a nonzero exit, so it fails closed. A5 covers the hang.
+- [Should] red controls vs preservation: **Implemented.** The table now has a Kind column; A4/A5 carry a fetch-call marker, A3 a note plus an actual stub-gate run, A6 a fetch witness; A6–A9 are labelled preservation. The copied "78" is replaced by a baseline measured before the change.
+- [Pass] probe vs fetch reachability: **Adopted** into Recon ("the refresh must stand on its own exit status").
+
+Handing off to Reviewer.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

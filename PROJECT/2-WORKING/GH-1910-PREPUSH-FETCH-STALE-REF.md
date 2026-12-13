@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon on `2a7548c2e` and this plan. | Codex plan review, then the hook change and suite cases. |
+| Recon on `2a7548c2e`, this plan, and plan review round 1 (changes requested, dispositioned). | Plan review round 2, then the hook change and suite cases. |
 
 ## Problem
 
@@ -38,16 +38,17 @@ the local tracking ref equals the tip the push remote advertises right now (`git
 freshness rule at `:288-292`). When the clone has not fetched since `development` moved, or has no
 `origin/development` at all, the hook prints `no fresh merge-base with <remote>'s integration branch
 (tracking ref stale or absent — fetch and retry, or take the full gate)` (`:304`) and runs the full
-`validate.sh` suite. Agents rarely fetch and retry. The 2026-12-12 #1909 push paid a full gate that a
-plain fetch turned into a 129 s documentation gate; the same line appears in 12 earlier sessions since
+`validate.sh` suite. Agents rarely fetch and retry. On 2026-12-12 the push for #1909 went to the full gate, and
+after a plain fetch the same push took a 129 s documentation gate; the same line appears in 12 earlier sessions since
 2026-09-10 (evidence on #1910).
 
 ## Recon (base `2a7548c2e`)
 
-- **Probe:** `probe_integration_tips` (`:150-198`) runs one bounded `git ls-remote <push URL>
-  refs/heads/development refs/heads/main` (perl alarm, `XYZ_PREPUSH_PROBE_TIMEOUT_S`, default 30 s; HTTP
-  low-speed limits) and caches `_adv_dev` / `_adv_main`. It is already called before the new-branch loop
-  (`:275-277`), so the network is known reachable when the stale case is hit.
+- **Probe:** `probe_integration_tips` (`:150-198`) runs one `git ls-remote <push URL>
+  refs/heads/development refs/heads/main` (perl alarm when perl exists, `XYZ_PREPUSH_PROBE_TIMEOUT_S`,
+  default 30 s; HTTP low-speed limits) and caches `_adv_dev` / `_adv_main`. It is already called before
+  the new-branch loop (`:275-277`). A successful probe of the push URL says nothing about whether the
+  fetch URL is reachable; the refresh must stand on its own exit status.
 - **New-branch loop:** `resolve_base_pairs` (`:259-323`). For each candidate (`development`, then
   `main`) it requires `rev-parse refs/remotes/<remote>/<name> == advertised` (`:292`), else `continue`;
   no candidate left → the `:304` note and `return 1` (full gate).
@@ -87,44 +88,54 @@ logs on the maintainer Mac; trend up, coverage limited to that device).
 
 ## Implementation plan
 
-1. **Helper** `refresh_integration_ref <name> <advertised sha>` in `githooks/pre-push`, next to the probe:
-   - `old = rev-parse refs/remotes/<remote>/<name>` (may be empty).
-   - `git fetch --quiet --no-tags <remote> +refs/heads/<name>:refs/remotes/<remote>/<name>`, under the
-     same perl alarm and HTTP low-speed bounds as the probe. Nonzero exit → return 1.
-   - `new = rev-parse` of the same ref. Return 1 unless `new == advertised`.
-   - Return 1 when `old` is non-empty and not an ancestor of `new` (the remote was rewritten): today's
-     full gate, with the note `pre-push: <remote>/<name> was rewritten (not a fast-forward) — running
-     the full gate.`
-   - On success print one line: `pre-push: refreshed <remote>/<name> to <sha10> (was <old10|absent>);
-     routing by the fresh base.` and return 0.
-2. **Call site:** at `:292`, `[ tracking = adv ] || refresh_integration_ref "$cand_name" "$adv" ||
-   continue`. Nothing else in the loop changes; the `:304` message stays for the fallback.
-3. **Suite** (`test/gh544-pre-push-gate.sh`, no new file):
-   - (b) stale-behind: change the expected outcome from full to the narrow route (`tier 2`), assert the
-     `refreshed origin/development` line, and assert the fixture's tracking ref now equals the bare tip.
-   - (a) backward rewrite: unchanged expectation (full gate); add an assertion that the output names
-     the rewrite.
-   - New (b4) tracking ref absent (fixture deletes `refs/remotes/origin/development`): narrow route
-     and the `was absent` line.
-   - New (b5) fetch fails (git shim exits nonzero on `fetch`): full gate with today's `:304` message.
-   - (b3) pushurl: unchanged expectation (full gate); it now also exercises "fetched, but still not
-     equal to the push URL's tip".
+1. **When a refresh is allowed (eligibility).** Only when every ref pair in the push is the creation of
+   a new branch (remote SHA all zeros) whose destination is `refs/heads/*` other than
+   `refs/heads/development` and `refs/heads/main`. Any existing-branch update in the same push, or an
+   integration-branch creation, keeps today's behaviour exactly (no fetch), so the GH-1537 own-diff
+   path never sees a ref refreshed by this push. At most **one** refresh per push.
+2. **Helper** `refresh_integration_ref <name> <advertised sha>` next to the probe:
+   - Requires a hard deadline: perl present and `XYZ_PREPUSH_PROBE_TIMEOUT_S` (default 30) a positive
+     integer. Otherwise no fetch, return 1.
+   - `old = rev-parse refs/remotes/<remote>/<name>` (may be empty), read once and passed through.
+   - `perl alarm <t> git -c fetch.prune=false -c submodule.recurse=false fetch --quiet --no-tags
+     --no-recurse-submodules --no-write-fetch-head --refmap= <remote>
+     +refs/heads/<name>:refs/remotes/<remote>/<name>` with the probe's HTTP low-speed bounds. Any
+     nonzero exit (including a lock refusal or the alarm) → return 1.
+   - `new = rev-parse` of that ref; return 1 unless `new == advertised`.
+   - Return 1 when `old` is non-empty and `git merge-base --is-ancestor old new` does not exit 0
+     (backward or sideways rewrite; an ancestry error also fails closed), with the note
+     `pre-push: <remote>/<name> was rewritten (not a fast-forward) — running the full gate.`
+   - Success: print `pre-push: refreshed <remote>/<name> to <sha10> (was <old10|absent>); routing by
+     the fresh base.` and return 0.
+3. **Call site (`resolve_base_pairs`, `:284-306`):**
+   - Candidate loop: if tracking == advertised, use it (today). Otherwise, if a refresh is eligible and
+     none has run yet, run it; on success use this candidate; on **any** refresh failure `return 1`
+     immediately with the helper's reason (full gate). No fallthrough to `main` after a failed
+     refresh. If not eligible, `continue` exactly as today.
+   - Pin the verified SHA: compute `merge-base --all "$adv" "$local_sha"` from the advertised SHA that
+     was just proven equal, not from the mutable ref name.
+4. **Suite** (`test/gh544-pre-push-gate.sh`, cases added beside (2e); no new file). A fetch shim in
+   the style of (b2) records each `fetch` call to a marker file.
 
 ## Acceptance (each check names what the unchanged hook does)
 
-| # | Case | Unchanged hook | Required |
-|---|---|---|---|
-| A1 | (b) stale-behind, tier-2 change | full gate | tier 2 + `refreshed` line + tracking ref == bare tip |
-| A2 | (b4) tracking ref absent | full gate | tier 2 + `was absent` |
-| A3 | (a) backward rewrite | full gate | full gate + rewrite note |
-| A4 | (b5) fetch fails | full gate | full gate + `:304` message |
-| A5 | (b3) pushurl disagrees | full gate | full gate |
-| A6 | rest of the suite | 78 pass | all pass |
+| # | Case | Unchanged hook | Required | Kind |
+|---|---|---|---|---|
+| A1 | (b) stale-behind, tier-2 change | full | tier 2, `refreshed` line, tracking ref == bare tip | red→green (intended inversion of (b)) |
+| A2 | tracking ref absent | full | tier 2, `was absent` | red→green |
+| A3 | two tips: `main` at X, `development` rewound to an older commit, feature on X | full, no note | full gate actually run (stub gate line), rewrite note, exactly one fetch, no `tier 2` | new note is the red part |
+| A4 | fetch fails (shim exits 1) | full, no fetch | full gate run, one fetch call recorded, `:304`-style reason | fetch marker is the red part |
+| A5 | fetch hangs (shim sleeps past `XYZ_PREPUSH_PROBE_TIMEOUT_S=2`) | full, no fetch | full gate run within the bound | fetch marker is the red part |
+| A6 | (b3) pushurl ≠ fetch url | full | full gate run, one fetch recorded | preservation + fetch witness |
+| A7 | mixed push: new feature + an existing-branch update, stale development | full / own-diff veto | identical routing to the unchanged hook, zero fetch calls | preservation |
+| A8 | new `refs/heads/development` creation with stale `main` | full | identical, zero fetch calls | preservation |
+| A9 | rest of the suite | measured at baseline | all pass | preservation |
 
-Red control: run the edited suite against the unchanged hook; A1 and A2 must fail. Smoke (manual,
-`TESTS-RESULTS/2026-12-12+GH-1910/`): a real first push of this branch from a helper clone made by
-cloning the task clone and resetting origin (the start-task recipe), recording the hook's routing
-lines.
+Red control: run the edited suite against the unchanged hook; A1–A5 must fail. Race check (reviewer's
+clone probe, a shim moves the tracking ref between the check and the merge-base): run once on the
+built hook and record that the push never routes to docs. Smoke (manual,
+`TESTS-RESULTS/2026-12-12+GH-1910/`): a real first push of this branch from a helper made the
+start-task way (clone the task clone, reset origin), recording the hook's routing lines.
 
 ## Risks and rollback
 
