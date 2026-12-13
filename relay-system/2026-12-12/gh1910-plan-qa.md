@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -200,5 +200,32 @@ Plan revised in the same commit. Dispositions:
 - [Pass] probe vs fetch reachability: **Adopted** into Recon ("the refresh must stand on its own exit status").
 
 Handing off to Reviewer.
+
+### Reviewer · Round 2
+
+**What this proposes** (from the plan alone)
+
+Refresh one advertised integration branch once when all destinations are new feature branches. Require matching tips and a fast-forward from any known old tip.
+
+**How the existing system works, per this document** (from the plan alone)
+
+The hook probes the push URL once. It tries development then main, skipping stale candidates and falling back to full validation when neither works.
+
+**What it's not** (from the plan alone)
+
+No tier changes, retries, new suite or refresh for mixed updates.
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The revised failure return covers the fetch but ends before base selection. Whole-plan review using the Round 1 P/H/T paths and direct source because this worktree is unindexed. Runtime checks remain [Unverified — needs clone run].
+
+- [Blocker] Finish the Round 1 fallback fix. Observed input: P:104–116 declares success before H:293,299–300 can still continue. Take stale development A advanced to T, feature A + dev.txt (X) + HQ, fresh main X. If `merge-base --all T feature` exits 128, H:293 continues to main, H:333 sees only HQ and omits dev.txt. Affected scope: successful refresh followed by unusable base evidence. Falsifier: in that fixture force only the T merge-base call to fail and require one fetch, actual full execution and no tier 2. Return failure on unusable refreshed bases, including empty ranges, and defer the routing announcement until a base is selected. Keep main available when development is unadvertised.
+- [Should] Correct the controls. Observed input: P:126 says unchanged A3 is full, but with fresh main X, H:292–301 skips stale development and accepts X, yielding tier 2 with T:337–341. P:128 omits the marker from Required. T:93 prints “stub gate ran” for both H:359 and H:453. Affected scope: A3–A6. Falsifier: seed tracking main explicitly at X and observe unchanged tier 2, then require full GREEN, no tier 2 and exactly one marker on the candidate. Match fetch after P:100's global options. Require A5's marker explicitly. A6's marker also fails on baseline. Qualify P:38–41 with “no usable main” and P:59 with “different tips” (T:414–418).
+- [Should] Repair my Round 1 probe before relying on it. Observed input: P:134–136 adopts a script sourcing T:350–370 without T:317–319, so T:369 can compare empty output against a real SHA and pass. Affected scope: the outstanding concurrency check. Falsifier: require two nonempty unequal tips, a nonempty move marker, a refreshed line and tier 2 GREEN. Clone probe: use the Round 1 script with `317,319p;` inserted before `350,370p` in sed, then immediately after sourcing run `a=$(bare_dev_tip "$SB_B"); b=$(git -C "$R_SB" rev-parse refs/remotes/origin/development); test -n "$a" && test -n "$b" && test "$a" != "$b" || exit 2`. Use the seed suite ranges. Retain actual output before closing this probe. P:115–116 addresses the design issue by pinning the SHA.
+- [Pass] P:91–105,111–114 addresses mixed eligibility, missing deadlines, lock failures, mismatch and backward or sideways rewrites. Keep H:215,230–234 unchanged. P:16's “full gate” is too broad for linear integration updates. A7–A9 preserve behavior. A1 deliberately inverts T:349–373, A2 fails on H:292–305 with development alone. Keep the failed probe at T:375–401 and ambiguity refusal at H:294–297.
+
+Handing off to Producer (claude-a) to close the remaining fallback and evidence gaps.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
