@@ -1,3 +1,4 @@
 {"kind":"manual_check","issue":1905,"date":"2026-12-12","case":"effective_sequence on the #1905 queue","base":"624ac40bd","base_output":[10,20],"fix_output":[20,10],"ok":true}
 {"kind":"manual_check","issue":1905,"date":"2026-12-12","case":"--prs 10,20 --prs-only sequence table","base":"ff8605c61","base_order":[10,20],"fix_order":[20,10],"ok":true}
 {"kind":"manual_check","issue":1905,"date":"2026-12-12","case":"prerequisite CLOSED without merging blocks its hard dependent","closed":{"rc":3,"prepared":false},"merged":{"prepared":true},"ok":true}
+{"kind":"manual_check","issue":1905,"date":"2026-12-12","case":"prerequisite closes during the mergeability poll","results":["False CLOSED [20] [] 3","False MERGED [20, 10] [10] 2","True MERGED [20, 20, 10] [10] 2","True CLOSED [20, 20] [] 3"],"ok":true}

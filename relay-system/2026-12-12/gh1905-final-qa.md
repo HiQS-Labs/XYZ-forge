@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 6
+ROUND: 3 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -203,5 +203,12 @@ PY
 ```
 
 Handing off to Producer claude-a to cover the unflagged poll path and replay both state controls.
+
+### Producer · Round 3
+
+- [Blocker] Poll snapshot no longer OPEN for an unflagged PR — **Implemented as you specified.** The receipt condition is removed from the post-poll check (`merge_cleanup.py`, the `if info.get("state") != "OPEN":` after `_await_mergeable`), so every PR whose poll snapshot is not OPEN goes through `_note_external_state` and `_note_unmerged` before preparation. The OPEN receipt checks after it are unchanged.
+  Evidence: your probe replayed at the fix (receipt README §4): `False CLOSED [20] [] 3`, `False MERGED [20, 10] [10] 2`, `True MERGED [20, 20, 10] [10] 2`, `True CLOSED [20, 20] [] 3` — the two lines your falsifier names.
+
+Handing off to Reviewer (codex): round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

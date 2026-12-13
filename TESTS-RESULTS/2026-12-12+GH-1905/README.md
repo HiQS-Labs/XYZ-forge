@@ -54,3 +54,16 @@ stubbed to fail loudly), replayed at the fix:
 |---|---|---|
 | CLOSED | `PR #10: NOT attempted — depends on #20 (closed without merging)`, exit 3, preparation never called | green |
 | MERGED with a merge OID | `PR #10: unexpected preparation of #10 — stopping` (the stub was reached, as intended) | green |
+
+## 4. A prerequisite that closes during the mergeability poll (final QA round 2)
+
+The check after the mergeability poll only took the external-state path for Slow Path flagged PRs, so an
+ordinary PR that closed during the poll was prepared anyway. That check now applies to every PR. The
+reviewer's probe (columns: poll, state, refreshes, preparations, exit code), replayed at the fix:
+
+| Case | Output | Verdict |
+|---|---|---|
+| no poll, #20 CLOSED | `False CLOSED [20] [] 3` | green |
+| no poll, #20 MERGED | `False MERGED [20, 10] [10] 2` | green (#10 reaches the stub) |
+| poll, #20 MERGED | `True MERGED [20, 20, 10] [10] 2` | green |
+| poll, #20 CLOSED | `True CLOSED [20, 20] [] 3` | green (was `[20]` prepared, exit 2) |

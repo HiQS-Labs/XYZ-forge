@@ -2835,9 +2835,10 @@ def _land_prs_loop(ordered_prs: List[Dict[str, Any]], primary_repo: Path, args, 
                 continue
             # GH-1903: the poll above can substitute a newer snapshot; it takes the same vetoes as the
             # first read before anything is prepared from it.
-            if p_num in receipts and info.get("state") != "OPEN":
-                # A flagged PR is prepared only from a snapshot the gate waived; a poll snapshot that is
-                # no longer OPEN takes the first read's external-state outcome instead.
+            if info.get("state") != "OPEN":
+                # Any poll snapshot that is no longer OPEN takes the first read's external-state outcome
+                # (GH-1905 final QA: this used to apply to Slow Path flagged PRs only, so an ordinary PR that
+                # closed during the poll was prepared anyway).
                 _note_external_state(p_num, info, batch, track)
                 _note_unmerged(p_num, info, closed_unmerged)
                 continue
