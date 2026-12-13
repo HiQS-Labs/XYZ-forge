@@ -13,3 +13,16 @@ Hook: `githooks/pre-push`. Suite: `test/gh544-pre-push-gate.sh` (existing; cases
 Probe harness changes, mechanical only: the reviewer's `source <(sed …)` became `sed … > file; source file`, because
 macOS `/bin/bash` 3.2 cannot source a process substitution; and seed line 62 (`require_forge_root`) is skipped, because it
 resolves the forge root from the sourced file's own location, which is the probe's temp folder.
+
+## After the restricted fourth plan check (escalated, one [Should])
+
+Finding: the refresh re-read the tracking ref instead of using the tip first observed, so a concurrent writer moving it
+between the two reads could hide a sideways rewrite. Fix: the caller passes the first-observed tip; the refresh fails
+closed if the ref has changed. Reviewer's probe (`race-probe-2.sh`, built from `race-probe.sh` as the reviewer specified):
+
+| Hook | Result |
+|---|---|
+| reviewed candidate `5a62371` | exit 0, marker `moved … to …`, `refreshed origin/development …`, `tier 2 gate GREEN` (the finding reproduces) |
+| fixed hook | exit 0, same marker, `origin/development changed while this push was being checked — running the full gate.`, `full gate GREEN` |
+
+Suite after the fix: `115 pass, 0 fail`. Output: `race-probe-2-output.txt`.
