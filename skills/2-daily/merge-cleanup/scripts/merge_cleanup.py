@@ -3695,6 +3695,9 @@ def build_plan(primary_repo: Path, integration: str, standalone: bool = False) -
                 "cap), so the queue may be truncated")
         return 2, None
     all_ordered, _, sort_warnings = toposort_prs(open_prs, integration)
+    url = origin_url(primary_repo) or ""
+    tip = run_git(primary_repo, ["ls-remote", url, f"refs/heads/{integration}"]) if url else None
+    integration_sha = tip.stdout.split()[0] if tip is not None and tip.returncode == 0 and tip.stdout.split() else ""
     notes += [f"sorter: {w}" for w in sort_warnings if "Cycle or unresolved" in w]  # collisions are soft edges, not news
     rows: List[Dict[str, Any]] = []
     for p in all_ordered:
@@ -3720,7 +3723,7 @@ def build_plan(primary_repo: Path, integration: str, standalone: bool = False) -
     if any("XYZ-forge#1905" in w for w in why.values()):
         notes.append("the sorter fell back to numeric order (a hard-dependency cycle is in the queue); a READY PR it "
                      "would run before its own prerequisite is withheld from the pins")
-    plan: Dict[str, Any] = {"integration": integration, "rows": rows, "notes": notes,
+    plan: Dict[str, Any] = {"integration": integration, "integration_sha": integration_sha, "rows": rows, "notes": notes,
                             "sequence": [r["pr"] for r in rows],
                             "pins": [{"pr": n, "sha": by_row[n]["head"]} for n in order],
                             "forecast": None, "proposal": None, "proposal_text": ""}
@@ -3743,9 +3746,154 @@ def build_plan(primary_repo: Path, integration: str, standalone: bool = False) -
     return 0, plan
 
 
-def run_plan(primary_repo: Path, integration: str, fmt: str, standalone: bool = False) -> int:
-    """`--plan` (GH-1904): read-only. Prints one Markdown document or one JSON value on stdout; every
-    diagnostic goes to stderr. Writes no selection, batch, issue, comment, branch or ledger row."""
+class PublishError(Exception):
+    pass
+
+
+def _plan_read(args: List[str], primary_repo: Path, what: str) -> Any:
+    """A GitHub read for --publish: retried on transient failures; any other failure stops publication."""
+    res = _retry_call(lambda: _gh(args, primary_repo), what)
+    if res.returncode != 0:
+        raise PublishError(f"{what} failed: {(res.stderr or res.stdout or '').strip()[:200]}")
+    try:
+        return json.loads(res.stdout or "null")
+    except json.JSONDecodeError as exc:
+        raise PublishError(f"{what} returned unusable output: {exc}")
+
+
+def _plan_write(args: List[str], primary_repo: Path, what: str, body: Optional[str] = None, hint: str = "") -> str:
+    """One GitHub write for --publish. Never retried: a retried create could open a second issue."""
+    path = None
+    if body is not None:
+        fd, path = tempfile.mkstemp(prefix="merge-plan-", suffix=".md")
+        with os.fdopen(fd, "w") as fh:
+            fh.write(body)
+        args = args + ["--body-file", path]
+    try:
+        res = _gh(args, primary_repo)
+    finally:
+        if path:
+            os.unlink(path)
+    if res.returncode != 0:
+        raise PublishError(f"{what} failed: {(res.stderr or res.stdout or '').strip()[:200]}" + (f"\n{hint}" if hint else ""))
+    return (res.stdout or "").strip()
+
+
+PLAN_ISSUE_FIELDS = "number,title,body,labels,updatedAt"
+PLAN_ISSUE_LIMIT = 1000
+
+
+def publish_plan(primary_repo: Path, plan: Dict[str, Any], choice: Optional[int]) -> int:
+    """GH-1904 Delivery 2: keep one open merge-plan issue current. 0 published or unchanged, 2 refused or a
+    failed read/write, 6 more than one candidate and no --plan-issue (the caller asks the operator)."""
+    try:
+        found: Dict[int, Dict[str, Any]] = {}
+        for extra in (["--label", merge_plan.PUB_LABEL], ["--search", '"merge plan" in:title'],
+                      ["--search", '"merge sequence" in:title']):
+            got = _plan_read(["issue", "list", "--state", "open", "--limit", str(PLAN_ISSUE_LIMIT),
+                              "--json", PLAN_ISSUE_FIELDS] + extra, primary_repo, "merge plan issue lookup")
+            if not isinstance(got, list) or len(got) >= PLAN_ISSUE_LIMIT:
+                raise PublishError(f"merge plan issue lookup returned {len(got) if isinstance(got, list) else 'no list'} "
+                                   f"results (the {PLAN_ISSUE_LIMIT} cap): the list may be truncated, nothing written")
+            for issue in got:
+                if merge_plan.is_candidate(issue):
+                    found[int(issue["number"])] = issue
+        cands = [found[n] for n in sorted(found)]
+        if choice is not None and choice not in found:
+            raise PublishError(f"--plan-issue {choice} is not an open merge plan issue (candidates: "
+                               + (", ".join(f"#{n}" for n in sorted(found)) or "none") + ")")
+        if len(cands) > 1 and choice is None:
+            print("merge-plan: decision needed — more than one open merge plan issue; nothing written:", file=sys.stderr)
+            for c in cands:
+                print(f"  #{c['number']}  {c['title']}  (updated {str(c.get('updatedAt') or '')[:10]})", file=sys.stderr)
+            print("merge-plan: re-run with --plan-issue N naming the active one; the others are closed as superseded.",
+                  file=sys.stderr)
+            return 6
+        target = found[choice] if choice is not None else (cands[0] if cands else None)
+        others = [c for c in cands if target is not None and c["number"] != target["number"]]
+        url = origin_url(primary_repo) or ""
+        repo = url.rstrip("/").removesuffix(".git").replace(":", "/").rsplit("/", 1)[-1] or "repo"
+        today = time.strftime("%Y-%m-%d")
+        title = f"Merge plan {today} - {repo}"
+        cur = merge_plan.snapshot(plan)
+        open_now = {int(r["pr"]) for r in plan["rows"]}
+
+        def gone_states(nums):
+            out = {}
+            for n in sorted(nums - open_now):
+                try:
+                    out[n] = str((_plan_read(["pr", "view", str(n), "--json", "state"], primary_repo,
+                                             f"PR #{n} state") or {}).get("state") or "unknown")
+                except PublishError:
+                    out[n] = "unknown"
+            return out
+
+        if target is None:
+            block = merge_plan.plan_block(plan, today, "First published plan", [])
+            _plan_write(["label", "create", merge_plan.PUB_LABEL, "--force", "--description",
+                         "standing merge plan (merge_cleanup.py --plan --publish)"], primary_repo, "label create")
+            made = _plan_write(["issue", "create", "--title", title, "--label", merge_plan.PUB_LABEL], primary_repo,
+                               "issue create", body=block + merge_plan.CALLER_SECTIONS,
+                               hint="Check the repository's open issues before re-running: the issue may exist.")
+            print(f"merge-plan: created {made.splitlines()[-1] if made else 'an issue'}", file=sys.stderr)
+            return 0
+        n = int(target["number"])
+        body = str(target.get("body") or "")
+        layout = merge_plan.marker_layout(body)
+        if layout == "bad":
+            raise PublishError(f"issue #{n} has a damaged merge-plan block (one marker, end before start, or two "
+                               "pairs); fix or remove the markers by hand. Nothing written")
+        if layout == "ok":
+            old = merge_plan.block_of(body)
+            prev = merge_plan.parse_snapshot(old)
+            lines = (merge_plan.delta(prev, None, cur, gone_states({int(k) for k in prev["rows"]})) if prev
+                     else ["snapshot missing or malformed: rebuilt"])
+            new = merge_plan.plan_block(plan, today, f"Changes since {merge_plan.updated_date(old)}", lines)
+            changed = prev is None or not cur["integration_sha"] or merge_plan.comparable(old) != merge_plan.comparable(new)
+            if not changed:
+                print(f"merge-plan: issue #{n} unchanged since {merge_plan.updated_date(old)}, not edited", file=sys.stderr)
+            else:
+                if not lines:
+                    lines = ["plan facts changed (pins, reasons or the checklist was edited by hand)"]
+                    new = merge_plan.plan_block(plan, today, f"Changes since {merge_plan.updated_date(old)}", lines)
+                _plan_write(["issue", "edit", str(n), "--title", title], primary_repo, f"issue #{n} edit",
+                            body=merge_plan.splice(body, new))
+                text = f"Merge plan updated {today}:\n\n" + "\n".join(f"- {x}" for x in lines)
+                _plan_write(["issue", "comment", str(n)], primary_repo, f"issue #{n} comment", body=text,
+                            hint="The body was updated but this comment was not posted. Check the issue's comments; "
+                                 "post this text only if it is missing:\n" + text)
+                print(f"merge-plan: updated issue #{n}", file=sys.stderr)
+        else:
+            hand = merge_plan.checklist(body)
+            lines = merge_plan.delta(None, hand, cur, gone_states(set(hand)))
+            new = merge_plan.plan_block(plan, today, "First published plan", lines)
+            _plan_write(["label", "create", merge_plan.PUB_LABEL, "--force", "--description",
+                         "standing merge plan (merge_cleanup.py --plan --publish)"], primary_repo, "label create")
+            _plan_write(["issue", "comment", str(n)], primary_repo, f"issue #{n} archive comment",
+                        body="Previous plan body, replaced by `merge_cleanup.py --plan --publish` (GH-1904):\n\n" + body)
+            _plan_write(["issue", "edit", str(n), "--title", title, "--add-label", merge_plan.PUB_LABEL], primary_repo,
+                        f"issue #{n} edit", body=new + merge_plan.CALLER_SECTIONS,
+                        hint="The old body was posted as a comment but the body was not replaced.")
+            text = (f"Adopted as the standing merge plan {today}:\n\n" + "\n".join(f"- {x}" for x in lines)
+                    if lines else f"Adopted as the standing merge plan {today}; the hand-written checklist matched the open queue.")
+            _plan_write(["issue", "comment", str(n)], primary_repo, f"issue #{n} comment", body=text,
+                        hint="Check the issue's comments; post this text only if it is missing:\n" + text)
+            print(f"merge-plan: adopted issue #{n}", file=sys.stderr)
+        for o in others:
+            _plan_write(["issue", "close", str(o["number"]), "--comment",
+                         f"Superseded by #{n} (one open merge plan per repository)."], primary_repo,
+                        f"issue #{o['number']} close")
+            print(f"merge-plan: closed #{o['number']} as superseded by #{n}", file=sys.stderr)
+        return 0
+    except PublishError as exc:
+        log_err(f"merge-plan: {exc}")
+        return 2
+
+
+def run_plan(primary_repo: Path, integration: str, fmt: str, standalone: bool = False, publish: bool = False,
+             choice: Optional[int] = None) -> int:
+    """`--plan` (GH-1904): prints one Markdown document or one JSON value on stdout; every diagnostic goes to
+    stderr. Without --publish it writes nothing; with it, it keeps one open merge-plan issue current."""
     out = sys.stdout
     sys.stdout = sys.stderr  # log() prints to stdout; keep stdout to the one document
     try:
@@ -3755,7 +3903,14 @@ def run_plan(primary_repo: Path, integration: str, fmt: str, standalone: bool = 
     if plan is None:
         return code
     out.write(merge_plan.render_json(plan) if fmt == "json" else merge_plan.render_markdown(plan))
-    return code
+    out.flush()
+    if not publish:
+        return code
+    sys.stdout = sys.stderr
+    try:
+        return publish_plan(primary_repo, plan, choice)
+    finally:
+        sys.stdout = out
 
 
 def _group_members_problems(open_prs: List[Dict[str, Any]], pins: Dict[int, str], integration: str
@@ -4188,6 +4343,12 @@ def main():
                         help="Read-only (GH-1904): print every open PR with readiness facts and a mechanical verdict "
                              "(READY, NEEDS RULING, NOT READY, HOLD), the sequence, the pinned --prs line for READY PRs "
                              "and the group proposal with stable keys; writes nothing. See the merge-prepare skill")
+    parser.add_argument("--publish", action="store_true",
+                        help="With --plan (GH-1904): keep one open merge-plan issue current (create, adopt a hand-written "
+                             "one, or update it and comment what changed); exit 6 lists the candidates when several are open")
+    parser.add_argument("--plan-issue", type=int, default=None, metavar="N",
+                        help="With --publish: the active merge plan issue when several are open; the others are closed "
+                             "as superseded")
     parser.add_argument("--plan-format", choices=["md", "json"], default="md",
                         help="With --plan: Markdown (default) or one JSON value on stdout; diagnostics go to stderr")
     parser.add_argument("--build", action="store_true",
@@ -4219,6 +4380,10 @@ def main():
                       or args.propose_groups):
         parser.error("--plan is read-only; pass it with --primary (and optionally --integration-branch, "
                      "--plan-format, --standalone) only")
+    if args.publish and not args.plan:
+        parser.error("--publish is only used with --plan")
+    if args.plan_issue is not None and not args.publish:
+        parser.error("--plan-issue is only used with --plan --publish")
     if args.plan_format != "md" and not args.plan:
         parser.error("--plan-format is only used with --plan")
     if args.group_name and not args.build:
@@ -4251,7 +4416,8 @@ def main():
         primary_repo = Path(args.primary).expanduser().resolve()
         ledger_merge.TOOL_FALLBACK_ROOT = primary_repo
         if args.plan:  # GH-1904: read-only, so it runs before the Jog primary guard and the merge-policy parse
-            return run_plan(primary_repo, args.integration_branch, args.plan_format, args.standalone)
+            return run_plan(primary_repo, args.integration_branch, args.plan_format, args.standalone, args.publish,
+                            args.plan_issue)
         policy_paths = ledger_merge.harness_paths_module(primary_repo)
         if policy_paths and hasattr(policy_paths, "primary_root"):
             try:

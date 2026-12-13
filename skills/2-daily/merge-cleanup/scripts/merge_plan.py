@@ -221,10 +221,11 @@ def _cell(text: str) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
-def render_markdown(plan: Dict[str, Any]) -> str:
+def render_markdown(plan: Dict[str, Any], published: bool = False) -> str:
     rows = plan["rows"]
     counts = {s: sum(1 for r in rows if r["verdict"] == s) for s in (READY, NEEDS_RULING, NOT_READY, HOLD)}
-    out = [f"Merge plan facts (GH-1904, read-only; origin/{plan['integration']}). Nothing was written.",
+    banner = "Maintained by `merge_cleanup.py --plan --publish`." if published else "Nothing was written."
+    out = [f"Merge plan facts (GH-1904, read-only; origin/{plan['integration']}). {banner}",
            f"Open PRs: {len(rows)} — " + ", ".join(f"{counts[s]} {s}" for s in counts) + ".",
            "The script reports facts and mechanical verdicts. It does not judge whether a review is independent "
            "or cross-model, and it reads no verdict from a comment: rule on every NEEDS RULING row.", ""]
@@ -253,3 +254,141 @@ def render_json(plan: Dict[str, Any]) -> str:
     def default(o: Any) -> Any:
         return sorted(o) if isinstance(o, (set, frozenset)) else str(o)
     return json.dumps(plan, indent=2, sort_keys=True, default=default) + "\n"
+
+
+# --- GH-1904 Delivery 2: one standing plan issue per repository (`--plan --publish`) ----------------
+
+PUB_LABEL = "merge-plan"
+PUB_START = "<!-- merge-plan:script:start -->"
+PUB_END = "<!-- merge-plan:script:end -->"
+_SNAP = re.compile(r"<!-- merge-plan:snapshot (\{.*?\}) -->", re.S)
+_UPDATED = re.compile(r"^Updated: (\d{4}-\d{2}-\d{2})$", re.M)
+_HISTORY = re.compile(r"^### (?:Changes since .*|First published plan)$.*?(?=^### )", re.M | re.S)
+_TASK = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s.*?#(\d+)\b", re.M)
+TITLE_PREFIXES = ("merge plan", "merge sequence")
+CALLER_SECTIONS = ("\n\n## ASK\n\n## Rulings on NEEDS RULING rows\n\n## Top 3 mission-critical PRs\n\n"
+                   "## Groups and QA sweeps\n\n## Conflicts\n\n## Unknowns and open decisions\n")
+
+
+def is_candidate(issue: Dict[str, Any]) -> bool:
+    """An open merge-sequence issue: labelled merge-plan, or titled "Merge plan…" / "Merge sequence…".
+    "Starts with", not "contains": "Daily 8 AM merge plan automation" is not a plan. Landing records
+    (label merge-batch) never count."""
+    labels = {str((x or {}).get("name") if isinstance(x, dict) else x) for x in issue.get("labels") or []}
+    if "merge-batch" in labels:
+        return False
+    return PUB_LABEL in labels or str(issue.get("title") or "").strip().lower().startswith(TITLE_PREFIXES)
+
+
+def marker_layout(body: str) -> str:
+    """'none' (a hand-written issue), 'ok' (exactly one start then one end) or 'bad' (anything else)."""
+    a, b = body.count(PUB_START), body.count(PUB_END)
+    if a == b == 0:
+        return "none"
+    return "ok" if a == b == 1 and body.index(PUB_START) < body.index(PUB_END) else "bad"
+
+
+def block_of(body: str) -> str:
+    return body[body.index(PUB_START):body.index(PUB_END) + len(PUB_END)]
+
+
+def splice(body: str, block: str) -> str:
+    i, j = body.index(PUB_START), body.index(PUB_END) + len(PUB_END)
+    return body[:i] + block + body[j:]
+
+
+def snapshot(plan: Dict[str, Any]) -> Dict[str, Any]:
+    return {"integration_sha": plan.get("integration_sha") or "",
+            "rows": {str(r["pr"]): [r["head"], r["verdict"]] for r in plan["rows"]},
+            "groups": sorted(g["key"] for g in (plan.get("proposal") or {}).get("groups") or [] if g.get("key"))}
+
+
+def parse_snapshot(block: str) -> Optional[Dict[str, Any]]:
+    """The previous snapshot, or None when it is missing or not the expected shape (then it is rebuilt)."""
+    m = _SNAP.search(block)
+    try:
+        snap = json.loads(m.group(1)) if m else None
+    except ValueError:
+        return None
+    ok = (isinstance(snap, dict) and isinstance(snap.get("integration_sha"), str)
+          and isinstance(snap.get("rows"), dict) and isinstance(snap.get("groups"), list)
+          and all(k.isdigit() and isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) for x in v)
+                  for k, v in snap["rows"].items())
+          and all(isinstance(g, str) for g in snap["groups"]))
+    return snap if ok else None
+
+
+def updated_date(block: str) -> str:
+    m = _UPDATED.search(block)
+    return m.group(1) if m else "the last plan"
+
+
+def checklist(body: str) -> Dict[int, bool]:
+    """PR numbers in a hand-written issue's task-list lines, with whether each was ticked."""
+    return {int(n): mark.lower() == "x" for mark, n in _TASK.findall(body)}
+
+
+def delta(prev: Optional[Dict[str, Any]], hand: Optional[Dict[int, bool]], cur: Dict[str, Any],
+          gone: Dict[int, str]) -> List[str]:
+    """What changed, one line each. `prev` is the previous snapshot; `hand` a hand-written checklist (first
+    adoption); `gone` the state (MERGED, CLOSED, unknown) of each earlier PR that is no longer open."""
+    rows = {int(k): v for k, v in cur["rows"].items()}
+    out: List[str] = []
+    if prev is not None:
+        old = {int(k): v for k, v in prev["rows"].items()}
+        a, b = prev["integration_sha"], cur["integration_sha"]
+        if a != b or not b:
+            out.append(f"integration branch moved {a[:10] or 'unknown'} → {b[:10] or 'unknown'}")
+        for n in sorted(set(old) & set(rows)):
+            if old[n][0] != rows[n][0]:
+                out.append(f"#{n} head moved {old[n][0][:10]} → {rows[n][0][:10]}")
+            if old[n][1] != rows[n][1]:
+                out.append(f"#{n} {old[n][1]} → {rows[n][1]}")
+        for n in sorted(set(old) - set(rows)):
+            out.append(f"#{n} no longer open: {gone.get(n, 'unknown').lower()}")
+        for n in sorted(set(rows) - set(old)):
+            out.append(f"#{n} opened ({rows[n][1]})")
+        for g in sorted(set(cur["groups"]) - set(prev["groups"])):
+            out.append(f"group {g} proposed")
+        for g in sorted(set(prev["groups"]) - set(cur["groups"])):
+            out.append(f"group {g} no longer proposed")
+    elif hand is not None:
+        for n, ticked in sorted(hand.items()):
+            if n in rows and ticked:
+                out.append(f"#{n} was ticked but is still open ({rows[n][1]})")
+            elif n not in rows:
+                st = gone.get(n, "unknown").lower()
+                if st == "merged" and not ticked:
+                    out.append(f"#{n} merged but was not ticked")
+                elif st != "merged":
+                    out.append(f"#{n} no longer open: {st}")
+        for n in sorted(set(rows) - set(hand)):
+            out.append(f"#{n} open but not in the checklist ({rows[n][1]})")
+    return out
+
+
+def _escape(text: str) -> str:
+    return text.replace("<!--", "&lt;!--")  # generated text can never open or close a marker
+
+
+def plan_block(plan: Dict[str, Any], date: str, history_title: str, lines: List[str]) -> str:
+    """The script-owned part of the issue body. Text outside the markers is the caller's."""
+    pins = {p["pr"] for p in plan["pins"]}
+    out = [PUB_START,
+           "_Maintained by `merge_cleanup.py --plan --publish` (GH-1904). Everything between the markers is "
+           "rewritten when the plan changes; write in the sections below them._",
+           "", f"Updated: {date}", "", f"### {history_title}"]
+    out += [f"- {_escape(x)}" for x in lines] or ["- no differences"]
+    out += ["", "### Checklist (sequence order)"]
+    for r in plan["rows"]:
+        why = "; ".join(r["reasons"]) + (f"; {r['waiting']}" if r.get("waiting") else "")
+        out.append(_escape(f"- [ ] #{r['pr']} **{r['verdict']}**{' (pinned)' if r['pr'] in pins else ''} — {why} "
+                           f"(head `{r['head'][:10]}`)"))
+    out += ["", "### Plan facts", "", _escape(render_markdown(plan, published=True)).rstrip(), "",
+            f"<!-- merge-plan:snapshot {json.dumps(snapshot(plan), sort_keys=True)} -->", PUB_END]
+    return "\n".join(out)
+
+
+def comparable(block: str) -> str:
+    """The block without its date line and history section: equal means nothing changed."""
+    return _HISTORY.sub("", _UPDATED.sub("", block))
