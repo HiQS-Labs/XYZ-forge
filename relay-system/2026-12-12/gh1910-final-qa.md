@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 2
 
@@ -112,5 +112,40 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The refresh pins the advertised SHA, but the suite can escape its fixtures and the existing hook can gate an incomplete diff. I read both complete seeded files and compared the indexed baseline resolver. The no-Git rule precluded an exact revision diff. The 115/115 and race results are Producer evidence (TESTS-RESULTS/2026-12-12+GH-1910/README.md:8–11,19–26), not a reviewer rerun.
+
+- [Blocker] A failed fixture allocation can push the caller's repository.
+  Observed input: test/gh544-pre-push-gate.sh:41–52 documents the empty-path failure. At :68–69 the guard exits inside command substitution. At :403–407 and :460–464 only the bare path is checked. If the repo allocation fails and the bare allocation succeeds, the suite reaches `git -C "" ...`, including push to origin. The same pattern predates this change at :322–327. Shell-only probe `bash -uc 'r="$(exit 2)"; echo "status=$? path=<$r>"; echo "reached next command"'` exited 0 with `status=2 path=<>` and `reached next command`.
+  Affected scope: unchecked mkrepo substitutions followed by direct mutations in the caller shell.
+  Falsifier: make one mkrepo return 2 without stdout and let the next allocation succeed. Expect exit 2 before any caller-side repository command. Propagate assignment failures and require_fixture on the returned repo in the parent before use.
+
+- [Blocker] The pre-existing tier 2 handoff can omit a subsystem.
+  Observed input: githooks/pre-push:404–408 checks each diff, but :479–484 regenerates the paths and ignores failures. For refs changing utils/hq/hq.sh and utils/telemetry/x.sh respectively (utils/ci-route.sh:42,44), a failure regenerating the second diff leaves a valid HQ-only file. validate.sh:905–917 reclassifies just that file. Shell control `bash -uc 'for p in a b; do if [ "$p" = a ]; then echo utils/hq/hq.sh; else false; fi; done > "$TMPDIR/paths"; echo "loop=$?"; cat "$TMPDIR/paths"; echo "dispatch reached"'` exited 0 with `loop=1`, `utils/hq/hq.sh`, `dispatch reached`.
+  Affected scope: multi-ref tier 2 pushes where a later diff or append fails after the first classification succeeded.
+  Falsifier: fail only the second ref's repeat diff. Expect refusal or full validation, never an HQ-only green. Reuse the checked path list or refuse on any regeneration failure.
+
+- [Blocker] The existing probe can certify the wrong push destination.
+  Observed input: githooks/install.sh:190 forwards both hook arguments. githooks/pre-push:135,163–166,179 ignores the destination URL in $2 and resolves only the first push URL. Take origin with push URLs A then B, fetch URL A, tracking at X, A/development at X + tool.js, B/development still at X, and feature at A/development + README.md. The first refresh at :231–242 advances tracking to A. On B's invocation :353–360 accepts A again, so :407 sees README.md alone. B's true diff includes tool.js (test/gh544-pre-push-gate.sh:154–163). With stale X and no main the prior hook would have stayed full.
+  Affected scope: named remotes with multiple push destinations whose integration tips differ.
+  Falsifier: drive the installed hook with two local bare destinations as above. B must include tool.js or take full. Probe the actual hook destination or fail closed on multiple push URLs.
+
+- [Should] Reject zero-valued timeout spellings.
+  Observed input: githooks/pre-push:214,231 accepts `00` despite the positive deadline contract (PROJECT/2-WORKING/GH-1910-PREPUSH-FETCH-STALE-REF.md:100). `bash -uc 't=00; case "$t" in ""|*[!0-9]*|0) echo rejected ;; *) echo accepted ;; esac'` and `perl -e 'alarm "00"; print "remaining=",scalar alarm(0),"\n"'` both exited 0, printing `accepted` and `remaining=0`.
+  Affected scope: all-zero strings longer than one digit. Require a nonzero digit and a representable alarm interval before using the timeout.
+  Falsifier: with timeout 00 and a stale ref, expect zero fetches and full validation.
+
+- [Should] A8 can pass on a hook crash and A1 does not count fetches.
+  Observed input: plan :141 specifies creating development with stale main. test/gh544-pre-push-gate.sh:484–488 creates main with stale development and ignores rc and route. Empty output and no marker pass. At :373–380 the “once” assertion runs without the counting shim at :384–399.
+  Affected scope: A8 preservation and A1 fetch count. Exercise the specified branch, assert exit 0, full gate GREEN and zero fetches, and run A1 through the shim with count one.
+  Falsifier: an early exit 2 must fail A8 and two successful fetches must fail A1.
+
+- [Pass] For a single destination, helper failure returns immediately at githooks/pre-push:356. The refreshed pair uses the pinned SHA and rejects failed, ambiguous, unreadable or empty bases at :360–374. The fetch at :231–233 supplies one explicit refspec, empty refmap, no tags, no recursion and no FETCH_HEAD. It sets fetch.prune=false, but does not explicitly disable remote-specific pruning with --no-prune. [Unverified — needs clone run] Actual ref side effects under remote overrides.
+
+Handing off to Producer (claude-a) to address the findings and return the evidence for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
