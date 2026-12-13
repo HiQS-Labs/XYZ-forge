@@ -1,0 +1,57 @@
+revision under test: abb20c0c90c707578897546a6455d125911a041a
+== P1 first publish creates one labelled issue
+  [PASS] P1: rc=0 writes=['label create', 'issue create']
+== P2 unchanged re-run writes nothing
+  [PASS] P2: writes=[]
+== P2 grouped plan from two dated clones: no write; a member head move: one write, same key
+  [PASS] P2 grouped replay from another dated clone writes nothing: writes=[]
+  [PASS] P3 a group member's head moves: one write, the key is unchanged: writes=['issue edit', 'issue comment']
+== P3 a head moves
+  [PASS] P3: writes=['issue edit', 'issue comment'] comment='Merge plan updated 2026-12-12:\n\n- #1 head moved 1111111111 → 3e93e93e93'
+== P4 pins change while heads and verdicts stay the same
+  [PASS] P4a #1 becomes NOT READY: Merge plan updated 2026-12-12:
+
+- #1 READY → NOT READY
+  [PASS] P4b #2 leaves the pins; 'plan facts changed': writes=['issue edit', 'issue comment']
+  [PASS] P4c identical replay writes nothing: rc=0 writes=[]
+== P5 merged, closed, opened, verdict change, integration-only move
+  [PASS] P5 lines: Merge plan updated 2026-12-12:
+
+- #1 no longer open: merged
+- #4 no longer open: closed
+- #3 opened (NOT READY)
+  [PASS] P5 integration-only move: Merge plan updated 2026-12-12:
+
+- integration branch moved 13cf9ed7e6 → 0661d7b6f3
+== P6 adoption of hand-written issues
+  [PASS] P6 adopt with differences: writes=['label create', 'issue comment', 'issue edit', 'issue comment']
+  [PASS] P6 adopt with a matching checklist still writes: writes=['label create', 'issue comment', 'issue edit', 'issue comment']
+  [PASS] P6 a checklist row deleted by hand is rewritten: writes=['issue edit', 'issue comment']
+== P7 damaged marker layouts are refused
+  [PASS] P7 one marker: rc=2
+  [PASS] P7 end first: rc=2
+  [PASS] P7 two pairs: rc=2
+== P8 several candidates
+  [PASS] P8 two candidates, no choice: exit 6, zero writes: rc=6
+  [PASS] P8 choose #51: adopted, #50 closed: rc=0 writes=['label create', 'issue comment', 'issue edit', 'issue comment', 'issue close']
+  [PASS] P8 chosen issue unchanged: no edit, the other still closed: writes=['issue close']
+  [PASS] P8 --plan-issue not a candidate: exit 2: rc=2
+== P9 discovery: position past 30, look-alike titles, landing records, the cap
+  [PASS] P9 the right issue is found and adopted: rc=0 writes=['label create', 'issue comment', 'issue edit', 'issue comment']
+  [PASS] P9 a lookup at the 1,000 cap: exit 2, zero writes: rc=2
+== P10 a PR title that contains the end marker
+  [PASS] P10: one marker pair, one snapshot with the new head
+== P11 failed writes are not retried and are reported
+  [PASS] P11 failed create: one attempt, exit 2: rc=2
+  [PASS] P11 create reported failed but made: the replay finds it, no second create: rc=2,0
+  [PASS] P11 edit then failed comment: exit 2 with the text and the check-first instruction: rc=2
+== P12 flags
+  [PASS] P12 --publish without --plan: rc=2
+  [PASS] P12 --plan-issue without --publish: rc=2
+  [PASS] P12 --plan alone makes no issue or label call: rc=0
+== pure helpers: pin-first checklist, one-line checkbox, CRLF
+  [PASS] pinned PRs first in the checklist: ['#2', '#1'] / ['#1', '#2']
+  [PASS] a bare checkbox does not take the next line's #N: {}
+  [PASS] CRLF block compares equal and keeps its date: LF == CRLF; a change still differs
+
+32/32 passed

@@ -383,6 +383,11 @@ merge-policy parse, Phase 0 and the checkout scan, writes nothing (no selection 
 comment) and is refused with every other mode. The verdict is advice for the caller: `--execute` does not
 read it. The judgment steps (ruling on NEEDS RULING rows, review independence, the top 3, feature groups)
 are in [`/merge-prepare`](../merge-prepare/SKILL.md); use that skill for a daily plan, and this one to land it.
+`--plan --publish` also keeps one open issue current; its only writes are that issue, its comments, the `merge-plan` label,
+and closing superseded plan issues after `--plan-issue`. It finds the open merge plan
+issue (label `merge-plan`, or a title starting "Merge plan" or "Merge sequence"; never a `merge-batch` record), creates or
+adopts it, rewrites only its marked block when something changed, and comments what changed. With several open it writes
+nothing and exits 6; `--plan-issue N` picks the active one and closes the others as superseded.
 
 #### Group proposals and the opt-in group build (GH-1894)
 
@@ -843,6 +848,7 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | group-proposals | 4 | script | manual check, `TESTS-RESULTS/2026-12-08+GH-1894/` |
 | group-build | 5 | script | manual check, `TESTS-RESULTS/2026-12-08+GH-1894/` |
 | plan-readiness | 4 | script | manual check, `TESTS-RESULTS/2026-12-12+GH-1904/` |
+| plan-publish | 4 | script | manual check, `TESTS-RESULTS/2026-12-12+GH-1904-publish/` |
 | batch-issue-threshold | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-issue-resume-append | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-sweep-record | 5 | script | manual check, `TESTS-RESULTS/2026-10-14+GH-1064/` |
@@ -851,7 +857,7 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | slow-path-ai-recipe | 4-5 | caller | — |
 | slow-path-receipt-landing | 5 | script | documentation only (not a parity-guard pin): `test/gh436-merge-cleanup.py` `test_slow_path_*`, `test_changes_requested_is_never_merged` |
 
-CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--plan`, `--plan-format`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
+CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--plan`, `--plan-format`, `--publish`, `--plan-issue`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
 
 ## CLI Usage
 

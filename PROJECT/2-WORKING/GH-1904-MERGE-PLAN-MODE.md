@@ -1,6 +1,6 @@
 ---
-title: merge-cleanup read-only --plan mode and thin merge-prepare skill (Delivery 1)
-status: In progress — final QA Approved; PR ready, awaiting merge
+title: merge-cleanup read-only --plan mode and thin merge-prepare skill (Delivery 1 merged; Delivery 2 --publish)
+status: In progress — Delivery 1 merged (#1907); Delivery 2 final QA Approved, PR ready, awaiting merge
 created: 2026-12-12
 updated: 2026-12-12
 owner: Noel Saw
@@ -8,7 +8,7 @@ gh_issue: 1904
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1904
 report_url: https://github.com/HiQS-Labs/XYZ-forge/issues/1904
 doc_type: feature
-branch: feat/XYZ-forge-gh1904-merge-plan-mode-2026-12-12
+branch: feat/XYZ-forge-gh1904-merge-plan-publish-2026-12-12
 effort: 3
 complexity: 3
 risk: 2
@@ -18,7 +18,6 @@ goal: >
   verdicts and its reasons, the merge sequence, the pinned `--prs` line for READY PRs and the existing
   group proposal with a stable key. A thin `merge-prepare` skill owns the caller's judgment steps.
 non_goals:
-  - Delivery 2 of #1904 (`--publish`, the plan issue, the snapshot and delta)
   - Any change to `--execute`, pins, batch records, teardown or the group build
   - Judging whether a review is independent or cross-model; top-3 ranking; milestones; linked issues
   - Moving code or prose out of merge-cleanup
@@ -31,7 +30,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Delivery 1 built: `merge_plan.py`, `--plan` / `--plan-format`, `merge-prepare/SKILL.md`, doc rows. Plan QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-plan-qa.md`). Final QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-final-qa.md`), attested at `6c9777c3a`. Manual checks 97/97 and live smoke on two repositories (`TESTS-RESULTS/2026-12-12+GH-1904/README.md`). | Merge the PR. Then Delivery 2 of #1904 (`--publish`, snapshot, delta), not started. HiQS-Labs/XYZ-forge#1905 (sequencer fallback order) is separate. |
+| Delivery 1 merged in #1907. Delivery 2 built on `feat/XYZ-forge-gh1904-merge-plan-publish-2026-12-12`: plan QA Approved (restricted fourth review, `relay-system/2026-12-12/gh1904-d2-plan-qa.md`), final QA Approved round 2 (`relay-system/2026-12-12/gh1904-d2-final-qa.md`), manual checks 32/32 and live smoke (#1918 created, then unchanged) in `TESTS-RESULTS/2026-12-12+GH-1904-publish/`. | Push gate and PR; after merge, re-deploy `merge-cleanup` and `merge-prepare` and point the #1766 daily prompt at `/merge-prepare`. |
 
 ## Table of contents
 
@@ -42,6 +41,7 @@ non_goals:
 - [Verdict rules](#verdict-rules)
 - [CI rule](#ci-rule)
 - [Verification](#verification)
+- [Delivery 2: `--publish`](#delivery-2---publish)
 - [Rating](#rating)
 
 ## Problem summary
@@ -242,6 +242,130 @@ numbers, states and reasons, not just an exit code.
 | V12 | `--plan-format json` after a forced transient retry: all of stdout parses as one value with the expected rows, reasons, sequence, pins and proposal; the retry notice is on stderr. Saved successful and failed forecasts show both group outcomes. | Diagnostics on stdout; an empty JSON object. |
 | V13 | Smoke: live `--plan` from a fresh clone of XYZ-forge (main path) and of LTVera-Pandas (no overlay, 20+ PRs). | A mode that only works on saved data. |
 | V14 | Existing suites: `test/gh436-merge-cleanup.py` and the gate selected for the final diff. Regression only; it proves nothing about the new mode. | A break in other modes. |
+
+## Delivery 2: `--publish`
+
+Delivery 1 (above) printed the plan. Delivery 2 makes `/merge-prepare` work with **no parameters**: it
+finds the repository's open merge-sequence issue, compares live PR status with it, rewrites its checklist,
+and posts what changed. Code and docs ship together in one PR.
+
+### Operator decisions (2026-12-12, asked during plan QA round 1)
+
+| Question | Decision |
+|---|---|
+| Which issues count as an existing merge sequence | Open issues labelled `merge-plan`, or titled with "Merge plan" or "merge sequence". The `merge-batch` landing records are excluded. (Implemented as "title starts with", see step 1.) |
+| How to record a change | **Both:** rewrite the script-owned part of the body, and post a short "what changed" comment. |
+| What to do with a hand-written checklist | **Rewrite it** to match the current sequence and verdicts. |
+| More than one open merge-sequence issue | Stop and ask which is active; then keep **only one open**: close the others as superseded, linking the active one. |
+| Parameters | None from the operator. The repository is the one the skill runs in. |
+
+### Recon (at `development@624ac40bd`)
+
+| Seam | Finding |
+|---|---|
+| `batch_record.py:27-29,445-500` | The existing pattern: a label, `<!-- …:script:start/end -->` markers, a temp body file, and an update that replaces only the text between the markers. Delivery 2 copies this shape with its own label and markers; it does not reuse the batch record. |
+| `merge_cleanup.py` `build_plan` / `run_plan` (`:3685-3758`) | The plan dict has rows, pins and the keyed proposal, but no integration SHA. `run_plan` prints the document; publication goes after that print. |
+| `merge_cleanup.py:98-102` `_gh`, `:248-264` `_retry_call` | `_retry_call` retries transient failures. Used for reads only; every write is single-shot (a retried create could open a second issue). `log()` prints to stdout, so stdout stays swapped to stderr during publication too. |
+| `group_proposal()` eligibility | Uses the hold rule, not the verdict, so NOT READY and NEEDS RULING PRs are already grouped. #1904's "whole-queue groups" item is already delivered. |
+| Existing plan issues (LTVera #1556, #1557; XYZ-forge #1901 and earlier) | Hand-written: no label, no marker, a hand-written checklist. These are the issues the operator wants adopted, not ignored. |
+
+### Plan
+
+1. **Find the issue** (reads, retried): `gh issue list --state open --label merge-plan` and
+   `gh issue list --state open --search "merge plan in:title"` and `--search "merge sequence in:title"`,
+   each `--limit 1000 --json number,title,body,labels,updatedAt`, search phrases quoted
+   (`"\"merge plan\" in:title"`); every read must succeed and a read that returns 1,000 results is refused
+   (exit 2, zero writes: the list may be truncated and a create could duplicate); union by number; drop any with label `merge-batch`;
+   keep a title match only when the title **starts with** "Merge plan" or "Merge sequence"
+   (case-insensitive). "Contains" is too loose: on XYZ-forge today it would match #1766 ("Daily 8 AM merge
+   plan automation…"), #1383 ("…optimize merge sequences…") and #1113 ("Post-merge sequence QA…"), and the
+   one-open rule would then offer to close them. The daily titles ("Merge plan <date> - <repo>", LTVera's
+   "Merge plan: …") all start that way.
+   - **None:** create one (below).
+   - **One:** use it.
+   - **More than one, and no `--plan-issue N`:** write nothing, print the candidates (number, title,
+     updated date) and exit **6** ("decision needed"). `--plan-issue N` names the active one; it must be in
+     the candidate list, else exit 2.
+2. **Read the previous state of that issue:**
+   - Exactly one start marker followed by exactly one end marker: its snapshot comment (`<!-- merge-plan:snapshot {…} -->`). A missing or
+     malformed snapshot counts as no previous state, and the block is rebuilt.
+   - Any other marker layout (one marker, end before start, two or more pairs): refuse, exit 2 naming the
+     issue, no write.
+   - No markers (a hand-written issue): previous state is the PR numbers in its task-list lines
+     (`- [ ]` / `- [x]` lines naming `#N`), with whether each was ticked.
+3. **Compute the delta** (`merge_plan.delta`, pure), against the snapshot or the hand-written checklist:
+   integration branch moved (old → new SHA), heads moved (old → new), PRs no longer open with their state
+   (one `gh pr view N --json state` each: merged, closed or unknown), PRs opened, verdict changes, groups
+   added or removed, and a ticked-but-not-merged or merged-but-unticked line for a hand-written checklist.
+   The snapshot also stores the integration SHA (`build_plan` records it from
+   `git ls-remote <origin> refs/heads/<integration>`; `""` when unreadable, which counts as a change).
+   **Unchanged** means: a valid marked issue, no `--plan-issue` closure to do, and the block this run would
+   write is identical to the block in the issue once the date line and the history section (either
+   "Changes since <date>" or "First published plan") are left out of both. That one comparison catches stale pins or reasons (round 1) and a hand-edited
+   checklist (round 2) without a separate digest. When the block differs but no delta line explains it,
+   the comment says "plan facts changed (pins, reasons or the checklist was edited by hand)".
+4. **Write** (each write single-shot; a failure is reported, not retried):
+   - **Unchanged** (definition above): no write. stderr: `merge-plan: issue #N unchanged since <date>`.
+     Every other case writes: adoption always writes once, an invalid snapshot is rebuilt with a comment
+     saying so, and a `--plan-issue` choice closes the others even when the chosen issue is unchanged.
+   - **Marked issue, changed:** `gh issue edit N --title "Merge plan <today> - <repo>" --body-file …` with
+     only the marked block replaced, then one `gh issue comment N` with the delta lines.
+   - **Hand-written issue (first adoption):** post its old body as a comment ("Previous plan body,
+     replaced by merge-cleanup --plan --publish"), then replace the whole body with the marked block plus
+     empty caller sections (ASK, Rulings, Top 3, Groups and QA sweeps, Conflicts, Unknowns), add the
+     `merge-plan` label, set the title, and post the delta comment (or "Adopted; the hand-written
+     checklist matched the open queue" when there is no difference). Nothing is lost: the old checklist is in
+     the comment, and the new checklist replaces it, as decided.
+   - **None found:** `gh issue create --label merge-plan` with the same body and title.
+   - **The label:** `gh label create merge-plan --force` runs once before the first issue write of any
+     path that creates or adopts (after any required choice), so adoption's `--add-label` never refers to
+     a missing label.
+   - **A write fails** (any non-zero exit): stop, exit 2, and print the failed step, the issue, and for a
+     failed comment the exact delta text with "check the issue's comments; post this only if it is
+     missing". Writes are never retried, so a partial publication is reported, not repaired.
+   - **After a `--plan-issue N` choice:** close every other candidate with `gh issue close M --comment
+     "Superseded by #N (one open merge plan per repository)"`.
+5. **The marked block** (`merge_plan.plan_block`, pure): a summary line, "Changes since <date>" (or "First
+   published plan"), the checklist (`- [ ]` per open PR in sequence order with verdict, reasons and head;
+   pinned READY PRs first), the pin line, groups, and the snapshot comment. Generated text has `<!--`
+   escaped, so a PR title or receipt line can never end the block early. The banner says the issue is
+   maintained by `--plan --publish` (not "nothing was written").
+6. **CLI:** `--publish` needs `--plan`; `--plan-issue N` needs `--publish`. Each is refused otherwise
+   with its own message (exit 2). The issue URL and all diagnostics go to stderr; stdout stays the
+   document.
+7. **Docs (same PR):** `merge-prepare/SKILL.md`: no parameters; step 3 runs `--plan --publish`; on exit 6 it
+   lists the candidates and asks the operator which is active (an unattended run records "decision
+   needed" and stops), then re-runs with `--plan-issue N`, which closes the others; rulings are made on that
+   run's output; caller sections are edited only when their text changes. `merge-cleanup/SKILL.md`: one
+   sentence in the `--plan` section, and `--publish`, `--plan-issue` in the CLI list the parity guard reads.
+
+### Not in this PR
+
+- The 8 AM scheduled prompt (#1766) and re-deploying the skill copies; done after merge.
+- An issue body over GitHub's size limit: the edit fails and is reported; no truncation or fallback issue.
+
+### Verification (manual, no new suite, GH-831)
+
+Receipts in `TESTS-RESULTS/2026-12-12+GH-1904-publish/`: a `gh` stub serving `issue list` (with `--label`
+and `--search`), `issue create/edit/comment/close/view`, `label create` and `pr view --json state`, logging
+every call; a local bare origin for `ls-remote`.
+
+| # | Check | A wrong or empty implementation fails on |
+|---|---|---|
+| P1 | No candidate: one `label create`, one `issue create` carrying `--label merge-plan`; the new issue has the label, both markers, the snapshot, the checklist and the caller headings; no comment. | No issue, two issues, no snapshot. |
+| P2 | Re-run right after P1 (its block says "First published plan"), on the next date, nothing changed: zero `issue create/edit/comment/close` calls; stderr says unchanged. | Writing on an unchanged day. |
+| P3 | One head moved: one `edit` and one `comment`; the comment names that PR old → new SHA; caller text outside the markers byte-identical; title date is today; the group key is unchanged. | A missed change; caller text overwritten; a key that moves with heads. |
+| P4 | Same snapshot, but #2 gains "depends on #1" (NOT READY): #2 leaves the pins; one edit and one comment containing "plan facts changed". Identical replay after: zero writes. | Stale pins left in the issue. |
+| P5 | Merged, closed and new PRs, a verdict change, and an integration-only move (no PR changed): each has its line. | Wrong or missing lines. |
+| P6 | Empty label registry (the stub refuses an unknown label). Hand-written issue with `- [x] #1` (still open) and `- [ ] #2` (merged): old body posted as a comment first, body replaced with the marked block, label added, delta names both mismatches. A hand-written issue whose checklist matches exactly: still adopted, with the "Adopted…" comment. A row deleted by hand from a marked block: rewritten. | Losing the hand-written body; missing the mismatch. |
+| P7 | One marker removed, the end marker first, or two marker pairs: exit 2 naming the issue, zero writes. | Overwriting a hand-edited issue. |
+| P8 | Two candidates, no `--plan-issue`: exit 6, both listed, zero writes. Re-run with `--plan-issue` of the higher number: that one is updated, the other closed with the superseded comment. Same, when the chosen issue is unchanged: no edit, the other still closed. `--plan-issue` not a candidate: exit 2. | Guessing; closing the wrong one. |
+| P9 | The candidate is behind 30 newer open issues: that exact number is edited, no create. A search returning 1,000 results: exit 2, zero writes. A `merge-batch` issue titled "Merge sequence…": ignored. Titles "Daily 8 AM merge plan automation…" and "Post-merge sequence QA…": not candidates. | The 30-item default; adopting a landing record. |
+| P10 | A PR title containing `<!-- merge-plan:script:end -->`: published twice with a head move; exactly one marker pair and one snapshot remain, and the snapshot has the new head. | The block cut short. |
+| P11 | `issue create` fails with "connection reset": exactly one create call, exit 2 reported; a re-run finds the issue if it was made. `issue edit` succeeds and `issue comment` fails: exit 2, and the message holds the delta text and the check-first instruction. | A retried write opening a second issue. |
+| P12 | `--publish` without `--plan`, `--plan-issue` without `--publish`: exit 2 with their own messages, no call. `--plan` alone: Delivery 1's `check_gh1904.py` re-run, no issue or label call. | A write without the flag. |
+| P13 | Smoke, live, from a fresh clone of XYZ-forge: no candidate is open today, so the first run creates the standing issue; second run reports unchanged. | A path that only works on the stub. |
+| P14 | Existing merge-cleanup suites and the push gate on the final commit. | Regressions elsewhere. |
 
 ## Rating
 
