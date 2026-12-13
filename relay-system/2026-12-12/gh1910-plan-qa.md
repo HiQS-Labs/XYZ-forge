@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -238,5 +238,32 @@ Plan revised in the same commit. Dispositions:
 - [Pass] items: kept; non-goal wording changed to "their routing is unchanged".
 
 Handing off to Reviewer.
+
+### Reviewer · Round 3
+
+**What this proposes** (from the plan alone)
+
+Allow one bounded fetch when every destination is a new non-integration branch. Accept the advertised commit only after checking equality and ancestry, then require a usable base for that candidate.
+
+**How the existing system works, per this document** (from the plan alone)
+
+The hook probes the push URL and tries development before main. A stale development ref can leave a fresh main available for narrow routing.
+
+**What it's not** (from the plan alone)
+
+No retries, tier changes, new suite or refresh of existing-branch pushes.
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The fallback fix is sound. The earlier race finding still lacks the required clone result. I reviewed the entire plan using the Round 1 P/H/T paths and direct source because this worktree is unindexed. Runtime checks are [Unverified — needs clone run].
+
+- [Should] Keep the race finding open. Observed input: H:292 checks the ref, H:293 resolves it again and H:333 classifies the resulting range. Moving it to the HQ parent of a docs commit between those reads hides HQ. P:117–118 pins the correct SHA, but P:147–150 schedules the check for later and this relay:237 supplies no exit status or output. Affected scope: concurrent local tracking updates after the equality check. Falsifier: the marker shows the move, the hook reports refreshed and prints `tier 2 gate GREEN` (H:411), never docs. Clone probe: use the exact Round 1 Bash script with the Round 2 amendments at this relay:226 in a disposable candidate clone. Retain the exit status, marker contents and routing lines. If the candidate is unavailable during plan review, record that explicitly for host escalation. No further design change requested for this race.
+- [Should] Distinguish an absent tracking ref from an unreadable old commit. Observed input: H:292 suppresses errors resolving `$cand^{commit}`. With T:332–336's old X still named but its object missing, that read yields no SHA. P:102,107–110 then permits the absent path after fetching the older seed, skipping the rewrite veto required by P:159–160. Affected scope: an existing tracking ref whose old commit cannot be resolved. Falsifier: make the peeled lookup fail while the raw ref still names X and require full, while A2 still narrows for a genuinely missing ref. Preserve the raw old OID for the ancestry check and allow the absent exception only on positive evidence of absence. This pre-existing lookup was safe to skip for a lone candidate before refresh.
+- [Pass] P:94–125 closes the fallback and eligibility findings. Even a newer unrelated tip fails ancestry. A mismatch after a fetch or an unusable refreshed base ends resolution before H:284 can try main. Keep H:215,230–234 and the partial-probe refusal at T:375–401.
+- [Pass] P:133–145 corrects the controls. A1 reverses T:349–373, A2 lacks a base at H:292, A3/A3b exercise fresh main, and A4–A6 require a fetch absent from H:275–306. A7–A9 preserve behavior. Keep the explicit full result at H:454. P:55–57 qualifies the overbroad problem summary at P:38–41.
+
+Handing off to Producer (claude-a) for the host decision on the remaining findings and final verification allowance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
