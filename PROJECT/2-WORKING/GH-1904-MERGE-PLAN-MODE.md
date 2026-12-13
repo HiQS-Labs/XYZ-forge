@@ -300,8 +300,8 @@ and posts what changed. Code and docs ship together in one PR.
    The snapshot also stores the integration SHA (`build_plan` records it from
    `git ls-remote <origin> refs/heads/<integration>`; `""` when unreadable, which counts as a change).
    **Unchanged** means: a valid marked issue, no `--plan-issue` closure to do, and the block this run would
-   write is identical to the block in the issue once the date line and the "Changes since" section are
-   left out of both. That one comparison catches stale pins or reasons (round 1) and a hand-edited
+   write is identical to the block in the issue once the date line and the history section (either
+   "Changes since <date>" or "First published plan") are left out of both. That one comparison catches stale pins or reasons (round 1) and a hand-edited
    checklist (round 2) without a separate digest. When the block differs but no delta line explains it,
    the comment says "plan facts changed (pins, reasons or the checklist was edited by hand)".
 4. **Write** (each write single-shot; a failure is reported, not retried):
@@ -316,7 +316,10 @@ and posts what changed. Code and docs ship together in one PR.
      `merge-plan` label, set the title, and post the delta comment (or "Adopted; the hand-written
      checklist matched the open queue" when there is no difference). Nothing is lost: the old checklist is in
      the comment, and the new checklist replaces it, as decided.
-   - **None found:** `gh label create merge-plan --force`, `gh issue create` with the same body and title.
+   - **None found:** `gh issue create --label merge-plan` with the same body and title.
+   - **The label:** `gh label create merge-plan --force` runs once before the first issue write of any
+     path that creates or adopts (after any required choice), so adoption's `--add-label` never refers to
+     a missing label.
    - **A write fails** (any non-zero exit): stop, exit 2, and print the failed step, the issue, and for a
      failed comment the exact delta text with "check the issue's comments; post this only if it is
      missing". Writes are never retried, so a partial publication is reported, not repaired.
@@ -349,12 +352,12 @@ every call; a local bare origin for `ls-remote`.
 
 | # | Check | A wrong or empty implementation fails on |
 |---|---|---|
-| P1 | No candidate: one `label create`, one `issue create`; body has both markers, the snapshot, the checklist and the caller headings; no comment. | No issue, two issues, no snapshot. |
-| P2 | Re-run, nothing changed: zero `issue create/edit/comment/close` calls; stderr says unchanged. | Writing on an unchanged day. |
+| P1 | No candidate: one `label create`, one `issue create` carrying `--label merge-plan`; the new issue has the label, both markers, the snapshot, the checklist and the caller headings; no comment. | No issue, two issues, no snapshot. |
+| P2 | Re-run right after P1 (its block says "First published plan"), on the next date, nothing changed: zero `issue create/edit/comment/close` calls; stderr says unchanged. | Writing on an unchanged day. |
 | P3 | One head moved: one `edit` and one `comment`; the comment names that PR old → new SHA; caller text outside the markers byte-identical; title date is today; the group key is unchanged. | A missed change; caller text overwritten; a key that moves with heads. |
-| P4 | Same snapshot, but #2 gains "depends on #1" (NOT READY): #2 leaves the pins; digest change reported; one edit. Identical replay after: zero writes. | Stale pins left in the issue. |
+| P4 | Same snapshot, but #2 gains "depends on #1" (NOT READY): #2 leaves the pins; one edit and one comment containing "plan facts changed". Identical replay after: zero writes. | Stale pins left in the issue. |
 | P5 | Merged, closed and new PRs, a verdict change, and an integration-only move (no PR changed): each has its line. | Wrong or missing lines. |
-| P6 | Hand-written issue with `- [x] #1` (still open) and `- [ ] #2` (merged): old body posted as a comment first, body replaced with the marked block, label added, delta names both mismatches. A hand-written issue whose checklist matches exactly: still adopted, with the "Adopted…" comment. A row deleted by hand from a marked block: rewritten. | Losing the hand-written body; missing the mismatch. |
+| P6 | Empty label registry (the stub refuses an unknown label). Hand-written issue with `- [x] #1` (still open) and `- [ ] #2` (merged): old body posted as a comment first, body replaced with the marked block, label added, delta names both mismatches. A hand-written issue whose checklist matches exactly: still adopted, with the "Adopted…" comment. A row deleted by hand from a marked block: rewritten. | Losing the hand-written body; missing the mismatch. |
 | P7 | One marker removed, the end marker first, or two marker pairs: exit 2 naming the issue, zero writes. | Overwriting a hand-edited issue. |
 | P8 | Two candidates, no `--plan-issue`: exit 6, both listed, zero writes. Re-run with `--plan-issue` of the higher number: that one is updated, the other closed with the superseded comment. Same, when the chosen issue is unchanged: no edit, the other still closed. `--plan-issue` not a candidate: exit 2. | Guessing; closing the wrong one. |
 | P9 | The candidate is behind 30 newer open issues: that exact number is edited, no create. A search returning 1,000 results: exit 2, zero writes. A `merge-batch` issue titled "Merge sequence…": ignored. Titles "Daily 8 AM merge plan automation…" and "Post-merge sequence QA…": not candidates. | The 30-item default; adopting a landing record. |
