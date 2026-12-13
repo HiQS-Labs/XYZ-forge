@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 2 / 2
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -160,5 +160,30 @@ Fixes in the same commit. Suite `119 pass, 0 fail`; red control `TESTS-RESULTS/2
 - [Pass] `--no-prune` added explicitly to the fetch as well as `fetch.prune=false`.
 
 Handing off to Reviewer.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: FAIL
+Basis: Two pre-existing round 1 blockers remain in scope under the whole-file rule. A later ref can also lose the refreshed candidate's failure handling. I read both seeded files in full. The separate graph checkout cannot establish the revision diff. The turn forbids Git and suite execution. The 119 passes and three red controls are Producer evidence (TESTS-RESULTS/2026-12-12+GH-1910/README.md:34–35 and red-control-final-review.txt:2–5).
+
+- [Blocker] Fixture escape remains open, including in the modified A1 case.
+  Observed input: test/gh544-pre-push-gate.sh:2,42–52,68–69,352–358. If mkrepo fails and the bare allocation succeeds, only SB_B is checked before an empty R_SB reaches branch creation and push to origin. The same applies at :322–328 and :572–578. Repeated shell control `bash -uc 'r="$(exit 2)"; echo "status=$? path=<$r>"; echo "reached next command"'` exited 0 with `status=2 path=<>` and `reached next command`.
+  Affected scope: direct uses of unchecked mkrepo results. Apply the parent guard at :407 to each such assignment before use.
+  Falsifier: fail only R_SB allocation with exit 2 and no stdout. Expect suite exit 2 before any caller-side repository operation.
+
+- [Blocker] Multiple push URLs still allow a docs gate for a code change.
+  Observed input: githooks/install.sh:190 forwards both arguments. githooks/pre-push:135,166,179 probes only A even on B's invocation. Lines 338–345 disable fetching alone. With tracking already at A/development = X + tool.js, B/development = X and feature = A/development + README.md, :362–369 skips refresh and :416 emits README.md alone. A10 at test/gh544-pre-push-gate.sh:511–517 starts stale and misses this input.
+  Affected scope: integration-based narrowing with multiple destinations. Reject ambiguous destinations in the shared probe or verify the actual destination passed as $2.
+  Falsifier: use the two tips above with tracking fresh at A and invoke for B. Expect full validation or a diff including tool.js.
+
+- [Blocker] A second new branch can fall through to main after development was refreshed.
+  Observed input: PROJECT/2-WORKING/GH-1910-PREPUSH-FETCH-STALE-REF.md:119–121 requires failure to be final. At githooks/pre-push:346–371,378–381, ref one refreshes development to D successfully. For ref two, refreshed resets to 0 and tracking now equals D. If merge-base with D errors only for ref two, the loop continues to fresh main. With main = D + tool.js, ref two = main + README.md and ref one = D + docs.md, :413–417 sees only docs.
+  Affected scope: subsequent refs reusing a candidate refreshed in this push. Retain its name and pinned SHA across pairs and refuse on failed base selection for that candidate.
+  Falsifier: adapt the shim at test/gh544-pre-push-gate.sh:399 to fail only for D and the second local SHA in that example. Expect one fetch and full validation in either ref order.
+
+- [Pass] githooks/pre-push:488–498 refuses incomplete tier 2 regeneration. A12 checks refusal and exit 1 at test/gh544-pre-push-gate.sh:525–536. The fetch deadline rejects 00 at githooks/pre-push:214–218. A1c, A8 and A11 check counts, routes and status at test/gh544-pre-push-gate.sh:489–509,519–523. The fetch at githooks/pre-push:235–237 explicitly disables prune, tags, recursion, FETCH_HEAD and configured refmapping. [Unverified — needs clone run] Actual ref side effects.
+
+Handing off to Producer (claude-a) for host escalation. Round 2 of 2 exhausted.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
