@@ -392,6 +392,10 @@ for a in "\$@"; do
     break
   fi
 done
+if [ -n "\${DIFF_FAIL_N:-}" ] && [ "\${1:-} \${2:-} \${3:-}" = "diff --no-renames --name-only" ]; then
+  printf 'd\n' >> "\${FETCH_MARK:?}.diffs"
+  [ "\$(grep -c . "\${FETCH_MARK}.diffs")" -ne "\$DIFF_FAIL_N" ] || exit 1
+fi
 if [ -n "\${MB_FAIL_SHA:-}" ] && [ "\${1:-}" = merge-base ] && [ "\${2:-}" = --all ] && [ "\${3:-}" = "\$MB_FAIL_SHA" ]; then exit 128; fi
 exec "$REAL_GIT" "\$@"
 FAKE
@@ -400,7 +404,8 @@ fetches() { [ -f "$1" ] && grep -c . "$1" || echo 0; }
 # A stale-behind fixture: globals ST_R (repo), ST_B (bare), ST_HEAD (feature with a tier-2 change), ST_TIP (advertised dev).
 # With `main`, the bare and the tracking ref also carry a FRESH main at the seed, so the unchanged hook falls through to it.
 mkstale() {  # [main]
-  ST_R="$(mkrepo 0)"; ST_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$ST_B" "gh1910 stale bare"
+  ST_R="$(mkrepo 0)"; require_fixture "$ST_R" "gh1910 stale repo"   # mkrepo's own guard exits only its subshell
+  ST_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$ST_B" "gh1910 stale bare"
   git init -q --bare "$ST_B"; git -C "$ST_R" remote add origin "$ST_B"
   git -C "$ST_R" branch development
   git -C "$ST_R" push -q origin development 2>/dev/null
@@ -457,7 +462,7 @@ ok "a HUNG refresh fetch is bounded and takes the full gate (GH-1910)" \
 
 # (A3) two tips: tracking main FRESH at X, tracking development stale at X, remote development REWOUND to the seed. The
 # unchanged hook falls through to main and routes narrow; the refresh sees the rewrite and takes the full gate.
-R_TT="$(mkrepo 0)"; TT_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$TT_B" "gh1910 two-tip bare"
+R_TT="$(mkrepo 0)"; require_fixture "$R_TT" "gh1910 two-tip repo"; TT_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$TT_B" "gh1910 two-tip bare"
 git init -q --bare "$TT_B"; git -C "$R_TT" remote add origin "$TT_B"
 TT_SEED="$(git -C "$R_TT" rev-parse HEAD)"
 printf 'dev work\n' > "$R_TT/dev.txt"; git -C "$R_TT" add -A >/dev/null 2>&1; git -C "$R_TT" commit -qm dev-work >/dev/null 2>&1
@@ -481,11 +486,54 @@ refs/heads/older $ST_HEAD refs/heads/older $ST_HEAD" PATH="$SHIMBIN:$PATH" FETCH
 ok "a MIXED new + existing push is not refreshed and keeps the full gate (GH-1910)" \
    "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 0 ]"
 
-# (A8) CREATING refs/heads/development itself is not eligible: no fetch.
+# (A1c) the stale-behind refresh fetches exactly once (counted through the shim).
 mkstale
-M="$WORK/a8.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/main $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
-ok "creating an integration branch is not refreshed (GH-1910)" \
-   "[ \$(fetches '$M') -eq 0 ] && ! printf '%s' \"\$out\" | grep 'refreshed origin/' >/dev/null"
+M="$WORK/a1c.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "the stale-behind refresh fetches exactly once (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'tier 2 gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 1 ]"
+
+# (A8) CREATING refs/heads/development itself (remote has only a STALE main) is not eligible: no fetch, full gate.
+R_CD="$(mkrepo 0)"; require_fixture "$R_CD" "gh1910 create-dev repo"
+CD_B="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$CD_B" "gh1910 create-dev bare"
+git init -q --bare "$CD_B"; git -C "$R_CD" remote add origin "$CD_B"
+git -C "$R_CD" push -q origin HEAD:refs/heads/main 2>/dev/null; git -C "$R_CD" fetch -q origin 2>/dev/null
+CD_MV="$(mktemp -d "$WORK/cdmove.XXXXXX")"; require_fixture "$CD_MV" "gh1910 create-dev mover"
+git -C "$CD_MV" init -q; git -C "$CD_MV" config user.email t@t; git -C "$CD_MV" config user.name t
+git -C "$CD_MV" pull -q "$CD_B" main 2>/dev/null; printf 'm\n' > "$CD_MV/m.txt"
+git -C "$CD_MV" add -A >/dev/null 2>&1; git -C "$CD_MV" commit -qm main-moved >/dev/null 2>&1
+git -C "$CD_MV" push -q "$CD_B" HEAD:refs/heads/main 2>/dev/null                    # remote main moved; tracking stale
+mkdir -p "$R_CD/utils/hq" "$R_CD/test"; printf 'x\n' > "$R_CD/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_CD/test/hq.sh"
+git -C "$R_CD" add utils/hq >/dev/null 2>&1; git -C "$R_CD" commit -qm work >/dev/null 2>&1
+M="$WORK/a8.mark"; out="$(drive_as "$R_CD" origin "refs/heads/development $(git -C "$R_CD" rev-parse HEAD) refs/heads/development $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "creating refs/heads/development is not refreshed and keeps the full gate (GH-1910)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 0 ]"
+
+# (A10) a remote with SEVERAL push URLs: the probe checked only one, so never refresh.
+mkstale
+AB2="$(mktemp -d "$WORK/bare.XXXXXX")"; require_fixture "$AB2" "gh1910 second push bare"; git init -q --bare "$AB2"
+git -C "$ST_R" remote set-url --add --push origin "$ST_B"; git -C "$ST_R" remote set-url --add --push origin "$AB2"
+M="$WORK/a10.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M")"; rc=$?
+ok "a remote with several push URLs is not refreshed (GH-1910 final review)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 0 ]"
+
+# (A11) a zero timeout spelled '00' is not a deadline: no fetch, full gate.
+mkstale
+M="$WORK/a11.mark"; out="$(drive_as "$ST_R" origin "refs/heads/feature $ST_HEAD refs/heads/feature $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M" XYZ_PREPUSH_PROBE_TIMEOUT_S=00)"; rc=$?
+ok "XYZ_PREPUSH_PROBE_TIMEOUT_S=00 refuses the refresh (GH-1910 final review)" \
+   "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep 'full gate GREEN' >/dev/null && [ \$(fetches '$M') -eq 0 ]"
+
+# (A12) pre-existing tier 2 handoff: if rebuilding the path list fails for any pushed ref, refuse — never gate a
+# partial list (classification already ran one diff per ref, so the 4th diff call is the 2nd ref's rebuild).
+R_T2="$(mkrepo 0)"; require_fixture "$R_T2" "gh1910 tier2 repo"
+git -C "$R_T2" branch development; mkorigin "$R_T2" development
+git -C "$R_T2" checkout -q -b f1; mkdir -p "$R_T2/utils/hq" "$R_T2/test"
+printf 'x\n' > "$R_T2/utils/hq/hq.sh"; printf '#!/usr/bin/env bash\nexit 0\n' > "$R_T2/test/hq.sh"
+git -C "$R_T2" add utils/hq >/dev/null 2>&1; git -C "$R_T2" commit -qm f1 >/dev/null 2>&1; T2_A="$(git -C "$R_T2" rev-parse HEAD)"
+printf 'y\n' >> "$R_T2/utils/hq/hq.sh"; git -C "$R_T2" add utils/hq >/dev/null 2>&1; git -C "$R_T2" commit -qm f2 >/dev/null 2>&1; T2_B="$(git -C "$R_T2" rev-parse HEAD)"
+M="$WORK/a12.mark"; out="$(drive_as "$R_T2" origin "refs/heads/f1 $T2_A refs/heads/f1 $ZEROS
+refs/heads/f2 $T2_B refs/heads/f2 $ZEROS" PATH="$SHIMBIN:$PATH" FETCH_MARK="$M" DIFF_FAIL_N=4)"; rc=$?
+ok "a failed tier 2 path-list rebuild refuses the push (GH-1910 final review)" \
+   "[ $rc -eq 1 ] && printf '%s' \"\$out\" | grep 'could not rebuild the tier 2 path list' >/dev/null && ! printf '%s' \"\$out\" | grep 'tier 2 gate GREEN' >/dev/null"
 
 # (b2) a FAILING ls-remote probe must fail closed EVEN IF it emitted a partial ref first: the
 # probe's exit status is authoritative, because partial output (one ref advertised, then the

@@ -1,0 +1,5 @@
+# Red control 2: final-review cases against githooks/pre-push at the reviewed head
+  FAIL: a remote with several push URLs is not refreshed (GH-1910 final review)
+  FAIL: XYZ_PREPUSH_PROBE_TIMEOUT_S=00 refuses the refresh (GH-1910 final review)
+  FAIL: a failed tier 2 path-list rebuild refuses the push (GH-1910 final review)
+  gh544-pre-push-gate: 116 pass, 3 fail

@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 2
+ROUND: 2 / 2
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -147,5 +147,18 @@ Basis: The refresh pins the advertised SHA, but the suite can escape its fixture
 - [Pass] For a single destination, helper failure returns immediately at githooks/pre-push:356. The refreshed pair uses the pinned SHA and rejects failed, ambiguous, unreadable or empty bases at :360–374. The fetch at :231–233 supplies one explicit refspec, empty refmap, no tags, no recursion and no FETCH_HEAD. It sets fetch.prune=false, but does not explicitly disable remote-specific pruning with --no-prune. [Unverified — needs clone run] Actual ref side effects under remote overrides.
 
 Handing off to Producer (claude-a) to address the findings and return the evidence for round 2.
+
+### Producer · Round 2
+
+Fixes in the same commit. Suite `119 pass, 0 fail`; red control `TESTS-RESULTS/2026-12-12+GH-1910/red-control-final-review.txt` (the three new decision cases fail on the hook you reviewed).
+
+- [Blocker] fixture allocation can escape: **Implemented for this change.** Every repo the new cases allocate (`mkstale`, the two-tip, create-development and tier-2 fixtures) now runs `require_fixture` on the returned path in the parent shell before any `git -C`. **Pre-existing sites** (e.g. the GH-487 (a)/(b) fixtures you cite) are unchanged: same pattern as before this PR, outside #1910's scope; recorded as a follow-up in the PR.
+- [Blocker] tier-2 path list rebuilt without checking: **Implemented** (pre-existing defect, cheap and in the gate this PR touches). A failed rebuild for any ref now refuses the push with `could not rebuild the tier 2 path list for every pushed ref`. New case A12 (4th diff call fails) exits 1 with that line and no `tier 2 gate GREEN`.
+- [Blocker] several push URLs: **Implemented.** The refresh is not eligible unless `git remote get-url --push --all` lists exactly one URL; your two-destination case therefore stays on today's behaviour (full gate). New case A10: zero fetches, `full gate GREEN`. The probe's own single-URL behaviour for non-refresh routing is pre-existing and unchanged.
+- [Should] `00` timeout: **Implemented.** Digits only, at most 5, value `10#t > 0`; else no refresh. New case A11: zero fetches, full gate.
+- [Should] A8 and A1 counting: **Implemented.** A8 now creates `refs/heads/development` against a remote whose only branch, `main`, is stale; it asserts exit 0, `full gate GREEN`, zero fetches. New A1c counts exactly one fetch through the shim.
+- [Pass] `--no-prune` added explicitly to the fetch as well as `fetch.prune=false`.
+
+Handing off to Reviewer.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

@@ -26,3 +26,10 @@ closed if the ref has changed. Reviewer's probe (`race-probe-2.sh`, built from `
 | fixed hook | exit 0, same marker, `origin/development changed while this push was being checked — running the full gate.`, `full gate GREEN` |
 
 Suite after the fix: `115 pass, 0 fail`. Output: `race-probe-2-output.txt`.
+
+## After final review round 1 (changes requested)
+
+| Check | Result |
+|---|---|
+| Suite with the fixes | `119 pass, 0 fail` |
+| Red control: the new cases (A10 several push URLs, A11 timeout `00`, A12 partial tier-2 path list) against the hook the reviewer saw | `116 pass, 3 fail`, exactly those three: `red-control-final-review.txt` |

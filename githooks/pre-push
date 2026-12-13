@@ -211,7 +211,11 @@ refresh_integration_ref() {  # <name> <advertised sha> <tracking sha the caller 
     _base_note="pre-push: $_push_remote/$name is stale and no bounded fetch is available (perl missing) — running the full gate."
     return 1
   }
-  case "$t" in ''|*[!0-9]*|0) _base_note="pre-push: XYZ_PREPUSH_PROBE_TIMEOUT_S='$t' is not a positive number of seconds — not refreshing $_push_remote/$name; running the full gate."; return 1 ;; esac
+  case "$t" in ''|*[!0-9]*) t=0 ;; *) [ "${#t}" -le 5 ] && t=$((10#$t)) || t=0 ;; esac
+  [ "$t" -gt 0 ] || {
+    _base_note="pre-push: XYZ_PREPUSH_PROBE_TIMEOUT_S='${XYZ_PREPUSH_PROBE_TIMEOUT_S:-}' is not a positive number of seconds (1-99999) — not refreshing $_push_remote/$name; running the full gate."
+    return 1
+  }
   # The rewrite check below uses the tip the caller FIRST observed; a ref that changed since then is inconsistent evidence.
   if [ -n "$old" ]; then
     now="$(git rev-parse --verify --quiet "$ref^{commit}" 2>/dev/null)" || now=""
@@ -229,7 +233,7 @@ refresh_integration_ref() {  # <name> <advertised sha> <tracking sha the caller 
     }
   fi
   if ! GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=30 perl -e 'alarm shift; exec @ARGV' "$t" \
-       git -c fetch.prune=false -c submodule.recurse=false fetch --quiet --no-tags --no-recurse-submodules \
+       git -c fetch.prune=false -c submodule.recurse=false fetch --quiet --no-prune --no-tags --no-recurse-submodules \
        --no-write-fetch-head --refmap= "$_push_remote" "+refs/heads/$name:$ref" >/dev/null 2>&1; then
     _base_note="pre-push: could not refresh $_push_remote/$name (fetch failed or timed out) — running the full gate."
     return 1
@@ -331,6 +335,11 @@ resolve_base_pairs() {
       *) _refresh_eligible=0 ;;
     esac
   done
+  # GH-1910: the freshness probe reads ONE push URL; with several, the others were never checked, so never refresh.
+  if [ "$_refresh_eligible" -eq 1 ] && \
+     [ "$(git remote get-url --push --all "$_push_remote" 2>/dev/null | grep -c .)" -ne 1 ]; then
+    _refresh_eligible=0
+  fi
   if [ "$_lsremote_needed" -eq 1 ]; then
     probe_integration_tips || return 1
   fi
@@ -476,12 +485,17 @@ elif [ "$_route" = "fast" ] && [ "$_tier" = "2" ] && [ -n "$_t2tests" ]; then
   _paths_file="$(mktemp "${TMPDIR:-/tmp}/prepush-paths.XXXXXX")"
   if [ -n "$_paths_file" ]; then
     # Same resolved bases as classify_push — the range is computed ONCE per push, never twice.
+    _paths_bad=0
     for pair in "${_base_pairs[@]}"; do
       IFS='|' read -r _ls _bs <<<"$pair"
-      git diff --no-renames --name-only "$_bs" "$_ls" >> "$_paths_file" 2>/dev/null
+      git diff --no-renames --name-only "$_bs" "$_ls" >> "$_paths_file" 2>/dev/null || _paths_bad=1
     done
     _gate_name="tier 2 subsystem gate (GH-35)"
-    if run_tier2_gate "$_paths_file"; then
+    if [ "$_paths_bad" -ne 0 ]; then
+      # A path list missing one ref's changes would let validate.sh reclassify a partial push (GH-1910 final review).
+      echo "pre-push: could not rebuild the tier 2 path list for every pushed ref — REFUSING rather than gating a partial diff." >&2
+      _rc=1
+    elif run_tier2_gate "$_paths_file"; then
       echo "pre-push: tier 2 gate GREEN in $((SECONDS - _start))s — pushing."
       rm -f "$_paths_file"
       exit 0
