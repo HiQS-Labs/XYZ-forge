@@ -72,7 +72,8 @@ ROUND: 1 / 6
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: `git diff 624ac40bd..HEAD` — `skills/2-daily/merge-cleanup/scripts/merge_plan.py` (the `# --- GH-1904 Delivery 2` part and the `published` banner), `merge_cleanup.py` (`PublishError`, `_plan_read`, `_plan_write`, `publish_plan`, `run_plan`, the `--publish` / `--plan-issue` flags and the `integration_sha` lines in `build_plan`), `skills/2-daily/merge-prepare/SKILL.md`, the `--plan` paragraph, capability row and CLI list in `skills/2-daily/merge-cleanup/SKILL.md`, and `TESTS-RESULTS/2026-12-12+GH-1904-publish/`.
+- Artifact under review: `skills/2-daily/merge-cleanup/scripts/merge_plan.py`, `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, `skills/2-daily/merge-prepare/SKILL.md`, `skills/2-daily/merge-cleanup/SKILL.md`, `TESTS-RESULTS/2026-12-12+GH-1904-publish/check_publish.py`, `TESTS-RESULTS/2026-12-12+GH-1904-publish/gh_stub.py`, `TESTS-RESULTS/2026-12-12+GH-1904-publish/README.md`
+- Scope within them: the Delivery 2 diff `624ac40bd..HEAD` (in merge_plan.py the Delivery 2 section at the end and the published banner; in merge_cleanup.py PublishError, _plan_read, _plan_write, publish_plan, run_plan, the --publish and --plan-issue flags, and the integration_sha lines in build_plan).
 - Reviewer: codex   ·   Producer: claude-a
 - Started: 2026-12-12
 - Definition of Done: the code does what the approved Delivery 2 plan says. See "Review brief".
