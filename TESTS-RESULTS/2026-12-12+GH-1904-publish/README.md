@@ -16,13 +16,13 @@ a label that was never created, and exits 9 on anything else.
 
 ## Result
 
-`check-output.txt`: **26/26 passed**; each `provenance.jsonl` line carries the revision it ran against.
+`check-output.txt`: **32/32 passed** (26 before final QA round 1 added cases); each `provenance.jsonl` line carries the revision it ran against.
 
 | Row | What was witnessed |
 |---|---|
 | P1 | No candidate: exactly `label create` then `issue create --label merge-plan`; the issue has the label, one marker pair, the snapshot, the checklist and the caller headings, and no comment. |
-| P2 | Immediate re-run: zero writes, stderr "unchanged". |
-| P3 | One head moved: one edit and one comment naming that PR old → new; text written below the markers by hand is byte-identical; title "Merge plan <date> - …"; new head in the body. |
+| P2 | Immediate re-run: zero writes, stderr "unchanged". A plan with a real proposed group (`key: pr71-pr72`) published from one dated clone and re-run from another: zero writes; the issue shows `<clone>`, never the local path. |
+| P3 | One head moved: one edit and one comment naming that PR old → new; text written below the markers by hand is byte-identical; title is exactly "Merge plan <today> - origin"; new head in the body. A group member's head moves: one edit, same `key: pr71-pr72`. |
 | P4 | A verdict change edits and comments; then a new "depends on #1" that removes #2 from the pins with heads and verdicts unchanged edits with "plan facts changed"; an identical replay writes nothing. |
 | P5 | Merged, closed and opened PRs each get their line; an integration-only move gets "integration branch moved". |
 | P6 | A hand-written "Merge plan: December" issue: label created first, old body posted as a comment, body replaced, label added, comment names a ticked-but-open PR, a merged-but-unticked PR and an open PR missing from the list. A matching hand-written checklist is still adopted ("matched the open queue"). A checklist row deleted by hand is rewritten. |
@@ -30,8 +30,9 @@ a label that was never created, and exits 9 on anything else.
 | P8 | Two candidates: exit 6 listing both, zero writes. `--plan-issue 51`: #51 adopted, #50 closed "Superseded by #51". A third candidate with #51 unchanged: only the close is written. A non-candidate number: exit 2. |
 | P9 | The candidate is older than 35 look-alike issues ("Daily 8 AM merge plan automation", "Post-merge sequence QA…"), which are left alone; a `merge-batch` issue titled "Merge sequence z" is ignored; a lookup at the 1,000 cap exits 2 with zero writes. |
 | P10 | A PR title containing the end marker, published twice with a head move: one marker pair, one snapshot, holding the new head. |
-| P11 | A failed `issue create`: one attempt, exit 2. An edit followed by a failed comment: exit 2, and the message holds the comment text and "post this text only if it is missing". |
+| P11 | A failed `issue create`: one attempt, exit 2. A create reported failed after the issue was made: the replay finds it and creates nothing. An edit followed by a failed comment: exit 2, and the message holds the comment text and "post this text only if it is missing". |
 | P12 | `--publish` without `--plan`, `--plan-issue` without `--publish`: exit 2 with their own messages and no call. `--plan` alone: no issue or label call. Delivery 1's `TESTS-RESULTS/2026-12-12+GH-1904/check_gh1904.py` re-run at this revision: 97/97 (its receipt files are left at their Delivery 1 revision). |
+| Helpers | Pinned PRs come first in the checklist (pin order), the rest in sequence order; a bare `- [x]` does not take the next line's `#N`; a CRLF copy of a block compares equal and keeps its date. |
 | P13 | Live, from a fresh clone of XYZ-forge at `development@624ac40bd`: run 1 created https://github.com/HiQS-Labs/XYZ-forge/issues/1918 (label `merge-plan`, 1 open PR, NOT READY); run 2 printed "issue #1918 unchanged since 2026-12-12, not edited". Clone left clean. `live-run1.*`, `live-run2.*`. |
 | P14 | Existing suites and the push gate: recorded with the PR. |
 

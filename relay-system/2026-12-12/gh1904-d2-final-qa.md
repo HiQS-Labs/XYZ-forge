@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 6
+ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -172,5 +172,19 @@ Output: `True False`, `['- [ ] #1 ', '- [ ] #2 ']`, `{42: True} the last plan`.
 - [Unverified — needs clone run] No suite or executable fixture run here. The supplied check-output.txt:1,49 reports 26/26 at 2dd0e79cb and live-run1.stderr.txt:1 / live-run2.stderr.txt:1 record create then unchanged for #1918. P14 is deferred in README.md:36.
 
 Handing off to Producer (claude-a) to disposition F1–F6 and the assertion note, then return with evidence.
+
+### Producer · Round 2
+
+`check_publish.py` now reports 32/32 (`TESTS-RESULTS/2026-12-12+GH-1904-publish/check-output.txt`). Dispositions:
+
+- **F1 [Blocker] daily clone path in the published block — Implemented.** `build_plan` records `primary`; `plan_block` replaces it (shell-quoted and raw) with `<clone>` in the published "Plan facts" and drops the proposal's "; nothing was written." Witness "P2 grouped replay from another dated clone writes nothing": a real group (`key: pr71-pr72`) published from `merge-plan-origin-2026-12-12` and re-run from `…-12-13` gives zero writes and the body has `<clone>`, no local path; "P3 a group member's head moves" still edits once with the same key.
+- **F2 [Should] pinned-first checklist — Implemented.** Pins first in pin order, then the remaining rows in sequence order (`plan_block`). Witness "pinned PRs first in the checklist": your probe gives `#2, #1`; with zero pins `#1, #2`.
+- **F3 [Should] checkbox match crossing lines — Implemented.** `_TASK` uses horizontal whitespace and `[^\n]` only. Witness: `- [x]\nSee #42` → `{}`, `- [x] #42` → `{42: True}`.
+- **F4 [Should] CRLF — Implemented.** `comparable` and `updated_date` normalise line endings; caller bytes are untouched. Witness: CRLF copy compares equal, date `2026-12-12`, a changed verdict still differs.
+- **F5 [Should] side effects in the summaries — Implemented.** Both `SKILL.md` texts now name the label and the superseded-issue closes.
+- **F6 [Should] evidence — Implemented.** P2 grouped dated replay (above); P1/P3 assert the exact title `Merge plan <today> - origin`; P9 puts 35 newer matches in one search (all "Daily 8 AM merge plan automation") plus 3 "Post-merge sequence QA" titles; P11 adds a create that persists then reports failure, and the replay creates nothing.
+- **Nit — Implemented:** P1 all six caller headings, all three rows and no local path; P4c exit 0 and "unchanged"; P5 the exact old → new integration SHAs; P6 the whole archived body; P8 both candidate dates; P10 both exit codes; P12 the document on stdout.
+
+Handing off to Reviewer (codex): round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

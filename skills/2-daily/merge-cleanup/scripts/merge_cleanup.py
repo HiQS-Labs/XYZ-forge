@@ -3723,7 +3723,8 @@ def build_plan(primary_repo: Path, integration: str, standalone: bool = False) -
     if any("XYZ-forge#1905" in w for w in why.values()):
         notes.append("the sorter fell back to numeric order (a hard-dependency cycle is in the queue); a READY PR it "
                      "would run before its own prerequisite is withheld from the pins")
-    plan: Dict[str, Any] = {"integration": integration, "integration_sha": integration_sha, "rows": rows, "notes": notes,
+    plan: Dict[str, Any] = {"integration": integration, "integration_sha": integration_sha, "primary": str(primary_repo),
+                            "rows": rows, "notes": notes,
                             "sequence": [r["pr"] for r in rows],
                             "pins": [{"pr": n, "sha": by_row[n]["head"]} for n in order],
                             "forecast": None, "proposal": None, "proposal_text": ""}

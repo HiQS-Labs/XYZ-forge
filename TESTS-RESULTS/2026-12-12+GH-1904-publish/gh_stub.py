@@ -101,6 +101,7 @@ if argv[:2] == ["issue", "create"]:
     state["issues"].append({"number": n, "title": opt("--title"), "body": open(opt("--body-file")).read(),
                             "labels": labels, "state": "OPEN", "updatedAt": "2026-12-12T23:00:00Z", "comments": []})
     save()
+    fail_if("issue create:after")  # the issue was made, but the call still reports a failure
     print(f"https://github.com/HiQS-Labs/XYZ-forge/issues/{n}")
     sys.exit(0)
 if argv[:2] == ["issue", "edit"]:

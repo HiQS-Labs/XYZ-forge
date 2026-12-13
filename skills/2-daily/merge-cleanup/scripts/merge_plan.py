@@ -10,6 +10,7 @@ as NEEDS RULING. The rules are in PROJECT/2-WORKING/GH-1904-MERGE-PLAN-MODE.md (
 """
 import json
 import re
+import shlex
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 HOLD, NOT_READY, NEEDS_RULING, READY = "HOLD", "NOT READY", "NEEDS RULING", "READY"
@@ -264,7 +265,7 @@ PUB_END = "<!-- merge-plan:script:end -->"
 _SNAP = re.compile(r"<!-- merge-plan:snapshot (\{.*?\}) -->", re.S)
 _UPDATED = re.compile(r"^Updated: (\d{4}-\d{2}-\d{2})$", re.M)
 _HISTORY = re.compile(r"^### (?:Changes since [^\n]*|First published plan)\n.*?(?=^### )", re.M | re.S)
-_TASK = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s.*?#(\d+)\b", re.M)
+_TASK = re.compile(r"^[ \t]*[-*][ \t]+\[([ xX])\][ \t][^\n]*?#(\d+)\b", re.M)  # one line only
 TITLE_PREFIXES = ("merge plan", "merge sequence")
 CALLER_SECTIONS = ("\n\n## ASK\n\n## Rulings on NEEDS RULING rows\n\n## Top 3 mission-critical PRs\n\n"
                    "## Groups and QA sweeps\n\n## Conflicts\n\n## Unknowns and open decisions\n")
@@ -319,7 +320,7 @@ def parse_snapshot(block: str) -> Optional[Dict[str, Any]]:
 
 
 def updated_date(block: str) -> str:
-    m = _UPDATED.search(block)
+    m = _UPDATED.search(block.replace("\r\n", "\n"))
     return m.group(1) if m else "the last plan"
 
 
@@ -373,22 +374,28 @@ def _escape(text: str) -> str:
 
 def plan_block(plan: Dict[str, Any], date: str, history_title: str, lines: List[str]) -> str:
     """The script-owned part of the issue body. Text outside the markers is the caller's."""
-    pins = {p["pr"] for p in plan["pins"]}
+    pins = [p["pr"] for p in plan["pins"]]
+    by_pr = {r["pr"]: r for r in plan["rows"]}
+    rows = [by_pr[n] for n in pins if n in by_pr] + [r for r in plan["rows"] if r["pr"] not in pins]
     out = [PUB_START,
            "_Maintained by `merge_cleanup.py --plan --publish` (GH-1904). Everything between the markers is "
            "rewritten when the plan changes; write in the sections below them._",
            "", f"Updated: {date}", "", f"### {history_title}"]
     out += [f"- {_escape(x)}" for x in lines] or ["- no differences"]
-    out += ["", "### Checklist (sequence order)"]
-    for r in plan["rows"]:
+    out += ["", "### Checklist (pinned PRs first, in pin order; then sequence order)"]
+    for r in rows:
         why = "; ".join(r["reasons"]) + (f"; {r['waiting']}" if r.get("waiting") else "")
         out.append(_escape(f"- [ ] #{r['pr']} **{r['verdict']}**{' (pinned)' if r['pr'] in pins else ''} — {why} "
                            f"(head `{r['head'][:10]}`)"))
-    out += ["", "### Plan facts", "", _escape(render_markdown(plan, published=True)).rstrip(), "",
+    facts = render_markdown(plan, published=True).replace("; nothing was written.", ".")
+    primary = str(plan.get("primary") or "")
+    if primary:  # the clone path changes every day and is local: never publish it
+        facts = facts.replace(shlex.quote(primary), "<clone>").replace(primary, "<clone>")
+    out += ["", "### Plan facts", "", _escape(facts).rstrip(), "",
             f"<!-- merge-plan:snapshot {json.dumps(snapshot(plan), sort_keys=True)} -->", PUB_END]
     return "\n".join(out)
 
 
 def comparable(block: str) -> str:
     """The block without its date line and history section: equal means nothing changed."""
-    return _HISTORY.sub("", _UPDATED.sub("", block))
+    return _HISTORY.sub("", _UPDATED.sub("", block.replace("\r\n", "\n")))

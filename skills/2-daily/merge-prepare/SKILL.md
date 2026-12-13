@@ -4,8 +4,9 @@ description: >-
   Prepare a merge plan before anything lands, with no parameters: find the repository's open merge plan
   issue (or create one), compare every open PR's readiness facts and mechanical verdict with it, rewrite
   its checklist and comment what changed, then add the judgment a script cannot make (review
-  independence, top-3 ranking, feature groups, QA sweeps). It writes only that one issue and its
-  comments; it never merges, pushes, creates or retargets branches or PRs, or starts reviews. Trigger on /merge-prepare,
+  independence, top-3 ranking, feature groups, QA sweeps). Its GitHub writes are that issue, its comments,
+  the merge-plan label, and closing other open plan issues as superseded after the operator picks the
+  active one; it never merges, pushes, creates or retargets branches or PRs, or starts reviews. Trigger on /merge-prepare,
   "prepare the merge plan", "which PRs are ready", "daily merge plan", or "what can we land today".
   To land the plan, use merge-cleanup.
 metadata:

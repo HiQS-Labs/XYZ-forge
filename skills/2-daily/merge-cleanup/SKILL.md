@@ -383,7 +383,8 @@ merge-policy parse, Phase 0 and the checkout scan, writes nothing (no selection 
 comment) and is refused with every other mode. The verdict is advice for the caller: `--execute` does not
 read it. The judgment steps (ruling on NEEDS RULING rows, review independence, the top 3, feature groups)
 are in [`/merge-prepare`](../merge-prepare/SKILL.md); use that skill for a daily plan, and this one to land it.
-`--plan --publish` also keeps one open issue current, the only thing the plan mode writes: it finds the open merge plan
+`--plan --publish` also keeps one open issue current; its only writes are that issue, its comments, the `merge-plan` label,
+and closing superseded plan issues after `--plan-issue`. It finds the open merge plan
 issue (label `merge-plan`, or a title starting "Merge plan" or "Merge sequence"; never a `merge-batch` record), creates or
 adopts it, rewrites only its marked block when something changed, and comments what changed. With several open it writes
 nothing and exits 6; `--plan-issue N` picks the active one and closes the others as superseded.
