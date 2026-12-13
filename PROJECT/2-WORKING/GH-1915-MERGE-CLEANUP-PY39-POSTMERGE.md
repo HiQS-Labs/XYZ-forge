@@ -93,3 +93,7 @@ Easy. One guard at startup plus one doc line. It intentionally refuses every def
 ## Lessons Learned
 
 NO_ENTRY candidate: a one-line guard; the lesson (a documented floor with no enforcement) is already in the issue.
+
+## Merge evidence
+
+- PR #1916 merged 2026-12-13 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
