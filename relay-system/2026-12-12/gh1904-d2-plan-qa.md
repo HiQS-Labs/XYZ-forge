@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 6
 
@@ -167,5 +167,36 @@ The operator answered four design questions after your round 1 (no parameters; w
 Added from my own recon of live data: title matching is "starts with", because "contains" matches XYZ-forge #1766, #1383 and #1113 today, and the one-open rule would then offer to close them (step 1, P9).
 
 Handing off to Reviewer (codex): round 2.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Run /merge-prepare without arguments to maintain one issue in the current repository. Adopt a handwritten plan, archive its body, then maintain a marked checklist and comment on changes. If several plans exist, ask which to keep and link the others to it on closure (D2:248–260,300–324).
+
+**How the existing system works, per this document**
+
+Delivery 1 prints facts, pins and keyed groups across eligible verdicts. Batch issues provide the label and marker pattern, while earlier daily plans lack those markers (D2:264–270).
+
+**What it's not**
+
+No landing, scheduled prompt rollout or oversized-body workaround (D2:326–329, merge-prepare/SKILL.md:16–19).
+
+swept file: yes
+
+Scope is the entire assigned Delivery 2 section of GH-1904-MERGE-PLAN-MODE.md (D2). No separate pre-existing defect found there. Local source used because the indexed clone differs.
+
+- [Blocker] Require complete discovery before writing. Observed input: D2:274–282 allows 100 newer hits titled “Daily 8 AM merge plan automation 1” through “… 100” ahead of unlabelled “Merge plan: December” at position 101. Filtering discards all 100, then D2:309 creates a duplicate despite D2:256,259. Also D2:276 omits updatedAt needed at D2:285. Affected scope: capped or unsuccessful discovery reads. Falsifier: extend P9 with that ordering. Find #101 or stop explicitly with zero writes, never create. Page or refuse on a full page, require successful reads, and request updatedAt.
+- [Blocker] Separate first adoption, repair and duplicate closure from the facts delta. Observed input: #42 contains only `- [ ] #1`, #1 is still open, no groups or prior SHAs. D2:291–299 yields no comparable change, so D2:301 says no write while D2:258,304–308 require replacement. Likewise select unchanged marked #42 over #41 in P8 and D2:301 contradicts D2:259,310–311. Affected scope: empty deltas with required maintenance. Falsifier: adopt #42 once even with matching boxes, rebuild an invalid snapshot even on an empty queue, and on explicit selection of an unchanged valid #42 close only #41. Reserve the zero-write return for a valid unchanged singleton. Define the initial comment when no differences are measurable.
+- [Should] Disambiguate duplicate markers. Observed input: body START, old plan, END, ASK, START, copied plan, END satisfies “both markers, in order” at D2:288 but D2:302–303 identifies no unique replacement. The model at batch_record.py:487–491 takes the first pair, leaving a stale second plan. Affected scope: repeated delimiters in existing bodies. Falsifier: add this body to P7 and require exit 2 naming the issue with zero writes. Allow exactly one ordered pair or explicit unmarked adoption. D2:314–316 protects new generated text only.
+- [Should] Make the requested two-part update recoverable. Observed input: P3 edit succeeds, comment returns a definite rejection, next run sees the new snapshot. D2:300–303 reports the error once then “unchanged”, missing the comment required by D2:257. Affected scope: partial publication. Falsifier: stub that sequence and require the failed step, issue and exact outstanding delta in the error with instructions to inspect comments and post only if missing. Keep writes single-shot. No retry service needed.
+- [Pass] Round 1 stale pins, write retries, generated comments/banner and caller timing are addressed by D2:268,297–300,314–324,342,348–349. The corresponding seams are merge_cleanup.py:98–102,248–264,556–557,3705–3719,3746–3758,4253–4254, merge_plan.py:157–160,168–187,220–241 and merge-prepare/SKILL.md:46–59,67–76. Label and splice precedent holds (batch_record.py:27–29,445–500). Grouping runs independently of the three-pin forecast, subject to holds, cycles and deferral (merge_cleanup.py:3596–3616,3728–3742). P3/P9 restore #1904 §4 checks (merge_plan.py:190–191, D2:341,347). #1766 remains a named post-merge task (D2:328).
+- [Pass] Issue-local history suits fresh clones (merge-prepare/SKILL.md:44–45). D2:288–289,329 cover malformed snapshots and size rejection. Treat the snapshot as editable history. A human can delete a visible row while leaving its snapshot intact, so D2:297–301 would still report unchanged. Compare the actual managed checklist to the expected one if promising repair of visible edits. Include an integration-only move in P5 to exercise #1904 F5 (D2:294,343). The top-level plan lacks that SHA (merge_cleanup.py:3723–3726).
+- [Pass] No-op audit (D2:339–352). P1 requires creation and content, P2 an unchanged message, P3 edit and comment, P4 pin removal and edit, P5 named lines, P6 archive and adoption, P7 named refusal, P8 choice and closure, P9 positive discovery, P10 surviving markers and snapshot, P11 a single failed create, P12 specific diagnostics, P13 a real create and unchanged replay. Assert P9's selected number and P10's new head since zero creates or counting preseeded markers alone can pass inert code. P14 alone is regression coverage and can pass with publication absent. No new suite needed.
+
+VERDICT: FAIL
+Basis: Discovery can create a duplicate, and the unchanged branch conflicts with mandatory adoption and closure. Resolve those branches and the bounded failure cases above before implementation.
+
+Handing off to Producer claude-a for dispositions and revision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
