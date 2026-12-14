@@ -39,6 +39,38 @@ derived criteria and ask only for the missing decision. Do not silently fall bac
 to three steps after an explicit completion request. In completion mode, every
 action must advance a named criterion; an unrelated recommendation is out of scope.
 
+## Handoff from recon to execution
+
+After sufficient recon, invoke `/start-task` without reconfirmation when all of
+these hold in the current campaign:
+
+- The operator's goal identifies a concrete problem or a concrete new feature.
+- Recon establishes a credible solution path and verifiable acceptance criteria.
+- Strong signals from the operator indicate they intend to proceed.
+
+Choosing an export format and specifying the expected result can qualify. Research
+volume or an agent recommendation alone cannot. Honor research-only and
+comparison-only requests. If a condition is missing or a consequential choice
+remains open, continue authorized research or ask only for the missing decision.
+Discussion alone grants no execution authority.
+
+This handoff invokes `/start-task` for execution. Anchor the goal, criteria, mode
+and source of operator authority first.
+
+Use its ordinary permissions for issue intake, an isolated branch, edits, QA,
+pushes and a reviewed, ready PR within the remaining steps. Honor repository
+safeguards, explicit limits, pauses, stops and all owner budgets. The handoff
+grants no authority for irreversible effects. See [Authority and budgets](#authority-and-budgets).
+
+Rollback is usually **Easy**. You can stop work on an isolated branch or close the
+PR without changing the integration branch. Closing it cannot recover time already
+spent or recall notifications.
+
+Count coherent verified outcomes across the handoff. Drafting a plan or invoking a
+skill consumes no step. With one step left, verified independent plan approval can
+consume it. Then stop before implementation, record the result, checkout and next
+stage, and report the count. Resume only with further authorization.
+
 ## Execute
 
 1. **Anchor once.** Recover the current authorized campaign, existing plan, mode

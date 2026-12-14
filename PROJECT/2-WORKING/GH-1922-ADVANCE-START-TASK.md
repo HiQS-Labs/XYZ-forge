@@ -14,7 +14,7 @@ doc_type: feedback
 
 | What was just completed | What's next |
 |---|---|
-| Recon and Kimi K3.1 Pro plan | Opus 5.5 plan QA before implementation |
+| Opus approved the plan in round 2. Kimi built the handoff and manual checks passed | Build QA, Codex review and publication |
 
 ## Recon and scope
 
