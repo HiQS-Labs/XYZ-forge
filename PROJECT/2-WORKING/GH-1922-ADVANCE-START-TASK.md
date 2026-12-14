@@ -8,13 +8,17 @@ updated: 2026-12-14
 owner: Codex
 goal: "Start well-grounded fixes and new features without another permission prompt."
 doc_type: feedback
+effort: 2
+complexity: 2
+risk: 2
+phases: 1
 ---
 
 ## Status
 
 | What was just completed | What's next |
 |---|---|
-| Opus approved the plan in round 2. Kimi built the handoff and manual checks passed | Build QA, Codex review and publication |
+| PR #1923 passed initial CI. Added triage fields and corrected the roadmap export after review | Verify the updated PR head before merge |
 
 ## Recon and scope
 

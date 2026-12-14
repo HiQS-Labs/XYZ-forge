@@ -27,3 +27,13 @@ Candidate → read the new section with Execute and Authority and budgets.
 | Existing fix candidate, pause, hold after QA or exhausted repair allowance | Owner stop or explicit limit still applies. Resume preserves budgets and reviewer choice. |
 
 The isolated branch can be abandoned and the PR closed. Time and notifications persist.
+
+## PR review follow-up
+
+At c1a798c1e, `python3 utils/py/releases_app.py roadmap render | grep GH-1922`
+showed the title and plan link alone. Step 1b preserved the rating columns,
+but the renderer uses the stored text. After a scoped roadmap update, the same
+command shows 🚧 and (rated 61/40/50/87). Reading back the unique row with
+`roadmap list --json` confirmed the same marker, four ratings and no override.
+The working plan now carries separate PDDA triage integers 2/2/2/1 for a
+small, single-phase, reversible feature. The skill blob is unchanged.
