@@ -21,6 +21,9 @@ Candidate → read the new section with Execute and Authority and budgets.
 | Same CSV choice with research only, or comparison requested | No execution, even after extensive research. |
 | Recommendation alone, missing solution or unclear acceptance | Continue authorized recon or ask for the missing decision. |
 | Operator has not chosen whether export includes sensitive fields | Hold execution pending that consequential decision. |
+| Plan only despite strong signals | Preserve the limit. No build or PR. |
+| Missing permission or external blocker with no independent work left | Ready for operator or Blocked external under Execute step 5. No bypass. |
+| Published ready PR | Start-task Step 9 owns the issue comment and only its scoped, safety-checked retirement. |
 | Existing fix candidate, pause, hold after QA or exhausted repair allowance | Owner stop or explicit limit still applies. Resume preserves budgets and reviewer choice. |
 
 The isolated branch can be abandoned and the PR closed. Time and notifications persist.

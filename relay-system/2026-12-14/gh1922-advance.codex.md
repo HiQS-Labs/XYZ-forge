@@ -29,3 +29,13 @@ Source-backed findings and dispositions against Advance and Start-task:
 Source-backed recheck confirmed dispositions, queued timing and 61/40/50/87.
 Clarify drafting versus independent approval and name the execution invocation.
 Both incorporated in the candidate. Build review and Codex verdict follow on the PR.
+
+## Build round 1 · 38ceade4d · Approved
+
+Claude Opus 5.5 verified both paths, limits, rollback, the red control and rating.
+Low ambiguity in ordinary permissions addressed by naming Start-task Step 9
+closeout and scoped retirement. Added plan-only and blocked walkthroughs.
+The CLI preserves rating columns without a redundant raw-text suffix (SOP Step 1b).
+Kimi K3.1 Pro high drafted the implementation and revised reversibility.
+Codex edited for clarity, integrated the text and performed the walkthrough.
+Final recheck and operator-requested Codex review are recorded on the PR.

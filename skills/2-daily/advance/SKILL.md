@@ -58,9 +58,11 @@ This handoff invokes `/start-task` for execution. Anchor the goal, criteria, mod
 and source of operator authority first.
 
 Use its ordinary permissions for issue intake, an isolated branch, edits, QA,
-pushes and a reviewed, ready PR within the remaining steps. Honor repository
+pushes and a reviewed, ready PR within the remaining steps. Follow Start-task
+Step 9 for its issue closeout and scoped checkout retirement. Honor repository
 safeguards, explicit limits, pauses, stops and all owner budgets. The handoff
-grants no authority for irreversible effects. See [Authority and budgets](#authority-and-budgets).
+grants no authority for irreversible effects. See
+[Authority and budgets](#authority-and-budgets).
 
 Rollback is usually **Easy**. You can stop work on an isolated branch or close the
 PR without changing the integration branch. Closing it cannot recover time already
