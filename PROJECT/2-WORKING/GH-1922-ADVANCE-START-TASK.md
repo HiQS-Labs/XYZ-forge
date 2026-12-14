@@ -56,3 +56,20 @@ The workflow remains stoppable at every acceptance check, explicit limit, blocke
 3. **Exercise adjacent cases:** counted `/advance`, `until-complete`, pause/resume, repair limits, explicit “plan only,” “hold after QA,” reviewer overrides, and existing-fix candidates -> expect all caps, safeguards, confirmations, and per-agent QA-round accounting to remain unchanged.
 4. **Exercise refusal cases:** vague ideas, absent credible path or acceptance, weak implementation signals, unresolved consequential decisions, missing permissions, and blockers -> expect a targeted question or classified handback before external writes.
 5. **Verify final boundaries and documentation consistency** -> expect no implicit merge, deployment, destructive cleanup, scheduling, or budget expansion; parent-run existing gates and QA pass with no new tests.
+
+## Round 1 clarifications
+
+An operator selecting the export format and specifying the expected result in the
+current campaign can demonstrate implementation intent. Research volume, agent
+suggestions or a request to compare formats alone cannot. Compare base Advance
+against Start-task lines 25–28. Discussion alone grants no writes, and the base
+lacks the rule making this qualified handoff an execution invocation.
+
+Count each coherent verified outcome across the handoff, never dispatch or
+the entire pipeline as one. With one step left, a verified plan approval can
+exhaust it. Stop before building, record the verified result, checkout and next
+stage, report the count, and resume from that stage only on further authorization.
+Keep owner stops and budgets. Pending Opus approval the ledger remains queued
+by design. Use accepted-start after approval. Kimi K3.1 Pro high builds, Opus
+5.5 reviews the build, then Codex reviews and records its verdict. Include every
+agent and QA round with dispositions in the PR.
