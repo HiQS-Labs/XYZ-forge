@@ -6,7 +6,9 @@ description: >-
   recon seam/blast radius mapping, and foundationally sound (non-bandage) ponytail
   least-mechanism resolutions. Use when an operator says "fix failing CI", "debug this pipeline",
   "why is CI red", "gate failed", "pre-push gate red", "reconcile failed", "test contention",
-  "container won't start", or "reproduce this CI bug".
+  "container won't start", or "reproduce this CI bug". Not for green-suite coverage
+  gap audits (ci-coverage-audit), pipeline architecture reviews (ci-optimize), pruning
+  registered suites (ci-suite-audit), or runner latency benchmarks (ci-doctor).
 ---
 
 # ci-debug — Governed CI/CD Diagnostic & Resolution Ladder
@@ -178,3 +180,14 @@ If a defect, failed workflow, test artifact, or prompt transcript exposes API ke
 * ❌ **Symptom Bandages via Ponytail:** Injecting arbitrary `sleep`s or skipping safety guards under the guise of "simplicity."
 * ❌ **Gate Bypasses as Merge Readiness:** Using `git push --no-verify` or `XYZ_SKIP_PREPUSH=1` for anything other than operator-requested WIP drafts.
 * ❌ **Editing Frozen Twins Silently:** Modifying frozen `.sh` files without updating the authoritative Python implementation and providing explicit trailers (GH-308/GH-321).
+
+---
+
+## Related CI Skills
+
+- **[ci-optimize](../../4-occasional/ci-optimize/SKILL.md):** **CI pipeline architecture** — audit and harden gate structure, tiering, flake policies, receipts, and runtime cost (not debugging an active red run).
+- **[ci-coverage-audit](../../4-occasional/ci-coverage-audit/SKILL.md):** **CI is green, but are tests catching real breaks?** — sampled break-test blind-spot audit and ranked remediation bundles.
+- **[ci-suite-audit](../../4-occasional/ci-suite-audit/SKILL.md):** **Prune overgrown suites** — curate slow, flaky, redundant, or prose-only suites out of a test registry.
+- **[ci-doctor](../../4-occasional/ci-doctor/SKILL.md):** **Wall-clock runner benchmarking** — diagnose workflow latency and benchmark `runs-on` variants side by side.
+
+In a flat installed collection, resolve sibling skills by name (`ci-optimize`, `ci-coverage-audit`, `ci-suite-audit`, `ci-doctor`).

@@ -148,6 +148,7 @@ _setup, audits, one-off tooling and specialist lenses._
 |---|---|
 | [ate](skills/4-occasional/ate/SKILL.md) | Drive bounded, unattended variation-test matrices and roll findings into one issue. |
 | [browserbase](skills/4-occasional/browserbase/SKILL.md) | Give an agent a real cloud browser (Browserbase) for research, scraping, form-driving and site monitoring. |
+| [ci-coverage-audit](skills/4-occasional/ci-coverage-audit/SKILL.md) | Audit whether a green test suite catches real bugs via stratified break-test sampling, combined live proof, and ranked remediation bundles. |
 | [ci-doctor](skills/4-occasional/ci-doctor/SKILL.md) | Diagnose CI health and benchmark `runs-on`/config variants side by side. |
 | [ci-optimize](skills/4-occasional/ci-optimize/SKILL.md) | Audit, harden and optimize CI/CD pipelines using zero-cost, production-tested principles. |
 | [ci-suite-audit](skills/4-occasional/ci-suite-audit/SKILL.md) | Audit registered CI test suites and recommend retention, split, nightly, quarantine or turn-off verdicts. |

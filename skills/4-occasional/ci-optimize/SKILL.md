@@ -3,10 +3,12 @@ name: ci-optimize
 description: >-
   Audit, harden, and optimize CI/CD pipelines across diverse repositories using
   production-tested, zero-cost principles. Use when an operator asks to "audit our CI/CD",
-  "speed up test runs", "fix flaky CI", "harden pre-push gates", "design CI tiering",
-  "eliminate test contention", or evaluate CI architecture before investing in costly
-  runners or complex tooling. Provides 14 principles (a 12-point scored audit rubric plus two situational
-  extensions), failure prevention mechanisms, and a phased adoption roadmap calibrated to repository risk.
+  "harden pre-push gates", "design CI tiering", "design a flake policy", "eliminate test
+  contention", or evaluate CI architecture before investing in costly runners or complex
+  tooling. Provides 14 principles (a 12-point scored rubric plus two situational extensions)
+  and a phased adoption roadmap. Not for debugging an active red run (ci-debug), green-suite
+  break-test audits (ci-coverage-audit), pruning individual suites (ci-suite-audit), or
+  wall-clock runner benchmarking (ci-doctor).
 ---
 
 # ci-optimize — Transferable CI/CD Architecture & Audit Playbook
@@ -173,5 +175,10 @@ Evaluate a repository against each standard (0 = Absent, 1 = Partial / Ad-hoc, 2
 
 ## Related Skills
 
-- **[ci-suite-audit](../ci-suite-audit/SKILL.md):** Individual test suite curation, runtime profiling, flake history, and retention/quarantine/nightly triage (unit: one suite; `ci-optimize` unit: pipeline architecture). In a flat installed collection, resolve `ci-suite-audit` by name.
+- **[ci-debug](../../2-daily/ci-debug/SKILL.md):** **CI is red** — diagnose and fix active failing pipelines, pre-push gates, or flaky/contended runs.
+- **[ci-coverage-audit](../ci-coverage-audit/SKILL.md):** **CI is green, but are tests catching real breaks?** — sampled break-test blind-spot audit and ranked remediation bundles (unit: sampled production decisions; `ci-optimize` unit: pipeline architecture).
+- **[ci-suite-audit](../ci-suite-audit/SKILL.md):** **Prune overgrown suites** — individual test suite curation, runtime profiling, flake history, and retention/quarantine/nightly triage (unit: one registered suite).
+- **[ci-doctor](../ci-doctor/SKILL.md):** **Wall-clock runner benchmarking** — diagnose workflow latency and compare `runs-on` runner variants side by side.
+
+In a flat installed collection, resolve sibling skills by name (`ci-debug`, `ci-coverage-audit`, `ci-suite-audit`, `ci-doctor`).
 
