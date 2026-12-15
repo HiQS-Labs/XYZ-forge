@@ -1,0 +1,42 @@
+# GH-1927 · Manual instruction replay, 2026-12-15
+
+Read from the skill entry point through the report, stop rules and issue decision.
+These are synthetic inputs and a manual walkthrough of the required output. No live
+incident scan, model reliability measurement or issue filing was performed.
+
+```sh
+S=skills/3-weekly/whack-a-mole/SKILL.md
+git show bf2551f28:$S | grep -nE 'unclustered|< 5 bug|above \*\*5'
+grep -nE 'Serious incidents|unclustered|< 5 bug|above \*\*5' "$S"
+git diff -U0 bf2551f28 fac860f6e -- "$S"
+```
+
+**Red control.** In the base, give the scanner a single Dec 10 incident A.
+The issue reports zero deliveries for four hours despite a green sync indicator.
+The same issue has a recovery comment repeating the gap and confirming catch-up.
+Base line 365 permits “thin data, widen window” alone. In a busy window, line 162
+allows A to disappear into a count. Neither output identifies A, so both fail.
+This demonstrates an omission allowed by the instructions, not that every run omits A.
+
+**Candidate walkthrough.** Lines 70–90 precede clustering and the exits at 189 and 385.
+Use Dec 1–14 UTC. For each churn cluster below its members share both a module and
+a distinct error signature. Counts other than size and repeat fixes are zero.
+
+- Mixed window. Add A to three unrelated groups of four, three and two fix commits.
+  Scores are 13, 9 and 5. The report first gives “A, Dec 10 issue and follow-up.
+  FACT — source reports four hours without deliveries and subsequent catch-up.
+  Affected customer count unknown. HYPOTHESIS — the indicator used another feed.
+  Compare indicator source and delivery timestamps for those hours.” One entry despite
+  the comment. Same winner (13), same top three. A contributes no member. Pass.
+- Thin window. A alone yields the same incident entry before the wider-window offer.
+  Add a separate reconciliation in A showing 20 omitted invoices, still unresolved.
+  Report that discrepancy separately, check the invoice IDs against the export filter,
+  and infer no shared cause. No umbrella. Pass.
+- Cutoff. Keep the two-fix group, A and two unrelated minor issues. The score is
+  3 + 2 = 5. Report A, then stop without a draft. Pass.
+- Negative. Replace A with a severity label and a warning about a possible stall,
+  no observed failure and no telemetry. Output “none evidenced in the material reviewed”
+  with telemetry unavailable. No all-clear or inferred outage. Pass.
+
+The diff leaves membership, score arithmetic, §5–7 including signature and approval,
+and the existing-umbrella rule untouched. The incident notice cannot authorize filing.

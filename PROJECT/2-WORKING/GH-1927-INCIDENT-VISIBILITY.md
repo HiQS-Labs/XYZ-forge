@@ -12,7 +12,7 @@ gh_issue: 1927
 
 | What was just completed | What's next |
 |---|---|
-| Verified the gap at bf2551f288b63b4058c23f661912d05573280cad | Review plan, edit skill and replay decisions |
+| Plan approved, skill revised and manual replay passed | Final review, qualification and PR |
 
 ## Evidence and scope
 
@@ -40,3 +40,10 @@ Main risk is alert fatigue from hypothetical failures.
 1. In §2 inspect allowed in-window evidence before recurrence filtering, including unseeded reports and relevant comments. Require concrete harm, redact, deduplicate and distinguish recovery, independent effects and unproved mechanisms. → A single report can support observed harm without proving a cause.
 2. Report before ranking and all thin/low exits. Include source, impact, uncertainty and next read-only check. → Replay a mixed window with three stronger clusters and a singleton. The incident remains visible, the winner unchanged. A lone outage survives thin data and a score of five still stops umbrella work.
 3. Walk the instructions against an unsupported alarm and missing telemetry. → No invented incident or all-clear. Compare base and candidate, preserving §3, §6 signatures, approval and existing issue handling. Retain manual evidence in TESTS-RESULTS per GH-831. No new suites, runners or fuzzers.
+
+## Results
+
+Base bf2551f288b63b4058c23f661912d05573280cad. Plan relay approved with no findings.
+The §2 report and early exits at fac860f6e cover issue items 1–2. The mixed, thin,
+score-five and unsupported-warning walkthroughs in TESTS-RESULTS/2026-12-15+GH-1927/SUMMARY.md
+cover item 3 and the base omission. This is instruction-level evidence only.
