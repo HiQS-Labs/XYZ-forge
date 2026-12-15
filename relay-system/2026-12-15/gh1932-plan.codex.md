@@ -186,4 +186,13 @@ Basis: The bounded instruction-only plan covers the requested outcome, consent a
 
 Relay closed (Approved), no further reviewer turn needed. Producer (codex-host) acts next on the approved implementation plan and records cumulative plan QA 2/3.
 
+
+### Attestation · relay-drive — 2026-12-15T20:39:37Z
+task: RELAY-GH1932-PLAN
+reviewer: codex
+status: Approved
+reviewed-head: 64bb22952c6eabb2340cfdce2959808dab69ddb3
+added-range: 18971+6123
+added-sha256: 7738afa5bc51fda5194813347c1d4213c69e8176df561ee436cc4473f23763d1
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
