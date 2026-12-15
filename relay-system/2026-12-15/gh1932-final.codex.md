@@ -131,4 +131,13 @@ Basis: The implementation can satisfy the whole of issue1932 as specified: an ex
 
 Relay closed (Approved), no further reviewer turn needed. Producer (codex-host) acts next on exact-revision qualification and publication within the existing authorization and cumulative budgets.
 
+
+### Attestation · relay-drive — 2026-12-15T20:44:52Z
+task: RELAY-GH1932-FINAL-CONTINUATION
+reviewer: codex
+status: Approved
+reviewed-head: e7cbcfbf6d7b08f66d86c57954e3ae3b8dcf3ae0
+added-range: 12721+5517
+added-sha256: b86cf7ca40e9598c154b6525acda48578f2344e9e532ae80567c20f67f50fa07
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
