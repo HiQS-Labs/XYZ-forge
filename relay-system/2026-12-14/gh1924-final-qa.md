@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-14.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -247,5 +247,59 @@ emitted_ref= skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-ne
 **Re-review this:** Verify R1 closure in `TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log` and `provenance.jsonl:1`, and complete the whole-file sweep (`swept file: yes`) across the listed artifacts for Final QA approval.
 
 **Commit:** `f25e89fb4`
+
+### Round 3 · Reviewer · codex · 2026-12-14
+
+VERDICT: PASS
+Basis: Textual Final QA of all eleven Setup artifacts, plus narrow read-only receipt-integrity, Python-syntax and reference probes. R1 and R2 are closed against the seeded artifacts (Producer candidate `f25e89fb4`; implementation/evidence target `3cf1f59e7390cee65480dc1b7770925a81e13ffb`). No git, suites, executable fixtures or gates run. Approval is for the reviewed instruction/document change; it does not attest full qualification or readiness to merge.
+swept file: yes
+
+**Findings & proposals:**
+- [Pass] R1 closed — `TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log:11-138` now retains the complete invocation and 122-line inline Python body; `:140` begins its stdout. The body exposes P1–P4 evaluation, the unchanged-baseline comparison, link/anchor assertions and description budgets. `provenance.jsonl:1-2` links nonempty logs whose SHA-256 values match the retained bytes; the synthetic-input digest matches too. The receipt has exit 0 and matching identity brackets (`smoke-predicate-check.log:6-9`; `focused-suites.log:5,129-130`). Evidence retention is independently measured; historical execution remains inspected Producer evidence, not a reviewer rerun.
+- [Pass] R2 remains closed — `skills/1-hourly/relay/SKILL.md:294` explicitly instructs repo-root resolution of the canonical §4 reference. The read-only probe found the file and exact heading. The retained command also checks the generated-thread origin (`smoke-predicate-check.log:119-128`).
+- [Pass] Instruction/consumer seam — `review-code-xyz/SKILL.md:239-286` owns the five-step procedure, including test-policy branching and non-executing review boundaries. Callers delegate at `review-pr-xyz/SKILL.md:116,216-222`, `relay/SKILL.md:55-60,108,294`, `start-task/SKILL.md:263,404-406`, and `merge-cleanup/SKILL.md:75`. No duplicated procedure or added execution authority identified.
+- [Pass] Protected Slow Path contract — `skills/2-daily/merge-cleanup/SKILL.md:71-95` retains three stages, four-family independence, the unified two-cycle cap, SHA-bound receipt and hold-until-merged handoff. No driver change is needed for this instruction-only addition.
+- [Pass] Evidence scope — `SUMMARY.md:10-12` limits the smoke to deterministic instruction text and entry-point paths; `synthetic-deltas.md:20` explicitly labels mutation outcomes simulated. The receipt is not evidence of live-model recall or execution of those synthetic behaviors.
+
+**Answers / Surface Checks Triggered:**
+- Re-review request: R1's actual command/body is present and inspectable; R2's emitted reference resolves; completed the whole-file sweep across all eleven Setup artifacts. No additional pre-existing correctness defect identified in that sweep. The plan Status table at `PROJECT/2-WORKING/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:45` now reflects implementation and prior fixes; its pending review wording is a progress snapshot, not a claim of current approval.
+- Per canonical §4, the remediation adds evidence retention and explicit repo-root reference resolution, with no new product runtime behavior. The latter has a retained generated-location probe and independent read-only resolution here; receipt hashes and syntax were measured here. No new suite, runner or gate requested.
+- Unknowns: full qualification remains outstanding and is not presumed to run later. Focused-suite execution is supported by retained Producer receipts, not independently rerun here. History-wide privacy, exact diff completeness and commit ancestry remain unverified under the operator's no-git boundary; no private consumer identifiers noticed in the reviewed artifacts. Approval supplies no merge, deployment or issue-closure authority.
+
+**Probe receipt:** Executed with `PYTHONDONTWRITEBYTECODE=1`, `TMPDIR="$PWD/.relay-scratch/tmp"`; exit 0. Read-only Python probe (no retained-script execution):
+```python
+from pathlib import Path
+import ast,hashlib,json,re
+p=Path('TESTS-RESULTS/2026-12-14+GH-1924')
+for line in (p/'provenance.jsonl').read_text().splitlines():
+ r=json.loads(line); f=p/r['log']; assert f.stat().st_size>0
+ assert hashlib.sha256(f.read_bytes()).hexdigest()==r['log_sha256']
+ print(r['log']+': nonempty=True hash_matches=True')
+ if 'inputs' in r:
+  assert hashlib.sha256((p/r['inputs']['file']).read_bytes()).hexdigest()==r['inputs']['sha256']; print('synthetic_input_hash_matches=True')
+s=(p/'smoke-predicate-check.log').read_text()
+body=s.split("python3 - <<'PY'\n",1)[1].split('\nPY\n',1)[0]
+ast.parse(body); print('retained_smoke_body: syntax_valid=True lines='+str(len(body.splitlines())))
+t=Path('skills/1-hourly/relay/SKILL.md').read_text().split('## Appendix',1)[1]
+ref=re.search(r'resolve from repo root: `([^`]+)`',t).group(1)
+f,a=ref.split('#'); target=Path(f)
+assert target.is_file() and '### 4. Fix Deltas & Re-Reviews (New-Behavior Coverage)' in target.read_text()
+print('generated_repo_root_reference: exists=True anchor_ok=True')
+for label in ['## Executed Command','## Verbatim Stdout','exit_code: 0','identity_clean: True']:
+ assert label in s
+print('receipt_sections_and_success_fields=True')
+```
+Decisive output:
+```text
+smoke-predicate-check.log: nonempty=True hash_matches=True
+synthetic_input_hash_matches=True
+focused-suites.log: nonempty=True hash_matches=True
+retained_smoke_body: syntax_valid=True lines=122
+generated_repo_root_reference: exists=True anchor_ok=True
+receipt_sections_and_success_fields=True
+```
+
+**Commit:** none — driven reviewer; harness owns the file-scoped commit.
+**Handoff:** relay closed (Approved), no further turn needed. Producer's separate delivery workflow owns outstanding qualification and publication.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
