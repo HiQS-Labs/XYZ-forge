@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -186,5 +186,26 @@ including 0950f173b..HEAD. This is the third full round. Manual checks under GH-
   without claiming success for the pending update. The PR description now includes the prior art and gate.
 - Recheck what the new source fields actually retrieve, ordering before all exits, scope of receipts,
   and unchanged scoring, signatures and authority. No live detection or deployment claim.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Yes — the revised candidate covers the whole of #1927's stated acceptance and bounded scope at the instruction level. Re-read the complete skill, plan, SUMMARY, six provenance records and GH-1927 ledger row. No additional pre-existing defect found in the swept artifact. This approval concerns the reviewed instructions and evidence; final-revision documentation qualification remains outstanding and is not assumed to run or pass.
+
+- [Pass] Retrieval fix: `skills/3-weekly/whack-a-mole/SKILL.md:61–65` requests issue/PR bodies and matching commit bodies; `:75–78` explicitly requires comments, reviews and paginated inline review comments before screening, with unavailable retrieval disclosed. `SUMMARY.md:65–73` retains before/after controls: PR bodies 0/5 → 5/5, commit-body phrase 0 → 1, and the concrete inline comment absent from review summaries but present through the comments endpoint. These are Producer-recorded retrieval results, not an independent service rerun by this reviewer. They establish availability, not incident classification (`:75–77`).
+- [Pass] Whole-issue flow: `SKILL.md:75–95` screens selected evidence before recurrence, goes beyond seeds/labels, requires dated sources, observed harm/scope, recovery/unknowns and a concrete read-only causal check. It separates source reports from verification and mechanisms, preserves independent effects and deduplicates repeated accounts. `:83`, `:194` and the final thin-window edge case require the report before top-N and both early exits. Missing telemetry cannot imply health (`:90–91`). Mixed/thin/compound/cutoff/negative/access cases are replayed at `SUMMARY.md:90–101`.
+- [Pass] Preservation: `SKILL.md:93–94` adds no score, membership, signature or filing authority. The two-signal membership rule (`:148–160`), score table (`:168–175`), Radar seed verification (`:105–124`), fenced signature/counting contract (§6), exact-body approval (`:32`, §7), and existing-umbrella draft-only edge case remain coherent. Scores 13/9/5 in `SUMMARY.md:92` match size + 3 × (size − 1). No monitor or consumer change is introduced.
+- [Pass] Evidence scope and rating: `SUMMARY.md:81–88` pins the replay skill blob and separates earlier revisions; `:103–110` limits the recovered hook result to its historical push. Provenance lines 4 and 6 separately pin historical qualification at 0950f173b and focused qualification at f0ab60809, including skips and warnings. Neither qualifies a later revision. The plan's Status table leaves review fixes pending verification; `releases.sql:1174` retains 74/72/50/92, supported by the plan's dated rationale and explicit lack of proven production harm caused by the skill.
+
+Surface Checks Triggered: review-code-xyz Phase 2 §4. New delta behaviors are body retrieval for PRs and commits and explicit inline-comment retrieval. Each has the Producer-supplied before/after control at `SUMMARY.md:65–73`; the revised-byte walkthrough is retained at `:79–101`. Manual controls satisfy GH-831 without new test machinery. No forbidden suite, fixture, git command or external-service probe was run this turn.
+
+Narrow local probe (exit **0**): `python3` read the skill bytes, asserted the description limits, computed SHA-1 over `b"blob " + str(len(bytes)).encode() + b"\0" + bytes`, parsed every nonempty provenance line as JSON and compared the replay blob. Decisive output: `description: 588 characters; 96 words`; `skill blob: 04bf9bb9d83eb728f7889c96c4a4f120e4cd599f`; `provenance: 6 nonempty valid JSON records`; `replay blob matches: True`. Thus the current skill bytes match the recorded post-review replay, without using git.
+
+Unknowns: live model adherence, live loader behavior and independent rerun of the external retrieval probes remain unmeasured. Documentation qualification of the final revision remains separate. These limits do not change the instruction-level scope of this verdict.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
