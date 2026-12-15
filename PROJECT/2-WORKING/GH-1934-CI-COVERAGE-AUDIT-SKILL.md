@@ -1,6 +1,6 @@
 ---
 title: Add ci-coverage-audit skill and cross-link CI skill family
-status: Planning — awaiting Codex plan QA
+status: In Progress — verified, awaiting Final Codex QA
 created: 2026-12-15
 updated: 2026-12-15
 owner: Noel Saw
@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Filed #1934, provisioned fresh full clone off `origin/development`, registered rated PRS pickup (`60/45/50/85`), and addressed Codex plan QA Round 1 findings (R1 seed artifact, R2 semantic red controls + direct 1024-char & overlap checks). | Complete Codex plan QA Round 2; admit accepted-start and implement only after Approved verdict. |
+| Plan QA approved by Codex (`RELAY-GH1934-PLAN`); admitted `--accepted-start` and booked manual attempt; authored `ci-coverage-audit/SKILL.md`, cross-linked `ci-debug` / `ci-optimize` / `ci-coverage-audit`, updated `ARCHITECTURE.md` (`f20f6fb54`); ran all 11 covering suites + manual smoke and structural/semantic red controls in `verify-clone` (100% PASS, evidence in `TESTS-RESULTS/2026-12-15+GH-1934/`). | Run Final Codex QA (`RELAY-GH1934-FINAL`), qualify & push from disposable `gate-clone`, open ready PR against `development`, verify hosted CI, retire checkouts, and close out #1934. |
 
 ## Requirements and preflight bet
 
@@ -122,4 +122,4 @@ Private manifest task ID: `GH-1934-start-task` (stored outside all checkouts). P
 
 ## Lessons Learned (For Future Agents)
 
-Pending final execution; evaluate under `LESSONS-LEARNED.md` admission rules at Step 9 (`NO_ENTRY` if no non-confounded generalized lesson arises).
+`NO_ENTRY` — no novel non-confounded generalized engineering lesson arose beyond existing repository conventions (e.g., passing `--artifact-file` on relay runs and piping changed paths to `utils/ci-route.sh` are already documented behaviors).
