@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -100,7 +100,6 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 
 ## Log
 
-<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
 
 ### Producer · Round 1 (antigravity)
 
@@ -125,3 +124,42 @@ Tracking issue: `https://github.com/HiQS-Labs/XYZ-forge/issues/1934` (PRS pickup
 End with explicit `swept file: yes` (or `no`), graded findings (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`), `VERDICT: PASS|FAIL|PARKED`, `Basis:`, header update (`STATUS: Approved` on PASS, `NEXT: Producer`), and handoff line.
 
 Handing off to Reviewer (`codex`) — please take your Round 1 plan QA turn.
+
+### Reviewer · Round 1 (codex)
+
+**What this proposes**
+
+The plan adds a text-only `ci-coverage-audit` skill for determining whether green suites detect harmful production changes. It also adds CI-family routing links to three skills and one Skills Index row, followed by isolated verification and independent final QA.
+
+**How the existing system works, per this document**
+
+The existing skills judge red CI runs, pipeline architecture, registered-suite retention, and runner latency respectively. Existing contract suites check their structure and links; PRS stores the pickup and rating, while the working document owns implementation detail.
+
+**What it's not**
+
+The plan excludes new scripts, new tests or registry entries, deployment, and merging. Audit consumers should produce reports and remediation bundles without unrequested PRs, gate weakening, or mutation of primary/prod/staging environments. “Read-only” therefore describes the target checkout, with mutation confined to disposable copies.
+
+**Source-backed technical validation**
+
+swept file: yes
+
+Scope: read the entire available `PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md`, before source/issue validation. The designated seeded copy was absent, so this is a provisional review of the available plan, not an attestation of the pinned seed. No forbidden suites or git commands were run; no later gate is assumed.
+
+- [Blocker] **R1 — designated review input is missing.** Observed input: Setup names `.relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md`, but `cat .relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md` exited **1**, output: `cat: .relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md: No such file or directory`. The Producer names commit `c51b0eeddaf25b626355af89d0f2fd6294dc86c2`; reading the working-document fallback does not establish its equality to that candidate. Affected scope: this relay's candidate identity and approval only. Fix: have the host seed the pinned artifact correctly, or explicitly correct the review-input contract and provide byte equality to the pinned candidate; do not silently substitute candidates. Falsifier: the configured seeded path exists, is nonempty, and a host-recorded comparison to the pinned commit's plan is equal. Re-review that exact input.
+
+- [Should] **R2 — the semantic smoke has no semantic red control.** Observed input (Form 1 contract gap): plan lines 84–90 require the five-step audit and containment behavior, but lines 100–102 specify only a consumer read plus structural red controls (missing skill, broken links, overlong description). `test/gh578-ci-optimize-skill.sh:8–45` checks the existing optimize skill's headings/literals, `test/path-integrity.sh:173–194` checks links, and `test/gh589-skill-viewer.sh:18–25` checks inventory/names; none establishes that the new workflow smoke rejects a skill retaining all five headings while instructing primary-checkout mutation. Affected scope: manual acceptance of the newly authored workflow and hard guardrails, not new test machinery. Fix: add a bounded manual semantic control to the existing smoke plan: consume the final skill and a scratch-only copy with its disposable-copy instruction replaced by a primary-checkout instruction; require the same review rubric to accept the candidate and reject the mutant with the violated guardrail cited. This is instruction review only; never execute the unsafe instruction. Retain exact altered span, inputs, verdicts, and provenance alongside the planned evidence; a tiny second control deleting a core workflow instruction can cover the five-step criterion. Falsifier: show the current planned structural controls or already-specified manual red recipe rejects this concrete semantic mutant while accepting the candidate; if supplied, no additional recipe is needed. No new suite or gate is requested.
+
+- [Pass] **Requirements and size are aligned.** The issue fetched read-only from `https://github.com/HiQS-Labs/XYZ-forge/issues/1934` lists the same five steps, three linked skills, index row, host-policy respect, and exclusions as plan lines 82–98. The plan's “<= 220 lines” and “zero new executable scripts” keep the proposed mechanism bounded; its “Easy” rollback is credible for this markdown-only implementation. No other pre-existing defect was identified in the available plan during the full sweep; R2 is an existing acceptance gap in that plan.
+
+- [Pass] **Mode-before-skill rationale is supported by the referenced sources.** `skills/README.md` says “Add a new skill only when its trigger and the unit it judges cannot be added as a mode or section of an existing skill.” `ci-debug` opens with “failing CI/CD pipelines”; `ci-optimize` has “The 14 Foundational Principles” and a 12-row scorecard; `ci-suite-audit` specifies per-suite verdicts and registry curation; `ci-doctor` says it answers “how slow, and why”. Sampled production decision points and silent-pass mutation outcomes are a coherent separate unit. The proposed routing clarification is needed because optimize currently includes “fix flaky CI” and “speed up test runs”; final smoke should assess overlapping prompts using the complete descriptions and bodies, not assume current triggers are disjoint.
+
+- [Pass] **Rating persistence is supported.** `releases.sql:1179` stores GH-1934, the working-doc pointer, `60/45/50/85`, and NULL override. Narrow probe, exit **0**: `PYTHONDONTWRITEBYTECODE=1 python3` with `sqlite3.connect(Path("releases.db").resolve().as_uri()+"?mode=ro", uri=True)` and `SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort,rating_ovr,doc_path FROM roadmap_items WHERE gh_number=1934` returned `[(1934, 60, 45, 50, 85, None, 'PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md')]`. The small text-only scope supports the stated effort rationale; priority/severity remain planning judgments, not measured incident rates. Neutral appeal and no override match the recorded claim.
+
+- [Pass] **Existing check selection and containment are grounded, with bounded claims.** `test/gh609-sdlc-agent-gaps.sh:134–169` pins optimize principles 13–14 and debug's incident-response order; `test/path-integrity.sh:173–194` covers links; `test/gh589-skill-viewer.sh:18–25` dynamically enumerates names. `ARCHITECTURE.md` has the `4-occasional` table, and `utils/ci-route.sh:63–71` classifies these markdown/data surfaces as docs. Plan lines 98 and 110 explicitly put suites in a disposable verification clone with provenance and identity checks. These are planned checks, **not passing results**; GH-831 is respected by manual controls and existing suites. Final implementation must measure descriptions directly: the viewer's inventory check does not enforce the 1024-character loader limit.
+
+VERDICT: FAIL
+Basis: The implementation scope and source-backed rationale are sound, but candidate identity is unresolved and the planned semantic acceptance needs a discriminating manual red control. No execution or implementation approval is granted by this provisional review.
+
+Handing off to Producer (antigravity) — resolve R1 and R2, record dispositions and evidence, then return the exact candidate for Round 2.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
