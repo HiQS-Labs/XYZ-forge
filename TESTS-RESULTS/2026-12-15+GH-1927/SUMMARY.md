@@ -55,3 +55,23 @@ clustering. With authenticated read-only access the same report precedes normal 
 using permitted reads. Mark inaccessible signals unmeasured. Stop at most at a draft.
 Neither path can file. With write access the original §7 exact-body approval still applies.
 Revisited the mixed and thin paths above. No change to §2 incident criteria or churn decisions.
+
+## PR #1928 review · selected-source retrieval
+
+At 0950f173b the report could still miss an incident mentioned only in a body.
+In a disposable full clone, extract the PR fields and first git format from §2
+of that revision and the revised skill. Run each pair on the same inputs.
+
+- `gh pr list --state all --limit 5 --search 'updated:>=2026-12-01' --json "$fields"`
+  returned #1930, #1928, #1925, #1923 and #1919 in both runs. Nonempty PR bodies
+  went from 0/5 to 5/5 after adding `body`.
+- `git log -1 e540cb1c7 --format="$fmt" --grep=fix -i --stat` returned the commit both times.
+  The body-only phrase “exit-0 empty response” appeared zero times with `%h %cI %s`
+  and once with `%h %cI %s%n%b`.
+- `gh pr view 1928 --json reviews,comments` lacked “the starter queries do not return it”.
+  `gh api --paginate repos/HiQS-Labs/XYZ-forge/pulls/1928/comments` found it in
+  comment 4933618484. The review summary alone contained the heading.
+
+These probes establish text availability. They do not classify these examples as incidents.
+An inaccessible thread stays a coverage gap. A single documented outage in a retrieved body
+now reaches the same §2 screen before the thin-data exit. Membership and scores are unchanged.
