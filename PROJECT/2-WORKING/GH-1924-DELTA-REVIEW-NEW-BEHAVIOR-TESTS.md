@@ -2,7 +2,7 @@
 gh_issue: 1924
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1924
 title: "GH-1924: Delta/re-review new-behavior named-test check across review, relay, Slow Path, and start-task skills"
-status: Plan revised for Plan QA Round 2 (R1–R4 addressed)
+status: In Progress — implemented per Plan QA Approved Round 2; verifying in disposable clone
 created: 2026-12-14
 updated: 2026-12-14
 owner: noelsaw1 (via /start-task)

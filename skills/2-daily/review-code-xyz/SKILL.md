@@ -235,6 +235,54 @@ that limit does not erase an observed handler defect. Report the scope and limit
 Checks Triggered and Unknowns. Use the existing isolation and target-repo test policy; this check
 does not require a new browser harness or test suite.
 
+### 4. Fix Deltas & Re-Reviews (New-Behavior Coverage)
+
+Whenever reviewing a fix delta — a re-review, delta verification, post-remediation check, ordinary
+relay round-2+ re-review, or restricted final-verification round — do not stop at checking whether
+the original finding was fixed. Ask:
+
+**"What new behavior did this fix introduce, and which named test covers it?"**
+
+1. **Enumerate new behaviors in the delta:** List every behavior the fix introduced (e.g., a new
+   parameter passthrough, validation or refusal branch, adapter forwarding, guard, or fallback — not
+   only the original finding's symptom).
+2. **Policy-aware named-test coverage & anti-folding rule:**
+   - **Repos where test policy permits or requires named tests:** Every new behavior introduced
+     during remediation must be covered by a test **named for that behavior**, not folded into an
+     existing test named for something else. A **"0 net-new tests"** (or *"0 net-new test
+     functions"*) outcome reached by folding assertions for new behavior into unrelated tests is a
+     finding (`[Should]`, or `[Blocker]` when it leaves a security/correctness behavior unguarded
+     or fails mutation-to-red), **never** treated as a virtue. Where a target repo requires by-name
+     approval for new tests, flag the missing named test so the author requests or lists that
+     approval rather than folding.
+   - **Repos that forbid new tests** (e.g., XYZ-forge: `AGENTS.md` *No new tests*, GH-831): Require
+     coverage by the applicable existing covering suite **or** a cited manual red-control check
+     recorded under `TESTS-RESULTS/` (consistent with Phase 2 §1 Mantra 3). Absence of a new named
+     test file alone is **not** a finding in a no-new-tests repo, and an unauthorized new test file
+     remains a `[Should]`.
+3. **Policy-aware mutation-to-red per new behavior:** Consistent with *"A check that cannot fail is
+   not a check"* (Phase 2 §1 Mantra 3), deliberately break or mutate each new behavior in the
+   disposable clone (bounded to the new behaviors added by the delta) and verify the
+   policy-appropriate check rejects the break:
+   - In **named-test repos**: the test named for that behavior turns **RED**. No failing test →
+     `[Blocker]`; failure only inside an unrelated test named for something else → flag as folded
+     coverage per rule 2 above.
+   - In **no-new-tests repos** (GH-831): the applicable existing covering suite or cited manual red
+     control rejects the deliberate break. Missing or non-failing evidence → `[Blocker]`; a valid
+     manual red control satisfies this check without requiring a new test file.
+4. **Policy-aware non-executing review boundary** (e.g., driven relay worktrees under
+   `relay-automation/relay-turn-lib.sh` where running suites or executable fixtures is forbidden):
+   Do **not** run forbidden suites. Require Producer-supplied evidence for each new behavior
+   matching the target repo's test policy (named test + recorded red-control result where named
+   tests are permitted/required; existing covering suite or cited `TESTS-RESULTS/` manual red
+   control where new tests are forbidden). Flag missing, unverified, or folded coverage — or emit a
+   Form 2 `Clone probe:` when runtime verification is required — rather than approving on unverified
+   claims.
+5. **Reporting & authority boundary:** Record triggered delta checks and per-behavior results under
+   **Surface Checks Triggered** (citing this section) and any unverified behaviors under
+   **Unknowns**. Uses existing isolation, mutation bounds, and target-repo test policy; adds no new
+   test framework or suite and widens no reviewer write or execution authority.
+
 ---
 
 ## Phase 3: Autonomous Pivot & Resolution Loop ([`/workhorse`](../workhorse/SKILL.md) + [`/unstuck`](../../1-hourly/unstuck/SKILL.md))

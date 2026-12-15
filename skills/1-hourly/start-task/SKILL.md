@@ -260,7 +260,7 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    Include **Surface-triggered QA questions** matching the surfaces touched by the change:
    concurrency/locking/cache boundaries → TOCTOU interleaving across lock release and external I/O;
    deploys/IAM/sibling routes → warm-state upgrade coexistence and sibling-endpoint guard parity;
-   modified or new tests → Test-Honesty body audit (real seam vs mocked away) and historical-invariant test-inversion check;
+   modified or new tests → Test-Honesty body audit (real seam vs mocked away), historical-invariant test-inversion check, and fix-delta new-behavior named-test coverage ([`review-code-xyz` Phase 2 §4](../../2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage); flag folded `"0 net-new tests"` where target-repo policy permits/requires named tests, respecting GH-831);
    time- or state-derived cursors/watermarks → multi-invocation resume-key stability;
    new wrapper layers → native framework/runtime capability anti-reinvention check. Are per-task
    ratings grounded, recurrence claims supported, appeal neutral unless the user
@@ -400,8 +400,9 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    is refused, or the runtime is unavailable), apply
    surgical fixes and rerun affected focused checks and review within the bounded
    loop. Use three full review rounds plus at most the canonical relay **Final verification
-   allowance** described in Step 6. The fourth review verifies dispositions and directly fix-induced
-   regressions; serious newly noticed defects still block approval. It cannot trigger a fifth review,
+   allowance** described in Step 6. The fourth review verifies dispositions, directly fix-induced
+   regressions, and policy-appropriate named-test/red-control coverage for new behavior added by the
+   fix per [`review-code-xyz` Phase 2 §4](../../2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage) and [`relay/SKILL.md`](../relay/SKILL.md#final-verification-allowance); serious newly noticed defects still block approval. It cannot trigger a fifth review,
    another repair/review cycle, a consult fallback, or a new thread/token to reset the budget.
    Failed reviews and explicit escalations stop rather than qualifying for this allowance.
    Prevent review thrashing; do not extend cycles for speculative edge cases. Require Approved and passing applicable gates for the final artifact
