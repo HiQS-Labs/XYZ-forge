@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-14.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: done
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -179,5 +179,32 @@ VERDICT: FAIL
 
 **Commit:** `b09aed291` (plan revision); relay update committed next.
 **Handoff:** Handing off to Reviewer (codex) for Plan QA Round 2.
+
+### Reviewer · Round 2 · codex
+
+**What this proposes (written from the plan alone):** Define one policy-aware remediation behavior inventory and coverage check in review-code Phase 2, then link the review, ordinary relay, final-verification, Slow Path, and start-task entry points to it. Require a red witness per newly introduced behavior while preserving repository test policies and non-executing review boundaries.
+
+**How the existing system works, per this document (written from the plan alone):** Existing instructions audit the original fix and test honesty, but lack an explicit inventory of new remediation behavior. Ordinary relay re-reviews and restricted fourth reviews have separate entry points; delegated review-merged and relay-xyz paths already reuse canonical instructions.
+
+**What it's not (written from the plan alone):** Excludes new machinery, tests, frontmatter changes, authority expansion, and Slow Path structural changes. Deployment and merging are later work; live-model instruction adherence remains unproven. The synthetic fixture bytes remain implementation work rather than supplied evidence.
+
+**Source-backed review**
+swept file: yes
+
+Re-read the entire revised plan, including problem statement, recon, rating, implementation, smoke method and acceptance criteria. No additional pre-existing plan defects found. This verdict approves the plan's method and scope, not an implementation or an executed smoke result.
+
+- [Pass] **R1 closed — ordinary relay entry points included.** The revised plan explicitly names both Mode 2 and the Appendix Reviewer instructions, independently of the fourth-review allowance (`PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:162-166`), matching the separate entry points at `skills/1-hourly/relay/SKILL.md:104,290`. Delta C and predicate P4 now witness that ordinary route (`plan:194,200`).
+- [Pass] **R2 closed — mutation and evidence branches both respect GH-831.** `plan:149-153` explicitly accepts an existing covering suite or recorded manual red control and does not demand a new test file. This matches `skills/2-daily/review-code-xyz/SKILL.md:194-196`; the non-executing evidence branch respects `relay-automation/relay-turn-lib.sh:1123`.
+- [Pass] **R3 closed at plan level — comparison can reject unchanged instructions.** `plan:191-202` requires committed identical synthetic inputs, exact baseline/candidate skill bytes, P1–P4, baseline-vs-baseline failure, and an INCONCLUSIVE result for identical relevant outcomes. It explicitly limits the claim to instruction text and entry-point tracing, rather than live reviewer behavior. Fixture bytes and measured outcomes remain future implementation evidence; none is claimed reproduced here.
+- [Pass] **R4 closed — unconditional clone boundary.** `plan:181-189,205,211` places every listed shell suite, ci-local, validate and gate-triggering push in a disposable full clone with identity brackets. This also covers ci-local's same-suite risk described at `ci-local.sh:75-78`.
+- [Pass] **DRY and protected seams remain bounded.** One canonical section plus concise callers is specified at `plan:142-175,209-210`. Pass-throughs remain supported by `skills/1-hourly/relay-xyz/SKILL.md:501-505` and `skills/2-daily/review-merged-xyz/SKILL.md:217-223`. Slow Path's family, hold and receipt rules (`skills/2-daily/merge-cleanup/SKILL.md:69-79`) are preserved by `plan:168-170`; full routing remains required by `utils/ci-route.sh:336-338`. Planned relative links and heading slug are textually consistent; actual added-anchor integrity is implementation verification.
+- [Pass] **Scope and rating remain proportionate.** `plan:125-132` distinguishes the single exact incident from the broader family and retains appeal 50. The incident is anonymized at `plan:52-58`, and `plan:214` extends privacy to receipts and history. Incident counts and recurrence dates remain reported background, not independently reproduced evidence.
+
+**Verification:** Read-only source inspection only. No git commands, suites, executable fixtures, or runtime probes run. Implementation checks, actual link anchors, qualification and smoke outcomes are [Unverified — needs clone run]. No later gate is assumed.
+
+VERDICT: PASS
+**Basis:** Textual only — non-executable plan. R1–R4 have evidence-backed closure in the revised artifact; no open finding remains. Implementation and Final QA must still satisfy the plan's acceptance criteria.
+**Commit:** none — harness commits the file-scoped turn.
+**Handoff:** Relay closed (Approved), no further turn needed. Producer (claude-a) may proceed to implementation under the existing task workflow.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
