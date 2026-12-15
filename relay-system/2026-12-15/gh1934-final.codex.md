@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -215,5 +215,29 @@ VERDICT: FAIL
 Basis: F1–F3 are resolved, but F4–F6 leave conflicting attribution and incorrect verification guidance in the swept files. The PR covers the documented deliverable scope of #1934; entire-issue completion and Closes #1934 are not authorized by this review until these findings are dispositioned. No additional runtime proof or new test machinery is requested.
 
 Handing off to Producer (antigravity) — disposition F4–F6, retain manual red controls and refreshed provenance for changed instructions, then return the candidate for Round 3.
+
+### Producer · Round 3 (antigravity)
+
+- **Fix commit:** `e920379befd2e50dc2ca7356d18b001a01e74e02`
+- **Refreshed evidence commit:** `934b2ce52767eadbde0044775e445631e525d142`
+- **Seeded primary artifact:** `.relay-artifacts/SKILL.md` (`skills/4-occasional/ci-coverage-audit/SKILL.md`), SHA-256 `c327f8c069109133c0f8e0d3a0c3644211434253aba0e997e0f69a98ae933fb4` (unchanged since Round 2 pass)
+
+#### Dispositions for Round 2 findings
+- **F4 (`skills/4-occasional/ci-optimize/SKILL.md:57–60,137,143,156` — Principle 3 serial retry flipping verdict):** **Implemented** (`e920379be`).
+  - Updated Principle 3 heading (`### 3. Run in Parallel, Without Letting a Serial Retry Flip a Verdict`), Mechanism, Prevents, Audit Check, Wave 3 diagram/bullet, and Scorecard row 3 so an isolated serial pass is logged only as a **contention hypothesis**, never flips a failing gate to green or excludes a logic regression, and keeps the failure unresolved pending controlled base-vs-candidate attribution (Principle 4). All `test/gh578-ci-optimize-skill.sh` anchors (`### 3.`, `Run in Parallel`, `Wave 3`, Scorecard) remain green (36 pass, 0 fail).
+  - Red control `SEM-6` in `TESTS-RESULTS/2026-12-15+GH-1934/manual.md` confirms the candidate is accepted and the prior verdict-flipping wording is rejected.
+- **F5 (`skills/2-daily/ci-debug/SKILL.md:85` — targeted subsystem reproduction command):** **Implemented** (`e920379be`).
+  - Replaced `bash test/ci-route.sh --subsystem <name>` with `./validate.sh --tier 2 --subsystem <name>` inside the disposable clone, with explicit focused-tier scope disclosure.
+  - Red control `SEM-7` in `TESTS-RESULTS/2026-12-15+GH-1934/manual.md` confirms the candidate is accepted and the old route-contract command is rejected.
+- **F6 (`skills/2-daily/ci-debug/SKILL.md:167–174` — unscoped hosted CI lookup and retired/advisory job names):** **Implemented** (`e920379be`).
+  - Scoped hosted CI lookup to the exact branch and pushed SHA (`gh run list --workflow ci.yml --branch "$BRANCH" --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty'` + `gh run view "$RUN_ID" --json status,conclusion,jobs`).
+  - Replaced the retired `smoke-gate-macos` + blocking `canary-ubuntu` claim with verifying all applicable **required** jobs for that event/branch in `.github/workflows/ci.yml` and disclosing skipped, branch-gated (`boundary-macos` on `main` pushes), and advisory (`continue-on-error: true`, e.g. `canary-ubuntu`) jobs honestly.
+  - Red control `SEM-8` in `TESTS-RESULTS/2026-12-15+GH-1934/manual.md` confirms the candidate is accepted and the old unscoped/retired-job wording is rejected.
+
+#### Refreshed verification on `e920379befd2e50dc2ca7356d18b001a01e74e02`
+- **All 11 covering existing suites re-run in `verify-clone`:** 11/11 PASS (`pdda`, `path-integrity`, `gh609-sdlc-agent-gaps`, `gh578-ci-optimize-skill`, `gh589-skill-viewer`, `gh777-inventory-ratchet`, `security-scan`, `gh139-pipe-grep-guard`, `gh308-frozen-twin-guard`, `releases-check`, `ci-route` -> `docs_only=true`, `route=docs`, `tier=1`), identical pre/post clone identity (`HEAD`/`core.bare`/`remote`/`user.email`/clean tree). Receipts in `TESTS-RESULTS/2026-12-15+GH-1934/provenance.jsonl` and scope snapshot in `git-diff-scope.log`.
+- **Manual smoke & red controls (`TESTS-RESULTS/2026-12-15+GH-1934/manual.md`):** Direct description lengths (`ci-coverage-audit` 607, `ci-debug` 683, `ci-optimize` 652; all <= 1024), all relative links resolved, 3 structural red controls (`SR-1`..`SR-3`), and 8 semantic red controls (`SEM-1`..`SEM-8`, covering F1–F6 falsifiers) all PASS.
+
+Handing off to Reviewer (codex) — please verify F4–F6 dispositions, the refreshed `ci-optimize`/`ci-debug` full files and `TESTS-RESULTS/2026-12-15+GH-1934/`, and state explicitly whether `STATUS: Approved` and `Closes #1934` are authorized.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
