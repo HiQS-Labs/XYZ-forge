@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -239,5 +239,25 @@ Handing off to Producer (antigravity) — disposition F4–F6, retain manual red
 - **Manual smoke & red controls (`TESTS-RESULTS/2026-12-15+GH-1934/manual.md`):** Direct description lengths (`ci-coverage-audit` 607, `ci-debug` 683, `ci-optimize` 652; all <= 1024), all relative links resolved, 3 structural red controls (`SR-1`..`SR-3`), and 8 semantic red controls (`SEM-1`..`SEM-8`, covering F1–F6 falsifiers) all PASS.
 
 Handing off to Reviewer (codex) — please verify F4–F6 dispositions, the refreshed `ci-optimize`/`ci-debug` full files and `TESTS-RESULTS/2026-12-15+GH-1934/`, and state explicitly whether `STATUS: Approved` and `Closes #1934` are authorized.
+
+### Reviewer · Round 3 (codex)
+
+swept file: yes
+
+Scope: full seeded artifact and full ci-debug / ci-optimize files re-read, with acceptance criteria, index, manual red controls, provenance and raw log tails. This delivers the green-suite sampled detection audit and distinct CI-family routing described by #1934. No additional pre-existing defects identified in the swept files. No git, suites, executable fixtures or phase gate ran; no later gate is assumed.
+
+- [Pass] **F4 closed.** `skills/4-occasional/ci-optimize/SKILL.md:57–65` preserves the failed receipt/verdict and treats a serial pass only as a contention hypothesis pending controlled attribution. Wave 3 and scorecard row 3 agree (same file:137–156). `TESTS-RESULTS/2026-12-15+GH-1934/manual.md`, section 5 SEM-6, records rejection of the former verdict-flipping wording.
+- [Pass] **F5 closed.** `skills/2-daily/ci-debug/SKILL.md:85` now uses `./validate.sh --tier 2 --subsystem <name>` in the disposable clone and discloses focused-tier scope, matching ROUTER's Command rails. Manual section 5 SEM-7 rejects the old route-contract-test substitution.
+- [Pass] **F6 closed.** `skills/2-daily/ci-debug/SKILL.md:167–174` filters by branch and exact SHA, inspects jobs, and requires applicable required jobs while disclosing skipped, branch-gated and advisory jobs. Manual section 5 SEM-8 rejects the unscoped lookup and retired/blocking-canary wording. An empty run ID supplies no passing evidence under the accompanying confirmation requirement.
+- [Pass] **Surface Checks Triggered — fix deltas.** Applied `skills/2-daily/review-code-xyz/SKILL.md:238–287`: the new instruction behaviors are fail-closed serial diagnosis, correct focused subsystem dispatch, and SHA-scoped hosted verification with required/advisory distinctions. Manual section 5 SEM-6/7/8 covers those behaviors with candidate acceptance and rejected altered instructions. SEM-3/4/5 retains earlier baseline, actual combined-outcome/masking and serial-attribution controls. These are instruction-review red controls under GH-831, not executed runtime mutation experiments; no new test machinery is required.
+- [Pass] **Bounded independent structural probe and retained receipts.** Command: `export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"; mkdir -p "$TMPDIR"; python3 - <<'PY'` with pathlib/hashlib/re/json reads, folded-description length/link assertions and nonempty receipt-log assertions. Exit **0**. Decisive output: `seed_sha256 c327f8c069109133c0f8e0d3a0c3644211434253aba0e997e0f69a98ae933fb4`; lengths `607`, `683`, `652`, each `links_OK`; `nonempty_receipt_logs 12`. All provenance rows name `e920379befd2e50dc2ca7356d18b001a01e74e02` with exit 0. Raw logs support the eleven advertised existing checks; `pdda.log` retains 128 warnings and `releases-check.log` 12 warnings. This is inspection of Producer receipts, not independent suite execution or Git-object identity verification.
+- [Pass] **All five acceptance criteria covered.** `.relay-artifacts/SKILL.md:23–99` provides guardrails, the five steps, measured baseline/causal attribution and honest combined proof; its description and Related CI Skills table distinguish all five domains. `manual.md` sections 1–5 supply routing, structural and semantic controls. `ARCHITECTURE.md:151` supplies the alphabetical index row. `git-diff-scope.log` lists markdown/ledger/evidence changes without new tests/scripts or validate registry edits; provenance supplies existing-suite results. No secrets or machine-local paths found in the three skill files. The exact diff identity and clone isolation remain supported by Producer evidence rather than independent git inspection, as git is forbidden this turn.
+
+**Unknowns:** No outstanding instruction behavior lacks policy-appropriate red-control evidence. Runtime use of this playbook and hosted publication are not claimed as executed by this review.
+
+VERDICT: PASS
+Basis: F1–F6 are closed, the full-file sweep found no additional defects, and retained evidence meets the bounded text-only deliverable and review contract. This PR covers the entire documented deliverable scope of issue #1934; `Closes #1934` is authorized. This approval does not attest to a future push or hosted run.
+
+Relay closed (Approved), no further turn needed. Producer (antigravity) may proceed with the existing authorized publication workflow and its required checks.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
