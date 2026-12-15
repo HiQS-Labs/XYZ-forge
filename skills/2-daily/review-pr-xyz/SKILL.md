@@ -113,6 +113,7 @@ each one against ground truth, not against the diff. Start from the claim the PR
 | **Scope claim** | "Docs only", "no behavior change", "refactor" | Check the diff: does it touch runtime code, defaults, schemas, flags or error codes? Any behavior change under a no-behavior-change claim is a `[Blocker]`. |
 | **Root-cause claim** | "The cause was Z" | Trace it ([`/debug-mantra`](../../1-hourly/debug-mantra/SKILL.md) Mantra 2). A fix at the crash site while the bad state comes from upstream is the Symptom-Fix Trap. |
 | **Test-invariance / historical-invariant claim** | (implicit whenever existing tests are modified, weakened, or deleted) | Inspect every modified, weakened, or deleted test assertion in the PR diff: verify it does not silently invert a documented historical invariant without explicit issue/requirement authorization. Unjustified test inversion is Invalid and a `[Blocker]`. |
+| **Fix-delta / remediation claim** | "Addressed finding X", "0 net-new tests", "0 net-new test functions" | Check whether the remediation diff introduced new behaviors beyond the original defect and whether a "0 net-new tests" claim hides assertions folded into unrelated tests; verify policy-appropriate named-test coverage and mutation-to-red in Phase 3 via [review-code-xyz Phase 2 §4](../review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage). |
 
 Give every claim one verdict:
 - **Valid**: verified firsthand, evidence cited (command + result, or `file:line`).
@@ -211,6 +212,15 @@ For state-mutating asynchronous callbacks, apply review-code-xyz Phase 2's
 [callback lifetime probe](../review-code-xyz/SKILL.md#3-asynchronous-callbacks-that-mutate-state).
 Carry its actual-versus-modeled execution scope into **Surface Checks Triggered** and **Unknowns**;
 do not promote a handler-level reproduction into a browser-reachability claim for the reviewed head.
+
+For fix deltas and re-reviews, apply review-code-xyz Phase 2's
+[new-behavior coverage check](../review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage):
+ask **"What new behavior did this fix introduce, and which named test covers it?"**, run the
+policy-aware mutation-to-red check per new behavior in the disposable clone, flag folded coverage
+and any `"0 net-new tests"` outcome where no test named for that behavior turns red under
+mutation wherever the target repo's test policy permits or requires named tests (respecting
+no-new-tests repos such as GH-831), and report results under **Surface Checks
+Triggered** and **Unknowns**.
 
 ---
 

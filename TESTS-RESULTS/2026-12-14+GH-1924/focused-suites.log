@@ -1,0 +1,88 @@
+# Focused Covering Suites Log
+
+- **Timestamp (UTC):** 2026-12-15T03:44:52Z
+- **Candidate SHA:** `c36e924b2c90473f541edfc4c32ed8ff324d3017`
+- **Isolation:** separate disposable full clone (`XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-gate`)
+- **Pre-run identity:** `{"HEAD": "c36e924b2c90473f541edfc4c32ed8ff324d3017", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}`
+
+## `bash test/new-relay.sh` (registered=True, exit=0)
+```text
+  PASS: scaffolded thread passes real validator
+  PASS: scaffolded thread passes real validator with PARKED verdict
+  PASS: scaffolded thread passes real validator with FAIL verdict
+  new-relay: 17 pass, 0 fail
+```
+
+## `bash test/gh609-sdlc-agent-gaps.sh` (registered=True, exit=0)
+```text
+  PASS: negative control 13 (ci-optimize): mutated fixture properly rejected (reported RED)
+  PASS: negative control 14 (ci-debug): mutated fixture properly rejected (reported RED)
+  PASS: negative control 15: empty fixture (0 bytes) properly rejected by contract checker
+  gh609-sdlc-agent-gaps: 33 pass, 0 fail
+```
+
+## `bash test/gh681-reviewer-probe-rules.sh` (registered=True, exit=0)
+```text
+  PASS: case 7: a probe that writes only under .relay-scratch/ is not off-lane
+  PASS: case 7: a probe that leaves .pytest_cache/ in the worktree is off-lane (residue still fails the turn)
+  PASS: case 8: apply_reviewer_turn_env injects PYTHONDONTWRITEBYTECODE and TMPDIR for reviewer turns only
+gh681-reviewer-probe-rules: all cases passed
+```
+
+## `bash test/gh436-merge-cleanup.sh` (registered=True, exit=0)
+```text
+----------------------------------------------------------------------
+Ran 286 tests in 370.377s
+
+OK
+```
+
+## `bash test/gh777-start-task-prior-art.sh` (registered=True, exit=0)
+```text
+Testing prior_art_recon.py merged PRs + issues via stub gh (list)...
+Testing prior_art_recon.py merged PRs + issues via stub gh (rest)...
+  stub gh: list and REST fallback paths verified
+PASS: prior_art_recon.py verified
+```
+
+## `bash test/relay-xyz-skill-guard.sh` (registered=True, exit=0)
+```text
+  PASS: unrelated command (git status) is allowed
+  PASS: driver path used only as an argument is allowed
+  PASS: malformed event fails open (exit 0)
+  relay-xyz-skill-guard: 12 pass, 0 fail
+```
+
+## `bash test/path-integrity.sh` (registered=True, exit=0)
+```text
+  PASS: all referenced relay/script/doc paths resolve (scanned 696 scripts + curated docs)
+  checked 389 cross-folder skill links
+  PASS: cross-folder skill Markdown links resolve
+  path-integrity: 3 pass, 0 fail
+```
+
+## `bash test/gh778-review-code-skill.sh` (registered=False, exit=0)
+```text
+  PASS: negative control: contract checker rejected removal of Historical-Invariant Test-Inversion Check
+  PASS: negative control: contract checker rejected removal of multi-invocation resume-key stability
+  PASS: negative control: contract checker rejected removal of review-pr-xyz test-invariance row
+  gh778-review-code-skill: 44 pass, 0 fail
+```
+
+## `bash test/gh616-start-task-commensurate-envelope.sh` (registered=False, exit=0)
+```text
+  PASS: mut3d (no GH-1587 step 8 read-probe-first trust guard): properly rejected
+  PASS: mut3e (no GH-1587 step 8 escape-hatch wording): properly rejected
+  PASS: mut4 (empty fixture): properly rejected
+  gh616-start-task-commensurate-envelope: 11 pass, 0 fail
+```
+
+## `bash test/gh617-relay-xyz-commensurate-review.sh` (registered=False, exit=0)
+```text
+  PASS: mut4 (no challenge complexity clause): properly rejected
+  PASS: mut5 (no template operational envelope): properly rejected
+  PASS: mut6 (empty fixture): properly rejected
+  gh617-relay-xyz-commensurate-review: 9 pass, 0 fail
+```
+
+- **Post-run identity:** `{"HEAD": "c36e924b2c90473f541edfc4c32ed8ff324d3017", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}`

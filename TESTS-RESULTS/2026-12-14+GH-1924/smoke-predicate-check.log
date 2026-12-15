@@ -1,0 +1,160 @@
+# Smoke Predicate, Link Resolution & Manual Red-Control Check
+
+- **Timestamp (UTC):** 2026-12-15T03:44:52Z
+- **Baseline SHA:** `07b0fd52154bbf2814bdd44bed55504bd674eae6`
+- **Candidate SHA:** `c36e924b2c90473f541edfc4c32ed8ff324d3017`
+- **Isolation:** separate disposable full clone (`XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-gate`)
+- **Pre-run identity:** `{"HEAD": "c36e924b2c90473f541edfc4c32ed8ff324d3017", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}`
+- **Post-run identity:** `{"HEAD": "c36e924b2c90473f541edfc4c32ed8ff324d3017", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}`
+
+## Executed Command
+
+```bash
+python3 - <<'PY'
+import re, subprocess
+from pathlib import Path
+
+ROOT = Path.cwd()
+BASE = "07b0fd52154bbf2814bdd44bed55504bd674eae6"
+CAND = "c36e924b2c90473f541edfc4c32ed8ff324d3017"
+TARGET_REF = "skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage"
+
+def git_show(rev: str, rel: str) -> str:
+    return subprocess.check_output(["git", "show", f"{rev}:{rel}"], text=True)
+
+def norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s)
+
+def gfm_slug(heading: str) -> str:
+    s = heading.strip().lower()
+    s = re.sub(r"[^a-z0-9 -]", "", s)
+    return s.replace(" ", "-")
+
+def check_repo_root_ref(text: str, origin_doc: str = "relay-system/2026-12-14/example.md") -> dict:
+    m = re.search(r"resolve from repo root: `([^`]+)`", text)
+    if not m:
+        return {"origin": origin_doc, "found_ref": None, "exists": False, "anchor_ok": False}
+    raw = m.group(1)
+    if "#" not in raw:
+        return {"origin": origin_doc, "found_ref": raw, "exists": False, "anchor_ok": False}
+    rel_path, anchor = raw.split("#", 1)
+    target = ROOT / rel_path
+    exists = target.is_file()
+    anchor_ok = False
+    if exists:
+        headings = [gfm_slug(h) for h in re.findall(r"^#+\s+(.+)$", target.read_text(encoding="utf-8"), re.M)]
+        anchor_ok = anchor in headings
+    return {"origin": origin_doc, "target": rel_path, "anchor": anchor, "exists": exists, "anchor_ok": anchor_ok}
+
+def eval_texts(rc: str, rpr: str, rel: str, mc: str, st: str, gen_out: str) -> dict:
+    nrc, nrpr, nrel, nmc, nst, ngen = map(norm, (rc, rpr, rel, mc, st, gen_out))
+    p1 = (
+        "What new behavior did this fix introduce, and which named test covers it?" in nrc
+        and "named for that behavior" in nrc
+        and "0 net-new tests" in nrc
+        and "mutation-to-red" in nrc
+        and "batches of 3–5" in nrc
+    )
+    p2 = (
+        "4-fix-deltas--re-reviews-new-behavior-coverage" in nrpr
+        and "Fix-delta / remediation claim" in nrpr
+        and "no test named for that behavior turns red under mutation" in nrpr
+    )
+    p3 = (
+        "no-new-tests repo" in nrc
+        and "GH-831" in nrc
+        and "TESTS-RESULTS/" in nrc
+        and "Absence of a new named test file alone is **not** a finding" in nrc
+    )
+    p4 = (
+        "4-fix-deltas--re-reviews-new-behavior-coverage" in nrel
+        and "4-fix-deltas--re-reviews-new-behavior-coverage" in nmc
+        and "4-fix-deltas--re-reviews-new-behavior-coverage" in nst
+        and "or fix deltas introducing new behavior" in nst
+        and "When re-reviewing remediation changes (rounds 2+)" in nrel
+        and "When re-reviewing remediation changes (rounds 2+)" in ngen
+        and TARGET_REF in ngen
+        and "without running forbidden suites inside a driven relay worktree" in ngen
+    )
+    return {"P1": p1, "P2": p2, "P3": p3, "P4": p4}
+
+def eval_rev(rev: str) -> dict:
+    rc = git_show(rev, "skills/2-daily/review-code-xyz/SKILL.md")
+    rpr = git_show(rev, "skills/2-daily/review-pr-xyz/SKILL.md")
+    rel = git_show(rev, "skills/1-hourly/relay/SKILL.md")
+    mc = git_show(rev, "skills/2-daily/merge-cleanup/SKILL.md")
+    st = git_show(rev, "skills/1-hourly/start-task/SKILL.md")
+    nr_src = git_show(rev, "relay-automation/new-relay.sh")
+    gen = subprocess.check_output(["bash", "-s", "--", "--title", "smoke", "--reviewer", "codex", "--producer", "claude-a", "--print"], input=nr_src, text=True)
+    return eval_texts(rc, rpr, rel, mc, st, gen)
+
+base_a = eval_rev(BASE)
+base_b = eval_rev(BASE)
+cand_r = eval_rev(CAND)
+
+# Genuine baseline-vs-baseline falsifier: two independent eval_rev(BASE) calls
+falsifier_deltas = [k for k in ("P1", "P2", "P3", "P4") if base_a[k] != base_b[k]]
+cand_deltas = [k for k in ("P1", "P2", "P3", "P4") if base_a[k] != cand_r[k]]
+assert falsifier_deltas == [], f"Unexpected base-vs-base delta: {falsifier_deltas}"
+assert not all(base_b.values()), "Baseline unexpectedly satisfied candidate gate"
+assert all(cand_r.values()), f"Candidate failed predicates: {cand_r}"
+assert cand_deltas == ["P1", "P2", "P3", "P4"], f"Expected all 4 deltas, got {cand_deltas}"
+
+# Positive resolution checks from generated relay thread path
+rel_text = git_show(CAND, "skills/1-hourly/relay/SKILL.md")
+gen_text = subprocess.check_output(["bash", "relay-automation/new-relay.sh", "--title", "smoke", "--reviewer", "codex", "--producer", "claude-a", "--print"], text=True)
+assert len(gen_text) > 1000, "Empty generated relay output"
+appendix_res = check_repo_root_ref(rel_text)
+generator_res = check_repo_root_ref(gen_text)
+assert appendix_res["exists"] and appendix_res["anchor_ok"], f"Appendix resolution failed: {appendix_res}"
+assert generator_res["exists"] and generator_res["anchor_ok"], f"Generator resolution failed: {generator_res}"
+
+# Manual red controls (deliberate breaks MUST fail)
+m1_rc = git_show(CAND, "skills/2-daily/review-code-xyz/SKILL.md").replace("What new behavior did this fix introduce, and which named test covers it?", "REMOVED")
+m1_r = eval_texts(m1_rc, git_show(CAND, "skills/2-daily/review-pr-xyz/SKILL.md"), rel_text, git_show(CAND, "skills/2-daily/merge-cleanup/SKILL.md"), git_show(CAND, "skills/1-hourly/start-task/SKILL.md"), gen_text)
+assert m1_r["P1"] is False, "M1 mutation did not turn P1 RED"
+
+m2_rel = rel_text.replace(TARGET_REF, "skills/2-daily/nonexistent-skill/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage")
+m2_res = check_repo_root_ref(m2_rel)
+assert m2_res["exists"] is False and m2_res["anchor_ok"] is False, f"M2 broken path did not turn RED: {m2_res}"
+
+m3_rel = rel_text.replace("#4-fix-deltas--re-reviews-new-behavior-coverage", "#4-broken-anchor-slug")
+m3_res = check_repo_root_ref(m3_rel)
+assert m3_res["exists"] is True and m3_res["anchor_ok"] is False, f"M3 broken anchor did not turn RED: {m3_res}"
+
+m4_gen = gen_text.replace(TARGET_REF, "REMOVED_REF")
+m4_res = check_repo_root_ref(m4_gen)
+m4_r = eval_texts(git_show(CAND, "skills/2-daily/review-code-xyz/SKILL.md"), git_show(CAND, "skills/2-daily/review-pr-xyz/SKILL.md"), rel_text, git_show(CAND, "skills/2-daily/merge-cleanup/SKILL.md"), git_show(CAND, "skills/1-hourly/start-task/SKILL.md"), m4_gen)
+assert m4_res["exists"] is False and m4_r["P4"] is False, f"M4 generator break did not turn RED: {m4_res} {m4_r}"
+
+print("BASE_A:", base_a)
+print("BASE_B:", base_b)
+print("CAND:", cand_r)
+print("FALSIFIER_BASE_VS_BASE_DELTAS:", falsifier_deltas)
+print("CAND_DELTAS:", cand_deltas)
+print("APPENDIX_RESOLUTION:", appendix_res)
+print("GENERATOR_RESOLUTION:", generator_res)
+print("RED_CONTROL_M1_P1:", m1_r["P1"])
+print("RED_CONTROL_M2_BROKEN_PATH:", m2_res)
+print("RED_CONTROL_M3_BROKEN_ANCHOR:", m3_res)
+print("RED_CONTROL_M4_GENERATOR_BREAK:", {"res": m4_res, "P4": m4_r["P4"]})
+print("SMOKE_AND_RED_CONTROLS_OK")
+PY
+```
+
+## Output (exit 0)
+
+```text
+BASE_A: {'P1': False, 'P2': False, 'P3': False, 'P4': False}
+BASE_B: {'P1': False, 'P2': False, 'P3': False, 'P4': False}
+CAND: {'P1': True, 'P2': True, 'P3': True, 'P4': True}
+FALSIFIER_BASE_VS_BASE_DELTAS: []
+CAND_DELTAS: ['P1', 'P2', 'P3', 'P4']
+APPENDIX_RESOLUTION: {'origin': 'relay-system/2026-12-14/example.md', 'target': 'skills/2-daily/review-code-xyz/SKILL.md', 'anchor': '4-fix-deltas--re-reviews-new-behavior-coverage', 'exists': True, 'anchor_ok': True}
+GENERATOR_RESOLUTION: {'origin': 'relay-system/2026-12-14/example.md', 'target': 'skills/2-daily/review-code-xyz/SKILL.md', 'anchor': '4-fix-deltas--re-reviews-new-behavior-coverage', 'exists': True, 'anchor_ok': True}
+RED_CONTROL_M1_P1: False
+RED_CONTROL_M2_BROKEN_PATH: {'origin': 'relay-system/2026-12-14/example.md', 'target': 'skills/2-daily/nonexistent-skill/SKILL.md', 'anchor': '4-fix-deltas--re-reviews-new-behavior-coverage', 'exists': False, 'anchor_ok': False}
+RED_CONTROL_M3_BROKEN_ANCHOR: {'origin': 'relay-system/2026-12-14/example.md', 'target': 'skills/2-daily/review-code-xyz/SKILL.md', 'anchor': '4-broken-anchor-slug', 'exists': True, 'anchor_ok': False}
+RED_CONTROL_M4_GENERATOR_BREAK: {'res': {'origin': 'relay-system/2026-12-14/example.md', 'found_ref': 'REMOVED_REF', 'exists': False, 'anchor_ok': False}, 'P4': False}
+SMOKE_AND_RED_CONTROLS_OK
+```
