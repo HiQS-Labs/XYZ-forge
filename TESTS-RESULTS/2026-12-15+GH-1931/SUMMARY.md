@@ -22,3 +22,36 @@ to the original test directory and the fixture guard confirmed present.
 4. `bash test/gh544-pre-push-gate.sh` on the repaired hook gave 121 pass, 0 fail.
 
 These are hook routing checks with stub gates. The batch qualification is separate.
+
+## Combined candidate and post-merge verification
+
+The first gate at 15445aa42 covered the hook correction. Independent review found
+an ambiguity between #1923 and #1930. With one step left after recon, Advance could
+spend it on intake for an already authorized implementation. At c186c6b42 the
+Advance blob changed from 06021164e to 445836fd0. A qualifying handoff gives
+Start-task that intake once. Research alone permits eligible capture subject to
+the operator's limits. An agent-filed issue cannot authorize implementation on
+resume. The second review approved the revision subject to verification.
+
+- Both local macOS runs passed 408/408 with zero suite retries. The hook reused
+  the exact c186c6b42 receipt from the same disposable full clone. Hosted CI
+  [49612211115](https://github.com/HiQS-Labs/XYZ-forge/actions/runs/49612211115)
+  also passed. These results cover development only.
+- GitHub reported all four pinned heads merged at their original merge commits.
+  Preview left active paths unchanged and the plan check reported them as drift.
+  Applying the four moves through the local writer passed. Compared to c186c6b42,
+  exactly 1910, 1922, 1927 and 1929 changed sections. All ratings matched, each
+  gained one merge event, and integrity and foreign-key checks passed.
+- In a fresh detached clone of published c186c6b42 the original hook suite and
+  the A13 variant above passed again. Clone identity stayed stable. A local fake
+  SSH command sleeping five seconds outlived the one-second fetch alarm by at
+  least two seconds. Fetch returned 142. No tracking ref appeared after the
+  child exited. A second mock using git-upload-pack succeeded in 0.04 seconds.
+  Transport cleanup remains a minor follow-up for #1917.
+- Compared Advance with both individual heads and Whack-a-Mole with the base.
+  Removed one required clause at a time in memory. The presence checks failed
+  for each omission (7 execution, 10 capture and limits, 6 combined boundaries,
+  8 incident visibility). The individual heads each lacked the other path.
+  The pre-integration Advance text lacked precedence. Whack-a-Mole matched
+  #1928 exactly, retaining its singleton, evidence and early-exit rules.
+  These are instruction checks. Live model adherence was outside the sweep.

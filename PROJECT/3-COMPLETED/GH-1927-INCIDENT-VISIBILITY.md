@@ -1,6 +1,6 @@
 ---
 title: "GH-1927: Surface severe first incidents in Whack-a-Mole"
-status: in-progress
+status: Complete
 created: 2026-12-15
 updated: 2026-12-15
 owner: Codex

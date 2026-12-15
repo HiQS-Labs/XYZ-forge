@@ -2,9 +2,9 @@
 gh_issue: 1910
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1910
 title: "pre-push: fetch the integration branch before falling back to the full gate on a stale tracking ref"
-status: In progress
+status: Complete
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-15
 owner: operator
 doc_type: bugfix
 complexity: 2

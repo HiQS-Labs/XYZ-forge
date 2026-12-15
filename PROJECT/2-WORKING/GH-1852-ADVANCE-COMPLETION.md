@@ -123,3 +123,4 @@ closing #1850. Its branch is retained. No merge/deployment or live scheduler cla
 ## Merge evidence
 
 - PR #1854 merged 2026-12-06 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+- PR #1923 merged 2026-12-15 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

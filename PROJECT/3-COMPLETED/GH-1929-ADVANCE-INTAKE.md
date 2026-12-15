@@ -2,7 +2,7 @@
 gh_issue: 1929
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1929
 title: Reversible follow-through in Advance
-status: Active
+status: Complete
 created: 2026-12-15
 updated: 2026-12-15
 doc_type: feedback
