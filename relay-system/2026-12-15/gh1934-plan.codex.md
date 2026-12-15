@@ -218,4 +218,13 @@ Basis: R1 is resolved by observed nonempty seed identity and R2 by explicit sema
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-15T22:48:46Z
+task: RELAY-GH1934-PLAN
+reviewer: codex
+status: Approved
+reviewed-head: c3f590d636b154a9a2197353f9002d1fe0c12725
+added-range: 21935+5359
+added-sha256: 2f9f83136c06f292ce23c65925f2ea29981c92f3ef274dd280748d2066139e2a
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
