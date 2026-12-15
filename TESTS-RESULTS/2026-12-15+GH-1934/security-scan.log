@@ -1,5 +1,5 @@
 == test: security-scan ==
-  workdir: /tmp/sec-scan-test.YyYSGP
+  workdir: /tmp/sec-scan-test.QWbl1S
   PASS: bad fixture: scanner exits non-zero (1)
   PASS: bad fixture: findings written to stderr
   PASS: fail-loud: SECURITY findings go to stderr, not stdout

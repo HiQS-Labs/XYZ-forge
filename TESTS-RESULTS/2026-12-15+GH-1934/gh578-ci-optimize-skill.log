@@ -1,5 +1,5 @@
 == test: gh578-ci-optimize-skill ==
-  workdir: /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/tick-gh578-ci-optimize-skill.XXXXXX.Qb5WkmZ2fS
+  workdir: /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/tick-gh578-ci-optimize-skill.XXXXXX.75XBLOv4vo
 == test: gh578-ci-optimize-skill ==
   PASS: skills/4-occasional/ci-optimize/SKILL.md exists
   PASS: frontmatter has name: ci-optimize
