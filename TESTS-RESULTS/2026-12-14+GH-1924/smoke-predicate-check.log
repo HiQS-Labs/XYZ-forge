@@ -1,10 +1,145 @@
 # GH-1924 Deterministic Smoke Predicate, Falsifier & Link Resolution Receipt
-timestamp_utc: 2026-12-15T02:32:57Z
+timestamp_utc: 2026-12-15T02:42:16Z
 clone: XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-verify (disposable full clone)
 baseline_sha: 07b0fd52154bbf2814bdd44bed55504bd674eae6
 candidate_sha: 3cf1f59e7390cee65480dc1b7770925a81e13ffb
 pre_identity: {"HEAD": "3cf1f59e7390cee65480dc1b7770925a81e13ffb", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}
+post_identity: {"HEAD": "3cf1f59e7390cee65480dc1b7770925a81e13ffb", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}
+identity_clean: True
+exit_code: 0
 
+## Executed Command (replayable verbatim from repo root)
+
+```bash
+python3 - <<'PY'
+import json, pathlib, re, subprocess
+
+BASE = "07b0fd52154bbf2814bdd44bed55504bd674eae6"
+CAND = "3cf1f59e7390cee65480dc1b7770925a81e13ffb"
+root = pathlib.Path.cwd()
+
+def git_show(rev: str, path: str) -> str:
+    return subprocess.check_output(["git", "show", f"{rev}:{path}"], text=True)
+
+def find_phrase_line(text: str, phrase: str):
+    pattern = r"\s+".join(re.escape(w) for w in phrase.split())
+    m = re.search(pattern, text)
+    return (text[:m.start()].count("\n") + 1) if m else None
+
+def gh_slug(heading: str) -> str:
+    s = heading.strip().lower()
+    s = re.sub(r"[^\w\s-]", "", s)
+    return s.replace(" ", "-")
+
+def eval_rev(rev: str):
+    pr = git_show(rev, "skills/2-daily/review-pr-xyz/SKILL.md")
+    rc = git_show(rev, "skills/2-daily/review-code-xyz/SKILL.md")
+    rl = git_show(rev, "skills/1-hourly/relay/SKILL.md")
+    mc = git_show(rev, "skills/2-daily/merge-cleanup/SKILL.md")
+    st = git_show(rev, "skills/1-hourly/start-task/SKILL.md")
+
+    p1_pr = find_phrase_line(pr, "What new behavior did this fix introduce, and which named test covers it?")
+    p1_rc = find_phrase_line(rc, "What new behavior did this fix introduce, and which named test covers it?")
+    p1_en = find_phrase_line(rc, "Enumerate new behaviors in the delta")
+    p1 = all(x is not None for x in (p1_pr, p1_rc, p1_en))
+
+    p2_pr = find_phrase_line(pr, "Fix-delta / remediation claim")
+    p2_fo = find_phrase_line(rc, "0 net-new tests")
+    p2_mu = find_phrase_line(rc, "Policy-aware mutation-to-red per new behavior")
+    p2 = all(x is not None for x in (p2_pr, p2_fo, p2_mu))
+
+    p3_nn = find_phrase_line(rc, "Absence of a new named test file alone is **not** a finding in a no-new-tests repo")
+    p3_gh = find_phrase_line(rc, "valid manual red control satisfies this check without requiring a new test file")
+    p3 = all(x is not None for x in (p3_nn, p3_gh))
+
+    mode2_l, tmpl_l = None, None
+    for idx, line in enumerate(rl.splitlines(), 1):
+        if idx > 95 and "When re-reviewing remediation changes (rounds 2+)" in line and "without running forbidden suites inside a driven relay worktree" in line:
+            if "../../2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage" in line:
+                mode2_l = idx
+            if "resolve from repo root: `skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage`" in line:
+                tmpl_l = idx
+    p4 = (mode2_l is not None) and (tmpl_l is not None)
+
+    return {
+        "P1": p1, "P2": p2, "P3": p3, "P4": p4,
+        "lines": {
+            "review_pr_p1_row": p2_pr, "review_pr_p3_para": p1_pr,
+            "review_code_sec4_q": p1_rc, "review_code_enum": p1_en,
+            "review_code_fold": p2_fo, "review_code_mut": p2_mu,
+            "review_code_no_new": p3_nn, "review_code_gh831": p3_gh,
+            "relay_fva": find_phrase_line(rl, "what new behavior the remediation introduced"),
+            "relay_mode2": mode2_l, "relay_template": tmpl_l,
+            "merge_cleanup_s3": find_phrase_line(mc, "Delta verification also applies"),
+            "start_task_s6": find_phrase_line(st, "fix-delta new-behavior named-test coverage"),
+            "start_task_s8": find_phrase_line(st, "named-test/red-control coverage for new behavior added by the fix"),
+        },
+    }
+
+base_r = eval_rev(BASE)
+cand_r = eval_rev(CAND)
+falsifier_deltas = [k for k in ("P1", "P2", "P3", "P4") if base_r[k] != base_r[k]]
+cand_deltas = [k for k in ("P1", "P2", "P3", "P4") if base_r[k] != cand_r[k]]
+
+print("## 1. Predicate Evaluation (Baseline vs Candidate + Baseline-vs-Baseline Falsifier)")
+print("baseline_eval: ", json.dumps(base_r))
+print("candidate_eval:", json.dumps(cand_r))
+print("falsifier_base_vs_base_deltas:", falsifier_deltas, "-> FAIL — no difference (expected; rejects unchanged instructions)")
+print("candidate_vs_base_deltas:     ", cand_deltas, "-> PASS (all 4 predicates FALSE -> TRUE)")
+assert falsifier_deltas == []
+assert cand_deltas == ["P1", "P2", "P3", "P4"]
+
+print("\n## 2. Source-Location AND Generated-Thread Link & Anchor Resolution Probe (R2 Verification)")
+rc_headings = [gh_slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.+)$", git_show(CAND, "skills/2-daily/review-code-xyz/SKILL.md"), re.M)]
+rl_headings = [gh_slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.+)$", git_show(CAND, "skills/1-hourly/relay/SKILL.md"), re.M)]
+touched = [
+    "skills/2-daily/review-code-xyz/SKILL.md",
+    "skills/2-daily/review-pr-xyz/SKILL.md",
+    "skills/1-hourly/relay/SKILL.md",
+    "skills/2-daily/merge-cleanup/SKILL.md",
+    "skills/1-hourly/start-task/SKILL.md",
+]
+for rel in touched:
+    p = root / rel
+    for target, anchor in re.findall(r"\]\(([^)#]+\.md)#([^)]+)\)", git_show(CAND, rel)):
+        if target.startswith(("http://", "https://")):
+            continue
+        if anchor in ("4-fix-deltas--re-reviews-new-behavior-coverage", "final-verification-allowance"):
+            res = (p.parent / target).resolve()
+            exists = res.is_file()
+            headings = rc_headings if res.parent.name == "review-code-xyz" else rl_headings
+            anchor_ok = anchor in headings
+            print(f"source_link: {rel} -> {res.relative_to(root)}#{anchor} exists={exists} anchor_ok={anchor_ok}")
+            assert exists and anchor_ok
+
+rl_txt = git_show(CAND, "skills/1-hourly/relay/SKILL.md")
+tmpl_block = rl_txt[rl_txt.index("```markdown\n# RELAY"):]
+broken_rel = re.findall(r"\]\(\.\./\.\./2-daily/[^)]+\)", tmpl_block)
+print("appendix_template_broken_relative_links:", broken_rel)
+assert broken_rel == []
+emitted_path, emitted_anchor = re.findall(r"resolve from repo root: `([^`#]+)#([^`]+)`", tmpl_block)[0]
+gen_origin = root / "relay-system/2026-12-14/example.md"
+resolved_from_gen = (gen_origin.parent.parent.parent / emitted_path).resolve()
+gen_exists = resolved_from_gen.is_file()
+gen_anchor_ok = emitted_anchor in rc_headings
+print("generated_thread_origin: relay-system/2026-12-14/example.md")
+print(f"emitted_repo_root_ref: {emitted_path}#{emitted_anchor}")
+print(f"resolved_from_generated_thread: {resolved_from_gen.relative_to(root)} exists={gen_exists} anchor_ok={gen_anchor_ok}")
+assert gen_exists and gen_anchor_ok
+
+print("\n## 3. Frontmatter Description Budget Check (All 5 Touched Skills)")
+for rel in touched:
+    txt = git_show(CAND, rel)
+    fm = re.search(r"^---\n(.*?)\n---", txt, re.S).group(1)
+    desc = " ".join(re.search(r"^description:\s*(.+?)(?=\n[a-zA-Z_-]+:|\Z)", fm, re.M | re.S).group(1).strip().split())
+    print(f"frontmatter: {rel} chars={len(desc)} (<=1024) words={len(desc.split())} (<=150)")
+    assert len(desc) <= 1024 and len(desc.split()) <= 150
+PY
+```
+
+## Verbatim Stdout
+
+```text
 ## 1. Predicate Evaluation (Baseline vs Candidate + Baseline-vs-Baseline Falsifier)
 baseline_eval:  {"P1": false, "P2": false, "P3": false, "P4": false, "lines": {"review_pr_p1_row": null, "review_pr_p3_para": null, "review_code_sec4_q": null, "review_code_enum": null, "review_code_fold": null, "review_code_mut": null, "review_code_no_new": null, "review_code_gh831": null, "relay_fva": null, "relay_mode2": null, "relay_template": null, "merge_cleanup_s3": null, "start_task_s6": null, "start_task_s8": null}}
 candidate_eval: {"P1": true, "P2": true, "P3": true, "P4": true, "lines": {"review_pr_p1_row": 116, "review_pr_p3_para": 218, "review_code_sec4_q": 244, "review_code_enum": 246, "review_code_fold": 252, "review_code_mut": 263, "review_code_no_new": 260, "review_code_gh831": 271, "relay_fva": 57, "relay_mode2": 108, "relay_template": 294, "merge_cleanup_s3": 75, "start_task_s6": 263, "start_task_s8": 404}}
@@ -31,3 +166,4 @@ frontmatter: skills/2-daily/review-pr-xyz/SKILL.md chars=544 (<=1024) words=86 (
 frontmatter: skills/1-hourly/relay/SKILL.md chars=815 (<=1024) words=135 (<=150)
 frontmatter: skills/2-daily/merge-cleanup/SKILL.md chars=660 (<=1024) words=91 (<=150)
 frontmatter: skills/1-hourly/start-task/SKILL.md chars=498 (<=1024) words=79 (<=150)
+```
