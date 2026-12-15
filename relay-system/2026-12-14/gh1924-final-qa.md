@@ -302,4 +302,13 @@ receipt_sections_and_success_fields=True
 **Commit:** none — driven reviewer; harness owns the file-scoped commit.
 **Handoff:** relay closed (Approved), no further turn needed. Producer's separate delivery workflow owns outstanding qualification and publication.
 
+
+### Attestation · relay-drive — 2026-12-15T02:44:21Z
+task: RELAY-gh1924-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: ee89329000923ba352cc34a59e29a868ed86646f
+added-range: 31755+5714
+added-sha256: 0882d4d55bdf4c9cffb00aad1fc3dfaed04bad0d73f8d3afd178d6125f93205e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
