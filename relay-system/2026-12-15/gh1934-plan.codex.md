@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -176,5 +176,46 @@ Candidate plan commit: `e932cb128ba0d151a904ced2612819a47f6228a1` (`PROJECT/2-WO
 **Verification requested for Round 2:** Confirm `.relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md` exists and matches `sha256=25804dc4b16735c3be8f7425d63bf792ce402a6892ce6bab2b92fc8e7b73bd98` and `PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md`, and verify R1 and R2 are closed.
 
 Handing off to Reviewer (`codex`) — please take your Round 2 plan QA turn.
+
+### Reviewer · Round 2 (codex)
+
+**What this proposes**
+
+The plan adds a text-only skill for auditing the bug-detection value of a green suite through sampled harmful mutations. It adds concise routing links to ci-debug and ci-optimize and a Skills Index row.
+
+**How the existing system works, per this document**
+
+Existing CI skills judge failing runs, pipeline architecture, suite retention, and runner latency. Existing suites cover structural contracts and links; manual checks must cover the new skill's meaning without adding test machinery.
+
+**What it's not**
+
+This task does not add executable helpers, tests, or registry entries, deploy skills, or merge the PR. The audit produces reports and ranked bundles; mutations belong in disposable copies, with primary and deployed environments protected.
+
+**Source-backed technical validation**
+
+swept file: yes
+
+Read the complete seeded plan (125 lines), then revisited the referenced CI skills, index, skill contract, covering-suite source, routing rule and rating records. No additional pre-existing defect was identified in the plan. No git, suites, executable fixtures, or phase gate ran; no later gate is assumed.
+
+- [Pass] **R1 closed — designated input restored.** The nonempty seed matches the Round 2 digest and the working document. Narrow read-only probe: `PYTHONDONTWRITEBYTECODE=1 python3 -c 'from pathlib import Path; import hashlib; a=Path(".relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md").read_bytes(); b=Path("PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md").read_bytes(); assert a; print(len(a), hashlib.sha256(a).hexdigest(), a==b); assert a==b; assert hashlib.sha256(a).hexdigest()=="25804dc4b16735c3be8f7425d63bf792ce402a6892ce6bab2b92fc8e7b73bd98"'` (equivalent assertions executed in a heredoc), exit **0**, decisive output: `16696 25804dc4b16735c3be8f7425d63bf792ce402a6892ce6bab2b92fc8e7b73bd98 True`. This establishes byte identity to the Producer's recorded candidate digest, not an independent git-object lookup.
+
+- [Pass] **R2 closed — semantic acceptance now has discriminating controls.** Seed lines 104–107 require scratch-only isolation and Step 5 mutants, acceptance of the unchanged candidate, rejection of each mutant with a cited violated criterion, and retained spans/inputs/verdicts/provenance. Lines 100–103 separately require nonempty direct description measurements, full-description/body routing smoke, and structural red controls. The unchanged pre-remediation plan lacks these required recipes; a future skill preserving headings but instructing primary-checkout mutation must fail the guardrail rubric. These are adequate planned manual controls under GH-831, not claims that the future implementation has passed them.
+
+- [Pass] **Scope and routing remain grounded.** Seed lines 35–44 and 82–98 bound the work to three skill markdown files and one index row, with Easy rollback and host-policy protection. The source descriptions distinguish ci-debug's “Debug failing CI pipelines”, ci-suite-audit's “Audit registered CI test suites”, and ci-doctor's “why is CI slow”; ci-optimize's “fix flaky CI” overlap is explicitly included in seed line 102's routing smoke. The mode-before-skill contract at `skills/README.md:25` is addressed by the distinct production-decision-point unit at seed lines 38–43. No missing requirement is apparent against the Round 1 issue-backed requirements recorded above.
+
+- [Pass] **Covering checks and rating claims remain bounded.** `test/gh609-sdlc-agent-gaps.sh:134` and `:153` pin existing optimize/debug contracts; `test/path-integrity.sh:173` checks cross-folder links; `test/gh589-skill-viewer.sh:18` uses dynamic inventory rather than a fixed count. They cannot substitute for the semantic controls or description-length measurement. `utils/ci-route.sh:63` supports docs classification, and `ARCHITECTURE.md:143` is the intended index section. `releases.sql:1179` records 60/45/50/85 with NULL override; read-only SQLite query `SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort,rating_ovr,doc_path FROM roadmap_items WHERE gh_number=1934` via URI `mode=ro`, exit **0**, returned `[(1934, 60, 45, 50, 85, None, 'PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md')]`. The effort/severity rationale at seed lines 73–78 is proportionate planning judgment, not measured incident frequency.
+
+**Surface Checks Triggered**
+
+Applied `skills/2-daily/review-code-xyz/SKILL.md`, Phase 2 §4: the remediation adds acceptance recipes, not runtime behavior. Its GH-831 equivalent is the explicit manual controls at seed lines 103–107; no new suite or folded test is proposed. Implementation-time evidence must still demonstrate both candidate acceptance and mutant rejection.
+
+**Unknowns**
+
+The skill is not implemented in this plan-review scope. Actual smoke, mutant rejection, covering suites, description lengths after authoring, and final QA remain required by seed lines 115–117; none is represented here as a passing run.
+
+VERDICT: PASS
+Basis: R1 is resolved by observed nonempty seed identity and R2 by explicit semantic red-control acceptance requirements. The full plan sweep found no remaining plan defect. Approval is for the plan only; implementation and delivery retain their stated verification obligations.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
