@@ -4,7 +4,7 @@
   PASS: File size non-empty guard: skills/1-hourly/swe/SKILL.md (14569 bytes)
   PASS: File size non-empty guard: skills/1-hourly/recon/SKILL.md (17252 bytes)
   PASS: File size non-empty guard: skills/4-occasional/ci-optimize/SKILL.md (18848 bytes)
-  PASS: File size non-empty guard: skills/2-daily/ci-debug/SKILL.md (12410 bytes)
+  PASS: File size non-empty guard: skills/2-daily/ci-debug/SKILL.md (12614 bytes)
   PASS: workhorse: satisfies unified contract (durable identity, 4-state recovery, local/remote fence, preservation split, semantic verification)
   PASS: start-task: satisfies unified contract (resume reconciliation against remote PR and live HEAD, transport drop handling)
   PASS: swe: satisfies unified contract (conditional online migration, ordering/convergence, safe fallback, retirement guards)
