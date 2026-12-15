@@ -1,0 +1,9 @@
+{
+  "exit_code": 3,
+  "invocation_id": "RELAY-GH1932-PLAN-29841-1797365315783",
+  "reason": "zero-output-stall",
+  "recorded_at": "2026-12-15T20:09:41Z",
+  "relay_task": "RELAY-GH1932-PLAN",
+  "schema": 1,
+  "stop_reason": "zero-output-stall"
+}

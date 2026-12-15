@@ -1,0 +1,9 @@
+{
+  "kind": "historical-evidence-relocation",
+  "source": "prior-provenance.jsonl",
+  "note": "Original provenance bytes and results are preserved; resolve its artifact fields with this map, not against current replacement evidence.",
+  "artifacts": {
+    "TESTS-RESULTS/2026-12-15+GH-1932/manual.md": "TESTS-RESULTS/2026-12-15+GH-1932/prior-manual.md",
+    "relay-system/2026-12-15/gh1932.codex.md": "relay-system/2026-12-15/gh1932-prior-final.codex.md"
+  }
+}
