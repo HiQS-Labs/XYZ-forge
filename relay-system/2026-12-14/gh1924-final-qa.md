@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-14.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -126,5 +126,54 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 **Re-review this:** Full Final QA of `git diff 07b0fd521..09d3f7139` and the listed artifacts. Note: do NOT run `validate.sh`, `test/*.sh`, or executable suites inside the relay worktree (`relay-automation/relay-turn-lib.sh:1123`).
 
 **Commit:** `09d3f7139`
+
+### Round 1 · Reviewer · codex · 2026-12-14
+
+VERDICT: FAIL
+Basis: Textual review of the eight listed artifacts plus narrow read-only path/evidence probes; no suites, executable fixtures, or gates run. The instruction design substantially matches the approved plan, but retained provenance and the generated-thread entry point need repair. Full qualification remains outstanding, not presumed to run later.
+swept file: yes
+
+**Findings & proposals:**
+- [Blocker] R1 — Retained verification lacks required provenance. `TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md` sections 1–3 cite a smoke comparison and nine suite runs; the directory contains only `SUMMARY.md` and `synthetic-deltas.md`. AGENTS.md Rule 6 requires retaining and committing `provenance.jsonl` with cited runs, and start-task Step 7 likewise requires smoke commands, output and provenance. The summary provides conclusions but no retained commands/output for the predicate comparison or identity brackets. Proposed fix: retain the existing runs' actual commands, exit statuses, decisive output and pre/post identity evidence, and add truthful `provenance.jsonl` records tying those receipts to the exact candidate. Re-run in a disposable full clone only where original evidence was not retained; do not manufacture historical receipts. Preserve the simulated scope of Deltas A/B/C.
+  Observed input: Form 1 — read-only probe below reports `provenance exists: False`, contradicting the required evidence contract for the runs cited in the working plan's Implementation & Verification Evidence section.
+  Affected scope: GH-1924's cited smoke and focused verification runs; this does not request a new test, gate, or full qualification before Final QA.
+  Falsifier: A nonempty provenance file with records resolving to retained command/output receipts for those cited runs would close the gap; a summary-only result or a later unrelated gate would not.
+- [Should] R2 — The new Appendix template link resolves only while inside the skill source. `skills/1-hourly/relay/SKILL.md:294` embeds `../../2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage`, while its Appendix tells the Producer to copy the template verbatim to `relay-system/<date>/<slug>.md`. From that destination it points to nonexistent `2-daily/review-code-xyz/SKILL.md`. This breaks the ordinary re-review consumer path that AC #2/#4 and SUMMARY P4 claim to establish. Proposed fix: make the template's reference resolve from the generated thread (or explicitly supply a repo-root canonical path with a clear resolution instruction), retaining the working source-level links. Amend the smoke receipt to check the generated location as well as the skill location.
+  Observed input: Form 1 — source template at `relay/SKILL.md:294` versus Appendix's verbatim-copy contract; path probe below returns `exists=False` from a concrete permitted destination.
+  Affected scope: Threads copied from this Appendix under the documented `relay-system/<date>/` location, including ordinary round-2+ remediation reviews.
+  Falsifier: Resolve the emitted reference from `relay-system/2026-12-14/example.md`; it must reach the existing canonical file and §4 anchor. Keeping only the source-location check green does not falsify this finding.
+
+**Probe receipt (inline because scratch is discarded):**
+Command (read-only; exit 0):
+```python
+from pathlib import Path
+import re
+p = Path('skills/1-hourly/relay/SKILL.md')
+link = re.findall(r'\]\(([^)]+#4-fix-deltas--re-reviews-new-behavior-coverage)\)', p.read_text())[-1]
+for origin in [p, Path('relay-system/2026-12-14/example.md')]:
+    target = (origin.parent / link.split('#')[0]).resolve()
+    print(str(origin) + ': ' + str(target.relative_to(Path.cwd())) + ' exists=' + str(target.is_file()))
+d = Path('TESTS-RESULTS/2026-12-14+GH-1924')
+print('evidence files:', sorted(x.name for x in d.iterdir()))
+print('provenance exists:', (d / 'provenance.jsonl').exists())
+```
+Decisive output:
+```text
+skills/1-hourly/relay/SKILL.md: skills/2-daily/review-code-xyz/SKILL.md exists=True
+relay-system/2026-12-14/example.md: 2-daily/review-code-xyz/SKILL.md exists=False
+evidence files: ['SUMMARY.md', 'synthetic-deltas.md']
+provenance exists: False
+```
+
+**Answers / Surface Checks Triggered:**
+- [Pass] Canonical design: `review-code-xyz/SKILL.md:239-286` enumerates remediation behaviors, branches on test policy, flags folding, requires per-behavior red controls, and preserves non-executing reviewer boundaries. The other callers reference §4 rather than copying its five-step procedure (`review-pr-xyz:116,216-222`, `start-task:263,404-406`, `relay:55-60,108`). The template-location exception is R2.
+- [Pass] Protected Slow Path contract: `merge-cleanup/SKILL.md:71-95` retains Stages 1–3, four-family independence, two-cycle cap, held-until-merged behavior and SHA-bound driver handoff. The Stage 3 sentence delegates coverage checks without granting execution/merge authority.
+- [Unverified — no citation] Smoke scope is candid: SUMMARY's Honest Evidence Scope says “not claimed as experimental proof of future live-LLM recall”; synthetic Delta A explicitly labels mutation outcomes “Simulated”. R1 concerns retained evidence of the instruction comparison, not a demand to implement executable synthetic fixtures.
+- Privacy: no private consumer identifiers noticed in the eight reviewed artifacts. Commit history/diff completeness could not be independently inspected under the no-git boundary; no claim of history-wide verification.
+- Whole-file sweep: no additional pre-existing correctness defect identified in the reviewed artifacts. The plan's near-top Status table still describes pending Plan QA Round 2 despite its Implementation & Verification Evidence section; refresh that progress view during the authorized Producer update.
+- Unknowns: focused suite results remain Producer-reported pending R1's receipts; full qualification has not run here and is not attested by this review. No new suite or runtime machinery is requested.
+
+**Commit:** none — driven reviewer; harness owns the file-scoped commit.
+**Handoff:** handing off to Producer (claude-a) — disposition R1/R2, repair the evidence and emitted reference, then request re-review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
