@@ -1,6 +1,6 @@
 ---
 name: whack-a-mole
-description: Find the class of bugs that keeps coming back and file one umbrella issue to fix the root cause instead of the symptoms. Surfaces documented high-impact incidents even on their first occurrence. Scans the last 14 days of GitHub issues, fix/revert commits, and PR review threads, clusters related bugs, ranks clusters by a composite churn score (reopens, repeat fixes on the same files, comment volume, time open, cluster size), then uses debug-mantra and deep-recon skills (if installed) to understand the top cluster and drafts a GH umbrella issue with a remediation task list, rated at the top of the repo's own severity/priority/risk system (PDDA, P0 labels, project fields) so it goes to the head of the line — filed only after approval. Use whenever the user says "whack-a-mole", "this bug keeps coming back", "we keep fixing the same thing", "what's eating our time", "recurring bugs", "bug churn", "find the root cause behind these", or after a run of hotfixes, reverts, or reopened issues — even if they don't ask for an umbrella issue by name. Read-only except the one approved issue.
+description: Surface documented serious incidents even on first occurrence. Scan 14 days of issues, fixes, reverts and PR reviews for recurring bugs. Rank clusters by churn, trace the leading cause and draft one umbrella issue for explicit approval. Use whenever the user says "whack-a-mole", "this bug keeps coming back", "we keep fixing the same thing", "what's eating our time", "recurring bugs", "bug churn", "find the root cause behind these", or after a run of hotfixes, reverts, or reopened issues — even if they don't ask for an umbrella issue by name. Read-only except the one approved issue.
 ---
 
 # whack-a-mole
@@ -48,7 +48,10 @@ Then begin work.
 
 Freeze window end at run start. Run ID: `YYYYMMDDTHHMMSSZ` (UTC).
 
-If `gh` is missing or unauthenticated: stop before clustering and say what is needed. Do not authenticate or install anything.
+If `gh` is missing or unauthenticated, report §2 incidents from available in-scope local evidence,
+identify missing sources and say what access is needed. Stop before clustering. Do not authenticate
+or install anything. With authenticated read-only access, use permitted sources, mark unavailable
+signals as unmeasured and stop at a draft even if filing is approved.
 
 ## 2. Scan
 
@@ -378,7 +381,7 @@ Never file without approval. Never file more than one issue per run without a se
 
 ## Edge cases
 
-- **No `gh`, or read-only token:** run scan/cluster/score with git only, mark issue-based signals "not measured", deliver the umbrella as draft-only.
+- **Limited GitHub access:** follow §1 for the incident report and stopping point.
 - **Everything is one giant cluster:** the shared signal is too coarse (e.g. one monolith file). Re-cluster with error strings and explicit links only, and say the file signal was dropped.
 - **Top cluster already has an umbrella/epic issue:** report it; read radar's `## Umbrellas — re-scored` row for it on the recurring-targets issue first (it says whether the class is holding, survived, or solved); then compare its task list to your findings and propose additions as a draft comment — do not file a duplicate.
 - **Cluster is unrelated bugs sharing a file:** say so, no umbrella; offer the hot-file finding as a `BTW`-style note instead.
