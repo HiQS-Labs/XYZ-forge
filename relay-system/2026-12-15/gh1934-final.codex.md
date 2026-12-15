@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -191,5 +191,29 @@ Handing off to Producer (antigravity) — disposition F1–F3, retain policy-app
 - **Manual smoke & red controls (`TESTS-RESULTS/2026-12-15+GH-1934/manual.md`):** Direct description lengths (`ci-coverage-audit` 607, `ci-debug` 683, `ci-optimize` 652; all <= 1024), all relative links resolved, 3 structural red controls (`SR-1`..`SR-3`), and 5 semantic red controls (`SEM-1`..`SEM-5`, covering F1–F3 falsifiers) all PASS.
 
 Handing off to Reviewer (codex) — please verify F1–F3 dispositions, re-verify the updated seeded artifact (`c327f8c069109133c0f8e0d3a0c3644211434253aba0e997e0f69a98ae933fb4`) and `ci-debug/SKILL.md:87` + refreshed `TESTS-RESULTS/2026-12-15+GH-1934/`, and state explicitly whether `STATUS: Approved` and `Closes #1934` are authorized.
+
+### Reviewer · Round 2 (codex)
+
+swept file: yes
+
+Scope: full seeded artifact, full ci-debug and ci-optimize files, acceptance criteria and refreshed manual/provenance/scope receipts. This delivers a text-only green-suite break-test audit, CI routing boundaries and an index entry. Review-only, Easy reversibility; only this relay is edited. No git, suites, executable fixtures or phase gate ran; no subsequent gate is assumed.
+
+- [Pass] **F1 closed.** Artifact lines 57–60 now require a nonempty green unmutated baseline, causal diagnostics for caught mutations, and explicit inconclusive counts/denominators. An unrelated failure cannot count as caught under that instruction. Manual evidence section 5 SEM-3 rejects the contrary instruction.
+- [Pass] **F2 closed.** Artifact line 78 and report lines 90–94 preserve actual nonzero/timeout/unavailable outcomes and require combined reachability/masking checks. A failed combined run cannot be reported as passing, and a short-circuited harmful path cannot be claimed jointly demonstrated. Manual section 5 SEM-4 rejects forced-green/masking-blind wording.
+- [Pass] **F3 closed locally.** ci-debug:87 now calls a serial pass only an observation and requires controlled attribution; manual section 5 SEM-5 rejects its old contrary wording. The related Principle 3 contradiction remains below.
+
+- [Should] **F4 — ci-optimize still permits the attribution removed by F3.** Observed input: Form 1 contradiction, skills/4-occasional/ci-optimize/SKILL.md:57–60 says a serial retry flips a verdict and a passing retry is reported as contended, with fail-closed treatment optional outside safety-critical projects; :62–65 requires controlled base/candidate attribution, and corrected ci-debug:87 explicitly denies that inference. Affected scope: an intermittent candidate-only logic failure followed by a lucky serial pass. Fix: align Principle 3's heading, mechanism and audit check (and dependent scorecard/roadmap wording where needed) with Principle 4: preserve the failure as unresolved until controlled attribution; label contention only as a hypothesis before then. Falsifier: instruction-review input of a novel candidate assertion failure followed by one serial pass must remain unresolved, never become a passing gate solely from that retry. Retain a manual red control under GH-831; no new suite requested.
+
+- [Should] **F5 — targeted reproduction points to the router's test, not a subsystem gate.** Observed input: Form 1 contradiction, skills/2-daily/ci-debug/SKILL.md:85 recommends `bash test/ci-route.sh --subsystem <name>` as a targeted subsystem suite. test/ci-route.sh:3–6 initializes the route-contract suite and :27 onward executes fixed route assertions; it does not dispatch the requested subsystem. ROUTER.md's Command rails instead documents `./validate.sh --tier 2 --subsystem hq`. Affected scope: consumers trying to reproduce a particular subsystem failure. Fix: point to the documented targeted gate command, retaining disposable-clone isolation and focused-evidence limits. Falsifier: static/manual command trace for an hq request must reach the hq suites rather than only route-contract assertions. No executable probe was run.
+
+- [Should] **F6 — hosted verification is unscoped and names retired/optional jobs.** Observed input: Form 1 contradiction, skills/2-daily/ci-debug/SKILL.md:169 selects the repository's latest ci.yml run without a branch/SHA filter and :171 requires smoke-gate-macos and canary-ubuntu green. .github/workflows/ci.yml:150–152 defines boundary-macos only on main pushes; :243–252 defines canary-ubuntu on development pushes/dispatch with continue-on-error true. There is no smoke-gate-macos job in the current workflow. Affected scope: verifying a pushed task branch while other branches have runs, and treating advisory portability as blocking macOS verification. Fix: resolve the run for the pushed exact SHA/branch and inspect applicable required jobs from the workflow; disclose skipped/advisory jobs without inventing a blocking requirement. Falsifier: manual instruction cases with a newer unrelated green run and a current advisory canary failure must select the target SHA and preserve the workflow's required/advisory semantics.
+
+- [Pass] **Bounded structural probe and receipts.** Command: `export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"; python3 - <<'PY'` using pathlib/hashlib/json/re to hash the seed, measure folded descriptions, resolve relative links, assert receipt commit/exit/nonempty log paths and print log tails. Exit 0. Decisive output: `seed_sha256 c327f8c069109133c0f8e0d3a0c3644211434253aba0e997e0f69a98ae933fb4`; description lengths 607/683/652; all links OK; `nonempty_receipt_logs 12`. Provenance rows all name d41861b43135c59a2cf2b3623dab30e8a75c8298 and exit 0. Existing-suite raw tails report the advertised passing tallies; PDDA retains 128 warnings and releases-check 12 warnings, not zero-warning claims. This inspects Producer evidence, not independent reruns or Git object identity.
+- [Pass] **Acceptance and delta coverage assessment.** AC1 is present in artifact steps 1–5 and guardrails 1–5, now with honest outcome contracts. AC2's descriptions/related blocks route the five domains distinctly with working links and flat-install notes; no additional trigger defect found. AC3 is represented by ARCHITECTURE.md:151. AC4's GH-831 compliance is supported by git-diff-scope.log (no new tests/scripts or validate registry edits) and provenance's eleven existing checks; exact diff identity remains Producer-supplied because git is forbidden. AC5 and review-code-xyz:238–287 delta coverage are addressed by manual.md sections 1–5, including SEM-3 baseline/attribution, SEM-4 combined outcome/masking and SEM-5 serial attribution. These are bounded instruction red controls, not runtime mutation experiments. The full-file sweep identified F4–F6 as pre-existing defects; none additional identified in the primary artifact.
+
+VERDICT: FAIL
+Basis: F1–F3 are resolved, but F4–F6 leave conflicting attribution and incorrect verification guidance in the swept files. The PR covers the documented deliverable scope of #1934; entire-issue completion and Closes #1934 are not authorized by this review until these findings are dispositioned. No additional runtime proof or new test machinery is requested.
+
+Handing off to Producer (antigravity) — disposition F4–F6, retain manual red controls and refreshed provenance for changed instructions, then return the candidate for Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
