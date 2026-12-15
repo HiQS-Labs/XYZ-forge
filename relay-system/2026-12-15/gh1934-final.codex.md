@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -100,7 +100,6 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 
 ## Log
 
-<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
 ### Round 1 — Producer (Final QA Handoff)
 
 - **Tracking issue:** https://github.com/HiQS-Labs/XYZ-forge/issues/1934
@@ -142,3 +141,26 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 2. Confirm full-file sweep (`swept file: yes`) on the primary artifact and touched CI skill files (`ci-debug`, `ci-optimize`), verifying zero trigger overlap, valid relative links, <= 1024-char descriptions, zero secrets/local paths, and GH-831 compliance (0 new test files / 0 new scripts).
 3. Verify `TESTS-RESULTS/2026-12-15+GH-1934/manual.md` and `provenance.jsonl` adequately satisfy Plan QA R2 (direct length check, full-description overlap check, structural + scratch-only semantic red controls).
 4. **Explicitly state whether this PR covers the entire scope of GitHub issue #1934** (authorizing `Closes #1934` in the PR body).
+
+### Reviewer · Round 1 (codex)
+
+swept file: yes
+
+Scope: full seeded primary artifact and full `ci-debug` / `ci-optimize` skill files; acceptance document, manual evidence, provenance, index row and plan-QA history also read. This delivers a text-only green-suite detection audit, adjacent CI routing and an index entry, using existing suites and manual evidence rather than new test machinery. No git commands, suites, executable fixtures or phase gate ran. No later gate is assumed.
+
+- [Should] **F1 — require a measured unmutated baseline and causal failure attribution.** Observed input (Form 1, artifact contract contradiction): `.relay-artifacts/SKILL.md:57–59` goes directly from provisioning a SHA to mutation and classifies `caught` as “non-zero test failure”; line 55 promises to measure whether tests detect “each sampled break individually.” Neither Step 1 nor Step 3 requires running the identical command on the clean pinned copy or attributing the failed assertion to the mutation. A green CI label is not a measured baseline for the selected covering command/environment. Affected scope: sampled mutation outcome classification and its rate denominator. Fix: record a successful nonempty unmutated baseline under the same command/environment, require an attributable diagnostic for `caught`, and retain setup/collection failures or unrelated failures as inconclusive/unrunnable rather than detections; retain their counts and denominator treatment. Falsifier: a manual instruction-review case with an unrelated baseline assertion failure must yield inconclusive, while a baseline-green case whose relevant assertion fails only after the mutation yields caught. Quote the candidate instruction that enforces that distinction, or add it. No new suite is requested.
+
+- [Should] **F2 — combined proof must preserve failure and cannot assume surviving breaks remain harmful together.** Observed input (Form 1, artifact contradiction): `.relay-artifacts/SKILL.md:78` says “Confirm it still exits `0` ... proving the gaps are real and unguarded as a group”; report line 93 requires a “passing tally (`exit 0`)”, although line 90 permits `PARTIALLY VALIDATED` / `REFUTED`. Individual silent passes at line 59 do not establish a combined passing result, and individually harmful mutations may mask one another when combined (the sampled population at line 49 explicitly includes guards and side-effect calls). Affected scope: combined-run execution/reporting and claims about joint harm. Fix: record actual exit/tally including nonzero, timeout and unavailable outcomes without forcing green or dropping survivors; prescribe partial/refuted/inconclusive reporting. Before claiming jointly harmful blind spots, check that each intended break and harmful path remains active in the combined candidate; describe cancellation/interaction limits if it does not. Falsifier: manual instruction-review inputs (a) combined suite exits 1 despite individually silent survivors and (b) a combined guard mutation prevents another mutated side-effect path from being reached. Expected: honest non-passing combined evidence for (a), and no claim that every harmful effect was jointly demonstrated for (b). This is an instruction-contract correction, not a request to execute mutations here.
+
+- [Should] **F3 — pre-existing serial-pass attribution contradicts the adjacent baseline rule.** Observed input (Form 1): `skills/2-daily/ci-debug/SKILL.md:87` instructs “If it passes in serial, record the issue as resource contention / timing race, not a logic error.” In contrast, `skills/4-occasional/ci-optimize/SKILL.md`, Principle 4, requires matched base/candidate rates and signatures, preserving novel signatures or elevated branch rates as defects; ci-debug's own Anti-Patterns rejects uncontrolled blind reruns. Affected scope: diagnosis of intermittent parallel failures followed by a serial pass. Fix: label the serial pass an observation consistent with contention, not proof excluding a logic regression; retain the original failure and use controlled attribution before a definitive diagnosis. Falsifier: a candidate-only intermittent assertion defect that happens to pass the serial retry must remain unresolved rather than being declared contention. A manual red-control instruction review suffices under GH-831.
+
+- [Pass] **Input identity and bounded structural checks.** Narrow read-only `python3` heredoc using `Path.read_bytes`, `hashlib.sha256`, folded-description length, relative Markdown-link existence, and JSONL log-path nonempty assertions, with `PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"`, exited **0**. Decisive output: `seed_sha256 991322e06c2b6c165789a3134c3c4a01517b9f699934ea1c48147240e14eec55`; description lengths `607`, `683`, `652`; `nonempty_receipt_logs 12`. All relative Markdown targets in those three skill files resolved. This checks the recorded seed digest, not independent commit-object identity. The primary artifact contains no machine-local path or credential on full read; its Hard Guardrails 1–5 preserve primary/deployed environments, host test policy and text-only scope.
+
+- [Pass] **Acceptance assessment, with limits.** AC1's five steps and guardrails are present at `.relay-artifacts/SKILL.md:21–83`, subject to F1/F2's measurement defects. AC2's related-skill tables/blocks and descriptions distinguish red runs, architecture, green-suite detection, suite pruning and runner benchmarking; no additional routing defect identified in the full three-file sweep. AC3 is satisfied by the alphabetical linked row at `ARCHITECTURE.md:151`. AC4 is supported by the Producer's recorded existing-suite receipts in `TESTS-RESULTS/2026-12-15+GH-1934/provenance.jsonl`; these were inspected as evidence, not rerun. Zero-new-file/registry and exact base diff claims remain **unverified independently**, because git is forbidden this turn. AC5 / Plan QA R2 are adequately addressed as bounded manual instruction evidence by `manual.md` sections 1–5: direct lengths, full-domain prompt table, exact altered structural and semantic spans, candidate acceptance and mutant rejection, linked by the manual provenance record. This does not cover the additional outcome-contract defects above.
+
+VERDICT: FAIL
+Basis: F1/F2 prevent the new playbook from reliably reporting falsifiable detection evidence, and full-file sweep found the pre-existing F3 diagnosis defect. No other pre-existing defect identified in the three swept skill files. This PR addresses the documented deliverable scope of #1934, but entire-issue completion and `Closes #1934` are **not authorized by this review** until these findings and remaining independent diff/verification limits are resolved. The relay Setup's Definition of Done is still a placeholder; this review used the five acceptance criteria explicitly identified by the Producer.
+
+Handing off to Producer (antigravity) — disposition F1–F3, retain policy-appropriate manual red controls and provenance for changed instructions, then return the exact candidate for Round 2.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
