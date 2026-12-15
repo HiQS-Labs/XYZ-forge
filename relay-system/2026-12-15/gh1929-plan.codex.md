@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -99,5 +99,32 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+Input boundary: initial comprehension used only the seeded plan plus this turn's instructions, relay setup and ROUTER already read for startup. No issue threads, source skill or other project documents were used for that comprehension; this is not a context-free reader experiment.
+
+**What this proposes**
+Advance should finish directly necessary, safe research capture without another prompt, in counted and completion modes. It should group findings into a verified intake batch while retaining repository intake rules and separating capture from implementation authority.  [Unverified — no citation]
+
+**How the existing system works**
+The plan describes Advance as requiring existing authority for follow-through, with no research-specific GitHub grant or batch rule. Intake already belongs to the target repository's ROUTER/PDDA workflow; adjacent continuation and implementation efforts do not supply this capture behavior.
+
+**What it is not**
+Implementation handoff, pickup, prioritization, scheduling, a new writer, or a deployment change.
+
+swept file: yes
+VERDICT: PASS
+Basis: suitable bounded instruction-change plan; approval covers the plan, not completed implementation or demonstrated runtime behavior. No pre-existing defect found in the full seeded artifact.
+
+- [Pass] Acceptance 1 and scope: artifact lines 24, 37–38 explicitly cover local documents, planning, criteria and incidental parking while limiting implicit capture to directly necessary safe work. Extending existing Advance authority/execution guidance follows its existing workflow delegation (`skills/2-daily/advance/SKILL.md:50–65`), without introducing another engine.
+- [Pass] Acceptance 2 and batch/resume: artifact lines 25, 37, 39 require grouping/deduplication, per-item issue/pointer readback, reconciliation of uncertain creation, and no partial credit or repeated posting. “No pickup” (line 38) matches ROUTER's capture/pickup split and `PROJECT/PDDA.md:290–302`; the candidate must retain Advance's prohibition on hiding a whole campaign in one step (`skills/2-daily/advance/SKILL.md:59–60`).
+- [Pass] Acceptance 3 and rollback: artifact lines 26, 38, 41 preserve ownership, disclosure, decisions and budgets; read-only/uncertain disclosure/product choice stop affected writes. “Easy to revert the skill” is appropriately distinguished from persistent public posts. Existing independent budgets and checkpoints remain owned by Advance (`skills/2-daily/advance/SKILL.md`, “Authority and budgets” and “Checkpoint and terminal control”).
+- [Pass] Acceptance 4 and proportionate proof: artifact lines 27, 37–39 plan baseline/candidate walkthroughs across both modes, refusal boundaries, partial outcomes and reruns. Baseline stopping on the same otherwise safe capture scenario is the planned red control; the candidate must complete capture and readback. Manual retained walkthroughs with provenance, no live example posts, final review and a classified push gate are commensurate with GH-831's instruction-only scope. These are planned checks, not passing results; no later gate is assumed here.
+- [Pass] Rating rationale is explicit rather than presented as observed frequency: artifact line 33 records 48/34/50/89, neutral appeal, incomplete trend coverage and no override. Neutral appeal 50 matches `PROJECT/PDDA.md:297–299`. Historical searches and stored pickup were not independently queried in this review.
+
+Verification: source inspection only; no suites, executable fixtures, live posts or runtime probes run. Producer should retain concrete inputs, baseline/candidate outputs and provenance when executing the planned walkthrough, including refusal and partial/resume cases.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
