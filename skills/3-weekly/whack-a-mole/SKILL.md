@@ -1,22 +1,22 @@
 ---
 name: whack-a-mole
-description: Find the class of bugs that keeps coming back and file one umbrella issue to fix the root cause instead of the symptoms. Scans the last 14 days of GitHub issues, fix/revert commits, and PR review threads, clusters related bugs, ranks clusters by a composite churn score (reopens, repeat fixes on the same files, comment volume, time open, cluster size), then uses debug-mantra and deep-recon skills (if installed) to understand the top cluster and drafts a GH umbrella issue with a remediation task list, rated at the top of the repo's own severity/priority/risk system (PDDA, P0 labels, project fields) so it goes to the head of the line — filed only after approval. Use whenever the user says "whack-a-mole", "this bug keeps coming back", "we keep fixing the same thing", "what's eating our time", "recurring bugs", "bug churn", "find the root cause behind these", or after a run of hotfixes, reverts, or reopened issues — even if they don't ask for an umbrella issue by name. Read-only except the one approved issue.
+description: Find the class of bugs that keeps coming back and file one umbrella issue to fix the root cause instead of the symptoms. Surfaces documented high-impact incidents even on their first occurrence. Scans the last 14 days of GitHub issues, fix/revert commits, and PR review threads, clusters related bugs, ranks clusters by a composite churn score (reopens, repeat fixes on the same files, comment volume, time open, cluster size), then uses debug-mantra and deep-recon skills (if installed) to understand the top cluster and drafts a GH umbrella issue with a remediation task list, rated at the top of the repo's own severity/priority/risk system (PDDA, P0 labels, project fields) so it goes to the head of the line — filed only after approval. Use whenever the user says "whack-a-mole", "this bug keeps coming back", "we keep fixing the same thing", "what's eating our time", "recurring bugs", "bug churn", "find the root cause behind these", or after a run of hotfixes, reverts, or reopened issues — even if they don't ask for an umbrella issue by name. Read-only except the one approved issue.
 ---
 
 # whack-a-mole
 
 Stop hitting symptoms. Find the one foundational defect behind the bugs that keep resurfacing, and file the plan that removes it.
 
-**Scan → cluster → score → understand → draft umbrella → approve → file → verify.**
+**Scan → report serious incidents → cluster → score → understand → draft umbrella → approve → file → verify.**
 
 ---
 
 ## Recite this — verbatim, as the first thing in your first response
 
 > **Whack-a-Mole Discipline:**
-> 1. **Scan activity & detect repo ranking systems (§1–§2).** Perform a read-only sweep of the last 14 days of issues, merged PRs, fix/revert commits, and comment threads; identify the repo's ranking scheme (PDDA, P0 labels, project fields) to anchor priority.
+> 1. **Scan activity & detect repo ranking systems (§1–§2).** Perform a read-only sweep of the last 14 days of issues, merged PRs, fix/revert commits, and comment threads. Report serious incidents before filtering for recurrence. Identify the repo's ranking scheme (PDDA, P0 labels, project fields) to anchor priority.
 > 2. **Cluster by multi-signal correlation (§3).** Group defects sharing $\ge 2$ independent signals (same hot file/module, matching error signatures, explicit issue links, or common component labels), separating single-signal adjacent noise.
-> 3. **Score churn & audit recurrence (§4).** Quantify developer friction using weighted composite churn scoring (reopens, repeat fixes on the same files, reverts, cluster size, comment volume, age open); stop if no cluster scores $> 5$.
+> 3. **Score churn & audit recurrence (§4).** Quantify developer friction using weighted composite churn scoring (reopens, repeat fixes on the same files, reverts, cluster size, comment volume, age open); stop umbrella work if no cluster scores $> 5$.
 > 4. **Isolate root-cause invariant via recon (§5).** Apply `/debug-mantra` and `/recon` to trace failure paths end-to-end, uncover the violated architectural invariant (state, ordering, concurrency, boundary), and falsify coincidental file co-location.
 > 5. **Draft graded umbrella & file on operator approval (§6–§7).** Structure a concrete umbrella remediation plan with evidence-graded findings (**`FACT`** · **`PATTERN`** · **`HYPOTHESIS`**), ordered tasks (repro $\rightarrow$ guard $\rightarrow$ fix $\rightarrow$ sweep $\rightarrow$ verify), and top-tier priority; file the single issue only after explicit operator approval.
 >
@@ -67,7 +67,27 @@ Reopen detection: `gh api repos/<owner>/<repo>/issues/<n>/events --jq '.[] | sel
 
 Collect per item: id, title, timestamps, labels, files touched (commits/PRs), error strings or stack fragments quoted in the body, components/paths named, linked issues (`#123`, "fixes", "related").
 
-Read bodies and review threads for the candidates, not everything. Note what was not read.
+### Serious incidents before clustering
+
+Before filtering for recurrence, screen the in-window material returned by the selected sources,
+including bodies, comments, review threads and available telemetry. Look beyond Radar seeds and
+fix labels. Follow up on concrete signs of serious harm such as failed service requests during
+an outage, a stalled pipeline still reporting success, or a reconciliation showing missing sales.
+A warning, a severity label or a risky code path alone does not establish impact.
+
+Lead the report with **Serious incidents** before any top-N limit, thin-data exit or score cutoff.
+For each incident, even a singleton, give a dated source (link or redacted reference), observed
+impact and scope, recovery status or unknown, and one specific read-only check that could confirm
+or refute the suspected cause. Use §5 grades. Distinguish what a source reports from what you
+verified. Keep separate failures in one report distinct. Combine duplicate accounts of the same
+event and link existing issues. Redact sensitive details as for the umbrella.
+
+If none qualify, say “none evidenced in the material reviewed.” State gaps (unread threads,
+truncation, unavailable telemetry). A quiet scan cannot rule out unobserved failures.
+
+This report adds no churn points, cluster membership, Radar signature or permission to file.
+Apply §§3–7 independently to the same evidence. Reserve deeper reading for incident and cluster
+candidates.
 
 ### Cross-repo & shared engine discovery (bounded 1-hop)
 
@@ -166,7 +186,7 @@ Mark a cluster **`CI-shaped`** when ≥ 50% of its members touch `test/`, CI wor
 carry a `ci*` label. Trigger E5 fires when the top CI-shaped cluster has ≥ 5 repeat fixes in 14 days or
 scores ≥ 40.
 
-If no cluster scores above **5**, say there is no clear whack-a-mole pattern in this window and stop. Do not manufacture one.
+After reporting §2 incidents, if no cluster scores above **5**, say there is no clear whack-a-mole pattern in this window and stop. Do not manufacture one.
 
 ## Sibling: sanity-check before committing to repair
 
@@ -362,4 +382,4 @@ Never file without approval. Never file more than one issue per run without a se
 - **Everything is one giant cluster:** the shared signal is too coarse (e.g. one monolith file). Re-cluster with error strings and explicit links only, and say the file signal was dropped.
 - **Top cluster already has an umbrella/epic issue:** report it; read radar's `## Umbrellas — re-scored` row for it on the recurring-targets issue first (it says whether the class is holding, survived, or solved); then compare its task list to your findings and propose additions as a draft comment — do not file a duplicate.
 - **Cluster is unrelated bugs sharing a file:** say so, no umbrella; offer the hot-file finding as a `BTW`-style note instead.
-- **Window has < 5 bug-ish items:** report thin data; offer a wider window rather than scoring noise.
+- **Window has < 5 bug-ish items:** give the §2 incident report first, then report thin data and offer a wider window rather than scoring noise.
