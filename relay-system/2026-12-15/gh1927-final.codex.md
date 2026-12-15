@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -109,5 +109,31 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The instruction body covers the whole of #1927's three acceptance items, but the description now violates the documented loader limit. Reviewed the complete skill, plan, SUMMARY and provenance, the GH-1927 ledger row, and the base skill fetched at bf2551f288b63b4058c23f661912d05573280cad through the GitHub connector (no git commands executed). Also found the pre-existing fallback contradiction below. No runtime reliability or separate documentation qualification is claimed.
+
+- [Should] R1 — Shorten the description without losing its existing trigger phrases or the incident capability. Observed input: `skills/3-weekly/whack-a-mole/SKILL.md:3` is 1,093 characters / 181 whitespace-separated words; the fetched base is 1,019 / 172. `LESSONS-LEARNED.md:307–310` documents the 1,024-character loader limit, silent omission of over-limit skills, and 150-word operator limit. The new sentence crosses the loader boundary; the word excess predates this change and remains in the touched line. Affected scope: this skill's discovery/loading in harnesses applying that documented limit. Falsifier: the candidate description measures ≤1,024 characters and ≤150 words with all existing quoted triggers retained; expected measurement passes. Retain the before/after measurement in the existing evidence directory and provenance, without adding a test or gate. Narrow probe (exit **1**):
+  ```sh
+  export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+  python3 - <<'PYPROBE'
+  from pathlib import Path
+  s=Path('skills/3-weekly/whack-a-mole/SKILL.md').read_text().splitlines()[2].removeprefix('description: ')
+  print(f'description: {len(s)} characters; {len(s.split())} words; limits: 1024 characters / 150 words', flush=True)
+  assert len(s)<=1024 and len(s.split())<=150, 'description exceeds documented limits'
+  PYPROBE
+  ```
+  Decisive output: `description: 1093 characters; 181 words; limits: 1024 characters / 150 words`, then `AssertionError: description exceeds documented limits`. This measures the contract violation, not a live loader invocation.
+- [Should] R2 — Resolve the pre-existing missing-gh contradiction with one explicit policy. Observed input: `skills/3-weekly/whack-a-mole/SKILL.md:51` says missing or unauthenticated gh must “stop before clustering”; `:380` says “No gh, or read-only token: run scan/cluster/score with git only”. Both govern the concrete missing-gh input and require opposite actions. Affected scope: runs without gh (and clarify the distinction from an authenticated read-only token). Falsifier: manually trace a missing-gh run and an authenticated read-only-token run; each must have one consistent outcome, disclose unavailable evidence and preserve exact-body approval. Fix the two instructions to agree, retaining an incident report from available evidence if the selected policy allows scanning. Record that small manual check in the existing evidence, no new suite.
+- [Pass] Acceptance 1–2: `skills/3-weekly/whack-a-mole/SKILL.md:72–90` requires screening beyond seeds/labels, dated sources, impact/scope, recovery/unknowns, separate effects, deduplication and a read-only causal check. It distinguishes source reports from verification and rejects warning-only impact. `:189` and `:385` explicitly report incidents before the low-score and thin exits. This covers the requested first-incident visibility without a new monitor or consumer change.
+- [Pass] Acceptance 3 and red control, at instruction level: `TESTS-RESULTS/2026-12-15+GH-1927/SUMMARY.md:14–39` supplies the base-permitted omission and mixed/thin/compound/score-five/negative walkthroughs. Arithmetic 3×(4−1)+4=13, 3×(3−1)+3=9, 3×(2−1)+2=5 is consistent. `provenance.jsonl:1` pins base/candidate and the manual receipt. The base/current skill comparison leaves §3 membership, Radar seeding/signature, score arithmetic, §5–7 and existing-umbrella deduplication unchanged; `SKILL.md:88–90` explicitly grants no extra points, signature or filing permission, and `:32`, `:359–375` retain approval. Evidence is expressly a manual walkthrough, not a model experiment (`SUMMARY.md:3–5`); this is proportionate under GH-831.
+- [Pass] Rating/scope: `releases.sql:1174` stores 74/72/50/92 and the canonical working-doc pointer; `PROJECT/2-WORKING/GH-1927-INCIDENT-VISIBILITY.md:26–36` explains consequential reporting risk, unknown trend, neutral appeal and a small reversible instruction edit. No claim that the skill caused a production outage is made. Qualification remains separately outstanding (`:15`), and no approval here assumes a later gate.
+
+Handing off to Producer (claude-a) — resolve R1/R2, retain focused manual evidence and return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
