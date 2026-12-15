@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -94,7 +94,7 @@ gh_issue: 1927
 
 | What was just completed | What's next |
 |---|---|
-| Verified the gap at bf2551f288b63b4058c23f661912d05573280cad | Review plan, edit skill and replay decisions |
+| Verified the gap at bf2551f288b63b4058c23f661912d05573280cad | Review plan, edit skill and replay decisions |  [Unverified — no citation]
 
 ## Evidence and scope
 
@@ -108,7 +108,7 @@ repeated fixes can therefore disappear. A longer window or larger repeat weight 
 2026-12-15 rating rationale for the RELEASES row (74/72/50/92). Missing an outage during triage
 can delay action. This is a reporting defect with no proven production failure caused by the skill.
 One operator example warrants prompt attention. Appeal neutral, small instruction edit.
-Forge issue/PR search for whack-a-mole updates Dec 1–14 versus Nov 17–30 found no distinct confirmed
+Forge issue/PR search for whack-a-mole updates Dec 1–14 versus Nov 17–30 found no distinct confirmed  [Unverified — no citation]
 reports of this omission in either period (#293 tracks Radar, #1512 covers invariant discovery).
 Incomplete comment/reopen history leaves trend unknown.
 
@@ -145,5 +145,29 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+**What this proposes (plan-only reading):** Surface documented high-impact incidents in the same report before recurrence selection or early exits. Keep recurrence scoring and the selected umbrella unchanged, and use manual base/candidate replays to establish the reporting difference. The inferred boundary is reporting visibility, not permission to repair incidents.
+
+**How the existing system works, per this document:** Candidate evidence and telemetry feed two-signal clusters, with only the top three clusters individually reported. Thin-window and low-score exits can hide a singleton outage. This describes a possible reporting omission, not a demonstrated outage caused by the skill.
+
+**What it’s not:** A new ranking system, monitor, Radar implementation, deployment, consumer edit, or expansion of write authority. Missing boundary in the paraphrase alone: the exact severity rubric for inclusion is left to implementation.
+
+**Source-backed validation:** The paraphrase above reflects the embedded plan, but was recorded after reading source, rather than before as requested; it is not an independent blind-reading receipt. Reviewed the entire embedded plan, its committed counterpart, and the entire named skill. This is plan approval only, not implementation or replay certification. The Setup Definition of Done is unfilled; the embedded review questions and implementation/acceptance steps supply the review criteria.
+
+- [Pass] The omission has a concrete instruction-path basis: `skills/3-weekly/whack-a-mole/SKILL.md:70` restricts detailed reading to candidates, `:125–135` gates cluster membership, and §4's report ends in `Adjacent / unclustered: <count>` before `If no cluster scores above **5** ... stop`. The final edge case also stops on fewer than five bug-ish items. The plan's §Implementation steps 1–2 explicitly put inspection and incident reporting ahead of these filters. No executable reproduction was run; the planned mixed-window and singleton replays must still witness base failure and candidate visibility.
+- [Pass] Harm and causality remain separate: committed plan `PROJECT/2-WORKING/GH-1927-INCIDENT-VISIBILITY.md:40` requires concrete harm and separates recovery, independent effects and unproved mechanisms; `:42` rejects unsupported alarms and all-clear claims from missing telemetry. Those are appropriate manual negative controls for Markdown instructions.
+- [Pass] Preservation is explicit and proportionate: plan `:34–35` excludes a new ranking, monitor, deployment and write permission; `:41–42` requires unchanged winner, score-five stop, §3 membership, §6 signatures, approval and existing issue handling. These protect Radar's existing signature contract and deduplication path without changing Radar. Implementation review should check the verbatim discipline and edge-case exits as well as §2, so the new reporting order is consistent throughout the skill.
+- [Pass] Rating, alternatives and rollback are sufficient for this small reversible instruction change: plan `:26–31` gives the four-axis rationale and explicitly unknown trend; `:23–24` explains why a wider window, heavier repeat weighting and the related efforts do not guarantee visibility; `:35–36` identifies easy reversion and alert-fatigue risk. Manual evidence is required by `:42`; retain provenance with it under the existing GH-831 policy.
+
+No additional pre-existing defect found in the plan. No gates, fixtures or runtime probes executed; no implementation success is claimed. Intended rejection at final acceptance: a replay that still hides the singleton, promotes an unsupported alarm, changes the recurrence winner, or proceeds with umbrella work at score five must fail acceptance.
+
+VERDICT: PASS
+Basis: The plan covers the stated reporting gap and preservation criteria with bounded scope and discriminating manual controls. Actual replay evidence and final skill consistency remain implementation acceptance work.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
