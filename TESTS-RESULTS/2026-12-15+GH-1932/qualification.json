@@ -1,0 +1,18 @@
+{
+  "exit": 0,
+  "identity_unchanged": true,
+  "head": "3f4d7feb5927696552993a02537d7b7690af08bc",
+  "command": "utils/pdda/pdda.sh run",
+  "route": "docs/tier1",
+  "warning_count": 127,
+  "log": "TESTS-RESULTS/2026-12-15+GH-1932/qualification-pdda.log",
+  "identity_checks": [
+    "HEAD",
+    "core.bare",
+    "origin/remotes",
+    "local user.email"
+  ],
+  "normalization": "private checkout/home paths replaced by labels in displayed log; raw log retained in private handoff",
+  "source_skill_unchanged_since_final_review": true,
+  "publication_boundary": "new evidence-only commit will receive normal gated push; this receipt certifies the stated tested SHA only"
+}
