@@ -162,4 +162,13 @@ Unknowns: live skill adherence and loader behavior were not measured. Separate l
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-15T17:07:36Z
+task: RELAY-gh1927-final
+reviewer: codex
+status: Approved
+reviewed-head: fe1724b9cd367f85b6a25ab754e2cedac81b42d3
+added-range: 16336+4163
+added-sha256: 0203e662f2ec5c2d5d89e4598634465248fc23feb13b511ef0707ed233716243
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
