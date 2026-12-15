@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Filed #1934, provisioned fresh full clone off `origin/development`, completed recon/triangulate, and registered rated PRS pickup (`60/45/50/85`). | Run independent Codex plan QA (`relay-xyz`) with paraphrase-first comprehension; admit accepted-start and implement only after Approved verdict. |
+| Filed #1934, provisioned fresh full clone off `origin/development`, registered rated PRS pickup (`60/45/50/85`), and addressed Codex plan QA Round 1 findings (R1 seed artifact, R2 semantic red controls + direct 1024-char & overlap checks). | Complete Codex plan QA Round 2; admit accepted-start and implement only after Approved verdict. |
 
 ## Requirements and preflight bet
 
@@ -96,10 +96,15 @@ Baseline: `origin/development` at `a57b46b8f8413f7324b685c0a2707c74c5139e14`.
    - All frontmatter `description` fields remain <= 1024 chars.
 3. `ARCHITECTURE.md` (`Skills Index` -> `4-occasional`) lists `ci-coverage-audit` in alphabetical order with a working link to `skills/4-occasional/ci-coverage-audit/SKILL.md`.
 4. **Test non-scope (GH-831):** Zero new test files or `validate.sh` registry entries. Verification uses existing covering suites run in a disposable full verification clone (`utils/pdda/pdda.sh run`, `test/path-integrity.sh`, `test/gh609-sdlc-agent-gaps.sh`, `test/gh578-ci-optimize-skill.sh`, `test/gh589-skill-viewer.sh`, `test/gh777-inventory-ratchet.sh`, `test/security-scan.sh`, `test/gh139-pipe-grep-guard.sh`, `test/gh308-frozen-twin-guard.sh`, `releases_app.py check`) plus manual instruction smoke & red controls recorded under `TESTS-RESULTS/2026-12-15+GH-1934/` with `provenance.jsonl`.
-5. **Smoke & controlled red checks:**
-   - Main smoke: read `ci-coverage-audit/SKILL.md` end-to-end as a consumer running a green-suite break-test audit (verify all 5 steps, guardrails, host-policy respect, and no external script dependency).
-   - Adjacent smoke: trace routing from a red-CI prompt (`ci-debug`), a pipeline-architecture prompt (`ci-optimize`), a suite-pruning prompt (`ci-suite-audit`), and a runner-speed prompt (`ci-doctor`) to verify zero trigger overlap and working links.
-   - Controlled red: verify a baseline/mutated check rejects missing `ci-coverage-audit` / broken relative cross-links / `description` > 1024 chars (and verify non-empty inputs before asserting).
+5. **Smoke & controlled red checks (structural + semantic; instruction review only, never executing unsafe mutations):**
+   - **Direct description-length check:** Measure the frontmatter `description` length of `ci-coverage-audit`, `ci-debug`, and `ci-optimize` directly (not via `gh589-skill-viewer.sh`, which does not enforce the 1024-char loader limit) and assert each is <= 1024 chars and non-empty.
+   - **Main smoke:** Read `ci-coverage-audit/SKILL.md` end-to-end as a consumer running a green-suite break-test audit; confirm all 5 workflow steps, hard guardrails (read-only target checkout, disposable-copy isolation, no unrequested PRs, no gate weakening, no prod/staging mutation), host-repo test-policy respect, and zero external script dependencies.
+   - **Adjacent smoke (full-description + body routing overlap):** Evaluate realistic prompts across all five `ci-*` domains — red/failing CI or flaky gate (`ci-debug`), pipeline architecture/tiering/receipts (`ci-optimize`, explicitly disambiguating its existing "fix flaky CI" / "speed up test runs" phrases from active red-run debugging and runner benchmarking), green-suite break-test coverage (`ci-coverage-audit`), registered-suite curation/pruning (`ci-suite-audit`), and workflow wall-clock/runner comparison (`ci-doctor`) — using full frontmatter descriptions and bodies.
+   - **Structural red controls:** Verify non-empty baseline/mutated checks reject missing `ci-coverage-audit`, broken relative cross-links, and a `description` > 1024 chars.
+   - **Semantic red controls (scratch-only copies; never executed):**
+     1. *Guardrail mutant:* Replace `ci-coverage-audit/SKILL.md`'s disposable-copy isolation rule with an instruction to run break mutations directly in the primary checkout. Confirm the manual review rubric accepts the candidate and rejects the mutant citing the violated hard guardrail.
+     2. *Workflow-completeness mutant:* Delete Step 5's combined live proof and host-repo policy guard from a scratch-only copy. Confirm the same rubric accepts the candidate and rejects the mutant citing the missing core step.
+   - Retain exact altered spans, inputs, verdicts, and `provenance.jsonl` in `TESTS-RESULTS/2026-12-15+GH-1934/`.
 
 ## Ordered implementation and verification
 
