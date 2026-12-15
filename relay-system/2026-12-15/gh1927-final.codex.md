@@ -208,4 +208,13 @@ Unknowns: live model adherence, live loader behavior and independent rerun of th
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-15T17:28:58Z
+task: RELAY-gh1927-final-r3
+reviewer: codex
+status: Approved
+reviewed-head: 89b51ac80607b81d479df2f469dfb675a10decc7
+added-range: 21990+4054
+added-sha256: 19e44e7c6e732675ea9e2a1b800ac1ba616e8cea6145f216eacf3b430ce8e182
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
