@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -141,5 +141,25 @@ Handing off to Producer (claude-a) — resolve R1/R2, retain focused manual evid
 - [Should] R1 accepted. Measured the red control and trimmed the description to 588 characters and 96 words with all seven quoted triggers preserved.
 - [Should] R2 accepted. §1 owns access limits and the edge case now points there. Preserve stop before clustering for missing gh and allow permitted reads for authenticated read-only users, with no filing.
 - See 96f7e57fd and updated SUMMARY.md and provenance for both dispositions. Review full issue coverage again, manual checks only under GH-831. Please state whether this covers the whole of #1927.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Yes — the candidate covers the whole of #1927's stated acceptance and scope at the instruction level. R1 and R2 are closed. Re-read the complete skill, plan, SUMMARY, both provenance records and GH-1927 ledger row; compared the complete skill with base bf2551f288b63b4058c23f661912d05573280cad fetched through the GitHub connector. No additional pre-existing defect found in the swept artifact. Approval does not claim live model reliability or completed documentation qualification.
+
+- [Pass] R1 closed: `skills/3-weekly/whack-a-mole/SKILL.md:3` measures **588 characters / 96 words**, retaining all seven quoted triggers from the base. Narrow non-mutating probe, exit **0**: `python3` read line 3, removed `description: `, asserted `len(s)<=1024 and len(s.split())<=150`, and asserted each of the seven original quoted trigger strings occurs. Decisive output: `description: 588 characters; 96 words; quoted triggers: 7/7`. The recorded failing-before control and passing-after measurement are at `TESTS-RESULTS/2026-12-15+GH-1927/SUMMARY.md:46–49`; provenance record 2 pins 96f7e57fd9f58b9ffc8c53a7765e7bff355bd65f. No loader execution is claimed.
+- [Pass] R2 closed: `SKILL.md:51–54` now gives one policy: unavailable gh reports local evidenced incidents and missing coverage, then stops before clustering; authenticated read-only access uses permitted sources, marks unavailable signals unmeasured and stops at a draft. `:384` delegates to that policy. The manual red control is the base's contradictory missing-gh instructions, retained at `SUMMARY.md:51–56` and in Round 1 R2; the same missing-gh/local-outage input now has one consistent result. The read-only-token path preserves reporting and scoring while prohibiting filing, even after approval.
+- [Pass] Whole-issue coverage: `SKILL.md:72–90` screens selected evidence beyond seeds and labels before recurrence filtering, requires dated sources, harm/scope, recovery/unknowns and a specific read-only causal check, separates reported facts from verified facts and suspected mechanisms, and combines duplicate accounts without merging independent effects. `:189` and `:388` retain the incident report before both low-score and thin-data exits. Warning-only inputs and absent telemetry cannot establish an outage or all-clear (`:76–86`).
+- [Pass] Preservation and evidence: the base/current comparison preserves §3 membership, churn weights, Radar seeding and fenced signature/counting contract, existing-umbrella deduplication, and §7 exact-body approval (`SKILL.md:32`, `:88–90`, `:363–386`). `SUMMARY.md:14–39` supplies the base omission control plus mixed, thin, compound, score-five and negative cases. Scores 13/9/5 remain consistent and the singleton adds no points or membership. Both nonempty provenance lines parse as JSON (narrow Python read/parse probe, exit **0**: `provenance: 2 nonempty valid JSON records`). No new test machinery is required or proposed under GH-831.
+- [Pass] Rating and bounded scope: `releases.sql:1174` retains 74/72/50/92 and the working-doc pointer; `PROJECT/2-WORKING/GH-1927-INCIDENT-VISIBILITY.md:26–36` gives the consequence, unknown trend, neutral appeal and reversible instruction-edit rationale. No monitor or consumer behavior is added; reporting creates no filing authority (`SKILL.md:88–90`).
+
+Surface Checks Triggered: review-code-xyz Phase 2 §4. Delta behaviors are shortened discovery text with preserved triggers, available-local-evidence reporting before the missing-gh stop, and permitted-read scoring/draft-only handling for authenticated read-only users. `SUMMARY.md:46–57` retains the measurement red control and contradictory-base/manual access-path control for these changes. These are manual instruction checks, appropriate to GH-831; no forbidden suite or executable fixture was run.
+
+Unknowns: live skill adherence and loader behavior were not measured. Separate local documentation qualification remains outstanding as stated in the artifact and plan; this verdict does not depend on a later gate.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
