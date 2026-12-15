@@ -117,4 +117,13 @@ Verification boundary: a read-only Python Git-object comparison of bf2551f28 aga
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-15T17:20:44Z
+task: RELAY-gh1929-final
+reviewer: codex
+status: Approved
+reviewed-head: facd8586739caa58b6549272768d0bbdafafb7f0
+added-range: 10049+2981
+added-sha256: e7380a8e5e77ed2bda6b1d9de78aded8b61a5ed453e8c6fa85292581087e9c45
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
