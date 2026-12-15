@@ -86,3 +86,7 @@ The operator authorized one corrected same-token plan-QA retry; it returned exit
 ## Final review and delivery evidence
 
 Final Codex continuation review returned exit0, attested Approved on implementation candidate `e7cbcfbf6d7b08f66d86c57954e3ae3b8dcf3ae0`; the reviewer explicitly states the implementation can satisfy the whole of #1932. Final budget2/3 used, including the prior invalid attempt. No production skill change follows that approval. This paragraph and the provenance append are factual delivery metadata; the exact pushed commit still receives the classified gate. Classifier on the complete changed-path set returned docs/tier1, with PDDA required and no full gate required. PRS check is clean with12 existing advisory warnings. NO_ENTRY: no generalized lesson is established beyond the retained confounded process failure.
+
+## Merge evidence
+
+- PR #1933 merged 2026-12-15 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

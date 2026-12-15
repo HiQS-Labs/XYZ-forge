@@ -235,6 +235,7 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1891 GH-1891 · Reconcile planner makes one gh call per ledger row on every merge — `needs-contract`
 - #1904 GH-1904 · merge-cleanup read-only --plan mode and thin merge-prepare skill — `needs-contract`
 - #1915 GH-1915 · merge-cleanup runs under Python 3.9 and only fails after the merge — `needs-contract`
+- #1932 GH-1932 · merge-prepare cleanup offer — `needs-contract`
 - #727 GH-727 · Retire committed LEADERBOARD.md; render the leaderboard from releases.db on demand — `needs-contract`
 - #223 GH-223 — pre-push gate push double-applies through ref lock — `needs-contract`
 - #75 GH-75 · single-page HTML dashboard: releases (mid/long term) + roadmap (immediate) in one read-only view — `needs-doc`
@@ -300,9 +301,6 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #544 Local-gate-before-push: retire hosted CI for the private phase, enforce the gate at the push boundary — `unrated`
 - #1931 Merge batch 2026-12-15 — HiQS-Labs-XYZ-forge — #1917, #1923, #1928, #1930 — `needs-doc`
 - #1926 Merge plan 2026-12-15 - XYZ-forge — `needs-doc`
-- #1921 Merge plan 2026-12-14 - XYZ-forge — `needs-doc`
-- #1920 Merge plan 2026-12-13 - XYZ-forge — `needs-doc`
-- #1918 Merge plan 2026-12-12 - XYZ-forge — `needs-doc`
 - #1905 merge-cleanup: a hard-dependency cycle elsewhere in the queue can sequence a dependent PR ahead of its prerequisite — `needs-doc`
 - #1897 roadmap render shows a stale marker: raw_text keeps 🆕 after status changes (70 rows) — `needs-doc`
 - #1892 Ledger rethink: keep roadmap_items for planning intent, read done-ness from GitHub once per run — `needs-doc`
@@ -427,6 +425,8 @@ the other lane's source), or the split can stall when the consumer waits on the 
 - #1113 Post-merge sequence QA 2026-10-17: #1099 → #1101 → #1102 → #1104 (no regressions found) — `needs-doc`
 - #1111 Experiment [Codex / GPT-6 family / effort unavailable]: CI audit process-overhead quick wins — `needs-doc`
 - #1110 CI audit - October 16: full suite ~64 min/merge; hosted reconcile is single-lane, parallel never qualified — `needs-doc`
+- #1103 Merge batch 2026-10-16 — HiQS-Labs-XYZ-forge — #1101, #1102 — `needs-doc`
+- #1096 Preserve accepted-start status metadata across canonical B1 replay — `needs-doc`
 
 ## How to fire a lane
 
