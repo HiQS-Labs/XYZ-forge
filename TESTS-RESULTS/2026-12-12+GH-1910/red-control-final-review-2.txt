@@ -1,0 +1,4 @@
+# Red control 3: final-review round-2 cases against githooks/pre-push at the reviewed head
+  FAIL: a remote with several push URLs never narrows, even with fresh tracking (GH-1910 final review r2)
+  FAIL: a later branch's failed base against the refreshed tip takes the full gate, not main (GH-1910 final review r2)
+  gh544-pre-push-gate: 119 pass, 2 fail

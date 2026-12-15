@@ -1,0 +1,12 @@
+# Red control: edited test/gh544-pre-push-gate.sh against githooks/pre-push at the parent commit
+  FAIL:   and GH-1910's refresh names the rewrite instead of routing by it
+  FAIL: a STALE-BEHIND integration branch is refreshed once and routed narrow (GH-1910; was full under GH-487)
+  FAIL:   and names the refresh
+  FAIL:   and the tracking ref now equals the advertised tip
+  FAIL: an ABSENT integration tracking ref is fetched once and routed narrow (GH-1910)
+  FAIL: an unusable base after a successful refresh takes the full gate, never main (GH-1910)
+  FAIL: a FAILED refresh fetch takes the full gate with its reason (GH-1910)
+  FAIL: a HUNG refresh fetch is bounded and takes the full gate (GH-1910)
+  FAIL: a REWOUND development with a fresh main takes the full gate, not main's narrow route (GH-1910)
+  FAIL:   even after GH-1910's one refresh from the fetch url
+  gh544-pre-push-gate: 104 pass, 10 fail

@@ -1,0 +1,22 @@
+# fixed hook
+guard SB_B=<task-clone>/temp/race.6LosHW/bare.LLlCYm
+a=b06fa21802f0eef089c77b12ae0c232bebe25f0c
+b=810b535c98943996be5cce6a66dcfb787c24ce7a
+pre-push: origin/development changed while this push was being checked — running the full gate.
+pre-push: running the full gate before this push reaches the remote (GH-544).
+pre-push:   bypass with 'git push --no-verify' or XYZ_SKIP_PREPUSH=1 — both are recorded here, not hidden.
+pre-push:   validate.sh: PARALLEL mode 4-wide — stub
+stub gate ran
+pre-push: full gate GREEN in 0s — pushing.
+marker: moved be18b822b1e0cad2a643d4ba7adbfb7efe9975eb to 810b535c98943996be5cce6a66dcfb787c24ce7a
+
+# control: same probe on the reviewed candidate 5a62371
+guard SB_B=<task-clone>/temp/race.gYO7uL/bare.52zQbE
+a=7d8f2c8469d552d419bf39f33d895eb3802f506f
+b=5dd3eef61fd066b8e56509aa9ddc323e769a193c
+pre-push: refreshed origin/development to 7d8f2c8469 (was 5dd3eef61f); routing by the fresh base.
+pre-push: utility-only update — running the tier 2 subsystem gate, not the full suite (GH-35).
+pre-push:   validate.sh: PARALLEL mode 4-wide — stub
+stub gate ran
+pre-push: tier 2 gate GREEN in 0s — pushing.
+marker: moved 241a541575175acc88277803407fb38fba8a0870 to 5dd3eef61fd066b8e56509aa9ddc323e769a193c
