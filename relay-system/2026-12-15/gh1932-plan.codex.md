@@ -153,4 +153,6 @@ Keep one `### Reviewer · Round 2` block; avoid additional `###` headings inside
 
 This prepared packet addresses dispatch shape and comprehension order only. It grants no authority to skip the stop, change review budgets or implement before approval.
 
+Operator authorization (2026-12-15): "Yes—one corrected retry, then continue if approved". This authorizes exactly Round2 on RELAY-GH1932-PLAN with the retained failure and cumulative budgets.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
