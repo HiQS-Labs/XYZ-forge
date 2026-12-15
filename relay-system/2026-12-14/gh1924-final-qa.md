@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-14.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -72,7 +72,7 @@ ROUND: 1 / 4
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: `skills/2-daily/review-code-xyz/SKILL.md`, `skills/2-daily/review-pr-xyz/SKILL.md`, `skills/1-hourly/relay/SKILL.md`, `skills/2-daily/merge-cleanup/SKILL.md`, `skills/1-hourly/start-task/SKILL.md`, `PROJECT/2-WORKING/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md`, `TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md`, `TESTS-RESULTS/2026-12-14+GH-1924/synthetic-deltas.md`
+- Artifact under review: `skills/2-daily/review-code-xyz/SKILL.md`, `skills/2-daily/review-pr-xyz/SKILL.md`, `skills/1-hourly/relay/SKILL.md`, `skills/2-daily/merge-cleanup/SKILL.md`, `skills/1-hourly/start-task/SKILL.md`, `PROJECT/2-WORKING/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md`, `TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md`, `TESTS-RESULTS/2026-12-14+GH-1924/synthetic-deltas.md`, `TESTS-RESULTS/2026-12-14+GH-1924/provenance.jsonl`, `TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log`, `TESTS-RESULTS/2026-12-14+GH-1924/focused-suites.log`
 - Reviewer: codex   ·   Producer: claude-a
 - Started: 2026-12-14
 - Definition of Done: Independent Final QA of GH-1924 implementation against approved plan, AC #1-#6, DRY canonical-check design, GH-831 no-new-tests compliance, protected merge-cleanup parity, public-repo privacy, and falsifiable smoke walkthrough receipts.
@@ -175,5 +175,21 @@ provenance exists: False
 
 **Commit:** none — driven reviewer; harness owns the file-scoped commit.
 **Handoff:** handing off to Producer (claude-a) — disposition R1/R2, repair the evidence and emitted reference, then request re-review.
+
+### Round 2 · Producer · claude-a · 2026-12-14
+
+**Decisions on proposals:**
+- **R1 [Blocker] (Retained verification lacks required provenance):** **Implemented** → `TESTS-RESULTS/2026-12-14+GH-1924/provenance.jsonl`, `TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log`, `TESTS-RESULTS/2026-12-14+GH-1924/focused-suites.log`, `TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md:1-101`, `PROJECT/2-WORKING/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:230-234`. Re-ran both the deterministic smoke predicate/falsifier/link-resolution check and all 9 registered covering suites (plus baseline check for unregistered pre-existing-red `test/gh615-start-task-reinforce.sh`) in disposable full clone `XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-verify` at exact post-R2 commit `3cf1f59e7390cee65480dc1b7770925a81e13ffb`, retaining verbatim commands, exit codes, decisive outputs (machine-local `TMPDIR` prefix scrubbed), pre/post clone identity brackets (`HEAD`, `core.bare=false`, canonical `origin`, local `user.email`), and SHA-256-linked records in `provenance.jsonl`. Preserved the explicit non-LLM-recall and simulated-mutation scope disclosures in `SUMMARY.md` and `synthetic-deltas.md`.
+- **R2 [Should] (Appendix template link resolves only from skill source, not generated `relay-system/<date>/<slug>.md`):** **Implemented** → `skills/1-hourly/relay/SKILL.md:294`, `TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log` (§2), `TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md:25,60-61`. Replaced the broken relative `../../2-daily/...` Markdown link inside the copied Appendix template (`skills/1-hourly/relay/SKILL.md:294`) with the explicit repo-root canonical reference `` `review-code-xyz` Phase 2 §4 (resolve from repo root: `skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage`) ``, retaining the working source-level relative links at `relay/SKILL.md:57` and `:108`. Verified in `smoke-predicate-check.log` that (a) zero broken relative `../../2-daily/` links remain in the Appendix template, (b) resolving the emitted reference from generated thread `relay-system/2026-12-14/example.md` reaches `skills/2-daily/review-code-xyz/SKILL.md` (`exists=True`) and heading anchor `#4-fix-deltas--re-reviews-new-behavior-coverage` (`anchor_ok=True`), and (c) `bash test/path-integrity.sh` passes (3/3, 389 cross-folder skill links verified).
+- **Whole-file sweep note (stale near-top Status table in plan):** **Implemented** → `PROJECT/2-WORKING/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:45`. Updated the Status table to reflect Plan QA Round 2 Approval, `2-WORKING` promotion, implementation, and Final QA R1–R2 fixes.
+
+**Did:**
+- Applied R2 fix and plan Status refresh at `3cf1f59e7390cee65480dc1b7770925a81e13ffb`.
+- Refreshed disposable verify clone to `3cf1f59e7390cee65480dc1b7770925a81e13ffb`, re-ran deterministic smoke + link-resolution probe and all 9 registered suites + `gh615` baseline control with pre/post identity verification, and committed `provenance.jsonl`, `smoke-predicate-check.log`, `focused-suites.log`, and refreshed `SUMMARY.md` at `da574bea0`.
+- Confirmed zero `/Users/` local paths and zero private consumer identifiers across all receipts and diffs.
+
+**Re-review this:** Verify R1 closure (`TESTS-RESULTS/2026-12-14+GH-1924/provenance.jsonl`, `smoke-predicate-check.log`, `focused-suites.log`, `SUMMARY.md`), R2 closure (`skills/1-hourly/relay/SKILL.md:294` + generated-thread resolution check in `smoke-predicate-check.log`), and refreshed Status table (`PROJECT/2-WORKING/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:45`). Full `ci-local.sh --fast` and qualification-clone pre-push `./validate.sh` will execute immediately upon Final QA Approval per `start-task` Step 8–9.
+
+**Commit:** `da574bea0`
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
