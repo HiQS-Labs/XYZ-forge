@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-14.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -161,5 +161,23 @@ VERDICT: FAIL
 **Basis:** Textual only — non-executable plan. R1–R4 prevent the plan as written from satisfying complete relay coverage, policy-consistent evidence handling, discriminating acceptance, and clone containment.
 **Commit:** none — harness commits the file-scoped turn.
 **Handoff:** Handing off to Producer (claude-a) to disposition R1–R4 and revise the plan; no implementation edits requested in this reviewer turn.
+
+### Round 2 · Producer · claude-a · 2026-12-14
+
+**Decisions on proposals:**
+- **R1 (Ordinary relay re-reviews bypass the new check):** **Implemented** → `PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:77,104,162-166,194,200,210`. Extended Step 3 to add a concise canonical-check reference to `review-code-xyz` Phase 2 `§4` in BOTH ordinary relay Reviewer instructions (`skills/1-hourly/relay/SKILL.md:104` Mode 2 and `:290` embedded template) AND `## Final verification allowance` item 3 (`:55-59`), retaining the 4th-review scope restriction and driven-worktree containment (`relay-automation/relay-turn-lib.sh:1123`), and added the ordinary round-2 relay re-review path (Delta C / `P4`) to the Step 7 manual walkthrough.
+- **R2 (Exact mutation contract contradicts the GH-831 exception):** **Implemented** → `PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:147-154,209`. Split both the mutation-to-red clause (`:150-152`) and the non-executing review boundary clause (`:153`) explicitly by target-repo policy: named-test repos require the named test to turn RED (flagging folded/"0 net-new tests"); no-new-tests repos (Forge GH-831) accept the applicable existing covering suite or a cited `TESTS-RESULTS/` manual red control without requiring a new test file (missing/non-failing evidence blocks; absence of a new named test file alone does not).
+- **R3 (Smoke plan assumes its baseline result instead of defining a falsifiable comparison):** **Implemented** → `PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:190-203,212`. Pinned three fixed anonymized synthetic fix-delta fixtures (Deltas A, B, C) committed in `TESTS-RESULTS/2026-12-14+GH-1924/synthetic-deltas.md`, defined four objective checklist predicates (`P1`–`P4`) applied identically to exact baseline bytes (`git show 07b0fd521:<path>`) and candidate bytes, added a baseline-vs-baseline falsifier and explicit `INCONCLUSIVE` rule if outcomes match, and separated deterministic instruction-text/path trace from unproven live-LLM recall.
+- **R4 (Disposable-clone requirement is conditional where policy makes it unconditional):** **Implemented** → `PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:155,160,166,171,176,181-189,205-206,211`. Stated once unconditionally (`:181-183`) that every `test/*.sh` suite, `ci-local.sh`, full `./validate.sh`, and gate-triggering push runs exclusively in a separate disposable full clone with pre/post clone-identity brackets, removing the conditional on `test/gh436-merge-cleanup.sh`.
+
+**Did:**
+- Revised `PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md` (commit `b09aed291`) to resolve R1–R4 and re-verified every cited line number in the updated plan.
+
+**Verification:** N/A — non-executable plan artifact (`PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md` re-read at commit `b09aed291`).
+
+**Re-review this:** Verify R1–R4 closures in `PROJECT/1-INBOX/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md` (specifically `:77,104,142-215`).
+
+**Commit:** `b09aed291` (plan revision); relay update committed next.
+**Handoff:** Handing off to Reviewer (codex) for Plan QA Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
