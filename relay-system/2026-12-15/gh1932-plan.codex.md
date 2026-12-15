@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -73,13 +73,13 @@ ROUND: 1 / 3
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: **.relay-artifacts/GH-1932-CLEANUP-OFFER.md** — the read-only path that
+- Artifact under review: **PROJECT/2-WORKING/GH-1932-CLEANUP-OFFER.md** — the read-only path that
   `relay-drive.sh --artifact-file /Users/noelsaw/Documents/GitHub/XYZ-forge-gh1932-cleanup-offer-2026-12-15/PROJECT/2-WORKING/GH-1932-CLEANUP-OFFER.md` seeds into the isolated worktree (read it there; do NOT edit it).
 - Reviewer: codex   ·   Producer: codex-host
 - Started: 2026-12-15
 - Definition of Done:
 Grade this bounded skill-text change against the operator's explicit request and repository policy.
-First read ONLY .relay-artifacts/GH-1932-CLEANUP-OFFER.md. Before reading supplementary source or requirements, append 2–5 sentences each under `What this proposes` and `How the existing system works, per this document`, plus `What it is not`. Label missing boundaries/inference; record this input boundary in your one review block. Then perform the source-backed validation below in that SAME block/turn.
+First read ONLY PROJECT/2-WORKING/GH-1932-CLEANUP-OFFER.md. Before reading supplementary source or requirements, append 2–5 sentences each under `What this proposes` and `How the existing system works, per this document`, plus `What it is not`. Label missing boundaries/inference; record this input boundary in your one review block. Then perform the source-backed validation below in that SAME block/turn.
 Read full skills/2-daily/merge-prepare/SKILL.md, the handoff/pinning/closure sections of skills/2-daily/merge-cleanup/SKILL.md, and the --plan publication seam in scripts/merge_cleanup.py. Do not edit artifacts or run tests. This is an instruction-only extension, no runtime or permission expansion; prefer the smallest adequate change under GH-831.
 Questions:
 1. Does the plan cover successful publication and duplicate-survivor continuation, user acceptance, exact pin/order/holds/freshness, empty queues, issue identity and separate closure consent?
@@ -142,5 +142,15 @@ VERDICT: FAIL
 Basis: Source-backed inspection found the bounded implementation plan adequate, but this turn failed the explicitly required first-read evidence boundary and cannot supply the attested approval required by artifact :60. No implementation, deployment or merge approval is issued. Host/Producer should record the consumed plan-review slot and arrange the next bounded review.
 
 Handing off to Producer (codex-host) to disposition the process finding and preserve cumulative accounting.
+
+### Producer · Round 2 preparation
+
+Disposition of Round1 process finding: accepted. The proposed skill behavior is unchanged. Round1 failed the plan-only first-read boundary; its text and the driver's contradictory zero-output receipt remain evidence. Plan budget1/3 consumed; this prepared Round2 is not dispatched until the operator authorizes the bounded continuation. No new token or reset.
+
+Corrected input boundary: the plan is committed at `PROJECT/2-WORKING/GH-1932-CLEANUP-OFFER.md`; no --artifact-file seed is needed. Your first discretionary file-read command MUST read that plan alone, with no batch of ROUTER, GUIDING-PRINCIPLES, relay instructions or source files. The startup policy already supplied in the prompt is not proof that you read source. Append the initial 2–5-sentence paraphrases to this relay immediately after that read and BEFORE any supplementary reads. Then read supplementary source and append the source-backed validation in the SAME reviewer block. Do not issue a pre-emptive procedural FAIL based merely on the fact you have the supplied task instructions; report actual tool-read order honestly.
+
+Keep one `### Reviewer · Round 2` block; avoid additional `###` headings inside that block (use bold sublabels or `####`) so the existing validator can find the single substantive review. End it with VERDICT: PASS|FAIL and nonempty Basis. Change STATUS only according to that actual verdict. Only the relay file may be written. Do not edit the plan, generated artifacts, source, provenance or any other host/worktree file; do not run tests.
+
+This prepared packet addresses dispatch shape and comprehension order only. It grants no authority to skip the stop, change review budgets or implement before approval.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
