@@ -82,7 +82,7 @@ git clone . "$CLONE" && cd "$CLONE" && bash githooks/install.sh \
 
 ### 3. Reproduce Deterministically
 Reproduce the exact command executed by CI:
-* **Local Gate Preflight:** `./validate.sh` (or targeted subsystem suite: `bash test/ci-route.sh --subsystem <name>`).
+* **Local Gate Preflight:** `./validate.sh` (or targeted subsystem gate in the disposable clone: `./validate.sh --tier 2 --subsystem <name>`, disclosing focused-tier scope when reporting evidence).
 * **Hosted CI Command:** Check `.github/workflows/ci.yml` for exact step flags and environment variables.
 * **Isolate Concurrency Knobs:** If parallel execution (`./validate.sh`, default cores/2) fails intermittently, run the failing suite in serial isolation (`bash test/<suite>.sh`). If it passes in serial, label that only as an **observation consistent with contention** — never as proof excluding a logic regression. Retain the original failure signature and run controlled base-vs-candidate attribution (`ci-optimize` Principle 4) before declaring contention or a pre-existing flake.
 
@@ -164,11 +164,14 @@ If a defect, failed workflow, test artifact, or prompt transcript exposes API ke
    Verify that a valid, machine-readable JSONL receipt is written to `TESTS-RESULTS/`.
 3. **Commit & Push Boundary:**
    Push the task branch to GitHub (`githooks/pre-push` executes automatically).
-4. **Watch Hosted CI:**
+4. **Inspect Hosted CI for the Exact Pushed SHA:**
    ```bash
-   gh run watch $(gh run list --workflow ci.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+   HEAD_SHA=$(git rev-parse HEAD)
+   BRANCH=$(git branch --show-current)
+   RUN_ID=$(gh run list --workflow ci.yml --branch "$BRANCH" --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+   [ -n "$RUN_ID" ] && gh run view "$RUN_ID" --json status,conclusion,jobs
    ```
-   Confirm both `smoke-gate-macos` and `canary-ubuntu` jobs turn green.
+   Confirm all applicable **required** jobs defined for that event/branch in `.github/workflows/ci.yml` pass on the exact pushed SHA. Disclose any skipped, branch-gated (e.g., `boundary-macos` on `main` pushes), or advisory (`continue-on-error: true`, e.g., `canary-ubuntu`) jobs without misreporting an advisory job as blocking or accepting a run from an unrelated branch/SHA.
 
 ---
 

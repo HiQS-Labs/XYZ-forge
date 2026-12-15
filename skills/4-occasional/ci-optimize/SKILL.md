@@ -54,10 +54,10 @@ Principles 1-12 are scored in the scorecard and sequenced in the four waves. Pri
 * **Prevents:** Long, wasteful CI cycles for trivial edits, without risking blind spots when new directories or files are added.
 * **Audit Check:** Is the path-to-test mapping committed and maintained beside the tests? Does modifying an unmapped file fail closed to the full suite?
 
-### 3. Run in Parallel, but Let Only a Re-run Flip a Verdict
-* **Mechanism:** Execute suites in parallel by default to maximize throughput. If a suite fails during a parallel run, immediately re-run it in isolated serial execution. If it passes in isolation, report the suite as **contended** in the gate summary while preserving the original run receipt. Projects with safety-critical invariants may still choose to fail closed on contention.
-* **Prevents:** The anti-pattern of blindly re-running entire pipelines until green, while surfacing resource contention for remediation instead of hiding it.
-* **Audit Check:** Can test suites run concurrently? Does a parallel failure trigger an isolated retry that explicitly names resource contention?
+### 3. Run in Parallel, Without Letting a Serial Retry Flip a Verdict
+* **Mechanism:** Execute suites in parallel by default to maximize throughput. If a suite fails during a parallel run, run it in isolated serial execution for diagnostic evidence while preserving the original failing receipt. Treat a passing serial retry only as a **contention hypothesis** — never let a single serial pass flip a failing gate to green or exclude a logic regression; keep the failure unresolved until controlled base-vs-candidate attribution (Principle 4) establishes whether it is contention or a pre-existing flake.
+* **Prevents:** Turning an intermittent candidate-only logic regression into a false green via a lucky serial pass, while still surfacing suspected resource contention for investigation.
+* **Audit Check:** Can test suites run concurrently? Does a parallel failure preserve the failing verdict and receipt while logging an isolated serial pass only as a contention hypothesis pending Principle 4 attribution?
 
 ### 4. Never Attribute a Flake Without a Controlled Baseline
 * **Mechanism:** When a suite fails intermittently on a branch, execute matched, bounded control batches (minimum 20–25 runs each) on both the `branch` and `base` commits under identical concurrency and machine conditions. Compare failure rates and error signatures. The evidence is consistent with a pre-existing flake **only if** both error signatures and failure rates match the baseline; novel error signatures or statistically elevated branch failure rates remain blocking branch defects.
@@ -134,13 +134,13 @@ Adopt Principles 1-12 in 4 structured waves to maximize reliability while minimi
 ```mermaid
 flowchart LR
     W1["Wave 1: Boundary & Provenance<br/>(P1 Pre-push Gate + P6 Receipts)"] --> W2["Wave 2: Isolation & Quality<br/>(P5 Disposable Clones + P7 Red Controls)"]
-    W2 --> W3["Wave 3: Throughput & Tiering<br/>(P2 Path Tiering + P3 Contention Retry)"]
+    W2 --> W3["Wave 3: Throughput & Tiering<br/>(P2 Path Tiering + P3 Parallel Diagnostics)"]
     W3 --> W4["Wave 4: Resilience & Governance<br/>(P4 Flakes, P8 Seams, P9 Hosted CI, P10-P12 Invariants)"]
 ```
 
 1. **Wave 1 — Boundary & Provenance (P1, P6):** Wire an idempotent pre-push gate and emit structured JSONL run receipts. Stops broken code at the author boundary with verifiable evidence.
 2. **Wave 2 — Isolation & Test Quality (P5, P7):** Isolate mutation-heavy suites in disposable full clones and add mutation controls with non-empty fixture guards.
-3. **Wave 3 — Throughput & Routing (P2, P3):** Introduce path-based subsystem test tiering with fail-closed defaults, and parallelize test suites with isolated contention retry reporting.
+3. **Wave 3 — Throughput & Routing (P2, P3):** Introduce path-based subsystem test tiering with fail-closed defaults, and parallelize test suites with fail-closed isolated diagnostic retries pending Principle 4 attribution.
 4. **Wave 4 — Resilience & Governance (P4, P8, P9, P10, P11, P12):** Pin test seams, implement flake baseline attribution, calibrate hosted CI boundaries, freeze ported twins, centralize lock resolution, and enforce explicit scope disclosure.
 
 ---
@@ -153,7 +153,7 @@ Evaluate a repository against each standard (0 = Absent, 1 = Partial / Ad-hoc, 2
 |---|---|---|---|---|
 | 1 | **Gate Boundary** | Pre-push gate active | 2: Automated hook verification<br>1: Manual script<br>0: None | Hook installer & check script |
 | 2 | **Tiering** | Subsystem path-mapped suites | 2: Path map committed, fails closed<br>1: Ad-hoc filters<br>0: Monolithic gate | Routing script & route test |
-| 3 | **Contention** | Parallel run + isolated retry | 2: Parallel default, retries report contention<br>1: Parallel only<br>0: Serial only | Gate runner configuration |
+| 3 | **Contention** | Parallel run + fail-closed diagnostic retry | 2: Parallel default, serial retry logs contention hypothesis without flipping failure verdict<br>1: Parallel only<br>0: Serial only | Gate runner configuration |
 | 4 | **Flake Policy** | Matched baseline comparison | 2: 20+ runs on both branch & base with signature matching<br>1: Single-side re-runs<br>0: Blind retry | Attribution script / PR report |
 | 5 | **Isolation** | Disposable clone for mutation | 2: Throwaway full clone with pre/post HEAD, config, remotes, refs & dirty check<br>1: Partial cleanup<br>0: In-place mutation | Test execution harness & diff logs |
 | 6 | **Provenance** | Structured run receipts | 2: Machine-readable JSONL + logs<br>1: Raw log only<br>0: Unrecorded | JSONL receipts / artifacts |
