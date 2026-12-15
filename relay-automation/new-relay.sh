@@ -110,6 +110,7 @@ ROUND: 1 / $ROUND_CAP
      This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Approved remains optional.
      This is a protocol rule, not a mechanical check —
      the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + \`Clone probe:\` as \`Declined — unproven generalization\`.
+     When re-reviewing remediation changes (rounds 2+), also apply \`review-code-xyz\` Phase 2 §4 (resolve from repo root: \`skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage\`): ask what new behavior the fix introduced and which named test (or target-repo equivalent under GH-831) covers it, flag folded coverage and any \`"0 net-new tests"\` outcome where no test named for that behavior turns red under mutation (wherever target-repo test policy permits/requires named tests), and verify Producer-supplied red-control evidence without running forbidden suites inside a driven relay worktree.
    - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
      including \`Declined — unproven generalization\` for a behaviour-change request lacking Form 1 evidence and
      lacking a complete Form 2 trace + \`Observed input:\` / \`Affected scope:\` / \`Falsifier:\` / \`Clone probe:\`).
@@ -171,8 +172,10 @@ EOF
 For a host-supervised three-review budget, the canonical **Final verification allowance** in the
 relay skill permits one restricted fourth review. The host first appends a same-thread consumed
 allowance packet pinning the candidate and outstanding findings/dispositions/evidence. That packet
-overrides the full-sweep and max-round rules for this turn: verify those fixes and directly caused
-regressions only; declare \`swept file: no\` with the scope reason. A serious newly noticed defect
+overrides the full-sweep and max-round rules for this turn: verify those fixes, directly caused
+regressions, and policy-appropriate named-test/red-control coverage for new behavior introduced by
+those fixes per \`skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage\`;
+declare \`swept file: no\` with the scope reason. A serious newly noticed defect
 still blocks approval. Third-review changes requested hands back Open for the host decision;
 unresolved fourth sets Escalated and stops. Failures do not qualify or replenish the allowance.
 No fifth review or reset through another thread/token/invocation; do not stack factory extensions.

@@ -262,8 +262,11 @@ the original finding was fixed. Ask:
      remains a `[Should]`.
 3. **Policy-aware mutation-to-red per new behavior:** Consistent with *"A check that cannot fail is
    not a check"* (Phase 2 §1 Mantra 3), deliberately break or mutate each new behavior in the
-   disposable clone (bounded to the new behaviors added by the delta) and verify the
-   policy-appropriate check rejects the break:
+   disposable clone (bounded to the new behaviors added by the delta; if a delta adds more than the
+   3–5 per-pass mutation cap in Phase 2 §1 Mantra 3, partition the new behaviors into batches of
+   3–5 and run mutation-to-red across each batch until every new behavior is covered, or record
+   any deferred behaviors explicitly under **Unknowns**) and verify the policy-appropriate check
+   rejects the break:
    - In **named-test repos**: the test named for that behavior turns **RED**. No failing test →
      `[Blocker]`; failure only inside an unrelated test named for something else → flag as folded
      coverage per rule 2 above.

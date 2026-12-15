@@ -260,7 +260,7 @@ in Step 1. Apply it during clone provisioning, final verification and every push
    Include **Surface-triggered QA questions** matching the surfaces touched by the change:
    concurrency/locking/cache boundaries → TOCTOU interleaving across lock release and external I/O;
    deploys/IAM/sibling routes → warm-state upgrade coexistence and sibling-endpoint guard parity;
-   modified or new tests → Test-Honesty body audit (real seam vs mocked away), historical-invariant test-inversion check, and fix-delta new-behavior named-test coverage ([`review-code-xyz` Phase 2 §4](../../2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage); flag folded `"0 net-new tests"` where target-repo policy permits/requires named tests, respecting GH-831);
+   modified or new tests, or fix deltas introducing new behavior → Test-Honesty body audit (real seam vs mocked away), historical-invariant test-inversion check, and fix-delta new-behavior named-test coverage ([`review-code-xyz` Phase 2 §4](../../2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage); flag folded coverage and any `"0 net-new tests"` outcome where no test named for that behavior turns red under mutation wherever target-repo policy permits/requires named tests, respecting GH-831);
    time- or state-derived cursors/watermarks → multi-invocation resume-key stability;
    new wrapper layers → native framework/runtime capability anti-reinvention check. Are per-task
    ratings grounded, recurrence claims supported, appeal neutral unless the user

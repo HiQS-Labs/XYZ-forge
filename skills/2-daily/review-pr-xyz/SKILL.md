@@ -216,9 +216,10 @@ do not promote a handler-level reproduction into a browser-reachability claim fo
 For fix deltas and re-reviews, apply review-code-xyz Phase 2's
 [new-behavior coverage check](../review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage):
 ask **"What new behavior did this fix introduce, and which named test covers it?"**, run the
-policy-aware mutation-to-red check per new behavior in the disposable clone, flag folded or
-`"0 net-new tests"` outcomes wherever the target repo's test policy permits or requires named
-tests (respecting no-new-tests repos such as GH-831), and report results under **Surface Checks
+policy-aware mutation-to-red check per new behavior in the disposable clone, flag folded coverage
+and any `"0 net-new tests"` outcome where no test named for that behavior turns red under
+mutation wherever the target repo's test policy permits or requires named tests (respecting
+no-new-tests repos such as GH-831), and report results under **Surface Checks
 Triggered** and **Unknowns**.
 
 ---
