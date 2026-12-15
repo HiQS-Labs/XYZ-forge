@@ -1,6 +1,6 @@
 ---
 title: Offer merge-cleanup after merge-prepare
-status: Plan ready for independent review
+status: Blocked — plan review did not produce attested approval
 created: 2026-12-15
 updated: 2026-12-15
 owner: Noel Saw
@@ -21,7 +21,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Existing issue, prior implementation and invalid QA attempt inspected; fresh canonical full clone and hooks provisioned. | Codex plan review, then admit implementation, smoke/review the skill text, qualify and publish a ready PR. |
+| Fresh clone/hooks, rated pickup and plan prepared; plan review attempted, substantive FAIL preserved with driver exit3. | Await bounded operator continuation decision; no implementation before valid plan approval. |
 
 ## Requirements and preflight bet
 
@@ -69,7 +69,7 @@ Retain the existing recorded `rated 55/40/50/95`: moderate workflow interruption
 
 The earlier source branch at `a44150eb1d66a154d98e159238a0c31ed700ecca` is preserved. Its final QA reviewer wrote PASS, but a host-edited provenance file was seeded outside the reviewer allowlist: shim exit6 invalidated approval. A replay refused the done token and dispatched no second review. No approval is claimed. No code repair or harness change is needed: freeze committed inputs and keep the host quiescent during review.
 
-The operator explicitly resumed through start-task on Dec15. Preserve cumulative history across the new full-clone coordinator: plan QA has0/3 full reviews used; final QA has1/3 used (the failed prior review), so at most2 remain. The prior failure does not qualify for the restricted fourth-review allowance. A new token/coordinator may not reset these counts or mask the original failure; no old token is reaped or reseeded. Provider/containment/gate failure stops and is recorded. Routine diagnosis/repair follows the existing three-round cap; no repair round has been consumed in this continuation. Gate attempts use the maintained primary's existing task accounting.
+The operator explicitly resumed through start-task on Dec15. Preserve cumulative history across the new full-clone coordinator: plan QA now has1/3 review attempts used; final QA has1/3 used (the failed prior review), so at most2 remain. The prior failure does not qualify for the restricted fourth-review allowance. A new token/coordinator may not reset these counts or mask the original failure; no old token is reaped or reseeded. Provider/containment/gate failure stops and is recorded. Routine diagnosis/repair follows the existing three-round cap; no repair round has been consumed in this continuation. Gate attempts use the maintained primary's existing task accounting.
 
 ## Checkout manifest and handoff
 

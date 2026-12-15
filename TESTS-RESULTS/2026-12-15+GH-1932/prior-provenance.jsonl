@@ -1,0 +1,5 @@
+{"timestamp": "2026-12-15T18:51:54.506064+00:00", "kind": "manual", "command": "in-memory contract assertions on canonical skill and git show HEAD baseline", "result": "pass", "red_control": "all seven new handoff clauses absent from pre-change skill", "artifact": "TESTS-RESULTS/2026-12-15+GH-1932/manual.md"}
+{"kind": "focused-check", "command": "utils/pdda/pdda.sh frontmatter", "result": "pass", "details": "PDDA errors=0 warns=0; whitespace clean"}
+{"kind": "focused-check", "command": "utils/pdda/pdda.sh status-table", "result": "pass", "details": "PDDA errors=0 warns=0; whitespace clean"}
+{"kind": "focused-check", "command": "git diff --check", "result": "pass", "details": "PDDA errors=0 warns=0; whitespace clean"}
+{"kind": "independent-QA", "command": "relay-drive.sh --review-once RELAY-GH1932", "result": "blocked", "details": "Reviewer PASS but shim exit 6 for off-allowlist provenance file (host had edited during turn); approval invalidated. Continuation exit 4: token done / STATUS Open. No token reseeded.", "artifact": "relay-system/2026-12-15/gh1932.codex.md"}
