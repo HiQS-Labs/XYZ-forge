@@ -42,7 +42,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Round 1 completed by Codex (`FAIL` with R1–R4); revised plan to close R1 (ordinary relay re-reviews), R2 (policy-aware GH-831 mutation/evidence clauses), R3 (falsifiable fixed-input smoke rubric), and R4 (unconditional disposable full-clone containment for all shell suites and gates) | Run Codex Plan QA Round 2 (`relay-xyz`); upon Approval, promote to `PROJECT/2-WORKING/`, admit `--accepted-start`, execute edits, smoke-walkthrough, run Final QA, and qualify/push PR |
+| Plan QA Approved Round 2 (Codex attested `9f7a657fa09a`); promoted to `PROJECT/2-WORKING/`, admitted `--accepted-start`, implemented all 5 SKILL.md edits, and addressed Final QA Round 1 R1 (retained provenance + command/output receipts) and R2 (repo-root canonical path in `relay` Appendix template) | Re-run Codex Final QA Round 2 (`relay-xyz`); upon Approval, run `ci-local.sh --fast` and qualify/push via disposable full qualification clone, open PR, and close out |
 
 ## Quad Concepts
 
