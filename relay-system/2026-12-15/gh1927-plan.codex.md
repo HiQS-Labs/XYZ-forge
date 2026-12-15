@@ -170,4 +170,13 @@ Basis: The plan covers the stated reporting gap and preservation criteria with b
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-15T17:01:52Z
+task: RELAY-gh1927-plan
+reviewer: codex
+status: Approved
+reviewed-head: 2412769f8fbd3bc44fe794c53f9a695c7684992f
+added-range: 13284+4057
+added-sha256: a4bcc00211146b932dc122d0237cbde3aa7949f867aba1b4c862744435075aa9
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
