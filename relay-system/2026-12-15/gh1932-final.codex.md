@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -110,5 +110,25 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round2
+
+swept file: yes
+
+Reviewed the complete committed tree delta from cached origin/development `566e4ee90e849c4d6b8faf7093d1b1ed0a043846` to candidate `e7cbcfbf6d7b08f66d86c57954e3ae3b8dcf3ae0`, the full merge-prepare skill and working plan, retained receipts, approved plan relay, and relevant cleanup contracts. Read Git objects directly with Python/zlib; no Git command, suite, executable fixture, cleanup, merge or publication ran. This is an Easy, removable instruction change. No additional pre-existing defect was found in the full touched instruction/document sweep.
+
+- [Pass] The offer follows successful publication/caller rulings and successful duplicate-survivor rerun, identifies repository/issue/URL and offers the actual skill. Decline, silence and unattended planning leave cleanup unexecuted (`skills/2-daily/merge-prepare/SKILL.md:116–126`). Existing duplicate ambiguity remains a stop (:65–70, :150–151); the plan issue is expressly not a PR selector (:125–126).
+- [Pass] Step7's transitive narrowing and full-SHA caller-cleared explicit selection survive (:82–105, :122–126). Acceptance resolves the real primary, dry-runs the exact ordered selection, preserves holds/reviews/Slow Path/mode and refreshes rulings on head/base movement (:132–139). This delegates to existing primary and allowlist controls (`skills/2-daily/merge-cleanup/SKILL.md:195–221`, :320–328), without a second writer or expanded landing authority.
+- [Pass] Empty/blocked queues say “Nothing can land,” explain eligibility and forbid empty selectors (:127–131). Closure consent remains separately explicit and tied to live qualified references (:140–144; cleanup :336), including no inferred closure of the surviving plan issue.
+- [Pass] GH-831 manual evidence is nonempty and correctly limited to instruction behavior: `TESTS-RESULTS/2026-12-15+GH-1932/manual.md` names eight candidate/baseline/removal outcomes and main/adjacent walkthroughs; `provenance.jsonl` records eight witnessed controls and explicitly says “prose verification; no runtime merge or deployment.” Surface Checks Triggered — review-code-xyz Phase2 §4: the new behavior is the offer/acceptance handoff and its seven associated boundaries; manual baseline/removal controls cover these, with no new suite or folded test. Independently replayed narrow `python3 -B` read-only object/phrase probe (exit0): after asserting nonempty baseline and Step11, for each phrase ran `assert c in step and c not in old and c not in new.replace(step,'')`, with `checks=['surviving issue','decline, no answer','full head SHAs','Nothing can land','real primary','integration branch changed','does **not** confirm issue closures','On acceptance, enter']`. Decisive output: `CLAUSE CONTROLS 8/8 candidate PASS baseline RED removal RED; description chars 825 words 127`. These lexical witnesses support the manual reading, not runtime agent compliance. Initial probe import of unavailable `yaml` exited1; the successful rerun used only standard-library reads and explicit description folding.
+- [Pass] Complete changed-path comparison contains the single skill, working plan, GH1932 evidence/relay files and releases DB/SQL only: no new test, hidden executable writer, generated deployment or driver change. The skill diff is the description, introduction and Step11; pre-existing steps remain intact. `releases.sql` adds only GH1932 pickup/in-progress and corresponding generation/receipt/events. Read-only `sqlite3.connect('file:releases.db?mode=ro',uri=True)` query `select rating_pri,rating_sev,rating_appeal,rating_effort,status_label from roadmap_items where gh_number=1932` exited0: `[(55, 40, 50, 95, 'in-progress')]`, matching the plan's retained rating.
+- [Pass] Prior failure remains truthful: `gh1932-prior-final.codex.md` explicitly invalidates the earlier PASS; the archived relay retains its failed-turn system notice. `gzip.decompress` plus SHA256 (exit0) returned `28448` bytes and `86c8850ebf1450aa5e6d4d6f6c0b1d3edb656b51db718c08c33e733b280a7699`, matching the pointer and provenance. The plan relay retains both failed and passing turns and its Approved attestation on `64bb22952c6eabb2340cfdce2959808dab69ddb3`. No closed plan-process finding is reopened; final review2/3 is consumed by this turn.
+
+Unknowns/limits: two optional attempts to reconstruct the normalized SQL dump in memory failed (exit1: missing schema_migrations, then normalized repo_gid mismatch); neither is evidence of a DB defect or full DB consistency qualification. The task-specific rating was independently read, but full PRS consistency remains covered only by the retained Producer report. Exact-commit gates, fresh remote state, private checkout-manifest completeness, push and PR publication were not independently established here. No later gate is assumed.
+
+VERDICT: PASS
+Basis: The implementation can satisfy the whole of issue1932 as specified: an explicit actual-cleanup offer on the surviving plan, preserved selection/consent/freshness boundaries, and honest empty queues. Source inspection and retained/replayed manual red controls support instruction-level implementation approval. Exact-commit qualification, push and PR publication remain pending; this approves no merge, deployment, live cleanup or issue closure.
+
+Relay closed (Approved), no further reviewer turn needed. Producer (codex-host) acts next on exact-revision qualification and publication within the existing authorization and cumulative budgets.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
