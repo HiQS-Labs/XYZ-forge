@@ -1,0 +1,33 @@
+# GH-1924 Deterministic Smoke Predicate, Falsifier & Link Resolution Receipt
+timestamp_utc: 2026-12-15T02:32:57Z
+clone: XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-verify (disposable full clone)
+baseline_sha: 07b0fd52154bbf2814bdd44bed55504bd674eae6
+candidate_sha: 3cf1f59e7390cee65480dc1b7770925a81e13ffb
+pre_identity: {"HEAD": "3cf1f59e7390cee65480dc1b7770925a81e13ffb", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}
+
+## 1. Predicate Evaluation (Baseline vs Candidate + Baseline-vs-Baseline Falsifier)
+baseline_eval:  {"P1": false, "P2": false, "P3": false, "P4": false, "lines": {"review_pr_p1_row": null, "review_pr_p3_para": null, "review_code_sec4_q": null, "review_code_enum": null, "review_code_fold": null, "review_code_mut": null, "review_code_no_new": null, "review_code_gh831": null, "relay_fva": null, "relay_mode2": null, "relay_template": null, "merge_cleanup_s3": null, "start_task_s6": null, "start_task_s8": null}}
+candidate_eval: {"P1": true, "P2": true, "P3": true, "P4": true, "lines": {"review_pr_p1_row": 116, "review_pr_p3_para": 218, "review_code_sec4_q": 244, "review_code_enum": 246, "review_code_fold": 252, "review_code_mut": 263, "review_code_no_new": 260, "review_code_gh831": 271, "relay_fva": 57, "relay_mode2": 108, "relay_template": 294, "merge_cleanup_s3": 75, "start_task_s6": 263, "start_task_s8": 404}}
+falsifier_base_vs_base_deltas: [] -> FAIL — no difference (expected; rejects unchanged instructions)
+candidate_vs_base_deltas:      ['P1', 'P2', 'P3', 'P4'] -> PASS (all 4 predicates FALSE -> TRUE)
+
+## 2. Source-Location AND Generated-Thread Link & Anchor Resolution Probe (R2 Verification)
+source_link: skills/2-daily/review-pr-xyz/SKILL.md -> skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists=True anchor_ok=True
+source_link: skills/2-daily/review-pr-xyz/SKILL.md -> skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists=True anchor_ok=True
+source_link: skills/1-hourly/relay/SKILL.md -> skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists=True anchor_ok=True
+source_link: skills/1-hourly/relay/SKILL.md -> skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists=True anchor_ok=True
+source_link: skills/2-daily/merge-cleanup/SKILL.md -> skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists=True anchor_ok=True
+source_link: skills/1-hourly/start-task/SKILL.md -> skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists=True anchor_ok=True
+source_link: skills/1-hourly/start-task/SKILL.md -> skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists=True anchor_ok=True
+source_link: skills/1-hourly/start-task/SKILL.md -> skills/1-hourly/relay/SKILL.md#final-verification-allowance exists=True anchor_ok=True
+appendix_template_broken_relative_links: []
+generated_thread_origin: relay-system/2026-12-14/example.md
+emitted_repo_root_ref: skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage
+resolved_from_generated_thread: skills/2-daily/review-code-xyz/SKILL.md exists=True anchor_ok=True
+
+## 3. Frontmatter Description Budget Check (All 5 Touched Skills)
+frontmatter: skills/2-daily/review-code-xyz/SKILL.md chars=398 (<=1024) words=56 (<=150)
+frontmatter: skills/2-daily/review-pr-xyz/SKILL.md chars=544 (<=1024) words=86 (<=150)
+frontmatter: skills/1-hourly/relay/SKILL.md chars=815 (<=1024) words=135 (<=150)
+frontmatter: skills/2-daily/merge-cleanup/SKILL.md chars=660 (<=1024) words=91 (<=150)
+frontmatter: skills/1-hourly/start-task/SKILL.md chars=498 (<=1024) words=79 (<=150)

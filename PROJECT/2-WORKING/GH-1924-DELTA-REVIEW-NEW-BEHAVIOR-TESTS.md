@@ -227,8 +227,8 @@ Live absolute checkout paths are tracked in private handoff state outside the ch
 
 ## Implementation & Verification Evidence
 
-- **Implementation commit:** `611793b0838a677c560dc70a49c8f5d91e9445f0` (5 SKILL.md edits; canonical `review-code-xyz` Phase 2 §4 + concise references in `review-pr-xyz`, `relay`, `merge-cleanup`, `start-task`).
-- **Verification & falsifiable smoke receipts:** [`TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md`](../../TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md) and [`TESTS-RESULTS/2026-12-14+GH-1924/synthetic-deltas.md`](../../TESTS-RESULTS/2026-12-14+GH-1924/synthetic-deltas.md).
+- **Implementation commits:** `611793b0838a677c560dc70a49c8f5d91e9445f0` (5 SKILL.md edits; canonical `review-code-xyz` Phase 2 §4 + concise references in `review-pr-xyz`, `relay`, `merge-cleanup`, `start-task`) and `3cf1f59e7390cee65480dc1b7770925a81e13ffb` (Final QA R2 fix: resolve `relay` Appendix template §4 path from repo root + refresh Status table).
+- **Verification, falsifiable smoke receipts & provenance:** [`TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md`](../../TESTS-RESULTS/2026-12-14+GH-1924/SUMMARY.md), [`synthetic-deltas.md`](../../TESTS-RESULTS/2026-12-14+GH-1924/synthetic-deltas.md), [`provenance.jsonl`](../../TESTS-RESULTS/2026-12-14+GH-1924/provenance.jsonl), [`smoke-predicate-check.log`](../../TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log), and [`focused-suites.log`](../../TESTS-RESULTS/2026-12-14+GH-1924/focused-suites.log).
 - **Focused suites (disposable full clone `XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-verify`, pre/post identity verified intact):** 9 registered/covering suites PASS (`gh778` 44/44, `gh616` 11/11, `gh617` 9/9, `gh609` 33/33, `gh681` all passed, `gh436` 286/286, `gh777` passed, `relay-xyz-skill-guard` 12/12, `path-integrity` 3/3 over 390 cross-folder skill links). Note: `test/gh615-start-task-reinforce.sh` is an unregistered legacy file (not in `validate.sh` or `ci-local.sh`) that is pre-existing RED on `origin/development` (`07b0fd521`) since `a3c71a56d` (GH-1782); untouched per GH-1924 scope.
 
 ## Lessons Learned (For Future Agents)

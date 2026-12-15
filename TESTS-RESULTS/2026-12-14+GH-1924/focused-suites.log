@@ -1,0 +1,130 @@
+# GH-1924 Focused Existing Suites Verification Receipt (Disposable Full Clone)
+timestamp_utc: 2026-12-15T02:32:57Z
+clone: XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-verify (disposable full clone)
+candidate_sha: 3cf1f59e7390cee65480dc1b7770925a81e13ffb
+pre_identity: {"HEAD": "3cf1f59e7390cee65480dc1b7770925a81e13ffb", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}
+
+=== COMMAND: bash test/gh778-review-code-skill.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+  PASS: negative control: contract checker rejected removal of warm-state deploy, IAM, and service-account upgrade transitions
+  PASS: negative control: contract checker rejected removal of native framework/runtime capabilities
+  PASS: negative control: contract checker rejected removal of Bounded Mutation Scope (3–5 high-leverage mutations)
+  PASS: negative control: contract checker rejected removal of Test-Honesty Body Audit
+  PASS: negative control: contract checker rejected removal of Historical-Invariant Test-Inversion Check
+  PASS: negative control: contract checker rejected removal of multi-invocation resume-key stability
+  PASS: negative control: contract checker rejected removal of review-pr-xyz test-invariance row
+  gh778-review-code-skill: 44 pass, 0 fail
+
+=== COMMAND: bash test/gh616-start-task-commensurate-envelope.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+  PASS: mut2 (no step 6 review envelope): properly rejected
+  PASS: mut3 (no step 8 review envelope): properly rejected
+  PASS: mut3b (no GH-1587 surface-triggered QA questions): properly rejected
+  PASS: mut3c (no GH-1587 step 8 Clone probe execution): properly rejected
+  PASS: mut3d (no GH-1587 step 8 read-probe-first trust guard): properly rejected
+  PASS: mut3e (no GH-1587 step 8 escape-hatch wording): properly rejected
+  PASS: mut4 (empty fixture): properly rejected
+  gh616-start-task-commensurate-envelope: 11 pass, 0 fail
+
+=== COMMAND: bash test/gh617-relay-xyz-commensurate-review.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+  PASS: unmodified fixture control
+  PASS: mut1 (no commensurate standard heading): properly rejected
+  PASS: mut2 (no commensurate machinery clause): properly rejected
+  PASS: mut3 (no operational envelope clause): properly rejected
+  PASS: mut4 (no challenge complexity clause): properly rejected
+  PASS: mut5 (no template operational envelope): properly rejected
+  PASS: mut6 (empty fixture): properly rejected
+  gh617-relay-xyz-commensurate-review: 9 pass, 0 fail
+
+=== COMMAND: bash test/gh609-sdlc-agent-gaps.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+  PASS: negative control 9 (recon): mutated fixture properly rejected (reported RED)
+  PASS: negative control 10 (ci-optimize): mutated fixture properly rejected (reported RED)
+  PASS: negative control 11 (ci-optimize): mutated fixture properly rejected (reported RED)
+  PASS: negative control 12 (ci-optimize): mutated fixture properly rejected (reported RED)
+  PASS: negative control 13 (ci-optimize): mutated fixture properly rejected (reported RED)
+  PASS: negative control 14 (ci-debug): mutated fixture properly rejected (reported RED)
+  PASS: negative control 15: empty fixture (0 bytes) properly rejected by contract checker
+  gh609-sdlc-agent-gaps: 33 pass, 0 fail
+
+=== COMMAND: bash test/gh681-reviewer-probe-rules.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+  PASS: case 6 negative control (drop escape-hatch wording): contract checker rejected mutation
+  PASS: case 6 negative control (re-introduce static-trace Blocker widening): contract checker rejected mutation
+  PASS: case 6: skills/1-hourly/relay-xyz/SKILL.md carries the probe allowance
+  PASS: case 7: reviewer worktree begins with .relay-scratch/ pre-created
+  PASS: case 7: a probe that writes only under .relay-scratch/ is not off-lane
+  PASS: case 7: a probe that leaves .pytest_cache/ in the worktree is off-lane (residue still fails the turn)
+  PASS: case 8: apply_reviewer_turn_env injects PYTHONDONTWRITEBYTECODE and TMPDIR for reviewer turns only
+gh681-reviewer-probe-rules: all cases passed
+
+=== COMMAND: bash test/gh436-merge-cleanup.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+merge-cleanup: ERROR — Fix the primary first, or pass --allow-unready-primary to proceed anyway.
+.merge-cleanup: ERROR — REFUSING to execute: a merging run needs --prs N[,N...] (the PRs you vetted in the dry run). --teardown-only, --scan-only, --prs-only and --reconcile-pr run without it.
+........................................................................merge-cleanup: ERROR — Safety violation on <TMPDIR>/gh436-suite-tmp-44oa671j/gh534.8jmp7b0h/foreign-clone: not a checkout of the primary's repository
+.......
+----------------------------------------------------------------------
+Ran 286 tests in 371.064s
+
+OK
+
+=== COMMAND: bash test/gh777-start-task-prior-art.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+Testing prior_art_recon.py (query: gate)...
+Verified: 2 PRs, 20 roadmap items, 15 helpers
+Testing prior_art_recon.py empty query...
+Testing prior_art_recon.py merged PRs + issues via stub gh (list)...
+Testing prior_art_recon.py merged PRs + issues via stub gh (rest)...
+  stub gh: list and REST fallback paths verified
+PASS: prior_art_recon.py verified
+
+=== COMMAND: bash test/relay-xyz-skill-guard.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+  PASS: marker is session-scoped (a different cold session still blocks)
+  PASS: test/marathon-drive.sh is not treated as driving
+  PASS: reading a harness file (cat) is not blocked
+  PASS: syntax-check (bash -n) of a shim is not blocked
+  PASS: unrelated command (git status) is allowed
+  PASS: driver path used only as an argument is allowed
+  PASS: malformed event fails open (exit 0)
+  relay-xyz-skill-guard: 12 pass, 0 fail
+
+=== COMMAND: bash test/path-integrity.sh (registered_in_validate_sh=True) ===
+exit_code: 0
+decisive_output:
+== test: path-integrity ==
+  workdir: /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/tick-path-integrity.XXXXXX.YF1QaWafca
+  PASS: make-pkg.sh source list matches the committed tarball (18 files)
+  PASS: all referenced relay/script/doc paths resolve (scanned 696 scripts + curated docs)
+  checked 389 cross-folder skill links
+  PASS: cross-folder skill Markdown links resolve
+  path-integrity: 3 pass, 0 fail
+
+=== COMMAND: bash test/gh615-start-task-reinforce.sh (registered_in_validate_sh=False) ===
+exit_code: 1
+decisive_output:
+== test: gh615-start-task-reinforce ==
+  PASS: size non-empty guard (57058 bytes)
+  FAIL: positive control failed
+  FAIL: unmodified control failed
+  PASS: mut1 (test non-scope): properly rejected
+  PASS: mut2 (ponytail rail): properly rejected
+  PASS: mut3 (tiered verification): properly rejected
+  FAIL: mut4 (anti-thrashing): no change
+
+=== BASELINE CONTROL FOR UNREGISTERED test/gh615-start-task-reinforce.sh ===
+command: git show 07b0fd521:skills/1-hourly/start-task/SKILL.md | grep -q 'the 3-round cap is a binding budget'
+needle_present_on_base_07b0fd521: False (proves pre-existing RED since a3c71a56d / GH-1782)
+
+post_identity: {"HEAD": "3cf1f59e7390cee65480dc1b7770925a81e13ffb", "core.bare": "false", "origin": "https://github.com/HiQS-Labs/XYZ-forge.git", "user.email": ""}
+identity_clean: True
