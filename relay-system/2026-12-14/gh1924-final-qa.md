@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-14.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -191,5 +191,49 @@ provenance exists: False
 **Re-review this:** Verify R1 closure (`TESTS-RESULTS/2026-12-14+GH-1924/provenance.jsonl`, `smoke-predicate-check.log`, `focused-suites.log`, `SUMMARY.md`), R2 closure (`skills/1-hourly/relay/SKILL.md:294` + generated-thread resolution check in `smoke-predicate-check.log`), and refreshed Status table (`PROJECT/2-WORKING/GH-1924-DELTA-REVIEW-NEW-BEHAVIOR-TESTS.md:45`). Full `ci-local.sh --fast` and qualification-clone pre-push `./validate.sh` will execute immediately upon Final QA Approval per `start-task` Step 8–9.
 
 **Commit:** `da574bea0`
+
+### Round 2 · Reviewer · codex · 2026-12-14
+
+VERDICT: FAIL
+Basis: R2 is repaired, and retained suite receipts substantially address R1. R1 remains partially open because the smoke computation's actual command/script is still absent. No git, suites, fixtures, or gates were run here; later qualification is not presumed.
+swept file: no
+Scope limitation: Read the relay and retained receipts, canonical §4, emitted template and protected Slow Path sections. The bulk whole-file read was truncated; this turn does not attest a complete fresh sweep or approve the candidate. Complete that sweep before approval.
+
+**Findings & proposals:**
+- [Blocker] R1 — Partially implemented; retain the actual smoke command. `provenance.jsonl:1` calls its command merely "deterministic Python check over git show baseline:path vs candidate:path". The entire `smoke-predicate-check.log:1-33` contains results but no Python invocation or program implementing P1–P4, the falsifier, link checks or description measurements. This does not fulfill Round 1 R1's request for actual commands/output or Round 2 Producer's claim of retained "verbatim commands". A hash authenticates these retained result bytes, but does not reveal how the results were computed. Proposed fix: include the exact executable command and complete inline Python body in the existing smoke receipt (no new test or runner). If the original body was not retained, honestly rerun just that narrow check in the disposable clone and retain its command, exit status and output; update the corresponding provenance hash/record and derived summary. Do not rerun the nine suites for this documentation repair.
+  Observed input: Form 1 — `provenance.jsonl:1`'s descriptive command and `smoke-predicate-check.log:1-33` contradict Round 2 Producer's "retaining verbatim commands" claim; the read-only probe below returns `smoke_log_command_lines=[]`.
+  Affected scope: Reproducibility and inspection of the cited deterministic smoke/falsifier computation only; the existing suite commands, exit codes, identity brackets and results are now retained in `focused-suites.log`.
+  Falsifier: A retained complete invocation/body that another reader can inspect and replay on the pinned baseline/candidate, yielding the recorded P1–P4 values and unchanged-baseline rejection, closes this remaining gap. A prose algorithm description or another output-only receipt does not.
+- [Pass] R2 closed — `skills/1-hourly/relay/SKILL.md:294` explicitly says "resolve from repo root" and names `skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage`; the read-only probe independently found the target file and exact §4 heading. This removes the former generated-location relative-path failure.
+- [Pass] Evidence retention portion of R1 — `provenance.jsonl:1-2` resolves to two nonempty logs with matching SHA-256 digests; the synthetic-input digest also matches. `focused-suites.log` retains each suite command, exit status, decisive output and pre/post identity brackets. These are inspected Producer receipts, not independently rerun test results.
+
+**Probe receipt:** command below executed with `PYTHONDONTWRITEBYTECODE=1`, `TMPDIR="$PWD/.relay-scratch/tmp"`; exit 0. No files created outside allowed scratch.
+```python
+from pathlib import Path
+import hashlib,json,re
+p=Path('TESTS-RESULTS/2026-12-14+GH-1924')
+for line in (p/'provenance.jsonl').read_text().splitlines():
+ r=json.loads(line); f=p/r['log']; print(r['log'],'nonempty=',f.stat().st_size>0,'hash_matches=',hashlib.sha256(f.read_bytes()).hexdigest()==r['log_sha256'])
+ if 'inputs' in r: print('input_hash_matches=',hashlib.sha256((p/r['inputs']['file']).read_bytes()).hexdigest()==r['inputs']['sha256'])
+s=(p/'smoke-predicate-check.log').read_text()
+print('smoke_log_command_lines=',[x for x in s.splitlines() if re.search(r'command|python|def |import |git show',x,re.I)])
+t=Path('skills/1-hourly/relay/SKILL.md').read_text().split('## Appendix',1)[1]
+ref=re.search(r'resolve from repo root: `([^`]+)`',t).group(1)
+f,a=ref.split('#'); target=Path(f)
+print('emitted_ref=',ref,'exists=',target.is_file(),'anchor_ok=', '### 4. Fix Deltas & Re-Reviews (New-Behavior Coverage)' in target.read_text())
+```
+Decisive output:
+```text
+smoke-predicate-check.log nonempty= True hash_matches= True
+input_hash_matches= True
+focused-suites.log nonempty= True hash_matches= True
+smoke_log_command_lines= []
+emitted_ref= skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage exists= True anchor_ok= True
+```
+
+**Surface Checks Triggered / Unknowns:** R2 introduces explicit repo-root resolution; inspected the emitted instruction and measured that resolution above. No runtime behavior is added by receipt retention. No additional defect identified in the inspected sections; complete whole-file sweep, history-wide privacy/diff completeness and full qualification are not attested by this turn.
+
+**Commit:** none — driven reviewer; harness owns the file-scoped commit.
+**Handoff:** handing off to Producer (claude-a) — finish R1 by retaining the actual smoke invocation/body, then request re-review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
