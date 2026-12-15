@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -154,5 +154,36 @@ Keep one `### Reviewer · Round 2` block; avoid additional `###` headings inside
 This prepared packet addresses dispatch shape and comprehension order only. It grants no authority to skip the stop, change review budgets or implement before approval.
 
 Operator authorization (2026-12-15): "Yes—one corrected retry, then continue if approved". This authorizes exactly Round2 on RELAY-GH1932-PLAN with the retained failure and cumulative budgets.
+
+### Reviewer · Round 2
+
+#### What this proposes
+The plan proposes a small extension to merge-prepare that offers the existing merge-cleanup skill after publishing the surviving plan issue, including duplicate-survivor continuation. Acceptance would carry the reviewed selection and constraints into cleanup, with manual instruction walkthroughs and independent QA before a PR.
+
+#### How the existing system works, per this document
+Merge-prepare publishes and selects a surviving plan issue, narrows pins and records caller sections. Merge-cleanup already owns readiness, landing, reconciliation and closure consent; the existing publication writer can select the survivor. These are the document's claims pending source-backed assessment.
+
+#### What it is not
+This is not automatic landing, deployment, a new execution path or permission expansion, or consent to close the plan issue. Historical rating, checkout manifest completeness and prior failed-review receipts cannot be independently established from this document alone; they remain bounded external evidence claims.
+
+Input boundary: after claiming the token and reading the relay's turn instructions, the first discretionary artifact/source read was the plan alone (`cat PROJECT/2-WORKING/GH-1932-CLEANUP-OFFER.md`, exit 0, complete nonempty output). These paraphrases were appended before supplementary source reads; supplied task/relay instructions are prior context, so no context-free reader claim is made.
+
+#### Source-backed assessment
+swept file: yes
+
+- [Pass] The full plan covers the requested handoff: PROJECT/2-WORKING/GH-1932-CLEANUP-OFFER.md, Acceptance and bounded verification, explicitly requires “surviving repository/issue/URL,” accepted opt-in, duplicate-survivor continuation, exact narrowed pins/order/reviews/holds/freshness, caller-cleared selection, actual primary, empty/blocked selection, and separate closure consent. Its Requirements section calls the bet an “Easy” removable instruction extension and names the relevant failure modes. No additional pre-existing defect was identified in the whole-plan sweep.
+- [Pass] Existing instruction seams support a single skill extension. merge-prepare/SKILL.md:64–67 already selects the duplicate survivor; :81–100 preserves order, transitive narrowing and full-SHA caller-cleared explicit selection; :110–113 ends with caller sections, without requiring an offer. Its :11 says “To land the plan, use merge-cleanup,” and :21 reserves landing to that skill. Thus merely citing the existing destination does not deliver the requested explicit offer.
+- [Pass] The writer needs no new execution path for this bounded proposal. merge-cleanup/scripts/merge_cleanup.py:3803–3813 refuses unresolved duplicates and selects the target; :3832–3840 creates a plan; :3853–3866 handles unchanged or updated plans; :3883–3888 closes superseded issues only. The plan's requirement to identify the survivor remains caller work; existing diagnostics need not be represented as a new machine-readable identity API.
+- [Pass] Cleanup retains authority at the boundary. merge-cleanup/SKILL.md:195–221 requires affirmative actual-primary readiness and live refresh; :320–328 governs allowlisted pinned selections; :336 requires independently confirmed closure identities and fresh reads. The plan's “A plan issue number is context, never a PR selector” and “neither a plan issue link nor acceptance supplies `--closes` consent” preserve those distinctions. No implied automatic landing is authorized.
+- [Pass] Planned evidence can falsify unchanged delivery: the plan's Acceptance section requires nonempty inputs, baseline and in-memory handoff-removal rejection, and main/adjacent instruction walkthroughs. Its Ordered implementation steps 4–6 require those checks, independent final QA and qualification of the exact approved revision. These are future requirements, not results from this turn; no executable test, fixture or phase gate ran, and no later gate is assumed.
+- [Pass] Round1's process finding is closed by this turn's observed order: the plan-alone `cat` returned exit 0 and complete nonempty text, then the initial paraphrase was written to this single block before source reads. The Producer's retained “Round1 failed the plan-only first-read boundary” disposition and the plan's Resume evidence section preserve consumed history. Applying review-code-xyz Phase 2 §4: remediation introduces a corrected review-input sequence, no runtime behavior or implementation delta; this transcript is the manual procedural control. The implementation's baseline/removal controls remain required under GH-831, rather than being claimed already verified.
+- [Unverified — no citation] Accounting and scope are candid as written: the plan says “No approval is claimed,” records plan QA 1/3 and final QA 1/3 before this turn, and disallows resetting counts through a new coordinator. Its Rating section calls trend unknown and requires PRS readback; Ordered implementation step 7 promises a PR-ready or blocked handoff with “no merge/deployment.” This approval consumes plan review 2/3; it does not replenish final QA or other budgets.
+
+Limits: rating readback, private checkout-manifest completeness, prior shim/provenance receipts and committed/quiescent host state were not independently queried in this turn. Their historical claims are not certified here. This is source-backed plan approval against the requirements written in the plan, not implementation, gate, merge or deployment approval.
+
+VERDICT: PASS
+Basis: The bounded instruction-only plan covers the requested outcome, consent and selection boundaries, reuses the existing publication and cleanup seams, and specifies falsifiable manual evidence plus final exact-revision qualification. The prior process finding has fresh transcript evidence closing it, with the failed round preserved. No open supported plan defect remains.
+
+Relay closed (Approved), no further reviewer turn needed. Producer (codex-host) acts next on the approved implementation plan and records cumulative plan QA 2/3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
