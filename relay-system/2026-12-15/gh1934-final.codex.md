@@ -260,4 +260,13 @@ Basis: F1–F6 are closed, the full-file sweep found no additional defects, and 
 
 Relay closed (Approved), no further turn needed. Producer (antigravity) may proceed with the existing authorized publication workflow and its required checks.
 
+
+### Attestation · relay-drive — 2026-12-15T23:17:38Z
+task: RELAY-GH1934-FINAL
+reviewer: codex
+status: Approved
+reviewed-head: f02a98bbb521179107d8cfe8e57fd3af2db80e2b
+added-range: 37435+4417
+added-sha256: d1f5488a617de610ce907b3936348b5d625dc5c2332b85a48561614dd0223991
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
