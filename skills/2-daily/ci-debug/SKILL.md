@@ -84,7 +84,7 @@ git clone . "$CLONE" && cd "$CLONE" && bash githooks/install.sh \
 Reproduce the exact command executed by CI:
 * **Local Gate Preflight:** `./validate.sh` (or targeted subsystem suite: `bash test/ci-route.sh --subsystem <name>`).
 * **Hosted CI Command:** Check `.github/workflows/ci.yml` for exact step flags and environment variables.
-* **Isolate Concurrency Knobs:** If parallel execution (`./validate.sh`, default cores/2) fails intermittently, run the failing suite in serial isolation (`bash test/<suite>.sh`). If it passes in serial, record the issue as **resource contention / timing race**, not a logic error.
+* **Isolate Concurrency Knobs:** If parallel execution (`./validate.sh`, default cores/2) fails intermittently, run the failing suite in serial isolation (`bash test/<suite>.sh`). If it passes in serial, label that only as an **observation consistent with contention** — never as proof excluding a logic regression. Retain the original failure signature and run controlled base-vs-candidate attribution (`ci-optimize` Principle 4) before declaring contention or a pre-existing flake.
 
 ### 4. Trace the Fail Path & Falsify Hypotheses
 * Trace from the failing assertion back to the input state.

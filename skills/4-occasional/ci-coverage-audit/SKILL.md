@@ -54,9 +54,9 @@ Build a defensible, repeatable sample of real production decision points:
 
 Test whether the green suite detects each sampled break individually:
 
-1. **Provision a disposable copy** at the pinned base commit SHA (never the primary checkout or a linked worktree).
+1. **Provision a disposable copy and measure the unmutated baseline:** Check out the pinned base commit SHA in a standalone disposable copy (never the primary checkout or a linked worktree) and run the exact covering suite **unmutated** under the same command and environment. Confirm a nonempty green baseline before injecting any break; if the unmutated baseline fails, stop and record the audit as blocked/inconclusive rather than blaming mutations.
 2. **Mutate one point at a time:** Inject a single controlled harmful break (disable a guard, flip a condition, or drop a state-writing/side-effect call). Confirm the mutation actually landed before running tests.
-3. **Run the covering suite and record outcomes:** Classify each sampled point as `caught` (non-zero test failure), `silent-pass` (suite stays green), or `timeout`/`unrunnable`. Restore the disposable copy cleanly between runs.
+3. **Run the covering suite and attribute outcomes:** Classify each sampled point as `caught` (**only** when a new failure or assertion diagnostic not present in the unmutated baseline is attributable to the injected mutation), `silent-pass` (suite exits `0` with nonempty executed tests), or `inconclusive`/`unrunnable` (setup/collection/syntax error, timeout, or unrelated failure). Report inconclusive counts explicitly and state how they affect the denominator; restore the disposable copy cleanly between runs.
 4. **Split silent passes:** Distinguish lines **executed by tests that still passed** (weak assertions) from lines **never executed by any test** (coverage gap).
 
 ### Step 4 — Harm Filter & Optional Blinded `/consult`
@@ -75,7 +75,7 @@ Separate consequential blind spots from harmless noise:
 
 Prove the surviving blind spots together and package actionable next steps:
 
-1. **Combined live proof:** Apply **all** surviving strict-harmful breaks simultaneously in the disposable copy and run the full covering suite once. Confirm it still exits `0` with all tests passing — proving the gaps are real and unguarded as a group.
+1. **Combined live proof (honest outcome + interaction check):** Apply **all** surviving strict-harmful breaks simultaneously in the disposable copy and run the full covering suite once. Record the **actual** exit code and test tally (`exit 0`, non-zero failure, timeout, or unavailable) without forcing green or dropping survivors; if the combined run fails or is unavailable, downgrade the verdict honestly (`PARTIALLY VALIDATED`, `REFUTED`, or `INCONCLUSIVE`). Before claiming jointly harmful blind spots, verify that each intended break and harmful path remains reachable and active together (e.g., an earlier guard mutation does not mask or short-circuit a later mutated side-effect path), and disclose any cancellation or interaction limits.
 2. **Emit ranked quick-win bundles** (ready for `$start-task` once operator-approved, strictly honoring host-repo test policies such as test freezes or named-test approvals):
    - **Fast Path:** Highest-leverage, low-effort behavior guards and uncalled routes/jobs.
    - **State & Data:** Wrong stored/published data, watermark/cursor integrity, silent job-status loss, and Class B fake-vs-real-schema drift.
@@ -87,10 +87,10 @@ Prove the surviving blind spots together and package actionable next steps:
 ## Report Contract
 
 Write the audit report to the run's scratch/evidence path (never mutating tracked product files) with:
-- **Verdict:** `VALIDATED` / `PARTIALLY VALIDATED` / `REFUTED` + target ref and exact 40-char base SHA.
-- **Baseline & Escape Tally:** Suite metrics, host test policy, and Class A / B / C counts.
-- **Sampled Silent-Pass Table:** Per-stratum `n/N`, silent-pass count, strict harmful count, and 95% confidence band.
-- **Combined Live Proof:** Exact break list (`file:line` + mutation), full-suite command, and passing tally (`exit 0`).
+- **Verdict:** `VALIDATED` / `PARTIALLY VALIDATED` / `REFUTED` / `INCONCLUSIVE` + target ref and exact 40-char base SHA.
+- **Baseline & Escape Tally:** Unmutated baseline command/tally on the disposable copy, suite metrics, host test policy, and Class A / B / C counts.
+- **Sampled Silent-Pass Table:** Per-stratum `n/N`, `caught` / `silent-pass` / `inconclusive` counts (with denominator treatment), strict harmful count, and 95% confidence band.
+- **Combined Live Proof:** Exact break list (`file:line` + mutation), full-suite command, actual exit code and test tally (preserving non-zero/timeout/unavailable outcomes), and any mutation-interaction/masking caveats.
 - **Ranked Bundles:** `Fast Path`, `State & Data`, `Service Guards`, plus `Do Not Test`.
 - **Limits:** Mutation types excluded, judgment boundaries, points-per-test uncertainty, and any consult caveats.
 
