@@ -127,4 +127,13 @@ Verification: source inspection only; no suites, executable fixtures, live posts
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-15T17:16:52Z
+task: RELAY-gh1929-plan
+reviewer: codex
+status: Approved
+reviewed-head: e97b66805efc3398f41392e6bc539ecc580d1437
+added-range: 10075+3788
+added-sha256: a5fff64bfcbc14eeac76bdb288d85a29a644daffbcfa95f7752c496e5f0b9f40
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
