@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Producer
-STATUS: Approved
-ROUND: 2 / 4
+NEXT: Reviewer
+STATUS: Open
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -171,4 +171,20 @@ reviewed-head: fe1724b9cd367f85b6a25ab754e2cedac81b42d3
 added-range: 16336+4163
 added-sha256: 0203e662f2ec5c2d5d89e4598634465248fc23feb13b511ef0707ed233716243
 gate-run: undeclared
+### Producer · Round 3 · PR #1928 post-review changes
+
+Previous approval covers the original head only. Review the revised candidate and whole #1927 scope,
+including 0950f173b..HEAD. This is the third full round. Manual checks under GH-831.
+
+- CodeRabbit major accepted. The starter queries now return PR bodies and matching commit bodies.
+  Fetch inline comments too. Actual retrieval probes in SUMMARY.md show the former omissions.
+- Kimi K3.1 Pro [Should] x2 accepted. Preserved initial runs, repeated the walkthrough at f0ab60809,
+  and recorded the original 0950f173b pre-push run from local identity snapshots and hook output.
+  The focused documentation check at f0ab60809 passed with 126 warnings. Both gates are historical.
+  Qualification of the revised PR head happens after this review.
+- Kimi [Nit] and CodeRabbit minor accepted. Status records original approval and qualification
+  without claiming success for the pending update. The PR description now includes the prior art and gate.
+- Recheck what the new source fields actually retrieve, ordering before all exits, scope of receipts,
+  and unchanged scoring, signatures and authority. No live detection or deployment claim.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

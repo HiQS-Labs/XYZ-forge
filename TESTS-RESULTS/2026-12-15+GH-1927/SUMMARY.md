@@ -75,3 +75,36 @@ of that revision and the revised skill. Run each pair on the same inputs.
 These probes establish text availability. They do not classify these examples as incidents.
 An inaccessible thread stays a coverage gap. A single documented outage in a retrieved body
 now reaches the same §2 screen before the thin-data exit. Membership and scores are unchanged.
+
+## Post-review replay at f0ab60809
+
+The author repeated the manual walkthrough on the disposable clone at
+`f0ab60809ff9943d93fe8d36d3550f8090d68810`, skill blob
+`04bf9bb9d83eb728f7889c96c4a4f120e4cd599f`. Earlier runs above describe their own revisions.
+Read §1, §2, §4 and Edge cases in order for the same Dec 1–14 inputs. Compared the
+nonempty working bytes to `git show HEAD:skills/3-weekly/whack-a-mole/SKILL.md`.
+Compared §3 through the score table and §5 through §7 to bf2551f28. Both spans match.
+The source checks found all ten selected retrieval, reporting, impact, grouping and access
+clauses on this revision and none on base. They check instructions, not model compliance.
+
+| Input | Manual result |
+|---|---|
+| A in a PR body alongside 4, 3 and 2 matching fixes | Report A first with Dec 10 source, four hours lost, recovery and uncertain mechanism. Compare feed timestamps. Recomputed scores with size + 3 × (size − 1) give 13, 9 and 5. No points for A. |
+| A only, repeated in a recovery comment | One incident, then thin data and a wider-window offer. No umbrella. |
+| A plus the 20 omitted invoices | Separate outage and discrepancy. Reconciliation remains unresolved. Compare missing IDs with export filters. |
+| A, the two fixes and two minor issues | Report A before stopping at 5. No draft. |
+| Label and warning, missing telemetry | No evidenced incident. Disclose missing coverage without claiming health. |
+| Local outage log without gh / authenticated read-only | Report local evidence then stop before clustering / score only with permitted reads and stop at draft. Neither can file. |
+| Existing umbrella with write access | Draft additions only. A new umbrella still requires approval of its exact body. |
+
+Description remeasured at 588 characters and 96 words, all seven quoted triggers present.
+These access and approval cases were read through without changing credentials or filing.
+
+## Historical qualification at 0950f173b
+
+Recovered the original installed hook output, classifier and matching pre/post identity snapshots
+from the isolated push clone. The initial push invoked `git push origin HEAD:refs/heads/<task-branch>`.
+The hook selected tier 1 and ran `utils/pdda/pdda.sh run`. It printed
+`pre-push: documentation gate GREEN in 99s — pushing.` No bypass. The full runtime gate
+was outside the selected route. Optional LLM readiness was skipped. The 126 warnings came
+from issue sync, governance and marathon QA. This historical result applies only to that push.
