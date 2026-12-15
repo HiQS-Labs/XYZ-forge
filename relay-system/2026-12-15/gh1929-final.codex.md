@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -99,5 +99,22 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+swept file: yes
+VERDICT: PASS
+Basis: all four GH-1929 acceptance bullets are covered by the instructions and retained manual walkthrough. Reviewed the whole seeded skill, active plan, walkthrough, provenance, prior plan review and ledger; no pre-existing defect found. Approval covers instruction correctness and manual proof, not measured agent reliability or gate completion.
+
+- [Pass] Local docs, planning, acceptance criteria and prescribed incidental parking are covered without reconfirmation (`.relay-artifacts/SKILL.md:84–93`). Explicit limits, evidence, existing criteria and operator product choices still govern.
+- [Pass] Intake verifies repository ownership and safe disclosure, searches open/closed matches, preserves active docs and delegates to existing intake writers (`.relay-artifacts/SKILL.md:94–106`). Capture grants no pickup, rating, assignment, priority, scheduling or implementation.
+- [Pass] Separate batch counting, last-step refusal, per-item readback, partial credit and uncertain-write reconciliation are explicit (`.relay-artifacts/SKILL.md:107–114`). Independent budgets, single checkpoint and terminal/wake controls remain intact (lines 125–203).
+- [Pass] `TESTS-RESULTS/2026-12-15+GH-1929/walkthrough.md` supplies the same eight-finding input for baseline red and candidate green, counted/completion paths, partial/lost-response resume, unchanged replay, material updates and refusal controls. “These are decisions from a manual reading” accurately bounds this instruction-only GH-831 proof. Independently fetched baseline bf2551f28 lacks the intake grant and batch rules supplied by candidate lines 94–114.
+- [Pass] Provenance matches the seeded artifact. Read-only Python command `hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()` with `b=Path(".relay-artifacts/SKILL.md").read_bytes()` → exit 0, `0452c60db876085031b310da6c785f2f959dfea9`, matching `provenance.jsonl`. Folded description measurement in the same probe returned `description_chars 299`.
+- [Pass] Read-only query `select * from roadmap_items where gh_number=1929` using `sqlite3.connect("file:releases.db?mode=ro&immutable=1",uri=True)` → exit 0: `In progress`, `PROJECT/2-WORKING/GH-1929-ADVANCE-INTAKE.md`, ratings `48/34/50/89`, override `None`; matching SQL dump row and plan rationale. Connected GitHub readback of operator issue #1929 matches all four plan acceptance bullets.
+
+Verification boundary: a read-only Python Git-object comparison of bf2551f28 against facd8586739caa58b6549272768d0bbdafafb7f0 exited 0 and listed only the skill, GH-1929 plan/evidence, two relay records and releases.db/sql; no new tests, engine or gate machinery. No git commands, suites, executable fixtures or live issue writes ran. No phase gate is configured or assumed. Direct `gh api` was unavailable; connected GitHub reads supplied the issue and baseline source instead.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
