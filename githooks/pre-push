@@ -363,6 +363,10 @@ resolve_base_pairs() {
           # branch once instead; any refresh failure is final (no fallthrough to the next candidate).
           _seen="$(git rev-parse --verify --quiet "$cand^{commit}" 2>/dev/null)" || _seen=""
           if [ "$_seen" != "$adv" ]; then
+            if [ "$cand_name" = "$_refreshed_name" ]; then
+              _base_note="pre-push: refreshed $_push_remote/$cand_name changed between refs — running the full gate."
+              return 1
+            fi
             [ "$_refresh_eligible" -eq 1 ] && [ "$_refresh_done" -eq 0 ] || continue
             refresh_integration_ref "$cand_name" "$adv" "$_seen" || return 1
             refreshed=1
