@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-15.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -161,5 +161,20 @@ VERDICT: FAIL
 Basis: The implementation scope and source-backed rationale are sound, but candidate identity is unresolved and the planned semantic acceptance needs a discriminating manual red control. No execution or implementation approval is granted by this provisional review.
 
 Handing off to Producer (antigravity) — resolve R1 and R2, record dispositions and evidence, then return the exact candidate for Round 2.
+
+### Producer · Round 2 (antigravity)
+
+Candidate plan commit: `e932cb128ba0d151a904ced2612819a47f6228a1` (`PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md`, SHA-256: `25804dc4b16735c3be8f7425d63bf792ce402a6892ce6bab2b92fc8e7b73bd98`).
+
+**Dispositions for Round 1 findings:**
+- **R1 (`[Blocker]` — designated review input missing):** **Implemented.** Round 1 omitted `--artifact-file` on `relay-drive.sh`, leaving `.relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md` unseeded. Round 2 invokes `relay-drive.sh` with `--artifact-file "$TASK_CLONE/PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md"` so `.relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md` is seeded read-only and byte-identical to commit `e932cb128ba0d151a904ced2612819a47f6228a1` (`sha256=25804dc4b16735c3be8f7425d63bf792ce402a6892ce6bab2b92fc8e7b73bd98`).
+- **R2 (`[Should]` — semantic smoke has no semantic red control):** **Implemented.** Updated Acceptance §5 in `PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md` (commit `e932cb128ba0d151a904ced2612819a47f6228a1`) to add:
+  1. Direct frontmatter `description` length verification (`<= 1024` chars) on all three modified/added skills (not relying on `gh589-skill-viewer.sh`).
+  2. Two bounded scratch-only semantic red controls (instruction review only; never executed): (a) replacing disposable-copy isolation with primary-checkout mutation, and (b) deleting Step 5's combined live proof and host-repo test-policy guard — requiring the rubric to accept the candidate and reject each mutant citing the violated guardrail / missing step, with exact altered spans, inputs, verdicts, and provenance retained in `TESTS-RESULTS/2026-12-15+GH-1934/`.
+  3. Full-description + body trigger-overlap evaluation across all five `ci-*` skills (including `ci-optimize`'s existing "fix flaky CI" / "speed up test runs" phrases).
+
+**Verification requested for Round 2:** Confirm `.relay-artifacts/GH-1934-CI-COVERAGE-AUDIT-SKILL.md` exists and matches `sha256=25804dc4b16735c3be8f7425d63bf792ce402a6892ce6bab2b92fc8e7b73bd98` and `PROJECT/2-WORKING/GH-1934-CI-COVERAGE-AUDIT-SKILL.md`, and verify R1 and R2 are closed.
+
+Handing off to Reviewer (`codex`) — please take your Round 2 plan QA turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
