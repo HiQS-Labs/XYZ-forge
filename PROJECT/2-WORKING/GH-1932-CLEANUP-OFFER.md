@@ -1,6 +1,6 @@
 ---
 title: Offer merge-cleanup after merge-prepare
-status: Implemented — plan QA Approved; final QA pending
+status: Implementation and final QA Approved — publication tracked in issue closeout
 created: 2026-12-15
 updated: 2026-12-15
 owner: Noel Saw
@@ -21,7 +21,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Authorized same-token plan retry Approved (2/3 attempts used); issue admitted and original skill-only change reused; main/adjacent manual checks and red controls passed. | Final Codex relay QA, exact-revision qualification, push and ready PR; no merge/deployment. |
+| Plan and final Codex QA attested Approved (2/3 each, failures preserved); issue admitted, skill implemented and manual controls passed. | Record final qualification/publication and checkout audit in the #1932 start-task closeout; merge and deployment are separate. |
 
 ## Requirements and preflight bet
 
@@ -82,3 +82,7 @@ Candidate lesson: do not modify host evidence while a contained reviewer runs. E
 ## Continuation result
 
 The operator authorized one corrected same-token plan-QA retry; it returned exit0 with attested Approved on reviewed head `64bb22952c6eabb2340cfdce2959808dab69ddb3`. Both failed Round1 and passing Round2 remain in the same relay. Plan2/3 used; prior final1/3 used. The native open-issue admission succeeded after approval. Implementation reuses only the original skill payload; old ledger/plan blobs were not replayed. Main/adjacent manual instruction checks and eight witnessed baseline/removal controls passed; these are not claims of live merges.
+
+## Final review and delivery evidence
+
+Final Codex continuation review returned exit0, attested Approved on implementation candidate `e7cbcfbf6d7b08f66d86c57954e3ae3b8dcf3ae0`; the reviewer explicitly states the implementation can satisfy the whole of #1932. Final budget2/3 used, including the prior invalid attempt. No production skill change follows that approval. This paragraph and the provenance append are factual delivery metadata; the exact pushed commit still receives the classified gate. Classifier on the complete changed-path set returned docs/tier1, with PDDA required and no full gate required. PRS check is clean with12 existing advisory warnings. NO_ENTRY: no generalized lesson is established beyond the retained confounded process failure.
