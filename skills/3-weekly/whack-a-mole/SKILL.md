@@ -61,8 +61,8 @@ Starter queries — adapt; results are discovery aids, not evidence:
 gh issue list --state all --limit 200 --search "updated:>=<start>" \
   --json number,title,state,labels,createdAt,closedAt,updatedAt,comments,url,body
 gh pr list --state all --limit 100 --search "updated:>=<start>" \
-  --json number,title,mergedAt,closedAt,files,reviews,comments,url
-git log --since="<start>" --format='%h %cI %s' --grep='fix\|revert\|hotfix\|regress\|again\|still\|flaky' -i --stat
+  --json number,title,mergedAt,closedAt,files,reviews,comments,url,body
+git log --since="<start>" --format='%h %cI %s%n%b' --grep='fix\|revert\|hotfix\|regress\|again\|still\|flaky' -i --stat
 git log --since="<start>" --format='%h %s' --name-only | sort | uniq -c | sort -rn | head -40   # hot files
 ```
 
@@ -72,9 +72,11 @@ Collect per item: id, title, timestamps, labels, files touched (commits/PRs), er
 
 ### Serious incidents before clustering
 
-Before filtering for recurrence, screen the in-window material returned by the selected sources,
-including bodies, comments, review threads and available telemetry. Look beyond Radar seeds and
-fix labels. Follow up on concrete signs of serious harm such as failed service requests during
+Before filtering for recurrence, retrieve and screen the full issue and PR bodies, matching
+commit messages, comments, reviews and telemetry within the selected sources and window.
+For PRs, fetch inline review comments too (`gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`).
+Review summaries can omit them. If access or scan limits prevent retrieval, report the gap below.
+Look beyond Radar seeds and fix labels. Follow up on concrete signs of serious harm such as failed service requests during
 an outage, a stalled pipeline still reporting success, or a reconciliation showing missing sales.
 A warning, a severity label or a risky code path alone does not establish impact.
 

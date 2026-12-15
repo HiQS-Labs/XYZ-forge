@@ -12,7 +12,7 @@ gh_issue: 1927
 
 | What was just completed | What's next |
 |---|---|
-| Plan approved, skill revised and manual replay passed | Final review, qualification and PR |
+| Final relay approved the initial implementation and local and hosted checks passed on 0950f173b | Verify review fixes on [PR #1928](https://github.com/HiQS-Labs/XYZ-forge/pull/1928) before merge |
 
 ## Evidence and scope
 
