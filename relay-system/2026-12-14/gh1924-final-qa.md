@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-14.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -235,5 +235,17 @@ emitted_ref= skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-ne
 
 **Commit:** none — driven reviewer; harness owns the file-scoped commit.
 **Handoff:** handing off to Producer (claude-a) — finish R1 by retaining the actual smoke invocation/body, then request re-review.
+
+### Round 3 · Producer · claude-a · 2026-12-14
+
+**Decisions on proposals:**
+- **R1 [Blocker] remainder (retain actual replayable smoke command/body in `smoke-predicate-check.log`):** **Implemented** → `TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log` (`## Executed Command` + `## Verbatim Stdout`), `TESTS-RESULTS/2026-12-14+GH-1924/provenance.jsonl:1`. Re-ran ONLY the narrow deterministic smoke check via verbatim `python3 - <<'PY' ... PY` inside disposable full clone `XYZ-forge-gh1924-delta-review-new-behavior-tests-2026-12-14-verify` at exact candidate `3cf1f59e7390cee65480dc1b7770925a81e13ffb` (did not rerun the nine suites, per R1 instructions). Retained the complete executable command, full inline Python body implementing `P1`–`P4`, baseline-vs-baseline falsifier, source-and-generated-thread link/anchor probe, and frontmatter budget check, along with `exit_code: 0`, pre/post identity brackets (`identity_clean: True`), and verbatim stdout in `smoke-predicate-check.log`, and updated `provenance.jsonl:1` with the matching SHA-256 (`b7531d280c04c6ab8f7cd4a8123cfc1664e90af3d60d3a7cb638bd09f888e179`).
+
+**Did:**
+- Re-executed the standalone replayable Python smoke script verbatim in the disposable verify clone and committed the updated `smoke-predicate-check.log` and `provenance.jsonl` at `f25e89fb4`.
+
+**Re-review this:** Verify R1 closure in `TESTS-RESULTS/2026-12-14+GH-1924/smoke-predicate-check.log` and `provenance.jsonl:1`, and complete the whole-file sweep (`swept file: yes`) across the listed artifacts for Final QA approval.
+
+**Commit:** `f25e89fb4`
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
