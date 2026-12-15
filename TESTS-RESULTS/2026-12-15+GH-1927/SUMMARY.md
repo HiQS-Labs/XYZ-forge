@@ -40,3 +40,18 @@ a distinct error signature. Counts other than size and repeat fixes are zero.
 
 The diff leaves membership, score arithmetic, §5–7 including signature and approval,
 and the existing-umbrella rule untouched. The incident notice cannot authorize filing.
+
+## Final review follow-up at 96f7e57fd
+
+Ran the Round 1 R1 Python probe in the final relay on fac860f6e file contents.
+It failed at 1,093 characters and 181 words. Reran the same length assertions on the
+trimmed line and checked every quoted phrase from the base description against it.
+Result 588 characters, 96 words, all seven phrases present. No live loader claim.
+
+Read §1 and the limited-access edge case together. Base missing-gh behavior required both
+stopping before clustering and clustering with git. Now a local outage log with no gh
+gets the incident report, missing GitHub coverage and access needed, then stops before
+clustering. With authenticated read-only access the same report precedes normal scoring
+using permitted reads. Mark inaccessible signals unmeasured. Stop at most at a draft.
+Neither path can file. With write access the original §7 exact-body approval still applies.
+Revisited the mixed and thin paths above. No change to §2 incident criteria or churn decisions.
