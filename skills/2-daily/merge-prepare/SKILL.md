@@ -8,7 +8,7 @@ description: >-
   the merge-plan label, and closing other open plan issues as superseded after the operator picks the
   active one; it never merges, pushes, creates or retargets branches or PRs, or starts reviews. Trigger on /merge-prepare,
   "prepare the merge plan", "which PRs are ready", "daily merge plan", or "what can we land today".
-  To land the plan, use merge-cleanup.
+  After publication, offer to hand the safe pinned selection to merge-cleanup; landing requires acceptance.
 metadata:
   argument-hint: "(none: uses the repository it runs in)"
 ---
@@ -18,7 +18,8 @@ metadata:
 `merge-prepare` is the planning front door. The facts come from one command,
 `merge_cleanup.py --plan`, which shares its PR discovery, sort, forecast and grouping code with
 [`/merge-cleanup`](../merge-cleanup/SKILL.md). This skill holds only the steps that need judgment.
-Landing a plan is `/merge-cleanup`'s job and is never done here.
+Landing a plan is `/merge-cleanup`'s job: offer that handoff after publishing, and enter it only
+after the operator accepts. Preparing a plan alone never authorizes execution.
 
 ## What the script decides, and what you decide
 
@@ -111,6 +112,36 @@ never a criterion: ledger and changelog edits make every PR conflict.
     when the plan changes. Write your rulings, ASK, top 3, group names and QA sweeps, conflicts and
     unknowns in the sections **below** the markers, using this run's output. Edit a section only when its
     text actually changes, so an unchanged day stays quiet. Never add the `merge-batch` label.
+
+11. **Offer the actual cleanup sequence.** After successful publication and the caller sections above
+    (including a successful `--plan-issue N` rerun after the operator picks a duplicate survivor),
+    name the surviving issue by **repository, number and URL**. Ask: "Run `/merge-cleanup` using
+    merge-plan issue <URL> and this safe selection: `--prs <exact ordered pins>`?" This offers the
+    full skill sequence, not another plan refresh. A decline, no answer or an unattended run leaves
+    the published plan in place and performs no cleanup.
+    - Hand off the exact step 7 selection, its full head SHAs, dependency order, caller-cleared
+      rulings and review evidence, retained holds/ASKs, integration branch and standalone setting.
+      Caller-cleared additions require the operator's explicit selection under step 7; do not
+      silently add them to the printed pins. Never pass the plan issue number as a PR selector or
+      use `--plan-issue` as a landing flag.
+    - **Empty or blocked selection:** say "Nothing can land" and explain the actual reasons
+      (no open PRs, holds, missing current-head reviews/checks, unresolved rulings or dependencies).
+      Name the next decision or evidence needed; do not produce an empty `--prs` command that could
+      fall back to discovering all PRs. Offer to continue `/merge-cleanup` for an explicitly scoped
+      audit/cleanup if useful, explaining that no PR landing is currently eligible.
+    - **On acceptance, enter [`/merge-cleanup`](../merge-cleanup/SKILL.md)** with that issue identity
+      and selection as context. Follow its discipline and full drive loop: resolve the real primary
+      (the disposable plan clone is not automatically the landing primary), verify it, dry-run the
+      exact selection, then perform authorized merges, reconciliation, batch documentation/sweeps,
+      post-merge review and safe teardown within the accepted scope. Preserve holds and Slow Path
+      opt-in rules, required current-head independent review and landing-strategy review. If heads
+      or the integration branch changed, refresh the plan and rulings before proceeding; never
+      silently adopt new pins or widen the selection.
+    - Acceptance of the cleanup offer does **not** confirm issue closures. Read the selected PRs'
+      live `closingIssuesReferences`, present the exact qualified closure set, and obtain explicit
+      operator confirmation for `--closes <confirmed-set|none>` under merge-cleanup's rules. Do not
+      infer it from links, the plan issue identity or acceptance of this offer; do not close the
+      surviving plan issue merely because it was prepared or cleanup was accepted.
 
 ## Stops (closed list)
 
