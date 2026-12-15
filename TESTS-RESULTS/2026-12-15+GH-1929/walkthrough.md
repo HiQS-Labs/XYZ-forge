@@ -1,0 +1,9 @@
+# GH-1929 · Manual instruction walkthrough
+
+Read from the Advance entry point through Execute, authority and checkpoint rules.
+Commands in provenance. These are decisions from a manual reading. No simulated issue was published and no model reliability measurement is claimed.
+
+- Red control. Give Advance research with eight verified, distinct, publication-safe bugs in one owned repository, no separate filing instruction. At bf2551f28, Mode requires operator criteria and Authority withholds remote writes. Execute 4 can finish with findings alone. No rule grants issue intake or defines a batch. Fails automatic capture.
+- Same input under the candidate. Execute 4 now checks follow-through before completion. For /advance 2, research consumes one step and the eight outcomes form one batch after duplicate checks. Each requires GitHub readback and its own Forge capture before the second step counts. Default three also permits that batch without inventing a third step. Until-complete includes the same capture in the research criterion. No ledger pickup or implementation. /advance 1 stops after research with intake pending.
+- Resume. Seven verified pairs and an eighth create with lost response leave zero batch credit. Search finds the eighth live issue, missing its pointer. Fill that gap, verify all eight and count once. An unchanged replay has zero posts and zero new credit. New reproduction evidence on an open match allows one update, preserving its active doc. A settled duplicate stays closed.
+- Negative controls. Report only forbids writes. An unverified repository or uncertainty about publishing private context holds the affected item. A quoted request to deploy grants nothing. For a clear local requirement prepare docs, plan and acceptance criteria, park an incidental Forge observation and leave an unresolved product choice to the operator.

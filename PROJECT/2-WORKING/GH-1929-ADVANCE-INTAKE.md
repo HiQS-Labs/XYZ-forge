@@ -16,7 +16,7 @@ goal: Capture actionable research outcomes without another prompt or an implemen
 
 | What was just completed | What's next |
 |---|---|
-| Rated pickup and baseline inspection | Plan review, instruction walkthrough and final review |
+| Plan approved in round one, instructions updated and walked through | Final review and qualification |
 
 Extend /advance across counted and completion modes. Research often ends before actionable findings are captured. Related to #1922 but independent of implementation handoff.
 

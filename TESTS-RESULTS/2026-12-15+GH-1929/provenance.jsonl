@@ -1,0 +1,1 @@
+{"date": "2026-12-15", "issue": 1929, "agent": "Codex", "kind": "manual instruction walkthrough", "command": "git show bf2551f28:skills/2-daily/advance/SKILL.md && cat skills/2-daily/advance/SKILL.md", "candidate_blob": "0452c60db876085031b310da6c785f2f959dfea9", "result": "baseline red, candidate pass", "evidence": "walkthrough.md"}
