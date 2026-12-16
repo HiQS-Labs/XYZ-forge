@@ -1,6 +1,6 @@
 ---
 title: "handsfree / 8-minutes: require IsDaemon: true paired with MaxIterations and explicit cancellation on Antigravity schedule host"
-status: Implemented and verified — awaiting final Codex relay QA
+status: Complete
 created: 2026-12-16
 updated: 2026-12-16
 owner: Noel Saw
