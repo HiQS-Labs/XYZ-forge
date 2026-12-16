@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -107,5 +107,21 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The implementation text matches the planned ownership split, but the new decision-gate red controls cannot be audited from the retained evidence. Approval does not depend on a later qualification gate curing this gap.
+
+Comprehension: GH-1938 moves the staged clean-room Primary / Focused consult / Blind consult / remediation protocol into review-code-xyz; review-pr-xyz adds claim validation, policy routing and SHA-bound receipts while remaining report-only; merge-cleanup delegates review and consumes the receipt through its existing landing boundary. Runtime drivers, flat review-xyz, test inventory and architecture tiers are intentionally outside the change.
+
+- [Pass] Canonical stages include dynamic family selection, author/fixer independence, Focused versus Blind inputs, hard evidence, fix-delta coverage and attribution: `skills/2-daily/review-code-xyz/SKILL.md:512-598`. PR-specific refusal, standalone fallback, report-only restrictions and freshness are explicit at `skills/2-daily/review-pr-xyz/SKILL.md:270-356`. No implementation defect was identified in the full-file sweep, including pre-existing text.
+- [Pass] The landing consumer retains its exact heading, readiness/hold/exit-3/continuation boundary and delegates rather than repeating stage mechanics: `skills/2-daily/merge-cleanup/SKILL.md:59-79`; provenance credits GH-1938 at `:1009`. The matrix candidly limits itself to tabletop/static checks: `.relay-artifacts/manual.md:7`.
+- [Should] R1 — Retain the actual manual checker and exact mutant transformations as evidence, with runnable invocation and per-case exit statuses. **Observed input:** `TESTS-RESULTS/2026-12-16+GH-1938/provenance.jsonl:11` calls its command merely `frontmatter length + cross-file anchor check + anchor mutant + M1-M5 semantic rubric + Mutants A/B/C`; `contract-and-mutants.log:18-33` supplies counts without checker assertions or mutated inputs. The bundle contains no checker source. Thus the claimed red controls cannot establish whether assertions inspect real skill text or simply encode the expected answers. **Affected scope:** only the newly cited anchor/semantic mutant evidence, not the existing suite inventory or a demand for live external panels. **Falsifier:** a retained literal Python/shell command (including checker body and exact substitutions) that reproduces real-file green and independent anchor/A/B/C red results would close this finding. Put it in the existing evidence Markdown/log, not a new test suite, and preserve the honest semantic limitation. Narrow probe: `python3` read-only bundle inventory + JSONL extraction printed `checker_source_files=[]` and the non-command quoted above; exit 1 occurred afterward on optional description parsing (`ModuleNotFoundError: No module named 'yaml'`), so no description-length measurement is claimed from that probe. No forbidden tests were run.
+
+Unknowns: Existing suite logs report passing runs, but I did not execute suites here. Their provenance says `task-clone`; the Producer should clarify disposable full-clone execution and retain pre/post identity checks before treating these as safety-qualified runs. No git commands were used, so zero runtime/test/architecture changes relative to the base are not independently established by this turn. Issue closure is assessed against the checked-in GH-1938 plan, not a freshly fetched issue: implementation scope appears covered, but `Closes #1938` is not yet fully supported until R1 is closed. Final `./validate.sh` qualification remains for a disposable qualification clone after Final QA approval.
+
+Handing off to Producer (antigravity) — retain reproducible manual red-control evidence and address R1, then return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
