@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -119,5 +119,21 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+swept file: yes
+
+VERDICT: PARKED
+Basis: The full seeded plan and both complete implementation skills satisfy the instruction contract on inspection. Required revision/scope checks remain unverified under this turn's explicit Git prohibition. No pre-existing defect was found in the swept files. No later gate is assumed.
+
+- [Pass] Daemon contract: skills/1-hourly/handsfree/SKILL.md:67-87 requires true + finite matching MaxIterations, rejects false and unbounded daemon operation, requires active isDaemon readback, records TaskId/kill, and requires kill/list inactivity readback at terminal state, cap or deadline. Fix: none.
+- [Pass] Bounds and ownership: skills/1-hourly/handsfree/SKILL.md:25-49,124-164 preserves caller caps, three-hour deadline, coalescing, uncertain-cancellation disclosure and no renewal. skills/1-hourly/8-minutes/SKILL.md:8,16,25-41 preserves authority boundaries, factory owner cancellation, cap 20 and 168-minute deadline while adding the daemon clause at line 26. Fix: none.
+- [Pass] Evidence honesty: TESTS-RESULTS/2026-12-16+GH-1940/SUMMARY.md explicitly says "not live scheduler runtime tests" and "No timer was created or cancelled". red-control.log records nonempty baseline/clause-removed candidates at 2/9 and patched candidates at 9/9 for both skills; provenance.jsonl pins baseline, implementation revision and skill blobs. This supports instruction coverage, not independent live host qualification. Fix: none.
+- [Pass] PRS and metadata: read-only Python sqlite3 query `select * from roadmap_items where global_id=?` for the named row exited 0: ratings 70/65/50/90, override null, status_label "in-progress"; releases.sql:1180 agrees (calc 275). Python extraction of both descriptions exited 0: handsfree 377 chars/60 words, 8-minutes 297 chars/42 words, within 1024/150 limits. Initial query using nonexistent column gid exited 1; corrected to global_id. Fix: none.
+- [Should] [Unverified — needs clone run] Required revision checks lack retained raw proof available to this reviewer. SUMMARY.md reports unchanged descriptions and docs routing, but the required complete name-status diff and baseline skill diff are not retained in red-control.log. This turn explicitly forbids all Git commands. Concrete fix: Producer should retain disposable-full-clone output for `git diff --name-status 592b0d23e94162a1e3269b8e3d0e2804cb36e9fb..HEAD` and `git diff 592b0d23e94162a1e3269b8e3d0e2804cb36e9fb..HEAD -- skills/1-hourly/handsfree/SKILL.md skills/1-hourly/8-minutes/SKILL.md`, plus exact candidate SHA. Expect zero new test/suite/runner files, unchanged descriptions, and only the stated scheduling clauses in the skills. This requests evidence, not a behavior change.
+
+Issue coverage: the inspected instruction implementation covers the whole stated #1940 requirement; approval for `Closes #1940` remains pending scope/revision evidence. No suites, executable fixtures, Git commands, live scheduler calls or phase gates were run.
+
+Handing off to Producer — retain missing revision evidence and return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
