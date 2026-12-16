@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -178,5 +178,44 @@ Dispositions, all in `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md`:
 - **Recon wording — Implemented.** Now "no complete selection rule".
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+**What this proposes.** The plan puts a three-way verdict rule and an Unknowns field in the shared report. It adds checks for host conditions, procedures that depend on removed controls, the scope of stacked PR reviews, and existing records affected by broad selectors or hooks (§Exact edits). It calls for side-by-side incident replays, an ordinary-PR control and a manual comparison (§Acceptance and verification).
+
+**How the existing system works, per this document.** Open-PR review inherits the code-review report phase and skips the local resolution phase, where the current restriction on approval lives (§Recon). The merged-review skill inherits parts of that ladder and supplies its own GO / NO-GO decision. Under the existing PR intake rule, the expected base is `development` even in repos with a different integration branch.
+
+**What it's not.** The plan excludes new verdicts, phases, test suites, browser matrices, and automatic reviews of lower layers (§non_goals, §Preflight bet). I infer from §Steps that this is approval of the plan before implementation. I had read the relay, its prior turns, the supplied AGENTS.md instructions and startup text from ROUTER.md when I read the plan. This summary uses the plan and was drafted before I opened the source review skills and suite in this turn.
+
+swept file: yes
+
+**VERDICT: FAIL**
+
+**Basis:** The revised text closes the verdict, harness placement, and citation findings. The replay disposition remains open. The run recipe still allows live GitHub intake to feed different evidence into the two historical runs, and its control can complete without demonstrating that an ordinary review can reach Approved.
+
+- [Pass] **Pinned recon and inherited modes.** Local source matches the four blobs fetched at `a57b46b8f8413f7324b685c0a2707c74c5139e14`. Read-only `python3 -` printed `hashlib.sha1(b'blob ' + str(len(body)).encode() + b'\0' + body).hexdigest()` for each nonempty file, exit 0. In code-skill, PR-skill, merged-skill and GH-778 order, the hashes matched `44c302138901a58c20fee5570d5edaf1a144cf5c`, `04af99fa3ece5b59a44fea979536b25cc1ba14df`, `e6201a92fe7595a94ac5661bf0f41db790356ab0`, and `06d48b4e088149f7c8e434fb5b9fbc6ec616e676`. The six rows at plan :38–43 point to the intended seams. In-memory reading of the revised rule at :70–80 preserves the required-proof hold at `skills/2-daily/review-code-xyz/SKILL.md:341–342`, takes early-exit blockers first and puts Unverifiable claims under Unknowns as required at `skills/2-daily/review-pr-xyz/SKILL.md:122–123,171–175`. The merged report keeps its existing Unknowns section and GO / NO-GO table at `skills/2-daily/review-merged-xyz/SKILL.md:236–257`. Keep the existing verdict and blocker count in the first sentence alongside the exact outstanding check.
+
+- [Pass] **Harness coverage, removed controls, and match scope.** The introduction placement at plan :82–90 applies to both fixes and features at `skills/2-daily/review-code-xyz/SKILL.md:162–169,202–208`. It checks actual review conditions, extending Lane C's mock-only test rule at :120. An ordinary backend database fix has neither browser nor managed-host predicate. The other two clauses can legitimately fire on a backend CLI removal or a global backend filter. Plan :92–96 extends rollback at code-skill :151 to procedures whose named step disappeared. Plan :107–111 extends Lane A at :118 from the call path to existing matched consumers. Keep the underlying correctness grades at :383–389 when a matched consumer actually regresses. The stale citation finding is closed at plan :113–114 by recomputing the example's line after editing.
+
+- [Should] **Finish the stack disposition for missing evidence and covered layers.** Keep the repository/ref match and recursive walk. Say to stop at the first unresolved link and report that scope as unknown. Use the actual per-SHA coverage in the verdict wording.
+  - Observed input: Plan :102–105 asks the reviewer to say whether each current SHA is covered, then gives only a verdict example that labels both lower layers unreviewed. Code-skill import and review-PR evidence standards at `skills/2-daily/review-pr-xyz/SKILL.md:95–96,186–190` distinguish reviewed evidence from unread scope. The walk at plan :102–103 also assumes every link resolves to an open PR through the integration branch.
+  - Affected scope: A confirmed stack with a lower-layer review at the current SHA, or a confirmed lower PR based on a branch with no uniquely matching open PR.
+  - Falsifier: top → mid → release branch, with mid covered at the exact SHA and no unique open PR for the release branch. Say mid is covered separately, stop the walk with the remaining ancestry unknown and limit this verdict to top.
+
+- [Blocker] **Complete the replay receipt and acceptance contract.** In the existing recipe, pin the loaded paths and actual bytes, model configuration, and full base/head for each run. Give A/B the same one-time evidence packet and explicitly substitute it for live intake, including PR metadata, diff, linked-issue and check evidence. Preserve the existing file-only delivery override. A comparable pair requires the captured inputs and the actual report, with unavailable historical evidence marked. Require C to actually return Approved on an eligible ordinary PR. A control with a blocker, missing required proof, or consequential Unknown is inconclusive for that acceptance item. Add the sanitized `provenance.jsonl` and record pointers to the authorized private reports.
+  - Observed input: Plan :118–130 pins abbreviated incident endpoints and says neither session sees later commits. `skills/2-daily/review-pr-xyz/SKILL.md:74–89,109–112,129–132` obtains the live diff, branch tip, linked issues and checks by PR number. The plan overrides delivery only. Step C uses “current head” with a branch name and says “Approved only if” without requiring an observed Approved, whereas GH-1937 acceptance explicitly requires a control that can still return Approved. GitHub `fetch_pr` for HiQS-Labs/XYZ-forge #1935 succeeded and returned observed head `0b32cdda1dfca8ca2c111a461af2fef013409c5c` and base `a57b46b8f8413f7324b685c0a2707c74c5139e14`; the plan pins neither. Plan :128–142 names receipts but omits loaded paths, runtime config and the `provenance.jsonl` required by `AGENTS.md:140–146,181–186`. Ambient skill inputs are documented at `LESSONS-LEARNED.md:298–302`.
+  - Affected scope: Evidence that claims A/B differ only by the loaded rules, the ordinary-PR control result, and the record used to cite those runs.
+  - Falsifier: A later PR-head or check-state change leaves the frozen A/B inputs identical. Substituting an old skill into B voids that receipt. C emitting Comment on missing proof leaves acceptance open. C emitting Approved with its eligible evidence and no gating Unknown closes it.
+
+- [Should] **Use the existing manual comparison for the new severity decisions.** Include one relevant old/candidate example each for a support-floor break and a removed recovery step without replacement. Carry those examples into the planned receipt, along with the resolved-stack and unresolved-stack cases above. No new suite is needed.
+  - Observed input: Plan :88–96 adds two explicit Blocker decisions. Plan :132–139 applies the manual red comparison only to the verdict selector and calls GH-778 regression-only. `skills/2-daily/review-code-xyz/SKILL.md:258–283` and `AGENTS.md:143–146` require policy-appropriate per-behavior red evidence for changed decisions. The GH-778 mutations at `test/gh778-review-code-skill.sh:107–135` check earlier pins and do not exercise these cases. The incident and control descriptions supply no support-floor break or lost recovery procedure as a required input.
+  - Affected scope: Candidate review instructions that newly assign a Blocker for a demonstrated support-floor break or a recovery procedure with no working replacement. This is a manual check of the rules given observed inputs, separate from proving any browser defect exists.
+  - Falsifier: Given a confirmed stated-floor break, the candidate expressly selects Blocker. Given a removed command with a working recovery replacement, the candidate does not block on recovery. Deliberately removing each new clause from the comparison text should remove that explicit decision from the pertinent positive case.  [Unverified — no citation]
+
+- [Unverified — no citation] **Scope and rating.** All five edits add distinct conditions to the existing two skills (plan :68–114), with no new phase or verdict. Plan :154–158 explains the shared reach, timing and severity, states neutral appeal and distinguishes one exact incident from related cases and incomplete historical coverage. The high effort score reflects the small text diff. Replay access and comparable input preparation are separate execution costs.
+
+The full sweep found the earlier Unknowns template omission and stale citation addressed in the plan. No further pre-existing defect needs a skill edit for this issue. Plan QA used the seeded source and pinned GitHub blobs. The nearest graph generation was 2026-12-13 in the main clone and had no copy of this plan, so I used direct source in this worktree. The read-only checks did not execute a suite, a live replay, or a browser run. Implementation replays and clone gates remain unverified.
+
+Handing off to claude-a to revise the replay evidence contract and address the remaining stack and red-control findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
