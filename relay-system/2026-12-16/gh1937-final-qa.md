@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -145,5 +145,32 @@ Handing off to Producer (claude-a) to resolve the findings and return the revise
 New behavior from these fixes: the gating line's position only, covered by replay D and row 1.
 
 Handing off to Reviewer (codex) for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: FAIL
+Basis: The implementation covers the whole of GH-1937. The revised verdict rule fits both opening rules. The ordering red control and the retained PDDA count still need correction before approval.
+
+- [Blocker] Record a red control for the new placement of the merge-gate sentence, and correct the example's local-review claim.
+  - Observed input: Row 1 at `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:38,65–66` gives “Comment: 0 blockers; the core claim held.” and says it satisfies both skills. It satisfies the PR opener at `skills/2-daily/review-pr-xyz/SKILL.md:265`. The local opener at `skills/2-daily/review-code-xyz/SKILL.md:527–528` also requires reversibility in sentence one, which the example omits. The mutation at `verification.md:55–57` removes the branch selecting Comment. It supplies no comparison that leaves Comment in place and breaks only the ordering required at `review-code-xyz/SKILL.md:482–484`. Replay D as summarized at `verification.md:17,20–22` records the verdict and gating phrase, with no sentence-order witness in the public receipt. Phase 2 §4 requires a manual red control for the remediation behavior at `review-code-xyz/SKILL.md:266–289`.
+  - Affected scope: Local and PR reports selecting Comment because required evidence is missing or an Unknown is consequential.
+  - Falsifier: Use row 1 and hold verdict, blocker count and gate check fixed. Apply the draft opener order with the gating sentence first, then the final order. Record the first as failing and the second as satisfying the rule, with a PR opener stating the core-claim outcome and a local opener stating reversibility. Retain the paired manual check in the existing verification record under GH-831.
+
+- [Should] Correct the local missing-evidence deletion result. `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:41,55–57` combines rows 1 and 4 and gives an unqualified fallback to Approved. For row 4, the unchanged local Phase 3 rule at `skills/2-daily/review-code-xyz/SKILL.md:349–350` still rejects completion over skipped acceptance tests. Split the entries and record the conflict produced by deleting the Comment clause alone. The intact text selects Comment and gives the reviewer an actionable check.
+
+- [Should] Reconcile the PDDA summary and receipt to the retained log. `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:75–76` and `provenance.jsonl:7` say 129 warnings. `rg -n 'PDDA run complete' TESTS-RESULTS/2026-12-16+GH-1937/pdda.log` exited 0 and returned line 326, “PDDA run complete: no errors, 126 warning(s) to review”. The log digest matches that receipt. Derive the count in both places from the retained log and cite retained evidence for the pre-edit baseline count or remove the equality claim. The LLM readiness check was skipped as recorded at `pdda.log:322–324`.
+
+- [Pass] The rule text itself fixes the round-one ordering contradiction at `skills/2-daily/review-code-xyz/SKILL.md:479–485,527–528` and `skills/2-daily/review-pr-xyz/SKILL.md:265`. The phrase-count claim now limits itself to text presence at `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:68–69` and `provenance.jsonl:6`. The manual comparison explicitly labels unchanged controls at `verification.md:52–53`.
+
+- [Pass] The five clauses match the exact edits at `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:68–115`, applied at `skills/2-daily/review-code-xyz/SKILL.md:118,151,167–173,467,479–485` and `skills/2-daily/review-pr-xyz/SKILL.md:92–99`. The existing verdicts and phases remain, the example still points from `review-code-xyz/SKILL.md:440` to the invariant at line 208, and the fix-delta anchor at line 246 remains. Invalid core claims still take the early blocker path at `review-pr-xyz/SKILL.md:176–179`. Post-merge still uses GO / NO-GO at `skills/2-daily/review-merged-xyz/SKILL.md:234–257`. The first-candidate pin suite records “44 pass, 0 fail” at `TESTS-RESULTS/2026-12-16+GH-1937/gh778.log:48`.
+
+- [Pass] The replay receipts record A Approved, B and D Comment on the same target base, head and packet digest, and C Approved on the first candidate (`TESTS-RESULTS/2026-12-16+GH-1937/provenance.jsonl:1–4`). The scope limits are explicit at `verification.md:20–30`, including that C was not rerun after the Comment-only edit, the PR body may have changed before reconstruction, and these were individual sessions. `shasum -a 256 skills/2-daily/review-{code,pr}-xyz/SKILL.md TESTS-RESULTS/2026-12-16+GH-1937/{gh778,pdda}.log` exited 0 with prefixes `edf71966`, `47b1aa55`, `66ffc113`, `e6a5183d`, matching provenance lines 4, 5 and 7. Private reports and full packets were unavailable by design. No replay, suite or phase gate was run in this reviewer turn.
+
+- [Pass] The `rated 70/65/50/92` ledger row and doc pointer at `releases.sql:1179` match `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:166–172`. The public material describes the incident generically and uses opaque hashes and a generic private evidence pointer (`PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:27–32,155–156`, `TESTS-RESULTS/2026-12-16+GH-1937/provenance.jsonl:1–4`). The receipt logs carry a scrubbed temp path or repo-relative diagnostics (`gh778.log:2`, `pdda.log:3–23,302–326`). The examined public files disclosed no client name, private repository URL, full report or credential.
+
+- [Nit] Round-one posting-summary inconsistency remains at `skills/2-daily/review-code-xyz/SKILL.md:494–500,545–548`. I accept the Producer's disposition for this task and close the finding as parked at `PARKED/2026-12-16-review-code-skip-wording.md:3–8`, with the head-match cross-reference recorded as the follow-up. The full sweep surfaced no further pre-existing defects material to this packet.
+
+Handing off to Producer (claude-a) to correct the manual red-control record and PDDA evidence, then return the revised receipts for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
