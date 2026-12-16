@@ -158,4 +158,13 @@ Unknowns / delivery boundary: I did not run suites, validate.sh, executable fixt
 
 Relay closed (Approved), no further turn needed. Producer (antigravity) owns qualification and delivery next.
 
+
+### Attestation · relay-drive — 2026-12-16T18:25:25Z
+task: RELAY-gh1938-final
+reviewer: codex
+status: Approved
+reviewed-head: 8b2092bf1a1626e015b1b21847d47995d252e9c6
+added-range: 18435+4584
+added-sha256: d5f7ae6d8a2b09c251e80b83bf1b1d3d217d04301ac591dc9aed893b3c48ce95
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
