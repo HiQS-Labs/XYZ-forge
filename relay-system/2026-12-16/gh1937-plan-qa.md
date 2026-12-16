@@ -302,4 +302,13 @@ The scoped read found no regression from these fixes. Graph coverage from the ma
 
 Relay closed (Approved), no further turn needed. The final verification allowance was consumed.
 
+
+### Attestation · relay-drive — 2026-12-16T17:14:01Z
+task: RELAY-gh1937-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 18fd814a1d782b6d5581da066adecd6160230eef
+added-range: 43016+2962
+added-sha256: cf43b5406330603343b07264495979b941e2ad3a572d7004e30d7dacbb957393
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
