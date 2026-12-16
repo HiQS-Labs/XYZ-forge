@@ -1,33 +1,23 @@
-=== 1. Frontmatter description length (< 1024 chars) ===
+=== Frontmatter description length (< 1024 chars) ===
   review-code-xyz: 487 chars (67 words) -> PASS
   review-pr-xyz: 633 chars (98 words) -> PASS
   merge-cleanup: 658 chars (91 words) -> PASS
 
-=== 2. Cross-file Markdown anchor resolution (real files -> GREEN) ===
-  real files errors: 0 -> PASS
+=== Per-Case Contract & Mutant Execution ===
+CASE REAL_UNMUTATED: exit=0 (expected=0) anchor_errors=0 semantic_errors=0
+CASE MUTANT_ANCHOR_RENAME: exit=1 (expected=1) anchor_errors=6 semantic_errors=0
+  [anchor] review-code-xyz:159 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
+  [anchor] review-pr-xyz:265 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
+  [anchor] review-pr-xyz:313 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
+  [anchor] review-pr-xyz:318 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
+  [anchor] review-pr-xyz:326 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
+  [anchor] merge-cleanup:64 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
+CASE MUTANT_A_M3_MISSING_POLICY: exit=1 (expected=1) anchor_errors=0 semantic_errors=1
+  [semantic] M3/pr: fail-closed missing policy on held PR
+CASE MUTANT_B_M4_SAME_FAMILY: exit=1 (expected=1) anchor_errors=0 semantic_errors=1
+  [semantic] M4/canonical: refuse same-family substitution
+CASE MUTANT_C_M1_M5_REPORT_ONLY_AND_FRESHNESS: exit=1 (expected=1) anchor_errors=0 semantic_errors=2
+  [semantic] M1/M5/pr: strict report-only override
+  [semantic] M5/pr: H2 != H freshness invalidation
 
-=== 3. Negative control: Anchor mutation (mutated copy -> RED) ===
-  anchor-mutated errors: 6 -> WITNESSED RED (OK)
-    review-code-xyz:159 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
-    review-pr-xyz:265 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
-    review-pr-xyz:313 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
-    review-pr-xyz:318 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
-    review-pr-xyz:326 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
-    merge-cleanup:64 unresolved anchor #super-mode-staged-4-family-review in SKILL.md
-
-=== 4. Semantic decision-gate rubric (real files -> GREEN) ===
-  real files rubric errors: 0 -> PASS
-
-=== 5. Semantic decision-gate negative/mutant controls (anchors intact -> RED) ===
-  Mutant A (drop M3 fail-closed missing-policy rule on held PR):
-    anchors_errors=0 (expected 0), semantic_errors=1 (expected >0) -> WITNESSED RED (OK)
-      - M3/pr: missing fail-closed refusal for held PR with no Slow Path policy
-  Mutant B (weaken M4 4-family independence / allow same-family substitution):
-    anchors_errors=0 (expected 0), semantic_errors=1 (expected >0) -> WITNESSED RED (OK)
-      - M4/canonical: missing refusal of same-family substitution
-  Mutant C (drop M1/M5 report-only rail and H2 != H freshness invalidation):
-    anchors_errors=0 (expected 0), semantic_errors=2 (expected >0) -> WITNESSED RED (OK)
-      - M1/M5/pr: missing strict report-only override in --super
-      - M5/pr: missing H2 != H freshness invalidation in review-pr-xyz
-
-ALL CONTRACT & MUTANT CONTROLS PASSED.
+ALL CASES VERIFIED (real=exit 0, all 4 mutants=exit 1).
