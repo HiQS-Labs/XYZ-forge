@@ -200,4 +200,13 @@ The round-one posting-summary nit remains parked and closed for this relay at `P
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-16T17:50:59Z
+task: RELAY-gh1937-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 3562259833e2abcc121b2e34d075d01bc099a11c
+added-range: 23203+4527
+added-sha256: bf514600cc903bc7e8efa92bf905b3275d1bef0fb684ceff22a236701ec3f7b5
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
