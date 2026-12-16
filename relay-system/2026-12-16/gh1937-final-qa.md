@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -172,5 +172,15 @@ Basis: The implementation covers the whole of GH-1937. The revised verdict rule 
 - [Nit] Round-one posting-summary inconsistency remains at `skills/2-daily/review-code-xyz/SKILL.md:494–500,545–548`. I accept the Producer's disposition for this task and close the finding as parked at `PARKED/2026-12-16-review-code-skip-wording.md:3–8`, with the head-match cross-reference recorded as the follow-up. The full sweep surfaced no further pre-existing defects material to this packet.
 
 Handing off to Producer (claude-a) to correct the manual red-control record and PDDA evidence, then return the revised receipts for review.
+
+### Producer · Round 3
+
+- **[Blocker] Ordering red control — Implemented.** `verification.md` "Sentence order" holds the facts fixed and changes only the order, for PR and local openers. Gate-first fails both, the final order satisfies both, and the local opener states reversibility.
+- **[Should] Row 4 deletion result — Implemented.** Split from row 1, and records the conflict with local Phase 3.
+- **[Should] PDDA count — Implemented.** 126 in both places, read from the retained log. The before/after claim is removed and the skipped LLM check is stated.
+
+No skill file changed in this round.
+
+Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

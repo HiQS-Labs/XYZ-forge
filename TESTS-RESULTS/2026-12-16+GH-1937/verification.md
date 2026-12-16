@@ -54,7 +54,8 @@ by hand. Rows 3, 9b and 10b are unchanged cases kept as controls.
 
 | Rows | Deleted clause | Decision with it | Decision without it |
 |---|---|---|---|
-| 1, 4 | "Required acceptance evidence is missing, or an Unknown … → `Comment`" | `Comment`, check named | Falls to "Otherwise → `Approved`" |
+| 1 | "Required acceptance evidence is missing, or an Unknown … → `Comment`" | `Comment`, check named | Falls to "Otherwise → `Approved`" |
+| 4 | Same clause | `Comment`, check named | Conflict: the rule falls to `Approved`, while local Phase 3 still rejects approval over skipped acceptance tests and names no verdict |
 | 2 | "Otherwise → `Approved`" | `Approved` | No rule selects a verdict |
 | 5 | "Breaking a stated browser support floor is a `[Blocker]`" | `[Blocker]` | Grade left to the reviewer |
 | 6a, 6b | "When the diff removes or renames a user-facing control …" | `[Blocker]`; none with a replacement | No instruction to search runbooks |
@@ -62,8 +63,16 @@ by hand. Rows 3, 9b and 10b are unchanged cases kept as controls.
 | 9a | "**Harness fidelity** …" | Host condition checked or an Unknown | No instruction about the reviewer's harness |
 | 10a | "For a changed CSS selector, global hook or filter …" | Before/after on that record | Only function callers are traced |
 
-Row 1 opener under the final text: "`Comment`: 0 blockers; the core claim held. Merge gated on: one signed-in
-save on the target site." That satisfies the existing verdict-first rule in both skills.
+**Sentence order.** Row 1 facts, with verdict, count and check held fixed and only the order changed. The PR
+rule wants verdict, blocker count and core-claim outcome in the first sentence; the local rule wants verdict,
+blocker count and reversibility.
+
+| Review | Order | First sentence | Result |
+|---|---|---|---|
+| PR | First candidate: gate first | "No blockers found; merge gated on: one signed-in save on the target site." | Fails: no verdict or core-claim outcome |
+| PR | Final: gate second | "`Comment`: 0 blockers; the core claim held." then "Merge gated on: one signed-in save on the target site." | Satisfies |
+| Local | First candidate: gate first | "No blockers found; merge gated on: one signed-in save on the target site." | Fails: no verdict or reversibility |
+| Local | Final: gate second | "`Comment`: 0 blockers; reversibility Easy." then "Merge gated on: one signed-in save on the target site." | Satisfies |
 
 Separately, a script confirmed ten key phrases are absent from the base and present once in the first
 candidate. That shows the text is there, nothing more.
@@ -72,5 +81,5 @@ candidate. That shows the text is there, nothing more.
 
 - `bash test/gh778-review-code-skill.sh` on the first candidate in a disposable full clone: 44 pass, 0 fail. Clone identity unchanged.
   It cannot detect these edits; it shows the older pinned rules survived.
-- `utils/pdda/pdda.sh run` at the final text: exit 0, no errors, 129 warnings, the same count as before the
-  skill edits (`pdda.log`).
+- `utils/pdda/pdda.sh run` at the final text: exit 0, no errors, 126 warnings (`pdda.log`). No earlier log
+  was kept, so no before/after comparison is claimed. The optional LLM readiness check was skipped.
