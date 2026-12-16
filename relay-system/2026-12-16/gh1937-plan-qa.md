@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -280,5 +280,26 @@ New behavior from these fixes: none in any skill; plan text only. Restricted sco
 and regressions they caused. On nonapproval set `STATUS: Escalated`.
 
 Handing off to Reviewer (codex) for the fourth, restricted review.
+
+### Reviewer · Round 4
+
+**What this proposes.** The plan adds a verdict rule for local and open-PR reviews and four checks for host conditions, removed controls, stacked scope, and existing consumers of broad selectors or hooks. It pairs a frozen-input replay with manual comparisons for the new decisions (§Exact edits, §Acceptance and verification).
+
+**How the existing system works, per this document.** Open-PR review imports the shared report phase and skips the local resolution phase, where the current acceptance-proof requirement lives. Merged review selects its own GO / NO-GO verdict (§Recon).
+
+**What it's not.** The plan excludes new suites, verdicts, and deployment (§non_goals). I infer from §Steps that this verdict authorizes implementation of the plan. This summary draws on the plan as read alongside the relay and startup documents, before consulting the skill clauses for this turn.
+
+swept file: no
+
+**VERDICT: PASS**
+
+**Basis:** The consumed final verification allowance limits this turn to the two outstanding findings and regressions caused by their fixes. Both findings are closed on plan candidate `4726a17cb38772f5f3f0655fb5537c7b423fb8c5`.
+
+- [Pass] **Historical replay base pinned.** `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:119–128` gives A the full historical base and head, with B inheriting both from the identical frozen packet. Lines 134–137 require the full pair in each receipt. Read-only `python3 -` walked the pinned candidate's local object tree to the plan, asserted the seeded bytes matched that blob, extracted and compared the two 40-character SHAs from A, and asserted B says “identical to A”. Exit 0, “Seeded plan matches candidate blob” and “A names both full incident SHAs; B inherits A”. The allowance packet records the host's private-clone existence and ancestry checks (relay :272–274). Receipt matching remains part of the implementation replay.
+- [Pass] **Both surface checks now have manual cases and controls.** Plan :147–150 pairs a bare-page iframe fix that omitted its host stylesheet with a backend-only fix, and a broadened selector that matches a non-opted-in record with one that matches no such record. These exercise the triggers at :84–90 and :110–112. Plan :139–141 requires the clause-removal comparison and :155–156 names the receipt location. The remediation changed the plan and its verification inputs. The policy-appropriate manual red controls for the future skill behavior remain an implementation deliverable under `skills/2-daily/review-code-xyz/SKILL.md:238–275`.
+
+The scoped read found no regression from these fixes. Graph coverage from the main clone's 2026-12-13 generation lacked this plan and relay, so the review used the seeded files. Implementation replays, manual red-control results and disposable-clone gates remain unverified.
+
+Relay closed (Approved), no further turn needed. The final verification allowance was consumed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
