@@ -42,3 +42,4 @@ Nonempty extraction asserted before every check:
 - In-memory clause-removed `8-minutes`: **2/9** checks pass (same 7 predicates FAIL).
 - Patched candidate `8-minutes@6ae0ba46`: **9/9** checks PASS.
 - `utils/ci-route.sh pull_request` on the complete changed-path set: `route=docs`, `tier=1`, `pdda_needed=true`, `full_required=false`.
+- Raw `git diff --name-status`, complete skill diff vs base, blob hashes, `ci-route.sh`, and `releases_app.py check` output retained in `TESTS-RESULTS/2026-12-16+GH-1940/revision-diff.log`.
