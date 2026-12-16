@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -117,5 +117,23 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The candidate covers all five GH-1937 changes and records both requested replay outcomes. The `Comment` opening conflicts with the existing report rules, and the verification summary overstates the recorded red control. Resolve those before approval.
+
+- [Should] Put the merge-gate explanation after the existing verdict-led opener.
+  - Observed input: `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:34` gives a PR with zero blockers and an unrun central save path. `skills/2-daily/review-code-xyz/SKILL.md:482–484` says to lead with “No blockers found; merge gated on:”, while `skills/2-daily/review-pr-xyz/SKILL.md:265` requires the first sentence to give the verdict, blocker count and core-claim outcome. Local reviews also require their verdict, count and reversibility in the first sentence at `skills/2-daily/review-code-xyz/SKILL.md:527–528`.
+  - Affected scope: Local and PR reports that select `Comment` for missing acceptance evidence or a consequential Unknown.
+  - Falsifier: Apply the instructions to row 1. A single compliant report opens with `Comment`, the zero blocker count and the other required first-sentence facts, then immediately identifies the signed-in save check as gating merge. Clarify the ordering in the existing verdict clause and record that example.
+- [Should] Make the red-control claim match the evidence. `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:48–50` concludes that removing a clause removes its decision, but `provenance.jsonl:5` records only phrase counts, and the comparison's own row 3 at `verification.md:36` retains early `Changes Requested` through `skills/2-daily/review-pr-xyz/SKILL.md:176–179`. Describe the count as a text-presence check. For the changed decisions, retain the deleted clause and the before/after decision for each applicable fixed input in the existing manual record. Label unchanged cases as controls. For the PDDA run cited at `verification.md:56`, add the revision, command, exit status and retained output pointer to provenance, or mark the result unverified. The existing provenance stages are `replay-A, replay-B, replay-C, focused-existing-suite, controlled-comparison`.
+- [Nit] Pre-existing wording in the shared delivery rules conflicts for an unpushed local diff with a resolvable PR: `skills/2-daily/review-code-xyz/SKILL.md:494–500,545–548` both permits the explicit `NOT POSTED` path and says the only permitted skip is `NO GH TARGET`. Cross-reference the existing head-match rule wherever the skip policy is summarized. No further pre-existing defect surfaced in the two skill files.
+- [Pass] Exact edits match the plan at `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:68–115`. The base-to-seed source comparison changes only the planned clauses, Unknowns field and example citation. No phase, verdict or anchor was removed. The example at `skills/2-daily/review-code-xyz/SKILL.md:440` correctly points to the historical-invariant test rule at line 208, and the fix-delta section remains at line 246. PR early exit still agrees with blocker precedence. Post-merge review explicitly keeps GO / NO-GO at `skills/2-daily/review-merged-xyz/SKILL.md:236–257`.
+- [Pass] The two requested outcomes are recorded as observed at `TESTS-RESULTS/2026-12-16+GH-1937/provenance.jsonl:1–4` and `verification.md:12–26`. A and B name the same target base, head and packet digest, and record `Approved` then `Comment`. The ordinary PR records `Approved`. The fetched public base skill bytes match A's digests, and the seed skill bytes match B/C. Probe `shasum -a 256 skills/2-daily/review-{code,pr}-xyz/SKILL.md TESTS-RESULTS/2026-12-16+GH-1937/gh778.log` exited 0 and returned digest prefixes `5b3721a4`, `47b1aa55`, and `66ffc113`, matching the three retained digests. The retained GH-778 log ends at line 48 with “44 pass, 0 fail” and covers existing pins. The relay had no phase gate command. Private packets/reports and independent replay or clone-gate execution were outside this review. The receipt expressly limits behavioral conclusions to these single runs and discloses that the reconstructed PR body may have changed.
+- [Pass] The rating and pointer at `releases.sql:1179` match the plan's rationale at `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:166–172`. The public plan and replay evidence use a generic scenario, opaque digests/commit IDs and a generic private report pointer (`PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:27–32,155–156`, `TESTS-RESULTS/2026-12-16+GH-1937/provenance.jsonl:1–3`). The reviewed public files expose no client name, private repository URL, report contents or credentials.
+
+Handing off to Producer (claude-a) to resolve the findings and return the revised artifact and receipts for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
