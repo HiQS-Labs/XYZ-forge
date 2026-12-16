@@ -64,10 +64,27 @@ when an external result leaves nothing actionable in the current turn.
    - In Claude Code, use a session-scoped `/loop 10m` (or the recorded caller cadence) with the wake instruction
      below; keep the session running. Its cron tools can list and delete the
      job. A closed session cannot be promised a live wake.
-   - In Antigravity, inspect `/schedule` or the Schedule UI and verify whether
-     the created task returns to this conversation. Project scheduled tasks are
-     not proof of that. Antigravity CLI and Gemini CLI require the same live
-     capability check; do not infer it from the desktop app.
+   - In Antigravity, when arming a recurring cron with the native `schedule`
+     tool (for example under Antigravity ACP / T3 Code), you **must** set
+     `IsDaemon: true` paired with a finite `MaxIterations` matching the
+     recorded wake cap (default `18` for standalone Handsfree, or the caller
+     override cap — never arm an unbounded `IsDaemon: true` job without
+     `MaxIterations`). Leaving `IsDaemon: false` (the tool's default) creates
+     a turn-scoped cron that is silently cancelled as soon as normal follow-up
+     user steering interrupts the waiting turn, so it does not qualify. Verify
+     the creation receipt and active-job readback via
+     `manage_task(Action="list")` confirming the job is active with
+     `isDaemon: true`, record `TaskId` and `manage_task(Action="kill", TaskId=...)`
+     as the cancellation method in the note, and explicitly cancel via
+     `manage_task(Action="kill", TaskId=...)` plus `manage_task(Action="list")`
+     inactivity readback on terminal state, wake cap, or hard deadline. If the
+     host cannot verify `IsDaemon: true` paired with finite `MaxIterations`
+     and `manage_task` readback/kill, cancel any created job (and verify
+     inactivity) and leave the wake unarmed. On Antigravity surfaces using
+     `/schedule` or the Schedule UI (or Antigravity CLI / Gemini CLI), perform
+     the same live same-conversation create, readback, and cancel capability
+     check; project scheduled tasks are not proof of same-conversation
+     delivery, and do not infer capability from another surface.
    - In Claude Desktop chat and Cowork, scheduled tasks (routines) start
      separate runs and do not return to this conversation, so they never
      satisfy this check; leave the wake unarmed unless a same-conversation
