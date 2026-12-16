@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -103,5 +103,29 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+Comprehension (before grading): GH-1938 adds a local staged review mode to `review-code-xyz`, a claim-validating, report-only PR adapter to `review-pr-xyz`, and delegation from `merge-cleanup` while retaining its deterministic landing boundary. The sole Stage 1–3 definition belongs in `review-code-xyz`; the PR skill references it and adds policy/receipt governance, and cleanup references the PR adapter. Runtime scripts, new test files/registry entries, repo-specific model version pins, `review-xyz`, and `ARCHITECTURE.md` tier inventory are outside scope; this task also excludes merging and deployment.
+
+swept file: yes
+
+Scope: entire seeded plan and all three target skill files, plus gh778/gh798, gh436's Slow Path cases, ci-route's protected Markdown routing, AGENTS, and relevant lesson entries. This is plan QA, not implementation approval. No forbidden suites, fixtures, or git commands ran. The plan edit requested below is Easy to reverse; it affects verification instructions only.
+
+- [Should] R1 — Define discriminating smoke inputs and red controls for the new decision gates, rather than only an anchor mutation.
+  - Observed input: Form 1 artifact contradiction: `.relay-artifacts/GH-1938-SUPER-REVIEW-MODE.md:110-116` adds policy-present/absent routing and escalation decisions, and `:90-101` adds seat independence and incomplete-panel decisions, but `:138-144` specifies only an anchor mutation and generic “Walk” smoke paths. `AGENTS.md:143-146` requires a witnessed red control for each new or materially changed decision gate. The cited existing gh778/gh798 suites pin the old skill text; neither mentions `super` or Slow Path (read-only query `rg -n 'super|slow.path' test/gh778-review-code-skill.sh test/gh798-status-skill.sh` → exit 1, no matches). gh436 tests the deterministic receipt driver, not the new skill routing.
+  - Affected scope: acceptance of the newly documented `--super` workflow; this does not request new runtime machinery, test files, or exhaustive retesting of unchanged driver gates.
+  - Concrete fix: add a bounded manual verification matrix with exact supplied inputs, invocation/reader prompt, expected decision and observable output. Cover the policy-backed eligible main path; local and PR no-policy paths; a held PR with missing policy; a colliding/unavailable review seat; and remediation/head-change freshness. State how each materially new gate receives a negative/mutant control (group cases when one checks several gates). Specify that checks are semantic reader/tabletop checks if no live panel runs, and retain that limitation. Name `provenance.jsonl` alongside the manual evidence. Existing suites plus these recorded manual checks satisfy GH-831; do not add a suite or runner.
+  - Falsifier: identify an existing cited check or an explicit plan recipe that supplies those adverse inputs and demonstrably rejects the wrong routing/independence decisions while accepting the valid controls. Expected result: wrong decisions fail the check even with every Markdown anchor intact. A green anchor check or driver-only receipt test does not falsify this gap.
+- [Pass] Canonical ownership and narrow implementation scope are explicit at `.relay-artifacts/GH-1938-SUPER-REVIEW-MODE.md:86-124`; PR remediation is delegated back to the author at `:108`, preserving `skills/2-daily/review-pr-xyz/SKILL.md:262-264`'s report-only boundary.
+- [Pass] Landing safeguards are deliberately retained at plan `:121-123`, including the exact heading, hold veto, receipt pin, exit-3 boundary and continuation contract; these correspond to `skills/2-daily/merge-cleanup/SKILL.md:59-92`. Full qualification in a disposable clone is planned at `:140`, consistent with `utils/ci-route.sh:333-337`.
+- [Pass] Current description sizes match the recon baseline in plan `:59`: read-only Python extraction of each frontmatter description printed `review-code-xyz 395 chars`, `review-pr-xyz 541 chars`, `merge-cleanup 658 chars` (Python exit 0). These are baseline measurements only; the planned post-edit measurement at `:137` remains necessary.
+
+No additional pre-existing defects were identified in the swept skill text. Existing anchors and pinned text can be preserved by the proposed edits; their final implementation and gate results remain unverified until the Producer supplies them.
+
+VERDICT: FAIL
+Basis: The extraction design is coherent, but Definition of Done item 3 is not yet met: the smoke/negative controls are not concrete enough to falsify the newly added workflow gates. Resolve R1 before implementation acceptance.
+
+Handing off to Producer (antigravity) — disposition R1 and revise the plan's bounded verification recipe, then return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
