@@ -1,0 +1,72 @@
+[RED-CONTROL baseline handsfree@592b0d23] bytes=10205 passed=2/9
+  FAIL require_isdaemon_true
+  FAIL require_finite_maxiterations
+  FAIL reject_isdaemon_false
+  FAIL verify_list_readback_isdaemon
+  FAIL explicit_kill_cancel
+  FAIL record_taskid
+  FAIL forbid_unbounded_daemon
+  PASS fail_closed_unarmed
+  PASS preserve_schedule_ui_cli_check
+[RED-CONTROL clause-removed handsfree] bytes=10205 passed=2/9
+  FAIL require_isdaemon_true
+  FAIL require_finite_maxiterations
+  FAIL reject_isdaemon_false
+  FAIL verify_list_readback_isdaemon
+  FAIL explicit_kill_cancel
+  FAIL record_taskid
+  FAIL forbid_unbounded_daemon
+  PASS fail_closed_unarmed
+  PASS preserve_schedule_ui_cli_check
+[CANDIDATE patched handsfree@6ae0ba46] bytes=11468 passed=9/9
+  PASS require_isdaemon_true
+  PASS require_finite_maxiterations
+  PASS reject_isdaemon_false
+  PASS verify_list_readback_isdaemon
+  PASS explicit_kill_cancel
+  PASS record_taskid
+  PASS forbid_unbounded_daemon
+  PASS fail_closed_unarmed
+  PASS preserve_schedule_ui_cli_check
+[RED-CONTROL baseline 8-minutes@592b0d23] bytes=13716 passed=2/9
+  FAIL require_isdaemon_true
+  FAIL require_finite_maxiterations
+  FAIL reject_isdaemon_false
+  FAIL verify_list_readback_isdaemon
+  FAIL explicit_kill_cancel
+  FAIL record_taskid
+  PASS cap_at_most_20
+  FAIL preserve_reused_owner_exception
+  PASS preserve_cadence_and_deadline
+[RED-CONTROL clause-removed 8-minutes] bytes=13716 passed=2/9
+  FAIL require_isdaemon_true
+  FAIL require_finite_maxiterations
+  FAIL reject_isdaemon_false
+  FAIL verify_list_readback_isdaemon
+  FAIL explicit_kill_cancel
+  FAIL record_taskid
+  PASS cap_at_most_20
+  FAIL preserve_reused_owner_exception
+  PASS preserve_cadence_and_deadline
+[CANDIDATE patched 8-minutes@6ae0ba46] bytes=14344 passed=9/9
+  PASS require_isdaemon_true
+  PASS require_finite_maxiterations
+  PASS reject_isdaemon_false
+  PASS verify_list_readback_isdaemon
+  PASS explicit_kill_cancel
+  PASS record_taskid
+  PASS cap_at_most_20
+  PASS preserve_reused_owner_exception
+  PASS preserve_cadence_and_deadline
+[FRONTMATTER handsfree] unchanged=True chars=377/1024 words=60/150
+[FRONTMATTER 8-minutes] unchanged=True chars=297/1024 words=42/150
+[CI-ROUTE pull_request]
+  docs_only=true
+  pdda_needed=true
+  full_required=false
+  changed_tests=
+  route=docs
+  tier=1
+  tier2_subsystems=
+  tier2_tests=
+  tier_reason=docs-only
