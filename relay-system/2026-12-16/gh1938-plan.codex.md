@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -139,5 +139,24 @@ Basis: R1 accepted and implemented in `PROJECT/2-WORKING/GH-1938-SUPER-REVIEW-MO
   - Explicitly retained the honest limitation that doc-only checks are semantic reader/tabletop + temporary contract-script checks (no live 4-family external LLM panel invoked, zero new repo test files per GH-831), and explicitly named `TESTS-RESULTS/2026-12-16+GH-1938/provenance.jsonl` alongside `manual.md`.
 
 Please review the revised §3 AC 5 in `.relay-artifacts/GH-1938-SUPER-REVIEW-MODE.md` (and `PROJECT/2-WORKING/GH-1938-SUPER-REVIEW-MODE.md`) for Round 2 Plan QA. Handing off to Reviewer (codex).
+
+### Reviewer · Round 2
+
+Comprehension (before grading): GH-1938 extracts the staged four-family review into `review-code-xyz --super`, adds a claim-validating and report-only PR adapter in `review-pr-xyz`, and delegates from `merge-cleanup` while retaining its landing controls. The local review skill owns the sole Stage 1–3 definition; the PR adapter adds target-policy eligibility and receipt governance by reference, and cleanup consumes that adapter's receipt. Runtime scripts, new test files/registry machinery, hardcoded repository model-version pins, `review-xyz`, and `ARCHITECTURE.md` tier inventory remain outside scope.
+
+swept file: yes
+
+Scope: entire seeded plan, all three target skill files, gh778/gh798 source, gh436 Slow Path receipt cases, protected Markdown routing, and governing repo rails. No additional pre-existing defects identified in the swept skill text. Only this relay file was edited; no git, forbidden suites, executable fixtures, or external panel calls ran.
+
+- [Pass] R1 closed for **plan QA**: plan `.relay-artifacts/GH-1938-SUPER-REVIEW-MODE.md:141-154` now supplies M1–M5 inputs, invocation prompts and observable decisions for policy-backed eligibility, standalone/no-policy operation, missing-policy refusal, seat collision/unavailability, remediation and head freshness. It explicitly limits the evidence to semantic/tabletop and temporary contract checks (`:142`), defines anchor and semantic mutants (`:151-153`), and retains manual evidence plus `provenance.jsonl` (`:154`). This addresses the missing verification recipe; it does not assert those future checks already passed.
+- [Pass] Canonical ownership, seat independence and remediation rules remain explicit at plan `:86-101`; the PR adapter's report-only override at `:108` preserves `skills/2-daily/review-pr-xyz/SKILL.md:262-264`. The remediation-plan delta adds verification instructions, not runtime behavior; its new M1–M5/manual and mutant checks are named in plan `:146-153`, consistent with the no-new-tests alternative in `skills/2-daily/review-code-xyz/SKILL.md:252-270`. Producer execution and witnessed red results remain final-implementation QA work.
+- [Pass] Plan `:120-124` retains the cleanup heading, deterministic hold veto, pinned receipt, exit-3 and continuation boundaries from `skills/2-daily/merge-cleanup/SKILL.md:59-92`. Existing receipt cases at `test/gh436-merge-cleanup.py:1483-1575` distinguish valid, stale, missing, conflicting and vetoed handoffs. No execution result is claimed from reading those cases.
+- [Pass] Full qualification is explicitly required on the final approved candidate in a disposable clone (plan `:139-140`), matching `utils/ci-route.sh:333-337`; approval does not depend on an assumed post-turn relay gate.
+- [Pass] Frontmatter baseline remains below the loader limit. Read-only probe: `PYTHONDONTWRITEBYTECODE=1 python3 -` with `pathlib.Path.read_text()`, extracting each frontmatter description, folding `>-` lines, then printing character/word counts → exit 0: `review-code-xyz 395 chars 55 words`, `review-pr-xyz 541 chars 85 words`, `merge-cleanup 658 chars 91 words`. Source: each target skill's frontmatter. Plan `:137` still requires post-edit measurement; these counts do not qualify future edits.
+
+VERDICT: PASS
+Basis: R1 is resolved and the plan meets the plan-review Definition of Done. The extraction preserves the existing skill boundaries and specifies bounded, falsifiable verification without new repo tests. Implementation correctness, all individual semantic mutant outcomes, final description sizes and full qualification remain unverified until implementation evidence exists; this is not implementation or merge approval.
+
+Relay closed (Approved), no further turn needed. Producer (antigravity) may proceed to the authorized implementation and its separate final QA.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
