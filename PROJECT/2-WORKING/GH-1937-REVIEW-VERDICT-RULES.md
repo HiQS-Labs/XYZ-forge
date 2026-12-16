@@ -1,6 +1,6 @@
 ---
 title: Review skills get a verdict rule and four surface clauses
-status: Implemented; verification in progress
+status: Implemented and verified; final QA next
 created: 2026-12-16
 updated: 2026-12-16
 owner: noelsaw1 (via /start-task)
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Approved (fourth, restricted review); the five edits are applied. | Suite, three replay sessions, controlled comparison, then final Codex QA. |
+| Codex plan QA Approved (fourth, restricted review); the five edits are applied; the replays returned old `Approved`, new `Comment`, control `Approved`. | Final Codex QA, then the gate and PR. |
 
 ## Observed problem
 
@@ -173,4 +173,5 @@ observed incident. Earlier-window coverage is partial, so the trend is unknown.
 
 ## Lessons Learned
 
-Pending the replay result.
+No `LESSONS-LEARNED.md` entry (`NO_ENTRY`): the support is one run per case, which the writer rules class as
+confounded. Evidence is in `TESTS-RESULTS/2026-12-16+GH-1937/verification.md`.
