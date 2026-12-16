@@ -1,6 +1,6 @@
 ---
 title: "handsfree / 8-minutes: require IsDaemon: true paired with MaxIterations and explicit cancellation on Antigravity schedule host"
-status: Plan drafted — awaiting independent Codex plan QA
+status: Implemented and verified — awaiting final Codex relay QA
 created: 2026-12-16
 updated: 2026-12-16
 owner: Noel Saw
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Filed #1940, provisioned fresh full clone off `origin/development`, registered PRS pickup (`rmi-01MA00PGS8S4T64E3T55GW61NG`, `rated 70/65/50/90`), completed grounded recon and Triangulate, and authored this plan. | Commit plan + ledger intake and run independent Codex plan QA with paraphrase-first comprehension before any skill edits or `--accepted-start` admission. |
+| Plan QA attested Approved (`relay-system/2026-12-16/gh1940-plan.codex.md`, Round 1, reviewed `94336dcde`); admitted PRS row (`--accepted-start`), booked manual attempt, patched `handsfree` and `8-minutes` (`6ae0ba462`), and recorded walkthroughs + red controls in `TESTS-RESULTS/2026-12-16+GH-1940/`. | Run final independent Codex relay QA (`relay-system/2026-12-16/gh1940-final.codex.md`), qualify and push from disposable clone, open PR to `development`, audit/retire checkouts, and post #1940 closeout. |
 
 ## Requirements and preflight bet
 
@@ -124,4 +124,4 @@ Private manifest task ID: `GH-1940-start-task` (stored outside checkouts in sess
 
 ## Lessons Learned (For Future Agents)
 
-Pending delivery evaluation; will record a grounded entry or `NO_ENTRY` before PR handoff per `start-task` Step 9.
+Candidate lesson: on Antigravity's native `schedule` host, default `IsDaemon: false` crons cancel on follow-up user steering, so bounded daemon crons require `IsDaemon: true` + finite `MaxIterations` + explicit `manage_task(Action="kill")` and readback. Edit verdicts for `skills/1-hourly/handsfree/SKILL.md` and `skills/1-hourly/8-minutes/SKILL.md`: `confounded` / pre-landing (motivated by one live incident, post-edit verified via instruction walkthroughs and red controls rather than post-deploy live runs). Final `LESSONS-LEARNED.md` disposition: `NO_ENTRY`.
