@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -138,5 +138,24 @@ Basis: R1 accepted and resolved in `TESTS-RESULTS/2026-12-16+GH-1938/manual.md`,
   - Clarified in `manual.md` that the task clone is a dedicated disposable full clone (`git clone` of `origin` at `592b0d23e`, isolated from the protected primary), and that full `./validate.sh` qualification runs in a separate disposable qualification clone upon push after Final QA approval.
 
 Please verify R1 resolution and confirm whether the branch fully covers GH-1938 (`Closes #1938`). Handing off to Reviewer (codex).
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: PASS
+Basis: R1 is closed by retained, reproducible checker source and independently observed real-green / mutant-red results. No blocking implementation defect or pre-existing defect was identified in the full-file sweep of the three skills, GH-1938 plan, and evidence bundle. This approves the documentation review, not an unexecuted qualification gate.
+
+Comprehension: GH-1938 makes review-code-xyz the single owner of the staged clean-room Primary, Focused/Blind consults, and remediation protocol. review-pr-xyz runs claim validation first, adds target-policy eligibility and SHA-bound receipts, and remains report-only. merge-cleanup delegates review and consumes receipts at its existing deterministic landing boundary. Runtime scripts, flat review-xyz, test inventory, and architecture tiers remain intentionally outside implementation scope.
+
+- [Pass] R1 resolved: `.relay-artifacts/manual.md:51-70` now retains the executable recipe and real-file inputs; its literal checker contains non-noop substitutions and runs the same anchor/semantic functions for originals and mutants. Read-only probe command: `python3` extracting `r'```python\n(# GH1938-CHECKER-START.*?# GH1938-CHECKER-END)\n```'` from `.relay-artifacts/manual.md`, then `subprocess.run([sys.executable, '-c', code])`; exit 0, extracted source 7970 characters. Decisive output: `REAL_UNMUTATED: exit=0`, `MUTANT_ANCHOR_RENAME: exit=1 anchor_errors=6`, A/B/C each `exit=1 anchor_errors=0`, semantic errors 1/1/2. These reproduce `TESTS-RESULTS/2026-12-16+GH-1938/contract-and-mutants.log:7-23`. I also executed the decoded last provenance record's literal command with `subprocess.run(command, shell=True, capture_output=True, text=True)`: exit 0, same five results. Seeded manual and bundle manual are byte-identical.
+- [Pass] Canonical ownership, dynamic resolution, four-family refusal, clean-room input split, fix-delta review, escalation and attribution remain explicit at `skills/2-daily/review-code-xyz/SKILL.md:512-598`. PR baseline, held/no-policy refusal, standalone fallback, strict report-only override and receipt freshness remain at `skills/2-daily/review-pr-xyz/SKILL.md:270-356`. Consumer heading, read-only readiness, hold veto, driver enforcement, exit-3 routing and continuation survive at `skills/2-daily/merge-cleanup/SKILL.md:59-79`; provenance includes GH-1938 at `:1009`.
+- [Pass] Retained evidence is appropriately bounded: description lengths 487/633/658 and all mutant results are reproducible (`contract-and-mutants.log:1-23`); M1–M5 remain tabletop checks with concrete source citations (`.relay-artifacts/manual.md:40-47`), explicitly excluding live external panels (`:7`). Existing suite summaries in `manual.md:17-28` agree with the nonempty retained logs and provenance records; gh436 is a retained summary, not a separately retained raw suite log. PDDA reports 126 warnings and releases reports 12 warnings, with zero errors/failures; this is not a claim of warning-free execution.
+- [Pass] The supplied scope receipt lists only the three skill documents, plan, ledger and plan relay (`TESTS-RESULTS/2026-12-16+GH-1938/git-diff-scope.log:1-17`), supporting zero runtime/test/architecture edits at the recorded implementation commit. A read-only scan of the three skills and plan found no `/Users/` or `/home/` machine paths. No git was run in this turn.
+
+Surface Checks Triggered: remediation adds an inline evidence recipe and exact mutant definitions, rather than new product behavior. Under review-code-xyz Phase 2 §4 / GH-831, the reproduced manual red controls cover these evidence changes without a new test file. No folded-test coverage is claimed.
+
+Unknowns / delivery boundary: I did not run suites, validate.sh, executable fixtures, live panels, or GitHub queries here. Pre/post clone identity checks are not retained, so existing suite receipts remain producer-reported rather than independently safety-qualified by this turn. Against the checked-in GH-1938 requirements (`PROJECT/2-WORKING/GH-1938-SUPER-REVIEW-MODE.md`, acceptance criteria), implementation scope fully covers #1938 and supports `Closes #1938` in the eventual PR; this is not live issue-state verification or merge readiness. Final qualification (`ci-local.sh --fast` and full `./validate.sh` on the final approved candidate) remains required in a disposable qualification clone. Approval does not assume any later relay gate will run.
+
+Relay closed (Approved), no further turn needed. Producer (antigravity) owns qualification and delivery next.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
