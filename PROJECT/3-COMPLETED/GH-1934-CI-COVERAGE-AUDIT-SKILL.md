@@ -1,6 +1,6 @@
 ---
 title: Add ci-coverage-audit skill and cross-link CI skill family
-status: Ready for Review — Final Codex QA approved, PR #1935 open
+status: Complete
 created: 2026-12-15
 updated: 2026-12-16
 owner: Noel Saw
