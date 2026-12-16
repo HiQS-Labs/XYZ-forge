@@ -1,6 +1,6 @@
 ---
 title: Review skills get a verdict rule and four surface clauses
-status: Plan revised after Codex plan QA round 3
+status: Implemented; verification in progress
 created: 2026-12-16
 updated: 2026-12-16
 owner: noelsaw1 (via /start-task)
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA rounds 1 to 3 asked for changes; the plan now covers every finding. | Restricted fourth verification, then implement the five edits. |
+| Codex plan QA Approved (fourth, restricted review); the five edits are applied. | Suite, three replay sessions, controlled comparison, then final Codex QA. |
 
 ## Observed problem
 

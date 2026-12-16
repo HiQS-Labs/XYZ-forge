@@ -90,8 +90,13 @@ clone). Every reproduction, mutation and test run in Phases 1–3 happens in tha
 them in the operator's primary clone or a linked worktree (GH-564 rail), and never push from it.
 
 **Scope invariants:**
-- The PR should target `development`, not `main`. A PR to `main` that is not a promotion is a
-  `[Blocker]`.
+- The PR should target the repo's stated integration branch (`development` where the repo uses one). A
+  PR to `main` that bypasses that branch and is not a promotion is a `[Blocker]`.
+- If the base is another open PR's head (same repository and branch), follow each lower PR's base down
+  to the integration branch, stopping at the first link you cannot resolve and calling the rest
+  unknown. List each with its current head SHA and whether a review covers that SHA, and scope the
+  verdict line to match, e.g. "this layer only; #A covered at `<sha>`, #B unreviewed". Do not review
+  the lower PRs unless asked.
 - Record `headRefOid`. If the head moves during the review, say so in the report and review the
   SHA you actually tested.
 - A draft PR is reviewed the same way; say "draft" in the verdict line.
