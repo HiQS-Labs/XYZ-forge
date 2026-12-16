@@ -1,8 +1,8 @@
 ---
 title: Add ci-coverage-audit skill and cross-link CI skill family
-status: In Progress — verified, awaiting Final Codex QA
+status: Ready for Review — Final Codex QA approved, PR #1935 open
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 owner: Noel Saw
 gh_issue: 1934
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1934
@@ -26,7 +26,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved by Codex (`RELAY-GH1934-PLAN`); admitted `--accepted-start` and booked manual attempt; authored `ci-coverage-audit/SKILL.md`, cross-linked `ci-debug` / `ci-optimize` / `ci-coverage-audit`, updated `ARCHITECTURE.md` (`f20f6fb54`); ran all 11 covering suites + manual smoke and structural/semantic red controls in `verify-clone` (100% PASS, evidence in `TESTS-RESULTS/2026-12-15+GH-1934/`). | Run Final Codex QA (`RELAY-GH1934-FINAL`), qualify & push from disposable `gate-clone`, open ready PR against `development`, verify hosted CI, retire checkouts, and close out #1934. |
+| Final Codex QA (`RELAY-GH1934-FINAL`) attested `STATUS: Approved` (Round 3/3, F1–F6 closed, `Closes #1934` authorized); qualified and pushed via `gate-clone`; opened ready PR #1935 against `development` with `vendored smoke gate` green; applied CodeRabbit's 3 minor status/criterion/ledger cleanups. | Await operator review and merge of PR #1935 against `development` (and optional `skills-army-hq` deploy after landing). |
 
 ## Requirements and preflight bet
 
@@ -86,7 +86,7 @@ Baseline: `origin/development` at `a57b46b8f8413f7324b685c0a2707c74c5139e14`.
      2. Stratified Random Sampling (production decision points + uncalled routes/jobs, explicit denominator, fixed seed/reproducible draw, honest confidence band — no cherry-picking).
      3. Isolated Single-Break Mutation Runs (one controlled harmful mutation at a time in a disposable full copy, never primary checkout, recording silent-pass vs. caught rates).
      4. Harm Filter & Optional Blinded `/consult` (filtering cosmetic/redundant/already-guarded lines from genuinely harmful blind spots; optional blinded cross-model `/consult` on survivors).
-     5. Combined Live Proof & Ranked Bundles (applying all surviving harmful breaks simultaneously against the full suite to prove they pass silently together, then emitting ranked quick-win bundles: `Fast Path` / `State & Data` / `Service Guards` ready for `$start-task` while honoring host-repo test policies such as freezes or named-test approvals).
+     5. Combined Live Proof & Ranked Bundles (applying all surviving harmful breaks simultaneously against the full suite to test whether they pass together, reporting the actual combined-run outcome — preserving non-zero/timeout/unavailable results and downgrading the verdict honestly — and verifying combined reachability/masking, then emitting ranked quick-win bundles: `Fast Path` / `State & Data` / `Service Guards` ready for `$start-task` while honoring host-repo test policies such as freezes or named-test approvals).
    - Hard guardrails: read-only audit by default (report + ranked bundles only; never opens unrequested PRs, never weakens gates, never mutates the primary checkout or prod/staging).
 2. `skills/2-daily/ci-debug/SKILL.md`, `skills/4-occasional/ci-optimize/SKILL.md`, and `skills/4-occasional/ci-coverage-audit/SKILL.md` each carry a minimal cross-reference block + frontmatter/boundary disambiguation routing cleanly across:
    - `ci-debug` (CI is red),
