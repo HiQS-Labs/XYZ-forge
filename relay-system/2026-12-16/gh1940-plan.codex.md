@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -111,5 +111,37 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: PASS
+Basis: The bounded two-skill plan covers the requested daemon contract, preserves existing lifecycle and authority boundaries, and requires discriminating retained instruction evidence before delivery. Approval is for the plan, not a claim that a patched skill or live scheduler has passed verification. No blocking defects or additional pre-existing defects found in the whole artifact sweep.
+
+#### What this proposes
+
+Require Antigravity native scheduling to pair daemon mode with a finite host iteration cap, verify the active daemon through list readback, and record the job identity and explicit kill method. Extend handsfree's canonical host bullet and add a concise matching requirement at 8-minutes' launch seam; require cancellation and inactivity readback at terminal state, cap or deadline.
+
+#### How the existing system works, per this document
+
+Handsfree owns same-conversation scheduling capability checks, lifecycle, bounded caller overrides and teardown, while 8-minutes composes it with its own cadence and supervision limits. The document reports a turn-scoped job silently cancelled by user steering, followed by a bounded daemon surviving steering; those are reported incident observations, not observations independently reproduced in this review.
+
+#### What it's not
+
+This is instruction text work, with runtime, drivers, new test machinery, unrelated scheduling work, deployment and merging explicitly excluded. It grants no additional task execution authority and preserves factory owner cancellation; identical tool capabilities across future host versions are explicitly unknown, with live qualification and unarmed fallback rather than assumed compatibility.
+
+Input boundary: Read the relay instructions and ROUTER first, then read the entire seeded plan at .relay-artifacts/GH-1940-ANTIGRAVITY-SCHEDULE-DAEMON.md as the sole task artifact before supplementary sources. The three paraphrases above reflect that first artifact read; the canonical PROJECT path is represented here by the harness's read-only seed. Standing session instructions, file names and relay Definition of Done were already in context; this was not a context-free reader experiment.
+
+#### Source-backed validation
+
+- [Unverified — no citation] Requirement coverage: plan lines 92-98 require true + finite MaxIterations, reject false and unbounded true, require active isDaemon readback, TaskId and kill/list teardown, with unarmed fallback. These are explicit acceptance requirements rather than relying on a later gate. Fix: none.
+- [Unverified — no citation] Canonical seam and inheritance: handsfree lines 50-76 currently qualify native schedulers but omit daemon parameters; lines 33-49 preserve caller overrides. 8-minutes lines 8 and 26 explicitly compose handsfree. Todo-list lines 28 and 89-95 select by live capability and delegate scheduling with a 10-wake override; its Tier B examples do not override that capability rule. Advance lines 184-186 and flywheel lines 163-168, 270-271 delegate bounded scheduling. Leaving these callers unchanged is supported. Fix: none.
+- [Pass] Adjacent scope: relay lines 186-207 concern Claude loops and session-local cron deletion; relay-xyz lines 569-616 include Claude loop recipes and a generic adaptive runner, but prescribe no Antigravity schedule parameters. Task-sync lines 409-425 explicitly use a distinct ZCode/native automation heartbeat and drop prior in-session scheduling. No conflicting Antigravity daemon instruction found in these cited sections. Fix: none.
+- [Pass] Safety: handsfree lines 25-49, 78-88 and 125-147 retain deadline/cap limits, failed-creation cleanup, uncertain-state disclosure, no replacement while unresolved, scheduling-only exhaustion for continuing callers, coalescing and no renewal. 8-minutes lines 16, 26, 31, 35-41 and 45-51 supply factory owner control, 168-minute deadline, unarmed handling, terminal cancellation and retirement boundaries. Plan lines 99-106 explicitly preserve these, including the reused-owner-job exception. Fix: none.
+- [Pass] Falsifiability and proportionate scope: plan lines 104-109 and 117 require no new suites/runner, nonempty baseline and clause-removal controls, main/adjacent instruction walkthroughs, and committed provenance. An unchanged candidate fails the daemon-specific baseline checks; these checks establish instruction coverage, not empirical follow-up survival or host scheduling semantics. AGENTS.md lines 181-187 permits this manual evidence route. Final QA must inspect actual retained outputs and keep walkthroughs labeled as such. Fix: none.
+- [Pass] Governance: releases.sql:1180 contains the stated row and persisted 70/65/50/90 rating. Plan lines 44, 77, 82-86 support Easy reversibility, bounded implementation effort and an explicitly unknown recurrence trend; incident counts remain author-reported history, not an independent exhaustive incident census. utils/ci-route.sh lines 63-71 and its final docs-only tier resolution support docs/tier1 for the named changes; this does not qualify a promotion or substitute for actual push-gate evidence. Fix: none.
+- [Pass] Narrow source check: command `rg -n '8-minutes|handsfree' test utils validate.sh` exited 1 with no matches, corroborating plan line 64's absence of direct textual coverage. No suites, executable fixtures, live scheduler calls, Git commands or phase gates were run. No live-runtime verification is claimed.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with the approved implementation and evidence plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
