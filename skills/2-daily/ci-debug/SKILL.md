@@ -6,7 +6,9 @@ description: >-
   recon seam/blast radius mapping, and foundationally sound (non-bandage) ponytail
   least-mechanism resolutions. Use when an operator says "fix failing CI", "debug this pipeline",
   "why is CI red", "gate failed", "pre-push gate red", "reconcile failed", "test contention",
-  "container won't start", or "reproduce this CI bug".
+  "container won't start", or "reproduce this CI bug". Not for green-suite coverage
+  gap audits (ci-coverage-audit), pipeline architecture reviews (ci-optimize), pruning
+  registered suites (ci-suite-audit), or runner latency benchmarks (ci-doctor).
 ---
 
 # ci-debug — Governed CI/CD Diagnostic & Resolution Ladder
@@ -80,9 +82,9 @@ git clone . "$CLONE" && cd "$CLONE" && bash githooks/install.sh \
 
 ### 3. Reproduce Deterministically
 Reproduce the exact command executed by CI:
-* **Local Gate Preflight:** `./validate.sh` (or targeted subsystem suite: `bash test/ci-route.sh --subsystem <name>`).
+* **Local Gate Preflight:** `./validate.sh` (or targeted subsystem gate in the disposable clone: `./validate.sh --tier 2 --subsystem <name>`, disclosing focused-tier scope when reporting evidence).
 * **Hosted CI Command:** Check `.github/workflows/ci.yml` for exact step flags and environment variables.
-* **Isolate Concurrency Knobs:** If parallel execution (`./validate.sh`, default cores/2) fails intermittently, run the failing suite in serial isolation (`bash test/<suite>.sh`). If it passes in serial, record the issue as **resource contention / timing race**, not a logic error.
+* **Isolate Concurrency Knobs:** If parallel execution (`./validate.sh`, default cores/2) fails intermittently, run the failing suite in serial isolation (`bash test/<suite>.sh`). If it passes in serial, label that only as an **observation consistent with contention** — never as proof excluding a logic regression. Retain the original failure signature and run controlled base-vs-candidate attribution (`ci-optimize` Principle 4) before declaring contention or a pre-existing flake.
 
 ### 4. Trace the Fail Path & Falsify Hypotheses
 * Trace from the failing assertion back to the input state.
@@ -162,11 +164,14 @@ If a defect, failed workflow, test artifact, or prompt transcript exposes API ke
    Verify that a valid, machine-readable JSONL receipt is written to `TESTS-RESULTS/`.
 3. **Commit & Push Boundary:**
    Push the task branch to GitHub (`githooks/pre-push` executes automatically).
-4. **Watch Hosted CI:**
+4. **Inspect Hosted CI for the Exact Pushed SHA:**
    ```bash
-   gh run watch $(gh run list --workflow ci.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+   HEAD_SHA=$(git rev-parse HEAD)
+   BRANCH=$(git branch --show-current)
+   RUN_ID=$(gh run list --workflow ci.yml --branch "$BRANCH" --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+   [ -n "$RUN_ID" ] && gh run view "$RUN_ID" --json status,conclusion,jobs
    ```
-   Confirm both `smoke-gate-macos` and `canary-ubuntu` jobs turn green.
+   Confirm all applicable **required** jobs defined for that event/branch in `.github/workflows/ci.yml` pass on the exact pushed SHA. Disclose any skipped, branch-gated (e.g., `boundary-macos` on `main` pushes), or advisory (`continue-on-error: true`, e.g., `canary-ubuntu`) jobs without misreporting an advisory job as blocking or accepting a run from an unrelated branch/SHA.
 
 ---
 
@@ -178,3 +183,14 @@ If a defect, failed workflow, test artifact, or prompt transcript exposes API ke
 * ❌ **Symptom Bandages via Ponytail:** Injecting arbitrary `sleep`s or skipping safety guards under the guise of "simplicity."
 * ❌ **Gate Bypasses as Merge Readiness:** Using `git push --no-verify` or `XYZ_SKIP_PREPUSH=1` for anything other than operator-requested WIP drafts.
 * ❌ **Editing Frozen Twins Silently:** Modifying frozen `.sh` files without updating the authoritative Python implementation and providing explicit trailers (GH-308/GH-321).
+
+---
+
+## Related CI Skills
+
+- **[ci-optimize](../../4-occasional/ci-optimize/SKILL.md):** **CI pipeline architecture** — audit and harden gate structure, tiering, flake policies, receipts, and runtime cost (not debugging an active red run).
+- **[ci-coverage-audit](../../4-occasional/ci-coverage-audit/SKILL.md):** **CI is green, but are tests catching real breaks?** — sampled break-test blind-spot audit and ranked remediation bundles.
+- **[ci-suite-audit](../../4-occasional/ci-suite-audit/SKILL.md):** **Prune overgrown suites** — curate slow, flaky, redundant, or prose-only suites out of a test registry.
+- **[ci-doctor](../../4-occasional/ci-doctor/SKILL.md):** **Wall-clock runner benchmarking** — diagnose workflow latency and benchmark `runs-on` variants side by side.
+
+In a flat installed collection, resolve sibling skills by name (`ci-optimize`, `ci-coverage-audit`, `ci-suite-audit`, `ci-doctor`).
