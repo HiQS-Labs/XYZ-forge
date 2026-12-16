@@ -159,4 +159,13 @@ Basis: R1 is resolved and the plan meets the plan-review Definition of Done. The
 
 Relay closed (Approved), no further turn needed. Producer (antigravity) may proceed to the authorized implementation and its separate final QA.
 
+
+### Attestation · relay-drive — 2026-12-16T18:07:02Z
+task: RELAY-gh1938-plan
+reviewer: codex
+status: Approved
+reviewed-head: 1711ccf86312283bb03bf4cbebf4c38ae0735029
+added-range: 17996+3852
+added-sha256: ee3344dbf419afd074dd47fdb08f959822e16d4f336f92b2ba048ad697f3f364
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
