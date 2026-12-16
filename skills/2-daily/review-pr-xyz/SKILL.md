@@ -3,12 +3,13 @@ name: review-pr-xyz
 description: >-
   Ground-truth GitHub pull request review that first confirms the PR's claims and the request
   behind it are valid (the bug is real, the issue asks for this, it has not already landed), then
-  maps blast radius with /recon and tests every fix and feature with /debug-mantra. Report-only:
-  posts graded findings to the PR and renders them on-screen; never pushes, approves or merges.
+  maps blast radius with /recon and tests every fix and feature with /debug-mantra. Supports
+  --super for staged 4-family review and SHA-Bound Slow Path Receipts. Report-only: posts graded
+  findings to the PR and renders them on-screen; never pushes, approves, merges, or removes holds.
   Trigger on /review-pr-xyz <PR#>, "review PR #N", or "review this pull request". Local diff or
-  branch? Use review-code-xyz. Multi-model panel review? Use review-xyz.
+  branch? Use review-code-xyz. Flat multi-model panel? Use review-xyz.
 metadata:
-  argument-hint: "<PR# or PR URL> [--deep]"
+  argument-hint: "<PR# or PR URL> [--deep | --super]"
 ---
 
 # /review-pr-xyz — Claim-Validated Ground-Truth PR Review
@@ -255,13 +256,115 @@ by `Posted: <url>`. A failed post prints the report, the exact `gh` error, and `
 
 ---
 
+## Super Mode: Staged PR Review and Slow Path Receipt
+
+Invoked explicitly with `/review-pr-xyz <PR#> --super` (or delegated by
+[`merge-cleanup` Slow Path AI recipe mode](../merge-cleanup/SKILL.md#slow-path-ai-recipe-mode--caller-owned-pre-landing-review--receipt-handoff)),
+this mode layers PR-specific baseline/eligibility governance and SHA-bound receipt generation onto the
+single canonical staged engine in
+[`review-code-xyz` Super Mode](../review-code-xyz/SKILL.md#super-mode-staged-4-family-review). Stage
+1–3 mechanics, 4-family independence, Model A (Focused) vs Model B (Blind), hard evidence citations,
+Phase 2 §4 fix-delta coverage, and panel escalation tripwires are defined there once and not copied
+here.
+
+### 1. Strict Report-Only Override & Execution Order
+
+- **Report-only always:** Even in `--super`, `review-pr-xyz` **never** edits, commits to, pushes to,
+  rebases, or force-pushes the PR branch; **never** approves, requests changes via `gh pr review`, or
+  merges the PR; and **never** removes `hold: slow-path` (or any other hold label). When Stage 1 or
+  Stage 2 raises blocking findings, delegate remediation to the PR author and re-run Stage 3 scoped
+  delta verification only after the author pushes a new head.
+- **Claims first:** Always execute **Phase 0** (PR intake & disposable full-clone isolation) and
+  **Phase 1** (Claim Validation) before running `--super` stages. An invalid core claim still exits
+  early to Phase 4 (`Changes Requested`).
+
+### 2. PR Baseline, Target-Repo Policy & Eligibility Gate (Fail Closed)
+
+Check whether the target repository declares a Slow Path policy (`SOP.md` or equivalent governance
+doc, plus any referenced model-pin table such as `docs/qa/slow-path-panel-models.md`):
+
+- **Policy-backed or held PR (`hold: slow-path`, Slow Path markers, or Slow Path receipt requested):**
+  1. **Missing policy fails closed:** If the PR carries `hold: slow-path` (or the caller requests Slow
+     Path eligibility/receipt handoff) and the target repository declares **no** Slow Path policy,
+     **stop immediately**: do not invent a policy, do not emit a `SHA-Bound Slow Path Receipt`, leave
+     `hold: slow-path` intact, and escalate to a human.
+  2. **Repo policy is sole authority:** Follow the target repo's policy for eligibility, Human-Mandatory
+     Floor rules, pilot routing split (e.g., `PR# % 3 == 0`), pinned model families, required CI jobs,
+     lint delta rules, and receipt fields.
+  3. **Baseline checks at exact live head SHA `H`:** Confirm Slow Path title/hold markers (e.g.,
+     `Critical:` + `hold: slow-path`), verify required CI and full-isolation checks report
+     `conclusion: success` (never `skipped`) on exact live head `H`, and run the repo's formal-review
+     merge-base lint delta check (e.g., Ruff `F`-rule delta against
+     `git merge-base origin/<integration> "$HEAD_REF"`, using `--stdin-filename` and failing closed on
+     tool exit `>= 2` or invalid JSON).
+  4. **Independent eligibility re-derivation (round UP to Human-Mandatory Floor on any ambiguity):**
+     - **Human-Mandatory Floor** (e.g., high/missing/provisional risk, destructive migrations, Safe
+       Mode or production mutations, L0/L1 ownership surfaces, governance/CI/audit-gate files,
+       standing human `CHANGES_REQUESTED`, or explicit human hold): AI panel may run as prep **only**
+       if explicitly requested; leave `hold: slow-path` intact and route to required non-author human
+       approval(s).
+     - **Human Baseline / Control route** (e.g., `PR# % 3 != 0` under a 1/3 pilot): leave
+       `hold: slow-path` intact and route to human review. Staged AI runs only as prep if requested,
+       or under an operator-authorized eligible non-author procedural override per repo policy (never
+       self-override, never on the Human-Mandatory Floor, never over `CHANGES_REQUESTED`, never
+       waiving required CI or the Fast Path floor), which still posts a SHA-bound receipt and hands
+       off to a human for landing.
+     - **Eligible AI Panel route** (e.g., `PR# % 3 == 0` outside the Human-Mandatory Floor): run
+       canonical [`review-code-xyz` Super Mode](../review-code-xyz/SKILL.md#super-mode-staged-4-family-review)
+       Stages 1–2 (and Stage 3 delta verification after author remediation if needed) in the
+       disposable clone.
+- **Standalone `--super` on an ordinary PR (no Slow Path policy AND no `hold: slow-path` / Slow Path
+  receipt request):** Run Phase 0–1 Claim Validation + canonical
+  [`review-code-xyz` Super Mode](../review-code-xyz/SKILL.md#super-mode-staged-4-family-review)
+  Stages 1–2 report-only using 4 distinct families resolved from `~/.xyz/device_config.json`, emit the
+  Phase 4 report with 4-Family Seat Attribution, state explicitly that no Slow Path policy or receipt
+  routing applies, and make zero PR/label/branch mutations.
+
+### 3. PR Escalation Tripwires (Immediate Stop → Human)
+
+Inherit all escalation tripwires from
+[`review-code-xyz` Super Mode](../review-code-xyz/SKILL.md#super-mode-staged-4-family-review) plus:
+- Required CI or formal-review lint delta check errors or reports `skipped`;
+- Standing human `CHANGES_REQUESTED`;
+- Held Slow Path PR in a repository with no declared Slow Path policy;
+- Any reviewer reclassifies the PR onto the Human-Mandatory Floor.
+
+When any tripwire fires: stop AI review immediately, keep `hold: slow-path` active, emit no receipt,
+and escalate to a human.
+
+### 4. SHA-Bound Slow Path Receipt & Freshness Invariant
+
+When a repository Slow Path policy applies and the staged review completes cleanly at exact live head
+SHA `H`:
+
+- **Post one standardized receipt comment** at exact live head SHA `H`:
+  - First line: exact text `SHA-Bound Slow Path Receipt` (an optional Markdown heading such as
+    `## SHA-Bound Slow Path Receipt` is valid; **no trailing text**).
+  - Exactly one line: `Head SHA: <H>` carrying the full 40-hex SHA.
+  - These two lines satisfy `merge-cleanup/scripts/merge_cleanup.py`'s deterministic receipt parser.
+  - Also include verifiable links/fields: head SHA `H`, route, required CI run link with
+    `conclusion: success`, lint delta command/version/paths/result, participating 4-family model
+    attributions proving independence, and links to Stage 1 / Stage 2 Model A & B / Stage 3 evidence
+    (or human approval / valid non-author override fields per repo policy).
+- **Freshness invariant:** Any new commit pushed after a receipt immediately invalidates it
+  (`H2 != H`). A stale receipt cannot authorize landing; renewed verification and a fresh receipt
+  covering `H2` are required.
+- **Landing handoff:** Leave `hold: slow-path` on the PR and hand off to
+  [`merge-cleanup` Slow Path AI recipe mode](../merge-cleanup/SKILL.md#slow-path-ai-recipe-mode--caller-owned-pre-landing-review--receipt-handoff)
+  for the read-only readiness check and driver-enforced landing
+  (`--prs N@H --slow-path-receipt N@H --closes <confirmed-set|none> --execute`).
+
+---
+
 ## Operating Rules & Safety Rails
 
 1. **Lead with the verdict.** First sentence: verdict, blocker count, and whether the core claim held.
 2. **Claims before code.** Never start Phase 2 until every claim has a verdict.
 3. **Report-only.** Never commit to, push to, force-push, rebase or edit the PR branch. Never
-   `gh pr review --approve` or `--request-changes`, never `gh pr merge`, never close the PR or its
-   issues. The only write is the review comment.
+   `gh pr review --approve` or `--request-changes`, never `gh pr merge`, never remove
+   `hold: slow-path` or other hold labels, never close the PR or its issues. The only writes are the
+   review comment (and, when a repo Slow Path policy applies under `--super`, the `SHA-Bound Slow
+   Path Receipt` comment).
 4. **Disposable clone for everything that runs.** Reproductions, mutations and suites run in a
    throwaway full clone; the operator's clones are read-only to this skill (GH-564, GH-527 rails).
 5. **Verified beats plausible.** "LGTM" without runnable evidence is not a verdict. An unverified

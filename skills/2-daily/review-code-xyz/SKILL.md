@@ -3,11 +3,12 @@ name: review-code-xyz
 description: >-
   Meticulous local code review ladder (uncommitted changes, a branch, or files) using /recon and
   /debug-mantra to test each fix and feature against live ground truth, then /workhorse and
-  /unstuck to resolve reversible issues without stopping for operator permission. Reviewing a
-  GitHub PR? Use review-pr-xyz (validates the PR's claims first, report-only). Multi-model panel
-  review? Use review-xyz.
+  /unstuck to resolve reversible issues without stopping for operator permission. Supports --super
+  for staged 4-family clean-room primary + split focused/blind consult review. Reviewing a GitHub
+  PR? Use review-pr-xyz (validates the PR's claims first, report-only). Flat multi-model panel?
+  Use review-xyz.
 metadata:
-  argument-hint: "[diff, branch, or file]"
+  argument-hint: "[diff, branch, or file] [--deep | --super]"
 ---
 
 # /review-code-xyz — Meticulous Ground-Truth Local Code Review Ladder
@@ -152,6 +153,10 @@ Reviewers must trace past transparent delegation (forwarding helpers, retry deco
 
 #### 2. Deep Mode Review (`/review-code-xyz --deep`)
 When review is invoked with `--deep` or for complex cross-service architectural changes, expand review to transitive call chains ($N+2, N+3$), programmatic dataset validation (e.g. running verification scripts over JSON/CSV catalogs), and distributed failure matrices (worker crash / clock skew). Reserve deep mode for broader transitive analysis, not for finishing an ordinary check hidden behind one wrapper.
+
+For high-scrutiny changes that require multi-stage, 4-family independent review (clean-room Primary
+plus split Focused/Blind consults), invoke `--super` — see
+[Super Mode: Staged 4-Family Review](#super-mode-staged-4-family-review).
 
 **Evidence Standard:**
 - Every consumer, caller, and callee cited in the review must exist at `file:line`.
@@ -501,6 +506,96 @@ here. Never pause to ask.
 - **Linked Issue Checklists:** If the PR closes issues (`Fixes #123`), verify that all requirements
   in the linked issue or PDDA tracking document (`PROJECT/1-INBOX/` or `PROJECT/2-WORKING/`) are
   satisfied and reflected in the checklist before posting.
+
+---
+
+## Super Mode: Staged 4-Family Review
+
+Invoked explicitly with `--super` (or `"super review"`), this is the **single canonical definition**
+of the staged 4-family independent review pipeline across XYZ Forge. Both
+[`review-pr-xyz --super`](../review-pr-xyz/SKILL.md#super-mode-staged-pr-review-and-slow-path-receipt)
+and [`merge-cleanup` Slow Path AI recipe mode](../merge-cleanup/SKILL.md#slow-path-ai-recipe-mode--caller-owned-pre-landing-review--receipt-handoff)
+reuse these stages by reference rather than redefining them. Unlike [`review-xyz`](../review-xyz/SKILL.md)
+(a flat concurrent multi-model panel) or `--deep` (single-reviewer transitive recon), `--super` enforces
+clean-room staged handoffs across four distinct model families.
+
+### 1. Four-Family Seat Independence & Dynamic Resolution (Fail Closed)
+
+Every `--super` run requires **four distinct model-family slots**:
+1. **Author / Fixer(s)** — every model family that authored or remediated the change.
+2. **Stage 1 Clean-Room Primary** — independent primary reviewer.
+3. **Stage 2 Consult Model A (Focused)** — independent consult given Primary's Focus List.
+4. **Stage 2 Consult Model B (Blind)** — independent consult given no Focus List.
+
+- **Dynamic model resolution (no hardcoded repo version pins here):** If the target repository
+  declares a Slow Path / panel model-pin table (e.g., `docs/qa/slow-path-panel-models.md` referenced
+  from its `SOP.md` or governance doc), resolve model families from that repository policy. Otherwise,
+  resolve four distinct families dynamically from `~/.xyz/device_config.json` (via
+  `relay-automation/resolve-profile.sh` / configured relay profiles).
+- **Strict independence rule:** Stage 1 Primary must use a different model family from **every** model
+  that authored or fixed the change (if all configured primary families edited the final change, stop
+  and escalate to a human). Neither Stage 2 Consult seat may share the Author/Fixer family, the Stage 1
+  Primary family, or the other Consult seat's family. If a default consult family collides with an
+  author/fixer, substitute an unused distinct family **only** when all four slots remain distinct
+  families. **Never** substitute a same-family seat, and **never** approve with an incomplete
+  (`< 4`-family) panel.
+
+### 2. The Three Staged Review Phases (Fresh Clean-Room Contexts)
+
+- **Stage 1 — Clean-Room Primary Review:**
+  Run in a fresh clean-room context with **no** author conversation history. Inspect the full diff,
+  full touched files/contracts, and any repository lint delta or test outputs using Phase 1 (Lanes A–E
+  + Step N+1) and Phase 2 (ground-truth execution and mutation-to-red) within a **unified max 2
+  review-fix-verify cycles**. Bare "LGTM" is invalid; Primary approval MUST record:
+  1. Re-verified scope / eligibility;
+  2. Checked invariants plus at least one executed probe or test per hotspot;
+  3. A **Consult Focus List** naming the 1–3 highest-risk files/functions and invariants.
+- **Stage 2 — One-Shot Split 2-Way Consult:**
+  Runs **only after Stage 1 passes**, in parallel across two clean-room seats that **never see each
+  other's output**:
+  - **Model A (Focused):** full diff + full touched files/contracts + Primary's Consult Focus List
+    (**Primary verdict withheld**).
+  - **Model B (Blind):** full diff + full touched files/contracts with **no** Focus List and **no**
+    Primary verdict.
+  - **Hard evidence standard:** every blocking finding MUST cite `file:line`, quoted code, and a
+    failing test, safe probe output, or concrete contract contradiction.
+  - **Incomplete panel fails closed:** any seat timeout, error, or unavailability makes the panel
+    **incomplete** — stop immediately and escalate to a human.
+- **Stage 3 — Remediation & Scoped Delta Verification:**
+  - If blocking findings exist within the unified 2-cycle cap: in local `review-code-xyz --super`,
+    reversible fixes may be applied locally; in report-only callers (`review-pr-xyz --super`), the
+    reviewer **never** edits, commits, or pushes and instead hands remediation back to the PR author.
+  - After remediation, re-verify required tests/CI and lint delta at the new revision and run scoped
+    delta verification with an independent family different from both author and all fixers (or a full
+    Stage 1+2 re-run if edits extend beyond named findings or alter design).
+  - **Re-verify 4-family independence after every fix:** if any fixer's family now collides with
+    Stage 1 Primary or either Stage 2 Consult seat, re-run the conflicted seat(s) with a genuinely
+    independent family — or stop and escalate to a human if four distinct families cannot be
+    maintained.
+  - **Fix-delta new-behavior coverage:** apply
+    [Phase 2 §4 — Fix Deltas & Re-Reviews](#4-fix-deltas--re-reviews-new-behavior-coverage): ask what
+    new behavior remediation introduced, verify policy-aware mutation-to-red per new behavior under a
+    test named for it (or the target repo's policy equivalent under GH-831), and flag folded coverage
+    and any `"0 net-new tests"` outcome where no test named for that behavior turns red under mutation
+    rather than treating them as a virtue.
+  - Blocking findings close **only** via verified fix + passing probe or named human acceptance.
+
+### 3. Escalation Tripwires (Immediate Stop → Human)
+
+Stop AI review (keeping any active PR hold such as `hold: slow-path` intact) and escalate to a human
+immediately if **any** of the following triggers:
+1. Stage 1 Primary fails to approve within the unified 2-cycle cap;
+2. **Even one** Stage 2 consult raises a substantiated High/Critical finding that remains unresolved,
+   disputed, or requires redesign;
+3. Stage 3 delta verification fails or exceeds the unified 2-cycle cap;
+4. Fewer than 4 distinct model families can be maintained (e.g., fixer collides with reviewer without an
+   independent replacement), or any panel seat is unavailable or times out.
+
+### 4. Super Mode Report Attribution
+
+Include a **4-Family Seat Attribution** summary in the Phase 4 report naming the participating model
+families (Author/Fixer, Stage 1 Primary, Stage 2 Model A Focused, Stage 2 Model B Blind, and Stage 3
+Delta if run), confirming 4-family independence, and linking or summarizing Stage 1–3 evidence.
 
 ---
 
