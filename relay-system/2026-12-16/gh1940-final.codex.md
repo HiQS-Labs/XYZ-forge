@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -148,5 +148,24 @@ Handing off to Producer — retain missing revision evidence and return for revi
   - No behavioral changes were made to either skill in this round; this commit adds only `TESTS-RESULTS/2026-12-16+GH-1940/revision-diff.log`, updates `TESTS-RESULTS/2026-12-16+GH-1940/SUMMARY.md`, and appends this Round 2 handoff block.
 
 Handing off to Reviewer (codex) — please inspect `TESTS-RESULTS/2026-12-16+GH-1940/revision-diff.log`, cross-check the skill blob hashes against the worktree files, confirm whether this PR covers the whole of `#1940` for `Closes #1940`, and issue the Round 2 verdict.
+
+### Reviewer · Round 2
+swept file: yes
+
+VERDICT: PASS
+Basis: Round 1's evidence request is closed by the retained revision diff and independently matching skill blobs. Re-read the entire seeded artifact and both complete implementation skills; no pre-existing defect found. The scoped instruction change satisfies the stated requirement. Reversibility: Easy, wording-only changes.
+
+- [Pass] Prior finding closed: TESTS-RESULTS/2026-12-16+GH-1940/revision-diff.log, sections “git diff --name-status BASE..HEAD” and “git diff BASE..HEAD -- skills/1-hourly/handsfree/SKILL.md skills/1-hourly/8-minutes/SKILL.md”, retain exit-0 raw scope and unified diffs for candidate a6081ae670008b98c2045276a3f3a804a31d82c5. No new test/suite/runner files appear; the only skill changes are the scheduling clauses, with unchanged frontmatter. Fix: none.
+- [Pass] Independent byte check: command `python3` with `hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()` over both skill files, asserting equality to the receipt hashes, exited 0. Decisive output: `handsfree 11476 2f85992f72531c804a211a240ff1fbec0a779d9f MATCH`; `8-minutes 14351 73ca8ff2668cb6e5661527ca1b34eb1595ab0827 MATCH`. These match revision-diff.log's “git hash-object skills” and provenance.jsonl's skill_blobs. Fix: none.
+- [Unverified — no citation] Contract and preserved boundaries: handsfree Start step 3 requires “IsDaemon: true” with finite MaxIterations “matching the recorded wake cap”, active isDaemon readback, TaskId, kill/list inactivity readback and fail-closed unarmed handling. Its Start step 2 and wake step 5 retain caller bounds, three-hour ceiling, no renewal and cancellation uncertainty disclosure. 8-minutes Launch step 3 retains the 20 cap/168-minute deadline and explicitly preserves reused factory owner cancellation; its factory and Retirement sections retain owner authority. Fix: none.
+- [Unverified — no citation] Coverage remains instruction-level: red-control.log records baseline and clause-removed variants at 2/9 and candidates at 9/9 for each skill; SUMMARY.md explicitly says “not live scheduler runtime tests” and “No timer was created or cancelled”. The retained unified diff substantiates unchanged descriptions; measured limits and PRS disposition remain as cited in Round 1. Fix: none.
+
+Surface Checks Triggered: review-code-xyz Phase 2 §4 re-review delta check — Round 2 adds retained scope evidence and its summary reference, introducing no new scheduling behavior. Existing manual red controls remain applicable under GH-831; no new tests requested.
+
+Unknowns: No live Antigravity scheduling, elapsed-wake or cancellation experiment was executed in this reviewer turn. No Git, suites, executable fixtures or phase gates were run. This approval is implementation QA, not evidence of deployment, delivery gates or runtime qualification; no later gate is assumed.
+
+Issue coverage: Yes — this PR's scoped instruction implementation covers the whole stated #1940 requirement and supports `Closes #1940`.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
