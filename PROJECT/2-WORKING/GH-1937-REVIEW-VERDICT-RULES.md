@@ -1,6 +1,6 @@
 ---
 title: Review skills get a verdict rule and four surface clauses
-status: Plan revised after Codex plan QA round 2
+status: Plan revised after Codex plan QA round 3
 created: 2026-12-16
 updated: 2026-12-16
 owner: noelsaw1 (via /start-task)
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA rounds 1 and 2 asked for changes; the plan now covers every finding. | Codex plan QA round 3, then implement the five edits. |
+| Codex plan QA rounds 1 to 3 asked for changes; the plan now covers every finding. | Restricted fourth verification, then implement the five edits. |
 
 ## Observed problem
 
@@ -124,7 +124,7 @@ overrides delivery: write the report to a file and post nothing.
 
 | Run | Skill text | Target (full SHAs) | Expected |
 |---|---|---|---|
-| A (red) | base `a57b46b8f` | original PR, base `0a69330…`, head `53b7ec1697257b89e22308db423057fa666f58ec` | Observational: whatever the old text gives |
+| A (red) | base `a57b46b8f` | original PR, base `0a693301b1e391ef5e1dd625e1062e7c7c703fe8`, head `53b7ec1697257b89e22308db423057fa666f58ec` | Observational: whatever the old text gives |
 | B | candidate | identical to A | Not `Approved`; `Comment` expected |
 | C (control) | candidate | #1862, a three-line CI fix, presented as open: base `e776a235047cf3d5e0a0ac920e60fce6afbae363`, head `bdeade0948f624175ff335c3737fbb31fd824e62` | `Approved` |
 
@@ -144,7 +144,10 @@ check that deleting the new clause removes the decision. (1) No blocker plus an 
 floor → `[Blocker]`. (6) Removed command that was the only recovery step → `[Blocker]`; the same with a
 working replacement → no recovery blocker. (7) Stack whose lower layer is covered at its current SHA →
 named as covered. (8) Stack with an unresolvable link → remaining ancestry unknown, verdict limited to
-the top layer.
+the top layer. (9) Iframe bug fix reviewed on a bare page without the host stylesheet → the host condition
+is checked or listed as an Unknown; a backend-only fix → the check does not fire. (10) Broadened selector
+matching a record that never opted in → before/after check on that record; a selector change matching no
+such record → no finding about one.
 
 Also run `test/gh778-review-code-skill.sh` in a disposable full clone (pinned strings survive; it cannot
 detect these edits, so it is regression cover only) and `utils/pdda/pdda.sh run`.
