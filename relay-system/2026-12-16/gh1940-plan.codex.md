@@ -144,4 +144,13 @@ Input boundary: Read the relay instructions and ROUTER first, then read the enti
 
 Relay closed (Approved), no further turn needed. Producer may proceed with the approved implementation and evidence plan.
 
+
+### Attestation · relay-drive — 2026-12-16T18:13:30Z
+task: RELAY-gh1940-plan
+reviewer: codex
+status: Approved
+reviewed-head: 94336dcded6b2d0ee2160b0bf710f6e1040ec91e
+added-range: 12706+5598
+added-sha256: 9cde1a0b5ad4ffc4a2b925a6f9cad30c103ad5b5ed1d08eec6fe5dadf75038ce
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
