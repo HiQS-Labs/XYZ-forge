@@ -1,6 +1,6 @@
 ---
 title: Add --super staged 4-family review mode to review-code-xyz and review-pr-xyz, cross-referenced from merge-cleanup
-status: In Progress — Plan QA pending
+status: In Progress — Implementation verified, Final QA pending
 created: 2026-12-16
 updated: 2026-12-16
 owner: Noel Saw
@@ -27,7 +27,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Created tracking issue [#1938](https://github.com/HiQS-Labs/XYZ-forge/issues/1938), provisioned fresh full clone on `feat/XYZ-forge-gh1938-super-review-mode-2026-12-16` (`base_sha: 592b0d23e94162a1e3269b8e3d0e2804cb36e9fb`), completed grounded recon + triangulate + Preflight Bet Check, and registered PRS rating (`rated 65/45/50/75`). | Run Codex Plan QA relay (`relay-xyz`) with GH-1414 paraphrase-first comprehension, admit start (`--accepted-start`), implement edits across the 3 `SKILL.md` files, verify + smoke-check, run Final Codex QA, qualify with full `./validate.sh`, and open ready PR against `development`. |
+| Codex Plan QA passed (`relay-system/2026-12-16/gh1938-plan.codex.md`, Round 2 Approved); admitted start on roadmap (`rmi-01MA000GFV7TPT477NW590B90M`, gen 3603); implemented canonical `--super` mode across `review-code-xyz`, `review-pr-xyz`, and `merge-cleanup` (`058d2b233`); ran existing suites (`gh778` 44/44, `gh798` 21/21, `path-integrity` 3/3, `gh436` 286/286, `gh777`, `gh308`, `security-scan`, `releases_app check`, `pdda.sh`) plus M1–M5 manual verification matrix and anchor/semantic mutant controls (`TESTS-RESULTS/2026-12-16+GH-1938/`). | Run Final Codex Relay QA (`relay-system/2026-12-16/gh1938-final.codex.md`), qualify with `ci-local.sh --fast` + disposable qualification clone push running full `./validate.sh`, open ready PR against `development` (`Closes #1938`), monitor hosted CI green, retire clones, and post closeout comment on `#1938`. |
 
 ## Task Metadata & PRS Rating Rationale
 
@@ -156,4 +156,7 @@ Refactor `### Slow Path AI recipe mode — caller-owned pre-landing review & rec
 ---
 
 ## 4. Lessons Learned
-*(To be completed after implementation and QA; evaluate `helped` / `hurt` / `no observed effect` / `confounded` before deciding whether to append to `LESSONS-LEARNED.md` or record `NO_ENTRY`.)*
+
+- **What helped (`helped`):** Codex Plan QA R1 caught that anchor-only negative controls would miss semantic regressions in the new `--super` decision gates (missing policy fail-closed, 4-family independence, report-only rail, `H2 != H` invalidation). Adding the M1–M5 manual verification matrix and Mutants A/B/C with `anchors_errors=0` turned doc-only verification into a genuinely falsifiable check without adding any repo test file (respecting GH-831).
+- **What helped (`helped`):** Choosing clean punctuation-free headings (`## Super Mode: Staged 4-Family Review` and `## Super Mode: Staged PR Review and Slow Path Receipt`) avoided Markdown double-dash anchor ambiguity across renderers while preserving `merge-cleanup`'s existing internal anchor (`#slow-path-ai-recipe-mode--caller-owned-pre-landing-review--receipt-handoff`).
+- **Global `LESSONS-LEARNED.md` disposition:** `NO_ENTRY` — standard cross-skill documentation extraction following existing repo rails (`AGENTS.md` red-control rule, GH-831 no-new-tests, `LESSONS-LEARNED.md` `< 1024`-char description check); no new repo-wide operational failure mode discovered.
