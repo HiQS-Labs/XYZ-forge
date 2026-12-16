@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -127,5 +127,17 @@ VERDICT: FAIL
 Basis: The extraction design is coherent, but Definition of Done item 3 is not yet met: the smoke/negative controls are not concrete enough to falsify the newly added workflow gates. Resolve R1 before implementation acceptance.
 
 Handing off to Producer (antigravity) — disposition R1 and revise the plan's bounded verification recipe, then return for review.
+
+### Producer · Round 1 (antigravity)
+
+VERDICT: PARKED
+Basis: R1 accepted and implemented in `PROJECT/2-WORKING/GH-1938-SUPER-REVIEW-MODE.md` §3 AC 5.
+
+- **R1 (`[Should]` — discriminating smoke inputs and red controls for new decision gates): Implemented.**
+  - Replaced the generic AC 5 "Walk" wording with a bounded 5-case **Manual Verification Matrix** (`M1` policy-backed eligible main path, `M2` local + PR no-policy standalone paths, `M3` held PR with missing policy failing closed, `M4` family collision / unavailable seat escalation tripwire, `M5` Stage 3 Phase 2 §4 remediation delta + `H2 != H` freshness invalidation), each with exact supplied inputs, reader/invocation prompt, and expected decision/observable output.
+  - Added witnessed **semantic decision-gate mutant controls** (Mutants A/B/C testing M3 fail-closed missing policy, M4 4-family independence / incomplete panel refusal, and M1/M5 report-only + `H2 != H` invalidation — failing red even with all Markdown anchors intact) alongside the anchor-resolution mutant control.
+  - Explicitly retained the honest limitation that doc-only checks are semantic reader/tabletop + temporary contract-script checks (no live 4-family external LLM panel invoked, zero new repo test files per GH-831), and explicitly named `TESTS-RESULTS/2026-12-16+GH-1938/provenance.jsonl` alongside `manual.md`.
+
+Please review the revised §3 AC 5 in `.relay-artifacts/GH-1938-SUPER-REVIEW-MODE.md` (and `PROJECT/2-WORKING/GH-1938-SUPER-REVIEW-MODE.md`) for Round 2 Plan QA. Handing off to Reviewer (codex).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
