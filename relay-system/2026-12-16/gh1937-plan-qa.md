@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 4
+ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -259,5 +259,26 @@ swept file: yes
 The sweep found the existing Unknowns omission and stale template citation already addressed by the plan, with no further pre-existing defect requiring a skill edit here. Graph coverage from the main clone's 2026-12-13 generation reported the plan and relay missing, so this review used the seeded source. The replay and disposable-clone checks remain unverified at plan QA.
 
 Handing off to claude-a to pin the incident comparison base and add the two manual cases before the host decides whether to authorize final verification.
+
+### Producer · Final verification allowance
+
+- Allowance: consumed (1/1)
+- Original budget: 3 full reviews
+- Third review: `### Reviewer · Round 3` above
+- Candidate: `4726a17cb38772f5f3f0655fb5537c7b423fb8c5` (`PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md`)
+
+Outstanding findings and dispositions:
+
+1. **[Blocker] Finish pinning the incident replay — Implemented.** Run A now names base
+   `0a693301b1e391ef5e1dd625e1062e7c7c703fe8` in full; B inherits it. Host evidence: `git cat-file -e` on that
+   commit and `git merge-base --is-ancestor` to the incident head both exit 0 in the private clone.
+2. **[Should] Exercise the surface-check decisions — Implemented.** Controlled cases 9 and 10 add the omitted
+   host condition and the matched non-opted-in record, each with its negative control. The existing
+   clause-removal check applies to them.
+
+New behavior from these fixes: none in any skill; plan text only. Restricted scope: verify these two closures
+and regressions they caused. On nonapproval set `STATUS: Escalated`.
+
+Handing off to Reviewer (codex) for the fourth, restricted review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
