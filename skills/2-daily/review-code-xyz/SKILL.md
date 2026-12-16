@@ -115,7 +115,7 @@ Run the five recon lanes across the touched symbols:
 
 | Lane | Focus | Review Inquiry & Verification |
 |---|---|---|
-| **Lane A. Entry & Call Paths** | Callers & Dispatch | Trace callers of all modified functions. Did call signatures, parameter defaults, or return types change? Are callers in other modules updated? Check CLI shims, hook registries, plugin dispatch, and event handlers. |
+| **Lane A. Entry & Call Paths** | Callers & Dispatch | Trace callers of all modified functions. Did call signatures, parameter defaults, or return types change? Are callers in other modules updated? Check CLI shims, hook registries, plugin dispatch, and event handlers. For a changed CSS selector, global hook or filter, the callers are everything it matches, including existing records that never opted in; compare one of those before and after (`[Should]` if it changes unannounced). |
 | **Lane B. State & Data Flow** | Readers & Writers | What state is mutated? Verify the single-writer invariant. Are SQLite locks, file descriptors, transactions, or cache layers handled? Does this introduce competing write paths or dirty reads? On surfaces touching locks, DB reads, external I/O, or cache invalidation, check for **TOCTOU interleaving** across lock release / state read / external call boundaries (reproduce via a small throwaway interleaving probe in a disposable clone). **Step N+1:** verify whether an active reader, background reconciler, or UI consumer exists for any state or status being written. |
 | **Lane C. Contracts & Boundaries** | APIs & Protocols | Do changes alter public APIs, CLI flags, JSON schemas, environment variables, or error codes? Check consumers across sibling modules or external repositories, verify **sibling-endpoint guard parity** across related routes/commands (auth, tenant, rate-limit, idempotency guards), and flag **substring/mock-only tests of external dialects or runtimes** (SQL/DDL, browser, CLI) that never validate against a real parser or runtime. **Step N+1:** verify whether arguments passed into engines/solvers act as constraints or generators to prevent entity duplication. |
 | **Lane D. Build, Failure & Tests** | Errors & Coverage | How does this code fail? Trace timeouts, process exits, broken pipes, signal handling (`SIGINT`/`SIGTERM`), and missing input files. What existing test suites cover this seam? **Step N+1:** simulate temporal retry and lease recovery on failure to prevent infinite stuck retry loops. |
@@ -148,7 +148,7 @@ Reviewers must trace past transparent delegation (forwarding helpers, retry deco
 - **Consumer Behavior & Progress (Lane B):** Verify at `file:line` that deployed consumers not only exist, but actually select the newly written state/value and advance it toward a terminal state or bounded timeout/recovery path (a UI badge or display-only reader alone does not prove progress). Introducing a stranded or unadvancing non-terminal state without a progress owner is a `[Blocker]`. Justified terminal/audit-only writes must be noted as such.
 - **The Retry Hop (Lane D):** Verify at `file:line` how the enclosing caller and temporal retry mechanism behave when an exception is raised or claim held. Introducing an infinite stuck retry loop (e.g. continuous unresolvable retries without backoff/dead-letter) is a `[Blocker]`.
 - **Parameter Role Contract (Lane C):** Verify at `file:line` whether arguments passed into existing engines/solvers act as constraints (filtering) or generators (creating candidates). Passing entities under the assumption of constraint when the callee acts as a generator creates duplicate entities and is a `[Blocker]`.
-- **Rollout Coexistence & Rollback (Lane C):** When persisted formats, status values, or external contracts change, verify backward/forward coexistence across versions and rollback feasibility per SWE migration policy, including **warm-state deploy, IAM, and service-account upgrade transitions** (existing rows, live traffic, and live SA bindings during rollout, not only fresh-install assumptions). Introducing breaking schema/state or deploy-identity transitions without a stated coexistence or rollback boundary is a `[Blocker]`.
+- **Rollout Coexistence & Rollback (Lane C):** When persisted formats, status values, or external contracts change, verify backward/forward coexistence across versions and rollback feasibility per SWE migration policy, including **warm-state deploy, IAM, and service-account upgrade transitions** (existing rows, live traffic, and live SA bindings during rollout, not only fresh-install assumptions). Introducing breaking schema/state or deploy-identity transitions without a stated coexistence or rollback boundary is a `[Blocker]`. When the diff removes or renames a user-facing control, command, flag or endpoint, search the README and runbooks for procedures that use it: a backup, rollback or recovery step left without a working replacement is a `[Blocker]`; other stale instructions are a `[Should]`.
 
 #### 2. Deep Mode Review (`/review-code-xyz --deep`)
 When review is invoked with `--deep` or for complex cross-service architectural changes, expand review to transitive call chains ($N+2, N+3$), programmatic dataset validation (e.g. running verification scripts over JSON/CSV catalogs), and distributed failure matrices (worker crash / clock skew). Reserve deep mode for broader transitive analysis, not for finishing an ordinary check hidden behind one wrapper.
@@ -163,6 +163,14 @@ When review is invoked with `--deep` or for complex cross-service architectural 
 
 Verified beats plausible. Reviewers must not merely read code; they must test the behavior of
 fixes and features against live reality.
+
+**Harness fidelity (fixes and features).** When the changed path runs inside a host the diff does not
+control (CMS plugin or theme, iframe, browser extension) or ships untranspiled browser syntax, name
+the relevant conditions your harness left out, such as host CSS and scripts, response headers, submit
+hooks or the oldest supported browser. Read the host's source where available and test one hostile
+condition (e.g. `html, body { height: 100% }`). Breaking a stated browser support floor is a
+`[Blocker]`; with no stated floor, name the versions known to be lost as a `[Should]`. Anything you
+could not check is an Unknown, not a `[Pass]`.
 
 ### 1. Testing Fixes (Root Cause vs. Symptom-Fix Trap)
 
@@ -429,7 +437,7 @@ Every `/review-code-xyz` report follows this structure:
 
   | Triggering path or seam | Check (`file:line` in Phase 1 or 2) | Evidence, or why unverified |
   |:---|:---|:---|
-  | `test/gh123_regression.py` (existing test modified) | `skills/2-daily/review-code-xyz/SKILL.md:199` | Assertion at `:40` weakened; the issue authorizes it (#123) |
+  | `test/gh123_regression.py` (existing test modified) | `skills/2-daily/review-code-xyz/SKILL.md:208` | Assertion at `:40` weakened; the issue authorizes it (#123) |
 
 ---
 
@@ -455,6 +463,8 @@ Every `/review-code-xyz` report follows this structure:
 
 #### ✅ Verified Passes
 - `src/core.py:88` — Thread-safe atomic update verified with concurrent worker test. `[Pass]`
+
+**Unknowns:** <check not run, why, and whether it gates the merge>
 ```
 
 **Surface Checks Triggered** records which surface-triggered checks the diff set off, so a reader can tell
@@ -465,6 +475,14 @@ Every `/review-code-xyz` report follows this structure:
 - When nothing triggers, print one line instead of the table: `Surface checks triggered: none`.
 - When Phase 1 ended the review early (`review-pr-xyz`), print `Surface checks: not run, review ended at Phase 1`
   instead of the section.
+
+**Verdict rule** (local and PR reviews; `review-merged-xyz` keeps its GO / NO-GO). Settle any Unknown
+that source, docs or a read-only request can answer, then apply the first match:
+- Any open `[Blocker]` → `Changes Requested`.
+- Required acceptance evidence is missing, or an Unknown (including an Unverifiable claim) would, if
+  it failed, break the core claim, lose data or break a live user path → `Comment`. Right
+  after the usual opening sentence, write "Merge gated on:" and the exact check for each.
+- Otherwise → `Approved`. Other Unknowns stay listed and do not gate.
 
 ### 3. Verdict Delivery: Post to GitHub AND Render On-Screen (mandatory — both, every run)
 
