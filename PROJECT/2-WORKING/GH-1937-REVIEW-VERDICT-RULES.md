@@ -75,8 +75,8 @@ disprove it. Smallest mechanism: five clauses. Nothing else is needed.
    > that source, docs or a read-only request can answer, then apply the first match:
    > - Any open `[Blocker]` → `Changes Requested`.
    > - Required acceptance evidence is missing, or an Unknown (including an Unverifiable claim) would, if
-   >   it failed, break the core claim, lose data or break a live user path → `Comment`. Lead with
-   >   "No blockers found; merge gated on:" and the exact check for each.
+   >   it failed, break the core claim, lose data or break a live user path → `Comment`. Right after
+   >   the usual opening sentence, write "Merge gated on:" and the exact check for each.
    > - Otherwise → `Approved`. Other Unknowns stay listed and do not gate.
 
 2. `review-code-xyz`, Phase 2 introduction, above §1, so it covers fixes and features:

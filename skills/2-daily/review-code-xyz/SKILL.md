@@ -480,8 +480,8 @@ Every `/review-code-xyz` report follows this structure:
 that source, docs or a read-only request can answer, then apply the first match:
 - Any open `[Blocker]` → `Changes Requested`.
 - Required acceptance evidence is missing, or an Unknown (including an Unverifiable claim) would, if
-  it failed, break the core claim, lose data or break a live user path → `Comment`. Lead with
-  "No blockers found; merge gated on:" and the exact check for each.
+  it failed, break the core claim, lose data or break a live user path → `Comment`. Right
+  after the usual opening sentence, write "Merge gated on:" and the exact check for each.
 - Otherwise → `Approved`. Other Unknowns stay listed and do not gate.
 
 ### 3. Verdict Delivery: Post to GitHub AND Render On-Screen (mandatory — both, every run)
