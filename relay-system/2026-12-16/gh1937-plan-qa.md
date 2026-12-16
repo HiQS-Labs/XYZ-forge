@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -119,5 +119,51 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes.** The plan makes open blockers and consequential Unknowns determine the review verdict. It adds checks for host conditions, removed controls in operational docs, stacked PR scope, and broad selectors or hooks. It plans a replay of the reported incident and a control on an ordinary PR (§Exact edits, §Acceptance and verification).
+
+**How the existing system works, per this document.** The canonical code-review skill supplies shared phases to PR and merged review. The PR skill inherits the report phase but skips Phase 3, where the existing approval restriction sits. Merged review supplies its own GO / NO-GO decision (§Recon).
+
+**What it's not.** The plan excludes new verdicts, phases, tests and automatic lower-layer reviews (§non_goals, §Preflight bet). I infer from §Steps that this turn evaluates the proposed text before implementation. I had read the relay instructions, the plan, and incidental startup text from ROUTER.md when I wrote this. The summary uses only the plan and predates reading the review skills and suite.
+
+swept file: yes
+
+**VERDICT: FAIL**
+
+**Basis:** The five edits fit issue #1937, but the exact wording leaves the host check optional for fixes, permits an approval that an existing rule forbids, and cannot establish which skill bytes produced the replay verdict. Revise the plan before editing the skills.
+
+- [Pass] **Recon at the pinned base.** All six cited locations resolve at `a57b46b8f8413f7324b685c0a2707c74c5139e14`: `skills/2-daily/review-code-xyz/SKILL.md:118,151,206–208,341–342,406` and `skills/2-daily/review-pr-xyz/SKILL.md:93–94`. Qualify “no condition” as “no complete selection rule”: the base already makes blockers resolution-before-approval at `review-code-xyz/SKILL.md:383–389`, names the early-exit verdict at `review-pr-xyz/SKILL.md:171–175`, and flags mock-only runtime coverage in Lane C at `review-code-xyz/SKILL.md:120`. The base blobs fetched at that ref matched the seeded code, PR and merged skills and GH-778 suite. Read-only probe `python3 -` computed `hashlib.sha1(b'blob ' + str(len(body)).encode() + b'\0' + body).hexdigest()` over each file and asserted equality with the fetched blob IDs. Exit 0, all four printed “matches pinned base.”
+
+- [Blocker] **Preserve existing verdict requirements and name the modes.** Scope the Phase 4 selection rule to local and open-PR reports, preserve the existing required-acceptance-proof condition for local approval, and explicitly carry an unchecked consequential PR claim into the exact merge-gating check. Put an Unknowns field in the existing report schema or explicitly point the rule to that section.
+  - Observed input: Plan :74–77 makes “Otherwise → Approved” unconditional. `skills/2-daily/review-code-xyz/SKILL.md:341–342` forbids that approval when acceptance tests were skipped, unmutated or unverified, even with no open blocker and a skipped acceptance test outside the three named consequences. The template at :403–458 has no Unknowns heading despite :158 requiring Unknowns. `skills/2-daily/review-pr-xyz/SKILL.md:122–123,171–175` puts Unverifiable claims under Unknowns and makes invalid core claims early-exit blockers. `skills/2-daily/review-merged-xyz/SKILL.md:236–242,251–257` imports the schema but expressly replaces its verdict.
+  - Affected scope: Local reports with required proof outstanding and PR reports with an unresolved check whose adverse result would invalidate the core claim, lose data, or break a live path.
+  - Falsifier: Invalid core claim → early Changes Requested. Unverifiable signed-in save central to the PR → Comment with the exact save check. Unrelated Unverifiable evidence → listed without gating. Local required acceptance check outstanding → approval withheld. A merged report without blockers → existing GO with its Unknowns coverage gap named.
+
+- [Blocker] **Make harness fidelity apply to fixes and enhancements.** Keep one clause in Phase 2, with an explicit diff-triggered scope spanning both testing sections. Ask for the omitted conditions relevant to the changed path, and report unavailable checks under Unknowns. Treat the list of host conditions as examples. Use a stated support floor when one exists.
+  - Observed input: Plan :79–86 places the new bullet under §2 item 1. `skills/2-daily/review-code-xyz/SKILL.md:167–169,202–208` routes bug fixes to §1 and introduces §2 with “When reviewing a new feature or enhancement.” `skills/2-daily/review-pr-xyz/SKILL.md:197–206` preserves the split.
+  - Affected scope: Changes to a path that executes in an independently controlled host, or to browser-delivered syntax, regardless of whether the PR calls it a fix or feature. A backend-only diff with neither predicate does not trigger it.
+  - Falsifier: An iframe CSS bug fix triggers the same relevant host-CSS check as a new iframe. A backend-only database fix triggers neither browser syntax nor host CSS. A browser syntax change with no declared support floor yields a version-impact note where support impact is known, and earns no compatibility Pass for an unchecked floor.
+
+- [Should] **Make stack scope follow the actual base chain.** In edit 4, use the target repository’s stated integration policy, including repos that integrate directly to `main`. Match a lower PR by head repository and ref as well as branch name, follow the matched PR’s base for deeper layers, and cite coverage of the actual lower revision or mark it unreviewed/unknown. Keep the first verdict sentence scoped to the reviewed layer.
+  - Observed input: Plan :98–100 requests “each lower PR” from one lookup on the top PR’s `baseRefName`. `skills/2-daily/review-pr-xyz/SKILL.md:74` gives branch names and the current head SHA, and :95–96 pins review to the SHA actually tested. In a stack top → mid → bottom → integration, the stated predicate queries mid’s head only and supplies no step to identify bottom or check its revision.
+  - Affected scope: Open stacks with multiple ancestors, ambiguous branch names, or prior reviews at a different lower SHA. Standalone backend PRs still use the repo’s integration branch policy.
+  - Falsifier: For top based on mid and mid based on bottom, with only an old-SHA review of bottom, report both lower layers and do not credit the old review as coverage of bottom’s current SHA. A standalone PR in a main-only repo has no stacked scope and no branch-policy blocker.
+
+- [Blocker] **Make replay receipts prove what was loaded and what the verdict meant.** In the existing verification table, require an exact target head and comparison base, model/config, the paths and digests of both skill files actually loaded, their implemented spans checked against the planned clauses, and the emitted report and verdict in the existing provenance. Use separate fresh sessions with equivalent inputs for old and candidate text on the same incident, or label the historic result as observational and use a controlled manual red comparison for the actual verdict rule. Give the control a named input and expect Approved only when it has no blocker and no consequential Unknown. Retain the private evidence in the authorized location and publish sanitized receipts. Specify the report-only replay override before launch.
+  - Observed input: Plan :115–117 compares a historical verdict with an unspecified fresh candidate session. :129–130 requires receipts and an exact revision but does not tie either session to the skill bytes it loaded. `test/gh778-review-code-skill.sh:38–69,107–135` pins old strings and mutates only old coverage. It can pass on unchanged skills. `skills/2-daily/review-pr-xyz/SKILL.md:250–254` mandates posting, which conflicts with plan :123 unless the replay invocation explicitly overrides delivery. `LESSONS-LEARNED.md:298–302` documents ambient session inputs and why freshness alone is insufficient. `AGENTS.md:140–147,181–186` requires retained provenance and a red control for changed decisions.
+  - Affected scope: The incident and ordinary-PR replay receipts, especially where the installed skill could differ from the candidate. An independently found blocker satisfies the issue’s literal non-Approved replay outcome, but by itself supplies no evidence that the Unknown-to-Comment branch fired.
+  - Falsifier: Point the candidate session at an unchanged skill copy and the receipt fails the digest/span check even if the output is Changes Requested. With the same normalized input of zero blockers plus the missed signed-in save, the controlled candidate verdict is Comment and the original does not enforce that outcome. With a clean standalone backend control, the candidate can return Approved. No incident or control comment is posted.
+
+- [Pass] **The documentation and dispatch clauses have distinct jobs.** Lane C and Step N+1 at `skills/2-daily/review-code-xyz/SKILL.md:120,151` cover contracts and rollback boundaries. Edit 3 adds procedures that invoke removed controls, commands, flags or endpoints, so it applies to a backend CLI removal when relevant. Lane A at :118 already covers hook registries and dispatch. Edit 5 adds an existing affected consumer or record that never opted in, rather than repeating the registration trace. A backend-wide filter may legitimately trigger it. The specific Should grades do not override existing Blocker grades for demonstrated correctness or recovery defects at :383–389.
+
+- [Nit] **Fix the pre-existing report citation using the final line or a stable anchor.** The current :432 citation points to :199, one line above the base rule at :200. Plan :108–109 proposes a final `:200` even though edit 3 adds lines above it. In-memory `python3 -` inserted plan lines 81–86 after original code-skill :208 and plan lines 90–92 after original :151, located “Inspect every modified, weakened,” then asserted its line was 200. Exit 1: “after edit 3: invariant at 203; line 200: 4. **Mantra 4 — Cross-reference breadcrumbs & Historical-Invariant Test-Inversion Check:**”. Recompute after all edits if retaining a numeric link.
+
+- [Pass] **Scope and rating.** Keep all five clauses within the two named skill files. The Phase 2 §4 heading remains intact for the direct links in `skills/1-hourly/relay/SKILL.md:109`, `relay-automation/new-relay.sh:113`, `skills/2-daily/merge-cleanup/SKILL.md:75` and `skills/1-hourly/start-task/SKILL.md:263`. The rating at plan :135–139 grounds priority and severity in reach, operator timing, and a plausible live-site impact without observed data loss. Appeal 50 is neutral and the recurrence note identifies one exact incident and incomplete earlier coverage. The high effort score describes the small text change. The private replay is the main execution dependency.
+
+I found the pre-existing Unknowns schema omission and stale example anchor noted above. No skill was changed. Plan QA was source-backed only. The replays and clone gates remain implementation evidence.
+
+Handing off to claude-a to revise the plan and address the open findings.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
