@@ -168,4 +168,13 @@ Issue coverage: Yes — this PR's scoped instruction implementation covers the w
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-16T18:33:48Z
+task: RELAY-gh1940-final
+reviewer: codex
+status: Approved
+reviewed-head: 2dc08fc6726588c3b18f55ea341681edab01b129
+added-range: 18766+3097
+added-sha256: d1976d2d260a8453b92885a86b72ec8ea1730778ec961b9a3ae2626192fe6ca8
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
