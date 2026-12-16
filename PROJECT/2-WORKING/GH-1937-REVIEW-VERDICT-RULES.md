@@ -1,6 +1,6 @@
 ---
 title: Review skills get a verdict rule and four surface clauses
-status: Plan written; awaiting Codex plan QA
+status: Plan revised after Codex plan QA round 1
 created: 2026-12-16
 updated: 2026-12-16
 owner: noelsaw1 (via /start-task)
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Recon and plan written at base `a57b46b8f`. | Codex plan QA, then implement the five edits. |
+| Codex plan QA round 1 asked for changes; the plan now covers every finding. | Codex plan QA round 2, then implement the five edits. |
 
 ## Observed problem
 
@@ -35,7 +35,7 @@ a removed export button. The plugin repository is private, so this public record
 
 | Seam | Today | Gap |
 |---|---|---|
-| `skills/2-daily/review-code-xyz/SKILL.md:406` | Lists `Approved`, `Changes Requested`, `Comment` | No condition for any of them |
+| `skills/2-daily/review-code-xyz/SKILL.md:406` | Lists `Approved`, `Changes Requested`, `Comment` | No complete selection rule (blockers at `:383-389` and early exit are covered) |
 | same file `:341` | Rejects "Approved" over unverified acceptance tests | Sits in Phase 3; `review-pr-xyz` imports Phases 1, 2 and 4 only |
 | same file `:206-208` | Run the feature's entry points directly | Says nothing about what the reviewer's harness leaves out |
 | same file `:151` | Rollback check on formats, statuses, external contracts | Silent on removing a control a runbook depends on |
@@ -67,25 +67,29 @@ disprove it. Smallest mechanism: five clauses. Nothing else is needed.
 
 ## Exact edits
 
-1. `review-code-xyz`, Phase 4 §2, after the Surface Checks bullets:
+1. `review-code-xyz`, Phase 4 §2. Add an **Unknowns** line to the end of the report template
+   (`**Unknowns:** <check not run, why, and whether it gates the merge>`), and after the Surface Checks
+   bullets:
 
-   > **Verdict rule.** Apply the first that matches, and settle any Unknown that source, docs or a
-   > read-only request can answer before listing it:
+   > **Verdict rule** (local and PR reviews; `review-merged-xyz` keeps its GO / NO-GO). Settle any Unknown
+   > that source, docs or a read-only request can answer, then apply the first match:
    > - Any open `[Blocker]` → `Changes Requested`.
-   > - No blocker, but an Unknown whose failure would break the core claim, lose data or break a live
-   >   user path → `Comment`. Lead with "No blockers found; merge gated on:" and the exact check for each.
+   > - Required acceptance evidence is missing, or an Unknown (including an Unverifiable claim) would, if
+   >   it failed, break the core claim, lose data or break a live user path → `Comment`. Lead with
+   >   "No blockers found; merge gated on:" and the exact check for each.
    > - Otherwise → `Approved`. Other Unknowns stay listed and do not gate.
 
-2. `review-code-xyz`, Phase 2 §2 item 1, one added bullet:
+2. `review-code-xyz`, Phase 2 introduction, above §1, so it covers fixes and features:
 
-   > **Harness fidelity:** when the diff runs inside a host it does not control (CMS plugin or theme,
-   > iframe, browser extension) or ships untranspiled browser syntax, name what your harness left out:
-   > host CSS and scripts, response headers, submit hooks, the oldest supported browser. Read the host's
-   > source where available and test one hostile condition (e.g. `html, body { height: 100% }`). Check new
-   > syntax against the stated support floor: breaking it is a `[Blocker]`; with no stated floor, name the
-   > versions lost as a `[Should]`. A host condition you could not reproduce is an Unknown.
+   > **Harness fidelity (fixes and features).** When the changed path runs inside a host the diff does not
+   > control (CMS plugin or theme, iframe, browser extension) or ships untranspiled browser syntax, name
+   > the relevant conditions your harness left out, such as host CSS and scripts, response headers, submit
+   > hooks or the oldest supported browser. Read the host's source where available and test one hostile
+   > condition (e.g. `html, body { height: 100% }`). Breaking a stated browser support floor is a
+   > `[Blocker]`; with no stated floor, name the versions known to be lost as a `[Should]`. Anything you
+   > could not check is an Unknown, not a `[Pass]`.
 
-3. `review-code-xyz`, Phase 1, Step N+1 "Rollout Coexistence & Rollback", appended:
+3. `review-code-xyz`, Phase 1, Step N+1 "Rollout Coexistence & Rollback", appended to the same line:
 
    > When the diff removes or renames a user-facing control, command, flag or endpoint, search the README
    > and runbooks for procedures that use it: a backup, rollback or recovery step left without a working
@@ -93,11 +97,12 @@ disprove it. Smallest mechanism: five clauses. Nothing else is needed.
 
 4. `review-pr-xyz`, Phase 0, replacing the first scope invariant:
 
-   > - The PR should target the repo's integration branch (`development` where the repo uses one). A PR
-   >   that bypasses it for `main` and is not a promotion is a `[Blocker]`.
-   > - If the base is another open PR's head (`gh pr list --head <baseRefName> --state open`), list each
-   >   lower PR with its head SHA and whether a review covers that SHA, and scope the verdict line to
-   >   match: "this layer only; #A and #B unreviewed". Do not review the lower PRs unless asked.
+   > - The PR should target the repo's stated integration branch (`development` where the repo uses one). A
+   >   PR to `main` that bypasses that branch and is not a promotion is a `[Blocker]`.
+   > - If the base is another open PR's head (same repository and branch), follow each lower PR's base down
+   >   to the integration branch. List each with its current head SHA and whether a review covers that SHA,
+   >   and scope the verdict line: "this layer only; #A and #B unreviewed". Do not review the lower PRs
+   >   unless asked.
 
 5. `review-code-xyz`, Lane A table cell, appended:
 
@@ -105,28 +110,42 @@ disprove it. Smallest mechanism: five clauses. Nothing else is needed.
    > existing records that never opted in; compare one of those before and after (`[Should]` if it changes
    > unannounced).
 
-Also correct the report template's example anchor at `:432` from `:199` to `:200`, the line that holds
-the rule it cites.
+Also correct the report template's stale example anchor (`:432`, citing `:199`) to the final line of the
+rule it names, recomputed after the edits.
 
 ## Acceptance and verification
 
-| Check | What it proves | Red control |
-|---|---|---|
-| Replay the original PR at its original head `53b7ec1`, by a fresh agent that sees neither the first review nor the human one | The candidate text changes the outcome on the real case | The posted review at the same head, under the old text, said `Approved` |
-| Control replay on an ordinary PR with no consequential Unknown | The rule does not turn every review into `Comment` | Same rule, opposite expected result |
-| `test/gh778-review-code-skill.sh` in a disposable full clone | Pinned strings and anchors survive | Existing suite, unchanged |
-| `utils/pdda/pdda.sh run` | Doc contract holds | Existing gate |
+Three fresh sessions of the same model, each given the same prompt apart from the skill path and target.
+None sees the first review, the human review, or later commits. The prompt overrides delivery: write the
+report to a file and post nothing.
 
-The expected replay verdict is `Comment`. Record whatever it returns. `Changes Requested` also meets
-the issue's acceptance but must be reported as a difference from the expectation; `Approved` fails the
-change. The two replays are single runs of a live model: evidence about these cases, not a rate.
-Neither replay posts to GitHub.
+| Run | Skill text | Target | Expected |
+|---|---|---|---|
+| A (red) | base `a57b46b8f` | original PR, head `53b7ec1`, base `0a69330` | Observational: whatever the old text gives |
+| B | candidate | same as A | Not `Approved`; `Comment` expected |
+| C (control) | candidate | #1935 at its current head, base `development` | `Approved` only if it has no blocker and no consequential Unknown |
+
+Each receipt records the model, target head and base, the SHA-256 of both skill files as computed by the
+session that loaded them, and the verdict line. The host compares those digests with the named revision
+and confirms the planned clauses are in the candidate files; a mismatch voids the run.
+
+A `Changes Requested` in run B meets the issue's acceptance but says nothing about the Unknown branch. So
+the verdict rule also gets a **controlled comparison**: apply old and new text by hand to four fixed
+inputs. (1) No blocker plus an unrun central save path → `Comment`; the old text names no outcome.
+(2) No blocker plus an unrelated Unknown → `Approved`, Unknown listed. (3) Invalid core claim → early
+`Changes Requested`. (4) Local review missing required acceptance evidence → `Comment`.
+
+Also run `test/gh778-review-code-skill.sh` in a disposable full clone (pinned strings survive; it cannot
+detect these edits, so it is regression cover only) and `utils/pdda/pdda.sh run`.
+
+Full reports on the private PR stay in private handoff state. `TESTS-RESULTS/2026-12-16+GH-1937/` gets
+sanitized receipts with digests. These are single live-model runs: evidence about these cases, not a rate.
 
 ## Steps
 
 1. Codex plan QA → expect Approved before any skill edit.
 2. Admit the row, book the attempt, apply the edits → expect two skill files changed.
-3. Run the suite, both replays and the doc gate → expect the table above; receipts under `TESTS-RESULTS/2026-12-16+GH-1937/`.
+3. Run the suite, the three sessions, the controlled comparison and the doc gate → expect the table above; receipts under `TESTS-RESULTS/2026-12-16+GH-1937/`.
 4. Codex final QA → expect Approved on the exact revision.
 5. Qualify and push from a disposable full clone, open the PR to `development` → expect base, head and scope verified.
 

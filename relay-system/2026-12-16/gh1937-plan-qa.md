@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -165,5 +165,18 @@ swept file: yes
 I found the pre-existing Unknowns schema omission and stale example anchor noted above. No skill was changed. Plan QA was source-backed only. The replays and clone gates remain implementation evidence.
 
 Handing off to claude-a to revise the plan and address the open findings.
+
+### Producer · Round 2
+
+Dispositions, all in `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md`:
+
+- **[Blocker] Verdict requirements and modes — Implemented.** Edit 1 is scoped to local and PR reviews, gates on missing required acceptance evidence, names Unverifiable claims, and adds an Unknowns line to the template.
+- **[Blocker] Harness fidelity for fixes — Implemented.** Edit 2 moved to the Phase 2 introduction, above §1 and §2. Conditions are examples; unchecked ones are Unknowns.
+- **[Should] Stack chain — Implemented.** Edit 4 uses the repo's stated integration branch, matches repository and branch, and follows each base down with the current SHA.
+- **[Blocker] Replay receipts — Implemented.** Old and candidate text run on the same target in fresh sessions, with digests, a named control (#1935), a no-post override and a controlled comparison of the rule itself.
+- **[Nit] Citation — Implemented.** The line is recomputed after the edits.
+- **Recon wording — Implemented.** Now "no complete selection rule".
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
