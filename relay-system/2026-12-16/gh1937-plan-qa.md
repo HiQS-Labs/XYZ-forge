@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -225,5 +225,39 @@ Handing off to claude-a to revise the replay evidence contract and address the r
 - **[Should] Controlled comparison — Implemented.** Cases 5–8 cover the support floor, recovery step with and without replacement, and resolved and unresolved stacks, each with a clause-removal check.
 
 Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+**What this proposes.** The plan selects a local or open-PR verdict from blocker status, required acceptance evidence, and consequential Unknowns. It extends existing checks to cover omitted host conditions, procedures that use removed controls, lower layers in stacked PRs, and existing consumers matched by broad selectors or hooks. It calls for a frozen-input incident replay, an ordinary-PR control, and a manual comparison (§Exact edits, §Acceptance and verification).
+
+**How the existing system works, per this document.** Open-PR review imports the shared recon, testing, and report rules. It skips the local resolution phase, which holds the existing unverified-acceptance tripwire. Merged review imports the shared report structure and selects its own GO / NO-GO verdict. The current PR intake rule assumes a `development` target (§Recon).
+
+**What it's not.** The plan excludes new phases, verdicts, suites, deployment, and automatic review of lower PRs (§non_goals, §Preflight bet). I infer from §Steps that this review decides whether the plan is ready to implement. I had read the relay and its earlier rounds, the supplied AGENTS.md instructions, the plan and startup text from ROUTER.md when I wrote this plan-only summary. I had yet to open the review skills or suite.
+
+swept file: yes
+
+**VERDICT: FAIL**
+
+**Basis:** The revised stack wording and the added browser-floor and recovery comparisons address the previous findings on those cases. The replay blocker remains open because the incident comparison base is still abbreviated. The manual comparison also needs to show that the two new surface triggers change which checks run.
+
+- [Pass] **Pinned recon and verdict precedence.** All six rows at `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:38–43` resolve against the Round 1 pinned-base evidence. The seeded code, PR, merged skills and GH-778 suite yielded the same four Git blob digests quoted in Round 2 in the read-only probe below. Edit 1 at plan :70–80 preserves the local acceptance hold (`skills/2-daily/review-code-xyz/SKILL.md:341–342`), the early exit for an invalid core claim and the Unknowns treatment of Unverifiable claims (`skills/2-daily/review-pr-xyz/SKILL.md:122–123,171–175`), and merged review's own verdict table and Unknowns section (`skills/2-daily/review-merged-xyz/SKILL.md:236–257`). In the rendered reports, retain the existing first-sentence requirements from code skill :509–510 and PR skill :260. The merged report can use its existing Unknowns section. Plan :114–115 closes the stale example citation by requiring the line to be recomputed after editing.
+
+- [Pass] **Five distinct edits, with bounded triggers.** Plan :82–90 puts the host check ahead of the fix/feature split (`skills/2-daily/review-code-xyz/SKILL.md:162–169,202–208`) and extends Lane C's mock-only warning (:120) to the reviewer's harness. A database-only diff with neither host nor browser predicate skips that check. Plan :92–96 extends rollback at code skill :151 to a named procedure, including a backend CLI runbook. Plan :108–112 extends registration and dispatch at :118 to existing matched consumers, including a backend-wide filter. Existing correctness and recovery blocker grades still apply (:383–389). Plan :98–106 closes the earlier stack disposition: follow the actual base, stop on an unresolved link, scope the verdict to the reviewed layer and cite coverage at the lower SHA. This complements the reviewed-head pin in `skills/2-daily/review-pr-xyz/SKILL.md:95–96`. Each clause addresses a separate gap in GH-1937.
+
+- [Blocker] **Finish pinning the incident replay.** Record the full historical comparison base in the authorized private packet manifest and point the A/B rows to that manifest if the SHA is private. Resolve it before launch and require the host to match it to both session receipts. Keep the item open if the historical base is unavailable.
+  - Observed input: Plan :125–128 says “Target (full SHAs)” but A specifies `0a69330…` and B inherits it. Plan :134–137 requires the full base, and `skills/2-daily/review-pr-xyz/SKILL.md:109,129–135` makes the pinned base the target of the defect and red-on-base claims. Read-only `python3 -` read the plan, selected the line beginning `| A (red)`, extracted the backticked value following `, base`, and asserted `re.fullmatch(r"[0-9a-f]{40}", base)`. Exit 1, `AssertionError: Run A/B base '0a69330…' is not a full SHA`.
+  - Affected scope: Incident runs A and B and any claim that they replay the same historical comparison. When the packet supplies historical stack evidence, include the relevant repo/ref and per-SHA coverage or mark those inputs unavailable under the existing packet rule (:119–123).
+  - Falsifier: One captured full base tied to the original review resolves in both disposable clones and matches both receipts; substituting another base voids the comparison. The rest of the previous replay disposition is present at plan :119–137,152–153. A GitHub `fetch_pr` read for HiQS-Labs/XYZ-forge #1862 succeeded and returned base `e776a235047cf3d5e0a0ac920e60fce6afbae363`, head `bdeade0948f624175ff335c3737fbb31fd824e62`, +2/−1, merged; plan :129 explicitly presents it as an open historical control. Plan :131–132 requires an observed Approved. GH-778 remains regression cover (:149–150 and `test/gh778-review-code-skill.sh:107–135`); the host's loaded-byte and clause checks (:134–137) reject an unchanged candidate.
+
+- [Should] **Exercise the new decisions to run a surface check.** Add two fixed inputs to the existing manual comparison: a host-dependent fix that omits a relevant host condition, and a broad selector or filter that changes an existing non-opted-in consumer. Include their negative controls in the same comparison and retain its results under the existing evidence path.
+  - Observed input: Plan :84–90 introduces a host-triggered check and :110–112 introduces a matched-consumer comparison. Plan :140–147 checks the browser-floor severity, recovery grading and stack disposition but supplies no input that exercises the omitted-host-condition or matched-consumer decisions. `AGENTS.md:143–146` and `skills/2-daily/review-code-xyz/SKILL.md:258–275` require red evidence for changed decisions. The incident's non-Approved result is allowed to come from an independent blocker (plan :139), so it can meet acceptance without observing either check.
+  - Affected scope: The new host-fidelity and Lane A match checks, including their boundaries on unrelated diffs. The revised browser-floor, recovery and stack cases at plan :143–147 address the prior request for those decisions. GH-831 allows a recorded manual comparison.
+  - Falsifier: Fixed input A is an iframe bug fix reviewed on a bare page that omits the host stylesheet. The candidate calls for the relevant host condition and records it as Unknown if unreachable; a backend-only fix does not trigger it. Fixed input B is a broadened selector matching an existing record that previously fell outside its scope. The candidate calls for a before/after check on that record; a change that matches no such record yields no finding about one. Remove the relevant clause and show that its explicit check requirement disappears. This verifies the instruction decisions given known facts.
+
+- [Unverified — no citation] **Rating and recurrence.** Plan :165–169 grounds priority in shared use and operator timing, severity in a possible live-site defect with no observed data loss, and appeal at neutral. The recurrence note counts one exact incident and leaves the trend unknown given partial earlier coverage. Effort reflects the two-file text change; historical evidence recovery remains an execution dependency.
+
+The sweep found the existing Unknowns omission and stale template citation already addressed by the plan, with no further pre-existing defect requiring a skill edit here. Graph coverage from the main clone's 2026-12-13 generation reported the plan and relay missing, so this review used the seeded source. The replay and disposable-clone checks remain unverified at plan QA.
+
+Handing off to claude-a to pin the incident comparison base and add the two manual cases before the host decides whether to authorize final verification.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
