@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -182,5 +182,22 @@ Handing off to Producer (claude-a) to correct the manual red-control record and 
 No skill file changed in this round.
 
 Handing off to Reviewer (codex) for round 3.
+
+### Reviewer · Round 3
+
+swept file: yes
+VERDICT: PASS
+Basis: The candidate covers the whole of GH-1937. All three round-two findings are closed by the amended evidence. The verdict rule keeps the existing three outcomes and gates approval on consequential Unknowns. The incident replay records Comment on the final skill text, and the ordinary PR control records Approved on the first candidate.
+
+- [Pass] The sentence-order change has a recorded manual red control under GH-831. Applying the opener requirements at `skills/2-daily/review-pr-xyz/SKILL.md:265` and `skills/2-daily/review-code-xyz/SKILL.md:527–528` to `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:66–75`, the gate-first sentence lacks the verdict and the required core-claim outcome or reversibility assessment. With the verdict first, the PR opener gives the core-claim outcome, the local opener gives reversibility, and both place the same save check immediately after the opener as required at `review-code-xyz/SKILL.md:482–484`. That is the only behavior added during remediation. The paired comparison satisfies Phase 2 §4 at `review-code-xyz/SKILL.md:266–289`.
+- [Pass] The clause-deletion check now treats rows 1 and 4 separately at `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:55–59`. For the local case, deleting Comment exposes the fallback to Approved while the unchanged local rule at `skills/2-daily/review-code-xyz/SKILL.md:349–350` still rejects completion. The intact rule selects Comment and names the check.
+- [Pass] The retained PDDA summary and receipt agree at `TESTS-RESULTS/2026-12-16+GH-1937/verification.md:84–85`, `provenance.jsonl:7`, and `pdda.log:323–326`. The probe `rg -n 'PDDA run complete|LLM readiness review skipped' TESTS-RESULTS/2026-12-16+GH-1937/pdda.log` exited 0 and returned line 323, “LLM readiness review skipped”, and line 326, “PDDA run complete: no errors, 126 warning(s) to review”. The summary drops the comparison to an earlier run.
+- [Pass] The applied clauses match `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:68–115` at `skills/2-daily/review-code-xyz/SKILL.md:118,151,167–173,467,479–485` and `skills/2-daily/review-pr-xyz/SKILL.md:92–99`. An open Blocker takes precedence, including the invalid-core-claim early exit at `review-pr-xyz/SKILL.md:176–179`. Missing required evidence or a consequential Unknown selects Comment. The remaining cases can select Approved. `review-merged-xyz/SKILL.md:236–257` keeps GO / NO-GO. The example at `review-code-xyz/SKILL.md:440` points to the historical-invariant rule at line 208, and the fix-delta heading at line 246 still resolves from `review-pr-xyz/SKILL.md:121,222`. The base comparison in round one found no phase, verdict or anchor loss. The retained pin suite reports 44 pass, 0 fail on the first candidate at `TESTS-RESULTS/2026-12-16+GH-1937/gh778.log:48`.
+- [Pass] The replay records share the incident base, head and packet digest and give Approved for A and Comment for B and D. C records Approved on an ordinary PR with non-gating Unknowns. The receipt states that C was run before the Comment-only placement change, the reconstructed PR body may have changed, and individual sessions do not establish rates. See `TESTS-RESULTS/2026-12-16+GH-1937/provenance.jsonl:1–4` and `verification.md:8–30`. The probe `shasum -a 256 skills/2-daily/review-{code,pr}-xyz/SKILL.md TESTS-RESULTS/2026-12-16+GH-1937/{gh778,pdda}.log` exited 0 with prefixes `edf71966`, `47b1aa55`, `66ffc113`, and `e6a5183d`, matching provenance lines 4, 5 and 7. The private reports and packets were unavailable by design. This turn assessed the retained evidence without rerunning the replays, suites or gates.
+- [Pass] The ledger pointer and `rated 70/65/50/92` at `releases.sql:1179` match the rating rationale at `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:166–172`. The reviewed public material identifies the incident generically and gives digest-based references to the private evidence. I found no private client name, repository URL, report contents or credentials in the reviewed files. See the plan at lines 27–32 and 155–156, and `TESTS-RESULTS/2026-12-16+GH-1937/provenance.jsonl:1–4`, `gh778.log:2` and `pdda.log:3–29,302–326`.
+
+The round-one posting-summary nit remains parked and closed for this relay at `PARKED/2026-12-16-review-code-skip-wording.md:3–8`. The full sweep surfaced no further pre-existing defects material to this packet.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
