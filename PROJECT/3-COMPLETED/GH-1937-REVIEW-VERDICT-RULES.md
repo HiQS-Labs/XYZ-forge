@@ -1,6 +1,6 @@
 ---
 title: Review skills get a verdict rule and four surface clauses
-status: Implemented and verified; final QA next
+status: Complete
 created: 2026-12-16
 updated: 2026-12-16
 owner: noelsaw1 (via /start-task)
