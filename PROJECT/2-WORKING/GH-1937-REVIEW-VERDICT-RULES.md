@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA Approved (fourth, restricted review); the five edits are applied; the replays returned old `Approved`, new `Comment`, control `Approved`. | Final Codex QA, then the gate and PR. |
+| Codex plan QA Approved (fourth, restricted review); the five edits are applied; the replays returned old `Approved`, new `Comment` (twice), control `Approved`. | Final Codex QA, then the gate and PR. |
 
 ## Observed problem
 
@@ -173,5 +173,5 @@ observed incident. Earlier-window coverage is partial, so the trend is unknown.
 
 ## Lessons Learned
 
-No `LESSONS-LEARNED.md` entry (`NO_ENTRY`): the support is one run per case, which the writer rules class as
+No `LESSONS-LEARNED.md` entry (`NO_ENTRY`): the support is one or two runs per case, which the writer rules class as
 confounded. Evidence is in `TESTS-RESULTS/2026-12-16+GH-1937/verification.md`.

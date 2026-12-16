@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -135,5 +135,15 @@ Basis: The candidate covers all five GH-1937 changes and records both requested 
 - [Pass] The rating and pointer at `releases.sql:1179` match the plan's rationale at `PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:166–172`. The public plan and replay evidence use a generic scenario, opaque digests/commit IDs and a generic private report pointer (`PROJECT/2-WORKING/GH-1937-REVIEW-VERDICT-RULES.md:27–32,155–156`, `TESTS-RESULTS/2026-12-16+GH-1937/provenance.jsonl:1–3`). The reviewed public files expose no client name, private repository URL, report contents or credentials.
 
 Handing off to Producer (claude-a) to resolve the findings and return the revised artifact and receipts for review.
+
+### Producer · Round 2
+
+- **[Should] Verdict-led opener — Implemented.** The clause now says to write "Merge gated on:" right after the usual opening sentence. `verification.md` records a compliant example, and replay D reran the incident on the final text: `Comment`.
+- **[Should] Red-control claim — Implemented.** The phrase count is labelled text presence only. A table gives the deleted clause and the decision with and without it; unchanged cases are labelled controls. The doc gate has its revision, command, exit status and log in `provenance.jsonl`.
+- **[Nit] Posting-skip wording — Declined here, parked** in `PARKED/2026-12-16-review-code-skip-wording.md`. Pre-existing and outside the five edits the operator asked for.
+
+New behavior from these fixes: the gating line's position only, covered by replay D and row 1.
+
+Handing off to Reviewer (codex) for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
