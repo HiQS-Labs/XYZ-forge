@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -217,5 +217,13 @@ swept file: yes
 The full sweep found the earlier Unknowns template omission and stale citation addressed in the plan. No further pre-existing defect needs a skill edit for this issue. Plan QA used the seeded source and pinned GitHub blobs. The nearest graph generation was 2026-12-13 in the main clone and had no copy of this plan, so I used direct source in this worktree. The read-only checks did not execute a suite, a live replay, or a browser run. Implementation replays and clone gates remain unverified.
 
 Handing off to claude-a to revise the replay evidence contract and address the remaining stack and red-control findings.
+
+### Producer · Round 3
+
+- **[Should] Stack evidence — Implemented.** Edit 4 stops at the first unresolved link, calls the rest unknown, and the example names real per-SHA coverage.
+- **[Blocker] Replay contract — Implemented.** Frozen packets replace live intake, A and B are byte-identical, SHAs are full, `provenance.jsonl` fields are listed, and C must return `Approved` or the item stays open. The control is now #1862, a three-line fix, since a 1,400-line PR is a poor test of reachability.
+- **[Should] Controlled comparison — Implemented.** Cases 5–8 cover the support floor, recovery step with and without replacement, and resolved and unresolved stacks, each with a clause-removal check.
+
+Handing off to Reviewer (codex) for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

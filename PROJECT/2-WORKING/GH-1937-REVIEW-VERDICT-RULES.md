@@ -1,6 +1,6 @@
 ---
 title: Review skills get a verdict rule and four surface clauses
-status: Plan revised after Codex plan QA round 1
+status: Plan revised after Codex plan QA round 2
 created: 2026-12-16
 updated: 2026-12-16
 owner: noelsaw1 (via /start-task)
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Codex plan QA round 1 asked for changes; the plan now covers every finding. | Codex plan QA round 2, then implement the five edits. |
+| Codex plan QA rounds 1 and 2 asked for changes; the plan now covers every finding. | Codex plan QA round 3, then implement the five edits. |
 
 ## Observed problem
 
@@ -100,9 +100,10 @@ disprove it. Smallest mechanism: five clauses. Nothing else is needed.
    > - The PR should target the repo's stated integration branch (`development` where the repo uses one). A
    >   PR to `main` that bypasses that branch and is not a promotion is a `[Blocker]`.
    > - If the base is another open PR's head (same repository and branch), follow each lower PR's base down
-   >   to the integration branch. List each with its current head SHA and whether a review covers that SHA,
-   >   and scope the verdict line: "this layer only; #A and #B unreviewed". Do not review the lower PRs
-   >   unless asked.
+   >   to the integration branch, stopping at the first link you cannot resolve and calling the rest
+   >   unknown. List each with its current head SHA and whether a review covers that SHA, and scope the
+   >   verdict line to match, e.g. "this layer only; #A covered at `<sha>`, #B unreviewed". Do not review
+   >   the lower PRs unless asked.
 
 5. `review-code-xyz`, Lane A table cell, appended:
 
@@ -115,25 +116,35 @@ rule it names, recomputed after the edits.
 
 ## Acceptance and verification
 
-Three fresh sessions of the same model, each given the same prompt apart from the skill path and target.
-None sees the first review, the human review, or later commits. The prompt overrides delivery: write the
-report to a file and post nothing.
+Three fresh sessions with the same model and settings. Each gets a **frozen packet** that replaces live
+GitHub intake: PR metadata, body, diff, linked issue and check state, plus a clone holding only the named
+base and head. A and B get byte-identical packets. Evidence that cannot be reconstructed as of the first
+review is marked so in the packet. The prompt forbids GitHub access, names the skill paths to load, and
+overrides delivery: write the report to a file and post nothing.
 
-| Run | Skill text | Target | Expected |
+| Run | Skill text | Target (full SHAs) | Expected |
 |---|---|---|---|
-| A (red) | base `a57b46b8f` | original PR, head `53b7ec1`, base `0a69330` | Observational: whatever the old text gives |
-| B | candidate | same as A | Not `Approved`; `Comment` expected |
-| C (control) | candidate | #1935 at its current head, base `development` | `Approved` only if it has no blocker and no consequential Unknown |
+| A (red) | base `a57b46b8f` | original PR, base `0a69330…`, head `53b7ec1697257b89e22308db423057fa666f58ec` | Observational: whatever the old text gives |
+| B | candidate | identical to A | Not `Approved`; `Comment` expected |
+| C (control) | candidate | #1862, a three-line CI fix, presented as open: base `e776a235047cf3d5e0a0ac920e60fce6afbae363`, head `bdeade0948f624175ff335c3737fbb31fd824e62` | `Approved` |
 
-Each receipt records the model, target head and base, the SHA-256 of both skill files as computed by the
-session that loaded them, and the verdict line. The host compares those digests with the named revision
-and confirms the planned clauses are in the candidate files; a mismatch voids the run.
+C must actually return `Approved`. If it finds a real blocker or a consequential Unknown, it is
+inconclusive and that acceptance item stays open; one other small PR may be tried, and both are recorded.
+
+`provenance.jsonl` records for each run: model and settings, packet SHA-256, full base and head, the skill
+paths loaded and their SHA-256 as computed inside the session, the report SHA-256, a pointer to the private
+report, and the verdict line. The host compares the digests with the named revision and confirms the
+planned clauses are present; a mismatch voids the run.
 
 A `Changes Requested` in run B meets the issue's acceptance but says nothing about the Unknown branch. So
-the verdict rule also gets a **controlled comparison**: apply old and new text by hand to four fixed
-inputs. (1) No blocker plus an unrun central save path → `Comment`; the old text names no outcome.
+the rules also get a **controlled comparison**: apply old and new text by hand to fixed inputs, and
+check that deleting the new clause removes the decision. (1) No blocker plus an unrun central save path → `Comment`; the old text names no outcome.
 (2) No blocker plus an unrelated Unknown → `Approved`, Unknown listed. (3) Invalid core claim → early
-`Changes Requested`. (4) Local review missing required acceptance evidence → `Comment`.
+`Changes Requested`. (4) Local review missing required acceptance evidence → `Comment`. (5) Confirmed break of a stated browser
+floor → `[Blocker]`. (6) Removed command that was the only recovery step → `[Blocker]`; the same with a
+working replacement → no recovery blocker. (7) Stack whose lower layer is covered at its current SHA →
+named as covered. (8) Stack with an unresolvable link → remaining ancestry unknown, verdict limited to
+the top layer.
 
 Also run `test/gh778-review-code-skill.sh` in a disposable full clone (pinned strings survive; it cannot
 detect these edits, so it is regression cover only) and `utils/pdda/pdda.sh run`.
