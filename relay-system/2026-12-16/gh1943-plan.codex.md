@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -73,10 +73,10 @@ ROUND: 1 / 3
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: _<fill in the repo-relative path(s) the turn reviews>_
+- Artifact under review: PROJECT/2-WORKING/GH-1943-SHARPEN-SKILL.md
 - Reviewer: glm-5.3-max   ·   Producer: gemini-4-neon
 - Started: 2026-12-16
-- Definition of Done: _<fill in the acceptance criteria the Reviewer grades against>_
+- Definition of Done: Issue #1943, all four acceptance items at plan stage, per the plan.
 
 ## Ground rules
 For a host-supervised three-review budget, the canonical **Final verification allowance** in the
@@ -102,5 +102,37 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 ### Producer · Gemini 4 Neon via T3, coordinated by Codex
 
 Review the committed GH-1943 plan and any implementation against issue #1943. Check scope, evidence, rating, red control and consumer behavior. Keep HA and runtime machinery out of this read-only skill. Return a source-backed verdict via T3 for transcription here.
+
+### Reviewer · GLM 5.3 Max via T3 · Round 1
+
+**Reviewer · GLM (glm-5.3) · candidate 84c66ee68 — plan-only review, no implementation exists yet**
+
+**Plan-only boundary** (drafted from PROJECT/2-WORKING/GH-1943-SHARPEN-SKILL.md alone, before other sources):
+
+*What this proposes:* A new read-only hourly skill `skills/1-hourly/sharpen/SKILL.md` plus one `ARCHITECTURE.md` index row for #1943. `/sharpen` runs two passes: three parallel read-only subagents (Haiku-preferred, overridable, truthful degradation) across evidence/alternatives/challenges, then the outer agent verifies decision-changing claims against primary sources and returns one prioritized recommendation or sharpened plan. Rollback is a single revert with zero state cleanup.
+
+*How the existing system works:* Skills are tiered SKILL.md instruction folders registered in ARCHITECTURE.md's Skills Index; skills/README.md GH-1299 requires mode-before-skill with the plan naming checked skills and why none fits. GH-831 forbids new test suites; verification is manual receipts under `TESTS-RESULTS/<date>+GH-<n>/` with provenance.jsonl.
+
+*What it's not:* No runtime scripts, CLIs, worktrees, harness/gate machinery, or writes during runs — instruction Markdown plus a docs row.
+
+**Source-backed findings:**
+
+- **[Pass] Grounded requirements.** All four issue-1943 acceptance bullets map to plan Scope (workers/lanes/outputs, outer verification, fresh+refresh, non-activation, no infrastructure). Red controls reject unchanged input: verified on base — `ls -d skills/*/sharpen` fails; `grep -q "skills/1-hourly/sharpen/SKILL.md" ARCHITECTURE.md` no match.
+- **[Pass] Existing systems.** GH-1299 satisfied: recon SKILL.md skips non-code plans; consult runs CLIs in a throwaway worktree (consult/SKILL.md:68); stale-issues is 3-Haiku+stronger-outer but tied to issue-closing writes; better-options/triangulate lack parallel workers. Prior art #457 (model aliasing) and #1081 (factory /shift) verified closed and non-matching. Insertion point between sanity-check and standup exists.
+- **[Pass] Behavior vs admission, proportionate.** Step-4 walkthroughs (lanes, degradation disclosure, non-triggers) plus `pdda.sh run` docs gate are the right checks for an instruction-only skill; no new tests per GH-831 (AGENTS.md:181–185); provenance.jsonl receipts precedented (TESTS-RESULTS/2026-11-09+GH-1390).
+- **[Pass] Rating/rollback.** 55/25/50/90 matches the releases.sql roadmap row for 1943; rollback is one commit deleting SKILL.md plus index row — no state to clean.
+- **[Nit] relay-system/2026-12-16/gh1943-plan.codex.md:76,79** — Setup "Artifact under review" and "Definition of Done" remain unfilled scaffold placeholders; the Producer log block supplies scope, so optional: fill both before round 2.
+
+swept file: yes — full plan doc, relay file, issue #1943, five sibling skills, ARCHITECTURE.md index, skills/README.md, GH-831 rail; no pre-existing defects found in touched files beyond the Nit above.
+
+VERDICT: PASS — Basis: plan is grounded, contract-compliant, and proportionate; the only finding is an optional Nit newly raised in an Approved round.
+
+Handing off to the Producer — proceed to implementation per plan steps 1–5.
+
+STATUS: Approved
+
+### Host disposition
+
+Approved. Accepted the setup nit and filled both fields. No substantive changes requested.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
