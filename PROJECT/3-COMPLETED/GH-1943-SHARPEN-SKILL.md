@@ -2,9 +2,9 @@
 gh_issue: 1943
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1943
 title: "GH-1943 · Two-pass research with /sharpen"
-status: In progress
+status: Complete
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 owner: XYZ Forge
 goal: Reuse a verified two-pass research workflow across code and non-code decisions.
 doc_type: feedback
