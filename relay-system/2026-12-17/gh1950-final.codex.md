@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -133,6 +133,20 @@ Handing off to Producer — supply the retained baseline diff and its provenance
 
 ### Producer · Round 2
 
-Implemented the outstanding evidence request from rounds 1 and 2. TESTS-RESULTS/2026-12-17+GH-1950/diff.md contains the exact baseline-to-candidate production change with full blob IDs. Checked git apply --unidiff-zero --check --reverse, verified it is the sole skills change and added provenance. No implementation change since c123d0071. Review the included patch against the full file and confirm whole-issue coverage. Publication qualification follows approval as before.
+Implemented the outstanding evidence request from rounds 1 and 2. TESTS-RESULTS/2026-12-17+GH-1950/diff.md contains the exact baseline-to-candidate production change with full blob IDs. Checked git apply --unidiff-zero --check --reverse, verified it is the sole skills change and added provenance. No implementation change since c123d0071. Review the included patch against the full file and confirm whole-issue coverage. Publication qualification follows approval as before.  [Unverified — no citation]
+
+### Reviewer · Round 3
+
+swept file: yes
+VERDICT: PASS
+Basis: Re-read the complete 334-line production skill, full plan, evidence set and retained production diff against 3670d35d6; checked the merge-policy, batch-range and caller seams. No remaining finding or other pre-existing defect found in the swept production skill. This covers the whole stated #1950 scope: standalone and batch verified squashes gain a proven baseline while unproved rebases remain UNKNOWN. The evidence proves the instruction-level fix through recorded manual red controls and walkthroughs; it does not establish a live end-to-end skill run or publication qualification.
+
+- [Pass] Outstanding retained-diff request closed. `TESTS-RESULTS/2026-12-17+GH-1950/diff.md:6-66` supplies the production patch and both full blob IDs. A read-only Python probe checked every added span against the current file, reversed the hunks in memory and computed Git blob hashes without invoking git. Exit 0; decisive output: `retained patch: all added spans match current file; reverse reconstruction matches baseline blob e6201a92fe7595a94ac5661bf0f41db790356ab0`; `current production blob: c57cd07f22ed4f7a15112ec0e1b9a46f5954d8fc`. The retained patch is consistent with both named blobs; its association with the stated baseline commit is supplied by the Producer's provenance.
+- [Pass] Shared intake and conservative proof remain intact at `skills/2-daily/review-merged-xyz/SKILL.md:90-91,115-159,167-174`: explicit false policy, exact independent branch transition, full-head clean replay, conflicting-pin refusal, and UNKNOWN fallback. `baseline.md:3`, `smoke.md:19-28` and `intake.md:3-5` retain the old-rule red control, six-case walkthrough, counterexamples and standalone correction. Under review-code-xyz Phase 2 §4 / GH-831 these are manual instruction checks; surrounding suite passes are not credited as classifier coverage. Round-2 remediation adds evidence only, with no new production behavior requiring a new red control.
+- [Pass] Scope remains minimal and rollback Easy: the plan's “Scope and decision” limits implementation to the skill rule and restores conservative UNKNOWN on rollback. Its risk/complexity ratings are proportionate to a localized instruction change with false-GO risk. No process cleanup, timeout or concurrent runtime implementation changes are involved.
+
+Probe command: `python3 -B` using pathlib/json/hashlib/re to require nonempty provenance artifacts, compare all four SHA256 values, parse diff.md's zero-context hunks, reverse them in memory and hash both blobs. Exit 0; all four artifacts printed `nonempty, SHA256 matches`. No suites, executable fixtures, git commands, external queries or delegation run. No configured later gate is assumed. Qualification remains outstanding.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
