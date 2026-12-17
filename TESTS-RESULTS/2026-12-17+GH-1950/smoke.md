@@ -18,7 +18,7 @@ git rev-parse LANDED^{tree}
 
 Counts 6, 2, 4, 32, 16, 13 matched the complete lists ending in their respective PR heads. Checked ordered git patch-id --stable values from git show --format= --no-ext-diff --no-textconv --binary for each PR commit and the last N first-parent commits. None matched. A mismatch alone does not identify the boundary. Of 466 activity rows, exactly one per landing matched its ref and after OID. All six had before equal to the single parent, explicit false policy there, and clean replay equal to the landed tree. All six move from UNKNOWN to that parent. This only permits full review, never automatic GO.
 
-As first-in-batch, 1622 uses the independently verified before OID. The batch range stays as recorded. As a standalone review, 1607 uses the replay despite differing head and landed trees. Stale-base overlap remains a separate check.
+As first-in-batch, 1622 uses the independently verified before OID. The batch range stays as recorded. At f3d82e704 the classifier alone accepted 1607 despite differing head and landed trees, but the standalone entry point rejected it before classification. The [corrected standalone walkthrough](intake.md) at c123d0071 verifies the full route. Stale-base overlap remains a separate check.
 
 ## Counterexamples and adjacent routes
 

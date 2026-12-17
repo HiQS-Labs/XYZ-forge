@@ -130,6 +130,13 @@ Use the classified **start** for selection, attribution and comparisons. For a o
 confirm the original PR commit count N from `gh api repos/OWNER/REPO/pulls/NUMBER --jq .commits`.
 Never infer N from a truncated list. Missing or conflicting classification evidence means **UNKNOWN**.
 
+For N > 1 on a one-parent tip, obtain the original PR head before comparing patches or replaying
+the merge. In the disposable clone, check `git cat-file -e '<headRefOid>^{commit}'`. If absent,
+run `git fetch --no-tags origin refs/pull/NUMBER/head` from the target repository and immediately
+verify that `git rev-parse --verify 'FETCH_HEAD^{commit}'` equals the full `headRefOid` from the merged
+PR. A failed fetch, missing commit or mismatch means **UNKNOWN**. Use the pinned OID for the rest
+of the review, even if later fetches change `FETCH_HEAD`.
+
 1. **Merge commit or one-commit PR.** A two-parent merge, or a one-parent tip with N = 1, starts at
    `<landed>^1`.
 2. **Rebase.** For N > 1 and one parent, compare the ordered `git patch-id --stable` values of all N
