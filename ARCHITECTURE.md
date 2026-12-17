@@ -69,7 +69,8 @@ _the in-task loop: intake, recon, planning discipline, review relays, the ledger
 | [relay](skills/1-hourly/relay/SKILL.md) | Scaffold and run the portable file-based Producer/Reviewer protocol. |
 | [relay-automation](skills/1-hourly/relay-automation/SKILL.md) | Tick-backed automation library behind the `/relay` review loop. |
 | [relay-xyz](skills/1-hourly/relay-xyz/SKILL.md) | Drive an automated relay review loop with the shipped harness. |
-| [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Three modes: is a claimed problem or blocker real and worth fixing now; does each step of a plan change goal state; and what is this work for, in plain words, before a handback. |
+| [sanity-check](skills/1-hourly/sanity-check/SKILL.md) | Reframe the goal, assess a blocker, or audit a plan. Use Prune to turn long lists into decisions and ordered next steps. |
+| [sharpen](skills/1-hourly/sharpen/SKILL.md) | Research a question or refresh a plan with parallel workers, then verify the evidence and recommend a course of action. |
 | [standup](skills/1-hourly/standup/SKILL.md) | Session-scoped triage — what's open, rotting, or off-plan. |
 | [start-task](skills/1-hourly/start-task/SKILL.md) | Carry one or more issues through governed intake, grounded planning, relay QA, execution, and ready PRs. |
 | [swe](skills/1-hourly/swe/SKILL.md) | Surgical planning, implementation, and review balancing safety, security, maintainability, and performance. |
