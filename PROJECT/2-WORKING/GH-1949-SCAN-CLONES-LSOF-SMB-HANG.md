@@ -31,7 +31,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Reproduced the defect and traced its consumers | Plan review, implementation, focused checks and independent final QA |
+| Plan approved and bounded refusal verified | Blocked on responsive lsof for idle and held controls before qualification |
 
 ## Symptom
 `scan_clones.py` `lsof +D` hangs indefinitely on stale macOS SMB mounts (caused Wave A's stuck PID `56491`).
