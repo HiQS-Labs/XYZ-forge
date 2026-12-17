@@ -1,6 +1,6 @@
 ---
 name: sharpen
-description: Run a read-only two-pass parallel research and primary-source verification loop for fresh questions (including non-code decisions) or existing-plan refreshes. Activate only on explicit triggers such as /sharpen, sharpen this plan, sharpen this question, or two-pass research check. Do not activate on routine edits, /recon, /consult, /better-options, /triangulate, or tasks requiring file or GitHub writes.
+description: Run a read-only two-pass parallel research and primary-source verification loop for fresh questions (including non-code decisions) or existing-plan refreshes. Activate only on explicit triggers such as /sharpen, sharpen this plan, sharpen this question, or two-pass research check. Do not activate on routine edits, /recon, /consult, /better-options, /triangulate, /sanity-check prune, or tasks requiring file or GitHub writes.
 ---
 
 # Sharpen
@@ -18,6 +18,7 @@ Do not activate on any of the following requests.
 - Cross-model CLI panels in a git worktree (use `/consult`).
 - Option-menu comparison without parallel worker research (use `/better-options`).
 - Effort-depth scoping without parallel worker research (use `/triangulate`).
+- To trim existing recommendations, use [`/sanity-check prune`](../sanity-check/SKILL.md).
 - GitHub issue triage or closing sweeps (use `/stale-issues`).
 - Any task expecting file edits, commits, or GitHub writes.
 
