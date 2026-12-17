@@ -1,6 +1,6 @@
 ---
 name: sharpen
-description: Run a read-only two-pass parallel research and primary-source verification loop for fresh questions (including non-code decisions) or existing-plan refreshes. Activate only on explicit triggers such as /sharpen, sharpen this plan, sharpen this question, or two-pass research check. Do not activate on routine edits, /recon, /consult, /better-options, /triangulate, /sanity-check prune, or tasks requiring file or GitHub writes.
+description: Run a read-only two-pass parallel research and primary-source verification loop for fresh questions (including non-code decisions) or existing-plan refreshes. Activate only on explicit triggers such as /sharpen, sharpen this plan, sharpen this question, or two-pass research check. Do not activate on routine edits, tasks requiring writes, or /recon, /consult, /better-options, /triangulate or /sanity-check prune alone.
 ---
 
 # Sharpen
@@ -11,16 +11,13 @@ Run a strictly read-only two-pass loop to pressure-test a fresh question (includ
 
 Activate only when the user explicitly requests this workflow with phrases such as `/sharpen`, "sharpen this plan", "sharpen my plan", "sharpen this question", "research and sharpen this", or "run a two-pass research check".
 
-Do not activate on any of the following requests.
+Skip routine edits, implementation, GitHub triage and any task requiring writes. Mapping code
+(`/recon`), convening a panel (`/consult`), comparing options or choosing effort alone do not trigger Sharpen.
 
-- Routine code edits, bug fixes, refactoring, or direct implementation work.
-- Codebase blast-radius or call-chain mapping (use `/recon`).
-- Cross-model CLI panels in a git worktree (use `/consult`).
-- Option-menu comparison without parallel worker research (use `/better-options`).
-- Effort-depth scoping without parallel worker research (use `/triangulate`).
-- To trim existing recommendations, use [`/sanity-check prune`](../sanity-check/SKILL.md).
-- GitHub issue triage or closing sweeps (use `/stale-issues`).
-- Any task expecting file edits, commits, or GitHub writes.
+To trim existing recommendations alone, use [`/sanity-check prune`](../sanity-check/SKILL.md).
+When asked for both, sharpen first, then pass the recommendations or revised plan to Prune.
+Include proposed drops and preserve source IDs. Resolve installed skills by name if the relative link is unavailable.
+Do not start a consult unless explicitly requested.
 
 ## Operating Guardrails
 
@@ -63,15 +60,17 @@ The outer agent owns the final call. If a worker fails or returns no evidence, d
 2. **Resolve disagreements on evidence** — When lanes conflict, inspect primary sources to settle the split rather than voting or averaging. When primary evidence cannot settle a conflict, preserve the disagreement openly under Remaining Uncertainty.
 3. **Audit freshness** — Discard or qualify outdated claims and call out baseline assumptions that drifted since the original plan was written.
 4. **Synthesize the result** — For a fresh question, produce one prioritized recommendation with clear next steps. For an existing-plan refresh, produce a sharpened plan with an explicit **Plan Delta** separating what to keep, change, add, and drop relative to the baseline, tying each change to verified evidence.
+   Keep safety controls and required gates in force. Flag proposed changes to them for approval,
+   even if a worker calls them obsolete. Never put them in Drop.
 
 ## Output Structure
 
-Lead with the recommendation or revised plan. Fold the following details into one concise answer, avoiding duplicate summaries.
+Lead with the recommendation or revised plan. When Prune is also requested, lead with its
+verdict and include the sharpened result, any delta and evidence. Give one concise answer.
 
 - **Execution Disclosure** — State the mode (Fresh Question or Existing-Plan Refresh), worker count, actual worker model (unknown if hidden by the host) or serial fallback, and any honored user constraints.
 - **Pass-One Lane Snapshot** — Summarize each lens's sourced findings, initial recommendation, and points of disagreement.
 - **Primary-Source Verification** — List the decision-changing claims checked directly, the primary sources consulted, freshness notes, and how worker disagreements were resolved.
-- **Recommendation or Plan Delta** — Deliver one prioritized recommendation for fresh questions, or an explicit Keep, Change, Add, and Drop delta plus the sharpened plan for plan refreshes.
 - **Reasoning and Remaining Uncertainty** — Explain the core tradeoffs briefly and list unresolved risks, stale-source caveats, or evidence gaps.
 
 ## Examples
