@@ -149,4 +149,13 @@ Probe command: `python3 -B` using pathlib/json/hashlib/re to require nonempty pr
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-17T23:11:23Z
+task: RELAY-gh1950-final
+reviewer: codex
+status: Approved
+reviewed-head: 541c7e508c3d22eadd322480ab39efeaff016ca9
+added-range: 16688+2841
+added-sha256: 512c35ebe090b669dd153cd2ffd47285f14bd0f9fd22a57f044cc5f12240ec0f
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
