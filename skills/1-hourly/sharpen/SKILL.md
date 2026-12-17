@@ -39,10 +39,11 @@ Identify the mode from the request (Fresh Question or Existing-Plan Refresh), th
 
 ### Model and Count Policy
 
-- **Default workers** — Launch three parallel read-only subagents and prefer Haiku only when the host platform supports selecting Haiku.
-- **Explicit overrides** — Honor any user-specified model, provider, or worker count. Treat zero workers as a request for solo analysis. Never silently substitute a different model, provider, or count. If the host cannot satisfy an explicit constraint, stop and inform the user clearly instead of substituting silently.
-- **Truthful fallback** — When running with defaults and Haiku is unavailable, use the lightest supported read-only model and name the actual model used in the final output. When the host cannot run parallel subagents, run the same three lenses serially yourself in order and disclose that serial fallback explicitly.
-- **Custom counts** — When the user explicitly requests a worker count other than three, assign the three lenses cleanly across the requested worker count so Current Evidence, Alternatives, and Challenges are all still covered and reported, and note that mapping in the execution disclosure.
+- **Zero workers** — If requested, cover all three lenses yourself and report solo analysis.
+- **Explicit settings** — Honor the requested worker count, model and provider. If you cannot meet those constraints, stop and explain what is unavailable. Never replace explicitly requested workers with solo analysis.
+- **Default workers** — For unspecified settings, use three parallel read-only subagents and prefer Haiku where available. If Haiku is unavailable, use the lightest supported model that respects any explicit settings. Disclose the actual model used.
+- **Solo fallback** — Only when no worker count, model or provider was specified and parallel workers are unavailable, cover the three lenses yourself and disclose that fallback.
+- **Custom counts** — For a positive count other than three, divide the lenses across the requested workers and report the assignment.
 
 ### Worker Return Contract
 
