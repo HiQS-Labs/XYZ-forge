@@ -22,7 +22,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Intake, recon and plan | GLM 5.3 Max plan QA before implementation |
+| Plan approved, build complete and walkthroughs recorded | Independent final review, qualification, landing and deployment |
 
 ## Ground truth
 
@@ -44,3 +44,11 @@ Out of scope are new skills, modes, scoring, scripts, test suites, auto-executio
 2. Add Prune under Plan mode with tiered/flat cross-links, refresh `ARCHITECTURE.md` and pass `utils/pdda/pdda.sh run`.
 3. Run walkthroughs failing if a 20+ mixed list drops IDs, omits any disposition or skips compact minimum execution order, if a count-preserving dropped-ID probe passes undetected, if safeguards fail (`safety` cut, uncertainty or timing conflated, or base labels lost), if adjacent Reframe, Ladder, Plan or `sharpen` routes drift, or if manual consult triggers unasked, omits dependencies/evidence or averages splits instead of outer adjudication preserving unknowns.
 4. Post-merge, update `sanity-check` and add `sharpen` if still absent in Git Pulse Sync via `skills-army-hq` (`intake.py` preview/apply from the verified merged revision, then `sync.py`) and verify status, whole-folder parity, receipts and links.
+
+## Evidence and handoff
+
+Gemini 4 Neon authored the plan and patch. GLM 5.3 Max approved the plan in one round. Codex refined safety precedence, compact grouping, repeated IDs and consult boundaries. See `relay-system/2026-12-16/gh1945-{plan,final}.codex.md` for GLM reviews hosted by Codex. The [walkthroughs](../../TESTS-RESULTS/2026-12-16+GH-1945/SUMMARY.md) cover items 1–3 through the 22-item example and red control, item 4 by tracing the optional consult packet, and item 5 through adjacent routes and cross-links. Git Pulse publication requires the merged revision and is tracked on the issue.
+
+## Lessons Learned
+
+A count-preserving substitution illustrates why totals alone cannot establish coverage. No longitudinal evidence of operator outcomes yet.
