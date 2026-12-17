@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -98,5 +98,21 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+Basis: The implementation covers the whole stated #1949 scanner fix, including repeated-path refusal and scratch consumers; deployment to vendored copies is explicitly outside scope. Retained evidence proves bounded fail-closed behavior on this stalled Mac, but does **not** establish completed qualification. No publication sign-off.
+
+- [Should] **Requalify before publication.** Observed input: `TESTS-RESULTS/2026-12-17+GH-1949/smoke.md:32` records `python3 -B -m pytest -q test/gh534_phase_a_tests.py -k 'real_idle or held_descriptor'` → exit 1, “failed 2”; root-cwd detection and the full gate remain outstanding. Affected scope: successful enumeration and unchanged idle/active/warning invariants of the shipping scanner, not its demonstrated refusal path. Falsifier: the same final candidate on responsive macOS passes these existing checks, a real root-cwd holder is detected, and the classified local gate passes with clone identity intact. Fix: run and retain that evidence in a disposable full clone, with final revision, exact commands/results, provenance and red control; do not add tests or treat this relay as gate evidence. This requests verification, not a speculative behavior change.
+- [Pass] **Minimal, conservative timeout design.** `skills/2-daily/merge-cleanup/scripts/scan_clones.py:40-42,463-488` uses the existing binary seam, its own session, group termination with zero grace, closed pipes and a one-second bounded reap. The exception is re-raised before classification; timeout output cannot enter the parser. An exit racing the deadline still produces refusal; a kernel-stuck child may survive, as disclosed. The per-binary latch only stores failure, never idle success. Interrupts also traverse cleanup. Existing `_kill_group` at lines 177-195 is reused rather than a second supervisor.
+- [Pass] **Preservation and historical parser invariants remain.** Scanner lines 489-526 retain exit 0/1 handling, related-warning classification, ancestor exclusion and root equality. Lines 1306-1309 preserve unverified handles; `merge_cleanup.py:321-323` preserves scratch. Full 1,821-line scanner and existing GH-534 coverage were read; no additional pre-existing scanner defect found. Consumer review was limited to these relevant seams, not all of merge_cleanup.py.
+- [Pass] **Red control targets the original unbounded wait.** `smoke.md:19-27` records the same guarded wait producing `Unbounded` at 3670d35d6 (exit 1), versus refusal, one launch and 0.51 seconds at efc4db3cb (exit 0). `baseline.md` also records real default lsof exceeding 32 seconds, unreaped after SIGKILL. The sleeping executable in `test/gh534_phase_a_tests.py:493-504` exercises the real override seam and repeat checkout preservation within an existing case, consistent with GH-831. These receipts support refusal, not healthy enumeration or every interrupt interleaving.
+- [Pass] **Evidence integrity and baseline comparison.** Read-only Python decoded local Git object files (no git command) and generated unified diffs against 3670d35d65b8020693a457e31c1f4e526e8c4910 → exit 0: scanner delta is the deadline/latch/Popen cleanup plus stdout/stderr variable substitution; existing coverage adds only the timeout block. Separately ran `python3 -B` with `json.loads`, nonempty artifact assertions and `hashlib.sha256(...).hexdigest() == record['sha256']` over provenance.jsonl → exit 0, “6 provenance records: nonempty artifacts and SHA256 match”. This checks receipt consistency, not independent execution of the recorded experiments.
+- [Unverified — no citation] **Operational tradeoff and rollback are explicit.** Plan lines 96-100 accept extra preservation after a slow scan and possible surviving kernel child; rollback reverts scanner/fixture and preserves suspect folders. Effort/complexity 2 and risk 3 are proportionate to a small change at a deletion boundary. No mount repair, weakened preservation or unrelated #1950 work is needed. No forbidden suites, lsof, git commands, delegation or external writes were run this turn.
+
+Handing off to Producer (host): obtain responsive-host and final-gate qualification, retain receipts, and return for review; keep publication blocked meanwhile.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
