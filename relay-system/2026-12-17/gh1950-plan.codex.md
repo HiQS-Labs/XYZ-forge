@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -98,5 +98,31 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes:** Add a conservative squash-classification branch to the post-merge review skill for target repositories explicitly disabling history preservation. It requires a GitHub activity boundary, policy pinned before landing, and a clean replay whose tree equals the landed tree.
+
+**How the existing system works per this document:** The skill already recognizes merge commits, single-commit landings and independently pinned ordered rebases. It rejects multi-commit single-parent landings because a squash and a rebase tail are otherwise ambiguous; merge-cleanup can explicitly rebase even when history preservation is false.
+
+**What it's not:** No change to Forge's merge policy, merge driver, receipt format, private projects or test suites; no acceptance of unproven rebase tails.
+
+**Source-backed assessment:**
+
+- [Pass] The defect and existing invariant are explicit in `skills/2-daily/review-merged-xyz/SKILL.md:131–145`: multi-commit squashes are UNKNOWN, and matching rebase patches require an independently confirmed boundary. Plan lines 92–94 retain those rules while requiring an independent activity boundary plus exact replay, rather than reviving the rejected file-list heuristic.
+- [Pass] Real seams match the diagnosis: `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:627–634` permits explicit rebase with false policy; `skills/2-daily/merge-cleanup/scripts/batch_record.py:529–533` derives the first-parent range; `skills/2-daily/merge-cleanup/SKILL.md:611–624` delegates the report without transferring suite ownership. No driver or process lifecycle change is proposed, so timeout/process-cleanup interleavings are outside this change.
+- [Pass] Scope, low ratings and Easy rollback are proportionate for this bounded instruction change (`PROJECT/2-WORKING/GH-1950-REVIEW-MERGED-SQUASH-UNKNOWN.md:81–94`). The manual matrix includes single/first-in-batch use, missing/mismatched evidence and conflicting pins, while retaining merge/rebase behavior and GH-831's no-new-tests constraint. The unfixed rule's rejection is retained in `TESTS-RESULTS/2026-12-17+GH-1950/baseline.md:3`; #1825's historical controls remain required by plan line 94.
+- [Pass] Replay rather than head-tree equality addresses the concrete moved-base observation for PR 1607 (`TESTS-RESULTS/2026-12-17+GH-1950/baseline.md:12,18`). Narrow integrity probe: `python3 -B` with `assert b; assert hashlib.sha256(b).hexdigest()==r['sha256']` over the provenance-named baseline → exit 0, `nonempty baseline; provenance SHA-256 matches`.
+- Evidence limit: the six private observations are producer-reported summaries, not independently reproduced here. GitHub activity API documentation retrieval was unavailable; endpoint/runtime behavior and the candidate's positive/negative walkthroughs still need implementation-stage evidence in a disposable full clone. No suite or executable fixture was run; approval is for the plan only, with no assumption of a later automatic gate.
+
+swept file: yes
+
+Swept the entire plan and review-merged skill; inspected the named source seams and retained #1825 evidence. No additional pre-existing defect found in that sweep.
+
+**VERDICT: PASS**
+
+**Basis:** Minimal, fail-closed design matches the captured acceptance and keeps the historical boundary protections. Implementation and final QA remain outstanding.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
