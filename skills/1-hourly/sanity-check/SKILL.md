@@ -30,7 +30,8 @@ sentence, run Reframe first, whatever was asked.
 
 A clear request for a verdict, plan or other skill result uses that result’s own format.
 Delivering it alone does not trigger the 150-word Reframe reply. Still Reframe for confusion,
-a failed premise or an approval ask, and prioritize ongoing harm as below.
+a failed premise or a separate approval request. Naming a prerequisite or approval in a verdict
+does not request permission to proceed. Prioritize ongoing harm as below.
 
 | What is in doubt | Mode |
 |---|---|
@@ -49,7 +50,7 @@ Three rules hold across the rows:
 
 ## Reframe mode — the live session
 
-Use this before a status handback, before you ask the operator to approve something, after a
+Use this before a status handback or a separate request for operator approval, after a
 compaction or resume, and whenever you are explaining evidence and cannot say what it is for.
 **Tripwire:** run it the moment the operator shows frustration or confusion — says they are
 frustrated, that they still do not understand what you are trying to do, that they are pulling

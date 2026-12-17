@@ -22,7 +22,7 @@ phases: 1
 
 | What was just completed | What's next |
 |---|---|
-| Joint review and source comparison | Verify the edits, review independently and deploy after merge |
+| Revised both skills, verified coverage and addressed independent review | Qualify, merge and deploy both folders |
 
 ## Scope and decisions
 
