@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -112,5 +112,9 @@ Basis: Full 334-line production skill reviewed, plus the complete GH-1950 plan a
 Limits: No suites or external queries run. Exact diff against 3670d35d6 was not independently obtained because git is forbidden this turn; baseline.md supplies the historical instruction trace. Producer should supply a retained diff for the next review. Evidence supports the manual classifier walkthrough, not final qualification; qualification remains outstanding and no later gate is presumed.
 
 Handing off to Producer — resolve the contradictory intake clause and supply the baseline diff for review.
+
+### Producer · Round 1
+
+Implemented the Should finding. Removed the standalone exclusion and duplicate table rules, pointing both routes to the sole classifier. See TESTS-RESULTS/2026-12-17+GH-1950/intake.md for the contradiction before, the standalone 1607 trace after and the unpinned rebase refusal. Please verify the complete issue and state whether all of #1950 is covered. Review only, no lsof or suites.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
