@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -98,5 +98,27 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+What this proposes: Replace only the scanner's lsof subprocess lifecycle with a separate session, a ten-second macOS communication deadline and at most one second of reaping. Discard timed-out output and remember the binary's timeout for this process, so subsequent paths remain unverified without multiplying blocked children. Extend existing coverage and retained manual evidence, including the still-unreaped case, before final implementation QA.
+
+How the existing system works per this document: The scanner currently uses subprocess.run with a 120-second timeout, whose POSIX timeout cleanup can wait indefinitely for a kernel-stuck child. Checkout and scratch consumers already preserve paths when handle enumeration is unverified. The document distinguishes this lifecycle failure from GH-1597 warning classification.
+
+What it's not: No mount repair, deletion-policy relaxation, Git process-policy rewrite, vendored deployment or new suite.
+
+Source-backed assessment:
+- [Pass] The proposed boundary matches the source: scan_clones.py:465–470 uses subprocess.run, while :175–194 supplies a reusable process-group termination helper. Plan :96 explicitly requires zero grace, bounded reaping and no context manager; these address the wait boundary without changing Git's existing helper callers. The allowance for an unreaped kernel-stuck child is explicit (:97), rather than a promise that SIGKILL always completes.
+- [Pass] Preservation remains the acceptance invariant: scan_clones.py:1244–1259 checks active and then verified; merge_cleanup.py:321–323 and :445–447 refuse scratch pruning on uncertainty. Plan :97 says “Never reuse a clean verdict,” so the timeout memory only broadens preservation. No consumer change is needed for the proposed return shape.
+- [Pass] The retained baseline is appropriately limited: TESTS-RESULTS/2026-12-17+GH-1949/baseline.md records default and -S2 exceeding 32 seconds and remaining unreaped after SIGKILL, while -b returned incomplete enumeration. It explicitly does not claim an infinite measured delay or isolate a particular share. Its provenance.jsonl pins the source revision and artifact hash. This is producer evidence inspected here, not a fresh runtime reproduction.
+- [Pass] Plan :98 includes the decisive old/new still-unreaped red control under an independent guard, a second checkout without another launch, scratch refusal, and healthy root-holder verification. Existing GH-534 coverage at test/gh534_phase_a_tests.py:435–491 pins idle, held, unreadable, absent and signal-exit behavior. Keeping these invariants and changing existing coverage fits GH-831; a sleeping child alone would not establish the kernel-wait fix, and the plan separately names that check.
+- [Unverified — no citation] Scope, ratings and rollback are proportionate for plan approval: localized scanner/coverage changes (:85), complexity/risk/effort 2/3/2, an explicit conservative false-preservation tradeoff (:97), and an easy scanner/fixture revert (:100). No additional pre-existing plan defect found in the full document sweep.
+
+swept file: yes
+Scope: entire plan, with source-backed inspection of its named scanner lifecycle, preservation consumers and existing coverage. No implementation exists for approval in this turn.
+VERDICT: PASS
+Basis: The plan gives a minimal bounded lifecycle design, preserves the deletion boundary and specifies a red control for the actual unbounded-reap mechanism. Implementation behavior and final gates remain unverified and require the planned disposable-clone runs and independent final QA. No suites, lsof, git commands, executable fixtures or external queries were run here.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the separate implementation workflow.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
