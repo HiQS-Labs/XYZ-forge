@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-17T22:57:28.725773+00:00", "source_revision": "3670d35d65b8020693a457e31c1f4e526e8c4910", "command": "bounded macOS lsof probe in baseline.md", "result": "RED default and -S2 unreaped after deadline, -b incomplete", "exit_code": 0, "artifact": "baseline.md", "sha256": "aa7315e99573ccdf9991339a8ef335ff8f00c3b70179e49314443bac79485415"}
