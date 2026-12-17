@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -102,5 +102,39 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 ### Producer · Gemini 4 Neon via T3, coordinated by Codex
 
 Review the committed plan against #1945. Check prior behavior, safeguards, classification, exact ID coverage, evidence, deployment boundaries and the rating. Require proportionate walkthroughs for instruction changes. No new suites. Return one source-backed reviewer block via T3 for transcription.
+
+### Reviewer · GLM 5.3 Max via T3
+
+**Plan-only paraphrase** (from PROJECT/2-WORKING/GH-1945-PRUNE-LISTS.md only, before other sources):
+
+**What this proposes.** An opt-in, advisory "Prune" option inside the existing Plan mode of `skills/1-hourly/sanity-check/SKILL.md`, plus a refreshed `ARCHITECTURE.md` row, that compresses long plans/recommendations/checklists/tasks into decisions plus a compact minimum execution order. Each item gets exactly one disposition (`Critical`/`Keep`/`Simplify`/`Debatable`/`Defer`/`Cut`) with rationale, while underlying `progress`/`proof`/`safety`/`ceremony` labels and safeguards are retained, source IDs preserved, and missing IDs assigned stably. On explicit request only, `Debatable`/proposed-`Cut` items go to `consult` with dependencies and evidence, outer adjudication preserving unknowns. Cross-links are added between `sanity-check`, `sharpen`, and `consult` using repo-relative paths plus skill names, and post-merge the deployed skills copy is synced.
+
+**How the existing system works per this document.** `sanity-check` is an hourly-tier skill with modes including ordinary Reframe, a Decision ladder, and Plan, governed by repo-relative skill files and an `ARCHITECTURE.md` index row; `sharpen` and `consult` are adjacent skills that can route to each other. Documentation changes are gated through `utils/pdda/pdda.sh run`, implemented from a red grep baseline, and verified by walkthroughs plus post-merge Git Pulse Sync (`intake.py`/`sync.py`) to deployed copies. Routing decisions come from Triangulate, with prior art searched in issues/PR/roadmap (#1299 Plan mode, #1861 Reframe) and PRS read-back ratings recorded in the working doc.
+
+**What it's not.** Not a new skill, mode, scoring system, script, test suite, auto-execution, or unrequested consult; not a change to Reframe/Decision-ladder/Plan behavior; and not a landed PR — this is a plan-QA stage before implementation on a Markdown-only diff.
+
+**Source-backed assessment**
+
+### Reviewer · Round 1 · GLM 5.3 Max (independent plan QA, advisory)
+
+swept file: yes
+
+- **[Pass] Grounded requirements.** Every #1945 acceptance box maps into the plan: input types, 20+ items, source/stable IDs, compact grouping, exact-once accounting (Scope; step 3); retained labels, six dispositions with rationale, uncertainty-vs-ceremony and timing-vs-redundancy (Scope); decisions-first, smallest dependency-ordered plan, no auto-execution/scoring/scripts/new skill (Scope, Non-goals); explicit-only consult with dependencies, evidence, adjudication, unknowns preserved (Scope; step 3); cross-links plus route/mixed-input/optional-consult walkthroughs and post-merge Git Pulse Sync (step 4). Consult cross-link exceeds the issue's "sharpen and sanity-check" but is grounded in Prune's consult handoff, not speculative.
+- **[Pass] Source routes.** Plan mode and the `progress`/`proof`/`safety`("Never cut")/`ceremony` labels exist in `skills/1-hourly/sanity-check/SKILL.md` (Plan mode, Step 2); consult reconciles on evidence and never averages disagreement (`skills/1-hourly/consult/SKILL.md`); `ARCHITECTURE.md:72` row to refresh; gate `run)` at `utils/pdda/pdda.sh:1940`; `skills/3-weekly/skills-army-hq/scripts/intake.py` and `sync.py` both present. Ground truth #1299/#1861 confirmed in releases.sql; `LESSONS-LEARNED.md:271` (first-match table needs overlap sweep) is the right citation for this mode table.
+- **[Pass] What rejects unchanged inputs.** Red baseline verified red now: `grep Prune sanity-check/SKILL.md` → exit 1; `grep sanity-check sharpen/SKILL.md` → exit 1. Walkthroughs stay manual — commensurate with a Markdown-only change under GH-831 ("no new tests" gate); no speculative machinery.
+- **[Pass] Persisted rating.** releases.sql adds roadmap row `rmi-01MA0YQKQQ2ESJYEXQ07KZZ0JV` rated 55/30/50/88 with pickup/repoint/update receipts, matching the doc's PRS read-back.
+- **[Pass] Dependencies, safety, rollback, proof vs admission.** Candidate 2e4327dfa sits directly on stated base fbb24f7ee; step 3 fails on any `safety` cut or lost base label; rollback (revert + deployed-copy refresh) is Easy. Proof at plan stage is the verified red control only; the doc admits "trend is unknown" rather than claiming it shown.
+- **[Nit]** (optional) Step 2 refreshes the `ARCHITECTURE.md` row but the step-1 red control greps only the two SKILL.md targets; a symmetrical non-zero grep for the index wording would pin that artifact too.
+- Pre-existing defects in swept files: none found — stated explicitly.
+
+**VERDICT:** PASS
+**STATUS: Approved**
+**Basis:** all five acceptance items covered and source-grounded, routes and gates verified in-tree, rating persisted, rollback trivial; the sole finding is an optional nit, which stays optional under PASS.
+
+Relay closed (Approved), no further turn needed.
+
+### Host disposition
+
+Approved. Accepted the index nit for the manual checks. Consult is a named dependency only. The new reciprocal links connect sharpen and sanity-check.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
