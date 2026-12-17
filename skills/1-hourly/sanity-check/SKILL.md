@@ -1,19 +1,16 @@
 ---
 name: sanity-check
 description: >-
-  Three modes; pick by what is in doubt. Reframe (what you are doing at all):
-  run before any handback or approval ask, after a compaction or resume, when
-  you explain evidence and cannot say what it is for, and when the operator is
-  frustrated, says they still do not understand what you are doing, is pulling
-  information out of you, counts too many turns or approvals, or asks what
-  something is for again or in plain words. Ladder (is a claimed problem or
-  blocker real, consequential, and worth fixing now): at the first failure
-  that blocks a task, when investigation stops producing evidence, or asked
-  whether a feature, CI test, or other machinery is necessary. Plan mode
-  (audit a whole plan for ceremony): "no ceremony", "is this meaningful
+  Reframe before handback or approval, after compaction or resume, when evidence
+  lacks purpose, or when the operator is frustrated, still does not understand,
+  is pulling information out of you, counts too many turns or approvals, or asks
+  what something is for again or in plain words. Ladder (is a blocker real,
+  consequential, and worth fixing now): at the first failure that blocks a task,
+  when investigation stops producing evidence, or asked whether a feature, CI
+  test, or other machinery is necessary. Plan mode: when a plan's verification
+  sections outgrow its delivery sections, "no ceremony", "is this meaningful
   progress", "are we just building machinery", "audit this plan for ceremony",
-  when a plan's verification sections outgrow its delivery sections, or
-  explicit "/sanity-check prune [with consult]", "prune the recommendations above",
+  "/sanity-check prune [with consult]", "prune the recommendations above",
   or "which checklist items are critical, debatable or ceremonial?"
 ---
 
@@ -31,9 +28,14 @@ system, a CI gate, or a full audit to judge one blocker.
 Read the rows in order and take the first that fits. If you cannot state the outcome in one plain
 sentence, run Reframe first, whatever was asked.
 
+A clear request for a verdict, plan or other skill result uses that result’s own format.
+Delivering it alone does not trigger the 150-word Reframe reply. Still Reframe for confusion,
+a failed premise or a separate approval request. Naming a prerequisite or approval in a verdict
+does not request permission to proceed. Prioritize ongoing harm as below.
+
 | What is in doubt | Mode |
 |---|---|
-| What you are doing at all: the purpose, what the operator wants or must decide, or what you are about to hand back | Reframe mode, next |
+| What you are doing at all: the purpose, what the operator wants or must decide, or a status handback | Reframe mode, next |
 | A written plan or one of its steps, or an explicit request to prune recommendations, a checklist or tasks | Plan mode (add Prune when explicitly asked) |
 | One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
 
@@ -48,7 +50,7 @@ Three rules hold across the rows:
 
 ## Reframe mode — the live session
 
-Use this before you hand work back, before you ask the operator to approve something, after a
+Use this before a status handback or a separate request for operator approval, after a
 compaction or resume, and whenever you are explaining evidence and cannot say what it is for.
 **Tripwire:** run it the moment the operator shows frustration or confusion — says they are
 frustrated, that they still do not understand what you are trying to do, that they are pulling
@@ -396,17 +398,20 @@ A kept step that is right but over-built: shrink it with [`ponytail`](../ponytai
 Use `/sanity-check prune` or “which recommendations above are critical, debatable or ceremonial?”
 for a plan, checklist or task list of any length, including chat. For fresh research or a plan refresh
 see [`sharpen`](../sharpen/SKILL.md). Neither skill starts the other automatically.
+When explicitly asked for both, sharpen first and audit its recommendations or revised plan including proposed drops.
+Match changes to original IDs and count additions once. A proposed drop still needs a verdict.
 
 Keep the harm and Reframe rules above. If the list is missing or ambiguous, locate it in context or
 ask for it before classifying. Prune only recommends. Do not execute items, edit the plan, file issues
 or write PRS. Scheduling, approval and changes to requirements stay with the operator.
 
-Before grouping, inventory each source item. Preserve IDs, qualify repeated IDs by source position
+Inventory each actionable item before grouping. Count a parent only if it adds work beyond its
+children. Skip headings. Preserve IDs, qualify repeated IDs by source position
 and assign missing ones stable IDs in source order (`P1`, `P2`, …), avoiding collisions. Apply Steps 1–3.
 Keep one base label per item and give it one disposition. Judge uncertain proposals by their intended
 purpose, flagging unverified assumptions. A required control stays Critical or Keep. A separate proposal to change its
-implementation can be Debatable or Simplify, the latter only with evidence of equivalent protection. Never waive a
-gate or defer a prerequisite past the work it protects.
+implementation stays Debatable until equivalent protection is shown. Only then may you recommend
+Simplify. Never waive a gate or defer a prerequisite past the work it protects.
 
 | Disposition | Allowed base labels | Rule |
 |---|---|---|
@@ -420,8 +425,9 @@ gate or defer a prerequisite past the work it protects.
 **With consult.** Only on explicit request (e.g. `/sanity-check prune with consult`), use
 [`consult`](../consult/SKILL.md) once before the verdict. Send only Debatable and proposed Cut items
 with their IDs, labels, goal, open question, dependencies, safeguards and evidence. If that shortlist
-is empty, say so and skip the call. Follow the existing consult protocol. The outer agent checks the
-sources, explains material disagreements and decides on evidence. Keep unresolved proposals Debatable
+is empty, say so and skip the call. Follow the consult protocol and fold its synthesis into the
+Prune verdict, preserving material disagreements and their resolution. The outer agent checks the
+sources and decides on evidence. Keep unresolved proposals Debatable
 and protections in force. Disclose missing advisors or unavailable consult and distinguish local
 judgments from actual advice.
 
