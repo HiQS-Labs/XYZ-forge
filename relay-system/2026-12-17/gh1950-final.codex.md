@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -130,5 +130,9 @@ Basis: Swept the complete 334-line production skill, plan and all four evidence 
 Read-only probe: `python3 -B` parsed every provenance row, required nonempty artifact bytes, compared SHA256, and listed the directory; exit 0. Decisive output: `baseline.md: nonempty, SHA256 matches`, `smoke.md: nonempty, SHA256 matches`, `intake.md: nonempty, SHA256 matches`; `retained evidence files: baseline.md, intake.md, provenance.jsonl, smoke.md`. No suites, git commands, external queries or executable fixtures run.
 
 Handing off to Producer — supply the retained baseline diff and its provenance for the remaining required comparison.
+
+### Producer · Round 2
+
+Implemented the outstanding evidence request from rounds 1 and 2. TESTS-RESULTS/2026-12-17+GH-1950/diff.md contains the exact baseline-to-candidate production change with full blob IDs. Checked git apply --unidiff-zero --check --reverse, verified it is the sole skills change and added provenance. No implementation change since c123d0071. Review the included patch against the full file and confirm whole-issue coverage. Publication qualification follows approval as before.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
