@@ -12,7 +12,9 @@ description: >-
   whether a feature, CI test, or other machinery is necessary. Plan mode
   (audit a whole plan for ceremony): "no ceremony", "is this meaningful
   progress", "are we just building machinery", "audit this plan for ceremony",
-  or when a plan's verification sections outgrow its delivery sections.
+  when a plan's verification sections outgrow its delivery sections, or
+  explicit "/sanity-check prune [with consult]", "prune the recommendations above",
+  or "which checklist items are critical, debatable or ceremonial?"
 ---
 
 # Sanity-check
@@ -32,7 +34,7 @@ sentence, run Reframe first, whatever was asked.
 | What is in doubt | Mode |
 |---|---|
 | What you are doing at all: the purpose, what the operator wants or must decide, or what you are about to hand back | Reframe mode, next |
-| A written plan: all of it, or one of its steps, even when that step is one test, feature or gate | Plan mode |
+| A written plan or one of its steps, or an explicit request to prune recommendations, a checklist or tasks | Plan mode (add Prune when explicitly asked) |
 | One claimed blocker, feature, test or gate that is not a step of a plan | The Decision ladder |
 
 Three rules hold across the rows:
@@ -316,7 +318,7 @@ result, or build machinery no decision reads, feel like diligence and cost hours
 - The operator asks for it, or says "no ceremony".
 - A plan's verification, soak or harness sections outgrow its delivery, or re-run a recorded result.
 
-Skip it for a plan of one or two obvious steps. Auditing those is itself ceremony.
+Unless explicitly asked to [prune](#prune), skip it for a plan of one or two obvious steps. Auditing those is itself ceremony.
 
 ### Step 1 — Goal and the open question
 
@@ -354,7 +356,9 @@ shown and nothing downstream reads the new result.
 - A control showing that a check catches a known-bad input (a planted flaw, a red branch) is proof
   when the plan relies on that check, unless that check is already shown to catch that kind of flaw.
 - Cut only what costs real time or attention. A step that takes seconds, or is already done, is not
-  worth a line in the cut list.
+  worth a line in the cut list. In Prune, group only completed work and negligible `ceremony`
+  under Keep for coverage alone. Leave those items out of the execution order. Unfinished
+  `progress`, `proof` and `safety` remain eligible regardless of how little time they take.
 
 Group small sub-steps that stand or fall together. Do not invent steps the plan does not contain.
 
@@ -371,7 +375,7 @@ still the next step, gated on that approval; a pending approval never makes the 
 
 ### Step 4 — Verdict
 
-Plain English, no scores. Exactly these parts:
+For [Prune](#prune), use its verdict below instead. Otherwise use plain English, no scores. Exactly these parts:
 
 1. **Goal / open question:** the two lines from Step 1.
 2. **Cut:** each ceremony step, with the one-line reason (what it re-proves, or that nothing reads it).
@@ -386,3 +390,51 @@ lane now, or after the review?"), never as decisions the skill has made.
 An empty cut list is a valid result. Say "nothing to cut" and give the next step.
 
 A kept step that is right but over-built: shrink it with [`ponytail`](../ponytail/SKILL.md).
+
+### Prune
+
+Use `/sanity-check prune` or “which recommendations above are critical, debatable or ceremonial?”
+for a plan, checklist or task list of any length, including chat. For fresh research or a plan refresh
+see [`sharpen`](../sharpen/SKILL.md). Neither skill starts the other automatically.
+
+Keep the harm and Reframe rules above. If the list is missing or ambiguous, locate it in context or
+ask for it before classifying. Prune only recommends. Do not execute items, edit the plan, file issues
+or write PRS. Scheduling, approval and changes to requirements stay with the operator.
+
+Before grouping, inventory each source item. Preserve IDs, qualify repeated IDs by source position
+and assign missing ones stable IDs in source order (`P1`, `P2`, …), avoiding collisions. Apply Steps 1–3.
+Keep one base label per item and give it one disposition. Judge uncertain proposals by their intended
+purpose, flagging unverified assumptions. A required control stays Critical or Keep. A separate proposal to change its
+implementation can be Debatable or Simplify, the latter only with evidence of equivalent protection. Never waive a
+gate or defer a prerequisite past the work it protects.
+
+| Disposition | Allowed base labels | Rule |
+|---|---|---|
+| **Critical** | `progress`, `proof`, `safety` | Name what fails or becomes unsafe if omitted now. |
+| **Keep** | Any | Useful or required work outside the immediate bottleneck. Use the Step 2 rule for completed work and negligible ceremony. |
+| **Simplify** | `progress`, `proof`, `safety` | Name a cheaper way to preserve the same result and protections. |
+| **Debatable** | `progress`, `proof`, `safety` | Name the evidence or decision that would settle the question. Uncertainty never justifies a cut. |
+| **Defer** | `progress`, `proof` | Valid later. Give the dependency or revisit trigger. Timing alone never justifies a cut. |
+| **Cut** | `ceremony` only | Re-proves a shown result, duplicates verified work, or builds unread machinery. Never place `safety` here. |
+
+**With consult.** Only on explicit request (e.g. `/sanity-check prune with consult`), use
+[`consult`](../consult/SKILL.md) once before the verdict. Send only Debatable and proposed Cut items
+with their IDs, labels, goal, open question, dependencies, safeguards and evidence. If that shortlist
+is empty, say so and skip the call. Follow the existing consult protocol. The outer agent checks the
+sources, explains material disagreements and decides on evidence. Keep unresolved proposals Debatable
+and protections in force. Disclose missing advisors or unavailable consult and distinguish local
+judgments from actual advice.
+
+**Prune verdict.** Lead with the critical decisions and why, then give the goal and open question.
+Show the six disposition counts in one line.
+Highlight disputed items and proposed simplifications, deferrals and cuts. Group routine keepers by
+shared label and reason. Omit empty groups. Show each ID once across dispositions with its base label
+and a brief reason. Check membership and multiplicity against the original inventory, including grouped
+items. Fix missing, extra or repeated IDs before reporting coverage as N/N. End with the smallest
+dependency-ordered sequence, naming prerequisites and approvals. Sequence references do not count as
+new assignments. Ask only for decisions that actually require the operator.
+
+Example — For a safe export, keep the mandatory permission check (A, safety, Critical). A second
+report with no reader duplicates the approved report (B, ceremony, Cut). An optional compatibility
+probe depends on whether old clients still connect (C, proof, Debatable). **3/3.** Check client logs
+before deciding on the probe and require the permission check before release.
