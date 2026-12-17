@@ -3,7 +3,7 @@ gh_issue: 1947
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1947
 title: "GH-1947 · Preserve safeguards and coverage across Sharpen and Prune"
 created: 2026-12-17
-status: In progress
+status: Complete
 updated: 2026-12-17
 owner: XYZ Forge
 goal: Preserve required controls and account for every decision when reviewing a refreshed plan.
