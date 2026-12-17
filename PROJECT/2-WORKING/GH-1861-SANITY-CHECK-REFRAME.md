@@ -934,3 +934,7 @@ if __name__ == "__main__":
 ## Merge evidence
 
 - PR #1909 merged 2026-12-12 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
+
+## Merge evidence
+
+- PR #1946 merged 2026-12-17 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).

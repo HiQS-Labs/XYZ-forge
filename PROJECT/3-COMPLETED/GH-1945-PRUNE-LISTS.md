@@ -3,8 +3,8 @@ gh_issue: 1945
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1945
 title: "GH-1945 · Prune long lists in sanity-check"
 created: 2026-12-16
-status: In progress
-updated: 2026-12-16
+status: Complete
+updated: 2026-12-17
 owner: XYZ Forge
 goal: Identify the minimum necessary work while preserving every original recommendation and required safeguard.
 doc_type: feedback
