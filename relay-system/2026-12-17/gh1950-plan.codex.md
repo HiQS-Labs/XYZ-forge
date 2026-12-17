@@ -125,4 +125,13 @@ Swept the entire plan and review-merged skill; inspected the named source seams 
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-17T23:06:01Z
+task: RELAY-gh1950-plan
+reviewer: codex
+status: Approved
+reviewed-head: 5ba82ccade938be63c6eaf103eb29ebda24f8e2b
+added-range: 10389+3437
+added-sha256: fb61d9f61b100d3fe739e60cf6ae3304679be8877119976a18c24e1d7540b593
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
