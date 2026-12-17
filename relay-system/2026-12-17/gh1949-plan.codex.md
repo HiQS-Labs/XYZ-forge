@@ -121,4 +121,13 @@ Basis: The plan gives a minimal bounded lifecycle design, preserves the deletion
 
 Relay closed (Approved), no further turn needed. Producer may proceed with implementation under the separate implementation workflow.
 
+
+### Attestation · relay-drive — 2026-12-17T22:58:33Z
+task: RELAY-gh1949-plan
+reviewer: codex
+status: Approved
+reviewed-head: 891ee64f9f8f51e7887e87c992212e6e6c45ec40
+added-range: 10383+3830
+added-sha256: 26fcffb3aed18977f31f030822db7cdc99badf6e148832ce1fe2d45319883894
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
