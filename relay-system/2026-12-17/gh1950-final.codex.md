@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -98,5 +98,19 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: Full 334-line production skill reviewed, plus the complete GH-1950 plan and three evidence files; inspected the cited merge-policy, derived-range and caller seams. One contradictory instruction remains. No other pre-existing defect found in the swept skill. No process/timeout implementation changes are involved.
+
+- [Should] Align standalone intake with the new classifier. Observed input: `skills/2-daily/review-merged-xyz/SKILL.md:90-91` says the start is `<merge OID>^1` **only** for a merge commit or one-commit PR, whereas lines 140-152 permit a verified multi-commit squash. This is a Form 1 artifact contradiction; the standalone 1607 case in `TESTS-RESULTS/2026-12-17+GH-1950/smoke.md:21` enters this route. Affected scope: verified multi-commit squashes selected as individual PRs rather than adopted batches. Fix: remove the duplicated exclusivity clause and defer entirely to the classifier, or include verified squashes. Falsifier: walk the recorded 1607 case through both intake and classification; both must permit its verified sole parent, while an unproved rebase still yields UNKNOWN.
+- [Pass] The substantive proof is conservative and localized: policy false, independently observed branch transition and clean full-head replay are all required (`SKILL.md:140-155`); ordered matches without independent pins cannot retry as squash (`:135-139`). The derived batch range remains evidence of suite coverage, not boundary proof (`:115-120`). This addresses the whole stated #1950 behavior, subject to the intake correction above; ratings and easy rollback are reasonable for a skill-only change (plan Scope and decision).
+- [Pass] Recorded manual red control rejects the unfixed instructions (`baseline.md:3`); six cases and adjacent rebase/merge controls are described in `smoke.md:19-28`. This supports an instruction-level fix, not an independently reproduced live skill run. No new tests requested or present in this evidence set. Read-only probe: `python3 -B` loaded each provenance row, asserted artifact bytes nonempty and compared `hashlib.sha256(bytes).hexdigest()` with its recorded hash; exit 0, decisive output: `baseline.md: nonempty, SHA256 matches` and `smoke.md: nonempty, SHA256 matches`.
+
+Limits: No suites or external queries run. Exact diff against 3670d35d6 was not independently obtained because git is forbidden this turn; baseline.md supplies the historical instruction trace. Producer should supply a retained diff for the next review. Evidence supports the manual classifier walkthrough, not final qualification; qualification remains outstanding and no later gate is presumed.
+
+Handing off to Producer — resolve the contradictory intake clause and supply the baseline diff for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
