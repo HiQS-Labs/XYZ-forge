@@ -18,7 +18,7 @@ doc_type: feedback
 
 | What was just completed | What's next |
 |---|---|
-| Intake, baseline and plan | Independent plan review before implementation |
+| Plan approved, skill built and walkthroughs passed | Independent build review, qualification and PR review before landing |
 
 ## Baseline and selection
 
@@ -52,3 +52,11 @@ A dedicated `1-hourly` skill adds one trigger entry, yet keeps `recon` code-focu
 3. Add `sharpen` between `sanity-check` and `standup` under `1-hourly` in `ARCHITECTURE.md`, verifying `grep -q "skills/1-hourly/sharpen/SKILL.md" ARCHITECTURE.md` and `utils/pdda/pdda.sh run` pass cleanly.
 4. Run instruction walkthroughs failing if fresh non-code research or plan refresh omits the three lanes, worker recommendations, or outer verification, if worker disagreement resolves without primary evidence, if missing Haiku or subagents or explicit model overrides hide degradation or ignore settings, or if routine edits or `/recon` prompts trigger accidental activation.
 5. Record pre-change red, docs gate, and walkthrough receipts under `TESTS-RESULTS/<date>+GH-1943/` with `provenance.jsonl` per GH-831, confirming `git status --short` adds zero test or runtime files.
+
+## Evidence and handoff
+
+Gemini 4 Neon wrote the plan and implementation. GLM 5.3 Max approved the plan in round one. Codex clarified failed-worker handling, shortened examples and removed an unsupported assumption about travel access. Review records live in `relay-system/2026-12-16/gh1943-{plan,final}.codex.md` (host suffix, GLM reviewer). The [manual checks](../../TESTS-RESULTS/2026-12-16+GH-1943/SUMMARY.md) cover issue items 1–2 through worker assignment and overrides, item 3 through the fee dispute and plan revision, and item 4 through both entry paths and non-triggers. No live Haiku or app discovery claim.
+
+## Lessons Learned
+
+Instruction walkthroughs expose missing branches but cannot establish worker compliance. No independent field data from this change.
