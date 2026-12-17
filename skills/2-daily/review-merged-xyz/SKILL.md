@@ -87,8 +87,8 @@ Select the review target from that, in this order:
 
 1. A batch the invocation opened or adopted → that batch's **whole** recorded landed set (earlier
    landings included), every merge OID verified in its record.
-2. Otherwise the verified merged PR(s) named → each reviewed over its own landing range (`<start>..<merge OID>`; the start is classified under
-   "A single PR" below, and is `<merge OID>^1` only for a merge commit or a one-commit PR).
+2. Otherwise review each named, verified merged PR over its own `<start>..<merge OID>` range.
+   Use **Classify every landing separately** below to determine the start.
 3. A QA-pending batch that was only *surfaced* (foreign debt) is **never** the target: report it, and
    do not review it, post to its issue or record a verdict for it.
 
@@ -114,7 +114,7 @@ with `gh pr view <PR#> --json mergeCommit`. Say so in the report.
 
 The recorded range starts at the first landing's immediate parent, so for the **first** landing of a batch
 whose PR has more than one commit it is unproven: a rebase landing's earlier patches sit before that start and are
-omitted. Do not accept the recorded range alone for that landing; classify it with the single-PR rule below
+omitted. Do not accept the recorded range alone for that landing; use the same classifier below as for an individual PR
 (verify the PR's commit count and the shape of its tip), and list full-range attribution **unknown** if that fails.
 The classified start, not the recorded one, is that landing's baseline and attribution start; the recorded range
 stays the evidence of what the suite covered.
@@ -164,7 +164,7 @@ record means none known, listed under **Unknowns**.
 
 | SHA | Meaning |
 |---|---|
-| **pre-landing** | the first landing's classified start (`<first landing>^1` for a merge commit, one-commit PR or verified squash; **UNKNOWN** when the start is): the integration branch just before the range. The **base** for every comparison. |
+| **pre-landing** | The first landing’s classified start, or **UNKNOWN** if unproved. This is the integration tip just before the range and the **base** for every comparison. |
 | **landed** | each merge commit in the range. |
 | **tested** | the integration-branch commit this review runs against: the last landed commit, unless the branch has moved on, in which case still review the last landed commit and list later commits as **Unknowns**. If the batch record or the suite names a different SHA the suite ran at (for example after reconcile-only commits), report that SHA too and say which one the probes used. |
 
