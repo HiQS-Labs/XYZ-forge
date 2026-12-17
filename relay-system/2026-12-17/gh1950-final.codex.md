@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -116,5 +116,19 @@ Handing off to Producer — resolve the contradictory intake clause and supply t
 ### Producer · Round 1
 
 Implemented the Should finding. Removed the standalone exclusion and duplicate table rules, pointing both routes to the sole classifier. See TESTS-RESULTS/2026-12-17+GH-1950/intake.md for the contradiction before, the standalone 1607 trace after and the unpinned rebase refusal. Please verify the complete issue and state whether all of #1950 is covered. Review only, no lsof or suites.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: FAIL
+Basis: Swept the complete 334-line production skill, plan and all four evidence files; checked the policy, derived-range, caller and historical #1825 seams. No remaining production defect or other pre-existing defect found in the swept skill. The implementation covers the whole stated #1950 classification scope, including standalone intake, but the required baseline-diff review remains unverified. Qualification remains outstanding; no later gate is presumed.
+
+- [Pass] Round-1 intake finding closed: `skills/2-daily/review-merged-xyz/SKILL.md:90-91` now delegates to the sole classifier, and `:167,171-174` use its start. Remediation introduces shared standalone routing rather than another decision rule. Surface Checks Triggered — review-code-xyz Phase 2 §4: `TESTS-RESULTS/2026-12-17+GH-1950/intake.md:3-5` records the old standalone rejection, corrected 1607 walkthrough and unpinned-rebase refusal. This is adequate manual red-control coverage for the instruction delta under GH-831; adjacent suites are not credited as classifier tests.
+- [Pass] Conservative invariants remain explicit at `SKILL.md:135-159`: unpinned ordered matches cannot retry as squash; false policy alone cannot prove squash; exact activity transition and clean full-head replay are required; incomplete proof remains UNKNOWN. `:115-120` retains suite-range versus attribution separation. The skill-only scope and Easy rollback in the plan's Scope and decision remain proportionate; no process cleanup or timeout implementation changed.
+- [Should] Supply the retained diff requested in round 1. The complete evidence directory contains only `baseline.md`, `smoke.md`, `intake.md`, and `provenance.jsonl`; none contains the production diff against `3670d35d6`. Setup explicitly requires that comparison, and git is forbidden to this reviewer. Fix: retain the exact baseline-to-candidate production diff with provenance in the evidence set, then return for review. This requests review evidence, not a behavior change. Current prose proves the manual instruction walkthrough, not the exact change boundary or final qualification.
+
+Read-only probe: `python3 -B` parsed every provenance row, required nonempty artifact bytes, compared SHA256, and listed the directory; exit 0. Decisive output: `baseline.md: nonempty, SHA256 matches`, `smoke.md: nonempty, SHA256 matches`, `intake.md: nonempty, SHA256 matches`; `retained evidence files: baseline.md, intake.md, provenance.jsonl, smoke.md`. No suites, git commands, external queries or executable fixtures run.
+
+Handing off to Producer — supply the retained baseline diff and its provenance for the remaining required comparison.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
