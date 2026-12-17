@@ -29,7 +29,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Reproduced the defect and traced its consumers | Plan review, implementation, focused checks and independent final QA |
+| Plan approved, edited classifier and verified six real landings | Independent final QA and publication |
 
 ## Symptom
 `/review-merged-xyz` marks multi-commit squash merges as `pre-landing SHA UNKNOWN` even when `.merge-cleanup.json` disables commit-history preservation.
@@ -83,7 +83,7 @@ Triangulate → recon-lite and falsification for reversible cross-repo instructi
 | Issue | Scope and dependency | Checkout and plan | Acceptance | State and PR |
 |---|---|---|---|---|
 | [#1949](https://github.com/HiQS-Labs/XYZ-forge/issues/1949) | First, independent | GH-1949 scanner plan, separate fix branch | Bounded refusal | Blocked on healthy host QA |
-| [#1950](https://github.com/HiQS-Labs/XYZ-forge/issues/1950) | Second, no code dependency | fix/XYZ-forge-gh1950-review-merged-squash-unknown-2026-12-17, this plan | Exact squash boundary with conservative fallback | Plan review pending |
+| [#1950](https://github.com/HiQS-Labs/XYZ-forge/issues/1950) | Second, no code dependency | fix/XYZ-forge-gh1950-review-merged-squash-unknown-2026-12-17, this plan | Exact squash boundary with conservative fallback | Implementation verified, pending final QA |
 
 Private manifest GH-1950. PRS read-back 2026-12-17 rated 65/55/50/85. Skipped baseline coverage across two reported waves, second by request, neutral appeal, localized documentation. Issue search for review-merged-xyz squash Dec 4–17 found #1950 and inverse #1825. No matching independent report identified Nov 20–Dec 3. Trend unknown given partial comment and reopening coverage.
 
