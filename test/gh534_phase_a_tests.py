@@ -490,6 +490,18 @@ class TestA4OpenHandles(_Fixture):
         self.assertIn("signal", h["details"])
         self.assertEqual(info["disposition"], "PRESERVE_UNVERIFIED_SESSION")
 
+        # A timeout is also incomplete. Do not pay for another hung probe per checkout.
+        calls = Path(str(stub) + ".calls")
+        stub.write_text('#!/bin/sh\necho probe >> "$0.calls"\nexec sleep 30\n')
+        with stub_env(**{LSOF_BIN_ENV: str(stub)}), mock.patch.object(scan_clones, "LSOF_TIMEOUT_S", 0.5):
+            h = inspect_open_handles(self.clone)
+            self.assertFalse(h["verified"], h)
+            self.assertIn("timed out", h["details"])
+            info = self.inspect()
+            self.assertEqual(info["disposition"], "PRESERVE_UNVERIFIED_SESSION")
+            self.assertIn("timed out earlier", info["disposition_reason"])
+            self.assertEqual(calls.read_text().splitlines(), ["probe"])
+
     def test_own_process_is_not_a_holder(self):
         # The scanner's own CWD is outside the checkout, but a caller may hold a handle inside
         # via an ancestor; those are excluded, everything else stays.

@@ -37,7 +37,9 @@ DEFAULT_SAFE_ROOTS = [
 GH_BIN_ENV = "MERGE_CLEANUP_GH_BIN"
 LSOF_BIN_ENV = "MERGE_CLEANUP_LSOF_BIN"
 TICK_BIN_ENV = "MERGE_CLEANUP_TICK_BIN"
-LSOF_TIMEOUT_S = 120
+LSOF_TIMEOUT_S = 10 if sys.platform == "darwin" else 120
+# A stalled mount can block every path. Remember failures only for this CLI process.
+_timed_out_lsof = set()
 
 DEFAULT_NEVER_DELETE = {
     Path.home(),
@@ -461,10 +463,26 @@ def inspect_open_handles(repo_path: Path) -> Dict[str, Any]:
     lsof = os.environ.get(LSOF_BIN_ENV) or shutil.which("lsof")
     if not lsof:
         return {"verified": False, "active": False, "details": "lsof not found", "holders": []}
+    if lsof in _timed_out_lsof:
+        return {"verified": False, "active": False, "details": "lsof timed out earlier in this run", "holders": []}
     try:
-        proc = subprocess.run([lsof, "-F", "pcn", "+D", str(repo_path)], cwd=tempfile.gettempdir(),
-                              capture_output=True, text=True, check=False, timeout=LSOF_TIMEOUT_S)
+        # Both run() and Popen.__exit__ can wait forever after SIGKILL on a stalled mount.
+        proc = subprocess.Popen([lsof, "-F", "pcn", "+D", str(repo_path)], cwd=tempfile.gettempdir(),
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+        try:
+            stdout, stderr = proc.communicate(timeout=LSOF_TIMEOUT_S)
+        except BaseException:
+            _kill_group(proc.pid, grace=0)
+            for stream in (proc.stdout, proc.stderr):
+                if stream:
+                    stream.close()
+            try:
+                proc.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass  # An uninterruptible kernel wait can outlive this scan.
+            raise
     except subprocess.TimeoutExpired:
+        _timed_out_lsof.add(lsof)
         return {"verified": False, "active": False, "details": f"lsof timed out after {LSOF_TIMEOUT_S}s", "holders": []}
     except OSError as exc:
         return {"verified": False, "active": False, "details": f"lsof did not run: {exc}", "holders": []}
@@ -476,8 +494,8 @@ def inspect_open_handles(repo_path: Path) -> Dict[str, Any]:
     except OSError:
         resolved_repo = repo_path
 
-    if proc.stderr.strip():
-        incomplete_line = _classify_lsof_stderr(proc.stderr, repo_path, resolved_repo)
+    if stderr.strip():
+        incomplete_line = _classify_lsof_stderr(stderr, repo_path, resolved_repo)
         if incomplete_line is not None:
             return {"verified": False, "active": False, "details": f"lsof enumeration incomplete: {incomplete_line.strip()}", "holders": []}
 
@@ -487,7 +505,7 @@ def inspect_open_handles(repo_path: Path) -> Dict[str, Any]:
     holders: Dict[int, Dict[str, Any]] = {}
     pid = None
     cmd = ""
-    for line in proc.stdout.splitlines():
+    for line in stdout.splitlines():
         if not line:
             continue
         tag, val = line[0], line[1:]
