@@ -1,8 +1,8 @@
 ---
 title: Add --super staged 4-family review mode to review-code-xyz and review-pr-xyz, cross-referenced from merge-cleanup
-status: In Progress — Implementation verified, Final QA pending
+status: Complete
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 owner: Noel Saw
 gh_issue: 1938
 source: https://github.com/HiQS-Labs/XYZ-forge/issues/1938
