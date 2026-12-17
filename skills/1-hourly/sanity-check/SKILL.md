@@ -356,8 +356,9 @@ shown and nothing downstream reads the new result.
 - A control showing that a check catches a known-bad input (a planted flaw, a red branch) is proof
   when the plan relies on that check, unless that check is already shown to catch that kind of flaw.
 - Cut only what costs real time or attention. A step that takes seconds, or is already done, is not
-  worth a line in the cut list. In Prune, group these IDs as already done or negligible under Keep
-  for coverage only. Exclude them from the execution order.
+  worth a line in the cut list. In Prune, group only completed work and negligible `ceremony`
+  under Keep for coverage alone. Leave those items out of the execution order. Unfinished
+  `progress`, `proof` and `safety` remain eligible regardless of how little time they take.
 
 Group small sub-steps that stand or fall together. Do not invent steps the plan does not contain.
 
@@ -410,7 +411,7 @@ gate or defer a prerequisite past the work it protects.
 | Disposition | Allowed base labels | Rule |
 |---|---|---|
 | **Critical** | `progress`, `proof`, `safety` | Name what fails or becomes unsafe if omitted now. |
-| **Keep** | Any | Useful or required work outside the immediate bottleneck. Include trivial or finished ceremony for accounting only. |
+| **Keep** | Any | Useful or required work outside the immediate bottleneck. Use the Step 2 rule for completed work and negligible ceremony. |
 | **Simplify** | `progress`, `proof`, `safety` | Name a cheaper way to preserve the same result and protections. |
 | **Debatable** | `progress`, `proof`, `safety` | Name the evidence or decision that would settle the question. Uncertainty never justifies a cut. |
 | **Defer** | `progress`, `proof` | Valid later. Give the dependency or revisit trigger. Timing alone never justifies a cut. |
