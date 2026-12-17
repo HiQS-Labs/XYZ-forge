@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-16.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -102,5 +102,29 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 ### Producer · Gemini 4 Neon via T3, coordinated by Codex
 
 Review the committed final against #1945. Check prior behavior, safeguards, classification, exact ID coverage, evidence, deployment boundaries and the rating. Require proportionate walkthroughs for instruction changes. No new suites. Return one source-backed reviewer block via T3 for transcription.
+
+### Reviewer · GLM 5.3 Max via T3
+
+### Reviewer · Round 1 · GLM 5.3 Max (independent final QA, advisory)
+
+swept file: yes
+
+- **[Pass] Grounded requirements — PR covers the whole of #1945 for repository scope.** All five acceptance items map to source: ID preservation, stable assignment and exact-once accounting at `skills/1-hourly/sanity-check/SKILL.md:403-404` and `:431-432` ("Check membership and multiplicity against the original inventory, including grouped items"); six dispositions with rationale over retained base labels at `:410-417`; decisions-first plus "smallest dependency-ordered sequence" at `:427-434`; explicit-only consult at `:419-425`; cross-links at `skills/1-hourly/sharpen/SKILL.md:3` and `:21` and `sanity-check/SKILL.md:395-397`. External Git Pulse publication correctly follows the merge (working doc step 4; tracked on the issue).
+- **[Pass] Opt-in route vs ordinary modes — no collisions.** Route row `sanity-check/SKILL.md:37` ("Plan mode (add Prune when explicitly asked)"); Reframe precedence and harm rules unchanged (`:31-47`, `:399`); ordinary five-part verdict preserved at `:377` ("For [Prune], use its verdict below instead. Otherwise use plain English"); `sharpen/SKILL.md:3` adds `/sanity-check prune` to non-triggers, `:21` redirects trims; "Neither skill starts the other automatically" (`:397`); consult gated on explicit request (`:419`).
+- **[Pass] Uncertain items and mandatory controls.** "Uncertainty never justifies a cut" (`:415`); "Timing alone never justifies a cut" (`:416`); Cut admits `ceremony` only, "Never place `safety` here" (`:417`); "A required control stays Critical or Keep … Never waive a gate or defer a prerequisite past the work it protects" (`:406-408`).
+- **[Pass] ID-mismatch red control.** SUMMARY.md coverage control rejects a count-preserving substitution (missing A7, extra A6, 22 → False), matching the instruction to fix "missing, extra or repeated IDs before reporting coverage as N/N" (`:432`); SUMMARY sha256 `ae758e05…` matches all five provenance.jsonl receipts; red baseline re-verified at fbb24f7ee (both greps exit 1).
+- **[Pass] Dependencies, rollback, rating, proof vs admission.** Candidate 1bfe1f8e sits on stated base fbb24f7ee; Markdown-only revert (plus deployed-copy refresh) is Easy; releases.sql row `rmi-01MA0YQKQQ2ESJYEXQ07KZZ0JV` persists 55/30/50/88 with pickup/update receipts; `pdda.sh run` exit 0 recorded; SUMMARY admits no advisor, execution or deployment is claimed — manual evidence commensurate with a Markdown-only change under GH-831; no scripts, suites or speculative machinery added.
+- **[Nit]** (optional) Frontmatter trigger "which checklist items…" (`:17`) vs body "which recommendations above…" (`:395`) — phrase variance only.
+- Pre-existing defects in swept files: none found — stated explicitly.
+
+**VERDICT:** PASS
+**STATUS:** Approved
+**Basis:** every #1945 repository-scope item is source-backed, routed without collisions and covered exactly once; publication follows merge; the sole finding is an optional nit, which stays optional under PASS.
+
+Relay closed (Approved), no further turn needed.
+
+### Host disposition
+
+Approved. Retain both trigger examples to illustrate checklists and conversational recommendations. Git Pulse publication follows landing. No implementation changes after this review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
