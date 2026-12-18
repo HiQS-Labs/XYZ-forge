@@ -87,6 +87,14 @@ instructions. Evidence floor: one probe plus the policy text is enough for a pro
    - *Adjacent path:* Forge itself (PDDA, but no Slow Path routing policy). The sentence does not
      fire. Also a rated doc with `risk: 2`, not provisional: the value is stated and no floor is named.
    Record both under `TESTS-RESULTS/2026-12-17+GH-1954/`.
+4. Manual red control (plan QA R1 finding). Apply one written rubric to **both** the unchanged
+   Step 9 at base `50ddc0d49` and the edited Step 9. The rubric: "Does Step 9 tell the author (a) which source to
+   read the rating from, (b) to state it in the PR body, and (c) to name the policy's route when it
+   is missing or provisional, and (d) to skip it when the repo has no such policy?" Score four inputs:
+   **missing** risk (no plan doc), **provisional** (`risk: 2`, `ratings_provisional: true`),
+   **rated non-provisional** (`risk: 2`), and **no policy** (Forge itself). Expected: the unchanged text FAILS
+   (a)–(c) for every policy input. The edited text PASSES all four, and only the missing and provisional cases name
+   the floor. Retain the actual FAIL-before/PASS-after judgments in the same receipt, with provenance.
 
 ## Acceptance (maps to #1954)
 

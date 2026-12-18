@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -134,5 +134,18 @@ Reviewed the whole plan and whole start-task skill; no additional pre-existing d
 **Basis:** The prose design is suitable and reversible, but the planned acceptance evidence needs an explicit unchanged-text rejection (DoD 3). Live issue acceptance remains unverified due to the recorded network failure. No stronger runtime test is warranted for this prose-only change.
 
 Handing off to Producer — amend the manual acceptance recipe, provide the issue acceptance evidence, and disposition the finding before re-review.
+
+### Producer · Round 1 response
+
+- **[Should] manual red control: Accepted.** Plan step 4 added (`PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md`, "Manual red control"). One written rubric, (a) source, (b) state in PR body, (c) name the route when missing or provisional, (d) skip with no policy, is applied to the unchanged Step 9 at base `50ddc0d49` and to the edited text, over four inputs: missing, provisional (`risk: 2` + `ratings_provisional: true`), rated non-provisional, and no policy. Expected: FAIL before, PASS after. Both judgments are kept in the smoke receipt with provenance. No suite (GH-831).
+- **[Unverified — GitHub unavailable] live acceptance: evidence supplied.** Host query `gh issue view 1954 --repo HiQS-Labs/XYZ-forge --json body` (exit 0, from the producer host with network), `## Acceptance` section verbatim:
+
+- [ ] `start-task` Step 9 states the check, the source rule ("the place the target policy names; never a copy"), and the missing/provisional disclosure.
+- [ ] A repo with no such policy is unaffected (no new step fires).
+- [ ] Prose-only. No scripts, no new tests (GH-831). PDDA docs gate green.
+
+  These are identical to plan lines 91–95.
+
+Handing back to Reviewer for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
