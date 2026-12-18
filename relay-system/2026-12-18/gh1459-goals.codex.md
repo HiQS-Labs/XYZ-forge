@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 2
 
@@ -98,5 +98,90 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The goal audit and separate goal-note approval are present. Claim publication can dispatch a different set than the operator approved. The coverage-gate description also promises that issue creation is refused in cases where the engine has already attempted it.
+
+- [Blocker] Make the claim approval boundary match the engine. `skills/2-daily/daily-planner/SKILL.md:173,185-189` requires an exact preview and says to skip publication on a mismatch. The publish command reruns the input lookups and passes freshly computed sets straight to rendering and the write boundary (`skills/3-weekly/weekly-planner/scripts/planner_core.py:2723-2733,3037-3067,3128-3146,3241-3256,3282-3289`). The preview supplies neither an expected set nor an expected target to that invocation.
+  - Observed input: Form 1. The offline probe below keeps the ledger at #14 and changes Alice's assigned issue from #42 in the last preview to #43 in the publish invocation. The write stub receives GH-43 and the engine returns 0.
+  - Affected scope: Claim publication under approval of the exact preview when the target or claim membership changes between that preview and the recomputation.
+  - Falsifier: With the same stub input and exact approval for #14 / {GH-42}, the documented workflow would hold publication before the write boundary. Reordering an unchanged set should still be eligible for approval.
+  - Fix: State that the engine cannot enforce an exact preview. Hold publication when the operator approves only a fixed target and payload. If the operator explicitly authorizes live recomputation, preview the current target and sets, describe what may change, refresh discovery, then compare the publish receipt and returned sets with the preview and report any drift. Keep the fix in the skill.
+
+- [Should] Correct the pre-existing claim that the coverage gate prevents issue creation when ledger comment reads fail. `skills/2-daily/daily-planner/SKILL.md:191` groups issue creation with comment writes. The engine creates the issue during discovery (`skills/3-weekly/weekly-planner/scripts/planner_core.py:2308-2336,2760-2779`), then can refuse the comment after checking today and prior comments (`3114-3127`).
+  - Observed input: Form 1. The same probe supplies no today ledger and prior ledger #13, then fails its comment lookup. The engine attempts creation before the failure and returns a refused comment receipt with rc 3.
+  - Affected scope: Approved publish invocations that start without today's ledger and hit a coverage failure after issue creation.
+  - Falsifier: Under the same inputs a create-protecting comment gate would return rc 3 without a create attempt.
+  - Fix: Document distinct creation and comment gates. Include issue creation in the approval when discovery found no ledger, and tell the operator to rediscover and report any created issue on a failed publish before considering a retry.
+
+The two findings use this read-only probe. It replaces the CLI and write boundary with in-memory stubs. Shell exit 0. Decisive output:
+
+```text
+preview=[42]dispatched=[['- Active Issue Claim: GH-43']]rc=0
+events=['create', 'prior-comments-failed'] receipt=refused rc=3
+```
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import json, runpy
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+run = runpy.run_path("skills/3-weekly/weekly-planner/scripts/planner_core.py")["run_daily_ledger"]
+g = run.__globals__
+day = "2026-12-18"
+today = {"number": 14, "title": f"Daily Work Ledger — {day}"}
+prior = {"number": 13, "title": "Daily Work Ledger — 2026-12-17"}
+n, has_today, fail_prior = 42, True, False
+events = []
+def gh(cmd, **kw):
+    match cmd[:3]:
+        case ["gh", "api", "user"]: return "alice"
+        case ["gh", "issue", "list"]: return json.dumps([prior] + ([today] if has_today or "create" in events else []))
+        case ["gh", "issue", "create"]: events.append("create"); return ""
+        case ["gh", "api", "--paginate"]:
+            if fail_prior and "/13/comments" in cmd[-1]:
+                events.append("prior-comments-failed")
+                raise RuntimeError("stub prior comments unavailable")
+            return "[]"
+    raise AssertionError(cmd)
+def sync(**kw):
+    events.append([line for line in kw["body_md"].splitlines() if line.startswith("- Active Issue Claim:")])
+    return True, "stubbed write", {"action": "stubbed"}
+g.update(run_cmd=gh, resolve_ledger_date=lambda _: (day, "America/Los_Angeles"),
+         resolve_repo_mode=lambda *_: ("gh-only", "stub"), resolve_device_id=lambda *_: "mac",
+         resolve_trusted_bots=lambda _: set(), resolve_gh_slug=lambda *_: "example/repo",
+         get_open_issues=lambda *_: {n: {"assignees": [{"login": "alice"}]}},
+         _gh_json=lambda *_args, **_kw: [], discover_local_roots=lambda *_: [],
+         fetch_pr_review_threads=lambda *_: {}, sync_daily_ledger_comment=sync)
+def step(publish):
+    args = SimpleNamespace(operator="alice", device_id="mac", local_roots=[], publish_ledger=publish)
+    return run(Path.cwd(), "example/repo", [], {}, args, datetime.now(timezone.utc))
+preview, _ = step(False)
+n = 43
+_, rc = step(True)
+print("preview=", preview["operator_claim_issues"], "dispatched=", events, "rc=", rc, sep="")
+events.clear()
+has_today, fail_prior = False, True
+report, rc = step(True)
+print("events=", events, " receipt=", report["publish_receipt"]["action"], " rc=", rc, sep="")
+assert preview["operator_claim_issues"] == [42]
+assert report["publish_receipt"]["action"] == "refused" and events == ["create", "prior-comments-failed"]
+PY
+```
+
+- [Pass] An existing issue from any author triggers the audit even when it has no comments. A successful discovery with no issue permits a fresh start. The engine partitions by title date and issue number and reads canonical and duplicate comments (`skills/2-daily/daily-planner/SKILL.md:167-169`, `skills/3-weekly/weekly-planner/scripts/planner_core.py:2283-2300,2352-2375,2774-2779`).
+- [Pass] The skill checks the goal against current owner decisions, treats peer suggestions as candidates, asks when the goal is unresolved, preserves the source date, and audits each task against that goal. Ordinary goal notes confer no claim authority, consistent with the first-line parser. The separate goal-note path requires its own approval, fresh discovery, a matching authenticated operator, and an author/content recheck (`skills/2-daily/daily-planner/SKILL.md:169-173,194-196`, `skills/3-weekly/weekly-planner/scripts/planner_core.py:2472-2490,3076-3085`).
+- [Pass] The manual control records parent/candidate instruction differences, offline discovery cases, and a walkthrough with a stated scope. It does not exercise the interval between preview and publish. Retain that case when refreshing the control (`TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md:3-9` and `provenance.jsonl:1`).
+
+The whole 196-line skill was swept. The coverage-gate wording above is a pre-existing defect. Graph generation 2026-12-13 belonged to a separate Forge checkout, so worktree source controls the citations. No network, live ledger writes, executable fixtures, or clone gates were used.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
