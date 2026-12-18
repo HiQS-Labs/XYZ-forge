@@ -37,7 +37,11 @@ Only eligible raw ZCode and untitled local Claude sessions request agent summari
 Triangulate (recon, disproof, smallest change). A format-only change stacks weekdays
 when activity moves. Extend the existing shared parser and formatter together.
 No new state or writer. Easy source rollback by reverting the diff before rollout.
-After rollout undo titles via existing per-app history or receipts before downgrading.
+After rollout pause writers before downgrade. Retain private per-ID old/new pairs
+from ZCode and Antigravity apply output, local Claude transcripts plus run report,
+Codex, Desktop and T3 native receipts and a private Claude Cloud before/after capture.
+Restore old via app controls only if current equals new. The heartbeat count alone
+cannot recover wording. Without pairs, avoid automatic rollback of applied titles.
 
 1. Format MM-DD Ddd from the same datetime using fixed English Mon through Sun.
    Strip one exact weekday token after a dash date, retain existing date-only
@@ -52,6 +56,25 @@ After rollout undo titles via existing per-app history or receipts before downgr
    activity date. Expect one prefix, unchanged wording and no repeat proposal.
    Check all seven weekday tokens, legacy inputs and the T3 length limit manually.
    Retain receipts under TESTS-RESULTS, no new suites. Run final classified gates.
+
+## Manual evidence details
+
+Use the GH-1712 synthetic snapshot with CLI --ide t3, America/Los_Angeles.
+Check exact old/new, swept=1, carry proposed title forward, require no repeat
+then advance activity across 08:00 UTC Dec 18 and verify Thursday to Friday.
+Base must fail Friday and clean_base("12-18 Fri Review task") expectations.
+Verify 502/503 UTF-16 units including a supplementary character fit/skip respectively.
+Cloud uses process TZ, T3 the selected zone, others the existing local clocks.
+
+Walk Desktop instructions offline. Compare local lastActivityAt to local proposal
+activity_at by MM-DD and forward only that MM-DD as activity_date. Dec 19 02:00 UTC
+in Los Angeles accepts 12-18, next local day refuses it in both checks.
+Match task-sync sweeper alone or with 12-18 or 12-18 Fri, refuse multiple matches.
+
+Accept existing ZCode title_overridden transition on migration. Apply to a synthetic
+12-18 Review notes with flag 0 on Friday, omit summary and sweep again. Expect one
+initial request then none because a rename sets the flag. Document interruption risk
+and that titled local Claude and overridden ZCode sessions do not resynthesize.
 
 ## Rating rationale and handoff
 

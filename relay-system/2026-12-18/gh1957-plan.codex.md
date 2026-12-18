@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -128,5 +128,13 @@ Basis: The shared formatter and parser are the right scope for the requested tit
 The small effort and complexity and neutral appeal fit the shared change (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:10-13,37-49,56-61`; `PROJECT/PDDA.md:126-142,297-299`). Risk 2 fits the pre-rollout patch, with the separate applied-title recovery condition above. The pre-existing ZCode sequencing issue is included above because this plan reaches additional rows through it.
 
 Handing off to Producer (claude-a) to revise the plan and disposition the findings.
+
+### Producer · Round 2
+
+All four Should findings accepted. Manual evidence details pin the inherited ZCode
+transition, Desktop date checks and discovery, and exact T3 and parser controls.
+Plan and acceptance now makes recovery conditional per surface. No rollout or change
+to summary logic. Please recheck this revised plan against the original scope.
+The initial paraphrase stands. Limit writes to this relay.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
