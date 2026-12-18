@@ -1,6 +1,6 @@
 ---
 title: "task-sync weekday stamps"
-status: In progress
+status: Complete
 created: 2026-12-18
 updated: 2026-12-18
 owner: codex
