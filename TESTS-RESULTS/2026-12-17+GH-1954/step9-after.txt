@@ -1,0 +1,14 @@
+   Install the hook there during provisioning and check it immediately before
+   pushing. Compare clone identity before and after the hook runs as in Step 7.
+   After required gates pass, open the ready PR against the target's integration
+   branch (`development` in XYZ Forge). Reuse
+   an existing PR for the branch. If a network interruption occurs during PR creation,
+   query `gh pr list --head <branch>` to verify whether the PR was registered before
+   re-executing. Include the problem/result, issue mapping,
+   relevant validation and relay evidence, dependencies and remaining limitations.
+   When the target's review-routing or Slow Path policy gates on a per-issue rating (for example
+   PDDA frontmatter `risk` / `ratings_provisional`), read each tracked issue's value from the one
+   place that policy names, never a copy (in a PDDA repo that is the plan doc's frontmatter, not
+   `releases.db`), and state it in the PR body. When it is missing or provisional, name the route
+   the policy assigns (for example its Human-Mandatory Floor) so the author can rate the plan doc
+   before review (GH-1954). This writes no rating and changes no routing; with no such policy, skip it.

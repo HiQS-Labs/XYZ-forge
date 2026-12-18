@@ -1,0 +1,1 @@
+{"kind":"manual_check","task":"GH-1954","base_sha":"50ddc0d49a09bc7fd38471039469b0afc2af23c9","method":"documentation read: one rubric applied to step9-before.txt and step9-after.txt over 4 inputs","result":"before FAIL (all policy inputs); after PASS (4/4)","evidence":"manual-check.md","qualification":"manual judgment; no suite (GH-831)"}
