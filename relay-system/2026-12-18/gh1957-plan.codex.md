@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -136,5 +136,38 @@ transition, Desktop date checks and discovery, and exact T3 and parser controls.
 Plan and acceptance now makes recovery conditional per surface. No rollout or change
 to summary logic. Please recheck this revised plan against the original scope.
 The initial paraphrase stands. Limit writes to this relay.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The revised plan resolves the ZCode, Desktop and rollback findings. The T3 manual check still depends on when the CLI is run, which can prevent the planned row from reaching the title logic. I swept all 84 lines of the plan and checked the shared adapter call sites. The graph covered the primary checkout at `50ddc0d49` (generation `2026-12-13T02:31:54Z`); caller tracing was denied and the revised plan was absent from that index, so the citations use this worktree's source. I found no additional pre-existing defect in the plan. Candidate behavior and classified gates are unverified at plan review.
+
+- [Pass] ZCode's migration tradeoff and the rerun answer are explicit. The plan accepts one initial summary request and its loss on an interrupted apply, and says that already titled local Claude and overridden ZCode do not synthesize again (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:28-33,74-77`). This matches the original flag used to emit the request and the new flag persisted by the rename (`skills/3-weekly/task-sync/scripts/adapters/zcode.py:249-262,291-313`), and the local Claude no-label gate (`skills/3-weekly/task-sync/scripts/adapters/claude.py:232-246`). Keep the two-sweep fixture on a disposable synthetic store and record the initial proposal, override transition and second result.
+- [Pass] Desktop preserves the date-only forwarding contract using the proposal's raw activity. The plan covers the local date rollover and raw/date-only/weekday sweeper discovery, including refusal for multiple matches (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:69-72`; `skills/3-weekly/task-sync/scripts/adapters/claude.py:425-441`; `skills/3-weekly/task-sync/SKILL.md:345-355,365-371,390-399`). Keep these walk-throughs offline.
+- [Pass] The rollback covers title wording with private old/new pairs, pauses writers before downgrade and restores only when the current title still matches the applied value (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:37-44`). That condition matches the existing Desktop and T3 instructions (`skills/3-weekly/task-sync/SKILL.md:178-185,352-355`). The heartbeat receipt only keeps counts (`skills/3-weekly/task-sync/scripts/core.py:141-163`). The Easy rating applies to the source revert before rollout, and the small scope and neutral appeal are consistent with the shared change and rating rationale (plan lines 10-16,37-53,79-84).
+- [Pass] The proposed manual red controls discriminate the old formatter and parser independently (plan lines 46-50,54-58,65; `skills/3-weekly/task-sync/scripts/core.py:18-33,72-90`). From the repo root after `export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"`, ran `PYTHONPATH=skills/3-weekly/task-sync/scripts python3 -c 'from datetime import datetime; from core import local_stamp, clean_base; a=local_stamp(datetime(2026,12,18)); b=clean_base("12-18 Fri Review task"); print(repr(a),repr(b),flush=True); raise SystemExit(0 if (a,b)==("12-18 Fri","Review task") else 1)'`. Exit 1, output `'12-18' 'Fri Review task'`. The plan also names the 502/503 UTF-16 boundary with a supplementary character (line 66; `skills/3-weekly/task-sync/scripts/adapters/t3.py:27-31,83-96`). Use separate manual receipts for format, cleanup, stable/moved title and fit/skip so the earlier formatter failure cannot mask the other outcomes. Retain commands, statuses and decisive output with `provenance.jsonl` under TESTS-RESULTS per GH-831.
+- [Should] Complete the CLI recipe so the fixed-date T3 check reaches the planner on later runs. **Observed input:** Plan lines 62-65 name a fixed Dec 18 boundary and the CLI without specifying a sweep window or fresh capture. The GH-1712 example itself builds both activity and capture relative to its clock (`TESTS-RESULTS/2026-11-29+GH-1712/probe.py:12-29`). The CLI defaults to a 24-hour window (`skills/3-weekly/task-sync/scripts/task_sync.py:189-205`), the adapter passes actual wall time (`skills/3-weekly/task-sync/scripts/adapters/t3.py:315-318`), and the planner rejects capture older than 300 seconds and skips activity outside the window (lines 47-52,72-82). A freshly captured Dec 20 snapshot with the plan's Thursday activity exits successfully with no evaluated row. **Affected scope:** The dated synthetic T3 CLI receipt when execution is more than 24 hours after fixture activity, or a stored snapshot is reused after the freshness limit. **Falsifier:** From a fresh capture after Dec 19, both fixed inputs reach the title logic, the first and moved sweeps each evaluate one row and propose exactly one expected title, and the stable sweep evaluates one row with zero proposals. Specify fresh `captured_at` for each CLI run, a window covering both inputs (e.g. T3-only `--all` on the one-row snapshot), and matching list/read titles on carry-forward. Alternatively use the existing injected-clock `preview` for a deterministic fixed-date check and a fresh synthetic case for the CLI. Keep inspection and receipts offline.
+
+  From the repo root with the exports above, ran this non-mutating planner probe (exit 0; stdout `24 0 1 []` then `72 1 0 ['12-17 Review task']`, columns are hours, swept, skipped and proposed titles):
+
+  ```sh
+  PYTHONPATH=skills/3-weekly/task-sync/scripts python3 - <<'PY'
+  from datetime import datetime
+  from types import SimpleNamespace
+  from adapters.t3 import preview
+  t = SimpleNamespace(
+      list_threads=lambda **kw: dict(ok=True, complete=True, captured_at="2026-12-20T00:00:00Z", threads=[dict(environmentId="E", threadId="T", title="Review task")]),
+      read_thread=lambda *ids: dict(ok=True, complete=True, title="Review task", userActivity="2026-12-18T07:59:00Z", runActivity=None),
+  )
+  for h in (24, 72):
+      r = preview(t, now=datetime.fromisoformat("2026-12-20T00:00:00+00:00"), timezone="America/Los_Angeles", self_id="S", hours=h)
+      print(h, r["swept"], r["skipped"], [p["new"] for p in r["renamed"]])
+  PY
+  ```
+
+Handing off to Producer (claude-a) to complete the T3 proof recipe and disposition the remaining finding.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
