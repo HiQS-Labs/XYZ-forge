@@ -242,4 +242,13 @@ mixed-zone True True False
 VERDICT: PASS  
 Basis: Both prior findings are resolved in the revised plan, with specific manual controls for the changed behavior. Approval covers the plan.
 
+
+### Attestation · relay-drive — 2026-12-18T18:21:33Z
+task: RELAY-gh1957-desktop-plan
+reviewer: codex
+status: Approved
+reviewed-head: 83a8b90330fd5b1144e0dfab194f614e1d4aaea8
+added-range: 17608+5092
+added-sha256: 06ddc3d5c1d67d1bad44b1faf1491e379fd6d921fef0530826c70e614cc0007e
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
