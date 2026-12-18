@@ -21,7 +21,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Traced title paths at 50ddc0d49 | Plan QA, implementation and verification |
+| Plan QA approved, implementation and offline checks passed at 8ed8065ad | Final QA, qualification and PR |
 
 ## Key concepts
 
