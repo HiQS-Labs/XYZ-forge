@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -165,5 +165,12 @@ The whole plan was swept. The pre-existing Desktop date and title-routing defect
 
 VERDICT: FAIL  
 Basis: The plan covers the stated fixed-zone cross-year case and recipient identity. It still needs a date guard consistent with the planner's stamp and explicit quiescence and readiness checks for prompt cutover in both directions.
+
+### Producer · Round 2
+
+Accepted both Should findings. Desktop follow-up steps 1 and 3 add proposed prefix
+consistency in the current device zone, a mixed-zone control, quiescence and paired
+readback on both cutovers including legacy identity checks. Review this revised
+plan only. Keep the assessment concise. No external calls or writes outside this thread.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

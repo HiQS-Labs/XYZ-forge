@@ -84,6 +84,10 @@ This supersedes the original MM-DD forwarding and title lookup walkthrough.
    lastActivityAt. Forward YYYY-MM-DD as activity_date and require the same local
    date in the sweeper. Offline, reject the year change, local midnight and
    legacy MM-DD payload, accept later same-day activity. Keep title format unchanged.
+   Use this Mac's current zone throughout, with no process TZ override. At both
+   writes require the proposed prefix to match the fresh local date and weekday.
+   Reject a Los Angeles 12-18 Thu proposal rechecked in UTC as 12-19 Fri, even
+   if both timestamps now convert to the same UTC date.
 2. Use the existing per-device scheduled prompt to retain the ID returned when
    provisioning the interactive sweeper. Require the exact non-archived inventory
    ID, never a title fallback. Walk a sole impostor, duplicate titles, missing or
@@ -93,6 +97,12 @@ This supersedes the original MM-DD forwarding and title lookup walkthrough.
    the new planner, verify readiness. For rollback reconcile the sweeper title
    and other applied titles from private evidence before restoring the old pair.
    Easy to revert source before deployment, costly afterwards. No live changes.
+   In either direction wait for active runs and delivered/queued sweeper turns to
+   finish or be confirmed cancelled before changing prompts or titles. Unknown or
+   outstanding work holds the cutover. Before resuming read back skill, scheduled
+   prompt and recipient ID, verify matching payload versions and sweeper readiness.
+   For title-routed rollback require the genuine ID as sole matching recipient.
+   Walk a queued forward with no receipt, a prompt mismatch and a sole impostor.
    Record red controls and offline walkthrough under GH-1957, no new tests.
 
 Accept existing ZCode title_overridden transition on migration. Apply to a synthetic
