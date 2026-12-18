@@ -252,4 +252,13 @@ AssertionError
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-18T17:59:14Z
+task: RELAY-gh1957-plan
+reviewer: codex
+status: Approved
+reviewed-head: 4167d987d63c4aafc9fb78a2ddd6819321333f8c
+added-range: 25482+6242
+added-sha256: a48dbf47647548c6bc8cf8ab990834ec31efc1449ed2f107ac439c04ff7cec94
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
