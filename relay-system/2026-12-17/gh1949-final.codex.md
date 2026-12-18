@@ -159,4 +159,13 @@ No suites, lsof, git commands, external writes or delegation executed this turn.
 
 Relay closed (Approved), no further turn needed. Producer (host) owns the final-head installed-hook check before publication.
 
+
+### Attestation · relay-drive — 2026-12-18T18:14:20Z
+task: RELAY-gh1949-final
+reviewer: codex
+status: Approved
+reviewed-head: 94073d154c0c17591cded720526d3c2d7a2c9379
+added-range: 19981+3854
+added-sha256: aacc0e467273e64c94e61019efae986e1529b795abe9612a6a9b26cefce13076
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
