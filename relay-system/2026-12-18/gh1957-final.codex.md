@@ -124,4 +124,13 @@ Basis: I swept the four changed task-sync files, the plan and the evidence. I co
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-18T18:03:55Z
+task: RELAY-gh1957-final
+reviewer: codex
+status: Approved
+reviewed-head: f72bf2fd83500f6c2a92b501279cbe1698b8f23f
+added-range: 10178+5938
+added-sha256: cd20bcb7fdeb96ad62c06734f517a9650be67838f827c3f571da765cb5f25877
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
