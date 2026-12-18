@@ -1,7 +1,7 @@
 ---
 title: "merge-cleanup: scan_clones.py lsof +D hangs indefinitely on stale macOS SMB mounts"
 status: In progress
-updated: 2026-12-17
+updated: 2026-12-18
 created: 2026-12-17
 owner: Noel Saw
 gh_issue: 1949
@@ -31,7 +31,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan approved and bounded refusal verified | Blocked on responsive lsof for idle and held controls before qualification |
+| Verified stalled refusal and healthy recovery, including a shell in the checkout root (see TESTS-RESULTS/2026-12-17+GH-1949/recovery.md) | Final independent QA and classified push gate |
 
 ## Symptom
 `scan_clones.py` `lsof +D` hangs indefinitely on stale macOS SMB mounts (caused Wave A's stuck PID `56491`).
@@ -86,8 +86,8 @@ Triangulate routes this live deletion boundary to full evidence. inspect_checkou
 
 | Issue | Scope and dependency | Checkout and plan | Acceptance | State and PR |
 |---|---|---|---|---|
-| [#1949](https://github.com/HiQS-Labs/XYZ-forge/issues/1949) | First, independent scan fix | fix/XYZ-forge-gh1949-scan-clones-lsof-smb-hang-2026-12-17, this plan | Bounded failure preserves checkouts | Plan QA pending |
-| [#1950](https://github.com/HiQS-Labs/XYZ-forge/issues/1950) | Next, separate squash review rule | GH-1950 capture, separate branch and rating on pickup | Prove the full landing boundary | Queued |
+| [#1949](https://github.com/HiQS-Labs/XYZ-forge/issues/1949) | First, independent scan fix | fix/XYZ-forge-gh1949-scan-clones-lsof-smb-hang-2026-12-17, this plan | Bounded failure preserves checkouts | Plan approved, healthy recheck passed |
+| [#1950](https://github.com/HiQS-Labs/XYZ-forge/issues/1950) | Next, separate squash review rule | Separate GH-1950 branch and review | Prove the full landing boundary | [PR #1951](https://github.com/HiQS-Labs/XYZ-forge/pull/1951) |
 
 Private checkout manifest GH-1949. PRS read-back 2026-12-17 rated 85/82/50/72. Blocks unattended cleanup, recoverable with manual preservation. First by request, neutral appeal and localized change. Issue search Dec 4–17 found #1949 and a Nov 20–Dec 3 comparison found #1597 on a different warning. No reliable trend from partial comment and reopening coverage.
 
