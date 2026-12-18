@@ -22,7 +22,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Recon, intake and plan written | Codex plan QA (relay), then implement |
+| Plan QA Approved R2; Step 9 sentence implemented; final QA Approved R2; PR #1955 open, hosted checks green on `99b7115` | Merge #1955; then the consumer-repo SOP pointer |
 
 ## Observed problem (recon, base `50ddc0d49`)
 
