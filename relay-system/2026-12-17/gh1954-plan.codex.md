@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -106,5 +106,33 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+Add a Step 9 PR-body instruction to disclose policy-relevant issue ratings from their authoritative source. Missing or provisional values also require naming the policy-assigned route; repositories without such a policy skip the instruction.
+
+**How the existing system works, per this document**
+Start-task already assembles a PR body but does not disclose these inputs. Review-pr-xyz independently derives routing at review time. The supplied consumer evidence locates risk in plan frontmatter, while its ledger risk column is empty.
+
+**What it's not**
+This is not a rating writer, routing engine, or ledger check. Input boundary for this paraphrase: the plan document only (plus the relay's procedural instructions); no other source opened yet.
+
+**Source-backed assessment**
+
+swept file: yes
+
+Reviewed the whole plan and whole start-task skill; no additional pre-existing defect found within the proposed PR-body change. Consumer facts are supplied evidence, not independently verified. No implementation or gate was run or assumed.
+
+- [Should] **Add an explicit manual red control to the acceptance recipe.** Observed input: plan lines 82–89 specify a diff read and positive documentation walks, but no unchanged-candidate rejection; `skills/1-hourly/start-task/SKILL.md:250–254` explicitly asks where that rejection is observed, and lines 220–223 require falsifiable checks with manual controls allowed. Affected scope: the proposed prose-only Step 9 disclosure check, not an automated routing gate. Falsifier: apply the same written rubric to current Step 9 (lines 433–435, generic PR-body contents only) and to the proposed insertion (plan lines 75–80); if the unchanged text is explicitly rejected for lacking the source/disclosure/route instruction and the inserted text passes, this finding closes. Concrete fix: add that two-input manual comparison to the plan and retain its actual FAIL-before/PASS-after judgments with the smoke receipt and provenance. Include a provisional `risk: 2` case as well as missing risk, rated nonprovisional risk, and no-policy inputs. A documentation read is proportionate here; no new suite or model-session simulation is required.
+- [Pass] **Forge factual grounding (DoD 1):** Step 9 currently says “Include the problem/result, issue mapping” and “dependencies and remaining limitations” (`skills/1-hourly/start-task/SKILL.md:433–435`). Independent floor re-derivation is explicit at `skills/2-daily/review-pr-xyz/SKILL.md:305–310`; target policy is sole authority at lines 296–298. Frontmatter risk is documented at `PROJECT/PDDA.md:124–130,280–282`. Narrow query `rg -n 'ratings_provisional' utils relay-automation` exited 0 and returned only `relay-automation/CONTRACT.example.md:51`, `utils/py/express.py:897`, and `utils/hq/hq-lib.sh:442,486`; inspection shows template emission/comments, not routing reads. Prior-art absence remains supplied recon (plan lines 47–48), not independently re-established.
+- [Unverified — GitHub unavailable] **Live acceptance comparison (DoD 2):** `gh issue view 1954 --repo HiQS-Labs/XYZ-forge` exited 1: “error connecting to api.github.com”. The insertion covers all three locally recorded acceptance bullets (`PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md:91–95`), but equivalence to the live issue is unverified. Producer: supply the issue's exact three acceptance items in the next turn, with its successful query receipt, or retain this limitation explicitly for host adjudication.
+- [Pass] **Existing subsystem and authority (DoD 4–5):** plan lines 71–80 insert directly into the existing PR-body instruction, before the distinct Closes/Refs proof rules (`skills/1-hourly/start-task/SKILL.md:436–451`). “This writes no rating and changes no routing; with no such policy, skip it” (plan line 80) prevents a new writer or routing authority; “one place that policy names, never a copy” (lines 76–78) is clear for this supplied frontmatter-based use case. Review-time re-derivation remains independent under review-pr-xyz lines 296–310.
+- [Pass] **Rating (DoD 6):** plan lines 99–101 explicitly distinguish unknown recurrence from zero and explain the process-friction severity and priority. Appeal 50 and cheapness 90 follow `skills/1-hourly/start-task/SKILL.md:623–624`; the frontmatter 1–5 effort is a separate scale (`PROJECT/PDDA.md:297–299`). These are proportionate judgment calls, not measured incident-frequency claims.
+
+**VERDICT: FAIL**
+**Basis:** The prose design is suitable and reversible, but the planned acceptance evidence needs an explicit unchanged-text rejection (DoD 3). Live issue acceptance remains unverified due to the recorded network failure. No stronger runtime test is warranted for this prose-only change.
+
+Handing off to Producer — amend the manual acceptance recipe, provide the issue acceptance evidence, and disposition the finding before re-review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
