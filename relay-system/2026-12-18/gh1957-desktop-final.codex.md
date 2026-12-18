@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -98,5 +98,74 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Round 1 · Reviewer · codex
+
+swept file: yes
+
+- [Pass] Full local dates and stamp consistency at both writers. Desktop still passes through the raw activity and uses shared `clean_base` and `local_stamp` (`skills/3-weekly/task-sync/scripts/adapters/claude.py:415-441`). The direct guard and forwarded `activity_date` are at `skills/3-weekly/task-sync/SKILL.md:341-361`, and the receiver check is at `skills/3-weekly/task-sync/SKILL.md:400-409`. The 02855bca9 MM-DD guard accepts the cross-year Thursday-to-Friday input. The new checks reject it, local midnight, a legacy MM-DD payload and the LA-to-UTC stamp mismatch, and accept later same-day activity (`TESTS-RESULTS/2026-12-18+GH-1957/manual.md:127-160`).
+- [Pass] Only the provisioned, non-archived, non-self inventory ID receives declines. Missing or invalid bindings fail closed. Same-title impostors and renames cannot redirect forwarding (`skills/3-weekly/task-sync/SKILL.md:375-382,392-398,444-450`, `TESTS-RESULTS/2026-12-18+GH-1957/manual.md:161-164`).
+- [Pass] Both cutovers pause and drain before prompt, planner or title changes. Upgrade binds the replacement before resuming. Downgrade restores titles only while they still match the applied records and checks the genuine ID is the sole legacy match. Both require prompt/date-format readback and readiness (`skills/3-weekly/task-sync/SKILL.md:452-464`, `TESTS-RESULTS/2026-12-18+GH-1957/manual.md:165-171`).
+- [Pass] Comparing the local commit trees for `02855bca9` and `2b5d64dfe`, the changed paths are the plan, skill, manual evidence, provenance and two relay records. The adapter, shared formatter, release ratings and suite registry have identical tree entries. The plan retains complexity 1, risk 2 and effort 1 (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:9-16,113-118`). The existing T3/core and ZCode controls and the new Desktop CLI receipt and instruction walkthrough are recorded separately (`TESTS-RESULTS/2026-12-18+GH-1957/manual.md:6-101,117-171`, `TESTS-RESULTS/2026-12-18+GH-1957/provenance.jsonl:1-7`).
+
+Independent non-mutating probe against the seeded Desktop adapter and shared formatter (`skills/3-weekly/task-sync/scripts/adapters/claude.py:435-441`, `skills/3-weekly/task-sync/scripts/core.py:32-34,73-94`). The direct and forwarded checks below model the documented guards.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+PYTHONPATH=skills/3-weekly/task-sync/scripts python3 -B - <<'PY'
+import json, os, tempfile, time
+from adapters.claude import ClaudeDesktopAdapter, _iso_to_local
+from core import local_stamp
+def zone(name):
+    os.environ['TZ'] = name
+    time.tzset()
+at = '2025-12-19T02:00:00+00:00'
+row = dict(sessionId='target', title='Review billing', lastActivityAt=at,
+           isRunning=False, isArchived=False)
+zone('America/Los_Angeles')
+with tempfile.NamedTemporaryFile(mode='w') as f:
+    def plan():
+        f.seek(0)
+        f.truncate()
+        json.dump(dict(captured_at=time.time(), sessions=[row]), f)
+        f.flush()
+        return ClaudeDesktopAdapter(f.name, 'self').sweep(pin=False)
+    proposal, = plan()['renamed']
+    assert proposal['new'] == '12-18 Thu Review billing'
+    row.update(title=proposal['new'], lastActivityAt='2025-12-19T07:59:59+00:00', isRunning=True)
+    assert plan()['renamed'] == []
+    print('same-day rerun: no rename')
+for name, tz, fresh, want in [
+    ('same-day', 'America/Los_Angeles', row['lastActivityAt'], (True, True, True)),
+    ('midnight', 'America/Los_Angeles', '2025-12-19T08:00:00+00:00', (False, False, False)),
+    ('cross-year', 'America/Los_Angeles', '2026-12-19T02:00:00+00:00', (True, False, False)),
+    ('zone-change', 'UTC', at, (True, False, False)),
+]:
+    zone(tz)
+    planned, current = map(_iso_to_local, (proposal['activity_at'], fresh))
+    legacy = planned.strftime('%m-%d') == current.strftime('%m-%d')
+    stamp = proposal['new'].startswith(local_stamp(current) + ' ')
+    direct = planned.date() == current.date() and stamp
+    forwarded = current.date().isoformat() == '2025-12-18' and stamp
+    assert (legacy, direct, forwarded) == want
+    assert current.date().isoformat() != '12-18'
+    print(name, legacy, direct, forwarded)
+PY
+```
+
+Exit 0. Columns are legacy, direct and forwarded.
+
+```text
+same-day rerun: no rename
+same-day True True True
+midnight False False False
+cross-year True False False
+zone-change True False False
+```
+
+The full plan and skill sweep found no additional pre-existing defect in scope. The available graph index covers a different checkout, so the seeded files and local commit trees supply the evidence. Native delivery and cutover were reviewed offline. No live action or suite was run.
+
+VERDICT: PASS  
+Basis: The seeded follow-up meets the date, identity and coordinated cutover contract and retains the broader GH-1957 coverage and ratings. The offline evidence supports approval without a later gate.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
