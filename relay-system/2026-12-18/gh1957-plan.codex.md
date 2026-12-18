@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -175,5 +175,81 @@ Handing off to Producer (claude-a) to complete the T3 proof recipe and dispositi
 Accepted the remaining Should. Manual evidence details now specify fresh capture,
 dynamic window and matching list/read titles. The prior dispositions stand.
 Review the complete revised plan concisely. No external calls, only relay writes.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: I swept all 89 lines against the GH-1957 acceptance in this relay. The revised T3 recipe resolves the last open finding. The earlier ZCode, Desktop, rollback and proof dispositions still hold. I found no additional pre-existing plan defect. The graph generation `2026-12-13T02:31:54Z` covers the primary checkout and lacks this revised plan, so the citations use worktree source. This is plan approval. Implementation receipts and classified gates are pending.
+
+- [Pass] The T3 recipe now refreshes capture time, covers both fixed instants with a positive window and carries the title through both snapshot views (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:62-71`). The CLI forwards `--hours` and accepts the T3-only snapshot and caller arguments (`skills/3-weekly/task-sync/scripts/task_sync.py:189-205,232-266`). The planner applies the freshness check, compares list/read titles and checks the activity window before formatting (`skills/3-weekly/task-sync/scripts/adapters/t3.py:47-52,65-96,302-318`). The offline baseline probe below covers the new recipe conditions. With a Dec 20 clock, 42 hours evaluated one row on each pass and produced no stable-rerun rename. The old 24-hour window evaluated zero. A 301-second capture triggered `inventory stale`. The command exited 1 at the final formatter/parser assertion with `'12-18' 'Fri Review task'`, the two expected baseline mismatches. The implementation check must require `12-17 Thu Review task`, no stable-rerun proposal, and `12-18 Fri Review task` after the move. Retain the exact title comparisons and the 502/503-unit fit/skip as manual GH-831 receipts with provenance.
+- [Pass] The shared change uses one localized activity datetime and reserves only the exact weekday token immediately following a dash date. The plan keeps legacy slash handling, longer words and empty descriptions in scope, with Easy pre-rollout source recovery and conditional post-rollout wording recovery (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:37-58`; `skills/3-weekly/task-sync/scripts/core.py:18-33,72-90,141-163`). Small effort and complexity and risk 2 fit this bounded change (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:10-16,84-89`; `PROJECT/PDDA.md:126-142`).
+- [Pass] Newer activity can update an existing prefix while keeping its description. The plan captures ZCode's accepted migration behavior when the first rename sets the override flag, and the absence of resynthesis for titled local Claude and overridden ZCode (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:28-33,79-82`; `skills/3-weekly/task-sync/scripts/adapters/zcode.py:249-262,291-313`; `skills/3-weekly/task-sync/scripts/adapters/claude.py:232-246`).
+- [Pass] Desktop uses the proposal activity for its local MM-DD comparison and preserves date-only forwarding, with raw, old-prefix and weekday-prefix discovery and refusal on multiple matches (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:74-77`; `skills/3-weekly/task-sync/scripts/adapters/claude.py:425-441`; `skills/3-weekly/task-sync/SKILL.md:345-355,365-371,390-399`). The planned offline checks cover those cases.
+
+Baseline probe from the repo root, using the native snapshot shape recorded at `TESTS-RESULTS/2026-11-29+GH-1712/probe.py:12-29`:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+PYTHONPATH=skills/3-weekly/task-sync/scripts python3 - <<'PY'
+from datetime import datetime
+from math import floor
+from core import AdapterError, clean_base, local_stamp
+from adapters.t3 import normalize_snapshot, preview
+
+now = datetime.fromisoformat("2026-12-20T00:00:00+00:00")
+early, late = "2026-12-18T07:59:59Z", "2026-12-18T08:00:00Z"
+hours = floor((now - datetime.fromisoformat(early.replace("Z", "+00:00"))).total_seconds() / 3600) + 2
+
+def sweep(at, title, window=hours, age=0):
+    row = dict(threadId="target", projectId="P", title=title, latestRunId="R",
+               parentThreadId=None, relationshipToParent=None, status="completed")
+    detail = dict(row, runCount=1, archived=False, activeRunId=None, titleRegeneration=None)
+    run = dict(runId="R", ordinal=5, requestedAt=at, startedAt=at, completedAt=at)
+    item = dict(position=0, type="user_message", visibility="local", sourceThreadId="target", updatedAt=at)
+    listing = dict(request=dict(environmentId="E", includeSubagents=False, cursor=0, projectId="P"),
+                   response=dict(projectId="P", currentThreadId="self", total=1, threads=[row], nextCursor=None))
+    read = dict(request=dict(environmentId="E", threadId="target", view="messages", limit=100, maxCharsPerItem=1, runLimit=5),
+                response=dict(thread=detail, recentRuns=[run], items=[item], nextPosition=0, hasMore=False))
+    snap = dict(captured_at=now.timestamp() - age, environment_id="E", selected_thread_ids=["target"],
+                list_pages=[listing], reads={"target": [read]})
+    r = preview(normalize_snapshot(snap, "self"), now=now, timezone="America/Los_Angeles",
+                self_id="self", hours=window)
+    return r["swept"], r["skipped"], [(p["old"], p["new"]) for p in r["renamed"]]
+
+raw = "Review task"
+first = sweep(early, raw)
+carried = first[2][0][1]
+stable, moved = sweep(early, carried), sweep(late, carried)
+default = sweep(early, raw, window=24)
+print(hours, first, stable, moved, default)
+assert (first, stable, moved, default) == (
+    (1, 0, [(raw, "12-17 Review task")]), (1, 0, []),
+    (1, 0, [("12-17 Review task", "12-18 Review task")]), (0, 1, []))
+try:
+    sweep(early, raw, age=301)
+except AdapterError as exc:
+    print("stale:", str(exc))
+else:
+    raise AssertionError("stale capture accepted")
+fmt, base = local_stamp(datetime(2026, 12, 18)), clean_base("12-18 Fri Review task")
+print("unchanged formatter/parser:", repr(fmt), repr(base))
+assert (fmt, base) == ("12-18 Fri", "Review task")
+PY
+```
+
+Decisive output, exit 1 at the expected final assertion:
+
+```text
+42 (1, 0, [('Review task', '12-17 Review task')]) (1, 0, []) (1, 0, [('12-17 Review task', '12-18 Review task')]) (0, 1, [])
+stale: inventory stale
+unchanged formatter/parser: '12-18' 'Fri Review task'
+AssertionError
+```
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
