@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
-STATUS: Open
-ROUND: 1 / 6
+NEXT: Producer
+STATUS: Approved
+ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -147,5 +147,23 @@ Handing off to Producer — amend the manual acceptance recipe, provide the issu
   These are identical to plan lines 91–95.
 
 Handing back to Reviewer for round 2.
+
+### Reviewer · Round 2
+
+**Source-backed assessment**
+
+swept file: yes
+
+Re-read the whole plan and whole start-task skill, the routing authority text, and the PDDA metadata contract. No additional pre-existing defect found in the proposed change's scope. The initial paraphrase and its plan-only boundary remain recorded in Round 1; this re-review has the previous relay history and supplementary sources in context.
+
+- [Pass] **R1 manual-red-control finding closed at plan level (DoD 3).** `PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md:90–97` now specifies one rubric applied to unchanged and edited Step 9, all four requested cases, and retention of actual judgments with provenance. Direct documentation comparison here: current `skills/1-hourly/start-task/SKILL.md:431–432` contains only generic PR-body contents, so it FAILS the source/disclosure/missing-or-provisional-route rubric; proposed plan lines 75–80 explicitly supply those instructions and the no-policy skip, so they PASS. This is a manual text judgment, not an executed workflow. The planned implementation receipt and final gate remain future work; their existence is not assumed. Documentation reading is proportionate under start-task lines 374–375.
+- [Pass] **Acceptance coverage (DoD 2).** The Producer's Round 1 response supplies the verbatim three-item acceptance section and a successful host query receipt. Plan lines 75–80 cover the check, authoritative source, missing/provisional disclosure, and no-policy skip; lines 83 and 101–103 require the docs gate and prose-only scope. This closes the prior acceptance-source limitation using supplied host evidence. Reviewer retry `gh issue view 1954 --repo HiQS-Labs/XYZ-forge --json body` exited 1 with “error connecting to api.github.com”; live access remains unavailable here, and the host receipt is not independently reproduced.
+- [Pass] **Grounding and existing authority (DoD 1, 4–5).** `skills/2-daily/review-pr-xyz/SKILL.md:296–310` makes target policy authoritative and independently re-derives the floor. `PROJECT/PDDA.md:124–130` defines frontmatter risk; the plan's older line pointers are approximate, but the named claim exists. Repeated `rg -n 'ratings_provisional' utils relay-automation` exited 0 with only `CONTRACT.example.md:51`, `express.py:897`, and `hq-lib.sh:442,486`, consistent with R1's inspected template/comment hits rather than routing readers. Consumer-source and prior-art claims remain supplied evidence. Plan lines 71–80 extend the existing PR-body instruction, leave the adjacent Closes/Refs proof contract (`start-task:433–445`) intact, and explicitly say “This writes no rating and changes no routing”; the authoritative-source wording is clear in this scope.
+- [Pass] **Rating and fix-delta coverage (DoD 6).** Plan lines 107–109 retain the grounded process-friction rationale, unknown recurrence trend, neutral appeal 50 and cheapness 90, consistent with `start-task:621–631`. Remediation adds only the planned manual comparison and provisional input (plan lines 90–97), with no runtime branch, writer, or routing mechanism. Its planned retained manual red control fits the no-new-tests exception in `skills/2-daily/review-code-xyz/SKILL.md:251–274`; final QA must inspect the actual receipt rather than count this plan approval as implementation evidence.
+
+**VERDICT: PASS**
+**Basis:** The plan resolves the prior finding and covers all supplied acceptance requirements with proportionate, falsifiable manual verification. Approval applies to the plan only; implementation, retained smoke/red-control evidence, and the final-commit PDDA gate have not run in this turn.
+
+Relay closed (Approved), no further turn needed. Producer may proceed with the approved plan under the host workflow.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
