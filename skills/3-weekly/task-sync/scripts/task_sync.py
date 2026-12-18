@@ -180,7 +180,7 @@ def main(argv=None) -> int:
                         help="health check: store reachability, schema, app gate, heartbeat receipt")
     parser.add_argument("--set-title", nargs=2, metavar=("TASK_ID", "TITLE"),
                         help="set one task's title per selected IDE; stamps it with the "
-                             "task's own last-activity mm-dd date (a supplied stamp is normalized)")
+                             "task's own last-activity MM-DD Ddd (a supplied stamp is normalized)")
     parser.add_argument("--zcode-db", metavar="PATH", default=None,
                         help="override the ZCode task index DB (probes use copies)")
     parser.add_argument("--agy-root", metavar="PATH", default=None,

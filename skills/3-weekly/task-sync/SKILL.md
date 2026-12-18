@@ -3,7 +3,7 @@ name: task-sync
 description: >-
   Unified IDE task-list grooming for XYZ Forge: one central core with per-IDE adapters
   (ZCode, Antigravity, Codex desktop, Claude Code, Claude Desktop, T3) that date-stamp task titles with the task's own last-activity
-  mm-dd, write last-action descriptions, and manage pins under one safety contract.
+  MM-DD Ddd, write last-action descriptions, and manage pins under one safety contract.
   Use when asked to groom/sync IDE task lists, set up the 15-minute heartbeat, install
   task-sync via Skills Army HQ, or run the health doctor.
 when_to_use: The operator wants ZCode, Antigravity, Codex desktop, Claude Code, Claude Desktop or T3 session titles date-stamped or
@@ -23,17 +23,23 @@ behavior of `utils/zcode/task-stamp` (PR #893) and `utils/skills/agy-task-sync`
 
 ## Semantics (operator-locked)
 
-- **Stamp = the task's own last-activity date** (mm-dd, local). A task worked on
-  09-29 and swept on 09-30 keeps `09-29` until it is touched again; continuing a
-  conversation moves the stamp on the next heartbeat. Never wall-clock, never the
-  original start date.
+- **Stamp = the task's own local last-activity date and weekday** (`MM-DD Ddd`).
+  For example, `12-18 Fri Review billing` stays unchanged on Saturday until
+  the session has Saturday activity. Then it becomes `12-19 Sat Review billing`.
+  Both parts use the same local date. The sweep date and start date do not count.
+  An exact English weekday token (`Mon` through `Sun`) immediately after `MM-DD`
+  is reserved for the stamp, even if it began an older description. `Friday` stays intact.
 - **Pins are adapter-declared.** ZCode derives pins from the activity window
   (`--pin-hours`, default 24) and writes them. Antigravity is mirror-app-owned:
   `pinned_conversations_order` in `app_storage.json` is ground truth, mirrored to
   `annotations/*.pbtxt`; `--auto-pin` opts into derived pin writes (gated, backed
   up, atomic).
-- **Descriptions.** ZCode raw prompt titles become agent-written ≤8-word last-action
-  summaries (via `needs_summary`). Antigravity previews are extracted directly from
+- **Reruns refresh stamps without summarizing recent prompts.** T3, Codex and
+  Claude retain existing descriptions. The heartbeat requests agent summaries
+  for raw ZCode titles and untitled local Claude Code sessions (`needs_summary`).
+  Applying a ZCode rename sets `title_overridden`, including during migration.
+  If interrupted before summarization, the next sweep won't request it again.
+  Antigravity previews are extracted directly from
   session transcripts (`[Tool]`/`[Response]`/`[User]`).
 
 ## Safety contract (core-enforced)
@@ -344,11 +350,12 @@ Native Desktop sweep procedure:
    and a null `claude-desktop` error.
 3. Immediately before each proposed rename, `get_session(<id>)`. Require the same title,
    `isArchived: false`, not your own session, and a current `lastActivityAt` whose local
-   mm-dd equals the proposal's stamp. A running session's activity moves, so the exact
+   MM-DD equals the local MM-DD of the proposal's `activity_at`. A running session's activity moves, so the exact
    timestamp and `isRunning` are not compared. Any other change or missing field: skip it.
 4. `set_session_title(<id>, <new>)`. App-generated and tool-set titles are replaced
    directly. A title the operator typed is declined in a scheduled run (nobody can approve
    it there); collect each decline as `{session_id, old, new, activity_date}` for step 7.
+   Use that same MM-DD alone for `activity_date`, without the weekday.
 5. `get_session(<id>)` again and confirm the new title. Append one JSON line
    `{"at", "session_id", "old", "new"}` to `~/.cache/task-sync/claude-desktop-renames.jsonl`
    (private, machine-local). Undo from that line only while `get_session(<id>)` still shows
@@ -363,7 +370,7 @@ Native Desktop sweep procedure:
    to the same receipt. There is no automatic undo: `pinned` does not record who set it, so
    an unpin could remove a pin the operator made. Unpinning is the operator's own choice.
 7. Forward declines to the device's **sweeper** (GH-1230): the one non-archived session in the
-   step 1 inventory titled `task-sync sweeper`, with or without one leading `mm-dd ` stamp (the
+   step 1 inventory titled `task-sync sweeper`, with no prefix or one leading `MM-DD ` or `MM-DD Ddd ` stamp (the
    sweep stamps it like any other session). None, or more than one, means no sweeper. Send one message with `mcp__ccd_session_mgmt__send_message(<sweeper id>, ...)`,
    whose text is `task-sync forward: ` followed by the JSON list from step 4. Count
    `forwarded=N` on delivery (delivered or queued); count `forward_failed=N` with the reason
@@ -380,7 +387,7 @@ Native Desktop sweep procedure:
    forwarded=F forward_failed=X archived=A`, plus ids and reasons only for failures.
 
 **The sweeper** is one interactive Desktop Code session per device, in bypass permissions
-mode, titled `task-sync sweeper` (later stamped `mm-dd task-sync sweeper`), pinned and in no
+mode, titled `task-sync sweeper` (later stamped `MM-DD Ddd task-sync sweeper`), pinned and in no
 group. An interactive bypass session renamed a title the operator typed on a turn no person
 started (a session timer), and a scheduled run's `send_message` delivery starts such a turn
 (GH-1230 step 0). The per-device setup that creates the scheduled task
