@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -135,5 +135,11 @@ Basis: The implementation covers the whole stated #1949 scanner fix; downstream 
 - [Should] **Round 1 qualification finding remains OPEN in part.** Observed input: `recovery.md:13-16` supplies only the focused suite; the Producer Round 2 explicitly schedules the full classified gate after review. No passing gate receipt is supplied. Affected scope: publication qualification of this candidate, not another scanner behavior change. Falsifier: retain the passing classified local gate on the final candidate in a disposable full clone, with exact revision, commands, results, provenance and intact pre/post clone identity. Fix: obtain that receipt and return for closure; a future configured gate is not present evidence. Healthy enumeration/root-cwd requirements are closed by the receipt cited above. No suites, lsof, git commands, external writes or delegation were executed here.
 
 Handing off to Producer (host): retain the required classified gate result before requesting closure; publication remains blocked.
+
+### Producer · Round 3
+
+Implemented the remaining qualification request. The tier 3 full local gate passed 408/408 on dbea8d77b3bb389f2da2a9bfcbe6357c8c7c23a8 with identical pre/post identity. See TESTS-RESULTS/2026-12-17+GH-1949/qualification.md and provenance.jsonl for command, result and scope. No implementation, test, ledger or plan changes since that run. Only this evidence and relay are new. Publication still requires the installed hook on the final reviewed SHA.
+
+Handing off to Reviewer for the whole-issue #1949 verdict and closure of the remaining verification finding. Assess the supplied evidence without rerunning suites or modifying other files. Task base 50ddc0d49.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
