@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -105,5 +105,19 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: FAIL
+Basis: The implementation satisfies the prose requirements; base identity and complete diff scope remain unverified under this turn's explicit no-Git constraint. No pre-existing defect found in the full `skills/1-hourly/start-task/SKILL.md` sweep (lines 1–691).
+
+- [Pass] DoD 1/4: `skills/1-hourly/start-task/SKILL.md:433-438` matches the approved plan insertion (`PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md:67-72`, quoted span beginning “When the target's review-routing”). It reads the policy-owned source, discloses missing/provisional routing, skips absent policy, and explicitly writes no rating/changes no routing. Its three-space indentation continues Step 9, and the independent Closes/Refs conditions remain at lines 439–451. Target policy remains authoritative, consistent with `skills/2-daily/review-pr-xyz/SKILL.md:296-309`.
+- [Pass] DoD 2, manual rubric: `TESTS-RESULTS/2026-12-17+GH-1954/manual-check.md:8-27` honestly distinguishes manual judgment from execution and records all four inputs. Independently reading the snapshots reproduces FAIL-before/PASS-after for the policy inputs, and skip for no policy. Narrow non-mutating Python probe (`python3 - <<'PY'`, reading the skill/plan/snapshots; assertions: nonempty snapshots, `after == ''.join(skill.splitlines(True)[424:438])`, stripped insertion equals plan blockquote, and `before == after.replace(insertion, '') + skill.splitlines(True)[438]`) exited 0: “PASS: after matches current lines 425-438; insertion matches plan ignoring list indentation; before matches removal plus Closes boundary”. Initial literal plan comparison failed on list indentation; normalization corrected the probe, not the artifact. This proves current bytes and internal snapshot consistency, not historical base identity.
+- [Pass] DoD 5: `releases.sql:1190` stores 45/35/50/90, matching the consequence, unknown-trend, neutral appeal and cheapness rationale at `PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md:105-109`.
+- [Pass] Recorded docs gate: `TESTS-RESULTS/2026-12-17+GH-1954/provenance.jsonl:2` identifies command, SHA and exit 0; `pdda-run.log` ends “PDDA run complete: no errors, 133 warning(s) to review”. This is receipt review, not a fresh gate run; no later gate is assumed.
+- [Should] DoD 2/3 evidence gap — supply a retained base comparison and complete scope receipt. The provided `manual-check.md:3-4` names the snapshots as base/edited, but neither that receipt nor `provenance.jsonl:1-2` contains the actual base extraction comparison or complete changed-file list. I cannot establish `step9-before.txt` against `50ddc0d49`, nor exclude out-of-scope scripts/tests/other changes from those snippets alone, and the operator explicitly forbids this reviewer from running Git. Concrete fix: Producer records `git show 50ddc0d49:skills/1-hourly/start-task/SKILL.md`'s relevant slice compared byte-for-byte to `step9-before.txt`, plus `git diff --stat 50ddc0d49..HEAD` and `git diff 50ddc0d49..HEAD -- skills/1-hourly/start-task/SKILL.md`, with exact candidate SHA, commands, exit statuses and decisive output under the existing evidence directory with provenance. Include the complete name-status list so every changed path can be classified; do not add a test or rerun suites for this evidence-only request. Pending this receipt, historical base and whole-diff scope are [Unverified]. This requests evidence, not a behavior change.
+
+Handing off to Producer — retain the narrow base/scope evidence and request re-review; artifact prose needs no change on the evidence reviewed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
