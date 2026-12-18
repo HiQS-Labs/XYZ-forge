@@ -1,6 +1,6 @@
 ---
 title: "GH-1953: review-pr-xyz --super: check the reviewer isn't the PR author before routing to a non-author human or blind control"
-status: Active
+status: Complete
 created: 2026-12-17
 updated: 2026-12-17
 owner: operator (via /express)
