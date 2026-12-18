@@ -168,4 +168,13 @@ The full plan and skill sweep found no additional pre-existing defect in scope. 
 VERDICT: PASS  
 Basis: The seeded follow-up meets the date, identity and coordinated cutover contract and retains the broader GH-1957 coverage and ratings. The offline evidence supports approval without a later gate.
 
+
+### Attestation · relay-drive — 2026-12-18T18:25:38Z
+task: RELAY-gh1957-desktop-final
+reviewer: codex
+status: Approved
+reviewed-head: 2b5d64dfe69cccd79a0b9d42dc666a4687ceae9b
+added-range: 10032+4909
+added-sha256: f0c33f538d5b8400335fa38bf8869987c1a8a5b238c69cc1c593d1832761d7e2
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
