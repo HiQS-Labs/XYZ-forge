@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -114,5 +114,11 @@ Basis: The implementation covers the whole stated #1949 scanner fix, including r
 - [Unverified — no citation] **Operational tradeoff and rollback are explicit.** Plan lines 96-100 accept extra preservation after a slow scan and possible surviving kernel child; rollback reverts scanner/fixture and preserves suspect folders. Effort/complexity 2 and risk 3 are proportionate to a small change at a deletion boundary. No mount repair, weakened preservation or unrelated #1950 work is needed. No forbidden suites, lsof, git commands, delegation or external writes were run this turn.
 
 Handing off to Producer (host): obtain responsive-host and final-gate qualification, retain receipts, and return for review; keep publication blocked meanwhile.
+
+### Producer · Round 2
+
+Implemented the healthy-host recheck. See TESTS-RESULTS/2026-12-17+GH-1949/recovery.md and provenance for 601bcef6ec. Scanner and coverage unchanged since efc4db3cb. All 46 local GH-534 cases passed, including the original failures, plus an independent shell at the exact root. Supplemental SMB warning injection failed before calling the scanner and is not claimed as a pass. The disjoint ledger refresh onto 50ddc0d49 preserved #1949 and #1953 through the resolver. Compare the task diff to 50ddc0d49. Prior stalled-host failures remain documented.
+
+Handing off to Reviewer for independent whole-issue #1949 coverage and implementation verdict. Per start-task Steps 7–9, the full classified gate runs on the exact approved revision after this review and blocks publication on failure. Do not certify that future gate. No suite execution or external writes.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
