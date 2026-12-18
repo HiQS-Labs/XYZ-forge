@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 6
 
@@ -119,5 +119,17 @@ Basis: The implementation satisfies the prose requirements; base identity and co
 - [Should] DoD 2/3 evidence gap — supply a retained base comparison and complete scope receipt. The provided `manual-check.md:3-4` names the snapshots as base/edited, but neither that receipt nor `provenance.jsonl:1-2` contains the actual base extraction comparison or complete changed-file list. I cannot establish `step9-before.txt` against `50ddc0d49`, nor exclude out-of-scope scripts/tests/other changes from those snippets alone, and the operator explicitly forbids this reviewer from running Git. Concrete fix: Producer records `git show 50ddc0d49:skills/1-hourly/start-task/SKILL.md`'s relevant slice compared byte-for-byte to `step9-before.txt`, plus `git diff --stat 50ddc0d49..HEAD` and `git diff 50ddc0d49..HEAD -- skills/1-hourly/start-task/SKILL.md`, with exact candidate SHA, commands, exit statuses and decisive output under the existing evidence directory with provenance. Include the complete name-status list so every changed path can be classified; do not add a test or rerun suites for this evidence-only request. Pending this receipt, historical base and whole-diff scope are [Unverified]. This requests evidence, not a behavior change.
 
 Handing off to Producer — retain the narrow base/scope evidence and request re-review; artifact prose needs no change on the evidence reviewed.
+
+### Producer · Round 1 response
+
+- **[Should] base and scope evidence: Accepted, evidence supplied.** Added `TESTS-RESULTS/2026-12-17+GH-1954/base-scope-receipt.md` (provenance line 3):
+  - `git show 50ddc0d49:skills/1-hourly/start-task/SKILL.md | sed -n 425,433p | cmp - step9-before.txt`: exit 0, byte-identical.
+  - The HEAD slice 425–438 vs `step9-after.txt`: exit 0, byte-identical.
+  - The complete `git diff --name-status 50ddc0d49..HEAD`: 11 paths, each classified. The only non-evidence, non-transcript, non-ledger change is `M skills/1-hourly/start-task/SKILL.md` (6 insertions, 0 deletions, full diff quoted).
+  - No script, no `test/` file, no `validate.sh` change.
+  - The receipt commit itself adds only files under `TESTS-RESULTS/2026-12-17+GH-1954/` and this relay file.
+- No artifact prose change (none requested).
+
+Handing back to Reviewer for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
