@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 2 / 2
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -189,5 +189,57 @@ The whole 196-line skill was swept. The coverage-gate wording above is a pre-exi
 - Implemented the approval blocker in Step 4. Fixed approval holds the command. Live approval covers recomputation and possible creation, with a fresh check and post-write comparison.
 - Implemented the coverage correction. Creation precedes comment checks. Rediscover and report partial publication before any retry.
 - Reproduced both stub results unchanged. The skill controls invocation, not engine internals. See the updated manual control and provenance in TESTS-RESULTS/2026-12-18+GH-1459. Handing off to Reviewer.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The two Round 1 findings are closed. The revised instructions still leave a write-time coverage failure outside the approval and receipt checks, and the recorded walkthrough leaves two new workflow decisions without a red control.
+
+- [Pass] Round 1 fixed-preview finding closed. Fixed approval now withholds the command, and live approval names target and claim drift (`skills/2-daily/daily-planner/SKILL.md:185-190`). The offline Round 1 probe replayed with shell exit 0 and `preview=[42]dispatched=[['- Active Issue Claim: GH-43']]rc=0`. The manual control exercises fixed approval and unchanged claim membership after a reorder (`TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md:11-15`).
+- [Pass] Round 1 creation finding closed. Step 4 names the creation and comment check order and requires read-only rediscovery before retry (`skills/2-daily/daily-planner/SKILL.md:193-194`). The same replay produced `events=['create', 'prior-comments-failed'] receipt=refused rc=3`. The recorded before/after walkthrough distinguishes the issue from the comment (`TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md:13-15`).
+- [Pass] Goal continuity and claim separation remain intact. The audit starts with any existing ledger, requires owner-consistent carryover or clarification, and holds on unresolved inputs and claim-set mismatches. The separately approved goal note stays outside the replaced claim body (`skills/2-daily/daily-planner/SKILL.md:167-173,197-199`, `skills/3-weekly/weekly-planner/scripts/planner_core.py:2472-2489,2627-2633`).
+
+- [Blocker] Account for coverage drift in the live approval and result checks.
+  - Observed input: Form 1. The refresh sees complete open-issue coverage and empty claim sets for ledger #14. The publish lookup fails, the returned target and sets stay identical, and the write stub runs with rc 0. Step 2 promises a hold for incomplete coverage and Step 4 lists target and membership drift for approval and omits coverage from its receipt comparison (`skills/2-daily/daily-planner/SKILL.md:167,185-194`). The engine records the open-issue failure, but its write gates check discovery, ledger comments and unverified carryover (`skills/3-weekly/weekly-planner/scripts/planner_core.py:2723-2733,3106-3146`).
+  - Affected scope: A live publication whose fresh read passes and whose publish invocation loses claim input coverage outside the engine's refusal gates, even when the claim sets are unchanged.
+  - Falsifier: With consent conditional on complete coverage, the documented workflow holds the command because it cannot guarantee that condition. When the operator explicitly accepts write-time coverage drift, the same input is reported as a coverage gap even with a successful receipt and unchanged claim sets.
+  - Fix: Describe the narrower engine gates, include write-time coverage loss in the live consent decision, and compare returned `coverage` with the retained preview. Keep the pre-invocation hold on known gaps.
+
+- [Blocker] Record the missing manual red controls. The Round 2 walkthrough covers fixed approval, reorder and partial creation (`TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md:11-15`). It supplies no workflow result for a changed refresh requiring renewed approval or for post-write drift reporting. The engine replay shows the inputs for a drift case but does not exercise the reporting decision. Add before/after walkthrough results for those branches and the coverage-gap case above, with refreshed provenance. This is an evidence finding under `skills/2-daily/review-code-xyz/SKILL.md:271-296`.
+
+Coverage probe replayed the Round 1 setup and replaced its cases. Shell exit 0. Decisive output: `daily ledger comment on #14: stubbed write` and `open issues ok->failed claims=([], [])->([], []) dispatched=[[]] receipt=stubbed rc=0`. Round 1 replay command: `awk '/^python3 - <<.PY.$/{p=1;next} /^PY$/{p=0} p' relay-system/2026-12-18/gh1459-goals.codex.md | python3` (run on the original Round 1 block).
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+{
+awk '/^python3 - <<.PY.$/{p=1;next} /^preview, _ = step\(False\)$/{exit} p' relay-system/2026-12-18/gh1459-goals.codex.md
+cat <<'PY'
+g["get_open_issues"] = lambda *_: {}
+preview, _ = step(False)
+def fail(*_):
+    raise RuntimeError("stub open issues unavailable")
+g["get_open_issues"] = fail
+published, rc = step(True)
+def cov(report):
+    return next(c["status"] for c in report["coverage"] if c["source"] == "open issues")
+def claims(report):
+    return report["operator_claim_issues"], report["operator_claim_prs"]
+print(f"open issues {cov(preview)}->{cov(published)} claims={claims(preview)}->{claims(published)} dispatched={events} receipt={published['publish_receipt']['action']} rc={rc}")
+assert cov(preview) == "ok" and cov(published) == "failed"
+assert claims(preview) == claims(published) == ([], [])
+assert events == [[]] and rc == 0
+PY
+} | python3
+```
+
+Surface Checks Triggered: reviewed the full 199-line skill and the Round 2 workflow decisions under `review-code-xyz` Phase 2 §4. The sweep found the pre-existing engine coverage limitation described above. The evidence file measures 1,803 bytes and SHA-256 `200d05d268492d203805e95f35cffa054f77a30a6434076bc00c7c9a7940f94c` (exit 0 from `wc -c` and `shasum -a 256` on SUMMARY.md), matching `TESTS-RESULTS/2026-12-18+GH-1459/provenance.jsonl:1`. The nearest graph generation (2026-12-13) covers a separate checkout and lacks the evidence files, so the citations use seeded worktree source. No network calls, live writes, or suite runs.
+
+Unknowns: Changed-refresh renewal and post-write reporting lack a recorded manual red control. The stubbed replay verifies engine behavior only.
+
+Round budget exhausted. Handing off to Producer for escalation with the host.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
