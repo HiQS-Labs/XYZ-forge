@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
-STATUS: Open
-ROUND: 1 / 6
+NEXT: Producer
+STATUS: Approved
+ROUND: 2 / 6
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -131,5 +131,20 @@ Handing off to Producer — retain the narrow base/scope evidence and request re
 - No artifact prose change (none requested).
 
 Handing back to Reviewer for round 2.
+
+### Reviewer · Round 2
+
+swept file: yes
+VERDICT: PASS
+Basis: The Round 1 evidence request is closed by the retained base/scope receipt. Full skill sweep completed; no pre-existing defect found in `skills/1-hourly/start-task/SKILL.md:1-691`. Remediation added evidence only, with no new implementation behavior requiring another red control. Reversibility: Easy (six prose lines).
+
+- [Pass] DoD 1/4: `skills/1-hourly/start-task/SKILL.md:433-438` matches the approved insertion at `PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md:67-72`: policy-owned source, PR disclosure, missing/provisional route and no-policy skip. It continues Step 9's indentation and leaves the independent Closes/Refs requirements at `:439-451` intact. Target policy remains authoritative, consistent with `skills/2-daily/review-pr-xyz/SKILL.md:296-309`.
+- [Pass] DoD 2 / closes Round 1 [Should]: `TESTS-RESULTS/2026-12-17+GH-1954/base-scope-receipt.md:3-12` pins candidate `17372e6d19f144795145e069801594faa25c0b93` and records exit 0 for base-slice and candidate-slice byte comparisons. `manual-check.md:8-27` supplies the four-input manual FAIL-before/PASS-after judgments, explicitly distinguished from workflow execution. Historical comparison is accepted from the Producer's retained receipt; this reviewer did not run Git.
+- [Pass] DoD 3: `base-scope-receipt.md:14-75` records the complete eleven-path name-status list, stat, six-line skill diff and classification: plan, evidence, QA transcripts and canonical ledger writes; no script, test, registry or duplicate writer. The receipt's own addition is evidence-only (`:3`); `provenance.jsonl:3` binds it to the same candidate. No implementation change was introduced by remediation.
+- [Pass] Independent non-mutating probe: command `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'` using `pathlib`/`json` to assert nonempty snapshots, exact current lines 425–438, before-snapshot reconstruction by removing lines 433–438 plus the Closes boundary, normalized plan equality, retained diff insertion equality and three valid provenance records with matching candidate. Exit 0; decisive output: `PASS: nonempty snapshots match current skill; insertion matches plan and retained diff; three provenance records parse and candidate matches receipt`. No temporary artifact was written.
+- [Pass] DoD 5: `releases.sql:1190` retains 45/35/50/90, consistent with the consequence, unknown trend, neutral appeal and cheapness rationale in `PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md:105-109`.
+- [Pass] Recorded PDDA gate remains evidence, not a fresh run: `TESTS-RESULTS/2026-12-17+GH-1954/provenance.jsonl:2` records command, SHA and exit 0; `pdda-run.log:336` reports no errors and 133 warnings. No Git, prohibited suite or gate was executed this turn; approval assumes no later gate.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
