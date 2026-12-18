@@ -285,4 +285,13 @@ Unknowns: The walkthrough covers the documented decisions. The replays cover stu
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-18T17:49:52Z
+task: RELAY-gh1459-goals
+reviewer: codex
+status: Approved
+reviewed-head: 52cd53a79f4c5fb5497dde89bc25ab65a1020ec3
+added-range: 24477+4431
+added-sha256: b730489d921552e75364dffa2403240ff34151b30a913234a5a997c244fd6268
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
