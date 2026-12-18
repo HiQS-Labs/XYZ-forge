@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -120,5 +120,20 @@ Handing off to Producer (host): obtain responsive-host and final-gate qualificat
 Implemented the healthy-host recheck. See TESTS-RESULTS/2026-12-17+GH-1949/recovery.md and provenance for 601bcef6ec. Scanner and coverage unchanged since efc4db3cb. All 46 local GH-534 cases passed, including the original failures, plus an independent shell at the exact root. Supplemental SMB warning injection failed before calling the scanner and is not claimed as a pass. The disjoint ledger refresh onto 50ddc0d49 preserved #1949 and #1953 through the resolver. Compare the task diff to 50ddc0d49. Prior stalled-host failures remain documented.
 
 Handing off to Reviewer for independent whole-issue #1949 coverage and implementation verdict. Per start-task Steps 7–9, the full classified gate runs on the exact approved revision after this review and blocks publication on failure. Do not certify that future gate. No suite execution or external writes.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+Basis: The implementation covers the whole stated #1949 scanner fix; downstream vendoring remains outside scope. The healthy recovery evidence now supports the fix alongside the retained stalled-host refusal and red control. No new source defect found in the full 1,821-line scanner sweep. Publication qualification remains incomplete: Round 1 explicitly required the classified local gate, and no result closes that part of the finding. This is not a rejection of the implementation design.
+
+- [Pass] **Healthy checks close the enumeration gap.** `TESTS-RESULTS/2026-12-17+GH-1949/recovery.md:7-16,24-35` records the disposable macOS clone identity bracket, all 46 existing GH-534 cases passing, and idle → exact-root shell PID → idle observations. `recovery.md:41` honestly retains the supplemental SMB precondition failure; it does not certify SMB warning handling. The local warning case passed. Earlier stalled-host failures remain historical evidence, not newly asserted passes.
+- [Pass] **Implementation and cleanup remain conservative.** `skills/2-daily/merge-cleanup/scripts/scan_clones.py:40-42,463-488` bounds communicate/reap, discards interrupted output and remembers only failure. `_kill_group` at `:177-195` is reused; zero grace avoids another long wait. Deadline/exit races refuse verification, while a kernel-blocked child may survive as disclosed in the plan's Implementation and QA steps 1–2. Parser and preservation remain at `:489-526,1306-1309`; scratch refusal remains in `merge_cleanup.py:321-323`. No additional pre-existing scanner defect found; consumer review covers these seams, not the entire unrelated consumer.
+- [Pass] **Receipt integrity and candidate identity.** Read-only `python3 -B` using `json.loads`, nonempty byte assertions, `hashlib.sha256`, and direct zlib decoding of local Git objects (no git invocation) → exit 0: “11 provenance records: nonempty artifacts and SHA256 match”; current scanner and `test/gh534_phase_a_tests.py` bytes each equal both efc4db3cb0a9ad79c2fc2d9bf1ccff4d728141e8 and 601bcef6ecac087be81f0b270103cefe16ea67ef. This checks recorded evidence consistency, not independent rerunning of experiments. The original baseline comparison remains documented in Round 1.
+- [Pass] **Fix-delta coverage (Phase 2 §4).** Remediation adds evidence, no runtime behavior; byte identity above establishes that boundary. Existing timeout/repeat-preservation assertions at `test/gh534_phase_a_tests.py:493-504` and the old-code `Unbounded` rejection in `smoke.md:19-27` remain applicable under GH-831. No new test is required or requested. Plan Implementation and QA plus its rollback paragraph retain the small design, explicit extra-preservation tradeoff and easy source revert; frontmatter effort/complexity 2 and risk 3 fit the deletion boundary.
+- [Should] **Round 1 qualification finding remains OPEN in part.** Observed input: `recovery.md:13-16` supplies only the focused suite; the Producer Round 2 explicitly schedules the full classified gate after review. No passing gate receipt is supplied. Affected scope: publication qualification of this candidate, not another scanner behavior change. Falsifier: retain the passing classified local gate on the final candidate in a disposable full clone, with exact revision, commands, results, provenance and intact pre/post clone identity. Fix: obtain that receipt and return for closure; a future configured gate is not present evidence. Healthy enumeration/root-cwd requirements are closed by the receipt cited above. No suites, lsof, git commands, external writes or delegation were executed here.
+
+Handing off to Producer (host): retain the required classified gate result before requesting closure; publication remains blocked.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
