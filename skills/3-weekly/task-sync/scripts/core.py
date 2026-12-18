@@ -5,9 +5,9 @@ Adapters own only their app's store I/O; they must raise AdapterError
 (with a clear, named message) instead of proceeding on a failed or empty
 authoritative read — a failed read never triggers a destructive write.
 
-Stamp semantics (operator-locked, GH-896): the MM-DD prefix is the task's
+Stamp semantics (operator-locked, GH-896): the MM-DD Ddd prefix is the task's
 own last-activity date, never wall-clock at sweep time. Adapters convert
-their store's native timestamp to a local datetime and call stamp_of().
+their store's native timestamp to a local datetime and call local_stamp().
 """
 
 from __future__ import annotations
@@ -15,7 +15,8 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-# A leading U.S. mm-dd (or legacy mm/dd) stamp followed by a description.
+# Use the same English tokens for formatting and parsing regardless of locale.
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 STAMP_RE = re.compile(r"^(\d{2}-\d{2})\s+(\S.*)$", re.DOTALL)
 # Legacy slash form seen in Antigravity titles, stripped before re-stamping.
 SLASH_STAMP_RE = re.compile(r"^\d{2}/\d{2}(?=\s|$)\s*")
@@ -29,8 +30,8 @@ class AdapterError(Exception):
 
 
 def local_stamp(dt: datetime) -> str:
-    """The mm-dd stamp for an aware-or-naive local datetime."""
-    return dt.strftime("%m-%d")
+    """The MM-DD Ddd stamp for an aware-or-naive local datetime."""
+    return f"{dt:%m-%d} {WEEKDAYS[dt.weekday()]}"
 
 
 def utc_text_to_local_dt(text: str) -> datetime | None:
@@ -81,8 +82,11 @@ def clean_base(raw: str, *, slash_stamps: bool = False,
     if slash_stamps:
         base = SLASH_STAMP_RE.sub("", base)
     match = STAMP_RE.match(base)
-    base = match.group(2) if match else base
-    base = re.sub(r"\s+", " ", base).strip()
+    base = re.sub(r"\s+", " ", match.group(2) if match else base).strip()
+    if match:
+        first, _, rest = base.partition(" ")
+        if first in WEEKDAYS:
+            base = rest
     if BARE_DATE_RE.fullmatch(base):
         return ""
     if max_length is not None and len(base) > max_length:
