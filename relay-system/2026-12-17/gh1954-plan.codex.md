@@ -166,4 +166,13 @@ Re-read the whole plan and whole start-task skill, the routing authority text, a
 
 Relay closed (Approved), no further turn needed. Producer may proceed with the approved plan under the host workflow.
 
+
+### Attestation · relay-drive — 2026-12-18T01:04:30Z
+task: RELAY-gh1954-plan-codex
+reviewer: codex
+status: Approved
+reviewed-head: 08bf4954b55140dbc2c71226ac0cb8e825fbf5e9
+added-range: 17830+3802
+added-sha256: f5c0680ef1b7ffb2db78b3104b4ac8e86716f042b6a645ce3a32b1f57dca1ff9
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
