@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -172,5 +172,74 @@ Accepted both Should findings. Desktop follow-up steps 1 and 3 add proposed pref
 consistency in the current device zone, a mixed-zone control, quiescence and paired
 readback on both cutovers including legacy identity checks. Review this revised
 plan only. Keep the assessment concise. No external calls or writes outside this thread.
+
+### Round 2 · Reviewer · codex
+
+swept file: yes
+
+**What this proposes.** Both Desktop write paths will check the full local activity date and the proposed month, day and weekday. The scheduled task will forward declines to the provisioned sweeper ID. Each Mac will pause, drain and verify the prompt pair during upgrade and rollback.
+
+**How the existing system works, per the plan.** The planner accepts activity of any age and stamps titles with the local weekday. The Desktop write paths compare month and day alone, and the sender finds the sweeper by title.
+
+**Scope and inference.** The plan keeps the existing title format, scheduler, writer and store. I infer that the raw proposal timestamp and private rename receipts are reused.
+
+**Source-backed review**
+
+- [Pass] Round 1 date finding closed. The plan requires one device zone, full dates and matching prefixes at both writes (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:83-90`). The current adapter localizes the timestamp and returns both the formatted title and raw activity (`skills/3-weekly/task-sync/scripts/adapters/claude.py:40-45,415-441`, `skills/3-weekly/task-sync/scripts/core.py:32-34,50-52`). The offline probe below replays the old direct guard and models the specified replacement. It rejects the year rollover and the mixed-zone prefix even when both dates compare equal, and accepts later activity on the same local day.
+- [Pass] Round 1 cutover finding closed at plan level. A queued send counts as forwarded while the receiver owns the rename receipt (`skills/3-weekly/task-sync/SKILL.md:372-379,398-407`). The revised plan holds both cutovers on outstanding or unknown work, requires readback and payload agreement before resume, and requires the sole eligible rollback title match to be the genuine ID. The private per-ID rollback evidence and current-title guard are described at `PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:39-44,95-106` and `skills/3-weekly/task-sync/SKILL.md:359-362`.
+- [Pass] Scope and rating. The provisioned-ID lookup reuses the existing per-device task and interactive sweeper, with controls for impostor, duplicate title, missing or archived ID and renamed genuine ID (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:76-81,91-94`, `skills/3-weekly/task-sync/SKILL.md:389-395,434-446`). The rating fields and rationale carry forward (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:9-16,113-118`).
+
+**Surface Checks Triggered.** Under review-code-xyz Phase 2 §4, the date delta has year, midnight, legacy-payload, same-day and mixed-zone manual controls. The cutover delta has queued-forward, prompt-mismatch and sole-impostor walkthroughs (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:83-90,100-106`). The implementation review still needs the recorded outcomes with provenance under `TESTS-RESULTS/` per `AGENTS.md:140-146,181-186`.
+
+Offline date probe, exit 0:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR" || exit
+PYTHONPATH=skills/3-weekly/task-sync/scripts python3 - <<'PY'
+import json, os, tempfile, time
+from adapters.claude import ClaudeDesktopAdapter, _iso_to_local
+from core import local_stamp
+
+def zone(name):
+    os.environ["TZ"] = name
+    time.tzset()
+
+activity = "2025-12-19T02:00:00Z"
+zone("America/Los_Angeles")
+with tempfile.NamedTemporaryFile(mode="w") as f:
+    json.dump({"captured_at": time.time(), "sessions": [
+        {"sessionId": "s", "title": "Review notes", "lastActivityAt": activity,
+         "isArchived": False, "isRunning": False}]}, f)
+    f.flush()
+    p, = ClaudeDesktopAdapter(f.name, "self").sweep(pin=False)["renamed"]
+assert p["new"] == "12-18 Thu Review notes"
+for name, tz, fresh, want in [
+    ("cross-year", "America/Los_Angeles", "2026-12-19T02:00:00Z", (True, False, False)),
+    ("local-midnight", "America/Los_Angeles", "2025-12-19T08:00:00Z", (False, False, False)),
+    ("later-same-day", "America/Los_Angeles", "2025-12-19T03:00:00Z", (True, True, True)),
+    ("mixed-zone", "UTC", activity, (True, True, False)),
+]:
+    zone(tz)
+    proposed, current = map(_iso_to_local, (p["activity_at"], fresh))
+    old = proposed.strftime("%m-%d") == current.strftime("%m-%d")
+    same_date = proposed.date() == current.date()
+    guard = same_date and p["new"].startswith(local_stamp(current) + " ")
+    print(name, old, same_date, guard)
+    assert (old, same_date, guard) == want
+PY
+```
+
+```text
+cross-year True False False
+local-midnight False False False
+later-same-day True True True
+mixed-zone True True False
+```
+
+**Unknowns.** The probe models the planned predicate. Native forwarding, the legacy payload rejection and prompt cutover remain implementation checks. No suites or live actions ran. The available Forge index is from a different checkout (generation 2026-12-13), so citations come from the seeded files. The full plan sweep found no additional pre-existing defect within the Desktop follow-up scope.
+
+VERDICT: PASS  
+Basis: Both prior findings are resolved in the revised plan, with specific manual controls for the changed behavior. Approval covers the plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
