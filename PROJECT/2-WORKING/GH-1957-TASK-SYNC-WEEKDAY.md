@@ -60,6 +60,11 @@ cannot recover wording. Without pairs, avoid automatic rollback of applied title
 ## Manual evidence details
 
 Use the GH-1712 synthetic snapshot with CLI --ide t3, America/Los_Angeles.
+For each invocation set captured_at to current Unix seconds, --exclude-thread self,
+--t3-timezone America/Los_Angeles and --hours to floor(hours since 2026-12-18
+07:59:59 UTC) + 2. Use the one-row fixture after Dec 18 08:00 UTC, set all run
+times and local user message updatedAt to the same tested instant. Match list
+and read titles, including on carry-forward. Never reuse stale captures.
 Check exact old/new, swept=1, carry proposed title forward, require no repeat
 then advance activity across 08:00 UTC Dec 18 and verify Thursday to Friday.
 Base must fail Friday and clean_base("12-18 Fri Review task") expectations.

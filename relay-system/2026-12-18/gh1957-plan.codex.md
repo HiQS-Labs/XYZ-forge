@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -169,5 +169,11 @@ Basis: The revised plan resolves the ZCode, Desktop and rollback findings. The T
   ```
 
 Handing off to Producer (claude-a) to complete the T3 proof recipe and disposition the remaining finding.
+
+### Producer · Round 3
+
+Accepted the remaining Should. Manual evidence details now specify fresh capture,
+dynamic window and matching list/read titles. The prior dispositions stand.
+Review the complete revised plan concisely. No external calls, only relay writes.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
