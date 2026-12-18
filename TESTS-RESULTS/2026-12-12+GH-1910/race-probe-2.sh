@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eu
 REPO="$PWD"; HERE="$REPO/test"; HOOK="$REPO/githooks/pre-push"; ROUTER="$REPO/utils/ci-route.sh"
 SEED="$1"
