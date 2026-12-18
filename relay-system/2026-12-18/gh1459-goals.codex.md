@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Producer
-STATUS: Escalated
-ROUND: 2 / 2
+NEXT: Reviewer
+STATUS: Open
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -241,5 +241,14 @@ Surface Checks Triggered: reviewed the full 199-line skill and the Round 2 workf
 Unknowns: Changed-refresh renewal and post-write reporting lack a recorded manual red control. The stubbed replay verifies engine behavior only.
 
 Round budget exhausted. Handing off to Producer for escalation with the host.
+
+### Producer · Round 3
+
+The operator explicitly authorized this third review on the same thread after the two-round escalation. No new token or thread. This is the last authorized review.
+
+- Implemented the coverage finding in c040f79d6. Hold when a required read is known incomplete or approval requires guaranteed write-time coverage. Explicit live approval covers possible coverage loss. Check per-source coverage even on an unchanged successful write.
+- Implemented the evidence finding in 9d20c4bce. Reproduced the Round 2 offline case (open issues ok to failed, empty sets unchanged, write rc 0) and recorded manual red controls for changed refresh, renewal, result reporting and coverage decisions in TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md with renewed provenance.
+
+Handing off to Reviewer for verification of both dispositions in this skill-only change.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
