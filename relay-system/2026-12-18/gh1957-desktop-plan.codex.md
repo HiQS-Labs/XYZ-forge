@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -98,5 +98,72 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Round 1 · Reviewer · codex
+
+swept file: yes
+
+**What this proposes.** The Desktop sweep and its interactive sweeper will compare full local dates before writing, and declines will carry a `YYYY-MM-DD` date. The existing scheduled prompt will bind forwarding to the sweeper's provisioned session ID. Each device will upgrade and roll back its two prompts together.
+
+**How the existing system works, per the plan.** The planner already formats titles from localized activity, and Desktop accepts activity of any age. The native sweep compares only month and day and finds the decline recipient by title. The same month and day can recur on a different weekday, and a different session can acquire the routing title.
+
+**What it's not.** The plan limits the work to Desktop's date checks, forwarding and rollout. The title format and summary, pin, eligibility and scheduler behavior stay as specified. I infer that the planner's raw `activity_at` can be reused and that the schedule itself stays in place.
+
+**Source-backed review**
+
+- [Pass] The stated cross-year defect is real. `skills/3-weekly/task-sync/scripts/adapters/claude.py:415-441` permits any age and returns the original activity timestamp alongside the formatted title. `skills/3-weekly/task-sync/SKILL.md:351-358,398-404` reduces both write checks to MM-DD. The probe below gives equal month/day and unequal full dates for the LA 2025/2026 input. The proposed year, midnight, later-same-day and legacy payload cases cover the intended date contract in `PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:76-86`.
+- [Should] Specify one local-zone contract for the planner, direct recheck and sweeper, and make the direct recheck fail closed if the proposed stamp disagrees with the date used for that write. This can stay in the skill and reuse the existing proposal and title. Add a mixed-zone red control.
+  - Observed input: `PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:83-86` compares two localized raw timestamps. The planner formats `new` under its process zone (`skills/3-weekly/task-sync/scripts/adapters/claude.py:40-45,425-441`, `skills/3-weekly/task-sync/scripts/core.py:32-34,50-52`). With a synthetic `2025-12-19T02:00:00Z` row, LA planning produced `12-18 Thu Review notes`. Rechecking both timestamps in UTC accepted the full-date predicate even though the expected UTC stamp was `12-19 Fri`. This measures the predicate and real planner output offline.
+  - Affected scope: Desktop proposals whose activity falls on a different local date between planner and write-check contexts.
+  - Falsifier: Use that exact row with LA at planning and UTC at recheck. If the documented workflow either pins all stages to LA or rejects the proposal before a title write or decline forward, the stale write path is absent. Later activity on Dec 18 in the same LA zone should still pass.
+  - Probe command and result:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+PYTHONPATH=skills/3-weekly/task-sync/scripts python3 - <<'PY'
+import json, os, tempfile, time
+from adapters.claude import ClaudeDesktopAdapter, _iso_to_local
+from core import local_stamp
+def zone(tz):
+    os.environ["TZ"] = tz
+    time.tzset()
+def date(iso):
+    return _iso_to_local(iso).date()
+at = "2025-12-19T02:00:00Z"
+zone("America/Los_Angeles")
+with tempfile.NamedTemporaryFile(mode="w") as f:
+    json.dump({"captured_at": time.time(), "sessions": [
+        {"sessionId": "s", "title": "Review notes", "lastActivityAt": at,
+         "isArchived": False, "isRunning": False}]}, f)
+    f.flush()
+    p = ClaudeDesktopAdapter(f.name, "self").sweep(pin=False)["renamed"][0]
+a, b = date(at), date("2026-12-19T02:00:00Z")
+print("cross-year:", p["new"], b, a.strftime("%m-%d") == b.strftime("%m-%d"), a == b)
+assert a.strftime("%m-%d") == b.strftime("%m-%d") and a != b
+zone("UTC")
+expected = local_stamp(_iso_to_local(at))
+print("zone mismatch:", p["new"], date(p["activity_at"]) == date(at), expected)
+assert p["new"] == "12-18 Thu Review notes" and date(p["activity_at"]) == date(at) and expected == "12-19 Fri"
+PY
+```
+
+  Exit 0. Decisive output:
+```text
+cross-year: 12-18 Thu Review notes 2026-12-18 True False
+zone mismatch: 12-18 Thu Review notes True 12-19 Fri
+```
+
+- [Pass] Exact provisioned ID addresses the singleton impostor allowed by `skills/3-weekly/task-sync/SKILL.md:372-379`. The existing setup starts the interactive session and seeds its prompt (`skills/3-weekly/task-sync/SKILL.md:389-395,434-446`). The plan reuses that setup and names impostor, duplicate-title, archived/missing-ID and renamed-genuine cases (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:87-90`).
+- [Should] Give upgrade and downgrade an observable per-device stop and resume check. Pause the schedule and wait for active runs and delivered or queued sweeper turns to finish or be cancelled before replacing prompts or reconciling titles. Before resuming, read back the deployed skill, scheduled prompt and intended sweeper binding, and check that the two prompts expect the same payload. If the restored pair uses title routing, verify the genuine ID is the sole eligible title match and record that legacy routing resumes only if that check passes.
+  - Observed input: `PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:91-95` mentions draining old forwards on upgrade and reconciling titles before rollback, while `skills/3-weekly/task-sync/SKILL.md:375-376` counts a queued send as forwarded and `skills/3-weekly/task-sync/SKILL.md:398-405` puts the write and receipt in the receiver turn. A queued forward is a concrete state where the sender's success count leaves the rename receipt outstanding.
+  - Affected scope: Per-device cutovers with a running sender or delivered but unfinished forward, and rollback to the title-routed pair.
+  - Falsifier: In the offline migration walkthrough, pause with one queued forward and no receipt. The procedure must hold reconciliation and resume until the queue is resolved, then hold resume on a mismatched prompt pair or wrong recipient.
+- [Pass] The plan retains the recorded rating fields and original rationale (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:9-16,103-108`). The costly case is rollback after deployment, and the plan limits this PR to offline work (`PROJECT/2-WORKING/GH-1957-TASK-SYNC-WEEKDAY.md:91-96`). It calls for manual red controls and a recorded walkthrough with no added suites, consistent with `AGENTS.md:143-146,181-185`.
+
+The whole plan was swept. The pre-existing Desktop date and title-routing defects are identified above. The only indexed Forge checkout available was a different checkout with a 2026-12-13 generation, so the evidence cites the seeded worktree directly. Native delivery and prompt migration were reviewed from source and plan text. No native run or suite was used.
+
+VERDICT: FAIL  
+Basis: The plan covers the stated fixed-zone cross-year case and recipient identity. It still needs a date guard consistent with the planner's stamp and explicit quiescence and readiness checks for prompt cutover in both directions.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
