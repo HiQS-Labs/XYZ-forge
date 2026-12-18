@@ -21,7 +21,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved, implementation and offline checks passed at 8ed8065ad | Desktop follow-up after PR #1959 review |
+| Plan QA approved, implementation and offline checks passed at 8ed8065ad | Desktop follow-up final QA and qualification for PR #1959 |
 
 ## Key concepts
 

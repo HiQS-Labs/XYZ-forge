@@ -100,7 +100,7 @@ Exit 0
 ('12-18 Fri Review notes', 1) renamed 0 needs_summary 0
 ```
 
-## Claude Desktop instruction walkthrough
+## Original Claude Desktop walkthrough at 8ed8065ad (superseded below)
 
 Read SKILL.md, Claude Desktop steps 3, 4, 7 and the sweeper prompt.
 For 2026-12-19 02:00 UTC in Los Angeles the proposed local date is 12-18.
@@ -113,3 +113,59 @@ Each singleton below matches. Two matches refuse forwarding.
 - `12-18 Fri task-sync sweeper`
 
 This was an offline reading of the instructions. No native forwarding was attempted.
+
+## Desktop follow-up for PR #1959
+
+Run this block from the root with `TZ=America/Los_Angeles python3 -B` and temp/
+available. The CLI produces the proposal. The comparisons below illustrate the
+old and new checks in the instructions, which native agents perform.
+
+```python
+import json,time,subprocess
+from datetime import datetime
+from pathlib import Path
+activity='2025-12-19T02:00:00+00:00'
+row=dict(sessionId='target',title='Review billing',lastActivityAt=activity,isRunning=False,isArchived=False)
+Path('temp/desktop.json').write_text(json.dumps(dict(captured_at=time.time(),sessions=[row])))
+out=subprocess.check_output(['python3','-B','skills/3-weekly/task-sync/scripts/task_sync.py','--ide','claude-desktop','--desktop-snapshot','temp/desktop.json','--exclude-thread','self'])
+r=json.loads(out)['ides']['claude-desktop']
+assert r['swept']==1 and not r['error']
+p,=r['renamed']
+print(p)
+assert p['activity_at']==activity and p['new']=='12-18 Thu Review billing'
+def local(s):
+    return datetime.fromisoformat(s).astimezone().date()
+before=local(p['activity_at'])
+for t in ('2025-12-19T07:59:59+00:00','2025-12-19T08:00:00+00:00','2026-12-19T02:00:00+00:00'):
+    after=local(t)
+    print(after,after.strftime('%a'), 'MM-DD',before.strftime('%m-%d')==after.strftime('%m-%d'),'YYYY-MM-DD',before==after)
+```
+
+Exit 0
+
+```text
+{'task_id': 'target', 'old': 'Review billing', 'new': '12-18 Thu Review billing', 'activity_at': '2025-12-19T02:00:00+00:00'}
+2025-12-18 Thu MM-DD True YYYY-MM-DD True
+2025-12-19 Fri MM-DD False YYYY-MM-DD False
+2026-12-18 Fri MM-DD True YYYY-MM-DD False
+```
+
+Manual walk through the updated SKILL.md Desktop steps 3, 4, 7, sweeper seed
+and upgrade section. Assume unchanged title and an eligible target.
+
+- The old check accepts next year's Friday with the original Thursday stamp.
+  Both new checks accept later same-day activity, reject midnight and next year.
+  Step 4 forwards 2025-12-18. A legacy 12-18 payload fails the full-date check.
+- Recheck the same instant in UTC. Both timestamps now map to Dec 19, but
+  the proposed 12-18 Thu disagrees with 12-19 Fri, so skip at either writer.
+- With provisioned ID A absent and ordinary B titled 12-18 Fri task-sync sweeper,
+  the old procedure selects B. The new one sends nothing. No binding, A archived
+  or A equal to caller also fails. With A and B identically titled, only A receives.
+  Renaming A leaves the binding intact.
+- Before either cutover, one queued forward without evidence of completion or
+  cancellation keeps changes paused. A mismatched prompt pair or missing readiness
+  reply blocks resume. With aligned prompts, verified ID and readiness the new
+  pair can resume. Legacy rollback additionally refuses B alone or two matches
+  until A is the sole eligible recipient and its title is reconciled.
+
+Offline only. No native forwarding, scheduling or device rollout was exercised.

@@ -3,3 +3,5 @@
 {"at": "2026-12-18T18:00:17.918854+00:00", "revision": "8ed8065ad", "check": "T3 CLI and core", "exit": 0, "result": "pass", "evidence": "manual.md"}
 {"at": "2026-12-18T18:00:17.918860+00:00", "revision": "8ed8065ad", "check": "ZCode two applies", "exit": 0, "result": "pass", "evidence": "manual.md"}
 {"at": "2026-12-18T18:00:17.918863+00:00", "revision": "8ed8065ad", "check": "Desktop instruction walkthrough", "exit": null, "result": "pass", "evidence": "manual.md"}
+{"at": "2026-12-18T18:22:27.766720+00:00", "check": "Desktop synthetic CLI and full-date comparison", "base": "02855bca9", "candidate": "GH-1957 Desktop follow-up in this commit", "exit": 0, "result": "pass", "evidence": "manual.md"}
+{"at": "2026-12-18T18:22:27.766903+00:00", "check": "Desktop date, recipient and upgrade instruction walkthrough", "base": "02855bca9", "candidate": "GH-1957 Desktop follow-up in this commit", "exit": null, "result": "pass", "evidence": "manual.md"}
