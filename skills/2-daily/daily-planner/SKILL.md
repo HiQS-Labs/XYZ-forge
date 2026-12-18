@@ -182,13 +182,16 @@ Before publishing your daily claim comment or starting implementation:
 
 #### Step 4: Publish / Update Your Idempotent Comment on Today's Ledger Issue (`--publish-ledger`)
 
-**Claim publication.** Honor Step 2 holds. Preview the target and exact claim sets and **wait for explicit publication approval**. Starting the day or confirming a goal grants no write permission. Repeat read-only discovery immediately before publishing. If the ledger, ownership, coverage or proposed claims changed, return to Step 2. With approval, publish the claim block:
+**Claim publication.** Honor Step 2 holds. Starting the day or confirming a goal grants no write permission. Preview the repo, ledger date, current issue (or proposed creation) and both claim sets. The command rediscovers the target and recomputes claims at write time. It cannot enforce an exact preview. **Do not run it for approval limited to a fixed target or fixed claims.**
+
+Wait for explicit approval of live recomputation, including possible target or membership changes and issue creation if missing. Repeat read-only discovery immediately before publishing. If the ledger, date, ownership, coverage or claim sets changed, return to Step 2 and renew approval. Otherwise retain the preview for comparison and run once:
 
 ```bash
 python3 "$PLANNER_ENGINE" --repo-root "$PLANNER_REPO" --mode ledger --repo-mode auto --publish-ledger
 ```
 
-- **Fail-Closed Coverage & Authorship Gate:** Refuses to create an issue or post/patch a comment (exits `3`) if ledger discovery or comment listing failed/truncated, if `auth_login` (`gh api user -q .login`) is unresolved, or if `--operator` does not match `auth_login` on `POST` or `PATCH` (with the sole `POST`/create exception of `--allow-delegate-comment` when `auth_login` is in `trusted_bots`).
+- **Creation and comment checks.** Creation requires successful discovery and authentication as the operator (or a permitted trusted delegate for creation and POST only). It precedes comment reads. Failed or truncated ledger comment reads or unverified carryover can refuse the comment with exit 3 after issue creation.
+- **Verify the result.** Compare the publish run's JSON (`today_ledger`, both claim sets and `publish_receipt`) and the live result with the retained preview. Report any drift. On failure or uncertainty, rediscover read-only and report any created issue and comment state before considering a retry. Never retry automatically.
 - **Unconditional `PATCH` Author Guard & Preserved Timestamp:** When updating an existing comment for `(operator, device, date)`, unconditionally verifies `comment.user.login.lower() == auth_login.lower()` and preserves the original `started:<ISO-8601>` timestamp so earliest-starter ordering never shifts on mid-day updates.
 
 **Optional cross-device goal note (separate approval).** Even if claim sets differ, offer to share the confirmed goal on today's existing canonical issue. Preview a standalone comment beginning `Overall goal:` with source and original confirmation date. The engine replaces the entire claim comment, so never put the note there or use a claim marker.
