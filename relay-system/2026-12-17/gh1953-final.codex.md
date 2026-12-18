@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 2
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -106,4 +106,29 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 
 ## Log
 
+### Reviewer · Round 1
+
+VERDICT: PASS
+Basis: The documentation closes the stated identity gap conservatively without adding execution authority. Whole-file sweep found no additional pre-existing defects.
+swept file: yes
+
+- [Pass] DoD 1 — `skills/2-daily/review-pr-xyz/SKILL.md:327–334` requires comparison with both PR `author.login` and GitHub-linked commit authors before naming/counting a human. “A match, or a login you cannot resolve” is self-review, never qualifying for non-author or blind-control requirements; label and reroute are explicit.
+- [Pass] DoD 2 — Command at `skills/2-daily/review-pr-xyz/SKILL.md:331` is valid. Read-only probe `gh pr view --help` exited 0; decisive output: `JSON FIELDS` includes `author` and `commits`, and usage accepts a PR number. No live PR fetch is needed to establish field validity.
+- [Pass] DoD 3 — Human-Mandatory routing (`skills/2-daily/review-pr-xyz/SKILL.md:305–310`), Baseline/Control and non-author override restrictions (`:311–316`), Phase 0 author/commit intake (`:75`, `:82`), and tripwires (`:336–346`) are consistent with the added check. `skills/2-daily/review-code-xyz/SKILL.md:540–559` governs model-family independence, and `:601–610` governs panel escalation; neither duplicates the new human GitHub-identity check.
+- [Pass] DoD 4 — The new instruction only disqualifies/reroutes human reviews (`skills/2-daily/review-pr-xyz/SKILL.md:327–334`). Report-only prohibitions remain explicit at `:277–281` and `:376–380`; no merge, delete, bypass or GitHub approval authority is added.
+- [Pass] DoD 5 — The bounded prose rule at `skills/2-daily/review-pr-xyz/SKILL.md:327–334` reuses existing metadata intake (`:75`, `:82`) and adds no machinery or suites. Manual decision-rule red controls, evaluated against its literal wording: reviewer login equal to PR author → reject; equal only to a linked commit author → reject; unresolved login → reject; resolved distinct login against resolved authors → this identity check permits counting, subject to existing policy. Removing the match/unresolved rejection would wrongly admit the first three cases. This is a wording/decision-table inspection, not a runtime or model-compliance test.
+
+Verification limits: `gh issue view 1953 --repo HiQS-Labs/XYZ-forge` exited 1: `error connecting to api.github.com`. The live issue was not verified; scope was assessed against this relay's supplied Definition of Done and the seeded artifact. No forbidden suites, executable fixtures, git commands, or artifact edits were run; no later gate is assumed.
+
+Relay closed (Approved), no further turn needed.
+
+
+### Attestation · relay-drive — 2026-12-18T00:35:25Z
+task: RELAY-gh1953-final-codex
+reviewer: codex
+status: Approved
+reviewed-head: b849e708eaa082c98e3b9867d08bbe08ecdbc3ea
+added-range: 11128+2641
+added-sha256: 39a0f9d7036b939c2b43e45de20487b93e9890e47da35806163f09fdadb47e81
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
