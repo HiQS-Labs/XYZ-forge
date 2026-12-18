@@ -21,7 +21,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA approved, implementation and offline checks passed at 8ed8065ad | Final QA, qualification and PR |
+| Plan QA approved, implementation and offline checks passed at 8ed8065ad | Desktop follow-up after PR #1959 review |
 
 ## Key concepts
 
@@ -48,8 +48,8 @@ cannot recover wording. Without pairs, avoid automatic rollback of applied title
    and Antigravity slash handling. Reserve that position, since a legacy description
    beginning with that exact token is indistinguishable. Preserve longer words
    and avoid restamping empty descriptions.
-2. Align skill and CLI instructions, including Desktop sweeper discovery with either
-   prefix and the existing MM-DD forwarding field. Explain reruns without changing
+2. Align skill and CLI instructions, including Desktop identity and full
+   local date checks below. Explain reruns without changing
    summary policy. No installation or native writes.
 3. Check the old formatter fails the Friday example, then exercise the CLI with
    synthetic activity crossing a UTC/local date boundary, a stable rerun and a moved
@@ -71,10 +71,29 @@ Base must fail Friday and clean_base("12-18 Fri Review task") expectations.
 Verify 502/503 UTF-16 units including a supplementary character fit/skip respectively.
 Cloud uses process TZ, T3 the selected zone, others the existing local clocks.
 
-Walk Desktop instructions offline. Compare local lastActivityAt to local proposal
-activity_at by MM-DD and forward only that MM-DD as activity_date. Dec 19 02:00 UTC
-in Los Angeles accepts 12-18, next local day refuses it in both checks.
-Match task-sync sweeper alone or with 12-18 or 12-18 Fri, refuse multiple matches.
+### Desktop follow-up after PR #1959 review
+
+At 02855bca9 Desktop accepts all ages, rechecks MM-DD and routes declines by
+a mutable title. Dec 19 02:00 UTC in Los Angeles gives Dec 18 Thu in 2025
+and Dec 18 Fri in 2026. The old comparison passes both and could apply a stale
+weekday. An unrelated sole title match can receive declined session metadata.
+The updated skill must cover both issues without a new store, scheduler or writer.
+This supersedes the original MM-DD forwarding and title lookup walkthrough.
+
+1. In SKILL.md compare complete local dates of proposal activity_at and fresh
+   lastActivityAt. Forward YYYY-MM-DD as activity_date and require the same local
+   date in the sweeper. Offline, reject the year change, local midnight and
+   legacy MM-DD payload, accept later same-day activity. Keep title format unchanged.
+2. Use the existing per-device scheduled prompt to retain the ID returned when
+   provisioning the interactive sweeper. Require the exact non-archived inventory
+   ID, never a title fallback. Walk a sole impostor, duplicate titles, missing or
+   archived ID and renamed genuine sweeper. Only the provisioned ID may receive.
+3. Document coordinated upgrade and downgrade before resuming writes. Pause
+   the task, drain old forwards, update both prompts and binding before enabling
+   the new planner, verify readiness. For rollback reconcile the sweeper title
+   and other applied titles from private evidence before restoring the old pair.
+   Easy to revert source before deployment, costly afterwards. No live changes.
+   Record red controls and offline walkthrough under GH-1957, no new tests.
 
 Accept existing ZCode title_overridden transition on migration. Apply to a synthetic
 12-18 Review notes with flag 0 on Friday, omit summary and sweep again. Expect one
