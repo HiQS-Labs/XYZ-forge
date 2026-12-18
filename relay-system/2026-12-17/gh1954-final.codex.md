@@ -73,7 +73,7 @@ ROUND: 1 / 6
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the implementation `git diff 50ddc0d49..HEAD -- skills/1-hourly/start-task/SKILL.md` (6 inserted lines in Step 9), the approved plan `PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md` (plan QA: `relay-system/2026-12-17/gh1954-plan.codex.md`, Approved R2), and the evidence `TESTS-RESULTS/2026-12-17+GH-1954/` (`manual-check.md`, `step9-before.txt`, `step9-after.txt`, `provenance.jsonl`, `pdda-run.log`).
+- Artifact under review: `skills/1-hourly/start-task/SKILL.md` (diff `git diff 50ddc0d49..HEAD`, 6 inserted lines in Step 9); approved plan `PROJECT/2-WORKING/GH-1954-START-TASK-RISK-DISCLOSURE.md` (plan QA `relay-system/2026-12-17/gh1954-plan.codex.md`, Approved R2); evidence `TESTS-RESULTS/2026-12-17+GH-1954/manual-check.md`, `TESTS-RESULTS/2026-12-17+GH-1954/step9-before.txt`, `TESTS-RESULTS/2026-12-17+GH-1954/step9-after.txt`, `TESTS-RESULTS/2026-12-17+GH-1954/provenance.jsonl`, `TESTS-RESULTS/2026-12-17+GH-1954/pdda-run.log`.
 - Issue #1954 acceptance (verbatim; GitHub may be unreachable from your sandbox): (1) `start-task` Step 9 states the check, the source rule ("the place the target policy names; never a copy"), and the missing/provisional disclosure. (2) A repo with no such policy is unaffected (no new step fires). (3) Prose-only. No scripts, no new tests (GH-831). PDDA docs gate green.
 - Operational envelope: prose-only skill change; commensurate complexity; a new test file or registry entry in the diff would itself be a finding (GH-831).
 - Reviewer: codex   ·   Producer: claude-a
