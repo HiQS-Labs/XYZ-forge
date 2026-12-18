@@ -1,0 +1,61 @@
+---
+title: "task-sync weekday stamps"
+status: In progress
+created: 2026-12-18
+updated: 2026-12-18
+owner: codex
+gh_issue: 1957
+source: https://github.com/HiQS-Labs/XYZ-forge/issues/1957
+doc_type: feature
+complexity: 1
+risk: 2
+effort: 1
+phases: 1
+goal: Show the local weekday alongside each session's activity date.
+non_goals:
+  - Changing summaries, pins, eligibility, schedulers or live titles
+---
+# GH-1957 — task-sync weekday stamps
+
+## Status
+
+| What was just completed | What's next |
+|---|---|
+| Traced title paths at 50ddc0d49 | Plan QA, implementation and verification |
+
+## Key concepts
+
+The task-sync CLI dispatches to adapters under `skills/3-weekly/task-sync/scripts/`.
+ZCode, Antigravity, local/cloud/Desktop Claude, Codex and T3 use core.clean_base
+and core.local_stamp with already localized activity. T3 uses the requested IANA zone,
+retains the current description and skips titles over 512 UTF-16 units. A fresh
+timestamp is enough to update the prefix. It cannot summarize newer prompts.
+Only eligible raw ZCode and untitled local Claude sessions request agent summaries.
+
+## Plan and acceptance
+
+Triangulate (recon, disproof, smallest change). A format-only change stacks weekdays
+when activity moves. Extend the existing shared parser and formatter together.
+No new state or writer. Easy source rollback by reverting the diff before rollout.
+After rollout undo titles via existing per-app history or receipts before downgrading.
+
+1. Format MM-DD Ddd from the same datetime using fixed English Mon through Sun.
+   Strip one exact weekday token after a dash date, retain existing date-only
+   and Antigravity slash handling. Reserve that position, since a legacy description
+   beginning with that exact token is indistinguishable. Preserve longer words
+   and avoid restamping empty descriptions.
+2. Align skill and CLI instructions, including Desktop sweeper discovery with either
+   prefix and the existing MM-DD forwarding field. Explain reruns without changing
+   summary policy. No installation or native writes.
+3. Check the old formatter fails the Friday example, then exercise the CLI with
+   synthetic activity crossing a UTC/local date boundary, a stable rerun and a moved
+   activity date. Expect one prefix, unchanged wording and no repeat proposal.
+   Check all seven weekday tokens, legacy inputs and the T3 length limit manually.
+   Retain receipts under TESTS-RESULTS, no new suites. Run final classified gates.
+
+## Rating rationale and handoff
+
+2026-12-18 · low urgency and severity (display convenience), neutral appeal,
+high ease (shared formatter). Nov 20–Dec 3 and Dec 4–17 issue search found related
+T3 activity/scope work (#1724, #1778, #1846), no observed weekday incidents.
+Comment history incomplete, trend unknown. Checkout manifest keyed by GH-1957.
