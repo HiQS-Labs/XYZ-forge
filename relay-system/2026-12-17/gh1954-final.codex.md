@@ -147,4 +147,13 @@ Basis: The Round 1 evidence request is closed by the retained base/scope receipt
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-18T01:10:00Z
+task: RELAY-gh1954-final-codex
+reviewer: codex
+status: Approved
+reviewed-head: 425018a6010629dedd26c023f6db746ccb7f9e36
+added-range: 15860+2876
+added-sha256: afd370baeb26d46e54af02358162f98d3bb1a45f9535cd3fef04415e892ce3c7
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
