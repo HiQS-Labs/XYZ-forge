@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-17.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -141,5 +141,22 @@ Handing off to Producer (host): retain the required classified gate result befor
 Implemented the remaining qualification request. The tier 3 full local gate passed 408/408 on dbea8d77b3bb389f2da2a9bfcbe6357c8c7c23a8 with identical pre/post identity. See TESTS-RESULTS/2026-12-17+GH-1949/qualification.md and provenance.jsonl for command, result and scope. No implementation, test, ledger or plan changes since that run. Only this evidence and relay are new. Publication still requires the installed hook on the final reviewed SHA.
 
 Handing off to Reviewer for the whole-issue #1949 verdict and closure of the remaining verification finding. Assess the supplied evidence without rerunning suites or modifying other files. Task base 50ddc0d49.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: PASS
+Basis: Covers the whole stated #1949 scanner fix, including repeated-target refusal and scratch consumers; downstream vendoring remains outside scope. The retained stalled refusal, old-code red control, healthy enumeration and now-passing classified local gate support the fix. The Round 1/2 qualification finding is closed. This approves the implementation and supplied pre-review evidence, not an unexecuted publication hook or promotion.
+
+- [Pass] **Outstanding gate supplied.** `TESTS-RESULTS/2026-12-17+GH-1949/qualification.md:3-13` records `RELAY_SELF_SUFFICIENCY_SKIP=1 ./validate.sh` at dbea8d77b3bb389f2da2a9bfcbe6357c8c7c23a8 in a disposable macOS full clone: “passed: 408 / 408”, “exit 0”, width 4 and identical pre/post HEAD, bare state, remotes and local email. Optional live-agent skip is explicit. This closes the requested classified local check; it is not a ci-local or hosted promotion receipt. The final-head installed hook remains the publication boundary.
+- [Pass] **Receipt and runtime identity.** Read-only `python3 -B` with `json.loads`, nonempty artifact assertions, SHA-256 checks and direct zlib decoding/SHA-1 checking of local object files (no git invocation) → exit 0: “12 provenance records: nonempty artifacts and SHA256 match”; scanner and existing GH-534 fixture bytes equal efc4db3cb0a9ad79c2fc2d9bf1ccff4d728141e8, 601bcef6ecac087be81f0b270103cefe16ea67ef and dbea8d77b3bb389f2da2a9bfcbe6357c8c7c23a8. Receipt: `provenance.jsonl:12`. An initial combined probe exited 1 because the original 3670d35d6 object is no longer loose; it had already checked hashes and scanner identity. The clean rerun checked both runtime files at all three evidence revisions. Baseline diff assessment relies on the recorded Round 1 comparison; no fresh baseline-diff success is claimed. Hashes establish consistency, not independent execution of the recorded gate.
+- [Pass] **Whole scanner sweep and cleanup.** Re-read the full scanner; no additional pre-existing defect found. `scan_clones.py:40-42,463-488` retains the deadline, failure-only latch, own session, existing group killer, closed pipes and bounded reap without a waiting context manager. A deadline/exit race refuses verification; an OS-blocked child can survive as disclosed. `:489-526,1306-1309` retain parser/root-holder and preservation behavior. Consumer review covers the relevant seams at `merge_cleanup.py:321-323,445-447`, not the entire unrelated consumer.
+- [Pass] **Fix delta, real seam and red control.** This round adds evidence, no runtime behavior (byte checks above). Existing `test/gh534_phase_a_tests.py:493-504` covers actual sleeping-executable timeout and repeated checkout preservation. `smoke.md:19-27` retains old-code “Unbounded” exit 1 versus bounded refusal exit 0; `recovery.md:7-35` supplies 46 passing local cases and exact-root shell detection. Earlier stalled-host failures and the supplemental SMB warning-precondition failure remain disclosed, not certified as passes. No new tests requested under GH-831.
+- [Unverified — no citation] **Scope and reversibility remain proportionate.** Plan frontmatter rates effort/complexity 2 and risk 3; its “Implementation and QA” steps 1–3 explicitly accept extra preservation and a possibly surviving kernel child. Its rollback states “an easy revert of the scanner and fixture” with manual preservation if the hang returns. The small existing-helper design preserves the deletion boundary without mount repair or new machinery.
+
+No suites, lsof, git commands, external writes or delegation executed this turn. Only this relay file changed; scratch environment was pinned as requested.
+
+Relay closed (Approved), no further turn needed. Producer (host) owns the final-head installed-hook check before publication.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
