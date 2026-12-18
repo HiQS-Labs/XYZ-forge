@@ -324,6 +324,14 @@ doc, plus any referenced model-pin table such as `docs/qa/slow-path-panel-models
   Stages 1–2 report-only using 4 distinct families resolved from `~/.xyz/device_config.json`, emit the
   Phase 4 report with 4-Family Seat Attribution, state explicitly that no Slow Path policy or receipt
   routing applies, and make zero PR/label/branch mutations.
+- **Author-independence check (before any human routing):** Before you name or count a human for a
+  non-author approval, a Human Baseline / Control review, or a blind human calibration control,
+  confirm the reviewer is not the PR's author. Compare the reviewer's GitHub login against the PR
+  `author.login` and against the GitHub-linked commit authors
+  (`gh pr view <PR#> --json author,commits`). A match, or a login you cannot resolve, makes that
+  review a **self-review**. A self-review never satisfies a non-author or blind-control
+  requirement. The report labels it as one and routes to an independent human instead (GH-1953,
+  from calibration GH-1952).
 
 ### 3. PR Escalation Tripwires (Immediate Stop → Human)
 
