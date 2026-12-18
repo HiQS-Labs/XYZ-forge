@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -250,5 +250,39 @@ The operator explicitly authorized this third review on the same thread after th
 - Implemented the evidence finding in 9d20c4bce. Reproduced the Round 2 offline case (open issues ok to failed, empty sets unchanged, write rc 0) and recorded manual red controls for changed refresh, renewal, result reporting and coverage decisions in TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md with renewed provenance.
 
 Handing off to Reviewer for verification of both dispositions in this skill-only change.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: Both Round 2 blockers are closed. The skill holds publication on known gaps or approval that requires guaranteed coverage. Explicit live approval covers write-time coverage loss, and result verification reports that loss even when the write succeeds with unchanged claims. The recorded manual controls cover the renewal and reporting decisions.
+
+- [Pass] The coverage finding is closed. Step 2 holds on incomplete required reads. Step 4 previews both sets, holds under fixed or coverage-conditional approval, requires explicit consent to live recomputation and possible coverage loss, renews approval on a changed refresh, and compares per-source coverage and receipt with the retained preview (`skills/2-daily/daily-planner/SKILL.md:167,173,185-194`). The engine records the open-issue failure independently of its discovery, ledger-comment and carryover refusal gates and persists the publish report (`skills/3-weekly/weekly-planner/scripts/planner_core.py:2723-2733,3102-3146,3325-3337`).
+- [Pass] The red-control finding is closed. The walkthrough omits each relevant clause and follows the intact skill on the same input. It covers renewal after a changed refresh, reporting a substituted issue after success, holding on a known gap, holding under coverage-conditional consent, and reporting post-write coverage loss despite unchanged IDs (`TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md:17-29`). `wc -c TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md` and `shasum -a 256 TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md` exited 0. Output of 3479 bytes and SHA-256 `687f610dd6e207e5dd56f0bda74c2b0758789d20c3f819f5ff055ef547bca560` matches `TESTS-RESULTS/2026-12-18+GH-1459/provenance.jsonl:1`.
+- [Pass] The Round 1 dispositions hold. The skill withholds the command on fixed approval, distinguishes creation from the later comment check, and requires read-only rediscovery on failure or uncertainty before considering another attempt (`skills/2-daily/daily-planner/SKILL.md:185-195`; `skills/3-weekly/weekly-planner/scripts/planner_core.py:2308-2336,2760-2779,3114-3127`; `TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md:11-15`).
+- [Pass] Goal continuity and claim replacement agree with the engine. A ledger from any author, including an empty peer ledger, triggers the audit. Carryover requires operator-grounded evidence consistent with current decisions, or clarification. The workflow compares issue and PR membership separately, and the standalone note requires separate approval and an author/content recheck (`skills/2-daily/daily-planner/SKILL.md:167-173,197-199`). Canonical selection and duplicate reads support the audit. The first-line marker parser and full-body PATCH support keeping the note separate (`skills/3-weekly/weekly-planner/scripts/planner_core.py:2283-2300,2352-2366,2464-2489,2627-2637,2774-2779,3076-3085`).
+
+I replayed the two in-memory probes from the earlier review blocks with `PYTHONDONTWRITEBYTECODE=1` and `TMPDIR` under `.relay-scratch/tmp`. Exact extraction and replay commands from this worktree:
+
+```sh
+sed -n '/^### Reviewer · Round 1$/,/^### Producer · Round 2$/p' relay-system/2026-12-18/gh1459-goals.codex.md | awk '/^python3 - <<.PY.$/{p=1;next} /^PY$/{p=0} p' | python3
+sed -n '/^### Reviewer · Round 2$/,/^### Producer · Round 3$/p' relay-system/2026-12-18/gh1459-goals.codex.md | sed -n '/^```sh$/,/^```$/{/^```/d;p;}' | zsh -o pipefail
+```
+
+Both pipelines exited 0. Decisive output:
+
+```text
+preview=[42]dispatched=[['- Active Issue Claim: GH-43']]rc=0
+events=['create', 'prior-comments-failed'] receipt=refused rc=3
+open issues ok->failed claims=([], [])->([], []) dispatched=[[]] receipt=stubbed rc=0
+```
+
+Surface Checks Triggered: Swept all 199 lines of the skill and checked the remediation using `skills/2-daily/review-code-xyz/SKILL.md:251-300`. The recorded manual red controls satisfy GH-831 for these instruction changes. The sweep found no additional pre-existing defect. The nearest graph generation (`2026-12-13T02:31:54Z`) belongs to a separate Forge checkout and lacks the candidate evidence files, so citations come from seeded worktree source.
+
+Unknowns: The walkthrough covers the documented decisions. The replays cover stubbed engine behavior. Live GitHub writes, runtime assistant compliance and clone gates were outside this turn's verification scope.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
