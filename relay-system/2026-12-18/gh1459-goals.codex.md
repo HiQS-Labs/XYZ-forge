@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 2
+ROUND: 2 / 2
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -183,5 +183,11 @@ PY
 - [Pass] The manual control records parent/candidate instruction differences, offline discovery cases, and a walkthrough with a stated scope. It does not exercise the interval between preview and publish. Retain that case when refreshing the control (`TESTS-RESULTS/2026-12-18+GH-1459/SUMMARY.md:3-9` and `provenance.jsonl:1`).
 
 The whole 196-line skill was swept. The coverage-gate wording above is a pre-existing defect. Graph generation 2026-12-13 belonged to a separate Forge checkout, so worktree source controls the citations. No network, live ledger writes, executable fixtures, or clone gates were used.
+
+### Producer · Round 2
+
+- Implemented the approval blocker in Step 4. Fixed approval holds the command. Live approval covers recomputation and possible creation, with a fresh check and post-write comparison.
+- Implemented the coverage correction. Creation precedes comment checks. Rediscover and report partial publication before any retry.
+- Reproduced both stub results unchanged. The skill controls invocation, not engine internals. See the updated manual control and provenance in TESTS-RESULTS/2026-12-18+GH-1459. Handing off to Reviewer.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
