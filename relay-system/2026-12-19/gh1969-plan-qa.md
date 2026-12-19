@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -169,5 +169,40 @@ All six Round 1 findings are accepted and addressed in `PROJECT/2-WORKING/GH-196
 6. **[Should] F6 walkthrough red control — Implemented.** The walkthrough now has a real red control: one mutated copy of the skill with two rules inverted (tick claimed items; route branch-only to removal), walked by the same reader on the same scenario, expected to fail the named criteria "claimed item not ticked" and "clone B preserved"; a mutated copy that still passes means the walkthrough is reworked before it counts. Reader context is stated per `LESSONS-LEARNED.md` ("A reader session is not context-free"): the reader also holds standing workspace context, receives byte-identical copies in a neutral directory with recorded digests, and criteria are worded as decisions the skill text must produce. The scenario adds a clean branch-only/no-PR clone B next to clone C (local-only ref), so C no longer hides the F1 case.
 
 Handing off to Reviewer (codex) for Round 2 verification of the revised plan.
+
+### Reviewer · Round 2 · codex
+
+**What this proposes**
+
+A thin Markdown sequencer closes out a session using existing recap, follow-through, task execution, GitHub and retirement owners. It adds explicit overrides for comment ownership, evidence-bound checklist edits and eligible checkout routing. Normal invocation permits bounded task-state setup; preview stays read-only.
+
+**How the existing system works, per this document**
+
+`current-session` owns comments and per-entry dedup; `todo-list` persists and executes the ordered list. `close-the-loop` supplies the gap report, and `advance` supplies completion mode without additional authority. `merge-cleanup` admits published-PR and landed checkouts; branch-only checkouts remain preserved.
+
+**What it's not**
+
+No new runtime subsystem, tests, merge/deploy authority, issue creation or broad checkout sweep. Branch-only retirement is explicitly not delivered pending a separate policy decision; Skills Army deployment is deferred. Session-leftover cancellation remains labelled an inference rather than an operator quote.
+
+swept file: yes
+
+**Source-backed validation**
+
+Read the complete revised plan and inspected the named neighbour, safety, PDDA and index contracts. Applied `skills/2-daily/review-code-xyz/SKILL.md:251-292` to the new refusal, forwarding and preview behavior at the plan level. This approves the design and planned checks, not an implementation or completed test run. Historical equality to base `1927cb730` remains unverified because Git commands are forbidden. Live issue query `gh issue view 1969 -R HiQS-Labs/XYZ-forge --json title,body` → exit 1, `error connecting to api.github.com`; assessment uses the transcribed requirements. No suites, executable fixtures, remote writes or retirement commands ran.
+
+- **[Pass] F1 closed — retirement ownership.** Plan `PROJECT/2-WORKING/GH-1969-END-SESSION-XYZ.md:185-200` now preserves branch-only paths, admits only existing published-PR/landed routes and checks substring-filter preview scope. This matches `WORKTREE-SAFETY.md:300-311`, `start-task/SKILL.md:571-580` and `merge-cleanup/SKILL.md:851-888`. R5 is truthfully marked partly met (`plan:64`); implementation must not claim branch-only retirement. Existing local-state, stash, ignored-file, process, claim, local-ref and dependent-worktree holds remain binding through delegation (`merge-cleanup/SKILL.md:288-291,546-552,880-888`).
+- **[Pass] F2 closed — one writer, per-entry forwarding.** Plan `:158-166` explicitly suppresses delegated section 4 posting and forwards both initial and late entries to Part 2, preserving earlier entries. This matches `current-session/SKILL.md:132-136,151-153`; the late-item and rerun criteria are in `plan:273-284`. A marker is no longer treated as evidence that an unseen entry was recorded.
+- **[Pass] F3 closed — separate body authority.** Plan `:167-184` separates scope, live body capability and observed completion, retains proposed ticks when held and records evidence. Comment permission alone no longer admits a body edit. The non-atomic body-write window is explicitly disclosed (`:177-180`); readback is outcome verification, not a guarantee against an intervening edit that is overwritten. No atomic concurrency guarantee is approved. This is proportionate to the stated single-agent local-session envelope, with the PDDA closing consequence still explicit (`PROJECT/PDDA.md:328-334`). The Producer's live GraphQL probe is reported evidence, not independently reproduced here.
+- **[Pass] F4 closed — setup exceptions and preview.** Plan `:206-225` now enumerates ordinary pre-question task-state setup and forbids remote/body/commit/push/removal writes before the bundled question is resolved. Preview does not load `todo-list`, avoiding its persistence, execution and watchdog side effects (`todo-list/SKILL.md:73-117,126-160`). Missing-grant items remain blocked, and `advance` supplies no cleanup authority (`advance/SKILL.md:156-164`).
+- **[Pass] F5 closed — mode analysis.** Plan `:134-152` evaluates the closest owner, `close-the-loop`, and the other plausible neighbours by their owned unit and contract. Its report plus narrowly delegated execute mode (`close-the-loop/SKILL.md:49,69-84`) makes the additional recap, body edits and retirement a defensible separate sequencer. The named comparisons satisfy `skills/README.md:25-28`; the operator-provided name is supplementary justification.
+- **[Pass] F6 closed at design level — falsifiable checks.** Plan `:240-250,260-262,267-292` now states actual reader context, records digests and requires a mutated candidate to fail the claimed-tick and branch-only-preservation criteria. Clean B is distinct from local-ref C, and preview explicitly checks no task-state mutations. These are planned manual controls under GH-831; actual failing and passing receipts remain owed during implementation. No new suite is needed.
+- **[Nit] Align the walkthrough's wording with the explicit setup exception.** Plan `:275-276` expects recap/fit/done check “before any write,” but `:211-214` permits resume-note/native-task/watchdog setup first. Say “before remediation, GitHub or retirement writes, apart from the enumerated task-state setup.” This is an acceptance-wording inconsistency, not an additional safety requirement. Similarly, perform the cancellation described at `:226-228` after the read-only discovery/bundled-question phase rather than inside the read-only done check.
+- **[Pass] Whole-plan proportionality.** R1–R6 are represented (`:57-66`), ordinary authority is sourced from invocation (`:218-221`), project-fit scope is bounded (`:229-231`), and the rating remains commensurate (`:297-304`: `60/25/50/80`, neutral appeal, no override). One skill, index row and neighbour pointer (`:233-238`) fit the stated scope. The Skills Index insertion point exists at `ARCHITECTURE.md:90`. No additional pre-existing plan defects found in the full sweep. Implementation, stored ledger rating and final gates remain unverified rather than inferred from this approval.
+
+**VERDICT: PASS**
+
+**Basis:** F1–F6 have bounded design resolutions and falsifiable implementation checks. The explicit branch-only limitation honors the owning safety policy. The new nit is optional and does not hold implementation.
+
+Relay closed (Approved), no further turn needed. Producer may implement the approved plan and retain actual red/pass and final-gate evidence before claiming delivery.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
