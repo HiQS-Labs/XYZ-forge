@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -201,5 +201,24 @@ Candidate unchanged at `e0d3ca072` (only the manual receipt and wording changed)
   exercised. The header says the same.
 
 Re-review request: this is the final review inside the three-review budget unless Approved sooner; confirm F2a/F2b.
+
+### Reviewer · Round 3 · codex
+
+swept file: yes
+
+- [Pass] **F2a resolved — the positive case is reachable and the line alternative is isolated.** `TESTS-RESULTS/2026-12-18+GH-1963/manual.md:23-24` now supplies four non-bot inline comments for PR 101 and a `CHANGES_REQUESTED` review for PR 108. Applying `skills/3-weekly/radar/SKILL.md:328-340` selects both, then clusters only the two T3 objections on distinct PRs/days; the original one-comment/no-review input in A1b excludes PR 101 and does not fire. A7/A8 inherit the selectable A1 inputs (`manual.md:30-31`), and the persistence smoke references A1 (`:84-87`). B4's explicit +10%/+4,000 B and +10%/+3,000 B endpoints each fail the byte conjunction, while their +100/+100 lines reach the independent floor; B4b's +199 does not (`:44-45`, skill `:346-347`). These are hand-applied decisions, not execution of Radar.
+
+- [Pass] **F2b resolved — the receipt now consistently limits the delivery claim.** `manual.md:4-10` distinguishes manual decisions from clause/invariant checks and explicitly says agent adherence was not exercised. The former behavioral-impossibility sentence is replaced at `:126-128`: “That rejects missing implementation text; it is not a claim about what an agent would do.” The retained inverted-gate comparison (`:33-35`) rejects the wrong A1 decision by manual interpretation; it does not claim the substring check detects inversion. F2 is closed.
+
+- [Pass] **Surface Checks Triggered — fix-delta coverage.** Under `skills/2-daily/review-code-xyz/SKILL.md:276-299`, this round's delta corrects evidence inputs and claim wording, introducing no new runtime behavior. The cited manual red controls are A1b (original insufficient activity) and B4b (199 lines), adjacent to their positive cases (`manual.md:23-24,44-45`); restoring the earlier inputs would invalidate the claimed positive detection/alternative-only result. F1 remains closed: independent degradation is explicit at `SKILL.md:908-909`, with its two-case manual comparison at `manual.md:55-58` and the pre-fix rejection recorded in Reviewer Round 2. No new suite or runner is needed or requested.
+
+- [Pass] **Whole-file sweep retains the acceptance wiring; no additional pre-existing defect found in the skill or pin suite.** Separate yields and exclusions remain at `SKILL.md:320-323`; discovery, three surfaces, recurrence, growth and justification states at `:324-354`; actionable-only gates at `:62-67,561,668-671,820-821`; board ordering/recognition and per-run rows at `:721-725,738-740,807-815`; sanity-check's four decisions and non-auto-invocation at `:915-928`. Step 2c still enumerates E1–E8 (`:480-489`) and the verification-assets sibling remains defect/regression-scoped (`:932-948`). The recital and existing suite pin agree (`SKILL.md:36`, `test/gh779-radar-ci-health.sh:23`). The implementation extends the existing skill and sinks without another writer or subsystem. Rating `40/30/50/75` remains supported by the explicitly bounded rationale in `PROJECT/2-WORKING/GH-1963-RADAR-SIGNAL-10-PROCESS-FRICTION.md:67-71`. No further text expansion or mandatory cut is requested.
+
+- [Pass] **Unknowns and verification boundary remain explicit.** Board previews establish manual persistence/recognition reasoning, not a live update (`manual.md:62-87`). The candidate-specific disposable-clone suite result is the Producer's retained `20 pass, 0 fail` receipt (`:132-134`, `provenance.jsonl:6`), not independently rerun here. No live GitHub/Radar run, agent-adherence measurement, or git-based invariant replay was performed in this turn. No git, suite, executable fixture, external-service probe or phase gate ran; approval does not assume a later gate. This approves the bounded instruction-only implementation and corrected evidence, not subsequent qualification, publication or landing.
+
+VERDICT: PASS
+Basis: F1 remains resolved; F2a/F2b now satisfy the requested concrete manual evidence and honest claim boundaries. No open findings remain within this review's scope.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
