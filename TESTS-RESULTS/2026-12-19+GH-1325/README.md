@@ -8,8 +8,9 @@ Plan: `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md`.
 |---|---|
 | `witness_defer.py` | Part B. Drives the real `merge_cleanup.py --record-sweep ... --defer-to-promotion` against throwaway primaries. D01-D17. |
 | `witness_promotion.py` | Part A. P01-P21 drive the real `wave_reconcile.py` CLI; Q00-Q15 call the same functions in process with one patched `gh` answer each. |
-| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output. Part B 17/17, Part A 42/42. |
-| `provenance.jsonl` | 61 rows (D01-D18, P01-P24, Q00-Q18), all `passed: true`. |
+| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output. Part B 18/18 (plus D18, the manual base replay), Part A 43/43 (plus P24, the manual before/after), deliberate breaks 6/6. |
+| `witness_mutations.py` / `mutation-witnesses.log` | Deliberate-break receipts M1-M6: one behaviour broken in a scratch COPY, the named witness must turn red (below). |
+| `provenance.jsonl` | 69 rows (D01-D19, P01-P25, Q00-Q18, M1-M6), all `passed: true`. |
 
 ## How to rerun
 
@@ -79,4 +80,26 @@ Round 1 asked for four changes, all taken: S1 per-commit path validation (`git l
 endpoint diff; P22, P23, P24), S2 PR source identity (`headRefName == development`, not cross-repository; Q16, Q17), S3 the
 generated batch text in `batch_record.py` reworded so a batch awaiting a covering hosted `clean` stays pending, S4 the
 witness claims (P09 mutates a middle entry, Q18 isolates the empty selection, Q15 spies every in-process command through
-`issued`). The first Part A run after the fix also reset `provenance.jsonl` rows P/Q before re-recording.
+`issued`, now installed as `wr._promo_sh` for the whole in-process part: 62 commands, none a merge or push). The first Part A run after the fix also reset `provenance.jsonl` rows P/Q before re-recording.
+
+## Final QA round 2 (Codex) and what changed
+
+S1-S3 were closed. Two more `[Should]` items and one evidence request were taken:
+
+- **S4 (rest):** Q15 only spied the segments that installed a spy. `spy_sh` is now installed as `wr._promo_sh` before the first
+  promotion call and restored to itself, so Q05-Q07, Q16-Q18 and the dispatch cases are covered too.
+- **S5:** `promotion_fetch` used `git fetch origin development main`, which leaves `origin/development` stale in a clone whose
+  fetch mapping excludes it. It now maps explicit destinations (the pattern `pull_upstream` uses). P25 builds such a clone
+  (`remote.origin.fetch` restricted to `main`, stale tracking ref at the publishing commit, remote advanced to human commits):
+  fixed code updates the ref and refuses; the plain fetch (M4) leaves it stale and P25 turns red.
+- **Deliberate breaks (fix-delta coverage):** `witness_mutations.py` copies `utils/py` or the merge-cleanup scripts to scratch, breaks one
+  behaviour in the copy and runs the existing witness against it. Results (`mutation-witnesses.log`):
+
+| Mutation | Witness that must turn red | Observed |
+|---|---|---|
+| M1 verifier checks only the first receipt entry | P09 | red: P09 |
+| M2 empty-selection refusal removed | Q18 | red: P02, Q18 |
+| M3 PR source check removed | Q16, Q17 | red: Q16, Q17 |
+| M4 plain fetch, no explicit destinations | P25 | red: P25 |
+| M5 endpoint diff instead of every commit's paths | P22 | red: P22 |
+| M6 generated batch text restored to the old wording | D19 (rendered text) | red: D19 |

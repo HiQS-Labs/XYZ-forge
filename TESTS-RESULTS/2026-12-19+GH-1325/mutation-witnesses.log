@@ -1,0 +1,8 @@
+MUTATION M1: RED AS EXPECTED - QA S4: verifier checks only the FIRST receipt entry; expected ['P09'], red ['P09']
+MUTATION M2: RED AS EXPECTED - QA S4: the empty-selection refusal removed; expected ['Q18'], red ['P02', 'Q18']
+MUTATION M3: RED AS EXPECTED - QA S2: the PR source check removed (any branch or fork accepted); expected ['Q16', 'Q17'], red ['Q16', 'Q17']
+MUTATION M4: RED AS EXPECTED - QA S5: plain `git fetch origin development main` (no explicit destinations); expected ['P25'], red ['P25']
+MUTATION M5: RED AS EXPECTED - QA S1: endpoint (net) diff instead of every commit's paths; expected ['P22'], red ['P22']
+MUTATION M6: RED AS EXPECTED - QA S3: the generated batch text restored to 'record deferred until the receipt exists'; expected ['D19'], red ['D19']
+
+SUMMARY: 6/6 mutations turned the named witness red
