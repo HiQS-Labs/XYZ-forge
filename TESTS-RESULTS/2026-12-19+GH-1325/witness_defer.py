@@ -8,6 +8,7 @@ Builds a throwaway primary and drives the REAL CLI against batch records written
 batch_record.update() only saves. Each red control changes ONE input and must store nothing.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -63,8 +64,14 @@ def stored(stem):
     return json.loads(p.read_text()).get("verdict")
 
 
+# GH-1797: a pinned Jog primary refuses writes from any other --primary. The pin lives in global git config, so the
+# throwaway primary runs with an empty HOME and no global config: it is unpinned, as in a fresh install.
+(tmp / "home").mkdir(exist_ok=True)
+ENV = dict(os.environ, HOME=str(tmp / "home"), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", PYTHONDONTWRITEBYTECODE="1")
+
+
 def cli(*args):
-    r = subprocess.run(CLI + ["--primary", str(primary), *args], capture_output=True, text=True)
+    r = subprocess.run(CLI + ["--primary", str(primary), *args], capture_output=True, text=True, env=ENV)
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
