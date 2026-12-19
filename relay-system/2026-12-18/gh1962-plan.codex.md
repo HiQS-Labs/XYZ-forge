@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -99,5 +99,40 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+VERDICT: PASS
+Basis: The whole 35-line plan is sufficient for the authorized Phase 1 documentation deliverable. No blocking or pre-existing defect found in the artifact. Approval is of the plan, not a claim that the guide or walkthrough has shipped. No later gate is assumed.
+
+#### Input boundary
+
+Read the seeded plan in full. Boundary limitation: my initial read bundled ROUTER and GUIDING-PRINCIPLES before the plan, so this was not the requested uncontaminated plan-alone exercise. The descriptions below report what the plan says, not independent proof of newcomer comprehension. Supplementary assessment used README, named skill files, PDDA and the committed ledger dump; no issue discussion, private checkout manifest or runtime execution was used.
+
+#### What this proposes
+
+Publish one README-linked Markdown guide that lets a newcomer try five useful methods in an ordinary chat without installing Forge. Each recipe has a self-contained prompt, sample, observable result, success check and skill sources; instructions must work without opening the source links. A complete example and an incomplete-input example supply editorial evidence, retained with provenance.
+
+#### How the existing system works, per this document
+
+The README currently introduces the local harness, while individual skills assume different environments. A newcomer following skill links must assemble the procedure themselves. RELEASES owns intake, and these portable recipes adapt existing methods rather than becoming full skill runs or a new execution system.
+
+#### What it's not
+
+This is not a web publication, catalog export, MCP server, tracking system, private-policy lookup or outreach effort. It does not establish five-minute usability, comparative benefit or repeat use; those decisions remain open on #1962.
+
+#### Source-backed assessment
+
+- [Pass] Scope and dependency boundary: plan lines 25, 29 and 34 specify “without automating them,” “adaptations, not full skill runs,” and “Keep instructions in chat, use supplied information only.” This is necessary because `skills/4-occasional/feynman/SKILL.md` §File delivery requires saved files and an index, and `skills/1-hourly/better-options/SKILL.md:30` normally invokes available tools. Keep the recipe steps inside each copyable prompt; source links are attribution, not prerequisites. That implements the proposed manual chains without reproducing the harness.
+- [Pass] All five requested jobs are explicitly mapped at plan line 34. Sources match the intended methods: `skills/1-hourly/sanity-check/SKILL.md:325-350` assesses goal and necessity; `better-options/SKILL.md:28-35` falsifies necessity and favors the smallest survivor; `debug-mantra/SKILL.md:22-32,48-78` requires observation, disproof and an experiment ledger; `ponytail/SKILL.md:39-55,99-110` removes speculative machinery while preserving requirements; `skills/4-occasional/feynman/SKILL.md` §The method supplies explanation layers and an honesty check. Plan line 34 also correctly avoids treating Five or Converge as generic diagnosis/choice tools: `skills/1-hourly/five/SKILL.md` §The output contract is an artifact checksum, and `skills/3-weekly/converge/SKILL.md:4-14,35-41` requires multiple convergence maps.
+- [Pass] Rating and duplication: `releases.sql:1191` records GH-1962, the owning working-doc pointer and 55/22/50/85, matching plan line 27. Its low-consequence, cheap-editorial rationale is proportionate to a documentation-only bet, rather than a validated demand claim. README lines 3-17 and 51-64 introduce the local agent system and installation path; adapting the skill methods adds a different entry route rather than another canonical skill implementation. Prior-art and trend search claims at line 27 remain producer-reported; this review did not independently reproduce those searches.
+- [Pass] Reversibility and blast radius: plan line 29 rates this contained change as reversible and gives the concrete rollback, “removing the README link and guide.” Affected public surfaces are the README route and the guide; the stated failure modes are hidden tool dependencies and fabricated missing facts. No runtime writer, schema or installation change is authorized (lines 25, 29).
+- [Pass] Acceptance can fail on the unchanged baseline. Narrow read-only probe: `python3 -c 'from pathlib import Path; print("guide_exists=" + str(Path("docs/portable-workflows.md").exists())); print("readme_route=" + str("portable-workflows" in Path("README.md").read_text()))'` → exit 0; decisive output: `guide_exists=False` and `readme_route=False`. Thus line 33's file-and-route requirement is not satisfied by current state. Line 35 also explicitly rejects empty prompt blocks, checks links and requires concrete output versus an explicit missing-information question, retaining the manual walkthrough and provenance. These are proportionate checks for public prose, not new runtime gates or tests.
+- [Unverified — no citation] Missing-requirement sweep: lines 33-35 cover the standalone destination, README entry, all five jobs, examples, concrete outcomes, checks, skill links, supplied-information/privacy boundary, newcomer reading path and incomplete-input behavior. Line 25 defers pilots and expansion. No additional installation, action, automation or test machinery is needed. The copyable prompts should embody the short multi-step manual recipes already required by line 25; the walkthrough must disclose its reader context and limits rather than claiming a context-free newcomer experiment.
+
+No validate.sh, test/*.sh, pytest, executable fixture or phase gate was run. The guide and walkthrough are future implementation acceptance, not verification supplied by this plan review.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
