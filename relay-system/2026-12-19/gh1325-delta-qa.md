@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 2
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -169,5 +169,52 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+VERDICT: PASS
+Basis: The operator-authorized delta satisfies the listed dispositions. No blocking regression or pre-existing defect was found in the promotion block or the composer paths examined. Approval is a source/evidence review of candidate `72bc2e48e`, not a claim that the host's outstanding gates have run.
+swept file: no
+Scope: Setup expressly restricts this additional review to `f0111a92c..72bc2e48e`; inspected the entire promotion block, argument routing, composer/finalizer and their record/formatting dependencies, Step 6, plan dispositions, witness implementations and retained receipts. This does not reopen the spent original whole-file review budget.
+
+- [Pass] Repository binding: `utils/py/wave_reconcile.py:2714` reads the configured raw origin URL and rejects conflicting `GH_REPO` before fetch/gh; `:2729` supplies `--repo` centrally. The issued gh operations are `pr view`, `run view --json`, `run view --log`, `workflow run`, `run watch`, `pr list`, and `pr create` (`:2751`, `:2772`, `:2834`, `:2884`); the recovery `run list` and merge command are printed advice. Raw URL selection deliberately treats configured origin as the logical identity; `insteadOf` remains a transport rewrite, so the fixture exercises that actual distinction. The parser accepts the three documented HTTPS/SSH URL spellings, not every possible GitHub transport alias or explicit-port URL. No wrong-target acceptance found in that supported envelope.
+- [Pass] Dispatch uses only the returned URL's run id and validates its repository; absent URL stops after the dispatch without guessing or watching (`wave_reconcile.py:2848`). Watch transport failure raises exit 2 with the continuation id; verifier failure returns 1 (`:2860`). Removing `--exit-status` leaves conclusion adjudication to `promotion_verify` (`:2777`). Q08-Q12b exercise those branches (`TESTS-RESULTS/2026-12-19+GH-1325/witness_promotion.py:440`).
+- [Pass] All three dry-run branches return before fetch/verification (`wave_reconcile.py:2836`, `:2891`, `:2934`); open-PR preview only reads the PR list. P26 explicitly checks unchanged refs, absent `FETCH_HEAD`, and absence of a fresh qualification claim (`witness_promotion.py:231`). Explicit tracking-ref resolution, presence-based mode counting, positive ids and offline rejection are present (`wave_reconcile.py:2755`, `:3070`). No reconcile fallthrough found for a selected promotion mode.
+- [Pass] Fork PR filtering, final fetch/PR-head verification, temporary-body cleanup on exceptions, and full-SHA merge advice are present (`wave_reconcile.py:2886`, `:2907`, `:2918`, `:2924`). Q23 exercises a changed post-create head, rather than merely counting verifier calls (`witness_promotion.py:503`). J1's decline is reasonable: the body explicitly labels its evidence “checked ... before opening” (`wave_reconcile.py:2873`), while reuse still performs the live head check and prints the guarded merge command. No merge/push argv exists in the inspected promotion block.
+- [Pass] Finalization stores the landing set and composition refuses a mismatch (`batch_record.py:575`, `:589`). Legacy batches without that field are conservatively refused until refreshed, as disclosed in the plan (`PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md:157`). Conflict output now has the correct PR-to-path relationship (`batch_record.py:606`); its added inline-code quoting differs cosmetically from `script_block` (`:410`). Step 6 describes the accepted evidence file (`skills/2-daily/merge-cleanup/SKILL.md:600`), and the `--landing-reason` parity entry remains (`:869`). No new suite or registry machinery appears in the supplied delta scope; the new checks are retained manual evidence.
+- [Pass] Retained red controls M7-M22 each name the expected failed witness (`TESTS-RESULTS/2026-12-19+GH-1325/mutation-witnesses.log:7` through M22). Inspected mutation anchors and witness assertions, including Q23/M7, Q22/M18 and D20/M20; these challenge the claimed decisions. Q15 remains explicitly limited to `_promo_sh`, excluding the receipt reader and direct watch (`witness_promotion.py:558`). The independent read-only probe below exited 0; decisive output: `provenance: 105 unique records; all passed; M7-M22: True`, `pure composer: reversed order accepted; added landing refused; legacy missing landed refused`, `changed Python files: AST parse passed`.
+
+Read-only probe command (no witness script or executable fixture was run):
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PROBE'
+import ast,json,typing,collections
+from pathlib import Path
+p=Path('TESTS-RESULTS/2026-12-19+GH-1325/provenance.jsonl')
+rows=[json.loads(s) for s in p.read_text().splitlines() if s.strip()]
+assert rows and len({r['ac'] for r in rows})==len(rows)
+assert all(r['passed'] is True for r in rows)
+print('provenance:',len(rows),'unique records; all passed; M7-M22:',all(any(r['ac']==f'M{i}' and r['exit_code']==1 for r in rows) for i in range(7,23)))
+src=Path('skills/2-daily/merge-cleanup/scripts/batch_record.py').read_text()
+tree=ast.parse(src)
+nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in {'landed','deferred_verdict_text'}]
+ns=dict(vars(typing));exec(compile(ast.Module(body=nodes,type_ignores=[]),'<pure composer functions>','exec'),ns)
+r={'landed_order':[2,1],'sweep_inputs':{'full_suite':'promotion','deferred':True,'landed':[1,2],'conflict_sites':{'1':['a.py']}}}
+assert ns['deferred_verdict_text'](r,'focused passed')[0]
+r['landed_order'].append(3)
+assert not ns['deferred_verdict_text'](r,'focused passed')[0]
+r['landed_order']=[1,2];r['sweep_inputs'].pop('landed')
+assert not ns['deferred_verdict_text'](r,'focused passed')[0]
+print('pure composer: reversed order accepted; added landing refused; legacy missing landed refused')
+for f in ['utils/py/wave_reconcile.py','skills/2-daily/merge-cleanup/scripts/batch_record.py']:
+ ast.parse(Path(f).read_text())
+print('changed Python files: AST parse passed')
+PROBE
+```
+
+- [Unverified — needs clone run] Host gates listed in Setup remain outstanding; none were run here. Retained logs were inspected, not rerun. Live dispatch URL emission and live PR creation remain unverified, exactly as the README's “Limits” states; missing dispatch URL fails closed (`wave_reconcile.py:2851`). No approval relies on an assumed later gate result.
+
+Relay closed (Approved), no further turn needed. Host owns the separately required disposable-clone gates and publication decision.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
