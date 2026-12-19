@@ -114,4 +114,13 @@ Basis: Phase 1 public-documentation acceptance is met. Read the whole seeded pla
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-19T02:01:42Z
+task: RELAY-gh1962-final
+reviewer: codex
+status: Approved
+reviewed-head: f561bdbaa5f0e8ec1a3cb8fd64af113bf8a4815c
+added-range: 10211+2997
+added-sha256: 5ab202e3fe9f8df34580449fc24d94a94c178450df88aef7053f1f06db6762cc
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
