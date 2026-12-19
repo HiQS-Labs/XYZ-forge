@@ -1,0 +1,5 @@
+{"at": "2026-12-19T01:34:56.030291+00:00", "revision": "afe985fab", "check": "walkthrough clauses on base (red control)", "exit": 0, "result": "expected rejection 18/18", "evidence": "manual.md"}
+{"at": "2026-12-19T01:34:56.030291+00:00", "revision": "c39b5c485", "check": "walkthrough clauses on candidate", "exit": 0, "result": "pass 18/18", "evidence": "manual.md"}
+{"at": "2026-12-19T01:34:56.030291+00:00", "revision": "c39b5c485", "check": "invariants: Step 2c, score formula, frontmatter", "exit": 0, "result": "pass", "evidence": "manual.md"}
+{"at": "2026-12-19T01:34:56.030291+00:00", "revision": "c39b5c485", "check": "two-run board recognition", "exit": 0, "result": "pass", "evidence": "manual.md"}
+{"at": "2026-12-19T01:34:56.030291+00:00", "revision": "c39b5c485", "check": "bash test/gh779-radar-ci-health.sh (disposable clone)", "exit": 0, "result": "pass 20/0", "evidence": "manual.md"}
