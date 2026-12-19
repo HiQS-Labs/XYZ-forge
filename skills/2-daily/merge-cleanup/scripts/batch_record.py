@@ -575,6 +575,38 @@ def finalize_sweep_inputs(rec: Dict[str, Any], primary: Path, origin: str,
     save(rec)
 
 
+def deferred_verdict_text(rec: Dict[str, Any], evidence: str) -> Tuple[bool, str]:
+    """GH-1325: the terminal `deferred` verdict for a promotion-policy batch, composed from its own sweep_inputs.
+    The caller's focused-check evidence is required: the policy reason alone attests nothing ran, and the text
+    is a caller attestation, not proof. Returns (ok, verdict text or the refusal)."""
+    si = rec.get("sweep_inputs") or {}
+    if si.get("full_suite") != "promotion" or not si.get("deferred"):
+        return False, ("the full gate is not deferred to promotion for this batch (policy full_suite="
+                       f"{si.get('full_suite') or 'undeclared'}, deferred={bool(si.get('deferred'))}); run its sweep "
+                       "command and record the verdict by hand")
+    text = (evidence or "").strip()
+    if not text:
+        return False, "the evidence file must name the focused checks that ran; it has no content"
+    if text.lower().startswith("verdict:"):
+        return False, "the evidence file is a verdict, not focused-check results; record it with --record-sweep alone"
+
+    def sites(mapping: Dict[str, Any]) -> str:
+        return "; ".join(f"`{k}` ({', '.join('#%s' % n for n in v) if isinstance(v, list) else v})"
+                         for k, v in sorted(mapping.items())) or "none"
+
+    lines = ["verdict: deferred", "",
+             "Reason: qualification.full_suite is `promotion` (#1131, GH-1127): the full registry runs hosted once "
+             "before promotion, not per batch, so no full-registry run covers this batch yet."]
+    if si.get("command"):
+        lines.append(f"Before promotion: `{si['command']}`")
+    lines += ["", f"- Merged range: `{si.get('range') or 'unknown'}`",
+              f"- Gate: `{si.get('gate') or 'unknown'}` ({si.get('gate_reason') or 'no reason recorded'})",
+              f"- Files touched by 2+ landed PRs: {sites(si.get('shared_files') or {})}",
+              f"- Repaired conflict sites: {sites(si.get('conflict_sites') or {})}",
+              "", "Focused checks that ran (caller-supplied; not verified by this tool):", text]
+    return True, "\n".join(lines)
+
+
 def record_verdict(rec: Dict[str, Any], text: str) -> Tuple[bool, str]:
     lines = (text or "").strip().splitlines()
     head = lines[0].strip().lower() if lines else ""

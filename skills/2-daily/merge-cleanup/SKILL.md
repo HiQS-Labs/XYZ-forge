@@ -594,8 +594,11 @@ never attempted:
 6. **On exit 4** (landed, QA pending): first check coverage. If a recorded verdict (even an automatic
    `findings` one) already covers every landing in the batch, there is nothing to sweep or record: go to
    step 7. Otherwise, for a Small gate, run the printed sweep command in a
-   throwaway clone; for the full gate, the printed command is the pre-promotion dispatch —
-   record `verdict: deferred` naming it until its receipt exists. Then run the `/review-merged-xyz` (step 7) cross-PR
+   throwaway clone; for the full gate, the printed command is the pre-promotion dispatch, which is not run per
+   batch (#1131). When no covering hosted `clean` is planned for this batch, close it with the terminal
+   `deferred` verdict: write only the focused checks you ran to the file and add `--defer-to-promotion`
+   to the record command below (GH-1325). A batch that will receive a covering hosted `clean` stays
+   pending and takes that verdict later with `--record-sweep` alone. Then run the `/review-merged-xyz` (step 7) cross-PR
    review over the recorded inputs, write the verdict file, and
    record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>`, where `<id>` is
    this run's batch record name (the exit-4 `STATUS:` line prints it for this run's batch; a line saying the batch was not adopted is separate QA debt, recorded only with a verdict that covers that batch's own landings; keep the run's `--integration-branch` if it was not `development`).
@@ -748,6 +751,16 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
   - `findings` needs at least one `- [ ]` item with its evidence;
   - `deferred` needs a reason.
   It covers the batch's current landings. Malformed or empty input exits 2 and stores nothing.
+- **Composed `deferred` verdict (GH-1325).** With `--defer-to-promotion`, the file holds only the focused checks
+  that ran, and the script builds the terminal `deferred` verdict around it from the batch's own sweep inputs
+  (policy reason, the pre-promotion dispatch command, merged range, gate, shared files, repaired conflict sites).
+  It runs after the same `--batch` and QA-pending refusals as above and records through the same writer, so a later
+  landing still makes it partial and `--record-sweep` without the option is unchanged. It exits 2 and stores nothing
+  unless the batch's policy is `full_suite: promotion` with the full gate deferred and the file has content that is
+  not itself a verdict. The evidence is the caller's attestation; the script does not verify that a suite ran.
+  Like any `deferred` verdict it ends the batch's QA-pending state, so use it only as the terminal closeout: a batch
+  that will receive a covering hosted `clean` stays pending. It dispatches nothing; the hosted run stays a
+  pre-promotion step (#1131, `wave_reconcile.py --dispatch-promotion`).
 - **Issue ownership.** The script only ever replaces the text between
   `<!-- merge-batch:script:start -->` and `<!-- merge-batch:script:end -->`. If the body cannot be
   read, or the markers are gone, it does not edit and records why. Everything outside the markers is
@@ -839,12 +852,13 @@ Each row names who does the work; `script` rows name the test that pins them, an
 | batch-issue-threshold | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-issue-resume-append | 5 | script | TestGh623Resilience.test_resume_lands_a_pr_whose_last_repair_resolved |
 | batch-sweep-record | 5 | script | manual check, `TESTS-RESULTS/2026-10-14+GH-1064/` |
+| batch-defer-to-promotion | 5 | script | manual check, `TESTS-RESULTS/2026-12-19+GH-1325/` |
 | batch-regression-sweep | 5 | caller | — |
 | post-deploy-carryover-dual-sink | 5 | caller | — |
 | slow-path-ai-recipe | 4-5 | caller | — |
 | slow-path-receipt-landing | 5 | script | documentation only (not a parity-guard pin): `test/gh436-merge-cleanup.py` `test_slow_path_*`, `test_changes_requested_is_never_merged` |
 
-CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--no-auto-sweep`, `--propose-groups`, `--plan`, `--plan-format`, `--publish`, `--plan-issue`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
+CLI options this document describes and the guard asserts exist: `--primary`, `--root`, `--prefix`, `--exclude`, `--prs`, `--strategy`, `--show-merge-policy`, `--scan-only`, `--prs-only`, `--standalone`, `--teardown-only`, `--reconcile-pr`, `--integration-branch`, `--allow-unready-primary`, `--execute`, `--backup-first`, `--resume`, `--record-sweep`, `--defer-to-promotion`, `--no-auto-sweep`, `--propose-groups`, `--plan`, `--plan-format`, `--publish`, `--plan-issue`, `--build`, `--group-name`, `--landing-plan`, `--landing-reason`.
 
 ## CLI Usage
 

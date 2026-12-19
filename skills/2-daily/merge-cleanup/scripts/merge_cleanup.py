@@ -4330,6 +4330,7 @@ def main():
     parser.add_argument("--backup-first", action="store_true", help="Back up and verify candidate clone folders before tearing them down")
     parser.add_argument("--backup-root", help="Directory where standardized clone backups are stored (defaults to <top_level_folder>/_backups)")
     parser.add_argument("--record-sweep", metavar="FILE", help="Record the post-merge regression-sweep verdict (first line `verdict: clean|findings|deferred`) on the QA-pending batch named by the required --batch ID, update its issue, and exit; nothing is scanned, merged or torn down. Without --batch it records nothing, lists the QA-pending batch ids and exits 2 (GH-1064, GH-1780)")
+    parser.add_argument("--defer-to-promotion", action="store_true", help="With --record-sweep FILE --batch ID: FILE holds only the focused checks that ran, and the terminal `verdict: deferred` is composed from the batch's own sweep inputs around it (GH-1325). Refuses (exit 2, nothing stored) unless the batch's policy is `full_suite: promotion` with the full gate deferred, and FILE is non-empty and is not itself a verdict. Terminal closeout only: a batch still awaiting a covering hosted `clean` stays pending")
     parser.add_argument("--no-auto-sweep", action="store_true", help="Do not automatically run the post-merge QA sweep at batch conclusion; halt with exit 4 (QA pending) instead (GH-1383)")
     parser.add_argument("--landing-plan", choices=["direct", "group"], default=None, help="Landing plan decision for queues of 3+ PRs: 'direct' sequential landing or 'group' candidate (GH-1066)")
     parser.add_argument("--landing-reason", default="", help="Non-empty justification for the chosen --landing-plan (GH-1066)")
@@ -4383,6 +4384,8 @@ def main():
                      "--plan-format, --standalone) only")
     if args.publish and not args.plan:
         parser.error("--publish is only used with --plan")
+    if args.defer_to_promotion and not args.record_sweep:
+        parser.error("--defer-to-promotion is only used with --record-sweep FILE --batch ID (GH-1325)")
     if args.plan_issue is not None and not args.publish:
         parser.error("--plan-issue is only used with --plan --publish")
     if args.plan_format != "md" and not args.plan:
@@ -4461,7 +4464,8 @@ def main():
         parser.error("--batch names the batch --resume adopts or --record-sweep records on; pass it with one of "
                      "them, not both, and not with --reconcile-pr, --landing-plan group, --show-merge-policy, --scan-only, --prs-only or --teardown-only")
     if args.record_sweep:
-        return record_sweep(primary_repo, args.integration_branch, Path(args.record_sweep), args.batch)
+        return record_sweep(primary_repo, args.integration_branch, Path(args.record_sweep), args.batch,
+                            args.defer_to_promotion)
     if args.standalone and args.reconcile_pr:
         parser.error("--standalone has no post-merge reconcile; --reconcile-pr is a Forge-overlay step")
     args.prs = {n: sha for group in args.prs for n, sha in group}
@@ -5158,9 +5162,12 @@ def run_auto_sweep(primary_repo: Path, batch: Dict[str, Any], command: str,
         return 4
 
 
-def record_sweep(primary_repo: Path, integration: str, verdict_file: Path, batch_id: str = "") -> int:
+def record_sweep(primary_repo: Path, integration: str, verdict_file: Path, batch_id: str = "",
+                 defer: bool = False) -> int:
     """GH-1064 --record-sweep: store the caller's sweep verdict on the QA-pending batch named by
-    --batch. GH-1780: never the newest one by default; that may belong to another run."""
+    --batch. GH-1780: never the newest one by default; that may belong to another run.
+    GH-1325 `defer`: the file holds only the caller's focused checks; the terminal `deferred` verdict is
+    composed from the batch's sweep inputs after the same named-batch and QA-pending refusals."""
     origin = origin_url(primary_repo) or ""
     pending = [r for r in batch_record.unfinished_batches(primary_repo, origin, integration) if batch_record.qa_pending(r)]
     listing = "".join(f"\n  {Path(r['path']).stem}  {r.get('issue_url') or '(no issue)'}  "
@@ -5186,6 +5193,11 @@ def record_sweep(primary_repo: Path, integration: str, verdict_file: Path, batch
     except OSError as exc:
         log_err(f"cannot read {verdict_file}: {exc}")
         return 2
+    if defer:
+        ok, text = batch_record.deferred_verdict_text(batch, text)
+        if not ok:
+            log_err(f"verdict not recorded: {text}")
+            return 2
     ok, msg = batch_record.record_verdict(batch, text)
     if not ok:
         log_err(f"verdict not recorded: {msg}")
