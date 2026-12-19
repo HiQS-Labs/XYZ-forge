@@ -1,0 +1,68 @@
+--- wk-c/skill.md	2026-12-19 14:42:32
++++ wk-e/skill.md	2026-12-19 14:53:20
+@@ -54,7 +54,7 @@
+ `todo-list`'s resume note, its native task list and its one watchdog job: no GitHub write, body
+ edit, commit, push or removal.
+ 
+-**Preview.** `--preview`, `--hold`, "report only" or "dry run" does not load `todo-list` or
++**Preview.** `--preview`, `--hold`, "report only" or "dry run" runs neither `todo-list` nor
+ `advance`: the checklist is shown in chat, with no resume note, no task-list update and no timer.
+ Every step runs read-only (comment drafts, proposed ticks, driver previews without `--execute`),
+ nothing owed is executed, and nothing is written to GitHub, committed, pushed or removed.
+@@ -68,9 +68,9 @@
+ - **One comment writer.** Under this skill `todo-list` section 4 does not post. What it would have
+   posted for each touched issue (Done, Evidence, Decisions, Still open, Next step) goes to
+   `current-session` Part 2 as findings.
+-- Items Step 3 finds join this same list. Never start a second list or a second timer. When a
+-  wake this session armed earlier is still scheduled, `handsfree`'s no-duplicate check decides
+-  whether the watchdog arms; if it does not, the list still runs, with `scheduler: unarmed`.
++- Items Step 3 finds join this same list. Never start a second list or a second timer: when a
++  wake this session armed earlier is still scheduled, arm no watchdog and run the list with
++  `scheduler: unarmed (existing wake)`.
+ 
+ ## Step 1 — Recap
+ 
+@@ -102,8 +102,8 @@
+    - **Capability:** a live read shows the signed-in account can edit that body: GraphQL
+      `viewerCanUpdate` is `true` (command below). `false` or a failed read means no write.
+    - **Evidence:** this session **observed** that item done, by Part 2's "Observed this session"
+-     class. Claimed, inferred or partly done does not qualify. Work observed at an open PR's head
+-     counts; cite the head SHA.
++     class. Claimed, inferred or partly done does not qualify, nor does evidence this session
++     later put in doubt. Work observed at an open PR's head counts; cite the head SHA.
+ 
+    ```bash
+    gh api graphql -f o=OWNER -f r=REPO -F n=N -f query='query($o:String!,$r:String!,$n:Int!){
+@@ -124,8 +124,8 @@
+      `merge-cleanup`), the radar issue (`radar`).
+    - Each applied tick goes into that target's comment in the next step, with its evidence. A tick
+      that was not applied is listed as **Proposed ticks (not applied)** with the reason: in that
+-     comment when the target is in Scope, and in the Step 6 report only when it is not. A draft
+-     the operator approved for an out-of-Scope target is posted unchanged.
++     comment when the target is in Scope, and in the Step 6 report only when it is not. Nothing
++     is added to a draft the operator approved for an out-of-Scope target.
+ 3. **GitHub.** `current-session` Part 2 as written: its Write intent, Target authorization,
+    routing, per-entry dedup and receipts. Invoking this skill is a request naming GitHub updates
+    (its Write intent row 4). It is this skill's only comment writer; a closeout comment an owning
+@@ -143,14 +143,17 @@
+ Candidates are exact absolute paths this session created, resumed or remediated, taken from the
+ conversation, a `start-task` Checkout Manifest or a `Checkouts preserved:` line. Never a candidate:
+ the primary checkout; the directory this session runs in, or an ancestor of it; a checkout owned by
+-a peer session, a live child or a workflow that keeps its own retirement audit (Flywheel,
+-Kickstart); anything chosen by name, age or location. A worktree the host created for this session
+-is removed only by the host's own mechanism.
++a peer session, a live child, or a Flywheel or Kickstart run (they retire their own); anything
++chosen by name, age or location. A `start-task` checkout is a candidate, on the same published-PR
++route its own Step 9 uses. A worktree the host created for this session is removed only by the
++host's own mechanism.
+ 
+ Any of these preserves a checkout, whatever its route: a driver refusal, failed query, dirty tree,
+ stash, local-only ref, ignored file in a linked worktree, live process, lock or claim; an owed item
+ in this run that still uses it; its owning workflow's own hold (such as `start-task`'s `awaiting
+-hosted CI`). Never use `rm -rf`, `--force`, `git clean` or a manual move of a linked worktree.
++hosted CI` or its smoke-cell rule). Retire a candidate only after the owed items that use it have
++finished; one still in use when the list ends is preserved and reported, not waited for. Never use
++`rm -rf`, `--force`, `git clean` or a manual move of a linked worktree.
+ 
+ Work from outside every candidate. Route by where the work is. First match wins:
+ 

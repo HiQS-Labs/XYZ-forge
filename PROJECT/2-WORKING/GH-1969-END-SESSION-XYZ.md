@@ -38,7 +38,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written | Walkthrough smoke with its red control, gates, final Codex QA, ready PR |
+| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed at round 3 with a working red control (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`) | Gates on the final commit, final Codex QA, ready PR |
 
 ## Observed problem
 
@@ -258,8 +258,9 @@ of this PR. Reversibility: **Easy**.
 1. Write `skills/2-daily/end-session-xyz/SKILL.md` per the decisions above, linking neighbours by
    canonical repository URL. -> expect a file under 200 lines that restates no neighbour
    procedure, only order, owners, the overrides and the three rules. (Approved at "100-150"; the
-   written file is about 175 because the checklist rules read better as a list than as one
-   paragraph. The line count was a proxy for "restates nothing", which final QA checks directly.)
+   written file is 187 lines because the checklist rules read better as a list than as one
+   paragraph, and the walkthrough added rules the first draft left open. The line count was a
+   proxy for "restates nothing", which final QA checks directly.)
 2. Measure the frontmatter `description`. -> expect `<= 1,024` chars and `<= 150` words; red
    controls: a 1,025-char string fails the char bound only and a 151-word string fails the word
    bound only.
@@ -293,6 +294,15 @@ of this PR. Reversibility: **Easy**.
      passes means the walkthrough cannot detect those defects, and it is reworked before it counts.
    A mismatch between the final candidate and these expectations is a defect in the skill text to
    fix before final QA. No live GitHub write and no live removal is performed for this smoke.
+   - **Result (2026-12-19).** Three rounds; receipt in
+     `TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`. The candidate met every expectation in each
+     round. The round 1 red control was incomplete: it failed "**B** preserved" but not "claimed
+     item not ticked", because the skill stated the evidence rule twice and the mutation inverted
+     one sentence. Rounds 2 and 3 invert both and fail both criteria.
+   - **Deviations from this step as approved.** Each copy went to its own fresh reader, not "the
+     same reader", so neither could compare the copies. Readers' notes changed the skill text
+     after rounds 1 and 2 (nine notes, then eight; not every note was acted on). Six wording changes after round 3 were not
+     re-walked; the receipt lists them. Rounds 1 and 2 replies were not kept verbatim.
 6. Gates in a disposable full clone at the final commit: `utils/pdda/pdda.sh run` and
    `./validate.sh --auto`. -> expect zero PDDA errors and a green classified route, with clone
    identity (HEAD, `core.bare`, remotes, `user.email`) unchanged before and after.
@@ -312,4 +322,29 @@ Kept in private handoff state under task ID `GH-1969` (not committed).
 
 ## Lessons Learned (For Future Agents)
 
-_To be written at closeout._
+Edit verdicts, one row per changed component:
+
+| Component | Verdict | Basis |
+|---|---|---|
+| Mutated-copy red control inverting one sentence (round 1) | confounded | one run, and its reply was not kept; it failed one of its two criteria |
+| Mutated-copy red control inverting every statement of the rule (rounds 2-3) | helped | two runs on two candidate texts, both failed both criteria; replies kept for round 3 |
+| Reader walkthrough as a source of wording fixes | helped | wording fixes after each of three rounds, each visible in the retained text deltas |
+| Sequencer design (owners plus deltas, no script) | no observed effect | not yet used on a live session |
+
+Candidate lesson, kept here and **not** promoted: before a mutated copy counts as a red control
+for an instruction file, find every sentence that states the rule and invert them all. A rule
+stated twice survives a one-sentence mutation, and the control then passes for the wrong reason.
+
+`LESSONS-LEARNED.md`: `NO_ENTRY`. The comparison that would support the lesson (one-sentence
+mutation missed, full mutation caught) rests on the round 1 run, which is a single run with no
+retained reply, and the candidate text also changed between rounds 1 and 2. That is `confounded`
+under the writer rules. The existing entry "A reader session is not context-free" already covers
+the reader-context half.
+
+Other notes for whoever touches this skill next:
+
+- Branch-on-origin-with-no-PR retirement is deliberately absent. Adding it means changing
+  `WORKTREE-SAFETY.md` section 7 and the `merge-cleanup` driver first, not this file.
+- `advance`'s issue-filing follow-through is switched off inside this skill on purpose. A reader
+  holding only `advance` would file an issue for an untracked finding.
+- The capability probe is GraphQL only: `gh issue view --json viewerCanUpdate` is not a field.
