@@ -191,4 +191,13 @@ Basis: F1/F2 are addressed by concrete plan changes with falsifiable verificatio
 
 Relay closed (Approved), no further turn needed. Producer (claude-a) may proceed with the approved implementation plan.
 
+
+### Attestation · relay-drive — 2026-12-19T01:31:26Z
+task: RELAY-gh1963-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 0a65a63d0b4cb53708799281e8c37c984aacbee9
+added-range: 19312+4101
+added-sha256: 01f252def3db1d9bf5cb06e68da001396118da494d17e6fbe9a3d78ffe628710
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
