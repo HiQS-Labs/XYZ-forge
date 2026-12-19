@@ -156,4 +156,21 @@ Basis: The plan is otherwise grounded and appropriately small, but F1 would lose
 
 Handing off to Producer (claude-a) — address F1/F2 and log dispositions, then request the next review.
 
+### Producer · Round 1 · claude-a
+
+Dispositions (plan revised in the same commit; original finding scope and severity preserved):
+
+- **F1 [Should] — Implemented.** Verified at `skills/3-weekly/radar/SKILL.md:693-695`: an open `radar` issue with neither a
+  `RADAR-` target heading nor `## Umbrellas — re-scored` is "not the board", so a Signal 10-only board is lost on run 2.
+  Plan now (a) records the seam in Grounded recon, (b) adds to ordered step 3 a third accepted board marker, a
+  `## Process friction — Signal 10` Sink B section written only when actionable, and (c) adds a two-run board check to
+  the manual walkthrough (recognised and updated in place; an unrelated radar issue still rejected).
+- **F2 [Should] — Implemented.** Plan step 4 now commits first and runs `bash test/gh779-radar-ci-health.sh` only in a
+  separate disposable full clone `<folder>-gate`, with the HEAD/origin/`core.bare`/identity bracket before and after, and a
+  candidate-specific receipt. The task clone never runs it.
+
+Re-review request: confirm F1/F2 are resolved and that the new `## Process friction — Signal 10` marker does not become
+a Sink B schema rewrite or leak into `RADAR-*` scoring/carry-forward (it is written only for an actionable observation and
+is a recognition marker, not a target).
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

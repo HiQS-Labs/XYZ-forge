@@ -1,6 +1,6 @@
 ---
 title: Radar Signal 10 — PR review/policy friction and governance-doc growth
-status: Plan drafted — awaiting independent plan QA
+status: Plan revised after QA round 1 (F1, F2) — awaiting re-review
 created: 2026-12-18
 updated: 2026-12-18
 owner: Noel Saw
@@ -46,6 +46,8 @@ unchanged since the issue's recon pin `7c0af98f1`, so every cited line still hol
 
 - `SKILL.md:36` recital says `Mine 9 evidence signals`; `test/gh779-radar-ci-health.sh:23` pins that literal
   string (skill text, not harness code, so it stays outside CI registry enforcement per GH-831).
+- Board recognition `:693-695` rejects an open `radar` issue with neither a `RADAR-` target heading nor an
+  `## Umbrellas — re-scored` section, so a Signal 10-only board would not be recognised next run (QA r1 F1).
 - Persistence gates that would drop a Signal 10-only run: `SKILL.md:62-65` (principle), `:522` (Step 4 all-clear),
   `:624-626` (Step 5 skip), `:765-766` (Sink B). Signal 8 umbrella observations are the existing precedent for a
   non-target finding that still persists.
@@ -77,7 +79,9 @@ Acceptance is the issue's checklist (issue #1963 → *Acceptance criteria*). Ver
 - **Manual walkthrough of the verification matrix.** Fixtures are synthetic. Each case is read from the edited
   skill and answered with the quoted clause: 2 PRs/2 days → fires; 2 PRs/1 day → silent; 2 PRs citing `AGENTS.md`
   for unrelated rules → silent; inline-only comment → inspected; bot-only → excluded; capped read → partial
-  disclosure; ≥30% and ≥2,048 B growth → 10B fires; new 100-line file → no percent spike; incomplete 10A →
+  disclosure; two-run board check (a Sink B preview with only TL;DR, report link, Quick wins and a
+  `## Process friction — Signal 10` section is recognised as the board on run 2 and updated in place, while an
+  unrelated radar-labelled issue still is not); ≥30% and ≥2,048 B growth → 10B fires; new 100-line file → no percent spike; incomplete 10A →
   `justification unknown`; Step 2c count unchanged.
 - **Red control:** replay the same walkthrough against the unedited base skill; every positive case (fires /
   persists / `/sanity-check` recommended) must be rejected there, and the input must be nonempty.
@@ -91,9 +95,12 @@ Acceptance is the issue's checklist (issue #1963 → *Acceptance criteria*). Ver
 2. Admit the task (`roadmap update --gid rmi-01MA5YDC3EF3Y49RM751QY98ZF --accepted-start`) and book the manual
    attempt lane → expect positive admission and an `XYZ_ATTEMPT_CONTEXT`.
 3. Edit `skills/3-weekly/radar/SKILL.md`: Signal 10 after `:315`; recital `:36`; Lens 2 intro; four persistence gates;
-   Step 4.3 bullet; degradation row; one `Sibling: sanity-check` sentence → expect `git diff --stat` limited to the
-   skill and the pin.
-4. Update `test/gh779-radar-ci-health.sh:23`; run it → expect pass.
+   Step 4.3 bullet; degradation row; one `Sibling: sanity-check` sentence; extend the board-recognition rule (`:693-695`) so an actionable Signal 10
+   section `## Process friction — Signal 10` (written only when actionable) is a third accepted board marker →
+   expect `git diff --stat` limited to the skill and the pin.
+4. Update `test/gh779-radar-ci-health.sh:23`; commit, then run `bash test/gh779-radar-ci-health.sh` in a
+   separate disposable full clone `<folder>-gate` of that commit, bracketing HEAD/origin/`core.bare`/identity
+   before and after (WORKTREE-SAFETY) → expect pass and a candidate-specific receipt; never run it in the task clone.
 5. Run the walkthrough, red control and smoke; commit receipts → expect every case answered and the base rejecting.
 6. Commit; final independent Codex QA → expect Approved.
 7. Qualify the approved commit through the classifier from a separate disposable full clone, push, open the PR to
