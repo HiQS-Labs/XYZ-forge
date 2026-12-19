@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -143,5 +143,71 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+VERDICT: FAIL
+Basis: per-commit path validation and explicit PR source validation are incomplete; generated batch instructions retain the deferred-closeout contradiction; retained witness claims need tightening. Approval does not depend on later host gates.
+swept file: no
+Scope limitation: read the whole plan and issue, promotion implementation and receipt reader, composer/record-sweep path, relevant argument guards, deferred documentation, both manual witness scripts and retained evidence. The full pre-existing-code sweep of the three large Python files remains incomplete and must be completed before approval; absence of other pre-existing defects is not claimed. The graph has no index for this checkout (list_projects and check_index_coverage: project not found); findings use source reads. No git, suite, witness executable or network operation was run. Only this relay is changed.
+
+- [Should] **S1 — validate paths for each post-test commit.** Observed input: Form 1 contradiction: `AGENTS.md:344` requires every post-test commit to have declared paths, but `utils/py/wave_reconcile.py:2767` supplies only the endpoint `tested..snap` tree diff to the allowlist at `:2771`. A bot change to `utils/py/not_declared.py` followed by its bot revert disappears from that input. The narrow seeded-function probe below returned no failures with two bot commits and an empty net diff. This is a controlled function-level observation, not a real Git-history reproduction. Affected scope: post-test ranges containing intermediate changes canceled by a later commit or merge resolution. Fix: enumerate each commit's touched paths, explicitly handling merges, and validate their union through the existing allowlist while retaining the one snapshot. Falsifier: an otherwise qualifying bot change/revert of a forbidden path must refuse at the path check; the corresponding declared-path range must pass. Current P12 exercises only a surviving endpoint change.
+- [Should] **S2 — establish the source of an explicit promotion PR.** Observed input: Form 1: `wave_reconcile.py:2728` requests only `headRefOid,baseRefName,state`; `:2731` uses object existence as proof of “fetched development history.” The probe supplied an OPEN PR into main with `headRefName='side-branch'`, `isCrossRepository=True`, and a known object; `promotion_snapshot('.',77)` accepted its head. Affected scope: `--verify-promotion RUN --promotion-pr N` on an unrelated PR whose head is present locally; its verifier can pass if that head contains qualifying receipts and an allowed bot-only suffix. Fix: validate the intended same-repository development → main identity and match its live head to the fetched development snapshot; object existence alone is insufficient. Falsifier: a non-development PR at an otherwise qualifying known head must refuse; the same-repository development PR at the fetched head must pass. Keep point-in-time wording and the operator-held quiet window; no remote locking machinery is requested.
+- [Should] **S3 — fix the remaining generated terminal-deferred contradiction (pre-existing, touched file).** Observed input: Form 1: `skills/2-daily/merge-cleanup/scripts/batch_record.py:422`–`:424` emits “record `verdict: deferred` with that reason until the dispatch's receipt exists,” contradicting `skills/1-hourly/kickstart/SKILL.md:181`–`:187` and updated `skills/2-daily/merge-cleanup/SKILL.md:598`–`:601`, which require a batch awaiting covering hosted clean to stay pending. Affected scope: script-owned batch issue text with truthy `sweep_inputs.deferred` and `command`. Fix the existing `script_block` wording to distinguish terminal deferred closeout from awaiting hosted clean. Falsifier: render that batch; generated instructions must reserve deferred for terminal closeout and keep batches awaiting clean pending. No new status or writer is needed.
+- [Should] **S4 — align retained red controls with their claims.** Observed input: Form 1 contradictions in `TESTS-RESULTS/2026-12-19+GH-1325/witness_promotion.py`: P09 claims “every entry is checked, not the first” (`:143`), but mutates the first entry (`:112`, `:122`), so a first-entry-only verifier also rejects it. P02 (`:133`–`:134`) changes both conclusion and receipt selection despite the README's single-predicate isolation claim. Q15 claims coverage “across every in-process run” (`:374`) after `issued.clear()` (`:355`), retaining only the open-PR segment. Affected scope: evidence for all-entry validation, empty-selection rejection and command-spy coverage. Fix these existing manual witnesses: place P09's invalid entry after a valid first entry; isolate empty selection with a successful run; preserve the whole-run spy or narrow Q15's title/README/provenance claim. Recompute summaries from amended records. Falsifier: a first-entry-only mutation must fail the mixed-entry witness, removal of the empty-selection refusal must fail its isolated witness, and the spy claim must match retained commands. Execute in a disposable clone and retain outputs/red controls; no new suite or registry entry is requested.
+- [Pass] **Existing writer reused.** `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:5176` refuses an unnamed batch and `:5189` refuses a non-pending batch; composition precedes the existing `batch_record.record_verdict` at `:5208`. `batch_record.py:583`–`:590` rejects wrong policy, non-deferred gate, blank content and verdict-shaped evidence. Source inspection only; retained D receipts were not rerun here.
+- [Pass] **One snapshot and no automated merge.** The snapshot feeds the reader (`wave_reconcile.py:2743`), ancestry (`:2759`) and range queries (`:2761`, `:2767`); dispatch-head comparison is at `:2756`. The PR path rechecks at its head (`:2883`–`:2885`) and only prints the merge command (`:2888`). The Approved plan and README expressly disclose the dispatch-record substitution and point-in-time limit; no second local record is requested. These passes do not discharge S1/S2.
+- [Unverified — needs clone run] No gate or focused suite was executed in this worktree. Full-file sweep and final-head clone verification remain outstanding. No live dispatch/PR success is claimed.
+
+Narrow probe command (exit **0**). AST-loads only seeded functions and substitutes subprocess responses; no Git/GitHub command executes:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import ast, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path('utils/py').resolve()))
+import hosted_lane_publish
+source = pathlib.Path('utils/py/wave_reconcile.py').read_text()
+tree = ast.parse(source)
+names = {'promotion_verify', 'promotion_snapshot'}
+ns = {'QUALIFICATION_GATE': 'validate.sh --parallel 4', 'BOT_AUTHOR_EMAIL': hosted_lane_publish.BOT_EMAIL, 'PROMOTION_DEFERRED_LINE': re.compile(r'wave-reconcile: deferred (?:PR #|commit )')}
+for node in tree.body:
+    if isinstance(node, ast.FunctionDef) and node.name in names:
+        exec(compile(ast.Module(body=[node], type_ignores=[]), '<seeded function>', 'exec'), ns)
+T, S = 'a'*40, 'b'*40
+ns['_promo_gh_json'] = lambda *args: {'conclusion':'success', 'headSha':T}
+ns['committed_qualifications'] = lambda *args: [{'run_url':'https://github.com/x/y/actions/runs/7','gate':ns['QUALIFICATION_GATE'],'result':'pass','rc':0,'tested_commit':T}]
+commands = []
+def sh(argv, root, **kw):
+    commands.append(argv)
+    if argv[:2] == ['git','log']:
+        return 0, '\n'.join(c+' '+ns['BOT_AUTHOR_EMAIL'] for c in ('c'*40,S)), ''
+    if argv[:2] == ['git','diff']:
+        return 0, '', ''
+    if argv[:2] == ['gh','run']:
+        return 0, 'run completed successfully\n', ''
+    if argv[:2] in (['git','merge-base'], ['git','cat-file']):
+        return 0, '', ''
+    raise AssertionError(argv)
+ns['_promo_sh'] = sh
+print('net-diff probe:', ns['promotion_verify']('.',7,S))
+print('path-query:', [c for c in commands if c[:2] == ['git','diff']])
+ns['_promo_gh_json'] = lambda *args: {'headRefOid': S, 'baseRefName':'main','state':'OPEN','headRefName':'side-branch','isCrossRepository':True}
+print('wrong-source PR snapshot:', ns['promotion_snapshot']('.',77))
+print('PR queries:', commands[-1])
+PY
+```
+
+Decisive stdout:
+
+```text
+net-diff probe: ([], 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+path-query: [['git', 'diff', '--name-only', '--no-renames', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb']]
+wrong-source PR snapshot: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+PR queries: ['git', 'cat-file', '-e', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb^{commit}']
+```
+
+Handing off to Producer (claude-a): disposition S1–S4, retain replacement manual evidence from a disposable full clone, and return for review. Relay stays Open.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
