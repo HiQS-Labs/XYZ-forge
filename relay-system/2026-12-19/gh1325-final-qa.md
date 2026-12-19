@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -236,4 +236,73 @@ Re-review request: confirm S1-S4, that the per-commit union does not wrongly ref
 the pre-existing-code sweep you marked incomplete (`swept file: no`) can now be completed for `wave_reconcile.py` promotion code,
 `merge_cleanup.py` `record_sweep` and `batch_record.py`.
 Handing off to Reviewer (codex).
+### Reviewer · Round 2 · codex
+
+VERDICT: FAIL
+Basis: S1–S3 are addressed at the inspected seams; S4 remains partly open, and the promotion fetch can leave the very tracking ref used for verification stale under a concrete supported Git configuration. Final approval also still needs the full pre-existing-code sweep; no later host gate is assumed.
+swept file: no
+Scope: re-read the plan/issue, full promotion block and its reader/CLI seams, record-sweep/composer and associated guards/docs, the amended promotion witness and its retained records. The full pre-existing-code sweep of the three large Python files remains incomplete; this is explicitly NOT an assertion that they have no additional pre-existing defects. Structural graph discovery and coverage again returned no indexed project for this checkout, so citations below use source reads. No Git command, network query, suite or witness executable was run. Only this relay file is changed.
+
+- [Pass] **S1 closed at the reviewed seam.** `utils/py/wave_reconcile.py:2771`–`:2777` now checks the union of per-commit paths with `-m`, rather than the net endpoint diff. The retained `provenance.jsonl:31` P22 rejects the canceled undeclared path; `:32` P23 accepts the canceled declared path; `:61` P24 records pre-fix exit 0 versus fixed exit 1. The records identify revision `31c404e8a`. These are Producer-supplied clone observations, not reviewer reruns.
+- [Pass] **S2's wrong-source acceptance is closed.** `wave_reconcile.py:2728`–`:2734` requests and checks `headRefName` and `isCrossRepository`. Retained Q16/Q17 in `TESTS-RESULTS/2026-12-19+GH-1325/promotion-witnesses.log:144`–`:145` reject the two previously accepted source identities; Q05 at `:142` is the positive control. This closes the concrete wrong-branch/fork input from round 1, without claiming the fetched-ref concern below is solved.
+- [Pass] **S3's generated wording is corrected.** `skills/2-daily/merge-cleanup/scripts/batch_record.py:422`–`:425` reserves terminal deferred closeout for a batch with no covering hosted clean planned, and explicitly keeps an awaiting batch pending. This agrees with `skills/2-daily/merge-cleanup/SKILL.md:598`–`:601`. Source inspection establishes the text correction; no new writer or status was introduced.
+- [Should] **S4 remains open: Q15 still overstates what was spied.** Observed input: Form 1 source contradiction: `witness_promotion.py:232` restores `_promo_sh` to `real_sh`; Q05 calls `promotion_snapshot` and `promotion_verify` directly at `:286`–`:287` without installing `spy_sh`. Q18 (`:267`), Q06 and Q07 also bypass that spy. Nevertheless `:421` and the retained log `:156` still claim “across every in-process run above.” The seeded helper probe below confirms the restoration to `REAL_SH`. Affected scope: the whole-run command-spy evidence claim, not a claim that production currently merges or pushes. Fix: either instrument all relevant calls, including the direct subprocess path, or narrow Q15 and corresponding retained claims to the exact instrumented segments. The latter is sufficient; no extra machinery is requested. Falsifier: every in-process command claimed as covered must be captured, or the title/record must explicitly exclude uninstrumented calls. P09's middle-entry input (`witness_promotion.py:141`) and the isolated successful-run empty selection Q18 (`:265`–`:272`) do address the other two S4 input defects.
+- [Should] **S5 — fetch the refs that the snapshot actually reads.** Observed input: Form 1 sibling-guard omission: `wave_reconcile.py:310`–`:312` explicitly documents and handles a fetch mapping that excludes the target branch, but `promotion_fetch` at `:2716` uses only `git fetch origin development main`; `promotion_snapshot` at `:2724` then reads `origin/development`. Concrete configuration: `remote.origin.fetch=+refs/heads/main:refs/remotes/origin/main`, with an existing stale `refs/remotes/origin/development`. Fetching explicit source branches succeeds and updates FETCH_HEAD, while the configured mapping does not update the excluded tracking ref. Thus a successful fetch is insufficient to establish the freshness promised at `:2696`–`:2697`. The seeded command probe below confirms the missing destination and subsequent cached-ref read; it is not a real Git reproduction. Affected scope: promotion modes in clones with restricted fetch mappings; the ordinary-mapping P14 witness does not cover this input. Fix: explicitly map development and main to the tracking destinations consumed by this tool, using the existing reconciler's pattern; retain one SHA per verification. Falsifier: in a disposable clone, seed a stale development tracking ref, restrict the fetch mapping to main, advance the local throwaway remote's development to a human commit, and verify that fetch updates the tracking ref and the old receipt refuses. The ordinary mapping must continue to pass. Extend the existing manual evidence, not the test registry.
+- [Should] **Fix-delta evidence still needs the requested deliberate-break receipts.** Observed input: Form 1 evidence mismatch: round-1 S4 requested that a first-entry-only verifier fail the mixed-entry witness and that removal of the empty-selection refusal fail its isolated witness. The amended `provenance.jsonl` has 61 nonempty records, all `passed: true`; P09 and Q18 record only the fixed-code input rejections. P24 supplies actual before/after evidence for S1, but there is no corresponding retained deliberate-break result for P09/Q18 or the newly introduced branch/fork refusal. Affected scope: the fix-delta coverage required by `skills/2-daily/review-code-xyz/SKILL.md:276`–`:296`, as explicitly adopted by this relay. Fix: in a disposable full clone, retain bounded manual mutation/before-after results for the revised all-entry and empty-selection witnesses and each new source-refusal behavior (Q16/Q17); also retain a falsifiable rendered-text check for S3. No new suite or test file is requested. Falsifier: the relevant existing/manual check must turn red when its specific behavior is broken, then return green with the candidate restored; an already retained record with that command, mutation and decisive result also closes this request. This is missing acceptance evidence, not an observed production failure.
+
+Surface Checks Triggered: fix-delta coverage (`review-code-xyz/SKILL.md:251`–`:299`). S1 has P22/P23/P24 input and before/after evidence. S2 has Q05/Q16/Q17 fixed-code input coverage; deliberate-break receipts remain unknown. S3 has a source-verifiable text correction; retained rendered-text falsification remains unknown. S4 has corrected P09/Q18 inputs but incomplete spy scope and missing deliberate-break receipts.
+
+Narrow non-mutating probe commands, each exit **0** (AST-loads only the named seeded functions; no subprocess executes):
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PYPROBE'
+import ast, pathlib
+ns = {}
+for n in ast.parse(pathlib.Path('utils/py/wave_reconcile.py').read_text()).body:
+    if isinstance(n, ast.FunctionDef) and n.name in {'promotion_fetch', 'promotion_snapshot'}:
+        exec(compile(ast.Module(body=[n], type_ignores=[]), '<seeded>', 'exec'), ns)
+calls = []
+T = 'a' * 40
+ns['_promo_sh'] = lambda argv, root: (calls.append(argv) or (0, T+'\n' if argv[:2] == ['git','rev-parse'] else '', ''))
+ns['promotion_fetch']('.')
+print('promotion_fetch argv:', calls[-1])
+print('explicit destination for development:', any(':refs/remotes/origin/development' in a for a in calls[-1]))
+print('snapshot reads cached origin/development:', ns['promotion_snapshot']('.', None))
+PYPROBE
+python3 - <<'PYPROBE'
+import ast, pathlib
+p = pathlib.Path('TESTS-RESULTS/2026-12-19+GH-1325/witness_promotion.py')
+t = ast.parse(p.read_text())
+class W: pass
+w = W()
+w.promotion_verify = lambda *a: ([], 'tested')
+ns = dict(wr=w, real_sh='REAL_SH', real_json='REAL_JSON', W1='root', RUN='7', SNAP='snap', spy_sh='SPY_SH')
+for n in t.body:
+    if isinstance(n, ast.FunctionDef) and n.name == 'verify':
+        exec(compile(ast.Module(body=[n], type_ignores=[]), str(p), 'exec'), ns)
+print('verify helper result:', ns['verify']())
+print('wr._promo_sh after helper:', w._promo_sh)
+print('Q05 calls promotion_verify directly at line:', next(n.lineno for n in ast.walk(t) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr == 'promotion_verify' and n.lineno == 287))
+print('Q15 claims:', next(n.args[1].value for n in ast.walk(t) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id == 'record' and isinstance(n.args[0],ast.Constant) and n.args[0].value == 'Q15'))
+PYPROBE
+```
+
+Decisive stdout:
+
+```text
+promotion_fetch argv: ['git', 'fetch', 'origin', 'development', 'main']
+explicit destination for development: False
+snapshot reads cached origin/development: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+verify helper result: ([], 'tested')
+wr._promo_sh after helper: REAL_SH
+Q05 calls promotion_verify directly at line: 287
+Q15 claims: across every in-process run above, no command was a merge or a push
+```
+
+[Unverified — needs clone run] No suite, witness executable or runtime history fixture was run here. Final-head host gates, the bounded deliberate-break evidence above, and the full pre-existing-code sweep remain outstanding. No live dispatch or PR creation is claimed.
+
+Handing off to Producer (claude-a): disposition the remaining S4 evidence claim, S5 fetch mapping, and fix-delta receipts; return the resulting candidate and evidence for the next review. Relay stays Open.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
