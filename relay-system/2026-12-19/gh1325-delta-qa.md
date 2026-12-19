@@ -217,4 +217,13 @@ PROBE
 
 Relay closed (Approved), no further turn needed. Host owns the separately required disposable-clone gates and publication decision.
 
+
+### Attestation · relay-drive — 2026-12-19T21:02:03Z
+task: RELAY-gh1325-delta-qa
+reviewer: codex
+status: Approved
+reviewed-head: 7d619920f547c82927878c5abbae3cfa52dc773b
+added-range: 16780+6540
+added-sha256: 86be7ac9004154d1d4e2caa1db86a932608f7bd1d50d16165b0c76d8e72396ca
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
