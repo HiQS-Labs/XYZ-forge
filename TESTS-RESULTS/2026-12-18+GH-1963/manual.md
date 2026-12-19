@@ -1,13 +1,13 @@
 # GH-1963 manual checks (Radar Signal 10)
 
 Base `afe985fab` (unedited skill). Candidate `e0d3ca072`. Instruction-only change: no runtime, no new suite (GH-831).
-Nothing here is a live Radar or GitHub run. Two kinds of evidence are kept apart:
+Nothing here is a live Radar or GitHub run, and agent adherence to the text was not exercised. Two kinds of evidence are kept apart:
 
-1. **Decision tables** (next section): synthetic inputs with the candidate decision and its quoted clause, applied by hand.
-   They carry the behavioural claim and reject an inverted decision.
+1. **Decision tables** (next section): synthetic inputs with the candidate decision and its quoted clause, applied by hand
+   (a manual interpretation of the skill). They are the behavioural evidence and reject an inverted decision.
 2. **Clause/invariant text check** (after it): confirms the quoted instruction exists in the candidate and not in the base,
    and that Step 2c, the score formula and the frontmatter are byte-identical. It proves text presence and non-leakage,
-   **not** that an agent follows the text; an inverted 10A gate still passes it (QA r1 F2 probe), so it is not the evidence for behaviour.
+   **not** that an agent follows the text; an inverted 10A gate still passes it (QA r1 F2 probe).
 
 ## Concrete synthetic walkthrough (decisions applied by hand to the edited skill)
 
@@ -20,14 +20,15 @@ identity used below: `AGENTS.md "Testing rule T3: approval line names the approv
 
 | # | Input | Candidate decision (decisive clause) | Base |
 |---|---|---|---|
-| A1 | `(101, inline pulls/101/comments, alice, 12-03T10:00, T3)` and `(108, review CHANGES_REQUESTED, bob, 12-05T16:00, T3)`; conversation and review surfaces of 101 empty | **Fires.** Two PRs, two event days, same rule; PR 101's evidence exists only on the inline surface, which the skill requires reading (`.../pulls/<N>/comments` (inline)). Clause: "≥2 distinct PRs and ≥2 distinct event calendar days". Actionable. | No signal; zero targets and zero umbrellas → writes nothing |
+| A1 | Discovery (`updated:>=2026-12-01`) returns PRs 101 and 108. PR 101: four non-bot inline comments on `pulls/101/comments` (alice 12-03T10:00 objects under rule T3; alice 12-03T10:20, carol 12-03T10:40, alice 12-04T09:00 are replies citing no rule); conversation and review surfaces empty. PR 108: one `CHANGES_REQUESTED` review (bob, 12-05T16:00, T3). Default selection applies, no operator override | **Selected and fires.** Selection: 108 has a `CHANGES_REQUESTED` review; 101 has four comments (≥4, bots excluded), so both are inspected. Only the T3 objections cluster: events 101/12-03 and 108/12-05 → two PRs, two event days, same rule ("≥2 distinct PRs and ≥2 distinct event calendar days"). PR 101's evidence exists only on the inline surface, which is read. Actionable. | No signal; zero targets and zero umbrellas → writes nothing |
+| A1b | A1 but PR 101 has only the single T3 inline comment (one comment, no review) | **PR 101 is not selected** (fewer than four comments, no `CHANGES_REQUESTED`), so only PR 108 is inspected: one PR → no fire; coverage reads `1 of 2 inspected`, never "no friction". | n/a |
 | A2 | `(101, conv, alice, 12-05T09:00, T3)` and `(108, conv, bob, 12-05T17:00, T3)` | **No fire**: one calendar day. Same clause. | n/a |
 | A3 | `(101, conv, alice, 12-03, "see AGENTS.md")` and `(108, conv, bob, 12-05, "per AGENTS.md")`, no rule named | **No fire**: boilerplate does not cluster (clause: "a boilerplate `AGENTS.md` mention or a background `#N` link does not cluster"). | n/a |
 | A4 | `(101, conv, alice, 12-03, T3)` and `(108, conv, bob, 12-05, T7)` | **No fire**: different rules, each on one PR. | n/a |
 | A5 | `(110, inline, coderabbitai[bot], 12-03, T3)` and `(111, conv, coderabbitai[bot], 12-05, T3)` | **No fire**: bot logins are dropped (clause: "drop `[bot]` logins and known review bots"). | n/a |
 | A6 | Discovery returns 200 PRs (the `--limit`), 25 inspected, no rule recurs in them | **Partial, not "no friction"**: report `25 of 200 inspected, 175 uninspected, cap hit`; clause "never call an uninspected PR friction-free" and "hitting `--limit` … is partial coverage". | n/a |
 | A7 | A1 where PR 108 is `merged` before the window but received a T3 review comment on 12-05 | **Included**: discovery is by `updated:>=<start>`, filtered by event time, so an older PR with in-window review activity counts. | n/a |
-| A8 | A1 plus PR 108 reviewer wrote "nit" and PR 101 reviewer wrote "blocker" for T3 | Report **inconsistent enforcement**, because both dispositions were read. Had only 101 been inspected, nothing is reported (clause: "only when both dispositions were read"). | n/a |
+| A8 | A1, but PR 108's T3 review is `CHANGES_REQUESTED` (blocker) while PR 101's four inline comments call T3 a "nit" | Report **inconsistent enforcement**, because both dispositions were read. Had only 108 been inspected, nothing is reported (clause: "only when both dispositions were read"). | n/a |
 
 An inverted decision (for example the text "never fire even when the same rule recurs") returns **no fire** on A1, which
 contradicts the expected **fires** above, so this table rejects it. A text-presence check alone does not (reviewer probe,
@@ -40,7 +41,8 @@ QA r1 F2), which is why the table is retained and the clause check below is labe
 | B1 | `AGENTS.md` 20,000 → 26,500 B (+32.5%, +6,500 B), +90 lines | **Fires**: "≥30% and ≥2,048 bytes". |
 | B2 | `SOP.md` 10,000 → 12,500 B (+25%, +2,500 B), +40 lines, nothing else changed | **No fire**: under 30%, and combined lines < 200. |
 | B3 | New file `docs/agents/new.md`, 100 lines, plus B2's growth (+140 lines total) | **No fire**: "a new file uses only the line floor", 140 < 200; no percentage spike from the 0-byte baseline. |
-| B4 | B1's paths plus 120 more lines elsewhere in the paths: combined +210 lines, each file under both thresholds | **Fires** on "≥200 net lines". |
+| B4 | `AGENTS.md` 40,000 → 44,000 B (+10%, +4,000 B, +100 lines) and `SOP.md` 30,000 → 33,000 B (+10%, +3,000 B, +100 lines); each fails the percentage conjunction | **Fires on the alternative only**: combined +200 net lines ("or the paths together gain **≥200 net lines**"); neither file fires by bytes. |
+| B4b | B4 with `SOP.md` +99 lines (combined +199) | **No fire**: 199 < 200 and neither file passes the byte conjunction. |
 | B5 | Open PR adds +300 lines to `AGENTS.md`, not merged | Listed as `in-flight / unlanded`, not counted as landed growth; B1–B4 are computed from trunk only. |
 | B6 | B1 fires; 10A adequate (A1–A5 style coverage, 25 of 25 inspected, T3 friction found) | **Evidence-backed expansion**: reported neutrally; not actionable by itself. |
 | B7 | B1 fires; 10A adequate and finds none | **Candidate for proportionality review**: actionable; recommend `sanity-check`, naming `AGENTS.md`, +6,500 B, and the four decisions; Radar does not run it. |
@@ -121,8 +123,9 @@ base markers: ['RADAR-', '## Umbrellas — re-scored']
 VERDICT: PASS
 ```
 
-The base lacks every clause, so an unchanged skill cannot produce these behaviours. The invariants show Signal 10 did not
-change Step 2c, the defect score formula or the frontmatter `description` (953 characters, under 1024).
+The unchanged skill fails this delivery check: 19 required clauses are absent from the base. That rejects missing
+implementation text; it is not a claim about what an agent would do. The invariants show Signal 10 did not change Step 2c,
+the defect score formula or the frontmatter `description` (953 characters, under 1024).
 
 ## Existing suite
 

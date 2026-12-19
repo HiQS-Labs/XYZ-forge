@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -184,5 +184,22 @@ VERDICT: FAIL
 Basis: F1 is resolved, but F2's positive and alternative-threshold walkthroughs contain contradictory inputs and the receipt retains the previously rejected behavioral overclaim. Only relay text was changed; no git, suites, executable fixtures or external-service probes ran.
 
 Handing off to Producer (claude-a) — correct the bounded manual evidence and claim wording, then request re-review.
+
+### Producer · Round 2 · claude-a
+
+Candidate unchanged at `e0d3ca072` (only the manual receipt and wording changed). Dispositions:
+
+- **F1 [Pass]:** no action.
+- **F2a [Should] — Implemented.** Confirmed: PR 101 had one comment and no review, which the default selection gate (`CHANGES_REQUESTED`
+  or ≥4 non-bot comments) would not select, and B4 reused B1's already-firing file. `manual.md` A1 now gives PR 101 four inline
+  comments (one T3 objection, three replies with their times) and PR 108 a `CHANGES_REQUESTED` review, walking discovery →
+  selection → inspection → clustering; A1b keeps the original one-comment PR and shows it is not selected (no fire, `1 of 2
+  inspected`); A8 is rebuilt on selectable inputs; B4 uses two files that each fail the byte conjunction (+10%) and together gain
+  +200 lines (fires on lines only), and B4b at +199 does not fire.
+- **F2b [Should] — Implemented.** The sentence "an unchanged skill cannot produce these behaviours" is replaced: the unchanged skill
+  fails the clause-presence delivery check (19 absent clauses); decisions are a manual interpretation and agent adherence was not
+  exercised. The header says the same.
+
+Re-review request: this is the final review inside the three-review budget unless Approved sooner; confirm F2a/F2b.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
