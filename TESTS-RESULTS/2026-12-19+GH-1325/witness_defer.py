@@ -151,5 +151,36 @@ record("D19", "the generated batch text keeps a batch awaiting a covering hosted
        "stays pending" in text and "--defer-to-promotion" in text and "until the dispatch's receipt exists" not in text,
        next((ln for ln in text.splitlines() if "deferred to the promotion dispatch" in ln), "(line missing)"))
 
+# CodeRabbit round: the composer and the ledger must commit against the same landing set (a resumed batch).
+stem, rec = make("promotion", landings=2)
+rec["planned"].append(batch_record._row(3, {"number": 1322, "title": "late", "files": []}))
+rec["outcomes"]["1322"] = {"status": "unattempted"}
+batch_record.set_outcome(rec, 1322, status="merged", merge_oid="c" * 40, reconcile="ok")  # a third landing; sweep inputs not refreshed
+rc, out = cli("--batch", stem, "--record-sweep", str(good), "--defer-to-promotion")
+refused = rc == 2 and "Refresh the batch" in out and stored(stem) is None
+batch_record.finalize_sweep_inputs(rec, primary, ORIGIN, {"full_suite": "promotion", "sweep_command": DISPATCH})
+rc2, out2 = cli("--batch", stem, "--record-sweep", str(good), "--defer-to-promotion")
+v = stored(stem) or {}
+record("D20", "red: a resumed batch whose sweep inputs describe only the first two landings refuses a deferred verdict (nothing stored); after the refresh it records and covers all three",
+       "--record-sweep F --defer-to-promotion on a 3-landing batch with 2-landing sweep inputs, then after finalize_sweep_inputs", rc,
+       refused and rc2 == 0 and v.get("covers") == [1320, 1321, 1322], f"before: {out.splitlines()[-1][:120]} | after rc={rc2} covers={v.get('covers')}")
+# conflict sites render as the batch text prints them: `#PR: `path``, apart from the shared-files format
+stem, rec = make("promotion")
+rec["sweep_inputs"]["conflict_sites"] = {"1320": ["releases.sql", "CHANGELOG.md"]}
+ok_, body_ = batch_record.deferred_verdict_text(rec, "- focused: ok\n")
+line = next((ln for ln in body_.splitlines() if ln.startswith("- Repaired conflict sites")), "(missing)")
+record("D21", "the composed verdict names repaired conflict sites as `#PR: `path`` (as the batch text prints them), distinct from the shared-files format",
+       "batch_record.deferred_verdict_text with conflict_sites {1320: [...]}", 0,
+       ok_ and "#1320: `releases.sql`, `CHANGELOG.md`" in line and "`releases.db` (#1320, #1321)" in body_, line)
+# the documented command in merge-cleanup Step 6 is the one this witness drives (a verdict:-first file is the OTHER path)
+skill = (SCRIPTS.parent / "SKILL.md").read_text()
+at = skill.find("**On exit 4** (landed, QA pending)")
+step6 = skill[at:at + 2400] if at >= 0 else ""
+record("D22", "SKILL.md Step 6 documents the --defer-to-promotion evidence file as having NO `verdict:` first line, and the verdict:-first compact file for plain --record-sweep",
+       "read skills/2-daily/merge-cleanup/SKILL.md, Step 6 (exit 4) text", 0,
+       at >= 0 and "**no\n     `verdict:` first line**" in step6 and "--record-sweep <file> --batch <id> --defer-to-promotion" in step6
+       and "starts with `verdict: clean|findings|deferred`" in step6 and "(no `--defer-to-promotion`)" in step6,
+       next((ln.strip() for ln in step6.splitlines() if "--defer-to-promotion" in ln), "(no line)")[:200])
+
 print(f"\nSUMMARY: {sum(results)}/{len(results)} witnesses passed")
 sys.exit(0 if all(results) else 1)

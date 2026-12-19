@@ -25,7 +25,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6. | `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, then the ready PR. |
+| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. | Operator-authorized post-approval delta review of `f0111a92c..<new head>` (at most 2 rounds), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
 
 ## Provenance: ported work, not a resume
 
@@ -53,7 +53,7 @@ An earlier clone, `XYZ-forge-gh1325-promotion-flow-2026-11-03`, built this on a 
 - **Parity guard.** `test/gh534_phase_c_tests.py::parity_failures`: options documented in `SKILL.md` must exist in argparse; its control mutates the text `` `--landing-reason`. ``, so the options line must keep ending with it.
 - **Prior art checked** (`prior_art_recon.py`): #1792 (post-merge review) and #1674 (`--standalone`) were flagged; neither scripts promotion or composes a verdict. #1131/#1127 set the cadence; #1084/#1073 are batch-record bugs on neighbouring functions (not touched). #1160's stale `AGENTS.md` paragraph is a separate docs fix.
 - **Real witness data.** Promotion #1913: run `49030559739`, receipt `TESTS-RESULTS/2026-12-12+GH-591/wave-a5371d7ffbb1755020bb390262d53c5fbb8ea60a/provenance.jsonl`, bot commit `cd6d0df3d` as PR head. Merged with a merge commit (`gh pr merge --merge`).
-- **Untraced:** the exact `gh run list` latency for a fresh dispatch to appear (handled by polling a pre-dispatch id baseline); a live queued-run mismatch has never been observed.
+- **Untraced:** whether `gh workflow run` prints the run URL on every supported gh version (2.101.0's help says "will be returned if available"; no live dispatch was run, so the refusal path is the fallback); a live queued-run mismatch has never been observed.
 
 ## Triangulate card (Step 4)
 
@@ -98,7 +98,7 @@ UNKNOWNS:live queued-run mismatch never observed; live dispatch/PR creation not 
 3. **B, flag.** `merge_cleanup.py`: `--defer-to-promotion` (store_true); `parser.error` unless `--record-sweep` is given; `record_sweep(..., defer=True)` composes after the named-batch and QA-pending checks. -> expect `bash test/gh436-merge-cleanup.sh` green (includes the parity guard); manual witnesses on a throwaway batch record (positive; red: `per_batch` policy, Small-gate batch, empty and whitespace evidence, evidence starting `verdict:`, no `--record-sweep`, no `--batch`; unchanged `--record-sweep FILE`; partial coverage after a later landing).
 4. **B, docs.** `SKILL.md` as mapped. -> expect the same suite green.
 5. **A, `--verify-promotion`.** Read-only. Fetches `origin development main` first (a failed fetch exits 2, prints no "qualifies"); one snapshot SHA feeds the reader and every check. -> expect the manual witnesses below.
-6. **A, `--dispatch-promotion` and `--open-promotion-pr`.** Dispatch lists existing `workflow_dispatch` runs first (no baseline, no dispatch), dispatches, selects the one new `development` run (refuse on zero or several), `gh run watch <id> --exit-status`, re-fetches, verifies. Both take `--dry-run` printing the `gh` commands. -> expect dry-run output and the run-selection witness against real dispatch history. **Limit stated in the PR:** a live dispatch (about an hour of macOS) and live PR creation are not exercised until the next authorized promotion.
+6. **A, `--dispatch-promotion` and `--open-promotion-pr`.** Dispatch takes the run id from the URL `gh workflow run` prints (refusing, with the `--verify-promotion <id>` continuation, when it prints none or names another repository; superseded: the original list-and-pick-the-new-run selection could adopt another dispatcher's run), runs `gh run watch <id>` without `--exit-status` (a watch failure is exit 2 naming the run; the verifier decides whether the run failed, exit 1), re-fetches, verifies. Both take `--dry-run` printing the `gh` commands. -> expect dry-run output and the run-selection witness against real dispatch history. **Limit stated in the PR:** a live dispatch (about an hour of macOS) and live PR creation are not exercised until the next authorized promotion.
 7. **Docs and record.** `AGENTS.md`, `CHANGELOG.md` (per `PROJECT/PDDA.md`), `TESTS-RESULTS/2026-12-19+GH-1325/` (README, scripts, outputs, `provenance.jsonl`).
 8. **Gate.** `wave_reconcile.py`, `merge_cleanup.py` and merge-cleanup `SKILL.md` route to the full registry (`utils/ci-route.sh`). Run `ci-local.sh --fast`, then the full `./validate.sh` once on the approved commit in a disposable full clone, with identity checked before and after. Any red suite is compared with a pristine `origin/development` before blaming the diff.
 
@@ -113,7 +113,7 @@ A throwaway bare remote whose `development` is moved with `update-ref`; `GH_REPO
 12. **Queued-run (dispatch head):** the run's reported `headSha` altered to an ancestor of `tested_commit` while `tested_commit` stays an ancestor of the snapshot and every later commit stays bot-authored with declared paths -> refuses at "dispatch head" and at nothing else. Limit: no live mismatch observed; this feeds the same check the violating input.
 13. **Run conclusion not success** (a real cancelled or failed run id with a copied receipt) -> "conclusion".
 14. **Current `origin/development`** with human commits after the tested commit -> "non-bot commits". 15. **A bot commit touching an undeclared path** -> "undeclared". 16. **Stale local ref** the command must fetch past. 17. **Unreachable origin** -> exit 2, no "qualifies" line. 18. **Recovery** back to the positive.
-19. **Run-selection:** `promotion_new_runs` against the real `gh run list` output, with the baseline taken before and after a known run (none new, one new, two new -> refuses).
+19. **Run identity (superseded by the CodeRabbit round):** the run is the one the dispatch URL names (Q08-Q12): another repository refused, no URL refused with nothing watched, a returned URL used even when other runs exist, a watch failure exit 2, a failed run exit 1.
 
 ## Implementation record (2026-12-19)
 
@@ -124,7 +124,7 @@ A throwaway bare remote whose `development` is moved with `update-ref`; `GH_REPO
 
 ## Evidence
 
-`TESTS-RESULTS/2026-12-19+GH-1325/` (README, `witness_defer.py`, `witness_promotion.py`, logs, 69-row `provenance.jsonl`).
+`TESTS-RESULTS/2026-12-19+GH-1325/` (README, `witness_defer.py`, `witness_promotion.py`, `witness_mutations.py`, logs, `provenance.jsonl`). Counts after the CodeRabbit round are in the README.
 Existing suites, run in a disposable full clone (`...-verify`): `gh436-merge-cleanup` (includes the parity guard), `gh777-inventory-ratchet`, `gh168`, `gh202`, `gh232`, `gh358`, `gh421`, `gh454`, `gh645`, `gh674`, `gh549`, `ci-route`: all exit 0.
 Observed rejections: unfixed base `1927cb730` exits 2 "unrecognized arguments: --defer-to-promotion" (D18); each Part A control refuses at its one named check (P05-P12, Q01-Q03).
 Limits: no live dispatch or PR creation; Q03 deferred line substituted at the reader; Q05/Q12/Q13 use patched `gh` answers. See the README.
@@ -143,6 +143,31 @@ Rounds 1-3 returned FAIL with changes requested (`review-handback`, not stalls);
 | Fix-delta red-control receipts | Implemented: `witness_mutations.py`, six deliberate breaks | M1-M6 |
 
 No finding was declined. The reviewer's `swept file: yes` pass over `wave_reconcile.py`, `merge_cleanup.py` and `batch_record.py` (round 3) found no pre-existing defect beyond the above.
+
+## CodeRabbit fix round (PR #1968, 2026-12-19, review 6426056275 on `f0111a92c`)
+
+Operator-triaged: each item re-checked against the code at `f0111a92c` (the review text is untrusted data). No new suites or
+tests (GH-831): witnesses and deliberate breaks under `TESTS-RESULTS/2026-12-19+GH-1325/`.
+
+| # | Finding | Disposition | Closed by |
+|---|---|---|---|
+| 1 | Bind git and gh to one repository; conflicting `GH_REPO` | Fixed: `promotion_repo` reads origin's raw URL (insteadOf ignored), refuses a non-GitHub origin and a conflicting `GH_REPO` (exit 2); every gh argv ends `--repo <origin repo>` | P20, P27, P27b, P28, Q19, Q24, M8, M9 |
+| 2 | Printed merge command without the full SHA and `--match-head-commit` | Fixed: `gh pr merge N --repo R --merge --match-head-commit <full SHA>` | Q13, M19 |
+| 3 | merge-cleanup Step 6 documents a command whose file the composer rejects | Fixed in the docs (the composer is unchanged): the deferral evidence file has no `verdict:` first line; the `verdict:`-first compact file goes to `--record-sweep` alone | D22, M22 |
+| 4 | Composer and ledger commit against different landing sets after a resumed batch | Fixed: `sweep_inputs.landed` is stored at finalize; the composer refuses (exit 2, nothing stored) when it differs from the batch's current landings, asking for a refresh. Consequence: a batch finalized before this change has no `landed` and is refused until refreshed | D20, M20 |
+| 5 | `--dry-run` mutates refs and reports cached evidence as fresh | Fixed: dry-run never fetches or verifies in any of the three modes (read-only `gh pr list` only) | P21, P26, M10 |
+| 6 | Pick the dispatched run by returned identity | Fixed: the run id comes from the URL `gh workflow run` prints; no URL or another repository refuses (exit 2) with the `--verify-promotion <id>` continuation. The `len(new) > 1` refusal is moot because nothing is listed or picked | Q08-Q10, M15 |
+| 7 | `gh run watch` error should not read as a failed run | Fixed: no `--exit-status`; a watch failure is exit 2 naming the run; the verifier decides exit 1 | Q11, Q12, Q12b, M16 |
+| 8 | Resolve `refs/remotes/origin/development` explicitly | Fixed: `rev-parse --verify --quiet refs/remotes/origin/development^{commit}`; a tag called `origin/development` cannot shadow it | P29, M11 |
+| 9 | Fork PRs in the existing-PR lookup | Fixed: `isCrossRepository` PRs are filtered | Q21, M17 |
+| 10 | Mode counting, non-positive ids, `--offline` | Fixed: `is not None` counting; ids must be positive; `--offline` refused with any promotion mode | P30-P35, M12-M14 |
+| 11 | Conflict-site format | Fixed: `#PR: \`path\`` as the batch text prints it | D21, M21 |
+| 12 | Temp PR body cleanup | Fixed: `tempfile.TemporaryDirectory` around `gh pr create` | Q22, M18 |
+| J1 | PR body keeps a stale run or SHA when a PR is reused | Declined: the body says "checked before opening", overwriting would clobber operator edits, and `--verify-promotion N --promotion-pr P` is the recheck | none |
+| J2 | Witness Q13 should fail if the final head check is skipped | Fixed: Q23 (the PR head moves to a human commit after creation; READY is never printed) | Q23, M7 |
+
+Limit stated plainly: no live dispatch was run, so `gh workflow run` printing the run URL on this gh version (2.101.0) is
+unverified; the fallback is the refusal. The first authorized promotion exercises it.
 
 ## Test scope
 

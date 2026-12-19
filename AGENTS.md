@@ -353,7 +353,9 @@ Do not manufacture ceremony for small reversible edits.
   `python3 utils/py/wave_reconcile.py --dispatch-promotion`, `--verify-promotion <id> [--promotion-pr <n>]` and
   `--open-promotion-pr <id>` perform steps 2–4 (fetch first, one snapshot, every check above) and stop before
   the merge, which stays the operator's call; they never merge or push, and readiness is as of the printed SHA
-  (GH-1325). The steps above remain the contract.
+  (GH-1325). Every `gh` call is bound to origin's repository (a conflicting `GH_REPO` stops it), the printed merge
+  command carries `--match-head-commit <verified SHA>`, and `--dry-run` fetches nothing. The steps above remain
+  the contract.
 - **Commit to the QUEUE; re-anchor, don't rabbit-hole (GH-45).** A wave's committed lane list *is* the
   active commitment — after each lane attempt, re-read it before acting further. A driven lane that
   fails **parks** after `LANE_MAX_ATTEMPTS` (default 2): the driver (`marathon-drive.sh` /

@@ -50,8 +50,8 @@ def record(ac, title, command, rc, passed, snippet, notes=""):
                              "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}) + "\n")
 
 
-def cli(root, *args):
-    r = subprocess.run([sys.executable, str(TOOL), "--root", str(root), *args], capture_output=True, text=True, env=ENV)
+def cli(root, *args, env=None):
+    r = subprocess.run([sys.executable, str(TOOL), "--root", str(root), *args], capture_output=True, text=True, env=env or ENV)
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
@@ -89,6 +89,18 @@ def set_dev(sha):
 W1, W3 = W / "w1", W / "w3"
 subprocess.run(["git", "clone", "-q", str(G), str(W1)], check=True)
 subprocess.run(["git", "clone", "-q", str(G), str(W3)], check=True)
+CANON = "https://github.com/HiQS-Labs/XYZ-forge.git"
+REPO = "HiQS-Labs/XYZ-forge"
+
+
+def bind(clone, target=None):
+    """The promotion modes read origin's URL for the repository identity (`git config remote.origin.url`, which insteadOf
+    does not rewrite) and git fetches through the throwaway remote: raw url = GitHub, insteadOf = local bare remote."""
+    git(clone, "remote", "set-url", "origin", CANON)
+    git(clone, "config", f"url.{target or G}.insteadOf", CANON)
+
+
+bind(W1)
 PARENT = git(W3, "rev-parse", TESTED + "^")
 
 
@@ -176,6 +188,7 @@ witness("P23", "positive control for P22: a bot change to a DECLARED path that a
 W4 = W / "w4"
 set_dev(PUB)
 subprocess.run(["git", "clone", "-q", str(G), str(W4)], check=True)
+bind(W4)
 git(W4, "config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main")  # origin/development is now excluded
 stale = git(W4, "rev-parse", "origin/development")
 set_dev(TIP)
@@ -198,7 +211,7 @@ record("P14", "red: a stale local origin/development is fetched past, then refus
        before == PUB and after == TIP and rc == 1, f"before={before[:9]} after={after[:9]} rc={rc}")
 W2 = W / "w2"
 subprocess.run(["git", "clone", "-q", str(G), str(W2)], check=True)
-git(W2, "remote", "set-url", "origin", str(W / "does-not-exist.git"))
+bind(W2, W / "does-not-exist.git")
 set_dev(PUB)
 rc, out = cli(W2, "--verify-promotion", RUN)
 record("P15", "red: unreachable origin is exit 2 and never prints a qualifies line", f"wave_reconcile.py --root <w2> --verify-promotion {RUN}", rc,
@@ -210,10 +223,64 @@ for ac, args, rx, title in [
     ("P19", ["--verify-promotion", "5", "--qualify"], "do not combine", "a promotion mode with a qualification mode is refused"),
 ]:
     witness(ac, title, args, 2, [rx])
-witness("P20", "dry-run: dispatch prints its gh commands and runs none", ["--dispatch-promotion", "--dry-run"], 0,
-        [r"would run: gh workflow run wave-reconcile\.yml --ref development", r"gh run watch <id> --exit-status"])
-witness("P21", "dry-run: open-pr verifies, then names the PR it would create (read-only gh pr list)", ["--open-promotion-pr", RUN, "--dry-run"], 0,
-        [r"would (run: gh pr create --base main --head development|reuse open PR)", r"would then re-fetch and verify"])
+witness("P20", "dry-run: dispatch prints its gh commands (bound to origin's repository) and runs none", ["--dispatch-promotion", "--dry-run"], 0,
+        [rf"would run: gh workflow run wave-reconcile\.yml --ref development --repo {REPO}", rf"gh run watch <id> --repo {REPO}",
+         "refusing if it prints none"])
+witness("P21", "dry-run: open-pr names the PR it would reuse or create and fetches nothing (read-only gh pr list)", ["--open-promotion-pr", RUN, "--dry-run"], 0,
+        [rf"would (run: gh pr create .*--repo {REPO}|reuse open PR)", r"would then re-fetch and verify", "would fetch, then verify run"])
+
+# QA: a dry run mutates no refs (a fetch would create or move them) and reports no cached evidence as fresh
+W5 = W / "w5"
+subprocess.run(["git", "clone", "-q", str(G), str(W5)], check=True)
+bind(W5)
+git(W5, "update-ref", "-d", "refs/remotes/origin/development")  # absent tracking ref: a live fetch would create it
+snap_refs = lambda: git(W5, "for-each-ref")
+before_refs, outs = snap_refs(), []
+for args in (["--verify-promotion", RUN, "--dry-run"], ["--open-promotion-pr", RUN, "--dry-run"], ["--dispatch-promotion", "--dry-run"]):
+    outs.append(cli(W5, *args))
+record("P26", "red: --dry-run in all three modes leaves refs and FETCH_HEAD untouched (absent origin/development stays absent) and says it would fetch",
+       "wave_reconcile.py --root <w5> {--verify-promotion|--open-promotion-pr|--dispatch-promotion} --dry-run", max(rc for rc, _ in outs),
+       all(rc == 0 for rc, _ in outs) and snap_refs() == before_refs and not (W5 / ".git/FETCH_HEAD").exists()
+       and "refs/remotes/origin/development" not in snap_refs() and all("would fetch" in o for _, o in outs) and all("qualifies" not in o for _, o in outs),
+       f"rcs={[rc for rc, _ in outs]} refs-unchanged={snap_refs() == before_refs}")
+
+# QA: one repository identity. GH_REPO must not redirect gh away from the repository whose receipts git reads.
+conflict_env = dict(ENV, GH_REPO="someone-else/other-repo")
+rc, out = cli(W1, "--verify-promotion", RUN, env=conflict_env)
+record("P27", "red: GH_REPO naming another repository is refused (exit 2) before any command", f"GH_REPO=someone-else/other-repo wave_reconcile.py --verify-promotion {RUN}", rc,
+       rc == 2 and "conflicts with origin HiQS-Labs/XYZ-forge" in out and "qualifies" not in out, out.splitlines()[-1] if out else "")
+rc, out = cli(W1, "--dispatch-promotion", "--dry-run", env=conflict_env)
+record("P27b", "red: the same conflict refuses the dispatch preview too (nothing would be dispatched)", "GH_REPO=someone-else/other-repo wave_reconcile.py --dispatch-promotion --dry-run", rc,
+       rc == 2 and "conflicts with origin" in out and "would run" not in out, out.splitlines()[-1] if out else "")
+W6 = W / "w6"
+subprocess.run(["git", "clone", "-q", str(G), str(W6)], check=True)  # origin url is a local path: not a GitHub URL
+rc, out = cli(W6, "--verify-promotion", RUN)
+record("P28", "red: an origin that is not a github.com URL is refused (exit 2)", f"wave_reconcile.py --root <w6> --verify-promotion {RUN}", rc,
+       rc == 2 and "not a github.com repository URL" in out, out.splitlines()[-1] if out else "")
+
+# QA: the tracking ref is resolved by its full name; a tag named origin/development must not stand in for it
+W7 = W / "w7"
+set_dev(PUB)
+subprocess.run(["git", "clone", "-q", str(G), str(W7)], check=True)
+bind(W7)
+git(W7, "tag", "origin/development", PUB)  # lightweight tag at the previously qualified commit
+set_dev(TIP)
+rc, out = cli(W7, "--verify-promotion", RUN)
+record("P29", "red: a tag called origin/development at a qualified commit does not hide the fetched tip (still refused, human commits follow)",
+       f"wave_reconcile.py --root <w7> --verify-promotion {RUN} (tag origin/development at the publishing commit)", rc,
+       rc == 1 and "non-bot commits after the tested commit" in out and git(W7, "rev-parse", "refs/remotes/origin/development") == TIP, " | ".join(out.splitlines()[-2:]))
+set_dev(PUB)
+
+# QA: argument validation. Every control that would otherwise reach a live mode carries --dry-run.
+for ac, args, rx, title in [
+    ("P30", ["--verify-promotion", "0"], "needs a positive number", "run id 0 is refused (a falsy id used to be ignored)"),
+    ("P31", ["--verify-promotion", "0", "--dispatch-promotion", "--dry-run"], "use exactly one of", "id 0 plus a second mode counts as two modes (not hidden by bool(0))"),
+    ("P32", ["--verify-promotion", "5", "--promotion-pr", "0"], "needs a positive number", "PR number 0 is refused"),
+    ("P33", ["--open-promotion-pr", "-3", "--dry-run"], "needs a positive number", "a negative run id is refused"),
+    ("P34", ["--offline", "x.json", "--dispatch-promotion", "--dry-run"], "do not combine with --offline", "--offline with a live promotion mode is refused"),
+    ("P35", ["--promotion-pr", "0"], "use exactly one of", "--promotion-pr 0 without --verify-promotion is refused (presence, not truthiness)"),
+]:
+    witness(ac, title, args, 2, [rx])
 
 # ---------------------------------------------------------------- part 2: in-process, one patched answer each
 os.environ["GH_REPO"] = ENV["GH_REPO"]  # in-process gh calls: the throwaway remote is not a GitHub remote
@@ -235,7 +302,8 @@ wr._promo_sh = spy_sh
 set_dev(PUB)
 wr.promotion_fetch(W1)
 SNAP = wr.promotion_snapshot(W1, None)
-REAL_LOG = spy_sh(["gh", "run", "view", RUN, "--log"], W1, timeout=900)[1]
+wr._PROMO_REPO = wr.promotion_repo(W1)
+REAL_LOG = spy_sh(wr._promo_gh(["run", "view", RUN, "--log"]), W1, timeout=900)[1]
 record("Q00", "the real run log of 49030559739 has no deferred landing line (log is nonempty)", f"gh run view {RUN} --log", 0,
        len(REAL_LOG) > 1000 and not any(wr.PROMOTION_DEFERRED_LINE.search(ln) for ln in REAL_LOG.splitlines()), f"{len(REAL_LOG)} chars")
 def verify(json_patch=None, sh_patch=None):
@@ -338,61 +406,56 @@ finally:
 record("Q07", "red: the PR head moved to a human commit after verification; the recheck refuses (redispatch)", "promotion_verify at the moved head", 1,
        any("non-bot" in f for f in fails), "; ".join(fails)[:200])
 
-runs = wr.promotion_list_runs(W1)
-ids = [r["databaseId"] for r in runs]
-dev_ids = [r["databaseId"] for r in runs if r.get("headBranch") == "development"]
-new1 = wr.promotion_new_runs(runs, set(ids) - {dev_ids[0]})
-new0 = wr.promotion_new_runs(runs, set(ids))
-new2 = wr.promotion_new_runs(runs, set(ids) - set(dev_ids[:2]))
-record("Q08", "run selection against the real `gh run list`: none new, one new, two new", "promotion_new_runs on real dispatch history", 0,
-       len(ids) > 2 and new0 == [] and new1 == [dev_ids[0]] and len(new2) == 2, f"{len(ids)} real runs; new0={new0} new1={new1} new2={new2}")
-
 calls, watched = [], []
+RUN_URL = f"https://github.com/{REPO}/actions/runs/2"
 
 
-def fake_sh(argv, root, timeout=300):
-    calls.append(list(argv))
-    issued.append(list(argv))
-    if argv[:3] == ["gh", "workflow", "run"]:
-        return 0, "", ""
-    return real_sh(argv, root, timeout)
+def fake_sh(dispatch_out):
+    """gh is never really called here: the dispatch is faked, and every other gh call is refused."""
+    def fn(argv, root, timeout=300):
+        calls.append(list(argv)); issued.append(list(argv))
+        if argv[:3] == ["gh", "workflow", "run"]:
+            return 0, dispatch_out, ""
+        if argv[0] == "gh":
+            return 1, "", "blocked by the witness: no real gh call in a dispatch case"
+        return real_sh(argv, root, timeout)
+    return fn
 
 
-def dispatch_case(list_runs, verify_result=([], TESTED)):
+def dispatch_case(dispatch_out, watch_rc=0, verify_result=([], TESTED)):
     calls.clear(); watched.clear()
-    saved = (wr._promo_sh, wr.promotion_list_runs, wr.promotion_verify, wr.time.sleep, wr.subprocess.run)
-    wr._promo_sh, wr.promotion_list_runs, wr.promotion_verify = fake_sh, list_runs, lambda *a, **k: verify_result
+    saved = (wr._promo_sh, wr.promotion_verify, wr.time.sleep, wr.subprocess.run)
+    wr._promo_sh, wr.promotion_verify = fake_sh(dispatch_out), lambda *a, **k: verify_result
     wr.time.sleep = lambda s: None
     real_run = subprocess.run
-    wr.subprocess.run = lambda argv, **k: (watched.append(list(argv)), Namespace(returncode=0))[1] if argv[:3] == ["gh", "run", "watch"] else real_run(argv, **k)
+    wr.subprocess.run = lambda argv, **k: (watched.append(list(argv)), Namespace(returncode=watch_rc))[1] if argv[:3] == ["gh", "run", "watch"] else real_run(argv, **k)
     try:
         return wr.promotion_dispatch(W1, Namespace(dry_run=False)), None
     except wr.ReconcileError as exc:
         return None, exc
     finally:
-        wr._promo_sh, wr.promotion_list_runs, wr.promotion_verify, wr.time.sleep, wr.subprocess.run = saved
+        wr._promo_sh, wr.promotion_verify, wr.time.sleep, wr.subprocess.run = saved
 
 
-def boom(root):
-    raise wr.ReconcileError("gh run list failed: simulated", code=2)
-
-
-rc_, exc = dispatch_case(boom)
-record("Q09", "red: no baseline, no dispatch (the run list fails before the dispatch command is ever issued)", "promotion_dispatch with a failing run list", 2,
-       exc is not None and not any(c[:3] == ["gh", "workflow", "run"] for c in calls), str(exc))
-rc_, exc = dispatch_case(lambda root: [{"databaseId": 1, "headBranch": "development"}])
-record("Q10", "red: a dispatch with no new run appearing is refused (exit 2) after dispatching once", "promotion_dispatch, run never appears", 2,
-       exc is not None and "no new workflow_dispatch run" in str(exc) and sum(c[:3] == ["gh", "workflow", "run"] for c in calls) == 1, str(exc))
-seq = iter([[{"databaseId": 1, "headBranch": "development"}]] + [[{"databaseId": 1, "headBranch": "development"}, {"databaseId": 2, "headBranch": "development"},
-                                                                    {"databaseId": 3, "headBranch": "development"}]] * 20)
-rc_, exc = dispatch_case(lambda root: next(seq))
-record("Q11", "red: two new dispatch runs appearing is ambiguous and refused (exit 2)", "promotion_dispatch, two new runs", 2,
-       exc is not None and "several new dispatch runs" in str(exc) and not watched, str(exc))
-seq = iter([[{"databaseId": 1, "headBranch": "development"}]] + [[{"databaseId": 1, "headBranch": "development"}, {"databaseId": 2, "headBranch": "development"}]] * 20)
-rc_, exc = dispatch_case(lambda root: next(seq))
-record("Q12", "positive: exactly one new run is watched by its own id, then verified", "promotion_dispatch, one new run", 0,
-       rc_ == 0 and watched == [["gh", "run", "watch", "2", "--exit-status"]], f"watched={watched}",
-       "limit: the dispatch itself is faked here; a live dispatch (about an hour of macOS) is not exercised until the next authorized promotion")
+rc_, exc = dispatch_case(f"https://github.com/someone-else/other-repo/actions/runs/2\n")
+record("Q08", "red: a dispatch that returns a run in another repository is refused (exit 2) and nothing is watched", "promotion_dispatch, URL names another repository", 2,
+       exc is not None and exc.code == 2 and "not " + REPO in str(exc) and not watched, str(exc))
+rc_, exc = dispatch_case("")
+record("Q09", "red: a dispatch that prints no run URL is refused (exit 2) after dispatching once, asking for the run id; nothing is watched or guessed", "promotion_dispatch, no URL", 2,
+       exc is not None and exc.code == 2 and "did not print the run URL" in str(exc) and "--verify-promotion <run id>" in str(exc)
+       and sum(c[:3] == ["gh", "workflow", "run"] for c in calls) == 1 and not watched, str(exc))
+rc_, exc = dispatch_case(f"Created workflow_dispatch event for wave-reconcile.yml at development\n{RUN_URL}\n")
+record("Q10", "positive: the run is the one the dispatch returned (id 2), watched by that id bound to the repository, then verified", "promotion_dispatch, URL returned", 0,
+       rc_ == 0 and watched == [["gh", "run", "watch", "2", "--repo", REPO]], f"watched={watched}",
+       "limit: the dispatch itself is faked; a live dispatch (about an hour of macOS) and gh 2.101.0 returning the URL are not exercised until the next authorized promotion")
+rc_, exc = dispatch_case(RUN_URL + "\n", watch_rc=1)
+record("Q11", "red: a watch error is exit 2 naming the run id and how to resume, never exit 1 'did not succeed'; the verifier is not consulted", "promotion_dispatch, gh run watch fails", 2,
+       exc is not None and exc.code == 2 and "run 2" in str(exc) and "--verify-promotion 2" in str(exc), str(exc))
+rc_, exc = dispatch_case(RUN_URL + "\n", verify_result=(["run 2 conclusion is 'failure', not success"], TESTED))
+record("Q12", "a watch that completes hands the question 'did the run succeed' to the verifier: a failed run is exit 1", "promotion_dispatch, verifier refuses", 1,
+       rc_ == 1 and exc is None, f"rc={rc_}")
+rc_, exc = dispatch_case(RUN_URL + "\n")
+record("Q12b", "control for Q12: the same call with a passing verifier is exit 0", "promotion_dispatch, verifier passes", 0, rc_ == 0, f"rc={rc_}")
 
 created = []
 saved = (wr._promo_sh, wr._promo_gh_json)
@@ -402,36 +465,95 @@ def open_sh(argv, root, timeout=300):
     issued.append(list(argv))
     if argv[:3] == ["gh", "pr", "create"]:
         created.append(list(argv))
-        return 0, "https://github.com/HiQS-Labs/XYZ-forge/pull/9999\n", ""
+        return 0, f"https://github.com/{REPO}/pull/9999\n", ""
     return real_sh(argv, root, timeout)
 
 
-def open_json(root, args, what):
-    if args[:2] == ["pr", "list"]:
-        return []
-    if args[:2] == ["pr", "view"]:
-        return {"headRefOid": PUB, "baseRefName": "main", "state": "OPEN", "headRefName": "development", "isCrossRepository": False}
-    return real_json(root, args, what)
+def open_json_for(head, prs=()):
+    def fn(root, args, what):
+        if args[:2] == ["pr", "list"]:
+            return list(prs)
+        if args[:2] == ["pr", "view"]:
+            return {"headRefOid": head, "baseRefName": "main", "state": "OPEN", "headRefName": "development", "isCrossRepository": False}
+        return real_json(root, args, what)
+    return fn
+
+
+def open_case(head, prs=(), sh=open_sh, dry_run=False):
+    import io, contextlib
+    wr._promo_sh, wr._promo_gh_json = sh, open_json_for(head, prs)
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            return wr.promotion_open_pr(W1, Namespace(open_promotion_pr=int(RUN), dry_run=dry_run)), buf.getvalue(), None
+    except Exception as exc:  # noqa: BLE001 - the witnesses assert on the exception
+        return None, buf.getvalue(), exc
+    finally:
+        wr._promo_sh, wr._promo_gh_json = saved
 
 
 spy_start = len(issued)
-wr._promo_sh, wr._promo_gh_json = open_sh, open_json
-try:
-    import io, contextlib
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc_ = wr.promotion_open_pr(W1, Namespace(open_promotion_pr=int(RUN), dry_run=False))
-finally:
-    wr._promo_sh, wr._promo_gh_json = saved
-text = buf.getvalue()
+rc_, text, _ = open_case(PUB)
 forbidden = [c for c in issued[spy_start:] if c[:3] == ["gh", "pr", "merge"] or c[:2] == ["git", "push"] or c[:2] == ["gh", "release"]]
-record("Q13", "open-pr (create faked): verifies, creates once, re-verifies at the PR head, prints READY and never merges or pushes",
+record("Q13", "open-pr (create faked): verifies, creates once, re-verifies at the PR head, prints READY with the repository and the FULL verified SHA pinned by --match-head-commit, never merges or pushes",
        "promotion_open_pr with gh pr create faked", 0,
-       rc_ == 0 and len(created) == 1 and "READY TO MERGE PR #9999" in text and "not merged" in text and not forbidden,
-       text.strip().splitlines()[-1][:200], f"{len(issued) - spy_start} commands issued; none a merge or push")
+       rc_ == 0 and len(created) == 1 and "READY TO MERGE PR #9999" in text and "not merged" in text and not forbidden
+       and f"gh pr merge 9999 --repo {REPO} --merge --match-head-commit {PUB}" in text,
+       text.strip().splitlines()[-1][:240], f"{len(issued) - spy_start} commands issued; none a merge or push")
+created.clear()
+rc_, text, _ = open_case(CTL["nonbot"])
+record("Q23", "red: the PR head moved to a human commit after creation; the final head check refuses and READY is never printed (skipping that check fails this witness)",
+       "promotion_open_pr, PR view returns a human head", 1, rc_ == 1 and "READY TO MERGE" not in text and "does NOT qualify" in text, text.strip().splitlines()[-1][:200])
+rc_, text, _ = open_case(PUB, prs=[{"number": 5, "isCrossRepository": True}, {"number": 6, "isCrossRepository": False}], dry_run=True)
+rc2, text2, _ = open_case(PUB, prs=[{"number": 5, "isCrossRepository": True}], dry_run=True)
+record("Q21", "red: a fork PR whose branch is named development is never the reuse target (the same-repository PR is; with only the fork PR a new PR would be created)",
+       "promotion_open_pr --dry-run over a pr list holding a fork PR", 0,
+       rc_ == 0 and "would reuse open PR #6" in text and "#5" not in text and "would run: gh pr create" in text2 and "reuse" not in text2,
+       f"{text.strip().splitlines()[0][:60]} | {text2.strip().splitlines()[0][:60]}")
+leak = []
+
+
+def timeout_sh(argv, root, timeout=300):
+    issued.append(list(argv))
+    if argv[:3] == ["gh", "pr", "create"]:
+        leak.append(argv[argv.index("--body-file") + 1])
+        assert os.path.exists(leak[-1]), "the body file must exist while gh reads it"
+        raise subprocess.TimeoutExpired(argv, timeout)
+    return real_sh(argv, root, timeout)
+
+
+rc_, text, exc = open_case(PUB, sh=timeout_sh)
+record("Q22", "red: a gh pr create timeout leaves no temporary PR body behind (and the file existed while gh ran)", "promotion_open_pr, gh pr create times out", 2,
+       isinstance(exc, subprocess.TimeoutExpired) and len(leak) == 1 and not os.path.exists(leak[0]) and not os.path.exists(os.path.dirname(leak[0])), f"{leak}")
+
+
+def guard_sh(argv, root, timeout=300):
+    issued.append(list(argv))
+    if argv[0] == "gh":
+        return 1, "", "blocked by the witness"
+    return real_sh(argv, root, timeout)
+
+
+marker = len(issued)
+wr._promo_sh = guard_sh
+os.environ["GH_REPO"] = "someone-else/other-repo"
+try:
+    rc_ = wr.promotion_main(Namespace(verify_promotion=None, dispatch_promotion=True, open_promotion_pr=None, promotion_pr=None, dry_run=False), W1)
+finally:
+    os.environ["GH_REPO"] = ENV["GH_REPO"]
+    wr._promo_sh = spy_sh
+    wr._PROMO_REPO = wr.promotion_repo(W1)
+record("Q24", "red: a LIVE dispatch under a conflicting GH_REPO is refused (exit 2) before any gh or fetch command is issued (gh is blocked in this witness)",
+       "promotion_main(dispatch, live) with GH_REPO=someone-else/other-repo", 2,
+       rc_ == 2 and all(c[:2] == ["git", "config"] for c in issued[marker:]), f"rc={rc_} issued={[c[:2] for c in issued[marker:]]} (only the origin-url reads)")
+
 body = wr.promotion_pr_body(RUN, SNAP, TESTED, [f"- merge {i}" for i in range(60)])
 record("Q14", "the PR body names the run, tested commit and verified SHA and truncates 60 merges to 50", "promotion_pr_body", 0,
        RUN in body and TESTED in body and SNAP in body and "- merge 49" in body and "- merge 50" not in body and "and 10 more" in body, body.splitlines()[0])
+gh_cmds = [c for c in issued if c and c[0] == "gh"]
+record("Q19", "every gh command the in-process part issued carries --repo <origin's repository>, as does the watch (QA: one repository identity)", "spy over wr._promo_sh", 0,
+       len(gh_cmds) > 10 and all(c[-2:] == ["--repo", REPO] for c in gh_cmds) and all(w[-2:] == ["--repo", REPO] for w in watched),
+       f"{len(gh_cmds)} gh commands, all bound to {REPO}")
 bad = [c for c in issued if c[:3] == ["gh", "pr", "merge"] or c[:2] == ["git", "push"]]
 record("Q15", "no command routed through wr._promo_sh in the in-process part was a merge or a push (scope: not the receipt reader's own git ls-tree/show, and not the `gh run watch` that Q12 checks)", "spy over wr._promo_sh for the whole in-process part", 0,
        bool(issued) and not bad, f"{len(issued)} commands spied; kinds: {sorted({' '.join(c[:2]) for c in issued})}")

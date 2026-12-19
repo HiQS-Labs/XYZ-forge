@@ -595,12 +595,19 @@ never attempted:
    `findings` one) already covers every landing in the batch, there is nothing to sweep or record: go to
    step 7. Otherwise, for a Small gate, run the printed sweep command in a
    throwaway clone; for the full gate, the printed command is the pre-promotion dispatch, which is not run per
-   batch (#1131). When no covering hosted `clean` is planned for this batch, close it with the terminal
-   `deferred` verdict: write only the focused checks you ran to the file and add `--defer-to-promotion`
-   to the record command below (GH-1325). A batch that will receive a covering hosted `clean` stays
-   pending and takes that verdict later with `--record-sweep` alone. Then run the `/review-merged-xyz` (step 7) cross-PR
-   review over the recorded inputs, write the verdict file, and
-   record it with `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>`, where `<id>` is
+   batch (#1131). Then run the `/review-merged-xyz` (step 7) cross-PR review over the recorded inputs and record
+   the batch's one verdict as follows:
+   - **Terminal deferral (GH-1325)**, when no covering hosted `clean` is planned and the review found nothing to
+     fix: write only the focused checks you ran, plus the review's result in plain words, to the file with **no
+     `verdict:` first line** (the composer refuses that header), and record it with
+     `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id> --defer-to-promotion`.
+   - **Otherwise** (the review has findings, or you hold a clean full-suite result): write the
+     `/review-merged-xyz` compact file, which starts with `verdict: clean|findings|deferred`, and record it with
+     `merge_cleanup.py --primary "$PRIMARY" --record-sweep <file> --batch <id>` (no `--defer-to-promotion`).
+   - A batch that will receive a covering hosted `clean` stays pending: record nothing now, and take that verdict
+     later with the second form.
+
+   For either record command, `<id>` is
    this run's batch record name (the exit-4 `STATUS:` line prints it for this run's batch; a line saying the batch was not adopted is separate QA debt, recorded only with a verdict that covers that batch's own landings; keep the run's `--integration-branch` if it was not `development`).
    Only a batch still QA pending can be recorded: when the automatic sweep already stored a `findings` verdict that covers the
    landings, `--record-sweep` refuses it (exit 2, "not QA pending"); replacing that verdict is #1776. If it reports that
@@ -756,7 +763,8 @@ merely finds is reported (exit 4), never swept or recorded (GH-1757); then the c
   (policy reason, the pre-promotion dispatch command, merged range, gate, shared files, repaired conflict sites).
   It runs after the same `--batch` and QA-pending refusals as above and records through the same writer, so a later
   landing still makes it partial and `--record-sweep` without the option is unchanged. It exits 2 and stores nothing
-  unless the batch's policy is `full_suite: promotion` with the full gate deferred and the file has content that is
+  unless the batch's policy is `full_suite: promotion` with the full gate deferred, its sweep inputs describe its
+  current landings (a resumed batch that landed more since is refreshed first), and the file has content that is
   not itself a verdict. The evidence is the caller's attestation; the script does not verify that a suite ran.
   Like any `deferred` verdict it ends the batch's QA-pending state, so use it only as the terminal closeout: a batch
   that will receive a covering hosted `clean` stays pending. It dispatches nothing; the hosted run stays a

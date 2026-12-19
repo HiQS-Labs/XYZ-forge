@@ -2,6 +2,7 @@
 """GH-1325 deliberate-break receipts for the QA fix-delta (manual, kept out of the suites, GH-831).
 
 usage: witness_mutations.py <disposable-full-clone-root> <new-empty-scratch-dir> <provenance.jsonl-to-append>
+(env WIT_CODE: the checkout whose code and witnesses are copied and mutated, default the clone root)
 
 For each mutation: copy utils/py (or the merge-cleanup scripts) to a scratch directory, break ONE behaviour in the copy,
 run the existing manual witness against the copy (WIT_UTILS / WIT_SCRIPTS), and require that the named witnesses turn
@@ -11,18 +12,25 @@ import json
 import os
 import re
 import shutil
+import time
+from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 SRC, W, PROV = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(sys.argv[3])
-HERE = SRC / "TESTS-RESULTS/2026-12-19+GH-1325"
+CODE = Path(os.environ["WIT_CODE"]).resolve() if os.environ.get("WIT_CODE") else SRC
+HERE = CODE / "TESTS-RESULTS/2026-12-19+GH-1325"
 W.mkdir(parents=True)
 REV = subprocess.run(["git", "-C", str(SRC), "rev-parse", "--short=9", "HEAD"], capture_output=True, text=True).stdout.strip()
 results = []
 
 P = ("part_a", "utils/py", "wave_reconcile.py")
+B = ("part_b", "skills/2-daily/merge-cleanup/scripts", "batch_record.py")
+SK = ("part_b", "skills/2-daily/merge-cleanup/scripts", "../SKILL.md")  # the Step 6 text, copied beside the scripts dir
+# Every Part A mutation below changes behaviour the witnesses exercise through --dry-run, a faked gh, or read-only gh
+# calls: a mutated copy can never dispatch a workflow, create a PR, merge or push.
 MUTATIONS = [
     ("M1", "QA S4: verifier checks only the FIRST receipt entry", P,
      'for e in entries:\n        if e.get("gate")', 'for e in entries[:1]:\n        if e.get("gate")', {"P09"}),
@@ -45,12 +53,55 @@ MUTATIONS = [
      '''record "
                          "`verdict: deferred` with that reason until the dispatch's receipt exists, or `clean` "
                          "naming the hosted run")''', {"D19"}),
+    # ---- CodeRabbit fix round (each turns its named new witness red)
+    ("M7", "CR: the final head check skipped (READY printed from the pre-create snapshot)", P,
+     "    snap = promotion_snapshot(root, number)\n", "    snap = snap\n", {"Q23"}),
+    ("M8", "CR: gh commands no longer bound to origin's repository (--repo dropped)", P,
+     'return ["gh", *args, "--repo", _PROMO_REPO]', 'return ["gh", *args]', {"P20", "Q10", "Q19"}),
+    ("M9", "CR: a conflicting GH_REPO no longer refused", P,
+     "if env and env.lower() != repo.lower():", "if False:", {"P27", "P27b", "Q24"}),
+    ("M10", "CR: --verify-promotion --dry-run fetches and verifies again", P,
+     "if args.dry_run:  # fetching writes refs; a dry run only says what it would do", "if False:", {"P26"}),
+    ("M11", "CR: the tracking ref resolved by its short name (a tag can shadow it)", P,
+     '"refs/remotes/origin/development^{commit}"], root)', '"origin/development^{commit}"], root)', {"P29"}),
+    ("M12", "CR: non-positive ids no longer refused", P,
+     "if value is not None and value < 1:", "if False:", {"P30", "P32", "P33"}),
+    ("M13", "CR: a run id of 0 no longer counts as a mode (truthiness, not presence)", P,
+     "if sum(promotion_modes) > 1 or", "if sum(map(bool, promotion_modes[1:])) + bool(args.verify_promotion) > 1 or", {"P31"}),
+    ("M14", "CR: --offline allowed with a promotion mode", P,
+     "if any(promotion_modes) and args.offline is not None:", "if False:", {"P34"}),
+    ("M15", "CR: a dispatch URL naming another repository accepted", P,
+     "if match.group(1).lower() != _PROMO_REPO.lower():", "if False:", {"Q08"}),
+    ("M16", "CR: a gh run watch failure no longer an exit 2 with the run id", P,
+     'str(run_id)]), cwd=root).returncode != 0:', 'str(run_id)]), cwd=root).returncode < 0:', {"Q11"}),
+    ("M17", "CR: fork PRs no longer filtered from the existing-PR lookup", P,
+     '           if not p.get("isCrossRepository")]', "           ]", {"Q21"}),
+    ("M18", "CR: the temporary PR body no longer removed when gh pr create times out", P,
+     'with tempfile.TemporaryDirectory(prefix="promotion-pr-") as tmp:', 'with __import__("contextlib").nullcontext(tempfile.mkdtemp(prefix="promotion-pr-")) as tmp:', {"Q22"}),
+    ("M19", "CR: the printed merge command no longer pins the full verified SHA", P,
+     "--match-head-commit {snap}\")", "--match-head-commit {snap[:10]}\")", {"Q13"}),
+    ("M20", "CR: the composer no longer compares its landing set with the ledger's", B,
+     'if sorted(si.get("landed") or []) != sorted(landed(rec)):', "if False:", {"D20"}),
+    ("M21", "CR: conflict sites rendered as `path` (#PR) again", B,
+     "return \"; \".join(f\"#{k}: {', '.join('`%s`' % f for f in v)}\" for k, v in sorted(mapping.items())) or \"none\"",
+     "return \"; \".join(f\"`{k}` ({', '.join(v)})\" for k, v in sorted(mapping.items())) or \"none\"", {"D21"}),
+    ("M22", "CR: SKILL.md Step 6 no longer says the deferral evidence file has no verdict: first line", SK,
+     "write only the focused checks you ran, plus the review's result in plain words, to the file with **no\n     `verdict:` first line**",
+     "write only the focused checks you ran, plus the review's result in plain words, to the file with **a\n     `verdict:` first line**", {"D22"}),
 ]
-for ac, title, (part, rel, fname), old, new, expect in MUTATIONS:
+def run_one(index, spec):
+    ac, title, (part, rel, fname), old, new, expect = spec
+    time.sleep(index * 7)  # stagger: every Part A run starts with a `git fetch` in the shared clone
     d = W / ac
-    copy = d / Path(rel).name if part == "part_a" else d / "scripts"
-    shutil.copytree(SRC / rel, copy, ignore=shutil.ignore_patterns("__pycache__"))
-    f = copy / fname
+    if part == "part_a":
+        copy = d / Path(rel).name
+        shutil.copytree(CODE / rel, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        f = copy / fname
+    else:
+        copy = d / "scripts"
+        shutil.copytree(CODE / rel, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(CODE / rel / ".." / "SKILL.md", d / "SKILL.md")
+        f = (copy / fname).resolve()
     text = f.read_text()
     assert text.count(old) == 1, f"{ac}: mutation anchor not found exactly once in {fname}"
     f.write_text(text.replace(old, new))
@@ -64,12 +115,20 @@ for ac, title, (part, rel, fname), old, new, expect in MUTATIONS:
         cmd = [sys.executable, str(HERE / "witness_defer.py"), str(SRC), str(tmp_prov)]
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     red = {m.group(1) for m in re.finditer(r"^WITNESS (\S+): FAIL", r.stdout, re.M)}
-    ok = expect <= red and r.returncode == 1
+    return ac, title, fname, cmd, expect, red, r.returncode
+
+
+only = set(os.environ.get("WIT_ONLY", "").split())  # optional: rerun just these ids
+SELECTED = [m for m in MUTATIONS if not only or m[0] in only]
+with ThreadPoolExecutor(max_workers=6) as pool:
+    outcomes = list(pool.map(lambda iv: run_one(*iv), enumerate(SELECTED)))
+for ac, title, fname, cmd, expect, red, rc in outcomes:
+    ok = expect <= red and rc == 1
     print(f"MUTATION {ac}: {'RED AS EXPECTED' if ok else 'NOT RED'} - {title}; expected {sorted(expect)}, red {sorted(red)}")
     results.append(ok)
     with open(PROV, "a") as fh:
         fh.write(json.dumps({"ac": ac, "title": f"deliberate break: {title}; the named witness turns red", "command": " ".join(cmd[1:2]) + f" with a mutated copy ({fname})",
-                             "exit_code": r.returncode, "passed": ok, "output_snippet": f"expected red {sorted(expect)}; red {sorted(red)}",
+                             "exit_code": rc, "passed": ok, "output_snippet": f"expected red {sorted(expect)}; red {sorted(red)}",
                              "notes": "mutation applied to a scratch COPY only; unmutated witnesses are all green", "revision": REV,
                              "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}) + "\n")
 print(f"\nSUMMARY: {sum(results)}/{len(results)} mutations turned the named witness red")
