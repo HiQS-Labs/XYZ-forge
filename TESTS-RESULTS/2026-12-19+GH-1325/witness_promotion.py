@@ -107,22 +107,43 @@ def control(name, author_email, mutate=None, path=None, content=None):
     return git(W3, "rev-parse", "HEAD")
 
 
-def set_key(key, value, only_first=False):
+def set_key(key, value, index=None):
+    """Mutate every entry, or only entries[index] (a MIDDLE entry for the mixed control, so a verifier that checks
+    only the first entry would pass it and the witness would fail)."""
     def fn(entries):
-        for e in entries[:1] if only_first else entries:
+        for e in entries if index is None else [entries[index]]:
             e[key] = value
     return fn
 
 
+def control_steps(name, steps):
+    """Several bot commits on top of PUB: each step is (path, content) or (path, None) to delete. Used for a bot
+    change that a later bot commit reverts (net diff empty, per-commit paths not)."""
+    git(W3, "checkout", "-q", "-b", name, PUB)
+    for path, content in steps:
+        if content is None:
+            git(W3, "rm", "-q", "--", path)
+        else:
+            (W3 / path).parent.mkdir(parents=True, exist_ok=True)
+            (W3 / path).write_text(content)
+            git(W3, "add", "--", path)
+        git(W3, "-c", "user.name=ctl", "-c", f"user.email={BOT}", "commit", "-q", "-m", f"control {name} {path}")
+    git(W3, "push", "-q", "origin", f"{name}:refs/heads/{name}")
+    return git(W3, "rev-parse", "HEAD")
+
+
+ORIG_CHANGELOG = subprocess.run(["git", "-C", str(W3), "show", PUB + ":CHANGELOG.md"], capture_output=True, text=True, check=True).stdout
 CTL = {
     "gate": control("c-gate", BOT, set_key("gate", "validate.sh --sequential")),
     "result": control("c-result", BOT, set_key("result", "fail")),
     "rc": control("c-rc", BOT, set_key("rc", 1)),
     "tier": control("c-tier", BOT, set_key("tier", "small")),
-    "mixed": control("c-mixed", BOT, set_key("gate", "validate.sh --sequential", only_first=True)),
-    "several": control("c-several", BOT, set_key("tested_commit", PARENT, only_first=True)),
+    "mixed": control("c-mixed", BOT, set_key("gate", "validate.sh --sequential", index=2)),
+    "several": control("c-several", BOT, set_key("tested_commit", PARENT, index=0)),
     "nonbot": control("c-nonbot", "human@example.invalid", lambda e: None),
     "undeclared": control("c-undeclared", BOT, path="utils/py/not_declared.py", content="x = 1\n"),
+    "revert-undeclared": control_steps("c-revert-undeclared", [("utils/py/not_declared.py", "x = 1\n"), ("utils/py/not_declared.py", None)]),
+    "revert-declared": control_steps("c-revert-declared", [("CHANGELOG.md", "# changed\n"), ("CHANGELOG.md", ORIG_CHANGELOG)]),
 }
 print(f"fixture: PUB={PUB[:9]} TIP={TIP[:9]} controls={ {k: v[:9] for k, v in CTL.items()} }")
 
@@ -144,9 +165,13 @@ for ac, key, rx, nf, title in [
     ("P10", "several", "several tested commits", 1, "entries for one run naming two tested commits"),
     ("P11", "nonbot", "non-bot commits after the tested commit", 1, "a human-authored commit after the tested commit (declared path)"),
     ("P12", "undeclared", "Refusing undeclared", 1, "a bot-authored commit touching an undeclared path"),
+    ("P22", "revert-undeclared", "Refusing undeclared", 1, "a bot commit adds an undeclared path and a later bot commit deletes it (net diff empty)"),
 ]:
     set_dev(CTL[key])
     witness(ac, f"red: {title} refuses at its named check only", ["--verify-promotion", RUN], 1, [rx], only=rx, nfail=nf)
+set_dev(CTL["revert-declared"])
+witness("P23", "positive control for P22: a bot change to a DECLARED path that a later bot commit reverts still qualifies",
+        ["--verify-promotion", RUN], 0, [rf"ok\s+run {RUN} qualifies"])
 set_dev(TIP)
 witness("P13", "red: real current origin/development (human commits follow the tested commit) refuses", ["--verify-promotion", RUN], 1,
         ["non-bot commits after the tested commit"])
@@ -237,13 +262,21 @@ record("Q03", "red: a deferred landing line in the run log; only that predicate 
        len(fails) == 1 and "deferred landing line" in fails[0], "; ".join(fails)[:200],
        "limit: no real run log containing the line was available; the real clean log is Q00/P01")
 fails, tested = verify()
+wr._promo_gh_json = lambda root, args, what: {"conclusion": "success", "headSha": TESTED}
+try:
+    efails, etested = wr.promotion_verify(W1, "1", SNAP)
+finally:
+    wr._promo_gh_json = real_json
+record("Q18", "red: empty receipt selection with a SUCCESSFUL run; only the no-receipt predicate refuses (isolates P02's second check)",
+       "promotion_verify with run 1 reported successful at the tested commit", 1,
+       len(efails) == 1 and etested is None and "no committed receipt for run 1" in efails[0], "; ".join(efails)[:200])
 record("Q04", "positive control for Q01-Q03: unpatched, the same call passes", "promotion_verify unpatched", 0, not fails and tested == TESTED, f"fails={fails}")
 
 
-def pr_patch(head, state="OPEN", base="main"):
+def pr_patch(head, state="OPEN", base="main", ref="development", cross=False):
     def fn(root, args, what):
         if args[:2] == ["pr", "view"]:
-            return {"headRefOid": head, "baseRefName": base, "state": state}
+            return {"headRefOid": head, "baseRefName": base, "state": state, "headRefName": ref, "isCrossRepository": cross}
         return real_json(root, args, what)
     return fn
 
@@ -267,6 +300,19 @@ finally:
     wr._promo_gh_json = real_json
 record("Q06", "red: an open PR whose head is not in the fetched history is refused (exit 1)", "promotion_snapshot with an unknown head", 1,
        raised is not None and raised.code == 1, str(raised))
+for ac, kw, title in [("Q16", dict(ref="side-branch"), "a PR from another branch at a known qualifying head"),
+                      ("Q17", dict(cross=True), "a fork PR whose head branch is named development at a known qualifying head")]:
+    wr._promo_gh_json = pr_patch(PUB, **kw)
+    try:
+        try:
+            wr.promotion_snapshot(W1, 77)
+            raised = None
+        except wr.ReconcileError as exc:
+            raised = exc
+    finally:
+        wr._promo_gh_json = real_json
+    record(ac, f"red: {title} is refused (exit 1); only the source predicate differs from the Q05 positive", "promotion_snapshot", 1,
+           raised is not None and raised.code == 1 and "not the development branch" in str(raised), str(raised))
 wr._promo_gh_json = pr_patch(CTL["nonbot"])
 try:
     git(W1, "fetch", "-q", "origin", "c-nonbot")
@@ -291,6 +337,7 @@ calls, watched = [], []
 
 def fake_sh(argv, root, timeout=300):
     calls.append(list(argv))
+    issued.append(list(argv))
     if argv[:3] == ["gh", "workflow", "run"]:
         return 0, "", ""
     return real_sh(argv, root, timeout)
@@ -348,11 +395,11 @@ def open_json(root, args, what):
     if args[:2] == ["pr", "list"]:
         return []
     if args[:2] == ["pr", "view"]:
-        return {"headRefOid": PUB, "baseRefName": "main", "state": "OPEN"}
+        return {"headRefOid": PUB, "baseRefName": "main", "state": "OPEN", "headRefName": "development", "isCrossRepository": False}
     return real_json(root, args, what)
 
 
-issued.clear()
+spy_start = len(issued)
 wr._promo_sh, wr._promo_gh_json = open_sh, open_json
 try:
     import io, contextlib
@@ -362,11 +409,11 @@ try:
 finally:
     wr._promo_sh, wr._promo_gh_json = saved
 text = buf.getvalue()
-forbidden = [c for c in issued if c[:3] == ["gh", "pr", "merge"] or c[:2] == ["git", "push"] or c[:2] == ["gh", "release"]]
+forbidden = [c for c in issued[spy_start:] if c[:3] == ["gh", "pr", "merge"] or c[:2] == ["git", "push"] or c[:2] == ["gh", "release"]]
 record("Q13", "open-pr (create faked): verifies, creates once, re-verifies at the PR head, prints READY and never merges or pushes",
        "promotion_open_pr with gh pr create faked", 0,
        rc_ == 0 and len(created) == 1 and "READY TO MERGE PR #9999" in text and "not merged" in text and not forbidden,
-       text.strip().splitlines()[-1][:200], f"{len(issued)} commands issued; none a merge or push")
+       text.strip().splitlines()[-1][:200], f"{len(issued) - spy_start} commands issued; none a merge or push")
 body = wr.promotion_pr_body(RUN, SNAP, TESTED, [f"- merge {i}" for i in range(60)])
 record("Q14", "the PR body names the run, tested commit and verified SHA and truncates 60 merges to 50", "promotion_pr_body", 0,
        RUN in body and TESTED in body and SNAP in body and "- merge 49" in body and "- merge 50" not in body and "and 10 more" in body, body.splitlines()[0])

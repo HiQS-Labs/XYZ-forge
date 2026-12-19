@@ -2725,9 +2725,13 @@ def promotion_snapshot(root, pr):
         if rc != 0:
             raise ReconcileError(f"cannot resolve origin/development: {err}", code=2)
         return out.strip()
-    meta = _promo_gh_json(root, ["pr", "view", str(pr), "--json", "headRefOid,baseRefName,state"], f"gh pr view {pr}")
+    meta = _promo_gh_json(root, ["pr", "view", str(pr), "--json", "headRefOid,headRefName,isCrossRepository,baseRefName,state"],
+                          f"gh pr view {pr}")
     if meta["baseRefName"] != "main" or meta["state"] != "OPEN":
         raise ReconcileError(f"PR #{pr} is {meta['state']} against {meta['baseRefName']}, not an open PR into main", code=1)
+    if meta["headRefName"] != "development" or meta["isCrossRepository"]:
+        raise ReconcileError(f"PR #{pr} is from {'a fork:' if meta['isCrossRepository'] else ''}{meta['headRefName']}, "
+                             "not the development branch of this repository", code=1)
     if _promo_sh(["git", "cat-file", "-e", meta["headRefOid"] + "^{commit}"], root)[0] != 0:
         raise ReconcileError(f"PR #{pr} head {meta['headRefOid'][:10]} is not in the fetched development history", code=1)
     return meta["headRefOid"]
@@ -2764,11 +2768,13 @@ def promotion_verify(root, run_id, snap):
     others = [ln.split()[0][:10] for ln in out.splitlines() if ln.split()[1:] != [BOT_AUTHOR_EMAIL]]
     if others:
         fails.append(f"non-bot commits after the tested commit: {', '.join(others[:5])}")
-    rc, out, err = _promo_sh(["git", "diff", "--name-only", "--no-renames", "-z", f"{tested}..{snap}"], root)
+    # Every commit's touched paths (merges against each parent), not the endpoint diff: a bot change that a later
+    # bot commit reverts must still be refused (AGENTS.md: every commit after the tested one has declared paths).
+    rc, out, err = _promo_sh(["git", "log", "--no-renames", "--name-only", "--format=", "-m", "-z", f"{tested}..{snap}"], root)
     if rc != 0:
-        raise ReconcileError(f"git diff failed: {err}", code=2)
+        raise ReconcileError(f"git log failed: {err}", code=2)
     try:
-        hosted_lane_publish.declared_paths([p for p in out.split("\0") if p])
+        hosted_lane_publish.declared_paths(sorted({p for p in out.split("\0") if p}))
     except SystemExit as exc:
         why = str(exc)  # names every offending path; after a long gap that is hundreds
         fails.append(why if len(why) <= 240 else why[:240] + f" ... ({len(why)} chars)")

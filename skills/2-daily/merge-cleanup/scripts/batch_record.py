@@ -419,9 +419,10 @@ def script_block(rec: Dict[str, Any]) -> str:
         elif not s.get("command"):
             lines.append(f"- {NO_SWEEP_COMMAND}")
         elif s.get("deferred"):
-            lines.append(f"- Full sweep deferred to the promotion dispatch (#1131): `{s['command']}` — record "
-                         "`verdict: deferred` with that reason until the dispatch's receipt exists, or `clean` "
-                         "naming the hosted run")
+            lines.append(f"- Full sweep deferred to the promotion dispatch (#1131): `{s['command']}` — if no covering "
+                         "hosted `clean` is planned, close the batch with the terminal `deferred` verdict "
+                         "(`--record-sweep FILE --batch ID --defer-to-promotion`); a batch awaiting a covering hosted "
+                         "`clean` stays pending and takes it, naming the hosted run, with `--record-sweep` alone")
         else:
             lines.append(f"- Run it in a throwaway clone: `{s['command']}`")
     v = rec.get("verdict")
