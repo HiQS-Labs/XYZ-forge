@@ -214,4 +214,13 @@ Basis: S1/S2 are resolved in the design and its planned evidence. Approval cover
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-19T18:05:48Z
+task: RELAY-gh1325-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: fa6ed48f93559e0839a186e5737e4274d3303447
+added-range: 22671+3659
+added-sha256: 1daf751b56ce392c7a7e64e3390d8f6281d87f62be903edbf3112f0f96b165f7
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
