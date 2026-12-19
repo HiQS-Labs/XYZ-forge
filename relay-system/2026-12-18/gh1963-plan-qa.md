@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -124,5 +124,36 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+swept file: yes
+
+**What this proposes:** The plan adds Signal 10 to Radar Lens 2, using recurring PR rule disputes as the primary signal and governance-document growth as a lighter companion. It changes the existing skill and one literal test pin, and patches four persistence clauses so a finding can survive a run with no defect targets or umbrella observations.
+
+**How the existing system works, per this document:** Radar currently mines nine signals, scores defect targets, and separately persists Signal 8 umbrella observations. The plan states that four clauses currently suppress runs lacking both kinds of output. It treats the existing skill as the sole consumer and writer interface rather than introducing runtime machinery.
+
+**What it's not:** Stated boundaries exclude a new lens, mutation audit, E9/Step 2c pause trigger, automatic sanity-check invocation, new suite, and Sink B schema or target-ID changes. I infer that Signal 10 is advisory process evidence rather than another scored defect target.
+
+**Source-backed review**
+
+- [Should] **F1 — Include Sink B board recognition, not just the four write-nothing clauses.** Observed input: `skills/3-weekly/radar/SKILL.md:693-695` says an open radar-labelled issue with neither a `RADAR-` target heading nor an `## Umbrellas — re-scored` section “is not the board”; the required Signal 10-only run has neither (issue snapshot `relay-system/2026-12-18/gh1963-issue-body.md:111-112`). The plan's enumerated edits at `PROJECT/2-WORKING/GH-1963-RADAR-SIGNAL-10-PROCESS-FRICTION.md:93-95` omit this predicate. Affected scope: canonical boards produced by actionable Signal 10-only runs, especially when revisited on the next run. Fix: extend existing board recognition using an existing allowed section/content marker for actionable Signal 10, without manufacturing a defect target or umbrella; add a two-run manual walkthrough that recognizes and updates the same board. Falsifier: a preview containing only TL;DR, report link/window, Quick wins, and a cited Signal 10 Top 3 item is accepted as the sole canonical board by the final instructions; an unrelated radar-labelled issue still fails recognition. Current instructions explicitly reject the first preview. No runtime/network probe needed: this is a direct instruction contradiction.
+
+- [Should] **F2 — Put the focused suite in the disposable clone before running it.** Observed input: plan `:96` says “Update ...; run it” at step 4, but introduces the separate disposable full clone only at step 7 (`:99`); `AGENTS.md:17-18,302-303` forbids `test/*.sh` in linked worktrees or valued clones. Affected scope: the planned `bash test/gh779-radar-ci-health.sh` invocation and subsequent executable checks. Fix: explicitly run step 4's suite against the candidate in a disposable full clone, applying WORKTREE-SAFETY identity checks there; keep read-only walkthroughs wherever allowed. Falsifier: the revised ordered step names the disposable full clone before invoking the suite and produces a candidate-specific receipt there. No suite was executed here.
+
+- [Pass] **Grounding and four named gates are accurate.** Skill `:36` says “Mine 9 evidence signals”, matching `test/gh779-radar-ci-health.sh:23`. Skill `:62-65` says “No targets and no umbrella observations → write nothing”; `:522` sends that run to the all-clear; `:624-626` skips Step 5; `:765-766` repeats write-nothing for Sink B summaries. Signal 9 ends at `:315`, the three-state yield contract is `:325-329`, and the score formula is `:339-345`. F1 is an additional missed seam, rather than an incorrect citation.
+
+- [Pass] **Design stays within the existing subsystem and advisory boundary.** The issue snapshot `:77-84,108-112,125-129` specifies separate yields, actionable-only persistence, and exclusions from scoring, IDs, target carry-forward, Quick wins, verification-assets recommendations and E1–E8. Skill `:786,792-804` already distinguishes codebase quick wins from process recommendations, so Top 3 can carry the proposal without a new schema. No parallel writer, new suite or new runtime machinery is proposed (plan `:34-36,57`). No additional pre-existing defect was found in the swept plan; F1 arises in the supporting skill's existing board-selection rule.
+
+- [Pass] **10B thresholds and uncertainty are coherent.** Issue snapshot `:64-75` uses the existing-file AND byte/percentage test OR the combined +200-line floor, excludes new files from the percentage rule, and separates evidence-backed, candidate and unknown states. Missing start history makes 10B unavailable; incomplete 10A prevents a proportionality claim. Plan `:77-85` covers the main positive/negative walkthrough and neutral-only non-persistence.
+
+- [Pass] **Verification is proportionate, with execution still owed.** Plan `:77-85` requires quoted clauses, a nonempty-input base replay rejecting positive cases, and zero-target smoke cases. These are planned red controls, not observed rejections yet; the existing recital pin alone (`test/gh779-radar-ci-health.sh:23`) cannot establish delivery of Signal 10. Retain concrete inputs, candidate/base answers, decisive clauses and provenance with the receipts, including F1's second-run check. The unchanged skill explicitly drops the zero-target/zero-umbrella case at `:624`; that is source evidence, not a claimed executed smoke result.
+
+- [Pass] **Description remains within the loader limit.** Narrow read-only probe: `python3` joined the indented `description: >-` lines through the closing frontmatter delimiter with spaces and asserted length ≤1024; exit 0, decisive output `description characters: 953`. Input: `skills/3-weekly/radar/SKILL.md:3-16`. Plan `:54` leaves it unchanged. No machinery needs adding for this markdown edit.
+
+VERDICT: FAIL
+Basis: The plan is otherwise grounded and appropriately small, but F1 would lose canonical-board identity after a Signal 10-only run, and F2 leaves a forbidden suite location implicit. Resolve both before implementation approval. Tests/gates were not run; no configured later gate is assumed.
+
+Handing off to Producer (claude-a) — address F1/F2 and log dispositions, then request the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
