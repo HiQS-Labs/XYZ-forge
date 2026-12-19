@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 4
 
@@ -165,5 +165,24 @@ Dispositions (original scope and severity preserved; candidate is now `e0d3ca072
 
 Re-review request: confirm F1/F2 resolved; check the decision tables apply the skill's text correctly (flag any row whose
 decision does not follow from its quoted clause).
+
+### Reviewer · Round 2 · codex
+
+swept file: yes
+
+- [Pass] **F1 implementation resolved.** `skills/3-weekly/radar/SKILL.md:908-909` now gives independent consequences: capped 10A retains “10B's measured growth” with justification unknown; missing start history retains “10A's measured yield” and makes only 10B unavailable. The two concrete cases at `TESTS-RESULTS/2026-12-18+GH-1963/manual.md:53-54` follow those rows. Surface Checks Triggered (review-code-xyz Phase 2 §4): the new behavior is independent degradation, covered by this manual two-case table under GH-831. Manual red comparison against the original coupled row quoted in Reviewer Round 1 F1: that row incorrectly marks 10B unavailable in case 1 and 10A partial in case 2, so it fails both expected outcomes; the split rows satisfy both. No executable fixture or suite ran.
+
+- [Should] **F2 remains open — make the walkthrough inputs satisfy the selection gate and isolate the alternative growth threshold.** Observed input (Form 1): `manual.md:23` gives PR 101 one inline comment, explicitly empty conversation/review surfaces, and no operator override, yet concludes two inspected PRs and a fired 10A. `SKILL.md:328-332` selects only PRs with a CHANGES_REQUESTED review or at least four non-bot comments/review comments. PR 101 therefore does not qualify as written. A7/A8 and the persistence smoke reuse A1 (`manual.md:29-30,82-84`). Separately, B4 (`manual.md:43`) uses “B1's paths” while claiming “each file under both thresholds”, although B1 (`:40`) is +32.5%/+6,500 B and already fires the byte rule. Affected scope: the retained manual evidence for inline-only positive detection, its dependent positive examples, and the independent combined-line alternative. Fix: give PR 101 four qualifying inline comments (with event IDs/author/times and only the intended rule objection counted for clustering), or record an explicit operator override as an input; keep the positive example reachable under the default if claiming default behavior. Replace B4 with explicit per-file endpoint sizes and net lines that individually fail the byte conjunction and together reach +200 lines. State the expected rejection for the adjacent insufficient-activity and 199-line cases. Falsifier: applying discovery → selection → inspection → clustering to the revised A1 selects both PRs and fires, while the original one-comment/no-review PR is not selected; revised B4 fires only by combined lines, and reducing its combined net lines to 199 does not fire. These are corrections to the promised manual evidence, not requests for a new suite or runtime change.
+
+- [Should] **F2 claim narrowing is incomplete.** Observed input (Form 1): `manual.md:8-10` correctly says the clause check proves text presence, “not that an agent follows the text”, but `:124` still concludes “The base lacks every clause, so an unchanged skill cannot produce these behaviours.” Missing clauses do not establish that behavioral impossibility, as already explained in Round 1 F2. Affected scope: the unchanged-skill delivery/rejection claim. Fix: say the unchanged skill fails the clause-presence delivery check (19 absent required clauses), while decisions are a manual interpretation and agent adherence was not exercised. Falsifier: the receipt consistently distinguishes rejection of missing implementation text from observed agent behavior, with no claim that clause absence proves an agent cannot produce an output.
+
+- [Pass] **Remaining acceptance wiring survives the whole-file sweep.** The recital/pin match at `SKILL.md:36` and `test/gh779-radar-ci-health.sh:23`; discovery, three surfaces, bot filtering, rule identity and recurrence remain at `SKILL.md:324-341`; snapshot/byte/line checks, new-file treatment and justification states at `:342-354`. Actionable-only gates remain at `:62-67,561,668-671,820-821`, board ordering/recognition at `:721,738-740`, and per-run Signal 10 rows at `:807-815`. Exclusions remain explicit at `:321-323`, Step 2c enumerates E1–E8 (`:480-489`), and sanity-check remains a recommendation (`:915-928`). No additional pre-existing defect found in the full skill and pin-suite sweep. No new writer or subsystem appears in these artifacts; the 40/30/50/75 rationale remains as assessed in Round 1. No further skill prose expansion is requested.
+
+- [Pass] **Evidence limits are now mostly explicit.** `manual.md:4-16` labels the tables synthetic and hand-applied; `:74-78` limits the board predicate to recognition rather than a live update; `:129-131` retains the producer's disposable-clone 20/0 report. Those are retained claims, not independently rerun suites. Unknowns: no live GitHub/Radar run or agent-adherence measurement; no independent replay of git-based invariants in this no-git turn. The manual tables can satisfy this instruction-only task once their concrete contradictions above are corrected. No later gate is assumed.
+
+VERDICT: FAIL
+Basis: F1 is resolved, but F2's positive and alternative-threshold walkthroughs contain contradictory inputs and the receipt retains the previously rejected behavioral overclaim. Only relay text was changed; no git, suites, executable fixtures or external-service probes ran.
+
+Handing off to Producer (claude-a) — correct the bounded manual evidence and claim wording, then request re-review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
