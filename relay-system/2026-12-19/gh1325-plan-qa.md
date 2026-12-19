@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -147,5 +147,31 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes:** Add three opt-in promotion modes to `wave_reconcile.py`: dispatch/watch/verify, verify alone, and open a promotion PR. Add a modifier to the existing named-batch sweep recorder that composes deferred boilerplate around caller-supplied focused evidence.
+
+**How the existing system works, per this document:** Promotion currently follows five manual steps, using committed hosted qualification receipts and bot-only publication commits to qualify development. Merge-cleanup already owns named QA-pending batch records and their verdict writer, while wave-reconcile owns the receipt reader and qualification constants.
+
+**What it's not:** Stated boundaries exclude merging, pushing, per-batch dispatch, workflow changes and new tests. Inference: readiness remains a point-in-time statement requiring the operator to hold the quiet window through merge.
+
+**Source-backed review**
+
+swept file: yes
+
+- [Pass] The planned extension uses the existing owners. `wave_reconcile.py:655-670` is the single HEAD receipt reader, with four calls at `:722`, `:1542`, `:1634`, `:2903`; `:516` supplies `QUALIFICATION_GATE`, `:1585` supplies the bot email, and `:803-818` writes pass/rc/gate/tested-commit and hosted run URLs. `hosted_lane_publish.py:80-86` rejects undeclared paths via `SystemExit`. The workflow checks out `development` (`.github/workflows/wave-reconcile.yml:45`) and runs the promotion path. The deferred marker comes from `wave_reconcile.py:2912` with the `wave-reconcile:` prefix supplied at `:37-38`.
+- [Pass] The reference provenance file `TESTS-RESULTS/2026-12-12+GH-591/wave-a5371d7ffbb1755020bb390262d53c5fbb8ea60a/provenance.jsonl:1-5` contains five entries for run 49030559739, all full-gate/pass/rc-zero with the same tested commit and no tier. Requiring a nonempty selected set and checking **all** entries is appropriate. Literal `endswith("/123")` cannot match a URL ending `/4123`; retaining the slash matters.
+- [Should] **S1 — state the terminal-deferred boundary in the new option's contract.** Observed input: plan `:89-90` permits composition solely from promotion/deferred/nonempty evidence, whereas `skills/1-hourly/kickstart/SKILL.md:178-189` explicitly reserves deferred for terminal closeout with no covering hosted verdict planned. `batch_record.py:245-247` makes any covering deferred verdict end QA-pending, and `merge_cleanup.py:5180-5183` then refuses another record. Affected scope: callers using the new modifier on a promotion batch that kickstart intends to close later with hosted `clean`. Falsifier: documentation explicitly directs such callers to leave the batch pending and use the existing clean write after hosted verification, while terminal policy closeout may use the modifier. Fix: add that boundary and pointer to the plan and proposed option documentation; do not invent another status, writer or automatic dispatch. Preserve the existing caller choice rather than treating the two policy booleans as evidence that terminal closeout was intended.
+- [Should] **S2 — complete the manual red-control matrix for the new verifier.** Observed input: plan `:84` introduces independent full-gate/result/rc/tier/log checks, but its complete witness list at `:107` never supplies a wrong gate, failed result, nonzero rc, tiered receipt, or deferred log. The queued-run control changes tested_commit without specifying preservation of ancestry, so it can fail an older check while leaving the new dispatch-head predicate untested. This contradicts AGENTS.md's requirement to witness a red control for every materially changed decision gate. Affected scope: the new promotion verifier and retained manual evidence, not existing unchanged suites. Falsifier: each independent bad input, with all other predicates valid, refuses at its named check; the matching positive passes. Fix: enumerate those retained manual mutations plus an empty receipt selection and mixed valid/invalid entries for one run; keep the queued-run mutation ancestral and bot/allowlist-valid so only dispatch-head equality rejects it. No new test file, suite or registry entry is requested.
+- [Pass] Named-batch and QA-pending checks precede the existing verdict write (`merge_cleanup.py:5161-5197`), and policy-based deferral is already computed by `batch_record.py:555-573`. Plan `:98` composes after those refusals, which preserves GH-1780 rather than creating a parallel writer. Non-whitespace focused evidence is a proportionate caller attestation, not mechanical proof that a focused suite ran; report it accordingly.
+- [Pass] The plan explicitly excludes live dispatch and PR creation verification (`:101`), and labels the queued-run mismatch as a controlled input rather than a live observation (`:107`). Receipt-owner reuse, existing argparse-path reuse, no workflow edits, and disposable-clone gates are appropriately bounded (`:96-103`, `:111`). No additional pre-existing plan defects found beyond S1/S2.
+
+**Dispatch/TOCTOU assessment:** The proposed dispatch-head equality conservatively rejects a checkout that advanced while queued; bot-only declared-path descendants cover publication after testing. One pinned SHA makes the local checks internally consistent, but cannot freeze a remote PR between final verification and manual merge. The quiet window remains operator-held through merge; readiness must be reported as applying to the printed SHA, not as proof of a later merge. The issue's literal dispatch-record requirement (`gh1325-issue-body.md:20`) is being replaced by a stronger conservative equality check (`plan:85`); record this as a deliberate substitution, rather than claiming literal implementation. No external-service or concurrent runtime probe was run here, and no runtime safety claim depends on one.
+
+VERDICT: FAIL
+Basis: The design reuses the correct seams and is proportionate, but S1 leaves a known caller-contract conflict unresolved and S2 leaves important new decision gates without discriminating planned evidence. This is plan review, not implementation qualification; forbidden suites and live GitHub actions were not run.
+
+Handing off to Producer (claude-a) — disposition S1/S2 and amend the plan, then return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
