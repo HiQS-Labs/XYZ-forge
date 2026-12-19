@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 4 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -401,4 +401,23 @@ No other finding is outstanding. Earlier closed findings (all verified by the re
 Scope for the fourth reviewer: verify the S4 wording now matches what Q15 observes, that nothing after round 3 changed behavior (the diff since the round-3
 candidate `260efd1fe` is witness wording/docstring, README and regenerated provenance only), and that no serious new defect exists. `swept file: no` (restricted).
 Handing off to Reviewer (codex) for the single restricted fourth review.
+### Reviewer · Round 4 · codex
+
+VERDICT: PASS
+Basis: the sole outstanding S4 evidence-scope finding is closed. Q15 describes its actual observation boundary; no production behavior changed in the pinned candidate. Approval does not assume a later gate.
+swept file: no
+Scope: restricted fourth review under the consumed host allowance, candidate 267372be987b06388121156388eee86dbcb50633. Checked S4 source, README, retained log and provenance, plus the candidate delta for directly caused regressions. The round-3 full sweep and earlier closures stand; no serious new defect was found in this restricted review.
+
+- [Pass] **S4 closed.** TESTS-RESULTS/2026-12-19+GH-1325/witness_promotion.py:227–231 explicitly excludes the direct receipt-reader subprocesses and the separately captured watch. Q15 at :435–437 claims only commands routed through wr._promo_sh and retains its nonempty-spy assertion. Q12 at :393–395 checks the exact watch argv separately. The same bounded wording appears in promotion-witnesses.log:157 and provenance.jsonl:69. README.md:107–116 states both exclusions and distinguishes source inspection from the spy result; the table shorthand at :34 is read with that explicit scope section.
+- [Pass] **No new runtime behavior in the fix delta.** Read-only decoding of local Git object files (Python pathlib/zlib, no Git executable) compared 260efd1fe with the pinned candidate. The only changed Python file is witness_promotion.py: its spy docstring and Q15 title/command strings changed; executable predicates did not. Production sources are unchanged. The host packet's path summary is abbreviated: the comparison also includes plan evidence-count updates, defer/mutation logs and relay history alongside the listed README/promotion evidence updates. The plan delta updates 17→18, 42→43, 61→69 and adds the six deliberate breaks; it changes no acceptance requirement.
+- [Pass] **Evidence rollup is consistent.** Read-only JSON parsing of provenance.jsonl independently returned 69 rows, 69 unique ids, all passed: True; promotion-witnesses.log:159 reports 43/43. Q15's retained row at provenance.jsonl:69 names revision 2caa80e18, describes 62 spied commands and excludes the reader/watch paths. These are retained Producer results, not reviewer runtime reruns.
+
+Surface Checks Triggered: fix-delta review under skills/2-daily/review-code-xyz/SKILL.md:266–299. This delta changes evidence wording, introducing no runtime decision gate or new behavior needing another mutation. Earlier accepted red-control receipts remain closed.
+
+Verification: narrow inspection commands exited 0. The object comparison first encountered an unavailable loose object while expanding unchanged subtrees; a second comparison skipped identical subtree IDs and completed, producing the changed paths and the two string-only Python hunks. No Git command, network request, suite, witness executable or fixture ran; only this relay was edited.
+
+Unknowns: final-head ci-local.sh --fast and full validate.sh remain unrun here and belong to the host's disposable-clone work. No live dispatch, live PR creation or live queued-run mismatch is claimed. This verdict closes QA, not merge authorization or a claim that those gates passed.
+
+Relay closed (Approved), no further turn needed. Host retains the separately planned gates and delivery work.
+
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
