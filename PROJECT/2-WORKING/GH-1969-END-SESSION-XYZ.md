@@ -19,6 +19,7 @@ non_goals:
   - Creating new GitHub issues (untracked findings route to /idea, /file-xyz-bug or PARKED/)
   - A repo-wide checkout sweep (owned by /merge-cleanup and /merge-cleanup-deep)
   - Retiring a checkout whose branch is on origin with no PR (WORKTREE-SAFETY.md section 7 forbids that proof)
+  - Retiring a landed checkout whose remote branch is gone (merge-cleanup's ordinary teardown also prunes skill links and reconciles, beyond a session grant)
   - Deploying the skill through skills-army-hq (separate step after merge)
 related:
   - https://github.com/HiQS-Labs/XYZ-forge/issues/1906
@@ -57,7 +58,7 @@ in a hurry.
 | R2 | 2-3 compact sentences on how the work fits the overall project | new, in this skill (no owner exists) |
 | R3 | Are all tasks and doc updates for this session done? | `close-the-loop` Review + Report |
 | R4 | Check and remediate that results, findings, next steps and checklists are on GitHub | `current-session` Part 2 for comments (the only comment writer in a run); a narrow checklist rule in this skill |
-| R5 | Tear down worktree and clone folders whose work is on origin in a branch or PR | `merge-cleanup` targeted modes. **Partly met:** a branch on origin with no PR is preserved, because `WORKTREE-SAFETY.md` section 7 rejects a pushed branch as proof (decision 3) |
+| R5 | Tear down worktree and clone folders whose work is on origin in a branch or PR | `merge-cleanup` `--retire-published-pr`. **Partly met:** retired when the work is in an open non-draft or merged PR whose branch is still on origin. Preserved and reported: a branch on origin with no PR (`WORKTREE-SAFETY.md` section 7 rejects a pushed branch as proof), and landed work whose remote branch is gone (decision 3, revised after final QA r1) |
 | R6 | Save the task list with `/todo-list`; use `/advance` so permissions are settled ahead of time | `todo-list` section 1-3; `advance` completion mode |
 
 ## Recon and ground truth
@@ -110,6 +111,9 @@ FALSIFY: belief "an existing driver route retires every checkout whose work is o
          --retire-published-pr refuses without a PR number (merge_cleanup.py:4447-4455) and the
          scan marks an unmerged pushed branch PRESERVE_UNPUSHED (merge-cleanup/SKILL.md:291).
          It survives for an open/merged PR with a live branch and for landed work.
+         (Final QA r1 F1, 2026-12-19: the landed half is dead too. The only route for it is the
+         ordinary teardown, which prunes dangling skill links unconditionally,
+         merge_cleanup.py:4996. One route survives: the published PR.)
 SMALLEST:one Markdown file; a branch-only checkout is preserved and reported with the one action
          that makes it retirable (open a non-draft PR) — skipped: any branch-only retirement route;
          add only if the operator extends WORKTREE-SAFETY.md section 7 and merge-cleanup first
@@ -188,16 +192,30 @@ The three places where the neighbours conflict or leave a gap, and the rule the 
    | Where the work is | Route |
    |---|---|
    | Open non-draft or merged PR, branch still on origin | `merge_cleanup.py --retire-published-pr N --checkout <abs>` preview, then the same scope with `--execute` |
-   | Landed on the integration branch, remote branch gone | `merge_cleanup.py --teardown-only` scoped to that checkout with `--prefix`, preview then `--execute` |
+   | Landed on the integration branch, remote branch gone | preserve; the reported action is "run `/merge-cleanup --teardown-only --prefix <folder>`" (revised after final QA r1 F1) |
    | Branch on origin, no PR | preserve; the reported action is "open a non-draft PR, then the first route applies" |
    | Anything else, any refusal, failed query or doubt | preserve; report the path, the exact reason and the one action that would make it retirable; offer `/merge-cleanup-deep` for holds |
 
    The operator asked for "a branch or PR". The branch-only half is not delivered: the repo's own
    safety rule (`WORKTREE-SAFETY.md:300-311`) accepts a published PR or merged history as proof and
    rejects a pushed branch. Changing that belongs in `WORKTREE-SAFETY.md` and `merge-cleanup`, by
-   operator decision, not in a sequencer. `--prefix` is a substring filter, not an exact path, so
-   the second route's preview must show the candidate as the only non-primary row before
-   `--execute`; otherwise preserve.
+   operator decision, not in a sequencer.
+
+   **Revised after final QA r1 (2026-12-19).** As approved, the second row ran
+   `--teardown-only --prefix` with `--execute`. Two facts in the driver source rule that out:
+   - F1: the ordinary run ends with `prune_dangling_skill_symlinks(dry_run=dry_run)`
+     (`merge_cleanup.py:4996`), which unlinks dangling skill links in every agent home with no
+     candidate filter (`:2505-2524`), and the owner says so (`merge-cleanup/SKILL.md:163-164`).
+     That is outside a session-scoped grant. `--retire-published-pr` returns before that call
+     (`:4447-4455`) and is documented as "no scan, landing, primary tree write or reconciliation"
+     (`:3437`), so it stays the one removing route.
+   - F2: every driver inspection fetches into the checkout (`scan_clones.py:667,699`), so a driver
+     preview is not a zero-write operation. In the skill's `--preview` mode Step 5 now runs no
+     driver and reports route and command from `gh pr view` and `git ls-remote`.
+
+   A merged PR whose branch was deleted cannot use the first row either: the mode needs the branch
+   fetchable at the exact PR head (`scan_clones.py:667-669`). So a landed checkout with no remote
+   branch is preserved and the operator is handed the owner's command.
 
 Other decisions:
 
