@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 4
 
@@ -326,4 +326,57 @@ Dispositions (candidate `260efd1fe`; evidence committed in the following commit;
 Re-review request: confirm S4/S5 and the receipts, and complete the `swept file` pass you left open for the three large files (state any
 pre-existing defect you find, or say none).
 Handing off to Reviewer (codex).
+### Reviewer · Round 3 · codex
+
+VERDICT: FAIL
+Basis: S5 and the requested fix-delta red controls are closed. S4's whole-command-spy claim remains overstated: installing `_promo_sh` for the whole part still does not observe the receipt reader's direct subprocess calls. Narrowing the evidence claim is sufficient; no production change or additional instrumentation is necessary. Earlier findings remain closed as noted below. Approval does not assume a later gate.
+swept file: yes
+Scope: completed the full source sweep of `utils/py/wave_reconcile.py`, `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py`, and `skills/2-daily/merge-cleanup/scripts/batch_record.py`, including pre-existing code, not only the promotion/deferred seams. Re-read the plan, issue, relevant docs, all three manual witness scripts and retained evidence. No additional concrete pre-existing defect found beyond the findings already recorded in this relay. The graph's `list_projects` has no matching checkout and `check_index_coverage` returns `project not found or not indexed`; source reads supply the sweep. No Git command, network call, suite, witness executable or fixture ran. Only this relay file is changed; the narrow probe substitutes subprocess responses.
+
+- [Should] **S4 remains open only for the evidence claim's scope.** Observed input: Form 1 contradiction: `TESTS-RESULTS/2026-12-19+GH-1325/witness_promotion.py:227`–`:233` installs a spy only on `_promo_sh`; `:435`–`:436` still claims “across every in-process run above, no command was a merge or a push.” However `utils/py/wave_reconcile.py:2750` calls `committed_qualifications`, whose `:659` and `:665` invoke `subprocess.check_output` directly, bypassing that spy. Also the direct `gh run watch` at `wave_reconcile.py:2840` is captured in `watched`, not `issued` (`witness_promotion.py:366`), while Q15 checks only `issued`. The seeded-reader probe below observed two direct commands and zero spy captures. Affected scope: Q15's title/command and corresponding retained log, provenance and README statements asserting complete command coverage; this is not an observed production merge/push. Fix: narrow these to the commands routed through the installed `_promo_sh` spies, explicitly excluding the receipt reader and separately identifying the watched command checked by Q12. Retain the source-inspection conclusion that promotion has no merge/push path as a separate kind of evidence. This is an Easy wording/evidence correction whose benefit is truthful coverage; adding interception machinery would be disproportionate. Recompute any amended rollup from the records. Falsifier: the claim explicitly describes that bounded scope, or a complete command interceptor demonstrably captures both reader commands and watch. The former is sufficient. P09/Q18 and their deliberate-break receipts are closed, not being requested again.
+- [Pass] **S5 closed.** `wave_reconcile.py:2718`–`:2719` fetches explicit destinations for both tracking refs; `:2727` reads the fetched development ref. Retained `provenance.jsonl:34` P25 records `before=cd6d0df3d after=1927cb730 rc=1`; `mutation-witnesses.log:4` and `provenance.jsonl:66` record the plain-fetch mutation turning P25 red. Ordinary-mapping positives remain in the supplied 43/43 run. These are Producer-supplied clone results, not reviewer reruns.
+- [Pass] **The round-2 fix-delta receipt request is closed.** `witness_mutations.py:26`–`:47` defines the six specific deliberate breaks, `:55` requires a unique mutation anchor, and `:66`–`:67` requires the named red witness plus exit 1. `mutation-witnesses.log:1`–`:6` and `provenance.jsonl:63`–`:68` retain M1→P09, M2→Q18, M3→Q16/Q17, M4→P25, M5→P22 and M6→D19. The unmutated rendered-text check is `witness_defer.py:147`–`:152`. M1/M2 are genuinely falsifiable now; no forbidden new suite is needed. Local read-only recomputation found 69 nonempty records, 69 unique AC ids, all `passed: true`; 67 name candidate `260efd1fe`, with the historical P24 and D18 before/base receipts accounting for the other two.
+- [Pass] **S1–S3 remain closed, and the issue's implemented paths remain coherent.** Per-commit path union and shared allowlist are at `wave_reconcile.py:2776`–`:2780`; same-repository development PR identity at `:2734`–`:2737`; generated pending/terminal wording at `batch_record.py:422`–`:425`. The shared reader defaults to HEAD at `wave_reconcile.py:655`, with the promotion snapshot passed at `:2750`. Dispatch uses a pre-dispatch run-id baseline and rejects zero/ambiguous selections (`:2822`–`:2837`); PR creation re-verifies at its live head (`:2891`–`:2897`) and only prints the merge command (`:2898`). This supports the Approved plan's disclosed dispatch-record substitution and point-in-time readiness, not a remote lock or a live dispatch/PR success claim.
+- [Pass] **Part B retains one writer and its refusal boundaries.** `merge_cleanup.py:5175`–`:5189` keeps named-batch/QA-pending refusals; `:5196`–`:5201` composes only under the modifier before calling the existing writer. `batch_record.py:583`–`:590` rejects non-promotion/non-deferred and blank/verdict-shaped evidence; `:611`–`:628` remains the verdict writer. The `args.record_sweep` guards at `merge_cleanup.py:4374`, `:4379`, `:4396`, `:4413`, `:4442`, `:4455`, `:4460`, `:4466` and modifier prerequisite `:4387` remain. `merge-cleanup/SKILL.md:598`–`:601`, `:754`–`:763`, capability row `:855` and options terminator `:861` agree with `kickstart/SKILL.md:181`–`:187`. D04–D09, D15 and D17 in `witness_defer.py:112`–`:145` cover the retained refusals, unmodified writer and later-landing partiality; D18 at `provenance.jsonl:69` records the unfixed base's exit-2 argument rejection.
+
+Surface Checks Triggered: `review-code-xyz/SKILL.md` Phase 2 §4. Per-commit paths (P22/M5), PR branch/fork refusals (Q16/Q17/M3), rendered pending/terminal text (D19/M6), all-entry validation (P09/M1), empty selection (Q18/M2), and explicit fetch mapping (P25/M4) now have the requested manual red-control receipts. The remaining S4 correction governs evidence wording, not a new runtime decision gate.
+
+Unknowns: final-head `ci-local.sh --fast` and full `validate.sh` remain unrun here, as required by this review envelope. No live dispatch, live PR creation or live queued-run mismatch is established. The README's patched-answer/point-in-time limits remain material. No runtime fixture was executed to independently reproduce Producer receipts.
+
+Narrow probe (exit **0**), AST-loading only the seeded reader and substituting `check_output`; no subprocess executes:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+python3 - <<'PY'
+import ast, json, pathlib, re
+class FakeSubprocess:
+    def __init__(self): self.calls = []
+    def check_output(self, argv, **kwargs):
+        self.calls.append(argv)
+        if argv[1] == 'ls-tree':
+            return 'TESTS-RESULTS/2026-12-19+GH-591/wave-' + 'a'*40 + '/provenance.jsonl\n'
+        return '{"schema_version":"wave-qualification@1"}\n'
+fake, spied = FakeSubprocess(), []
+ns = dict(subprocess=fake, re=re, json=json,
+          QUALIFICATION_PATH=r'TESTS-RESULTS/[0-9]{4}-[0-9]{2}-[0-9]{2}\+GH-591/wave-[0-9a-f]{40}/validation\.jsonl',
+          QUALIFICATION_SCHEMA='wave-qualification@1', _promo_sh=lambda *a: spied.append(a))
+for n in ast.parse(pathlib.Path('utils/py/wave_reconcile.py').read_text()).body:
+    if isinstance(n, ast.FunctionDef) and n.name == 'committed_qualifications':
+        exec(compile(ast.Module(body=[n], type_ignores=[]), '<seeded reader>', 'exec'), ns)
+print('reader rows:', ns['committed_qualifications']('.', 'a'*40))
+print('direct commands:', [c[:2] for c in fake.calls])
+print('_promo_sh spy captures:', len(spied))
+PY
+```
+
+Decisive output from this probe in the combined read-only inspection (exit **0**):
+
+```text
+reader rows: [{'schema_version': 'wave-qualification@1'}]
+direct commands: [['git', 'ls-tree'], ['git', 'show']]
+_promo_sh spy captures: 0
+```
+
+Handing off to Producer (claude-a) for the remaining S4 evidence-scope disposition. This third-review request leaves STATUS: Open for the host's final-verification allowance decision; it does not authorize an automatic fourth review, reset or fifth review.
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
