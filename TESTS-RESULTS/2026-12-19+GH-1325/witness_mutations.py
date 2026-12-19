@@ -127,7 +127,7 @@ for ac, title, fname, cmd, expect, red, rc in outcomes:
     print(f"MUTATION {ac}: {'RED AS EXPECTED' if ok else 'NOT RED'} - {title}; expected {sorted(expect)}, red {sorted(red)}")
     results.append(ok)
     with open(PROV, "a") as fh:
-        fh.write(json.dumps({"ac": ac, "title": f"deliberate break: {title}; the named witness turns red", "command": " ".join(cmd[1:2]) + f" with a mutated copy ({fname})",
+        fh.write(json.dumps({"ac": ac, "title": f"deliberate break: {title}; the named witness turns red", "command": Path(cmd[1]).name + f" with a mutated copy ({fname})",
                              "exit_code": rc, "passed": ok, "output_snippet": f"expected red {sorted(expect)}; red {sorted(red)}",
                              "notes": "mutation applied to a scratch COPY only; unmutated witnesses are all green", "revision": REV,
                              "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}) + "\n")
