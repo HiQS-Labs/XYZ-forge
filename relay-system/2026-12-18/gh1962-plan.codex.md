@@ -135,4 +135,13 @@ No validate.sh, test/*.sh, pytest, executable fixture or phase gate was run. The
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-19T01:59:25Z
+task: RELAY-gh1962-plan
+reviewer: codex
+status: Approved
+reviewed-head: 54cb7b76e7b01cec59ddfa60d8b3d18cfe8e78e8
+added-range: 10416+5828
+added-sha256: 6686dec112b0a613984341518754a0523cca8ca5d20d14e24887b3ab143c6d53
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
