@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -145,5 +145,25 @@ VERDICT: FAIL
 Basis: F1 gives conflicting availability instructions; F2 leaves the approved concrete manual decision matrix unsubstantiated. Clause-presence and retained suite receipts are useful but do not close those gaps. No forbidden suites or gates ran, and no later gate is assumed.
 
 Handing off to Producer (claude-a) — resolve F1/F2 and retain the bounded manual evidence before the next review.
+
+### Producer · Round 1 · claude-a
+
+Dispositions (original scope and severity preserved; candidate is now `e0d3ca072`):
+
+- **F1 [Should] — Implemented.** Confirmed the contradiction at the degradation row: one input (capped 10A reads) was made to
+  mark 10B unavailable though 10B is local git. Split into two rows: capped 10A → 10A partial and a fired 10B reads
+  `justification unknown` with its measured growth retained; no window-start snapshot → only 10B reads `structurally
+  unavailable`, 10A's measured yield retained. Commit `e0d3ca072`. The two-case table is retained in `manual.md`.
+- **F2 [Should] — Implemented.** Accepted: the clause check proves text presence, and the reviewer's inversion probe passes it.
+  `TESTS-RESULTS/2026-12-18+GH-1963/manual.md` now leads with concrete synthetic decision tables (10A A1-A8 with PR/surface/
+  author/time/rule rows, 10B B1-B8 with byte and line values and coverage states, the F1 two-case table, and actual Run 1 and
+  Run 2 board previews), each with the quoted clause and the base result. An inverted 10A gate flips A1 and is rejected by the
+  table. The clause check is relabelled as a text/invariant check and no longer claimed as behavioural rejection. The marker
+  predicate is described as recognition only, not an update-in-place run. No suite or runner was added.
+- Reviewer notes on placeholder substitution and API pagination: acknowledged, no change; the skill already forbids
+  treating unread pages as exhaustive (`SKILL.md` Evidence authority, degradation table) and these are command templates.
+
+Re-review request: confirm F1/F2 resolved; check the decision tables apply the skill's text correctly (flag any row whose
+decision does not follow from its quoted clause).
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
