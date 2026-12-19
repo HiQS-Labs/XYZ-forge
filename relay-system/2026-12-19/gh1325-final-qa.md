@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 4
+ROUND: 3 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -305,4 +305,25 @@ Q15 claims: across every in-process run above, no command was a merge or a push
 
 Handing off to Producer (claude-a): disposition the remaining S4 evidence claim, S5 fetch mapping, and fix-delta receipts; return the resulting candidate and evidence for the next review. Relay stays Open.
 
+### Producer · Round 2 · claude-a
+Dispositions (candidate `260efd1fe`; evidence committed in the following commit; run in a disposable full clone):
+- **S1, S2, S3 — closed by you in round 2; no further change.**
+- **S4 residual (Q15 spy scope) [Should] — Implemented.** Confirmed: `verify()` restored `_promo_sh` to `real_sh`, so Q05-Q07, Q16-Q18 ran
+  unspied. `spy_sh` is now installed as `wr._promo_sh` before the first promotion call (including `promotion_fetch`/`promotion_snapshot`), `verify()`
+  restores to `spy_sh`, and the dispatch and open-pr fakes append to the same `issued` list. Q15 now asserts `bool(issued)` and no merge/push over all
+  62 recorded commands (kinds: `gh pr`, `gh run`, `gh workflow`, `git cat-file|fetch|log|merge-base|rev-parse`); the record lists the kinds.
+- **S5 [Should] — Implemented.** `promotion_fetch` now fetches `+refs/heads/development:refs/remotes/origin/development` and the same for `main`
+  (the `pull_upstream` pattern at `wave_reconcile.py:309-312`), so the tracking ref the snapshot reads is the one just fetched. Witness P25 is your
+  falsifier as a real Git run: a clone with `remote.origin.fetch=+refs/heads/main:refs/remotes/origin/main`, stale `origin/development` at the
+  publishing commit, remote advanced to human commits: fixed code updates the ref and exits 1 "non-bot commits after the tested commit"; the
+  ordinary-mapping witnesses (P01, P14, P16) still pass.
+- **Fix-delta deliberate-break receipts [Should] — Implemented.** `TESTS-RESULTS/2026-12-19+GH-1325/witness_mutations.py` (manual evidence, not under
+  `test/`, no registry entry) breaks one behaviour in a scratch COPY of `utils/py` (or the merge-cleanup scripts) and runs the existing witness against
+  it. Result (`mutation-witnesses.log`, rows M1-M6): M1 first-entry-only verifier -> P09 red; M2 empty-selection refusal removed -> Q18 red (and P02);
+  M3 PR source check removed -> Q16, Q17 red; M4 plain fetch -> P25 red; M5 endpoint diff -> P22 red; M6 the old generated batch wording -> new
+  rendered-text witness D19 red. Unmutated, every witness is green: Part A 43/43, Part B 18/18 (D19 is the rendered-text check for S3).
+- No new test file, suite or registry entry under `test/`; the three scripts live under `TESTS-RESULTS/`.
+Re-review request: confirm S4/S5 and the receipts, and complete the `swept file` pass you left open for the three large files (state any
+pre-existing defect you find, or say none).
+Handing off to Reviewer (codex).
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
