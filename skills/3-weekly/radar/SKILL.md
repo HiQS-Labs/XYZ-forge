@@ -905,7 +905,8 @@ Then offer — do not assume — to hand the targets to `start-marathon`.
 | Closed issues (zero) | Lens 2 signal 4 entirely | Everything else; say "nothing has had time to recur" rather than implying a clean sweep |
 | `gh` / auth (Step 2c) | E1, E2, E3, E6 | The rest of the trigger table; those four read `unavailable`, never "not fired" |
 | No CI churn SOP | The SOP's own thresholds | Step 2c on its defaults, with the no-SOP pause-and-RCA wording when the rule is met |
-| `gh` review reads capped or unreadable (signal 10A), or no window-start trunk snapshot (signal 10B) | 10A for the uninspected PRs; 10B | Everything else; state inspected/total PRs and the cap. 10A reads partial and 10B reads `structurally unavailable`, never "no friction" or "no growth" |
+| `gh` review reads capped or unreadable (signal 10A) | 10A for the uninspected PRs; the 10B justification | Everything else, including 10B's measured growth; state inspected/total PRs and the cap. 10A reads partial, never "no friction", and a fired 10B reads `justification unknown` |
+| No window-start trunk snapshot (signal 10B) | 10B | Everything else, including 10A's measured yield; 10B reads `structurally unavailable`, never "no growth" |
 | History < ~2 windows | The trend line, and most of Lens 2 | Lens 1 for the current window only; state that recurrence is structurally unobservable this young |
 
 Always state which rows applied and what they cost the verdict. A successful `gh` command does
