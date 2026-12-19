@@ -58,7 +58,7 @@ def witness(ac, title, args, want_rc, must=(), only=None, nfail=None, root=None,
     """One CLI run. `must`: regexes that must appear. `only`: every `  FAIL` line must match it (isolation: no OTHER
     predicate rejected the input). `nfail`: exact count of FAIL lines."""
     rc, out = cli(root or W1, *args)
-    fails = [ln for ln in out.splitlines() if ln.startswith("  FAIL ")]
+    fails = [ln.strip() for ln in out.splitlines() if ln.strip().startswith("FAIL ")]
     ok = rc == want_rc and all(re.search(m, out) for m in must)
     ok = ok and (only is None or (fails and all(re.search(only, f) for f in fails)))
     ok = ok and (nfail is None or len(fails) == nfail)
@@ -179,6 +179,7 @@ witness("P21", "dry-run: open-pr verifies, then names the PR it would create (re
         [r"would (run: gh pr create --base main --head development|reuse open PR)", r"would then re-fetch and verify"])
 
 # ---------------------------------------------------------------- part 2: in-process, one patched answer each
+os.environ["GH_REPO"] = ENV["GH_REPO"]  # in-process gh calls: the throwaway remote is not a GitHub remote
 sys.path.insert(0, str(SRC / "utils/py"))
 import wave_reconcile as wr  # noqa: E402
 

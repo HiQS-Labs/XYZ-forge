@@ -1,0 +1,49 @@
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/evidence.md --defer-to-promotion
+  exit=0 (want 0) stored=deferred
+  | merge-cleanup: verdict deferred recorded for #1320, #1321
+WITNESS D01: PASS - positive: promotion policy, full gate deferred, real evidence records a composed terminal deferred verdict
+WITNESS D02: PASS - the composed verdict carries the policy reason, dispatch command, range, gate, shared files, conflict sites and the caller's evidence verbatim
+WITNESS D03: PASS - red: the same batch again is refused (not QA pending); nothing is replaced
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/evidence.md --defer-to-promotion
+  exit=2 (want 2) stored=None
+  | merge-cleanup: ERROR — verdict not recorded: the full gate is not deferred to promotion for this batch (policy full_suite=per_batch, deferred=False); run its sweep command and record the verdict by hand
+WITNESS D04: PASS - red: per_batch policy refuses and stores nothing
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/evidence.md --defer-to-promotion
+  exit=2 (want 2) stored=None
+  | merge-cleanup: ERROR — verdict not recorded: the full gate is not deferred to promotion for this batch (policy full_suite=promotion, deferred=False); run its sweep command and record the verdict by hand
+WITNESS D05: PASS - red: promotion policy but the Small gate (full gate not deferred) refuses and stores nothing
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/evidence.md --defer-to-promotion
+  exit=2 (want 2) stored=None
+  | merge-cleanup: ERROR — verdict not recorded: the full gate is not deferred to promotion for this batch (policy full_suite=undeclared, deferred=False); run its sweep command and record the verdict by hand
+WITNESS D06: PASS - red: no qualification declared refuses and stores nothing
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/empty.md --defer-to-promotion
+  exit=2 (want 2) stored=None
+  | merge-cleanup: ERROR — verdict not recorded: the evidence file must name the focused checks that ran; it has no content
+WITNESS D07: PASS - red: empty evidence refuses and stores nothing
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/blank.md --defer-to-promotion
+  exit=2 (want 2) stored=None
+  | merge-cleanup: ERROR — verdict not recorded: the evidence file must name the focused checks that ran; it has no content
+WITNESS D08: PASS - red: whitespace-only evidence refuses and stores nothing
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/lie.md --defer-to-promotion
+  exit=2 (want 2) stored=None
+  | merge-cleanup: ERROR — verdict not recorded: the evidence file is a verdict, not focused-check results; record it with --record-sweep alone
+WITNESS D09: PASS - red: an evidence file that is itself a verdict refuses and stores nothing
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/absent.md --defer-to-promotion
+  exit=2 (want 2) stored=None
+  | merge-cleanup: ERROR — cannot read /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/absent.md: [Errno 2] No such file or directory: '/var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/absent.md'
+WITNESS D10: PASS - red: missing evidence file refuses and stores nothing
+WITNESS D11: PASS - red: without --batch it records nothing, lists QA-pending ids and exits 2 (GH-1780 inherited)
+WITNESS D12: PASS - red: a --batch naming no batch records nothing (GH-1780 inherited)
+WITNESS D13: PASS - red: --defer-to-promotion without --record-sweep is a usage error
+WITNESS D14: PASS - red: it does not combine with another mode that already refuses --record-sweep (--build)
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/hand.md
+  exit=0 (want 0) stored=clean
+  | merge-cleanup: verdict clean recorded for #1320, #1321
+WITNESS D15: PASS - unchanged: --record-sweep FILE without the option still records a hand-written verdict
+$ merge_cleanup.py --primary <primary> --batch <id> --record-sweep /var/folders/55/4ncr895946v1jymn1561yy340000gn/T/wit1325b-u5eb8vg8/evidence.md --defer-to-promotion
+  exit=0 (want 0) stored=deferred
+  | merge-cleanup: verdict deferred recorded for #1320, #1321
+WITNESS D16: PASS - positive for the partial-coverage check: record the composed verdict on a 2-landing batch
+WITNESS D17: PASS - a later landing makes the composed verdict partial again (QA pending after #1322)
+
+SUMMARY: 17/17 witnesses passed
