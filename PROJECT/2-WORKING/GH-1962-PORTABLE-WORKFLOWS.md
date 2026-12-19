@@ -13,7 +13,7 @@ doc_type: feedback
 
 | What was just completed | What's next |
 |---|---|
-| Scoped the first deliverable of [#1962](https://github.com/HiQS-Labs/XYZ-forge/issues/1962) | Review the plan, write the guide and verify both reading paths |
+| Plan QA and editorial walkthrough completed for [#1962](https://github.com/HiQS-Labs/XYZ-forge/issues/1962) | Final QA and qualification before PR. Pilot remains open |
 
 ## Quad Concepts
 
