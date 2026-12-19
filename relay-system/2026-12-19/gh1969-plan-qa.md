@@ -205,4 +205,13 @@ Read the complete revised plan and inspected the named neighbour, safety, PDDA a
 
 Relay closed (Approved), no further turn needed. Producer may implement the approved plan and retain actual red/pass and final-gate evidence before claiming delivery.
 
+
+### Attestation · relay-drive — 2026-12-19T22:31:39Z
+task: RELAY-gh1969-plan-qa
+reviewer: codex
+status: Approved
+reviewed-head: 5e9f29d0d8682c716967755e50c73bf56466ab08
+added-range: 29108+6482
+added-sha256: 90afb2724595dc2350e72b3d6fab4adde7d1ac0e36088af211f7a87f25128ad3
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
