@@ -17,7 +17,7 @@ from pathlib import Path
 
 REPO = Path(sys.argv[1]).resolve()
 PROV = Path(sys.argv[2])
-SCRIPTS = REPO / "skills/2-daily/merge-cleanup/scripts"
+SCRIPTS = Path(os.environ["WIT_SCRIPTS"]) if os.environ.get("WIT_SCRIPTS") else REPO / "skills/2-daily/merge-cleanup/scripts"  # a mutated copy, for witness_mutations.py
 sys.path.insert(0, str(SCRIPTS))
 import batch_record  # noqa: E402
 
@@ -143,6 +143,13 @@ rec["outcomes"]["1322"] = {"status": "unattempted"}
 batch_record.set_outcome(rec, 1322, status="merged", merge_oid="c" * 40, reconcile="ok")
 record("D17", "a later landing makes the composed verdict partial again (QA pending after #1322)", "batch_record.qa_pending", 0,
        before is False and batch_record.qa_pending(rec) is True, f"pending before={before} after={batch_record.qa_pending(rec)}")
+
+stem, rec = make("promotion")
+text = batch_record.script_block(rec)
+record("D19", "the generated batch text keeps a batch awaiting a covering hosted clean pending and names the terminal writer (rendered text)",
+       "batch_record.script_block on a promotion-deferred QA-pending batch", 0,
+       "stays pending" in text and "--defer-to-promotion" in text and "until the dispatch's receipt exists" not in text,
+       next((ln for ln in text.splitlines() if "deferred to the promotion dispatch" in ln), "(line missing)"))
 
 print(f"\nSUMMARY: {sum(results)}/{len(results)} witnesses passed")
 sys.exit(0 if all(results) else 1)

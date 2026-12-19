@@ -2713,7 +2713,10 @@ def _promo_gh_json(root, args, what):
 
 
 def promotion_fetch(root):
-    rc, _, err = _promo_sh(["git", "fetch", "origin", "development", "main"], root)
+    # Explicit destinations (as pull_upstream does): a clone whose fetch mapping excludes a branch would otherwise
+    # report a successful fetch and leave that branch's tracking ref stale, and the snapshot reads the tracking ref.
+    rc, _, err = _promo_sh(["git", "fetch", "origin", "+refs/heads/development:refs/remotes/origin/development",
+                            "+refs/heads/main:refs/remotes/origin/main"], root)
     if rc != 0:
         raise ReconcileError(f"git fetch origin development main failed: {err}", code=2)
 

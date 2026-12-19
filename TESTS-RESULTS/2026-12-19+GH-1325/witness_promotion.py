@@ -22,7 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SRC, W, PROV = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(sys.argv[3])
-TOOL = SRC / "utils/py/wave_reconcile.py"
+UTILS = Path(os.environ["WIT_UTILS"]) if os.environ.get("WIT_UTILS") else SRC / "utils/py"  # a mutated copy, for witness_mutations.py
+TOOL = UTILS / "wave_reconcile.py"
 RUN = "49030559739"
 TESTED = "a5371d7ffbb1755020bb390262d53c5fbb8ea60a"
 PUB = "cd6d0df3ddba67ce0a5d4250e918ee602b4f132c"
@@ -172,6 +173,17 @@ for ac, key, rx, nf, title in [
 set_dev(CTL["revert-declared"])
 witness("P23", "positive control for P22: a bot change to a DECLARED path that a later bot commit reverts still qualifies",
         ["--verify-promotion", RUN], 0, [rf"ok\s+run {RUN} qualifies"])
+W4 = W / "w4"
+set_dev(PUB)
+subprocess.run(["git", "clone", "-q", str(G), str(W4)], check=True)
+git(W4, "config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main")  # origin/development is now excluded
+stale = git(W4, "rev-parse", "origin/development")
+set_dev(TIP)
+rc4, out4 = cli(W4, "--verify-promotion", RUN)
+fresh = git(W4, "rev-parse", "origin/development")
+record("P25", "red: a clone whose fetch mapping excludes development still verifies the FETCHED tip (stale tracking ref is updated, then refused)",
+       f"wave_reconcile.py --root <w4> --verify-promotion {RUN} (remote.origin.fetch restricted to main)", rc4,
+       stale == PUB and fresh == TIP and rc4 == 1 and "non-bot commits after the tested commit" in out4, f"before={stale[:9]} after={fresh[:9]} rc={rc4}")
 set_dev(TIP)
 witness("P13", "red: real current origin/development (human commits follow the tested commit) refuses", ["--verify-promotion", RUN], 1,
         ["non-bot commits after the tested commit"])
@@ -205,31 +217,33 @@ witness("P21", "dry-run: open-pr verifies, then names the PR it would create (re
 
 # ---------------------------------------------------------------- part 2: in-process, one patched answer each
 os.environ["GH_REPO"] = ENV["GH_REPO"]  # in-process gh calls: the throwaway remote is not a GitHub remote
-sys.path.insert(0, str(SRC / "utils/py"))
+sys.path.insert(0, str(UTILS))
 import wave_reconcile as wr  # noqa: E402
 
-set_dev(PUB)
-wr.promotion_fetch(W1)
-SNAP = wr.promotion_snapshot(W1, None)
 real_sh, real_json = wr._promo_sh, wr._promo_gh_json
-REAL_LOG = real_sh(["gh", "run", "view", RUN, "--log"], W1, timeout=900)[1]
-record("Q00", "the real run log of 49030559739 has no deferred landing line (log is nonempty)", f"gh run view {RUN} --log", 0,
-       len(REAL_LOG) > 1000 and not any(wr.PROMOTION_DEFERRED_LINE.search(ln) for ln in REAL_LOG.splitlines()), f"{len(REAL_LOG)} chars")
 issued = []
 
 
 def spy_sh(argv, root, timeout=300):
+    """Installed as wr._promo_sh for the whole in-process part, so Q15 covers every command the code issued."""
     issued.append(list(argv))
     return real_sh(argv, root, timeout)
 
 
+wr._promo_sh = spy_sh
+set_dev(PUB)
+wr.promotion_fetch(W1)
+SNAP = wr.promotion_snapshot(W1, None)
+REAL_LOG = spy_sh(["gh", "run", "view", RUN, "--log"], W1, timeout=900)[1]
+record("Q00", "the real run log of 49030559739 has no deferred landing line (log is nonempty)", f"gh run view {RUN} --log", 0,
+       len(REAL_LOG) > 1000 and not any(wr.PROMOTION_DEFERRED_LINE.search(ln) for ln in REAL_LOG.splitlines()), f"{len(REAL_LOG)} chars")
 def verify(json_patch=None, sh_patch=None):
     wr._promo_gh_json = json_patch or real_json
     wr._promo_sh = sh_patch or spy_sh
     try:
         return wr.promotion_verify(W1, RUN, SNAP)
     finally:
-        wr._promo_gh_json, wr._promo_sh = real_json, real_sh
+        wr._promo_gh_json, wr._promo_sh = real_json, spy_sh
 
 
 def run_view_patch(**over):
@@ -418,7 +432,8 @@ body = wr.promotion_pr_body(RUN, SNAP, TESTED, [f"- merge {i}" for i in range(60
 record("Q14", "the PR body names the run, tested commit and verified SHA and truncates 60 merges to 50", "promotion_pr_body", 0,
        RUN in body and TESTED in body and SNAP in body and "- merge 49" in body and "- merge 50" not in body and "and 10 more" in body, body.splitlines()[0])
 bad = [c for c in issued if c[:3] == ["gh", "pr", "merge"] or c[:2] == ["git", "push"]]
-record("Q15", "across every in-process run above, no command was a merge or a push", "spy over promotion_verify/open_pr", 0, not bad, f"{len(issued)} commands spied")
+record("Q15", "across every in-process run above, no command was a merge or a push (wr._promo_sh is the spy for the whole part)", "spy over every in-process promotion call", 0,
+       bool(issued) and not bad, f"{len(issued)} commands spied; kinds: {sorted({' '.join(c[:2]) for c in issued})}")
 
 print(f"\nSUMMARY: {sum(results)}/{len(results)} witnesses passed")
 sys.exit(0 if all(results) else 1)
