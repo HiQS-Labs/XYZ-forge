@@ -79,15 +79,15 @@ were not used. Its `releases.db`/`sql` rows and relay threads were not replayed.
 Round 1 asked for four changes, all taken: S1 per-commit path validation (`git log --name-only -m` union instead of the
 endpoint diff; P22, P23, P24), S2 PR source identity (`headRefName == development`, not cross-repository; Q16, Q17), S3 the
 generated batch text in `batch_record.py` reworded so a batch awaiting a covering hosted `clean` stays pending, S4 the
-witness claims (P09 mutates a middle entry, Q18 isolates the empty selection, Q15 spies every in-process command through
-`issued`, now installed as `wr._promo_sh` for the whole in-process part: 62 commands, none a merge or push). The first Part A run after the fix also reset `provenance.jsonl` rows P/Q before re-recording.
+witness claims (P09 mutates a middle entry, Q18 isolates the empty selection, Q15 spies the commands routed through `wr._promo_sh`,
+now installed for the whole in-process part: 62 commands, none a merge or push; see the scope note below). The first Part A run after the fix also reset `provenance.jsonl` rows P/Q before re-recording.
 
 ## Final QA round 2 (Codex) and what changed
 
 S1-S3 were closed. Two more `[Should]` items and one evidence request were taken:
 
 - **S4 (rest):** Q15 only spied the segments that installed a spy. `spy_sh` is now installed as `wr._promo_sh` before the first
-  promotion call and restored to itself, so Q05-Q07, Q16-Q18 and the dispatch cases are covered too.
+  promotion call and restored to itself, so Q05-Q07, Q16-Q18 and the dispatch cases are covered too (scope narrowed again in round 3, below).
 - **S5:** `promotion_fetch` used `git fetch origin development main`, which leaves `origin/development` stale in a clone whose
   fetch mapping excludes it. It now maps explicit destinations (the pattern `pull_upstream` uses). P25 builds such a clone
   (`remote.origin.fetch` restricted to `main`, stale tracking ref at the publishing commit, remote advanced to human commits):
@@ -103,3 +103,14 @@ S1-S3 were closed. Two more `[Should]` items and one evidence request were taken
 | M4 plain fetch, no explicit destinations | P25 | red: P25 |
 | M5 endpoint diff instead of every commit's paths | P22 | red: P22 |
 | M6 generated batch text restored to the old wording | D19 (rendered text) | red: D19 |
+
+## Final QA round 3 (Codex): the spy's scope, stated exactly
+
+Q15 observes only commands routed through `wr._promo_sh`. It does **not** observe (a) the receipt reader's own `git ls-tree` and
+`git show` (`committed_qualifications` calls `subprocess.check_output` directly) or (b) the `gh run watch` call, which is a direct
+`subprocess.run` captured as `watched` and asserted by Q12 (`["gh","run","watch","2","--exit-status"]`). The Q15 title, log and
+provenance row now say so. That the promotion modes have no merge or push path is a separate, source-inspection kind of evidence:
+in the promotion block (`PROMOTION_WORKFLOW` to `def main`, `utils/py/wave_reconcile.py`), the only `git`/`gh` invocations are
+`fetch`, `rev-parse`, `cat-file`, `merge-base`, `log`, `ls-tree`/`show` (reader), `gh run view|list|watch`, `gh workflow run`,
+`gh pr view|list|create`; the sole occurrence of `merge` as a verb is the printed advice `gh pr merge N --merge` (a string in
+an output line, never an argv). Recomputed: Part A 43/43, 69 rows, all `passed: true`.
