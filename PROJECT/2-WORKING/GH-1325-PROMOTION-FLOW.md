@@ -1,6 +1,6 @@
 ---
 title: Script the development → main promotion and auto-record the deferred sweep verdict
-status: Plan QA round 1 dispositioned (S1, S2); awaiting round 2
+status: Implemented; witnesses and focused suites green; awaiting final Codex QA and the full gate
 created: 2026-12-19
 updated: 2026-12-19
 owner: Noel Saw
@@ -25,7 +25,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Recon re-run against `origin/development@1927cb730`, the old November design recomposed onto it, and Codex plan QA round 1 (FAIL, two `[Should]`) dispositioned in this revision. | Plan QA round 2, then implement Part B and Part A as one PR. |
+| Plan QA Approved in round 2 (thread `relay-system/2026-12-19/gh1325-plan-qa.md`, attestation `aae7f08ea`). Part A and Part B implemented; Part B witnesses 17/17, Part A witnesses 37/37; 12 existing suites green in a disposable clone. | Final Codex QA, `ci-local.sh --fast`, one full `./validate.sh` on the approved commit, then the ready PR. |
 
 ## Provenance: ported work, not a resume
 
@@ -114,6 +114,20 @@ A throwaway bare remote whose `development` is moved with `update-ref`; `GH_REPO
 13. **Run conclusion not success** (a real cancelled or failed run id with a copied receipt) -> "conclusion".
 14. **Current `origin/development`** with human commits after the tested commit -> "non-bot commits". 15. **A bot commit touching an undeclared path** -> "undeclared". 16. **Stale local ref** the command must fetch past. 17. **Unreachable origin** -> exit 2, no "qualifies" line. 18. **Recovery** back to the positive.
 19. **Run-selection:** `promotion_new_runs` against the real `gh run list` output, with the baseline taken before and after a known run (none new, one new, two new -> refuses).
+
+## Implementation record (2026-12-19)
+
+- **Reader and Part A:** `utils/py/wave_reconcile.py`: `committed_qualifications(root, ref="HEAD")`; `promotion_fetch/snapshot/verify`, `promotion_dispatch`, `promotion_open_pr`, `promotion_main`; flags `--verify-promotion`, `--promotion-pr`, `--dispatch-promotion`, `--open-promotion-pr`. Inside the existing script (GH-777: no new script under `utils/`).
+- **Part B:** `batch_record.deferred_verdict_text`; `merge_cleanup.py --defer-to-promotion` (requires `--record-sweep`); `merge-cleanup/SKILL.md` step 6, a composed-verdict bullet, one capability row, the option on the options line (the line still ends `` `--landing-reason`. ``).
+- **Docs:** `AGENTS.md` "Promotion" step 3 and a pointer paragraph. **No `CHANGELOG.md` entry:** `CHANGELOG_WRITES` defaults to `off` here (no setting in `.pdda-mode`), so PR branches do not write it; the last entry is 2026-11-21.
+- **Ledger:** row `rmi-01MA7Q88M3PJZDDXQ75PFMAWPA` created by `roadmap pickup`, admitted by `--accepted-start`; never hand-edited.
+
+## Evidence
+
+`TESTS-RESULTS/2026-12-19+GH-1325/` (README, `witness_defer.py`, `witness_promotion.py`, logs, 55-row `provenance.jsonl`).
+Existing suites, run in a disposable full clone (`...-verify`): `gh436-merge-cleanup` (includes the parity guard), `gh777-inventory-ratchet`, `gh168`, `gh202`, `gh232`, `gh358`, `gh421`, `gh454`, `gh645`, `gh674`, `gh549`, `ci-route`: all exit 0.
+Observed rejections: unfixed base `1927cb730` exits 2 "unrecognized arguments: --defer-to-promotion" (D18); each Part A control refuses at its one named check (P05-P12, Q01-Q03).
+Limits: no live dispatch or PR creation; Q03 deferred line substituted at the reader; Q05/Q12/Q13 use patched `gh` answers. See the README.
 
 ## Test scope
 
