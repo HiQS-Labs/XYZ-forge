@@ -25,7 +25,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved in round 2 (thread `relay-system/2026-12-19/gh1325-plan-qa.md`, attestation `aae7f08ea`). Part A and Part B implemented; Part B witnesses 17/17, Part A witnesses 37/37; 12 existing suites green in a disposable clone. | Final Codex QA, `ci-local.sh --fast`, one full `./validate.sh` on the approved commit, then the ready PR. |
+| Plan QA Approved in round 2 (thread `relay-system/2026-12-19/gh1325-plan-qa.md`, attestation `aae7f08ea`). Part A and Part B implemented; Part B witnesses 17/17, Part A witnesses 42/42; 12 existing suites green in a disposable clone. | Final Codex QA, `ci-local.sh --fast`, one full `./validate.sh` on the approved commit, then the ready PR. |
 
 ## Provenance: ported work, not a resume
 
@@ -124,7 +124,7 @@ A throwaway bare remote whose `development` is moved with `update-ref`; `GH_REPO
 
 ## Evidence
 
-`TESTS-RESULTS/2026-12-19+GH-1325/` (README, `witness_defer.py`, `witness_promotion.py`, logs, 55-row `provenance.jsonl`).
+`TESTS-RESULTS/2026-12-19+GH-1325/` (README, `witness_defer.py`, `witness_promotion.py`, logs, 61-row `provenance.jsonl`).
 Existing suites, run in a disposable full clone (`...-verify`): `gh436-merge-cleanup` (includes the parity guard), `gh777-inventory-ratchet`, `gh168`, `gh202`, `gh232`, `gh358`, `gh421`, `gh454`, `gh645`, `gh674`, `gh549`, `ci-route`: all exit 0.
 Observed rejections: unfixed base `1927cb730` exits 2 "unrecognized arguments: --defer-to-promotion" (D18); each Part A control refuses at its one named check (P05-P12, Q01-Q03).
 Limits: no live dispatch or PR creation; Q03 deferred line substituted at the reader; Q05/Q12/Q13 use patched `gh` answers. See the README.

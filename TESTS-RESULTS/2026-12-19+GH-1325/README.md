@@ -8,8 +8,8 @@ Plan: `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md`.
 |---|---|
 | `witness_defer.py` | Part B. Drives the real `merge_cleanup.py --record-sweep ... --defer-to-promotion` against throwaway primaries. D01-D17. |
 | `witness_promotion.py` | Part A. P01-P21 drive the real `wave_reconcile.py` CLI; Q00-Q15 call the same functions in process with one patched `gh` answer each. |
-| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output. Part B 17/17, Part A 37/37. |
-| `provenance.jsonl` | 55 rows (D01-D18, P01-P21, Q00-Q15), all `passed: true`. |
+| `defer-witnesses.log` / `promotion-witnesses.log` | Captured output. Part B 17/17, Part A 42/42. |
+| `provenance.jsonl` | 61 rows (D01-D18, P01-P24, Q00-Q18), all `passed: true`. |
 
 ## How to rerun
 
@@ -27,14 +27,14 @@ Part A builds a throwaway bare remote from real `development`/`main` history and
 
 | Requirement | Positive | Red controls (the unchanged or wrong input that must be refused) |
 |---|---|---|
-| A: verify a promotion run | P01 real run 49030559739 qualifies | P02 real failed run, no receipt. P03 nonexistent run. P05-P08 wrong gate, failed result, rc 1, `tier` key. P09 one bad entry among five. P10 two tested commits. P11 human commit after the tested commit. P12 bot commit touching an undeclared path. P13 real current `development`. P14 stale local ref. P15 unreachable origin. Q01 dispatch head not the tested commit. Q02 run not success. Q03 deferred log line. |
-| A: PR recheck at the live head | Q05 | P04 merged PR. Q06 head not in history. Q07 head moved to a human commit. |
+| A: verify a promotion run | P01 real run 49030559739 qualifies | P02 real failed run, no receipt. P03 nonexistent run. P05-P08 wrong gate, failed result, rc 1, `tier` key. P09 one bad MIDDLE entry among five (a first-entry-only verifier would pass it). P02 is deliberately a pair (a failed run also has no receipt); Q18 isolates the empty selection with a successful run. P10 two tested commits. P11 human commit after the tested commit. P12 bot commit touching an undeclared path. P22 a bot commit adds an undeclared path and a later bot commit deletes it (net diff empty; every commit's paths are checked). P24 before/after: the pre-fix net-diff verifier qualified that range (exit 0), the fixed one refuses (exit 1). P13 real current `development`. P14 stale local ref. P15 unreachable origin. Q01 dispatch head not the tested commit. Q02 run not success. Q03 deferred log line. |
+| A: PR recheck at the live head | Q05, P23 (a bot change to a declared path that a later bot commit reverts still qualifies) | P04 merged PR. Q06 head not in history. Q07 head moved to a human commit. Q16 PR from another branch at a qualifying head. Q17 fork PR named `development`. |
 | A: dispatch picks its own run | Q12 | Q08-Q11 none, one, two new runs; no baseline; no run appears. |
 | A: open the PR, never merge | Q13, P21 | Q15 no command issued was a merge or a push. |
 | A: argument discipline | P20 dry-run | P17-P19 refusals. |
 | B: composed terminal `deferred` verdict | D01, D02 | D03 rerun refused. D04 per-batch policy. D05 Small gate. D06 undeclared policy. D07-D08 empty or blank evidence. D09-D17 see the log. D18 base replay: pristine `origin/development@1927cb730` exits 2 "unrecognized arguments: --defer-to-promotion". |
 
-Isolation rule for the red controls: each control mutates one input and asserts that only its named predicate refused
+Isolation rule for the red controls (P02 is the stated exception, isolated by Q18): each control mutates one input and asserts that only its named predicate refused
 (`only=` and `nfail=` in `witness()`); the positive control in the same run proves the other predicates pass.
 
 ## Smoke (GH-1088)
@@ -56,7 +56,7 @@ The witnesses double as the smoke receipts, because they run the changed entry p
   (49030559739, 49019848654, 48643135462, 47010424600, 46347349476, 46074422792). Q01 substitutes the reported head.
 - **Q03 substitutes the deferred log line at the reader.** No real run log containing it was available. Q00 and P01 show the
   real clean log passes.
-- **Q05, Q12, Q13 use patched or faked `gh` answers** because no open promotion PR exists to read.
+- **Q05, Q12, Q13, Q16, Q17 use patched or faked `gh` answers** because no open promotion PR exists to read.
 - **Readiness is point-in-time.** "READY TO MERGE" is verified for the printed SHA at that moment; the merge is the operator's.
 - **Deliberate substitution of the issue's sentence "records origin/development at dispatch".** The check is
   `tested_commit == run.headSha`, with only bot commits after it, re-checked against the PR head. There is no local dispatch record.
@@ -72,3 +72,11 @@ Ported selectively from the read-only clone `XYZ-forge-gh1325-promotion-flow-202
 `e0e97ab1ab55847996f84d8e082ca4ebd6b83039`, 27 local commits, never pushed). Backups:
 `_backups/XYZ-forge/2026-12-15_114958/zips/` and `_backups/XYZ-forge/2026-11-30_091434/zips/`. Its QA approvals are stale and
 were not used. Its `releases.db`/`sql` rows and relay threads were not replayed.
+
+## Final QA round 1 (Codex) and what changed
+
+Round 1 asked for four changes, all taken: S1 per-commit path validation (`git log --name-only -m` union instead of the
+endpoint diff; P22, P23, P24), S2 PR source identity (`headRefName == development`, not cross-repository; Q16, Q17), S3 the
+generated batch text in `batch_record.py` reworded so a batch awaiting a covering hosted `clean` stays pending, S4 the
+witness claims (P09 mutates a middle entry, Q18 isolates the empty selection, Q15 spies every in-process command through
+`issued`). The first Part A run after the fix also reset `provenance.jsonl` rows P/Q before re-recording.

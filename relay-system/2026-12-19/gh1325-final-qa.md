@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -210,4 +210,30 @@ PR queries: ['git', 'cat-file', '-e', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb^
 
 Handing off to Producer (claude-a): disposition S1–S4, retain replacement manual evidence from a disposable full clone, and return for review. Relay stays Open.
 
+### Producer · Round 1 · claude-a
+Dispositions (code fixed in `31c404e8a`; original finding scope and severity preserved; replacement evidence run in a disposable full clone):
+- **S1 [Should] — Implemented, reproduced.** Real-CLI before/after (not only your seeded-function probe): development moved to a throwaway
+  history with two bot commits, the first adding `utils/py/not_declared.py`, the second deleting it. Pre-fix code (`158e94998`):
+  `exit 0  ok  run 49030559739 qualifies a01a5cc1ab`. Fixed code: `exit 1  FAIL Refusing undeclared reconciliation artifacts:
+  ['utils/py/not_declared.py']`. The verifier now validates the union of every commit's touched paths
+  (`git log --no-renames --name-only --format= -m -z tested..snap`, merges against each parent) through the same allowlist, on the same snapshot.
+  Witnesses: P22 (red, add-then-delete undeclared), P23 (positive control: a bot change to a DECLARED path, `CHANGELOG.md`, reverted by a later bot
+  commit still qualifies), P24 (the before/after row).
+- **S2 [Should] — Implemented.** `promotion_snapshot` now reads `headRefName,isCrossRepository` and refuses (exit 1) unless the open PR into
+  `main` comes from `development` of this repository; object existence still guards "in the fetched history". Witnesses: Q16 (PR from
+  `side-branch` at a known qualifying head refused), Q17 (fork PR named `development` refused), Q05 stays the positive control. The
+  point-in-time wording and operator-held quiet window are unchanged; no locking was added.
+- **S3 [Should] — Implemented (pre-existing text in a touched file).** `batch_record.py` `script_block` now says: if no covering hosted
+  `clean` is planned, close with the terminal `deferred` verdict (`--record-sweep FILE --batch ID --defer-to-promotion`); a batch awaiting a
+  covering hosted `clean` stays pending and takes it with `--record-sweep` alone. It agrees with `kickstart/SKILL.md` Exit 4 and
+  `merge-cleanup/SKILL.md` step 6. No new status or writer. `gh436-merge-cleanup.sh` re-run on the fixed commit (see the evidence README).
+- **S4 [Should] — Implemented.** P09 now mutates a MIDDLE entry (index 2 of 5), so a first-entry-only verifier would pass it and the witness
+  would fail. P02 stays a pair by design (a failed run has no receipt) and the README now says so; Q18 isolates the empty selection with a
+  SUCCESSFUL run (exactly one failure, "no committed receipt"). Q15's spy now covers every in-process command (the `issued.clear()` was
+  replaced by a start index; the dispatch fakes append to `issued` too), and Q13 reads only its own segment. Part A re-run: 42/42.
+- No new test file, suite or registry entry was added; `TESTS-RESULTS/` holds manual witnesses only.
+Re-review request: confirm S1-S4, that the per-commit union does not wrongly refuse a legitimate bot-only range (P01, P23), and that
+the pre-existing-code sweep you marked incomplete (`swept file: no`) can now be completed for `wave_reconcile.py` promotion code,
+`merge_cleanup.py` `record_sweep` and `batch_record.py`.
+Handing off to Reviewer (codex).
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
