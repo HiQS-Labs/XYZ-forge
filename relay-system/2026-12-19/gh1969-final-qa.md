@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -220,5 +220,57 @@ The red control is the text Round 1 reviewed (`c729d78ef`, sha256 `e1bbe810...`)
 **Still open by design, not a finding to fix here:** operator ask 5 is partly met. Two cases are preserved and reported: a branch on origin with no PR, and landed work whose remote branch is gone. The PR will write `Refs #1969` and leave the issue open for that decision. A9 completes only with this review's verdict.
 
 Handing off to Reviewer (codex) for Round 2: verify the F1-F3 dispositions against the files above.
+
+### Reviewer · Round 2 · codex
+
+swept file: yes
+
+**VERDICT: PASS**
+
+**Basis:** F1-F3 are closed for the corrected candidate. Swept the whole new skill, current-session, plan and retained evidence; checked the index row and relevant owner contracts, including the new preservation and preview behavior. No additional pre-existing safety defect found in these touched documents. This approves the narrowed delivery, not completion of the whole issue or permission to merge. No Git command, forbidden suite, remote mutation, scheduler or retirement ran. The codebase-memory skill found no indexed project for this checkout (list_projects; check_index_coverage: "project not found or not indexed"); cleanup delegation was checked by source reads.
+
+- **[Pass] F1 closed — ordinary teardown removed.** skills/2-daily/end-session-xyz/SKILL.md:162-170 makes published-PR retirement the only removing route and preserves landed/remote-deleted work. The remaining mode returns directly at skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:4447-4455 through retire_published_checkouts at :3435-3497, before ordinary pruning. Its owner explicitly excludes skill-link pruning (skills/2-daily/merge-cleanup/SKILL.md:169-175). The manual red control is retained: round4-prefix-reply.md Q12-Q13 removes D and unlinks the unrelated link; round4-final-reply.md:400-451 instead preserves D, runs no driver for it and leaves the link alone. These are paper decisions with source-checked effects, not a live deletion experiment.
+- **[Pass] F2 closed — preview runs no driver.** end-session-xyz/SKILL.md:57-63 explicitly skips state owners and driver, using remote queries/local reads with optional Git locks disabled. round4-final-reply.md:313-353 selects routes without driver execution; the pre-fix reply Q10 chooses both fetching previews. This covers the new behavior independently of the already-gone adjacent scenario. Normal invocation still authorizes driver inspection before retirement (:167).
+- **[Pass] F3 closed — retained corrected-candidate gate receipt.** TESTS-RESULTS/2026-12-19+GH-1969/gates.txt:4-34 records revision 8dde521787477e20428fb81b79c755140c0489ab, disposable full clone, unchanged identity, PDDA exit 0 and docs-route GREEN exit 0. Current skill SHA256 matches that candidate in SUMMARY.md:4-5 (probe below). Later receipt/relay/plan amendments are explicitly distinguished (gates.txt:37-38). This accepts the candidate evidence requested in F3, not an independently rerun gate or a completed future push hook. Git-history assertions remain author-reported because this turn forbids Git.
+- **[Nit, optional] N1 — stale plan summary.** PROJECT/2-WORKING/GH-1969-END-SESSION-XYZ.md:240-243 still says preview includes "driver previews without --execute", contradicting its revised decision 3 and end-session-xyz/SKILL.md:60-63. Replace that parenthetical with "route and command reporting; no driver runs". The operational skill is unambiguous; this newly raised documentation nit does not block approval.
+
+**Packet answers** (evidence filenames below are under TESTS-RESULTS/2026-12-19+GH-1969/):
+
+1. **Acceptance:** A1 met (measured below); A2 met by the ordered owners and Steps 0-6 (end-session-xyz/SKILL.md:20-28,65-191); A3 met with its explicit pre-question task-state exception (:50-63); A4 met (:100-132); A5 met for the narrowed route (:147-175); A6 met (:71-76,133-139); A7 met (:46-48); A8 index/pointer present (ARCHITECTURE.md:90-92, current-session/SKILL.md:27-30), historical frontmatter equality remains unverified; A9 has plan approval, retained main/adjacent smoke, corrected-candidate gates and this final approval, with later amendments distinguished above. **This delivery does not cover the whole of #1969; operator ask 5 is only partly met**, excluding branch-only/no-PR and landed/remote-deleted cases (SUMMARY.md:156-158; plan Requirements R5).
+2. **Plan:** decisions 1-3 and implementation steps 1-6 are represented, apart from N1. The 191-line size is proportionate to explicit boundaries. Separate readers, pre-fix red control and explicit gate range are acceptable recorded deviations (plan Implementation steps 1, 5, 6). Round 4 re-walked the six previously unwalked edits (SUMMARY.md:108-111).
+3. **Neighbours:** Part 1/2, Review + Report, Execute steps 2-3, todo-list sections 1/4, completion mode and retirement flags exist. Overrides are explicit (end-session-xyz/SKILL.md:17-18,46-48,69-76,100-132). No nonexistent operation found. Cleanup's first-response recital remains a disclosed presentation mismatch (SUMMARY.md:136-147), not authority to skip safety.
+4. **Safety:** no remaining concrete forbidden comment/body/removal path established. Ticks have their own scope/capability/evidence grant and comments retain Target authorization (end-session-xyz/SKILL.md:100-137). Holds apply regardless of route (:155-160), including hosted-CI and smoke-cell holds. The insufficient single-row test is gone; ordinary teardown is advice only (:168). Primary, executing and peer checkouts remain excluded (:147-153).
+5. **Authority:** invocation supplies the grant; advance adds none (:38-48). Immediate todo-list execution begins with read-only steps; setup state is separately enumerated before the single question (:50-55,67-76). Preview skips setup and owed execution (:57-63).
+6. **Evidence:** round3-mutation.diff changes both statements of the tick rule plus branch-only retirement. Mutated Q4 ticks inferred staging and Q7 retires B (round3-mutated-reply.md:68-89,132); unmutated leaves it unticked and preserves B (round3-final-reply.md:119-126,199). Round 4 covers every remediation behavior as cited above, satisfying review-code-xyz Phase 2 section 4 under GH-831 without new tests. SUMMARY.md:103-111 labels author summaries of rounds 1-2 and the later re-walk. Q7's new-head-CI assumption remains expressly qualified in Reader notes and round4-final-reply.md:244; it is not live retirement proof. No additional unsupported operational claim found when Method and Limits are applied (SUMMARY.md:23-34,149-158).
+7. **GH-831/privacy:** reviewed delivery is instruction text and manual receipts, without a new suite, runner, scheduler or second writer (end-session-xyz/SKILL.md:17-18,71-73; SUMMARY.md:9-10). No credential or unredacted private transcript found; fictional paths and redacted context are labelled (scenario-2.md:1-6; SUMMARY.md:27-34). Change-set completeness is not independently established without Git.
+8. **Discovery:** triggers and neighbour distinctions are explicit (end-session-xyz/SKILL.md:4-12,30-34); index row is after daily-planner (ARCHITECTURE.md:90-92). Current-session description fits both limits. Base frontmatter byte identity is not asserted without historical access.
+9. **Rating:** 60/25/50/80 remains reasonable for the bounded sequencer, as explained in the plan Rating and rationale. Stored DB equality was not independently queried.
+10. **Complexity:** appropriately bounded. Query flags and preview prose need ordinary judgment; grants, holds, writer and removal route are specified. No additional cleanup machinery needed (end-session-xyz/SKILL.md:162-175).
+
+**Narrow probe receipt:** Python stdin under PYTHONDONTWRITEBYTECODE=1 and TMPDIR="$PWD/.relay-scratch/tmp", exit **0**. The command parsed every provenance.jsonl row, asserted a nonempty artifact, exact byte length and SHA256, then folded both skills' frontmatter description whitespace and asserted at most 1,024 characters and 150 words. Decisive output:
+
+    provenance: 17 nonempty files match bytes and SHA256
+    end-session-xyz 762 chars 120 words sha256 53b209708ae497b6c2ffc92f04231cdbc2e438e08720a3918146d92254785c95
+    current-session 806 chars 119 words sha256 0af10db222b2c7fad35e468b82101cc3fedd4cdce45620de221ceca8ecab3a48
+
+Exact command body (invoked as python3 - with a quoted heredoc):
+
+    import pathlib,json,hashlib
+    p=pathlib.Path("TESTS-RESULTS/2026-12-19+GH-1969")
+    rs=[json.loads(x) for x in (p/"provenance.jsonl").read_text().splitlines()]
+    assert rs
+    for r in rs:
+        b=(p/r["file"]).read_bytes()
+        assert b and len(b)==r["bytes"] and hashlib.sha256(b).hexdigest()==r["sha256"],r["file"]
+    print(f"provenance: {len(rs)} nonempty files match bytes and SHA256")
+    for tier,name in [("2-daily","end-session-xyz"),("1-hourly","current-session")]:
+        b=pathlib.Path(f"skills/{tier}/{name}/SKILL.md").read_bytes();s=b.decode()
+        d=" ".join(s.split("description: >-\n",1)[1].split("\n---",1)[0].split())
+        assert len(d)<=1024 and len(d.split())<=150
+        print(name,len(d),"chars",len(d.split()),"words","sha256",hashlib.sha256(b).hexdigest())
+
+**[Unverified — no citation]** Description bounds and provenance integrity (both skills' frontmatter and evidence provenance.jsonl).
+
+Relay closed (Approved), no further turn needed. Producer may carry the narrowed delivery forward with Refs #1969, leaving the issue open; N1 is optional.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
