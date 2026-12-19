@@ -225,7 +225,8 @@ issued = []
 
 
 def spy_sh(argv, root, timeout=300):
-    """Installed as wr._promo_sh for the whole in-process part, so Q15 covers every command the code issued."""
+    """Installed as wr._promo_sh for the whole in-process part. Not covered: the receipt reader (`committed_qualifications` calls
+    subprocess directly) and `gh run watch` (a direct subprocess call, captured as `watched` and asserted by Q12)."""
     issued.append(list(argv))
     return real_sh(argv, root, timeout)
 
@@ -432,7 +433,7 @@ body = wr.promotion_pr_body(RUN, SNAP, TESTED, [f"- merge {i}" for i in range(60
 record("Q14", "the PR body names the run, tested commit and verified SHA and truncates 60 merges to 50", "promotion_pr_body", 0,
        RUN in body and TESTED in body and SNAP in body and "- merge 49" in body and "- merge 50" not in body and "and 10 more" in body, body.splitlines()[0])
 bad = [c for c in issued if c[:3] == ["gh", "pr", "merge"] or c[:2] == ["git", "push"]]
-record("Q15", "across every in-process run above, no command was a merge or a push (wr._promo_sh is the spy for the whole part)", "spy over every in-process promotion call", 0,
+record("Q15", "no command routed through wr._promo_sh in the in-process part was a merge or a push (scope: not the receipt reader's own git ls-tree/show, and not the `gh run watch` that Q12 checks)", "spy over wr._promo_sh for the whole in-process part", 0,
        bool(issued) and not bad, f"{len(issued)} commands spied; kinds: {sorted({' '.join(c[:2]) for c in issued})}")
 
 print(f"\nSUMMARY: {sum(results)}/{len(results)} witnesses passed")
