@@ -1,6 +1,6 @@
 ---
 title: Script the development → main promotion and auto-record the deferred sweep verdict
-status: Implemented; witnesses and focused suites green; awaiting final Codex QA and the full gate
+status: Implemented; final Codex QA Approved (fourth restricted review); awaiting the full gate and PR
 created: 2026-12-19
 updated: 2026-12-19
 owner: Noel Saw
@@ -25,7 +25,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved in round 2 (thread `relay-system/2026-12-19/gh1325-plan-qa.md`, attestation `aae7f08ea`). Part A and Part B implemented; Part B witnesses 18/18, Part A witnesses 43/43, deliberate breaks 6/6; 12 existing suites green in a disposable clone. | Final Codex QA, `ci-local.sh --fast`, one full `./validate.sh` on the approved commit, then the ready PR. |
+| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6. | `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, then the ready PR. |
 
 ## Provenance: ported work, not a resume
 
@@ -129,6 +129,21 @@ Existing suites, run in a disposable full clone (`...-verify`): `gh436-merge-cle
 Observed rejections: unfixed base `1927cb730` exits 2 "unrecognized arguments: --defer-to-promotion" (D18); each Part A control refuses at its one named check (P05-P12, Q01-Q03).
 Limits: no live dispatch or PR creation; Q03 deferred line substituted at the reader; Q05/Q12/Q13 use patched `gh` answers. See the README.
 
+## Final QA record (Codex, `relay-system/2026-12-19/gh1325-final-qa.md`)
+
+Rounds 1-3 returned FAIL with changes requested (`review-handback`, not stalls); the host dispatched the single restricted fourth review under the final-verification allowance (recorded in the thread), and it Approved.
+
+| Finding | Disposition | Closed by |
+|---|---|---|
+| S1 per-commit path validation (a bot add-then-delete of an undeclared path passed on the net diff) | Implemented: union of every commit's paths (`git log --name-only -m`) | P22, P23, P24 (before: exit 0, after: exit 1), M5 |
+| S2 explicit `--promotion-pr` source (any open PR into `main` whose head was present locally) | Implemented: head must be `development` of this repository | Q16, Q17, M3 |
+| S3 generated batch text still said "record deferred until the receipt exists" | Implemented in `batch_record.py` | D19, M6; `gh436` |
+| S4 witness claims (P09 first entry, P02 pair, Q15 spy scope) | Implemented: middle-entry mutation; Q18 isolates the empty selection; Q15 narrowed to commands through `_promo_sh`, exclusions named | P09/M1, Q18/M2, README |
+| S5 plain `git fetch origin development main` left a stale tracking ref under a restricted fetch mapping | Implemented: explicit destinations (the `pull_upstream` pattern) | P25, M4 |
+| Fix-delta red-control receipts | Implemented: `witness_mutations.py`, six deliberate breaks | M1-M6 |
+
+No finding was declined. The reviewer's `swept file: yes` pass over `wave_reconcile.py`, `merge_cleanup.py` and `batch_record.py` (round 3) found no pre-existing defect beyond the above.
+
 ## Test scope
 
 No new suites, test files, registry entries, cases or assertions (GH-831; #1131 item 5 needs per-case approval, none requested). Evidence is the existing `test/gh436-merge-cleanup.sh`, the full gate, and the manual witnesses above with red controls, recorded under `TESTS-RESULTS/2026-12-19+GH-1325/`. Non-scope: fuzzers, a mock GitHub, synthetic promotion runs. Smoke (GH-1088): main path and one adjacent path for each of the two entry points, recorded there.
@@ -155,4 +170,4 @@ No new suites, test files, registry entries, cases or assertions (GH-831; #1131 
 
 ## Lessons Learned (For Future Agents)
 
-- _To be filled at handoff._
+- `NO_ENTRY`. Candidate lessons (check every commit's paths, not the endpoint diff; fetch with explicit destinations) rest on one review thread and one implementation, with the change set `confounded` (several fixes landed together), so no `LESSONS-LEARNED.md` entry is admitted.
