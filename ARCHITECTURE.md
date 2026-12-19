@@ -88,6 +88,7 @@ _landing, queueing and driving work; multi-session and multi-repo coordination._
 | [ci-debug](skills/2-daily/ci-debug/SKILL.md) | Debug failing CI pipelines and pre-push gates in safe full-clone isolation via debug-mantra, recon, and ponytail. |
 | [close-the-loop](skills/2-daily/close-the-loop/SKILL.md) | Report possible forgotten follow-ups from the current conversation, with evidence and next actions; report-only (for a session recap that posts GitHub updates, see current-session). |
 | [daily-planner](skills/2-daily/daily-planner/SKILL.md) | Adapt the weekly plan to daily outcomes using the shared planning engine. |
+| [end-session-xyz](skills/2-daily/end-session-xyz/SKILL.md) | Close out a session in one pass: recap, project fit, done check, GitHub remediation (comments and evidence-bound checklist ticks) and retirement of session checkouts whose work is in a published PR or landed. |
 | [express](skills/2-daily/express/SKILL.md) | Explicit hotfix or documentation fast lane — existing covering suite or PDDA docs gate, bounded direct development landing, commit-bound receipts and reconciliation. |
 | [file-xyz-bug](skills/2-daily/file-xyz-bug/SKILL.md) | File a bug against the xyz harness from any repo/session. |
 | [flightdeck](skills/2-daily/flightdeck/SKILL.md) | Per-repo, per-task digest of the last N hours from T3 Code, Rebalance, Clio and your GitHub activity, with a PR line per segment and a trajectory read; `--serve` launches the Flightdeck dashboard. |

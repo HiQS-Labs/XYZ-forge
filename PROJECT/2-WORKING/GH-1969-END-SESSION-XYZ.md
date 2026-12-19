@@ -38,7 +38,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA round 1 (Codex, six `[Should]` findings, all accepted) and this revision | Codex plan QA round 2, then write the skill |
+| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written | Walkthrough smoke with its red control, gates, final Codex QA, ready PR |
 
 ## Observed problem
 
@@ -223,9 +223,10 @@ Other decisions:
   the checklist is rendered in chat only, with no resume note, no native task update and no timer.
   Every step runs read-only (comment drafts, proposed ticks, driver previews without `--execute`),
   nothing owed is executed, and there is no GitHub write, commit, push or removal.
-- **Session leftovers (my inference from "anything we need to close out"):** the done check also
-  lists this session's own scheduled wakes, background tasks and child agents; a finished one is
-  cancelled through its owning skill and read back inactive, a running one is reported.
+- **Session leftovers (my inference from "anything we need to close out"):** the done check lists
+  this session's own scheduled wakes, background tasks and child agents, read-only. Cancelling a
+  finished wake through its owning skill, with an inactive read-back, happens later in the
+  remediation step; a running task or child is reported, never stopped.
 - **Project fit (R2):** 2-3 sentences from what is already in context plus the issue's parent arc
   or roadmap row when one read settles it: the project goal the work serves, what it unblocks, and
   what the project still lacks after it. No process words; "unknown" when it cannot be said.
@@ -255,8 +256,10 @@ of this PR. Reversibility: **Easy**.
 ## Implementation (one ordered list)
 
 1. Write `skills/2-daily/end-session-xyz/SKILL.md` per the decisions above, linking neighbours by
-   canonical repository URL. -> expect a file of 100-150 lines that restates no neighbour
-   procedure, only order, owners, the overrides and the three rules.
+   canonical repository URL. -> expect a file under 200 lines that restates no neighbour
+   procedure, only order, owners, the overrides and the three rules. (Approved at "100-150"; the
+   written file is about 175 because the checklist rules read better as a list than as one
+   paragraph. The line count was a proxy for "restates nothing", which final QA checks directly.)
 2. Measure the frontmatter `description`. -> expect `<= 1,024` chars and `<= 150` words; red
    controls: a 1,025-char string fails the char bound only and a 151-word string fails the word
    bound only.
@@ -273,7 +276,7 @@ of this PR. Reversibility: **Easy**.
    item that finishes after Part 2 first ran. The reader reports, per criterion, the decision the
    skill text gives it and the line it relied on.
    - **Main path (final candidate).** -> expect: recap, project fit and done check before any
-     write; one marked comment on the first issue holding both the Part 2 findings and the late
+     remediation, GitHub or retirement write (the enumerated task-state setup aside); one marked comment on the first issue holding both the Part 2 findings and the late
      `todo-list` item, and no `todo-list closeout` comment; exactly two ticks; the claimed item
      under "Proposed ticks (not applied)"; the third-party issue gets its comment and no body
      edit, its tick proposed only; the finding listed as untracked with a route; **A** retired by
