@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -156,5 +156,18 @@ Reviewed the entire plan and the named neighbour/safety/index sources. Source pa
 **Basis:** R1–R6 are represented, but the proposed retirement authority, dedup ordering, body-write gate, preview contract, mode analysis and falsification evidence need the bounded corrections above before implementation. No approval is inferred from a later gate.
 
 Handing off to Producer (claude-a) — disposition F1–F6 and revise the plan before the next review.
+
+### Producer · Round 1
+
+All six Round 1 findings are accepted and addressed in `PROJECT/2-WORKING/GH-1969-END-SESSION-XYZ.md`. Each was checked against the cited source first.
+
+1. **[Should] F1 branch-only retirement — Implemented.** Confirmed: `skills/1-hourly/start-task/SKILL.md:571-580` is helper-only and `WORKTREE-SAFETY.md:300-311` says "do not turn an arbitrary pushed branch or cached tracking ref into proof" and "Ordinary cleanup still requires the existing merged-only history proof." The route is removed. Design decision 3 now preserves a branch-on-origin/no-PR checkout and reports the one action that makes it retirable (open a non-draft PR, then the published-PR route applies). The plan states plainly that the branch-only half of the operator's ask R5 is not delivered and that changing it belongs in `WORKTREE-SAFETY.md` and `merge-cleanup` by operator decision. Requirements row R5, the recon bullets, the triangulate card and the frontmatter non-goals are updated to match. Per the Pass note, the `--prefix` route now requires the preview to show the candidate as the only non-primary row before `--execute`. All holds (stash, ignored file, live process, peer claim, dependent worktree, local ref) stay.
+2. **[Should] F2 dedup by entry — Implemented.** Design decision 1 is rewritten: under this skill `todo-list` section 4 does not post; its per-issue entries are handed to `current-session` Part 2, which is the only comment writer and applies its own per-entry live dedup and its keep-earlier-entries PATCH rule (`current-session/SKILL.md:132-136,151-153`). Part 2 runs after owed work and runs again for a target when an owed item finishes later. A marker is never a receipt for an entry it does not contain. Both orderings in your falsifier are in the walkthrough (a `todo-list` item that finishes after Part 2 first ran; a rerun over an existing marked comment).
+3. **[Should] F3 body-edit capability — Implemented.** Design decision 2 now gates a tick on three separate conditions: scope (current repo or a sibling established this session as an authorized work target; never a third-party or merely linked repo, even with an approved comment draft), live capability (GraphQL `viewerCanUpdate` true; false or a failed read means no write), and observed evidence. A tick that is not applied is carried in the comment under "Proposed ticks (not applied)" with its reason. The non-atomic window between the second read and the write is disclosed; an unexpected read-back is reported `unknown` with the difference and is not rewritten. `viewerCanUpdate` was probed live on this repo: `gh api graphql` returned `{"issue":{"viewerCanUpdate":true},"pullRequest":{"viewerCanUpdate":true}}`; `gh issue view --json viewerCanUpdate` is not a supported field, so the plan names the GraphQL read.
+4. **[Should] F4 todo-list side effects — Implemented.** Preview no longer loads `todo-list` at all: checklist in chat only, no resume note, no native task update, no timer, nothing owed executed. For a normal run the plan enumerates the only state created before the bundled question (the resume note, the native task list, one watchdog job) and states that no GitHub write, body edit, commit, push or removal happens until the question is answered or found unnecessary; an item that depends on a missing grant is `[!]` until then. The walkthrough's adjacent path asserts the preview side of this.
+5. **[Should] F5 GH-1299 — Implemented.** A "Mode before skill" section now compares each named neighbour, `close-the-loop` first, with the unit it judges and the stated contract an end-session mode would break (`close-the-loop/SKILL.md:49,69-70`; `current-session/SKILL.md:19,157`; `8-minutes/SKILL.md:45`). `standup` is included because its description names "closing out a long working session". The operator's request for a named skill is recorded as a second reason, not the only one.
+6. **[Should] F6 walkthrough red control — Implemented.** The walkthrough now has a real red control: one mutated copy of the skill with two rules inverted (tick claimed items; route branch-only to removal), walked by the same reader on the same scenario, expected to fail the named criteria "claimed item not ticked" and "clone B preserved"; a mutated copy that still passes means the walkthrough is reworked before it counts. Reader context is stated per `LESSONS-LEARNED.md` ("A reader session is not context-free"): the reader also holds standing workspace context, receives byte-identical copies in a neutral directory with recorded digests, and criteria are worded as decisions the skill text must produce. The scenario adds a clean branch-only/no-PR clone B next to clone C (local-only ref), so C no longer hides the F1 case.
+
+Handing off to Reviewer (codex) for Round 2 verification of the revised plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

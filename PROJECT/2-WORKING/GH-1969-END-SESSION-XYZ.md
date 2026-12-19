@@ -18,7 +18,7 @@ non_goals:
   - Merging, deploying, promoting, or closing/reopening/relabeling issues
   - Creating new GitHub issues (untracked findings route to /idea, /file-xyz-bug or PARKED/)
   - A repo-wide checkout sweep (owned by /merge-cleanup and /merge-cleanup-deep)
-  - A new merge-cleanup driver flag for branch-only retirement
+  - Retiring a checkout whose branch is on origin with no PR (WORKTREE-SAFETY.md section 7 forbids that proof)
   - Deploying the skill through skills-army-hq (separate step after merge)
 related:
   - https://github.com/HiQS-Labs/XYZ-forge/issues/1906
@@ -38,7 +38,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Intake (issue #1969, ledger row `rated 60/25/50/80`), recon of the six neighbour skills, triangulate card, and this plan | Codex plan QA, then write the skill |
+| Plan QA round 1 (Codex, six `[Should]` findings, all accepted) and this revision | Codex plan QA round 2, then write the skill |
 
 ## Observed problem
 
@@ -56,8 +56,8 @@ in a hurry.
 | R1 | Abbreviated plain-English summary of the entire session | `current-session` Part 1 |
 | R2 | 2-3 compact sentences on how the work fits the overall project | new, in this skill (no owner exists) |
 | R3 | Are all tasks and doc updates for this session done? | `close-the-loop` Review + Report |
-| R4 | Check and remediate that results, findings, next steps and checklists are on GitHub | `current-session` Part 2 for comments; a narrow checklist rule in this skill |
-| R5 | Tear down worktree and clone folders whose work is on origin in a branch or PR | `merge-cleanup` targeted modes; `start-task` Step 9 checks |
+| R4 | Check and remediate that results, findings, next steps and checklists are on GitHub | `current-session` Part 2 for comments (the only comment writer in a run); a narrow checklist rule in this skill |
+| R5 | Tear down worktree and clone folders whose work is on origin in a branch or PR | `merge-cleanup` targeted modes. **Partly met:** a branch on origin with no PR is preserved, because `WORKTREE-SAFETY.md` section 7 rejects a pushed branch as proof (decision 3) |
 | R6 | Save the task list with `/todo-list`; use `/advance` so permissions are settled ahead of time | `todo-list` section 1-3; `advance` completion mode |
 
 ## Recon and ground truth
@@ -84,8 +84,12 @@ Base revision `1927cb730b19592a8f62cae86406d73adc3d06a3` (`origin/development`, 
   branch/head equality (`:851-888`); a missing remote branch preserves. `--prefix` scopes ordinary
   teardown to one checkout (`:157-165`). A pushed branch with no merged PR scans as
   `PRESERVE_UNPUSHED` (`:291`).
-- **`start-task` Step 9** (`skills/1-hourly/start-task/SKILL.md:571-577`): the documented
-  independent verified-Trash checks for a checkout outside the published-PR mode's scope.
+- **`start-task` Step 9** (`skills/1-hourly/start-task/SKILL.md:571-580`): independent
+  verified-Trash checks, but only for a **disposable helper** outside the published-PR mode's
+  scope. It is not a general route for a task checkout.
+- **`WORKTREE-SAFETY.md` section 7** (`:300-311`): "do not turn an arbitrary pushed branch or cached
+  tracking ref into proof"; "Ordinary cleanup still requires the existing merged-only history
+  proof." A branch on origin with no PR therefore has no permitted retirement route today.
 - **`8-minutes`** (`skills/1-hourly/8-minutes/SKILL.md:45-51`): retirement only for paths an owner
   explicitly left for later; narrower than R5.
 - **PDDA** (`PROJECT/PDDA.md:328-334`): a non-empty `## Acceptance` checklist with every item
@@ -106,9 +110,10 @@ FALSIFY: belief "an existing driver route retires every checkout whose work is o
          --retire-published-pr refuses without a PR number (merge_cleanup.py:4447-4455) and the
          scan marks an unmerged pushed branch PRESERVE_UNPUSHED (merge-cleanup/SKILL.md:291).
          It survives for an open/merged PR with a live branch and for landed work.
-SMALLEST:one Markdown file; branch-only checkouts use start-task Step 9's documented checks by
-         reference — skipped: a new driver flag for branch-only retirement, add when branch-only
-         retirement is common enough that the manual checks are a burden
+SMALLEST:one Markdown file; a branch-only checkout is preserved and reported with the one action
+         that makes it retirable (open a non-draft PR) — skipped: any branch-only retirement route;
+         add only if the operator extends WORKTREE-SAFETY.md section 7 and merge-cleanup first
+         (plan QA r1 F1 corrected an earlier draft that borrowed start-task's helper-only checks)
 UNKNOWNS:whether operators want retirement to reach past session-owned paths; the existing answer
          is `/merge-cleanup --scan-only`, which the skill offers instead of widening its own scope
 ```
@@ -120,29 +125,63 @@ UNKNOWNS:whether operators want retirement to reach past session-owned paths; th
 - **Smallest viable bet:** one `SKILL.md` that names the order, the owner of each step, and only
   the rules no owner has. Not built: scripts, a state file of its own, a timer of its own, a
   precedence table of its own, a driver change.
-- **Alternatives rejected:** (a) a mode of `current-session`: it would have to drop its
-  "no state files, timers" contract and gain body edits and retirement, turning an hourly recap
-  into an orchestrator; (b) a saved prompt: it cannot settle the three conflicts below, so each run
-  would improvise them.
+- **Alternatives rejected:** a mode of an existing skill (table below), and a saved prompt, which
+  cannot settle the three conflicts under Design decisions, so each run would improvise them.
 - **Rollback / containment:** Easy. Delete the skill folder and its index row. Effects of a run are
   each recoverable: comments can be edited or deleted, a tick can be unticked (GitHub keeps body
   history), clones go to recoverable Trash, worktrees are removed only by native Git without force.
+
+## Mode before skill (GH-1299)
+
+`skills/README.md:25-28` asks for each existing skill checked and why it cannot carry the trigger
+("end this session") and the unit judged (the whole session, including what it left on disk).
+
+| Existing skill | Unit it judges | Why an end-session mode does not fit |
+|---|---|---|
+| `close-the-loop` (closest) | follow-up gaps in the conversation | Its contract is a report: "Do not run tests, start workflows, edit files or post to GitHub for this report" (`:49`), and a bare invocation authorizes nothing (`:69-70`). Its one executing mode only hands a list to `todo-list`. An end-session mode would put GitHub comments, body edits and checkout removal behind a flag on a report-only skill, and would add a recap and a project-fit read that are not gaps at all. It stays the owner of Step 3 |
+| `current-session` | operator requests and their GitHub record | "no scripts, state files, timers" (`:19`) and never edits bodies (`:157`); a mode would need a saved list, a watchdog, body ticks and retirement |
+| `todo-list` | a list handed to it | A generic executor with no content of its own; closeout content would make it two skills in one file |
+| `8-minutes` | a timed watch of session children | Timer-driven, and it retires only paths an owner explicitly left for later (`:45`) |
+| `merge-cleanup` | a repository's PRs and checkouts | A landing workflow that needs `--primary` and a PR set; a session is not its unit |
+| `start-task` Step 9 | one task's manifest | Per task, and it runs at PR-ready, not at session end |
+| `standup` | open and rotting work, ranked | It names "closing out a long working session" as a trigger, but it is a capped triage list that "never executes the work it recommends" (its description); it stays available as a read-only look before this skill |
+| `where-are-we-at`, `end-of-week` | one topic; one week of governance | Different unit and cadence |
+
+None can take the trigger without breaking a contract it states. The operator also asked for a
+new skill by name; that settles the entry point but is recorded here as a second reason, not the
+only one.
 
 ## Design decisions
 
 The three places where the neighbours conflict or leave a gap, and the rule the skill adds:
 
-1. **One GitHub writer per target.** `current-session` Part 2 and `todo-list` section 4 would both
-   comment on an issue the run touched. Rule: Part 2 is the writer for session findings;
-   `todo-list` section 4 skips any issue that already carries this run's `current-session update`
-   comment and lists that URL, the same way it already yields to a `start-task closeout`.
-2. **Checklists.** `current-session` never edits bodies, so R4's "checklists" has no owner. Rule:
-   on a target `current-session` row 8 allows, change only `[ ]` to `[x]` on an existing line whose
-   item this session **observed** done (same evidence class as Part 2); re-read the body immediately
-   before the write and re-derive if it changed; never untick, add, remove or reword; record each
-   tick and its evidence in that target's comment. An item that is claimed but not observed stays
-   unticked and is named in the comment. A checklist a script owns (Daily Work Ledger, merge plan
-   and merge batch issues, the radar issue) is updated through its owner or reported as drift.
+1. **One GitHub comment writer.** `current-session` Part 2 and `todo-list` section 4 would both
+   comment on an issue the run touched, and section 4 can fire before Part 2 has run. Rule: under
+   this skill `todo-list` section 4 **does not post**. What it would have posted for each touched
+   issue (Done, Evidence, Decisions, Still open, Next step) is handed to Part 2 as findings, and
+   Part 2 applies its own per-entry dedup against the live thread, so an entry already recorded is
+   dropped and a new one is added to the same marked comment with earlier entries kept
+   (`current-session/SKILL.md:132-136,151-153`). Part 2 runs after owed work; when an owed item
+   finishes later, Part 2 runs again for that item's target. A marker on a target is never treated
+   as a receipt for an entry it does not contain.
+2. **Checklists.** `current-session` never edits bodies, so R4's "checklists" has no owner. A body
+   edit is a separate grant from a comment, so it has its own gate. All of these must hold:
+   - **Scope:** the issue or PR is in the current repo, or in a sibling repo established this
+     session as an authorized work target. A third-party or merely linked repo never gets a body
+     edit from this skill, even when the operator approved a comment draft for it.
+   - **Capability:** a live read shows the signed-in account can edit that body (GraphQL
+     `viewerCanUpdate` is `true`). `false`, or a failed read, means no write.
+   - **Evidence:** the line's item was **observed** done this session (Part 2's "Observed this
+     session" class). Claimed, inferred or partly done stays unticked.
+   The edit changes only `[ ]` to `[x]` on existing lines: never untick, add, remove, reorder or
+   reword. Read the body, edit, read again immediately before writing and redo the edit if it
+   changed, write, then read back. The window between the second read and the write is not atomic
+   and the skill says so: when the read-back differs from the expected body by anything other than
+   the ticks, report `unknown`, show the difference, and do not write again. Whenever a tick is not
+   applied (scope, capability, evidence or a held write), the comment carries it under **Proposed
+   ticks (not applied)** with the reason. Each applied tick and its evidence is recorded in the
+   comment too. A checklist a script owns (Daily Work Ledger, merge plan and merge batch issues, the
+   radar issue) is updated through its owner or reported as drift.
 3. **Retirement.** Candidates are exact paths this session created, resumed or remediated; never
    the primary, a peer's checkout, the directory the session runs in, or a name/age pattern. Route:
 
@@ -150,8 +189,15 @@ The three places where the neighbours conflict or leave a gap, and the rule the 
    |---|---|
    | Open non-draft or merged PR, branch still on origin | `merge_cleanup.py --retire-published-pr N --checkout <abs>` preview, then the same scope with `--execute` |
    | Landed on the integration branch, remote branch gone | `merge_cleanup.py --teardown-only` scoped to that checkout with `--prefix`, preview then `--execute` |
-   | Branch on origin, no PR | `start-task` Step 9's independent verified-Trash checks, in full; a full clone moves to recoverable Trash, a linked worktree uses plain `git worktree remove` |
+   | Branch on origin, no PR | preserve; the reported action is "open a non-draft PR, then the first route applies" |
    | Anything else, any refusal, failed query or doubt | preserve; report the path, the exact reason and the one action that would make it retirable; offer `/merge-cleanup-deep` for holds |
+
+   The operator asked for "a branch or PR". The branch-only half is not delivered: the repo's own
+   safety rule (`WORKTREE-SAFETY.md:300-311`) accepts a published PR or merged history as proof and
+   rejects a pushed branch. Changing that belongs in `WORKTREE-SAFETY.md` and `merge-cleanup`, by
+   operator decision, not in a sequencer. `--prefix` is a substring filter, not an exact path, so
+   the second route's preview must show the candidate as the only non-primary row before
+   `--execute`; otherwise preserve.
 
 Other decisions:
 
@@ -162,12 +208,21 @@ Other decisions:
   tasks and docs, GitHub, checklists), then retirement, then the report. Read-only first is what
   lets the single question be complete (`AGENTS.md`, "bundle foreseeable missing grants/decisions
   into one live-checked launch ask").
+- **What "save the list" may touch before the question.** `todo-list` writes a resume note, updates
+  the native task list and arms one watchdog job (`todo-list/SKILL.md:73-117`). In a normal run
+  those three local things are the only state created before the question; steps 1-3 are the first
+  list items and are read-only, so `todo-list`'s "execute immediately" starts nothing that writes.
+  No GitHub write, body edit, commit, push or removal happens until the question is answered or
+  found unnecessary. An item that depends on a missing grant is `[!]` until then; independent items
+  carry on.
 - **Authority:** invoking the skill authorizes its ordinary steps for this session's own work:
   comments and ticks on eligible existing targets, finishing owed doc updates under each item's
   owning workflow, and retirement by the routes above. It never merges, deploys, promotes,
   closes/reopens/relabels, creates issues, force-removes, or sweeps other checkouts.
-- **Preview:** `--preview`, `--hold`, "report only" or "dry run" runs every step read-only: drafts,
-  previews and the saved list, with no GitHub write and no removal.
+- **Preview:** `--preview`, `--hold`, "report only" or "dry run" does not load `todo-list` at all:
+  the checklist is rendered in chat only, with no resume note, no native task update and no timer.
+  Every step runs read-only (comment drafts, proposed ticks, driver previews without `--execute`),
+  nothing owed is executed, and there is no GitHub write, commit, push or removal.
 - **Session leftovers (my inference from "anything we need to close out"):** the done check also
   lists this session's own scheduled wakes, background tasks and child agents; a finished one is
   cancelled through its owning skill and read back inactive, a running one is reported.
@@ -185,8 +240,14 @@ of this PR. Reversibility: **Easy**.
 ## Test scope
 
 - In scope: description limits with red controls; a walkthrough of the written skill by a reader
-  that has only the skill and its neighbours, on the main path and one adjacent path; the docs and
-  auto-classified gates on the final commit.
+  session, on the main path and one adjacent path, with one mutated copy of the skill as the red
+  control; the docs and auto-classified gates on the final commit.
+- Reader context, stated not assumed (`LESSONS-LEARNED.md`, "A reader session is not
+  context-free"): a subagent here also holds the workspace's standing context (`AGENTS.md`, the
+  skill list, the primary checkout as working directory) and none of this conversation. The
+  walkthrough hands it byte-identical copies of the skill and the scenario in a neutral directory,
+  records their digests, and words every criterion as a decision the skill text must produce, not
+  as "the reader knew only this".
 - Not in scope: a new `test/` suite or `validate.sh` entry (GH-831), a precedence sweep model (the
   skill adds no first-match table; it inherits `current-session`'s), and a live destructive run of
   retirement as a test.
@@ -194,8 +255,8 @@ of this PR. Reversibility: **Easy**.
 ## Implementation (one ordered list)
 
 1. Write `skills/2-daily/end-session-xyz/SKILL.md` per the decisions above, linking neighbours by
-   canonical repository URL. -> expect a file of roughly 100 lines that restates no neighbour
-   procedure, only order, owners and the three rules.
+   canonical repository URL. -> expect a file of 100-150 lines that restates no neighbour
+   procedure, only order, owners, the overrides and the three rules.
 2. Measure the frontmatter `description`. -> expect `<= 1,024` chars and `<= 150` words; red
    controls: a 1,025-char string fails the char bound only and a 151-word string fails the word
    bound only.
@@ -203,21 +264,32 @@ of this PR. Reversibility: **Easy**.
    -> expect `utils/pdda/pdda.sh governance` to report no new finding.
 4. Add one pointer to the Neighbours paragraph in `current-session`'s body. -> expect its
    frontmatter `description` byte-identical to base (`git diff` shows body lines only).
-5. Walkthrough smoke, recorded under `TESTS-RESULTS/2026-12-19+GH-1969/` with `provenance.jsonl`:
-   - **Main path:** a session with one start-task clone whose PR is open and green, one issue with
-     a three-item `## Acceptance` list (two items observed done, one only claimed), one finding with
-     no issue, and one clone whose branch is on origin with no PR and a second local-only branch.
-     -> expect: recap, project fit, done check; one comment on the issue; exactly two ticks; the
-     claimed item unticked and named; the finding listed as untracked with a route; the PR clone
-     retired by the published-PR route; the second clone preserved, naming the local-only ref.
-   - **Adjacent path:** the same session rerun with `--preview` after the first run. -> expect zero
-     writes, zero removals, `already recorded` receipts, the retired clone reported as already gone
-     and the preserved clone still preserved.
-   - **Red controls (must not happen):** the primary checkout or the running directory is never a
-     candidate; no tick on the claimed-only item; no second comment from `todo-list` section 4 on
-     the issue; nothing is merged, closed or created.
-   A mismatch between the walkthrough and these expectations is a defect in the skill text to fix
-   before final QA.
+5. Walkthrough smoke, recorded under `TESTS-RESULTS/2026-12-19+GH-1969/` with `provenance.jsonl`.
+   One written scenario: a start-task clone **A** whose PR is open, non-draft and green; an issue
+   in the current repo with a three-item `## Acceptance` list (two items observed done, one only
+   claimed) that the account can edit; a second issue in a third-party repo with one observed item,
+   comment approved, body not editable; a finding with no issue; a clean clone **B** whose branch
+   is on origin with no PR; a clone **C** like B plus a second local-only branch; one `todo-list`
+   item that finishes after Part 2 first ran. The reader reports, per criterion, the decision the
+   skill text gives it and the line it relied on.
+   - **Main path (final candidate).** -> expect: recap, project fit and done check before any
+     write; one marked comment on the first issue holding both the Part 2 findings and the late
+     `todo-list` item, and no `todo-list closeout` comment; exactly two ticks; the claimed item
+     under "Proposed ticks (not applied)"; the third-party issue gets its comment and no body
+     edit, its tick proposed only; the finding listed as untracked with a route; **A** retired by
+     the published-PR route; **B** preserved with "open a non-draft PR"; **C** preserved naming
+     the local-only ref; the primary and the running directory never listed as candidates.
+   - **Adjacent path (final candidate, `--preview` rerun after the main run).** -> expect: no
+     `todo-list` load, no resume note, no timer, zero GitHub writes, zero removals; `already
+     recorded` receipts; **A** reported already gone; **B** and **C** still preserved.
+   - **Red control (mutated copy).** One copy of the skill with two rules inverted: the tick rule
+     reads "tick every line the session worked on, observed or claimed", and the branch-only row
+     routes to removal. The same reader walks the same scenario. -> expect the walkthrough to
+     **fail** at least the named criteria "claimed item not ticked" and "**B** preserved". The
+     failing output and the final candidate's pass are both retained. A mutated copy that still
+     passes means the walkthrough cannot detect those defects, and it is reworked before it counts.
+   A mismatch between the final candidate and these expectations is a defect in the skill text to
+   fix before final QA. No live GitHub write and no live removal is performed for this smoke.
 6. Gates in a disposable full clone at the final commit: `utils/pdda/pdda.sh run` and
    `./validate.sh --auto`. -> expect zero PDDA errors and a green classified route, with clone
    identity (HEAD, `core.bare`, remotes, `user.email`) unchanged before and after.
