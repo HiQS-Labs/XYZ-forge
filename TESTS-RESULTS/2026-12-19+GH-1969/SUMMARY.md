@@ -104,6 +104,22 @@ than intended.
 | The skill's capability probe returns a boolean | the `gh api graphql ... issueOrPullRequest ... viewerCanUpdate` block from the skill, run against issue 1969 of this repo | exit 0, `{"data":{"repository":{"issueOrPullRequest":{"viewerCanUpdate":true}}}}` |
 | The driver has every flag the route rows name | `python3 skills/2-daily/merge-cleanup/scripts/merge_cleanup.py --help` | lists `--primary`, `--retire-published-pr`, `--checkout`, `--teardown-only`, `--prefix`, `--execute`, `--scan-only` |
 
+## Gates (plan step 6)
+
+Run in a disposable full clone (canonical origin, push hook installed) at
+`73f025944f69ab0be44144d030371008d5d2825c`, which holds the candidate skill plus this folder as
+first committed.
+
+| Gate | Result |
+|---|---|
+| `utils/pdda/pdda.sh run` | exit 0, "PDDA run complete: no errors, 142 warning(s) to review"; no line names GH-1969 or `end-session` |
+| `./validate.sh --auto origin/development..HEAD` | exit 0, "--auto classified tier 1 — docs-only", "tier 1: documentation gate GREEN" |
+
+Clone identity (HEAD, `core.bare`, origin URL, `user.email` digest, porcelain count) was the same
+before and after. The plan wrote the second command without a range. In a clone whose branch
+upstream equals HEAD that form sees an empty diff and fails closed to tier 3, so the range against
+the integration base is given explicitly. The push hook reruns its own route on the final commit.
+
 ## Reader notes left as they are
 
 | Note | Disposition |
