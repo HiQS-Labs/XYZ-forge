@@ -1,6 +1,6 @@
 ---
 title: Radar Signal 10 — PR review/policy friction and governance-doc growth
-status: Plan revised after QA round 1 (F1, F2) — awaiting re-review
+status: Plan QA Approved (round 2/3); implemented and manually verified — awaiting final QA
 created: 2026-12-18
 updated: 2026-12-18
 owner: Noel Saw
@@ -22,7 +22,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Issue filed after a two-model consult; PRS row picked up and rated; seams re-verified at base. | Independent Codex plan QA, then implement the markdown edit and one test pin. |
+| Plan QA Approved in round 2 of 3 (F1 board marker, F2 gate-clone location accepted); skill edit, pin and manual receipts committed; pin suite 20/0 in a disposable clone. | Final independent Codex QA on the committed diff, then qualify and push from a separate clone. |
 
 ## Requirements and preflight bet
 
