@@ -20,7 +20,7 @@ pin "reports consecutive red days" "**consecutive red days**"
 pin "reports first red commit" "**first red commit**"
 pin "2-day red trunk is a regression target" "Red for **≥2 calendar days** is a **Potential Regression** target"
 pin "unavailable CI is never green" "never reported as green"
-pin "recital counts 9 signals" "Mine 9 evidence signals"
+pin "recital counts 10 signals" "Mine 10 evidence signals"
 
 # --- 2. Step 2b: new-guard re-run ---
 pin "new-guard subsection" "### New-guard re-run (collisions with zero file overlap)"
