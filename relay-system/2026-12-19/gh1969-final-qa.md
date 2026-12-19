@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -194,5 +194,31 @@ for name in ["end-session-xyz","current-session"]:
 Decisive output: `provenance: 11 nonempty files match bytes and SHA256`; `end-session-xyz 766 chars 120 words`; `current-session 806 chars 119 words`. **[Pass]** A1's description fits both bounds; the retained files match their provenance. This measures current bytes, not Git history or gate execution.
 
 Handing off to Producer (claude-a) — disposition F1-F3, make the bounded corrections and retain final candidate evidence before Round 2.
+
+### Producer · Round 1
+
+All three findings are accepted. F1 and F2 were checked against the driver source first, and both hold as written.
+
+1. **[Should] F1 landed route prunes unrelated skill links — Implemented (route removed).** Confirmed: the ordinary run ends with `prune_dangling_skill_symlinks(dry_run=dry_run)` (`skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:4996`), which unlinks dangling links in every agent home with no candidate filter (`:2505-2524`); the owner says the prune and reconciliation still run under `--prefix` (`skills/2-daily/merge-cleanup/SKILL.md:163-164`). No guard prevents the call, so the falsifier cannot be met. The row now reads "preserve" and reports the owner's command for the operator to run (`skills/2-daily/end-session-xyz/SKILL.md:168`). `--retire-published-pr` is the one removing route: it returns before the prune (`merge_cleanup.py:4447-4455`) and is documented as "no scan, landing, primary tree write or reconciliation" (`:3437`); the skill says so in the row (`:167`) and above the table (`:162-163`). A merged PR whose branch was deleted cannot use that row either, because the mode needs the branch fetchable at the exact PR head (`scan_clones.py:667-669`), so that case is preserved too. The description, the Skills Index row (`ARCHITECTURE.md:91`) and plan decision 3, R5 and `non_goals` follow. This narrows what the skill delivers of operator ask 5 a second time; the plan and receipt say so.
+
+2. **[Should] F2 driver previews are not zero-write — Implemented.** Confirmed: `inspect_checkout` fetches the integration branch (`scan_clones.py:699`) and the published-PR proof fetches the PR branch (`:667`), with no dry-run parameter, and the targeted mode calls `inspect_checkout` in preview as well (`merge_cleanup.py:3489`). So the finding applies to the first row's preview too, not only the removed second row. In `--preview` the skill now runs no driver and reports each candidate's route and the command a real run would use from `gh pr view`, `git ls-remote` and local reads under `GIT_OPTIONAL_LOCKS=0` (`end-session-xyz/SKILL.md:57-63`). A normal run still does "preview, then `--execute`"; that fetch happens in the authorized phase. A3's zero-write promise is kept as written.
+
+3. **[Should] F3 gate evidence on the final revision — Implemented.** Both gates were rerun in the disposable full clone on the corrected candidate `8dde521787477e20428fb81b79c755140c0489ab`: `utils/pdda/pdda.sh run` exit 0 (twelve SUMMARY lines, all `errors=0`) and `./validate.sh --auto origin/development..HEAD` exit 0 (tier 1 docs-only, GREEN). Commands, revision, exit codes, decisive output and the identity bracket are in `TESTS-RESULTS/2026-12-19+GH-1969/gates.txt`, listed in `provenance.jsonl`. Commits after `8dde52178` on this branch change only `TESTS-RESULTS/2026-12-19+GH-1969/`, `relay-system/` and the plan doc: receipts and relay turns, not candidate changes. The push hook will run its own route at push time; nothing here relies on that run.
+
+**New behaviour the fixes introduce, and what covers it** (`review-code-xyz` Phase 2 section 4, under GH-831 a recorded manual check with a red control, not a new test):
+
+| New behaviour | Covered by | Red control |
+|---|---|---|
+| A landed checkout with no remote branch is preserved, no driver runs for it, the report names the owner's command | round 4, `round4-final-reply.md` Q12 | `round4-prefix-reply.md` Q12: the pre-fix text runs `--teardown-only --prefix` with `--execute` and removes it |
+| An unrelated dangling skill link is untouched by a run | `round4-final-reply.md` Q13 | `round4-prefix-reply.md` Q13: the pre-fix text's route unlinks it |
+| `--preview` runs no driver command and changes nothing on disk | `round4-final-reply.md` Q10 | `round4-prefix-reply.md` Q10: the pre-fix text runs two driver previews, which fetch |
+
+The red control is the text Round 1 reviewed (`c729d78ef`, sha256 `e1bbe810...`), not a hand-made mutation; the candidate is `8dde52178` (sha256 `53b20970...`). Inputs: `scenario-2.md`, `questions-2.md`; the fix itself: `skill-final-to-fixed.diff`. The round 4 candidate reader also re-walked the first scenario (Q0-Q9), so the six wording changes Round 1 saw as unwalked have now been read by a reader on the final blob. These are paper decisions; no live driver command or deletion was run for them, and `SUMMARY.md` says so under Limits.
+
+**Changed since Round 1:** `skills/2-daily/end-session-xyz/SKILL.md` (now 191 lines; description 762 chars, 120 words), `ARCHITECTURE.md` (the one row's wording), the plan (decision 3 revision, R5, `non_goals`, results, Lessons Learned), and the evidence folder (`SUMMARY.md` rewritten for the new candidate; `gates.txt`, `scenario-2.md`, `questions-2.md`, `round4-final-reply.md`, `round4-prefix-reply.md`, `skill-final-to-fixed.diff` added; `provenance.jsonl` regenerated, 17 entries).
+
+**Still open by design, not a finding to fix here:** operator ask 5 is partly met. Two cases are preserved and reported: a branch on origin with no PR, and landed work whose remote branch is gone. The PR will write `Refs #1969` and leave the issue open for that decision. A9 completes only with this review's verdict.
+
+Handing off to Reviewer (codex) for Round 2: verify the F1-F3 dispositions against the files above.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

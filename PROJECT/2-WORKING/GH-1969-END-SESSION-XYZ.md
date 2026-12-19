@@ -39,7 +39,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed at round 3 with a working red control (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`) | Gates on the final commit, final Codex QA, ready PR |
+| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed with working red controls (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`); final QA round 1 (Codex) requested changes F1-F3, fixed at `8dde52178`, with a round 4 walkthrough and both gates green on that commit | Final QA round 2, then the ready PR |
 
 ## Observed problem
 
@@ -276,7 +276,7 @@ of this PR. Reversibility: **Easy**.
 1. Write `skills/2-daily/end-session-xyz/SKILL.md` per the decisions above, linking neighbours by
    canonical repository URL. -> expect a file under 200 lines that restates no neighbour
    procedure, only order, owners, the overrides and the three rules. (Approved at "100-150"; the
-   written file is 187 lines because the checklist rules read better as a list than as one
+   written file is 191 lines because the checklist rules read better as a list than as one
    paragraph, and the walkthrough added rules the first draft left open. The line count was a
    proxy for "restates nothing", which final QA checks directly.)
 2. Measure the frontmatter `description`. -> expect `<= 1,024` chars and `<= 150` words; red
@@ -317,13 +317,23 @@ of this PR. Reversibility: **Easy**.
      round. The round 1 red control was incomplete: it failed "**B** preserved" but not "claimed
      item not ticked", because the skill stated the evidence rule twice and the mutation inverted
      one sentence. Rounds 2 and 3 invert both and fail both criteria.
+   - **Round 4 (after final QA r1).** A second scenario adds a landed checkout whose remote branch
+     is gone, a published-PR checkout, an unrelated dangling skill link and a `--preview` run with
+     a live candidate. The corrected text preserves the landed checkout, runs no driver in
+     preview and leaves the link alone. The pre-fix text (`c729d78ef`) fails all three. The round
+     4 candidate reader also re-walked the first scenario, so the final blob was read in full.
    - **Deviations from this step as approved.** Each copy went to its own fresh reader, not "the
      same reader", so neither could compare the copies. Readers' notes changed the skill text
-     after rounds 1 and 2 (nine notes, then eight; not every note was acted on). Six wording changes after round 3 were not
-     re-walked; the receipt lists them. Rounds 1 and 2 replies were not kept verbatim.
+     after rounds 1 and 2 (nine notes, then eight; not every note was acted on). Rounds 1 and 2
+     replies were not kept verbatim. Round 4 uses the pre-fix text as its red control, not a
+     hand-made mutation.
 6. Gates in a disposable full clone at the final commit: `utils/pdda/pdda.sh run` and
    `./validate.sh --auto`. -> expect zero PDDA errors and a green classified route, with clone
    identity (HEAD, `core.bare`, remotes, `user.email`) unchanged before and after.
+   - **Result (2026-12-19).** Both green at `8dde52178`, identity unchanged; receipt in
+     `TESTS-RESULTS/2026-12-19+GH-1969/gates.txt`. `--auto` was given the explicit range
+     `origin/development..HEAD`: without one, a clone whose branch upstream equals HEAD sees an
+     empty diff and fails closed to tier 3.
 
 ## Rating and rationale (2026-12-19)
 
@@ -348,6 +358,8 @@ Edit verdicts, one row per changed component:
 | Mutated-copy red control inverting every statement of the rule (rounds 2-3) | helped | two runs on two candidate texts, both failed both criteria; replies kept for round 3 |
 | Reader walkthrough as a source of wording fixes | helped | wording fixes after each of three rounds, each visible in the retained text deltas |
 | Sequencer design (owners plus deltas, no script) | no observed effect | not yet used on a live session |
+| Delegating the landed case to `merge-cleanup`'s ordinary teardown | hurt | final QA r1 F1: that run also prunes unrelated skill links; the pre-fix reader in round 4 deleted one. Route removed |
+| Calling a driver preview "read-only" | hurt | final QA r1 F2: every driver inspection fetches; the pre-fix reader in round 4 rewrote `FETCH_HEAD` in three checkouts during `--preview`. Preview now runs no driver |
 
 Candidate lesson, kept here and **not** promoted: before a mutated copy counts as a red control
 for an instruction file, find every sentence that states the rule and invert them all. A rule
@@ -366,3 +378,6 @@ Other notes for whoever touches this skill next:
 - `advance`'s issue-filing follow-through is switched off inside this skill on purpose. A reader
   holding only `advance` would file an issue for an untracked finding.
 - The capability probe is GraphQL only: `gh issue view --json viewerCanUpdate` is not a field.
+- Before delegating to an owner's command, read what the whole command does, not the flag's
+  one-line description. Plan QA approved the landed route on the strength of `--prefix` scoping
+  checkout removal; the same paragraph of the owner says the prune still runs. Final QA caught it.
