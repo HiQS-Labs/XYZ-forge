@@ -33,7 +33,7 @@ actually been doing", "summarize radar reports", "what should we fix once to sto
 > **Radar Discipline:**
 > 1. **Frame window & discover historical arc (Step 0).** Default to 21 days on trunk (`main`/`development`); discover prior reports in `RADAR/`, `docs/radar/`, or `PROJECT/1-INBOX/` to extract historical baseline RGT metrics and multi-week trajectory.
 > 2. **Prove flow distribution & RGT mix (Step 1 — Lens 1).** Pipe trunk commit subjects to a verified tally file, prove counts sum to `wc -l`, isolate Harness machinery from the denominator, classify Run/Grow/Transform (Transform strictly declared via `rgt: transform`), and report Unclassified drift.
-> 3. **Cluster defects, detect regressions & check PR collisions (Steps 2–2b — Lens 2).** Mine 9 evidence signals to isolate chronic debt and short-cycle regressions (applying $\ge 2$ days / $\ge 2$ PRs recurrence discriminator); score targets, cross-check open PRs to prevent duplicate scheduling, and check CI churn against the repo's SOP (Step 2c).
+> 3. **Cluster defects, detect regressions & check PR collisions (Steps 2–2b — Lens 2).** Mine 10 evidence signals to isolate chronic debt, short-cycle regressions and recurring process friction (applying $\ge 2$ days / $\ge 2$ PRs recurrence discriminator); score targets, cross-check open PRs to prevent duplicate scheduling, and check CI churn against the repo's SOP (Step 2c).
 > 4. **Audit release alignment & orphan backlog (Step 3 — Lens 3).** Read `releases.db` and open milestones read-only; measure orphan issue share and surface roadmap plan-vs-execution drift without modifying database state.
 > 5. **Deliver coaching memo & persist dual sinks on confirmation (Steps 4–5).** Present the SDLC Process Coach narrative (celebrate wins, coach process friction, highlight regressions, offer multi-week arc); upon single operator confirmation, write immutable Sink A (`RADAR-REPORT-*.md`) and sync live Sink B (`radar` issue: plain-English TL;DR, target checklist, Quick wins, Top 3).
 >
@@ -59,10 +59,12 @@ Then begin work.
   doc-frontmatter fallback only when live GitHub evidence is unavailable). Auto-promoting
   `perf:`/`refactor:` would inflate the one number this exercise exists to keep honest.
 - **Cite or drop.** An uncited target is a guess.
-- **No targets and no umbrella observations → write nothing.** Report the flow distribution
-  in-session and stop. A clean run that manufactures paperwork trains the operator to ignore
-  the artifacts. An umbrella observation (Lens 2 signal 8) is a finding in its own right: a run
-  with zero ordinary targets and one tracked umbrella still writes both sinks.
+- **No targets, no umbrella observations and no actionable signal 10 observations → write nothing.**
+  Report the flow distribution in-session and stop. A clean run that manufactures paperwork trains
+  the operator to ignore the artifacts. An umbrella observation (Lens 2 signal 8) is a finding in its
+  own right: a run with zero ordinary targets and one tracked umbrella still writes both sinks. So is
+  an actionable signal 10 observation (recurring review friction, or governance growth recommended
+  for a proportionality review); neutral governance growth alone is not.
 - **Radar proposes a pause; it never declares, pauses, labels or blocks.** CI churn (Step 2c) ends in
   a proposal line for the operator, nothing else.
 - **Degrade loudly.** Missing `gh`, no `PROJECT/**`, no conventional commits → run the lenses you
@@ -181,9 +183,10 @@ a ~4x undercount in the one direction that flatters nobody. Report both; label w
 
 ## Step 2 — Lens 2: recurring defects & regression detection
 
-Build clusters, then rank. This lens has two essential jobs:
+Build clusters, then rank. This lens has three essential jobs:
 1. **Find chronic recurring defects**: long-standing friction, architectural debt, or seams that repeatedly break over weeks or months.
 2. **Detect potential regressions**: fresh breakage, short-cycle bouncebacks, or destabilized tests/guards introduced by recent work in the window.
+3. **Surface recurring process friction** (signal 10): the same governance rule disputed across PRs, or governance docs growing out of proportion, while CI stays green.
 
 Signals in order of precision:
 
@@ -313,6 +316,42 @@ signal 2 flat; in `giant-brains-claude-skills` signal 1 yielded nothing and sign
      cluster: a red trunk hides every new failure behind the old ones.
    - No `gh`, no workflow runs, or an unreadable log is **structurally unavailable**, stated as such
      — never reported as green.
+
+10. **Process / policy friction and governance-doc growth** (GH-1963). Two sub-signals with separate
+    yields. Neither is a defect target: keep both out of the target score below, `RADAR-<id>` IDs, target
+    carry-forward, `## Quick wins — codebase` and the verification-assets sibling. Radar reports and
+    recommends; Step 2c is unchanged and nothing here pauses work.
+    - **10A — recurring review friction.** *Discover* with window-scoped metadata only:
+      `gh pr list --state all --search "updated:>=<start-date>" --limit 200 --json number,title,state,createdAt,updatedAt,mergedAt,reviewDecision`
+      (or GraphQL `comments.totalCount`, `reviews.totalCount`, `reviewThreads.totalCount`,
+      `pageInfo.hasNextPage`); hitting `--limit` or `hasNextPage` is partial coverage, never an
+      exhaustive negative. Record the UTC observation time (Step 0). *Inspect* PRs with at least one
+      `CHANGES_REQUESTED` review or four or more comments and review comments (bots excluded), the top 25
+      by activity (defaults; an operator may override): state the cap and the uninspected count, and never
+      call an uninspected PR friction-free. Read all three surfaces per PR: `gh api repos/{owner}/{repo}/issues/<N>/comments`,
+      `.../pulls/<N>/reviews` and `.../pulls/<N>/comments` (inline). Dedupe by event ID, count a review
+      and its inline comments as one review pass, drop `[bot]` logins and known review bots (an agent
+      review posted under a human login cannot be separated, as in signal 3).
+      *Cluster* only on the same identifiable rule, subsection, obligation or policy-defining issue cited
+      as an objection, change request or compliance disagreement, with events inside `[start, end)`.
+      Signal 1's kinship-versus-context rule and signal 2's hub-file rule apply: a boilerplate `AGENTS.md`
+      mention or a background `#N` link does not cluster. **Fire** only when the same rule recurs across
+      **≥2 distinct PRs and ≥2 distinct event calendar days** (signal 2's discriminator). Report
+      inconsistent enforcement (a blocker on one PR, a nit on another for the same rule) only when both
+      dispositions were read, and note whether a clarifying PR is already open (Step 2b).
+    - **10B — governance-doc growth.** Local git only. With `/usr/bin/git` and the window-start trunk SHA
+      (Step 0; unavailable → 10B is **structurally unavailable**):
+      `/usr/bin/git diff --numstat <start-sha> <trunk-sha> -- AGENTS.md CLAUDE.md SOP.md CONTRIBUTING.md docs/agents .github/pull_request_template.md .github/PULL_REQUEST_TEMPLATE.md .github/PULL_REQUEST_TEMPLATE`,
+      with endpoint sizes from `/usr/bin/git cat-file -s <sha>:<path>`. **Fire** when an existing file
+      grows **≥30% and ≥2,048 bytes**, or the paths together gain **≥200 net lines** (a new file uses only
+      the line floor). List open PRs from Step 2b that propose large governance growth as
+      `in-flight / unlanded`, apart from landed growth. Then cross-check against 10A and the other Lens 2
+      evidence: *evidence-backed* (a matching recurring friction or incident exists; report neutrally),
+      *candidate for proportionality review* (10A coverage is adequate and finds none; recommend
+      `sanity-check` per the Sibling section), or *justification unknown* (10A coverage or baseline history
+      is incomplete; say so, never infer disproportion).
+    - **Actionable** means a fired 10A observation, or a 10B candidate for proportionality review. Only an
+      actionable observation persists (Step 5); neutral growth is reported in-session only.
 
 **Guard against corpus drift when comparing runs.** Signal 1's citation graph is scoped to a set of
 directories, so a *lifecycle* action — a PDDA sweep moving docs from `2-WORKING` to `3-COMPLETED`
@@ -519,7 +558,7 @@ Treat the in-session reply as an **SDLC Process Coach & Strategic Decision Memo*
 Speak in the voice of an experienced, encouraging Principal Engineer or Agile Process Coach who cares about
 developer momentum, team health, and sustainable delivery velocity.
 
-When no targets and no umbrella observations were found, give a brief version of the overview below, then only the flow distribution (§3) and the all-clear recommendation; skip the longer coaching narrative and retrospective sections. Umbrella observations alone still get the Structured Evidence section and Step 5.
+When no targets, no umbrella observations and no actionable signal 10 observations were found, give a brief version of the overview below, then only the flow distribution (§3) and the all-clear recommendation; skip the longer coaching narrative and retrospective sections. Umbrella or actionable signal 10 observations alone still get the Structured Evidence section and Step 5.
 
 Lead directly with a warm, insightful two-paragraph executive narrative, followed by prioritized coaching recommendations and a clean summary of the evidence. Keep the raw commit tallies, mathematical proofs, and forensic debug traces in the persisted evidence report unless specifically requested.
 
@@ -586,6 +625,11 @@ Translate the underlying analytical lenses into clean, easily digested human tak
   within a day (signal 4) is not a declaration. The guard cell names an existing guard, found by
   reading it, or `prose only`; it never recommends adding one — that is the operator's call under the
   repo's own test rule.
+- **Process Friction & Governance Growth (signal 10)**: only when actionable. Name the rule or document,
+  the PR and distinct-day counts or the net growth, any enforcement inconsistency actually read, and each
+  sub-signal's yield with inspected/total PRs. A 10B candidate names the document, its net delta and the
+  decision it informs (fix now, simplify, defer, or propose retirement). Neutral growth gets one line.
+  Carry it into Sink A.
 - **In-Flight Work & Open PRs**: State clearly whether current PRs are actively addressing these targets, blocked by conflicts/stale reviews, or if the targets are completely unowned.
 - **Release Plan Alignment**: Highlight in one or two sentences whether actual work matches the active roadmap milestone, calling out any untracked orphan work.
 
@@ -621,9 +665,10 @@ If invoked directly with `/radar --arc`, `/radar --summary`, or when the operato
 
 ## Step 5 — Persist the report (two sinks, one confirmation)
 
-Skip entirely when there are no targets **and** no umbrella observations (signal 8). An
-umbrella-only run writes both sinks: the report carries the re-score evidence, the live issue
-gets the umbrella row.
+Skip entirely when there are no targets, no umbrella observations (signal 8) **and** no actionable
+signal 10 observations. An umbrella-only run writes both sinks: the report carries the re-score
+evidence, the live issue gets the umbrella row. So does a signal 10-only run: the report carries its
+evidence, the live issue gets the `## Process friction — Signal 10` section.
 
 ### Target IDs — stable across runs
 
@@ -673,7 +718,7 @@ One issue body, in this order, so a reader who stops after the first section sti
 
 1. `## TL;DR` — plain English for someone who does not work in this repo.
 2. The link to the newest report doc and the window line.
-3. The target checklist, then `## Umbrellas — re-scored` and any `## CI churn` section.
+3. The target checklist, then `## Umbrellas — re-scored`, any `## Process friction — Signal 10` and any `## CI churn` section.
 4. `## Quick wins — codebase` — a checklist.
 5. `## Top 3 — highest-impact improvements` — a checklist.
 
@@ -690,8 +735,8 @@ selection unavailable. A bounded/truncated search is never proof that no canonic
 - **none** → `gh issue create --label radar --title "radar: <repo> — recurring targets" --body-file <preview>`
   (create the `radar` label first if the repo lacks it; without `--body-file`, `gh` prompts and a
   headless run cannot answer)
-- an open `radar`-labelled issue with neither a `RADAR-` target heading nor an `## Umbrellas — re-scored`
-  section is not the board; report it and
+- an open `radar`-labelled issue with none of a `RADAR-` target heading, an `## Umbrellas — re-scored`
+  section or a `## Process friction — Signal 10` section is not the board; report it and
   continue the search without it.
 - **one or more, all closed** → stop and ask the operator whether to reopen the newest one or start a
   new one; never create a second issue with the same title while a closed one exists.
@@ -759,11 +804,21 @@ umbrella found by signal 8.** The first line is the fixed row; the second is a c
   changed cutoff, or on a changed signature or weights (two low scores over different
   memberships or scales are not one streak). Two observations is what the rule asks; it is not a
   claim about elapsed exposure.
+**`## Process friction — Signal 10` — one section after the umbrella section, written only for an
+actionable signal 10 observation.** One unchecked row per observation, rebuilt from each run's
+evidence; it has no `RADAR-` ID, score or carry-forward, and it is a board-recognition marker rather
+than a target:
+
+```md
+## Process friction — Signal 10
+
+- [ ] <rule or document> — <10A: n PRs over d days | 10B: +x% / +y bytes> (<window>) · <inconsistent enforcement read | none read> · read <inspected>/<total> PRs · decision it informs: fix now | simplify | defer | propose retirement
+```
 
 ### Sink B — TL;DR, Quick wins and Top 3
 
 The issue's first section and its last two (GH-1872). All three follow **Cite or drop** and are
-produced only when Step 5 runs: a run with no targets and no umbrella observations still writes nothing.
+produced only when Step 5 runs: a run with no targets, no umbrella observations and no actionable signal 10 observations still writes nothing.
 
 **`## TL;DR`.** Three to five short sentences or bullets, condensed from the Step 4.1 overview: the
 same verdict in fewer words, never a second one. Cover, in order, whichever of these the run's
@@ -850,6 +905,8 @@ Then offer — do not assume — to hand the targets to `start-marathon`.
 | Closed issues (zero) | Lens 2 signal 4 entirely | Everything else; say "nothing has had time to recur" rather than implying a clean sweep |
 | `gh` / auth (Step 2c) | E1, E2, E3, E6 | The rest of the trigger table; those four read `unavailable`, never "not fired" |
 | No CI churn SOP | The SOP's own thresholds | Step 2c on its defaults, with the no-SOP pause-and-RCA wording when the rule is met |
+| `gh` review reads capped or unreadable (signal 10A) | 10A for the uninspected PRs; the 10B justification | Everything else, including 10B's measured growth; state inspected/total PRs and the cap. 10A reads partial, never "no friction", and a fired 10B reads `justification unknown` |
+| No window-start trunk snapshot (signal 10B) | 10B | Everything else, including 10A's measured yield; 10B reads `structurally unavailable`, never "no growth" |
 | History < ~2 windows | The trend line, and most of Lens 2 | Lens 1 for the current window only; state that recurrence is structurally unobservable this young |
 
 Always state which rows applied and what they cost the verdict. A successful `gh` command does
@@ -862,7 +919,8 @@ requirement value, user impact, or urgency is unclear, recommend
 [sanity-check](../../1-hourly/sanity-check/SKILL.md) to the operator. Name the
 specific target and evidence and the decision it would inform: fix now, simplify,
 defer, or propose retirement. Broad maintenance volume alone does not prove that
-any particular guard or feature is unnecessary.
+any particular guard or feature is unnecessary. A signal 10B candidate for proportionality review
+is such a case: name the document, its net growth and the same four decisions.
 
 Radar recommends; it does not automatically invoke sanity-check or inherit its
 issue-filing authority. Preserve Radar's existing report approval boundary and
