@@ -39,7 +39,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed with working red controls (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`); final QA round 1 (Codex) requested changes F1-F3, fixed at `8dde52178`, with a round 4 walkthrough and both gates green on that commit | Final QA round 2, then the ready PR |
+| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed with working red controls (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`); final QA round 1 (Codex) requested changes F1-F3, fixed at `8dde52178`, with a round 4 walkthrough and both gates green on that commit; final QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-final-qa.md`, attested at `55d87d80c`) | Ready PR against `development`, awaiting merge. The PR writes `Refs #1969`: operator ask 5 is partly met and the issue stays open for that decision. Skills Army deployment is a separate step after merge |
 
 ## Observed problem
 
@@ -239,8 +239,8 @@ Other decisions:
   closes/reopens/relabels, creates issues, force-removes, or sweeps other checkouts.
 - **Preview:** `--preview`, `--hold`, "report only" or "dry run" does not load `todo-list` at all:
   the checklist is rendered in chat only, with no resume note, no native task update and no timer.
-  Every step runs read-only (comment drafts, proposed ticks, driver previews without `--execute`),
-  nothing owed is executed, and there is no GitHub write, commit, push or removal.
+  Every step runs read-only (comment drafts, proposed ticks; route and command reporting, no
+  driver runs), nothing owed is executed, and there is no GitHub write, commit, push or removal.
 - **Session leftovers (my inference from "anything we need to close out"):** the done check lists
   this session's own scheduled wakes, background tasks and child agents, read-only. Cancelling a
   finished wake through its owning skill, with an inactive read-back, happens later in the
@@ -370,6 +370,12 @@ mutation missed, full mutation caught) rests on the round 1 run, which is a sing
 retained reply, and the candidate text also changed between rounds 1 and 2. That is `confounded`
 under the writer rules. The existing entry "A reader session is not context-free" already covers
 the reader-context half.
+
+The final QA findings (rows 5 and 6 above) are not a new lesson either. `LESSONS-LEARNED.md`
+already holds 'A "plan-only" CLI can still write to the checkout: trace the JSON path before
+calling it read-only' (GH-1527). This task is a second occurrence of that cue, in a Markdown
+skill that delegates to a driver, not a script that shells out to one. The Step 1 read of the
+lessons file did not match it to this task because its cue names "a new script".
 
 Other notes for whoever touches this skill next:
 
