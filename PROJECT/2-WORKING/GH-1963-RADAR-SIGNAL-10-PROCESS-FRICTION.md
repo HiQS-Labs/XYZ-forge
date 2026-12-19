@@ -105,3 +105,7 @@ Acceptance is the issue's checklist (issue #1963 → *Acceptance criteria*). Ver
 6. Commit; final independent Codex QA → expect Approved.
 7. Qualify the approved commit through the classifier from a separate disposable full clone, push, open the PR to
    `development` with `Closes #1963` only if the proof conditions hold; post closeout; audit and retire checkouts.
+
+## Merge evidence
+
+- PR #1964 merged 2026-12-19 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
