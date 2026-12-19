@@ -25,7 +25,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. | Operator-authorized post-approval delta review of `f0111a92c..<new head>` (at most 2 rounds), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
+| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. | Delta review Approved in round 1 (below), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
 
 ## Provenance: ported work, not a resume
 
@@ -165,6 +165,16 @@ tests (GH-831): witnesses and deliberate breaks under `TESTS-RESULTS/2026-12-19+
 | 12 | Temp PR body cleanup | Fixed: `tempfile.TemporaryDirectory` around `gh pr create` | Q22, M18 |
 | J1 | PR body keeps a stale run or SHA when a PR is reused | Declined: the body says "checked before opening", overwriting would clobber operator edits, and `--verify-promotion N --promotion-pr P` is the recheck | none |
 | J2 | Witness Q13 should fail if the final head check is skipped | Fixed: Q23 (the PR head moves to a human commit after creation; READY is never printed) | Q23, M7 |
+
+### Operator-authorized post-approval delta review, 2026-12-19
+
+The original review budget is spent; this is **not a reset of it**. The operator authorized one additional Codex relay review
+scoped to `git diff f0111a92c..72bc2e48e` plus the dispositions above, at most 2 rounds (stop and report if round 2 still requests
+changes). Thread `relay-system/2026-12-19/gh1325-delta-qa.md`: round 1 VERDICT PASS, attested Approved by `codex`
+(`relay-drive` attestation `e64a893d2`, reviewed head `7d619920f`, candidate code head `72bc2e48e`); round 2 not needed. The
+reviewer found no blocking regression or pre-existing defect, accepted the J1 decline, and noted two cosmetic points
+(the parser accepts the three documented GitHub URL spellings, not every transport alias; the conflict-site inline-code quoting
+differs cosmetically from `script_block`), neither a finding. It did not run the host gates and did not claim a live dispatch.
 
 Limit stated plainly: no live dispatch was run, so `gh workflow run` printing the run URL on this gh version (2.101.0) is
 unverified; the fallback is the refusal. The first authorized promotion exercises it.
