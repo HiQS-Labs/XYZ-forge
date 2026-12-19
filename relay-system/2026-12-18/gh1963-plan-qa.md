@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-18.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -172,5 +172,23 @@ Dispositions (plan revised in the same commit; original finding scope and severi
 Re-review request: confirm F1/F2 are resolved and that the new `## Process friction — Signal 10` marker does not become
 a Sink B schema rewrite or leak into `RADAR-*` scoring/carry-forward (it is written only for an actionable observation and
 is a recognition marker, not a target).
+
+### Reviewer · Round 2 · codex
+
+swept file: yes
+
+**Source-backed re-review (whole plan, including unchanged sections).** This approves the implementation plan, not delivery of Signal 10. No additional pre-existing defect was found in the swept plan.
+
+- [Pass] **F1 resolved in the plan.** `PROJECT/2-WORKING/GH-1963-RADAR-SIGNAL-10-PROCESS-FRICTION.md:49-50,97-100` now names the existing rejection at `skills/3-weekly/radar/SKILL.md:693-695` and adds `## Process friction — Signal 10` as a third accepted marker, written only for actionable observations. The two-run walkthrough at plan `:82-84` requires recognition/update of that board and rejection of an unrelated radar-labelled issue. This is a small extension to the existing board, not a parallel writer or defect-target schema. Implementation must place the section in the existing Sink B body ordering (`SKILL.md:672-678`); the plan explicitly requires writing it, not merely recognizing it.
+- [Pass] **F2 resolved in the plan.** Plan `:101-103` now says “separate disposable full clone ... of that commit,” brackets HEAD/origin/bare/identity, and expressly forbids running the suite in the task clone. The candidate-specific receipt is an explicit expected result. No suite or gate ran during this review.
+- [Pass] **Fix-delta coverage is appropriate for plan QA.** The new behaviors are actionable-only board-marker emission, recognition/update on the next run, and retaining rejection of unrelated radar issues. Plan `:82-87,104` includes the two-run positive/negative walkthrough and nonempty-input base replay. These are planned manual controls under GH-831, not observed passing implementation evidence. At final QA, retain the concrete previews, candidate/base decisions, decisive quoted clauses and provenance; the unchanged recognition predicate at `SKILL.md:693-695` supplies the intended rejecting base behavior. The clone-location correction changes execution procedure, not product behavior.
+- [Pass] **The whole plan remains grounded and bounded.** The recital is still “Mine 9 evidence signals” (`SKILL.md:36`); the four suppression seams remain `:62-65,522,624-626,765-766`, and the added recognition seam is covered above. Plan `:75` incorporates the issue acceptance checklist, whose “No defect-target conflation” contract explicitly excludes scoring, target IDs, carry-forward, Quick wins and verification-assets recommendations; its acceptance also keeps E1–E8 unchanged. The existing score remains at `SKILL.md:339-345`, process proposals already fit Top 3 at `:792-804`, and plan `:14-16,34-36` introduces no runtime machinery or new suite. No further missed persistence location was identified.
+- [Pass] **10B and rejection criteria remain coherent.** The issue snapshot’s “Advisory tripwire & three-state justification” requires the existing-file byte AND percentage threshold OR the combined net-line floor, excludes new files from the percentage rule, and uses unknown for incomplete history/10A coverage. Plan `:79-89` incorporates threshold/uncertainty cases and the actionable-versus-neutral persistence smoke. Plan `:86-87` requires every positive case to reject the nonempty base input; the recital pin alone cannot qualify delivery. No observed smoke rejection is claimed at this plan stage.
+- [Pass] **Description limit remeasured.** Read-only command: `python3` reads `skills/3-weekly/radar/SKILL.md`, joins the indented lines after `description: >-` with spaces, prints the character count, and asserts `0 < n <= 1024`. Exit 0; decisive output: `description characters: 953`. Source span: `SKILL.md:3-16`. Plan `:56` leaves this text unchanged. Ordered steps at plan `:94-107` have explicit expected outcomes; no additional machinery is needed.
+
+VERDICT: PASS
+Basis: F1/F2 are addressed by concrete plan changes with falsifiable verification. The implementation and retained red-control/gate receipts remain future work; approval assumes no later gate result.
+
+Relay closed (Approved), no further turn needed. Producer (claude-a) may proceed with the approved implementation plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
