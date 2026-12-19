@@ -1,0 +1,147 @@
+# RELAY · GH-1325 final QA — promotion flow and deferred verdict
+<!--
+  Single source of truth for this two-agent relay. Read the ENTIRE file before acting.
+  Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
+-->
+
+NEXT: Reviewer
+STATUS: Open
+ROUND: 1 / 4
+
+## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
+1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
+2. **Check it's your turn:** `NEXT` (top) names the role to act. Confirm you are bound to it and the
+   last Log block isn't already yours. If not → STOP and reply "wrong window — nudge the <other> window."
+3. **Do your role's work** on the artifact named in Setup:
+   - **Reviewer:** review vs the Definition of Done → graded findings
+     (`[Blocker]`/`[Should]`/`[Nit]`/`[Pass]`), each with a concrete fix → set a **VERDICT**
+     (exactly PASS, FAIL, or PARKED) and a **Basis** (explanation). **Review the whole file, not just the diff** (GH-268), except the restricted fourth review under the Final verification allowance in the relay skill:
+     a beta test had this loop reach `Approved` in two rounds while an independent audit of the same
+     branch found 20 issues (1 critical, 4 high) — every one of them in the pre-existing code the
+     change sat on, which nobody had read. Pre-existing defects in a file you are touching are IN
+     SCOPE; if you find none, say so explicitly rather than leaving it unstated.
+     **Declare it: every review block must contain a literal `swept file: yes` or `swept file: no`
+     line.** Without it a reviewer that skipped the sweep is indistinguishable in the transcript from
+     one that did it and found nothing — which is how the original 20 issues stayed invisible.
+     Any `[Pass]` or "verified"/"confirmed" finding MUST
+     carry a quoted span or a `file:line` citation — an uncited one is mechanically downgraded to
+     `[Unverified — no citation]` (GH-173 B3). Do **not** edit the artifact; only append findings here.
+     **A finding that asks for a behaviour change is a generalization unless you can paste the concrete
+     input — a row, a value, a `file:line` — that fails under the current code** (GH-681: the gh673
+     final QA relay generalized one late-error observation into "or a later invalid identity", the
+     Producer implemented it, the same seat `[Pass]`ed it next round, and one historical NULL-URL
+     ledger row then blanked every issue). Every `[Blocker]` or `[Should]` requesting a behaviour
+     change MUST carry `Observed input:`, `Affected scope:` (the input predicate the change would govern),
+     and `Falsifier:` (the fixture or data that would show the change unnecessary or wrong, and its expected
+     result). `Observed input:` accepts two strict, non-speculative forms:
+     (1) **Form 1 (observed failure or artifact contradiction):** a failing probe/gate output, or a concrete
+     `fileA:line` vs `fileB:line` contradiction (e.g. IAM SA mismatch, inverted test, sibling guard omission);
+     (2) **Form 2 (unrunnable runtime hazard trace):** permitted ONLY when reproduction requires an external
+     service, multi-process concurrency, or a browser/container runtime forbidden in the relay worktree —
+     must supply a hop-by-hop `file:line` trace plus an exact `Clone probe:` command/script for the Producer's
+     disposable full clone. Default severity for an unexecuted Form 2 hazard is `[Should]`.
+     A `[Blocker]` must cite an observed failure (Form 1); an unexecuted Form 2 hazard stays `[Should]`
+     until a probe reproduces it, and remains pending probe verification until the Producer runs
+     `Clone probe:` in a disposable full clone.
+     A finding from an earlier round stays open, and the verdict stays failing, until new evidence closes it.
+     This includes earlier [Nit] findings; only a newly raised [Nit] with VERDICT: PASS on STATUS: Open remains optional.
+     This is a protocol rule, not a mechanical check —
+     the Producer may disposition a request lacking Form 1 evidence and lacking a complete Form 2 trace + `Clone probe:` as `Declined — unproven generalization`.
+     When re-reviewing remediation changes (rounds 2+), also apply `review-code-xyz` Phase 2 §4 (resolve from repo root: `skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage`): ask what new behavior the fix introduced and which named test (or target-repo equivalent under GH-831) covers it, flag folded coverage and any `"0 net-new tests"` outcome where no test named for that behavior turns red under mutation (wherever target-repo test policy permits/requires named tests), and verify Producer-supplied red-control evidence without running forbidden suites inside a driven relay worktree.
+   - **Producer:** log a disposition for every open finding (Implemented / Modified / Declined + why,
+     including `Declined — unproven generalization` for a behaviour-change request lacking Form 1 evidence and
+     lacking a complete Form 2 trace + `Observed input:` / `Affected scope:` / `Falsifier:` / `Clone probe:`).
+     For every Form 2 `Clone probe:` finding, read the probe before running it — refuse any probe that reaches
+     the network, credentials, or paths outside the disposable clone and record the refusal as
+     `[Unverified — clone probe failed/unavailable]` — then execute safe probes in a disposable full clone and
+     record one of three outcomes: (a) Reproduced → fix and paste failing-before / passing-after probe output;
+     (b) Falsified → `Declined — falsified by clone probe: <cmd → exit + output>`; (c) Errored, refused, or
+     environment unavailable → keep the finding OPEN (`[Unverified — clone probe failed/unavailable]`, blocking
+     `STATUS: Open` until re-run cleanly or escalated/parked). Make approved changes, then add new work.
+4. **Append ONE block** at the very bottom, directly **above** the marker line. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+   Reviewer headings may be `### Reviewer · Round N`, `### Round N · Reviewer · <agent>`, `### Reviewer (<agent>)` (optionally followed by `— rN`), or `### Reviewer — Round N` (optionally followed by `(<agent>)`); follow the heading with a non-empty review body.
+5. **Update the header:** flip `NEXT`; set `STATUS` (`Approved` closes — Reviewer only; else `Open`);
+   the Producer bumps `ROUND` when opening a new cycle. If the max `ROUND` ends without `Approved`,
+   set `STATUS: Escalated`.
+6. **Manual relay: commit only the relay file** (`relay(gh1325-final-qa): <role> r<N>`); no push.
+   **Driven turn (relay-drive, marathon): do not run git — the harness commits the turn.** **Stop** and report one line.
+7. **Hand off explicitly — EVERY turn, not just the first** (GH-268). End your turn by naming who acts
+   next and what they should do: *"handing off to <other role> — go to the <other> window and say
+   'take your turn'"*, or *"relay closed (Approved), no further turn needed"*. (The window wording is
+   for a manual relay; in a driven turn, name the next role.) The beta report singled
+   this out: the Reviewer turn never told the user to return to the Producer window, so a relay that
+   was merely waiting looked stalled. A turn that ends without this line is not finished.
+
+## Setup
+- Artifact under review: the implementation diff `git diff origin/development...HEAD` on branch
+  `feat/XYZ-forge-gh1325-promotion-flow-2026-12-19` (base `1927cb730`). Read first: `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md`
+  (the Approved plan, including the "Implementation record" and "Evidence" sections) and `relay-system/2026-12-19/gh1325-issue-body.md`
+  (the issue). Code: `utils/py/wave_reconcile.py` (promotion block before `main()`, the `committed_qualifications` ref argument,
+  the argparse flags and early dispatch), `skills/2-daily/merge-cleanup/scripts/batch_record.py` (`deferred_verdict_text`),
+  `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py` (`--defer-to-promotion`, `record_sweep`),
+  `skills/2-daily/merge-cleanup/SKILL.md`, `AGENTS.md` ("Promotion"). Evidence: `TESTS-RESULTS/2026-12-19+GH-1325/`
+  (README, both witness scripts, logs, `provenance.jsonl`).
+- Reviewer: codex   ·   Producer: claude-a
+- Started: 2026-12-19
+- Operational envelope: local maintainer CLI tooling in a public repo; one flag-gated writer path and three opt-in
+  read/dispatch modes in an existing Python file. Grade against the stated requirements, commensurate complexity (no speculative
+  machinery) and this repo's rules. A new test suite, test file, registry entry or assertion is itself a finding
+  (AGENTS.md "No new tests", GH-831); the witness scripts live under `TESTS-RESULTS/` as manual evidence, not in `test/`.
+  The work ports a November design; nothing from that clone's old QA counts.
+- Definition of Done (final QA): each issue requirement is satisfied by the code as written; the code matches the Approved plan
+  (or the departure is justified); no duplicate subsystem or writer; the checks would reject a wrong receipt, a moved
+  development tip, a non-promotion batch and an unchanged unfixed candidate; and the evidence supports the claims it makes.
+- Not yet run at this review (the host runs them after approval, on the approved commit): `ci-local.sh --fast` and one full
+  `./validate.sh`. Twelve existing suites already pass in a disposable clone (plan "Evidence").
+### Questions
+1. **Issue coverage.** Walk `relay-system/2026-12-19/gh1325-issue-body.md` item by item. Is each satisfied by code at a
+   `file:line` you read? Which items, if any, are only partly delivered, and does the plan's "Deliberate substitution"
+   (`tested_commit == run.headSha` plus bot-only-after, no local dispatch record) stay within the issue's intent?
+2. **Verifier correctness.** Read `promotion_verify`, `promotion_snapshot`, `promotion_fetch`. Can any input make a run
+   qualify a commit that is not the one merged? Consider: run-id suffix selection, an entry set with mixed gates, a `tier`
+   key, several tested commits, a force-pushed or rewound `development`, an empty selection, a merged commit in the middle
+   of the range, and the gap between the final verify and the merge. Is one snapshot SHA used throughout?
+3. **Dispatch and PR paths.** Read `promotion_dispatch`, `promotion_list_runs`, `promotion_new_runs`, `promotion_open_pr`.
+   Does the baseline-before-dispatch selection handle zero, one and several new runs? Does any code path run `gh pr merge`,
+   `git push` or an unflagged write? Does `--dry-run` issue only reads?
+4. **Part B.** Read `deferred_verdict_text` and `record_sweep`. Are the GH-1780 refusals (named batch, QA-pending) and the
+   nine `args.record_sweep` guards preserved? Is `--record-sweep FILE` without the modifier unchanged? Are the refusals
+   (policy not promotion, full gate not deferred, empty or whitespace evidence, evidence starting `verdict:`) tested by an
+   observed witness (D04-D08)? Do `SKILL.md` step 6, the new bullet and the capability row agree with
+   `skills/1-hourly/kickstart/SKILL.md` on when `deferred` is valid, and does the options line still end with `--landing-reason`.?
+5. **Observed rejection.** What prevents an unchanged, unfixed candidate from being reported as delivered, and where is the
+   observed rejection (D18, P05-P12, Q01-Q03)? Does each red control change one input and leave the others valid, so a
+   refusal is attributable to the named predicate? Do the witnesses reject empty input? Is any witness weaker than its title?
+6. **Subsystem reuse.** Is any new script, second reader, parallel writer or reinvented capability present (GH-777 ratchet,
+   `gh run watch`, `record_verdict`)? Is anything over-built for the size of this tool, or required but missing
+   (vendoring, docs, parity guard)? Is any new test file or registry entry in the diff?
+7. **Honesty of limits.** Are the README limits (no live dispatch or PR creation, no live queued-run mismatch, Q03 substituted
+   at the reader, Q05/Q12/Q13 patched `gh`) accurate and sufficient for the PR to state? Is "READY TO MERGE ... not merged"
+   point-in-time wording safe?
+8. **Pre-existing defects** in files you touch (`wave_reconcile.py`, `merge_cleanup.py`, `batch_record.py`) are in scope; say
+   so explicitly if you find none.
+Cite file:line. Behaviour-change requests need Observed input / Affected scope / Falsifier. Measure read-only: scratch under
+`.relay-scratch/` only; do not run `validate.sh`, `test/*.sh` or the witness scripts (a claim only measurable that way is
+`[Unverified — needs clone run]`).
+## Ground rules
+For a host-supervised three-review budget, the canonical **Final verification allowance** in the
+relay skill permits one restricted fourth review. The host first appends a same-thread consumed
+allowance packet pinning the candidate and outstanding findings/dispositions/evidence. That packet
+overrides the full-sweep and max-round rules for this turn: verify those fixes, directly caused
+regressions, and policy-appropriate named-test/red-control coverage for new behavior introduced by
+those fixes per `skills/2-daily/review-code-xyz/SKILL.md#4-fix-deltas--re-reviews-new-behavior-coverage`;
+declare `swept file: no` with the scope reason. A serious newly noticed defect
+still blocks approval. Third-review changes requested hands back Open for the host decision;
+unresolved fourth sets Escalated and stops. Failures do not qualify or replenish the allowance.
+No fifth review or reset through another thread/token/invocation; do not stack factory extensions.
+
+1. This file is the single source of truth. The agents never share memory — read the whole file.
+2. Take a turn only if `NEXT` names your role — otherwise reply "not my turn" and stop.
+3. One turn = one block appended at the very bottom, above the marker. Never edit earlier turns. Plain blank separators may be added or removed between sections; preserve every substantive line, indentation, and fenced/literal blank line. A historical FAIL→PASS edit or changed fenced example is forbidden.
+4. Stay tight — findings are bullets, not essays. Grade every finding.
+5. **The Reviewer never edits the artifact.** It proposes graded findings; the Producer implements.
+6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
+
+## Log
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
