@@ -55,6 +55,20 @@ An earlier clone, `XYZ-forge-gh1325-promotion-flow-2026-11-03`, built this on a 
 - **Real witness data.** Promotion #1913: run `49030559739`, receipt `TESTS-RESULTS/2026-12-12+GH-591/wave-a5371d7ffbb1755020bb390262d53c5fbb8ea60a/provenance.jsonl`, bot commit `cd6d0df3d` as PR head. Merged with a merge commit (`gh pr merge --merge`).
 - **Untraced:** the exact `gh run list` latency for a fresh dispatch to appear (handled by polling a pre-dispatch id baseline); a live queued-run mismatch has never been observed.
 
+## Triangulate card (Step 4)
+
+```
+SUBJECT: promotion verifier/dispatcher modes in wave_reconcile.py + --defer-to-promotion on --record-sweep
+CELL:    reversible x crossing  ->  floor: recon-lite + falsify
+GROUND:  recon above; shared reader has 4 callers (default-unchanged witness); utils/ is vendored wholesale
+FALSIFY: belief "run.headSha == receipt tested_commit, so the dispatch boundary is checkable" — SURVIVED:
+         6 of 6 successful workflow_dispatch runs (49030559739, 49019848654, 48643135462, 47010424600,
+         46347349476, 46074422792) match their committed receipt's tested_commit (read 2026-12-19)
+SMALLEST:one existing file extended, no new script, no new flag pair — skipped: a local dispatch record,
+         an in-flight-batch check; add when a queued-run mismatch is observed live
+UNKNOWNS:live queued-run mismatch never observed; live dispatch/PR creation not exercised (stated in the PR)
+```
+
 ## Preflight bet check
 
 - **Outcome sought:** the operator stops hand-running the promotion checks and stops hand-writing a boilerplate verdict per batch, without the repeated hosted run #1131 retired.
