@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -116,5 +116,45 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+**What this proposes**
+
+A roughly 100-line Markdown skill sequences a saved task list, session recap, project-fit explanation, completion review, GitHub remediation and checkout retirement. It delegates most work and adds three seam rules: one comment writer, evidence-bound ticks and retirement routing. Invocation supplies ordinary closeout authority; a bundled question resolves missing grants.
+
+**How the existing system works, per this document**
+
+`current-session` owns recap and comment updates, `close-the-loop` finds follow-through gaps, and `todo-list` persists and executes work. `advance` removes the completion step cap without granting destructive or remote authority. `merge-cleanup` handles published-PR and landed checkouts, while the plan proposes borrowing start-task's independent checks for branch-only retirement.
+
+**What it's not**
+
+No scripts, new suites, merge/deploy/promotion, issue creation/state changes or repo-wide sweep (frontmatter non-goals). Skills Army deployment is deferred until after merge. Missing target/disclosure grants require later authorization; cancellation of session leftovers is explicitly the author's inference. Branch-only eligibility and comment/body ownership are proposed boundaries, not established capabilities.
+
+swept file: yes
+
+**Source-backed validation**
+
+Reviewed the entire plan and the named neighbour/safety/index sources. Source paths and the principal cited spans match the supplied checkout; historical equality to base `1927cb730` was not independently established (no Git commands permitted). Live issue verification is **[Unverified — unavailable]**: `gh issue view 1969 -R HiQS-Labs/XYZ-forge --json title,body` → exit 1, `error connecting to api.github.com`; requirements assessment therefore uses the transcribed R1–R6 and acceptance contract. No forbidden suites or retirement commands were run.
+
+- **[Should] F1 — Restrict branch-only retirement to a procedure that actually owns it.** Observed input: plan `PROJECT/2-WORKING/GH-1969-END-SESSION-XYZ.md:153` routes any session-owned branch-on-origin/no-PR checkout to start-task Step 9, but `skills/1-hourly/start-task/SKILL.md:571-580` limits that route to a **disposable helper** and makes driver refusal binding. `WORKTREE-SAFETY.md:300-311` explicitly rejects arbitrary pushed-branch proof and retains merged-only proof for ordinary cleanup. A clean task clone with a pushed unmerged branch and no PR is a concrete member of the plan's route but not the cited helper procedure. Affected scope: branch-only task checkouts, not disposable smoke/probe helpers. Falsifier: a canonical procedure explicitly admitting that task checkout with fresh remote recovery proof and all preservation checks would remove the mismatch. Fix: preserve/report this case pending its owning workflow, or explicitly settle an authorized policy extension in the appropriate owner; do not label the helper exception an existing general route. Retain stash, ignored-file, live-process, peer-claim, dependent-worktree and local-ref holds.
+
+- **[Should] F2 — Deduplicate entries, not an entire target merely because its marker exists.** Observed input: plan `:137-138` tells todo-list to skip the issue whenever this run's current-session comment exists, whereas `current-session/SKILL.md:132-136` drops only entries already recorded. On the plan's own order (`:160-162`), todo-list §1–3 can finish a doc task and reach its §4 before the subsequent GitHub step; a rerun may already have an older current-session marker. The whole-target skip has no instruction to forward this newly observed completion to Part 2, and an initial run can post a todo-list comment before Part 2 becomes writer. Affected scope: same-target closeout entries across initial runs, reruns and newly completed tasks. Falsifier: walk through an existing current-session comment containing A, then a new completed task B; expect B recorded exactly once, A preserved, and no second closeout comment. Also reverse which neighbour reaches closeout first. Fix: explicitly suppress delegated §4 posting during sequencing, collect its new entries into Part 2, and preserve per-entry live dedup/readback; a marker alone is not a receipt for B.
+
+- **[Should] F3 — Establish body-edit capability separately from comment eligibility.** Observed input: plan `:140` uses current-session row 8 as the checklist-write gate; that row (`current-session/SKILL.md:113-124`) establishes **comment-write access**, and `:157` prohibits body edits entirely. A target where the authenticated account can comment but cannot edit the author's issue body passes this predicate. Affected scope: existing checklist body writes, especially third-party targets authorized for a specific comment draft. Falsifier: that commenter-only target must retain its body and report a paste-ready proposed tick; an authorized editable target may tick only its observed item. Fix: require explicit body-edit scope and live edit capability, treat unknown/failed writes as held or uncertain with readback, and distinguish comment approval from body approval. Evidence-bound ticks otherwise correctly leave claimed-only items unchecked (`plan:141-145`); PDDA's all-checked closing authority (`PROJECT/PDDA.md:328-334`) makes this distinction consequential. Immediate reread reduces stale-body risk but is not atomic: disclose the remaining concurrent-edit window and preserve/reconcile unexpected readback rather than claiming concurrency safety.
+
+- **[Should] F4 — Resolve todo-list side effects before claiming preview and pre-write ordering.** Observed input: plan `:160-170` saves the list first, promises a question before writes, and calls preview read-only with zero writes (`:213-215`), while delegated `todo-list/SKILL.md:73-85` writes a resume file and §2 (`:87-117`) arms a scheduler when available; §3 starts execution immediately. Affected scope: normal and preview invocations delegating sections 1–3. Falsifier: preview on a scheduler-capable host with no pre-existing list/job must make no file/native-task/job/remote mutations or execute remediation; a normal invocation with a missing grant must not start the dependent task before the bundled answer. Fix: state sequencer subroutine overrides explicitly: render the closeout list before discovery, defer persistence/scheduling/execution to the authorized phase, or precisely enumerate authorized local-state exceptions and align the zero-write acceptance assertion. Avoid arming a new watchdog for a read-only preview.
+
+- **[Should] F5 — Complete GH-1299 analysis against the closest completion owner.** Observed input: `skills/README.md:25-28` requires naming existing skills checked and why **each** cannot carry the trigger/unit as a mode; plan's rejected alternatives (`:119-124`) assess only current-session and a saved prompt. `close-the-loop/SKILL.md:17-21,72-84` already judges this session's unfinished commitments and has an execute mode delegating to todo-list. Affected scope: choice of a new skill versus an end-session mode of close-the-loop. Falsifier: an explicit comparison showing that close-the-loop cannot carry this session-closeout unit without violating its owned contract would justify the new skill. Fix: evaluate that named mode (and the other plausible named neighbours) before settling a new entry point; the operator-provided name alone does not resolve GH-1299.
+
+- **[Should] F6 — Make the walkthrough red controls actually falsify the reader's decision.** Observed input: plan `:216-218` labels expected absences “Red controls (must not happen)” but specifies no broken-candidate/input mutation and no failing-before result. In contrast `:199-201` gives real over-limit description inputs. Plan `:187-188` also assumes a reader has only selected documents, the exact cue covered by `LESSONS-LEARNED.md:298-302` (standing context exists). Affected scope: Markdown walkthrough evidence and its delivery claim. Falsifier: a deliberately broken sequencer that permits claimed-only ticks or removes preservation rules must fail a named walkthrough criterion, while the final candidate passes; report actual reader context. Fix: record one bounded candidate/input mutation with decisive failing output and the corrected pass, and specify the reader's actual supplied/standing context rather than asserting isolation. No new suite or live destructive run is needed. Add a clean branch-only/no-PR case so the local-only-ref fixture does not hide F1's route problem.
+
+- **[Pass] Remaining proportionality and coverage.** The Requirements table (`plan:57-66`) names all R1–R6; retirement authority comes from invocation (`:165-168`), consistent with advance's explicit non-grant (`advance/SKILL.md:156-164`). Published-PR retirement has the documented exact-checkout path (`merge-cleanup/SKILL.md:851-888`); landed retirement uses fresh Phase 2/3/6 preservation checks (`:288-291,546-552`) and the prefix filter requires inspecting the actual candidate set (`:157-165`), so never treat a substring as an exact-path guarantee. The fourth route preserves on doubt (`plan:154`). Description limits and boundary strings (`:199-201`) are falsifiable without adding a suite. The index location is real (`ARCHITECTURE.md:90`). The rating rationale (`plan:227-232`) is commensurate for a convenience skill: neutral appeal 50, no override, modest priority/severity and small effort; ledger persistence was not queried. A thin sequencer is proportionate once its ordering and ownership seams are explicit; scripts, new drivers or new suites would be unnecessary. No additional pre-existing plan defects found beyond F1–F6; implementation remains unverified because this is plan QA.
+
+**VERDICT: FAIL**
+
+**Basis:** R1–R6 are represented, but the proposed retirement authority, dedup ordering, body-write gate, preview contract, mode analysis and falsification evidence need the bounded corrections above before implementation. No approval is inferred from a later gate.
+
+Handing off to Producer (claude-a) — disposition F1–F6 and revise the plan before the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
