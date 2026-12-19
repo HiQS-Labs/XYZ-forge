@@ -420,4 +420,13 @@ Unknowns: final-head ci-local.sh --fast and full validate.sh remain unrun here a
 
 Relay closed (Approved), no further turn needed. Host retains the separately planned gates and delivery work.
 
+
+### Attestation · relay-drive — 2026-12-19T19:28:15Z
+task: RELAY-gh1325-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: ce917a238d9bedc562a4c13fa37e3e903d233493
+added-range: 49234+3357
+added-sha256: 08cc4ddeae121d117513e9432115a1665a07c448f330fc17eb4ae95fc21c5fcc
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
