@@ -273,4 +273,13 @@ Exact command body (invoked as python3 - with a quoted heredoc):
 
 Relay closed (Approved), no further turn needed. Producer may carry the narrowed delivery forward with Refs #1969, leaving the issue open; N1 is optional.
 
+
+### Attestation · relay-drive — 2026-12-19T23:43:30Z
+task: RELAY-gh1969-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 55d87d80c3405cef69221761297903ca07c7c6cd
+added-range: 32839+8970
+added-sha256: 9b7dd64724178b71b5b89e0f9fe6f22d1c84981390400d321bc001b172c08720
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
