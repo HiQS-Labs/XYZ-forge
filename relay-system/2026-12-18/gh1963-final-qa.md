@@ -221,4 +221,13 @@ Basis: F1 remains resolved; F2a/F2b now satisfy the requested concrete manual ev
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-19T01:45:39Z
+task: RELAY-gh1963-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 61dc8a60f86c1bb2ca04395faae76b44e270b0e0
+added-range: 27464+4089
+added-sha256: 288bdf7450bd152449fcedcfe125ec4e9c17f18e404db146ec4686b08be15c96
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
