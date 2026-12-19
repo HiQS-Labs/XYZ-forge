@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -195,5 +195,23 @@ Dispositions (plan `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md` revised in the 
 
 Re-review request: confirm S1/S2 are resolved, that the witness matrix would reject an unfixed candidate at each predicate, and that the
 terminal-writer boundary does not leave step 6 of `merge-cleanup/SKILL.md` contradicting the new option.
+
+### Reviewer · Round 2
+
+**Source-backed review**
+
+swept file: yes
+
+- [Pass] **S1 resolved at plan level.** `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md:90,134` explicitly reserves the modifier for terminal closeout, leaves batches awaiting hosted `clean` pending, and requires changing both option documentation and drive-loop step 6. This matches `skills/1-hourly/kickstart/SKILL.md:178-189` and the coverage-based pending predicate at `skills/2-daily/merge-cleanup/scripts/batch_record.py:245-247`. The contradictory current step-6 sentence (`skills/2-daily/merge-cleanup/SKILL.md:598`) is an explicitly planned implementation edit, not a claim that the current docs already agree.
+- [Pass] **S2 resolved at plan level.** Plan `:107-116` now specifies nonempty selection, independently invalid gate/result/rc/tier, mixed entries, inconsistent tested commits, deferred logs, dispatch-head mismatch and unsuccessful conclusion. Each mutation must preserve other predicates and fail its named check. Witness 12 changes only reported dispatch head, preserving ancestry and bot/allowlist validity. This is a discriminating evidence recipe; execution remains required during implementation.
+- [Pass] **Fix-delta coverage assessed.** The remediation adds a documentation boundary and a more precise manual witness matrix, not executable behavior. Plan `:98,102,120` retains existing coverage and durable manual evidence with provenance; no new test machinery is proposed. There is no implementation red-control result to verify in this plan-only turn, and none is credited.
+- [Pass] **Receipt and owner recon rechecked.** `utils/py/wave_reconcile.py:514-516,655-670,803-818,1585,2912-2913` supplies the constants, single receipt reader, receipt shape, bot identity and deferred marker. Its four reader calls remain at `:722,1542,1634,2903`. `utils/py/hosted_lane_publish.py:80-86` owns path refusal; `.github/workflows/wave-reconcile.yml:9-10,39,68-71` confirms dispatch-only, development checkout and promotion invocation. The previous review's workflow checkout citation `:45` was inaccurate; the actual checkout is `:39`.
+- [Pass] **Narrow receipt probe.** Command: `python3` reading the reference provenance JSONL, selecting `run_url.endswith('/49030559739')`, asserting count 5, all full-gate/pass/rc-zero/untiered, one tested commit, and `not '/4123'.endswith('/123')`. Exit 0; decisive output: `5/5 matching full-gate passing rc=0 untiered receipts; one tested commit; slash suffix collision rejected`. Source: `TESTS-RESULTS/2026-12-12+GH-591/wave-a5371d7ffbb1755020bb390262d53c5fbb8ea60a/provenance.jsonl:1-5`.
+- [Pass] **Whole-plan sweep:** plan `:75-103,124-128` preserves one receipt owner and verdict writer, existing named-batch refusals, explicit opt-in external writes, no merge/push, no workflow edits and disposable-clone gates. `merge_cleanup.py:5161-5197` and `batch_record.py:524-578` support those seams. Plan `:85-87` bounds readiness to the printed SHA and keeps the operator-held quiet window through merge. No additional pre-existing plan defects found.
+
+VERDICT: PASS
+Basis: S1/S2 are resolved in the design and its planned evidence. Approval covers the plan, not implemented behavior or promotion readiness. No forbidden suites, live dispatch, live PR creation, concurrency experiment or git command ran. Historical operational counts and the six-run survey were not independently refreshed this turn; no runtime qualification rests on them. Final implementation QA must inspect actual retained red controls and final-commit gate evidence, without assuming a later relay gate exists.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
