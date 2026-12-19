@@ -1,6 +1,6 @@
 ---
 title: Script the development → main promotion and auto-record the deferred sweep verdict
-status: Plan drafted — awaiting independent plan QA
+status: Plan QA round 1 dispositioned (S1, S2); awaiting round 2
 created: 2026-12-19
 updated: 2026-12-19
 owner: Noel Saw
@@ -25,7 +25,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Recon re-run against `origin/development@1927cb730` and the old November design recomposed onto it (see "Provenance"). | Independent Codex plan QA, then implement Part B and Part A as one PR. |
+| Recon re-run against `origin/development@1927cb730`, the old November design recomposed onto it, and Codex plan QA round 1 (FAIL, two `[Should]`) dispositioned in this revision. | Plan QA round 2, then implement Part B and Part A as one PR. |
 
 ## Provenance: ported work, not a resume
 
@@ -82,12 +82,12 @@ UNKNOWNS:live queued-run mismatch never observed; live dispatch/PR creation not 
 |---|---|
 | A: one command for steps 2–3 | `--dispatch-promotion` (dispatch, run id, watch, verify) and `--verify-promotion N` (read-only verify). |
 | A: receipt by run id, gate, result, no `deferred` line, ancestry, bot-only commits with declared paths | `promotion_verify`: receipt entries whose `run_url` ends `/<id>`; each `gate == QUALIFICATION_GATE`, `result == "pass"`, `rc == 0`, no `tier`; `tested_commit` an ancestor of the snapshot; every commit in `tested..snapshot` authored by `BOT_AUTHOR_EMAIL`; every touched path accepted by `declared_paths`; no deferred line in the run log. Also requires run `conclusion == success`. Each failure names its check, exit 1. |
-| A: quiet window: record `origin/development` at dispatch, refuse if it moved | Two predicates cover both sides without a local record, because GitHub holds the dispatch SHA. Before the run: `tested_commit == run.headSha`. After the run: every later commit is bot-authored with declared paths, so any human merge refuses. **Open question answered:** an in-flight merge-cleanup batch is not checked separately; an unmerged batch changes nothing, and a landed one is a human commit that fails the second predicate. |
+| A: quiet window: record `origin/development` at dispatch, refuse if it moved | Two predicates cover both sides without a local record, because GitHub holds the dispatch SHA. Before the run: `tested_commit == run.headSha`. After the run: every later commit is bot-authored with declared paths, so any human merge refuses. **Deliberate substitution (QA r1):** the issue says "records `origin/development` at dispatch and refuses if it moved"; this is not implemented literally. GitHub already holds the dispatch SHA, and `tested_commit == run.headSha` plus bot-only-after is a stricter test than comparing two reads of the tip, so no local record is kept; the PR states this. **Readiness is point-in-time:** the final line names the verified SHA and says the quiet window is operator-held until the merge, since no command can freeze a remote PR. **Open question answered:** an in-flight merge-cleanup batch is not checked separately; an unmerged batch changes nothing, and a landed one is a human commit that fails the second predicate. |
 | A: step 4, open PR, re-verify against the PR head, redispatch on change | `--open-promotion-pr N` verifies, opens `development → main` if none is open (body = the evidence format of #1913), then re-verifies with the snapshot set to the PR's live `headRefOid`. `--verify-promotion N --promotion-pr P` is the just-before-merge recheck. A failed check prints "redispatch". |
 | A: stops at "ready to merge" | Prints `gh pr merge <n> --merge` as text; never runs it. A failed fetch or check never prints it. |
 | A: `AGENTS.md` "Promotion" points at the command | One pointer sentence; the five steps stay as the written contract. Step 3 gains the dispatch-head requirement so the contract matches the check. |
 | B: write `deferred` from policy + known facts; caller appends focused results | `merge_cleanup.py --record-sweep EVIDENCE --batch ID --defer-to-promotion`: `EVIDENCE` holds only the focused-check results. Composer `batch_record.deferred_verdict_text`. |
-| B: exit-4 honesty; distinct status? | **Decision:** no new exit code. Refuses (exit 2, stores nothing) unless `sweep_inputs.full_suite == "promotion"` and `deferred` is true, **and** the evidence has non-whitespace content, **and** it does not itself start with `verdict:`. The focused sweep stays real caller work: the automation removes the boilerplate, not the requirement. A successful record exits 0 exactly as `--record-sweep` does. |
+| B: exit-4 honesty; distinct status? | **Decision:** no new exit code. Refuses (exit 2, stores nothing) unless `sweep_inputs.full_suite == "promotion"` and `deferred` is true, **and** the evidence has non-whitespace content, **and** it does not itself start with `verdict:`. The focused sweep stays real caller work: the automation removes the boilerplate, not the requirement; the non-whitespace evidence is a caller attestation, reported as such, not proof that a suite ran. **Terminal-closeout boundary (QA r1 S1):** a `deferred` verdict covers the landed PRs and ends the batch's QA-pending state (`batch_record.py:245-247`), exactly as a hand-written one does. `kickstart/SKILL.md` (Exit 4) reserves it for a terminal closeout where no covering hosted `clean` is planned, so `--defer-to-promotion` is that terminal writer, and a batch awaiting a covering hosted `clean` stays pending and later takes the existing `--record-sweep` `clean` write. The option text and the `merge-cleanup/SKILL.md` paragraph say this, and step 6's "record `deferred` until its receipt exists" is reworded to match. No new status, writer or dispatch. A successful record exits 0 exactly as `--record-sweep` does. |
 | B: existing behaviour kept | `record_verdict` is the one writer: a later landing still makes the verdict partial; malformed input exits 2 and stores nothing; `--record-sweep FILE` without the modifier is byte-identical. |
 | B: `SKILL.md` + capability table + parity guard | Options line (new option before `--landing-plan`; the line still ends `` `--landing-reason`. ``), the sweep text, and one capability row. |
 
@@ -104,7 +104,16 @@ UNKNOWNS:live queued-run mismatch never observed; live dispatch/PR creation not 
 
 ### Manual witnesses for step 5 (fixtures from the old clone, rebased on #1913's real data)
 
-A throwaway bare remote whose `development` is moved with `update-ref`; `GH_REPO` set so `gh` resolves runs. 1. **Positive:** run `49030559739` with development at its publishing bot commit `cd6d0df3d`. Red controls, each expected to refuse and name its check: 2. a run with no receipt; 3. a nonexistent run id (exit 2); 4. the same run against current `origin/development` (human commits follow); 5. receipt `tested_commit` altered (the queued-run case; limit: no live mismatch observed, the control feeds the same check the violating input); 6. a non-bot commit after `tested_commit`; 7. a bot commit touching an undeclared path; 8. a stale local ref the command must fetch past; 9. unreachable origin (exit 2, no "qualifies"); 10. recovery back to the positive. Run-selection witness: `promotion_new_runs` against the real `gh run list` output with the baseline taken before and after a known run.
+A throwaway bare remote whose `development` is moved with `update-ref`; `GH_REPO` set so `gh` resolves runs. Each red control changes **one** input and leaves every other predicate valid, and must refuse at its **named** check; its matching positive must pass.
+
+1. **Positive:** run `49030559739` with development at its publishing bot commit `cd6d0df3d`.
+2. **No receipt for the run id** (a real failed run) -> named "no committed receipt". 3. **Empty selection:** an id with no `run_url` match -> refuses, never passes on an empty set. 4. **Nonexistent run id** -> exit 2.
+5. **Wrong gate:** a copy of the receipt with `gate` changed -> "receipt gate". 6. **Failed result:** `result: fail` -> "result". 7. **Nonzero rc:** `rc: 1` with `result: pass` -> "rc". 8. **Tiered entry:** a `tier` key added -> "tier". 9. **Mixed entries:** the five real entries with one entry's gate changed -> refuses (every entry is checked, not the first). 10. **Several tested commits** in one run's entries -> refuses.
+11. **Deferred log line:** the check run against a real run log that contains `wave-reconcile: deferred PR #` (found in `gh run list`/`gh run view --log` history; if none exists, the log text is substituted at the one reader function and the limit is stated) -> "deferred landing line"; and the real clean log of run `49030559739` does not trip it.
+12. **Queued-run (dispatch head):** the run's reported `headSha` altered to an ancestor of `tested_commit` while `tested_commit` stays an ancestor of the snapshot and every later commit stays bot-authored with declared paths -> refuses at "dispatch head" and at nothing else. Limit: no live mismatch observed; this feeds the same check the violating input.
+13. **Run conclusion not success** (a real cancelled or failed run id with a copied receipt) -> "conclusion".
+14. **Current `origin/development`** with human commits after the tested commit -> "non-bot commits". 15. **A bot commit touching an undeclared path** -> "undeclared". 16. **Stale local ref** the command must fetch past. 17. **Unreachable origin** -> exit 2, no "qualifies" line. 18. **Recovery** back to the positive.
+19. **Run-selection:** `promotion_new_runs` against the real `gh run list` output, with the baseline taken before and after a known run (none new, one new, two new -> refuses).
 
 ## Test scope
 
@@ -120,7 +129,11 @@ No new suites, test files, registry entries, cases or assertions (GH-831; #1131 
 
 ## Plan QA dispositions
 
-_To be filled after the independent review._
+### Round 1 (Codex, FAIL, two `[Should]`, paraphrase-first recorded in the thread)
+
+- **S1, terminal-deferred boundary: Implemented.** Verified: `kickstart/SKILL.md` Exit 4 reserves `deferred` for a terminal closeout with no covering hosted `clean` planned, and `batch_record.py:245-247` ends QA-pending on any covering verdict; `merge-cleanup/SKILL.md` step 6 said to record `deferred` "until its receipt exists", which reads the other way. The plan keeps one writer and adds no status: the option is the terminal writer, a batch awaiting hosted `clean` stays pending, and the two docs are made consistent. Recorded in the B row.
+- **S2, red-control matrix: Implemented.** Witnesses 5-13 isolate each new predicate (gate, result, rc, tier, mixed entries, several tested commits, deferred log, conclusion, empty selection) with all others valid; witness 12 keeps ancestry and bot/allowlist valid so only the dispatch-head predicate rejects it.
+- **Passes noted:** the reviewer also required recording that the dispatch-record sentence in the issue is replaced, not literally implemented (done, "Deliberate substitution"), and reporting readiness as point-in-time for the printed SHA (done). Non-whitespace evidence is reported as attestation (done).
 
 ## Rating rationale (2026-12-19)
 

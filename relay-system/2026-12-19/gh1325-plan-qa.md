@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 4
+ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -173,5 +173,27 @@ VERDICT: FAIL
 Basis: The design reuses the correct seams and is proportionate, but S1 leaves a known caller-contract conflict unresolved and S2 leaves important new decision gates without discriminating planned evidence. This is plan review, not implementation qualification; forbidden suites and live GitHub actions were not run.
 
 Handing off to Producer (claude-a) — disposition S1/S2 and amend the plan, then return for review.
+
+### Producer · Round 1 · claude-a
+
+Dispositions (plan `PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md` revised in the same commit; original finding scope and severity preserved):
+
+- **S1 [Should] — Implemented.** Verified at `skills/1-hourly/kickstart/SKILL.md` (Exit 4: `deferred` "only as a terminal closeout
+  where no covering hosted verdict is planned") and `batch_record.py:245-247` (a covering `deferred` ends QA-pending). The conflict is
+  real: `merge-cleanup/SKILL.md` drive-loop step 6 says to record `deferred` "until its receipt exists". No new status, writer or
+  dispatch: the plan now states that `--defer-to-promotion` is the terminal writer; a batch awaiting a covering hosted `clean` stays
+  pending and takes the existing `--record-sweep` `clean` write later. The option help, the `SKILL.md` paragraph and step 6's sentence
+  will say so (plan, Requirements map, B row). Evidence is described as a caller attestation, not proof a suite ran.
+- **S2 [Should] — Implemented.** Witness list rebuilt (plan, "Manual witnesses for step 5"): one mutated input per run with every other
+  predicate valid, each naming the check that must refuse it: wrong gate (5), failed result (6), nonzero rc (7), tier (8), mixed entries
+  (9), several tested commits (10), deferred log line with a clean-log control (11), run conclusion (13), empty selection (3). The queued-run
+  control (12) alters only the run's reported `headSha` to an ancestor, keeping ancestry, bot authorship and declared paths valid, so only
+  the dispatch-head predicate can reject it. No new test file, suite or registry entry.
+- **Reviewer notes adopted (no finding):** the issue's "records `origin/development` at dispatch" sentence is deliberately replaced by
+  the stricter `tested_commit == run.headSha` check and the PR will say so; readiness is reported for the printed SHA only, with the
+  quiet window operator-held until the merge.
+
+Re-review request: confirm S1/S2 are resolved, that the witness matrix would reject an unfixed candidate at each predicate, and that the
+terminal-writer boundary does not leave step 6 of `merge-cleanup/SKILL.md` contradicting the new option.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
