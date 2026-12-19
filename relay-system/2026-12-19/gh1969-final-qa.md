@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 4
 
@@ -145,5 +145,54 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+swept file: yes
+
+**VERDICT: FAIL**
+
+**Basis:** The Markdown sequencer largely implements the approved design, but its delegated ordinary teardown has effects outside the promised scope and its driver previews are not zero-write operations. A9 also remains outstanding. Review is read-only apart from this relay; no Git commands, suites, executable fixtures, remote writes or retirement ran. The graph has no index for this checkout (`list_projects`; `check_index_coverage` returned `project not found or not indexed`), so the cleanup trace below uses source reads. No additional pre-existing defects found in the touched documents beyond the inherited cleanup behavior identified here.
+
+- **[Should] F1 — The landed-checkout route also deletes unrelated skill installs.** **Observed input (Form 1, artifact contradiction):** `skills/2-daily/end-session-xyz/SKILL.md:164` selects ordinary `--teardown-only --prefix ... --execute` once the candidate is the sole non-primary row. The owner's `skills/2-daily/merge-cleanup/SKILL.md:157-165` expressly says this filter scopes checkout removal only and dangling skill-symlink pruning still runs. The implementation calls `prune_dangling_skill_symlinks(dry_run=dry_run)` unconditionally at `skills/2-daily/merge-cleanup/scripts/merge_cleanup.py:4996`; its search uses the agent homes at `:2482-2502`, and `:2523-2524` unlinks dangling links without a candidate/session filter. This contradicts the session-scoped retirement grant at `end-session-xyz/SKILL.md:38-44,144-150`; a single audit row does not scope all removals. **Affected scope:** a landed session candidate using row 2, with an unrelated dangling skill install present. **Falsifier:** that same input must retire only the authorized candidate and leave the unrelated install unchanged; show an existing route/guard that prevents the pruning call. **Fix:** use only an existing route whose entire effect fits the grant, or preserve/report this landed case when that cannot be established. Do not add a new driver or silently widen authority. This is a source/owner-contract contradiction, not a claim that a live deletion was reproduced.
+
+- **[Should] F2 — Driver previews violate the literal zero-write promise.** **Observed input (Form 1, artifact contradiction):** `end-session-xyz/SKILL.md:9,57-60` promises zero writes and calls driver previews read-only. Row 2 at `:164` invokes an ordinary driver preview, but `merge_cleanup.py:4729` calls `scan_directories` irrespective of execute mode; `scan_clones.py:1336` calls `inspect_checkout`, which calls `classify_local_refs` at `:1174-1175`; `:699` runs `git fetch --quiet origin <integration>`, writing Git state including FETCH_HEAD. There is no dry-run parameter on this inspection chain. The driver itself acknowledges scan writes at `merge_cleanup.py:4539`. **Affected scope:** preview/report-only with an existing checkout reaching driver inspection (the walkthrough's adjacent case avoids this by assuming A is already gone). **Falsifier:** preview an existing eligible candidate and prove Git metadata unchanged, with a red control demonstrating the measurement detects a fetch write. **Fix:** make preview report-only from genuinely read-only observations and render, rather than execute, any driver command whose preview mutates state; keep the A3 promise. No live fetch was run here; this finding is the direct conflict between the promised operation and the invoked source, not an external-service runtime conjecture.
+
+- **[Should] F3 — Final gate evidence is not yet established.** `TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md:109-121` records gates at `73f025944f69ab0be44144d030371008d5d2825c` and promises a future push-hook run. The packet supplies no completed gate on the final revision. **[Unverified — needs clone run].** **Fix:** after remediation, run the required gates in the disposable full clone, retain command, revision, exit status, decisive output and identity bracket with provenance; distinguish that tested revision from later relay/receipt-only amendments. A later hook is not evidence until it runs. No gate is configured in this reviewer turn, so approval cannot rely on one running afterward.
+
+**Answers to the packet (paths below are repository-relative):**
+
+1. **Acceptance map:** A1 met in text; A2 met (`end-session-xyz/SKILL.md:20-28,62-96`); A3 incomplete because of F2, although task-state setup is explicitly excepted (`:50-60`); A4 met (`:97-129`); A5 incomplete because of F1; A6 met (`:68-70,130-136`); A7 met (`:46-48`); A8 index/pointer present, historical frontmatter equality unverified without Git; A9 incomplete (this verdict and F3). **This change does not cover the whole of #1969; I agree operator ask 5 is only partly met**, as the plan's Requirements R5 and decision 3 explicitly preserve branch-only/no-PR checkouts.
+2. **Plan conformance:** decisions 1-3 and implementation steps 1-5 are represented; step 6 is pending final evidence. The 187-line deviation is proportionate to explicit boundary rules; separate fresh readers avoid comparison leakage; the six unwalked edits are disclosed in `SUMMARY.md:84-98` and visible in `skill-round3-to-final.diff`. They are acceptable as disclosed evidence limits, not a claim of a walkthrough of the final text. An explicit integration-base range is sensible for `--auto`; it does not turn old evidence into a final-revision result (`SUMMARY.md:118-121`). F1/F2 expose weaknesses inherited from the approved plan, which design approval did not measure.
+3. **Neighbour fidelity:** the referenced Part 1/2, Review/Report, Execute mode steps 2-3, todo-list section 1/4 and cleanup flags exist. The explicit comment, issue-filing and duplicate-watchdog overrides are at `end-session-xyz/SKILL.md:46-48,68-73`. No nonexistent owner mode found. The unsafe assumptions are about effects of real modes (F1/F2). The owner's opening discipline recital cannot literally be first when loaded at Step 5, but that disclosed presentation conflict (`SUMMARY.md:128`) does not change an operation or require machinery.
+4. **Safety:** comments retain Target authorization (`:130-134`); body edits have a separate narrow grant and three conditions (`:97-129`), rather than delegating the owner's body-edit prohibition. No concrete additional forbidden comment/body path established. All listed checkout holds apply whatever the route (`:152-157`), including the owning workflow's CI/smoke holds; the single-non-primary-row condition is insufficient for the route's *other* removals (F1). Fresh execution-time inspection preserves driver-level holds; no claim of atomic preview/execute scope is made.
+5. **Authority:** invocation supplies the grant (`:38-48`), and advance explicitly supplies none. Immediate todo-list execution is coherent because its initial items are read-only, with bounded setup state explicitly enumerated (`:50-55,64-66`). Missing-authority items remain blocked while independent work proceeds (`:51-53`). Preview avoids todo-list/advance state, but its zero-write guarantee fails at driver inspection (F2).
+6. **Evidence honesty:** the retained mutation changes both evidence-rule statements and the branch-only row (`round3-mutation.diff`). The observed paper rejection is explicit: `round3-mutated-reply.md:68-89` ticks the claimed staging box and `:132` retires B; `round3-final-reply.md:119-126` leaves that box unticked and `:199` preserves B. These two criteria therefore discriminate the two texts. This is a paper decision check, not proof of live driver behavior. The receipt labels rounds 1-2 as author summaries without raw replies (`SUMMARY.md:79-82`), and all six later edits as unwalked (`:84-98`). Q7's A outcome is conditional on omitted new-head CI facts (`round3-final-reply.md:219`), so the rollup's unconditional-looking “met” is read with that qualification. Final gate claims remain as F3.
+7. **GH-831/privacy:** the supplied artifact set introduces Markdown, diffs and provenance, not a new test suite, executable, scheduler or registry entry (`SUMMARY.md:7-8`; skill `:17-18`). The fictional `/work/widget...` paths in `scenario.md` are scenario inputs; reader paths are redacted (`SUMMARY.md:32-34`). No credential or unredacted private transcript found in the reviewed packet. Historical completeness of the change-set assertion is not independently verified without Git.
+8. **Discovery:** description gives explicit triggers and scope (`end-session-xyz/SKILL.md:4-12`); neighbour routing is clear (`:30-34`). Index placement is correct after daily-planner (`ARCHITECTURE.md:90-92`), and the reciprocal pointer is in current-session's body (`current-session/SKILL.md:27-30`). Its frontmatter's equality to base remains unverified, not inferred from the packet.
+9. **Rating:** `60/25/50/80` remains a defensible judgment for the bounded Markdown feature, as explained in the plan's Rating and rationale. This is not independent verification of the stored DB row.
+10. **Complexity:** no extra system is needed. Resolve F1/F2 with narrower delegation or preservation/reporting, retaining the one-list/one-comment-writer design. The result is otherwise appropriately sized; no new tests or sweep model requested.
+
+**Narrow probe receipt:** `PYTHONDONTWRITEBYTECODE=1`, `TMPDIR="$PWD/.relay-scratch/tmp"`; the following Python stdin command exited **0**:
+
+```python
+import pathlib,json,hashlib
+p=pathlib.Path("TESTS-RESULTS/2026-12-19+GH-1969")
+rs=[json.loads(x) for x in (p/"provenance.jsonl").read_text().splitlines()]
+assert rs
+for r in rs:
+ b=(p/r["file"]).read_bytes()
+ assert b and len(b)==r["bytes"] and hashlib.sha256(b).hexdigest()==r["sha256"],r["file"]
+print(f"provenance: {len(rs)} nonempty files match bytes and SHA256")
+for name in ["end-session-xyz","current-session"]:
+ tier="2-daily" if name=="end-session-xyz" else "1-hourly"
+ s=pathlib.Path(f"skills/{tier}/{name}/SKILL.md").read_text()
+ d=" ".join(s.split("description: >-\n",1)[1].split("\n---",1)[0].split())
+ print(name, len(d),"chars",len(d.split()),"words")
+```
+
+Decisive output: `provenance: 11 nonempty files match bytes and SHA256`; `end-session-xyz 766 chars 120 words`; `current-session 806 chars 119 words`. **[Pass]** A1's description fits both bounds; the retained files match their provenance. This measures current bytes, not Git history or gate execution.
+
+Handing off to Producer (claude-a) — disposition F1-F3, make the bounded corrections and retain final candidate evidence before Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
