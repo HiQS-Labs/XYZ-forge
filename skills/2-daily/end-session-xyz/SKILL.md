@@ -23,7 +23,7 @@ apply only the deltas written here. This file adds no script, state file or time
 | 1 | Recap | [`current-session`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/current-session/SKILL.md) Part 1 |
 | 2 | Project fit | this skill |
 | 3 | Done check | [`close-the-loop`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/close-the-loop/SKILL.md) Review + Report |
-| 4 | Remediate: owed work, GitHub, checklists, leftovers | `todo-list`, `current-session` Part 2, this skill |
+| 4 | Remediate: owed work, checklists, GitHub, leftovers | `todo-list`, this skill, `current-session` Part 2 |
 | 5 | Retire session checkouts | [`merge-cleanup`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/merge-cleanup/SKILL.md) |
 | 6 | Report | this skill |
 
@@ -44,20 +44,20 @@ Invoking this skill authorizes its ordinary steps for **this session's own work*
 - retiring session checkouts by the Step 5 routes.
 
 It never merges, deploys, promotes, closes, reopens or relabels, creates issues, force-removes, or
-touches a checkout this session does not own. `advance` adds no authority; it only removes the
-stop-and-ask between steps.
+touches a checkout this session does not own. `advance` adds no authority here, its issue-filing
+follow-through included; it only removes the stop-and-ask between steps.
 
 Steps 1-3 are read-only. After them and before the first write, put every grant that is still
-missing into **one** question: a target `current-session` holds, a body edit outside Step 4's
-scope, an owed item that needs a decision. Ask nothing when nothing is missing. An item that
-depends on the answer is `[!]` until it comes; everything else carries on. Before the question the
-only state this skill creates is `todo-list`'s resume note, its native task list and its one
-watchdog job: no GitHub write, body edit, commit, push or removal.
+missing into **one** question: a target `current-session` holds, an owed item that needs a
+decision. Ask nothing when nothing is missing. An item that depends on the answer is `[!]` until it
+comes; everything else carries on. Before the question the only state this skill creates is
+`todo-list`'s resume note, its native task list and at most one watchdog job: no GitHub write, body
+edit, commit, push or removal.
 
-**Preview.** `--preview`, `--hold`, "report only" or "dry run" does not load `todo-list`: the
-checklist is shown in chat, with no resume note, no task-list update and no timer. Every step runs
-read-only (comment drafts, proposed ticks, driver previews without `--execute`), nothing owed is
-executed, and nothing is written to GitHub, committed, pushed or removed.
+**Preview.** `--preview`, `--hold`, "report only" or "dry run" runs neither `todo-list` nor
+`advance`: the checklist is shown in chat, with no resume note, no task-list update and no timer.
+Every step runs read-only (comment drafts, proposed ticks, driver previews without `--execute`),
+nothing owed is executed, and nothing is written to GitHub, committed, pushed or removed.
 
 ## Step 0 — Save the list
 
@@ -68,7 +68,9 @@ session", done when every step is `[x]`, `[p]` or `[!]` with its receipt. Two ov
 - **One comment writer.** Under this skill `todo-list` section 4 does not post. What it would have
   posted for each touched issue (Done, Evidence, Decisions, Still open, Next step) goes to
   `current-session` Part 2 as findings.
-- Items Step 3 finds join this same list. Never start a second list or a second timer.
+- Items Step 3 finds join this same list. Never start a second list or a second timer: when a
+  wake this session armed earlier is still scheduled, arm no watchdog and run the list with
+  `scheduler: unarmed (existing wake)`.
 
 ## Step 1 — Recap
 
@@ -92,13 +94,7 @@ In this order:
 
 1. **Owed work.** `confirmed pending` items run under their owning workflow (`close-the-loop`
    Execute mode, steps 2-3).
-2. **GitHub.** `current-session` Part 2 as written: its Write intent, Target authorization,
-   per-entry dedup and receipts. Invoking this skill is a request naming GitHub updates (its Write
-   intent row 4). It is the only comment writer in this run. Next steps go in its
-   **Recommendations** and **Still open** sections. When an owed item finishes after Part 2 ran,
-   run Part 2 again for that item's target; a marker already on a target is not a receipt for an
-   entry it does not contain.
-3. **Checklists.** In an issue or PR **body**, change `- [ ]` to `- [x]` on an existing line only
+2. **Checklists.** In an issue or PR **body**, change `- [ ]` to `- [x]` on an existing line only
    when all three hold:
    - **Scope:** the target is in the current repo, or in a sibling repo established this session
      as an authorized work target. Never a third-party or merely linked repo, even when a comment
@@ -106,7 +102,8 @@ In this order:
    - **Capability:** a live read shows the signed-in account can edit that body: GraphQL
      `viewerCanUpdate` is `true` (command below). `false` or a failed read means no write.
    - **Evidence:** this session **observed** that item done, by Part 2's "Observed this session"
-     class. Claimed, inferred or partly done does not qualify.
+     class. Claimed, inferred or partly done does not qualify, nor does evidence this session
+     later put in doubt. Work observed at an open PR's head counts; cite the head SHA.
 
    ```bash
    gh api graphql -f o=OWNER -f r=REPO -F n=N -f query='query($o:String!,$r:String!,$n:Int!){
@@ -120,40 +117,58 @@ In this order:
    - That last gap is not atomic. When the read-back differs by anything other than the ticks,
      report `unknown`, show the difference and do not write again.
    - Never untick, add, remove, reorder or reword a line, and never edit a title.
-   - A fully ticked `## Acceptance` list lets a merge close the issue (`PROJECT/PDDA.md`, "Closing
-     an issue at merge"), so its last box needs the same observed evidence as any other.
+   - A fully ticked `## Acceptance` list is closing authority: it lets a PR write `Closes #N`
+     (`PROJECT/PDDA.md`, "Closing an issue at merge"). Its last box needs the same observed
+     evidence as any other.
    - A checklist a script owns is updated only through its owner, or reported as drift: the Daily
      Work Ledger (`daily-planner`), merge plan and merge batch issues (`merge-prepare`,
      `merge-cleanup`), the radar issue (`radar`).
-   - The target's comment records each applied tick with its evidence, and each tick that was not
-     applied under **Proposed ticks (not applied)** with the reason.
-4. **Leftovers.** Cancel a finished scheduled wake through the skill that armed it and read it back
-   inactive. Report a task or child that is still running; never stop it.
+   - Each applied tick goes into that target's comment in the next step, with its evidence. A tick
+     that was not applied is listed as **Proposed ticks (not applied)** with the reason: in that
+     comment when the target is in Scope, and in the Step 6 report only when it is not. A proposed
+     tick is never added to a draft the operator approved for an out-of-Scope target.
+3. **GitHub.** `current-session` Part 2 as written: its Write intent, Target authorization,
+   routing, per-entry dedup and receipts. Invoking this skill is a request naming GitHub updates
+   (its Write intent row 4). It is this skill's only comment writer; a closeout comment an owning
+   workflow posts for itself (such as `start-task closeout`) is that workflow's, and Part 2's
+   dedup drops what it already records. Next steps go in **Recommendations** and **Still open**.
+   When an owed item finishes after Part 2 ran, run Part 2 again for it; a marker already on a
+   target is not a receipt for an entry it does not contain.
+4. **Leftovers.** Cancel a scheduled wake through the skill that armed it, and read it back
+   inactive, only when what it watches is finished and no owed item in this run will restart it.
+   Otherwise report it as still needed. Report a task or child that is still running; never stop
+   it.
 
 ## Step 5 — Retire session checkouts
 
 Candidates are exact absolute paths this session created, resumed or remediated, taken from the
 conversation, a `start-task` Checkout Manifest or a `Checkouts preserved:` line. Never a candidate:
 the primary checkout; the directory this session runs in, or an ancestor of it; a checkout owned by
-a peer session, a live child or a workflow that keeps its own retirement audit (Flywheel,
-Kickstart); anything chosen by name, age or location. A worktree the host created for this session
-is removed only by the host's own mechanism.
+a peer session, a live child, or a Flywheel or Kickstart run (they retire their own); anything
+chosen by name, age or location. A `start-task` checkout is a candidate, on the same published-PR
+route its own Step 9 uses. A worktree the host created for this session is removed only by the
+host's own mechanism.
+
+Any of these preserves a checkout, whatever its route: a driver refusal, failed query, dirty tree,
+stash, local-only ref, ignored file in a linked worktree, live process, lock or claim; an owed item
+in this run that still uses it; its owning workflow's own hold (such as `start-task`'s `awaiting
+hosted CI` or its smoke-cell rule). Retire a candidate only after the owed items that use it have
+finished; one still in use when the list ends is preserved and reported, not waited for. Never use
+`rm -rf`, `--force`, `git clean` or a manual move of a linked worktree.
 
 Work from outside every candidate. Route by where the work is. First match wins:
 
 | Where the work is | Route |
 |---|---|
-| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--retire-published-pr <N> --checkout <abs>`: preview, then the same scope with `--execute` |
-| Landed on the integration branch, remote branch gone | `merge-cleanup` `--teardown-only` with a `--prefix` naming that checkout: preview first. `--prefix` is a substring, not a path, so run `--execute` only when the preview shows the candidate as the only non-primary row |
+| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--primary <primary> --retire-published-pr <N> --checkout <candidate>`: preview, then the same scope with `--execute` |
+| Landed on the integration branch, remote branch gone | `merge-cleanup` `--primary <primary> --teardown-only` with a `--prefix` naming that checkout: preview first. `--prefix` is a substring, not a path, so run `--execute` only when the preview shows the candidate as the only non-primary row |
 | Branch on origin with no PR | preserve. A pushed branch is not proof ([`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md), section 7). Report: "open a non-draft PR, then the first route applies" |
 | Anything else | preserve |
 
-A driver refusal, failed query, dirty tree, stash, local-only ref, ignored file in a linked
-worktree, live process, lock or claim preserves the checkout. Never use `rm -rf`, `--force`,
-`git clean` or a manual move of a linked worktree. Report every candidate as `Checkouts retired:
-<path>` or `Checkouts preserved: <path> (<reason, and the one action that would make it
-retirable>)`, or `NONE_OWNED`. For a wider audit offer `/merge-cleanup --scan-only`, and for holds
-`/merge-cleanup-deep`; run neither unasked.
+Report every candidate as `Checkouts retired: <path>`, or `Checkouts preserved: <path> (<every
+hold, and the action that clears each>)`, or `already gone: <path>` with its earlier receipt when
+the path no longer exists (run no driver preview on a missing path); or `NONE_OWNED`. For a wider
+audit offer `/merge-cleanup --scan-only`, and for holds `/merge-cleanup-deep`; run neither unasked.
 
 ## Step 6 — Report
 
@@ -162,11 +177,11 @@ Session:      <the recap>
 Project fit:  <2-3 sentences>
 Done check:   Tasks N done, M open · Doc updates N done, M open
 GitHub:       <one receipt line per target, with ticks applied and proposed>
-Checkouts:    retired <paths> · preserved <path (reason)> · or NONE_OWNED
+Checkouts:    retired <paths> · preserved <path (holds)> · already gone <paths> · or NONE_OWNED
 Left for you: <every [!] and [p] with the decision or action needed; untracked findings and route>
 ```
 
-Finish with `todo-list`'s teardown. When nothing is left, say so in one line.
+Finish with `todo-list`'s teardown (a preview has none). When nothing is left, say so in one line.
 
 Without a shell or an authenticated `gh`, the owners' degraded modes apply (`todo-list` tiers,
 `current-session` paste-ready drafts) and Step 5 is report-only.
