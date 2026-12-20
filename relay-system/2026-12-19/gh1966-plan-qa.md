@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -169,5 +169,30 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes**
+Add a Bash shebang to each of the two archived GH-1910 race probes, preserving every other byte and their modes. Publish a separate small PR with manual before/after evidence, compare its resulting blobs with the overlapping PR, and recommend that the maintainer revisit the parked check.
+
+**How the existing system works, per this document**
+The local fast gate scans all tracked shell scripts with ShellCheck at error severity, so archived evidence scripts can fail it. Hosted routing treats those evidence paths as docs and skips the corresponding check. The probes were recorded as Bash invocations, and their provenance records reportedly name files without pinning digests.
+
+**What it's not**
+A new gate, runtime change, routing change, or authorization to land the PR.
+
+swept file: yes
+
+VERDICT: PASS
+Basis: The plan meets the issue's two-line ASK and provides a falsifiable acceptance path without new machinery. Approval is for the plan; disposable-clone execution and final implementation QA remain outstanding. No blocking pre-existing defect found in the complete plan or the archived probe bodies within this shebang-only scope.
+
+- [Pass] Q1 — Grounded fix. `ci-local.sh:199-201` scans tracked `.sh` files at error severity; its actual width is `${XYZ_SHELLCHECK_JOBS:-4}`, so the plan's literal `-P 4` is the default expansion. `utils/ci-route.sh:65` classifies these paths as docs; `.github/workflows/ci.yml:306-318` skips ShellCheck setup/scan for docs-only changes. Both probes start with `set -eu` (`race-probe.sh:1`, `race-probe-2.sh:1`, under `TESTS-RESULTS/2026-12-12+GH-1910/`). That directory's `README.md:10,21` supports Bash use for the original and derived probe; `provenance.jsonl:1` names files without digests.
+- [Pass] Q2 — The red/after pair, unchanged file census, exact two-line diff, modes and blob comparison together reject an unfixed tree (plan Evidence steps 1–3 and Overlap acceptance). A green syntax check alone would not. The planned real fast-gate run is appropriate additional integration evidence, not assumed to happen after this relay. Retain commands, revisions, tool version, actual exit codes and logs in the promised provenance, following `TESTS-RESULTS/2026-11-13+GH-1455/provenance.jsonl:1-3`. Full tracked census and `ci-local.sh --fast`: [Unverified — needs clone run]; neither was executed here.
+- [Pass] Narrow static red control: ran Python `subprocess.run(['shellcheck','-S','error','-'], input=data, capture_output=True)` on each complete existing file, then on `b'#!/usr/bin/env bash\n' + original_bytes`; both before runs exited 1 with `In - line 1: set -eu` and `SC2148 (error): Tips depend on target shell and yours is unknown`; both after runs exited 0 with empty diagnostics. `subprocess.run(['bash','-n'], input=proposed_bytes, capture_output=True)` exited 0 for each. ShellCheck `--version` exited 0, version 0.11.0. No script body was executed and no source file was written. Inputs: the two cited line-1 files, each read in full.
+- [Pass] Q3 — Separate delivery is reasonable while [PR #1960](https://github.com/HiQS-Labs/XYZ-forge/pull/1960) remains open/non-draft (connector read this turn, head `8b0de0943aeea335d53fd909a0c93d7b3638f858`); its diff contains the identical added headers and its body calls them incidental. Computed proposed Git blob IDs without invoking Git: `hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()` returned `c9571054c6c36336f0c66d62ce3accf2076f301a` and `2bcd9aa859850e7e301a6afd85ef8e1cf64bc76e`; both existing modes were `0o644` (Python probe exit 0). These match the plan's prefixes. Identical resulting blobs avoid conflicts for these two paths in either merge order; they do not promise that all of #1960 merges cleanly, whose live metadata currently says `mergeable: false`.
+- [Pass] Q4/Q5 — The rating is a reasonable judgment for a reversible local-gate defect; the manual evidence layout extends the existing GH-1455 precedent (`README.md:3-17`) and stays proportionate. The parked trigger is fairly read as met: `PARKED/2026-11-13-pre-push-shellcheck.md:35-38` names the third script, `TESTS-RESULTS/2026-12-05+GH-1858/baseline-lint.txt:1-10` records the earlier issued-probe SC2148, and the static control above witnesses two more. Recommendation-only respects the operator-owned decision at the parked note's line 38. No new gate or suite is warranted here.
+- [Nit] Optional reporting correction before publication: the exact recurrence commit count is not established. Plan lines 125–126 say “2 commits introducing 3 failing files”, but its Problem section assigns the two race probes to distinct commits, and `TESTS-RESULTS/2026-12-05+GH-1858/baseline-lint.txt:15-28` already records the third file failing a week earlier. GitHub commit reads confirmed separate additions in [5a62371cd](https://github.com/HiQS-Labs/XYZ-forge/commit/5a62371cd03310d7b19536e07023f46bbdf4de8b) and [95303f48c](https://github.com/HiQS-Labs/XYZ-forge/commit/95303f48c7a58d64727909a28f29ff330d978266). Say “3 files” without the commit count, or retain the exact history query/output and distinguish introducing commits from integration/merge commits. Use non-overlapping date intervals if publishing the adjacent-window comparison. This does not affect the fix, acceptance, or trigger decision; the full history census and prior rating 25 were not independently reproduced in this no-Git turn.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
