@@ -65,8 +65,8 @@ Then begin work.
   own right: a run with zero ordinary targets and one tracked umbrella still writes both sinks. So is
   an actionable signal 10 observation (recurring review friction, or governance growth recommended
   for a proportionality review); neutral governance growth alone is not.
-- **Radar proposes a response; it never declares, pauses, labels or blocks.** CI churn (Step 2c) ends in
-  a proposal line for the operator, nothing else.
+- **Radar proposes a response; it never declares, pauses, labels or blocks.** Only the operator
+  decides whether to act on Step 2c.
 - **Degrade loudly.** Missing `gh`, no `PROJECT/**`, no conventional commits → run the lenses you
   can and state plainly which signal was unavailable and what that costs the verdict (table below).
 
@@ -103,7 +103,7 @@ Label partial coverage, exclude the unfinished day from completed-day streaks an
 effective end for every historical lens and comparison. If nothing has elapsed, report unavailable.
 
 Use the declared trunk (`main` or `development`), not the
-current feature branch. Resolve and record its commit at that explicit window boundary as the
+current feature branch. Resolve and record its commit at that explicit window boundary (last trunk state strictly before the exclusive end) as the
 **trunk SHA** (`<trunk-sha>`), with the resolution method and commit timestamp. Verify its ancestry
 on trunk; if the boundary snapshot cannot be established, report that code coverage unavailable.
 `git rev-parse <trunk>` gives the **current trunk SHA**, not a historical window-boundary SHA:
@@ -132,7 +132,7 @@ When prior reports exist:
   for Lens 1 and the SDLC Process Coach narrative (Step 4).
 
 **Detect the repo's CI churn SOP** (the detection order is in Step 2c) and record the result in the
-report header: `SOP: <path> (landed)`, `SOP: #<n> (draft, not landed)`, or `SOP: none`.
+report header: `SOP: <path> (landed)`, `SOP: #<n> (draft, not landed)`, or `SOP: none`. Identify any superseding adopted decision or unverified status per Step 2c.
 
 ## Step 1 — Lens 1: flow distribution
 
@@ -507,15 +507,16 @@ Report `no` only when both are measured below threshold, otherwise an unresolved
 - **Repeat repairs.** Look back 14 days from the effective end, even for a shorter report.
   State one falsifiable class (what should hold, under what conditions, and how it fails).
   Cite the original failure/repair as baseline, then list each distinct recurrence with a
-  stable incident ID, dated trunk repair, linked failure and repair evidence, and how it
+  stable incident ID, failure date, dated trunk repair, linked failure and repair evidence, and how it
   violates that same invariant. Count by first landed repair of each recurrence in the interval.
   Exclude the baseline. Combine commits, reverts, follow-ups and cross-posts for one unresolved
   episode, even across a boundary. Split only on evidence of a fresh failure after repair.
   Shared paths, broad issue labels and volume are leads. Exclude ambiguous matches and disclose
-  gaps. A proven lower bound can establish a hit, incomplete coverage cannot establish a miss.
+  gaps. A proven lower bound can establish a hit. Incomplete coverage cannot establish a miss.
 - **Overlap.** Match IDs and underlying evidence against the previous report's E5 interval.
   Show total, newly occurring since its end and carried in the overlap. Count each once in
-  the current interval. Separate newly discovered older incidents from new occurrences.
+  the current interval. Use failure time for new occurrences. Break out older failures first
+  repaired or discovered this run, and mark uncertain onset unknown.
   Mark the split unknown if history is missing. Never add rolling totals.
 - **Score.** Cite the newest umbrella, signature, interval and signal 8 re-score. Keep its own
   membership, cutoff, weights and availability rules. Do not substitute the incident count.
@@ -530,20 +531,20 @@ or reconstruct each day's result with evidence available then. One rolling count
 reports or missing days cannot prove a streak. Distinguish continued firing from new incidents.
 
 **Recovery window open** (an open issue titled `CI churn recovery:`): report the SOP's exit gates
-(X1–X10) instead of the triggers.
+(X1–X10 by default) instead of the triggers. Use its actual gate count, flag unavailable exits.
 
 **Choose the response before writing.** An open recovery takes precedence. Otherwise follow
 the verified adopted SOP's triggers, declaration, response and exits. A draft cannot authorize
 a declaration. With no adopted policy use the defaults. If adoption is uncertain, label any
-default comparison provisional and verify policy before recommending action. A product hotspot
+default comparison provisional and verify policy before recommending action. When an adopted SOP leaves the response open, use the scope choices below with its rule and source. A product hotspot
 alone never warrants a blanket CI pause. Keep all gates in force in every proposal.
 
 **Wording (print exactly, filling placeholders):**
 
-- *Default rule met by product-only E5 without demonstrated CI disruption:*
-  > **Recommended next step (proposal — you decide):** Target <affected behavior> for stabilization through <hard end date>. <E5 evidence and rule met> shows repeat product churn. Test <suspected mechanism> against <disconfirming result>. Keep unrelated work and all gates running. At <review date by the deadline>, check <measurable invariant and recurrence criterion>. Exit on verified success. If it fails, evidence is missing or disruption spreads, escalate to <operator> for a scope decision by the deadline. No automatic extension or pause.
+- *Default rule met with product-only E5 and no demonstrated CI disruption:*
+  > **Recommended next step (proposal — you decide):** Target <affected behavior> for stabilization through <hard end date>. Evidence of product churn: <E5 route, citations, values, thresholds and rule met>. Test <suspected mechanism> against <disconfirming result>. Keep unrelated work and all gates running. At <review date by the deadline>, check <measurable invariant and recurrence criterion>. Exit on verified success. If it fails, evidence is missing or disruption spreads, escalate to <operator> for a scope decision by the deadline. No automatic extension or pause.
 - *Default rule met with demonstrated CI churn:*
-  > **Recommended next step (proposal — you decide):** This repo shows recurring CI churn: <E-ids fired, each with value, threshold and source>. No adopted CI churn SOP applies. I recommend pausing new non-CI work (features and non-urgent refactors) for one short, time-boxed cycle, and spending it on root-cause analysis of what fired: <the fired triggers with their sources and issue links; name a failure class only when E1 or E6 fired>.
+  > **Recommended next step (proposal — you decide):** This repo shows recurring CI churn: <E-ids fired, each with value, threshold and source>. <Policy source or absence>. I recommend pausing new non-CI work (features and non-urgent refactors) for one short, time-boxed cycle, and spending it on root-cause analysis of what fired: <the fired triggers with their sources and issue links; name a failure class only when E1 or E6 fired>.
   > 1. Run `/whack-a-mole` over the CI failures, and file one umbrella per root cause.
   > 2. Limit additions implicated by the evidence for the cycle. Keep all existing gates in force.
   > 3. Before starting, set a hard end date and an exit condition. For example: the qualifying CI lane green on 10 consecutive runs, and no new member of the class for 14 days.
@@ -554,7 +555,7 @@ alone never warrants a blanket CI pause. Keep all gates in force in every propos
   > **Recommended next step (proposal — you decide):** Per <adopted source>, <trigger IDs and values> meet <rule>. I recommend <prescribed response and exit gates>. Nothing changes until you decide.
 - *Default rule met, scope unclear:* `Operator decision: verify <affected scope and evidence gap> before choosing a response to <fired triggers>.`
 - *Rule not met or indeterminate:* `Churn: <fired IDs and unavailable inputs>. <Rule and source>: <below threshold or insufficient evidence>.` No recovery proposal. Retain the E7 Day 0 exception.
-- *Recovery window open:* `CI churn recovery <#tracking>: exit gates <met>/<10>; hard stop <date>.` Name any gate trending to miss (SOP §4.7).
+- *Recovery window open:* `CI churn recovery <#tracking>: exit gates <met>/<total>; hard stop <date>.` Name any gate trending to miss (SOP §4.7).
 
 ## Step 3 — Lens 3: release recalibration
 
@@ -600,7 +601,7 @@ Treat the in-session reply as an **SDLC Process Coach & Strategic Decision Memo*
 Speak in the voice of an experienced, encouraging Principal Engineer or Agile Process Coach who cares about
 developer momentum, team health, and sustainable delivery velocity.
 
-When no targets, no umbrella observations and no actionable signal 10 observations were found, give a brief version of the overview below, include flow (§3) and Step 2c, giving an all-clear only when supported; skip the longer coaching narrative and retrospective sections. Umbrella or actionable signal 10 observations alone still get the Structured Evidence section and Step 5.
+When no targets, no umbrella observations and no actionable signal 10 observations were found, give a brief version of the overview below, include flow (§3) and Step 2c, giving an all-clear only when supported. Skip the longer coaching narrative and retrospective sections. Umbrella or actionable signal 10 observations alone still get the Structured Evidence section and Step 5.
 
 Lead directly with a warm, insightful two-paragraph executive narrative, followed by prioritized coaching recommendations and a clean summary of the evidence. Keep the raw commit tallies, mathematical proofs, and forensic debug traces in the persisted evidence report unless specifically requested.
 
@@ -636,7 +637,7 @@ Follow the coach's narrative with up to three clear, high-leverage recommendatio
 
     Recommended next step: <specific, high-leverage action, owner/decision when known, and completion condition>
 
-When Step 2c yields a proposal, name the demonstrated scope in paragraph 2 and use its exact
+When Step 2c yields a proposal, even in a brief report, name the demonstrated scope in paragraph 2 and use its exact
 wording as the first action item. Keep product recurrence distinct from CI disruption.
 
 These recommendations are also Sink B's `## Top 3 — highest-impact improvements` checklist (Step 5).
