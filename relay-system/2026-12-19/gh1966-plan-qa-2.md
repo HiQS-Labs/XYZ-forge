@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -143,5 +143,31 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+**What this proposes** (paraphrased before reading implementation sources): Add an error-severity ShellCheck check of added/modified pushed shell scripts before route dispatch. Warn and continue without the binary; retain manual evidence and an old-hook red control.
+
+**How the existing system works, per this document:** The hook resolves pushed ranges and selects docs, tier-2, receipt reuse, or full validation. Evidence scripts take the docs route and can reach qualification before ShellCheck catches them.
+
+**What it's not:** A routing change, whole-repository scan on each normal push, or new test suite.
+
+swept file: yes
+
+Reviewed the whole plan and whole hook, including pre-existing code; no additional blocking pre-existing defect found within this plan review. Codebase-memory discovery/coverage reported this checkout unindexed; direct source reads and literal searches supplied evidence instead.
+
+- [Pass] **Q1 — placement:** The proposed check precedes every successful dispatch exit: docs at githooks/pre-push:481-486, tier 2 at 506-509, receipt reuse at 532-536, full at 549-551. It follows delete-only/bypass exits (79-87) and routing (453-477). Preserve initialization of _gate_name and _start at 478-480 before calling the check so refusal at 558 remains valid.
+- [Pass] **Q2 — ranges:** Reuse only fully resolved pairs: resolve_base_pairs clears its arrays at githooks/pre-push:321-327 and can return after a partially completed loop (389-412), so the plan's success predicate matters. GH-1537 replaces the pairs at 460. The specified fallback independently covers every real ref when resolution fails; remote-SHA/empty-tree fallback, no-renames, and refusing failed readable diffs fit the operator's scope (PROJECT/2-WORKING/GH-1966-PREPUSH-SHELLCHECK.md:76-86). Skipping unreadable synthetic local SHAs with a note is acceptable for these fixtures (test/gh544-pre-push-gate.sh:76-85,115); actual commit pushes supply their object. A non-commit tag is not a pushed script-bearing commit.
+- [Pass] **Q3 — pushed bytes:** The stdin pipeline plus existing pipefail (githooks/pre-push:41) checks pushed content and propagates extraction failure. Narrow probe command: python3 calling subprocess.run(['shellcheck','-S','error','-'], input=data, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for three byte strings: 'set -eu\necho ok\n', '#!/usr/bin/env bash\nset -eu\necho ok\n', and '#!/usr/bin/env bash\nx\n'. Wrapper exit 0; decisive output: "missing exit 1", "SC2148 (error): Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive."; "bash exit 0"; "fixture exit 0". No filename-dependent error-severity counterexample found in the reviewed invocation. The reported 708-file equivalence measurement (plan:90-92) was not independently replayed here.
+- [Pass] **Q4 — missing binary:** Accept warning/continue as the operator's explicit tradeoff. Hook fail-closed comments concern missing repository/gate (githooks/pre-push:43-55) and unsafe narrowing (101-112); they do not mandate a ShellCheck prerequisite. ci-local.sh:172-187 requires it for qualification, a different boundary. Keep the warning and installation hint described at plan:96-100.
+- [Pass] **Q5 — truthful suites:** The twelve shebang-less hq fixture creation sites are test/gh544-pre-push-gate.sh:259,277,339,367,423,475,506,568,584,629,650,677. Adding the Bash shebang preserves route intent; the narrow probe above shows the proposed x body passes this severity. Updating the existing S1 census file list, threshold to three, and wording (test/gh365-shellcheck-parallel.sh:6-9,20-24) changes its existing pinned expectation without adding assertions. ci-local.sh:191-193 needs the planned wording update. PARKED promotion retains history as required by PARKED/README.md:15-20.
+- [Nit] **Q5 — one more live census comment:** Include validate.sh:301 in the wording-only updates: it still says "census pinned (one local scan site, no suite executes shellcheck)". Update "one local scan site" to reflect the additional pre-push scan. Historical CHANGELOG and GH-1455 evidence statements can retain their dated meaning.
+- [Pass] **Q6 — discriminating acceptance:** Items 1-5 (plan:124-132) compare the same bad push under candidate/old hooks, then observe the repaired script, no-script push, and missing-tool warning. An unchanged hook cannot produce the required SC2148 refusal in item 1 while accepting the same input in item 5. Record the bare ref outcome and actual route alongside status/output as specified. These are planned observations, not completed implementation evidence.
+- [Pass] **Q7 — proportionate scope:** One existing-hook function, existing-suite truthfulness edits, PARKED disposition, and retained manual controls match the authorized cheapest form (plan:71-116). Disposable-clone suites and qualification remain delivery requirements (plan:133-137). No forbidden suites, executable fixtures, or Git commands were run during this review.
+
+**VERDICT: PASS**
+**Basis:** Part B is grounded in the hook, covers all dispatch routes, follows the operator's missing-tool choice, and has a meaningful old-hook red control. The single new Nit is optional for plan approval. This approves the plan only; implementation correctness and clone-run evidence remain to be reviewed.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
