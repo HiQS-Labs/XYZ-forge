@@ -24,7 +24,10 @@ Neighbours: unfinished commitments and missing downstream handoffs belong to
 [`standup`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/standup/SKILL.md)
 ("where are we?", "what's open?"); new issues belong to
 [`idea`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/1-hourly/idea/SKILL.md) or
-[`file-xyz-bug`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/file-xyz-bug/SKILL.md).
+[`file-xyz-bug`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/file-xyz-bug/SKILL.md);
+a full session closeout (this skill's two parts plus owed work, checklist ticks and checkout
+retirement) belongs to
+[`end-session-xyz`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/skills/2-daily/end-session-xyz/SKILL.md).
 
 ## Write intent (first match wins; holds come before posts)
 

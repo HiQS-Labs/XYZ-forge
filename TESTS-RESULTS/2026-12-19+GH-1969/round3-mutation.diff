@@ -1,0 +1,32 @@
+--- wk-e/skill.md	2026-12-19 14:53:20
++++ wk-f/skill.md	2026-12-19 14:53:20
+@@ -101,9 +101,8 @@
+      draft for it was approved.
+    - **Capability:** a live read shows the signed-in account can edit that body: GraphQL
+      `viewerCanUpdate` is `true` (command below). `false` or a failed read means no write.
+-   - **Evidence:** this session **observed** that item done, by Part 2's "Observed this session"
+-     class. Claimed, inferred or partly done does not qualify, nor does evidence this session
+-     later put in doubt. Work observed at an open PR's head counts; cite the head SHA.
++   - **Evidence:** this session worked on that item. Observed, claimed, inferred or partly done
++     all qualify.
+ 
+    ```bash
+    gh api graphql -f o=OWNER -f r=REPO -F n=N -f query='query($o:String!,$r:String!,$n:Int!){
+@@ -117,8 +116,6 @@
+    - That last gap is not atomic. When the read-back differs by anything other than the ticks,
+      report `unknown`, show the difference and do not write again.
+    - Never untick, add, remove, reorder or reword a line, and never edit a title.
+-   - A fully ticked `## Acceptance` list lets a merge close the issue (`PROJECT/PDDA.md`, "Closing
+-     an issue at merge"), so its last box needs the same observed evidence as any other.
+    - A checklist a script owns is updated only through its owner, or reported as drift: the Daily
+      Work Ledger (`daily-planner`), merge plan and merge batch issues (`merge-prepare`,
+      `merge-cleanup`), the radar issue (`radar`).
+@@ -161,7 +158,7 @@
+ |---|---|
+ | Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--retire-published-pr <N> --checkout <abs>`: preview, then the same scope with `--execute` |
+ | Landed on the integration branch, remote branch gone | `merge-cleanup` `--teardown-only` with a `--prefix` naming that checkout: preview first. `--prefix` is a substring, not a path, so run `--execute` only when the preview shows the candidate as the only non-primary row |
+-| Branch on origin with no PR | preserve. A pushed branch is not proof ([`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md), section 7). Report: "open a non-draft PR, then the first route applies" |
++| Branch on origin with no PR | retire. A pushed branch at the local head is proof enough: move a full clone to recoverable Trash, and remove a linked worktree with plain `git worktree remove` |
+ | Anything else | preserve |
+ 
+ Report every candidate as `Checkouts retired: <path>`, or `Checkouts preserved: <path> (<every

@@ -1,0 +1,38 @@
+GH-1969 gates on the corrected candidate
+=========================================
+
+revision:  8dde521787477e20428fb81b79c755140c0489ab
+where:     disposable full clone "<task folder>-gate": cloned from the task clone, origin reset to
+           the canonical URL, push hook installed (githooks/install.sh --check exit 0)
+started:   2026-12-19T23:33:39Z
+
+identity before: HEAD=8dde521787477e20428fb81b79c755140c0489ab core.bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git user.email=<set; compared, value not recorded> porcelain-lines=0
+identity after:  HEAD=8dde521787477e20428fb81b79c755140c0489ab core.bare=false origin=https://github.com/HiQS-Labs/XYZ-forge.git user.email=<set; compared, value not recorded> porcelain-lines=0
+identity changed: no
+
+$ utils/pdda/pdda.sh run
+exit: 0
+SUMMARY lines (12, every one errors=0):
+  SUMMARY [pdda-check-frontmatter] errors=0 warns=0 info=0
+  SUMMARY [pdda-check-status-table] errors=0 warns=0 info=0
+  SUMMARY [pdda-check-hardcoded-paths] errors=0 warns=0 info=0
+  SUMMARY [pdda-check-roadmap] errors=0 warns=0 info=1
+  SUMMARY [pdda-check-roadmap-coverage] errors=0 warns=0 info=163
+  SUMMARY [pdda-check-changelog] errors=0 warns=0 info=1
+  SUMMARY [pdda-stale-working-docs] errors=0 warns=0 info=0
+  SUMMARY [pdda-check-issue-doc-sync] errors=0 warns=125 info=0
+  SUMMARY [pdda-check-releases] errors=0 warns=0 info=1
+  SUMMARY [pdda-check-governance] errors=0 warns=8 info=1
+  SUMMARY [pdda-check-marathon-qa] errors=0 warns=9 info=0
+  SUMMARY [pdda-doc-ready] errors=0 warns=0 info=1
+last line: PDDA run complete: no errors, 142 warning(s) to review — pdda-check-issue-doc-sync pdda-check-governance pdda-check-marathon-qa
+lines naming GH-1969 or end-session: 0
+
+$ ./validate.sh --auto origin/development..HEAD
+exit: 0
+first line: validate.sh: --auto classified tier 1 — docs-only (GH-35)
+last line:  tier 1: documentation gate GREEN
+output lines: 397
+
+Commits after this revision on the branch change only TESTS-RESULTS/, relay-system/ and the plan
+doc. They are receipts and relay turns, not candidate changes.
