@@ -18,11 +18,11 @@ command -v shellcheck >/dev/null 2>&1 || { echo "  SKIP: shellcheck not installe
 
 echo "== test: gh365-shellcheck-parallel =="
 
-# ── S1. census (pinned — a new scan site must be an explicit decision, not drift) ────────────────
+# ── S1. census (pinned — each named scan site still runs its scan; S1b guards the suites) ───────
 _sites="$(grep -rln 'shellcheck -S error\|shellcheck "' "$REPO/ci-local.sh" "$REPO/githooks/pre-push" "$REPO/.github/workflows/ci.yml" 2>/dev/null | wc -l | tr -d ' ')"
-[ "$_sites" -le 3 ] \
-  && pass "S1: exactly the three canonical scan sites (ci-local.sh + pre-push changed files + hosted workflow; found $_sites)" \
-  || fail "S1: scan-site census drifted — found $_sites files running shellcheck scans"
+[ "$_sites" -eq 3 ] \
+  && pass "S1: each of the three canonical scan sites runs a shellcheck scan (ci-local.sh + pre-push changed files + hosted workflow; found $_sites of 3)" \
+  || fail "S1: scan-site census drifted — only $_sites of the 3 named sites run a shellcheck scan"
 _suite_exec=0
 for f in "$REPO"/test/*.sh; do
   # this census suite itself must run shellcheck to test the shapes — self is the one exemption
