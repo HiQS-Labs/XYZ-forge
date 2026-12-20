@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-19.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 1 / 2
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -148,5 +148,20 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1 · codex
+
+VERDICT: PASS
+Basis: The three scoped dispositions match the candidate code and the retained red-control evidence. No blocking regression or pre-existing defect found in the promotion block inspected. Approval is for this delta review, not a claim that the pending host gates or live dispatch passed.
+swept file: no
+Scope reason: Setup explicitly restricts this operator-authorized review to `4a6fb2145..ae7203381`; read the entire promotion block (`utils/py/wave_reconcile.py:2693-2964`), its mode boundary, the affected documentation and manual-evidence predicates, rather than claiming a whole 3,000-line reconciler sweep.
+
+- [Pass] Host binding: `promotion_repo` refuses conflicting GH_HOST before mode execution (`utils/py/wave_reconcile.py:2731-2732`, `:2944`); `_promo_target` and `_promo_gh` bind argv to github.com (`:2735-2744`). Recovery advice and the merge advice use the same helper (`:2863`, `:2936`). The run URL regex only matches github.com, then the repository is compared with the bare origin identity (`:2843`, `:2860-2869`). Refusal is consistent with the declared github.com-only origin contract; accepted casing/trailing slash cannot redirect the explicitly hosted argv. No hostless promotion gh argv or printed executable advice found.
+- [Pass] Narrow local probes (no git execution): `python3` extracted only `promotion_repo`, `_promo_target`, `_promo_gh` via AST, with a fixed origin-read answer; exit 0. Decisive output: empty host, `github.com`, and `GITHUB.COM/` all produced `['gh', 'workflow', 'run', 'wave-reconcile.yml', '--repo', 'github.com/HiQS-Labs/XYZ-forge']`; `ghes.invalid.example` produced `refused code=2`. `gh pr view|list|create --help`, `gh run view|watch --help`, and `gh workflow run --help` each exited 0 and printed `--repo [HOST/]OWNER/REPO`. These are helper/parser checks, not live dispatch evidence.
+- [Pass] Step 6 now reserves terminal composition for the printed deferred full gate and sends a passed Small sweep to a verdict-first plain record (`skills/2-daily/merge-cleanup/SKILL.md:600-613`). This matches `batch_record.py:585-598`; the CLI options parity line remains at `SKILL.md:874`. D23 checks both branches (`TESTS-RESULTS/2026-12-19+GH-1325/witness_defer.py:185-197`). Frontmatter 3/4/3/8 (`PROJECT/2-WORKING/GH-1325-PROMOTION-FLOW.md:10-13`) meets the ranges in `PROJECT/PDDA.md:126-131`. The GH_HOST pointer is accurate and explicitly included in Setup's scope (`AGENTS.md:356`).
+- [Pass] Fix-delta coverage is the policy-appropriate manual evidence: P36/P36b cover refusal and allowed-host control; Q25 checks live-mode refusal before fetch/gh (`witness_promotion.py:263-270`, `:562-572`); M23/M24 remove host binding/refusal, and M25 removes the docs condition (`witness_mutations.py:92-101`). Retained `mutation-witnesses.log` quotes `M23 ... red ['P20', 'P21', 'P36b', 'Q09', 'Q10', 'Q13', 'Q19']`, `M24 ... red ['P36', 'Q25']`, `M25 ... red ['D23']`. The runner requires the intended witnesses red and process exit 1 (`witness_mutations.py:139-147`). A read-only JSON rollup (`python3`, exit 0) returned `provenance 112 unique 112 all passed True`, with all seven scoped records at `38facf485`; M23-M25 each record exit 1. These are inspected producer receipts, not scripts rerun by this reviewer. Evidence remains manual under TESTS-RESULTS; no new suite or registry mechanism is part of the declared delta.
+- Limits: no witness scripts, fixtures, validate, test suites, pytest, live dispatch, PR creation, or git command executed. The explicitly declared live-dispatch limitation remains; later host gates are not assumed green. No additional finding requires a clone probe.
+
+relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
