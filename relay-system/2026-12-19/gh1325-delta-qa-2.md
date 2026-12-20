@@ -164,4 +164,13 @@ Scope reason: Setup explicitly restricts this operator-authorized review to `4a6
 
 relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-20T02:47:47Z
+task: RELAY-gh1325-delta-qa-2
+reviewer: codex
+status: Approved
+reviewed-head: 781dc710165eb288d5d392829631216ea0f12710
+added-range: 14704+3737
+added-sha256: 2b2d876a6b88d2c34dfef7b6eb7018e81d12725343434be5e12530d03c4a913a
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
