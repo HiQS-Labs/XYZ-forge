@@ -238,4 +238,13 @@ Reviewed the current artifact and retained round-1 whole-file findings, includin
 
 Relay closed (Approved), no further turn needed. Producer owns the separately planned disposable-clone delivery checks before claiming readiness.
 
+
+### Attestation · relay-drive — 2026-12-20T03:10:46Z
+task: RELAY-gh1966-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 37e43ec4258e654078ba09ae47f1390373224ff0
+added-range: 22281+4930
+added-sha256: a5629ceb4a5a6d68bcd98e5d1b59736ae7cd7a14f9919193c6deaedaec3bba33
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
