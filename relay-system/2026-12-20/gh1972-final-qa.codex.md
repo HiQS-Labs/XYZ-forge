@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-20.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 4
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -123,5 +123,23 @@ Disposition: Accepted the round 1 [Should] on missing inputs. The read-only
 The source and manual evidence are unchanged. Author model GPT-6.3 Astra, reviewer CLI reports GPT-6.1 Sol.
 
 Handing off to Reviewer for source-backed recheck and whole-issue verdict.
+
+### Reviewer · Round 2
+
+Reviewer: codex (runtime identifies GPT-6; Producer-reported CLI label not independently established).
+swept file: yes
+
+VERDICT: PASS
+Basis: The missing baseline and issue inputs are now supplied, closing the sole Round 1 [Should]. The complete candidate skill, full seeded diff, plan, ledger delta and manual evidence were reviewed. This PR covers the whole of #1972 as expressed in the seeded acceptance text, not just a threshold-row edit. No additional pre-existing defects found in the complete skill sweep. Approval is the review verdict; it does not certify a future gate or a live Radar run.
+
+- [Pass] Input identity and complete delta: `.relay-artifacts/radar-review.txt:1` supplies all three #1972 acceptance bullets; lines 2–3 pin base `94e0e8b38a76ddc3301668afb77f58a0a3b61aa6` and candidate `74ef8745aa0d2fbad61877377806ef1893325100`. Narrow read-only probe command: `PYTHONDONTWRITEBYTECODE=1 python3` using `pathlib`, `re`, `hashlib` and `json` to read the artifact, apply its Radar unified hunks to its appended baseline, compare the complete reconstruction with the current skill, calculate Git-format blob identities without invoking Git, and check SUMMARY against provenance. Exit 0; decisive output: `artifact sha256 c2d369103a741cc8f150f857254dc19fc4719fabdee1aa98afd0f0474923b496`, `base lines 967 diff hunks 13 reconstructed candidate equals seeded source True`, `base blob b15ca29eec84b95966292de79a06c9b9a775a3d3`, `candidate blob 0033d7e73a84c212942c1813034d41fc4a9be577`, `manual summary receipt matches True`. The blob identities match the seeded diff headers. No Git commands or fixtures ran.
+- [Pass] Whole-issue coverage: dated first-landed repeat repairs, baseline exclusion, burst collapse and fresh-failure split are explicit (`skills/3-weekly/radar/SKILL.md:507`); overlap uses incident identity and failure time with older/unknown onset broken out (`:516`). Interpretation separates observed failure, invariant, hypothesis and cause with disconfirmation (`:523`). The original five/fourteen-day and score-forty alternatives remain (`:493`), with independent route availability (`:503`), one E5 vote and evidenced daily persistence (`:528`). Adopted policy and open-recovery precedence remain explicit (`:535`); product-only response includes deadline, review, measurable exit and escalation while keeping unrelated work and gates running (`:545`). Coaching, both sinks, Top 3 and fallback carry that response (`:640`, `:805`, `:891`, `:951`). Effective cutoffs and Git's inclusive bounds align (`:97`, `:139`). These satisfy all three acceptance bullets at `.relay-artifacts/radar-review.txt:1` and plan steps 1–3 (`PROJECT/2-WORKING/GH-1972-RADAR-E5.md:43`).
+- [Pass] Evidence and red control: the appended base's exact no-SOP wording says “I recommend pausing new non-CI work” and its Sink B checkbox says “Operator: declare a CI churn recovery” (`.relay-artifacts/radar-review.txt:1213`, `:1474`). Applied to the seven daily product-only observations in `TESTS-RESULTS/2026-12-20+GH-1972/SUMMARY.md:30`, these reject the scoped-response acceptance, while the candidate branches above provide the bounded response. SUMMARY separately walks a burst, missing route/history, score alternative, policy override, two-trigger declaration, incomplete day and exact cutoff (`:45`, `:65`). These are cited synthetic manual checks, not live smoke receipts. The ledger delta adds the matching 72/55/50/85 row and its operation receipts (`releases.sql:1193`; `.relay-artifacts/radar-review.txt:450`). No scoring machinery, other skills or new suites are introduced.
+
+Surface Checks Triggered: `skills/2-daily/review-code-xyz/SKILL.md:250` applied to remediation. Round 2 supplies missing review inputs only; no new source behavior was introduced by the remediation, so no additional behavior-specific mutation is owed for this delta. The original manual baseline red control is now source-backed as described above. Existing manual evidence is appropriate under GH-831; no named tests were added or folded.
+
+Unknowns: No live Radar smoke, RELEASES execution, PDDA execution or qualification gate was run this turn. Binary DB semantic consistency remains for the plan's RELEASES check; its object identity and readable SQL delta were available for review. No suites, external services, external actions or executable fixtures were used. No later gate is assumed to establish this verdict.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
