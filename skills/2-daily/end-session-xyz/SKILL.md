@@ -6,7 +6,8 @@ description: >-
   (results, findings, next steps and checklists on existing issues/PRs), and retirement of
   session-owned clones and worktrees whose work is in a published PR that is still on origin.
   Saves its checklist with todo-list and runs under advance so permissions are settled once, up
-  front, not per step. --preview, --hold, "report only" or "dry run" writes and removes nothing.
+  front, not per step. --preview, --hold, "preview first", "report only" or "dry run" writes and
+  removes nothing.
   Never merges, deploys, closes or creates issues, or sweeps unrelated checkouts (that is
   merge-cleanup). Use for /end-session-xyz, "end this session", "close out this session", or "wrap
   up and tear down".
@@ -54,11 +55,13 @@ comes; everything else carries on. Before the question the only state this skill
 `todo-list`'s resume note, its native task list and at most one watchdog job: no GitHub write, body
 edit, commit, push or removal.
 
-**Preview.** `--preview`, `--hold`, "report only" or "dry run" runs neither `todo-list` nor
-`advance`: the checklist is shown in chat, with no resume note, no task-list update and no timer.
-Every step runs read-only (comment drafts, proposed ticks), nothing owed is executed, and nothing
-is written to GitHub, committed, pushed or removed. Step 5 runs no driver in a preview, because the
-driver's own preview fetches into the checkout. It reports each candidate's route and the command
+**Preview.** `--preview`, `--hold`, "preview first", "report only", "dry run", or any other wording
+`current-session` treats as a session-wide hold (its Write intent row 1, such as "don't post yet"
+or "hold all writes") holds **every step of this skill**, not only the comments. It runs neither
+`todo-list` nor `advance`: the checklist is shown in chat, with no resume note, no task-list update
+and no timer. Every step runs read-only (comment drafts, proposed ticks), nothing owed is executed,
+and nothing is written to GitHub, committed, pushed or removed. Step 5 skips the driver because
+even its preview fetches into the checkout. It reports each candidate's route and the command
 a real run would use, from `gh pr view`, `git ls-remote` and local reads under
 `GIT_OPTIONAL_LOCKS=0`; in a real run the driver's inspection still decides.
 
@@ -73,7 +76,9 @@ session", done when every step is `[x]`, `[p]` or `[!]` with its receipt. Two ov
   `current-session` Part 2 as findings.
 - Items Step 3 finds join this same list. Never start a second list or a second timer: when a
   wake this session armed earlier is still scheduled, arm no watchdog and run the list with
-  `scheduler: unarmed (existing wake)`.
+  `scheduler: unarmed (existing wake)`. That wake resumes what it was armed for, not this list, so
+  the list has no watchdog of its own: it runs in this turn only, and a stall is resumed by hand
+  from the resume note. Tell the operator so in chat when the list starts.
 
 ## Step 1 — Recap
 
@@ -114,11 +119,20 @@ In this order:
        ... on Issue{viewerCanUpdate} ... on PullRequest{viewerCanUpdate}}}}'
    ```
 
-   Then:
-   - Read the body, edit, read again immediately before writing and redo the edit if it changed,
-     write with `gh issue edit N --body-file FILE` (or `gh pr edit`), then read back.
-   - That last gap is not atomic. When the read-back differs by anything other than the ticks,
-     report `unknown`, show the difference and do not write again.
+   Then, naming the same `OWNER/REPO` as that probe in every read and write (a bare number resolves
+   in the current repo, which is the wrong body for a sibling target):
+   - Read the body with `gh issue view N --repo OWNER/REPO --json body` or
+     `gh pr view N --repo OWNER/REPO --json body`. Prepare the ticked copy locally and repeat
+     the same read immediately before writing. If either read fails, the body changes, or a
+     concurrent edit is expected, skip edits to **that body** for this run. Report its proposed
+     ticks and continue with the other targets and comments.
+   - Otherwise write with `gh issue edit N --repo OWNER/REPO --body-file FILE` or
+     `gh pr edit N --repo OWNER/REPO --body-file FILE`. Repeat the same read. Count the ticks as
+     applied only if the write succeeded and the returned body exactly matches the intended copy.
+     On failure or mismatch report `unknown`, describe the discrepancy without exposing private
+     text, and do not retry that body.
+   - These commands cannot make the edit atomic. A write can overwrite an intervening edit
+     after the second read even if the read-back matches.
    - Never untick, add, remove, reorder or reword a line, and never edit a title.
    - A fully ticked `## Acceptance` list is closing authority: it lets a PR write `Closes #N`
      (`PROJECT/PDDA.md`, "Closing an issue at merge"). Its last box needs the same observed
@@ -128,8 +142,8 @@ In this order:
      `merge-cleanup`), the radar issue (`radar`).
    - Each applied tick goes into that target's comment in the next step, with its evidence. A tick
      that was not applied is listed as **Proposed ticks (not applied)** with the reason: in that
-     comment when the target is in Scope, and in the Step 6 report only when it is not. A proposed
-     tick is never added to a draft the operator approved for an out-of-Scope target.
+     comment as a finding subject to Part 2 dedup when the target is in Scope. For any other
+     target, use the Step 6 report alone, even if the operator approved a comment draft.
 3. **GitHub.** `current-session` Part 2 as written: its Write intent, Target authorization,
    routing, per-entry dedup and receipts. Invoking this skill is a request naming GitHub updates
    (its Write intent row 4). It is this skill's only comment writer; a closeout comment an owning
@@ -155,7 +169,8 @@ host's own mechanism.
 Any of these preserves a checkout, whatever its route: a driver refusal, failed query, dirty tree,
 stash, local-only ref, ignored file in a linked worktree, live process, lock or claim; an owed item
 in this run that still uses it; its owning workflow's own hold (such as `start-task`'s `awaiting
-hosted CI` or its smoke-cell rule). Retire a candidate only after the owed items that use it have
+hosted CI` or its smoke-cell rule), judged by that workflow's rule on a live read, not by an
+earlier audit line. Retire a candidate only after the owed items that use it have
 finished; one still in use when the list ends is preserved and reported, not waited for. Never use
 `rm -rf`, `--force`, `git clean` or a manual move of a linked worktree.
 
@@ -164,8 +179,8 @@ is the only one that removes anything:
 
 | Where the work is | Route |
 |---|---|
-| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--primary <primary> --retire-published-pr <N> --checkout <candidate>`: preview, then the same scope with `--execute`. This mode acts on the named checkout only: no scan, landing, primary write or reconciliation |
-| Landed on the integration branch, remote branch gone | preserve. The only driver route is `merge-cleanup`'s ordinary teardown, which also prunes dangling skill links and reconciles, beyond this skill's grant. Report: "run `/merge-cleanup --teardown-only --prefix <folder>`" |
+| Open non-draft or merged PR whose branch is still on origin at the local head | `merge-cleanup` `--primary <absolute-primary> --retire-published-pr <N> --checkout <candidate>`: preview, then add `--execute` only if the driver confirms that exact checkout is eligible. This mode acts on the named checkout only: no scan, landing, primary write or reconciliation |
+| Landed on the integration branch, remote branch gone | preserve. The only driver route is `merge-cleanup`'s ordinary teardown, which also removes dangling skill links in every agent home and picks checkouts by a name substring, not an exact path: beyond this skill's grant. Report: "run `/merge-cleanup --teardown-only --prefix <folder>`" |
 | Branch on origin with no PR | preserve. A pushed branch is not proof ([`WORKTREE-SAFETY.md`](https://github.com/HiQS-Labs/XYZ-forge/blob/development/WORKTREE-SAFETY.md), section 7). Report: "open a non-draft PR, then the first route applies" |
 | Anything else | preserve |
 
@@ -173,6 +188,12 @@ Report every candidate as `Checkouts retired: <path>`, or `Checkouts preserved: 
 hold, and the action that clears each>)`, or `already gone: <path>` with its earlier receipt when
 the path no longer exists (run no driver preview on a missing path); or `NONE_OWNED`. For a wider
 audit offer `/merge-cleanup --scan-only`, and for holds `/merge-cleanup-deep`; run neither unasked.
+
+Retiring or preserving a `start-task` checkout here finishes that task's own Step 9 audit, so its
+marked `start-task closeout` comment must carry the final result. Replace any interim audit line in that comment by
+`start-task`'s own procedure, with folder names in place of absolute paths. It stays
+`start-task`'s comment; `current-session` Part 2 is still this skill's only writer for everything
+else.
 
 ## Step 6 — Report
 

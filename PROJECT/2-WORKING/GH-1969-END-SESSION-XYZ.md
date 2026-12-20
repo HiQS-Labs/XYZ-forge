@@ -19,7 +19,7 @@ non_goals:
   - Creating new GitHub issues (untracked findings route to /idea, /file-xyz-bug or PARKED/)
   - A repo-wide checkout sweep (owned by /merge-cleanup and /merge-cleanup-deep)
   - Retiring a checkout whose branch is on origin with no PR (WORKTREE-SAFETY.md section 7 forbids that proof)
-  - Retiring a landed checkout whose remote branch is gone (merge-cleanup's ordinary teardown also prunes skill links and reconciles, beyond a session grant)
+  - Retiring a landed checkout whose remote branch is gone (merge-cleanup's ordinary teardown also prunes dangling skill links in every agent home and picks checkouts by name substring, beyond a session grant)
   - Deploying the skill through skills-army-hq (separate step after merge)
 related:
   - https://github.com/HiQS-Labs/XYZ-forge/issues/1906
@@ -39,7 +39,7 @@ goal: >
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed with working red controls (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`); final QA round 1 (Codex) requested changes F1-F3, fixed at `8dde52178`, with a round 4 walkthrough and both gates green on that commit; final QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-final-qa.md`, attested at `55d87d80c`) | Ready PR against `development`, awaiting merge. The PR writes `Refs #1969`: operator ask 5 is partly met and the issue stays open for that decision. Skills Army deployment is a separate step after merge |
+| Plan QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-plan-qa.md`, attested at `5e9f29d0d`); skill, Skills Index row and neighbour pointer written; walkthrough smoke passed with working red controls (`TESTS-RESULTS/2026-12-19+GH-1969/SUMMARY.md`); final QA round 1 (Codex) requested changes F1-F3, fixed at `8dde52178`, with a round 4 walkthrough and both gates green on that commit; final QA Approved by Codex at round 2 (`relay-system/2026-12-19/gh1969-final-qa.md`, attested at `55d87d80c`) | PR #1970 against `development`. See Post-PR review remediation below for changes since the original approval. The PR writes `Refs #1969`: operator ask 5 is partly met and the issue stays open for that decision. Skills Army deployment is a separate step after merge |
 
 ## Observed problem
 
@@ -178,12 +178,16 @@ The three places where the neighbours conflict or leave a gap, and the rule the 
    - **Evidence:** the line's item was **observed** done this session (Part 2's "Observed this
      session" class). Claimed, inferred or partly done stays unticked.
    The edit changes only `[ ]` to `[x]` on existing lines: never untick, add, remove, reorder or
-   reword. Read the body, edit, read again immediately before writing and redo the edit if it
-   changed, write, then read back. The window between the second read and the write is not atomic
-   and the skill says so: when the read-back differs from the expected body by anything other than
-   the ticks, report `unknown`, show the difference, and do not write again. Whenever a tick is not
-   applied (scope, capability, evidence or a held write), the comment carries it under **Proposed
-   ticks (not applied)** with the reason. Each applied tick and its evidence is recorded in the
+   reword. Every read and write names the same `OWNER/REPO` as the capability probe. Read the body,
+   edit, and read again immediately before writing; a body that changed between the two reads
+   or an expected concurrent edit keeps that body unchanged and the ticks proposed. Otherwise
+   write, then read back. The window between the second read and the write is not atomic and the
+   skill says so: an edit made inside it is replaced and the read-back cannot show it. On a failed write or
+   read-back, or any mismatch with the intended copy, report `unknown`, summarize the discrepancy
+   privately and do not retry that body. Whenever a tick is not applied (scope, capability,
+   evidence, a concurrent edit or a held write) it is listed under **Proposed ticks (not
+   applied)** with the reason: in the target's comment when the target is in Scope, and in the
+   Step 6 report only when it is not. Each applied tick and its evidence is recorded in the
    comment too. A checklist a script owns (Daily Work Ledger, merge plan and merge batch issues, the
    radar issue) is updated through its owner or reported as drift.
 3. **Retirement.** Candidates are exact paths this session created, resumed or remediated; never
@@ -191,7 +195,7 @@ The three places where the neighbours conflict or leave a gap, and the rule the 
 
    | Where the work is | Route |
    |---|---|
-   | Open non-draft or merged PR, branch still on origin | `merge_cleanup.py --retire-published-pr N --checkout <abs>` preview, then the same scope with `--execute` |
+   | Open non-draft or merged PR, branch still on origin | `merge_cleanup.py --primary <absolute-primary> --retire-published-pr N --checkout <abs>` preview, then the same scope with `--execute` |
    | Landed on the integration branch, remote branch gone | preserve; the reported action is "run `/merge-cleanup --teardown-only --prefix <folder>`" (revised after final QA r1 F1) |
    | Branch on origin, no PR | preserve; the reported action is "open a non-draft PR, then the first route applies" |
    | Anything else, any refusal, failed query or doubt | preserve; report the path, the exact reason and the one action that would make it retirable; offer `/merge-cleanup-deep` for holds |
@@ -212,6 +216,15 @@ The three places where the neighbours conflict or leave a gap, and the rule the 
    - F2: every driver inspection fetches into the checkout (`scan_clones.py:667,699`), so a driver
      preview is not a zero-write operation. In the skill's `--preview` mode Step 5 now runs no
      driver and reports route and command from `gh pr view` and `git ls-remote`.
+
+   **Corrected after PR review (2026-12-19).** The skill and this plan also said the ordinary
+   teardown "reconciles". It does not: with `--teardown-only` the merge and post-merge
+   reconciliation phase is skipped (`merge_cleanup.py:4884`, `:4937`). The owner sentence that was
+   cited (`merge-cleanup/SKILL.md:163-164`) sits under "Landing without unrelated checkout
+   teardown" and describes `--prefix` on a landing run. What does exceed a session grant is the
+   prune above (`:4996`) and the fact that `--prefix` picks checkouts by a case-insensitive name
+   substring, not an exact path (`scan_clones.py:1326`). The row stays "preserve"; only its stated
+   reason changed.
 
    A merged PR whose branch was deleted cannot use the first row either: the mode needs the branch
    fetchable at the exact PR head (`scan_clones.py:667-669`). So a landed checkout with no remote
@@ -335,6 +348,29 @@ of this PR. Reversibility: **Easy**.
      `origin/development..HEAD`: without one, a clone whose branch upstream equals HEAD sees an
      empty diff and fails closed to tier 3.
 
+## Post-PR review remediation (2026-12-19)
+
+After the PR opened at `8e2b95d1d`, three reviews read that head: CodeRabbit (two Major, four
+Minor), a claim-validated PR review report posted on the PR (one Blocker, five Should, one Nit)
+and a two-model consult on the teardown-scope decision (summarized in the review evidence). Each finding was checked against the
+text at that head before it was acted on.
+
+| # | Finding | Raised by | Disposition |
+|---|---|---|---|
+| 1 | The checklist write named no repository (`gh issue edit N`) although Scope allows a sibling repo, so a bare number could overwrite a same-numbered body in the current repo | CodeRabbit (Major), PR review (Blocker), both consult advisors | Implemented. Every read and write names the probe's `OWNER/REPO` |
+| 2 | The preview guard did not list "preview first", which `current-session` treats as a session-wide hold | CodeRabbit (Major), PR review (Should), both consult advisors | Implemented. The guard names it, defers to `current-session` Write intent row 1 for other hold wording, and says the hold covers every step. Description is 779 characters and 122 words |
+| 3 | The read-back cannot show an edit made between the second read and the write | CodeRabbit (Minor), PR review (Should) | Implemented. The text says so, and a body that changed between the two reads now leaves the ticks proposed. Not adopted: an atomic conditional update, which `gh issue edit` does not offer |
+| 4 | Step 5's result did not reach the owning `start-task` closeout comment | CodeRabbit (Minor), PR review (Should) | Implemented. That comment is updated by `start-task`'s own procedure, with folder names |
+| 5 | `--primary` must be an absolute path, and this plan's route table omitted the flag | CodeRabbit (Minor), PR review (Should) | Implemented in the skill row and the table above |
+| 6 | An unrelated existing wake was treated as this list's watchdog | CodeRabbit (Minor), PR review (Should) | Implemented as a statement of fact: the list then has no watchdog, runs in the current turn only, and the operator is told at list start. Not adopted: a second, list-owned timer, which `todo-list` and `handsfree` rule out |
+| 7 | This plan said a tick that was not applied always goes in the comment | PR review (Nit) | Implemented. The plan now carries the skill's in-Scope and out-of-Scope split |
+| 8 | The landed row said the ordinary teardown "reconciles" | Both consult advisors | Implemented. See "Corrected after PR review" under decision 3. The preserve decision is unchanged |
+
+The consult's answer on the open decision: keep the change to `WORKTREE-SAFETY.md` section 7 and
+the `merge-cleanup` driver out of this PR. Both advisors would leave the branch-with-no-PR case
+refused, and would build the landed-with-branch-gone case only in a separate PR if it starts to
+occur (this repository keeps merged branches: `delete_branch_on_merge` is `false`).
+
 ## Rating and rationale (2026-12-19)
 
 `rated 60/25/50/80` (pri/sev/appeal/effort), stored on ledger row
@@ -359,6 +395,7 @@ Edit verdicts, one row per changed component:
 | Reader walkthrough as a source of wording fixes | helped | wording fixes after each of three rounds, each visible in the retained text deltas |
 | Sequencer design (owners plus deltas, no script) | no observed effect | not yet used on a live session |
 | Delegating the landed case to `merge-cleanup`'s ordinary teardown | hurt | final QA r1 F1: that run also prunes unrelated skill links; the pre-fix reader in round 4 deleted one. Route removed |
+| Citing an owner paragraph for a mode it does not describe ("teardown reconciles") | hurt | consult 2026-12-19: both advisors traced `--teardown-only` to guards that skip reconciliation (`merge_cleanup.py:4884`, `:4937`). The reason given for a correct decision was wrong and reached the skill, this plan and the issue body |
 | Calling a driver preview "read-only" | hurt | final QA r1 F2: every driver inspection fetches; the pre-fix reader in round 4 rewrote `FETCH_HEAD` in three checkouts during `--preview`. Preview now runs no driver |
 
 Candidate lesson, kept here and **not** promoted: before a mutated copy counts as a red control
@@ -387,3 +424,6 @@ Other notes for whoever touches this skill next:
 - Before delegating to an owner's command, read what the whole command does, not the flag's
   one-line description. Plan QA approved the landed route on the strength of `--prefix` scoping
   checkout removal; the same paragraph of the owner says the prune still runs. Final QA caught it.
+- That owner paragraph is about a landing run. Its "reconciliation still runs" was then copied
+  into this skill as a fact about `--teardown-only`, where the code skips it. Check which mode an
+  owner sentence describes, then the code guard for the mode you are delegating to.
