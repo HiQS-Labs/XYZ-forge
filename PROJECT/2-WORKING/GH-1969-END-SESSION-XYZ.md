@@ -427,3 +427,7 @@ Other notes for whoever touches this skill next:
 - That owner paragraph is about a landing run. Its "reconciliation still runs" was then copied
   into this skill as a fact about `--teardown-only`, where the code skips it. Check which mode an
   owner sentence describes, then the code guard for the mode you are delegating to.
+
+## Merge evidence
+
+- PR #1970 merged 2026-12-20 — linked issue still OPEN; doc stays active by design (GH-202: promotion requires the issue to be closed).
