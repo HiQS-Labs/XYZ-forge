@@ -29,7 +29,7 @@ non_goals:
 
 | What was just completed | What's next |
 |---|---|
-| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. CodeRabbit round 2 (same day): its 3 new findings fixed (Part A 63/63, Part B 22/22, breaks 25/25), see "CodeRabbit fix round 2" below. | Delta review 2 (operator-authorized, at most 2 rounds), then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
+| Plan QA Approved (round 2, `aae7f08ea`). Final QA Approved on the fourth restricted review (thread `relay-system/2026-12-19/gh1325-final-qa.md`, attestation `8abc34b75`, reviewed head `ce917a238`, candidate `267372be9`). Part A witnesses 43/43, Part B 18/18, deliberate breaks 6/6 (at the reviewed head). CodeRabbit round on PR #1968 (2026-12-19): 12 items triaged, witnesses re-run on the new code (Part A 60/60, Part B 21/21, breaks 22/22), see "CodeRabbit fix round" below. CodeRabbit round 2 (same day): its 3 new findings fixed (Part A 63/63, Part B 22/22, breaks 25/25), see "CodeRabbit fix round 2" below. | Delta review 2 Approved in round 1, then `ci-local.sh --fast`, one full `./validate.sh` on the final commit in a disposable clone, and a push to PR #1968. |
 
 ## Provenance: ported work, not a resume
 
@@ -198,6 +198,11 @@ against the code at `4a6fb2145`). The first was reproduced on the installed gh (
 | 3 | Minor: the plan's frontmatter lacks the four triage fields | Fixed: `effort 3`, `complexity 4`, `risk 3`, `phases 8` (see Rating rationale) | frontmatter |
 
 No finding was declined. The `AGENTS.md` "Promotion" pointer says the binding is on github.com and names `GH_HOST`.
+
+**Second operator-authorized post-approval delta review, 2026-12-19 (CodeRabbit round 2; not a budget reset; at most 2 rounds).**
+Thread `relay-system/2026-12-19/gh1325-delta-qa-2.md`, scope `4a6fb2145..ae7203381`: round 1 VERDICT PASS, attested Approved by
+`codex` (`relay-drive` attestation `fbf6e0370`, reviewed head `781dc7101`); round 2 not needed. No finding; it confirmed that gh accepts
+`--repo [HOST/]OWNER/REPO` on every subcommand used, and that the `AGENTS.md` edit is in scope. Host gates were not claimed by the reviewer.
 
 ## Test scope
 
