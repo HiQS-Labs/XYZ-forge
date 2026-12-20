@@ -23,7 +23,7 @@ related: [skills/3-weekly/radar/SKILL.md]
 
 | What was just completed | What's next |
 |---|---|
-| Captured and rated #1972. | Independent plan review, implementation, manual checks and final review before PR. |
+| Plan approved. Steps 1–3 implemented and walked through in [manual evidence](../../TESTS-RESULTS/2026-12-20+GH-1972/SUMMARY.md). | Final QA and qualification before PR. |
 
 ## Why
 
