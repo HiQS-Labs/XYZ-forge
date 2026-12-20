@@ -73,8 +73,8 @@ ROUND: 1 / 4
    was merely waiting looked stalled. A turn that ends without this line is not finished.
 
 ## Setup
-- Artifact under review: the committed diff `94e0e8b38a76ddc3301668afb77f58a0a3b61aa6..3ca27f43d19fc6068efab8ea382c462c9d73e0b8`
-  on `fix/XYZ-forge-gh1966-race-probe-shebangs-2026-12-19` (read the files at HEAD; `git diff` is not available to you,
+- Artifact under review: `githooks/pre-push` and every other file listed under "Changed files" below: the committed
+  diff from base 94e0e8b38a76ddc3301668afb77f58a0a3b61aa6 to 3ca27f43d19fc6068efab8ea382c462c9d73e0b8 on `fix/XYZ-forge-gh1966-race-probe-shebangs-2026-12-19` (read the files at HEAD; `git diff` is not available to you,
   so read each changed file). Plan: `PROJECT/2-WORKING/GH-1966-PREPUSH-SHELLCHECK.md`. Plan QA: Part A
   `relay-system/2026-12-19/gh1966-plan-qa.md` (Approved r1), Part B `relay-system/2026-12-19/gh1966-plan-qa-2.md`
   (Approved r1, one Nit on `validate.sh:301`, implemented).
